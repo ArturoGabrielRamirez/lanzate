@@ -10,9 +10,13 @@ import { DotPattern } from "@/components/magicui/dot-pattern"
 import { EmailStatusBanner } from "@/features/auth/components/index"
 import { AccountPageClientProps, UserDeletionStatus, UserType } from "../types"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import IntegrationsTab from "./integrations-tab"
 
 
 export default function AccountPageClient({ user: initialUser, translations: t }: AccountPageClientProps) {
+
+    
+
     const [user, setUser] = useState<UserType>(initialUser)
     const [deletionStatus, setDeletionStatus] = useState<UserDeletionStatus>({
         isDeletionRequested: false,
@@ -175,6 +179,12 @@ export default function AccountPageClient({ user: initialUser, translations: t }
                             <TabsTrigger value="account" className="w-full h-fit cursor-pointer py-3">
                                 {t["description.account-details"]}
                             </TabsTrigger>
+                            <TabsTrigger value="membership" className="w-full h-fit cursor-pointer py-3">
+                                Membership
+                            </TabsTrigger>
+                            <TabsTrigger value="integrations" className="w-full h-fit cursor-pointer py-3">
+                                Integrations
+                            </TabsTrigger>
                             <TabsTrigger value="danger-zone" className="w-full h-fit cursor-pointer py-3">
                                 Zona de Peligro
                             </TabsTrigger>
@@ -194,6 +204,15 @@ export default function AccountPageClient({ user: initialUser, translations: t }
                                 onStatusChange={fetchDeletionStatus}
                             />
                         </div>
+                    </TabsContent>
+
+                    <TabsContent value="membership" className="h-full overflow-hidden">
+                        <div className="h-full overflow-y-auto">
+                            <p className="text-center text-muted-foreground/50">Coming soon</p>
+                        </div>
+                    </TabsContent>
+                    <TabsContent value="integrations" className="h-full overflow-hidden">
+                        <IntegrationsTab />
                     </TabsContent>
                 </Tabs>
             </section>

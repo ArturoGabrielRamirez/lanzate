@@ -24,7 +24,7 @@ export function useAvatarEditor({
   const [selectedOption, setSelectedOption] = useState<string | null>(null)
   const [avatarOptions, setAvatarOptions] = useState<AvatarOption[]>([])
   const [optionsCache, setOptionsCache] = useState<{ data: AvatarOption[], timestamp: number } | null>(null)
-  
+
   // Cache por 10 minutos (más tiempo para opciones dinámicas)
   const CACHE_DURATION = 10 * 60 * 1000
   const abortControllerRef = useRef<AbortController | null>(null)
@@ -38,7 +38,7 @@ export function useAvatarEditor({
     if (optionsCache && (Date.now() - optionsCache.timestamp) < CACHE_DURATION) {
       console.log('✅ Usando opciones de avatar desde cache')
       setAvatarOptions(optionsCache.data)
-      
+
       // Verificar avatar actual
       if (currentAvatar) {
         const matchingOption = optionsCache.data.find(option => option.url === currentAvatar)
@@ -51,12 +51,12 @@ export function useAvatarEditor({
 
     console.log('🔄 Cargando opciones de avatar desde API...')
     setIsLoadingOptions(true)
-    
+
     // Cancelar petición anterior si existe
     if (abortControllerRef.current) {
       abortControllerRef.current.abort()
     }
-    
+
     abortControllerRef.current = new AbortController()
 
     try {
@@ -74,7 +74,7 @@ export function useAvatarEditor({
       }
 
       const data = await response.json()
-      
+
       if (!data.success) {
         throw new Error(data.error || 'Error en la respuesta del servidor')
       }
@@ -82,13 +82,13 @@ export function useAvatarEditor({
       const options = data.options || []
       console.log(`✅ Cargadas ${options.length} opciones de avatar`)
       console.log('📊 Desglose por proveedor:', data.breakdown)
-      
+
       // Actualizar cache
       setOptionsCache({
         data: options,
         timestamp: Date.now()
       })
-      
+
       setAvatarOptions(options)
 
       // Verificar avatar actual
@@ -109,16 +109,16 @@ export function useAvatarEditor({
       } else {
         toast.info('No se encontraron opciones de avatar adicionales')
       }
-      
+
     } catch (error: any) {
       if (error.name === 'AbortError') {
         console.log('🚫 Petición de avatares cancelada')
         return
       }
-      
+
       console.error('❌ Error loading avatar options:', error)
       toast.error(`Error cargando avatares: ${error.message}`)
-      
+
       // En caso de error, al menos cargar avatares generados básicos
       const fallbackOptions = [
         {
@@ -130,7 +130,7 @@ export function useAvatarEditor({
         }
       ]
       setAvatarOptions(fallbackOptions)
-      
+
     } finally {
       setIsLoadingOptions(false)
     }
@@ -174,8 +174,8 @@ export function useAvatarEditor({
   }, [])
 
   const handleOptionSelect = useCallback((optionId: string) => {
-/*     const option = avatarOptions.find(opt => opt.id === optionId) */
-    
+    /*     const option = avatarOptions.find(opt => opt.id === optionId) */
+
     setSelectedOption(optionId)
     setSelectedFile(null)
     setPreviewUrl(null)
@@ -208,7 +208,7 @@ export function useAvatarEditor({
       }
 
       const uploadData = await uploadResponse.json()
-  
+
 
       // Actualizar avatar en la base de datos
 
@@ -227,12 +227,12 @@ export function useAvatarEditor({
         throw new Error(errorData.error || 'Error actualizando avatar')
       }
 
-   /*    const updateData = await updateResponse.json() */
+      /*    const updateData = await updateResponse.json() */
 
 
       // Invalidar cache para forzar recarga
       setOptionsCache(null)
-      
+
       onAvatarUpdate(uploadData.url)
       toast.success('Avatar personalizado subido correctamente')
       onClose()
@@ -276,7 +276,7 @@ export function useAvatarEditor({
         throw new Error(errorData.error || `Error HTTP ${response.status}`)
       }
 
-     /*  const data = await response.json() */
+      /*  const data = await response.json() */
 
       onAvatarUpdate(option.url)
       toast.success(`Avatar de ${option.provider} actualizado`)
@@ -351,13 +351,13 @@ export function useAvatarEditor({
     selectedFile,
     selectedOption,
     avatarOptions,
-    
-   
+
+
     setSelectedFile,
     setSelectedOption,
     setPreviewUrl,
-    
-    
+
+
     loadAvatarOptions,
     handleFileSelect,
     handleOptionSelect,
