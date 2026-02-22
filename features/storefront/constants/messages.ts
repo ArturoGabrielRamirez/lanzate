@@ -7,9 +7,9 @@
 
 export const STOREFRONT_MESSAGES = {
   PRODUCT: {
-    STARTING_AT: 'Desde',
-    NO_PRICE: 'Sin precio',
-    NEW_BADGE: 'Nuevo',
-    SALE_BADGE: 'Oferta',
+    STARTING_AT: 'storefront.product.startingAt',
+    NO_PRICE: 'storefront.product.noPrice',
+    NEW_BADGE: 'storefront.product.newBadge',
+    SALE_BADGE: 'storefront.product.saleBadge',
   },
 } as const;

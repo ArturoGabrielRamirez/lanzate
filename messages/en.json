@@ -286,6 +286,36 @@
           "loadingData": "Loading profile data..."
         }
       }
+    },
+    "success": {
+      "signup": "You have been registered successfully",
+      "login": "Login successful. Welcome back!",
+      "logout": "You have been logged out successfully",
+      "passwordResetRequest": "Password reset email sent. Please check your inbox.",
+      "passwordReset": "Password reset successfully. You can now log in.",
+      "profileUpdate": "Profile updated successfully",
+      "emailUpdate": "Email updated successfully",
+      "passwordUpdate": "Password updated successfully",
+      "oauthInitiated": "Redirecting to authentication provider..."
+    },
+    "errors": {
+      "invalidCredentials": "Invalid email or password",
+      "userAlreadyExists": "An account with this email already exists",
+      "userNotFound": "No account found with this email",
+      "weakPassword": "Password does not meet the security requirements",
+      "passwordsDoNotMatch": "Passwords do not match",
+      "invalidEmail": "Invalid email format",
+      "invalidToken": "This link is invalid or has expired",
+      "sessionExpired": "Your session has expired. Please log in again.",
+      "unauthorized": "You are not authorized to perform this action",
+      "genericError": "An error occurred. Please try again.",
+      "networkError": "Network error. Please check your connection.",
+      "oauthError": "Authentication failed. Please try again.",
+      "oauthCancelled": "Authentication was cancelled",
+      "emailInUse": "This email is already in use",
+      "rateLimitExceeded": "Too many attempts. Please wait before trying again.",
+      "notAuthenticated": "You must be logged in to continue",
+      "noRedirectUrl": "Redirect URL not found"
     }
   },
   "validation": {
@@ -313,12 +343,21 @@
         "free": "You have reached the maximum of 2 stores for your FREE account. Upgrade to PRO for up to 5 stores.",
         "pro": "You have reached the maximum of 5 stores for your PRO account. Upgrade to ENTERPRISE for unlimited stores."
       },
-      "subdomainTaken": "This subdomain is already taken. Please choose a different one."
+      "subdomainTaken": "This subdomain is already taken. Please choose a different one.",
+      "notAuthenticated": "You must be logged in to continue",
+      "notFound": "Store not found",
+      "subdomainRequired": "Subdomain is required",
+      "storeIdRequired": "Store ID is required",
+      "genericError": "An error occurred. Please try again."
     }
   },
   "success": {
     "store": {
-      "created": "Store created successfully"
+      "created": "Store created successfully",
+      "deleted": "Store deleted successfully",
+      "found": "Store found",
+      "dataLoaded": "Store data loaded successfully",
+      "publicDataFetched": "Store data fetched successfully"
     }
   },
   "store": {
@@ -402,6 +441,236 @@
       "errorDescription": "We couldn't load your payment history. Please try again later.",
       "showingPayments": "Showing {count} of {total} payments",
       "pagination": "Page {page} of {totalPages}"
+    },
+    "success": {
+      "checkoutCreated": "Checkout session created successfully",
+      "invoiceGenerated": "Invoice generated successfully",
+      "billingHistoryFetched": "Billing history loaded successfully",
+      "subscriptionStatusFetched": "Subscription status loaded successfully",
+      "planChangeLogged": "Plan change recorded successfully"
+    },
+    "errors": {
+      "planInvalid": "Invalid subscription plan",
+      "notAuthenticated": "You must be logged in to continue",
+      "paymentNotFound": "Payment not found",
+      "invoiceNotFound": "Invoice not found",
+      "subscriptionNotFound": "No active subscription found",
+      "genericError": "An error occurred. Please try again."
+    }
+  },
+  "dashboard": {
+    "success": {
+      "dataFetched": "Dashboard data loaded successfully",
+      "storesFetched": "Stores loaded successfully",
+      "noStores": "No stores found"
+    },
+    "errors": {
+      "notAuthenticated": "You must be logged in to continue",
+      "genericError": "An error occurred. Please try again."
+    }
+  },
+  "profile": {
+    "success": {
+      "headerFetched": "Profile data loaded successfully"
+    },
+    "errors": {
+      "notAuthenticated": "You must be logged in to continue",
+      "userNotFound": "User not found",
+      "genericError": "An error occurred. Please try again."
+    }
+  },
+  "storefront": {
+    "product": {
+      "startingAt": "Starting at",
+      "noPrice": "No price",
+      "newBadge": "New",
+      "saleBadge": "Sale"
+    }
+  },
+  "products": {
+    "success": {
+      "create": "Product created successfully",
+      "update": "Product updated successfully",
+      "delete": "Product deleted successfully",
+      "bulkDelete": "Products deleted successfully",
+      "bulkArchive": "Products archived successfully",
+      "bulkActivate": "Products activated successfully",
+      "bulkDraft": "Products moved to draft successfully",
+      "bulkStatusUpdate": "Product statuses updated successfully",
+      "statusActivated": "Product activated successfully",
+      "statusArchived": "Product archived successfully",
+      "statusDrafted": "Product moved to draft successfully",
+      "inventoryUpdated": "Inventory updated successfully",
+      "stockAdded": "Stock added successfully",
+      "stockAdjusted": "Stock adjusted successfully",
+      "reviewCreated": "Review submitted successfully",
+      "reviewUpdated": "Review updated successfully",
+      "reviewDeleted": "Review deleted successfully",
+      "bundleCreated": "Bundle created successfully",
+      "bundleUpdated": "Bundle updated successfully",
+      "bundleDeleted": "Bundle deleted successfully",
+      "downloadStarted": "Download started",
+      "downloadUrlGenerated": "Download link generated successfully",
+      "imageUploaded": "Image uploaded successfully",
+      "imageDeleted": "Image deleted successfully",
+      "imagesReordered": "Images reordered successfully",
+      "variantCreated": "Variant created successfully",
+      "variantUpdated": "Variant updated successfully",
+      "variantDeleted": "Variant deleted successfully",
+      "attributeCreated": "Attribute created successfully",
+      "attributeUpdated": "Attribute updated successfully",
+      "attributeDeleted": "Attribute deleted successfully",
+      "fetched": "Products loaded successfully",
+      "reviewsFetched": "Reviews loaded successfully",
+      "bundlesFetched": "Bundles loaded successfully",
+      "inventoryFetched": "Inventory loaded successfully",
+      "downloadUrlFetched": "Download link loaded successfully"
+    },
+    "errors": {
+      "genericError": "An error occurred. Please try again.",
+      "notFound": "Product not found",
+      "unauthorized": "You are not authorized to perform this action",
+      "notAuthenticated": "You must be logged in to continue",
+      "storeNotFound": "Store not found",
+      "orderItemNotFound": "Order item not found",
+      "orderItemMismatch": "Order item does not match the product",
+      "createFailed": "Failed to create product",
+      "updateFailed": "Failed to update product",
+      "deleteFailed": "Failed to delete product",
+      "deletePermissionDenied": "You do not have permission to delete this product",
+      "bulkNoSelection": "No products selected",
+      "bulkOperationInvalid": "Invalid bulk operation",
+      "bulkOperationFailed": "Bulk operation failed",
+      "attributeLimitFree": "You have reached the attribute limit for your FREE plan. Upgrade to PRO for more.",
+      "attributeLimitPro": "You have reached the attribute limit for your PRO plan. Upgrade to ENTERPRISE for more.",
+      "attributeLimitExceeded": "Attribute limit exceeded",
+      "inventoryUpdateFailed": "Failed to update inventory",
+      "inventoryNotFound": "Inventory record not found",
+      "negativeQuantity": "Quantity cannot be negative",
+      "reviewCreateFailed": "Failed to submit review",
+      "reviewNotFound": "Review not found",
+      "reviewAlreadyExists": "You have already reviewed this product",
+      "reviewPurchaseRequired": "You must purchase the product before leaving a review",
+      "reviewUnauthorized": "You are not authorized to modify this review",
+      "bundleCreateFailed": "Failed to create bundle",
+      "bundleNotFound": "Bundle not found",
+      "bundleMinProducts": "A bundle must contain at least 2 products",
+      "bundleProductNotFound": "One or more bundle products not found",
+      "downloadExpired": "This download link has expired",
+      "downloadLimitReached": "Download limit reached for this product",
+      "downloadNotAvailable": "Download is not available",
+      "digitalProductNotFound": "Digital product not found",
+      "imageUploadFailed": "Failed to upload image",
+      "imageDeleteFailed": "Failed to delete image",
+      "imageNotFound": "Image not found",
+      "singlePrimaryImage": "A product can only have one primary image",
+      "variantCreateFailed": "Failed to create variant",
+      "variantNotFound": "Variant not found",
+      "variantSkuExists": "A variant with this SKU already exists",
+      "variantInOrder": "This variant cannot be deleted because it is part of an order",
+      "attributeCreateFailed": "Failed to create attribute",
+      "attributeNotFound": "Attribute not found",
+      "attributeInUse": "This attribute is in use and cannot be deleted",
+      "slugExists": "A product with this URL slug already exists"
+    },
+    "validation": {
+      "nameRequired": "Product name is required",
+      "slugRequired": "URL slug is required",
+      "skuRequired": "SKU is required",
+      "priceRequired": "Price is required",
+      "ratingRequired": "Rating is required",
+      "reviewTitleRequired": "Review title is required",
+      "nameMinLength": "Product name must be at least 2 characters",
+      "nameMaxLength": "Product name must not exceed 255 characters",
+      "descriptionMaxLength": "Description must not exceed 5000 characters",
+      "slugFormat": "Slug must contain only lowercase letters, numbers, and hyphens",
+      "slugMaxLength": "Slug must not exceed 255 characters",
+      "brandMaxLength": "Brand name must not exceed 100 characters",
+      "seoTitleMaxLength": "SEO title must not exceed 60 characters",
+      "seoDescriptionMaxLength": "SEO description must not exceed 160 characters",
+      "priceTypeError": "Price must be a number",
+      "pricePositive": "Price must be greater than zero",
+      "priceMax": "Price exceeds the maximum allowed value",
+      "promotionalPriceLessThanRegular": "Promotional price must be less than the regular price",
+      "skuFormat": "SKU must contain only letters, numbers, and hyphens",
+      "skuMaxLength": "SKU must not exceed 100 characters",
+      "quantityTypeError": "Quantity must be a number",
+      "quantityInteger": "Quantity must be a whole number",
+      "quantityMin": "Quantity cannot be negative",
+      "thresholdTypeError": "Threshold must be a number",
+      "thresholdInteger": "Threshold must be a whole number",
+      "thresholdMin": "Threshold cannot be negative",
+      "ratingTypeError": "Rating must be a number",
+      "ratingInteger": "Rating must be a whole number",
+      "ratingMin": "Rating must be at least 1",
+      "ratingMax": "Rating must not exceed 5",
+      "reviewTitleMaxLength": "Review title must not exceed 100 characters",
+      "reviewBodyMaxLength": "Review body must not exceed 2000 characters",
+      "urlInvalid": "Invalid URL format",
+      "imageUrlRequired": "Image URL is required",
+      "downloadUrlRequired": "Download URL is required",
+      "imageAltMaxLength": "Image alt text must not exceed 255 characters",
+      "imageMinRequired": "At least one image is required",
+      "variantAttributeRequired": "Variant attribute is required",
+      "attributeValueRequired": "Attribute value is required",
+      "attributeNameRequired": "Attribute name is required",
+      "attributeTypeRequired": "Attribute type is required",
+      "attributeTypeInvalid": "Invalid attribute type",
+      "attributeValueMin": "At least one attribute value is required",
+      "attributeValueEmpty": "Attribute value cannot be empty",
+      "digitalFieldsRequired": "Digital product fields are required",
+      "fileSizeRequired": "File size is required",
+      "fileTypeInvalid": "Invalid file type",
+      "bundleNameRequired": "Bundle name is required",
+      "bundlePriceRequired": "Bundle price is required",
+      "bundleMinItems": "A bundle must contain at least 2 items",
+      "bundleProductIdRequired": "Bundle product ID is required",
+      "statusInvalid": "Invalid product status"
+    },
+    "inventoryStatus": {
+      "inStock": "In Stock",
+      "lowStock": "Low Stock",
+      "outOfStock": "Out of Stock",
+      "unitsAvailable": "{count} units available",
+      "unitsRemaining": "{count} units remaining"
+    },
+    "status": {
+      "active": "Active",
+      "draft": "Draft",
+      "archived": "Archived"
+    },
+    "ui": {
+      "startingAt": "Starting at",
+      "regularPrice": "Regular Price",
+      "promotionalPrice": "Promotional Price",
+      "save": "Save {percent}%",
+      "featured": "Featured",
+      "new": "New",
+      "onSale": "On Sale",
+      "digital": "Digital",
+      "noReviews": "No reviews yet",
+      "reviewsCount": "{count} reviews",
+      "averageRating": "Average rating: {rating}",
+      "writeReview": "Write a Review",
+      "addToCart": "Add to Cart",
+      "buyNow": "Buy Now",
+      "viewDetails": "View Details",
+      "download": "Download",
+      "selectOptions": "Select Options",
+      "selectVariant": "Select a variant",
+      "stepBasicInfo": "Basic Info",
+      "stepMedia": "Media",
+      "stepOptionsVariants": "Options & Variants",
+      "stepTypeSpecific": "Type Details",
+      "stepConfigurations": "Configurations",
+      "noProducts": "No products found",
+      "noProductsDescription": "Start by adding your first product",
+      "noVariants": "No variants added yet",
+      "noImages": "No images added yet",
+      "confirmDelete": "Are you sure you want to delete this product?",
+      "confirmDeleteBulk": "Are you sure you want to delete the selected products?",
+      "confirmArchive": "Are you sure you want to archive this product?",
+      "deleteWarning": "This action cannot be undone"
     }
   }
 }

@@ -286,6 +286,36 @@
       "profile": {
         "atLeastOneField": "Debes proporcionar al menos un campo para actualizar"
       }
+    },
+    "success": {
+      "signup": "Te has registrado exitosamente",
+      "login": "Inicio de sesion exitoso. ¡Bienvenido de nuevo!",
+      "logout": "Has cerrado sesion exitosamente",
+      "passwordResetRequest": "Correo de restablecimiento enviado. Por favor revisa tu bandeja de entrada.",
+      "passwordReset": "Contraseña restablecida exitosamente. Ya puedes iniciar sesion.",
+      "profileUpdate": "Perfil actualizado exitosamente",
+      "emailUpdate": "Correo electronico actualizado exitosamente",
+      "passwordUpdate": "Contraseña actualizada exitosamente",
+      "oauthInitiated": "Redirigiendo al proveedor de autenticacion..."
+    },
+    "errors": {
+      "invalidCredentials": "Correo electronico o contraseña invalidos",
+      "userAlreadyExists": "Ya existe una cuenta con este correo electronico",
+      "userNotFound": "No se encontro ninguna cuenta con este correo electronico",
+      "weakPassword": "La contraseña no cumple los requisitos de seguridad",
+      "passwordsDoNotMatch": "Las contraseñas no coinciden",
+      "invalidEmail": "Formato de correo electronico invalido",
+      "invalidToken": "Este enlace es invalido o ha expirado",
+      "sessionExpired": "Tu sesion ha expirado. Por favor inicia sesion nuevamente.",
+      "unauthorized": "No tienes autorizacion para realizar esta accion",
+      "genericError": "Ocurrio un error. Por favor intenta nuevamente.",
+      "networkError": "Error de red. Por favor verifica tu conexion.",
+      "oauthError": "La autenticacion fallo. Por favor intenta nuevamente.",
+      "oauthCancelled": "La autenticacion fue cancelada",
+      "emailInUse": "Este correo electronico ya esta en uso",
+      "rateLimitExceeded": "Demasiados intentos. Por favor espera antes de intentar nuevamente.",
+      "notAuthenticated": "Debes iniciar sesion para continuar",
+      "noRedirectUrl": "URL de redireccion no encontrada"
     }
   },
   "validation": {
@@ -313,12 +343,21 @@
         "free": "Has alcanzado el maximo de 2 tiendas para tu cuenta GRATUITA. Actualiza a PRO para hasta 5 tiendas.",
         "pro": "Has alcanzado el maximo de 5 tiendas para tu cuenta PRO. Actualiza a ENTERPRISE para tiendas ilimitadas."
       },
-      "subdomainTaken": "Este subdominio ya esta en uso. Por favor elige uno diferente."
+      "subdomainTaken": "Este subdominio ya esta en uso. Por favor elige uno diferente.",
+      "notAuthenticated": "Debes iniciar sesion para continuar",
+      "notFound": "Tienda no encontrada",
+      "subdomainRequired": "El subdominio es obligatorio",
+      "storeIdRequired": "El ID de la tienda es obligatorio",
+      "genericError": "Ocurrio un error. Por favor intenta nuevamente."
     }
   },
   "success": {
     "store": {
-      "created": "Tienda creada exitosamente"
+      "created": "Tienda creada exitosamente",
+      "deleted": "Tienda eliminada exitosamente",
+      "found": "Tienda encontrada",
+      "dataLoaded": "Datos de la tienda cargados exitosamente",
+      "publicDataFetched": "Datos de la tienda obtenidos exitosamente"
     }
   },
   "store": {
@@ -402,6 +441,236 @@
       "errorDescription": "No pudimos cargar tu historial de pagos. Por favor, intenta de nuevo más tarde.",
       "showingPayments": "Mostrando {count} de {total} pagos",
       "pagination": "Página {page} de {totalPages}"
+    },
+    "success": {
+      "checkoutCreated": "Sesion de pago creada exitosamente",
+      "invoiceGenerated": "Factura generada exitosamente",
+      "billingHistoryFetched": "Historial de pagos cargado exitosamente",
+      "subscriptionStatusFetched": "Estado de suscripcion cargado exitosamente",
+      "planChangeLogged": "Cambio de plan registrado exitosamente"
+    },
+    "errors": {
+      "planInvalid": "Plan de suscripcion invalido",
+      "notAuthenticated": "Debes iniciar sesion para continuar",
+      "paymentNotFound": "Pago no encontrado",
+      "invoiceNotFound": "Factura no encontrada",
+      "subscriptionNotFound": "No se encontro ninguna suscripcion activa",
+      "genericError": "Ocurrio un error. Por favor intenta nuevamente."
+    }
+  },
+  "dashboard": {
+    "success": {
+      "dataFetched": "Datos del panel cargados exitosamente",
+      "storesFetched": "Tiendas cargadas exitosamente",
+      "noStores": "No se encontraron tiendas"
+    },
+    "errors": {
+      "notAuthenticated": "Debes iniciar sesion para continuar",
+      "genericError": "Ocurrio un error. Por favor intenta nuevamente."
+    }
+  },
+  "profile": {
+    "success": {
+      "headerFetched": "Datos del perfil cargados exitosamente"
+    },
+    "errors": {
+      "notAuthenticated": "Debes iniciar sesion para continuar",
+      "userNotFound": "Usuario no encontrado",
+      "genericError": "Ocurrio un error. Por favor intenta nuevamente."
+    }
+  },
+  "storefront": {
+    "product": {
+      "startingAt": "Desde",
+      "noPrice": "Sin precio",
+      "newBadge": "Nuevo",
+      "saleBadge": "Oferta"
+    }
+  },
+  "products": {
+    "success": {
+      "create": "Producto creado exitosamente",
+      "update": "Producto actualizado exitosamente",
+      "delete": "Producto eliminado exitosamente",
+      "bulkDelete": "Productos eliminados exitosamente",
+      "bulkArchive": "Productos archivados exitosamente",
+      "bulkActivate": "Productos activados exitosamente",
+      "bulkDraft": "Productos movidos a borrador exitosamente",
+      "bulkStatusUpdate": "Estados de productos actualizados exitosamente",
+      "statusActivated": "Producto activado exitosamente",
+      "statusArchived": "Producto archivado exitosamente",
+      "statusDrafted": "Producto movido a borrador exitosamente",
+      "inventoryUpdated": "Inventario actualizado exitosamente",
+      "stockAdded": "Stock agregado exitosamente",
+      "stockAdjusted": "Stock ajustado exitosamente",
+      "reviewCreated": "Reseña enviada exitosamente",
+      "reviewUpdated": "Reseña actualizada exitosamente",
+      "reviewDeleted": "Reseña eliminada exitosamente",
+      "bundleCreated": "Paquete creado exitosamente",
+      "bundleUpdated": "Paquete actualizado exitosamente",
+      "bundleDeleted": "Paquete eliminado exitosamente",
+      "downloadStarted": "Descarga iniciada",
+      "downloadUrlGenerated": "Enlace de descarga generado exitosamente",
+      "imageUploaded": "Imagen subida exitosamente",
+      "imageDeleted": "Imagen eliminada exitosamente",
+      "imagesReordered": "Imagenes reordenadas exitosamente",
+      "variantCreated": "Variante creada exitosamente",
+      "variantUpdated": "Variante actualizada exitosamente",
+      "variantDeleted": "Variante eliminada exitosamente",
+      "attributeCreated": "Atributo creado exitosamente",
+      "attributeUpdated": "Atributo actualizado exitosamente",
+      "attributeDeleted": "Atributo eliminado exitosamente",
+      "fetched": "Productos cargados exitosamente",
+      "reviewsFetched": "Reseñas cargadas exitosamente",
+      "bundlesFetched": "Paquetes cargados exitosamente",
+      "inventoryFetched": "Inventario cargado exitosamente",
+      "downloadUrlFetched": "Enlace de descarga cargado exitosamente"
+    },
+    "errors": {
+      "genericError": "Ocurrio un error. Por favor intenta nuevamente.",
+      "notFound": "Producto no encontrado",
+      "unauthorized": "No tienes autorizacion para realizar esta accion",
+      "notAuthenticated": "Debes iniciar sesion para continuar",
+      "storeNotFound": "Tienda no encontrada",
+      "orderItemNotFound": "Articulo de pedido no encontrado",
+      "orderItemMismatch": "El articulo de pedido no corresponde al producto",
+      "createFailed": "Error al crear el producto",
+      "updateFailed": "Error al actualizar el producto",
+      "deleteFailed": "Error al eliminar el producto",
+      "deletePermissionDenied": "No tienes permiso para eliminar este producto",
+      "bulkNoSelection": "No hay productos seleccionados",
+      "bulkOperationInvalid": "Operacion masiva invalida",
+      "bulkOperationFailed": "Error en la operacion masiva",
+      "attributeLimitFree": "Has alcanzado el limite de atributos para tu plan GRATUITO. Actualiza a PRO para mas.",
+      "attributeLimitPro": "Has alcanzado el limite de atributos para tu plan PRO. Actualiza a ENTERPRISE para mas.",
+      "attributeLimitExceeded": "Limite de atributos excedido",
+      "inventoryUpdateFailed": "Error al actualizar el inventario",
+      "inventoryNotFound": "Registro de inventario no encontrado",
+      "negativeQuantity": "La cantidad no puede ser negativa",
+      "reviewCreateFailed": "Error al enviar la reseña",
+      "reviewNotFound": "Reseña no encontrada",
+      "reviewAlreadyExists": "Ya has dejado una reseña para este producto",
+      "reviewPurchaseRequired": "Debes comprar el producto antes de dejar una reseña",
+      "reviewUnauthorized": "No tienes autorizacion para modificar esta reseña",
+      "bundleCreateFailed": "Error al crear el paquete",
+      "bundleNotFound": "Paquete no encontrado",
+      "bundleMinProducts": "Un paquete debe contener al menos 2 productos",
+      "bundleProductNotFound": "Uno o mas productos del paquete no fueron encontrados",
+      "downloadExpired": "Este enlace de descarga ha expirado",
+      "downloadLimitReached": "Limite de descargas alcanzado para este producto",
+      "downloadNotAvailable": "La descarga no esta disponible",
+      "digitalProductNotFound": "Producto digital no encontrado",
+      "imageUploadFailed": "Error al subir la imagen",
+      "imageDeleteFailed": "Error al eliminar la imagen",
+      "imageNotFound": "Imagen no encontrada",
+      "singlePrimaryImage": "Un producto solo puede tener una imagen principal",
+      "variantCreateFailed": "Error al crear la variante",
+      "variantNotFound": "Variante no encontrada",
+      "variantSkuExists": "Ya existe una variante con este SKU",
+      "variantInOrder": "Esta variante no puede eliminarse porque forma parte de un pedido",
+      "attributeCreateFailed": "Error al crear el atributo",
+      "attributeNotFound": "Atributo no encontrado",
+      "attributeInUse": "Este atributo esta en uso y no puede eliminarse",
+      "slugExists": "Ya existe un producto con esta URL"
+    },
+    "validation": {
+      "nameRequired": "El nombre del producto es obligatorio",
+      "slugRequired": "La URL del producto es obligatoria",
+      "skuRequired": "El SKU es obligatorio",
+      "priceRequired": "El precio es obligatorio",
+      "ratingRequired": "La calificacion es obligatoria",
+      "reviewTitleRequired": "El titulo de la reseña es obligatorio",
+      "nameMinLength": "El nombre del producto debe tener al menos 2 caracteres",
+      "nameMaxLength": "El nombre del producto no debe exceder 255 caracteres",
+      "descriptionMaxLength": "La descripcion no debe exceder 5000 caracteres",
+      "slugFormat": "La URL solo puede contener letras minusculas, numeros y guiones",
+      "slugMaxLength": "La URL no debe exceder 255 caracteres",
+      "brandMaxLength": "El nombre de la marca no debe exceder 100 caracteres",
+      "seoTitleMaxLength": "El titulo SEO no debe exceder 60 caracteres",
+      "seoDescriptionMaxLength": "La descripcion SEO no debe exceder 160 caracteres",
+      "priceTypeError": "El precio debe ser un numero",
+      "pricePositive": "El precio debe ser mayor a cero",
+      "priceMax": "El precio supera el valor maximo permitido",
+      "promotionalPriceLessThanRegular": "El precio promocional debe ser menor al precio regular",
+      "skuFormat": "El SKU solo puede contener letras, numeros y guiones",
+      "skuMaxLength": "El SKU no debe exceder 100 caracteres",
+      "quantityTypeError": "La cantidad debe ser un numero",
+      "quantityInteger": "La cantidad debe ser un numero entero",
+      "quantityMin": "La cantidad no puede ser negativa",
+      "thresholdTypeError": "El umbral debe ser un numero",
+      "thresholdInteger": "El umbral debe ser un numero entero",
+      "thresholdMin": "El umbral no puede ser negativo",
+      "ratingTypeError": "La calificacion debe ser un numero",
+      "ratingInteger": "La calificacion debe ser un numero entero",
+      "ratingMin": "La calificacion debe ser al menos 1",
+      "ratingMax": "La calificacion no debe exceder 5",
+      "reviewTitleMaxLength": "El titulo de la reseña no debe exceder 100 caracteres",
+      "reviewBodyMaxLength": "El cuerpo de la reseña no debe exceder 2000 caracteres",
+      "urlInvalid": "Formato de URL invalido",
+      "imageUrlRequired": "La URL de la imagen es obligatoria",
+      "downloadUrlRequired": "La URL de descarga es obligatoria",
+      "imageAltMaxLength": "El texto alternativo de la imagen no debe exceder 255 caracteres",
+      "imageMinRequired": "Se requiere al menos una imagen",
+      "variantAttributeRequired": "El atributo de la variante es obligatorio",
+      "attributeValueRequired": "El valor del atributo es obligatorio",
+      "attributeNameRequired": "El nombre del atributo es obligatorio",
+      "attributeTypeRequired": "El tipo de atributo es obligatorio",
+      "attributeTypeInvalid": "Tipo de atributo invalido",
+      "attributeValueMin": "Se requiere al menos un valor de atributo",
+      "attributeValueEmpty": "El valor del atributo no puede estar vacio",
+      "digitalFieldsRequired": "Los campos del producto digital son obligatorios",
+      "fileSizeRequired": "El tamaño del archivo es obligatorio",
+      "fileTypeInvalid": "Tipo de archivo invalido",
+      "bundleNameRequired": "El nombre del paquete es obligatorio",
+      "bundlePriceRequired": "El precio del paquete es obligatorio",
+      "bundleMinItems": "Un paquete debe contener al menos 2 articulos",
+      "bundleProductIdRequired": "El ID del producto del paquete es obligatorio",
+      "statusInvalid": "Estado del producto invalido"
+    },
+    "inventoryStatus": {
+      "inStock": "En Stock",
+      "lowStock": "Stock Bajo",
+      "outOfStock": "Sin Stock",
+      "unitsAvailable": "{count} unidades disponibles",
+      "unitsRemaining": "{count} unidades restantes"
+    },
+    "status": {
+      "active": "Activo",
+      "draft": "Borrador",
+      "archived": "Archivado"
+    },
+    "ui": {
+      "startingAt": "Desde",
+      "regularPrice": "Precio Regular",
+      "promotionalPrice": "Precio Promocional",
+      "save": "Ahorra {percent}%",
+      "featured": "Destacado",
+      "new": "Nuevo",
+      "onSale": "En Oferta",
+      "digital": "Digital",
+      "noReviews": "Aun no hay reseñas",
+      "reviewsCount": "{count} reseñas",
+      "averageRating": "Calificacion promedio: {rating}",
+      "writeReview": "Escribir una reseña",
+      "addToCart": "Agregar al carrito",
+      "buyNow": "Comprar ahora",
+      "viewDetails": "Ver detalles",
+      "download": "Descargar",
+      "selectOptions": "Seleccionar opciones",
+      "selectVariant": "Seleccionar una variante",
+      "stepBasicInfo": "Informacion basica",
+      "stepMedia": "Multimedia",
+      "stepOptionsVariants": "Opciones y variantes",
+      "stepTypeSpecific": "Detalles del tipo",
+      "stepConfigurations": "Configuraciones",
+      "noProducts": "No se encontraron productos",
+      "noProductsDescription": "Comienza agregando tu primer producto",
+      "noVariants": "Aun no hay variantes agregadas",
+      "noImages": "Aun no hay imagenes agregadas",
+      "confirmDelete": "¿Estas seguro que deseas eliminar este producto?",
+      "confirmDeleteBulk": "¿Estas seguro que deseas eliminar los productos seleccionados?",
+      "confirmArchive": "¿Estas seguro que deseas archivar este producto?",
+      "deleteWarning": "Esta accion no se puede deshacer"
     }
   }
 }

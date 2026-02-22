@@ -12,11 +12,11 @@
  * Translation keys for successful store operations.
  */
 export const STORE_SUCCESS_MESSAGES = {
-  CREATED: 'stores.success.created',
-  DELETED: 'stores.success.deleted',
-  FOUND: 'stores.success.found',
-  DATA_LOADED: 'stores.success.dataLoaded',
-  PUBLIC_DATA_FETCHED: 'stores.success.publicDataFetched',
+  CREATED: 'success.store.created',
+  DELETED: 'success.store.deleted',
+  FOUND: 'success.store.found',
+  DATA_LOADED: 'success.store.dataLoaded',
+  PUBLIC_DATA_FETCHED: 'success.store.publicDataFetched',
 } as const;
 
 /**
@@ -25,9 +25,9 @@ export const STORE_SUCCESS_MESSAGES = {
  * Translation keys for failed store operations.
  */
 export const STORE_ERROR_MESSAGES = {
-  NOT_AUTHENTICATED: 'stores.errors.notAuthenticated',
-  NOT_FOUND: 'stores.errors.notFound',
-  SUBDOMAIN_REQUIRED: 'stores.errors.subdomainRequired',
-  STORE_ID_REQUIRED: 'stores.errors.storeIdRequired',
-  GENERIC_ERROR: 'stores.errors.genericError',
+  NOT_AUTHENTICATED: 'errors.store.notAuthenticated',
+  NOT_FOUND: 'errors.store.notFound',
+  SUBDOMAIN_REQUIRED: 'errors.store.subdomainRequired',
+  STORE_ID_REQUIRED: 'errors.store.storeIdRequired',
+  GENERIC_ERROR: 'errors.store.genericError',
 } as const;

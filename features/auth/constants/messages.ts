@@ -57,12 +57,12 @@ export const AUTH_ERROR_MESSAGES = {
  * Translation keys for form validation.
  */
 export const AUTH_VALIDATION_MESSAGES = {
-  EMAIL_REQUIRED: 'auth.validation.emailRequired',
-  EMAIL_INVALID: 'auth.validation.emailInvalid',
-  PASSWORD_REQUIRED: 'auth.validation.passwordRequired',
-  PASSWORD_MIN_LENGTH: 'auth.validation.passwordMinLength',
-  PASSWORD_UPPERCASE: 'auth.validation.passwordUppercase',
-  PASSWORD_NUMBER: 'auth.validation.passwordNumber',
-  CONFIRM_PASSWORD_REQUIRED: 'auth.validation.confirmPasswordRequired',
-  PASSWORDS_MUST_MATCH: 'auth.validation.passwordsMustMatch',
+  EMAIL_REQUIRED: 'auth.validation.email.required',
+  EMAIL_INVALID: 'auth.validation.email.invalid',
+  PASSWORD_REQUIRED: 'auth.validation.password.required',
+  PASSWORD_MIN_LENGTH: 'auth.validation.password.minLength',
+  PASSWORD_UPPERCASE: 'auth.validation.password.uppercase',
+  PASSWORD_NUMBER: 'auth.validation.password.number',
+  CONFIRM_PASSWORD_REQUIRED: 'auth.validation.password.confirmRequired',
+  PASSWORDS_MUST_MATCH: 'auth.validation.password.mustMatch',
 } as const;
