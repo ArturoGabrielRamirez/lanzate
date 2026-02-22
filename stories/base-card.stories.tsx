@@ -3,6 +3,7 @@ import {
     Building2,
     Calendar,
     CheckCircle2,
+    ChevronDown,
     Crown,
     Lock,
     Mail,
@@ -17,17 +18,21 @@ import {
     Zap,
 } from "lucide-react"
 import Link from "next/link"
-import type { Meta, StoryObj } from "@storybook/nextjs-vite"
+import React from "react"
+
 
 import { Badge } from "@/features/global/components/badge/badge"
 import {
     BaseCard,
     BaseCardContent,
+    BaseCardExpandable,
     BaseCardFooter,
     BaseCardHeader,
 } from "@/features/global/components/base-card"
 import { Button } from "@/features/global/components/button/button"
 import { Item } from "@/features/global/components/item/item"
+
+import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 
 const meta = {
     title: "Core/Components/BaseCard",
@@ -654,7 +659,7 @@ export const ColumnGap: Story = {
             {(["none", "xs", "sm", "md", "lg", "xl"] as const).map((gap) => (
                 <div key={gap} className="flex flex-col gap-1">
                     <p className="text-xs font-mono text-muted-foreground ml-1">
-                        columnGap="{gap}"
+                        columnGap=&quot;{gap}&quot;
                     </p>
                     <BaseCard
                         layout="row"
@@ -678,6 +683,284 @@ export const ColumnGap: Story = {
             ))}
         </div>
     ),
+}
+
+// ─── Expandable ──────────────────────────────────────────────────────────────
+
+function ExpandableColumnDemo() {
+    const [open, setOpen] = React.useState(false)
+
+    return (
+        <BaseCard expandable expanded={open} className="w-80">
+            <BaseCardHeader
+                icon={
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                        <Package className="h-4 w-4 text-primary" />
+                    </div>
+                }
+                title="Wireless Headphones"
+                description="SKU-0042 · Electronics"
+                action={
+                    <Button
+                        size="icon-sm"
+                        variant="ghost"
+                        onClick={() => setOpen((v) => !v)}
+                        aria-expanded={open}
+                    >
+                        <ChevronDown
+                            className="h-4 w-4 transition-transform duration-300"
+                            style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)" }}
+                        />
+                    </Button>
+                }
+            />
+            <BaseCardExpandable>
+                <BaseCardContent className="flex flex-col gap-3">
+                    <div className="rounded-lg border border-border p-3 text-sm">
+                        <p className="font-medium text-foreground">Variantes disponibles</p>
+                        <ul className="mt-2 space-y-1 text-muted-foreground">
+                            <li className="flex justify-between">
+                                <span>Negro · 32GB</span>
+                                <span className="font-medium text-foreground">$49.99</span>
+                            </li>
+                            <li className="flex justify-between">
+                                <span>Blanco · 32GB</span>
+                                <span className="font-medium text-foreground">$49.99</span>
+                            </li>
+                            <li className="flex justify-between">
+                                <span>Negro · 64GB</span>
+                                <span className="font-medium text-foreground">$69.99</span>
+                            </li>
+                        </ul>
+                    </div>
+                </BaseCardContent>
+            </BaseCardExpandable>
+            <BaseCardFooter divided>
+                <span className="text-xs text-muted-foreground">240 unidades en stock</span>
+                <Button size="sm" variant="outline">Editar</Button>
+            </BaseCardFooter>
+        </BaseCard>
+    )
+}
+
+export const ExpandableColumn: Story = {
+    render: () => <ExpandableColumnDemo />,
+}
+
+function ExpandableRowDemo() {
+    const [open, setOpen] = React.useState(false)
+
+    return (
+        <BaseCard layout="row" expandable expanded={open} divided size="sm" className="w-160">
+            <BaseCardHeader
+                icon={
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                        <Package className="h-4 w-4 text-primary" />
+                    </div>
+                }
+                title="Wireless Headphones"
+                description="SKU-0042 · Electronics"
+            />
+            <BaseCardContent className="flex items-center gap-2">
+                <Badge variant="secondary" size="sm">En stock</Badge>
+                <span className="text-xs text-muted-foreground">240 uds.</span>
+            </BaseCardContent>
+            <BaseCardContent className="flex items-center">
+                <span className="text-sm font-semibold">$49.99</span>
+            </BaseCardContent>
+            <BaseCardFooter align="end">
+                <Button
+                    size="icon-sm"
+                    variant="ghost"
+                    onClick={() => setOpen((v) => !v)}
+                    aria-expanded={open}
+                >
+                    <ChevronDown
+                        className="h-4 w-4 transition-transform duration-300"
+                        style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)" }}
+                    />
+                </Button>
+            </BaseCardFooter>
+            <BaseCardExpandable className="border-t border-border">
+                <div className="grid grid-cols-3 gap-3 p-4 text-sm">
+                    <div>
+                        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                            Variante
+                        </p>
+                        <ul className="mt-1.5 space-y-1 text-foreground">
+                            <li>Negro · 32GB</li>
+                            <li>Blanco · 32GB</li>
+                            <li>Negro · 64GB</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                            Stock
+                        </p>
+                        <ul className="mt-1.5 space-y-1 text-muted-foreground">
+                            <li>120 uds.</li>
+                            <li>80 uds.</li>
+                            <li>40 uds.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                            Precio
+                        </p>
+                        <ul className="mt-1.5 space-y-1 font-medium">
+                            <li>$49.99</li>
+                            <li>$49.99</li>
+                            <li>$69.99</li>
+                        </ul>
+                    </div>
+                </div>
+            </BaseCardExpandable>
+        </BaseCard>
+    )
+}
+
+export const ExpandableRow: Story = {
+    render: () => <ExpandableRowDemo />,
+}
+
+const expandableTableData = [
+    {
+        name: "Wireless Headphones",
+        sku: "SKU-0042",
+        category: "Electronics",
+        stock: 240,
+        price: "$49.99",
+        variants: [
+            { label: "Negro · 32GB", stock: 120, price: "$49.99" },
+            { label: "Blanco · 32GB", stock: 80, price: "$49.99" },
+            { label: "Negro · 64GB", stock: 40, price: "$69.99" },
+        ],
+    },
+    {
+        name: "Mechanical Keyboard",
+        sku: "SKU-0091",
+        category: "Peripherals",
+        stock: 58,
+        price: "$129.00",
+        variants: [
+            { label: "Brown switches", stock: 28, price: "$129.00" },
+            { label: "Red switches", stock: 30, price: "$129.00" },
+        ],
+    },
+    {
+        name: "USB-C Hub Pro",
+        sku: "SKU-0017",
+        category: "Accessories",
+        stock: 0,
+        price: "$89.99",
+        variants: [
+            { label: "7 ports", stock: 0, price: "$89.99" },
+        ],
+    },
+]
+
+function ExpandableTableRowsDemo() {
+    const [openId, setOpenId] = React.useState<string | null>(null)
+
+    return (
+        <div className="flex w-190 flex-col gap-1.5">
+            <div className="flex items-center px-4 py-1.5">
+                <span className="flex-1 min-w-0 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    Producto
+                </span>
+                <span className="flex-1 min-w-0 text-xs font-medium uppercase tracking-wider text-muted-foreground px-5">
+                    Stock
+                </span>
+                <span className="flex-1 min-w-0 text-xs font-medium uppercase tracking-wider text-muted-foreground px-5">
+                    Precio
+                </span>
+                <div className="shrink-0 w-16" />
+            </div>
+
+            {expandableTableData.map((row) => {
+                const isOpen = openId === row.sku
+
+                return (
+                    <BaseCard
+                        key={row.sku}
+                        layout="row"
+                        expandable
+                        expanded={isOpen}
+                        divided
+                        size="sm"
+                        variant="default"
+                        hover="default"
+                        columnGap="none"
+                    >
+                        <BaseCardHeader
+                            icon={
+                                <div className="flex h-7 w-7 items-center justify-center rounded-md bg-muted">
+                                    <Package className="h-3.5 w-3.5 text-muted-foreground" />
+                                </div>
+                            }
+                            title={row.name}
+                            description={`${row.sku} · ${row.category}`}
+                        />
+                        <BaseCardContent className="flex items-center">
+                            {row.stock === 0 ? (
+                                <Badge variant="destructive" size="sm">Sin stock</Badge>
+                            ) : (
+                                <span className="text-sm text-foreground">{row.stock} uds.</span>
+                            )}
+                        </BaseCardContent>
+                        <BaseCardContent className="flex items-center">
+                            <span className="text-sm font-semibold">{row.price}</span>
+                        </BaseCardContent>
+                        <BaseCardFooter align="end" className="w-16 flex-none">
+                            <Button
+                                size="icon-sm"
+                                variant="ghost"
+                                onClick={() => setOpenId(isOpen ? null : row.sku)}
+                                aria-expanded={isOpen}
+                            >
+                                <ChevronDown
+                                    className="h-4 w-4 transition-transform duration-300"
+                                    style={{ transform: isOpen ? "rotate(180deg)" : "rotate(0deg)" }}
+                                />
+                            </Button>
+                        </BaseCardFooter>
+                        <BaseCardExpandable className="border-t border-border">
+                            <div className="grid grid-cols-3 gap-3 p-4 text-sm">
+                                <div>
+                                    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                                        Variante
+                                    </p>
+                                    <ul className="mt-1.5 space-y-1 text-foreground">
+                                        {row.variants.map((v) => <li key={v.label}>{v.label}</li>)}
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                                        Stock
+                                    </p>
+                                    <ul className="mt-1.5 space-y-1 text-muted-foreground">
+                                        {row.variants.map((v) => <li key={v.label}>{v.stock} uds.</li>)}
+                                    </ul>
+                                </div>
+                                <div>
+                                    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                                        Precio
+                                    </p>
+                                    <ul className="mt-1.5 space-y-1 font-medium">
+                                        {row.variants.map((v) => <li key={v.label}>{v.price}</li>)}
+                                    </ul>
+                                </div>
+                            </div>
+                        </BaseCardExpandable>
+                    </BaseCard>
+                )
+            })}
+        </div>
+    )
+}
+
+export const ExpandableTableRows: Story = {
+    render: () => <ExpandableTableRowsDemo />,
 }
 
 // ─── Playground ──────────────────────────────────────────────────────────────

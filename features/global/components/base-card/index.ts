@@ -1,9 +1,10 @@
 export {
     BaseCard,
     BaseCardContent,
+    BaseCardExpandable,
     BaseCardFooter,
     BaseCardHeader,
-} from "./base-card"
+} from "@/features/global/components/base-card/base-card"
 
 export {
     baseCardDescriptionSizeVariants,
@@ -12,4 +13,4 @@ export {
     baseCardSectionPaddingVariants,
     baseCardTitleSizeVariants,
     baseCardVariants,
-} from "./base-card-variants"
+} from "@/features/global/components/base-card/base-card-variants"

@@ -15,6 +15,7 @@ import { BaseCardContext } from "@/features/global/contexts/base-card-context"
 import { useBaseCardContext } from "@/features/global/hooks/use-base-card-context"
 import type {
     BaseCardContentProps,
+    BaseCardExpandableProps,
     BaseCardFooterProps,
     BaseCardHeaderProps,
     BaseCardProps,
@@ -34,11 +35,25 @@ function BaseCard({
     divided = false,
     layout = "column",
     columnGap = "none",
+    expandable = false,
+    expanded: controlledExpanded,
+    defaultExpanded = false,
+    onExpandedChange,
     children,
     ref,
     ...props
 }: BaseCardProps) {
     const isRow = layout === "row"
+
+    const [internalExpanded, setInternalExpanded] = React.useState(defaultExpanded)
+    const isControlled = controlledExpanded !== undefined
+    const expanded = isControlled ? controlledExpanded : internalExpanded
+
+    const onToggleExpand = React.useCallback(() => {
+        const next = !expanded
+        if (!isControlled) setInternalExpanded(next)
+        onExpandedChange?.(next)
+    }, [expanded, isControlled, onExpandedChange])
 
     const dividedClasses = divided
         ? isRow
@@ -54,6 +69,9 @@ function BaseCard({
                 divided: divided ?? false,
                 layout: layout ?? "column",
                 columnGap: columnGap ?? "none",
+                expanded,
+                expandable: expandable ?? false,
+                onToggleExpand,
             }}
         >
             <BaseSurface
@@ -68,6 +86,7 @@ function BaseCard({
                 className={cn(
                     baseCardVariants({ size }),
                     baseCardLayoutVariants({ layout, columnGap }),
+                    expandable && isRow && "flex-wrap",
                     dividedClasses,
                     className
                 )}
@@ -273,4 +292,43 @@ function BaseCardFooter({
 
 BaseCardFooter.displayName = "BaseCardFooter"
 
-export { BaseCard, BaseCardContent, BaseCardFooter, BaseCardHeader }
+// ─── Expandable ───────────────────────────────────────────────────────────────
+
+function BaseCardExpandable({
+    className,
+    children,
+    ref,
+    ...props
+}: BaseCardExpandableProps) {
+    const { expanded, layout } = useBaseCardContext()
+    const isRow = layout === "row"
+
+    return (
+        <div
+            ref={ref}
+            data-slot="base-card-expandable"
+            data-expanded={expanded}
+            style={{ transitionTimingFunction: "cubic-bezier(0.34, 1.56, 0.64, 1)" }}
+            className={cn(
+                "grid transition-[grid-template-rows] duration-500",
+                expanded ? "[grid-template-rows:1fr]" : "[grid-template-rows:0fr]",
+                isRow && "w-full basis-full",
+                className
+            )}
+            {...props}
+        >
+            <div
+                className={cn(
+                    "overflow-hidden transition-opacity duration-300",
+                    expanded ? "opacity-100 delay-100" : "opacity-0 delay-0"
+                )}
+            >
+                {children}
+            </div>
+        </div>
+    )
+}
+
+BaseCardExpandable.displayName = "BaseCardExpandable"
+
+export { BaseCard, BaseCardContent, BaseCardExpandable, BaseCardFooter, BaseCardHeader }

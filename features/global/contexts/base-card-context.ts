@@ -8,4 +8,7 @@ export const BaseCardContext = createContext<BaseCardContextValue>({
     divided: false,
     layout: "column",
     columnGap: "none",
+    expanded: false,
+    expandable: false,
+    onToggleExpand: () => {},
 })

@@ -16,6 +16,9 @@ export interface BaseCardContextValue {
     divided: boolean
     layout: BaseCardLayout
     columnGap: BaseCardColumnGap
+    expanded: boolean
+    expandable: boolean
+    onToggleExpand: () => void
 }
 
 export interface BaseCardProps
@@ -23,6 +26,14 @@ export interface BaseCardProps
         VariantProps<typeof baseCardVariants>,
         VariantProps<typeof baseCardLayoutVariants> {
     divided?: boolean
+    expandable?: boolean
+    expanded?: boolean
+    defaultExpanded?: boolean
+    onExpandedChange?: (expanded: boolean) => void
+    ref?: React.Ref<HTMLDivElement>
+}
+
+export interface BaseCardExpandableProps extends React.HTMLAttributes<HTMLDivElement> {
     ref?: React.Ref<HTMLDivElement>
 }
 
