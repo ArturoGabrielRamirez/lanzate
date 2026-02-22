@@ -82,8 +82,19 @@ export async function getProductsData(
 
   const totalPages = Math.ceil(total / pageSize);
 
+  // Serialize Decimal fields to numbers for Client Component compatibility
+  const serializedData = data.map((product) => ({
+    ...product,
+    variants: product.variants.map((variant) => ({
+      ...variant,
+      price: variant.price.toNumber(),
+      promotionalPrice: variant.promotionalPrice?.toNumber() ?? null,
+      cost: variant.cost?.toNumber() ?? null,
+    })),
+  }));
+
   return {
-    data,
+    data: serializedData,
     total,
     page,
     pageSize,

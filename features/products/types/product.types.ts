@@ -52,11 +52,20 @@ export interface GetProductsFilters {
  */
 
 /**
+ * Serialized ProductVariant with Decimal fields converted to number for Client Component compatibility.
+ */
+export type SerializedProductVariant = Omit<ProductVariant, 'price' | 'promotionalPrice' | 'cost'> & {
+  price: number;
+  promotionalPrice: number | null;
+  cost: number | null;
+};
+
+/**
  * Product shape for list views (admin/storefront)
  */
 export type ProductListItem = Product & {
   images: ProductImage[];
-  variants: ProductVariant[];
+  variants: SerializedProductVariant[];
 };
 
 export interface PaginatedProducts {
