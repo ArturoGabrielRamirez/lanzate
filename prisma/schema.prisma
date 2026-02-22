@@ -134,9 +134,14 @@ model Store {
 }
 
 model Branch {
-  id      String @id @default(cuid())
-  name    String
-  storeId String @map("store_id")
+  id           String  @id @default(cuid())
+  name         String
+  phone        String?
+  email        String?
+  address      String?
+  openingHours Json?   @map("opening_hours")
+  isMain       Boolean @default(false) @map("is_main")
+  storeId      String  @map("store_id")
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
@@ -468,12 +473,12 @@ model Order {
 }
 
 model OrderItem {
-  id        String   @id @default(cuid())
-  orderId   String   @map("order_id")
-  productId String   @map("product_id")
-  variantId String?  @map("variant_id")
+  id        String  @id @default(cuid())
+  orderId   String  @map("order_id")
+  productId String  @map("product_id")
+  variantId String? @map("variant_id")
   quantity  Int
-  price     Decimal  @db.Decimal(10, 2)
+  price     Decimal @db.Decimal(10, 2)
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")

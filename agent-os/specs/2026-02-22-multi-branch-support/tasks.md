@@ -12,10 +12,10 @@ Total Tasks: 32
 
 - [ ] 1.0 Complete database layer
   - [ ] 1.1 Write 3 focused tests in `__tests__/features/stores/models/branch.test.ts`
-  - [ ] 1.2 Update `Branch` model in `schema.prisma`:
+  - [x] 1.2 Update `Branch` model in `schema.prisma`:
     - Add `phone String?`, `email String?`, `address String?`, `openingHours Json?`, `isMain Boolean @default(false)`
-  - [ ] 1.3 Add `@unique([storeId, isMain])` filter to ensure one main branch (handled in DB if possible or service)
-  - [ ] 1.4 Generate migration: `npx prisma migrate dev --name add_branch_details`
+  - [x] 1.3 Add `@unique([storeId, isMain])` filter to ensure one main branch (handled in DB if possible or service)
+  - [x] 1.4 Generate migration: `npx prisma migrate dev --name add_branch_details`
   - [ ] 1.5 Ensure database tests pass: `bun test branch.test.ts`
 
 **Acceptance Criteria:**
