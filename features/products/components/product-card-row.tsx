@@ -1,14 +1,16 @@
 'use client';
 
-import { Copy, Edit, MoreHorizontal, Package } from 'lucide-react';
+import { ChevronDown, Copy, Edit, MoreHorizontal, Package } from 'lucide-react';
 import NextImage from 'next/image';
 import { useTranslations } from 'next-intl';
+import React, { useState } from 'react';
 /* import Link from 'next/link'; */
 
 import { Badge } from '@/features/global/components/badge/badge';
 import {
   BaseCard,
   BaseCardContent,
+  BaseCardExpandable,
   BaseCardFooter,
   BaseCardHeader,
 } from '@/features/global/components/base-card';
@@ -26,6 +28,7 @@ import {
   DropDrawerSeparator,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
+import { cn } from '@/features/shadcn/utils/cn';
 
 /**
  * ProductCardRow Component
@@ -49,6 +52,7 @@ export function ProductCardRow({
   /* subdomain, */
 }: ProductCardRowProps) {
   const t = useTranslations();
+  const [expanded, setExpanded] = useState(false);
   // Status badge variant mapping
   const statusVariants = {
     ACTIVE: 'default',
@@ -113,8 +117,24 @@ export function ProductCardRow({
       variant="default"
       hover="primary"
       columnGap="none"
-      className='rounded-lg'
+      className="rounded-lg"
+      expandable
+      expanded={expanded}
+      onExpandedChange={setExpanded}
     >
+      {/* Column 0: Expand toggle */}
+      <BaseCardContent className="flex w-10 flex-none items-center justify-center p-0!">
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          onClick={() => setExpanded(!expanded)}
+          className={cn('transition-transform duration-200', expanded && 'rotate-180')}
+          aria-label={expanded ? 'Contraer' : 'Expandir'}
+        >
+          <ChevronDown className="h-4 w-4" />
+        </Button>
+      </BaseCardContent>
+
       {/* Column 1: Product info with checkbox, image, name, brand */}
       <BaseCardHeader
         icon={
@@ -232,6 +252,58 @@ export function ProductCardRow({
           </DropDrawerContent>
         </DropDrawer>
       </BaseCardFooter>
+
+      {/* Expandable Section: Variants List */}
+      <BaseCardExpandable>
+        <div className="bg-muted/30 px-12 py-4">
+          <div className="flex flex-col gap-2">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Variantes del producto
+            </h4>
+
+            {product.variants.length > 0 ? (
+              <div className="grid gap-2">
+                {product.variants.map((variant) => (
+                  <div
+                    key={variant.id}
+                    className="flex items-center justify-between rounded-md border border-border/50 bg-background/50 p-2 text-sm"
+                  >
+                    <div className="flex flex-1 items-center gap-4">
+                      <span className="font-mono text-xs text-muted-foreground">{variant.sku}</span>
+
+                      {variant.attributeValues && variant.attributeValues.length > 0 && (
+                        <div className="flex gap-2">
+                          {variant.attributeValues.map((av, idx) => (
+                            <Badge key={idx} variant="outline" size="sm" className="bg-background">
+                              <span className="text-muted-foreground mr-1">{av.attribute.name}:</span>
+                              {av.value}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      {variant.promotionalPrice ? (
+                        <>
+                          <span className="text-muted-foreground line-through">${variant.price.toFixed(2)}</span>
+                          <span className="font-semibold text-destructive">${variant.promotionalPrice.toFixed(2)}</span>
+                        </>
+                      ) : (
+                        <span className="font-semibold">${variant.price.toFixed(2)}</span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex h-16 items-center justify-center rounded-md border border-dashed border-border bg-background/20 text-sm text-muted-foreground">
+                Este producto no tiene variantes configuradas.
+              </div>
+            )}
+          </div>
+        </div>
+      </BaseCardExpandable>
     </BaseCard>
   );
 }

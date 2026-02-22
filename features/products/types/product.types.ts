@@ -58,6 +58,13 @@ export type SerializedProductVariant = Omit<ProductVariant, 'price' | 'promotion
   price: number;
   promotionalPrice: number | null;
   cost: number | null;
+  attributeValues?: {
+    value: string;
+    attribute: {
+      name: string;
+      type: AttributeType;
+    };
+  }[];
 };
 
 /**

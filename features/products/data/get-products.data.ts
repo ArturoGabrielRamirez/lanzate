@@ -75,7 +75,19 @@ export async function getProductsData(
             position: 'asc',
           },
         },
-        variants: true,
+        variants: {
+          include: {
+            attributeValues: {
+              include: {
+                attributeValue: {
+                  include: {
+                    attribute: true,
+                  },
+                },
+              },
+            },
+          },
+        },
       },
     }),
   ]);
@@ -85,11 +97,18 @@ export async function getProductsData(
   // Serialize Decimal fields to numbers for Client Component compatibility
   const serializedData = data.map((product) => ({
     ...product,
-    variants: product.variants.map((variant) => ({
+    variants: product.variants.map(({ attributeValues: _prismaAttributeValues, ...variant }) => ({
       ...variant,
       price: variant.price.toNumber(),
       promotionalPrice: variant.promotionalPrice?.toNumber() ?? null,
       cost: variant.cost?.toNumber() ?? null,
+      attributeValues: _prismaAttributeValues ? _prismaAttributeValues.map(av => ({
+        value: av.attributeValue.value,
+        attribute: {
+          name: av.attributeValue.attribute.name,
+          type: av.attributeValue.attribute.type,
+        }
+      })) : [],
     })),
   }));
 
