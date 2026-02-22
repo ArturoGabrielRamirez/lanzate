@@ -16,7 +16,7 @@ export interface DaySchedule {
     closeTime: string; // "HH:mm"
 }
 
-export interface OpeningHours {
+export type OpeningHours = {
     monday: DaySchedule;
     tuesday: DaySchedule;
     wednesday: DaySchedule;
@@ -24,7 +24,9 @@ export interface OpeningHours {
     friday: DaySchedule;
     saturday: DaySchedule;
     sunday: DaySchedule;
-}
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    [key: string]: any;
+};
 
 /**
  * Input types for data operations
@@ -35,7 +37,7 @@ export interface CreateBranchDataInput {
     phone?: string | null;
     email?: string | null;
     address?: string | null;
-    openingHours?: OpeningHours | null;
+    openingHours?: OpeningHours;
     isMain?: boolean;
     storeId: string;
 }

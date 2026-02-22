@@ -120,7 +120,7 @@ export const createBranchSchema = (t: TranslationFunction) =>
       .max(200, t('validation.branch.address.max'))
       .nullable()
       .default(null),
-    openingHours: yup.mixed().nullable().default(null),
+    openingHours: yup.mixed().optional(),
     isMain: yup.boolean().default(false),
   });
 
