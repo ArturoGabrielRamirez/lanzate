@@ -1,14 +1,25 @@
 "use client"
 
 import { AnimatePresence, motion, type Variants } from 'framer-motion';
+import { ChevronLeft, ChevronRight, Trash2, Archive, CheckCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { useState, useTransition } from 'react';
+import { toast } from 'sonner';
 
+import { Button } from '@/features/global/components/button/button';
+import { bulkUpdateProductsAction } from '@/features/products/actions';
 import { ProductCardRow } from '@/features/products/components/product-card-row';
 import { ProductFilters } from '@/features/products/components/product-filters';
 import { PRODUCT_UI_MESSAGES } from '@/features/products/constants';
-import type { ProductListContainerProps } from '@/features/products/types';
+import type { BulkProductOperation, ProductListContainerProps } from '@/features/products/types';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/features/shadcn/components/ui/select';
 import { cn } from '@/features/shadcn/utils/cn';
 
 // Animation variants
@@ -111,6 +122,58 @@ export function ProductListContainer({
     });
   };
 
+  // Toggle select all on current page
+  const handleToggleSelectAll = () => {
+    if (selectedProducts.size === products.length && products.length > 0) {
+      setSelectedProducts(new Set());
+    } else {
+      setSelectedProducts(new Set(products.map((p) => p.id)));
+    }
+  };
+
+  // Handle bulk actions
+  const handleBulkAction = async (type: 'archive' | 'delete' | 'activate') => {
+    if (selectedProducts.size === 0) return;
+
+    startTransition(async () => {
+      try {
+        const productIds = Array.from(selectedProducts);
+        const result = await bulkUpdateProductsAction(
+          productIds,
+          _storeId,
+          { type } as BulkProductOperation
+        );
+
+        if (result.hasError) {
+          toast.error(result.message || 'Error al procesar la acción en lote');
+        } else {
+          toast.success(result.message || 'Operación completada con éxito');
+          setSelectedProducts(new Set());
+        }
+      } catch (error) {
+        toast.error('Ocurrió un error inesperado');
+        console.error(error);
+      }
+    });
+  };
+
+  const totalPages = Math.ceil(_total / searchParams.pageSize);
+  const hasNextPage = searchParams.page < totalPages;
+  const hasPrevPage = searchParams.page > 1;
+
+  const handlePageChange = (newPage: number) => {
+    if (newPage < 1 || newPage > totalPages) return;
+    startTransition(() => {
+      setSearchParams({ page: newPage });
+    });
+  };
+
+  const handlePageSizeChange = (newSize: string) => {
+    startTransition(() => {
+      setSearchParams({ pageSize: parseInt(newSize, 10), page: 1 });
+    });
+  };
+
   return (
     <div className="flex w-full flex-col gap-4">
       {/* Search and Filters UI */}
@@ -163,9 +226,27 @@ export function ProductListContainer({
             className="flex flex-col gap-1.5"
           >
             {/* Header row with column labels */}
-
-
-            {/* Product rows */}
+            <div className="mb-2 flex items-center rounded-lg border bg-muted/30 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="flex w-10 shrink-0 items-center justify-center -ml-2">
+                <input
+                  type="checkbox"
+                  checked={selectedProducts.size === products.length && products.length > 0}
+                  ref={el => {
+                    if (el) {
+                      el.indeterminate = selectedProducts.size > 0 && selectedProducts.size < products.length;
+                    }
+                  }}
+                  onChange={handleToggleSelectAll}
+                  className="h-4 w-4 rounded border-border bg-background text-primary focus:ring-2 focus:ring-primary focus:ring-offset-0"
+                />
+              </div>
+              <div className="flex h-10 items-center pl-10">Producto</div>
+              <div className="flex flex-1 items-center justify-center">SKU</div>
+              <div className="flex flex-1 items-center justify-center">Estado</div>
+              <div className="flex flex-1 items-center justify-center">Precio</div>
+              <div className="flex flex-1 items-center justify-center">Stock</div>
+              <div className="flex w-[100px] items-center justify-end pr-2">Acciones</div>
+            </div>
             <AnimatePresence mode="popLayout" initial={false}>
               {products.map((product) => (
                 <motion.div
@@ -191,17 +272,149 @@ export function ProductListContainer({
 
       {/* Bulk actions toolbar - shown when items are selected */}
       {selectedProducts.size > 0 && (
-        <div className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-lg border bg-card p-3 shadow-lg">
-          <span className="text-sm font-medium">
-            {selectedProducts.size} seleccionado(s)
-          </span>
-          <div className="h-4 w-px bg-border" />
-          {/* TODO: Implement bulk action buttons in Task 7.6 */}
-          <span className="text-xs text-muted-foreground">
-            Acciones en lote próximamente
-          </span>
+        <div className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-full border bg-card px-6 py-3 shadow-2xl animate-in fade-in slide-in-from-bottom-4 duration-300">
+          <div className="flex items-center gap-2 border-r pr-4">
+            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+              {selectedProducts.size}
+            </div>
+            <span className="text-sm font-medium">
+              Seleccionados
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => handleBulkAction('activate')}
+              disabled={isPending}
+              className="h-9 gap-2 px-3 hover:bg-emerald-500/10 hover:text-emerald-600"
+            >
+              <CheckCircle className="h-4 w-4" />
+              <span className="hidden sm:inline">Activar</span>
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => handleBulkAction('archive')}
+              disabled={isPending}
+              className="h-9 gap-2 px-3 hover:bg-amber-500/10 hover:text-amber-600"
+            >
+              <Archive className="h-4 w-4" />
+              <span className="hidden sm:inline">Archivar</span>
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                if (confirm('¿Estás seguro de que deseas eliminar los productos seleccionados? Esta acción no se puede deshacer.')) {
+                  handleBulkAction('delete');
+                }
+              }}
+              disabled={isPending}
+              className="h-9 gap-2 px-3 hover:bg-destructive/10 hover:text-destructive"
+            >
+              <Trash2 className="h-4 w-4" />
+              <span className="hidden sm:inline">Eliminar</span>
+            </Button>
+          </div>
+
+          <div className="border-l pl-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setSelectedProducts(new Set())}
+              className="h-8 text-xs text-muted-foreground hover:text-foreground"
+            >
+              Cancelar
+            </Button>
+          </div>
         </div>
       )}
+
+      {/* Pagination Controls */}
+      <div className="mt-4 flex flex-col items-center justify-between gap-4 border-t pt-4 sm:flex-row">
+        <div className="flex items-center gap-4">
+          <div className="text-sm text-muted-foreground whitespace-nowrap">
+            Mostrando <span className="font-medium">{(searchParams.page - 1) * searchParams.pageSize + 1}</span> a{' '}
+            <span className="font-medium">{Math.min(searchParams.page * searchParams.pageSize, _total)}</span> de{' '}
+            <span className="font-medium">{_total}</span> productos
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-muted-foreground whitespace-nowrap hidden md:inline">Filas por página:</span>
+            <Select
+              value={searchParams.pageSize.toString()}
+              onValueChange={handlePageSizeChange}
+              disabled={isPending}
+            >
+              <SelectTrigger className="h-8 w-[70px]">
+                <SelectValue placeholder={searchParams.pageSize.toString()} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="5">5</SelectItem>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+                <SelectItem value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => handlePageChange(searchParams.page - 1)}
+            disabled={!hasPrevPage || isPending}
+            className="gap-1"
+          >
+            <ChevronLeft className="h-4 w-4" />
+            Anterior
+          </Button>
+
+          <div className="flex items-center gap-1">
+            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+              // Logic to show a window of pages around current page
+              let pageNum = searchParams.page;
+              if (totalPages <= 5) {
+                pageNum = i + 1;
+              } else {
+                if (searchParams.page <= 3) pageNum = i + 1;
+                else if (searchParams.page >= totalPages - 2) pageNum = totalPages - 4 + i;
+                else pageNum = searchParams.page - 2 + i;
+              }
+
+              return (
+                <Button
+                  key={pageNum}
+                  variant={searchParams.page === pageNum ? 'default' : 'outline'}
+                  size="icon-sm"
+                  onClick={() => handlePageChange(pageNum)}
+                  disabled={isPending}
+                  className="h-8 w-8"
+                >
+                  {pageNum}
+                </Button>
+              );
+            })}
+          </div>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => handlePageChange(searchParams.page + 1)}
+            disabled={!hasNextPage || isPending}
+            className="gap-1"
+          >
+            Siguiente
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

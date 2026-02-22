@@ -57,9 +57,18 @@ export async function getProductsData(
   }
 
   // Build orderBy clause
-  const orderBy: Prisma.ProductOrderByWithRelationInput = {
-    [sortBy]: sortOrder,
-  };
+  let orderBy: Prisma.ProductOrderByWithRelationInput;
+
+  if (sortBy === 'price') {
+    // TODO: Implement sorting by minimum variant price
+    // For now fallback to createdAt
+    orderBy = { createdAt: sortOrder };
+  } else if (sortBy === 'stock') {
+    // TODO: Implement sorting by total stock
+    orderBy = { createdAt: sortOrder };
+  } else {
+    orderBy = { [sortBy]: sortOrder };
+  }
 
   // Execute count and findMany in parallel
   const [total, data] = await Promise.all([

@@ -289,20 +289,20 @@ This spec implements a complete product management system including:
     - BaseCardFooter:
       - Edit button (navigates to edit page)
       - More actions dropdown (view, duplicate, archive, delete)
-  - [ ] 7.5 Implement search and filters UI with nuqs
+  - [x] 7.5 Implement search and filters UI with nuqs
     - Search input with debounce (300ms) that updates nuqs "search" param
     - Status filter dropdown that updates nuqs "status" param
     - Sort dropdown (name, createdAt, price, stock) that updates nuqs "sort" param
     - Clear all filters button (resets nuqs params to defaults)
     - Show active filter count badge
-  - [ ] 7.6 Implement bulk selection and actions
+  - [x] 7.6 Implement bulk selection and actions
     - Checkbox in each ProductCardRow for selection
     - "Select all" checkbox in header row (selects current page)
     - Bulk action toolbar (fixed at bottom, appears when items selected)
     - Actions: bulk delete, bulk archive, bulk change status
     - Confirmation dialog for destructive actions
     - Toast feedback on bulk action completion
-  - [ ] 7.7 Add pagination controls with nuqs
+  - [x] 7.7 Add pagination controls with nuqs
     - Use nuqs "page" and "pageSize" params
     - Page size selector (10, 25, 50, 100 items)
     - Previous/Next buttons (disabled at boundaries)

@@ -45,7 +45,7 @@ export default async function ProductListPage({
   }
 
   // Parse search params using centralized utility
-  const { search, status, sortBy, page, pageSize } = parseProductQueryParams(resolvedSearchParams);
+  const { search, status, sortBy, sortOrder, page, pageSize } = parseProductQueryParams(resolvedSearchParams);
 
   // Fetch products with filters
   const productsResult = await getProductsAction({
@@ -55,7 +55,7 @@ export default async function ProductListPage({
     search: search || undefined,
     status,
     sortBy,
-    sortOrder: 'desc',
+    sortOrder,
   });
 
   // Handle fetch error

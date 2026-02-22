@@ -45,6 +45,7 @@ export type {
   CreateReviewInput,
   CreateReviewDataInput,
   ProductBulkAction,
+  BulkProductOperation,
 
   // Prisma types re-exports
   Product,

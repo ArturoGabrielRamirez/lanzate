@@ -1,9 +1,10 @@
 "use client";
 
-import { Search, ChevronDown, X } from 'lucide-react';
-import { useState, useEffect, useTransition, useOptimistic } from 'react';
+import { Search, ChevronDown, X, Filter } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useState, useEffect, useTransition, useOptimistic } from 'react';
 
+import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from "@/features/global/components/button/button";
 import { PRODUCT_STATUS_MESSAGES } from '@/features/products/constants';
 import type { ProductFiltersProps, ProductSortSelectProps } from '@/features/products/types/product-listing.types';
@@ -244,7 +245,7 @@ export function ProductFilters({
       </div>
 
       {/* Active filters and status indicators */}
-      {/* <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between">
         <div className="flex flex-wrap items-center gap-2">
           {hasActiveFilters && (
             <Badge variant="secondary" className="gap-1 px-2 py-1 font-medium">
@@ -268,7 +269,7 @@ export function ProductFilters({
             <span>Mostrando todos los productos</span>
           )}
         </div>
-      </div> */}
+      </div>
     </div>
   );
 }

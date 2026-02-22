@@ -3,7 +3,8 @@ import { ProductStatus } from "@/features/products/types";
 export interface ParsedProductParams {
     search: string;
     status?: ProductStatus;
-    sortBy: 'name' | 'createdAt' | 'updatedAt';
+    sortBy: 'name' | 'createdAt' | 'updatedAt' | 'price' | 'stock';
+    sortOrder: 'asc' | 'desc';
     page: number;
     pageSize: number;
 }
@@ -19,18 +20,24 @@ export function parseProductQueryParams(searchParams: Record<string, string | st
         ? (statusParam as ProductStatus)
         : undefined;
 
-    const sortParam = typeof searchParams.sort === 'string' ? searchParams.sort : 'createdAt';
-    const sortBy = ['name', 'createdAt', 'updatedAt'].includes(sortParam)
-        ? (sortParam as 'name' | 'createdAt' | 'updatedAt')
+    const sortParam = typeof searchParams.sort === 'string' ? searchParams.sort : 'createdAt-desc';
+    const [sortByPart, sortOrderPart] = sortParam.split('-');
+
+    const sortBy = ['name', 'createdAt', 'updatedAt', 'price', 'stock'].includes(sortByPart)
+        ? (sortByPart as 'name' | 'createdAt' | 'updatedAt' | 'price' | 'stock')
         : 'createdAt';
 
+    const sortOrder = sortOrderPart === 'asc' ? 'asc' : 'desc';
+
     const page = typeof searchParams.page === 'string' ? parseInt(searchParams.page, 10) : 1;
-    const pageSize = typeof searchParams.pageSize === 'string' ? parseInt(searchParams.pageSize, 10) : 10;
+    const pageSizeParam = typeof searchParams.pageSize === 'string' ? parseInt(searchParams.pageSize, 10) : 10;
+    const pageSize = !isNaN(pageSizeParam) && pageSizeParam > 0 ? pageSizeParam : 10;
 
     return {
         search,
         status,
         sortBy,
+        sortOrder,
         page: !isNaN(page) && page > 0 ? page : 1,
         pageSize: !isNaN(pageSize) && pageSize > 0 ? pageSize : 10,
     };

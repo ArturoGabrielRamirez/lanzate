@@ -43,7 +43,7 @@ export interface GetProductsFilters {
   isFeatured?: boolean;
   isNew?: boolean;
   isOnSale?: boolean;
-  sortBy?: 'name' | 'createdAt' | 'updatedAt';
+  sortBy?: 'name' | 'createdAt' | 'updatedAt' | 'price' | 'stock';
   sortOrder?: 'asc' | 'desc';
 }
 
