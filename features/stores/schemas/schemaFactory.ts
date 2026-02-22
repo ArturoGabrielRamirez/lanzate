@@ -81,3 +81,47 @@ export const createStoreSchema = (t: TranslationFunction) =>
 //const dummyT = (key: string) => key;
 
 export type CreateStoreInput = yup.InferType<ReturnType<typeof createStoreSchema>>;
+
+/**
+ * Branch Schema Factory
+ *
+ * Creates a branch validation schema with translated error messages.
+ * Validates branch creation/update with:
+ * - name: required, 1-100 characters, trimmed
+ * - phone: optional, max 20 characters
+ * - email: optional, valid email format
+ * - address: optional, max 200 characters
+ * - openingHours: optional, Json
+ * - isMain: boolean, default false
+ *
+ * @param t - Translation function
+ * @returns Configured branch validation schema
+ */
+export const createBranchSchema = (t: TranslationFunction) =>
+  yup.object({
+    name: yup
+      .string()
+      .required(t('validation.branch.name.required'))
+      .min(1, t('validation.branch.name.min'))
+      .max(100, t('validation.branch.name.max'))
+      .trim(),
+    phone: yup
+      .string()
+      .max(20, t('validation.branch.phone.max'))
+      .nullable()
+      .default(null),
+    email: yup
+      .string()
+      .email(t('validation.branch.email.format'))
+      .nullable()
+      .default(null),
+    address: yup
+      .string()
+      .max(200, t('validation.branch.address.max'))
+      .nullable()
+      .default(null),
+    openingHours: yup.mixed().nullable().default(null),
+    isMain: yup.boolean().default(false),
+  });
+
+export type CreateBranchInput = yup.InferType<ReturnType<typeof createBranchSchema>>;

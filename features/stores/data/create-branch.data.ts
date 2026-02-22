@@ -1,0 +1,28 @@
+/**
+ * Create Branch Data Function
+ *
+ * Pure database operation to insert a new branch record.
+ * Does NOT contain business logic - only database interaction.
+ *
+ * @param input - Branch creation input (name, phone, email, address, openingHours, isMain, storeId)
+ * @returns The created branch record
+ *
+ * @example
+ * const branch = await createBranchData({
+ *   name: 'Main Branch',
+ *   storeId: 'store-123',
+ *   isMain: true
+ * });
+ */
+import type { CreateBranchDataInput, Branch } from '@/features/stores/types/branch';
+import { prisma } from '@/lib/prisma';
+
+export async function createBranchData(
+    input: CreateBranchDataInput
+): Promise<Branch> {
+    const branch = await prisma.branch.create({
+        data: input,
+    });
+
+    return branch;
+}

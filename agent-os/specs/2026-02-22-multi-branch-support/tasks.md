@@ -29,9 +29,9 @@ Total Tasks: 32
 
 - [ ] 2.0 Complete Store & Branch backend logic
   - [ ] 2.1 Write 5 tests in `__tests__/features/stores/services/branch-store.service.test.ts`
-  - [ ] 2.2 Create `features/stores/data/create-branch.data.ts`
-  - [ ] 2.3 Create `features/stores/data/get-store-branches.data.ts`
-  - [ ] 2.4 Create `features/stores/data/update-branch.data.ts`
+  - [x] 2.2 Create `features/stores/data/create-branch.data.ts`
+  - [x] 2.3 Create `features/stores/data/get-store-branches.data.ts`
+  - [x] 2.4 Create `features/stores/data/update-branch.data.ts`
   - [ ] 2.5 Implement `features/stores/services/create-branch.service.ts`
     - Logic: Set `isMain` based on input; verify only one main exists.
   - [ ] 2.6 Refactor `features/stores/services/create-store.service.ts`
