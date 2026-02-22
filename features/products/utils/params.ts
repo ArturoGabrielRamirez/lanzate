@@ -11,7 +11,7 @@ export interface ParsedProductParams {
 /**
  * Parses search parameters for the product listing page.
  */
-export function parseProductQueryParams(searchParams: Record<string, string>): ParsedProductParams {
+export function parseProductQueryParams(searchParams: Record<string, string | string[] | undefined>): ParsedProductParams {
     const search = typeof searchParams.search === 'string' ? searchParams.search : '';
 
     const statusParam = typeof searchParams.status === 'string' ? searchParams.status : '';
