@@ -1,14 +1,46 @@
 "use client"
 
+import { AnimatePresence, motion, type Variants } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { useState, useTransition } from 'react';
-import { useTranslations } from 'next-intl';
 
 import { ProductCardRow } from '@/features/products/components/product-card-row';
 import { ProductFilters } from '@/features/products/components/product-filters';
 import { PRODUCT_UI_MESSAGES } from '@/features/products/constants';
 import type { ProductListContainerProps } from '@/features/products/types';
 import { cn } from '@/features/shadcn/utils/cn';
+
+// Animation variants
+const containerVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.05,
+    },
+  },
+};
+
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: 10 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.3,
+      ease: [0.4, 0, 0.2, 1],
+    }
+  },
+  exit: {
+    opacity: 0,
+    y: -10,
+    transition: {
+      duration: 0.2,
+      ease: "easeIn",
+    }
+  }
+};
 
 /**
  * ProductListContainer Component
@@ -124,21 +156,36 @@ export function ProductListContainer({
             </p>
           </div>
         ) : (
-          <>
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className="flex flex-col gap-1.5"
+          >
             {/* Header row with column labels */}
 
 
             {/* Product rows */}
-            {products.map((product) => (
-              <ProductCardRow
-                key={product.id}
-                product={product}
-                isSelected={selectedProducts.has(product.id)}
-                onToggleSelect={handleToggleSelect}
-                subdomain={subdomain}
-              />
-            ))}
-          </>
+            <AnimatePresence mode="popLayout" initial={false}>
+              {products.map((product) => (
+                <motion.div
+                  key={product.id}
+                  variants={itemVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  layout
+                >
+                  <ProductCardRow
+                    product={product}
+                    isSelected={selectedProducts.has(product.id)}
+                    onToggleSelect={handleToggleSelect}
+                    subdomain={subdomain}
+                  />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
         )}
       </div>
 
