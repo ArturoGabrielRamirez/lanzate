@@ -8,7 +8,7 @@
 
 3. [x] Subscription Billing & Payment History — Implement MercadoPago webhook integration to automatically track subscription payment transactions. Build payment history dashboard where users can view all subscription charges with status (successful, failed, pending, refunded), download invoices/receipts in PDF format, and track account plan changes (upgrades/downgrades between FREE, PRO, ENTERPRISE). Include webhook endpoint to receive MercadoPago IPN notifications and synchronize payment status. Generate simple invoices with basic billing information, designed with extensible data structure to support future integration with fiscal electronic invoicing systems (AFIP for Argentina, potentially other Latin American countries). `M`
 
-4. [ ] Product Catalog Foundation — Build product creation with variants, pricing, inventory tracking, and image uploads. Include basic product listing and search functionality. `L`
+4. [x] Product Catalog Foundation — Build product creation with variants, pricing, inventory tracking, and image uploads. Include basic product listing and search functionality. `L`
 
 5. [ ] Shopping Cart & Checkout — Implement customer-facing cart functionality, checkout flow with shipping/billing forms, and order creation. Integrate MercadoPago for payment processing. `L`
 
