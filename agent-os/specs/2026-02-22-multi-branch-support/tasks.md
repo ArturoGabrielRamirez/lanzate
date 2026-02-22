@@ -32,9 +32,9 @@ Total Tasks: 32
   - [x] 2.2 Create `features/stores/data/create-branch.data.ts`
   - [x] 2.3 Create `features/stores/data/get-store-branches.data.ts`
   - [x] 2.4 Create `features/stores/data/update-branch.data.ts`
-  - [ ] 2.5 Implement `features/stores/services/create-branch.service.ts`
+  - [x] 2.5 Implement `features/stores/services/create-branch.service.ts`
     - Logic: Set `isMain` based on input; verify only one main exists.
-  - [ ] 2.6 Refactor `features/stores/services/create-store.service.ts`
+  - [x] 2.6 Refactor `features/stores/services/create-store.service.ts`
     - Call `createBranchData` with `isMain: true` using initial store data.
   - [ ] 2.7 Create `features/stores/actions/create-branch.action.ts`
   - [ ] 2.8 Update `features/stores/actions/create-store.action.ts` for multi-step data.
