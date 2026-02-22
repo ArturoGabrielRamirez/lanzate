@@ -125,3 +125,55 @@ export const createBranchSchema = (t: TranslationFunction) =>
   });
 
 export type CreateBranchInput = yup.InferType<ReturnType<typeof createBranchSchema>>;
+
+/**
+ * Multi-step Store Creation Schema Factory
+ *
+ * Combines store basic info with initial branch details for the multi-step form.
+ *
+ * @param t - Translation function
+ * @returns Combined validation schema
+ */
+export const createStoreMultiStepSchema = (t: TranslationFunction) =>
+  yup.object({
+    // Store Info
+    name: yup
+      .string()
+      .required(t('validation.store.name.required'))
+      .min(1, t('validation.store.name.min'))
+      .max(100, t('validation.store.name.max'))
+      .trim(),
+    description: yup
+      .string()
+      .max(500, t('validation.store.description.max'))
+      .trim()
+      .default(undefined),
+    subdomain: yup
+      .string()
+      .required(t('validation.store.subdomain.required'))
+      .lowercase()
+      .matches(/^[a-z0-9-]+$/, t('validation.store.subdomain.format'))
+      .min(3, t('validation.store.subdomain.min'))
+      .max(63, t('validation.store.subdomain.max'))
+      .trim(),
+
+    // Initial Branch Info
+    phone: yup
+      .string()
+      .max(20, t('validation.branch.phone.max'))
+      .nullable()
+      .default(null),
+    email: yup
+      .string()
+      .email(t('validation.branch.email.format'))
+      .nullable()
+      .default(null),
+    address: yup
+      .string()
+      .max(200, t('validation.branch.address.max'))
+      .nullable()
+      .default(null),
+    openingHours: yup.mixed().optional(),
+  });
+
+export type CreateStoreMultiStepInput = yup.InferType<ReturnType<typeof createStoreMultiStepSchema>>;

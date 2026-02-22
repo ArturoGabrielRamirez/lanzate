@@ -22,7 +22,8 @@
 import { AccountType } from '@prisma/client';
 
 import { createStoreData, countUserStoresData, createBranchData } from '@/features/stores/data';
-import type { CreateStoreInput } from '@/features/stores/schemas/schemaFactory';
+import type { CreateStoreMultiStepInput } from '@/features/stores/schemas/schemaFactory';
+import type { OpeningHours } from '@/features/stores/types/branch';
 import { hasReachedStoreLimit } from '@/features/subscriptions/config';
 import { getUserSubscriptionData } from '@/features/subscriptions/data';
 import { prisma } from '@/lib/prisma';
@@ -30,7 +31,7 @@ import { prisma } from '@/lib/prisma';
 import type { Store } from '@prisma/client';
 
 export async function createStoreService(
-  input: CreateStoreInput,
+  input: CreateStoreMultiStepInput,
   userId: string
 ): Promise<Store> {
   // Get user's subscription to determine account type
@@ -51,21 +52,26 @@ export async function createStoreService(
     throw new Error(errorKey);
   }
 
-  // Transform subdomain to lowercase
-  const transformedInput = {
-    ...input,
-    subdomain: input.subdomain.toLowerCase(),
+  // Transform subdomain to lowercase and split input
+  const { name, description, subdomain, ...branchDetails } = input;
+
+  const transformedStoreInput = {
+    name,
+    description,
+    subdomain: subdomain.toLowerCase(),
   };
 
   // Create the store and its main branch in a transaction
   const store = await prisma.$transaction(async (tx) => {
     // 1. Create the store
-    const newStore = await createStoreData(transformedInput, userId, tx);
+    const newStore = await createStoreData(transformedStoreInput, userId, tx);
 
     // 2. Create the initial main branch
     // Logic from Task 2.6: Call createBranchData with isMain: true using initial store data
     await createBranchData(
       {
+        ...branchDetails,
+        openingHours: branchDetails.openingHours as OpeningHours | undefined,
         name: newStore.name,
         storeId: newStore.id,
         isMain: true,

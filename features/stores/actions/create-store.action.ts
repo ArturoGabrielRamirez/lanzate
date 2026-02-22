@@ -7,7 +7,7 @@ import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES } from '@/features/stores/constants';
-import { createStoreSchema } from '@/features/stores/schemas/schemaFactory';
+import { createStoreMultiStepSchema } from '@/features/stores/schemas/schemaFactory';
 import { createStoreService } from '@/features/stores/services';
 import { redirect } from '@/i18n/navigation';
 
@@ -16,35 +16,21 @@ import type { Store } from '@prisma/client';
 /**
  * Create Store Server Action
  *
- * Handles store creation with account-type-based limits.
- * Creates a store for the authenticated user, enforcing limits based on their subscription.
+ * Handles store creation with account-type-based limits and multi-step data.
+ * Creates a store and its initial main branch for the authenticated user.
  *
  * Flow:
  * 1. Get current authenticated user from Supabase
  * 2. Fetch database user record by Supabase ID
- * 3. Extract and validate form data with createStoreSchema
- * 4. Call createStoreService (enforces account limits: FREE=2, PRO=5, ENTERPRISE=unlimited)
+ * 3. Validate input data with createStoreMultiStepSchema
+ * 4. Call createStoreService (enforces account limits and creates initial branch)
  * 5. Revalidate dashboard and stores paths
  * 6. Redirect to the new store page
  *
- * @param formData - Form data containing store creation fields (name, description, subdomain)
+ * @param data - JSON data containing store and initial branch fields
  * @returns ServerResponse with created store or error
- *
- * @example
- * ```tsx
- * const formData = new FormData();
- * formData.append('name', 'My Store');
- * formData.append('subdomain', 'my-store');
- * formData.append('description', 'A great store');
- *
- * const result = await createStoreAction(formData);
- *
- * if (!result.hasError) {
- *   // Store created successfully — redirect is handled by the action
- * }
- * ```
  */
-export async function createStoreAction(formData: FormData) {
+export async function createStoreAction(data: Record<string, unknown>) {
   let storeSubdomain: string | undefined;
   let locale: string | undefined;
 
@@ -53,19 +39,12 @@ export async function createStoreAction(formData: FormData) {
 
     const { dbUser } = await requireAuth(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
-    const name = formData.get('name') as string;
-    const subdomain = formData.get('subdomain') as string;
-    const description = formData.get('description') as string | undefined;
-
-    // Validation messages for createStoreSchema — the schema requires a t() function
-    // to build messages. We pass i18n keys directly since validation errors propagate
-    // through actionWrapper.
+    // Validation messages for createStoreMultiStepSchema
     const t = (key: string) => key;
 
-    const validatedData = await createStoreSchema(t).validate({
-      name,
-      subdomain,
-      description: description || undefined,
+    const validatedData = await createStoreMultiStepSchema(t).validate(data, {
+      abortEarly: false,
+      stripUnknown: true,
     });
 
     const store = await createStoreService(validatedData, dbUser.id);

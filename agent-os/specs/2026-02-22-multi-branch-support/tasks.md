@@ -36,8 +36,8 @@ Total Tasks: 32
     - Logic: Set `isMain` based on input; verify only one main exists.
   - [x] 2.6 Refactor `features/stores/services/create-store.service.ts`
     - Call `createBranchData` with `isMain: true` using initial store data.
-  - [ ] 2.7 Create `features/stores/actions/create-branch.action.ts`
-  - [ ] 2.8 Update `features/stores/actions/create-store.action.ts` for multi-step data.
+  - [x] 2.7 Create `features/stores/actions/create-branch.action.ts`
+  - [x] 2.8 Update `features/stores/actions/create-store.action.ts` for multi-step data.
 
 **Acceptance Criteria:**
 - Backend supports atomic creation of stores with main branches.
