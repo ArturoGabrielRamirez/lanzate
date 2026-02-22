@@ -17,10 +17,14 @@
 import type { CreateBranchDataInput, Branch } from '@/features/stores/types/branch';
 import { prisma } from '@/lib/prisma';
 
+import type { Prisma } from '@prisma/client';
+
 export async function createBranchData(
-    input: CreateBranchDataInput
+    input: CreateBranchDataInput,
+    tx?: Prisma.TransactionClient
 ): Promise<Branch> {
-    const branch = await prisma.branch.create({
+    const client = tx || prisma;
+    const branch = await client.branch.create({
         data: input,
     });
 

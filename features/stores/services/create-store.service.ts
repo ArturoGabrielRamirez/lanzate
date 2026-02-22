@@ -21,10 +21,11 @@
  */
 import { AccountType } from '@prisma/client';
 
-import { createStoreData, countUserStoresData } from '@/features/stores/data';
+import { createStoreData, countUserStoresData, createBranchData } from '@/features/stores/data';
 import type { CreateStoreInput } from '@/features/stores/schemas/schemaFactory';
 import { hasReachedStoreLimit } from '@/features/subscriptions/config';
 import { getUserSubscriptionData } from '@/features/subscriptions/data';
+import { prisma } from '@/lib/prisma';
 
 import type { Store } from '@prisma/client';
 
@@ -56,8 +57,24 @@ export async function createStoreService(
     subdomain: input.subdomain.toLowerCase(),
   };
 
-  // Create the store
-  const store = await createStoreData(transformedInput, userId);
+  // Create the store and its main branch in a transaction
+  const store = await prisma.$transaction(async (tx) => {
+    // 1. Create the store
+    const newStore = await createStoreData(transformedInput, userId, tx);
+
+    // 2. Create the initial main branch
+    // Logic from Task 2.6: Call createBranchData with isMain: true using initial store data
+    await createBranchData(
+      {
+        name: newStore.name,
+        storeId: newStore.id,
+        isMain: true,
+      },
+      tx
+    );
+
+    return newStore;
+  });
 
   return store;
 }

@@ -1,0 +1,15 @@
+bun test v1.2.2 (c1708ea6)
+
+__tests__\features\stores\services\branch-store.service.test.ts:
+(pass) createStoreService with Multi-Branch Support > should create a store and an initial main branch atomically [422.00ms]
+(pass) createBranchService > should create a secondary branch correctly [156.00ms]
+107 |             createBranchService({
+108 |                 name: 'Another Main',
+109 |                 storeId: store.id,
+110 |                 isMain: true,
+111 |             })
+112 |         ).rejects.toThrow('errors.branch.mainAlreadyExists');
+                        ^
+error: Test "should prevent creating a second main branch for the same store" timed out after 5016ms
+      at <anonymous> (E:\personal-dev\lanzate\__tests__\features\stores\services\branch-store.service.test.ts:112:19)
+(fail) createBranchService > should prevent creating a second main branch for the same store [5016.00ms]

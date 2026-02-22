@@ -18,13 +18,15 @@
 import type { CreateStoreInput } from '@/features/stores/schemas/schemaFactory';
 import { prisma } from '@/lib/prisma';
 
-import type { Store } from '@prisma/client';
+import type { Prisma, Store } from '@prisma/client';
 
 export async function createStoreData(
   input: CreateStoreInput,
-  userId: string
+  userId: string,
+  tx?: Prisma.TransactionClient
 ): Promise<Store> {
-  const store = await prisma.store.create({
+  const client = tx || prisma;
+  const store = await client.store.create({
     data: {
       ...input,
       ownerId: userId,
