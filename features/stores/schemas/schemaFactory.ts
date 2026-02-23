@@ -126,14 +126,6 @@ export const createBranchSchema = (t: TranslationFunction) =>
 
 export type CreateBranchInput = yup.InferType<ReturnType<typeof createBranchSchema>>;
 
-/**
- * Multi-step Store Creation Schema Factory
- *
- * Combines store basic info with initial branch details for the multi-step form.
- *
- * @param t - Translation function
- * @returns Combined validation schema
- */
 export const createStoreMultiStepSchema = (t: TranslationFunction) =>
   yup.object({
     // Store Info
@@ -177,3 +169,24 @@ export const createStoreMultiStepSchema = (t: TranslationFunction) =>
   });
 
 export type CreateStoreMultiStepInput = yup.InferType<ReturnType<typeof createStoreMultiStepSchema>>;
+
+/**
+ * Store Contact Schema Factory
+ * 
+ * Validates only the contact fields for store creation.
+ */
+export const createStoreContactSchema = (t: TranslationFunction) =>
+  yup.object({
+    phone: yup
+      .string()
+      .max(20, t('validation.branch.phone.max'))
+      .nullable()
+      .default(null),
+    email: yup
+      .string()
+      .email(t('validation.branch.email.format'))
+      .nullable()
+      .default(null),
+  });
+
+export type CreateStoreContactInput = yup.InferType<ReturnType<typeof createStoreContactSchema>>;
