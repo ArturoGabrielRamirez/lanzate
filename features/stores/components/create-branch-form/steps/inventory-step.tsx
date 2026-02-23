@@ -1,9 +1,9 @@
 "use client";
 
 import { Package } from "lucide-react";
-import { useEffect } from "react";
-import { useForm, FormProvider, useWatch } from "react-hook-form";
+import { useForm, FormProvider } from "react-hook-form";
 
+import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
 import type { CreateBranchInventory } from "@/features/stores/types/create-branch-form.types";
 
@@ -11,7 +11,7 @@ import type { CreateBranchInventory } from "@/features/stores/types/create-branc
  * InventoryStep - Step 4 of branch creation
  */
 export function InventoryStep() {
-    const { values, setInventory, setStepValid } = useCreateBranchContext();
+    const { values, setValues, setStepValid } = useCreateBranchContext();
     const { inventory } = values;
 
     const methods = useForm<CreateBranchInventory>({
@@ -19,19 +19,15 @@ export function InventoryStep() {
     });
 
     const { control } = methods;
-    const formValues = useWatch({ control });
 
-    // Sync form values with context
-    useEffect(() => {
-        if (formValues) {
-            setInventory(formValues as CreateBranchInventory);
-        }
-    }, [formValues, setInventory]);
-
-    // Update step validation status - Always valid for now as it's a placeholder
-    useEffect(() => {
-        setStepValid(4, true);
-    }, [setStepValid]);
+    // Sync form values and validation to context - Always valid (placeholder step)
+    useFormStepSync(
+        control,
+        true, // Always valid for now as it's a placeholder
+        4,
+        (data) => setValues({ inventory: data }),
+        setStepValid
+    );
 
     return (
         <FormProvider {...methods}>

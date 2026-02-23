@@ -20,7 +20,7 @@ import type {
  * Deep merge helper for nested objects
  * Preserves arrays and handles null values correctly
  */
-function deepMerge<T extends Record<string, unknown>>(
+function deepMerge<T extends object>(
   target: T,
   source: Partial<T>
 ): T {
@@ -87,7 +87,7 @@ function deepMerge<T extends Record<string, unknown>>(
  * }
  */
 export function createMultiStepFormProvider<
-  TValues extends Record<string, unknown>
+  TValues extends object
 >(
   config: CreateMultiStepFormProviderConfig<TValues>
 ): MultiStepFormProviderResult<TValues> {
@@ -220,7 +220,6 @@ export function createMultiStepFormProvider<
         goToPrevStep,
         canGoToNextStep,
         canGoToPrevStep,
-        totalSteps,
         reset,
         isOpen,
         openDialog,

@@ -1,10 +1,10 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useEffect } from "react";
-import { useForm, FormProvider, useWatch } from "react-hook-form";
+import { useForm, FormProvider } from "react-hook-form";
 
 import { InputField } from "@/features/global/components/form";
+import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { Switch } from "@/features/shadcn/components/ui/switch";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
 import { branchBasicInfoSchema } from "@/features/stores/schemas/branch.schema";
@@ -14,7 +14,7 @@ import type { CreateBranchBasicInfo } from "@/features/stores/types/create-branc
  * BasicInfoStep - Step 1 of branch creation
  */
 export function BasicInfoStep() {
-    const { values, setBasicInfo, setStepValid } = useCreateBranchContext();
+    const { values, setValues, setStepValid } = useCreateBranchContext();
     const { basicInfo } = values;
 
     const methods = useForm<CreateBranchBasicInfo>({
@@ -29,19 +29,14 @@ export function BasicInfoStep() {
         control,
     } = methods;
 
-    const formValues = useWatch({ control });
-
-    // Sync form values with context
-    useEffect(() => {
-        if (formValues) {
-            setBasicInfo(formValues as CreateBranchBasicInfo);
-        }
-    }, [formValues, setBasicInfo]);
-
-    // Update step validation status
-    useEffect(() => {
-        setStepValid(1, isValid);
-    }, [isValid, setStepValid]);
+    // Sync form values and validation to context using generic hook
+    useFormStepSync(
+        control,
+        isValid,
+        1,
+        (data) => setValues({ basicInfo: data }),
+        setStepValid
+    );
 
     return (
         <FormProvider {...methods}>
@@ -66,13 +61,8 @@ export function BasicInfoStep() {
                             id="isMain"
                             checked={basicInfo.isMain}
                             onCheckedChange={(checked: boolean) => {
-                                // The provided code snippet seems to be a misplaced block from an async operation.
-                                // To maintain syntactic correctness and the original intent of a switch handler,
-                                // I'm keeping the original logic for updating the form and context.
-                                // If the intention was to integrate complex logic here, it would require
-                                // significant refactoring and context not available in the prompt.
                                 setValue("isMain", checked, { shouldValidate: true });
-                                setBasicInfo({ ...basicInfo, isMain: checked });
+                                setValues({ basicInfo: { ...basicInfo, isMain: checked } });
                             }}
                         />
                         <div className="grid gap-1.5 leading-none">

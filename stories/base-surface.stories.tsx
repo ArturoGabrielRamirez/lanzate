@@ -1,6 +1,7 @@
+import { BaseSurface } from "@/features/global/components/base-surface/base-surface"
+
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 
-import { BaseSurface } from "@/features/global/components/base-surface/base-surface"
 
 const meta = {
     title: "Core/Components/BaseSurface",
@@ -64,7 +65,7 @@ export const HoverStates: Story = {
             <p className="text-xs text-muted-foreground mb-1">Hover over each surface</p>
             {(["none", "default", "muted", "primary"] as const).map((h) => (
                 <BaseSurface key={h} variant="outline" hover={h} padding="md" rounded="lg">
-                    <p className="text-xs font-medium capitalize">hover="{h}"</p>
+                    <p className="text-xs font-medium capitalize">hover=&quot;{h}&quot;</p>
                 </BaseSurface>
             ))}
         </div>
@@ -107,7 +108,7 @@ export const Interactive: Story = {
         children: (
             <div className="text-sm">
                 <p className="font-medium">Click me</p>
-                <p className="text-xs text-muted-foreground mt-0.5">interactive + hover="default"</p>
+                <p className="text-xs text-muted-foreground mt-0.5">interactive + hover=&quot;default&quot;</p>
             </div>
         ),
     },

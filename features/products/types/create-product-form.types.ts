@@ -145,68 +145,22 @@ export interface CreateProductFormState {
 }
 
 /**
- * Step validation state
+ * Step validation state - Re-exported from factory
  *
  * Tracks which steps have been validated successfully.
  */
 export type CreateProductStepValidation = Record<number, boolean>;
 
 /**
- * Create Product Context Type
+ * Create Product Context Type - Re-exported from factory
  *
- * Interface for the CreateProductProvider context value.
- * Provides form state, update methods, and step navigation.
+ * The context type is now provided by the generic factory.
+ * Previously ~50 lines of interface definition, now just a type alias.
  */
-export interface CreateProductContextType {
-  /** Current form values */
-  values: CreateProductFormState;
-  /** Update form values (partial update) */
-  setValues: (partial: Partial<CreateProductFormState>) => void;
-  /** Update basic info step values */
-  setBasicInfo: (data: Partial<CreateProductBasicInfo>) => void;
-  /** Update media step values */
-  setMedia: (data: Partial<CreateProductMedia>) => void;
-  /** Update variants step values */
-  setVariants: (data: Partial<CreateProductVariants>) => void;
-  /** Update configurations step values */
-  setConfigurations: (data: Partial<CreateProductConfigurations>) => void;
-  /** Step validation state */
-  isStepValid: CreateProductStepValidation;
-  /** Set validation state for a specific step */
-  setStepValid: (step: number, valid: boolean) => void;
-  /** Current step number (1-indexed) */
-  step: number;
-  /** Set current step */
-  setStep: (step: number) => void;
-  /** Go to next step */
-  goToNextStep: () => void;
-  /** Go to previous step */
-  goToPrevStep: () => void;
-  /** Whether can navigate to next step */
-  canGoToNextStep: boolean;
-  /** Whether can navigate to previous step */
-  canGoToPrevStep: boolean;
-  /** Whether dialog is open */
-  isOpen: boolean;
-  /** Open the create product dialog */
-  openDialog: () => void;
-  /** Close the create product dialog */
-  closeDialog: () => void;
-  /** Reset form to initial values */
-  resetForm: () => void;
-  /** Whether form is currently submitting */
-  isSubmitting: boolean;
-  /** Set submitting state */
-  setIsSubmitting: (isSubmitting: boolean) => void;
-}
-
-/**
- * Props for CreateProductProvider component
- */
-export interface CreateProductProviderProps {
-  children: React.ReactNode;
-  initialValues?: Partial<CreateProductFormState>;
-}
+export type {
+  MultiStepFormContext as CreateProductContextType,
+  MultiStepFormProviderProps as CreateProductProviderProps,
+} from "@/features/global/types/multi-step-form";
 
 /**
  * Props for CreateProductForm component

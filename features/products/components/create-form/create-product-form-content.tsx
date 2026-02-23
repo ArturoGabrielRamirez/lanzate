@@ -11,7 +11,7 @@ import {
 } from "@/features/global/components/dialog/dialog";
 import { Stepper, Step } from "@/features/global/components/stepper";
 import { createProductAction } from "@/features/products/actions";
-import { CustomStepIndicator, STEP_CONFIGS } from "@/features/products/components/create-form/custom-step-indicator";
+import { CustomStepIndicator } from "@/features/products/components/create-form/custom-step-indicator";
 import {
   BasicInfoStep,
   MediaStep,
@@ -38,7 +38,7 @@ export function CreateProductFormContent({ storeId }: CreateProductFormContentPr
     setStep,
     isStepValid,
     closeDialog,
-    resetForm,
+    reset,
     setIsSubmitting,
     isSubmitting,
     values,
@@ -91,14 +91,14 @@ export function CreateProductFormContent({ storeId }: CreateProductFormContentPr
 
         toast.success(t(PRODUCT_SUCCESS_MESSAGES.CREATE));
         closeDialog();
-        resetForm();
+        reset();
       } catch {
         toast.error(t(PRODUCT_ERROR_MESSAGES.CREATE_FAILED));
       } finally {
         setIsSubmitting(false);
       }
     })
-  }, [values, storeId, setIsSubmitting, closeDialog, resetForm, validateAllSteps]);
+  }, [values, storeId, setIsSubmitting, closeDialog, reset, validateAllSteps]);
 
   /**
    * Handle exit flow (back on first step)
@@ -119,7 +119,6 @@ export function CreateProductFormContent({ storeId }: CreateProductFormContentPr
           onStepChange={setStep}
           onFinalStepCompleted={handleComplete}
           onExitFlow={handleExitFlow}
-          steps={STEP_CONFIGS}
           stepValidation={isStepValid}
           allowStepClick
           renderStepIndicator={(props) => <CustomStepIndicator {...props} />}

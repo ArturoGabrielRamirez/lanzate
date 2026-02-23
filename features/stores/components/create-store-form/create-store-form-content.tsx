@@ -12,7 +12,7 @@ import {
 import { Stepper, Step } from "@/features/global/components/stepper";
 import { createStoreAction } from "@/features/stores/actions/create-store.action";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
-import { CustomStepIndicator, STORE_STEP_CONFIGS } from "@/features/stores/components/create-store-form/custom-step-indicator";
+import { CustomStepIndicator } from "@/features/stores/components/create-store-form/custom-step-indicator";
 import {
     StoreBasicInfoStep,
     StoreContactStep,
@@ -30,7 +30,7 @@ export function CreateStoreFormContent() {
         setStep,
         isStepValid,
         closeDialog,
-        resetForm,
+        reset,
         setIsSubmitting,
         isSubmitting,
         values,
@@ -76,7 +76,7 @@ export function CreateStoreFormContent() {
 
                 toast.success(t(STORE_SUCCESS_MESSAGES.CREATED));
                 closeDialog();
-                resetForm();
+                reset();
             } catch (error) {
                 console.error("Error creating store:", error);
                 toast.error(t(STORE_ERROR_MESSAGES.GENERIC_ERROR));
@@ -84,7 +84,7 @@ export function CreateStoreFormContent() {
                 setIsSubmitting(false);
             }
         });
-    }, [values, setIsSubmitting, closeDialog, resetForm, validateAllSteps, t]);
+    }, [values, setIsSubmitting, closeDialog, reset, validateAllSteps, t]);
 
     /**
      * Handle exit flow (back on first step)
@@ -105,7 +105,6 @@ export function CreateStoreFormContent() {
                     onStepChange={setStep}
                     onFinalStepCompleted={handleComplete}
                     onExitFlow={handleExitFlow}
-                    steps={STORE_STEP_CONFIGS}
                     stepValidation={isStepValid}
                     allowStepClick
                     renderStepIndicator={(props) => <CustomStepIndicator {...props} />}

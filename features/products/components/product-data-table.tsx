@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 
 import { DataTable } from '@/features/global/components/table';
 import type { ColumnDef, SortConfig } from '@/features/global/types/data-table';
@@ -20,8 +20,8 @@ import type { Product, ProductDataTableProps } from '@/features/products/types/p
  */
 export function ProductDataTable({
   initialData,
-  totalItems,
-  storeId,
+  totalItems: _totalItems,
+  storeId: _storeId,
 }: ProductDataTableProps) {
   const t = useTranslations();
   const [sortConfig, setSortConfig] = useState<SortConfig>({
@@ -68,11 +68,10 @@ export function ProductDataTable({
     {
       id: 'createdAt',
       header: 'Fecha de creacion',
-      accessor: (row) => row.createdAt,
+      accessor: (row) => row.createdAt.toISOString(),
       sortable: true,
       cell: (value) => {
-        const date = value as Date;
-        return new Date(date).toLocaleDateString('es-ES', {
+        return new Date(value as string).toLocaleDateString('es-ES', {
           year: 'numeric',
           month: 'short',
           day: 'numeric',

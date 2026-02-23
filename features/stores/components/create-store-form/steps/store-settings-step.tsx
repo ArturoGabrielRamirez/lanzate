@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 
+import { useStepValidation } from "@/features/global/multi-step-form/hooks";
 import { Switch } from "@/features/shadcn/components/ui/switch";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
 import type { CreateStoreSettings } from "@/features/stores/types/create-store-form.types";
@@ -11,7 +11,7 @@ import type { CreateStoreSettings } from "@/features/stores/types/create-store-f
  * StoreSettingsStep - Step 3 of store creation
  */
 export function StoreSettingsStep() {
-    const { values, setSettings, setStepValid } = useCreateStoreContext();
+    const { values, setValues, setStepValid } = useCreateStoreContext();
     const { settings } = values;
 
     const methods = useForm<CreateStoreSettings>({
@@ -19,14 +19,10 @@ export function StoreSettingsStep() {
         mode: "onChange",
     });
 
-    const {
-        setValue,
-    } = methods;
+    const { setValue } = methods;
 
-    // Update step validation status
-    useEffect(() => {
-        setStepValid(3, true); // Always valid for now as it's just a placeholder
-    }, [setStepValid]);
+    // Update step validation status (always valid for now)
+    useStepValidation(true, 3, setStepValid);
 
     return (
         <FormProvider {...methods}>
@@ -45,7 +41,7 @@ export function StoreSettingsStep() {
                             checked={settings.isPublic}
                             onCheckedChange={(checked: boolean) => {
                                 setValue("isPublic", checked);
-                                setSettings({ isPublic: checked });
+                                setValues({ settings: { ...settings, isPublic: checked } });
                             }}
                         />
                         <div className="grid gap-1.5 leading-none">

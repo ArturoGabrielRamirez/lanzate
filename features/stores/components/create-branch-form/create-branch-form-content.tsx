@@ -12,7 +12,7 @@ import {
 import { Stepper, Step } from "@/features/global/components/stepper";
 import { createBranchAction } from "@/features/stores/actions/create-branch.action";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
-import { CustomStepIndicator, STEP_CONFIGS } from "@/features/stores/components/create-branch-form/custom-step-indicator";
+import { CustomStepIndicator } from "@/features/stores/components/create-branch-form/custom-step-indicator";
 import {
     BasicInfoStep,
     ContactStep,
@@ -32,7 +32,7 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
         setStep,
         isStepValid,
         closeDialog,
-        resetForm,
+        reset,
         setIsSubmitting,
         isSubmitting,
         values,
@@ -86,7 +86,7 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
 
                 toast.success(t(STORE_SUCCESS_MESSAGES.CREATED));
                 closeDialog();
-                resetForm();
+                reset();
             } catch (error) {
                 console.error("Error creating branch:", error);
                 toast.error(t(STORE_ERROR_MESSAGES.GENERIC_ERROR));
@@ -94,7 +94,7 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
                 setIsSubmitting(false);
             }
         });
-    }, [values, storeId, setIsSubmitting, closeDialog, resetForm, validateAllSteps, t]);
+    }, [values, storeId, setIsSubmitting, closeDialog, reset, validateAllSteps, t]);
 
     /**
      * Handle exit flow (back on first step)
@@ -115,7 +115,6 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
                     onStepChange={setStep}
                     onFinalStepCompleted={handleComplete}
                     onExitFlow={handleExitFlow}
-                    steps={STEP_CONFIGS}
                     stepValidation={isStepValid}
                     allowStepClick
                     renderStepIndicator={(props) => <CustomStepIndicator {...props} />}

@@ -3,10 +3,10 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { StoreIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
-import { useForm, FormProvider, useWatch } from "react-hook-form";
+import { useForm, FormProvider } from "react-hook-form";
 
 import { InputField } from "@/features/global/components/form";
+import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
 import { createStoreSchema } from "@/features/stores/schemas/schemaFactory";
 import type { CreateStoreBasicInfo } from "@/features/stores/types/create-store-form.types";
@@ -19,7 +19,7 @@ import type { Resolver } from "react-hook-form";
 export function StoreBasicInfoStep() {
     const t = useTranslations();
     const tForm = useTranslations("store.create.form");
-    const { values, setBasicInfo, setStepValid } = useCreateStoreContext();
+    const { values, setValues, setStepValid } = useCreateStoreContext();
     const { basicInfo } = values;
 
     // Create validation schema with translation function
@@ -36,19 +36,14 @@ export function StoreBasicInfoStep() {
         control,
     } = methods;
 
-    const formValues = useWatch({ control });
-
-    // Sync form values with context
-    useEffect(() => {
-        if (formValues) {
-            setBasicInfo(formValues as CreateStoreBasicInfo);
-        }
-    }, [formValues, setBasicInfo]);
-
-    // Update step validation status
-    useEffect(() => {
-        setStepValid(1, isValid);
-    }, [isValid, setStepValid]);
+    // Sync form values and validation to context using generic hook
+    useFormStepSync(
+        control,
+        isValid,
+        1,
+        (data) => setValues({ basicInfo: data }),
+        setStepValid
+    );
 
     return (
         <FormProvider {...methods}>

@@ -7,6 +7,7 @@ import { useForm, FormProvider } from "react-hook-form";
 import * as yup from "yup";
 
 import { InputField } from "@/features/global/components/form";
+import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
 import type { CreateProductBasicInfo } from "@/features/products/types";
 import {
@@ -74,13 +75,12 @@ export function BasicInfoStep() {
   const {
     watch,
     setValue,
+    control,
     formState: { isValid },
   } = methods;
 
-  // Watch name for auto-slug generation
-  const name = watch("name");
-
   // Auto-generate slug from name
+  const name = watch("name");
   useEffect(() => {
     if (name && !basicInfo.slug) {
       const newSlug = slugify(name);
@@ -88,23 +88,14 @@ export function BasicInfoStep() {
     }
   }, [name, basicInfo.slug, setValue]);
 
-  // Sync form values with context
-  useEffect(() => {
-    const subscription = watch((formValues) => {
-      setValues({
-        basicInfo: {
-          ...basicInfo,
-          ...formValues,
-        } as CreateProductBasicInfo,
-      });
-    });
-    return () => subscription.unsubscribe();
-  }, [watch, setValues, basicInfo]);
-
-  // Update step validation status
-  useEffect(() => {
-    setStepValid(1, isValid);
-  }, [isValid, setStepValid]);
+  // Sync form values and validation to context using generic hook
+  useFormStepSync(
+    control,
+    isValid,
+    1,
+    (data) => setValues({ basicInfo: data }),
+    setStepValid
+  );
 
   const [seoOpen, setSeoOpen] = useState(false);
 

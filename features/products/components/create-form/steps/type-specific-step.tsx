@@ -1,8 +1,8 @@
 "use client";
 
 import { Package, FileDown } from "lucide-react";
-import { useEffect } from "react";
 
+import { useStepValidation } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
 import { Input } from "@/features/shadcn/components/ui/input";
 import { Label } from "@/features/shadcn/components/ui/label";
@@ -33,9 +33,7 @@ export function TypeSpecificStep() {
   const { isDigital, physical, digital } = configurations;
 
   // Step is always valid (settings are optional)
-  useEffect(() => {
-    setStepValid(4, true);
-  }, [setStepValid]);
+  useStepValidation(true, 4, setStepValid);
 
   /**
    * Toggle between physical and digital product

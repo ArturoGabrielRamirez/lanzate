@@ -1,9 +1,9 @@
 "use client";
 
 import { ImagePlus, X, ArrowUp, ArrowDown, Star } from "lucide-react";
-import { useEffect } from "react";
 
 import { Button } from "@/features/global/components/button/button";
+import { useStepValidation } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
 import type { CreateProductMediaItem } from "@/features/products/types";
 
@@ -22,9 +22,7 @@ export function MediaStep() {
   const { images } = media;
 
   // Media step is optional, so always valid
-  useEffect(() => {
-    setStepValid(2, true);
-  }, [setStepValid]);
+  useStepValidation(true, 2, setStepValid);
 
   /**
    * Handle image upload from file input

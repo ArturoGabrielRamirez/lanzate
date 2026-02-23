@@ -2,10 +2,10 @@
 
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
-import { useForm, FormProvider, useWatch } from "react-hook-form";
+import { useForm, FormProvider } from "react-hook-form";
 
 import { InputField } from "@/features/global/components/form";
+import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
 import { createStoreContactSchema } from "@/features/stores/schemas/schemaFactory";
 import type { CreateStoreContact } from "@/features/stores/types/create-store-form.types";
@@ -17,7 +17,7 @@ import type { Resolver } from "react-hook-form";
  */
 export function StoreContactStep() {
     const t = useTranslations();
-    const { values, setContact, setStepValid } = useCreateStoreContext();
+    const { values, setValues, setStepValid } = useCreateStoreContext();
     const { contact } = values;
 
     // Use specific store contact schema
@@ -34,19 +34,14 @@ export function StoreContactStep() {
         control,
     } = methods;
 
-    const formValues = useWatch({ control });
-
-    // Sync form values with context
-    useEffect(() => {
-        if (formValues) {
-            setContact(formValues as CreateStoreContact);
-        }
-    }, [formValues, setContact]);
-
-    // Update step validation status
-    useEffect(() => {
-        setStepValid(2, isValid);
-    }, [isValid, setStepValid]);
+    // Sync form values and validation to context using generic hook
+    useFormStepSync(
+        control,
+        isValid,
+        2,
+        (data) => setValues({ contact: data }),
+        setStepValid
+    );
 
     return (
         <FormProvider {...methods}>

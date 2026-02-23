@@ -1,10 +1,10 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { useEffect } from "react";
-import { useForm, FormProvider, useWatch } from "react-hook-form";
+import { useForm, FormProvider } from "react-hook-form";
 
 import { InputField } from "@/features/global/components/form";
+import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
 import { branchAddressSchema } from "@/features/stores/schemas/branch.schema";
 import type { CreateBranchAddress } from "@/features/stores/types/create-branch-form.types";
@@ -13,7 +13,7 @@ import type { CreateBranchAddress } from "@/features/stores/types/create-branch-
  * AddressStep - Step 3 of branch creation
  */
 export function AddressStep() {
-    const { values, setAddress, setStepValid } = useCreateBranchContext();
+    const { values, setValues, setStepValid } = useCreateBranchContext();
     const { address } = values;
 
     const methods = useForm<CreateBranchAddress>({
@@ -27,19 +27,14 @@ export function AddressStep() {
         control,
     } = methods;
 
-    const formValues = useWatch({ control });
-
-    // Sync form values with context
-    useEffect(() => {
-        if (formValues) {
-            setAddress(formValues as CreateBranchAddress);
-        }
-    }, [formValues, setAddress]);
-
-    // Update step validation status
-    useEffect(() => {
-        setStepValid(3, isValid);
-    }, [isValid, setStepValid]);
+    // Sync form values and validation to context using generic hook
+    useFormStepSync(
+        control,
+        isValid,
+        3,
+        (data) => setValues({ address: data }),
+        setStepValid
+    );
 
     return (
         <FormProvider {...methods}>

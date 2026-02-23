@@ -47,65 +47,24 @@ export interface CreateBranchFormState {
 }
 
 /**
- * Step validation state
+ * Step validation state - Re-exported from factory
  */
 export type CreateBranchStepValidation = Record<number, boolean>;
 
 /**
- * Create Branch Context Type
+ * Create Branch Context Type - Re-exported from factory
+ *
+ * The context type is now provided by the generic factory.
+ * Previously ~50 lines of interface definition, now just a type alias.
+ *
+ * Special properties:
+ * - openingHours: Part of CreateBranchFormState, handled automatically by factory
+ * - All step-specific setters replaced with generic setValues() method
  */
-export interface CreateBranchContextType {
-    /** Current form values */
-    values: CreateBranchFormState;
-    /** Update form values (partial update) */
-    setValues: (partial: Partial<CreateBranchFormState>) => void;
-    /** Update basic info step values */
-    setBasicInfo: (data: Partial<CreateBranchBasicInfo>) => void;
-    /** Update contact step values */
-    setContact: (data: Partial<CreateBranchContact>) => void;
-    /** Update address step values */
-    setAddress: (data: Partial<CreateBranchAddress>) => void;
-    /** Update inventory step values */
-    setInventory: (data: Partial<CreateBranchInventory>) => void;
-    /** Update opening hours */
-    setOpeningHours: (data: OpeningHours) => void;
-    /** Step validation state */
-    isStepValid: CreateBranchStepValidation;
-    /** Set validation state for a specific step */
-    setStepValid: (step: number, valid: boolean) => void;
-    /** Current step number (1-indexed) */
-    step: number;
-    /** Set current step */
-    setStep: (step: number) => void;
-    /** Go to next step */
-    goToNextStep: () => void;
-    /** Go to prev step */
-    goToPrevStep: () => void;
-    /** Whether can navigate to next step */
-    canGoToNextStep: boolean;
-    /** Whether can navigate to prev step */
-    canGoToPrevStep: boolean;
-    /** Whether dialog is open */
-    isOpen: boolean;
-    /** Open the dialog */
-    openDialog: () => void;
-    /** Close the dialog */
-    closeDialog: () => void;
-    /** Reset form to initial values */
-    resetForm: () => void;
-    /** Whether form is currently submitting */
-    isSubmitting: boolean;
-    /** Set submitting state */
-    setIsSubmitting: (isSubmitting: boolean) => void;
-}
-
-/**
- * Props for CreateBranchProvider component
- */
-export interface CreateBranchProviderProps {
-    children: React.ReactNode;
-    initialValues?: Partial<CreateBranchFormState>;
-}
+export type {
+    MultiStepFormContext as CreateBranchContextType,
+    MultiStepFormProviderProps as CreateBranchProviderProps,
+} from "@/features/global/types/multi-step-form";
 
 /**
  * Props for CreateBranchForm component

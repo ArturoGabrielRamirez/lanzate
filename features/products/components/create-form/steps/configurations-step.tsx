@@ -1,8 +1,8 @@
 "use client";
 
 import { Package, Sparkles, Tag, Star, Megaphone } from "lucide-react";
-import { useEffect } from "react";
 
+import { useStepValidation } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
 import { Label } from "@/features/shadcn/components/ui/label";
 import { Switch } from "@/features/shadcn/components/ui/switch";
@@ -29,9 +29,7 @@ export function ConfigurationsStep() {
   } = configurations;
 
   // Step is always valid (all settings have defaults)
-  useEffect(() => {
-    setStepValid(5, true);
-  }, [setStepValid]);
+  useStepValidation(true, 5, setStepValid);
 
   /**
    * Update a configuration flag
