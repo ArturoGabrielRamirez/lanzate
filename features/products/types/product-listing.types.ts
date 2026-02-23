@@ -85,3 +85,16 @@ export type ProductWithBasicRelations = Product & {
     promotionalPrice?: number;
   }[];
 };
+
+/**
+ * Props for ProductPagination component
+ */
+export interface ProductPaginationProps {
+  currentPage: number;
+  pageSize: number;
+  totalItems: number;
+  isLoading?: boolean;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (pageSize: string) => void;
+  isPending?: boolean;
+}

@@ -1,7 +1,7 @@
 "use client"
 
 import { AnimatePresence, motion, type Variants } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Trash2, Archive, CheckCircle } from 'lucide-react';
+import { Trash2, Archive, CheckCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { useState, useTransition } from 'react';
@@ -11,15 +11,9 @@ import { Button } from '@/features/global/components/button/button';
 import { bulkUpdateProductsAction } from '@/features/products/actions';
 import { ProductCardRow } from '@/features/products/components/product-card-row';
 import { ProductFilters } from '@/features/products/components/product-filters';
+import { ProductPagination } from '@/features/products/components/product-pagination';
 import { PRODUCT_UI_MESSAGES } from '@/features/products/constants';
 import type { BulkProductOperation, ProductListContainerProps } from '@/features/products/types';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/features/shadcn/components/ui/select';
 import { cn } from '@/features/shadcn/utils/cn';
 
 // Animation variants
@@ -158,8 +152,6 @@ export function ProductListContainer({
   };
 
   const totalPages = Math.ceil(_total / searchParams.pageSize);
-  const hasNextPage = searchParams.page < totalPages;
-  const hasPrevPage = searchParams.page > 1;
 
   const handlePageChange = (newPage: number) => {
     if (newPage < 1 || newPage > totalPages) return;
@@ -335,86 +327,14 @@ export function ProductListContainer({
       )}
 
       {/* Pagination Controls */}
-      <div className="mt-4 flex flex-col items-center justify-between gap-4 border-t pt-4 sm:flex-row">
-        <div className="flex items-center gap-4">
-          <div className="text-sm text-muted-foreground whitespace-nowrap">
-            Mostrando <span className="font-medium">{(searchParams.page - 1) * searchParams.pageSize + 1}</span> a{' '}
-            <span className="font-medium">{Math.min(searchParams.page * searchParams.pageSize, _total)}</span> de{' '}
-            <span className="font-medium">{_total}</span> productos
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground whitespace-nowrap hidden md:inline">Filas por página:</span>
-            <Select
-              value={searchParams.pageSize.toString()}
-              onValueChange={handlePageSizeChange}
-              disabled={isPending}
-            >
-              <SelectTrigger className="h-8 w-[70px]">
-                <SelectValue placeholder={searchParams.pageSize.toString()} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="5">5</SelectItem>
-                <SelectItem value="10">10</SelectItem>
-                <SelectItem value="20">20</SelectItem>
-                <SelectItem value="50">50</SelectItem>
-                <SelectItem value="100">100</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => handlePageChange(searchParams.page - 1)}
-            disabled={!hasPrevPage || isPending}
-            className="gap-1"
-          >
-            <ChevronLeft className="h-4 w-4" />
-            Anterior
-          </Button>
-
-          <div className="flex items-center gap-1">
-            {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-              // Logic to show a window of pages around current page
-              let pageNum = searchParams.page;
-              if (totalPages <= 5) {
-                pageNum = i + 1;
-              } else {
-                if (searchParams.page <= 3) pageNum = i + 1;
-                else if (searchParams.page >= totalPages - 2) pageNum = totalPages - 4 + i;
-                else pageNum = searchParams.page - 2 + i;
-              }
-
-              return (
-                <Button
-                  key={pageNum}
-                  variant={searchParams.page === pageNum ? 'default' : 'outline'}
-                  size="icon-sm"
-                  onClick={() => handlePageChange(pageNum)}
-                  disabled={isPending}
-                  className="h-8 w-8"
-                >
-                  {pageNum}
-                </Button>
-              );
-            })}
-          </div>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => handlePageChange(searchParams.page + 1)}
-            disabled={!hasNextPage || isPending}
-            className="gap-1"
-          >
-            Siguiente
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
+      <ProductPagination
+        currentPage={searchParams.page}
+        pageSize={searchParams.pageSize}
+        totalItems={_total}
+        onPageChange={handlePageChange}
+        onPageSizeChange={handlePageSizeChange}
+        isPending={isPending}
+      />
     </div>
   );
 }
