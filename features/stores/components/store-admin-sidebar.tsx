@@ -20,6 +20,8 @@ import { GooeySidebar } from '@/features/global/components/gooey-sidebar/gooey-s
 import { CreateProductFormDialog } from '@/features/products/components/create-form/create-product-form-dialog'
 import { CreateProductProvider } from '@/features/products/components/create-form/create-product-provider'
 import { useCreateProductContext } from '@/features/products/hooks'
+import { CreateBranchFormDialog } from '@/features/stores/components/create-branch-form/create-branch-form-dialog'
+import { CreateBranchProvider, useCreateBranchContext } from '@/features/stores/components/create-branch-form/create-branch-provider'
 import { SidebarSection } from '@/features/stores/components/sidebar-section'
 import {
   getFixedNavButtons,
@@ -35,15 +37,23 @@ interface StoreAdminSidebarProps {
 export function StoreAdminSidebar({ subdomain, storeId }: StoreAdminSidebarProps) {
   return (
     <CreateProductProvider>
-      <StoreAdminSidebarContent subdomain={subdomain} storeId={storeId} />
-      {storeId && <CreateProductFormDialog storeId={storeId} />}
+      <CreateBranchProvider>
+        <StoreAdminSidebarContent subdomain={subdomain} storeId={storeId} />
+        {storeId && (
+          <>
+            <CreateProductFormDialog storeId={storeId} />
+            <CreateBranchFormDialog storeId={storeId} />
+          </>
+        )}
+      </CreateBranchProvider>
     </CreateProductProvider>
   )
 }
 
 function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
   const pathname = usePathname()
-  const { openDialog } = useCreateProductContext()
+  const { openDialog: openProductDialog } = useCreateProductContext()
+  const { openDialog: openBranchDialog } = useCreateBranchContext()
 
   const storeBase = pathname.split(`/stores/${subdomain}`)[0] + `/stores/${subdomain}`
   const storesListHref = pathname.split(`/stores/${subdomain}`)[0] + '/stores'
@@ -53,7 +63,10 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
   const subsegment = segments[1] ?? ''
 
   const subNav = getSubNavButtons(storeBase, segment, subsegment)
-  const quickActions = getQuickActionButtons(storeBase, segment, { onCreateProduct: openDialog })
+  const quickActions = getQuickActionButtons(storeBase, segment, {
+    onCreateProduct: openProductDialog,
+    onCreateBranch: openBranchDialog,
+  })
 
   const navContent = (
     <div className="p-3 flex flex-col gap-4">

@@ -48,17 +48,17 @@ Total Tasks: 32
 #### Task Group 3: Multi-step Branch Form
 **Dependencies:** Task Group 2
 
-- [ ] 3.0 Complete Branch Creation UI
-  - [ ] 3.1 Create `features/stores/types/branch.ts` (Form types and API inputs)
-  - [ ] 3.2 Create `features/stores/schemas/branch.schema.ts` (Yup validation)
-  - [ ] 3.3 Create `features/stores/components/create-branch-form/create-branch-provider.tsx`
-  - [ ] 3.4 Create `features/stores/components/create-branch-form/create-branch-dialog.tsx`
-  - [ ] 3.5 Create step components in `features/stores/components/create-branch-form/steps/`:
+- [x] 3.0 Complete Branch Creation UI
+  - [x] 3.1 Create `features/stores/types/branch.ts` (Form types and API inputs)
+  - [x] 3.2 Create `features/stores/schemas/branch.schema.ts` (Yup validation)
+  - [x] 3.3 Create `features/stores/components/create-branch-form/create-branch-provider.tsx`
+  - [x] 3.4 Create `features/stores/components/create-branch-form/create-branch-dialog.tsx`
+  - [x] 3.5 Create step components in `features/stores/components/create-branch-form/steps/`:
     - `basic-info-step.tsx`
     - `contact-step.tsx`
     - `address-step.tsx` (with map marker placeholder)
     - `inventory-step.tsx` (initial stock assignment)
-  - [ ] 3.6 Create entry point: `features/stores/components/create-branch-form/create-branch-form.tsx`
+  - [x] 3.6 Create entry point: `features/stores/components/create-branch-form/create-branch-form.tsx`
 
 **Acceptance Criteria:**
 - Dynamic multi-step form for branches with real-time validation.

@@ -130,6 +130,7 @@ export function getQuickActionButtons(
   segment: string,
   callbacks?: {
     onCreateProduct?: () => void
+    onCreateBranch?: () => void
   },
 ): NavBtn[] {
   const createProductBtn: NavBtn = {
@@ -168,7 +169,8 @@ export function getQuickActionButtons(
         {
           icon: <Building2 className="size-4.5" />,
           label: 'Agregar Sucursal',
-          href: `${storeBase}/operations/branches/new`,
+          href: callbacks?.onCreateBranch ? undefined : `${storeBase}/operations/branches/new`,
+          onClick: callbacks?.onCreateBranch,
         },
         {
           icon: <UserPlus className="size-4.5" />,
