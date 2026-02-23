@@ -68,15 +68,15 @@ Total Tasks: 32
 #### Task Group 4: Multi-step Store Refactor
 **Dependencies:** Task Group 2
 
-- [ ] 4.0 Refactor Store Creation UI
-  - [ ] 4.1 Update `features/stores/schemas/store-create.schema.ts` for steps
-  - [ ] 4.2 Create `features/stores/components/create-store-form/create-store-provider.tsx`
-  - [ ] 4.3 Create `features/stores/components/create-store-form/create-store-dialog.tsx`
-  - [ ] 4.4 Create step components in `features/stores/components/create-store-form/steps/`:
+- [x] 4.0 Refactor Store Creation UI
+  - [x] 4.1 Update `features/stores/schemas/store-create.schema.ts` for steps
+  - [x] 4.2 Create `features/stores/components/create-store-form/create-store-provider.tsx`
+  - [x] 4.3 Create `features/stores/components/create-store-form/create-store-dialog.tsx`
+  - [x] 4.4 Create step components in `features/stores/components/create-store-form/steps/`:
     - `store-basic-info.tsx`
     - `store-contact-info.tsx`
     - `store-initial-settings.tsx`
-  - [ ] 4.5 Refactor `features/stores/components/create-store-form.tsx` to entry component
+  - [x] 4.5 Refactor `features/stores/components/create-store-form.tsx` to entry component
 
 **Acceptance Criteria:**
 - Store creation matches the modern `Stepper` UX.

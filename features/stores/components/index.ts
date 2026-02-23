@@ -29,3 +29,6 @@ export { StoreTabs } from "@/features/stores/components/store-tabs";
 
 // Branch components
 export { CreateBranchForm } from "@/features/stores/components/create-branch-form";
+
+// Empty state
+export { StoreComingSoon } from "@/features/stores/components/store-coming-soon";
