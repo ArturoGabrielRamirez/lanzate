@@ -22,7 +22,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         noTooltip,
         canGlow,
         children,
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+         
         asChild: _asChild,
         ...props
     }, ref) => {

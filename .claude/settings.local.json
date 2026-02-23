@@ -4,7 +4,10 @@
       "Bash(ls:*)",
       "Bash(npx tsc:*)",
       "Bash(npx -p typescript tsc:*)",
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "Bash(grep:*)",
+      "Bash(npm run build:*)",
+      "Bash(npm run lint:*)"
     ],
     "deny": [],
     "ask": []
