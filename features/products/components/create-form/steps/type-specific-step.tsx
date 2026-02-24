@@ -3,6 +3,7 @@
 import { Package, FileDown } from "lucide-react";
 
 import { useStepValidation } from "@/features/global/multi-step-form/hooks";
+import { Item } from "@/features/global/components/item/item";
 import { useCreateProductContext } from "@/features/products/hooks";
 import { Input } from "@/features/shadcn/components/ui/input";
 import { Label } from "@/features/shadcn/components/ui/label";
@@ -107,7 +108,7 @@ export function TypeSpecificStep() {
   };
 
   return (
-    <div className="space-y-6 p-4">
+    <div className="space-y-6">
       <div className="space-y-2">
         <h2 className="text-xl font-semibold">Tipo de Producto</h2>
         <p className="text-sm text-muted-foreground">
@@ -122,43 +123,40 @@ export function TypeSpecificStep() {
         onValueChange={handleTypeChange}
         className="grid grid-cols-1 md:grid-cols-2 gap-4"
       >
-        <Label
-          htmlFor="physical"
-          className={`flex items-center gap-4 p-4 border rounded-lg cursor-pointer transition-colors ${
-            !isDigital ? "border-primary bg-primary/5" : "hover:bg-muted/50"
-          }`}
-        >
-          <RadioGroupItem value="physical" id="physical" />
-          <Package className="h-8 w-8 text-muted-foreground" />
-          <div className="space-y-1">
-            <span className="font-medium">Producto Fisico</span>
-            <p className="text-sm text-muted-foreground">
-              Requiere envio y tiene dimensiones fisicas.
-            </p>
-          </div>
-        </Label>
+        <RadioGroupItem value="physical" asChild>
+          <Item
+            layout="horizontal"
+            size="md"
+            icon={<Package className="size-5" />}
+            iconVariant="primary"
+            label="Producto Físico"
+            description="Requiere envío y tiene dimensiones físicas."
+            interactive
+            hover="primary"
+            selected={!isDigital}
+            className={isDigital ? "opacity-50" : undefined}
+          />
+        </RadioGroupItem>
 
-        <Label
-          htmlFor="digital"
-          className={`flex items-center gap-4 p-4 border rounded-lg cursor-pointer transition-colors ${
-            isDigital ? "border-primary bg-primary/5" : "hover:bg-muted/50"
-          }`}
-        >
-          <RadioGroupItem value="digital" id="digital" />
-          <FileDown className="h-8 w-8 text-muted-foreground" />
-          <div className="space-y-1">
-            <span className="font-medium">Producto Digital</span>
-            <p className="text-sm text-muted-foreground">
-              Descarga instantanea, sin envio fisico.
-            </p>
-          </div>
-        </Label>
+        <RadioGroupItem value="digital" asChild>
+          <Item
+            layout="horizontal"
+            size="md"
+            icon={<FileDown className="size-5" />}
+            iconVariant="primary"
+            label="Producto Digital"
+            description="Descarga instantánea, sin envío físico."
+            interactive
+            hover="primary"
+            selected={isDigital}
+            className={!isDigital ? "opacity-50" : undefined}
+          />
+        </RadioGroupItem>
       </RadioGroup>
 
       {/* Physical Product Settings */}
       {!isDigital && physical && (
-        <div className="space-y-4 p-4 border rounded-lg">
-          <h3 className="font-medium">Configuracion de Envio</h3>
+        <div className="space-y-4">
 
           {/* Weight */}
           <div className="grid grid-cols-2 gap-4">
@@ -262,8 +260,7 @@ export function TypeSpecificStep() {
 
       {/* Digital Product Settings */}
       {isDigital && digital && (
-        <div className="space-y-4 p-4 border rounded-lg">
-          <h3 className="font-medium">Configuracion de Descarga</h3>
+        <div className="space-y-4">
 
           {/* Download URL */}
           <div className="space-y-2">
