@@ -261,16 +261,25 @@ export function ProductFilters({
                   variant="ghost"
                   size="sm"
                   onClick={onClearFilters}
-                  className="h-4 w-4 p-0 ml-1 hover:bg-primary/20 rounded-full"
+                  className="h-auto px-1 py-0.5 ml-1 hover:bg-primary/20 rounded text-xs"
                   aria-label="Limpiar filtros"
                 >
-                  <X className="h-3 w-3" />
+                  <X className="h-3 w-3 mr-1" />
+                  Limpiar
                 </Button>
               </Badge>
             )}
 
-            {/* Status Indicator - Show "Total" when no filters, loading indicator when pending */}
+            {/* Status Indicator - Show "Filtrado" when filters active, "Total" when no filters, loading indicator when pending */}
             <div className="flex items-center gap-2 px-1">
+              {hasActiveFilters && !(isPending || parentIsPending) && (
+                <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/10 border border-primary/20 h-6">
+                  <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
+                    Filtrado
+                  </span>
+                </div>
+              )}
+              
               {!hasActiveFilters && !(isPending || parentIsPending) && (
                 <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-muted/20 border border-muted/30 h-6">
                   <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-tighter">

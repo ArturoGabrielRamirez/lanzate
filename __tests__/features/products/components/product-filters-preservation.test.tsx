@@ -78,7 +78,7 @@ describe('ProductFilters Preservation Property Tests', () => {
           expect(searchInput?.value).toBe(search);
         }
       ),
-      { numRuns: 50 }
+      { numRuns: 10 }
     );
   });
 

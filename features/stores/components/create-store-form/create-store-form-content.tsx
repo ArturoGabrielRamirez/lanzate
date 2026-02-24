@@ -94,7 +94,7 @@ export function CreateStoreFormContent() {
     }, [closeDialog]);
 
     return (
-        <DialogContent size="lg" className="overflow-hidden flex flex-col p-0 max-h-[90vh] h-fit inset-0 max-sm:transform-none max-sm:top-0 max-sm:left-0 max-sm:translate-none sm:top-1/2 sm:left-1/2">
+        <DialogContent size="lg" className="overflow-hidden flex flex-col p-0">
             <DialogHeader className="px-6 pt-6 pb-2">
                 <DialogTitle>Crear Tu Tienda</DialogTitle>
             </DialogHeader>
