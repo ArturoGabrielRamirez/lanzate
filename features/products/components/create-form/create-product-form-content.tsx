@@ -116,7 +116,7 @@ export function CreateProductFormContent({ storeId }: CreateProductFormContentPr
           onExitFlow={handleExitFlow}
           stepValidation={isStepValid}
           allowStepClick
-          /* renderStepIndicator={(props) => <CustomStepIndicator {...props} />} */
+          renderStepIndicator={(props) => <CustomStepIndicator {...props} />}
           navigationConfig={{
             backButtonText: "Anterior",
             nextButtonText: "Siguiente",
