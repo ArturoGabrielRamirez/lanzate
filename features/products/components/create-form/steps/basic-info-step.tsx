@@ -6,11 +6,11 @@ import { useEffect, useState } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import * as yup from "yup";
 
+import { Badge } from "@/features/global/components/badge/badge";
 import { InputField } from "@/features/global/components/form";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
 import type { CreateProductBasicInfo } from "@/features/products/types";
-import { Badge } from "@/features/global/components/badge/badge";
 import {
   Collapsible,
   CollapsibleContent,

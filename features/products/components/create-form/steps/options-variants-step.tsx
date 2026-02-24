@@ -269,6 +269,7 @@ export function OptionsVariantsStep() {
           interactive
           hover="primary"
           selected={!hasVariants}
+          className={hasVariants ? "opacity-50" : undefined}
           onClick={() => handleToggleVariants(false)}
         />
         <Item
@@ -281,6 +282,7 @@ export function OptionsVariantsStep() {
           interactive
           hover="primary"
           selected={hasVariants}
+          className={!hasVariants ? "opacity-50" : undefined}
           onClick={() => handleToggleVariants(true)}
         />
       </div>
