@@ -51,10 +51,8 @@ export function generateVariantCombinations(
     id: uuidv4(),
     sku: "",
     price: 0,
-    promotionalPrice: null,
-    cost: null,
+    stock: null,
     attributeValueIds: combo.map((v) => v.id),
     attributeCombination: combo.map((v) => v.value).join(" / "),
-    isEnabled: true,
   }));
 }

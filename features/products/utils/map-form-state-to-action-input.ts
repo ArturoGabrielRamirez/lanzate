@@ -50,12 +50,10 @@ export function mapFormStateToActionInput(
   // Map variants
   const variantInputs: VariantInput[] = variants.hasVariants
     ? variants.variants
-      .filter((v) => v.isEnabled)
       .map((v) => ({
         sku: v.sku || `SKU-${v.id.slice(0, 8).toUpperCase()}`,
         price: v.price,
-        promotionalPrice: v.promotionalPrice ?? undefined,
-        cost: v.cost ?? undefined,
+        initialStock: v.stock ?? undefined,
         attributeValueIds: v.attributeValueIds,
       }))
     : [

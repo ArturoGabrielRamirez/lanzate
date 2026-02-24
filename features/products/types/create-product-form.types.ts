@@ -69,11 +69,9 @@ export interface CreateProductVariantForm {
   id: string;
   sku: string;
   price: number;
-  promotionalPrice: number | null;
-  cost: number | null;
+  stock: number | null;
   attributeValueIds: string[];
   attributeCombination: string;
-  isEnabled: boolean;
 }
 
 /**

@@ -24,7 +24,6 @@ import {
   RadioGroup,
   RadioGroupItem,
 } from "@/features/shadcn/components/ui/radio-group";
-import { Switch } from "@/features/shadcn/components/ui/switch";
 
 /**
  * OptionsVariantsStep - Step 3 of product creation
@@ -33,7 +32,7 @@ import { Switch } from "@/features/shadcn/components/ui/switch";
  * - Choice cards to select simple product vs product with variants
  * - Simple product: price, stock, SKU, barcode fields
  * - With variants: add/remove options, generate variant combinations,
- *   set price/promotional_price/cost/sku per variant
+ *   set price/stock/sku per variant
  */
 export function OptionsVariantsStep() {
   const { values, setValues, setStepValid } = useCreateProductContext();
@@ -51,9 +50,7 @@ export function OptionsVariantsStep() {
     if (!hasVariants) {
       setStepValid(3, simpleVariant.price > 0);
     } else {
-      const hasValidVariant = variantsList.some(
-        (v) => v.isEnabled && v.price > 0
-      );
+      const hasValidVariant = variantsList.some((v) => v.price > 0);
       setStepValid(3, hasValidVariant);
     }
   }, [hasVariants, variantsList, simpleVariant.price, setStepValid]);
@@ -224,7 +221,7 @@ export function OptionsVariantsStep() {
   const handleUpdateVariant = (
     variantId: string,
     field: keyof CreateProductVariantForm,
-    value: string | number | boolean | null
+    value: string | number | null
   ) => {
     const updatedVariants = variantsList.map((v) =>
       v.id === variantId ? { ...v, [field]: value } : v
@@ -378,15 +375,32 @@ export function OptionsVariantsStep() {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-medium">Opciones</h3>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleAddOption}
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Agregar opcion
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="sm"
+                    disabled={
+                      options.length === 0 ||
+                      !options.every((opt) => opt.name.trim() !== "" && opt.values.length > 0)
+                    }
+                    onClick={handleGenerateVariants}
+                  >
+                    Generar variantes
+                    {options.length > 0 &&
+                      options.every((opt) => opt.name.trim() !== "" && opt.values.length > 0) &&
+                      ` (${options.reduce((acc, opt) => acc * opt.values.length, 1)})`}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleAddOption}
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Agregar opcion
+                  </Button>
+                </div>
               </div>
 
               <AnimatePresence>
@@ -521,32 +535,6 @@ export function OptionsVariantsStep() {
               </AnimatePresence>
             </div>
 
-            {/* Generate Variants Button */}
-            <AnimatePresence>
-              {options.length > 0 &&
-                options.every((opt) => opt.name && opt.values.length > 0) && (
-                  <motion.div
-                    key="generate-btn"
-                    initial={{ opacity: 0, y: 4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 4 }}
-                    transition={{ duration: 0.15, ease: "easeOut" }}
-                  >
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      onClick={handleGenerateVariants}
-                      className="w-full"
-                    >
-                      Generar variantes ({options.reduce(
-                        (acc, opt) => acc * opt.values.length,
-                        1
-                      )})
-                    </Button>
-                  </motion.div>
-                )}
-            </AnimatePresence>
-
             {/* Variants Table */}
             <AnimatePresence>
               {variantsList.length > 0 && (
@@ -568,9 +556,7 @@ export function OptionsVariantsStep() {
                           <th className="text-left p-3">Variante</th>
                           <th className="text-left p-3">SKU</th>
                           <th className="text-left p-3">Precio</th>
-                          <th className="text-left p-3">Precio Promo</th>
-                          <th className="text-left p-3">Costo</th>
-                          <th className="text-center p-3">Activo</th>
+                          <th className="text-left p-3">Stock</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y">
@@ -612,44 +598,15 @@ export function OptionsVariantsStep() {
                               <Input
                                 className="h-8 w-24"
                                 type="number"
-                                placeholder="0"
-                                value={variant.promotionalPrice || ""}
+                                placeholder="Sin límite"
+                                value={variant.stock ?? ""}
                                 onChange={(e) =>
                                   handleUpdateVariant(
                                     variant.id,
-                                    "promotionalPrice",
+                                    "stock",
                                     e.target.value
-                                      ? parseFloat(e.target.value)
+                                      ? parseInt(e.target.value)
                                       : null
-                                  )
-                                }
-                              />
-                            </td>
-                            <td className="p-3">
-                              <Input
-                                className="h-8 w-24"
-                                type="number"
-                                placeholder="0"
-                                value={variant.cost || ""}
-                                onChange={(e) =>
-                                  handleUpdateVariant(
-                                    variant.id,
-                                    "cost",
-                                    e.target.value
-                                      ? parseFloat(e.target.value)
-                                      : null
-                                  )
-                                }
-                              />
-                            </td>
-                            <td className="p-3 text-center">
-                              <Switch
-                                checked={variant.isEnabled}
-                                onCheckedChange={(checked) =>
-                                  handleUpdateVariant(
-                                    variant.id,
-                                    "isEnabled",
-                                    checked
                                   )
                                 }
                               />
