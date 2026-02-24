@@ -2,7 +2,6 @@
 
 import { useQueryStates, parseAsInteger, parseAsString } from 'nuqs';
 
-import { ProductFilters } from '@/features/products/components/product-filters';
 import { ProductPagination } from '@/features/products/components/product-pagination';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 
@@ -28,54 +27,55 @@ export function ProductListSkeleton() {
     const noop = () => { };
 
     return (
-        <div className="flex w-full flex-col gap-4">
-            {/* Actual filters UI but as static/loading state */}
-            <ProductFilters
-                search={searchParams.search}
-                sort={searchParams.sort}
-                status={searchParams.status}
-                onSearchChange={noop}
-                onSortChange={noop}
-                onStatusChange={noop}
-                onClearFilters={noop}
-                isPending={true}
-            />
-
-            <div className="flex w-full flex-col gap-1.5">
-                {/* Actual Header row with column labels */}
-                <div className="mb-2 flex items-center rounded-lg border bg-muted/30 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    <div className="flex w-10 shrink-0 items-center justify-center -ml-2">
-                        <input
-                            type="checkbox"
-                            disabled
-                            className="h-4 w-4 rounded border-border bg-background text-primary opacity-50"
-                        />
+        <div className="flex min-h-[calc(100vh-280px)] w-full flex-col gap-6">
+            <div className="flex flex-1 flex-col gap-6">
+                {/* Unified filters skeleton structure */}
+                <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
+                        <Skeleton className="h-9 w-full md:w-[220px] rounded-md" />
+                        <div className="flex items-center gap-2">
+                            <Skeleton className="h-8 w-24 rounded-full" />
+                            <Skeleton className="h-4 w-16 rounded-full" />
+                        </div>
                     </div>
-                    <div className="flex h-10 items-center pl-10">Producto</div>
-                    <div className="flex flex-1 items-center justify-center">SKU</div>
-                    <div className="flex flex-1 items-center justify-center">Estado</div>
-                    <div className="flex flex-1 items-center justify-center">Precio</div>
-                    <div className="flex flex-1 items-center justify-center">Stock</div>
-                    <div className="flex w-[100px] items-center justify-end pr-2">Acciones</div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Skeleton className="h-9 w-[140px] rounded-md" />
+                        <Skeleton className="h-9 w-[150px] rounded-md" />
+                    </div>
                 </div>
 
-                {/* Card row skeletons */}
-                <div className="flex flex-col gap-1.5">
-                    {Array.from({ length: SKELETON_ROWS }).map((_, i) => (
-                        <Skeleton key={i} className="h-16 w-full rounded-lg" />
-                    ))}
+                <div className="flex w-full flex-col gap-2">
+                    {/* Header row skeleton */}
+                    <div className="mb-1 flex h-14 items-center rounded-lg border bg-muted/40 px-4 py-2 ring-1 ring-border/50">
+                        <Skeleton className="h-4 w-4 rounded" />
+                        <div className="flex-1 ml-10 flex gap-4">
+                            <Skeleton className="h-4 flex-1" />
+                            <Skeleton className="h-4 flex-1" />
+                            <Skeleton className="h-4 flex-1" />
+                            <Skeleton className="h-4 flex-1" />
+                        </div>
+                    </div>
+
+                    {/* Card row skeletons */}
+                    <div className="flex flex-col gap-2">
+                        {Array.from({ length: SKELETON_ROWS }).map((_, i) => (
+                            <Skeleton key={i} className="h-20 w-full rounded-xl" />
+                        ))}
+                    </div>
                 </div>
             </div>
 
-            {/* Pagination in loading state */}
-            <ProductPagination
-                currentPage={searchParams.page}
-                pageSize={searchParams.pageSize}
-                totalItems={0}
-                isLoading={true}
-                onPageChange={noop}
-                onPageSizeChange={noop}
-            />
+            {/* Pagination in loading state - anchored bottom */}
+            <div className="mt-auto pt-4 border-t border-border/40">
+                <ProductPagination
+                    currentPage={searchParams.page}
+                    pageSize={searchParams.pageSize}
+                    totalItems={0}
+                    isLoading={true}
+                    onPageChange={noop}
+                    onPageSizeChange={noop}
+                />
+            </div>
         </div>
     );
 }

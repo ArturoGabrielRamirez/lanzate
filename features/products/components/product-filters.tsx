@@ -186,87 +186,98 @@ export function ProductFilters({
   const hasActiveFilters = activeFiltersCount > 0;
 
   return (
-    <div className={cn("space-y-4", className)}>
-      <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        {/* Search Input */}
-        <div className="relative flex-1 md:max-w-md">
-          <Search className={cn(
-            "absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground transition-colors",
-            (isPending || parentIsPending) && "text-primary animate-pulse"
-          )} />
-          <Input
-            type="text"
-            placeholder="Buscar por nombre o SKU..."
-            value={localSearch}
-            onChange={(e) => setLocalSearch(e.target.value)}
-            className="pl-10 pr-10"
-            aria-label="Buscar productos"
-          />
+    <div className={cn("flex flex-col gap-4", className)}>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        {/* Left side: Search, Active Filters, and Results Status */}
+        <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
+          {/* Search Input */}
+          <div className="relative w-full md:max-w-[220px]">
+            <Search className={cn(
+              "absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground transition-colors",
+              (isPending || parentIsPending) && "text-primary animate-pulse"
+            )} />
+            <Input
+              type="text"
+              placeholder="Buscar..."
+              value={localSearch}
+              onChange={(e) => setLocalSearch(e.target.value)}
+              className="pl-9 pr-8 h-9 text-xs focus-visible:ring-primary/20 transition-all duration-200"
+              aria-label="Buscar productos"
+            />
 
-          {localSearch && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setLocalSearch("")}
-              className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 p-0 hover:bg-transparent"
-              aria-label="Limpiar búsqueda"
-            >
-              <X className="h-4 w-4 text-muted-foreground hover:text-foreground" />
-            </Button>
-          )}
+            {localSearch && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setLocalSearch("")}
+                className="absolute right-0 top-1/2 -translate-y-1/2 h-8 w-8 p-0 hover:bg-transparent"
+                aria-label="Limpiar búsqueda"
+              >
+                <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
+              </Button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {/* Active filters badge */}
+            {hasActiveFilters && (
+              <Badge variant="secondary" className="flex gap-1.5 px-2.5 py-1 font-medium bg-primary/10 text-primary border-primary/20 animate-in fade-in zoom-in-95 duration-300 h-8">
+                <Filter className="h-3 w-3" />
+                <span className="hidden sm:inline">{activeFiltersCount} {activeFiltersCount === 1 ? 'filtro activo' : 'filtros activos'}</span>
+                <span className="sm:hidden">{activeFiltersCount}</span>
+              </Badge>
+            )}
+
+            {/* Status Indicator - Integrated next to filters */}
+            <div className="flex items-center gap-2 px-1">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60 whitespace-nowrap">
+                {hasActiveFilters ? (
+                  <span className="flex items-center gap-1.5 text-primary/80">
+                    <div className="h-1 w-1 rounded-full bg-primary" />
+                    Filtrado
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-1.5">
+                    <div className="h-1 w-1 rounded-full bg-border" />
+                    Total
+                  </span>
+                )}
+              </div>
+
+              {(isPending || parentIsPending) && (
+                <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 animate-in fade-in duration-300 h-6">
+                  <div className="h-1 w-1 rounded-full bg-primary animate-bounce" />
+                  <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">Cargando</span>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
+        {/* Right side: Filters and Sorting */}
         <div className="flex flex-wrap items-center gap-2">
-          {/* Status Filter */}
           <ProductStatusSelect
             value={optimisticStatus}
             onChange={handleStatusChange}
+            className="h-9 text-[11px] w-[140px]"
           />
 
-          {/* Sort Dropdown */}
           <ProductSortSelect
             value={optimisticSort}
             onChange={handleSortChange}
+            className="h-9 text-[11px] w-[150px]"
           />
 
-          {/* Clear Filters Button */}
           {hasActiveFilters && (
             <Button
               variant="ghost"
               size="sm"
               onClick={onClearFilters}
-              className="h-9 px-2 text-muted-foreground hover:text-primary"
+              className="h-9 px-3 text-muted-foreground hover:text-primary transition-colors text-xs"
             >
-              <X className="mr-2 h-4 w-4" />
-              Limpiar filtros
+              <X className="mr-1.5 h-3.5 w-3.5" />
+              Limpiar
             </Button>
-          )}
-        </div>
-      </div>
-
-      {/* Active filters and status indicators */}
-      <div className="flex items-center justify-between">
-        <div className="flex flex-wrap items-center gap-2">
-          {hasActiveFilters && (
-            <Badge variant="secondary" className="gap-1 px-2 py-1 font-medium">
-              <Filter className="h-3 w-3" />
-              {activeFiltersCount} {activeFiltersCount === 1 ? 'filtro activo' : 'filtros activos'}
-            </Badge>
-          )}
-
-          {(isPending || parentIsPending) && (
-            <span className="text-xs text-muted-foreground animate-pulse flex items-center gap-1.5 ml-2">
-              <div className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" />
-              Actualizando...
-            </span>
-          )}
-        </div>
-
-        <div className="text-xs text-muted-foreground">
-          {hasActiveFilters ? (
-            <span>Mostrando resultados filtrados</span>
-          ) : (
-            <span>Mostrando todos los productos</span>
           )}
         </div>
       </div>
