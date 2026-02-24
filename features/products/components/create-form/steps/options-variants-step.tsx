@@ -1,8 +1,8 @@
 "use client";
 
 import { Layers, Package, Plus, Trash2, ChevronDown, ChevronUp } from "lucide-react";
-import { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { useEffect, useState, useCallback } from "react";
 import { v4 as uuidv4 } from "uuid";
 
 import { Button } from "@/features/global/components/button/button";
@@ -254,13 +254,6 @@ export function OptionsVariantsStep() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <h2 className="text-xl font-semibold">Opciones y Variantes</h2>
-        <p className="text-sm text-muted-foreground">
-          Configura las opciones del producto (talla, color, etc.) para generar
-          variantes con precios individuales.
-        </p>
-      </div>
 
       {/* Choice Cards */}
       <RadioGroup

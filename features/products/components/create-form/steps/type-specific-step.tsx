@@ -3,8 +3,8 @@
 import { Package, FileDown } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
-import { useStepValidation } from "@/features/global/multi-step-form/hooks";
 import { Item } from "@/features/global/components/item/item";
+import { useStepValidation } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
 import { Input } from "@/features/shadcn/components/ui/input";
 import { Label } from "@/features/shadcn/components/ui/label";
@@ -110,13 +110,6 @@ export function TypeSpecificStep() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <h2 className="text-xl font-semibold">Tipo de Producto</h2>
-        <p className="text-sm text-muted-foreground">
-          Selecciona si tu producto es fisico o digital y configura los detalles
-          especificos.
-        </p>
-      </div>
 
       {/* Product Type Selection */}
       <RadioGroup

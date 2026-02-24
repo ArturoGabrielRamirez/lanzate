@@ -47,12 +47,6 @@ export function ConfigurationsStep() {
 
   return (
     <div className="space-y-6 p-4">
-      <div className="space-y-2">
-        <h2 className="text-xl font-semibold">Configuraciones</h2>
-        <p className="text-sm text-muted-foreground">
-          Configura las opciones adicionales del producto.
-        </p>
-      </div>
 
       <div className="grid grid-cols-2 gap-3">
         <Item

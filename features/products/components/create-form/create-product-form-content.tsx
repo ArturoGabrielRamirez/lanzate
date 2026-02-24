@@ -4,13 +4,10 @@ import { useTranslations } from "next-intl";
 import { startTransition, useCallback } from "react";
 import { toast } from "sonner";
 
-import {
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/features/global/components/dialog/dialog";
+import { DialogContent } from "@/features/global/components/dialog/dialog";
 import { Stepper, Step } from "@/features/global/components/stepper";
 import { createProductAction } from "@/features/products/actions";
+import { CreateProductDialogHeader } from "@/features/products/components/create-form/create-product-dialog-header";
 import { CustomStepIndicator } from "@/features/products/components/create-form/custom-step-indicator";
 import {
   BasicInfoStep,
@@ -109,9 +106,7 @@ export function CreateProductFormContent({ storeId }: CreateProductFormContentPr
 
   return (
     <DialogContent size="xl" className="overflow-hidden">
-      <DialogHeader className="px-6 pt-6 pb-2">
-        <DialogTitle>Crear Nuevo Producto</DialogTitle>
-      </DialogHeader>
+      <CreateProductDialogHeader />
 
       <div className="flex-1 overflow-hidden px-2 md:px-3 xl:px-6 xl:pb-6 min-h-0">
         <Stepper
@@ -121,7 +116,7 @@ export function CreateProductFormContent({ storeId }: CreateProductFormContentPr
           onExitFlow={handleExitFlow}
           stepValidation={isStepValid}
           allowStepClick
-          renderStepIndicator={(props) => <CustomStepIndicator {...props} />}
+          /* renderStepIndicator={(props) => <CustomStepIndicator {...props} />} */
           navigationConfig={{
             backButtonText: "Anterior",
             nextButtonText: "Siguiente",

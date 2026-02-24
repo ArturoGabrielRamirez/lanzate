@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import * as yup from "yup";
 
-import { Badge } from "@/features/global/components/badge/badge";
 import { InputField } from "@/features/global/components/form";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
@@ -111,19 +110,6 @@ export function BasicInfoStep() {
   return (
     <FormProvider {...methods}>
       <div className="space-y-6">
-        {/* Header with status badge */}
-        <div className="space-y-1">
-          <div className="flex items-center gap-3">
-            <h2 className="text-xl font-semibold">Información Básica</h2>
-            <Badge variant={statusConfig.variant} size="sm">
-              {statusConfig.label}
-            </Badge>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Ingresa los datos básicos de tu producto
-          </p>
-        </div>
-
         <div className="grid gap-4">
           {/* Row 1: Name + Slug */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

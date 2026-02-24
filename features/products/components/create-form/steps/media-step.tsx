@@ -104,12 +104,6 @@ export function MediaStep() {
 
   return (
     <div className="space-y-6 p-4">
-      <div className="space-y-2">
-        <h2 className="text-xl font-semibold">Imagenes del Producto</h2>
-        <p className="text-sm text-muted-foreground">
-          Sube las imagenes de tu producto. La primera imagen sera la principal.
-        </p>
-      </div>
 
       {/* Upload Area */}
       <div className="border-2 border-dashed border-muted rounded-lg p-8 text-center">
