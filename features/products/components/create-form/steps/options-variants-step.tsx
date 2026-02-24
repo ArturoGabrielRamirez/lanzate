@@ -19,6 +19,10 @@ import {
   CollapsibleTrigger,
 } from "@/features/shadcn/components/ui/collapsible";
 import { Input } from "@/features/shadcn/components/ui/input";
+import {
+  RadioGroup,
+  RadioGroupItem,
+} from "@/features/shadcn/components/ui/radio-group";
 import { Switch } from "@/features/shadcn/components/ui/switch";
 
 /**
@@ -258,34 +262,40 @@ export function OptionsVariantsStep() {
       </div>
 
       {/* Choice Cards */}
-      <div className="grid grid-cols-2 gap-3">
-        <Item
-          layout="vertical"
-          size="md"
-          icon={<Package className="h-5 w-5" />}
-          iconVariant="muted"
-          label="Producto simple"
-          description="Un único precio y stock"
-          interactive
-          hover="primary"
-          selected={!hasVariants}
-          className={hasVariants ? "opacity-50" : undefined}
-          onClick={() => handleToggleVariants(false)}
-        />
-        <Item
-          layout="vertical"
-          size="md"
-          icon={<Layers className="h-5 w-5" />}
-          iconVariant="primary"
-          label="Con variantes"
-          description="Talla, color u otras opciones"
-          interactive
-          hover="primary"
-          selected={hasVariants}
-          className={!hasVariants ? "opacity-50" : undefined}
-          onClick={() => handleToggleVariants(true)}
-        />
-      </div>
+      <RadioGroup
+        value={hasVariants ? "variants" : "simple"}
+        onValueChange={(v) => handleToggleVariants(v === "variants")}
+        className="grid grid-cols-2 gap-3"
+      >
+        <RadioGroupItem value="simple" asChild>
+          <Item
+            layout="horizontal"
+            size="md"
+            icon={<Package className="h-5 w-5" />}
+            iconVariant="primary"
+            label="Producto simple"
+            description="Un único precio y stock"
+            interactive
+            hover="primary"
+            selected={!hasVariants}
+            className={hasVariants ? "opacity-50" : undefined}
+          />
+        </RadioGroupItem>
+        <RadioGroupItem value="variants" asChild>
+          <Item
+            layout="horizontal"
+            size="md"
+            icon={<Layers className="h-5 w-5" />}
+            iconVariant="primary"
+            label="Con variantes"
+            description="Talla, color u otras opciones"
+            interactive
+            hover="primary"
+            selected={hasVariants}
+            className={!hasVariants ? "opacity-50" : undefined}
+          />
+        </RadioGroupItem>
+      </RadioGroup>
 
       {/* Simple product fields */}
       {!hasVariants && (

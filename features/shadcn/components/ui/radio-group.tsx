@@ -21,8 +21,22 @@ function RadioGroup({
 
 function RadioGroupItem({
   className,
+  asChild,
+  children,
   ...props
 }: React.ComponentProps<typeof RadioGroupPrimitive.Item>) {
+  if (asChild) {
+    return (
+      <RadioGroupPrimitive.Item
+        data-slot="radio-group-item"
+        asChild
+        {...props}
+      >
+        {children}
+      </RadioGroupPrimitive.Item>
+    )
+  }
+
   return (
     <RadioGroupPrimitive.Item
       data-slot="radio-group-item"
