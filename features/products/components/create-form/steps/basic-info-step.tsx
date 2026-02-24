@@ -1,7 +1,7 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Lock, Pencil } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import * as yup from "yup";
@@ -10,11 +10,14 @@ import { InputField } from "@/features/global/components/form";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
 import type { CreateProductBasicInfo } from "@/features/products/types";
+import { Badge } from "@/features/global/components/badge/badge";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/features/shadcn/components/ui/collapsible";
+import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
+import { Switch } from "@/features/shadcn/components/ui/switch";
 
 /**
  * Validation schema for basic info step
@@ -52,15 +55,19 @@ function slugify(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+const STATUS_CONFIG = {
+  DRAFT: { label: "Borrador", variant: "secondary" as const },
+  ACTIVE: { label: "Activo", variant: "default" as const },
+  ARCHIVED: { label: "Archivado", variant: "outline" as const },
+};
+
 /**
  * BasicInfoStep - Step 1 of product creation
  *
  * Collects basic product information:
  * - Name and description
- * - URL slug (auto-generated from name)
- * - Brand
- * - Status (Draft/Active/Archived)
- * - SEO fields (title, description, OG image)
+ * - URL slug (auto-generated from name, unlockable for manual edit)
+ * - Brand, Status, and SEO fields (inside "Opciones avanzadas" collapsible)
  */
 export function BasicInfoStep() {
   const { values, setValues, setStepValid } = useCreateProductContext();
@@ -79,14 +86,16 @@ export function BasicInfoStep() {
     formState: { isValid },
   } = methods;
 
-  // Auto-generate slug from name
+  const [slugLocked, setSlugLocked] = useState(true);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+
+  // Auto-generate slug from name when locked
   const name = watch("name");
   useEffect(() => {
-    if (name && !basicInfo.slug) {
-      const newSlug = slugify(name);
-      setValue("slug", newSlug, { shouldValidate: true });
+    if (name && slugLocked) {
+      setValue("slug", slugify(name), { shouldValidate: true });
     }
-  }, [name, basicInfo.slug, setValue]);
+  }, [name, slugLocked, setValue]);
 
   // Sync form values and validation to context using generic hook
   useFormStepSync(
@@ -97,13 +106,19 @@ export function BasicInfoStep() {
     setStepValid
   );
 
-  const [seoOpen, setSeoOpen] = useState(false);
+  const statusConfig = STATUS_CONFIG[basicInfo.status as keyof typeof STATUS_CONFIG] ?? STATUS_CONFIG.DRAFT;
 
   return (
     <FormProvider {...methods}>
       <div className="space-y-6">
-        <div className="space-y-2">
-          <h2 className="text-xl font-semibold">Información Básica</h2>
+        {/* Header with status badge */}
+        <div className="space-y-1">
+          <div className="flex items-center gap-3">
+            <h2 className="text-xl font-semibold">Información Básica</h2>
+            <Badge variant={statusConfig.variant} size="sm">
+              {statusConfig.label}
+            </Badge>
+          </div>
           <p className="text-sm text-muted-foreground">
             Ingresa los datos básicos de tu producto
           </p>
@@ -123,63 +138,87 @@ export function BasicInfoStep() {
               label="URL amigable (slug)"
               placeholder="camiseta-algodon"
               isRequired
-              tooltip="Se genera automáticamente a partir del nombre. Puedes editarlo manualmente."
+              readOnly={slugLocked}
+              endIcon={
+                <InputGroupButton
+                  variant="ghost"
+                  size="icon-xs"
+                  type="button"
+                  aria-label={slugLocked ? "Editar slug manualmente" : "Bloquear slug"}
+                  onClick={() => setSlugLocked((prev) => !prev)}
+                >
+                  {slugLocked ? (
+                    <Pencil className="h-3.5 w-3.5" />
+                  ) : (
+                    <Lock className="h-3.5 w-3.5" />
+                  )}
+                </InputGroupButton>
+              }
             />
           </div>
 
-          {/* Row 2: Brand + Status */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Row 2: Description + advanced toggle */}
+          <div className="space-y-2">
             <InputField
-              name="brand"
-              label="Marca"
-              placeholder="Ej: Mi Marca"
+              name="description"
+              label="Descripción"
+              placeholder="Describe tu producto..."
+              as="textarea"
             />
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Estado</label>
-              <select
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm h-10"
-                value={basicInfo.status}
-                onChange={(e) =>
-                  setValues({
-                    basicInfo: {
-                      ...basicInfo,
-                      status: e.target.value as "DRAFT" | "ACTIVE" | "ARCHIVED",
-                    },
-                  })
-                }
-              >
-                <option value="DRAFT">Borrador</option>
-                <option value="ACTIVE">Activo</option>
-                <option value="ARCHIVED">Archivado</option>
-              </select>
+            <div className="flex items-center gap-2 pl-1">
+              <Switch size="sm" disabled />
+              <span className="text-xs text-muted-foreground">
+                Avanzado (próximamente)
+              </span>
             </div>
           </div>
-
-          {/* Row 3: Description */}
-          <InputField
-            name="description"
-            label="Descripción"
-            placeholder="Describe tu producto..."
-            as="textarea"
-          />
         </div>
 
-        {/* SEO Section - Collapsible */}
-        <Collapsible open={seoOpen} onOpenChange={setSeoOpen}>
+        {/* Opciones avanzadas: Brand + Status + SEO */}
+        <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
           <CollapsibleTrigger className="flex items-center gap-2 w-full text-left group">
-            <div className="space-y-1">
-              <h3 className="text-xl font-semibold">SEO</h3>
+            <div className="space-y-0.5">
+              <h3 className="text-base font-semibold">Opciones avanzadas</h3>
               <p className="text-sm text-muted-foreground">
-                Optimiza tu producto para buscadores (opcional)
+                Marca, estado y SEO del producto
               </p>
             </div>
             <ChevronDown
               className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ml-auto ${
-                seoOpen ? "rotate-180" : ""
+                advancedOpen ? "rotate-180" : ""
               }`}
             />
           </CollapsibleTrigger>
           <CollapsibleContent className="pt-4 space-y-4">
+            {/* Brand + Status */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <InputField
+                name="brand"
+                label="Marca"
+                placeholder="Ej: Mi Marca"
+              />
+              <div className="space-y-2">
+                <label className="text-sm font-medium">Estado</label>
+                <select
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm h-10"
+                  value={basicInfo.status}
+                  onChange={(e) =>
+                    setValues({
+                      basicInfo: {
+                        ...basicInfo,
+                        status: e.target.value as "DRAFT" | "ACTIVE" | "ARCHIVED",
+                      },
+                    })
+                  }
+                >
+                  <option value="DRAFT">Borrador</option>
+                  <option value="ACTIVE">Activo</option>
+                  <option value="ARCHIVED">Archivado</option>
+                </select>
+              </div>
+            </div>
+
+            {/* SEO fields */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <InputField
                 name="seoTitle"
