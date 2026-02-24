@@ -11,7 +11,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/features/shadcn/components/ui/select';
-import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 
 export function ProductPagination({
     currentPage,
@@ -31,23 +30,40 @@ export function ProductPagination({
             <div className="mt-4 flex flex-col items-center justify-between gap-4 border-t pt-4 sm:flex-row">
                 <div className="flex items-center gap-4">
                     <div className="text-sm text-muted-foreground whitespace-nowrap">
-                        Mostrando <Skeleton className="inline-block h-4 w-4" /> a{' '}
-                        <Skeleton className="inline-block h-4 w-4" /> de{' '}
-                        <Skeleton className="inline-block h-4 w-6" /> productos
+                        Mostrando <span className="font-medium">—</span> a{' '}
+                        <span className="font-medium">—</span> de{' '}
+                        <span className="font-medium">—</span> productos
                     </div>
                     <div className="flex items-center gap-2">
-                        <Skeleton className="h-4 w-24 hidden md:inline" />
-                        <Skeleton className="h-8 w-[70px]" />
+                        <span className="text-xs text-muted-foreground whitespace-nowrap hidden md:inline">Filas por página:</span>
+                        <Select value={pageSize.toString()} disabled>
+                            <SelectTrigger className="h-8 w-17.5">
+                                <SelectValue placeholder={pageSize.toString()} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="5">5</SelectItem>
+                                <SelectItem value="10">10</SelectItem>
+                                <SelectItem value="20">20</SelectItem>
+                                <SelectItem value="50">50</SelectItem>
+                                <SelectItem value="100">100</SelectItem>
+                            </SelectContent>
+                        </Select>
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
-                    <Skeleton className="h-9 w-24" />
+                    <Button variant="outline" size="sm" disabled className="gap-1">
+                        <ChevronLeft className="h-4 w-4" />
+                        Anterior
+                    </Button>
                     <div className="flex items-center gap-1">
-                        {Array.from({ length: 3 }).map((_, i) => (
-                            <Skeleton key={i} className="h-8 w-8" />
-                        ))}
+                        <Button variant="default" size="icon-sm" disabled className="h-8 w-8">
+                            {currentPage}
+                        </Button>
                     </div>
-                    <Skeleton className="h-9 w-24" />
+                    <Button variant="outline" size="sm" disabled className="gap-1">
+                        Siguiente
+                        <ChevronRight className="h-4 w-4" />
+                    </Button>
                 </div>
             </div>
         );
@@ -69,7 +85,7 @@ export function ProductPagination({
                         onValueChange={onPageSizeChange}
                         disabled={isPending}
                     >
-                        <SelectTrigger className="h-8 w-[70px]">
+                        <SelectTrigger className="h-8 w-17.5">
                             <SelectValue placeholder={pageSize.toString()} />
                         </SelectTrigger>
                         <SelectContent>

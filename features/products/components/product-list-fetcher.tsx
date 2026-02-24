@@ -25,6 +25,7 @@ export async function ProductListFetcher({
     subdomain,
     searchParams,
 }: ProductListFetcherProps) {
+
     const { search, status, sortBy, sortOrder, page, pageSize } =
         parseProductQueryParams(searchParams);
 

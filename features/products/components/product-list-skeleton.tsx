@@ -2,6 +2,7 @@
 
 import { useQueryStates, parseAsInteger, parseAsString } from 'nuqs';
 
+import { ProductFilters } from '@/features/products/components/product-filters';
 import { ProductPagination } from '@/features/products/components/product-pagination';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 
@@ -28,35 +29,38 @@ export function ProductListSkeleton() {
 
     return (
         <div className="flex min-h-[calc(100vh-280px)] w-full flex-col gap-6">
-            <div className="flex flex-1 flex-col gap-6">
-                {/* Unified filters skeleton structure */}
-                <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
-                        <Skeleton className="h-9 w-full md:w-[220px] rounded-md" />
-                        <div className="flex items-center gap-2">
-                            <Skeleton className="h-8 w-24 rounded-full" />
-                            <Skeleton className="h-4 w-16 rounded-full" />
-                        </div>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <Skeleton className="h-9 w-[140px] rounded-md" />
-                        <Skeleton className="h-9 w-[150px] rounded-md" />
-                    </div>
-                </div>
+            <div className="flex flex-1 flex-col gap-2">
+                {/* Real filters UI with isPending=true to show loading state */}
+                <ProductFilters
+                    search={searchParams.search}
+                    sort={searchParams.sort}
+                    status={searchParams.status}
+                    isPending={true}
+                    onSearchChange={noop}
+                    onSortChange={noop}
+                    onStatusChange={noop}
+                    onClearFilters={noop}
+                />
 
-                <div className="flex w-full flex-col gap-2">
-                    {/* Header row skeleton */}
-                    <div className="mb-1 flex h-14 items-center rounded-lg border bg-muted/40 px-4 py-2 ring-1 ring-border/50">
-                        <Skeleton className="h-4 w-4 rounded" />
-                        <div className="flex-1 ml-10 flex gap-4">
-                            <Skeleton className="h-4 flex-1" />
-                            <Skeleton className="h-4 flex-1" />
-                            <Skeleton className="h-4 flex-1" />
-                            <Skeleton className="h-4 flex-1" />
+                <div className="flex w-full flex-col gap-1.5">
+                    {/* Real column header row */}
+                    <div className="flex items-center rounded-lg border bg-muted/40 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80 ring-1 ring-border/50">
+                        <div className="flex w-10 shrink-0 items-center justify-center -ml-2">
+                            <input
+                                type="checkbox"
+                                disabled
+                                className="h-4 w-4 rounded border-border bg-background text-primary focus:ring-2 focus:ring-primary/20 focus:ring-offset-0 transition-all cursor-not-allowed opacity-50"
+                            />
                         </div>
+                        <div className="flex h-8 items-center pl-10">Producto</div>
+                        <div className="flex flex-1 items-center justify-center">SKU</div>
+                        <div className="flex flex-1 items-center justify-center">Estado</div>
+                        <div className="flex flex-1 items-center justify-center">Precio</div>
+                        <div className="flex flex-1 items-center justify-center">Stock</div>
+                        <div className="flex w-25 items-center justify-end pr-2 text-right">Acciones</div>
                     </div>
 
-                    {/* Card row skeletons */}
+                    {/* Card row skeletons — only rows are skeletal */}
                     <div className="flex flex-col gap-2">
                         {Array.from({ length: SKELETON_ROWS }).map((_, i) => (
                             <Skeleton key={i} className="h-20 w-full rounded-xl" />
