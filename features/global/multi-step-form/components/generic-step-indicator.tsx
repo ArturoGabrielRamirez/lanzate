@@ -58,6 +58,7 @@ export function GenericStepIndicator({
       rounded="md"
       className={cn(
         "min-w-0",
+        !isActive && "px-0.5 md:px-2",
         isClickable && "cursor-pointer",
         disabled && "cursor-not-allowed opacity-50",
       )}
@@ -69,13 +70,18 @@ export function GenericStepIndicator({
       >
         <div
           className={cn(
-            "flex items-center justify-center w-8 h-8 md:w-10 md:h-10 rounded-full transition-all shrink-0",
-            isActive && "bg-primary text-primary-foreground",
-            isComplete && "bg-success text-success-foreground",
-            !isActive && !isComplete && "bg-muted",
+            "flex items-center justify-center rounded-full transition-all shrink-0",
+            isActive && "w-8 h-8 md:w-10 md:h-10 bg-primary text-primary-foreground",
+            isComplete && "w-3 h-3 md:w-10 md:h-10 bg-primary md:bg-success md:text-success-foreground",
+            !isActive && !isComplete && "w-3 h-3 md:w-10 md:h-10 bg-primary md:bg-muted",
           )}
         >
-          <Icon className="w-4 h-4 md:w-5 md:h-5" />
+          <Icon
+            className={cn(
+              isActive && "w-4 h-4 md:w-5 md:h-5",
+              !isActive && "hidden md:block md:w-5 md:h-5",
+            )}
+          />
         </div>
         <Text
           size="2xs"

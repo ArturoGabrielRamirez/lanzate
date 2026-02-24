@@ -115,7 +115,7 @@ export function TypeSpecificStep() {
       <RadioGroup
         value={isDigital ? "digital" : "physical"}
         onValueChange={handleTypeChange}
-        className="grid grid-cols-1 md:grid-cols-2 gap-4"
+        className="grid grid-cols-2 gap-3"
       >
         <RadioGroupItem value="physical" asChild>
           <Item

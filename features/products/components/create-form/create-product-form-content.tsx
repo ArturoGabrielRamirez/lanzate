@@ -108,7 +108,7 @@ export function CreateProductFormContent({ storeId }: CreateProductFormContentPr
     <DialogContent size="xl" className="overflow-hidden">
       <CreateProductDialogHeader />
 
-      <div className="flex-1 overflow-hidden px-2 md:px-3 xl:px-6 xl:pb-6 min-h-0">
+      <div className="flex-1 overflow-hidden px-3 xl:pb-6 min-h-0">
         <Stepper
           currentStep={step}
           onStepChange={setStep}

@@ -30,7 +30,7 @@ export function CreateProductDialogHeader() {
     STATUS_CONFIG.DRAFT;
 
   return (
-    <DialogHeader className="px-6 pt-6 pb-2">
+    <DialogHeader className="px-3 pt-6 pb-2 text-left">
       <div className="flex items-center gap-3">
         <DialogTitle>{config?.title}</DialogTitle>
         {step === 1 && (
