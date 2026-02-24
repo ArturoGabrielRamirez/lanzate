@@ -46,6 +46,7 @@ function Item({
     showStatusDot,
     statusDotColor = "success",
     animate,
+    selected,
     children,
     ref,
     ...props
@@ -57,6 +58,7 @@ function Item({
         baseSurfaceSizeVariants({ padding, rounded }),
         itemVariants({ layout, size }),
         interactive && "cursor-pointer select-none active:scale-[0.98]",
+        selected && "border-primary ring-2 ring-primary/20 bg-primary/5",
         className
     )
 
@@ -141,6 +143,7 @@ function Item({
                 data-slot="item"
                 data-layout={layout}
                 data-interactive={interactive || undefined}
+                data-selected={selected || undefined}
                 className={rootClassName}
                 {...props}
             >
@@ -156,6 +159,7 @@ function Item({
                 data-slot="item"
                 data-layout={layout}
                 data-interactive={interactive || undefined}
+                data-selected={selected || undefined}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.2, ease: "easeOut" }}
@@ -173,6 +177,7 @@ function Item({
             data-slot="item"
             data-layout={layout}
             data-interactive={interactive || undefined}
+            data-selected={selected || undefined}
             className={rootClassName}
             {...props}
         >

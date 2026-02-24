@@ -77,14 +77,28 @@ export interface CreateProductVariantForm {
 }
 
 /**
+ * Simple product variant (no options/attributes)
+ *
+ * Stores price, stock, SKU and barcode for products without variants.
+ */
+export interface CreateProductSimpleVariant {
+  price: number;
+  stock: number | null;
+  barcode: string;
+  sku: string;
+}
+
+/**
  * Variants Step Data
  *
  * Contains options (attributes) and generated variant combinations.
+ * Also holds simpleVariant data for products without variants.
  */
 export interface CreateProductVariants {
   hasVariants: boolean;
   options: CreateProductOption[];
   variants: CreateProductVariantForm[];
+  simpleVariant: CreateProductSimpleVariant;
 }
 
 /**

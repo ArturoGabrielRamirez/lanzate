@@ -27,6 +27,7 @@ export interface ItemProps
     showStatusDot?: boolean
     statusDotColor?: ItemStatusDotColor
     animate?: boolean
+    selected?: boolean
     children?: React.ReactNode
     ref?: React.Ref<HTMLDivElement>
 }

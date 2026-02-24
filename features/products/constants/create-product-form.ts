@@ -40,6 +40,12 @@ export const CREATE_PRODUCT_INITIAL_VALUES: CreateProductFormState = {
     hasVariants: false,
     options: [],
     variants: [],
+    simpleVariant: {
+      price: 0,
+      stock: null,
+      barcode: "",
+      sku: "",
+    },
   },
   configurations: {
     isDigital: false,

@@ -1,10 +1,11 @@
 "use client";
 
-import { Plus, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import { Layers, Package, Plus, Trash2, ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useState, useCallback } from "react";
 import { v4 as uuidv4 } from "uuid";
 
 import { Button } from "@/features/global/components/button/button";
+import { Item } from "@/features/global/components/item/item";
 import { useCreateProductContext } from "@/features/products/hooks";
 import type {
   CreateProductOption,
@@ -18,44 +19,42 @@ import {
   CollapsibleTrigger,
 } from "@/features/shadcn/components/ui/collapsible";
 import { Input } from "@/features/shadcn/components/ui/input";
-import { Label } from "@/features/shadcn/components/ui/label";
 import { Switch } from "@/features/shadcn/components/ui/switch";
 
 /**
  * OptionsVariantsStep - Step 3 of product creation
  *
  * Handles product options and variants:
- * - Toggle variants on/off
- * - Add/remove options (e.g., Size, Color)
- * - Add/remove values for each option
- * - Auto-generate variant combinations
- * - Set price, promotional_price, cost, sku per variant
+ * - Choice cards to select simple product vs product with variants
+ * - Simple product: price, stock, SKU, barcode fields
+ * - With variants: add/remove options, generate variant combinations,
+ *   set price/promotional_price/cost/sku per variant
  */
 export function OptionsVariantsStep() {
   const { values, setValues, setStepValid } = useCreateProductContext();
   const { variants } = values;
-  const { hasVariants, options, variants: variantsList } = variants;
+  const { hasVariants, options, variants: variantsList, simpleVariant } = variants;
 
   const [expandedOptions, setExpandedOptions] = useState<Set<string>>(
     new Set()
   );
 
   // Step is valid if:
-  // - hasVariants is false, OR
+  // - hasVariants is false AND simpleVariant.price > 0, OR
   // - hasVariants is true AND there's at least one variant with price > 0
   useEffect(() => {
     if (!hasVariants) {
-      setStepValid(3, true);
+      setStepValid(3, simpleVariant.price > 0);
     } else {
       const hasValidVariant = variantsList.some(
         (v) => v.isEnabled && v.price > 0
       );
       setStepValid(3, hasValidVariant);
     }
-  }, [hasVariants, variantsList, setStepValid]);
+  }, [hasVariants, variantsList, simpleVariant.price, setStepValid]);
 
   /**
-   * Toggle variants on/off
+   * Toggle variants on/off (preserves simpleVariant data)
    */
   const handleToggleVariants = (enabled: boolean) => {
     setValues({
@@ -64,6 +63,24 @@ export function OptionsVariantsStep() {
         hasVariants: enabled,
         options: enabled ? options : [],
         variants: enabled ? variantsList : [],
+      },
+    });
+  };
+
+  /**
+   * Update a simple variant field
+   */
+  const handleSimpleVariantChange = (
+    field: keyof typeof simpleVariant,
+    value: string | number | null
+  ) => {
+    setValues({
+      variants: {
+        ...variants,
+        simpleVariant: {
+          ...simpleVariant,
+          [field]: value,
+        },
       },
     });
   };
@@ -231,7 +248,7 @@ export function OptionsVariantsStep() {
   };
 
   return (
-    <div className="space-y-6 p-4">
+    <div className="space-y-6">
       <div className="space-y-2">
         <h2 className="text-xl font-semibold">Opciones y Variantes</h2>
         <p className="text-sm text-muted-foreground">
@@ -240,22 +257,101 @@ export function OptionsVariantsStep() {
         </p>
       </div>
 
-      {/* Toggle Variants */}
-      <div className="flex items-center justify-between p-4 border rounded-lg">
-        <div className="space-y-0.5">
-          <Label htmlFor="has-variants">Este producto tiene variantes</Label>
-          <p className="text-sm text-muted-foreground">
-            Activa esta opcion si tu producto tiene diferentes opciones como
-            talla o color.
-          </p>
-        </div>
-        <Switch
-          id="has-variants"
-          checked={hasVariants}
-          onCheckedChange={handleToggleVariants}
+      {/* Choice Cards */}
+      <div className="grid grid-cols-2 gap-3">
+        <Item
+          layout="vertical"
+          size="md"
+          icon={<Package className="h-5 w-5" />}
+          iconVariant="muted"
+          label="Producto simple"
+          description="Un único precio y stock"
+          interactive
+          hover="primary"
+          selected={!hasVariants}
+          onClick={() => handleToggleVariants(false)}
+        />
+        <Item
+          layout="vertical"
+          size="md"
+          icon={<Layers className="h-5 w-5" />}
+          iconVariant="primary"
+          label="Con variantes"
+          description="Talla, color u otras opciones"
+          interactive
+          hover="primary"
+          selected={hasVariants}
+          onClick={() => handleToggleVariants(true)}
         />
       </div>
 
+      {/* Simple product fields */}
+      {!hasVariants && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">
+                Precio <span className="text-red-500">*</span>
+              </label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                  $
+                </span>
+                <Input
+                  type="number"
+                  placeholder="0.00"
+                  className="pl-7"
+                  value={simpleVariant.price || ""}
+                  onChange={(e) =>
+                    handleSimpleVariantChange(
+                      "price",
+                      parseFloat(e.target.value) || 0
+                    )
+                  }
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Stock</label>
+              <Input
+                type="number"
+                placeholder="Sin límite"
+                value={simpleVariant.stock ?? ""}
+                onChange={(e) =>
+                  handleSimpleVariantChange(
+                    "stock",
+                    e.target.value ? parseInt(e.target.value) : null
+                  )
+                }
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">SKU</label>
+              <Input
+                placeholder="Ej: PROD-001"
+                value={simpleVariant.sku}
+                onChange={(e) =>
+                  handleSimpleVariantChange("sku", e.target.value)
+                }
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Código de barras</label>
+              <Input
+                placeholder="Ej: 7890123456789"
+                value={simpleVariant.barcode}
+                onChange={(e) =>
+                  handleSimpleVariantChange("barcode", e.target.value)
+                }
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Variants section */}
       {hasVariants && (
         <>
           {/* Options Section */}
@@ -319,7 +415,7 @@ export function OptionsVariantsStep() {
                     <div className="p-4 pt-0 space-y-4 border-t">
                       {/* Option Name */}
                       <div className="space-y-2">
-                        <Label>Nombre de la opcion</Label>
+                        <label className="text-sm font-medium">Nombre de la opcion</label>
                         <Input
                           placeholder="Ej: Talla, Color, Material"
                           value={option.name}
@@ -332,7 +428,7 @@ export function OptionsVariantsStep() {
                       {/* Values */}
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <Label>Valores</Label>
+                          <label className="text-sm font-medium">Valores</label>
                           <Button
                             type="button"
                             variant="ghost"
