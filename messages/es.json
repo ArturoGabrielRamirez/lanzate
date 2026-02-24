@@ -335,6 +335,22 @@
       "description": {
         "max": "La descripcion no debe exceder 500 caracteres"
       }
+    },
+    "branch": {
+      "name": {
+        "required": "El nombre de la sucursal es obligatorio",
+        "min": "El nombre de la sucursal debe tener al menos 1 caracter",
+        "max": "El nombre de la sucursal no debe exceder 100 caracteres"
+      },
+      "phone": {
+        "max": "El numero de telefono no debe exceder 20 caracteres"
+      },
+      "email": {
+        "format": "Formato de correo electronico invalido"
+      },
+      "address": {
+        "max": "La direccion no debe exceder 200 caracteres"
+      }
     }
   },
   "errors": {

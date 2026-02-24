@@ -335,6 +335,22 @@
       "description": {
         "max": "Description must not exceed 500 characters"
       }
+    },
+    "branch": {
+      "name": {
+        "required": "Branch name is required",
+        "min": "Branch name must be at least 1 character",
+        "max": "Branch name must not exceed 100 characters"
+      },
+      "phone": {
+        "max": "Phone number must not exceed 20 characters"
+      },
+      "email": {
+        "format": "Invalid email format"
+      },
+      "address": {
+        "max": "Address must not exceed 200 characters"
+      }
     }
   },
   "errors": {
