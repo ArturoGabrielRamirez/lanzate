@@ -19,7 +19,7 @@ export function ProductListSkeleton() {
     const [searchParams] = useQueryStates({
         search: parseAsString.withDefault(''),
         status: parseAsString.withDefault(''),
-        sort: parseAsString.withDefault('createdAt'),
+        sort: parseAsString.withDefault('createdAt-desc'),
         page: parseAsInteger.withDefault(1),
         pageSize: parseAsInteger.withDefault(10),
     });

@@ -79,7 +79,7 @@ export function useFormStepSync<T extends FieldValues>(
     if (formValues) {
       onValuesChange(formValues as T);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
     // Note: onValuesChange is intentionally excluded from deps.
     // The callback comes from context (stable via useCallback in the provider)
     // but step components wrap it in inline functions. Since the underlying
@@ -89,7 +89,7 @@ export function useFormStepSync<T extends FieldValues>(
   // Sync validation state
   useEffect(() => {
     onValidationChange(stepNumber, isValid);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
     // Note: onValidationChange is intentionally excluded from deps.
     // The callback comes from context (stable via useCallback) but may be
     // wrapped by step components. We only need to run when validation

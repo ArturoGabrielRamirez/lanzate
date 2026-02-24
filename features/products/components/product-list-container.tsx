@@ -1,20 +1,23 @@
-"use client"
+"use client";
 
-import { AnimatePresence, motion, type Variants } from 'framer-motion';
-import { Trash2, Archive, CheckCircle } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
-import { useState, useTransition } from 'react';
-import { toast } from 'sonner';
+import { AnimatePresence, motion, type Variants } from "framer-motion";
+import { Trash2, Archive, CheckCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
 
-import { Button } from '@/features/global/components/button/button';
-import { bulkUpdateProductsAction } from '@/features/products/actions';
-import { ProductCardRow } from '@/features/products/components/product-card-row';
-import { ProductFilters } from '@/features/products/components/product-filters';
-import { ProductPagination } from '@/features/products/components/product-pagination';
-import { PRODUCT_UI_MESSAGES } from '@/features/products/constants';
-import type { BulkProductOperation, ProductListContainerProps } from '@/features/products/types';
-import { cn } from '@/features/shadcn/utils/cn';
+import { Button } from "@/features/global/components/button/button";
+import { bulkUpdateProductsAction } from "@/features/products/actions";
+import { ProductCardRow } from "@/features/products/components/product-card-row";
+import { ProductFilters } from "@/features/products/components/product-filters";
+import { ProductPagination } from "@/features/products/components/product-pagination";
+import { PRODUCT_UI_MESSAGES } from "@/features/products/constants";
+import type {
+  BulkProductOperation,
+  ProductListContainerProps,
+} from "@/features/products/types";
+import { cn } from "@/features/shadcn/utils/cn";
 
 // Animation variants
 const containerVariants: Variants = {
@@ -35,7 +38,7 @@ const itemVariants: Variants = {
     transition: {
       duration: 0.3,
       ease: [0.4, 0, 0.2, 1],
-    }
+    },
   },
   exit: {
     opacity: 0,
@@ -43,8 +46,8 @@ const itemVariants: Variants = {
     transition: {
       duration: 0.2,
       ease: "easeIn",
-    }
-  }
+    },
+  },
 };
 
 /**
@@ -61,17 +64,22 @@ export function ProductListContainer({
 }: ProductListContainerProps) {
   const t = useTranslations();
   // Bulk selection state
-  const [selectedProducts, setSelectedProducts] = useState<Set<string>>(new Set());
+  const [selectedProducts, setSelectedProducts] = useState<Set<string>>(
+    new Set(),
+  );
   const [isPending, startTransition] = useTransition();
 
   // nuqs search params state management
-  const [searchParams, setSearchParams] = useQueryStates({
-    search: parseAsString.withDefault(''),
-    status: parseAsString.withDefault(''),
-    sort: parseAsString.withDefault('createdAt'),
-    page: parseAsInteger.withDefault(1),
-    pageSize: parseAsInteger.withDefault(10),
-  }, { shallow: false });
+  const [searchParams, setSearchParams] = useQueryStates(
+    {
+      search: parseAsString.withDefault(""),
+      status: parseAsString.withDefault(""),
+      sort: parseAsString.withDefault("createdAt-desc"),
+      page: parseAsInteger.withDefault(1),
+      pageSize: parseAsInteger.withDefault(10),
+    },
+    { shallow: false },
+  );
 
   // Handlers for filter/search changes
   const handleSearchChange = (search: string) => {
@@ -95,9 +103,9 @@ export function ProductListContainer({
   const handleClearFilters = () => {
     startTransition(() => {
       setSearchParams({
-        search: '',
-        status: '',
-        sort: 'createdAt',
+        search: "",
+        status: "",
+        sort: "createdAt-desc",
         page: 1,
       });
     });
@@ -126,26 +134,24 @@ export function ProductListContainer({
   };
 
   // Handle bulk actions
-  const handleBulkAction = async (type: 'archive' | 'delete' | 'activate') => {
+  const handleBulkAction = async (type: "archive" | "delete" | "activate") => {
     if (selectedProducts.size === 0) return;
 
     startTransition(async () => {
       try {
         const productIds = Array.from(selectedProducts);
-        const result = await bulkUpdateProductsAction(
-          productIds,
-          _storeId,
-          { type } as BulkProductOperation
-        );
+        const result = await bulkUpdateProductsAction(productIds, _storeId, {
+          type,
+        } as BulkProductOperation);
 
         if (result.hasError) {
-          toast.error(result.message || 'Error al procesar la acción en lote');
+          toast.error(result.message || "Error al procesar la acción en lote");
         } else {
-          toast.success(result.message || 'Operación completada con éxito');
+          toast.success(result.message || "Operación completada con éxito");
           setSelectedProducts(new Set());
         }
       } catch (error) {
-        toast.error('Ocurrió un error inesperado');
+        toast.error("Ocurrió un error inesperado");
         console.error(error);
       }
     });
@@ -153,11 +159,12 @@ export function ProductListContainer({
 
   const totalPages = Math.ceil(_total / searchParams.pageSize);
 
-  const hasActiveFilters = [
-    searchParams.search !== '',
-    searchParams.status !== '',
-    searchParams.sort !== 'createdAt',
-  ].filter(Boolean).length > 0;
+  const hasActiveFilters =
+    [
+      searchParams.search !== "",
+      searchParams.status !== "",
+      searchParams.sort !== "createdAt-desc",
+    ].filter(Boolean).length > 0;
 
   const handlePageChange = (newPage: number) => {
     if (newPage < 1 || newPage > totalPages) return;
@@ -174,7 +181,7 @@ export function ProductListContainer({
 
   return (
     <div className="flex min-h-[calc(100vh-280px)] w-full flex-col gap-6">
-      <div className="flex flex-1 flex-col gap-6">
+      <div className="flex flex-1 flex-col gap-2">
         {/* Search and Filters UI */}
         <ProductFilters
           search={searchParams.search}
@@ -187,10 +194,12 @@ export function ProductListContainer({
           isPending={isPending}
         />
 
-        <div className={cn(
-          "flex w-full flex-col gap-1.5 transition-opacity duration-200",
-          isPending && "opacity-60 pointer-events-none"
-        )}>
+        <div
+          className={cn(
+            "flex w-full flex-col gap-1.5 transition-opacity duration-200",
+            isPending && "opacity-60 pointer-events-none",
+          )}
+        >
           {/* Empty state */}
           {products.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/5 py-24">
@@ -235,26 +244,41 @@ export function ProductListContainer({
               className="flex flex-col gap-2"
             >
               {/* Header row with column labels */}
-              <div className="mb-1 flex items-center rounded-lg border bg-muted/40 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80 ring-1 ring-border/50">
+              <div className="flex items-center rounded-lg border bg-muted/40 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80 ring-1 ring-border/50">
                 <div className="flex w-10 shrink-0 items-center justify-center -ml-2">
                   <input
                     type="checkbox"
-                    checked={selectedProducts.size === products.length && products.length > 0}
-                    ref={el => {
+                    checked={
+                      selectedProducts.size === products.length &&
+                      products.length > 0
+                    }
+                    ref={(el) => {
                       if (el) {
-                        el.indeterminate = selectedProducts.size > 0 && selectedProducts.size < products.length;
+                        el.indeterminate =
+                          selectedProducts.size > 0 &&
+                          selectedProducts.size < products.length;
                       }
                     }}
                     onChange={handleToggleSelectAll}
                     className="h-4 w-4 rounded border-border bg-background text-primary focus:ring-2 focus:ring-primary/20 focus:ring-offset-0 transition-all cursor-pointer"
                   />
                 </div>
-                <div className="flex h-10 items-center pl-10">Producto</div>
-                <div className="flex flex-1 items-center justify-center">SKU</div>
-                <div className="flex flex-1 items-center justify-center">Estado</div>
-                <div className="flex flex-1 items-center justify-center">Precio</div>
-                <div className="flex flex-1 items-center justify-center">Stock</div>
-                <div className="flex w-[100px] items-center justify-end pr-2 text-right">Acciones</div>
+                <div className="flex h-8 items-center pl-10">Producto</div>
+                <div className="flex flex-1 items-center justify-center">
+                  SKU
+                </div>
+                <div className="flex flex-1 items-center justify-center">
+                  Estado
+                </div>
+                <div className="flex flex-1 items-center justify-center">
+                  Precio
+                </div>
+                <div className="flex flex-1 items-center justify-center">
+                  Stock
+                </div>
+                <div className="flex w-[100px] items-center justify-end pr-2 text-right">
+                  Acciones
+                </div>
               </div>
               <AnimatePresence mode="popLayout" initial={false}>
                 {products.map((product) => (
@@ -296,7 +320,7 @@ export function ProductListContainer({
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => handleBulkAction('activate')}
+              onClick={() => handleBulkAction("activate")}
               disabled={isPending}
               className="h-9 gap-2 px-3 text-xs font-semibold hover:bg-emerald-500/10 hover:text-emerald-500 rounded-xl transition-all"
             >
@@ -307,7 +331,7 @@ export function ProductListContainer({
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => handleBulkAction('archive')}
+              onClick={() => handleBulkAction("archive")}
               disabled={isPending}
               className="h-9 gap-2 px-3 text-xs font-semibold hover:bg-amber-500/10 hover:text-amber-500 rounded-xl transition-all"
             >
@@ -319,8 +343,12 @@ export function ProductListContainer({
               variant="ghost"
               size="sm"
               onClick={() => {
-                if (confirm('¿Estás seguro de que deseas eliminar los productos seleccionados? Esta acción no se puede deshacer.')) {
-                  handleBulkAction('delete');
+                if (
+                  confirm(
+                    "¿Estás seguro de que deseas eliminar los productos seleccionados? Esta acción no se puede deshacer.",
+                  )
+                ) {
+                  handleBulkAction("delete");
                 }
               }}
               disabled={isPending}
