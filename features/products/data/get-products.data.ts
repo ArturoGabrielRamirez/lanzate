@@ -86,6 +86,7 @@ export async function getProductsData(
         },
         variants: {
           include: {
+            inventory: true,
             attributeValues: {
               include: {
                 attributeValue: {
@@ -106,11 +107,12 @@ export async function getProductsData(
   // Serialize Decimal fields to numbers for Client Component compatibility
   const serializedData = data.map((product) => ({
     ...product,
-    variants: product.variants.map(({ attributeValues: _prismaAttributeValues, ...variant }) => ({
+    variants: product.variants.map(({ attributeValues: _prismaAttributeValues, inventory: _inventory, ...variant }) => ({
       ...variant,
       price: variant.price.toNumber(),
       promotionalPrice: variant.promotionalPrice?.toNumber() ?? null,
       cost: variant.cost?.toNumber() ?? null,
+      totalStock: _inventory.reduce((sum, inv) => sum + inv.quantity, 0),
       attributeValues: _prismaAttributeValues ? _prismaAttributeValues.map(av => ({
         value: av.attributeValue.value,
         attribute: {

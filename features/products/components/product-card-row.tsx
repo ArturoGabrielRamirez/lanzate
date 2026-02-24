@@ -65,10 +65,7 @@ export function ProductCardRow({
     ? Math.min(...product.variants.map(v => Number(v.price)))
     : 0;
 
-  // Calculate total stock (sum of all variant inventory - requires inventory relation which is not yet included)
-  // For now we use 0 as we don't have inventory info in ProductListItem, 
-  // but we can at least show that we are ready for it.
-  const totalStock = 0;
+  const totalStock = product.variants.reduce((sum, v) => sum + v.totalStock, 0);
 
   // Determine inventory status
   const getInventoryStatus = (stock: number) => {
@@ -85,11 +82,12 @@ export function ProductCardRow({
     OUT_OF_STOCK: 'destructive',
   } as const;
 
-  // Copy SKU to clipboard (stub - would need actual SKU from variant)
+  const firstVariantSku = product.variants[0]?.sku ?? null;
+
   const handleCopySKU = async () => {
-    // In full implementation, copy the actual SKU
-    // await navigator.clipboard.writeText(product.sku);
-    console.log('Copy SKU functionality to be implemented');
+    if (firstVariantSku) {
+      await navigator.clipboard.writeText(firstVariantSku);
+    }
   };
 
   // Handle dropdown actions
@@ -171,18 +169,26 @@ export function ProductCardRow({
 
       {/* Column 2: SKU with copy button */}
       <BaseCardContent className="flex items-center gap-2">
-        <span className="text-sm text-foreground">
-          {/* TODO: Display actual SKU from variant */}
-          SKU-XXX
-        </span>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          onClick={handleCopySKU}
-          aria-label="Copiar SKU"
-        >
-          <Copy className="h-3.5 w-3.5" />
-        </Button>
+        {firstVariantSku ? (
+          <>
+            <div className="flex flex-col">
+              <span className="font-mono text-xs text-foreground">{firstVariantSku}</span>
+              {product.variants.length > 1 && (
+                <span className="text-xs text-muted-foreground">+{product.variants.length - 1} más</span>
+              )}
+            </div>
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              onClick={handleCopySKU}
+              aria-label="Copiar SKU"
+            >
+              <Copy className="h-3.5 w-3.5" />
+            </Button>
+          </>
+        ) : (
+          <span className="text-sm text-muted-foreground">—</span>
+        )}
       </BaseCardContent>
 
       {/* Column 3: Status badge */}
@@ -283,7 +289,12 @@ export function ProductCardRow({
                       )}
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-4">
+                      {variant.totalStock === 0 ? (
+                        <Badge variant="destructive" size="sm">Sin stock</Badge>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">{variant.totalStock} uds.</span>
+                      )}
                       {variant.promotionalPrice ? (
                         <>
                           <span className="text-muted-foreground line-through">${variant.price.toFixed(2)}</span>
