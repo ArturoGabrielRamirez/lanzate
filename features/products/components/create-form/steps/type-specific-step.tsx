@@ -1,6 +1,7 @@
 "use client";
 
 import { Package, FileDown } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
 
 import { useStepValidation } from "@/features/global/multi-step-form/hooks";
 import { Item } from "@/features/global/components/item/item";
@@ -154,213 +155,226 @@ export function TypeSpecificStep() {
         </RadioGroupItem>
       </RadioGroup>
 
-      {/* Physical Product Settings */}
-      {!isDigital && physical && (
-        <div className="space-y-4">
+      {/* Physical / Digital Product Settings */}
+      <AnimatePresence mode="wait">
+        {!isDigital && physical && (
+          <motion.div
+            key="physical"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="space-y-4"
+          >
+            {/* Weight */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Peso</Label>
+                <Input
+                  type="number"
+                  placeholder="0.00"
+                  value={physical.weight ?? ""}
+                  onChange={(e) =>
+                    handlePhysicalChange(
+                      "weight",
+                      e.target.value ? parseFloat(e.target.value) : null
+                    )
+                  }
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Unidad</Label>
+                <Select
+                  value={physical.weightUnit}
+                  onValueChange={(value) =>
+                    handlePhysicalChange(
+                      "weightUnit",
+                      value as "kg" | "lb" | "g" | "oz"
+                    )
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="kg">Kilogramos (kg)</SelectItem>
+                    <SelectItem value="g">Gramos (g)</SelectItem>
+                    <SelectItem value="lb">Libras (lb)</SelectItem>
+                    <SelectItem value="oz">Onzas (oz)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
 
-          {/* Weight */}
-          <div className="grid grid-cols-2 gap-4">
+            {/* Dimensions */}
             <div className="space-y-2">
-              <Label>Peso</Label>
+              <Label>Dimensiones</Label>
+              <div className="grid grid-cols-4 gap-2">
+                <Input
+                  type="number"
+                  placeholder="Ancho"
+                  value={physical.width ?? ""}
+                  onChange={(e) =>
+                    handlePhysicalChange(
+                      "width",
+                      e.target.value ? parseFloat(e.target.value) : null
+                    )
+                  }
+                />
+                <Input
+                  type="number"
+                  placeholder="Alto"
+                  value={physical.height ?? ""}
+                  onChange={(e) =>
+                    handlePhysicalChange(
+                      "height",
+                      e.target.value ? parseFloat(e.target.value) : null
+                    )
+                  }
+                />
+                <Input
+                  type="number"
+                  placeholder="Profundidad"
+                  value={physical.depth ?? ""}
+                  onChange={(e) =>
+                    handlePhysicalChange(
+                      "depth",
+                      e.target.value ? parseFloat(e.target.value) : null
+                    )
+                  }
+                />
+                <Select
+                  value={physical.dimensionUnit}
+                  onValueChange={(value) =>
+                    handlePhysicalChange(
+                      "dimensionUnit",
+                      value as "cm" | "in" | "m"
+                    )
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="cm">cm</SelectItem>
+                    <SelectItem value="in">in</SelectItem>
+                    <SelectItem value="m">m</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {isDigital && digital && (
+          <motion.div
+            key="digital"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="space-y-4"
+          >
+            {/* Download URL */}
+            <div className="space-y-2">
+              <Label>URL de descarga</Label>
+              <Input
+                type="url"
+                placeholder="https://..."
+                value={digital.downloadUrl}
+                onChange={(e) =>
+                  handleDigitalChange("downloadUrl", e.target.value)
+                }
+              />
+              <p className="text-xs text-muted-foreground">
+                URL del archivo que se enviara al comprador.
+              </p>
+            </div>
+
+            {/* File Info */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Nombre del archivo</Label>
+                <Input
+                  placeholder="mi-archivo.pdf"
+                  value={digital.fileName}
+                  onChange={(e) =>
+                    handleDigitalChange("fileName", e.target.value)
+                  }
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Tipo de archivo</Label>
+                <Input
+                  placeholder="PDF, ZIP, MP3..."
+                  value={digital.fileType}
+                  onChange={(e) =>
+                    handleDigitalChange("fileType", e.target.value)
+                  }
+                />
+              </div>
+            </div>
+
+            {/* File Size */}
+            <div className="space-y-2">
+              <Label>Tamano del archivo (MB)</Label>
               <Input
                 type="number"
-                placeholder="0.00"
-                value={physical.weight ?? ""}
+                placeholder="0"
+                value={digital.fileSize || ""}
                 onChange={(e) =>
-                  handlePhysicalChange(
-                    "weight",
-                    e.target.value ? parseFloat(e.target.value) : null
+                  handleDigitalChange(
+                    "fileSize",
+                    e.target.value ? parseFloat(e.target.value) : 0
                   )
                 }
               />
             </div>
+
+            {/* Expiration Date */}
             <div className="space-y-2">
-              <Label>Unidad</Label>
-              <Select
-                value={physical.weightUnit}
-                onValueChange={(value) =>
-                  handlePhysicalChange(
-                    "weightUnit",
-                    value as "kg" | "lb" | "g" | "oz"
+              <Label>Fecha de expiracion (opcional)</Label>
+              <Input
+                type="date"
+                value={
+                  digital.expirationDate
+                    ? new Date(digital.expirationDate).toISOString().split("T")[0]
+                    : ""
+                }
+                onChange={(e) =>
+                  handleDigitalChange(
+                    "expirationDate",
+                    e.target.value ? new Date(e.target.value) : null
                   )
                 }
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="kg">Kilogramos (kg)</SelectItem>
-                  <SelectItem value="g">Gramos (g)</SelectItem>
-                  <SelectItem value="lb">Libras (lb)</SelectItem>
-                  <SelectItem value="oz">Onzas (oz)</SelectItem>
-                </SelectContent>
-              </Select>
+              />
+              <p className="text-xs text-muted-foreground">
+                Despues de esta fecha, el enlace de descarga dejara de funcionar.
+              </p>
             </div>
-          </div>
 
-          {/* Dimensions */}
-          <div className="space-y-2">
-            <Label>Dimensiones</Label>
-            <div className="grid grid-cols-4 gap-2">
+            {/* Download Limit */}
+            <div className="space-y-2">
+              <Label>Limite de descargas (opcional)</Label>
               <Input
                 type="number"
-                placeholder="Ancho"
-                value={physical.width ?? ""}
+                placeholder="Sin limite"
+                value={digital.downloadLimit ?? ""}
                 onChange={(e) =>
-                  handlePhysicalChange(
-                    "width",
-                    e.target.value ? parseFloat(e.target.value) : null
+                  handleDigitalChange(
+                    "downloadLimit",
+                    e.target.value ? parseInt(e.target.value) : null
                   )
                 }
               />
-              <Input
-                type="number"
-                placeholder="Alto"
-                value={physical.height ?? ""}
-                onChange={(e) =>
-                  handlePhysicalChange(
-                    "height",
-                    e.target.value ? parseFloat(e.target.value) : null
-                  )
-                }
-              />
-              <Input
-                type="number"
-                placeholder="Profundidad"
-                value={physical.depth ?? ""}
-                onChange={(e) =>
-                  handlePhysicalChange(
-                    "depth",
-                    e.target.value ? parseFloat(e.target.value) : null
-                  )
-                }
-              />
-              <Select
-                value={physical.dimensionUnit}
-                onValueChange={(value) =>
-                  handlePhysicalChange(
-                    "dimensionUnit",
-                    value as "cm" | "in" | "m"
-                  )
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="cm">cm</SelectItem>
-                  <SelectItem value="in">in</SelectItem>
-                  <SelectItem value="m">m</SelectItem>
-                </SelectContent>
-              </Select>
+              <p className="text-xs text-muted-foreground">
+                Numero maximo de veces que el comprador puede descargar el
+                archivo.
+              </p>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Digital Product Settings */}
-      {isDigital && digital && (
-        <div className="space-y-4">
-
-          {/* Download URL */}
-          <div className="space-y-2">
-            <Label>URL de descarga</Label>
-            <Input
-              type="url"
-              placeholder="https://..."
-              value={digital.downloadUrl}
-              onChange={(e) =>
-                handleDigitalChange("downloadUrl", e.target.value)
-              }
-            />
-            <p className="text-xs text-muted-foreground">
-              URL del archivo que se enviara al comprador.
-            </p>
-          </div>
-
-          {/* File Info */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Nombre del archivo</Label>
-              <Input
-                placeholder="mi-archivo.pdf"
-                value={digital.fileName}
-                onChange={(e) =>
-                  handleDigitalChange("fileName", e.target.value)
-                }
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Tipo de archivo</Label>
-              <Input
-                placeholder="PDF, ZIP, MP3..."
-                value={digital.fileType}
-                onChange={(e) =>
-                  handleDigitalChange("fileType", e.target.value)
-                }
-              />
-            </div>
-          </div>
-
-          {/* File Size */}
-          <div className="space-y-2">
-            <Label>Tamano del archivo (MB)</Label>
-            <Input
-              type="number"
-              placeholder="0"
-              value={digital.fileSize || ""}
-              onChange={(e) =>
-                handleDigitalChange(
-                  "fileSize",
-                  e.target.value ? parseFloat(e.target.value) : 0
-                )
-              }
-            />
-          </div>
-
-          {/* Expiration Date */}
-          <div className="space-y-2">
-            <Label>Fecha de expiracion (opcional)</Label>
-            <Input
-              type="date"
-              value={
-                digital.expirationDate
-                  ? new Date(digital.expirationDate).toISOString().split("T")[0]
-                  : ""
-              }
-              onChange={(e) =>
-                handleDigitalChange(
-                  "expirationDate",
-                  e.target.value ? new Date(e.target.value) : null
-                )
-              }
-            />
-            <p className="text-xs text-muted-foreground">
-              Despues de esta fecha, el enlace de descarga dejara de funcionar.
-            </p>
-          </div>
-
-          {/* Download Limit */}
-          <div className="space-y-2">
-            <Label>Limite de descargas (opcional)</Label>
-            <Input
-              type="number"
-              placeholder="Sin limite"
-              value={digital.downloadLimit ?? ""}
-              onChange={(e) =>
-                handleDigitalChange(
-                  "downloadLimit",
-                  e.target.value ? parseInt(e.target.value) : null
-                )
-              }
-            />
-            <p className="text-xs text-muted-foreground">
-              Numero maximo de veces que el comprador puede descargar el
-              archivo.
-            </p>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

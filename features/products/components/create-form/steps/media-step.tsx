@@ -1,6 +1,7 @@
 "use client";
 
 import { ImagePlus, X, ArrowUp, ArrowDown, Star } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
 
 import { Button } from "@/features/global/components/button/button";
 import { useStepValidation } from "@/features/global/multi-step-form/hooks";
@@ -134,91 +135,119 @@ export function MediaStep() {
         </label>
       </div>
 
-      {/* Image Grid */}
-      {images.length > 0 && (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {images.map((image, index) => (
-            <div
-              key={image.id}
-              className={`relative group rounded-lg overflow-hidden border-2 ${
-                image.isPrimary ? "border-primary" : "border-transparent"
-              }`}
-            >
-              {/* Image */}
-              <img
-                src={image.url}
-                alt={image.altText}
-                className="w-full h-32 object-cover"
-              />
-
-              {/* Primary Badge */}
-              {image.isPrimary && (
-                <span className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs px-2 py-1 rounded flex items-center gap-1">
-                  <Star className="h-3 w-3" />
-                  Principal
-                </span>
-              )}
-
-              {/* Actions Overlay */}
-              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
-                {/* Reorder up button */}
-                <Button
-                  size="icon"
-                  variant="secondary"
-                  className="h-8 w-8"
-                  onClick={() => handleMoveImage(image.id!, "up")}
-                  disabled={index === 0}
-                  aria-label="Mover arriba"
+      {/* Image Grid / Empty state */}
+      <AnimatePresence mode="wait">
+        {images.length > 0 ? (
+          <motion.div
+            key="grid"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
+          >
+            <AnimatePresence initial={false}>
+              {images.map((image, index) => (
+                <motion.div
+                  key={image.id}
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.15, ease: "easeOut" }}
+                  className={`relative group rounded-lg overflow-hidden border-2 ${
+                    image.isPrimary ? "border-primary" : "border-transparent"
+                  }`}
                 >
-                  <ArrowUp className="h-4 w-4" />
-                </Button>
+                  {/* Image */}
+                  <img
+                    src={image.url}
+                    alt={image.altText}
+                    className="w-full h-32 object-cover"
+                  />
 
-                {/* Reorder down button */}
-                <Button
-                  size="icon"
-                  variant="secondary"
-                  className="h-8 w-8"
-                  onClick={() => handleMoveImage(image.id!, "down")}
-                  disabled={index === images.length - 1}
-                  aria-label="Mover abajo"
-                >
-                  <ArrowDown className="h-4 w-4" />
-                </Button>
+                  {/* Primary Badge */}
+                  <AnimatePresence>
+                    {image.isPrimary && (
+                      <motion.span
+                        key="primary-badge"
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.8 }}
+                        transition={{ duration: 0.15 }}
+                        className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs px-2 py-1 rounded flex items-center gap-1"
+                      >
+                        <Star className="h-3 w-3" />
+                        Principal
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
 
-                {/* Set as primary */}
-                {!image.isPrimary && (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => handleSetPrimary(image.id!)}
-                  >
-                    <Star className="h-3 w-3 mr-1" />
-                    Principal
-                  </Button>
-                )}
+                  {/* Actions Overlay */}
+                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
+                    {/* Reorder up button */}
+                    <Button
+                      size="icon"
+                      variant="secondary"
+                      className="h-8 w-8"
+                      onClick={() => handleMoveImage(image.id!, "up")}
+                      disabled={index === 0}
+                      aria-label="Mover arriba"
+                    >
+                      <ArrowUp className="h-4 w-4" />
+                    </Button>
 
-                {/* Remove button */}
-                <Button
-                  size="icon"
-                  variant="destructive"
-                  className="h-8 w-8"
-                  onClick={() => handleRemoveImage(image.id!)}
-                  aria-label="Eliminar imagen"
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+                    {/* Reorder down button */}
+                    <Button
+                      size="icon"
+                      variant="secondary"
+                      className="h-8 w-8"
+                      onClick={() => handleMoveImage(image.id!, "down")}
+                      disabled={index === images.length - 1}
+                      aria-label="Mover abajo"
+                    >
+                      <ArrowDown className="h-4 w-4" />
+                    </Button>
 
-      {/* Empty state */}
-      {images.length === 0 && (
-        <p className="text-center text-sm text-muted-foreground py-4">
-          No hay imagenes. Sube al menos una imagen para tu producto.
-        </p>
-      )}
+                    {/* Set as primary */}
+                    {!image.isPrimary && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => handleSetPrimary(image.id!)}
+                      >
+                        <Star className="h-3 w-3 mr-1" />
+                        Principal
+                      </Button>
+                    )}
+
+                    {/* Remove button */}
+                    <Button
+                      size="icon"
+                      variant="destructive"
+                      className="h-8 w-8"
+                      onClick={() => handleRemoveImage(image.id!)}
+                      aria-label="Eliminar imagen"
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        ) : (
+          <motion.p
+            key="empty"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="text-center text-sm text-muted-foreground py-4"
+          >
+            No hay imagenes. Sube al menos una imagen para tu producto.
+          </motion.p>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
