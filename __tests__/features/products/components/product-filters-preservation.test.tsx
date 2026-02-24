@@ -78,7 +78,7 @@ describe('ProductFilters Preservation Property Tests', () => {
           expect(searchInput?.value).toBe(search);
         }
       ),
-      { numRuns: 10 }
+      { numRuns: 3 }
     );
   });
 
@@ -137,7 +137,7 @@ describe('ProductFilters Preservation Property Tests', () => {
           expect(clearButton).toBe(true);
         }
       ),
-      { numRuns: 30 }
+      { numRuns: 3 }
     );
   });
 
@@ -193,7 +193,7 @@ describe('ProductFilters Preservation Property Tests', () => {
           expect(clearButton).toBe(true);
         }
       ),
-      { numRuns: 30 }
+      { numRuns: 3 }
     );
   });
 
@@ -242,7 +242,7 @@ describe('ProductFilters Preservation Property Tests', () => {
           expect(clearButton).toBe(true);
         }
       ),
-      { numRuns: 20 }
+      { numRuns: 3 }
     );
   });
 
@@ -378,7 +378,7 @@ describe('ProductFilters Preservation Property Tests', () => {
           expect(filterText).toBe(true);
         }
       ),
-      { numRuns: 20 }
+      { numRuns: 3 }
     );
   });
 

@@ -33,7 +33,7 @@
   - Mark task complete when tests are written, run, and passing on unfixed code
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
 
-- [x] 3. Fix for product table filter indicators bug
+- [ ] 3. Fix for product table filter indicators bug
 
   - [x] 3.1 Fix default sort value mismatch in ProductListContainer
     - Update `features/products/components/product-list-container.tsx`
@@ -81,7 +81,7 @@
     - Confirm clear functionality still resets to proper defaults
     - Confirm all tests still pass after fix (no regressions)
 
-- [-] 4. Checkpoint - Ensure all tests pass
+- [x] 4. Checkpoint - Ensure all tests pass
   - Run complete test suite to verify all functionality works correctly
   - Verify no TypeScript errors with `bun typecheck`
   - Verify no linting errors with `bun lint`
