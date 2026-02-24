@@ -88,6 +88,7 @@ export const productVariantSchema = yup.object({
   price: priceField.required('El precio es obligatorio'),
   promotionalPrice: promotionalPriceField.optional(),
   cost: priceField.optional(),
+  barcode: yup.string().max(100).optional(),
   attributeValueIds: yup.array()
     .of(yup.string().required('El ID del valor de atributo es obligatorio'))
     .min(1, 'La variante debe tener al menos un valor de atributo'),

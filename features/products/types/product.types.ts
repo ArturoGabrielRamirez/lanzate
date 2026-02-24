@@ -14,6 +14,7 @@ import type {
   ProductVariant,
   ProductImage,
   DigitalProduct,
+  PhysicalProduct,
   ProductAttribute,
   ProductAttributeValue,
   ProductStatus,
@@ -105,6 +106,8 @@ export interface VariantInput {
   promotionalPrice?: number;
   cost?: number;
   attributeValueIds?: string[];
+  barcode?: string;
+  initialStock?: number;
 }
 
 export interface ImageInput {
@@ -121,6 +124,17 @@ export interface DigitalProductInput {
   fileSize: number;
   expirationDate?: Date;
   downloadLimit?: number;
+}
+
+export interface PhysicalProductInput {
+  weight?: number;
+  weightUnit?: string;
+  width?: number;
+  widthUnit?: string;
+  height?: number;
+  heightUnit?: string;
+  depth?: number;
+  depthUnit?: string;
 }
 
 export interface InventoryInput {
@@ -144,6 +158,7 @@ export interface CreateFullProductInput {
   variants?: VariantInput[];
   images?: ImageInput[];
   digitalProduct?: DigitalProductInput;
+  physicalProduct?: PhysicalProductInput;
   inventory?: InventoryInput[];
 }
 
@@ -177,6 +192,7 @@ export type ProductWithAllRelations = Product & {
   variants: ProductVariant[];
   images: ProductImage[];
   digitalProduct: DigitalProduct | null;
+  physicalProduct: PhysicalProduct | null;
   attributes: (ProductAttribute & {
     values: ProductAttributeValue[];
   })[];
@@ -423,6 +439,7 @@ export type {
   ProductVariant,
   ProductImage,
   DigitalProduct,
+  PhysicalProduct,
   ProductAttribute,
   ProductAttributeValue,
   ProductStatus,

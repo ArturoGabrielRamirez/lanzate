@@ -31,6 +31,7 @@ export async function getProductByIdData(
         orderBy: { position: 'asc' },
       },
       digitalProduct: true,
+      physicalProduct: true,
       attributes: {
         include: {
           values: true,

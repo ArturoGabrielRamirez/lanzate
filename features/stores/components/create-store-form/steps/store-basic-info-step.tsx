@@ -47,44 +47,35 @@ export function StoreBasicInfoStep() {
 
     return (
         <FormProvider {...methods}>
-            <div className="space-y-6">
-                <div className="space-y-2">
-                    <h2 className="text-xl font-semibold">Información Básica</h2>
-                    <p className="text-sm text-muted-foreground">
-                        Comienza configurando el nombre y el acceso de tu tienda
-                    </p>
-                </div>
+            <div className="space-y-4">
+                <InputField
+                    name="name"
+                    label={tForm("fields.name.label")}
+                    placeholder={tForm("fields.name.placeholder")}
+                    tooltip={tForm("fields.name.tooltip")}
+                    startIcon={<StoreIcon className="h-4 w-4" />}
+                    isRequired
+                />
 
-                <div className="space-y-4">
-                    <InputField
-                        name="name"
-                        label={tForm("fields.name.label")}
-                        placeholder={tForm("fields.name.placeholder")}
-                        tooltip={tForm("fields.name.tooltip")}
-                        startIcon={<StoreIcon className="h-4 w-4" />}
-                        isRequired
-                    />
+                <InputField
+                    name="description"
+                    label={tForm("fields.description.label")}
+                    placeholder={tForm("fields.description.placeholder")}
+                    description={tForm("fields.description.tooltip")}
+                    as="textarea"
+                    minHeight="80px"
+                    rows={3}
+                />
 
-                    <InputField
-                        name="description"
-                        label={tForm("fields.description.label")}
-                        placeholder={tForm("fields.description.placeholder")}
-                        description={tForm("fields.description.tooltip")}
-                        as="textarea"
-                        minHeight="80px"
-                        rows={3}
-                    />
-
-                    <InputField
-                        name="subdomain"
-                        label={tForm("fields.subdomain.label")}
-                        placeholder={tForm("fields.subdomain.placeholder")}
-                        tooltip={tForm("fields.subdomain.tooltip")}
-                        startText={tForm("fields.subdomain.prefix")}
-                        endText={tForm("fields.subdomain.suffix")}
-                        isRequired
-                    />
-                </div>
+                <InputField
+                    name="subdomain"
+                    label={tForm("fields.subdomain.label")}
+                    placeholder={tForm("fields.subdomain.placeholder")}
+                    tooltip={tForm("fields.subdomain.tooltip")}
+                    startText={tForm("fields.subdomain.prefix")}
+                    endText={tForm("fields.subdomain.suffix")}
+                    isRequired
+                />
             </div>
         </FormProvider>
     );

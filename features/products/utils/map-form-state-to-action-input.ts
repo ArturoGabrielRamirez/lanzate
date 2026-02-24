@@ -58,7 +58,14 @@ export function mapFormStateToActionInput(
         cost: v.cost ?? undefined,
         attributeValueIds: v.attributeValueIds,
       }))
-    : [];
+    : [
+        {
+          sku: variants.simpleVariant.sku || `SKU-${Date.now()}`,
+          price: variants.simpleVariant.price,
+          barcode: variants.simpleVariant.barcode || undefined,
+          initialStock: variants.simpleVariant.stock ?? undefined,
+        },
+      ];
 
   // Map images
   const images: ImageInput[] = media.images.map((img) => ({
@@ -67,6 +74,21 @@ export function mapFormStateToActionInput(
     position: img.position,
     isPrimary: img.isPrimary,
   }));
+
+  // Map physical product config
+  const physicalProduct =
+    !configurations.isDigital && configurations.physical
+      ? {
+          weight: configurations.physical.weight ?? undefined,
+          weightUnit: configurations.physical.weightUnit,
+          width: configurations.physical.width ?? undefined,
+          widthUnit: configurations.physical.widthUnit,
+          height: configurations.physical.height ?? undefined,
+          heightUnit: configurations.physical.heightUnit,
+          depth: configurations.physical.depth ?? undefined,
+          depthUnit: configurations.physical.depthUnit,
+        }
+      : undefined;
 
   // Build basic info with configuration flags
   const actionInput: CreateFullProductInput = {
@@ -102,6 +124,7 @@ export function mapFormStateToActionInput(
           downloadLimit: configurations.digital.downloadLimit ?? undefined,
         }
         : undefined,
+    physicalProduct,
   };
 
   return actionInput;

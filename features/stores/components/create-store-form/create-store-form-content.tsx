@@ -4,13 +4,10 @@ import { useTranslations } from "next-intl";
 import { startTransition, useCallback } from "react";
 import { toast } from "sonner";
 
-import {
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-} from "@/features/global/components/dialog/dialog";
+import { DialogContent } from "@/features/global/components/dialog/dialog";
 import { Stepper, Step } from "@/features/global/components/stepper";
 import { createStoreAction } from "@/features/stores/actions/create-store.action";
+import { CreateStoreDialogHeader } from "@/features/stores/components/create-store-form/create-store-dialog-header";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
 import { CustomStepIndicator } from "@/features/stores/components/create-store-form/custom-step-indicator";
 import {
@@ -95,9 +92,7 @@ export function CreateStoreFormContent() {
 
     return (
         <DialogContent size="lg" className="overflow-hidden flex flex-col p-0">
-            <DialogHeader className="px-6 pt-6 pb-2">
-                <DialogTitle>Crear Tu Tienda</DialogTitle>
-            </DialogHeader>
+            <CreateStoreDialogHeader />
 
             <div className="flex-1 overflow-hidden px-2 md:px-3 xl:px-6 xl:pb-6 min-h-0">
                 <Stepper

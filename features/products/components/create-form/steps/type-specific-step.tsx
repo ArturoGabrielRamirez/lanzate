@@ -52,9 +52,11 @@ export function TypeSpecificStep() {
               weight: null,
               weightUnit: "kg",
               width: null,
+              widthUnit: "cm",
               height: null,
+              heightUnit: "cm",
               depth: null,
-              dimensionUnit: "cm",
+              depthUnit: "cm",
             },
         digital: isDigitalProduct
           ? digital || {
@@ -200,60 +202,102 @@ export function TypeSpecificStep() {
             </div>
 
             {/* Dimensions */}
-            <div className="space-y-2">
+            <div className="space-y-3">
               <Label>Dimensiones</Label>
-              <div className="grid grid-cols-4 gap-2">
-                <Input
-                  type="number"
-                  placeholder="Ancho"
-                  value={physical.width ?? ""}
-                  onChange={(e) =>
-                    handlePhysicalChange(
-                      "width",
-                      e.target.value ? parseFloat(e.target.value) : null
-                    )
-                  }
-                />
-                <Input
-                  type="number"
-                  placeholder="Alto"
-                  value={physical.height ?? ""}
-                  onChange={(e) =>
-                    handlePhysicalChange(
-                      "height",
-                      e.target.value ? parseFloat(e.target.value) : null
-                    )
-                  }
-                />
-                <Input
-                  type="number"
-                  placeholder="Profundidad"
-                  value={physical.depth ?? ""}
-                  onChange={(e) =>
-                    handlePhysicalChange(
-                      "depth",
-                      e.target.value ? parseFloat(e.target.value) : null
-                    )
-                  }
-                />
-                <Select
-                  value={physical.dimensionUnit}
-                  onValueChange={(value) =>
-                    handlePhysicalChange(
-                      "dimensionUnit",
-                      value as "cm" | "in" | "m"
-                    )
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="cm">cm</SelectItem>
-                    <SelectItem value="in">in</SelectItem>
-                    <SelectItem value="m">m</SelectItem>
-                  </SelectContent>
-                </Select>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <span className="text-xs text-muted-foreground">Ancho</span>
+                  <div className="flex gap-2">
+                    <Input
+                      type="number"
+                      placeholder="0.00"
+                      value={physical.width ?? ""}
+                      onChange={(e) =>
+                        handlePhysicalChange(
+                          "width",
+                          e.target.value ? parseFloat(e.target.value) : null
+                        )
+                      }
+                    />
+                    <Select
+                      value={physical.widthUnit}
+                      onValueChange={(value) =>
+                        handlePhysicalChange("widthUnit", value as "cm" | "in" | "m")
+                      }
+                    >
+                      <SelectTrigger className="w-20">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="cm">cm</SelectItem>
+                        <SelectItem value="in">in</SelectItem>
+                        <SelectItem value="m">m</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-xs text-muted-foreground">Alto</span>
+                  <div className="flex gap-2">
+                    <Input
+                      type="number"
+                      placeholder="0.00"
+                      value={physical.height ?? ""}
+                      onChange={(e) =>
+                        handlePhysicalChange(
+                          "height",
+                          e.target.value ? parseFloat(e.target.value) : null
+                        )
+                      }
+                    />
+                    <Select
+                      value={physical.heightUnit}
+                      onValueChange={(value) =>
+                        handlePhysicalChange("heightUnit", value as "cm" | "in" | "m")
+                      }
+                    >
+                      <SelectTrigger className="w-20">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="cm">cm</SelectItem>
+                        <SelectItem value="in">in</SelectItem>
+                        <SelectItem value="m">m</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <span className="text-xs text-muted-foreground">Profundidad</span>
+                  <div className="flex gap-2">
+                    <Input
+                      type="number"
+                      placeholder="0.00"
+                      value={physical.depth ?? ""}
+                      onChange={(e) =>
+                        handlePhysicalChange(
+                          "depth",
+                          e.target.value ? parseFloat(e.target.value) : null
+                        )
+                      }
+                    />
+                    <Select
+                      value={physical.depthUnit}
+                      onValueChange={(value) =>
+                        handlePhysicalChange("depthUnit", value as "cm" | "in" | "m")
+                      }
+                    >
+                      <SelectTrigger className="w-20">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="cm">cm</SelectItem>
+                        <SelectItem value="in">in</SelectItem>
+                        <SelectItem value="m">m</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
               </div>
             </div>
           </motion.div>

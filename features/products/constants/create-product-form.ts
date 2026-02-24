@@ -59,9 +59,11 @@ export const CREATE_PRODUCT_INITIAL_VALUES: CreateProductFormState = {
       weight: null,
       weightUnit: "kg",
       width: null,
+      widthUnit: "cm",
       height: null,
+      heightUnit: "cm",
       depth: null,
-      dimensionUnit: "cm",
+      depthUnit: "cm",
     },
   },
 };

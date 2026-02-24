@@ -183,14 +183,15 @@ model Product {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations
-  store          Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  attributes     ProductAttribute[]
-  variants       ProductVariant[]
-  images         ProductImage[]
-  digitalProduct DigitalProduct?
-  bundleItems    BundleItem[]
-  orderItems     OrderItem[]
-  reviews        ProductReview[]
+  store           Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  attributes      ProductAttribute[]
+  variants        ProductVariant[]
+  images          ProductImage[]
+  digitalProduct  DigitalProduct?
+  physicalProduct PhysicalProduct?
+  bundleItems     BundleItem[]
+  orderItems      OrderItem[]
+  reviews         ProductReview[]
 
   @@index([storeId])
   @@index([slug])
@@ -239,6 +240,7 @@ model ProductVariant {
   price            Decimal  @db.Decimal(10, 2)
   promotionalPrice Decimal? @map("promotional_price") @db.Decimal(10, 2)
   cost             Decimal? @db.Decimal(10, 2)
+  barcode          String?
   productId        String   @map("product_id")
 
   // Timestamps
@@ -331,6 +333,29 @@ model DigitalProduct {
 
   @@index([productId])
   @@map("digital_products")
+}
+
+model PhysicalProduct {
+  id            String  @id @default(cuid())
+  productId     String  @unique @map("product_id")
+  weight        Float?
+  weightUnit    String? @map("weight_unit") @db.VarChar(5)
+  width         Float?
+  widthUnit     String? @map("width_unit") @db.VarChar(5)
+  height        Float?
+  heightUnit    String? @map("height_unit") @db.VarChar(5)
+  depth         Float?
+  depthUnit     String? @map("depth_unit") @db.VarChar(5)
+
+  // Timestamps
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("physical_products")
 }
 
 model ProductBundle {

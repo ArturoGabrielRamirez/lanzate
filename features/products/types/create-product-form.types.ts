@@ -124,9 +124,11 @@ export interface CreateProductPhysicalConfig {
   weight: number | null;
   weightUnit: 'kg' | 'lb' | 'g' | 'oz';
   width: number | null;
+  widthUnit: 'cm' | 'in' | 'm';
   height: number | null;
+  heightUnit: 'cm' | 'in' | 'm';
   depth: number | null;
-  dimensionUnit: 'cm' | 'in' | 'm';
+  depthUnit: 'cm' | 'in' | 'm';
 }
 
 /**

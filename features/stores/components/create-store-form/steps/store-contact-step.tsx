@@ -45,27 +45,18 @@ export function StoreContactStep() {
 
     return (
         <FormProvider {...methods}>
-            <div className="space-y-6">
-                <div className="space-y-2">
-                    <h2 className="text-xl font-semibold">Información de Contacto</h2>
-                    <p className="text-sm text-muted-foreground">
-                        Datos para tu sucursal principal
-                    </p>
-                </div>
-
-                <div className="grid gap-4 md:grid-cols-2">
-                    <InputField
-                        name="phone"
-                        label="Teléfono"
-                        placeholder="Ej: +1 234 567 890"
-                    />
-                    <InputField
-                        name="email"
-                        label="Email"
-                        placeholder="Ej: contacto@tutienda.com"
-                        type="email"
-                    />
-                </div>
+            <div className="grid gap-4 md:grid-cols-2">
+                <InputField
+                    name="phone"
+                    label="Teléfono"
+                    placeholder="Ej: +1 234 567 890"
+                />
+                <InputField
+                    name="email"
+                    label="Email"
+                    placeholder="Ej: contacto@tutienda.com"
+                    type="email"
+                />
             </div>
         </FormProvider>
     );

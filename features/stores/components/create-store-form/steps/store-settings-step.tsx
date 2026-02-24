@@ -26,35 +26,26 @@ export function StoreSettingsStep() {
 
     return (
         <FormProvider {...methods}>
-            <div className="space-y-6">
-                <div className="space-y-2">
-                    <h2 className="text-xl font-semibold">Configuración Inicial</h2>
-                    <p className="text-sm text-muted-foreground">
-                        Ajustes de visibilidad de tu tienda
-                    </p>
-                </div>
-
-                <div className="space-y-4">
-                    <div className="flex items-center space-x-2 pt-2">
-                        <Switch
-                            id="isPublic"
-                            checked={settings.isPublic}
-                            onCheckedChange={(checked: boolean) => {
-                                setValue("isPublic", checked);
-                                setValues({ settings: { ...settings, isPublic: checked } });
-                            }}
-                        />
-                        <div className="grid gap-1.5 leading-none">
-                            <label
-                                htmlFor="isPublic"
-                                className="text-sm font-medium leading-none"
-                            >
-                                Tienda Pública
-                            </label>
-                            <p className="text-xs text-muted-foreground">
-                                Permite que los clientes vean tu catálogo inmediatamente.
-                            </p>
-                        </div>
+            <div className="space-y-4">
+                <div className="flex items-center space-x-2 pt-2">
+                    <Switch
+                        id="isPublic"
+                        checked={settings.isPublic}
+                        onCheckedChange={(checked: boolean) => {
+                            setValue("isPublic", checked);
+                            setValues({ settings: { ...settings, isPublic: checked } });
+                        }}
+                    />
+                    <div className="grid gap-1.5 leading-none">
+                        <label
+                            htmlFor="isPublic"
+                            className="text-sm font-medium leading-none"
+                        >
+                            Tienda Pública
+                        </label>
+                        <p className="text-xs text-muted-foreground">
+                            Permite que los clientes vean tu catálogo inmediatamente.
+                        </p>
                     </div>
                 </div>
             </div>

@@ -61,6 +61,7 @@ export async function createFullProductData(
                         price: variant.price,
                         promotionalPrice: variant.promotionalPrice,
                         cost: variant.cost,
+                        barcode: variant.barcode,
                         productId: createdProduct.id,
                     },
                 });
@@ -75,7 +76,24 @@ export async function createFullProductData(
                     });
                 }
 
-                // Create inventory entries for this variant
+                // Create inventory for main branch if initialStock provided
+                if (variant.initialStock != null) {
+                    const mainBranch = await tx.branch.findFirst({
+                        where: { storeId: input.storeId, isMain: true },
+                    });
+                    if (mainBranch) {
+                        await tx.variantInventory.create({
+                            data: {
+                                variantId: createdVariant.id,
+                                branchId: mainBranch.id,
+                                quantity: variant.initialStock,
+                                lowStockThreshold: 10,
+                            },
+                        });
+                    }
+                }
+
+                // Create inventory entries from explicit inventory input
                 if (input.inventory) {
                     const variantInventory = input.inventory.filter(
                         (inv) => inv.variantSku === variant.sku
@@ -123,6 +141,23 @@ export async function createFullProductData(
             });
         }
 
+        // 6. Create physical product data if applicable
+        if (!input.basicInfo.isDigital && input.physicalProduct) {
+            await tx.physicalProduct.create({
+                data: {
+                    productId: createdProduct.id,
+                    weight: input.physicalProduct.weight,
+                    weightUnit: input.physicalProduct.weightUnit,
+                    width: input.physicalProduct.width,
+                    widthUnit: input.physicalProduct.widthUnit,
+                    height: input.physicalProduct.height,
+                    heightUnit: input.physicalProduct.heightUnit,
+                    depth: input.physicalProduct.depth,
+                    depthUnit: input.physicalProduct.depthUnit,
+                },
+            });
+        }
+
         return createdProduct;
     });
 
@@ -137,6 +172,7 @@ export async function createFullProductData(
                 orderBy: { position: 'asc' },
             },
             digitalProduct: true,
+            physicalProduct: true,
             attributes: {
                 include: {
                     values: true,
