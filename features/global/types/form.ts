@@ -65,8 +65,8 @@ export type NumberFieldProps = {
   name: string;
   label: string;
   placeholder?: string;
-  prefix?: string;
-  suffix?: string;
+  prefix?: string | React.ReactNode;
+  suffix?: string | React.ReactNode;
   description?: string | React.ReactNode;
   isRequired?: boolean;
   disabled?: boolean;

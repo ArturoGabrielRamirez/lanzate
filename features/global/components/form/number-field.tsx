@@ -115,7 +115,7 @@ export function NumberField({
                 <Minus size={16} strokeWidth={2} aria-hidden="true" />
               </Button>
               {prefix && (
-                <span className="flex select-none items-center pl-2 text-sm text-muted-foreground">
+                <span className="flex select-none items-center pl-2 text-sm text-muted-foreground [&>svg]:size-4">
                   {prefix}
                 </span>
               )}
@@ -129,7 +129,7 @@ export function NumberField({
                 )}
               />
               {suffix && (
-                <span className="flex select-none items-center pr-2 text-sm text-muted-foreground">
+                <span className="flex select-none items-center pr-2 text-sm text-muted-foreground [&>svg]:size-4">
                   {suffix}
                 </span>
               )}

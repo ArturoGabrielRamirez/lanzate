@@ -1,15 +1,15 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Hash, Layers, Package, Plus, ScanLine, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import { Boxes, DollarSign, Hash, Layers, Package, Plus, ScanLine, Trash2, ChevronDown, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useState, useCallback } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { v4 as uuidv4 } from "uuid";
 
 import { Button } from "@/features/global/components/button/button";
-import { Item } from "@/features/global/components/item/item";
 import { InputField, NumberField } from "@/features/global/components/form";
+import { Item } from "@/features/global/components/item/item";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
 import { simpleVariantSchema } from "@/features/products/schemas";
@@ -307,7 +307,7 @@ export function OptionsVariantsStep() {
                   name="price"
                   label="Precio"
                   placeholder="0.00"
-                  prefix="$"
+                  prefix={<DollarSign />}
                   min={0}
                   step={0.01}
                   isRequired
@@ -317,6 +317,7 @@ export function OptionsVariantsStep() {
                   name="stock"
                   label="Stock"
                   placeholder="Sin límite"
+                  prefix={<Boxes />}
                   allowDecimals={false}
                   min={0}
                 />

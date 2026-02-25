@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarX, FileText, Layers, Link, Package, FileDown } from "lucide-react";
+import { ArrowLeftRight, ArrowUpDown, Box, CalendarX, Download, FileText, HardDrive, Layers, Link, Package, FileDown, Weight } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useForm, FormProvider } from "react-hook-form";
 
@@ -196,6 +196,7 @@ export function TypeSpecificStep() {
                         label="Peso"
                         hideLabel
                         placeholder="0.00"
+                        prefix={<Weight />}
                         min={0}
                         step={0.01}
                         autoFocus
@@ -234,6 +235,7 @@ export function TypeSpecificStep() {
                         label="Ancho"
                         hideLabel
                         placeholder="0.00"
+                        prefix={<ArrowLeftRight />}
                         min={0}
                         step={0.01}
                         onChange={(val) => handlePhysicalChange("width", val)}
@@ -267,6 +269,7 @@ export function TypeSpecificStep() {
                         label="Alto"
                         hideLabel
                         placeholder="0.00"
+                        prefix={<ArrowUpDown />}
                         min={0}
                         step={0.01}
                         onChange={(val) => handlePhysicalChange("height", val)}
@@ -300,6 +303,7 @@ export function TypeSpecificStep() {
                         label="Profundidad"
                         hideLabel
                         placeholder="0.00"
+                        prefix={<Box />}
                         min={0}
                         step={0.01}
                         onChange={(val) => handlePhysicalChange("depth", val)}
@@ -374,6 +378,7 @@ export function TypeSpecificStep() {
                   name="fileSize"
                   label="Tamaño del archivo"
                   placeholder="0"
+                  prefix={<HardDrive />}
                   suffix="MB"
                   min={0}
                   step={0.01}
@@ -399,6 +404,7 @@ export function TypeSpecificStep() {
                 name="downloadLimit"
                 label="Límite de descargas (opcional)"
                 placeholder="Sin límite"
+                prefix={<Download />}
                 allowDecimals={false}
                 min={0}
                 description="Número máximo de veces que el comprador puede descargar el archivo."
