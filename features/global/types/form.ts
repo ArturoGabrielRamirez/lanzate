@@ -17,9 +17,12 @@ import { ServerResponse } from "@/features/global/types";
  * Supports both input and textarea variants through the 'as' prop.
  */
 export type InputFieldProps = {
-  name: string;
+  /** When absent (or when `value` is provided), the component operates in controlled mode (no RHF). */
+  name?: string;
   label: string;
   placeholder: string;
+  /** Controlled mode: current value. When provided (or name is absent), skips the RHF Controller. */
+  value?: string;
   startIcon?: React.ReactNode;
   startText?: string;
   endIcon?: React.ReactNode;
@@ -62,12 +65,19 @@ export type InputFieldProps = {
  * Empty input is coerced to null.
  */
 export type NumberFieldProps = {
-  name: string;
+  /** When absent (or when `value` is provided), the component operates in controlled mode (no RHF). */
+  name?: string;
   label: string;
   placeholder?: string;
   prefix?: string | React.ReactNode;
   suffix?: string | React.ReactNode;
   description?: string | React.ReactNode;
+  /** Shows an info icon button with a tooltip to the right of the input group. */
+  tooltip?: string | React.ReactNode;
+  /** Controlled mode: current value. When provided (or name is absent), skips the RHF Controller. */
+  value?: number | null;
+  /** Controlled mode: change handler. */
+  controlledOnChange?: (value: number | null) => void;
   isRequired?: boolean;
   disabled?: boolean;
   readOnly?: boolean;

@@ -69,6 +69,7 @@ export function InputField({
   name,
   label,
   placeholder,
+  value,
   startIcon,
   startText,
   endIcon,
@@ -101,6 +102,64 @@ export function InputField({
 
   // For textarea variant, render a simpler layout without InputGroup
   const isTextarea = as === "textarea";
+
+  if (!name || value !== undefined) {
+    return (
+      <Field>
+        {!hideLabel && (
+          <FieldLabel>
+            {label}
+            {isRequired && <span className="text-red-500">*</span>}
+          </FieldLabel>
+        )}
+        <InputGroup className={cn("bg-background", disabled && "bg-background/50 cursor-not-allowed", className)}>
+          {startIcon && <InputGroupAddon>{startIcon}</InputGroupAddon>}
+          {startText && <InputGroupText className="pl-2">{startText}</InputGroupText>}
+          <InputGroupInput
+            placeholder={placeholder}
+            value={value ?? ""}
+            type={showPassword ? "text" : type}
+            disabled={disabled}
+            readOnly={readOnly}
+            inputMode={inputMode}
+            maxLength={maxLength}
+            autoFocus={autoFocus}
+            onChange={onChange}
+            tabIndex={readOnly ? -1 : 0}
+          />
+          {endText && <InputGroupText className="pr-2">{endText}</InputGroupText>}
+          {endIcon && <InputGroupAddon align="inline-end">{endIcon}</InputGroupAddon>}
+          {type === "password" && (
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton
+                variant="ghost"
+                aria-label="Toggle password visibility"
+                size="icon-xs"
+                onClick={handleTogglePasswordVisibility}
+              >
+                {!showPassword ? <EyeIcon /> : <EyeOffIcon />}
+              </InputGroupButton>
+            </InputGroupAddon>
+          )}
+          {tooltip && (
+            <InputGroupAddon align="inline-end">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <InputGroupButton variant="ghost" aria-label="Info" size="icon-xs">
+                    <InfoIcon />
+                  </InputGroupButton>
+                </TooltipTrigger>
+                <TooltipContent className="max-w-xs">
+                  <p>{tooltip}</p>
+                </TooltipContent>
+              </Tooltip>
+            </InputGroupAddon>
+          )}
+        </InputGroup>
+        {description && <FieldDescription>{description}</FieldDescription>}
+      </Field>
+    );
+  }
 
   return (
     <Controller

@@ -1,7 +1,7 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Boxes, DollarSign, Hash, Layers, Package, Plus, ScanLine, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import { Boxes, DollarSign, Hash, Layers, Package, Plus, ScanLine, Tag, Trash2, ChevronDown, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useState, useCallback } from "react";
 import { useForm, FormProvider } from "react-hook-form";
@@ -25,7 +25,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/features/shadcn/components/ui/collapsible";
-import { Input } from "@/features/shadcn/components/ui/input";
 import {
   RadioGroup,
   RadioGroupItem,
@@ -48,6 +47,8 @@ export function OptionsVariantsStep() {
   const [expandedOptions, setExpandedOptions] = useState<Set<string>>(
     new Set()
   );
+  const [lastAddedOptionId, setLastAddedOptionId] = useState<string | null>(null);
+  const [lastAddedValueId, setLastAddedValueId] = useState<string | null>(null);
 
   // Local RHF form for simple variant (price & stock)
   const simpleVariantMethods = useForm<CreateProductSimpleVariant>({
@@ -105,6 +106,7 @@ export function OptionsVariantsStep() {
       },
     });
     setExpandedOptions((prev) => new Set([...prev, newOption.id]));
+    setLastAddedOptionId(newOption.id);
   };
 
   /**
@@ -156,6 +158,7 @@ export function OptionsVariantsStep() {
         options: updatedOptions,
       },
     });
+    setLastAddedValueId(newValue.id);
   };
 
   /**
@@ -444,16 +447,15 @@ export function OptionsVariantsStep() {
                         <CollapsibleContent>
                           <div className="px-4 pt-3 pb-2 space-y-4 border-t">
                             {/* Option Name */}
-                            <div className="space-y-2">
-                              <label className="text-sm font-medium">Nombre de la opcion</label>
-                              <Input
-                                placeholder="Ej: Talla, Color, Material"
-                                value={option.name}
-                                onChange={(e) =>
-                                  handleUpdateOptionName(option.id, e.target.value)
-                                }
-                              />
-                            </div>
+                            <InputField
+                              value={option.name}
+                              onChange={(e) => handleUpdateOptionName(option.id, e.target.value)}
+                              label="Nombre de la opcion"
+                              placeholder="Ej: Talla, Color, Material"
+                              startIcon={<Tag />}
+                              tooltip="El nombre de la opción, por ejemplo: Talla, Color, Material."
+                              autoFocus={option.id === lastAddedOptionId}
+                            />
 
                             {/* Values */}
                             <div className="space-y-2">
@@ -480,17 +482,18 @@ export function OptionsVariantsStep() {
                                       transition={{ duration: 0.15, ease: "easeOut" }}
                                       className="flex items-center gap-2 overflow-hidden"
                                     >
-                                      <Input
-                                        placeholder="Ej: S, M, L o Rojo, Azul"
-                                        value={value.value}
-                                        onChange={(e) =>
-                                          handleUpdateValue(
-                                            option.id,
-                                            value.id,
-                                            e.target.value
-                                          )
-                                        }
-                                      />
+                                      <div className="flex-1 min-w-0">
+                                        <InputField
+                                          value={value.value}
+                                          onChange={(e) => handleUpdateValue(option.id, value.id, e.target.value)}
+                                          label="Valor"
+                                          placeholder="Ej: S, M, L o Rojo, Azul"
+                                          startIcon={<Tag />}
+                                          tooltip="El valor de la opción, por ejemplo: S, M, L para Talla; Rojo, Azul para Color."
+                                          hideLabel
+                                          autoFocus={value.id === lastAddedValueId}
+                                        />
+                                      </div>
                                       <Button
                                         type="button"
                                         variant="ghost"
@@ -546,49 +549,43 @@ export function OptionsVariantsStep() {
                               {variant.attributeCombination}
                             </td>
                             <td className="p-3">
-                              <Input
-                                className="h-8 w-28"
-                                placeholder="SKU"
+                              <InputField
                                 value={variant.sku}
-                                onChange={(e) =>
-                                  handleUpdateVariant(
-                                    variant.id,
-                                    "sku",
-                                    e.target.value
-                                  )
-                                }
+                                onChange={(e) => handleUpdateVariant(variant.id, "sku", e.target.value)}
+                                label="SKU"
+                                placeholder="SKU"
+                                startIcon={<Hash />}
+                                tooltip="Código único interno para identificar esta variante en tu inventario."
+                                hideLabel
+                                className="w-44"
                               />
                             </td>
                             <td className="p-3">
-                              <Input
-                                className="h-8 w-24"
-                                type="number"
-                                placeholder="0"
-                                value={variant.price || ""}
-                                onChange={(e) =>
-                                  handleUpdateVariant(
-                                    variant.id,
-                                    "price",
-                                    parseFloat(e.target.value) || 0
-                                  )
-                                }
+                              <NumberField
+                                value={variant.price}
+                                controlledOnChange={(val) => handleUpdateVariant(variant.id, "price", val ?? 0)}
+                                label="Precio"
+                                hideLabel
+                                placeholder="0.00"
+                                prefix={<DollarSign />}
+                                tooltip="El precio de venta de esta variante."
+                                min={0}
+                                step={0.01}
+                                className="w-40"
                               />
                             </td>
                             <td className="p-3">
-                              <Input
-                                className="h-8 w-24"
-                                type="number"
+                              <NumberField
+                                value={variant.stock}
+                                controlledOnChange={(val) => handleUpdateVariant(variant.id, "stock", val)}
+                                label="Stock"
+                                hideLabel
                                 placeholder="Sin límite"
-                                value={variant.stock ?? ""}
-                                onChange={(e) =>
-                                  handleUpdateVariant(
-                                    variant.id,
-                                    "stock",
-                                    e.target.value
-                                      ? parseInt(e.target.value)
-                                      : null
-                                  )
-                                }
+                                prefix={<Boxes />}
+                                tooltip="Las unidades disponibles de esta variante. Déjalo vacío si no quieres llevar control de stock."
+                                allowDecimals={false}
+                                min={0}
+                                className="w-40"
                               />
                             </td>
                           </tr>
