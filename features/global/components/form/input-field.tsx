@@ -210,7 +210,7 @@ export function InputField({
                           <InfoIcon />
                         </InputGroupButton>
                       </TooltipTrigger>
-                      <TooltipContent>
+                      <TooltipContent className="max-w-xs">
                         <p>{tooltip}</p>
                       </TooltipContent>
                     </Tooltip>

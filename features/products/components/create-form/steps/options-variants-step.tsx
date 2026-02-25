@@ -1,7 +1,7 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Layers, Package, Plus, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import { Hash, Layers, Package, Plus, ScanLine, Trash2, ChevronDown, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useState, useCallback } from "react";
 import { useForm, FormProvider } from "react-hook-form";
@@ -9,7 +9,7 @@ import { v4 as uuidv4 } from "uuid";
 
 import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
-import { NumberField } from "@/features/global/components/form";
+import { InputField, NumberField } from "@/features/global/components/form";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
 import { simpleVariantSchema } from "@/features/products/schemas";
@@ -84,24 +84,6 @@ export function OptionsVariantsStep() {
         hasVariants: enabled,
         options: enabled ? options : [],
         variants: enabled ? variantsList : [],
-      },
-    });
-  };
-
-  /**
-   * Update a simple variant field
-   */
-  const handleSimpleVariantChange = (
-    field: keyof typeof simpleVariant,
-    value: string | number | null
-  ) => {
-    setValues({
-      variants: {
-        ...variants,
-        simpleVariant: {
-          ...simpleVariant,
-          [field]: value,
-        },
       },
     });
   };
@@ -232,7 +214,8 @@ export function OptionsVariantsStep() {
         variants: newVariants,
       },
     });
-  }, [options, variants, setValues]);
+    setExpandedOptions(new Set());
+  }, [options, variants, setValues, setExpandedOptions]);
 
   /**
    * Update variant field
@@ -338,29 +321,23 @@ export function OptionsVariantsStep() {
                   min={0}
                 />
               </div>
-            </FormProvider>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">SKU</label>
-                <Input
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <InputField
+                  name="sku"
+                  label="SKU"
                   placeholder="Ej: PROD-001"
-                  value={simpleVariant.sku}
-                  onChange={(e) =>
-                    handleSimpleVariantChange("sku", e.target.value)
-                  }
+                  startIcon={<Hash />}
+                  tooltip="Código único interno para identificar este producto en tu inventario."
                 />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Código de barras</label>
-                <Input
+                <InputField
+                  name="barcode"
+                  label="Código de barras"
                   placeholder="Ej: 7890123456789"
-                  value={simpleVariant.barcode}
-                  onChange={(e) =>
-                    handleSimpleVariantChange("barcode", e.target.value)
-                  }
+                  startIcon={<ScanLine />}
+                  tooltip="Código de barras del producto (EAN, UPC, ISBN, etc.)"
                 />
               </div>
-            </div>
+            </FormProvider>
           </motion.div>
         )}
 
@@ -435,7 +412,7 @@ export function OptionsVariantsStep() {
                     >
                       <div className="border rounded-lg">
                         <CollapsibleTrigger asChild>
-                          <div className="flex items-center justify-between p-4 cursor-pointer hover:bg-muted/50">
+                          <div className="flex items-center justify-between px-4 py-2.5 cursor-pointer hover:bg-muted/50">
                             <div className="flex items-center gap-3">
                               {expandedOptions.has(option.id) ? (
                                 <ChevronUp className="h-4 w-4" />
@@ -464,7 +441,7 @@ export function OptionsVariantsStep() {
                         </CollapsibleTrigger>
 
                         <CollapsibleContent>
-                          <div className="p-4 pt-0 space-y-4 border-t">
+                          <div className="px-4 pt-3 pb-2 space-y-4 border-t">
                             {/* Option Name */}
                             <div className="space-y-2">
                               <label className="text-sm font-medium">Nombre de la opcion</label>

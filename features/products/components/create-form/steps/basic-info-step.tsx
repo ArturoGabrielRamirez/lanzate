@@ -1,7 +1,7 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { ChevronDown, Lock, Pencil } from "lucide-react";
+import { Box, Building2, ChevronDown, ImageIcon, Link, Lock, Pencil, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm, FormProvider, useWatch } from "react-hook-form";
 import * as yup from "yup";
@@ -107,6 +107,8 @@ export function BasicInfoStep() {
               placeholder="Ej: Camiseta de algodón"
               isRequired
               autoFocus
+              startIcon={<Box/>}
+              tooltip="El nombre de tu producto. Esto es lo que verán los clientes, así que hazlo descriptivo y atractivo."
             />
             <InputField
               name="slug"
@@ -114,6 +116,8 @@ export function BasicInfoStep() {
               placeholder="camiseta-algodon"
               isRequired
               readOnly={slugLocked}
+              startIcon={<Link/>}
+              tooltip="La parte de la URL que identifica tu producto. Se genera automáticamente a partir del nombre, pero puedes desbloquearlo para editarlo manualmente. Solo letras minúsculas, números y guiones."
               endIcon={
                 <InputGroupButton
                   variant="ghost"
@@ -170,6 +174,8 @@ export function BasicInfoStep() {
                 name="brand"
                 label="Marca"
                 placeholder="Ej: Mi Marca"
+                startIcon={<Building2 />}
+                tooltip="La marca del fabricante o distribuidor del producto."
               />
               <div className="space-y-2">
                 <label className="text-sm font-medium">Estado</label>
@@ -198,12 +204,14 @@ export function BasicInfoStep() {
                 name="seoTitle"
                 label="Título SEO"
                 placeholder="Título para buscadores (máx. 60 caracteres)"
+                startIcon={<Search />}
                 tooltip="El título que aparecerá en los resultados de búsqueda"
               />
               <InputField
                 name="ogImageUrl"
                 label="Imagen para redes sociales"
                 placeholder="https://ejemplo.com/imagen.jpg"
+                startIcon={<ImageIcon />}
                 tooltip="URL de la imagen que se mostrará al compartir en redes sociales"
               />
             </div>

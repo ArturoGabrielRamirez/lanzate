@@ -1,14 +1,13 @@
 "use client";
 
-import { Package, FileDown } from "lucide-react";
+import { CalendarX, FileText, Layers, Link, Package, FileDown } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useForm, FormProvider } from "react-hook-form";
 
-import { NumberField } from "@/features/global/components/form/number-field";
+import { InputField, NumberField } from "@/features/global/components/form";
 import { Item } from "@/features/global/components/item/item";
 import { useStepValidation } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
-import { Input } from "@/features/shadcn/components/ui/input";
 import { Label } from "@/features/shadcn/components/ui/label";
 import {
   RadioGroup,
@@ -45,6 +44,19 @@ export function TypeSpecificStep() {
       width: physical?.width ?? null,
       height: physical?.height ?? null,
       depth: physical?.depth ?? null,
+    },
+  });
+
+  const digitalMethods = useForm({
+    defaultValues: {
+      downloadUrl: digital?.downloadUrl ?? "",
+      fileName: digital?.fileName ?? "",
+      fileType: digital?.fileType ?? "",
+      fileSize: digital?.fileSize ?? 0,
+      expirationDate: digital?.expirationDate
+        ? new Date(digital.expirationDate).toISOString().split("T")[0]
+        : "",
+      downloadLimit: digital?.downloadLimit ?? null,
     },
   });
 
@@ -324,104 +336,75 @@ export function TypeSpecificStep() {
             transition={{ duration: 0.2, ease: "easeOut" }}
             className="space-y-4"
           >
-            {/* Download URL */}
-            <div className="space-y-2">
-              <Label>URL de descarga</Label>
-              <Input
-                type="url"
+            <FormProvider {...digitalMethods}>
+              {/* Download URL */}
+              <InputField
+                name="downloadUrl"
+                label="URL de descarga"
                 placeholder="https://..."
-                value={digital.downloadUrl}
+                type="url"
+                startIcon={<Link />}
+                tooltip="URL del archivo que recibirá el comprador al completar la compra."
                 autoFocus
-                onChange={(e) =>
-                  handleDigitalChange("downloadUrl", e.target.value)
-                }
+                onChange={(e) => handleDigitalChange("downloadUrl", e.target.value)}
               />
-              <p className="text-xs text-muted-foreground">
-                URL del archivo que se enviara al comprador.
-              </p>
-            </div>
 
-            {/* File Info */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Nombre del archivo</Label>
-                <Input
+              {/* File Info */}
+              <div className="grid grid-cols-2 gap-4">
+                <InputField
+                  name="fileName"
+                  label="Nombre del archivo"
                   placeholder="mi-archivo.pdf"
-                  value={digital.fileName}
-                  onChange={(e) =>
-                    handleDigitalChange("fileName", e.target.value)
-                  }
+                  startIcon={<FileText />}
+                  onChange={(e) => handleDigitalChange("fileName", e.target.value)}
                 />
-              </div>
-              <div className="space-y-2">
-                <Label>Tipo de archivo</Label>
-                <Input
+                <InputField
+                  name="fileType"
+                  label="Tipo de archivo"
                   placeholder="PDF, ZIP, MP3..."
-                  value={digital.fileType}
+                  startIcon={<Layers />}
+                  tooltip="Ej: PDF, ZIP, MP3, MP4"
+                  onChange={(e) => handleDigitalChange("fileType", e.target.value)}
+                />
+              </div>
+
+              {/* File Size + Expiration */}
+              <div className="grid grid-cols-2 gap-4">
+                <NumberField
+                  name="fileSize"
+                  label="Tamaño del archivo"
+                  placeholder="0"
+                  suffix="MB"
+                  min={0}
+                  step={0.01}
+                  onChange={(val) => handleDigitalChange("fileSize", val ?? 0)}
+                />
+                <InputField
+                  name="expirationDate"
+                  label="Fecha de expiración (opcional)"
+                  type="date"
+                  startIcon={<CalendarX />}
+                  tooltip="Después de esta fecha el enlace de descarga dejará de funcionar."
                   onChange={(e) =>
-                    handleDigitalChange("fileType", e.target.value)
+                    handleDigitalChange(
+                      "expirationDate",
+                      e.target.value ? new Date(e.target.value) : null
+                    )
                   }
                 />
               </div>
-            </div>
 
-            {/* File Size */}
-            <div className="space-y-2">
-              <Label>Tamano del archivo (MB)</Label>
-              <Input
-                type="number"
-                placeholder="0"
-                value={digital.fileSize || ""}
-                onChange={(e) =>
-                  handleDigitalChange(
-                    "fileSize",
-                    e.target.value ? parseFloat(e.target.value) : 0
-                  )
-                }
+              {/* Download Limit */}
+              <NumberField
+                name="downloadLimit"
+                label="Límite de descargas (opcional)"
+                placeholder="Sin límite"
+                allowDecimals={false}
+                min={0}
+                description="Número máximo de veces que el comprador puede descargar el archivo."
+                onChange={(val) => handleDigitalChange("downloadLimit", val)}
               />
-            </div>
-
-            {/* Expiration Date */}
-            <div className="space-y-2">
-              <Label>Fecha de expiracion (opcional)</Label>
-              <Input
-                type="date"
-                value={
-                  digital.expirationDate
-                    ? new Date(digital.expirationDate).toISOString().split("T")[0]
-                    : ""
-                }
-                onChange={(e) =>
-                  handleDigitalChange(
-                    "expirationDate",
-                    e.target.value ? new Date(e.target.value) : null
-                  )
-                }
-              />
-              <p className="text-xs text-muted-foreground">
-                Despues de esta fecha, el enlace de descarga dejara de funcionar.
-              </p>
-            </div>
-
-            {/* Download Limit */}
-            <div className="space-y-2">
-              <Label>Limite de descargas (opcional)</Label>
-              <Input
-                type="number"
-                placeholder="Sin limite"
-                value={digital.downloadLimit ?? ""}
-                onChange={(e) =>
-                  handleDigitalChange(
-                    "downloadLimit",
-                    e.target.value ? parseInt(e.target.value) : null
-                  )
-                }
-              />
-              <p className="text-xs text-muted-foreground">
-                Numero maximo de veces que el comprador puede descargar el
-                archivo.
-              </p>
-            </div>
+            </FormProvider>
           </motion.div>
         )}
       </AnimatePresence>
