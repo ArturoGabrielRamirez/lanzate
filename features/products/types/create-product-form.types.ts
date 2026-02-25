@@ -203,3 +203,16 @@ export interface CreateProductFormContentProps {
   /** Store ID to create product in */
   storeId: string;
 }
+
+/**
+ * Available creation methods for a product
+ */
+export type CreateProductMethod = "scan" | "ai" | "manual";
+
+/**
+ * Props for CreateProductMethodSelectionContent component
+ */
+export interface CreateProductMethodSelectionContentProps {
+  onContinue: () => void;
+  onCancel: () => void;
+}

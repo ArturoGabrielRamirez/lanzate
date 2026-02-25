@@ -78,4 +78,6 @@ export type {
   CreateProductFormProps,
   CreateProductFormDialogProps,
   CreateProductFormContentProps,
+  CreateProductMethod,
+  CreateProductMethodSelectionContentProps,
 } from '@/features/products/types/create-product-form.types';
