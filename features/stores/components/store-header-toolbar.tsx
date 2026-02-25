@@ -79,6 +79,7 @@ export function StoreHeaderToolbar({
           </Button>
           {isOwner && (
             <CreateProductForm
+              storeId={store.id}
               trigger={
                 <Button
                   variant="outline"
@@ -128,6 +129,7 @@ export function StoreHeaderToolbar({
             <DropDrawerGroup>
               {isOwner && (
                 <CreateProductForm
+                  storeId={store.id}
                   trigger={
                     <DropDrawerItem>
                       <Package className="h-4 w-4 mr-2" />

@@ -55,6 +55,34 @@ export type InputFieldProps = {
 };
 
 /**
+ * Props for the NumberField component
+ *
+ * Defines configuration options for the global NumberField component,
+ * a numeric-specific input that stores values as number | null.
+ * Empty input is coerced to null.
+ */
+export type NumberFieldProps = {
+  name: string;
+  label: string;
+  placeholder?: string;
+  prefix?: string;
+  suffix?: string;
+  description?: string | React.ReactNode;
+  isRequired?: boolean;
+  disabled?: boolean;
+  readOnly?: boolean;
+  hideLabel?: boolean;
+  className?: string;
+  autoFocus?: boolean;
+  min?: number;
+  max?: number;
+  step?: number;
+  /** When false, only whole integers are accepted. Defaults to true. */
+  allowDecimals?: boolean;
+  onChange?: (value: number | null) => void;
+};
+
+/**
  * Props for the Form component
  *
  * Defines configuration options for the global Form wrapper component

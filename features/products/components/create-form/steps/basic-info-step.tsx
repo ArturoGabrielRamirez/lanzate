@@ -73,11 +73,7 @@ export function BasicInfoStep() {
     mode: "onChange",
   });
 
-  const {
-    setValue,
-    control,
-    formState: { isValid },
-  } = methods;
+  const { setValue, control, formState: { isValid } } = methods;
 
   const [slugLocked, setSlugLocked] = useState(true);
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -110,6 +106,7 @@ export function BasicInfoStep() {
               label="Nombre del producto"
               placeholder="Ej: Camiseta de algodón"
               isRequired
+              autoFocus
             />
             <InputField
               name="slug"
@@ -162,9 +159,8 @@ export function BasicInfoStep() {
               </p>
             </div>
             <ChevronDown
-              className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ml-auto ${
-                advancedOpen ? "rotate-180" : ""
-              }`}
+              className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ml-auto ${advancedOpen ? "rotate-180" : ""
+                }`}
             />
           </CollapsibleTrigger>
           <CollapsibleContent className="pt-4 space-y-4">

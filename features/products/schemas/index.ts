@@ -16,6 +16,7 @@ export {
   productBasicInfoSchema,
   productMediaSchema,
   productVariantSchema,
+  simpleVariantSchema,
   productConfigSchema,
   productAttributeSchema,
   inventoryUpdateSchema,

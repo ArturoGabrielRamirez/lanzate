@@ -2,7 +2,9 @@
 
 import { Package, FileDown } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { useForm, FormProvider } from "react-hook-form";
 
+import { NumberField } from "@/features/global/components/form/number-field";
 import { Item } from "@/features/global/components/item/item";
 import { useStepValidation } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
@@ -36,6 +38,15 @@ export function TypeSpecificStep() {
 
   // Step is always valid (settings are optional)
   useStepValidation(true, 4, setStepValid);
+
+  const physicalMethods = useForm({
+    defaultValues: {
+      weight: physical?.weight ?? null,
+      width: physical?.width ?? null,
+      height: physical?.height ?? null,
+      depth: physical?.depth ?? null,
+    },
+  });
 
   /**
    * Toggle between physical and digital product
@@ -161,71 +172,68 @@ export function TypeSpecificStep() {
             transition={{ duration: 0.2, ease: "easeOut" }}
             className="space-y-4"
           >
-            {/* Weight */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Peso</Label>
-                <Input
-                  type="number"
-                  placeholder="0.00"
-                  value={physical.weight ?? ""}
-                  onChange={(e) =>
-                    handlePhysicalChange(
-                      "weight",
-                      e.target.value ? parseFloat(e.target.value) : null
-                    )
-                  }
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Unidad</Label>
-                <Select
-                  value={physical.weightUnit}
-                  onValueChange={(value) =>
-                    handlePhysicalChange(
-                      "weightUnit",
-                      value as "kg" | "lb" | "g" | "oz"
-                    )
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="kg">Kilogramos (kg)</SelectItem>
-                    <SelectItem value="g">Gramos (g)</SelectItem>
-                    <SelectItem value="lb">Libras (lb)</SelectItem>
-                    <SelectItem value="oz">Onzas (oz)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            {/* Dimensions */}
-            <div className="space-y-3">
-              <Label>Dimensiones</Label>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <span className="text-xs text-muted-foreground">Ancho</span>
-                  <div className="flex gap-2">
-                    <Input
-                      type="number"
-                      placeholder="0.00"
-                      value={physical.width ?? ""}
-                      onChange={(e) =>
+            <FormProvider {...physicalMethods}>
+              <div className="grid grid-cols-2 gap-4">
+                {/* Peso */}
+                <div className="space-y-1.5">
+                  <Label>Peso</Label>
+                  <div className="flex gap-2 items-end">
+                    <div className="flex-1">
+                      <NumberField
+                        name="weight"
+                        label="Peso"
+                        hideLabel
+                        placeholder="0.00"
+                        min={0}
+                        step={0.01}
+                        autoFocus
+                        onChange={(val) => handlePhysicalChange("weight", val)}
+                      />
+                    </div>
+                    <Select
+                      value={physical.weightUnit}
+                      onValueChange={(value) =>
                         handlePhysicalChange(
-                          "width",
-                          e.target.value ? parseFloat(e.target.value) : null
+                          "weightUnit",
+                          value as "kg" | "lb" | "g" | "oz"
                         )
                       }
-                    />
+                    >
+                      <SelectTrigger className="w-22.5">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="kg">kg</SelectItem>
+                        <SelectItem value="g">g</SelectItem>
+                        <SelectItem value="lb">lb</SelectItem>
+                        <SelectItem value="oz">oz</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                {/* Ancho */}
+                <div className="space-y-1.5">
+                  <Label>Ancho</Label>
+                  <div className="flex gap-2 items-end">
+                    <div className="flex-1">
+                      <NumberField
+                        name="width"
+                        label="Ancho"
+                        hideLabel
+                        placeholder="0.00"
+                        min={0}
+                        step={0.01}
+                        onChange={(val) => handlePhysicalChange("width", val)}
+                      />
+                    </div>
                     <Select
                       value={physical.widthUnit}
                       onValueChange={(value) =>
                         handlePhysicalChange("widthUnit", value as "cm" | "in" | "m")
                       }
                     >
-                      <SelectTrigger className="w-20">
+                      <SelectTrigger className="w-22.5">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -236,27 +244,29 @@ export function TypeSpecificStep() {
                     </Select>
                   </div>
                 </div>
-                <div className="space-y-1">
-                  <span className="text-xs text-muted-foreground">Alto</span>
-                  <div className="flex gap-2">
-                    <Input
-                      type="number"
-                      placeholder="0.00"
-                      value={physical.height ?? ""}
-                      onChange={(e) =>
-                        handlePhysicalChange(
-                          "height",
-                          e.target.value ? parseFloat(e.target.value) : null
-                        )
-                      }
-                    />
+
+                {/* Alto */}
+                <div className="space-y-1.5">
+                  <Label>Alto</Label>
+                  <div className="flex gap-2 items-end">
+                    <div className="flex-1">
+                      <NumberField
+                        name="height"
+                        label="Alto"
+                        hideLabel
+                        placeholder="0.00"
+                        min={0}
+                        step={0.01}
+                        onChange={(val) => handlePhysicalChange("height", val)}
+                      />
+                    </div>
                     <Select
                       value={physical.heightUnit}
                       onValueChange={(value) =>
                         handlePhysicalChange("heightUnit", value as "cm" | "in" | "m")
                       }
                     >
-                      <SelectTrigger className="w-20">
+                      <SelectTrigger className="w-22.5">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -267,27 +277,29 @@ export function TypeSpecificStep() {
                     </Select>
                   </div>
                 </div>
-                <div className="space-y-1">
-                  <span className="text-xs text-muted-foreground">Profundidad</span>
-                  <div className="flex gap-2">
-                    <Input
-                      type="number"
-                      placeholder="0.00"
-                      value={physical.depth ?? ""}
-                      onChange={(e) =>
-                        handlePhysicalChange(
-                          "depth",
-                          e.target.value ? parseFloat(e.target.value) : null
-                        )
-                      }
-                    />
+
+                {/* Profundidad */}
+                <div className="space-y-1.5">
+                  <Label>Profundidad</Label>
+                  <div className="flex gap-2 items-end">
+                    <div className="flex-1">
+                      <NumberField
+                        name="depth"
+                        label="Profundidad"
+                        hideLabel
+                        placeholder="0.00"
+                        min={0}
+                        step={0.01}
+                        onChange={(val) => handlePhysicalChange("depth", val)}
+                      />
+                    </div>
                     <Select
                       value={physical.depthUnit}
                       onValueChange={(value) =>
                         handlePhysicalChange("depthUnit", value as "cm" | "in" | "m")
                       }
                     >
-                      <SelectTrigger className="w-20">
+                      <SelectTrigger className="w-22.5">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -299,7 +311,7 @@ export function TypeSpecificStep() {
                   </div>
                 </div>
               </div>
-            </div>
+            </FormProvider>
           </motion.div>
         )}
 
@@ -319,6 +331,7 @@ export function TypeSpecificStep() {
                 type="url"
                 placeholder="https://..."
                 value={digital.downloadUrl}
+                autoFocus
                 onChange={(e) =>
                   handleDigitalChange("downloadUrl", e.target.value)
                 }

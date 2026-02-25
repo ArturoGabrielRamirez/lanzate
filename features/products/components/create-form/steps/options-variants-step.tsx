@@ -1,16 +1,22 @@
 "use client";
 
+import { yupResolver } from "@hookform/resolvers/yup";
 import { Layers, Package, Plus, Trash2, ChevronDown, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useState, useCallback } from "react";
+import { useForm, FormProvider } from "react-hook-form";
 import { v4 as uuidv4 } from "uuid";
 
 import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
+import { NumberField } from "@/features/global/components/form";
+import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
+import { simpleVariantSchema } from "@/features/products/schemas";
 import type {
   CreateProductOption,
   CreateProductOptionValue,
+  CreateProductSimpleVariant,
   CreateProductVariantForm,
 } from "@/features/products/types";
 import { generateVariantCombinations } from "@/features/products/utils";
@@ -43,17 +49,30 @@ export function OptionsVariantsStep() {
     new Set()
   );
 
-  // Step is valid if:
-  // - hasVariants is false AND simpleVariant.price > 0, OR
-  // - hasVariants is true AND there's at least one variant with price > 0
+  // Local RHF form for simple variant (price & stock)
+  const simpleVariantMethods = useForm<CreateProductSimpleVariant>({
+    resolver: yupResolver(simpleVariantSchema),
+    defaultValues: simpleVariant,
+    mode: "onChange",
+  });
+  const { control, formState: { isValid: simpleVariantIsValid } } = simpleVariantMethods;
+
+  // Sync simple variant values and validation → context (only when !hasVariants)
+  useFormStepSync(
+    control,
+    simpleVariantIsValid,
+    3,
+    (data) => setValues({ variants: { ...variants, simpleVariant: data } }),
+    (step, valid) => { if (!hasVariants) setStepValid(step, valid); }
+  );
+
+  // Step validity for hasVariants mode
   useEffect(() => {
-    if (!hasVariants) {
-      setStepValid(3, simpleVariant.price > 0);
-    } else {
+    if (hasVariants) {
       const hasValidVariant = variantsList.some((v) => v.price > 0);
       setStepValid(3, hasValidVariant);
     }
-  }, [hasVariants, variantsList, simpleVariant.price, setStepValid]);
+  }, [hasVariants, variantsList, setStepValid]);
 
   /**
    * Toggle variants on/off (preserves simpleVariant data)
@@ -299,44 +318,27 @@ export function OptionsVariantsStep() {
             transition={{ duration: 0.2, ease: "easeOut" }}
             className="space-y-4"
           >
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">
-                  Precio <span className="text-red-500">*</span>
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-                    $
-                  </span>
-                  <Input
-                    type="number"
-                    placeholder="0.00"
-                    className="pl-7"
-                    value={simpleVariant.price || ""}
-                    onChange={(e) =>
-                      handleSimpleVariantChange(
-                        "price",
-                        parseFloat(e.target.value) || 0
-                      )
-                    }
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Stock</label>
-                <Input
-                  type="number"
+            <FormProvider {...simpleVariantMethods}>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <NumberField
+                  name="price"
+                  label="Precio"
+                  placeholder="0.00"
+                  prefix="$"
+                  min={0}
+                  step={0.01}
+                  isRequired
+                  autoFocus
+                />
+                <NumberField
+                  name="stock"
+                  label="Stock"
                   placeholder="Sin límite"
-                  value={simpleVariant.stock ?? ""}
-                  onChange={(e) =>
-                    handleSimpleVariantChange(
-                      "stock",
-                      e.target.value ? parseInt(e.target.value) : null
-                    )
-                  }
+                  allowDecimals={false}
+                  min={0}
                 />
               </div>
-            </div>
+            </FormProvider>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-sm font-medium">SKU</label>
