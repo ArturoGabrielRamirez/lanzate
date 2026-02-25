@@ -3,7 +3,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { ChevronDown, Lock, Pencil } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useForm, FormProvider } from "react-hook-form";
+import { useForm, FormProvider, useWatch } from "react-hook-form";
 import * as yup from "yup";
 
 import { InputField } from "@/features/global/components/form";
@@ -29,17 +29,18 @@ const basicInfoSchema = yup.object({
     .max(100, "El nombre no puede exceder 100 caracteres"),
   description: yup
     .string()
-    .max(2000, "La descripción no puede exceder 2000 caracteres"),
+    .max(2000, "La descripción no puede exceder 2000 caracteres")
+    .default(""),
   slug: yup
     .string()
     .required("El slug es requerido")
     .matches(/^[a-z0-9-]+$/, "El slug solo puede contener letras minúsculas, números y guiones"),
-  brand: yup.string().max(50, "La marca no puede exceder 50 caracteres"),
+  brand: yup.string().max(50, "La marca no puede exceder 50 caracteres").default(""),
   status: yup.string().oneOf(["DRAFT", "ACTIVE", "ARCHIVED"]).required(),
-  seoTitle: yup.string().max(60, "El título SEO no puede exceder 60 caracteres"),
-  seoDescription: yup.string().max(160, "La descripción SEO no puede exceder 160 caracteres"),
-  urlSlug: yup.string(),
-  ogImageUrl: yup.string().url("Debe ser una URL válida").nullable(),
+  seoTitle: yup.string().max(60, "El título SEO no puede exceder 60 caracteres").default(""),
+  seoDescription: yup.string().max(160, "La descripción SEO no puede exceder 160 caracteres").default(""),
+  urlSlug: yup.string().default(""),
+  ogImageUrl: yup.string().url("Debe ser una URL válida").default(""),
 });
 
 /**
@@ -53,12 +54,6 @@ function slugify(text: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
-
-const STATUS_CONFIG = {
-  DRAFT: { label: "Borrador", variant: "secondary" as const },
-  ACTIVE: { label: "Activo", variant: "default" as const },
-  ARCHIVED: { label: "Archivado", variant: "outline" as const },
-};
 
 /**
  * BasicInfoStep - Step 1 of product creation
@@ -79,7 +74,6 @@ export function BasicInfoStep() {
   });
 
   const {
-    watch,
     setValue,
     control,
     formState: { isValid },
@@ -89,7 +83,7 @@ export function BasicInfoStep() {
   const [advancedOpen, setAdvancedOpen] = useState(false);
 
   // Auto-generate slug from name when locked
-  const name = watch("name");
+  const name = useWatch({ control, name: "name" });
   useEffect(() => {
     if (name && slugLocked) {
       setValue("slug", slugify(name), { shouldValidate: true });
@@ -104,8 +98,6 @@ export function BasicInfoStep() {
     (data) => setValues({ basicInfo: data }),
     setStepValid
   );
-
-  const statusConfig = STATUS_CONFIG[basicInfo.status as keyof typeof STATUS_CONFIG] ?? STATUS_CONFIG.DRAFT;
 
   return (
     <FormProvider {...methods}>
