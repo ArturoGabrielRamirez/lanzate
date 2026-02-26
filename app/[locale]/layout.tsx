@@ -11,7 +11,7 @@ import type { LocaleLayoutProps } from "@/features/layout/types";
 import { Toaster } from '@/features/shadcn/components/ui/toaster';
 import { Locale, routing } from '@/i18n/routing';
 
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,6 +22,12 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
+};
 
 export async function generateMetadata({ params }: LocaleLayoutProps): Promise<Metadata> {
   const { locale } = await params;

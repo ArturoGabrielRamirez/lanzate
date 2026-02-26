@@ -9,6 +9,7 @@ import { v4 as uuidv4 } from "uuid";
 
 import { Button } from "@/features/global/components/button/button";
 import { InputField, NumberField } from "@/features/global/components/form";
+import { BarcodeScannerButton } from "@/features/global/components/media/camera/barcode-scanner-button";
 import { Item } from "@/features/global/components/item/item";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
@@ -339,6 +340,11 @@ export function OptionsVariantsStep() {
                   placeholder="Ej: 7890123456789"
                   startIcon={<ScanLine />}
                   tooltip="Código de barras del producto (EAN, UPC, ISBN, etc.)"
+                  endIcon={
+                    <BarcodeScannerButton
+                      onScan={(code) => simpleVariantMethods.setValue('barcode', code)}
+                    />
+                  }
                 />
               </div>
             </FormProvider>

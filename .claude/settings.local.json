@@ -9,10 +9,18 @@
       "Bash(npm run build:*)",
       "Bash(npm run lint:*)",
       "mcp__acp__Edit",
-      "Bash(xargs -I {} basename {})"
+      "Bash(xargs -I {} basename {})",
+      "Bash(npm install react-image-crop @imgly/background-removal nanoid @zxing/library)",
+      "Bash(npm install @zxing/library --legacy-peer-deps)",
+      "mcp__supabase__list_storage_buckets",
+      "mcp__supabase__execute_sql"
     ],
     "deny": [],
     "ask": []
   },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "supabase"
+  ],
   "spinnerTipsEnabled": true
 }

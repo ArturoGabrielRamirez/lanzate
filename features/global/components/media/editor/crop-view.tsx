@@ -1,0 +1,313 @@
+'use client'
+
+import { Check, X, Loader2, ZoomIn, ZoomOut, Minimize2, Maximize2, Lock, Unlock } from 'lucide-react'
+import { useState, useRef, useCallback, useEffect } from 'react'
+import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop'
+import 'react-image-crop/dist/ReactCrop.css'
+
+import type { CropViewProps } from '@/features/global/types/media.types'
+import { Button } from '@/features/global/components/button/button'
+
+/**
+ * CropView — image crop UI using react-image-crop v11.
+ *
+ * Features:
+ * - Zoom 50–200% via slider
+ * - Aspect ratio lock/unlock (only shown when aspectRatio is provided)
+ * - Normal/Maximize crop modes
+ * - Exports as WebP (with JPEG fallback)
+ *
+ * Does NOT render a dialog — use inside ImageEditorDialog.
+ */
+export function CropView({
+  file,
+  aspectRatio,
+  maxWidth = 1920,
+  maxHeight = 1080,
+  quality = 0.85,
+  onComplete,
+  onCancel,
+}: CropViewProps) {
+  const [crop, setCrop] = useState<Crop>()
+  const [completedCrop, setCompletedCrop] = useState<PixelCrop>()
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [isProcessing, setIsProcessing] = useState(false)
+  const [zoom, setZoom] = useState(100)
+  const [aspectLocked, setAspectLocked] = useState(true)
+  const [cropMode, setCropMode] = useState<'normal' | 'maximized'>('normal')
+
+  const imgRef = useRef<HTMLImageElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  // Load file into a data URL
+  useEffect(() => {
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      if (typeof e.target?.result === 'string') {
+        setPreviewUrl(e.target.result)
+      }
+    }
+    reader.readAsDataURL(file)
+
+    return () => {
+      setPreviewUrl(null)
+      setCrop(undefined)
+      setCompletedCrop(undefined)
+      setZoom(100)
+      setCropMode('normal')
+    }
+  }, [file])
+
+  const onImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const { naturalWidth, naturalHeight } = e.currentTarget
+    const ratio = aspectRatio ?? naturalWidth / naturalHeight
+
+    // Initial crop: 65% for 1:1, 75% for wide, 60% for others
+    const cropSize = ratio === 1 ? 65 : ratio >= 16 / 9 ? 75 : 60
+    const cropW = ratio >= 1 ? cropSize : cropSize * ratio
+    const cropH = ratio <= 1 ? cropSize : cropSize / ratio
+
+    setCrop({
+      unit: '%',
+      x: (100 - cropW) / 2,
+      y: (100 - cropH) / 2,
+      width: cropW,
+      height: cropH,
+    })
+  }
+
+  const handleNormalCrop = useCallback(() => {
+    if (!imgRef.current) return
+    setCropMode('normal')
+    const ratio = aspectRatio ?? 1
+    const cropSize = ratio === 1 ? 65 : ratio >= 16 / 9 ? 75 : 60
+    const cropW = ratio >= 1 ? cropSize : cropSize * ratio
+    const cropH = ratio <= 1 ? cropSize : cropSize / ratio
+    setCrop({
+      unit: '%',
+      x: (100 - cropW) / 2,
+      y: (100 - cropH) / 2,
+      width: cropW,
+      height: cropH,
+    })
+    setZoom(100)
+  }, [aspectRatio])
+
+  const handleMaximizeCrop = useCallback(() => {
+    if (cropMode === 'maximized') {
+      handleNormalCrop()
+    } else {
+      setCropMode('maximized')
+      setCrop({ unit: '%', x: 0, y: 0, width: 100, height: 100 })
+    }
+  }, [cropMode, handleNormalCrop])
+
+  const cropImage = useCallback(async () => {
+    if (!imgRef.current || !canvasRef.current || !completedCrop) return
+
+    setIsProcessing(true)
+    try {
+      const image = imgRef.current
+      const canvas = canvasRef.current
+      const ctx = canvas.getContext('2d')
+      if (!ctx) throw new Error('No se pudo obtener el contexto del canvas')
+
+      const scaleX = image.naturalWidth / image.width
+      const scaleY = image.naturalHeight / image.height
+
+      const sourceW = completedCrop.width * scaleX
+      const sourceH = completedCrop.height * scaleY
+      const sourceX = completedCrop.x * scaleX
+      const sourceY = completedCrop.y * scaleY
+
+      let finalW = sourceW
+      let finalH = sourceH
+
+      if (finalW > maxWidth) {
+        const scale = maxWidth / finalW
+        finalW = maxWidth
+        finalH *= scale
+      }
+      if (finalH > maxHeight) {
+        const scale = maxHeight / finalH
+        finalH = maxHeight
+        finalW *= scale
+      }
+
+      canvas.width = finalW
+      canvas.height = finalH
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(image, sourceX, sourceY, sourceW, sourceH, 0, 0, finalW, finalH)
+
+      const supportsWebP = canvas.toDataURL('image/webp').startsWith('data:image/webp')
+      const format = supportsWebP ? 'image/webp' : 'image/jpeg'
+      const ext = supportsWebP ? 'webp' : 'jpeg'
+
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            setIsProcessing(false)
+            return
+          }
+          const croppedFile = new File([blob], `cropped_${Date.now()}.${ext}`, {
+            type: format,
+            lastModified: Date.now(),
+          })
+          onComplete(croppedFile)
+        },
+        format,
+        quality
+      )
+    } catch (err) {
+      console.error('CropView: error cropping image', err)
+      setIsProcessing(false)
+    }
+  }, [completedCrop, maxWidth, maxHeight, quality, onComplete])
+
+  if (!file) return null
+
+  return (
+    <div className="flex flex-col gap-4">
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center gap-2 pb-3 border-b">
+        {/* Zoom */}
+        <div className="flex items-center gap-1.5">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setZoom((z) => Math.max(50, z - 10))}
+            disabled={zoom <= 50}
+          >
+            <ZoomOut className="w-4 h-4" />
+          </Button>
+          <input
+            type="range"
+            min={50}
+            max={200}
+            step={10}
+            value={zoom}
+            onChange={(e) => setZoom(Number(e.target.value))}
+            className="w-24 accent-primary cursor-pointer"
+            aria-label={`Zoom: ${zoom}%`}
+          />
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setZoom((z) => Math.min(200, z + 10))}
+            disabled={zoom >= 200}
+          >
+            <ZoomIn className="w-4 h-4" />
+          </Button>
+          <span className="text-xs text-muted-foreground w-12">{zoom}%</span>
+        </div>
+
+        <div className="h-5 w-px bg-border" />
+
+        {/* Crop modes */}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleNormalCrop}
+          className={cropMode === 'normal' ? 'border-primary bg-primary/10 text-primary' : ''}
+        >
+          <Minimize2 className="w-4 h-4 mr-1" />
+          Normal
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleMaximizeCrop}
+          className={cropMode === 'maximized' ? 'border-primary bg-primary/10 text-primary' : ''}
+        >
+          <Maximize2 className="w-4 h-4 mr-1" />
+          Maximizar
+        </Button>
+
+        {/* Aspect ratio lock (only when aspectRatio is provided) */}
+        {aspectRatio !== undefined && (
+          <>
+            <div className="h-5 w-px bg-border" />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setAspectLocked((v) => !v)}
+              className={!aspectLocked ? 'border-primary bg-primary/10 text-primary' : ''}
+            >
+              {aspectLocked ? (
+                <>
+                  <Lock className="w-4 h-4 mr-1" />
+                  Bloqueado
+                </>
+              ) : (
+                <>
+                  <Unlock className="w-4 h-4 mr-1" />
+                  Libre
+                </>
+              )}
+            </Button>
+          </>
+        )}
+      </div>
+
+      {/* Crop area */}
+      <div className="flex items-center justify-center overflow-auto bg-muted/20 rounded-lg p-4 min-h-[300px]">
+        {previewUrl ? (
+          <div
+            style={{
+              transform: `scale(${zoom / 100})`,
+              transformOrigin: 'center',
+              transition: 'transform 0.15s ease',
+            }}
+          >
+            <ReactCrop
+              crop={crop}
+              onChange={(c) => setCrop(c)}
+              onComplete={(c) => setCompletedCrop(c)}
+              aspect={aspectLocked && aspectRatio !== undefined ? aspectRatio : undefined}
+              minWidth={50}
+              minHeight={50}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                ref={imgRef}
+                src={previewUrl}
+                alt="Vista previa"
+                onLoad={onImageLoad}
+                style={{ maxWidth: '800px', maxHeight: '500px', width: 'auto', height: 'auto' }}
+              />
+            </ReactCrop>
+          </div>
+        ) : (
+          <div className="flex items-center justify-center p-8">
+            <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+          </div>
+        )}
+      </div>
+
+      {/* Hidden canvas for processing */}
+      <canvas ref={canvasRef} className="hidden" />
+
+      {/* Actions */}
+      <div className="flex items-center justify-end gap-2 pt-2 border-t">
+        <Button variant="outline" onClick={onCancel} disabled={isProcessing}>
+          <X className="w-4 h-4 mr-1" />
+          Cancelar
+        </Button>
+        <Button onClick={cropImage} disabled={isProcessing || !completedCrop}>
+          {isProcessing ? (
+            <>
+              <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+              Procesando...
+            </>
+          ) : (
+            <>
+              <Check className="w-4 h-4 mr-1" />
+              Recortar y Usar
+            </>
+          )}
+        </Button>
+      </div>
+    </div>
+  )
+}

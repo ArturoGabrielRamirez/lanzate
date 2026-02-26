@@ -1,0 +1,62 @@
+'use server'
+
+import { requireAuth } from '@/features/auth/utils/require-auth'
+import type { UploadMediaInput, UploadMediaResult } from '@/features/global/types/media.types'
+import { actionWrapper } from '@/features/global/utils/action-wrapper'
+import { formatError, formatSuccess } from '@/features/global/utils/format-response'
+import { buildStoragePath, getBucket } from '@/features/global/utils/media/storage-paths'
+import { createClient } from '@/lib/supabase/server'
+
+/**
+ * Uploads a file to Supabase Storage using the new hierarchical naming scheme.
+ *
+ * Path schema: `{entityId}/{timestamp}-{nanoid(8)}.{ext}`
+ * This allows listing all files for an entity via `list('{entityId}/')` without regex.
+ *
+ * The file is received as a FormData blob because Files cannot be serialized
+ * across server action boundaries in Next.js.
+ */
+export async function uploadMediaAction(formData: FormData) {
+  return actionWrapper<UploadMediaResult>(async () => {
+    await requireAuth('Iniciá sesión para subir archivos')
+
+    const file = formData.get('file') as File | null
+    const uploadType = formData.get('uploadType') as string | null
+    const entityId = formData.get('entityId') as string | null
+
+    if (!file || !uploadType || !entityId) {
+      console.error('[uploadMediaAction] Missing params:', { hasFile: !!file, uploadType, entityId })
+      return formatError('Faltan parámetros requeridos: file, uploadType, entityId')
+    }
+
+    // Validate that uploadType is known
+    const bucket = getBucket(uploadType as UploadMediaInput['uploadType'])
+    if (!bucket) {
+      console.error('[uploadMediaAction] Invalid uploadType:', uploadType)
+      return formatError(`Tipo de upload inválido: ${uploadType}`)
+    }
+
+    const storagePath = buildStoragePath(entityId, file)
+    console.log('[uploadMediaAction] Uploading to Supabase:', { bucket, storagePath, fileSize: file.size, fileType: file.type })
+
+    const supabase = await createClient()
+    const { error } = await supabase.storage.from(bucket).upload(storagePath, file, {
+      cacheControl: '3600',
+      upsert: false,
+    })
+
+    if (error) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      console.error('[uploadMediaAction] Supabase storage error:', { message: error.message, name: error.name, cause: (error as any).cause })
+      return formatError(`Error al subir el archivo: ${error.message}`)
+    }
+
+    const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(storagePath)
+
+    return formatSuccess('Archivo subido exitosamente', {
+      url: urlData.publicUrl,
+      path: storagePath,
+      bucket,
+    })
+  })
+}

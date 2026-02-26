@@ -35,6 +35,9 @@ const nextConfig: NextConfig = {
   // Transpile packages
   transpilePackages: ["yup"],
 
+  // Exclude WASM-based packages from server/SSR bundles (browser-only)
+  serverExternalPackages: ["onnxruntime-web", "@imgly/background-removal"],
+
   // Turbopack configuration (empty to silence warning, Prisma plugin will be added when needed)
   turbopack: {},
 };

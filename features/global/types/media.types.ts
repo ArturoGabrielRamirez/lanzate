@@ -1,0 +1,437 @@
+import type { Dispatch, RefObject, SetStateAction } from 'react'
+
+// ============================================================
+// Upload Types & Config
+// ============================================================
+
+export type UploadType =
+  | 'user-avatar'
+  | 'user-banner'
+  | 'product-image'
+  | 'product-video'
+  | 'store-logo'
+  | 'store-banner'
+  | 'receipt'
+
+export interface MediaConfig {
+  uploadType: UploadType
+  aspectRatio?: number         // undefined = libre (sin restricción)
+  maxWidth: number
+  maxHeight: number
+  quality: number              // 0–1
+  maxFileSizeMB: number
+  accept: string[]
+}
+
+export const MEDIA_CONFIGS: Record<UploadType, MediaConfig> = {
+  'user-avatar': {
+    uploadType: 'user-avatar',
+    aspectRatio: 1,
+    maxWidth: 800,
+    maxHeight: 800,
+    quality: 0.9,
+    maxFileSizeMB: 2,
+    accept: ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'],
+  },
+  'user-banner': {
+    uploadType: 'user-banner',
+    aspectRatio: 16 / 9,
+    maxWidth: 1920,
+    maxHeight: 1080,
+    quality: 0.85,
+    maxFileSizeMB: 5,
+    accept: ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'],
+  },
+  'product-image': {
+    uploadType: 'product-image',
+    aspectRatio: 1,
+    maxWidth: 1200,
+    maxHeight: 1200,
+    quality: 0.85,
+    maxFileSizeMB: 3,
+    accept: ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'],
+  },
+  'product-video': {
+    uploadType: 'product-video',
+    aspectRatio: 16 / 9,
+    maxWidth: 1920,
+    maxHeight: 1080,
+    quality: 0.8,
+    maxFileSizeMB: 50,
+    accept: ['video/mp4', 'video/webm'],
+  },
+  'store-logo': {
+    uploadType: 'store-logo',
+    aspectRatio: 1,
+    maxWidth: 500,
+    maxHeight: 500,
+    quality: 0.9,
+    maxFileSizeMB: 2,
+    accept: ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/svg+xml'],
+  },
+  'store-banner': {
+    uploadType: 'store-banner',
+    aspectRatio: 3,
+    maxWidth: 1920,
+    maxHeight: 640,
+    quality: 0.85,
+    maxFileSizeMB: 5,
+    accept: ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'],
+  },
+  'receipt': {
+    uploadType: 'receipt',
+    maxWidth: 1920,
+    maxHeight: 2560,
+    quality: 0.85,
+    maxFileSizeMB: 5,
+    accept: ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/heic'],
+  },
+}
+
+// ============================================================
+// Media Item (in-memory or already uploaded)
+// ============================================================
+
+export type MediaItemStatus = 'local' | 'uploading' | 'uploaded' | 'error'
+
+export interface MediaItem {
+  id: string
+  url: string                  // objectURL si local, URL pública si remoto
+  file?: File                  // presente si no se ha subido aún
+  altText?: string
+  position: number
+  isPrimary: boolean
+  status: MediaItemStatus
+  errorMessage?: string
+}
+
+// ============================================================
+// Camera
+// ============================================================
+
+export interface CameraDialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onCapture: (file: File) => void
+  title?: string
+  maxWidth?: number
+  maxHeight?: number
+  quality?: number
+}
+
+export interface CameraViewProps {
+  onCapture: (file: File) => void
+  onClose: () => void
+  maxWidth?: number
+  maxHeight?: number
+  quality?: number
+}
+
+export interface UseCameraCaptureReturn {
+  videoRef: RefObject<HTMLVideoElement | null>
+  canvasRef: RefObject<HTMLCanvasElement | null>
+  isStreaming: boolean
+  isCameraOpen: boolean
+  capturedImageUrl: string | null
+  devices: MediaDeviceInfo[]
+  error: string | null
+  startCamera: () => Promise<void>
+  stopCamera: () => void
+  capturePhoto: () => void
+  confirmPhoto: (quality?: number) => void
+  retakePhoto: () => void
+  switchCamera: () => void
+  openCamera: () => void
+  closeCamera: () => void
+}
+
+// ============================================================
+// Barcode Scanner
+// ============================================================
+
+export interface BarcodeScannerDialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onScan: (code: string) => void
+  continuous?: boolean         // POS: sigue escaneando; formulario: para al primer scan
+  title?: string
+}
+
+export interface UseBarcodeScannerReturn {
+  videoRef: RefObject<HTMLVideoElement | null>
+  isScanning: boolean
+  lastDetected: string | null
+  devices: MediaDeviceInfo[]
+  error: string | null
+  startScan: () => Promise<void>
+  stopScan: () => void
+  switchCamera: () => void
+}
+
+// ============================================================
+// Image Cropper
+// ============================================================
+
+export interface ImageCropperDialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  imageFile: File | null
+  onCropComplete: (croppedFile: File) => void
+  aspectRatio?: number
+  maxWidth?: number
+  maxHeight?: number
+  quality?: number
+}
+
+// ============================================================
+// Background Remover
+// ============================================================
+
+export type EditMode = 'none' | 'erase' | 'restore'
+
+export interface BackgroundRemoverDialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  imageFile: File | null
+  onProcessed: (file: File) => void
+}
+
+export interface UseCanvasEditorReturn {
+  editMode: EditMode
+  setEditMode: Dispatch<SetStateAction<EditMode>>
+  brushSize: number
+  setBrushSize: Dispatch<SetStateAction<number>>
+  opacity: number
+  setOpacity: Dispatch<SetStateAction<number>>
+  zoom: number
+  setZoom: Dispatch<SetStateAction<number>>
+  isDrawing: boolean
+  historyIndex: number
+  historyStack: ImageData[]
+  canvasInitialized: boolean
+  canvasRef: RefObject<HTMLCanvasElement | null>
+  compareCanvasRef: RefObject<HTMLCanvasElement | null>
+  previewUrl: string | null
+  handleDrawStart: (e: React.MouseEvent<HTMLCanvasElement>) => void
+  handleDrawMove: (e: React.MouseEvent<HTMLCanvasElement>) => void
+  handleDrawEnd: () => void
+  saveToHistory: () => void
+  undo: () => void
+  redo: () => void
+  resetCanvas: () => void
+  cleanup: () => void
+}
+
+export interface UseBackgroundRemoverReturn {
+  isProcessing: boolean
+  progress: number
+  error: string | null
+  processedBlob: Blob | null
+  previewUrl: string | null
+  removeBackground: (file: File) => Promise<void>
+  cleanup: () => void
+}
+
+// ============================================================
+// Image Crop Hook
+// ============================================================
+
+export interface UseImageCropReturn {
+  file: File | null
+  isOpen: boolean
+  startCropping: (file: File) => void
+  cancelCropping: () => void
+}
+
+// ============================================================
+// Editor Component Props
+// ============================================================
+
+export interface CropViewProps {
+  file: File
+  aspectRatio?: number
+  maxWidth?: number
+  maxHeight?: number
+  quality?: number
+  onComplete: (file: File) => void
+  onCancel: () => void
+}
+
+export interface CanvasEditorViewProps {
+  editor: UseCanvasEditorReturn
+}
+
+export interface BackgroundRemoverViewProps {
+  file: File
+  onComplete: (file: File) => void
+  onCancel: () => void
+}
+
+// ============================================================
+// Media Manager (high-level composition)
+// ============================================================
+
+export interface MediaManagerConfig {
+  mediaConfig: MediaConfig
+  entityId: string             // userId, productId, storeId, etc.
+  maxItems?: number            // undefined = sin límite
+  enableCamera?: boolean
+  enableEditor?: boolean       // crop + bg removal
+  enableAiGeneration?: boolean // futuro placeholder
+  initialItems?: MediaItem[]   // restaurar items previos al montar (solo status='uploaded')
+  onUploadComplete?: (items: MediaItem[]) => void
+}
+
+export interface UseMediaManagerReturn {
+  items: MediaItem[]
+  // Agregar
+  addFiles: (files: File[]) => void
+  openCamera: () => void
+  // Editar
+  openEditor: (itemId: string) => void
+  // Ordenar
+  reorder: (fromIndex: number, toIndex: number) => void
+  setPrimary: (itemId: string) => void
+  // Eliminar
+  removeItem: (itemId: string) => void
+  // Upload
+  uploadAll: () => Promise<void>
+  uploadItem: (itemId: string) => Promise<void>
+  // Estado
+  isUploading: boolean
+  uploadProgress: Record<string, number>
+  // Dialog state
+  cameraOpen: boolean
+  setCameraOpen: (open: boolean) => void
+  editorOpen: boolean
+  setEditorOpen: (open: boolean) => void
+  editorTarget: MediaItem | null
+}
+
+// ============================================================
+// File Upload
+// ============================================================
+
+export interface UploadMediaInput {
+  file: File
+  uploadType: UploadType
+  entityId: string
+}
+
+export interface UploadMediaResult {
+  url: string
+  path: string
+  bucket: string
+}
+
+export interface DeleteMediaInput {
+  url: string
+  uploadType: UploadType
+}
+
+export interface GetUserMediaInput {
+  uploadType: UploadType
+  entityId: string
+}
+
+export interface GetUserMediaResult {
+  urls: string[]
+  count: number
+}
+
+// ============================================================
+// File Selection & Validation
+// ============================================================
+
+export interface FileValidationOptions {
+  maxFileSizeMB?: number
+  maxWidth?: number
+  maxHeight?: number
+  minWidth?: number
+  minHeight?: number
+  accept?: string[]
+}
+
+export interface UseFileUploadReturn {
+  isUploading: boolean
+  progress: number
+  upload: (input: UploadMediaInput) => Promise<string | null>
+  cancel: () => void
+}
+
+export interface UseUploadHistoryReturn {
+  urls: string[]
+  isLoading: boolean
+  addUrl: (url: string) => void
+  removeUrl: (url: string) => void
+  reload: () => Promise<void>
+}
+
+// ============================================================
+// Image Editor Dialog (combined crop + bg removal)
+// ============================================================
+
+export interface ImageEditorDialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  imageFile: File | null
+  onEditComplete: (editedFile: File) => void
+  aspectRatio?: number
+  enableCrop?: boolean
+  enableBackgroundRemoval?: boolean
+}
+
+// ============================================================
+// Gallery UI
+// ============================================================
+
+export interface MediaGridProps {
+  items: MediaItem[]
+  onRemove?: (id: string) => void
+  onEdit?: (id: string) => void
+  onReorder?: (fromIndex: number, toIndex: number) => void
+  onSetPrimary?: (id: string) => void
+  columns?: 2 | 3 | 4
+  disabled?: boolean
+}
+
+export interface MediaItemProps {
+  item: MediaItem
+  index: number
+  total: number
+  onRemove?: () => void
+  onEdit?: () => void
+  onMoveUp?: () => void
+  onMoveDown?: () => void
+  onSetPrimary?: () => void
+  disabled?: boolean
+}
+
+export interface MediaUploadZoneProps {
+  onFilesSelected: (files: File[]) => void
+  onCameraOpen?: () => void
+  accept?: string[]
+  multiple?: boolean
+  disabled?: boolean
+  maxItems?: number
+  currentCount?: number
+  className?: string
+}
+
+// ============================================================
+// MediaField (React Hook Form wrapper)
+// ============================================================
+
+export interface MediaFieldProps {
+  name: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  control: any
+  config: MediaConfig & { entityId: string }
+  multiple?: boolean
+  maxItems?: number
+  enableCamera?: boolean
+  enableEditor?: boolean
+  disabled?: boolean
+  label?: string
+  description?: string
+}

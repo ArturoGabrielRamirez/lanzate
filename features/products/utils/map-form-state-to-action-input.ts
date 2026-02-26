@@ -65,13 +65,15 @@ export function mapFormStateToActionInput(
         },
       ];
 
-  // Map images
-  const images: ImageInput[] = media.images.map((img) => ({
-    url: img.url,
-    altText: img.altText,
-    position: img.position,
-    isPrimary: img.isPrimary,
-  }));
+  // Map images — only include successfully uploaded items (with public Supabase URLs)
+  const images: ImageInput[] = media.images
+    .filter((img) => img.status === 'uploaded')
+    .map((img) => ({
+      url: img.url,
+      altText: img.altText ?? '',
+      position: img.position,
+      isPrimary: img.isPrimary,
+    }));
 
   // Map physical product config
   const physicalProduct =

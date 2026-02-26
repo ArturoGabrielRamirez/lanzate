@@ -133,7 +133,7 @@ export function CreateProductFormContent({ storeId }: CreateProductFormContentPr
             <BasicInfoStep />
           </Step>
           <Step>
-            <MediaStep />
+            <MediaStep storeId={storeId} />
           </Step>
           <Step>
             <OptionsVariantsStep />

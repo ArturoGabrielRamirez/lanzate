@@ -156,6 +156,12 @@
   }
 }
 
+/* Barcode scanner scan line animation */
+@keyframes scan {
+  0%, 100% { top: 0; }
+  50% { top: calc(100% - 2px); }
+}
+
 /* Grid background pattern */
 .bg-grid-pattern {
   background-image:

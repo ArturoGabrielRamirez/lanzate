@@ -7,6 +7,7 @@
  */
 
 import type { ProductStatus, AttributeType } from '@prisma/client';
+import type { MediaItem } from '@/features/global/types/media.types';
 
 /**
  * Basic Info Step Data
@@ -29,18 +30,10 @@ export interface CreateProductBasicInfo {
  * Media Step Data
  *
  * Contains product images with ordering and primary selection.
+ * Uses the shared MediaItem type from the media manager system.
  */
-export interface CreateProductMediaItem {
-  id?: string;
-  url: string;
-  altText: string;
-  position: number;
-  isPrimary: boolean;
-  file?: File;
-}
-
 export interface CreateProductMedia {
-  images: CreateProductMediaItem[];
+  images: MediaItem[];
 }
 
 /**

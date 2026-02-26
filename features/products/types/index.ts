@@ -61,7 +61,6 @@ export type {
 // Create Product Form types
 export type {
   CreateProductBasicInfo,
-  CreateProductMediaItem,
   CreateProductMedia,
   CreateProductOption,
   CreateProductOptionValue,

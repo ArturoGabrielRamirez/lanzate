@@ -1,247 +1,126 @@
-"use client";
+'use client'
 
-import { ImagePlus, X, ArrowUp, ArrowDown, Star } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
+import { useEffect } from 'react'
 
-import { Button } from "@/features/global/components/button/button";
-import { useStepValidation } from "@/features/global/multi-step-form/hooks";
-import { useCreateProductContext } from "@/features/products/hooks";
-import type { CreateProductMediaItem } from "@/features/products/types";
+import { CameraDialog } from '@/features/global/components/media/camera/camera-dialog'
+import { ImageEditorDialog } from '@/features/global/components/media/editor/image-editor-dialog'
+import { MediaGrid } from '@/features/global/components/media/gallery/media-grid'
+import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone'
+import { useMediaManager } from '@/features/global/hooks/media/use-media-manager'
+import { useStepValidation } from '@/features/global/multi-step-form/hooks'
+import { MEDIA_CONFIGS } from '@/features/global/types/media.types'
+import { useCreateProductContext } from '@/features/products/hooks'
+
+const MAX_IMAGES = 8
+const PRODUCT_CONFIG = MEDIA_CONFIGS['product-image']
+
+interface MediaStepProps {
+  storeId: string
+}
 
 /**
  * MediaStep - Step 2 of product creation
  *
- * Handles product image management:
- * - Upload multiple images via file input
- * - Set primary image
- * - Reorder images via up/down buttons
- * - Delete images
+ * Manages product images via useMediaManager (upload, camera, editor).
+ * Syncs manager.items → form context via setValues on every change.
+ * Uses storeId as entityId so images can be uploaded before the product exists.
  */
-export function MediaStep() {
-  const { values, setValues, setStepValid } = useCreateProductContext();
-  const { media } = values;
-  const { images } = media;
+export function MediaStep({ storeId }: MediaStepProps) {
+  const { setValues, setStepValid, values } = useCreateProductContext()
 
-  // Media step is optional, so always valid
-  useStepValidation(true, 2, setStepValid);
+  // Media step is optional — always valid
+  useStepValidation(true, 2, setStepValid)
 
-  /**
-   * Handle image upload from file input
-   */
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = event.target.files;
-    if (!files || files.length === 0) return;
+  // Restore already-uploaded images when remounting (e.g. after step navigation or dialog reopen).
+  // Only 'uploaded' items are restored — blob: URLs for local/uploading/error items are
+  // invalidated when the component unmounts and cannot be recovered.
+  const restoredItems = values.media.images.filter((i) => i.status === 'uploaded')
 
-    const newImages: CreateProductMediaItem[] = Array.from(files).map(
-      (file, index) => ({
-        id: `temp-${Date.now()}-${index}`,
-        url: URL.createObjectURL(file),
-        altText: file.name,
-        position: images.length + index,
-        isPrimary: images.length === 0 && index === 0,
-        file,
-      })
-    );
+  const manager = useMediaManager({
+    mediaConfig: PRODUCT_CONFIG,
+    entityId: storeId,
+    maxItems: MAX_IMAGES,
+    enableCamera: true,
+    enableEditor: true,
+    initialItems: restoredItems,
+  })
 
-    setValues({
-      media: {
-        images: [...images, ...newImages],
-      },
-    });
+  // Sync manager.items → form context whenever items change
+  useEffect(() => {
+    setValues({ media: { images: manager.items } })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [manager.items])
 
-    // Reset the input so the same file can be selected again
-    event.target.value = "";
-  };
+  const hasItems = manager.items.length > 0
+  const isAtLimit = manager.items.length >= MAX_IMAGES
 
-  /**
-   * Set an image as primary
-   */
-  const handleSetPrimary = (imageId: string) => {
-    const updatedImages = images.map((img) => ({
-      ...img,
-      isPrimary: img.id === imageId,
-    }));
-    setValues({ media: { images: updatedImages } });
-  };
+  const handleCameraCapture = (file: File) => {
+    manager.setCameraOpen(false)
+    manager.addFiles([file])
+  }
 
-  /**
-   * Remove an image
-   */
-  const handleRemoveImage = (imageId: string) => {
-    const filteredImages = images.filter((img) => img.id !== imageId);
-    // Recalculate positions and ensure a primary exists
-    const hasPrimary = filteredImages.some((img) => img.isPrimary);
-    const updatedImages = filteredImages.map((img, index) => ({
-      ...img,
-      position: index,
-      isPrimary: hasPrimary ? img.isPrimary : index === 0,
-    }));
-    setValues({ media: { images: updatedImages } });
-  };
+  const handleEditorComplete = (editedFile: File) => {
+    if (manager.editorTarget) {
+      manager.removeItem(manager.editorTarget.id)
+    }
+    manager.setEditorOpen(false)
+    manager.addFiles([editedFile])
+  }
 
-  /**
-   * Move image position up or down for reordering
-   */
-  const handleMoveImage = (imageId: string, direction: "up" | "down") => {
-    const currentIndex = images.findIndex((img) => img.id === imageId);
-    if (currentIndex === -1) return;
-
-    const newIndex = direction === "up" ? currentIndex - 1 : currentIndex + 1;
-    if (newIndex < 0 || newIndex >= images.length) return;
-
-    const updatedImages = [...images];
-    const [movedImage] = updatedImages.splice(currentIndex, 1);
-    updatedImages.splice(newIndex, 0, movedImage);
-
-    // Update positions after reorder
-    const reorderedImages = updatedImages.map((img, index) => ({
-      ...img,
-      position: index,
-    }));
-
-    setValues({ media: { images: reorderedImages } });
-  };
+  const handleOpenEditor = (itemId: string) => {
+    const item = manager.items.find((i) => i.id === itemId)
+    if (item?.file) manager.openEditor(itemId)
+  }
 
   return (
-    <div className="space-y-6 p-4">
-
-      {/* Upload Area */}
-      <div className="border-2 border-dashed border-muted rounded-lg p-8 text-center">
-        <input
-          type="file"
-          accept="image/*"
-          multiple
-          onChange={handleImageUpload}
-          className="hidden"
-          id="image-upload"
+    <div className="flex flex-col gap-4 p-4">
+      {hasItems ? (
+        <MediaGrid
+          items={manager.items}
+          onRemove={manager.removeItem}
+          onEdit={handleOpenEditor}
+          onReorder={manager.reorder}
+          onSetPrimary={manager.setPrimary}
+          columns={3}
+          onFilesSelected={!isAtLimit ? manager.addFiles : undefined}
+          onCameraOpen={!isAtLimit ? manager.openCamera : undefined}
+          accept={PRODUCT_CONFIG.accept}
+          maxItems={MAX_IMAGES}
+          uploadProgress={manager.uploadProgress}
         />
-        <label
-          htmlFor="image-upload"
-          className="cursor-pointer flex flex-col items-center gap-2"
-        >
-          <ImagePlus className="h-10 w-10 text-muted-foreground" />
-          <span className="text-sm text-muted-foreground">
-            Haz clic para seleccionar imagenes
-          </span>
-          <span className="text-xs text-muted-foreground">
-            PNG, JPG, WebP hasta 5MB
-          </span>
-        </label>
-      </div>
+      ) : (
+        <MediaUploadZone
+          onFilesSelected={manager.addFiles}
+          onCameraOpen={manager.openCamera}
+          accept={PRODUCT_CONFIG.accept}
+          multiple
+          maxItems={MAX_IMAGES}
+          currentCount={0}
+          className="min-h-40"
+        />
+      )}
 
-      {/* Image Grid / Empty state */}
-      <AnimatePresence mode="wait">
-        {images.length > 0 ? (
-          <motion.div
-            key="grid"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
-          >
-            <AnimatePresence initial={false}>
-              {images.map((image, index) => (
-                <motion.div
-                  key={image.id}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.15, ease: "easeOut" }}
-                  className={`relative group rounded-lg overflow-hidden border-2 ${
-                    image.isPrimary ? "border-primary" : "border-transparent"
-                  }`}
-                >
-                  {/* Image */}
-                  <img
-                    src={image.url}
-                    alt={image.altText}
-                    className="w-full h-32 object-cover"
-                  />
+      <CameraDialog
+        open={manager.cameraOpen}
+        onOpenChange={manager.setCameraOpen}
+        onCapture={handleCameraCapture}
+        title="Tomar foto"
+        maxWidth={PRODUCT_CONFIG.maxWidth}
+        maxHeight={PRODUCT_CONFIG.maxHeight}
+        quality={PRODUCT_CONFIG.quality}
+      />
 
-                  {/* Primary Badge */}
-                  <AnimatePresence>
-                    {image.isPrimary && (
-                      <motion.span
-                        key="primary-badge"
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.8 }}
-                        transition={{ duration: 0.15 }}
-                        className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs px-2 py-1 rounded flex items-center gap-1"
-                      >
-                        <Star className="h-3 w-3" />
-                        Principal
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-
-                  {/* Actions Overlay */}
-                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
-                    {/* Reorder up button */}
-                    <Button
-                      size="icon"
-                      variant="secondary"
-                      className="h-8 w-8"
-                      onClick={() => handleMoveImage(image.id!, "up")}
-                      disabled={index === 0}
-                      aria-label="Mover arriba"
-                    >
-                      <ArrowUp className="h-4 w-4" />
-                    </Button>
-
-                    {/* Reorder down button */}
-                    <Button
-                      size="icon"
-                      variant="secondary"
-                      className="h-8 w-8"
-                      onClick={() => handleMoveImage(image.id!, "down")}
-                      disabled={index === images.length - 1}
-                      aria-label="Mover abajo"
-                    >
-                      <ArrowDown className="h-4 w-4" />
-                    </Button>
-
-                    {/* Set as primary */}
-                    {!image.isPrimary && (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => handleSetPrimary(image.id!)}
-                      >
-                        <Star className="h-3 w-3 mr-1" />
-                        Principal
-                      </Button>
-                    )}
-
-                    {/* Remove button */}
-                    <Button
-                      size="icon"
-                      variant="destructive"
-                      className="h-8 w-8"
-                      onClick={() => handleRemoveImage(image.id!)}
-                      aria-label="Eliminar imagen"
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        ) : (
-          <motion.p
-            key="empty"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="text-center text-sm text-muted-foreground py-4"
-          >
-            No hay imagenes. Sube al menos una imagen para tu producto.
-          </motion.p>
-        )}
-      </AnimatePresence>
+      {manager.editorTarget?.file && (
+        <ImageEditorDialog
+          open={manager.editorOpen}
+          onOpenChange={manager.setEditorOpen}
+          imageFile={manager.editorTarget.file}
+          onEditComplete={handleEditorComplete}
+          aspectRatio={PRODUCT_CONFIG.aspectRatio}
+          enableCrop
+          enableBackgroundRemoval
+        />
+      )}
     </div>
-  );
+  )
 }
