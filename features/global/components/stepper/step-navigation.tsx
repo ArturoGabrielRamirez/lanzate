@@ -21,6 +21,7 @@ export function StepNavigation({
   onBack,
   onNext,
   onComplete,
+  onCancel,
   canGoBack,
   canGoNext,
   isLastStep,
@@ -32,6 +33,7 @@ export function StepNavigation({
     backButtonText = "Anterior",
     nextButtonText = "Continuar",
     completeButtonText = "Completar",
+    cancelButtonText = "Cancelar",
     showBackOnFirstStep = true,
     exitFlowTooltip = "Volver",
     backButtonProps = {},
@@ -40,31 +42,44 @@ export function StepNavigation({
 
   const isFirstStep = currentStep === 1;
   const showBackButton = showBackOnFirstStep || !isFirstStep;
+  const showLeftGroup = showBackButton || !!onCancel;
 
   return (
     <div className={cn("step-navigation pb-2", className)}>
-      {/* Back button */}
-      {showBackButton && (
-        <Tooltip>
-          <TooltipTrigger asChild>
+      {/* Left group: Back + Cancel */}
+      {showLeftGroup ? (
+        <div className="flex gap-2">
+          {showBackButton && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  onClick={onBack}
+                  disabled={!canGoBack || isSubmitting}
+                  {...backButtonProps}
+                >
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  {backButtonText}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                {isFirstStep ? exitFlowTooltip : "Volver al paso anterior"}
+              </TooltipContent>
+            </Tooltip>
+          )}
+          {onCancel && (
             <Button
               variant="outline"
-              onClick={onBack}
-              disabled={!canGoBack || isSubmitting}
-              {...backButtonProps}
+              onClick={onCancel}
+              disabled={isSubmitting}
             >
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              {backButtonText}
+              {cancelButtonText}
             </Button>
-          </TooltipTrigger>
-          <TooltipContent>
-            {isFirstStep ? exitFlowTooltip : "Volver al paso anterior"}
-          </TooltipContent>
-        </Tooltip>
+          )}
+        </div>
+      ) : (
+        <div />
       )}
-
-      {/* Spacer when back button is hidden */}
-      {!showBackButton && <div />}
 
       {/* Next/Complete button */}
       <Tooltip>

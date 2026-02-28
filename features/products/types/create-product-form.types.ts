@@ -195,6 +195,8 @@ export interface CreateProductFormDialogProps {
 export interface CreateProductFormContentProps {
   /** Store ID to create product in */
   storeId: string;
+  /** Callback to go back to the method selection menu (used on step 1) */
+  onGoBack: () => void;
 }
 
 /**

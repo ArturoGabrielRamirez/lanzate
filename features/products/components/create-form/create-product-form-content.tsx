@@ -28,7 +28,7 @@ import { mapFormStateToActionInput } from "@/features/products/utils";
  * Uses the CreateProductContext for state management.
  * Integrates with createProductAction for real product creation.
  */
-export function CreateProductFormContent({ storeId }: CreateProductFormContentProps) {
+export function CreateProductFormContent({ storeId, onGoBack }: CreateProductFormContentProps) {
   const t = useTranslations();
   const {
     step,
@@ -101,8 +101,8 @@ export function CreateProductFormContent({ storeId }: CreateProductFormContentPr
    * Handle exit flow (back on first step)
    */
   const handleExitFlow = useCallback(() => {
-    closeDialog();
-  }, [closeDialog]);
+    onGoBack();
+  }, [onGoBack]);
 
   return (
     <DialogContent size="xl" className="overflow-hidden">
@@ -114,6 +114,7 @@ export function CreateProductFormContent({ storeId }: CreateProductFormContentPr
           onStepChange={setStep}
           onFinalStepCompleted={handleComplete}
           onExitFlow={handleExitFlow}
+          onCancel={closeDialog}
           stepValidation={isStepValid}
           allowStepClick
           renderStepIndicator={(props) => <CustomStepIndicator {...props} />}
@@ -121,8 +122,9 @@ export function CreateProductFormContent({ storeId }: CreateProductFormContentPr
             backButtonText: "Anterior",
             nextButtonText: "Siguiente",
             completeButtonText: isSubmitting ? "Creando..." : "Crear Producto",
+            cancelButtonText: "Cancelar",
             showBackOnFirstStep: true,
-            exitFlowTooltip: "Cancelar y cerrar",
+            exitFlowTooltip: "Volver al menú",
           }}
           classNames={{
             root: "h-full",

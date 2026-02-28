@@ -115,19 +115,21 @@ export function CreateProductFormDialog({
       {phase === "scan" && (
         <ScanProductContent
           onComplete={prefillAndGoToForm}
-          onCancel={() => setPhase("method")}
+          onGoBack={() => setPhase("method")}
+          onCancel={handleCancel}
         />
       )}
 
       {phase === "ai" && (
         <AiCreateProductContent
           onComplete={prefillAndGoToForm}
-          onCancel={() => setPhase("method")}
+          onGoBack={() => setPhase("method")}
+          onCancel={handleCancel}
         />
       )}
 
       {phase === "form" && (
-        <CreateProductFormContent storeId={storeId} />
+        <CreateProductFormContent storeId={storeId} onGoBack={() => setPhase("method")} />
       )}
     </Dialog>
   );

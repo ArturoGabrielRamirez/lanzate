@@ -29,7 +29,7 @@ import type {
   ScanProductResult,
 } from "@/features/products/types/scan-product.types";
 
-export function ScanProductContent({ onComplete, onCancel }: ScanProductContentProps) {
+export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProductContentProps) {
   const [phase, setPhase] = useState<ScanPhase>("camera");
   const [capturedUrl, setCapturedUrl] = useState<string | null>(null);
   const [result, setResult] = useState<ScanProductResult | null>(null);
@@ -70,10 +70,10 @@ export function ScanProductContent({ onComplete, onCancel }: ScanProductContentP
 
   const handleCameraClose = useCallback(() => {
     if (!photoConfirmedRef.current) {
-      onCancel();
+      onGoBack();
     }
     // If photo was confirmed, onClose is fired by the camera hook after onCapture — ignore it
-  }, [onCancel]);
+  }, [onGoBack]);
 
   const handleRetry = useCallback(() => {
     if (capturedUrl) {
@@ -110,6 +110,11 @@ export function ScanProductContent({ onComplete, onCancel }: ScanProductContentP
           onCapture={handleCapture}
           onClose={handleCameraClose}
         />
+
+        <DialogFooter className="flex flex-row gap-2 justify-start">
+          <Button variant="outline" onClick={onGoBack}>Volver</Button>
+          <Button variant="outline" onClick={onCancel}>Cancelar</Button>
+        </DialogFooter>
       </DialogContent>
     );
   }
@@ -207,10 +212,13 @@ export function ScanProductContent({ onComplete, onCancel }: ScanProductContentP
         </div>
 
         <DialogFooter className="flex justify-between flex-row">
-          <Button variant="outline" onClick={handleRetry}>
-            <RotateCcw className="mr-2 size-4" />
-            Reintentar
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={handleRetry}>
+              <RotateCcw className="mr-2 size-4" />
+              Reintentar
+            </Button>
+            <Button variant="outline" onClick={onCancel}>Cancelar</Button>
+          </div>
           <Button onClick={() => onComplete(result)}>
             Sí, continuar
           </Button>

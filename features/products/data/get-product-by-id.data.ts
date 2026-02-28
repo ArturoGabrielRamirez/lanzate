@@ -47,5 +47,18 @@ export async function getProductByIdData(
     },
   });
 
-  return product;
+  if (!product) return null;
+
+  // Serialize Decimal fields to numbers for Client Component / Server Action compatibility
+  const serialized = {
+    ...product,
+    variants: product.variants.map((v) => ({
+      ...v,
+      price: v.price.toNumber(),
+      promotionalPrice: v.promotionalPrice?.toNumber() ?? null,
+      cost: v.cost?.toNumber() ?? null,
+    })),
+  };
+
+  return serialized as unknown as ProductWithAllRelations;
 }

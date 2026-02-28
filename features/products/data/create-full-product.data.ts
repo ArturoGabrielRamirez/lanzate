@@ -188,5 +188,16 @@ export async function createFullProductData(
         },
     });
 
-    return completeProduct as ProductWithAllRelations;
+    // Serialize Decimal fields to numbers for Client Component / Server Action compatibility
+    const serialized = {
+        ...completeProduct,
+        variants: completeProduct!.variants.map((v) => ({
+            ...v,
+            price: v.price.toNumber(),
+            promotionalPrice: v.promotionalPrice?.toNumber() ?? null,
+            cost: v.cost?.toNumber() ?? null,
+        })),
+    };
+
+    return serialized as unknown as ProductWithAllRelations;
 }

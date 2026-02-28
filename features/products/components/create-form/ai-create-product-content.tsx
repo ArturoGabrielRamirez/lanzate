@@ -16,7 +16,7 @@ import { MAX_DESCRIPTION_LENGTH, MIN_DESCRIPTION_LENGTH } from "@/features/produ
 import type { AiCreateProductContentProps, AiCreateProductPhase } from "@/features/products/types/ai-create-product.types";
 import { Textarea } from "@/features/shadcn/components/ui/textarea";
 
-export function AiCreateProductContent({ onComplete, onCancel }: AiCreateProductContentProps) {
+export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCreateProductContentProps) {
   const [phase, setPhase] = useState<AiCreateProductPhase>("input");
   const [description, setDescription] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -81,9 +81,10 @@ export function AiCreateProductContent({ onComplete, onCancel }: AiCreateProduct
         </div>
 
         <DialogFooter className="flex justify-between flex-row">
-          <Button variant="outline" onClick={onCancel}>
-            Cancelar
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={onGoBack}>Volver</Button>
+            <Button variant="outline" onClick={onCancel}>Cancelar</Button>
+          </div>
           <Button onClick={handleSubmit} disabled={!isValid}>
             <Sparkles className="mr-2 size-4" />
             Generar datos

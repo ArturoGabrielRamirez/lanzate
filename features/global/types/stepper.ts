@@ -65,6 +65,7 @@ export interface StepperNavigationConfig {
   backButtonText?: string;
   nextButtonText?: string;
   completeButtonText?: string;
+  cancelButtonText?: string;
   showBackOnFirstStep?: boolean;
   exitFlowTooltip?: string;
 }
@@ -83,6 +84,8 @@ export interface StepperProps extends HTMLAttributes<HTMLDivElement> {
   onFinalStepCompleted?: () => void;
   /** Callback when user exits the flow (back on first step) */
   onExitFlow?: () => void;
+  /** Callback for the cancel button (closes the flow entirely) */
+  onCancel?: () => void;
   /** Step configurations for labels, icons, etc. */
   steps?: StepConfig[];
   /** Orientation of the stepper */
@@ -158,6 +161,7 @@ export interface StepNavigationProps {
   onBack: () => void;
   onNext: () => void;
   onComplete: () => void;
+  onCancel?: () => void;
   canGoBack: boolean;
   canGoNext: boolean;
   isLastStep: boolean;

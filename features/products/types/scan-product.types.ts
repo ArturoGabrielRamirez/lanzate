@@ -32,6 +32,9 @@ export interface ScanProductInput {
  */
 export interface ScanProductContentProps {
   onComplete: (result: ScanProductResult) => void;
+  /** Callback to go back to the method selection menu */
+  onGoBack: () => void;
+  /** Callback to close the popup entirely */
   onCancel: () => void;
 }
 
