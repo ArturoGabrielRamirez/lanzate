@@ -6,6 +6,7 @@
 
 
 export * from '@/features/stores/actions/create-branch.action';
+export * from '@/features/stores/actions/get-branches.action';
 export * from '@/features/stores/actions/create-store.action';
 export * from '@/features/stores/actions/delete-store.action';
 export * from '@/features/stores/actions/get-store-by-subdomain.action';

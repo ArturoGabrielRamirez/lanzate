@@ -8,11 +8,17 @@
 import type { AccountType, Product, ProductImage, ProductReview, ProductVariant, Store } from '@prisma/client';
 import type { LucideIcon } from 'lucide-react';
 
+type SerializedVariant = Omit<ProductVariant, 'price' | 'promotionalPrice' | 'cost'> & {
+  price: number;
+  promotionalPrice: number | null;
+  cost: number | null;
+};
+
 export interface StoreDetailProps {
   store: Store;
   products?: (Product & {
     images?: ProductImage[];
-    variants?: ProductVariant[];
+    variants?: SerializedVariant[];
   })[];
   productCount?: number;
   branchCount?: number;
@@ -64,7 +70,7 @@ export interface StoreTabsProps {
   storeSubdomain: string;
   products: (Product & {
     images?: ProductImage[];
-    variants?: ProductVariant[];
+    variants?: SerializedVariant[];
   })[];
   reviews?: (ProductReview & {
     user?: {

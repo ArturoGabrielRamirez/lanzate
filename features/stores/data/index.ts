@@ -18,4 +18,5 @@ export { getStorePublicDataData } from '@/features/stores/data/get-store-public-
 export { countStoreActiveProductsData } from '@/features/stores/data/count-store-active-products.data';
 export { createBranchData } from '@/features/stores/data/create-branch.data';
 export { getStoreBranchesData } from '@/features/stores/data/get-store-branches.data';
+export { getStoreBranchesPaginatedData } from '@/features/stores/data/get-store-branches-paginated.data';
 export { updateBranchData } from '@/features/stores/data/update-branch.data';

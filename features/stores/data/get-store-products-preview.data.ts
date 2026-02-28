@@ -9,10 +9,15 @@ import { prisma } from '@/lib/prisma';
 
 import type { Product, ProductImage, ProductVariant } from '@prisma/client';
 
+type SerializedVariant = Omit<ProductVariant, 'price' | 'promotionalPrice' | 'cost'> & {
+  price: number;
+  promotionalPrice: number | null;
+  cost: number | null;
+};
 
 export type ProductWithRelations = Product & {
   images: ProductImage[];
-  variants: ProductVariant[];
+  variants: SerializedVariant[];
 };
 
 /**
@@ -26,7 +31,7 @@ export async function getStoreProductsPreviewData(
   storeId: string,
   limit: number = 10
 ): Promise<ProductWithRelations[]> {
-  return prisma.product.findMany({
+  const data = await prisma.product.findMany({
     where: {
       storeId,
       status: 'ACTIVE',
@@ -38,4 +43,14 @@ export async function getStoreProductsPreviewData(
     orderBy: { createdAt: 'desc' },
     take: limit,
   });
+
+  return data.map((product) => ({
+    ...product,
+    variants: product.variants.map((v) => ({
+      ...v,
+      price: v.price.toNumber(),
+      promotionalPrice: v.promotionalPrice?.toNumber() ?? null,
+      cost: v.cost?.toNumber() ?? null,
+    })),
+  }));
 }
