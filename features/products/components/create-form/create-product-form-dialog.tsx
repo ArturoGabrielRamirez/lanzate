@@ -18,8 +18,10 @@ import type {
   CreateProductFormDialogProps,
   CreateProductMethod,
   CreateProductDialogPhase,
+  CreateProductOption,
 } from "@/features/products/types";
 import type { ScanProductResult } from "@/features/products/types/scan-product.types";
+import { generateVariantCombinations } from "@/features/products/utils/generate-variant-combinations";
 
 /**
  * CreateProductFormDialog - Dialog wrapper for the product creation form
@@ -62,6 +64,15 @@ export function CreateProductFormDialog({
   const prefillAndGoToForm = useCallback(
     (result: ScanProductResult) => {
       const init = CREATE_PRODUCT_INITIAL_VALUES;
+
+      const options: CreateProductOption[] = result.suggestedVariants.map((sv) => ({
+        id: crypto.randomUUID(),
+        name: sv.optionName,
+        type: "TEXT" as const,
+        values: sv.values.map((v) => ({ id: crypto.randomUUID(), value: v })),
+      }));
+      const hasVariants = options.length > 0;
+
       setValues({
         basicInfo: {
           ...init.basicInfo,
@@ -71,9 +82,12 @@ export function CreateProductFormDialog({
         },
         variants: {
           ...init.variants,
+          hasVariants,
+          options,
+          variants: hasVariants ? generateVariantCombinations(options) : [],
           simpleVariant: {
             ...init.variants.simpleVariant,
-            price: result.estimatedPrice ?? 0,
+            price: hasVariants ? 0 : (result.estimatedPrice ?? 0),
           },
         },
       });

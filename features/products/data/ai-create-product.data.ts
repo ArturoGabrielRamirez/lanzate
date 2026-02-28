@@ -30,11 +30,19 @@ export async function aiCreateProductData(description: string): Promise<ScanProd
 Instrucciones:
 - El nombre debe ser claro y comercial (sin precios ni cantidades en el nombre)
 - La descripción debe ser atractiva para el comprador, en 2-3 oraciones
-- Si podés inferir variantes del producto (sabores, tamaños, colores, talles) por la descripción, incluilas
 - Para el precio, estimá un valor razonable en pesos argentinos (ARS) basado en el tipo de producto descrito
 - El campo identifiedAs debe ser un resumen breve de lo que entendiste del producto, e.g. "una remera de algodón talle M"
 - Si la descripción es vaga o insuficiente, generá los mejores datos posibles y usá confidence: "low"
-- Respondé siempre en español`,
+- Respondé siempre en español
+
+Reglas para suggestedVariants (MUY IMPORTANTE):
+- Si el vendedor menciona múltiples tamaños, presentaciones, sabores, colores o talles, SIEMPRE generá las variantes correspondientes en suggestedVariants
+- Ejemplos de cuándo generar variantes:
+  * "coca chica, mediana y grande" → optionName: "Tamaño", values: ["Chica", "Mediana", "Grande"]
+  * "remera en S, M, L y XL" → optionName: "Talle", values: ["S", "M", "L", "XL"]
+  * "disponible en rojo y azul" → optionName: "Color", values: ["Rojo", "Azul"]
+  * "sabor frutilla y chocolate" → optionName: "Sabor", values: ["Frutilla", "Chocolate"]
+- Si el producto es claramente único sin variantes, dejá suggestedVariants como array vacío`,
       },
     ],
   });
