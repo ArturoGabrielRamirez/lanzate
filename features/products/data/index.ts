@@ -45,6 +45,9 @@ export {
 // Scan product
 export { scanProductData } from '@/features/products/data/scan-product.data';
 
+// AI create product
+export { aiCreateProductData } from '@/features/products/data/ai-create-product.data';
+
 // Export types
 export type {
   CreateProductInput,

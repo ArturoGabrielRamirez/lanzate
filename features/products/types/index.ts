@@ -89,3 +89,10 @@ export type {
   ScanProductContentProps,
   ScanPhase,
 } from '@/features/products/types/scan-product.types';
+
+// AI Create Product types
+export type {
+  AiCreateProductInput,
+  AiCreateProductContentProps,
+  AiCreateProductPhase,
+} from '@/features/products/types/ai-create-product.types';

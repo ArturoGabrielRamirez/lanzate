@@ -205,7 +205,7 @@ export type CreateProductMethod = "scan" | "ai" | "manual";
 /**
  * Phases of the product creation dialog flow
  */
-export type CreateProductDialogPhase = "method" | "scan" | "form";
+export type CreateProductDialogPhase = "method" | "scan" | "ai" | "form";
 
 /**
  * Props for CreateProductMethodSelectionContent component

@@ -20,12 +20,6 @@ import {
   RadioGroup,
   RadioGroupItem,
 } from "@/features/shadcn/components/ui/radio-group";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/features/shadcn/components/ui/tooltip";
 
 export function CreateProductMethodSelectionContent({
   onContinue,
@@ -65,30 +59,22 @@ export function CreateProductMethodSelectionContent({
             />
           </RadioGroupItem>
 
-          {/* Crear con IA - próximamente */}
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="w-full">
-                  <RadioGroupItem value="ai" disabled asChild>
-                    <Item
-                      layout="horizontal"
-                      size="md"
-                      icon={<Sparkles className="size-5" />}
-                      iconVariant="primary"
-                      label="Crear con IA"
-                      description="Describí tu producto y la IA completa el formulario por vos."
-                      interactive
-                      hover="primary"
-                      selected={selectedMethod === "ai"}
-                      className="opacity-50 cursor-not-allowed w-full pointer-events-none"
-                    />
-                  </RadioGroupItem>
-                </span>
-              </TooltipTrigger>
-              <TooltipContent>Próximamente</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          {/* Crear con IA */}
+          <RadioGroupItem value="ai" asChild>
+            <Item
+              layout="horizontal"
+              size="md"
+              icon={<Sparkles className="size-5" />}
+              iconVariant="primary"
+              label="Crear con IA"
+              description="Describí tu producto y la IA completa el formulario por vos."
+              interactive
+              hover="primary"
+              selected={selectedMethod === "ai"}
+              className="w-full"
+              onClick={() => setSelectedMethod("ai")}
+            />
+          </RadioGroupItem>
 
           {/* Ingresar manualmente */}
           <RadioGroupItem value="manual" asChild>
@@ -113,10 +99,7 @@ export function CreateProductMethodSelectionContent({
         <Button variant="destructive" onClick={onCancel}>
           Cancelar
         </Button>
-        <Button
-          onClick={() => onContinue(selectedMethod)}
-          disabled={selectedMethod === "ai"}
-        >
+        <Button onClick={() => onContinue(selectedMethod)}>
           Continuar
         </Button>
       </DialogFooter>

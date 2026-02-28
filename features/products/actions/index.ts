@@ -31,5 +31,8 @@ export { getBundlesAction } from '@/features/products/actions/get-bundles.action
 // Scan product action
 export { scanProductAction } from '@/features/products/actions/scan-product.action';
 
+// AI create product action
+export { aiCreateProductAction } from '@/features/products/actions/ai-create-product.action';
+
 // Digital product actions
 export { getDownloadUrlAction } from '@/features/products/actions/get-download-url.action';

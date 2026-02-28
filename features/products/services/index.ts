@@ -28,5 +28,8 @@ export { deleteBundleService } from '@/features/products/services/delete-bundle.
 // Scan product service
 export { scanProductService } from '@/features/products/services/scan-product.service';
 
+// AI create product service
+export { aiCreateProductService } from '@/features/products/services/ai-create-product.service';
+
 // Digital product services
 export { getDownloadUrlService } from '@/features/products/services/get-download-url.service';

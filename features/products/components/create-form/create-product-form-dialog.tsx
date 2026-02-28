@@ -7,6 +7,7 @@ import {
   DialogTrigger,
 } from "@/features/global/components/dialog/dialog";
 import { useCreateProductContext } from "@/features/products/components";
+import { AiCreateProductContent } from "@/features/products/components/create-form/ai-create-product-content";
 import { CreateProductFormContent } from "@/features/products/components/create-form/create-product-form-content";
 import { CreateProductMethodSelectionContent } from "@/features/products/components/create-form/create-product-method-selection-content";
 import { ScanProductContent } from "@/features/products/components/create-form/scan-product-content";
@@ -26,6 +27,7 @@ import type { ScanProductResult } from "@/features/products/types/scan-product.t
  * Handles dialog open/close state via context.
  * Phase "method": Method selection (scan, AI, manual).
  * Phase "scan": AI-powered camera scan flow (camera → processing → confirmation).
+ * Phase "ai": AI text creation flow (textarea → processing → form).
  * Phase "form": Multi-step product creation form (pre-filled or empty).
  */
 export function CreateProductFormDialog({
@@ -50,12 +52,14 @@ export function CreateProductFormDialog({
   const handleMethodContinue = useCallback((method: CreateProductMethod) => {
     if (method === "scan") {
       setPhase("scan");
+    } else if (method === "ai") {
+      setPhase("ai");
     } else {
       setPhase("form");
     }
   }, []);
 
-  const handleScanComplete = useCallback(
+  const prefillAndGoToForm = useCallback(
     (result: ScanProductResult) => {
       const init = CREATE_PRODUCT_INITIAL_VALUES;
       setValues({
@@ -96,7 +100,14 @@ export function CreateProductFormDialog({
 
       {phase === "scan" && (
         <ScanProductContent
-          onComplete={handleScanComplete}
+          onComplete={prefillAndGoToForm}
+          onCancel={() => setPhase("method")}
+        />
+      )}
+
+      {phase === "ai" && (
+        <AiCreateProductContent
+          onComplete={prefillAndGoToForm}
           onCancel={() => setPhase("method")}
         />
       )}

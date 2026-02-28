@@ -18,3 +18,8 @@ export {
   CREATE_PRODUCT_TOTAL_STEPS,
   CREATE_PRODUCT_INITIAL_VALUES,
 } from '@/features/products/constants/create-product-form';
+
+export {
+  MIN_DESCRIPTION_LENGTH,
+  MAX_DESCRIPTION_LENGTH,
+} from '@/features/products/constants/ai-create-product';
