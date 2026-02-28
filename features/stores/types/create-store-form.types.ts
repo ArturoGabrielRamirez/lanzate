@@ -1,10 +1,12 @@
 /**
  * Create Store Form Types
- * 
+ *
  * Type definitions for the multi-step store creation form.
  * These types define the form state structure and context interface
  * used by the CreateStoreProvider.
  */
+
+import type { MediaItem } from "@/features/global/types/media.types";
 
 /**
  * Basic Info Step Data
@@ -32,10 +34,19 @@ export interface CreateStoreSettings {
 }
 
 /**
+ * Media Step Data
+ */
+export interface CreateStoreMedia {
+    logo: MediaItem[];
+    banner: MediaItem[];
+}
+
+/**
  * Complete Form State
  */
 export interface CreateStoreFormState {
     basicInfo: CreateStoreBasicInfo;
+    media: CreateStoreMedia;
     contact: CreateStoreContact;
     settings: CreateStoreSettings;
 }

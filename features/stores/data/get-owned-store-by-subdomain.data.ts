@@ -22,6 +22,7 @@ export async function getOwnedStoreBySubdomainData(
       ownerId,
     },
   });
+  console.log("🚀 ~ getOwnedStoreBySubdomainData ~ store:", store)
 
   return store;
 }

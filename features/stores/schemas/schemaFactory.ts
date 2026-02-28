@@ -166,6 +166,10 @@ export const createStoreMultiStepSchema = (t: TranslationFunction) =>
       .nullable()
       .default(null),
     openingHours: yup.mixed().optional(),
+
+    // Media fields (optional — already uploaded before submission)
+    logoUrl: yup.string().url().nullable().optional(),
+    coverImage: yup.string().url().nullable().optional(),
   });
 
 export type CreateStoreMultiStepInput = yup.InferType<ReturnType<typeof createStoreMultiStepSchema>>;

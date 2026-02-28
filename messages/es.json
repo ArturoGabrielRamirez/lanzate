@@ -3,7 +3,17 @@
   "description": "Lo sueñas, Lanzate lo hace realidad",
   "getStarted": "Comenzar",
   "login": "Iniciar sesion",
-  "dashboard": "Panel de control",
+  "dashboard": {
+    "success": {
+      "dataFetched": "Datos del panel cargados exitosamente",
+      "storesFetched": "Tiendas cargadas exitosamente",
+      "noStores": "No se encontraron tiendas"
+    },
+    "errors": {
+      "notAuthenticated": "Debes iniciar sesion para continuar",
+      "genericError": "Ocurrio un error. Por favor intenta nuevamente."
+    }
+  },
   "stores": "Tiendas",
   "logout": "Cerrar sesion",
   "language": "Idioma",
@@ -406,6 +416,20 @@
             "tooltip": "La URL de tu tienda sera subdominio.lanzate.com",
             "prefix": "https://",
             "suffix": ".lanzate.com"
+          },
+          "phone": {
+            "label": "Teléfono",
+            "placeholder": "Ej: +1 234 567 890",
+            "tooltip": "Número de teléfono de contacto para clientes y notificaciones de pedidos"
+          },
+          "email": {
+            "label": "Email de contacto",
+            "placeholder": "Ej: contacto@tutienda.com",
+            "tooltip": "Dirección de email para consultas de clientes y actualizaciones de pedidos"
+          },
+          "isPublic": {
+            "label": "Tienda Pública",
+            "description": "Permite que los clientes vean tu catálogo inmediatamente después de creada."
           }
         },
         "actions": {
@@ -415,6 +439,17 @@
           "success": "Tienda creada exitosamente. Redirigiendo a tu tienda...",
           "loading": "Creando tu tienda...",
           "redirecting": "Redirigiendo a tu tienda..."
+        },
+        "media": {
+          "title": "Imágenes de la Tienda",
+          "logo": {
+            "label": "Logo",
+            "description": "Imagen cuadrada. Recomendado 500×500px, máximo 2MB."
+          },
+          "banner": {
+            "label": "Imagen de Portada",
+            "description": "Imagen de portada. Recomendado 1920×640px, máximo 5MB."
+          }
         }
       }
     },
@@ -471,17 +506,6 @@
       "paymentNotFound": "Pago no encontrado",
       "invoiceNotFound": "Factura no encontrada",
       "subscriptionNotFound": "No se encontro ninguna suscripcion activa",
-      "genericError": "Ocurrio un error. Por favor intenta nuevamente."
-    }
-  },
-  "dashboard": {
-    "success": {
-      "dataFetched": "Datos del panel cargados exitosamente",
-      "storesFetched": "Tiendas cargadas exitosamente",
-      "noStores": "No se encontraron tiendas"
-    },
-    "errors": {
-      "notAuthenticated": "Debes iniciar sesion para continuar",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente."
     }
   },

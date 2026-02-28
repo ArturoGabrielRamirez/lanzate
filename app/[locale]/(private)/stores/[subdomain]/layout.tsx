@@ -1,4 +1,8 @@
+import { Suspense } from 'react'
+
+import { StoreHeaderWrapper } from '@/features/layout/components'
 import { getStoreBySubdomainAction } from '@/features/stores/actions'
+import { StoreHeaderBar, StoreHeaderSkeleton } from '@/features/stores/components'
 import { StoreAdminSidebar } from '@/features/stores/components/store-admin-sidebar'
 import { StorePageHeader } from '@/features/stores/components/store-page-header'
 
@@ -25,12 +29,19 @@ export default async function StoreSubdomainLayout({
   const storeId = storeResult.payload?.id
 
   return (
-    <div className="container mx-auto min-h-0 flex-1 gap-4 py-6 grid grid-cols-1 lg:grid-cols-[1fr_4fr]">
-      <StoreAdminSidebar subdomain={subdomain} storeId={storeId} />
-      <div className="min-w-0 flex-1">
-        <StorePageHeader subdomain={subdomain} />
-        {children}
+    <>
+      <StoreHeaderWrapper>
+        <Suspense fallback={<StoreHeaderSkeleton />}>
+          {subdomain && <StoreHeaderBar subdomain={subdomain} />}
+        </Suspense>
+      </StoreHeaderWrapper>
+      <div className="container mx-auto min-h-0 flex-1 gap-4 py-6 grid grid-cols-1 lg:grid-cols-[1fr_4fr]">
+        <StoreAdminSidebar subdomain={subdomain} storeId={storeId} />
+        <div className="min-w-0 flex-1">
+          <StorePageHeader subdomain={subdomain} />
+          {children}
+        </div>
       </div>
-    </div>
+    </>
   )
 }

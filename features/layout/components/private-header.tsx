@@ -9,23 +9,24 @@
  * StoreHeaderBar/ProfileHeaderBar so the banner extends behind the nav bar.
  */
 
+import { headers } from 'next/headers';
 import { Suspense } from 'react';
 
 import { PrivateHeaderNav } from '@/features/layout/components/private-header-nav';
 import { ProfileHeaderWrapper } from '@/features/layout/components/profile-header-wrapper';
-import { StoreHeaderWrapper } from '@/features/layout/components/store-header-wrapper';
 import { ProfileHeaderBar, ProfileHeaderSkeleton } from '@/features/profile/components';
-import { StoreHeaderBar, StoreHeaderSkeleton } from '@/features/stores/components';
 
-export function PrivateHeader() {
+export async function PrivateHeader() {
+  const headersList = await headers();
+  const pathname = headersList.get('x-pathname') ?? '';
+  // pathname = /es/stores/lodemauri → parts = ['', 'es', 'stores', 'lodemauri']
+  const parts = pathname.split('/');
+  const subdomain = parts[2] === 'stores' && parts[3] ? parts[3] : null;
+  console.log('[PrivateHeader] x-pathname:', pathname, '→ subdomain:', subdomain);
+
   return (
     <header className="sticky top-0 z-50">
       <div className="relative min-h-16">
-        <StoreHeaderWrapper>
-          <Suspense fallback={<StoreHeaderSkeleton />}>
-            <StoreHeaderBar subdomain={"lodemauri"} />
-          </Suspense>
-        </StoreHeaderWrapper>
         <ProfileHeaderWrapper>
           <Suspense fallback={<ProfileHeaderSkeleton />}>
             <ProfileHeaderBar />

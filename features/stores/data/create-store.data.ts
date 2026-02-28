@@ -20,8 +20,13 @@ import { prisma } from '@/lib/prisma';
 
 import type { Prisma, Store } from '@prisma/client';
 
+type CreateStoreDataInput = CreateStoreInput & {
+  logoUrl?: string | null;
+  coverImage?: string | null;
+};
+
 export async function createStoreData(
-  input: CreateStoreInput,
+  input: CreateStoreDataInput,
   userId: string,
   tx?: Prisma.TransactionClient
 ): Promise<Store> {

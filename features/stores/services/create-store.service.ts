@@ -53,12 +53,15 @@ export async function createStoreService(
   }
 
   // Transform subdomain to lowercase and split input
-  const { name, description, subdomain, ...branchDetails } = input;
+  // logoUrl and coverImage belong to Store, not Branch — extract them explicitly
+  const { name, description, subdomain, logoUrl, coverImage, ...branchDetails } = input;
 
   const transformedStoreInput = {
     name,
     description,
     subdomain: subdomain.toLowerCase(),
+    logoUrl: logoUrl ?? undefined,
+    coverImage: coverImage ?? undefined,
   };
 
   // Create the store and its main branch in a transaction

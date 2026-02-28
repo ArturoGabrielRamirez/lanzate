@@ -146,11 +146,12 @@ function EntityBanner({
             <div
                 className={cn(
                     entityBannerShellVariants({ size, compact: isScrollCompact }),
-                    bannerClassName
+                    bannerClassName,
+                    "overflow-hidden rounded-b-2xl"
                 )}
             >
                 {coverSrc ? (
-                    <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+                    <div className="pointer-events-none absolute inset-0">
                         <Image
                             src={coverSrc}
                             alt={coverAlt ?? ""}

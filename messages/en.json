@@ -3,7 +3,17 @@
   "description": "You dream it, Lanzate makes it happen",
   "getStarted": "Get Started",
   "login": "Log In",
-  "dashboard": "Dashboard",
+  "dashboard": {
+    "success": {
+      "dataFetched": "Dashboard data loaded successfully",
+      "storesFetched": "Stores loaded successfully",
+      "noStores": "No stores found"
+    },
+    "errors": {
+      "notAuthenticated": "You must be logged in to continue",
+      "genericError": "An error occurred. Please try again."
+    }
+  },
   "stores": "Stores",
   "logout": "Log Out",
   "language": "Language",
@@ -406,6 +416,20 @@
             "tooltip": "Your store URL will be subdomain.lanzate.com",
             "prefix": "https://",
             "suffix": ".lanzate.com"
+          },
+          "phone": {
+            "label": "Phone",
+            "placeholder": "e.g. +1 234 567 890",
+            "tooltip": "Contact phone number for customers and order notifications"
+          },
+          "email": {
+            "label": "Contact Email",
+            "placeholder": "e.g. contact@yourstore.com",
+            "tooltip": "Email address for customer inquiries and order updates"
+          },
+          "isPublic": {
+            "label": "Public Store",
+            "description": "Allow customers to browse your catalog immediately after creation."
           }
         },
         "actions": {
@@ -415,6 +439,17 @@
           "success": "Store created successfully. Redirecting to your store...",
           "loading": "Creating your store...",
           "redirecting": "Redirecting to your store..."
+        },
+        "media": {
+          "title": "Store Images",
+          "logo": {
+            "label": "Logo",
+            "description": "Square image. Recommended 500×500px, max 2MB."
+          },
+          "banner": {
+            "label": "Cover Image",
+            "description": "Banner image. Recommended 1920×640px, max 5MB."
+          }
         }
       }
     },
@@ -471,17 +506,6 @@
       "paymentNotFound": "Payment not found",
       "invoiceNotFound": "Invoice not found",
       "subscriptionNotFound": "No active subscription found",
-      "genericError": "An error occurred. Please try again."
-    }
-  },
-  "dashboard": {
-    "success": {
-      "dataFetched": "Dashboard data loaded successfully",
-      "storesFetched": "Stores loaded successfully",
-      "noStores": "No stores found"
-    },
-    "errors": {
-      "notAuthenticated": "You must be logged in to continue",
       "genericError": "An error occurred. Please try again."
     }
   },

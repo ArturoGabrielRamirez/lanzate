@@ -1,6 +1,7 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
+import { Mail, Phone } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useForm, FormProvider } from "react-hook-form";
 
@@ -17,6 +18,7 @@ import type { Resolver } from "react-hook-form";
  */
 export function StoreContactStep() {
     const t = useTranslations();
+    const tForm = useTranslations("store.create.form");
     const { values, setValues, setStepValid } = useCreateStoreContext();
     const { contact } = values;
 
@@ -38,7 +40,7 @@ export function StoreContactStep() {
     useFormStepSync(
         control,
         isValid,
-        2,
+        3,
         (data) => setValues({ contact: data }),
         setStepValid
     );
@@ -48,13 +50,17 @@ export function StoreContactStep() {
             <div className="grid gap-4 md:grid-cols-2">
                 <InputField
                     name="phone"
-                    label="Teléfono"
-                    placeholder="Ej: +1 234 567 890"
+                    label={tForm("fields.phone.label")}
+                    placeholder={tForm("fields.phone.placeholder")}
+                    tooltip={tForm("fields.phone.tooltip")}
+                    startIcon={<Phone className="h-4 w-4" />}
                 />
                 <InputField
                     name="email"
-                    label="Email"
-                    placeholder="Ej: contacto@tutienda.com"
+                    label={tForm("fields.email.label")}
+                    placeholder={tForm("fields.email.placeholder")}
+                    tooltip={tForm("fields.email.tooltip")}
+                    startIcon={<Mail className="h-4 w-4" />}
                     type="email"
                 />
             </div>

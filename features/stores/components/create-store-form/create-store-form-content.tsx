@@ -12,6 +12,7 @@ import { useCreateStoreContext } from "@/features/stores/components/create-store
 import { CustomStepIndicator } from "@/features/stores/components/create-store-form/custom-step-indicator";
 import {
     StoreBasicInfoStep,
+    StoreMediaStep,
     StoreContactStep,
     StoreSettingsStep,
 } from "@/features/stores/components/create-store-form/steps";
@@ -62,6 +63,8 @@ export function CreateStoreFormContent() {
                     description: values.basicInfo.description || undefined,
                     phone: values.contact.phone || null,
                     email: values.contact.email || null,
+                    logoUrl: values.media.logo.filter((i) => i.status === 'uploaded')[0]?.url ?? null,
+                    coverImage: values.media.banner.filter((i) => i.status === 'uploaded')[0]?.url ?? null,
                 };
 
                 const result = await createStoreAction(actionInput);
@@ -117,6 +120,9 @@ export function CreateStoreFormContent() {
                 >
                     <Step>
                         <StoreBasicInfoStep />
+                    </Step>
+                    <Step>
+                        <StoreMediaStep />
                     </Step>
                     <Step>
                         <StoreContactStep />
