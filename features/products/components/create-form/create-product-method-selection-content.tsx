@@ -3,6 +3,7 @@
 import { Camera, ClipboardList, Sparkles } from "lucide-react";
 import { useState } from "react";
 
+import { Button } from "@/features/global/components/button/button";
 import {
   DialogContent,
   DialogDescription,
@@ -11,7 +12,10 @@ import {
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
 import { Item } from "@/features/global/components/item/item";
-import { Button } from "@/features/global/components/button/button";
+import type {
+  CreateProductMethod,
+  CreateProductMethodSelectionContentProps,
+} from "@/features/products/types";
 import {
   RadioGroup,
   RadioGroupItem,
@@ -22,10 +26,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/features/shadcn/components/ui/tooltip";
-import type {
-  CreateProductMethod,
-  CreateProductMethodSelectionContentProps,
-} from "@/features/products/types";
 
 export function CreateProductMethodSelectionContent({
   onContinue,
@@ -48,30 +48,22 @@ export function CreateProductMethodSelectionContent({
           onValueChange={(v) => setSelectedMethod(v as CreateProductMethod)}
           className="grid grid-cols-1 gap-3"
         >
-          {/* Escanear producto - próximamente */}
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="w-full">
-                  <RadioGroupItem value="scan" disabled asChild>
-                    <Item
-                      layout="horizontal"
-                      size="md"
-                      icon={<Camera className="size-5" />}
-                      iconVariant="primary"
-                      label="Escanear producto"
-                      description="Tomá una foto y reconocemos los datos automáticamente."
-                      interactive
-                      hover="primary"
-                      selected={selectedMethod === "scan"}
-                      className="opacity-50 cursor-not-allowed w-full pointer-events-none"
-                    />
-                  </RadioGroupItem>
-                </span>
-              </TooltipTrigger>
-              <TooltipContent>Próximamente</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          {/* Escanear producto */}
+          <RadioGroupItem value="scan" asChild>
+            <Item
+              layout="horizontal"
+              size="md"
+              icon={<Camera className="size-5" />}
+              iconVariant="primary"
+              label="Escanear producto"
+              description="Tomá una foto y reconocemos los datos automáticamente."
+              interactive
+              hover="primary"
+              selected={selectedMethod === "scan"}
+              className="w-full"
+              onClick={() => setSelectedMethod("scan")}
+            />
+          </RadioGroupItem>
 
           {/* Crear con IA - próximamente */}
           <TooltipProvider>
@@ -98,7 +90,7 @@ export function CreateProductMethodSelectionContent({
             </Tooltip>
           </TooltipProvider>
 
-          {/* Ingresar manualmente - habilitado */}
+          {/* Ingresar manualmente */}
           <RadioGroupItem value="manual" asChild>
             <Item
               layout="horizontal"
@@ -111,7 +103,7 @@ export function CreateProductMethodSelectionContent({
               hover="primary"
               selected={selectedMethod === "manual"}
               className="w-full"
-              onClick={onContinue}
+              onClick={() => setSelectedMethod("manual")}
             />
           </RadioGroupItem>
         </RadioGroup>
@@ -121,7 +113,10 @@ export function CreateProductMethodSelectionContent({
         <Button variant="destructive" onClick={onCancel}>
           Cancelar
         </Button>
-        <Button onClick={onContinue} disabled={selectedMethod !== "manual"}>
+        <Button
+          onClick={() => onContinue(selectedMethod)}
+          disabled={selectedMethod === "ai"}
+        >
           Continuar
         </Button>
       </DialogFooter>

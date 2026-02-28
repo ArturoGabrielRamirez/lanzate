@@ -48,6 +48,9 @@ export {
   attributeTypeField,
 } from '@/features/products/schemas/productFields';
 
+// Scan product schema
+export { scanProductSchema } from '@/features/products/schemas/scan-product.schema';
+
 // Export inferred types
 export type {
   ProductBasicInfoInput,

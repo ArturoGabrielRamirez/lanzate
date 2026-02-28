@@ -42,6 +42,9 @@ export {
   bulkDeleteProductsData,
 } from '@/features/products/data/product-queries.data';
 
+// Scan product
+export { scanProductData } from '@/features/products/data/scan-product.data';
+
 // Export types
 export type {
   CreateProductInput,

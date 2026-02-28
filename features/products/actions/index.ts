@@ -28,5 +28,8 @@ export { updateBundleAction } from '@/features/products/actions/update-bundle.ac
 export { deleteBundleAction } from '@/features/products/actions/delete-bundle.action';
 export { getBundlesAction } from '@/features/products/actions/get-bundles.action';
 
+// Scan product action
+export { scanProductAction } from '@/features/products/actions/scan-product.action';
+
 // Digital product actions
 export { getDownloadUrlAction } from '@/features/products/actions/get-download-url.action';

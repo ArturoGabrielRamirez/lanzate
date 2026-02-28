@@ -79,4 +79,13 @@ export type {
   CreateProductFormContentProps,
   CreateProductMethod,
   CreateProductMethodSelectionContentProps,
+  CreateProductDialogPhase,
 } from '@/features/products/types/create-product-form.types';
+
+// Scan Product types
+export type {
+  ScanProductResult,
+  ScanProductInput,
+  ScanProductContentProps,
+  ScanPhase,
+} from '@/features/products/types/scan-product.types';

@@ -25,5 +25,8 @@ export { createBundleService } from '@/features/products/services/create-bundle.
 export { updateBundleService } from '@/features/products/services/update-bundle.service';
 export { deleteBundleService } from '@/features/products/services/delete-bundle.service';
 
+// Scan product service
+export { scanProductService } from '@/features/products/services/scan-product.service';
+
 // Digital product services
 export { getDownloadUrlService } from '@/features/products/services/get-download-url.service';

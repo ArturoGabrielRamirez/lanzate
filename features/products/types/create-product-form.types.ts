@@ -203,9 +203,14 @@ export interface CreateProductFormContentProps {
 export type CreateProductMethod = "scan" | "ai" | "manual";
 
 /**
+ * Phases of the product creation dialog flow
+ */
+export type CreateProductDialogPhase = "method" | "scan" | "form";
+
+/**
  * Props for CreateProductMethodSelectionContent component
  */
 export interface CreateProductMethodSelectionContentProps {
-  onContinue: () => void;
+  onContinue: (method: CreateProductMethod) => void;
   onCancel: () => void;
 }
