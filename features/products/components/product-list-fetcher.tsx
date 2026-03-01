@@ -41,7 +41,7 @@ export async function ProductListFetcher({
 
     if (productsResult.hasError || !productsResult.payload) {
         return (
-            <div className="bg-[#f8f5f2] px-2 dark:bg-background">
+            <div className="">
                 <div className="container mx-auto py-8">
                     <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
                         <p className="text-destructive">

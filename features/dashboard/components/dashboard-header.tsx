@@ -27,11 +27,11 @@ export function DashboardHeader({ userName, userEmail }: DashboardHeaderProps) {
   const displayName = userName || userEmail;
 
   return (
-    <motion.div
+    <motion.header
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
     >
-      <div className="mb-6">
+      <div className="mb-3 lg:mb-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -50,6 +50,6 @@ export function DashboardHeader({ userName, userEmail }: DashboardHeaderProps) {
           </Text>
         </motion.div>
       </div>
-    </motion.div>
+    </motion.header>
   );
 }

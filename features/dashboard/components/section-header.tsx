@@ -41,7 +41,7 @@ export function SectionHeader({
   className,
 }: SectionHeaderProps) {
   return (
-    <div className={`mb-4 flex items-center justify-between ${className ?? ''}`}>
+    <div className={`mb-1 lg:mb-4 flex items-center justify-between ${className ?? ''}`}>
       <Title size="sm">
         {title}
         {count !== undefined && ` (${count})`}

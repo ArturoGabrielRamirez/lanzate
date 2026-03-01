@@ -13,7 +13,7 @@ export default async function StoresPage() {
   // Auth is handled by the parent layout
 
   return (
-    <div className="flex-1 bg-[#f8f5f2] px-2 dark:bg-background">
+    <div className="flex-1 px-2">
       <div className="container mx-auto py-8">
         <Suspense fallback={<StoresListSkeleton />}>
           <StoresListContainer />

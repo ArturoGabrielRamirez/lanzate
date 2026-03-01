@@ -82,10 +82,12 @@ export interface StoreTabsProps {
 
 export interface ProductsActionsPanelProps {
   storeBase: string;
+  storeId?: string;
 }
 
 export interface StoreBottomNavRegistrarProps {
   subdomain: string;
+  storeId?: string;
 }
 
 export interface ReviewCardProps {

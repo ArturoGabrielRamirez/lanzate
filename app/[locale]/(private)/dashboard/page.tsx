@@ -37,7 +37,7 @@ export default async function DashboardPage() {
   // Handle error case
   if (result.hasError || !result.payload) {
     return (
-      <div className="min-h-screen bg-[#f8f5f2] dark:bg-background">
+      <div className="min-h-screen">
         <main className="mx-auto max-w-7xl px-6 py-8 md:px-12 lg:px-16">
           <div className="rounded-lg border border-destructive bg-destructive/10 p-6 text-center">
             <h2 className="text-lg font-semibold text-destructive">
@@ -54,14 +54,14 @@ export default async function DashboardPage() {
   const { userName, userEmail } = result.payload;
 
   return (
-    <div className="bg-[#f8f5f2] dark:bg-background px-2">
+    <div className="px-2">
       {/* Main Content */}
-      <main className="mx-auto container py-8">
+      <div className="mx-auto container lg:py-8">
         {/* Dashboard Header with personalized greeting */}
         <DashboardHeader userName={userName} userEmail={userEmail} />
 
         {/* Store Statistics - Autonomous with Suspense */}
-        <div className="mt-8">
+        <div className="lg:mt-8">
           <Suspense fallback={<StoreStatsSkeleton />}>
             <StoreStatsContainer />
           </Suspense>
@@ -92,7 +92,7 @@ export default async function DashboardPage() {
             </p>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
