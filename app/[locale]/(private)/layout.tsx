@@ -3,7 +3,9 @@ import { redirect } from 'next/navigation';
 import { AccessManagerProvider } from '@/features/access/components';
 import type { UserSession } from '@/features/access/types/access';
 import { requireAuth } from '@/features/auth/utils';
-import { PrivateHeader } from '@/features/layout/components';
+import { BottomNavBar } from '@/features/global/components/bottom-nav';
+import { BottomNavProvider } from '@/features/global/providers/bottom-nav-provider';
+import { DefaultBottomNavRegistrar, PrivateHeader } from '@/features/layout/components';
 import { PrivateLayoutProps } from '@/features/layout/types';
 import { TooltipProvider } from '@/features/shadcn/components/ui/tooltip';
 import { DEFAULT_ACCOUNT_TYPE } from '@/features/subscriptions/config';
@@ -55,10 +57,14 @@ export default async function PrivateLayout({ children }: PrivateLayoutProps) {
   return (
     <AccessManagerProvider user={userSession}>
       <TooltipProvider>
-        <PrivateHeader />
-        <main className="flex flex-col grow">
-          {children}
-        </main>
+        <BottomNavProvider>
+          <DefaultBottomNavRegistrar />
+          <PrivateHeader />
+          <main className="flex flex-col grow pb-24 md:pb-0">
+            {children}
+          </main>
+          <BottomNavBar />
+        </BottomNavProvider>
       </TooltipProvider>
     </AccessManagerProvider>
   );

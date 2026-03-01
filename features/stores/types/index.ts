@@ -14,6 +14,8 @@ export type {
   StoreConfigLinkProps,
   StoreTabsProps,
   ReviewCardProps,
+  ProductsActionsPanelProps,
+  StoreBottomNavRegistrarProps,
 } from '@/features/stores/types/components';
 
 export type {

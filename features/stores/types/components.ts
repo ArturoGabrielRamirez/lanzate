@@ -80,6 +80,14 @@ export interface StoreTabsProps {
   })[];
 }
 
+export interface ProductsActionsPanelProps {
+  storeBase: string;
+}
+
+export interface StoreBottomNavRegistrarProps {
+  subdomain: string;
+}
+
 export interface ReviewCardProps {
   review: ProductReview & {
     user?: {

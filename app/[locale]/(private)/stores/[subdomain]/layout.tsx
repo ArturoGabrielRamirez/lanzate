@@ -4,6 +4,7 @@ import { StoreHeaderWrapper } from '@/features/layout/components'
 import { getStoreBySubdomainAction } from '@/features/stores/actions'
 import { StoreHeaderBar, StoreHeaderSkeleton } from '@/features/stores/components'
 import { StoreAdminSidebar } from '@/features/stores/components/store-admin-sidebar'
+import { StoreBottomNavRegistrar } from '@/features/stores/components/store-bottom-nav-registrar'
 import { StorePageHeader } from '@/features/stores/components/store-page-header'
 
 interface StoreSubdomainLayoutProps {
@@ -30,6 +31,7 @@ export default async function StoreSubdomainLayout({
 
   return (
     <>
+      <StoreBottomNavRegistrar subdomain={subdomain} />
       <StoreHeaderWrapper>
         <Suspense fallback={<StoreHeaderSkeleton />}>
           {subdomain && <StoreHeaderBar subdomain={subdomain} />}

@@ -138,11 +138,13 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
   ]
 
   return (
-    <GooeySidebar
-      tabs={tabs}
-      orientation="horizontal"
-      size="tight"
-      className="h-full"
-    />
+    <div className="hidden lg:block h-full">
+      <GooeySidebar
+        tabs={tabs}
+        orientation="horizontal"
+        size="tight"
+        className="h-full"
+      />
+    </div>
   )
 }
