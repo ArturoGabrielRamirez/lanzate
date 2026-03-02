@@ -54,8 +54,6 @@ export type {
   UpdateProductInput,
   GetProductsFilters,
   PaginatedProducts,
-  ProductWithVariants,
-  ProductWithAttributes,
   ProductWithAllRelations,
   Product,
   ProductVariant,

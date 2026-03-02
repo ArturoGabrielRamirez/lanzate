@@ -9,43 +9,49 @@ export type {
   CreateProductInput,
   UpdateProductInput,
   GetProductsFilters,
+  AttributeValueInput,
   AttributeInput,
   VariantInput,
   ImageInput,
   DigitalProductInput,
+  PhysicalProductInput,
   InventoryInput,
   CreateFullProductInput,
   UpdateFullProductInput,
+
+  // Serialized / list types
+  SerializedProductVariant,
+  ProductListItem,
 
   // Response types
   PaginatedProducts,
 
   // Extended types with relationships
-  ProductWithVariants,
-  ProductWithAttributes,
   ProductWithAllRelations,
 
-  // Page props types
-  ProductListPageProps,
-
-  // Component props types
-  ProductDataTableProps,
-  ProductListContainerProps,
-  ProductCardRowProps,
-  ProductCardProps,
-  ProductGridProps,
-
-  // Product list types
+  // List utility types
   ProductListSearchParams,
   ProductListFilters,
+  ProductBulkAction,
+  BulkProductOperation,
+
+  // Data input types
   CreateBundleInput,
   UpdateBundleInput,
   CreateBundleDataInput,
   UpdateInventoryInput,
   CreateReviewInput,
   CreateReviewDataInput,
-  ProductBulkAction,
-  BulkProductOperation,
+
+  // Inventory / review response types
+  InventoryStatus,
+  InventoryStatusResponse,
+  ProductReviewWithUser,
+  PaginatedReviews,
+
+  // Digital product types
+  GetDownloadUrlInput,
+  DownloadUrlResponse,
 
   // Prisma types re-exports
   Product,
@@ -56,7 +62,44 @@ export type {
   ProductAttributeValue,
   ProductStatus,
   AttributeType,
+  ProductReview,
 } from '@/features/products/types/product.types';
+
+// Product detail domain types
+export type {
+  ProductDetail,
+  VariantWithRelations,
+  VariantAttributeGroup,
+} from '@/features/products/types/product-detail.types';
+
+// Product listing domain types
+export type {
+  ProductListingFilters,
+  ProductWithBasicRelations,
+} from '@/features/products/types/product-listing.types';
+
+// Component props
+export type {
+  ProductListPageProps,
+  ProductListingPageProps,
+  ProductDetailPageProps,
+  ProductDataTableProps,
+  ProductListContainerProps,
+  ProductCardRowProps,
+  ProductCardProps,
+  ProductGridProps,
+  ProductFiltersProps,
+  ProductSortSelectProps,
+  ProductPaginationProps,
+  ProductImageGalleryProps,
+  VariantSelectorProps,
+  VariantOptionProps,
+  ProductReviewsProps,
+  ReviewSummaryProps,
+  ProductDetailContentProps,
+  ProductVariantSectionProps,
+  ProductActionsProps,
+} from '@/features/products/types/components';
 
 // Create Product Form types
 export type {

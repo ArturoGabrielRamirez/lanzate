@@ -177,18 +177,6 @@ export interface UpdateFullProductInput {
  * Using Prisma types directly with includes
  */
 
-export type ProductWithVariants = Product & {
-  variants: ProductVariant[];
-  images: ProductImage[];
-  digitalProduct: DigitalProduct | null;
-};
-
-export type ProductWithAttributes = Product & {
-  attributes: (ProductAttribute & {
-    values: ProductAttributeValue[];
-  })[];
-};
-
 export type ProductWithAllRelations = Product & {
   variants: ProductVariant[];
   images: ProductImage[];
@@ -203,76 +191,6 @@ export type ProductWithAllRelations = Product & {
     reviews: number;
   };
 };
-
-/**
- * Page Props Types
- * Props for product page components
- */
-
-/**
- * Props for ProductListPage component
- *
- * Page props for the store products listing route
- * Route: /app/[locale]/(private)/stores/[subdomain]/products
- */
-export interface ProductListPageProps {
-  params: Promise<{ subdomain: string; locale: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
-
-/**
- * Component Props Types
- * Props for product-related components
- */
-
-/**
- * Props for ProductDataTable component
- *
- * Client component that displays products in a data table format
- * with sorting, filtering, and pagination support.
- */
-export interface ProductDataTableProps {
-  /** Initial product data loaded from server */
-  initialData: Product[];
-  /** Total number of products for pagination */
-  totalItems: number;
-  /** Store ID for fetching more products */
-  storeId: string;
-}
-
-/**
- * Props for ProductListContainer component
- *
- * Client component that displays products using BaseCard in row layout
- * with nuqs URL state management for search, filters, and pagination.
- */
-export interface ProductListContainerProps {
-  /** Initial product data loaded from server */
-  products: ProductListItem[];
-  /** Total number of products for pagination */
-  total: number;
-  /** Store ID for the current store */
-  storeId: string;
-  /** Store subdomain for navigation */
-  subdomain: string;
-}
-
-/**
- * Props for ProductCardRow component
- *
- * Single product row using BaseCard with layout="row".
- * Displays product info with checkbox for bulk selection.
- */
-export interface ProductCardRowProps {
-  /** Product data to display */
-  product: ProductListItem;
-  /** Whether this product is selected for bulk actions */
-  isSelected: boolean;
-  /** Callback when selection checkbox is toggled */
-  onToggleSelect: (productId: string) => void;
-  /** Store subdomain for navigation */
-  subdomain: string;
-}
 
 /**
  * Product List Search Params Type
@@ -317,33 +235,6 @@ export type BulkProductOperation =
   | { type: 'activate' }
   | { type: 'draft' }
   | { type: 'status'; status: 'ACTIVE' | 'DRAFT' | 'ARCHIVED' };
-
-/**
- * Props for ProductCard component
- *
- * Card displaying a product with image, name, price, and cart button.
- */
-export interface ProductCardProps {
-  product: Product & {
-    images?: ProductImage[];
-    variants?: ProductVariant[];
-  };
-  storeSubdomain: string;
-}
-
-/**
- * Props for ProductGrid component
- *
- * Responsive grid layout for displaying product cards.
- */
-export interface ProductGridProps {
-  products: (Product & {
-    images?: ProductImage[];
-    variants?: ProductVariant[];
-  })[];
-  storeSubdomain: string;
-  emptyMessage?: string;
-}
 
 /**
  * Inventory Types

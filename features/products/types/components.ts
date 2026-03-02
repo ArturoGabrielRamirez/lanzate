@@ -1,0 +1,287 @@
+/**
+ * Product Component Props
+ *
+ * All component and page prop types for the products feature.
+ */
+
+import type {
+  ProductDetail,
+  VariantWithRelations,
+} from '@/features/products/types/product-detail.types';
+import type {
+  ProductListItem,
+  ProductReviewWithUser,
+} from '@/features/products/types/product.types';
+
+import type { AttributeType, Product, ProductImage, ProductVariant } from '@prisma/client';
+
+/**
+ * Minimal serialized variant for storefront card/grid props.
+ * Compatible with both stores' SerializedVariant and products' SerializedProductVariant.
+ */
+type StorefrontVariant = Omit<ProductVariant, 'price' | 'promotionalPrice' | 'cost'> & {
+  price: number;
+  promotionalPrice: number | null;
+  cost: number | null;
+};
+
+// ---------------------------------------------------------------------------
+// Page props
+// ---------------------------------------------------------------------------
+
+/**
+ * Props for ProductListPage component
+ *
+ * Page props for the store products listing route
+ * Route: /app/[locale]/(private)/stores/[subdomain]/products
+ */
+export interface ProductListPageProps {
+  params: Promise<{ subdomain: string; locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+/**
+ * Props for ProductListingPage component
+ *
+ * Page props for product listing route
+ * Route: /app/[locale]/s/[subdomain]/products/page.tsx
+ */
+export interface ProductListingPageProps {
+  params: Promise<{ subdomain: string; locale: string }>;
+  searchParams: Promise<{
+    search?: string;
+    page?: string;
+    sort?: string;
+    order?: string;
+  }>;
+}
+
+/**
+ * Props for ProductDetailPage component
+ *
+ * Page props for product detail route
+ * Route: /app/[locale]/s/[subdomain]/products/[slug]/page.tsx
+ */
+export interface ProductDetailPageProps {
+  params: Promise<{ subdomain: string; slug: string; locale: string }>;
+}
+
+// ---------------------------------------------------------------------------
+// Admin / data-table props
+// ---------------------------------------------------------------------------
+
+/**
+ * Props for ProductDataTable component
+ *
+ * Client component that displays products in a data table format
+ * with sorting, filtering, and pagination support.
+ */
+export interface ProductDataTableProps {
+  /** Initial product data loaded from server */
+  initialData: Product[];
+  /** Total number of products for pagination */
+  totalItems: number;
+  /** Store ID for fetching more products */
+  storeId: string;
+}
+
+/**
+ * Props for ProductListContainer component
+ *
+ * Client component that displays products using BaseCard in row layout
+ * with nuqs URL state management for search, filters, and pagination.
+ */
+export interface ProductListContainerProps {
+  /** Initial product data loaded from server */
+  products: ProductListItem[];
+  /** Total number of products for pagination */
+  total: number;
+  /** Store ID for the current store */
+  storeId: string;
+  /** Store subdomain for navigation */
+  subdomain: string;
+}
+
+/**
+ * Props for ProductCardRow component
+ *
+ * Single product row using BaseCard with layout="row".
+ * Displays product info with checkbox for bulk selection.
+ */
+export interface ProductCardRowProps {
+  /** Product data to display */
+  product: ProductListItem;
+  /** Whether this product is selected for bulk actions */
+  isSelected: boolean;
+  /** Callback when selection checkbox is toggled */
+  onToggleSelect: (productId: string) => void;
+  /** Store subdomain for navigation */
+  subdomain: string;
+}
+
+// ---------------------------------------------------------------------------
+// Storefront / listing props
+// ---------------------------------------------------------------------------
+
+/**
+ * Props for ProductCard component
+ *
+ * Card displaying a product with image, name, price, and cart button.
+ */
+export interface ProductCardProps {
+  product: Product & {
+    images?: ProductImage[];
+    variants?: StorefrontVariant[];
+  };
+  storeSubdomain: string;
+}
+
+/**
+ * Props for ProductGrid component
+ *
+ * Responsive grid layout for displaying product cards.
+ */
+export interface ProductGridProps {
+  products: (Product & {
+    images?: ProductImage[];
+    variants?: StorefrontVariant[];
+  })[];
+  storeSubdomain: string;
+  emptyMessage?: string;
+}
+
+/**
+ * Props for ProductFilters component
+ *
+ * Component for filtering products in the listing page
+ */
+export interface ProductFiltersProps {
+  search: string;
+  sort: string;
+  status: string;
+  onSearchChange: (search: string) => void;
+  onSortChange: (sort: string) => void;
+  onStatusChange: (status: string) => void;
+  onClearFilters: () => void;
+  isPending?: boolean;
+  className?: string;
+}
+
+/**
+ * Props for ProductSortSelect component
+ *
+ * Dropdown for sorting products
+ */
+export interface ProductSortSelectProps {
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
+}
+
+/**
+ * Props for ProductPagination component
+ */
+export interface ProductPaginationProps {
+  currentPage: number;
+  pageSize: number;
+  totalItems: number;
+  isLoading?: boolean;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (pageSize: string) => void;
+  isPending?: boolean;
+}
+
+// ---------------------------------------------------------------------------
+// Product detail props
+// ---------------------------------------------------------------------------
+
+/**
+ * Props for ProductImageGallery component
+ *
+ * Client component for displaying product images with zoom functionality
+ */
+export interface ProductImageGalleryProps {
+  images: ProductImage[];
+  productName: string;
+  className?: string;
+}
+
+/**
+ * Props for VariantSelector component
+ *
+ * Client component for selecting product variants
+ */
+export interface VariantSelectorProps {
+  variants: VariantWithRelations[];
+  onVariantChange: (variant: VariantWithRelations) => void;
+  className?: string;
+}
+
+/**
+ * Props for VariantOption component
+ *
+ * Individual option within variant selector
+ */
+export interface VariantOptionProps {
+  value: string;
+  selected: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+  type?: AttributeType;
+}
+
+/**
+ * Props for ProductReviews component
+ *
+ * Component for displaying product reviews
+ */
+export interface ProductReviewsProps {
+  productId: string;
+  initialReviews?: ProductReviewWithUser[];
+  averageRating?: number;
+  totalReviews?: number;
+  className?: string;
+}
+
+/**
+ * Props for ReviewSummary component
+ *
+ * Shows average rating and review count
+ */
+export interface ReviewSummaryProps {
+  averageRating: number;
+  totalReviews: number;
+  className?: string;
+}
+
+/**
+ * Props for ProductDetailContent component
+ *
+ * Main content component for product detail page
+ */
+export interface ProductDetailContentProps {
+  product: ProductDetail;
+  storeSubdomain: string;
+}
+
+/**
+ * Props for ProductVariantSection component
+ *
+ * Client component that manages variant selection state and price display.
+ */
+export interface ProductVariantSectionProps {
+  variants: VariantWithRelations[];
+}
+
+/**
+ * Props for ProductActions component
+ *
+ * Component for product actions (add to cart, buy now, etc.)
+ */
+export interface ProductActionsProps {
+  selectedVariant: ProductVariant;
+  productId: string;
+  isDigital: boolean;
+  inStock: boolean;
+  className?: string;
+}

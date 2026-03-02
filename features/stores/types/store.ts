@@ -99,6 +99,8 @@ export type SerializedVariant = Omit<ProductVariant, 'price' | 'promotionalPrice
     price: number;
     promotionalPrice: number | null;
     cost: number | null;
+    /** Optional — matches SerializedProductVariant.totalStock for structural compatibility */
+    totalStock?: number;
 };
 
 /**
