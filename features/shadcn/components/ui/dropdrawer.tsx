@@ -221,30 +221,23 @@ function DropDrawerContent({
     []
   );
 
-  // Get submenu content (either from cache or extract it)
+  // Pre-process submenu content when activeSubmenu changes
+  // This ensures we don't access refs during render
+  React.useEffect(() => {
+    if (activeSubmenu && !submenuContentRef.current.has(activeSubmenu)) {
+      const submenuContent = extractSubmenuContent(children, activeSubmenu);
+      if (submenuContent.length > 0) {
+        submenuContentRef.current.set(activeSubmenu, submenuContent);
+      }
+    }
+  }, [activeSubmenu, children, extractSubmenuContent]);
+
+  // Get submenu content from cache (safe to use during render since it's pre-processed in useEffect)
   const getSubmenuContent = React.useCallback(
     (id: string) => {
-      // Check if we have the content in our ref
-      const cachedContent = submenuContentRef.current.get(id || "");
-      if (cachedContent && cachedContent.length > 0) {
-        return cachedContent;
-      }
-
-      // If not in cache, extract it
-      const submenuContent = extractSubmenuContent(children, id);
-
-      if (submenuContent.length === 0) {
-        return [];
-      }
-
-      // Store in cache for future use
-      if (id) {
-        submenuContentRef.current.set(id, submenuContent);
-      }
-
-      return submenuContent;
+      return submenuContentRef.current.get(id || "") || [];
     },
-    [children, extractSubmenuContent]
+    []
   );
 
   // Animation variants for Framer Motion

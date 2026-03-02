@@ -7,6 +7,7 @@
  */
 
 import { Star } from 'lucide-react';
+import { useMemo } from 'react';
 
 import { ProductGrid } from '@/features/products/components/product-grid';
 import { Avatar, AvatarFallback, AvatarImage } from '@/features/shadcn/components/ui/avatar';
@@ -84,11 +85,13 @@ function ReviewCard({ review }: ReviewCardProps) {
   const userName = review.user?.name || 'Usuario';
   const userInitial = userName.charAt(0).toUpperCase();
 
-  // Format date
-  const formattedDate = new Intl.RelativeTimeFormat('es', { numeric: 'auto' }).format(
-    Math.ceil((review.createdAt.getTime() - Date.now()) / (1000 * 60 * 60 * 24)),
-    'day'
-  );
+  // Format date - memoized to avoid recalculating on every render
+  // TODO: Move this calculation to server-side when reviews are implemented
+  const formattedDate = useMemo(() => {
+    const now = Date.now();
+    const diffInDays = Math.ceil((review.createdAt.getTime() - now) / (1000 * 60 * 60 * 24));
+    return new Intl.RelativeTimeFormat('es', { numeric: 'auto' }).format(diffInDays, 'day');
+  }, [review.createdAt]);
 
   return (
     <div className="rounded-2xl bg-card p-4">

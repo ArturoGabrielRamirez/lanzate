@@ -21,8 +21,11 @@ import useMeasure from "react-use-measure";
 
 import { cn } from "@/features/shadcn/utils";
 
+// View types
+type ViewType = "default" | "home" | "search" | "notifications" | "profile" | "theme";
+
 // Change Here
-const MAIN_NAV = [
+const MAIN_NAV: Array<{ icon: React.ComponentType<React.SVGProps<SVGSVGElement>>; name: Exclude<ViewType, "default"> }> = [
   { icon: PlusSignIcon, name: "home" },
   { icon: Search01Icon, name: "search" },
   { icon: Notification03Icon, name: "notifications" },
@@ -55,9 +58,7 @@ function BottomMenu() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [elementRef] = useMeasure();
   const [hiddenRef, hiddenBounds] = useMeasure();
-  const [view, setView] = useState<
-    "default" | "home" | "search" | "notifications" | "profile" | "theme"
-  >("default");
+  const [view, setView] = useState<ViewType>("default");
 
   // Track selected theme
   const [theme, setTheme] = useState<"light" | "dark" | "system">("light");
@@ -295,7 +296,7 @@ function BottomMenu() {
             className={`p-3 rounded-3xl transition-all ${
               view === name ? "bg-accent" : "hover:bg-muted"
             }`}
-            onClick={() => setView(view === name ? "default" : (name as any))}
+            onClick={() => setView(view === name ? "default" : name)}
           >
             <HugeiconsIcon
               icon={Icon}
