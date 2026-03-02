@@ -17,7 +17,8 @@
  * });
  */
 import { createBranchData, getStoreBranchesData } from '@/features/stores/data';
-import type { CreateBranchDataInput, Branch } from '@/features/stores/types/branch';
+import type { Branch } from '@/features/stores/types/branch';
+import type { CreateBranchDataInput } from '@/features/stores/types/data';
 
 export async function createBranchService(
     input: CreateBranchDataInput

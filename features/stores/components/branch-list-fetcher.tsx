@@ -1,6 +1,6 @@
 import { getBranchesAction } from '@/features/stores/actions/get-branches.action';
 import { BranchListContainer } from '@/features/stores/components/branch-list-container';
-import type { BranchListFetcherProps } from '@/features/stores/types/branch-listing.types';
+import type { BranchListFetcherProps } from '@/features/stores/types/components';
 import { parseBranchQueryParams } from '@/features/stores/utils/branch-params';
 
 /**

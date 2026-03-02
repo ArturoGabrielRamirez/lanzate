@@ -16,6 +16,10 @@ export type {
   ReviewCardProps,
   ProductsActionsPanelProps,
   StoreBottomNavRegistrarProps,
+  SerializedVariant,
+  CreateStoreFormProps,
+  CreateStoreButtonProps,
+  FirstStoreCTAProps,
 } from '@/features/stores/types/components';
 
 export type {
@@ -29,15 +33,17 @@ export type { CreateStoreButtonGateProps } from '@/features/stores/types/gate';
 export type {
   Store,
   StoreWithOwner,
-  CreateStoreInput,
-  CreateStoreFormProps,
-  CreateStoreButtonProps,
-  FirstStoreCTAProps,
   StorefrontPageProps,
   StoreTheme,
   StorePublicData,
   ProductWithRelations,
   StoreDetailPageData,
 } from '@/features/stores/types/store';
+
+export type {
+  CreateStoreDataInput,
+  CreateBranchDataInput,
+  UpdateBranchDataInput,
+} from '@/features/stores/types/data';
 
 export type { NavBtn } from '@/features/stores/types/sidebar.types';

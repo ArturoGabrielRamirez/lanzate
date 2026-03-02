@@ -14,7 +14,8 @@
  *   isMain: false
  * });
  */
-import type { UpdateBranchDataInput, Branch } from '@/features/stores/types/branch';
+import type { Branch } from '@/features/stores/types/branch';
+import type { UpdateBranchDataInput } from '@/features/stores/types/data';
 import { prisma } from '@/lib/prisma';
 
 export async function updateBranchData(

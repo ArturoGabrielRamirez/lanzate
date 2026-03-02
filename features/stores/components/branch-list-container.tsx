@@ -9,7 +9,7 @@ import { Pagination } from "@/features/global/components/pagination/pagination";
 import { cn } from "@/features/shadcn/utils/cn";
 import { BranchCardRow } from "@/features/stores/components/branch-card-row";
 import { BranchFilters } from "@/features/stores/components/branch-filters";
-import type { BranchListContainerProps } from "@/features/stores/types/branch-listing.types";
+import type { BranchListContainerProps } from "@/features/stores/types/components";
 
 // Animation variants (same as product list)
 const containerVariants: Variants = {

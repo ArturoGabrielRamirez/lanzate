@@ -14,7 +14,8 @@
  *   isMain: true
  * });
  */
-import type { CreateBranchDataInput, Branch } from '@/features/stores/types/branch';
+import type { Branch } from '@/features/stores/types/branch';
+import type { CreateBranchDataInput } from '@/features/stores/types/data';
 import { prisma } from '@/lib/prisma';
 
 import type { Prisma } from '@prisma/client';

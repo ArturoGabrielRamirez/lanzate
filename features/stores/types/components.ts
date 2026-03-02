@@ -5,96 +5,131 @@
  */
 
 
-import type { AccountType, Product, ProductImage, ProductReview, ProductVariant, Store } from '@prisma/client';
+import type { Branch } from '@/features/stores/types/branch';
+import type { RawSearchParams } from '@/features/stores/types/branch-listing.types';
+import type { ProductWithRelations, SerializedVariant } from '@/features/stores/types/store';
+
+import type { AccountType, ProductReview, Store } from '@prisma/client';
 import type { LucideIcon } from 'lucide-react';
 
-type SerializedVariant = Omit<ProductVariant, 'price' | 'promotionalPrice' | 'cost'> & {
-  price: number;
-  promotionalPrice: number | null;
-  cost: number | null;
-};
+export type { SerializedVariant };
+
+export interface CreateStoreFormProps {
+    className?: string;
+}
+
+export interface CreateStoreButtonProps {
+    /** Optional className for styling customization */
+    className?: string;
+    /** Whether the button is disabled */
+    disabled?: boolean;
+}
+
+export interface FirstStoreCTAProps {
+    /** Current number of stores the user has */
+    currentStoreCount: number;
+    /** User's account type (FREE, PRO, ENTERPRISE) */
+    accountType: AccountType;
+}
 
 export interface StoreDetailProps {
-  store: Store;
-  products?: (Product & {
-    images?: ProductImage[];
-    variants?: SerializedVariant[];
-  })[];
-  productCount?: number;
-  branchCount?: number;
+    store: Store;
+    products?: ProductWithRelations[];
+    productCount?: number;
+    branchCount?: number;
 }
 
 export interface StoresListProps {
-  stores: Store[];
-  accountType: AccountType;
-  totalCount: number;
+    stores: Store[];
+    accountType: AccountType;
+    totalCount: number;
 }
 
 export interface StoresListSkeletonProps {
-  cardCount?: number;
+    cardCount?: number;
 }
 
 export interface DeleteStoreButtonProps {
-  store: Store;
+    store: Store;
 }
 
 export interface StoreHeaderBarProps {
-  subdomain: string;
+    subdomain: string;
 }
 
 export interface StoreHeaderVisualProps {
-  store: Store;
-  isOwner?: boolean;
+    store: Store;
+    isOwner?: boolean;
 }
 
 export interface AdminPanelSectionProps {
-  subdomain: string;
-  productCount: number;
-  branchCount: number;
+    subdomain: string;
+    productCount: number;
+    branchCount: number;
 }
 
 export interface AdminCardProps {
-  icon: LucideIcon;
-  iconClassName?: string;
-  title: string;
-  subtitle: string;
-  href?: string;
-  disabled?: boolean;
+    icon: LucideIcon;
+    iconClassName?: string;
+    title: string;
+    subtitle: string;
+    href?: string;
+    disabled?: boolean;
 }
 
 export interface StoreConfigLinkProps {
-  subdomain: string;
+    subdomain: string;
 }
 
 export interface StoreTabsProps {
-  storeSubdomain: string;
-  products: (Product & {
-    images?: ProductImage[];
-    variants?: SerializedVariant[];
-  })[];
-  reviews?: (ProductReview & {
-    user?: {
-      name: string | null;
-      image: string | null;
-    };
-  })[];
+    storeSubdomain: string;
+    products: ProductWithRelations[];
+    reviews?: (ProductReview & {
+        user?: {
+            name: string | null;
+            image: string | null;
+        };
+    })[];
 }
 
 export interface ProductsActionsPanelProps {
-  storeBase: string;
-  storeId?: string;
+    storeBase: string;
+    storeId?: string;
 }
 
 export interface StoreBottomNavRegistrarProps {
-  subdomain: string;
-  storeId?: string;
+    subdomain: string;
+    storeId?: string;
 }
 
 export interface ReviewCardProps {
-  review: ProductReview & {
-    user?: {
-      name: string | null;
-      image: string | null;
+    review: ProductReview & {
+        user?: {
+            name: string | null;
+            image: string | null;
+        };
     };
-  };
+}
+
+export interface BranchListContainerProps {
+    branches: Branch[];
+    total: number;
+    storeId: string;
+    subdomain: string;
+}
+
+export interface BranchListFetcherProps {
+    storeId: string;
+    subdomain: string;
+    searchParams: RawSearchParams;
+}
+
+export interface BranchFiltersProps {
+    search: string;
+    sort: string;
+    isPending: boolean;
+    onSearchChange: (value: string) => void;
+    onSortChange: (value: string) => void;
+    onClearFilters: () => void;
+    className?: string;
 }

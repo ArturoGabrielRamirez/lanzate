@@ -15,15 +15,10 @@
  *   subdomain: 'my-store'
  * }, 'user-id-123');
  */
-import type { CreateStoreInput } from '@/features/stores/schemas/schemaFactory';
 import { prisma } from '@/lib/prisma';
 
+import type { CreateStoreDataInput } from '@/features/stores/types/data';
 import type { Prisma, Store } from '@prisma/client';
-
-type CreateStoreDataInput = CreateStoreInput & {
-  logoUrl?: string | null;
-  coverImage?: string | null;
-};
 
 export async function createStoreData(
   input: CreateStoreDataInput,

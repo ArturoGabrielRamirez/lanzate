@@ -7,25 +7,14 @@
 
 import { prisma } from '@/lib/prisma';
 
-import type { Product, ProductImage, ProductVariant } from '@prisma/client';
-
-type SerializedVariant = Omit<ProductVariant, 'price' | 'promotionalPrice' | 'cost'> & {
-  price: number;
-  promotionalPrice: number | null;
-  cost: number | null;
-};
-
-export type ProductWithRelations = Product & {
-  images: ProductImage[];
-  variants: SerializedVariant[];
-};
+import type { ProductWithRelations } from '@/features/stores/types/store';
 
 /**
  * Fetches products with their images and variants for store preview
  *
  * @param storeId - The store ID to fetch products for
  * @param limit - Maximum number of products to return (default 10)
- * @returns Array of products with images and variants
+ * @returns Array of products with images and serialized variants
  */
 export async function getStoreProductsPreviewData(
   storeId: string,

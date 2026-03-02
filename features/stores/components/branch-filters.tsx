@@ -14,7 +14,7 @@ import {
 import { Input } from "@/features/shadcn/components/ui/input";
 import { cn } from "@/features/shadcn/utils/cn";
 import { BRANCH_SORT_OPTIONS } from "@/features/stores/constants/branch-listing.constants";
-import type { BranchFiltersProps } from "@/features/stores/types/branch-listing.types";
+import type { BranchFiltersProps } from "@/features/stores/types/components";
 
 /**
  * BranchFilters Component

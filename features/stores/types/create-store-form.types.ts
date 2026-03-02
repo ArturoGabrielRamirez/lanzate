@@ -7,23 +7,24 @@
  */
 
 import type { MediaItem } from "@/features/global/types/media.types";
+import type {
+  CreateStoreContactInput,
+  CreateStoreInput,
+} from "@/features/stores/schemas/schemaFactory";
 
 /**
  * Basic Info Step Data
+ *
+ * Alias for the Yup-inferred CreateStoreInput — identical shape.
  */
-export interface CreateStoreBasicInfo {
-    name: string;
-    description?: string;
-    subdomain: string;
-}
+export type CreateStoreBasicInfo = CreateStoreInput;
 
 /**
  * Contact Step Data
+ *
+ * Alias for the Yup-inferred CreateStoreContactInput.
  */
-export interface CreateStoreContact {
-    phone: string | null;
-    email: string | null;
-}
+export type CreateStoreContact = CreateStoreContactInput;
 
 /**
  * Initial Settings Step Data (Placeholder)

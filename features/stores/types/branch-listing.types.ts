@@ -1,7 +1,8 @@
 /**
  * Branch Listing Types
  *
- * Types specific to the branch list page (pagination, filters, container props).
+ * Query, pagination, and URL param types for the branch list page.
+ * Component prop types for branch listing components are in components.ts.
  * The core Branch type lives in branch.ts.
  */
 
@@ -24,13 +25,6 @@ export interface PaginatedBranches {
     totalPages: number;
 }
 
-export interface BranchListContainerProps {
-    branches: Branch[];
-    total: number;
-    storeId: string;
-    subdomain: string;
-}
-
 export interface ParsedBranchParams {
     search: string;
     sortBy: 'name' | 'createdAt';
@@ -40,19 +34,3 @@ export interface ParsedBranchParams {
 }
 
 export type RawSearchParams = Record<string, string | string[] | undefined>;
-
-export interface BranchListFetcherProps {
-    storeId: string;
-    subdomain: string;
-    searchParams: RawSearchParams;
-}
-
-export interface BranchFiltersProps {
-    search: string;
-    sort: string;
-    isPending: boolean;
-    onSearchChange: (value: string) => void;
-    onSortChange: (value: string) => void;
-    onClearFilters: () => void;
-    className?: string;
-}

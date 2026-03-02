@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 
 import { Card } from '@/features/shadcn/components/ui/card';
 import { CreateStoreButtonGate } from '@/features/stores/components/create-store-button-gate';
-import type { FirstStoreCTAProps } from '@/features/stores/types/store';
+import type { FirstStoreCTAProps } from '@/features/stores/types/components';
 
 /**
  * FirstStoreCTA Component

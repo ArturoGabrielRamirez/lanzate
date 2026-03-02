@@ -7,8 +7,14 @@
 
 import type { AnyPageSection } from '@/features/storefront/types/storefront-sections.types';
 
-import type { AccountType, Store as PrismaStore, User } from '@prisma/client';
-
+import type {
+  AccountType,
+  Product,
+  ProductImage,
+  ProductVariant,
+  Store as PrismaStore,
+  User,
+} from '@prisma/client';
 
 /**
  * Base Store type from Prisma
@@ -29,50 +35,10 @@ export interface StoreWithOwner extends PrismaStore {
 }
 
 /**
- * Input type for creating a new store
- *
- * Omits auto-generated fields (id, createdAt, updatedAt)
- * Used in forms and server actions for store creation
- */
-export type CreateStoreInput = Omit<Store, 'id' | 'createdAt' | 'updatedAt'>;
-
-/**
- * Props for CreateStoreForm component
- *
- * Optional className for styling customization
- */
-export interface CreateStoreFormProps {
-    className?: string;
-}
-
-/**
- * Props for CreateStoreButton component
- *
- * Simple button + dialog without access control logic
- */
-export interface CreateStoreButtonProps {
-    /** Optional className for styling customization */
-    className?: string;
-    /** Whether the button is disabled */
-    disabled?: boolean;
-}
-
-/**
- * Props for FirstStoreCTA component
- *
- * CTA card displayed when user has no stores
- */
-export interface FirstStoreCTAProps {
-    /** Current number of stores the user has */
-    currentStoreCount: number;
-    /** User's account type (FREE, PRO, ENTERPRISE) */
-    accountType: AccountType;
-}
-
-/**
  * Props for StorefrontPage component
  *
  * Page props for the subdomain-based storefront route
+ * TODO: Move to storefront feature when that feature is analyzed
  */
 export interface StorefrontPageProps {
     params: Promise<{ subdomain: string }>;
@@ -123,11 +89,27 @@ export interface StorePublicData {
 }
 
 /**
- * Product with images and variants for store detail page
+ * Serialized product variant
+ *
+ * Converts Prisma Decimal fields to number for client-side use.
+ * Defined here (not in components.ts) to avoid circular imports with ProductWithRelations.
+ * Cross-feature note: same pattern exists in products feature — canonical home TBD.
  */
-export type ProductWithRelations = import('@prisma/client').Product & {
-    images: import('@prisma/client').ProductImage[];
-    variants: import('@prisma/client').ProductVariant[];
+export type SerializedVariant = Omit<ProductVariant, 'price' | 'promotionalPrice' | 'cost'> & {
+    price: number;
+    promotionalPrice: number | null;
+    cost: number | null;
+};
+
+/**
+ * Product with images and serialized variants for store pages
+ *
+ * Canonical definition — uses SerializedVariant (number, not Decimal)
+ * because this type is always used in client-facing contexts.
+ */
+export type ProductWithRelations = Product & {
+    images: ProductImage[];
+    variants: SerializedVariant[];
 };
 
 /**
@@ -139,3 +121,6 @@ export interface StoreDetailPageData {
     productCount: number;
     branchCount: number;
 }
+
+// Re-exported for use in component prop types
+export type { AccountType };
