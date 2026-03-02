@@ -1,7 +1,9 @@
 // src/decorators/modeDecorator.tsx
 import React, { useState } from "react";
 
-export function ModeDecorator(Story: any) {
+import type { StoryFn } from "@storybook/react";
+
+export function ModeDecorator(Story: StoryFn) {
     const [isDarkMode, setIsDarkMode] = useState(false);
 
     const toggleMode = () => {

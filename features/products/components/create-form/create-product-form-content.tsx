@@ -95,6 +95,7 @@ export function CreateProductFormContent({ storeId, onGoBack }: CreateProductFor
         setIsSubmitting(false);
       }
     })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [values, storeId, setIsSubmitting, closeDialog, reset, validateAllSteps]);
 
   /**

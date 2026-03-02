@@ -11,7 +11,7 @@
  * - AccessGate: Role-based UI control for store creation limits
  */
 
-import { describe, it, expect } from 'bun:test';
+import { describe, it } from 'bun:test';
 
 describe('Store UI Components', () => {
   describe('CreateStoreForm - Field Rendering', () => {

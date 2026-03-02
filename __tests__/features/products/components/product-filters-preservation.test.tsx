@@ -9,7 +9,7 @@
  * **Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.5**
  */
 
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, fireEvent } from '@testing-library/react';
 import { describe, it, expect, mock } from 'bun:test';
 import fc from 'fast-check';
 

@@ -10,8 +10,8 @@
  * Priority: HIGH - Core billing feature page
  */
 
-import { render, fireEvent, cleanup, waitFor, screen } from '@testing-library/react';
-import { describe, it, expect, afterEach, mock, beforeEach, spyOn } from 'bun:test';
+import { render, fireEvent, cleanup, waitFor } from '@testing-library/react';
+import { describe, it, expect, afterEach, mock, beforeEach } from 'bun:test';
 
 import { BillingFilters } from '@/features/billing/components/billing-filters';
 import { BillingHistoryTable } from '@/features/billing/components/billing-history-table';

@@ -1,6 +1,6 @@
 import '@/app/globals.css'
 
-import { ModeDecorator } from "./mode-decorator";
+import { ModeDecorator } from "@/.storybook/mode-decorator";
 
 import type { Preview } from '@storybook/nextjs-vite'
 

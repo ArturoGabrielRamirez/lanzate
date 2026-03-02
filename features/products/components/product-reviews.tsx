@@ -146,6 +146,7 @@ export function ProductReviews({
     } finally {
       setLoadingMore(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [productId, loadingMore, hasMore, reviews.length]);
 
   return (

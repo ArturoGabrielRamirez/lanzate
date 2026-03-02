@@ -16,7 +16,7 @@
  * - CTA hidden when user has one or more stores
  */
 
-import { describe, it, expect } from 'bun:test';
+import { describe, it } from 'bun:test';
 
 describe('Dashboard Integration - First-Time User Experience', () => {
   describe('StoreStats - CTA Conditional Rendering', () => {

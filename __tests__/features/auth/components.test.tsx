@@ -8,7 +8,7 @@
  * the UI components (SignupForm, LoginForm, etc.) are created in tasks 5.2-5.7.
  */
 
-import { describe, it, expect, beforeEach } from 'bun:test';
+import { describe, it } from 'bun:test';
 
 describe('Auth UI Components', () => {
   describe('Form Rendering and Field Display', () => {

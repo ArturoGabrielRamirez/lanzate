@@ -13,7 +13,7 @@
  * - Navigation visible across all private routes
  */
 
-import { describe, it, expect } from 'bun:test';
+import { describe, it } from 'bun:test';
 
 describe('PrivateHeader Navigation', () => {
   describe('Navigation Links', () => {

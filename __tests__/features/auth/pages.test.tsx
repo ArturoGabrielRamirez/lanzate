@@ -10,10 +10,14 @@
  * - Translation key usage for internationalization
  */
 
-import { describe, it, expect, mock, beforeEach } from 'bun:test';
+import { describe, it, expect, mock } from 'bun:test';
+import { getTranslations } from 'next-intl/server';
 
 // Translation mock data
-const translations: Record<string, any> = {
+type TranslationValue = string | { [key: string]: TranslationValue };
+type Translations = Record<string, TranslationValue>;
+
+const translations: Translations = {
   'auth.login.page': {
     title: 'Login',
     header: {
@@ -62,7 +66,7 @@ mock.module('next-intl/server', () => ({
   getTranslations: async (namespace: string) => {
     return (key: string) => {
       const keys = key.split('.');
-      let value: any = translations[namespace];
+      let value: TranslationValue = translations[namespace];
 
       for (const k of keys) {
         if (value && typeof value === 'object') {
@@ -80,7 +84,6 @@ mock.module('next-intl/server', () => ({
 describe('Authentication Pages', () => {
   describe('Metadata Generation', () => {
     it('should generate correct metadata for login page', async () => {
-      const { getTranslations } = require('next-intl/server');
       const t = await getTranslations('auth.login.page');
 
       const metadata = {
@@ -91,7 +94,6 @@ describe('Authentication Pages', () => {
     });
 
     it('should generate correct metadata for signup page', async () => {
-      const { getTranslations } = require('next-intl/server');
       const t = await getTranslations('auth.signup.page');
 
       const metadata = {
@@ -102,7 +104,6 @@ describe('Authentication Pages', () => {
     });
 
     it('should generate correct metadata for password reset page', async () => {
-      const { getTranslations } = require('next-intl/server');
       const t = await getTranslations('auth.resetPassword.page');
 
       const metadata = {
@@ -113,7 +114,6 @@ describe('Authentication Pages', () => {
     });
 
     it('should generate correct metadata for password update page', async () => {
-      const { getTranslations } = require('next-intl/server');
       const t = await getTranslations('auth.resetPasswordUpdate.page');
 
       const metadata = {
@@ -126,7 +126,6 @@ describe('Authentication Pages', () => {
 
   describe('Translation Integration', () => {
     it('should use correct translation namespace for login page', async () => {
-      const { getTranslations } = require('next-intl/server');
       const t = await getTranslations('auth.login.page');
 
       expect(t('header.title')).toBe('Sign in to your account');
@@ -135,7 +134,6 @@ describe('Authentication Pages', () => {
     });
 
     it('should use correct translation namespace for signup page', async () => {
-      const { getTranslations } = require('next-intl/server');
       const t = await getTranslations('auth.signup.page');
 
       expect(t('header.title')).toBe('Create an account');
@@ -144,7 +142,6 @@ describe('Authentication Pages', () => {
     });
 
     it('should use correct translation namespace for reset password page', async () => {
-      const { getTranslations } = require('next-intl/server');
       const t = await getTranslations('auth.resetPassword.page');
 
       expect(t('header.title')).toBe('Reset your password');
@@ -152,7 +149,6 @@ describe('Authentication Pages', () => {
     });
 
     it('should use correct translation namespace for password update page', async () => {
-      const { getTranslations } = require('next-intl/server');
       const t = await getTranslations('auth.resetPasswordUpdate.page');
 
       expect(t('header.title')).toBe('Enter your new password');

@@ -13,6 +13,7 @@
 
 "use client";
 
+import Image from 'next/image';
 import { useState, useCallback, useMemo } from 'react';
 
 import type { 
@@ -65,9 +66,11 @@ function VariantOption({
           title={value}
         />
       ) : type === 'IMAGE' ? (
-        <img 
-          src={value} 
+        <Image
+          src={value}
           alt={value}
+          width={48}
+          height={48}
           className="h-full w-full rounded-sm object-cover"
         />
       ) : (
@@ -91,9 +94,9 @@ export function VariantSelector({
   // Group attributes by name for display
   const attributeGroups = useMemo(() => {
     const groups: VariantAttributeGroup[] = [];
-    
+
     if (!variants || variants.length === 0) return groups;
-    const firstVariant = variants[0] as any;
+    const firstVariant = variants[0];
     if (!firstVariant?.attributeValues) return groups;
 
     // Collect all unique attribute names
