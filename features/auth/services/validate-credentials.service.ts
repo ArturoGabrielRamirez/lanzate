@@ -17,10 +17,10 @@
  *   console.log('Credentials are valid');
  * }
  */
-import type { ValidateCredentialsParams } from '@/features/auth/types';
+import type { LoginInput } from '@/features/auth/schemas/auth.schema';
 import { createClient } from '@/lib/supabase/server';
 
-export async function validateCredentialsService(params: ValidateCredentialsParams): Promise<boolean> {
+export async function validateCredentialsService(params: LoginInput): Promise<boolean> {
   const { email, password } = params;
 
   const supabase = await createClient();

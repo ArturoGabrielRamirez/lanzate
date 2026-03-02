@@ -51,15 +51,9 @@ export async function getUserBySupabaseId(
       throw new Error('User not found in database');
     }
 
-    // Return typed data
-    return {
-      id: user.id,
-      supabaseId: user.supabaseId,
-      email: user.email,
-      createdAt: user.createdAt,
-      updatedAt: user.updatedAt,
-      storesCount: user._count.stores,
-    };
+    // Return typed data — spread Prisma fields, add computed storesCount
+    const { _count, ...userData } = user;
+    return { ...userData, storesCount: _count.stores };
   } catch (error) {
     // Re-throw errors to be handled by action layer
     if (error instanceof Error) {

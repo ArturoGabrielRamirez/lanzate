@@ -4,13 +4,14 @@
  * Type definitions for auth data layer functions.
  */
 
-export interface CreateUserParams {
-  email: string;
-  username: string;
-  supabaseId: string;
-}
+import type { User } from '@prisma/client';
 
-export interface UpdateUserParams {
-  email?: string;
-  username?: string;
-}
+/**
+ * Derived from Prisma User — the required creation fields (id/timestamps are auto-generated).
+ */
+export type CreateUserParams = Pick<User, 'email' | 'username' | 'supabaseId'>;
+
+/**
+ * Derived from Prisma User — only the fields that can be updated.
+ */
+export type UpdateUserParams = Partial<Pick<User, 'email' | 'username'>>;

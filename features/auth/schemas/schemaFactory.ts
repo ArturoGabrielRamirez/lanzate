@@ -217,20 +217,12 @@ export const createUpdateProfileSchema = (t: TranslationFunction) =>
     (value) => !!(value.email || value.password)
   );
 
-/**
- * Inferred TypeScript types from factory schemas
- *
- * These types are automatically generated from the Yup schemas
- * and ensure type safety when using these schemas in forms
- * and server actions.
- *
- * Note: Since factories return schemas dynamically, we infer types
- * from a dummy translation function for type consistency.
- */
-const dummyT = (key: string) => key;
-
-export type SignupInput = yup.InferType<ReturnType<typeof createSignupSchema>>;
-export type LoginInput = yup.InferType<ReturnType<typeof createLoginSchema>>;
-export type ResetPasswordRequestInput = yup.InferType<ReturnType<typeof createResetPasswordRequestSchema>>;
-export type ResetPasswordInput = yup.InferType<ReturnType<typeof createResetPasswordSchema>>;
-export type UpdateProfileInput = yup.InferType<ReturnType<typeof createUpdateProfileSchema>>;
+// Types are inferred from the static schemas in auth.schema.ts
+// (factory schemas produce the same shape — only error messages differ).
+export type {
+  SignupInput,
+  LoginInput,
+  ResetPasswordRequestInput,
+  ResetPasswordInput,
+  UpdateProfileInput,
+} from '@/features/auth/schemas/auth.schema';

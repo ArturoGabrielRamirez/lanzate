@@ -14,15 +14,9 @@ import type { User as SupabaseUser, Session as SupabaseSession } from '@supabase
 /**
  * User type matching the database schema
  *
- * Represents a user record as stored in the Prisma database
+ * Re-exported from @prisma/client to maintain single source of truth.
  */
-export type User = {
-  id: string;
-  supabaseId: string;
-  email: string;
-  createdAt: Date;
-  updatedAt: Date;
-};
+export type { User } from '@prisma/client';
 
 /**
  * Auth Session type

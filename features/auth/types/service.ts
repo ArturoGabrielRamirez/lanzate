@@ -4,17 +4,18 @@
  * Type definitions for auth service layer functions.
  */
 
-export interface CreateUserServiceParams {
-  email: string;
-  supabaseId: string;
-}
+import type { UpdateProfileInput } from '@/features/auth/schemas/auth.schema';
 
-export interface ValidateCredentialsParams {
-  email: string;
-  password: string;
-}
+import type { User } from '@prisma/client';
 
-export interface UpdateUserProfileParams {
-  email?: string;
-  password?: string;
-}
+/**
+ * Derived from Prisma User — email + supabaseId are the inputs provided
+ * by Supabase Auth at registration time.
+ */
+export type CreateUserServiceParams = Pick<User, 'email' | 'supabaseId'>;
+
+/**
+ * Derived from Yup UpdateProfileInput — excludes confirmPassword
+ * which is front-end only validation.
+ */
+export type UpdateUserProfileParams = Omit<UpdateProfileInput, 'confirmPassword'>;

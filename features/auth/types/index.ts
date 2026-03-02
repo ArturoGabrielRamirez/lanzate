@@ -10,15 +10,7 @@ export type {
   AuthUser,
 } from "@/features/auth/types/auth";
 
-export type {
-  LoginFormProps,
-  SignupFormProps,
-  PasswordResetRequestFormProps,
-  PasswordResetFormProps,
-  ProfileEditFormProps,
-  GoogleAuthButtonProps,
-  AuthCardProps,
-} from "@/features/auth/types/components";
+export type { AuthCardProps } from "@/features/auth/types/components";
 
 export * from "@/features/auth/types/types";
 export * from "@/features/auth/types/service";
