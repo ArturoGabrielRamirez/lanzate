@@ -5,8 +5,8 @@ import { useState, useRef, useCallback, useEffect } from 'react'
 import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
 
-import type { CropViewProps } from '@/features/global/types/media.types'
 import { Button } from '@/features/global/components/button/button'
+import type { CropViewProps } from '@/features/global/types/media.types'
 
 /**
  * CropView — image crop UI using react-image-crop v11.

@@ -127,7 +127,7 @@ export function optimizeCanvas(
     const supportsWebP = canvas.toDataURL('image/webp').startsWith('data:image/webp')
     const outputFormat = supportsWebP ? 'image/webp' : 'image/jpeg'
 
-    let { width, height } = canvas
+    const { width, height } = canvas
 
     if (width <= maxDimension && height <= maxDimension) {
       canvas.toBlob((blob) => resolve(blob ?? new Blob()), outputFormat, quality)

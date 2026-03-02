@@ -6,8 +6,9 @@
  * used by the CreateProductProvider.
  */
 
-import type { ProductStatus, AttributeType } from '@prisma/client';
 import type { MediaItem } from '@/features/global/types/media.types';
+
+import type { ProductStatus, AttributeType } from '@prisma/client';
 
 /**
  * Basic Info Step Data

@@ -3,14 +3,14 @@
 import { Crop } from 'lucide-react'
 import { useState, useCallback } from 'react'
 
-import { BackgroundRemoverView } from '@/features/global/components/media/editor/background-remover-view'
-import { CropView } from '@/features/global/components/media/editor/crop-view'
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
+import { BackgroundRemoverView } from '@/features/global/components/media/editor/background-remover-view'
+import { CropView } from '@/features/global/components/media/editor/crop-view'
 import type { ImageEditorDialogProps } from '@/features/global/types/media.types'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/shadcn/components/ui/tabs'
 

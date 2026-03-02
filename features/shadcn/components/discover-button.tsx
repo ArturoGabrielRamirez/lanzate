@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "motion/react";
 
 import {
   Search01Icon,
@@ -10,6 +8,8 @@ import {
   MultiplicationSignIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { motion } from "motion/react";
+import { useState } from "react";
 
 // Change Here
 const TABS = [

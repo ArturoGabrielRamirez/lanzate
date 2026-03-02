@@ -1,6 +1,4 @@
 "use client";
-import { delay, motion } from "motion/react";
-import React, { useEffect, useRef, useState } from "react";
 import {
   InboxIcon,
   Message01Icon,
@@ -14,6 +12,9 @@ import {
   ArrowLeft01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { delay, motion } from "motion/react";
+import React, { useEffect, useRef, useState } from "react";
+
 import useMeasure from "@/features/shadcn/hooks/use-measure";
 
 const ICON_SIZE = 24;

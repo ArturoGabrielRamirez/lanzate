@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { useEffect, useState } from 'react'
 
 import { ImageEditorDialog } from '@/features/global/components/media/editor/image-editor-dialog'
 import { MediaGrid } from '@/features/global/components/media/gallery/media-grid'

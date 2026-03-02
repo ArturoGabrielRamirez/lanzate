@@ -2,13 +2,13 @@
 
 import { Camera } from 'lucide-react'
 
-import { CameraView } from '@/features/global/components/media/camera/camera-view'
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
+import { CameraView } from '@/features/global/components/media/camera/camera-view'
 import type { CameraDialogProps } from '@/features/global/types/media.types'
 
 /**

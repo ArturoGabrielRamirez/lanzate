@@ -5,9 +5,9 @@
  * for display on the store detail page preview.
  */
 
+import type { ProductWithRelations } from '@/features/stores/types/store';
 import { prisma } from '@/lib/prisma';
 
-import type { ProductWithRelations } from '@/features/stores/types/store';
 
 /**
  * Fetches products with their images and variants for store preview

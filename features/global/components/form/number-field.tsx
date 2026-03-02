@@ -16,12 +16,12 @@ import {
   FieldDescription,
   FieldError,
 } from "@/features/shadcn/components/ui/field";
-import { cn } from "@/features/shadcn/utils/cn";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/features/shadcn/components/ui/tooltip";
+import { cn } from "@/features/shadcn/utils/cn";
 
 /**
  * Global reusable NumberField component

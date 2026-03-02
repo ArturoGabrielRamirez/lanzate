@@ -9,8 +9,8 @@ import { v4 as uuidv4 } from "uuid";
 
 import { Button } from "@/features/global/components/button/button";
 import { InputField, NumberField } from "@/features/global/components/form";
-import { BarcodeScannerButton } from "@/features/global/components/media/camera/barcode-scanner-button";
 import { Item } from "@/features/global/components/item/item";
+import { BarcodeScannerButton } from "@/features/global/components/media/camera/barcode-scanner-button";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
 import { simpleVariantSchema } from "@/features/products/schemas";

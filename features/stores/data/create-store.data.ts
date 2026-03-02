@@ -15,9 +15,9 @@
  *   subdomain: 'my-store'
  * }, 'user-id-123');
  */
+import type { CreateStoreDataInput } from '@/features/stores/types/data';
 import { prisma } from '@/lib/prisma';
 
-import type { CreateStoreDataInput } from '@/features/stores/types/data';
 import type { Prisma, Store } from '@prisma/client';
 
 export async function createStoreData(

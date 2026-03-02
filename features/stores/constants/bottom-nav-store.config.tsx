@@ -12,13 +12,13 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
-import { CreateProductForm } from "@/features/products/components/create-form/create-product-form";
 import { useBottomNav } from "@/features/global/hooks/use-bottom-nav";
 import type { BottomNavConfig } from "@/features/global/types/bottom-nav.types";
-import { Link } from "@/i18n/navigation";
+import { CreateProductForm } from "@/features/products/components/create-form/create-product-form";
 import { cn } from "@/features/shadcn/utils/cn";
 import { BOTTOM_NAV_PANEL_SHARED_HOVER } from "@/features/stores/constants/bottom-nav-store.constants";
 import type { ProductsActionsPanelProps } from "@/features/stores/types";
+import { Link } from "@/i18n/navigation";
 
 function ProductsActionsPanel({ storeBase, storeId }: ProductsActionsPanelProps) {
   const { setActivePanel } = useBottomNav();
