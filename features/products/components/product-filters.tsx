@@ -10,7 +10,7 @@ import { PRODUCT_STATUS_MESSAGES } from "@/features/products/constants";
 import type {
   ProductFiltersProps,
   ProductSortSelectProps,
-} from "@/features/products/types/product-listing.types";
+} from "@/features/products/types/components";
 import {
   DropdownMenu,
   DropdownMenuContent,

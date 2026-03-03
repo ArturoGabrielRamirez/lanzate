@@ -3,7 +3,8 @@
 import { useState, useCallback } from 'react';
 
 import { VariantSelector } from '@/features/products/components/variant-selector';
-import type { ProductVariantSectionProps, VariantWithRelations } from '@/features/products/types/product-detail.types';
+import type { ProductVariantSectionProps } from '@/features/products/types/components';
+import type { VariantWithRelations } from '@/features/products/types/product-detail.types';
 
 export function ProductVariantSection({ variants }: ProductVariantSectionProps) {
   const [selectedVariant, setSelectedVariant] = useState<VariantWithRelations | undefined>(variants[0]);

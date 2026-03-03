@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { DataTable } from '@/features/global/components/table';
 import type { ColumnDef, SortConfig } from '@/features/global/types/data-table';
 import { PRODUCT_STATUS_MESSAGES, PRODUCT_UI_MESSAGES } from '@/features/products/constants';
-import type { Product, ProductDataTableProps } from '@/features/products/types/product.types';
+import type { ProductDataTableProps } from '@/features/products/types/components';
+import type { Product } from '@/features/products/types/product.types';
 
 /**
  * ProductDataTable Component

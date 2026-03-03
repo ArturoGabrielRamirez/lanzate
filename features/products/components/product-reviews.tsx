@@ -20,7 +20,7 @@ import { Button } from "@/features/global/components/button/button";
 import type {
   ProductReviewsProps,
   ReviewSummaryProps
-} from '@/features/products/types/product-detail.types';
+} from '@/features/products/types/components';
 import type { ProductReviewWithUser } from '@/features/products/types/product.types';
 import { cn } from '@/features/shadcn/utils/cn';
 

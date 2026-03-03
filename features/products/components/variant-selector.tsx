@@ -16,10 +16,8 @@
 import Image from 'next/image';
 import { useState, useCallback, useMemo } from 'react';
 
-import type { 
-  VariantSelectorProps, 
-  VariantOptionProps,
-  VariantAttributeGroup} from '@/features/products/types/product-detail.types';
+import type { VariantSelectorProps, VariantOptionProps } from '@/features/products/types/components';
+import type { VariantAttributeGroup } from '@/features/products/types/product-detail.types';
 import { cn } from '@/features/shadcn/utils/cn';
 
 /**

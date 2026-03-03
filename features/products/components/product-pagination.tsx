@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { Button } from '@/features/global/components/button/button';
-import { ProductPaginationProps } from '@/features/products/types/product-listing.types';
+import type { ProductPaginationProps } from '@/features/products/types/components';
 import {
     Select,
     SelectContent,

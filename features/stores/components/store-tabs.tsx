@@ -7,7 +7,7 @@
  */
 
 import { Star } from 'lucide-react';
-import { useMemo } from 'react';
+import React, { useMemo } from 'react';
 
 import { ProductGrid } from '@/features/products/components/product-grid';
 import { Avatar, AvatarFallback, AvatarImage } from '@/features/shadcn/components/ui/avatar';
@@ -85,13 +85,15 @@ function ReviewCard({ review }: ReviewCardProps) {
   const userName = review.user?.name || 'Usuario';
   const userInitial = userName.charAt(0).toUpperCase();
 
-  // Format date - memoized to avoid recalculating on every render
+  // Format date - use useState to capture current time once when component mounts
+  // This avoids calling Date.now() during render while keeping the date reasonably current
   // TODO: Move this calculation to server-side when reviews are implemented
+  const [currentTime] = React.useState(() => Date.now());
+
   const formattedDate = useMemo(() => {
-    const now = Date.now();
-    const diffInDays = Math.ceil((review.createdAt.getTime() - now) / (1000 * 60 * 60 * 24));
+    const diffInDays = Math.ceil((review.createdAt.getTime() - currentTime) / (1000 * 60 * 60 * 24));
     return new Intl.RelativeTimeFormat('es', { numeric: 'auto' }).format(diffInDays, 'day');
-  }, [review.createdAt]);
+  }, [review.createdAt, currentTime]);
 
   return (
     <div className="rounded-2xl bg-card p-4">
