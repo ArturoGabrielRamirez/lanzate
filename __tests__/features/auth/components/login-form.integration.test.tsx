@@ -18,6 +18,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, it, expect, mock } from 'bun:test';
 
 import { LoginForm } from '@/features/auth/components/LoginForm';
+import type { LoginInput } from '@/features/auth/schemas/auth.schema';
 
 // Mock next-intl translations
 mock.module('next-intl', () => ({
@@ -42,7 +43,7 @@ mock.module('next-intl', () => ({
 
 // Mock the login action
 mock.module('@/features/auth/actions/handleLogin.action', () => ({
-  handleLoginAction: async (data: any) => ({
+  handleLoginAction: async (_data: LoginInput) => ({
     hasError: false,
     message: 'Login successful!',
     payload: null,

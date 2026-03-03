@@ -28,7 +28,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { createSubscriptionCheckoutAction } from '@/features/billing/actions/create-subscription-checkout.action';
-import type { SubscriptionUpgradeButtonProps } from '@/features/billing/types/subscription-upgrade-button';
+import type { SubscriptionUpgradeButtonProps } from '@/features/billing/types/components';
 import { Button } from "@/features/global/components/button/button";
 import { cn } from '@/features/shadcn/utils/cn';
 import { getPlanDisplayName, canUpgradeTo, type PaidPlan } from '@/features/subscriptions/config';

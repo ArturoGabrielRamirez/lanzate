@@ -25,13 +25,16 @@ export type {
   HandlePaymentCreatedOptions,
   HandlePaymentUpdatedOptions,
   HandleSubscriptionPreapprovalUpdatedOptions,
-  WebhookNotification,
   LastPaymentInfo,
   SubscriptionStatus,
   PaymentWithInvoice,
   InvoicePdfResult,
 } from '@/features/billing/types/billing';
 
-export type { SubscriptionStatusCardProps } from '@/features/billing/types/subscription-status-card';
-export type { SubscriptionUpgradeButtonProps } from '@/features/billing/types/subscription-upgrade-button';
-export type { BillingHistoryTableProps, PaymentRowData } from '@/features/billing/types/billing-history-table';
+export type {
+  BillingPageHeaderProps,
+  PaymentStatusBadgeProps,
+  BillingHistoryTableProps,
+  SubscriptionStatusCardProps,
+  SubscriptionUpgradeButtonProps,
+} from '@/features/billing/types/components';

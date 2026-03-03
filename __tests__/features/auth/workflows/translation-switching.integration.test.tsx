@@ -15,6 +15,7 @@
  */
 
 import { describe, it, expect } from 'bun:test';
+import { ValidationError } from 'yup';
 
 import {
   createSignupSchema,
@@ -69,8 +70,9 @@ describe('Translation Switching in Auth Forms', () => {
           confirmPassword: 'Password123',
         });
         expect(true).toBe(false); // Should not reach here
-      } catch (error: any) {
-        expect(error.message).toContain('Formato de correo electrónico inválido');
+      } catch (error: unknown) {
+        const validationError = error as ValidationError;
+        expect(validationError.message).toContain('Formato de correo electrónico inválido');
       }
     });
 
@@ -85,8 +87,9 @@ describe('Translation Switching in Auth Forms', () => {
           confirmPassword: 'Password123',
         });
         expect(true).toBe(false); // Should not reach here
-      } catch (error: any) {
-        expect(error.message).toContain('Invalid email format');
+      } catch (error: unknown) {
+        const validationError = error as ValidationError;
+        expect(validationError.message).toContain('Invalid email format');
       }
     });
 
@@ -100,8 +103,9 @@ describe('Translation Switching in Auth Forms', () => {
           confirmPassword: 'DifferentPassword123',
         });
         expect(true).toBe(false);
-      } catch (error: any) {
-        expect(error.message).toContain('Las contraseñas deben coincidir');
+      } catch (error: unknown) {
+        const validationError = error as ValidationError;
+        expect(validationError.message).toContain('Las contraseñas deben coincidir');
       }
     });
 
@@ -115,8 +119,9 @@ describe('Translation Switching in Auth Forms', () => {
           confirmPassword: 'DifferentPassword123',
         });
         expect(true).toBe(false);
-      } catch (error: any) {
-        expect(error.message).toContain('Passwords must match');
+      } catch (error: unknown) {
+        const validationError = error as ValidationError;
+        expect(validationError.message).toContain('Passwords must match');
       }
     });
   });
@@ -131,8 +136,9 @@ describe('Translation Switching in Auth Forms', () => {
           password: 'password',
         });
         expect(true).toBe(false);
-      } catch (error: any) {
-        expect(error.message).toContain('obligatorio');
+      } catch (error: unknown) {
+        const validationError = error as ValidationError;
+        expect(validationError.message).toContain('obligatorio');
       }
     });
 
@@ -145,8 +151,9 @@ describe('Translation Switching in Auth Forms', () => {
           password: 'password',
         });
         expect(true).toBe(false);
-      } catch (error: any) {
-        expect(error.message).toContain('required');
+      } catch (error: unknown) {
+        const validationError = error as ValidationError;
+        expect(validationError.message).toContain('required');
       }
     });
   });
@@ -158,8 +165,9 @@ describe('Translation Switching in Auth Forms', () => {
       try {
         await schema.validate({ email: 'invalid' });
         expect(true).toBe(false);
-      } catch (error: any) {
-        expect(error.message).toContain('inválido');
+      } catch (error: unknown) {
+        const validationError = error as ValidationError;
+        expect(validationError.message).toContain('inválido');
       }
     });
 
@@ -169,8 +177,9 @@ describe('Translation Switching in Auth Forms', () => {
       try {
         await schema.validate({ email: 'invalid' });
         expect(true).toBe(false);
-      } catch (error: any) {
-        expect(error.message).toContain('Invalid');
+      } catch (error: unknown) {
+        const validationError = error as ValidationError;
+        expect(validationError.message).toContain('Invalid');
       }
     });
   });
@@ -185,8 +194,9 @@ describe('Translation Switching in Auth Forms', () => {
           confirmPassword: 'weak',
         });
         expect(true).toBe(false);
-      } catch (error: any) {
-        expect(error.message).toBeTruthy();
+      } catch (error: unknown) {
+        const validationError = error as ValidationError;
+        expect(validationError.message).toBeTruthy();
       }
     });
 
@@ -199,8 +209,9 @@ describe('Translation Switching in Auth Forms', () => {
           confirmPassword: 'weak',
         });
         expect(true).toBe(false);
-      } catch (error: any) {
-        expect(error.message).toBeTruthy();
+      } catch (error: unknown) {
+        const validationError = error as ValidationError;
+        expect(validationError.message).toBeTruthy();
       }
     });
   });
@@ -212,8 +223,9 @@ describe('Translation Switching in Auth Forms', () => {
       try {
         await schema.validate({});
         expect(true).toBe(false);
-      } catch (error: any) {
-        expect(error.message).toContain('al menos un campo');
+      } catch (error: unknown) {
+        const validationError = error as ValidationError;
+        expect(validationError.message).toContain('al menos un campo');
       }
     });
 
@@ -223,8 +235,9 @@ describe('Translation Switching in Auth Forms', () => {
       try {
         await schema.validate({});
         expect(true).toBe(false);
-      } catch (error: any) {
-        expect(error.message).toContain('at least one field');
+      } catch (error: unknown) {
+        const validationError = error as ValidationError;
+        expect(validationError.message).toContain('at least one field');
       }
     });
 
@@ -234,8 +247,9 @@ describe('Translation Switching in Auth Forms', () => {
       try {
         await schema.validate({ email: 'invalid-email' });
         expect(true).toBe(false);
-      } catch (error: any) {
-        expect(error.message).toContain('inválido');
+      } catch (error: unknown) {
+        const validationError = error as ValidationError;
+        expect(validationError.message).toContain('inválido');
       }
     });
 
@@ -245,8 +259,9 @@ describe('Translation Switching in Auth Forms', () => {
       try {
         await schema.validate({ email: 'invalid-email' });
         expect(true).toBe(false);
-      } catch (error: any) {
-        expect(error.message).toContain('Invalid');
+      } catch (error: unknown) {
+        const validationError = error as ValidationError;
+        expect(validationError.message).toContain('Invalid');
       }
     });
   });

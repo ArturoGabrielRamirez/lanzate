@@ -14,13 +14,9 @@
  */
 
 import type { PaymentStatus } from '@/features/billing/types/billing';
+import type { PaymentStatusBadgeProps } from '@/features/billing/types/components';
 import { Badge } from '@/features/shadcn/components/ui/badge';
 import { cn } from '@/features/shadcn/utils/cn';
-
-interface PaymentStatusBadgeProps {
-  status: PaymentStatus;
-  className?: string;
-}
 
 /**
  * Maps payment status to badge variant and custom styles

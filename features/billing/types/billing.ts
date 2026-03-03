@@ -157,17 +157,6 @@ export interface HandleSubscriptionPreapprovalUpdatedOptions {
 }
 
 /**
- * Webhook notification body structure from MercadoPago
- */
-export interface WebhookNotification {
-  type: string;
-  action?: string;
-  data: {
-    id: string;
-  };
-}
-
-/**
  * Last payment information for subscription status
  */
 export interface LastPaymentInfo {

@@ -18,6 +18,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, it, expect, mock } from 'bun:test';
 
 import { SignupForm } from '@/features/auth/components/SignupForm';
+import type { SignupInput } from '@/features/auth/schemas/auth.schema';
 
 // Mock next-intl translations
 mock.module('next-intl', () => ({
@@ -50,7 +51,7 @@ mock.module('next-intl', () => ({
 
 // Mock the signup action
 mock.module('@/features/auth/actions/handleSignup.action', () => ({
-  handleSignupAction: async (data: any) => ({
+  handleSignupAction: async (_data: SignupInput) => ({
     hasError: false,
     message: 'Account created successfully!',
     payload: null,

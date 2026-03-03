@@ -16,7 +16,7 @@
 import { CreditCard } from 'lucide-react';
 
 import { SubscriptionUpgradeButton } from '@/features/billing/components/subscription-upgrade-button';
-import type { SubscriptionStatusCardProps } from '@/features/billing/types/subscription-status-card';
+import type { SubscriptionStatusCardProps } from '@/features/billing/types/components';
 import { formatDateForArgentina, getStatusBadgeVariant, getStatusDisplayText } from '@/features/billing/utils/subscription-status-card.utils';
 import { Badge } from '@/features/shadcn/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/features/shadcn/components/ui/card';

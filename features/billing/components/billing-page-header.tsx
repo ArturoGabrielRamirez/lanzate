@@ -7,12 +7,9 @@
 
 import { ChevronRight } from 'lucide-react';
 
+import type { BillingPageHeaderProps } from '@/features/billing/types/components';
 import { Link } from '@/i18n/navigation';
 
-interface BillingPageHeaderProps {
-  title: string;
-  subtitle: string;
-}
 
 export function BillingPageHeader({ title, subtitle }: BillingPageHeaderProps) {
   return (
