@@ -190,3 +190,14 @@ export interface InvoicePdfResult {
   buffer: Buffer;
   filename: string;
 }
+
+/**
+ * MercadoPago webhook notification body
+ *
+ * External API shape received from MercadoPago webhook POST requests.
+ */
+export interface WebhookNotification {
+  type: string;
+  action?: string;
+  data: { id: string };
+}

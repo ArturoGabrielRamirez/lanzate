@@ -6,7 +6,6 @@
  */
 
 import type { ProductWithAllRelations, ProductReviewWithUser } from '@/features/products/types/product.types';
-
 import type {
   AttributeType,
   ProductVariant,

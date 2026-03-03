@@ -20,7 +20,8 @@ import { getProductBySlugAction } from '@/features/products/actions';
 import { ProductImageGallery } from '@/features/products/components/product-image-gallery';
 import { ProductReviews } from '@/features/products/components/product-reviews';
 import { ProductVariantSection } from '@/features/products/components/product-variant-section';
-import type { ProductDetailPageProps, ProductDetailContentProps, VariantWithRelations } from '@/features/products/types/product-detail.types';
+import type { ProductDetailPageProps, ProductDetailContentProps } from '@/features/products/types/components';
+import type { VariantWithRelations } from '@/features/products/types/product-detail.types';
 
 import type { Metadata } from 'next';
 
@@ -92,34 +93,11 @@ export async function generateMetadata({
   };
 }
 
-/**
- * Loading skeleton for product detail page
- */
-function ProductDetailSkeleton() {
-  return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="grid gap-8 lg:grid-cols-2">
-        <div className="space-y-4">
-          <div className="aspect-square w-full animate-pulse rounded-lg bg-muted" />
-          <div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
-          <div className="mt-4 space-y-2">
-            <div className="h-3 w-1/3 animate-pulse rounded bg-muted" />
-            <div className="h-8 w-full animate-pulse rounded bg-muted" />
-          </div>
-        </div>
-        <div className="space-y-4">
-          <div className="h-6 w-1/2 animate-pulse rounded bg-muted" />
-          <div className="h-10 w-full animate-pulse rounded bg-muted" />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /**
  * Main product detail content component
  */
-function ProductDetailContent({ product, storeSubdomain }: ProductDetailContentProps) {
+function ProductDetailContent({ product, storeSubdomain: _storeSubdomain }: ProductDetailContentProps) {
   const averageRating = 4.5; // TODO: Calculate from reviews
   const totalReviews = 23; // TODO: Get from reviews count
 

@@ -29,6 +29,7 @@ export type {
   SubscriptionStatus,
   PaymentWithInvoice,
   InvoicePdfResult,
+  WebhookNotification,
 } from '@/features/billing/types/billing';
 
 export type {

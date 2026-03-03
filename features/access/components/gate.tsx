@@ -7,12 +7,14 @@ import type {
   UserSession,
   RolePermissionMap,
   AccessManagerContextType,
+  PermissionCheckProps,
+} from '@/features/access/types/access'
+import type {
   AccessManagerProviderProps,
   AccessGateProps,
-  PermissionCheckProps,
   ConditionalWrapperProps,
   SessionGuardProps,
-} from '@/features/access/types/access'
+} from '@/features/access/types/components'
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip"
 import { cn } from '@/features/shadcn/utils/cn'
 
@@ -21,9 +23,11 @@ export type {
   UserSession,
   RolePermissionMap,
   AccessManagerContextType,
+  PermissionCheckProps,
+}
+export type {
   AccessManagerProviderProps,
   AccessGateProps,
-  PermissionCheckProps,
   ConditionalWrapperProps,
   SessionGuardProps,
 }

@@ -2,9 +2,12 @@ export type {
   UserSession,
   RolePermissionMap,
   AccessManagerContextType,
+  PermissionCheckProps,
+} from '@/features/access/types/access';
+
+export type {
   AccessManagerProviderProps,
   AccessGateProps,
-  PermissionCheckProps,
   ConditionalWrapperProps,
   SessionGuardProps,
-} from '@/features/access/types/access';
+} from '@/features/access/types/components';

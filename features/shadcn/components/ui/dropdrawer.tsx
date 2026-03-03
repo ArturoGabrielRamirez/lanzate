@@ -102,8 +102,8 @@ function DropDrawerContent({
     "forward" | "backward"
   >("forward");
 
-  // Create a ref to store submenu content by ID
-  const submenuContentRef = React.useRef<Map<string, React.ReactNode[]>>(
+  // Use state instead of ref to store submenu content (avoids ref access during render)
+  const [submenuContentMap, setSubmenuContentMap] = React.useState<Map<string, React.ReactNode[]>>(
     new Map()
   );
 
@@ -140,7 +140,11 @@ function DropDrawerContent({
   // Function to register submenu content
   const registerSubmenuContent = React.useCallback(
     (id: string, content: React.ReactNode[]) => {
-      submenuContentRef.current.set(id, content);
+      setSubmenuContentMap((prev) => {
+        const newMap = new Map(prev);
+        newMap.set(id, content);
+        return newMap;
+      });
     },
     []
   );
@@ -224,20 +228,24 @@ function DropDrawerContent({
   // Pre-process submenu content when activeSubmenu changes
   // This ensures we don't access refs during render
   React.useEffect(() => {
-    if (activeSubmenu && !submenuContentRef.current.has(activeSubmenu)) {
+    if (activeSubmenu && !submenuContentMap.has(activeSubmenu)) {
       const submenuContent = extractSubmenuContent(children, activeSubmenu);
       if (submenuContent.length > 0) {
-        submenuContentRef.current.set(activeSubmenu, submenuContent);
+        setSubmenuContentMap((prev) => {
+          const newMap = new Map(prev);
+          newMap.set(activeSubmenu, submenuContent);
+          return newMap;
+        });
       }
     }
-  }, [activeSubmenu, children, extractSubmenuContent]);
+  }, [activeSubmenu, children, extractSubmenuContent, submenuContentMap]);
 
-  // Get submenu content from cache (safe to use during render since it's pre-processed in useEffect)
+  // Get submenu content from state (safe to use during render since it's state, not ref)
   const getSubmenuContent = React.useCallback(
     (id: string) => {
-      return submenuContentRef.current.get(id || "") || [];
+      return submenuContentMap.get(id || "") || [];
     },
-    []
+    [submenuContentMap]
   );
 
   // Animation variants for Framer Motion
