@@ -18,13 +18,13 @@ export async function UserAvatarContainer() {
     return <UserAvatarSkeleton />;
   }
 
-  const { authUser, user } = result.payload;
+  const { authUser } = result.payload;
 
   // Build user data from auth and database user
   const userData: UserAvatarData = {
-    name: user?.name || authUser.user_metadata?.full_name || null,
+    name: authUser.user_metadata?.full_name || null,
     email: authUser.email || '',
-    image: user?.image || authUser.user_metadata?.avatar_url || null,
+    image: authUser.user_metadata?.avatar_url || null,
   };
 
   return <UserAvatarMenu user={userData} />;

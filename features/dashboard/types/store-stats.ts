@@ -35,3 +35,27 @@ export interface StoreStatsSkeletonProps {
   /** Number of skeleton cards to show */
   cardCount?: number;
 }
+
+/**
+ * Props for DashboardHeader component
+ */
+export interface DashboardHeaderProps {
+  userName: string | null;
+  userEmail: string;
+}
+
+/**
+ * Props for SectionHeader component
+ */
+export interface SectionHeaderProps {
+  /** Section title */
+  title: string;
+  /** Optional count to display in parentheses */
+  count?: number;
+  /** Optional link destination - shows "Ver más" link if provided */
+  href?: string;
+  /** Custom link text (default: "Ver más →") */
+  linkText?: string;
+  /** Additional CSS classes */
+  className?: string;
+}

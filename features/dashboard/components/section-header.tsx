@@ -19,19 +19,7 @@ import Link from 'next/link';
 
 import { Button } from "@/features/global/components/button/button";
 import { Title } from "@/features/global/components/typography/title/title";
-
-export interface SectionHeaderProps {
-  /** Section title */
-  title: string;
-  /** Optional count to display in parentheses */
-  count?: number;
-  /** Optional link destination - shows "Ver más" link if provided */
-  href?: string;
-  /** Custom link text (default: "Ver más →") */
-  linkText?: string;
-  /** Additional CSS classes */
-  className?: string;
-}
+import type { SectionHeaderProps } from '@/features/dashboard/types/store-stats';
 
 export function SectionHeader({
   title,

@@ -4,11 +4,7 @@ import { motion } from 'framer-motion';
 
 import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
-
-interface DashboardHeaderProps {
-  userName: string | null;
-  userEmail: string;
-}
+import type { DashboardHeaderProps } from '@/features/dashboard/types/store-stats';
 
 /**
  * Dashboard Header Component

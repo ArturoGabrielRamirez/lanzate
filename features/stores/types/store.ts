@@ -35,10 +35,11 @@ export interface StoreWithOwner extends PrismaStore {
 }
 
 /**
- * Props for StorefrontPage component
+ * Props for subdomain-based pages (storefront + private store detail)
  *
- * Page props for the subdomain-based storefront route
- * TODO: Move to storefront feature when that feature is analyzed
+ * Shared by both app/[locale]/s/[subdomain]/page.tsx and
+ * app/[locale]/(private)/stores/[subdomain]/page.tsx.
+ * The subdomain is a Store concept, so this stays in stores/types.
  */
 export interface StorefrontPageProps {
     params: Promise<{ subdomain: string }>;
