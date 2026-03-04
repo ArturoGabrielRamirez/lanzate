@@ -20,6 +20,8 @@ export type InputFieldProps = {
   /** When absent (or when `value` is provided), the component operates in controlled mode (no RHF). */
   name?: string;
   label: string;
+  /** Used when the label is visually hidden (e.g. search inputs). Defaults to `label` when `hideLabel` is true. */
+  ariaLabel?: string;
   placeholder: string;
   /** Controlled mode: current value. When provided (or name is absent), skips the RHF Controller. */
   value?: string;
@@ -47,6 +49,8 @@ export type InputFieldProps = {
   onChange?: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
   hideLabel?: boolean;
   className?: string;
+  /** Classes applied to the underlying input/textarea element. */
+  inputClassName?: string;
   maxLength?: number;
   autoFocus?: boolean;
   /** Render as textarea instead of input */

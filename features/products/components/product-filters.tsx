@@ -6,6 +6,7 @@ import { useState, useEffect, useTransition, useOptimistic } from "react";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
+import { InputField } from "@/features/global/components/form";
 import { PRODUCT_STATUS_MESSAGES } from "@/features/products/constants";
 import type {
   ProductFiltersProps,
@@ -17,7 +18,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/features/shadcn/components/ui/dropdown-menu";
-import { Input } from "@/features/shadcn/components/ui/input";
 import { cn } from "@/features/shadcn/utils/cn";
 
 /**
@@ -213,33 +213,41 @@ export function ProductFilters({
         {/* Left side: Search, Active Filters, and Results Status */}
         <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
           {/* Search Input */}
-          <div className="relative w-full md:max-w-[220px]">
-            <Search
-              className={cn(
-                "absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground transition-colors",
-                (isPending || parentIsPending) && "text-primary animate-pulse",
-              )}
-            />
-            <Input
-              type="text"
+          <div className="w-full md:max-w-[220px]">
+            <InputField
+              label="Buscar productos"
+              ariaLabel="Buscar productos"
+              hideLabel
               placeholder="Buscar..."
               value={localSearch}
-              onChange={(e) => setLocalSearch(e.target.value)}
-              className="pl-9 pr-8 h-9 text-xs focus-visible:ring-primary/20 transition-all duration-200"
-              aria-label="Buscar productos"
+              inputMode="search"
+              onChange={(e) => setLocalSearch(e.currentTarget.value)}
+              className={cn(
+                "h-9 transition-all duration-200",
+                "has-[[data-slot=input-group-control]:focus-visible]:ring-primary/20",
+              )}
+              inputClassName="text-xs md:text-xs"
+              startIcon={(
+                <Search
+                  className={cn(
+                    "h-4 w-4 text-muted-foreground transition-colors",
+                    (isPending || parentIsPending) && "text-primary animate-pulse",
+                  )}
+                />
+              )}
+              endIcon={localSearch ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => setLocalSearch("")}
+                  className="h-8 w-8 p-0 hover:bg-transparent"
+                  aria-label="Limpiar búsqueda"
+                >
+                  <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
+                </Button>
+              ) : undefined}
             />
-
-            {localSearch && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setLocalSearch("")}
-                className="absolute right-0 top-1/2 -translate-y-1/2 h-8 w-8 p-0 hover:bg-transparent"
-                aria-label="Limpiar búsqueda"
-              >
-                <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
-              </Button>
-            )}
           </div>
 
           <div className="flex items-center gap-2">

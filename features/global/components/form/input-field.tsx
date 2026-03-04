@@ -68,6 +68,7 @@ import { cn } from "@/features/shadcn/utils/cn";
 export function InputField({
   name,
   label,
+  ariaLabel,
   placeholder,
   value,
   startIcon,
@@ -85,6 +86,7 @@ export function InputField({
   onChange,
   hideLabel = false,
   className,
+  inputClassName,
   maxLength,
   autoFocus = false,
   as = "input",
@@ -104,6 +106,8 @@ export function InputField({
   const isTextarea = as === "textarea";
 
   if (!name || value !== undefined) {
+    const resolvedAriaLabel = ariaLabel ?? (hideLabel ? label : undefined);
+
     return (
       <Field>
         {!hideLabel && (
@@ -112,19 +116,21 @@ export function InputField({
             {isRequired && <span className="text-red-500">*</span>}
           </FieldLabel>
         )}
-        <InputGroup className={cn("bg-background", disabled && "bg-background/50 cursor-not-allowed", className)}>
+        <InputGroup className={cn("bg-card", disabled && "bg-card/50 cursor-not-allowed", className)}>
           {startIcon && <InputGroupAddon>{startIcon}</InputGroupAddon>}
           {startText && <InputGroupText className="pl-2">{startText}</InputGroupText>}
           <InputGroupInput
             placeholder={placeholder}
             value={value ?? ""}
             type={showPassword ? "text" : type}
+            aria-label={resolvedAriaLabel}
             disabled={disabled}
             readOnly={readOnly}
             inputMode={inputMode}
             maxLength={maxLength}
             autoFocus={autoFocus}
             onChange={onChange}
+            className={inputClassName}
             tabIndex={readOnly ? -1 : 0}
           />
           {endText && <InputGroupText className="pr-2">{endText}</InputGroupText>}
@@ -166,6 +172,8 @@ export function InputField({
       name={name}
       control={control || backupControl}
       render={({ field, fieldState }) => {
+        const resolvedAriaLabel = ariaLabel ?? (hideLabel ? label : undefined);
+
         const handleChange = (
           e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
         ) => {
@@ -187,6 +195,7 @@ export function InputField({
               <Textarea
                 placeholder={placeholder}
                 value={field.value || ""}
+                aria-label={resolvedAriaLabel}
                 aria-invalid={fieldState.invalid}
                 id={field.name}
                 name={field.name}
@@ -194,6 +203,7 @@ export function InputField({
                 ref={field.ref as React.Ref<HTMLTextAreaElement>}
                 className={cn(
                   readOnly && "cursor-pointer focus-visible:ring-0",
+                  inputClassName,
                   className
                 )}
                 style={minHeight ? { minHeight } : undefined}
@@ -220,6 +230,7 @@ export function InputField({
                 <InputGroupInput
                   placeholder={placeholder}
                   value={field.value || ""}
+                  aria-label={resolvedAriaLabel}
                   aria-invalid={fieldState.invalid}
                   autoComplete="off"
                   id={field.name}
@@ -228,7 +239,8 @@ export function InputField({
                   ref={field.ref}
                   type={showPassword ? "text" : type}
                   className={cn(
-                    readOnly && "cursor-pointer focus-visible:ring-0"
+                    readOnly && "cursor-pointer focus-visible:ring-0",
+                    inputClassName
                   )}
                   defaultValue={defaultValue}
                   disabled={disabled}
