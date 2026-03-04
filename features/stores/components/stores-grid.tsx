@@ -29,7 +29,7 @@ export function StoresGrid({
   const hasStores = stores.length > 0;
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-4 grid-cols-2 lg:grid-cols-3">
       {/* Store Cards */}
       {stores.map((store, index) => (
         <StoreCard

@@ -16,9 +16,12 @@ import { motion } from 'framer-motion';
 import { Store } from 'lucide-react';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
+import {
+  BaseCard,
+  BaseCardContent,
+} from '@/features/global/components/base-card';
 import { Text } from '@/features/global/components/typography/text/text';
 import { Title } from '@/features/global/components/typography/title/title';
-import { Card } from '@/features/shadcn/components/ui/card';
 import { CreateStoreButtonGate } from '@/features/stores/components/create-store-button-gate';
 import type { NewStoreCardProps } from '@/features/stores/types';
 
@@ -36,23 +39,21 @@ export function NewStoreCard({
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, delay: index * animationDelay }}
     >
-      <Card className="flex h-full min-h-30 items-center justify-center border-2 border-dashed border-border bg-card/50 py-3 transition-colors hover:border-primary/50 hover:bg-card">
-        <div className="flex flex-col items-center gap-2 w-full">
-          <Avatar size="sm">
+      <BaseCard variant="muted" hover="default" size="sm" className="h-full min-h-30 items-center justify-center group">
+        <BaseCardContent className="flex flex-col items-center gap-2 opacity-50 group-hover:opacity-100">
+          <Avatar size="md">
             <Store />
           </Avatar>
           <div>
-            <Title size='sm' className='text-center'>Nueva tienda</Title>
-            <Text size='xs'>
-              Crea tu tienda en segundos!
-            </Text>
+            <Title size="sm" className="text-center">Nueva tienda</Title>
+            <Text size="xs">Crea tu tienda en segundos!</Text>
           </div>
           <CreateStoreButtonGate
             currentStoreCount={currentStoreCount}
             accountType={accountType}
           />
-        </div>
-      </Card>
+        </BaseCardContent>
+      </BaseCard>
     </motion.div>
   );
 }

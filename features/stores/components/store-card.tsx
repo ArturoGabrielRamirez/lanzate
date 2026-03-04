@@ -16,18 +16,15 @@ import { motion } from 'framer-motion';
 import { Calendar, MoreVertical, Store } from 'lucide-react';
 import Link from 'next/link';
 
+import {
+  BaseCard,
+  BaseCardContent,
+  BaseCardFooter,
+  BaseCardHeader,
+} from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
 import { Text } from '@/features/global/components/typography/text/text';
 import { Title } from '@/features/global/components/typography/title/title';
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/features/shadcn/components/ui/card';
 import type { StoreCardProps } from '@/features/stores/types';
 import { formatDate, truncateText } from '@/features/stores/utils';
 
@@ -45,20 +42,16 @@ export function StoreCard({
       transition={{ duration: 0.3, delay: index * animationDelay }}
       className="flex"
     >
-      <Link href={`/stores/${store.subdomain}`} className="flex grow">
-        <Card className="grow gap-2 py-3 transition-shadow hover:shadow-md">
-          <CardHeader className="gap-1 py-0">
-            <div className="flex items-center gap-2">
+      <BaseCard asChild size="sm" hover="default" className="grow">
+        <Link href={`/stores/${store.subdomain}`}>
+          <BaseCardHeader
+            icon={
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
                 <Store className="h-4 w-4 text-primary" />
               </div>
-              <CardTitle className="text-base">
-                <Title size='sm'>
-                  {truncateText(store.name, 20)}
-                </Title>
-              </CardTitle>
-            </div>
-            <CardAction>
+            }
+            title={<Title size="sm">{truncateText(store.name, 20)}</Title>}
+            action={
               <Button
                 onClick={(e) => e.preventDefault()}
                 size="icon"
@@ -66,23 +59,19 @@ export function StoreCard({
               >
                 <MoreVertical className="h-4 w-4" />
               </Button>
-            </CardAction>
-          </CardHeader>
-          <CardContent className="grow py-0">
-            <CardDescription className="text-xs">
-              <Text size='xs'>
-                {truncateText(store.description, 40)}
-              </Text>
-            </CardDescription>
-          </CardContent>
-          <CardFooter className="py-0">
-            <div className="flex items-center gap-1 text-xs text-muted-foreground">
+            }
+          />
+          <BaseCardContent className="grow">
+            <Text size="xs">{truncateText(store.description, 40)}</Text>
+          </BaseCardContent>
+          <BaseCardFooter align="start">
+            <div className="flex items-center gap-1 text-muted-foreground">
               <Calendar className="h-3 w-3" />
-              <Text size='xs'>{formatDate(store.createdAt)}</Text>
+              <Text size="xs">{formatDate(store.createdAt)}</Text>
             </div>
-          </CardFooter>
-        </Card>
-      </Link>
+          </BaseCardFooter>
+        </Link>
+      </BaseCard>
     </motion.div>
   );
 }
