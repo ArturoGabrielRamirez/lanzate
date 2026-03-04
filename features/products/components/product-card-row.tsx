@@ -53,6 +53,9 @@ export function ProductCardRow({
 }: ProductCardRowProps) {
   const t = useTranslations();
   const [expanded, setExpanded] = useState(false);
+  const toggleExpanded = React.useCallback(() => {
+    setExpanded((prev) => !prev);
+  }, []);
   // Status badge variant mapping
   const statusVariants = {
     ACTIVE: 'default',
@@ -90,6 +93,10 @@ export function ProductCardRow({
     }
   };
 
+  const handleEdit = () => {
+    console.log('Edit product:', product.id);
+  };
+
   // Handle dropdown actions
   const handleView = () => {
     console.log('View product:', product.id);
@@ -115,17 +122,27 @@ export function ProductCardRow({
       variant="default"
       hover="primary"
       columnGap="none"
-      className="rounded-lg"
+      className={cn(
+        'rounded-lg',
+        '[&>[data-slot=base-card-content]]:border-l-0',
+        '[&>[data-slot=base-card-footer]]:border-l-0',
+        'md:[&>[data-slot=base-card-content]]:border-l',
+        'md:[&>[data-slot=base-card-footer]]:border-l',
+      )}
       expandable
       expanded={expanded}
       onExpandedChange={setExpanded}
     >
       {/* Column 0: Expand toggle */}
-      <BaseCardContent className="flex w-10 flex-none items-center justify-center p-0!">
+      <BaseCardContent className="hidden w-10 flex-none items-center justify-center p-0! md:flex">
         <Button
           size="icon-sm"
           variant="ghost"
-          onClick={() => setExpanded(!expanded)}
+          data-row-interactive="true"
+          onClick={(event) => {
+            event.stopPropagation();
+            toggleExpanded();
+          }}
           className={cn('transition-transform duration-200', expanded && 'rotate-180')}
           aria-label={expanded ? 'Contraer' : 'Expandir'}
         >
@@ -133,14 +150,137 @@ export function ProductCardRow({
         </Button>
       </BaseCardContent>
 
+      {/* Mobile: compact row layout (tap anywhere to expand) */}
+      <BaseCardContent
+        className="flex w-full flex-none basis-full cursor-pointer items-center gap-3 md:hidden"
+        role="button"
+        tabIndex={0}
+        aria-expanded={expanded}
+        aria-label={expanded ? 'Contraer fila' : 'Expandir fila'}
+        onClick={(event) => {
+          const target = event.target as HTMLElement | null;
+          if (target?.closest('[data-row-interactive="true"]')) return;
+          toggleExpanded();
+        }}
+        onKeyDown={(event) => {
+          const target = event.target as HTMLElement | null;
+          if (target?.closest('[data-row-interactive="true"]')) return;
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          toggleExpanded();
+        }}
+      >
+        <div className="flex items-center gap-3">
+          <input
+            data-row-interactive="true"
+            type="checkbox"
+            checked={isSelected}
+            onClick={(event) => event.stopPropagation()}
+            onChange={() => onToggleSelect(product.id)}
+            className="hidden md:block h-4 w-4 rounded border-border bg-background text-primary focus:ring-2 focus:ring-primary focus:ring-offset-0"
+            aria-label={`Select ${product.name}`}
+          />
+
+          <div className="relative h-10 w-10 overflow-hidden rounded-md bg-muted">
+            {product.images?.[0] ? (
+              <NextImage
+                src={product.images.find(img => img.isPrimary)?.url || product.images[0].url}
+                alt={product.name}
+                fill
+                className="object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center">
+                <Package className="h-5 w-5 text-muted-foreground" />
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="truncate text-sm font-semibold leading-tight text-foreground">
+                {product.name}
+              </div>
+              <div className="truncate text-xs text-muted-foreground leading-snug">
+                {product.brand || 'Sin marca'}
+              </div>
+            </div>
+
+            <div className="shrink-0 text-right">
+              {startingPrice > 0 ? (
+                <div className="text-sm font-semibold">${startingPrice.toFixed(2)}</div>
+              ) : (
+                <div className="text-sm text-muted-foreground">—</div>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+            <Badge variant={statusVariants[product.status]} size="sm">
+              {t(PRODUCT_STATUS_MESSAGES[product.status])}
+            </Badge>
+
+            {inventoryStatus === 'OUT_OF_STOCK' ? (
+              <Badge variant="destructive" size="sm">
+                {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
+              </Badge>
+            ) : inventoryStatus === 'LOW_STOCK' ? (
+              <Badge variant={inventoryBadgeVariants.LOW_STOCK} size="sm">
+                {t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)}
+              </Badge>
+            ) : (
+              <span className="text-xs text-muted-foreground">{totalStock} uds.</span>
+            )}
+          </div>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2">
+          <DropDrawer>
+            <DropDrawerTrigger asChild>
+              <Button
+                data-row-interactive="true"
+                size="icon-sm"
+                variant="outline"
+                aria-label="Más acciones"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <MoreHorizontal className="h-3.5 w-3.5" />
+              </Button>
+            </DropDrawerTrigger>
+            <DropDrawerContent>
+              <DropDrawerGroup>
+                <DropDrawerItem onClick={handleEdit}>Editar</DropDrawerItem>
+                <DropDrawerItem onClick={handleView}>Ver detalles</DropDrawerItem>
+                <DropDrawerItem onClick={handleDuplicate}>Duplicar</DropDrawerItem>
+              </DropDrawerGroup>
+              <DropDrawerSeparator />
+              <DropDrawerGroup>
+                <DropDrawerItem onClick={handleArchive}>Archivar</DropDrawerItem>
+                <DropDrawerItem variant="destructive" onClick={handleDelete}>Eliminar</DropDrawerItem>
+              </DropDrawerGroup>
+            </DropDrawerContent>
+          </DropDrawer>
+
+          <ChevronDown
+            aria-hidden="true"
+            className={cn('h-4 w-4 text-muted-foreground transition-transform duration-200', expanded && 'rotate-180')}
+          />
+        </div>
+      </BaseCardContent>
+
       {/* Column 1: Product info with checkbox, image, name, brand */}
       <BaseCardHeader
+        className="hidden md:flex"
         icon={
           <div className="flex items-center gap-3">
             {/* Checkbox for bulk selection */}
             <input
+              data-row-interactive="true"
               type="checkbox"
               checked={isSelected}
+              onClick={(event) => event.stopPropagation()}
               onChange={() => onToggleSelect(product.id)}
               className="h-4 w-4 rounded border-border bg-background text-primary focus:ring-2 focus:ring-primary focus:ring-offset-0"
               aria-label={`Select ${product.name}`}
@@ -168,7 +308,7 @@ export function ProductCardRow({
       />
 
       {/* Column 2: SKU with copy button */}
-      <BaseCardContent className="flex items-center gap-2">
+      <BaseCardContent className="hidden items-center gap-2 md:flex">
         {firstVariantSku ? (
           <>
             <div className="flex flex-col">
@@ -180,7 +320,9 @@ export function ProductCardRow({
             <Button
               size="icon-sm"
               variant="ghost"
+              data-row-interactive="true"
               onClick={handleCopySKU}
+              onMouseDown={(event) => event.stopPropagation()}
               aria-label="Copiar SKU"
             >
               <Copy className="h-3.5 w-3.5" />
@@ -192,14 +334,14 @@ export function ProductCardRow({
       </BaseCardContent>
 
       {/* Column 3: Status badge */}
-      <BaseCardContent className="flex items-center justify-center">
+      <BaseCardContent className="hidden items-center justify-center md:flex">
         <Badge variant={statusVariants[product.status]} size="sm">
           {t(PRODUCT_STATUS_MESSAGES[product.status])}
         </Badge>
       </BaseCardContent>
 
       {/* Column 4: Price display */}
-      <BaseCardContent className="flex flex-col">
+      <BaseCardContent className="hidden flex-col md:flex">
         {startingPrice > 0 ? (
           <span className="text-sm font-semibold">
             ${startingPrice.toFixed(2)}
@@ -210,7 +352,7 @@ export function ProductCardRow({
       </BaseCardContent>
 
       {/* Column 5: Stock quantity and status */}
-      <BaseCardContent className="flex items-center justify-center">
+      <BaseCardContent className="hidden items-center justify-center md:flex">
         {inventoryStatus === 'OUT_OF_STOCK' ? (
           <Badge variant="destructive" size="sm">
             {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
@@ -228,12 +370,17 @@ export function ProductCardRow({
       </BaseCardContent>
 
       {/* Column 6 (Footer): Actions */}
-      <BaseCardFooter align="end" className="w-auto flex-none gap-2">
+      <BaseCardFooter align="end" className="hidden w-auto flex-none gap-2 md:flex">
         {/* Edit button */}
         <Button
           size="icon"
           variant="outline"
-          asChild
+          data-row-interactive="true"
+          onClick={(event) => {
+            event.stopPropagation();
+            handleEdit();
+          }}
+          aria-label="Editar"
         >
           <Edit />
         </Button>
@@ -241,12 +388,19 @@ export function ProductCardRow({
         {/* More actions dropdrawer */}
         <DropDrawer>
           <DropDrawerTrigger asChild>
-            <Button size="icon" variant="outline" aria-label="Más acciones">
+            <Button
+              data-row-interactive="true"
+              size="icon"
+              variant="outline"
+              aria-label="Más acciones"
+              onClick={(event) => event.stopPropagation()}
+            >
               <MoreHorizontal className="h-3.5 w-3.5" />
             </Button>
           </DropDrawerTrigger>
           <DropDrawerContent>
             <DropDrawerGroup>
+              <DropDrawerItem onClick={handleEdit}>Editar</DropDrawerItem>
               <DropDrawerItem onClick={handleView}>Ver detalles</DropDrawerItem>
               <DropDrawerItem onClick={handleDuplicate}>Duplicar</DropDrawerItem>
             </DropDrawerGroup>
@@ -261,8 +415,58 @@ export function ProductCardRow({
 
       {/* Expandable Section: Variants List */}
       <BaseCardExpandable>
-        <div className="bg-muted/30 px-12 py-4">
+        <div className="bg-muted/30 px-4 py-4 md:px-12">
           <div className="flex flex-col gap-2">
+            {/* Mobile-only quick actions + details */}
+            <div className="flex items-center justify-between gap-2 md:hidden">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleEdit}
+                aria-label="Editar"
+              >
+                Editar
+              </Button>
+
+              <DropDrawer>
+                <DropDrawerTrigger asChild>
+                  <Button size="sm" variant="outline" aria-label="Más acciones">
+                    Más acciones
+                  </Button>
+                </DropDrawerTrigger>
+                <DropDrawerContent>
+                  <DropDrawerGroup>
+                    <DropDrawerItem onClick={handleView}>Ver detalles</DropDrawerItem>
+                    <DropDrawerItem onClick={handleDuplicate}>Duplicar</DropDrawerItem>
+                  </DropDrawerGroup>
+                  <DropDrawerSeparator />
+                  <DropDrawerGroup>
+                    <DropDrawerItem onClick={handleArchive}>Archivar</DropDrawerItem>
+                    <DropDrawerItem variant="destructive" onClick={handleDelete}>Eliminar</DropDrawerItem>
+                  </DropDrawerGroup>
+                </DropDrawerContent>
+              </DropDrawer>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 md:hidden">
+              <div className="rounded-md border border-border/50 bg-background/50 p-2">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  SKU
+                </div>
+                <div className="mt-1 font-mono text-xs text-foreground">
+                  {firstVariantSku ?? '—'}
+                </div>
+              </div>
+              <div className="rounded-md border border-border/50 bg-background/50 p-2">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Stock
+                </div>
+                <div className="mt-1 text-xs text-foreground">
+                  {totalStock} uds.
+                </div>
+              </div>
+            </div>
+
             <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Variantes del producto
             </h4>

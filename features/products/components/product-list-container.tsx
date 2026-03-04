@@ -244,7 +244,7 @@ export function ProductListContainer({
               className="flex flex-col gap-2"
             >
               {/* Header row with column labels */}
-              <div className="flex items-center rounded-lg border bg-muted/40 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80 ring-1 ring-border/50">
+              <div className="hidden md:flex items-center rounded-lg border bg-muted/40 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80 ring-1 ring-border/50">
                 <div className="flex w-10 shrink-0 items-center justify-center -ml-2">
                   <input
                     type="checkbox"
