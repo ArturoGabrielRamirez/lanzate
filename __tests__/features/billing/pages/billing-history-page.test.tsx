@@ -15,6 +15,7 @@ import { describe, it, expect, afterEach, mock, beforeEach } from 'bun:test';
 
 import { BillingFilters } from '@/features/billing/components/billing-filters';
 import { BillingHistoryTable } from '@/features/billing/components/billing-history-table';
+// eslint-disable-next-line import/order
 import type { Payment, PaymentStatus } from '@/features/billing/types/billing';
 
 // Mock window.open for invoice download tests
@@ -25,13 +26,13 @@ let originalWindowOpen: typeof window.open;
 
 beforeEach(() => {
   originalWindowOpen = window.open;
-  (window as any).open = mockWindowOpen;
+  (window as Window & typeof globalThis).open = mockWindowOpen as typeof window.open;
   mockWindowOpen.mockClear();
 });
 
 afterEach(() => {
   cleanup();
-  (window as any).open = originalWindowOpen;
+  window.open = originalWindowOpen;
 });
 
 // Mock next-intl translations
@@ -42,7 +43,7 @@ mock.module('next-intl', () => ({
 // Mock nuqs for URL state
 const mockSetStatus = mock(() => {});
 mock.module('nuqs', () => ({
-  useQueryState: (_key: string, _options?: any) => ['', mockSetStatus],
+  useQueryState: (_key: string, _options?: unknown) => ['', mockSetStatus],
 }));
 
 // Mock next-intl navigation Link

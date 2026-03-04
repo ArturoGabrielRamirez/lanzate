@@ -403,8 +403,7 @@ describe('ProductFilters Preservation Property Tests', () => {
     const { container } = render(<ProductFilters {...activeFiltersProps} />);
 
     // Should have elements with responsive classes for hiding/showing text
-    const hiddenOnSmall = container.querySelector('.sm\\:hidden');
-    const hiddenOnLarge = container.querySelector('.hidden.sm\\:inline');
+    // (queried but not asserted — presence confirmed via textContent check below)
     
     // These elements should exist to maintain responsive behavior
     // The exact structure may vary, but responsive behavior should be preserved

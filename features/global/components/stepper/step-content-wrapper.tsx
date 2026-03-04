@@ -3,10 +3,9 @@
 import { motion, AnimatePresence } from "motion/react";
 import { useState } from "react";
 
+import { SlideTransition } from "@/features/global/components/stepper/slide-transition";
 import type { StepContentWrapperProps } from "@/features/global/types";
 import { cn } from "@/features/shadcn/utils/cn";
-
-import { SlideTransition } from "./slide-transition";
 
 /**
  * StepContentWrapper - animated container for step content

@@ -9,16 +9,18 @@ const window = new Window({
 });
 
 // Set global DOM variables
-(global as any).window = window;
-(global as any).document = window.document;
-(global as any).navigator = window.navigator;
-(global as any).HTMLElement = window.HTMLElement;
-(global as any).Element = window.Element;
-(global as any).Node = window.Node;
-(global as any).Text = window.Text;
-(global as any).DocumentFragment = window.DocumentFragment;
-(global as any).MutationObserver = window.MutationObserver;
-(global as any).getComputedStyle = window.getComputedStyle.bind(window);
+Object.assign(global, {
+  window,
+  document: window.document,
+  navigator: window.navigator,
+  HTMLElement: window.HTMLElement,
+  Element: window.Element,
+  Node: window.Node,
+  Text: window.Text,
+  DocumentFragment: window.DocumentFragment,
+  MutationObserver: window.MutationObserver,
+  getComputedStyle: window.getComputedStyle.bind(window),
+});
 
 // Configure testing library
 configure({ testIdAttribute: 'data-testid' });

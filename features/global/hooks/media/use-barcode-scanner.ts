@@ -115,7 +115,7 @@ export function useBarcodeScanner(
       const reader = new BrowserMultiFormatReader()
       readerRef.current = reader
 
-      await reader.decodeFromVideoDevice(deviceId, video, (result, err) => {
+      await reader.decodeFromVideoDevice(deviceId, video, (result, _err) => {
         if (!result) return
         // ZXing fires callback with NotFoundException when no barcode — check getText
         try {

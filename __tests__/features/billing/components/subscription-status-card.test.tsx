@@ -12,8 +12,6 @@
 import { render, cleanup } from '@testing-library/react';
 import { describe, it, expect, afterEach, mock } from 'bun:test';
 
-import type { SubscriptionStatus } from '@/features/billing/types/billing';
-
 // Mock the next-intl navigation Link component
 mock.module('@/i18n/navigation', () => ({
   Link: ({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) => (
@@ -23,6 +21,7 @@ mock.module('@/i18n/navigation', () => ({
 
 // Import after mocking
 import { SubscriptionStatusCard } from '@/features/billing/components/subscription-status-card';
+import type { SubscriptionStatus } from '@/features/billing/types/billing';
 
 // Cleanup after each test to prevent element leakage
 afterEach(() => {
@@ -60,9 +59,7 @@ describe('SubscriptionStatusCard Component', () => {
 
   describe('Next Billing Date Display', () => {
     it('should display next billing date formatted correctly', () => {
-      const { getByText } = render(
-        <SubscriptionStatusCard subscriptionStatus={mockSubscriptionStatus} />
-      );
+      render(<SubscriptionStatusCard subscriptionStatus={mockSubscriptionStatus} />);
 
       // Verify next billing date is displayed
       // The date should be formatted in a user-friendly way

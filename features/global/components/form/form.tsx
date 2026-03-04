@@ -14,6 +14,7 @@ import {
 import { toast } from "sonner";
 
 import { LoadingSubmitButton } from "@/features/global/components/form/loading-submit-button";
+import type { ServerResponse } from "@/features/global/types/action-wrapper.types";
 import { FormProps } from "@/features/global/types/form";
 import { cn } from "@/features/shadcn/utils/cn";
 
@@ -126,7 +127,7 @@ export function Form<T extends FieldValues>({
       // Use toast.promise to show loading, success, and error states
       toast.promise(actionPromise, {
         loading: loadingMessage,
-        success: (response: any) => {
+        success: (response: ServerResponse<unknown>) => {
           // Reset form if configured
           if (resetOnSuccess) reset();
 

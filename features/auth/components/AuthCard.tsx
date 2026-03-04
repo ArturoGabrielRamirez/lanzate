@@ -1,4 +1,5 @@
 
+import type { AuthCardProps } from "@/features/auth/types/components";
 import { Title } from "@/features/global/components/typography/title/title";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import {
@@ -8,8 +9,6 @@ import {
   CardHeader,
 } from "@/features/shadcn/components/ui/card";
 
-import type { AuthCardProps } from "../types/components";
-import type { ReactNode } from "react";
 
 /**
  * AuthCard Component

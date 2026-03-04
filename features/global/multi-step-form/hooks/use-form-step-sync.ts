@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { useWatch } from "react-hook-form";
 
 import type { Control, FieldValues } from "react-hook-form";
@@ -74,25 +74,19 @@ export function useFormStepSync<T extends FieldValues>(
 ) {
   const formValues = useWatch({ control });
 
+  // Stable event functions — always read the latest callback without being deps
+  const stableOnValuesChange = useEffectEvent(onValuesChange);
+  const stableOnValidationChange = useEffectEvent(onValidationChange);
+
   // Sync form values to context
   useEffect(() => {
     if (formValues) {
-      onValuesChange(formValues as T);
+      stableOnValuesChange(formValues as T);
     }
-     
-    // Note: onValuesChange is intentionally excluded from deps.
-    // The callback comes from context (stable via useCallback in the provider)
-    // but step components wrap it in inline functions. Since the underlying
-    // setValues is stable, we only want to run when formValues changes.
   }, [formValues]);
 
   // Sync validation state
   useEffect(() => {
-    onValidationChange(stepNumber, isValid);
-     
-    // Note: onValidationChange is intentionally excluded from deps.
-    // The callback comes from context (stable via useCallback) but may be
-    // wrapped by step components. We only need to run when validation
-    // state or step number changes, not when the callback reference changes.
+    stableOnValidationChange(stepNumber, isValid);
   }, [isValid, stepNumber]);
 }

@@ -57,10 +57,10 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
   }, [remover, file])
 
   const handleConfirm = useCallback(async () => {
-    if (!editor.canvasRef.current) return
+    if (!editor.refs.canvasRef.current) return
     setIsExporting(true)
     try {
-      const blob = await optimizeCanvas(editor.canvasRef.current, 0.85)
+      const blob = await optimizeCanvas(editor.refs.canvasRef.current, 0.85)
       const outputFile = new File([blob], `bg-removed_${Date.now()}.webp`, {
         type: 'image/webp',
         lastModified: Date.now(),
@@ -71,7 +71,7 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
     } finally {
       setIsExporting(false)
     }
-  }, [editor.canvasRef, onComplete])
+  }, [editor.refs.canvasRef, onComplete])
 
   const isProcessed = !remover.isProcessing && !!remover.processedBlob
 
@@ -165,18 +165,19 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
                         backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
                       }}
                     >
-                      {editor.canvasInitialized && editor.compareCanvasRef.current ? (
+                      {editor.canvasInitialized && editor.canvasDimensions ? (
                         <canvas
-                          width={editor.compareCanvasRef.current.width}
-                          height={editor.compareCanvasRef.current.height}
+                          width={editor.canvasDimensions.width}
+                          height={editor.canvasDimensions.height}
                           ref={(el) => {
-                            if (el && editor.compareCanvasRef.current) {
+                            const src = editor.refs.compareCanvasRef.current
+                            if (el && src) {
                               const ctx = el.getContext('2d')
-                              const srcCtx = editor.compareCanvasRef.current.getContext('2d')
+                              const srcCtx = src.getContext('2d')
                               if (ctx && srcCtx) {
-                                el.width = editor.compareCanvasRef.current.width
-                                el.height = editor.compareCanvasRef.current.height
-                                ctx.drawImage(editor.compareCanvasRef.current, 0, 0)
+                                el.width = src.width
+                                el.height = src.height
+                                ctx.drawImage(src, 0, 0)
                               }
                             }
                           }}

@@ -197,6 +197,7 @@ export interface BackgroundRemoverDialogProps {
 }
 
 export interface UseCanvasEditorReturn {
+  // State (render-safe)
   editMode: EditMode
   setEditMode: Dispatch<SetStateAction<EditMode>>
   brushSize: number
@@ -209,9 +210,9 @@ export interface UseCanvasEditorReturn {
   historyIndex: number
   historyStack: ImageData[]
   canvasInitialized: boolean
-  canvasRef: RefObject<HTMLCanvasElement | null>
-  compareCanvasRef: RefObject<HTMLCanvasElement | null>
+  canvasDimensions: { width: number; height: number } | null
   previewUrl: string | null
+  // Callbacks (render-safe)
   handleDrawStart: (e: React.MouseEvent<HTMLCanvasElement>) => void
   handleDrawMove: (e: React.MouseEvent<HTMLCanvasElement>) => void
   handleDrawEnd: () => void
@@ -220,6 +221,11 @@ export interface UseCanvasEditorReturn {
   redo: () => void
   resetCanvas: () => void
   cleanup: () => void
+  // Refs — only use in JSX ref prop or effects, never access .current during render
+  refs: {
+    canvasRef: RefObject<HTMLCanvasElement | null>
+    compareCanvasRef: RefObject<HTMLCanvasElement | null>
+  }
 }
 
 export interface UseBackgroundRemoverReturn {

@@ -12,7 +12,7 @@
  */
 
 import { render, fireEvent, cleanup } from '@testing-library/react';
-import { describe, it, expect, mock, beforeEach, afterEach } from 'bun:test';
+import { describe, it, expect, mock, afterEach } from 'bun:test';
 
 import { DataTable } from '@/features/global/components/table/data-table';
 import type { ColumnDef } from '@/features/global/types/data-table';

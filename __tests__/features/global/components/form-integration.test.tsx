@@ -35,12 +35,12 @@ mock.module('next/navigation', () => ({
 // Mock sonner toast
 mock.module('sonner', () => ({
   toast: {
-    promise: mock((promise: Promise<any>, options: any) => {
+    promise: mock((promise: Promise<unknown>, _options: unknown) => {
       return promise;
     }),
-    success: mock((message: string) => {}),
-    error: mock((message: string) => {}),
-    loading: mock((message: string) => {}),
+    success: mock((_message: string) => {}),
+    error: mock((_message: string) => {}),
+    loading: mock((_message: string) => {}),
   },
 }));
 
@@ -53,7 +53,7 @@ const testSchema = yup.object({
 type TestFormData = yup.InferType<typeof testSchema>;
 
 // Mock form action
-const mockFormAction = mock(async (data: TestFormData) => ({
+const mockFormAction = mock(async (_data: TestFormData) => ({
   hasError: false,
   message: 'Success!',
   payload: null,

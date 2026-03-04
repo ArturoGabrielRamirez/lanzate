@@ -25,7 +25,7 @@ mock.module('@/features/auth/utils/supabaseProxy', () => ({
 
 // Mock the updateSession to pass through
 mock.module('@/lib/supabase/proxy', () => ({
-  updateSession: mock(async (request: NextRequest, response?: any) => {
+  updateSession: mock(async (request: NextRequest, response?: Response) => {
     const { NextResponse } = await import('next/server');
     return response || NextResponse.next({ request });
   }),

@@ -110,8 +110,8 @@ describe('createBranchService', () => {
                 isMain: true,
             });
             expect(true).toBe(false); // Should not reach here
-        } catch (error: any) {
-            expect(error.message).toBe('errors.branch.mainAlreadyExists');
+        } catch (error: unknown) {
+            expect((error as Error).message).toBe('errors.branch.mainAlreadyExists');
         }
     });
 });

@@ -17,9 +17,9 @@
 
 import Link from 'next/link';
 
+import type { SectionHeaderProps } from '@/features/dashboard/types/store-stats';
 import { Button } from "@/features/global/components/button/button";
 import { Title } from "@/features/global/components/typography/title/title";
-import type { SectionHeaderProps } from '@/features/dashboard/types/store-stats';
 
 export function SectionHeader({
   title,

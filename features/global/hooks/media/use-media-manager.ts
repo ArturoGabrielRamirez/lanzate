@@ -50,9 +50,10 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
 
   // ─── Cleanup objectURLs on unmount ──────────────────────────────────────────
   useEffect(() => {
+    const urlsRef = objectUrlsRef.current
     return () => {
-      objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url))
-      objectUrlsRef.current.clear()
+      urlsRef.forEach((url) => URL.revokeObjectURL(url))
+      urlsRef.clear()
     }
   }, [])
 
@@ -132,7 +133,7 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
         })
       }
     },
-    [config.mediaConfig]
+    [config]
   )
 
   // ─── addFiles ────────────────────────────────────────────────────────────────

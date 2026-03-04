@@ -1,5 +1,7 @@
 'use client'
 
+/* eslint-disable react-hooks/refs -- False positive: React Compiler flags all editor.* accesses because the prop object type contains RefObject fields. The state values (editMode, brushSize, zoom, etc.) and callbacks are render-safe. Known issue: github.com/facebook/react/issues/31330 */
+
 import { Eraser, Sparkles, Undo2, Redo2, RotateCcw, Loader2, ZoomIn, ZoomOut } from 'lucide-react'
 
 import { Button } from '@/features/global/components/button/button'
@@ -29,8 +31,8 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
     <div className="flex flex-col gap-4">
       {/* Hidden work canvases — managed by useCanvasEditor */}
       <div className="hidden" aria-hidden>
-        <canvas ref={editor.canvasRef} />
-        <canvas ref={editor.compareCanvasRef} />
+        <canvas ref={editor.refs.canvasRef} />
+        <canvas ref={editor.refs.compareCanvasRef} />
       </div>
 
       {/* Toolbar */}
@@ -150,18 +152,19 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
           backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
         }}
       >
-        {editor.canvasInitialized && editor.canvasRef.current ? (
+        {editor.canvasInitialized && editor.canvasDimensions ? (
           <canvas
-            width={editor.canvasRef.current.width}
-            height={editor.canvasRef.current.height}
+            width={editor.canvasDimensions.width}
+            height={editor.canvasDimensions.height}
             ref={(el) => {
-              if (el && editor.canvasRef.current) {
+              const src = editor.refs.canvasRef.current
+              if (el && src) {
                 const ctx = el.getContext('2d')
-                const srcCtx = editor.canvasRef.current.getContext('2d')
+                const srcCtx = src.getContext('2d')
                 if (ctx && srcCtx) {
-                  el.width = editor.canvasRef.current.width
-                  el.height = editor.canvasRef.current.height
-                  ctx.drawImage(editor.canvasRef.current, 0, 0)
+                  el.width = src.width
+                  el.height = src.height
+                  ctx.drawImage(src, 0, 0)
                 }
               }
             }}

@@ -52,7 +52,6 @@ describe('ProductFilters Bug Condition Exploration', () => {
     // Assert: NO filter indicators should be visible
     
     // 1. No filter badge should be displayed (Requirements 2.1, 2.4)
-    const filterBadge = container.querySelector('[class*="badge"]');
     const filterBadgeText = container.textContent?.includes('filtro activo');
     expect(filterBadgeText).toBe(false);
 

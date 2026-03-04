@@ -2,9 +2,9 @@
 
 import { motion } from 'framer-motion';
 
+import type { DashboardHeaderProps } from '@/features/dashboard/types/store-stats';
 import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
-import type { DashboardHeaderProps } from '@/features/dashboard/types/store-stats';
 
 /**
  * Dashboard Header Component

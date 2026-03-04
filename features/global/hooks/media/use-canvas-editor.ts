@@ -37,6 +37,7 @@ export function useCanvasEditor({
   const [historyStack, setHistoryStack] = useState<ImageData[]>([])
   const [historyIndex, setHistoryIndex] = useState(-1)
   const [canvasInitialized, setCanvasInitialized] = useState(false)
+  const [canvasDimensions, setCanvasDimensions] = useState<{ width: number; height: number } | null>(null)
 
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const compareCanvasRef = useRef<HTMLCanvasElement>(null)
@@ -71,6 +72,7 @@ export function useCanvasEditor({
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height)
         setHistoryStack([imageData])
         setHistoryIndex(0)
+        setCanvasDimensions({ width: canvas.width, height: canvas.height })
         setCanvasInitialized(true)
       } catch (err) {
         console.error('useCanvasEditor: error loading image to canvas', err)
@@ -216,6 +218,7 @@ export function useCanvasEditor({
   const cleanup = useCallback(() => {
     setEditMode('none')
     setCanvasInitialized(false)
+    setCanvasDimensions(null)
     setHistoryStack([])
     setHistoryIndex(-1)
     setZoom(100)
@@ -225,6 +228,7 @@ export function useCanvasEditor({
   }, [])
 
   return {
+    // State (render-safe)
     editMode,
     setEditMode,
     brushSize,
@@ -237,9 +241,9 @@ export function useCanvasEditor({
     historyStack,
     historyIndex,
     canvasInitialized,
-    canvasRef,
-    compareCanvasRef,
+    canvasDimensions,
     previewUrl,
+    // Callbacks (render-safe)
     handleDrawStart,
     handleDrawMove,
     handleDrawEnd,
@@ -248,5 +252,7 @@ export function useCanvasEditor({
     redo,
     resetCanvas,
     cleanup,
+    // Refs — only use in JSX ref prop or effects, never access .current during render
+    refs: { canvasRef, compareCanvasRef },
   }
 }

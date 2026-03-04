@@ -14,7 +14,7 @@ import type { CameraViewProps } from '@/features/global/types/media.types'
  *
  * Mount this inside any container (CameraDialog, a fullscreen view, etc.).
  */
-export function CameraView({ onCapture, onClose, maxWidth, maxHeight, quality = 0.85 }: CameraViewProps) {
+export function CameraView({ onCapture, onClose, maxWidth: _maxWidth, maxHeight: _maxHeight, quality = 0.85 }: CameraViewProps) {
   const camera = useCameraCapture((file) => {
     onCapture(file)
     onClose()

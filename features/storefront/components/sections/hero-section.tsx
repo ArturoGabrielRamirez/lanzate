@@ -6,8 +6,8 @@
  */
 
 
-import { Link } from '@/i18n/navigation';
 import type { HeroSectionProps } from '@/features/storefront/types/storefront.types';
+import { Link } from '@/i18n/navigation';
 
 export function HeroSection({ store, settings }: HeroSectionProps) {
     const title = settings.title ?? `Bienvenido a ${store.name}`;

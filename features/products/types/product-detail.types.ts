@@ -5,7 +5,8 @@
  * Used for public product pages in the storefront.
  */
 
-import type { ProductWithAllRelations, ProductReviewWithUser } from '@/features/products/types/product.types';
+import type { ProductWithAllRelations } from '@/features/products/types/product.types';
+
 import type {
   AttributeType,
   ProductVariant,
