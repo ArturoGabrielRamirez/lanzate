@@ -14,7 +14,7 @@ export default async function StoresPage() {
 
   return (
     <div className="flex-1 px-2">
-      <div className="container mx-auto py-8">
+      <div className="container mx-auto">
         <Suspense fallback={<StoresListSkeleton />}>
           <StoresListContainer />
         </Suspense>

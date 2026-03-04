@@ -45,8 +45,8 @@ export function NewStoreCard({
             <Store />
           </Avatar>
           <div>
-            <Title size="sm" className="text-center">Nueva tienda</Title>
-            <Text size="xs">Crea tu tienda en segundos!</Text>
+            <Title size="sm" className="text-center hidden md:block">Nueva tienda</Title>
+            <Text size="xs" className="text-center">Crea tu tienda en segundos!</Text>
           </div>
           <CreateStoreButtonGate
             currentStoreCount={currentStoreCount}

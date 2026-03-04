@@ -16,11 +16,11 @@ import { motion } from 'framer-motion';
 import { Calendar, MoreVertical, Store } from 'lucide-react';
 import Link from 'next/link';
 
+import { Avatar } from '@/features/global/components/avatar/avatar';
 import {
   BaseCard,
   BaseCardContent,
   BaseCardFooter,
-  BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
 import { Text } from '@/features/global/components/typography/text/text';
@@ -42,35 +42,28 @@ export function StoreCard({
       transition={{ duration: 0.3, delay: index * animationDelay }}
       className="flex"
     >
-      <BaseCard asChild size="sm" hover="default" className="grow">
-        <Link href={`/stores/${store.subdomain}`}>
-          <BaseCardHeader
-            icon={
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
-                <Store className="h-4 w-4 text-primary" />
-              </div>
-            }
-            title={<Title size="sm">{truncateText(store.name, 20)}</Title>}
-            action={
-              <Button
-                onClick={(e) => e.preventDefault()}
-                size="icon"
-                variant="outline"
-              >
-                <MoreVertical className="h-4 w-4" />
-              </Button>
-            }
-          />
-          <BaseCardContent className="grow">
+      <BaseCard size="sm" hover="default" className="grow relative justify-center md:justify-start">
+        <Link href={`/stores/${store.subdomain}`} className="absolute inset-0 z-0" aria-label={store.name} />
+        <div className="absolute top-2 right-2 z-10">
+          <Button size="icon" variant="outline">
+            <MoreVertical className="h-4 w-4" />
+          </Button>
+        </div>
+        <BaseCardContent className="flex flex-col items-center gap-2 md:items-start">
+          <Avatar className='max-md:size-16!' size='sm'>
+            <Store className="size-8 md:size-4 text-primary" />
+          </Avatar>
+          <div className="text-center md:text-left">
+            <Title size="sm">{truncateText(store.name, 20)}</Title>
             <Text size="xs">{truncateText(store.description, 40)}</Text>
-          </BaseCardContent>
-          <BaseCardFooter align="start">
-            <div className="flex items-center gap-1 text-muted-foreground">
-              <Calendar className="h-3 w-3" />
-              <Text size="xs">{formatDate(store.createdAt)}</Text>
-            </div>
-          </BaseCardFooter>
-        </Link>
+          </div>
+        </BaseCardContent>
+        <BaseCardFooter align="start" className="hidden md:flex">
+          <div className="flex items-center gap-1 text-muted-foreground">
+            <Calendar className="h-3 w-3" />
+            <Text size="xs">{formatDate(store.createdAt)}</Text>
+          </div>
+        </BaseCardFooter>
       </BaseCard>
     </motion.div>
   );

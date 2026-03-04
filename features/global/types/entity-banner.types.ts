@@ -20,6 +20,7 @@ export interface EntityBannerProps extends React.HTMLAttributes<HTMLDivElement> 
     size?: EntityBannerSize
     autoCompactOnScroll?: boolean
     compactOnScrollThreshold?: number
+    onCompactChange?: (isCompact: boolean) => void
     avatarPosition?: EntityBannerAvatarPosition
     title?: string
     description?: string

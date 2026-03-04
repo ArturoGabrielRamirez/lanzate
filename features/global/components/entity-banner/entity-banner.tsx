@@ -1,5 +1,6 @@
 "use client"
 
+import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion"
 import { MoreHorizontal } from "lucide-react"
 import Image from "next/image"
 import * as React from "react"
@@ -42,6 +43,7 @@ function EntityBanner({
     size = "base",
     autoCompactOnScroll = false,
     compactOnScrollThreshold = 48,
+    onCompactChange,
     avatarPosition = "inside",
     title,
     description,
@@ -54,40 +56,34 @@ function EntityBanner({
     innerClassName,
     ...props
 }: EntityBannerProps) {
+    // Scroll-linked animation
+    const { scrollY } = useScroll()
+    const rawProgress = useTransform(scrollY, [0, compactOnScrollThreshold], [0, 1], { clamp: true })
+    const progress = useSpring(rawProgress, { stiffness: 200, damping: 25, mass: 0.5 })
+
+    // Boolean kept only for desktop CSS class switching + onCompactChange callback
     const [isScrollCompact, setIsScrollCompact] = React.useState(false)
-
-    React.useEffect(() => {
-        if (!autoCompactOnScroll) {
-            setIsScrollCompact(false)
-            return
+    useMotionValueEvent(progress, "change", (latest) => {
+        if (!autoCompactOnScroll) return
+        const compact = latest > 0.5
+        if (compact !== isScrollCompact) {
+            setIsScrollCompact(compact)
+            onCompactChange?.(compact)
         }
+    })
 
-        const hysteresisPx = 16
-        const compactExitThreshold = Math.max(0, compactOnScrollThreshold - hysteresisPx)
+    // Shell min-height: base 160→112, lg 192→144
+    const [expandedMinH, compactMinH] = size === "base" ? [160, 112] : [192, 144]
+    const shellMinHeight = useTransform(progress, [0, 1], [expandedMinH, compactMinH])
 
-        const onScroll = () => {
-            const y = window.scrollY
-            setIsScrollCompact((prev) => {
-                if (!prev && y >= compactOnScrollThreshold) return true
-                if (prev && y <= compactExitThreshold) return false
-                return prev
-            })
-        }
-
-        onScroll()
-        window.addEventListener("scroll", onScroll, { passive: true })
-        return () => {
-            window.removeEventListener("scroll", onScroll)
-        }
-    }, [autoCompactOnScroll, compactOnScrollThreshold])
+    // Mobile avatar px: 56→32
+    const mobileAvatarPx = useTransform(progress, [0, 1], [56, 32])
 
     const hasAvatar = showAvatar && (!!avatar || !!avatarSrc || !!avatarFallback)
     const isAvatarOverlap = hasAvatar && avatarPosition === "overlap-bottom"
     const resolvedAvatarPosition = isAvatarOverlap ? "overlap-bottom" : "inside"
 
     const avatarSizeByBanner = size === "base" ? "lg" : "xl"
-    const titleSizeByBanner = "md"
-    const descriptionSizeByBanner = "base"
     const overlapOffsetClass =
         size === "base"
             ? isScrollCompact
@@ -112,7 +108,7 @@ function EntityBanner({
     const hasActionItems = !!actionItems?.length
     const hasActions = hasActionItems || !!actions
 
-    const resolvedAvatar = hasAvatar ? (
+    const avatarEl = hasAvatar ? (
         <Avatar
             shape="square"
             {...avatar}
@@ -121,16 +117,35 @@ function EntityBanner({
             fallback={avatarFallback ?? avatar?.fallback}
             size={resolvedDesktopAvatarSize}
             className={cn(
-                "shrink-0 origin-bottom-left shadow-[0_8px_20px_-4px_rgba(0,0,0,0.18)] transition-[width,height,min-width,min-height,transform] duration-200 ease-out",
+                "shadow-[0_8px_20px_-4px_rgba(0,0,0,0.18)]",
                 avatar?.className,
                 isScrollCompact
                     ? compactDesktopAvatarSizeClassMap[resolvedDesktopAvatarSize]
                     : desktopAvatarSizeClassMap[resolvedDesktopAvatarSize],
-                isScrollCompact
-                    ? "h-8 w-8 min-h-8 min-w-8"
-                    : "h-10 w-10 min-h-10 min-w-10"
+                // Mobile: fill the motion wrapper when autoCompactOnScroll, else fixed size
+                autoCompactOnScroll
+                    ? "w-full h-full min-w-full min-h-full"
+                    : (isScrollCompact ? "h-8 w-8 min-h-8 min-w-8" : "h-14 w-14 min-h-14 min-w-14")
             )}
         />
+    ) : null
+
+    const resolvedAvatar = hasAvatar ? (
+        autoCompactOnScroll ? (
+            <motion.div
+                className="shrink-0 origin-bottom-left overflow-hidden"
+                style={{
+                    width: mobileAvatarPx,
+                    height: mobileAvatarPx,
+                    minWidth: mobileAvatarPx,
+                    minHeight: mobileAvatarPx,
+                }}
+            >
+                {avatarEl}
+            </motion.div>
+        ) : (
+            avatarEl
+        )
     ) : null
 
     return (
@@ -143,7 +158,8 @@ function EntityBanner({
             )}
             {...props}
         >
-            <div
+            <motion.div
+                style={autoCompactOnScroll ? { minHeight: shellMinHeight } : undefined}
                 className={cn(
                     entityBannerShellVariants({ size, compact: isScrollCompact }),
                     bannerClassName,
@@ -196,7 +212,7 @@ function EntityBanner({
                             {titleNode ??
                                 (title ? (
                                     <Title
-                                        size={titleSizeByBanner}
+                                        size="md"
                                         className="truncate border-b-0 pb-0 leading-tight text-foreground/95"
                                     >
                                         {title}
@@ -206,8 +222,8 @@ function EntityBanner({
                             {descriptionNode ??
                                 (description ? (
                                     <Text
-                                        size={descriptionSizeByBanner}
-                                        className="truncate [&:not(:first-child)]:mt-0 leading-snug text-muted-foreground/90"
+                                        size="base"
+                                        className="truncate not-first:mt-0 leading-snug text-muted-foreground/90"
                                     >
                                         {description}
                                     </Text>
@@ -284,7 +300,7 @@ function EntityBanner({
                     ) : null}
                 </div>
 
-            </div>
+            </motion.div>
         </div>
     )
 }
