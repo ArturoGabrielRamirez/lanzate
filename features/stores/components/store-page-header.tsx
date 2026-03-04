@@ -25,9 +25,9 @@ export function StorePageHeader({ subdomain }: StorePageHeaderProps) {
 
   const breadcrumbs: BreadcrumbEntry[] =
     segment === ""
-      ? [{ label: "Mis tiendas", href: storesListHref }, { label: subdomain }]
+      ? [{ label: "Tiendas", href: storesListHref }, { label: subdomain }]
       : [
-          { label: "Mis tiendas", href: storesListHref },
+          { label: "Tiendas", href: storesListHref },
           { label: subdomain, href: storeBase },
           { label: config.label },
         ]

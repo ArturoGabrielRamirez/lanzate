@@ -115,7 +115,7 @@ export function BranchListContainer({
                             <h3 className="mb-2 text-xl font-semibold tracking-tight">
                                 Sin sucursales
                             </h3>
-                            <p className="max-w-[400px] text-center text-sm text-muted-foreground leading-relaxed">
+                            <p className="max-w-100 text-center text-sm text-muted-foreground leading-relaxed">
                                 {hasActiveFilters
                                     ? "No se encontraron sucursales con los filtros aplicados. Intenta ajustar tu búsqueda."
                                     : "Aún no tienes sucursales registradas. Crea una para comenzar a gestionar tus puntos de venta."}
@@ -129,14 +129,14 @@ export function BranchListContainer({
                             className="flex flex-col gap-2"
                         >
                             {/* Column header row */}
-                            <div className="flex items-center rounded-lg border bg-muted/40 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80 ring-1 ring-border/50">
-                                <div className="flex h-8 min-w-[200px] flex-1 items-center">
+                            <div className="hidden md:flex items-center rounded-lg border bg-muted/40 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80 ring-1 ring-border/50">
+                                <div className="flex h-8 min-w-50 flex-1 items-center">
                                     Sucursal
                                 </div>
                                 <div className="flex flex-1 items-center">Dirección</div>
                                 <div className="flex flex-1 items-center">Contacto</div>
                                 <div className="flex flex-1 items-center">Horario</div>
-                                <div className="flex w-[100px] items-center justify-end pr-2 text-right">
+                                <div className="flex w-25 items-center justify-end pr-2 text-right">
                                     Acciones
                                 </div>
                             </div>

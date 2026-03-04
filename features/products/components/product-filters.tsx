@@ -13,6 +13,15 @@ import type {
   ProductSortSelectProps,
 } from "@/features/products/types/components";
 import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/features/shadcn/components/ui/drawer";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -162,6 +171,7 @@ export function ProductFilters({
 }: ProductFiltersProps) {
   const [localSearch, setLocalSearch] = useState(search);
   const [isPending, startTransition] = useTransition();
+  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 
   // Optimistic states for immediate feedback
   const [optimisticSort, setOptimisticSort] = useOptimistic(sort);
@@ -207,50 +217,133 @@ export function ProductFilters({
 
   const hasActiveFilters = activeFiltersCount > 0;
 
+  const handleClearFilters = () => {
+    onClearFilters();
+    setIsMobileFiltersOpen(false);
+  };
+
   return (
     <div className={cn("flex flex-col gap-4", className)}>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         {/* Left side: Search, Active Filters, and Results Status */}
         <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
-          {/* Search Input */}
-          <div className="w-full md:max-w-[220px]">
-            <InputField
-              label="Buscar productos"
-              ariaLabel="Buscar productos"
-              hideLabel
-              placeholder="Buscar..."
-              value={localSearch}
-              inputMode="search"
-              onChange={(e) => setLocalSearch(e.currentTarget.value)}
-              className={cn(
-                "h-9 transition-all duration-200",
-                "has-[[data-slot=input-group-control]:focus-visible]:ring-primary/20",
-              )}
-              inputClassName="text-xs md:text-xs"
-              startIcon={(
-                <Search
-                  className={cn(
-                    "h-4 w-4 text-muted-foreground transition-colors",
-                    (isPending || parentIsPending) && "text-primary animate-pulse",
-                  )}
-                />
-              )}
-              endIcon={localSearch ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => setLocalSearch("")}
-                  className="h-8 w-8 p-0 hover:bg-transparent"
-                  aria-label="Limpiar búsqueda"
-                >
-                  <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
-                </Button>
-              ) : undefined}
-            />
+          {/* Mobile: Search + Filters Drawer button (same row) */}
+          <div className="flex w-full items-center gap-2">
+            <div className="flex-1 md:flex-none md:max-w-55">
+              <InputField
+                label="Buscar productos"
+                ariaLabel="Buscar productos"
+                hideLabel
+                placeholder="Buscar..."
+                value={localSearch}
+                inputMode="search"
+                onChange={(e) => setLocalSearch(e.currentTarget.value)}
+                className={cn(
+                  "h-9 transition-all duration-200",
+                  "has-[[data-slot=input-group-control]:focus-visible]:ring-primary/20",
+                )}
+                inputClassName="text-xs md:text-xs"
+                startIcon={(
+                  <Search
+                    className={cn(
+                      "h-4 w-4 text-muted-foreground transition-colors",
+                      (isPending || parentIsPending) && "text-primary animate-pulse",
+                    )}
+                  />
+                )}
+                endIcon={localSearch ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={() => setLocalSearch("")}
+                    className="h-8 w-8 p-0 hover:bg-transparent"
+                    aria-label="Limpiar búsqueda"
+                  >
+                    <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
+                  </Button>
+                ) : undefined}
+              />
+            </div>
+
+            <div className="md:hidden">
+              <Drawer open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>
+                <DrawerTrigger asChild>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="relative h-9 gap-2 px-3"
+                    aria-label="Abrir filtros"
+                  >
+                    <Filter className="h-4 w-4" />
+                    <span className="text-xs font-medium">Filtrar</span>
+                    {hasActiveFilters ? (
+                      <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                        {activeFiltersCount}
+                      </span>
+                    ) : null}
+                  </Button>
+                </DrawerTrigger>
+
+                <DrawerContent className="pb-4">
+                  <DrawerHeader>
+                    <div className="flex items-center justify-between gap-3">
+                      <DrawerTitle>Filtros</DrawerTitle>
+                      <DrawerClose asChild>
+                        <Button variant="ghost" size="icon-sm" aria-label="Cerrar filtros">
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </DrawerClose>
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {hasActiveFilters
+                        ? `${activeFiltersCount} ${activeFiltersCount === 1 ? "filtro activo" : "filtros activos"}`
+                        : "Sin filtros aplicados"}
+                    </div>
+                  </DrawerHeader>
+
+                  <div className="flex flex-col gap-3 px-4">
+                    <div className="flex flex-col gap-1.5">
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                        Estado
+                      </div>
+                      <ProductStatusSelect
+                        value={optimisticStatus}
+                        onChange={handleStatusChange}
+                        className="h-9 text-[11px] w-full"
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                        Orden
+                      </div>
+                      <ProductSortSelect
+                        value={optimisticSort}
+                        onChange={handleSortChange}
+                        className="h-9 text-[11px] w-full"
+                      />
+                    </div>
+                  </div>
+
+                  <DrawerFooter className="px-4">
+                    <Button
+                      variant="outline"
+                      onClick={handleClearFilters}
+                      disabled={!hasActiveFilters || isPending || parentIsPending}
+                    >
+                      Limpiar filtros
+                    </Button>
+                    <DrawerClose asChild>
+                      <Button disabled={isPending || parentIsPending}>Listo</Button>
+                    </DrawerClose>
+                  </DrawerFooter>
+                </DrawerContent>
+              </Drawer>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-2">
             {/* Active filters badge with integrated clear button */}
             {hasActiveFilters && (
               <Badge
@@ -268,7 +361,7 @@ export function ProductFilters({
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={onClearFilters}
+                  onClick={handleClearFilters}
                   className="h-auto px-1 py-0.5 ml-1 hover:bg-primary/20 rounded text-xs"
                   aria-label="Limpiar filtros"
                 >
@@ -309,17 +402,17 @@ export function ProductFilters({
         </div>
 
         {/* Right side: Filters and Sorting */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="hidden md:flex flex-wrap items-center gap-2">
           <ProductStatusSelect
             value={optimisticStatus}
             onChange={handleStatusChange}
-            className="h-9 text-[11px] w-[140px]"
+            className="h-9 text-[11px] w-35"
           />
 
           <ProductSortSelect
             value={optimisticSort}
             onChange={handleSortChange}
-            className="h-9 text-[11px] w-[150px]"
+            className="h-9 text-[11px] w-37.5"
           />
         </div>
       </div>

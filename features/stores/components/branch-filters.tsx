@@ -5,13 +5,22 @@ import { useEffect, useOptimistic, useState, useTransition } from "react";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
+import { InputField } from "@/features/global/components/form";
+import {
+    Drawer,
+    DrawerClose,
+    DrawerContent,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+    DrawerTrigger,
+} from "@/features/shadcn/components/ui/drawer";
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/features/shadcn/components/ui/dropdown-menu";
-import { Input } from "@/features/shadcn/components/ui/input";
 import { cn } from "@/features/shadcn/utils/cn";
 import { BRANCH_SORT_OPTIONS } from "@/features/stores/constants/branch-listing.constants";
 import type { BranchFiltersProps } from "@/features/stores/types/components";
@@ -34,6 +43,7 @@ export function BranchFilters({
     const [localSearch, setLocalSearch] = useState(search);
     const [isSortPending, startSortTransition] = useTransition();
     const [optimisticSort, setOptimisticSort] = useOptimistic(sort);
+    const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 
     const isAnyPending = isPending || isSortPending;
 
@@ -67,40 +77,145 @@ export function BranchFilters({
     const hasActiveFilters = activeFiltersCount > 0;
     const currentSortOption = BRANCH_SORT_OPTIONS.find((o) => o.value === optimisticSort);
 
+    const handleClearFilters = () => {
+        onClearFilters();
+        setIsMobileFiltersOpen(false);
+    };
+
     return (
         <div className={cn("flex flex-col gap-4", className)}>
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 {/* Left: search + filter status */}
                 <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
-                    <div className="relative w-full md:max-w-[220px]">
-                        <Search
-                            className={cn(
-                                "absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground transition-colors",
-                                isAnyPending && "text-primary animate-pulse",
-                            )}
-                        />
-                        <Input
-                            type="text"
-                            placeholder="Buscar sucursales..."
-                            value={localSearch}
-                            onChange={(e) => setLocalSearch(e.target.value)}
-                            className="pl-9 pr-8 h-9 text-xs focus-visible:ring-primary/20 transition-all duration-200"
-                            aria-label="Buscar sucursales"
-                        />
-                        {localSearch && (
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setLocalSearch("")}
-                                className="absolute right-0 top-1/2 -translate-y-1/2 h-8 w-8 p-0 hover:bg-transparent"
-                                aria-label="Limpiar búsqueda"
-                            >
-                                <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
-                            </Button>
-                        )}
+                    {/* Mobile: Search + Filters Drawer button (same row) */}
+                    <div className="flex w-full items-center gap-2">
+                        <div className="flex-1 md:flex-none md:max-w-[220px]">
+                            <InputField
+                                label="Buscar sucursales"
+                                ariaLabel="Buscar sucursales"
+                                hideLabel
+                                placeholder="Buscar sucursales..."
+                                value={localSearch}
+                                inputMode="search"
+                                onChange={(e) => setLocalSearch(e.currentTarget.value)}
+                                className={cn(
+                                    "h-9 transition-all duration-200",
+                                    "has-[[data-slot=input-group-control]:focus-visible]:ring-primary/20",
+                                )}
+                                inputClassName="text-xs md:text-xs"
+                                startIcon={(
+                                    <Search
+                                        className={cn(
+                                            "h-4 w-4 text-muted-foreground transition-colors",
+                                            isAnyPending && "text-primary animate-pulse",
+                                        )}
+                                    />
+                                )}
+                                endIcon={localSearch ? (
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        onClick={() => setLocalSearch("")}
+                                        className="h-8 w-8 p-0 hover:bg-transparent"
+                                        aria-label="Limpiar búsqueda"
+                                    >
+                                        <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
+                                    </Button>
+                                ) : undefined}
+                            />
+                        </div>
+
+                        <div className="md:hidden">
+                            <Drawer open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>
+                                <DrawerTrigger asChild>
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="relative h-9 gap-2 px-3"
+                                        aria-label="Abrir filtros"
+                                    >
+                                        <Filter className="h-4 w-4" />
+                                        <span className="text-xs font-medium">Filtrar</span>
+                                        {hasActiveFilters ? (
+                                            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                                                {activeFiltersCount}
+                                            </span>
+                                        ) : null}
+                                    </Button>
+                                </DrawerTrigger>
+
+                                <DrawerContent className="pb-4">
+                                    <DrawerHeader>
+                                        <div className="flex items-center justify-between gap-3">
+                                            <DrawerTitle>Filtros</DrawerTitle>
+                                            <DrawerClose asChild>
+                                                <Button variant="ghost" size="icon-sm" aria-label="Cerrar filtros">
+                                                    <X className="h-4 w-4" />
+                                                </Button>
+                                            </DrawerClose>
+                                        </div>
+                                        <div className="text-xs text-muted-foreground">
+                                            {hasActiveFilters
+                                                ? `${activeFiltersCount} ${activeFiltersCount === 1 ? "filtro activo" : "filtros activos"}`
+                                                : "Sin filtros aplicados"}
+                                        </div>
+                                    </DrawerHeader>
+
+                                    <div className="flex flex-col gap-3 px-4">
+                                        <div className="flex flex-col gap-1.5">
+                                            <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                                                Orden
+                                            </div>
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <Button
+                                                        variant="outline"
+                                                        className="h-9 text-[11px] w-full justify-between"
+                                                    >
+                                                        <span className="truncate">
+                                                            {currentSortOption?.label ?? "Ordenar por"}
+                                                        </span>
+                                                        <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
+                                                    </Button>
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent align="end" className="w-44">
+                                                    {BRANCH_SORT_OPTIONS.map((option) => (
+                                                        <DropdownMenuItem
+                                                            key={option.value}
+                                                            onClick={() => handleSortChange(option.value)}
+                                                            className={
+                                                                optimisticSort === option.value
+                                                                    ? "bg-accent text-accent-foreground"
+                                                                    : ""
+                                                            }
+                                                        >
+                                                            {option.label}
+                                                        </DropdownMenuItem>
+                                                    ))}
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
+                                        </div>
+                                    </div>
+
+                                    <DrawerFooter className="px-4">
+                                        <Button
+                                            variant="outline"
+                                            onClick={handleClearFilters}
+                                            disabled={!hasActiveFilters || isAnyPending}
+                                        >
+                                            Limpiar filtros
+                                        </Button>
+                                        <DrawerClose asChild>
+                                            <Button disabled={isAnyPending}>Listo</Button>
+                                        </DrawerClose>
+                                    </DrawerFooter>
+                                </DrawerContent>
+                            </Drawer>
+                        </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="hidden md:flex items-center gap-2">
                         {hasActiveFilters && (
                             <Badge
                                 variant="secondary"
@@ -117,7 +232,7 @@ export function BranchFilters({
                                 <Button
                                     variant="ghost"
                                     size="sm"
-                                    onClick={onClearFilters}
+                                    onClick={handleClearFilters}
                                     className="h-auto px-1 py-0.5 ml-1 hover:bg-primary/20 rounded text-xs"
                                     aria-label="Limpiar filtros"
                                 >
@@ -155,7 +270,7 @@ export function BranchFilters({
                 </div>
 
                 {/* Right: sort */}
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="hidden md:flex flex-wrap items-center gap-2">
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button
