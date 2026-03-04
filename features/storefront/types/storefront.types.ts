@@ -5,7 +5,8 @@
  * Separate from features/products (merchant dashboard types).
  */
 
-import type { StoreTheme } from '@/features/stores/types';
+import type { AnyPageSection, FeaturedProductsSettings, HeroSettings } from '@/features/storefront/types/storefront-sections.types';
+import type { StorePublicData, StoreTheme } from '@/features/stores/types';
 
 import type { Store } from '@prisma/client';
 
@@ -95,4 +96,38 @@ export interface ProductListingPageProps {
         sort?: string;
         page?: string;
     }>;
+}
+
+/**
+ * Props for StorefrontContextProvider component
+ */
+export interface StorefrontContextProviderProps {
+    value: StorePublicData;
+    children: React.ReactNode;
+}
+
+/**
+ * Props for HeroSection component
+ */
+export interface HeroSectionProps {
+    store: Store;
+    settings: HeroSettings;
+}
+
+/**
+ * Props for SectionRenderer component
+ */
+export interface SectionRendererProps {
+    sections: AnyPageSection[];
+    store: Store;
+    storeSubdomain: string;
+}
+
+/**
+ * Props for FeaturedProductsSection component
+ */
+export interface FeaturedProductsSectionProps {
+    storeId: string;
+    storeSubdomain: string;
+    settings: FeaturedProductsSettings;
 }

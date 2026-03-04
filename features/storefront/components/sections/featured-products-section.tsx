@@ -7,14 +7,8 @@
 
 import { getProductsAction } from '@/features/products/actions';
 import { StorefrontProductGrid } from '@/features/storefront/components/storefront-product-grid';
-import type { FeaturedProductsSettings } from '@/features/storefront/types/storefront-sections.types';
+import type { FeaturedProductsSectionProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
-
-interface FeaturedProductsSectionProps {
-    storeId: string;
-    storeSubdomain: string;
-    settings: FeaturedProductsSettings;
-}
 
 export async function FeaturedProductsSection({
     storeId,

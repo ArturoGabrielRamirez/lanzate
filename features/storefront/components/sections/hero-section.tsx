@@ -6,15 +6,8 @@
  */
 
 
-import type { HeroSettings } from '@/features/storefront/types/storefront-sections.types';
 import { Link } from '@/i18n/navigation';
-
-import type { Store } from '@prisma/client';
-
-interface HeroSectionProps {
-    store: Store;
-    settings: HeroSettings;
-}
+import type { HeroSectionProps } from '@/features/storefront/types/storefront.types';
 
 export function HeroSection({ store, settings }: HeroSectionProps) {
     const title = settings.title ?? `Bienvenido a ${store.name}`;

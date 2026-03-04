@@ -13,13 +13,9 @@
 import { createContext, useContext } from 'react';
 
 import type { StorePublicData } from '@/features/stores/types';
+import type { StorefrontContextProviderProps } from '@/features/storefront/types/storefront.types';
 
 const StorefrontContext = createContext<StorePublicData | null>(null);
-
-interface StorefrontContextProviderProps {
-    value: StorePublicData;
-    children: React.ReactNode;
-}
 
 export function StorefrontContextProvider({ value, children }: StorefrontContextProviderProps) {
     return (
