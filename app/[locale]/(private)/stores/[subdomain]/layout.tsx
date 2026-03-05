@@ -2,16 +2,12 @@ import { Suspense } from 'react'
 
 import { Container } from '@/features/global/components/container'
 import { StoreHeaderWrapper } from '@/features/layout/components'
+import type { AppLayoutPropsWithParams, LocaleSubdomainParams } from '@/features/layout/types'
 import { getStoreBySubdomainAction } from '@/features/stores/actions'
 import { StoreHeaderBar, StoreHeaderSkeleton } from '@/features/stores/components'
 import { StoreAdminSidebar } from '@/features/stores/components/store-admin-sidebar'
 import { StoreBottomNavRegistrar } from '@/features/stores/components/store-bottom-nav-registrar'
 import { StorePageHeader } from '@/features/stores/components/store-page-header'
-
-interface StoreSubdomainLayoutProps {
-  children: React.ReactNode
-  params: Promise<{ subdomain: string; locale: string }>
-}
 
 /**
  * Store Subdomain Layout
@@ -25,7 +21,7 @@ interface StoreSubdomainLayoutProps {
 export default async function StoreSubdomainLayout({
   children,
   params,
-}: StoreSubdomainLayoutProps) {
+}: AppLayoutPropsWithParams<LocaleSubdomainParams>) {
   const { subdomain } = await params
   const storeResult = await getStoreBySubdomainAction(subdomain)
   const storeId = storeResult.payload?.id

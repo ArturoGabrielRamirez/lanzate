@@ -1,10 +1,11 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { NextIntlClientProvider } from 'next-intl';
 import React from 'react';
 
 import { ProductCardRow } from '@/features/products/components/product-card-row';
 import type { ProductListItem } from '@/features/products/types';
 import messages from '@/messages/es.json';
+
+import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 const meta = {
   title: 'Products/ProductCardRow',
@@ -100,9 +101,21 @@ function DemoList({ maxWidth }: { maxWidth?: number }) {
 }
 
 export const Desktop: Story = {
+  args: {
+    product: demoProducts[0]!,
+    isSelected: false,
+    onToggleSelect: () => undefined,
+    subdomain: 'demo',
+  },
   render: () => <DemoList />,
 };
 
 export const Mobile: Story = {
+  args: {
+    product: demoProducts[0]!,
+    isSelected: false,
+    onToggleSelect: () => undefined,
+    subdomain: 'demo',
+  },
   render: () => <DemoList maxWidth={390} />,
 };

@@ -7,7 +7,7 @@ import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import "@/app/globals.css";
 import { ProgressBar } from "@/features/global/components/progress-bar/progress-bar";
 import { ThemeProvider } from '@/features/layout/components/theme-provider';
-import type { LocaleLayoutProps } from "@/features/layout/types";
+import type { LocaleLayoutPropsWithParams, LocaleMetadataProps } from "@/features/layout/types";
 import { Toaster } from '@/features/shadcn/components/ui/toaster';
 import { Locale, routing } from '@/i18n/routing';
 
@@ -29,7 +29,7 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
 };
 
-export async function generateMetadata({ params }: LocaleLayoutProps): Promise<Metadata> {
+export async function generateMetadata({ params }: LocaleMetadataProps): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations('metadata');
 
@@ -52,7 +52,7 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
+export default async function LocaleLayout({ children, params }: LocaleLayoutPropsWithParams) {
 
   const { locale } = await params;
 

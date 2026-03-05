@@ -1,4 +1,5 @@
 import { LandingFooter, LandingHeader } from "@/features/layout/components";
+import type { LocaleLayoutProps } from "@/features/layout/types";
 
 /**
  * PublicLayout - Shared Layout for Public Routes
@@ -37,7 +38,7 @@ import { LandingFooter, LandingHeader } from "@/features/layout/components";
  * // - /[locale]/signup
  * // - /[locale]/reset-password
  */
-export default function PublicLayout({ children }: { children: React.ReactNode }) {
+export default function PublicLayout({ children }: LocaleLayoutProps) {
     return (
         <>
 

@@ -7,6 +7,8 @@
  * The middleware (proxy.ts) will handle redirecting users to the
  * appropriate locale-specific route (e.g., /es or /en).
  */
-export default function RootLayout({ children }: React.PropsWithChildren) {
+import type { AppLayoutProps } from '@/features/layout/types'
+
+export default function RootLayout({ children }: AppLayoutProps) {
   return children;
 }
