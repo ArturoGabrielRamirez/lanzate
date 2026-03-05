@@ -1,14 +1,15 @@
 import { getTranslations } from 'next-intl/server';
 
 import { Brand } from '@/features/global/components/brand/brand';
+import { ContainerInner } from '@/features/global/components/container';
 import { Link } from '@/i18n/navigation';
 
 export async function LandingFooter() {
   const t = await getTranslations();
 
   return (
-    <footer className="z-10 border-t border-border bg-background/90 backdrop-blur-sm h-16">
-      <div className="mx-auto container flex flex-col items-center md:justify-between md:flex-row h-full gap-2 justify-center">
+    <footer className="z-10 border-t border-primary/10 bg-background/90 backdrop-blur-sm h-16 px-4">
+      <ContainerInner className="flex flex-col items-center md:justify-between md:flex-row h-full gap-0 justify-center">
         <div className="text-center md:text-left">
           <span className="text-sm text-muted-foreground flex items-center gap-1">
             <Brand size='sm'/> - © 2025 - All rights reserved.
@@ -25,7 +26,7 @@ export async function LandingFooter() {
             {t('nav.moreInfo')}
           </Link>
         </div>
-      </div>
+      </ContainerInner>
     </footer>
   );
 }

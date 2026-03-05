@@ -96,7 +96,7 @@ export function BottomNavBar() {
   };
 
   return (
-    <motion.div
+    <motion.footer
       ref={containerRef}
       className="fixed bottom-0 left-0 right-0 z-50 flex flex-col items-center pb-[env(safe-area-inset-bottom,0px)] px-4"
       animate={{ y: isVisible ? "0%" : "110%" }}
@@ -134,6 +134,6 @@ export function BottomNavBar() {
           />
         </button>
       </div>
-    </motion.div>
+    </motion.footer>
   );
 }

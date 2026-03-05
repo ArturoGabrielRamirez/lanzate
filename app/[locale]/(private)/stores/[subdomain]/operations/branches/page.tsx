@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
+import { ContainerInner } from '@/features/global/components/container';
 import { BranchListFetcher } from '@/features/stores/components/branch-list-fetcher';
 import { BranchListSkeleton } from '@/features/stores/components/branch-list-skeleton';
 import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
@@ -30,7 +31,7 @@ export default async function BranchesPage({
     }
 
     return (
-        <div className="container mx-auto">
+        <ContainerInner>
             <Suspense fallback={<BranchListSkeleton />}>
                 <BranchListFetcher
                     storeId={store.id}
@@ -38,6 +39,6 @@ export default async function BranchesPage({
                     searchParams={resolvedSearchParams}
                 />
             </Suspense>
-        </div>
+        </ContainerInner>
     );
 }

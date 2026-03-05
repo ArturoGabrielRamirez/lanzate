@@ -18,6 +18,7 @@
 
 import { notFound } from 'next/navigation';
 
+import { Container } from '@/features/global/components/container';
 import { getProductsAction } from '@/features/products/actions';
 import { StorefrontProductListContainer } from '@/features/storefront/components';
 import { STOREFRONT_PAGE_SIZE } from '@/features/storefront/config';
@@ -88,7 +89,7 @@ export default async function StorefrontProductsPage({
   const totalCount = productsResult.payload?.total ?? 0;
 
   return (
-    <main className="flex-1 container mx-auto px-4 py-10">
+    <Container as="main" className="flex-1" innerClassName="py-10">
       <div className="mb-8">
         <h1
           className="text-3xl font-bold tracking-tight"
@@ -114,7 +115,7 @@ export default async function StorefrontProductsPage({
         initialSort={sort ?? 'createdAt-desc'}
         initialPage={currentPage}
       />
-    </main>
+    </Container>
   );
 }
 

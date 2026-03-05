@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 
+import { Container } from '@/features/global/components/container'
 import { StoreHeaderWrapper } from '@/features/layout/components'
 import { getStoreBySubdomainAction } from '@/features/stores/actions'
 import { StoreHeaderBar, StoreHeaderSkeleton } from '@/features/stores/components'
@@ -37,15 +38,13 @@ export default async function StoreSubdomainLayout({
           {subdomain && <StoreHeaderBar subdomain={subdomain} />}
         </Suspense>
       </StoreHeaderWrapper>
-      <div className='px-2'>
-        <div className="container mx-auto min-h-0 flex-1 gap-4 py-6 grid grid-cols-1 lg:grid-cols-[1fr_4fr]">
-          <StoreAdminSidebar subdomain={subdomain} storeId={storeId} />
-          <div className="min-w-0 flex-1">
-            <StorePageHeader subdomain={subdomain} />
-            {children}
-          </div>
+      <Container innerClassName="min-h-0 flex-1 gap-4 py-6 grid grid-cols-1 lg:grid-cols-[1fr_4fr]">
+        <StoreAdminSidebar subdomain={subdomain} storeId={storeId} />
+        <div className="min-w-0 flex-1">
+          <StorePageHeader subdomain={subdomain} />
+          {children}
         </div>
-      </div>
+      </Container>
     </>
   )
 }

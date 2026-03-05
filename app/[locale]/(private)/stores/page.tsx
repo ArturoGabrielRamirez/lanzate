@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 
+import { Container } from '@/features/global/components/container';
 import { StoresListContainer } from '@/features/stores/components/stores-list-container';
 import { StoresListSkeleton } from '@/features/stores/components/stores-list-skeleton';
 
@@ -13,12 +14,10 @@ export default async function StoresPage() {
   // Auth is handled by the parent layout
 
   return (
-    <div className="flex-1 px-2">
-      <div className="container mx-auto">
-        <Suspense fallback={<StoresListSkeleton />}>
-          <StoresListContainer />
-        </Suspense>
-      </div>
-    </div>
+    <Container className="flex-1">
+      <Suspense fallback={<StoresListSkeleton />}>
+        <StoresListContainer />
+      </Suspense>
+    </Container>
   );
 }

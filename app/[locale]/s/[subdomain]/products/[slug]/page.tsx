@@ -16,6 +16,7 @@
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
+import { Container } from '@/features/global/components/container';
 import { getProductBySlugAction } from '@/features/products/actions';
 import { ProductImageGallery } from '@/features/products/components/product-image-gallery';
 import { ProductReviews } from '@/features/products/components/product-reviews';
@@ -102,7 +103,7 @@ function ProductDetailContent({ product, storeSubdomain: _storeSubdomain }: Prod
   const totalReviews = 23; // TODO: Get from reviews count
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <Container innerClassName="py-8">
       <div className="grid gap-8 lg:grid-cols-2">
         {/* Left Column - Images and Gallery */}
         <div className="space-y-4">
@@ -155,7 +156,7 @@ function ProductDetailContent({ product, storeSubdomain: _storeSubdomain }: Prod
           </div>
         </div>
       </div>
-    </div>
+    </Container>
   );
 }
 

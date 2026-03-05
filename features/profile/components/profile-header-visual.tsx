@@ -8,6 +8,7 @@
 
 "use client";
 
+import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { User as UserIcon } from 'lucide-react';
 
 import { Badge } from '@/features/global/components/badge/badge';
@@ -18,6 +19,22 @@ import { ProfileHeaderToolbar } from '@/features/profile/components/profile-head
 import type { ProfileHeaderVisualProps } from '@/features/profile/types';
 
 export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
+  const compactOnScrollThreshold = 48;
+
+  const { scrollY } = useScroll();
+  const rawProgress = useTransform(scrollY, [0, compactOnScrollThreshold], [0, 1], { clamp: true });
+  const progress = useSpring(rawProgress, { stiffness: 600, damping: 15, mass: 0.5 });
+
+  const titleScale = useTransform(progress, [0, 1], [1, 0.80]);
+  const titleY = useTransform(progress, [0, 1], [0, -4]);
+
+  const badgeOpacity = useTransform(progress, [0, 0.55, 1], [1, 1, 0]);
+  const badgeScale = useTransform(progress, [0, 1], [1, 0.85]);
+  const badgeMaxWidth = useTransform(progress, [0, 1], [160, 0]);
+
+  const descriptionOpacity = useTransform(progress, [0, 0.6, 1], [1, 1, 0]);
+  const descriptionMaxHeight = useTransform(progress, [0, 1], [24, 0]);
+
   const emailPrefix = user.email.split('@')[0];
   const initials = emailPrefix
     .split(/[._-]/)
@@ -28,27 +45,46 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
 
   const titleNode = (
     <div className="flex flex-wrap items-center gap-2">
-      <Title size="lg" className="border-none">
-        {emailPrefix}
-      </Title>
-      <Badge variant="outline" size="sm" tooltip="Tu cuenta personal">
-        <Text size="xs">mi cuenta</Text>
-      </Badge>
+      <motion.div className="origin-left" style={{ scale: titleScale, y: titleY }}>
+        <Title size="lg" className="border-none leading-tight">
+          {emailPrefix}
+        </Title>
+      </motion.div>
+      <motion.div
+        className="overflow-hidden"
+        style={{ opacity: badgeOpacity, scale: badgeScale, maxWidth: badgeMaxWidth }}
+      >
+        <Badge variant="outline" size="sm" tooltip="Tu cuenta personal">
+          <Text size="xs">mi cuenta</Text>
+        </Badge>
+      </motion.div>
     </div>
   );
 
+  const descriptionNode = (
+    <motion.div style={{ opacity: descriptionOpacity, maxHeight: descriptionMaxHeight, overflow: 'hidden' }}>
+      <Text size="xs" className="truncate leading-snug text-muted-foreground/90">
+        {user.email}
+      </Text>
+    </motion.div>
+  );
+
   return (
-    <EntityBanner
-      size="base"
-      avatarPosition="inside"
-      avatarFallback={initials || <UserIcon className="h-10 w-10" />}
-      avatarAlt={user.email}
-      titleNode={titleNode}
-      description={user.email}
-      actions={<ProfileHeaderToolbar />}
-      innerClassName="container mx-auto"
-      className="rounded-none group"
-      bannerClassName="rounded-none border-x-0 border-t-0 pt-20!"
-    />
+    <div className='sticky top-0 z-10'>
+      <EntityBanner
+        size="base"
+        avatarPosition="inside"
+        avatarFallback={initials || <UserIcon className="h-10 w-10" />}
+        avatarAlt={user.email}
+        titleNode={titleNode}
+        descriptionNode={descriptionNode}
+        actions={<ProfileHeaderToolbar />}
+        autoCompactOnScroll
+        compactOnScrollThreshold={compactOnScrollThreshold}
+        innerClassName="container mx-auto"
+        className="rounded-none group"
+        bannerClassName="rounded-none border-x-0 border-t-0"
+      />
+    </div>
   );
 }

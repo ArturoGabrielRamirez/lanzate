@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import resetPasswordImage from "@/features/auth/assets/reset-password-pana.svg";
 import { AuthCard, PasswordResetForm } from "@/features/auth/components";
+import { Container } from "@/features/global/components/container";
 import { Text } from "@/features/global/components/typography/text/text";
 import { Link } from "@/i18n/navigation";
 
@@ -63,7 +64,7 @@ export default async function ResetPasswordUpdatePage() {
   const t = await getTranslations("auth.resetPasswordUpdate");
 
   return (
-    <div className="container mx-auto px-4 py-8 md:py-12">
+    <Container innerClassName="py-8 md:py-12">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 xl:gap-16 items-center">
         {/* Left Column - Form Section */}
         <div className="w-full max-w-md mx-auto md:mx-0 md:justify-self-end">
@@ -117,6 +118,6 @@ export default async function ResetPasswordUpdatePage() {
           </div>
         </div>
       </div>
-    </div>
+    </Container>
   );
 }

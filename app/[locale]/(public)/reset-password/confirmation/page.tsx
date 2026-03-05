@@ -2,6 +2,7 @@ import { CheckCircle2Icon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { Button } from "@/features/global/components/button/button";
+import { Container } from "@/features/global/components/container";
 import {
   Card,
   CardContent,
@@ -48,7 +49,7 @@ export default async function ResetPasswordConfirmationPage() {
   const t = await getTranslations("auth.resetPassword.confirmation");
 
   return (
-    <div className="container mx-auto px-4 py-8 md:py-12">
+    <Container innerClassName="py-8 md:py-12">
       <div className="flex justify-center items-center min-h-[60vh]">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center space-y-4">
@@ -87,6 +88,6 @@ export default async function ResetPasswordConfirmationPage() {
           </CardFooter>
         </Card>
       </div>
-    </div>
+    </Container>
   );
 }

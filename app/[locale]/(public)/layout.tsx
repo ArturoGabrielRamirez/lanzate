@@ -39,13 +39,13 @@ import { LandingFooter, LandingHeader } from "@/features/layout/components";
  */
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
     return (
-        <div className="relative min-h-dvh h-[calc(100dvh-8rem)] overflow-y-auto bg-background flex flex-col">
+        <>
 
             {/* Background Pattern Layer - Subtle grid pattern with primary color tint */}
             <div className="absolute inset-0 bg-grid-pattern" />
 
             {/* Gradient Overlay Layer - Reduces brightness for better contrast and readability */}
-            <div className="absolute inset-0 bg-linear-to-b from-transparent via-background/50 to-background" />
+            <div className="absolute inset-0 bg-linear-to-b from-transparent via-background/50 to-card" />
 
             {/* Header - Fixed at top with navigation and branding */}
             <LandingHeader />
@@ -54,13 +54,13 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             {/* Note: Individual pages implement their own container structure */}
             {/* - Landing page: full-width sections */}
             {/* - Auth pages: centered containers with consistent padding */}
-            <main className="relative z-10 grow flex items-center">
+            <main className="grow flex items-center z-1">
                 {children}
             </main>
 
             {/* Footer - Fixed at bottom with links and copyright */}
             <LandingFooter />
 
-        </div>
+        </>
     );
 }

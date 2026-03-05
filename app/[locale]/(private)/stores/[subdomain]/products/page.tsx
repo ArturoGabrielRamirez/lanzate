@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
+import { ContainerInner } from '@/features/global/components/container';
 import { ProductListFetcher } from '@/features/products/components/product-list-fetcher';
 import { ProductListSkeleton } from '@/features/products/components/product-list-skeleton';
 import type { ProductListPageProps } from '@/features/products/types';
@@ -34,7 +35,7 @@ export default async function ProductListPage({
   }
 
   return (
-    <div className="container mx-auto">
+    <ContainerInner>
       <Suspense fallback={<ProductListSkeleton />}>
         <ProductListFetcher
           storeId={store.id}
@@ -42,6 +43,6 @@ export default async function ProductListPage({
           searchParams={resolvedSearchParams}
         />
       </Suspense>
-    </div>
+    </ContainerInner>
   );
 }

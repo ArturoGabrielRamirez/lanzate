@@ -5,6 +5,7 @@ import { DashboardHeader } from '@/features/dashboard/components/dashboard-heade
 import { SectionHeader } from '@/features/dashboard/components/section-header';
 import { StoreStatsContainer } from '@/features/dashboard/components/store-stats-container';
 import { StoreStatsSkeleton } from '@/features/dashboard/components/store-stats-skeleton';
+import { Container } from '@/features/global/components/container';
 
 /**
  * Protected Dashboard Page
@@ -54,9 +55,7 @@ export default async function DashboardPage() {
   const { userName, userEmail } = result.payload;
 
   return (
-    <div className="px-2">
-      {/* Main Content */}
-      <div className="mx-auto container lg:py-8">
+    <Container innerClassName="lg:py-8">
         {/* Dashboard Header with personalized greeting */}
         <DashboardHeader userName={userName} userEmail={userEmail} />
 
@@ -92,7 +91,6 @@ export default async function DashboardPage() {
             </p>
           </div>
         </div>
-      </div>
-    </div>
+    </Container>
   );
 }

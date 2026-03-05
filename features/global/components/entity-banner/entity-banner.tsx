@@ -79,6 +79,10 @@ function EntityBanner({
     // Mobile avatar px: 56→32
     const mobileAvatarPx = useTransform(progress, [0, 1], [56, 32])
 
+    // Desktop avatar px — matches the Tailwind class sizes in desktopAvatarSizeClassMap / compactDesktopAvatarSizeClassMap
+    const desktopSizePxMap: Record<AvatarSize, number> = { sm: 40, md: 56, lg: 80, xl: 128 }
+    const desktopCompactSizePxMap: Record<AvatarSize, number> = { sm: 24, md: 40, lg: 56, xl: 80 }
+
     const hasAvatar = showAvatar && (!!avatar || !!avatarSrc || !!avatarFallback)
     const isAvatarOverlap = hasAvatar && avatarPosition === "overlap-bottom"
     const resolvedAvatarPosition = isAvatarOverlap ? "overlap-bottom" : "inside"
@@ -99,6 +103,11 @@ function EntityBanner({
         xl: "md:h-32 md:w-32 md:min-h-32 md:min-w-32",
     }
     const resolvedDesktopAvatarSize = avatar?.size ?? avatarSizeByBanner
+    const desktopAvatarPx = useTransform(
+        progress,
+        [0, 1],
+        [desktopSizePxMap[resolvedDesktopAvatarSize], desktopCompactSizePxMap[resolvedDesktopAvatarSize]]
+    )
     const compactDesktopAvatarSizeClassMap: Record<AvatarSize, string> = {
         sm: "md:h-6 md:w-6 md:min-h-6 md:min-w-6",
         md: "md:h-10 md:w-10 md:min-h-10 md:min-w-10",
@@ -119,30 +128,47 @@ function EntityBanner({
             className={cn(
                 "shadow-[0_8px_20px_-4px_rgba(0,0,0,0.18)]",
                 avatar?.className,
-                isScrollCompact
-                    ? compactDesktopAvatarSizeClassMap[resolvedDesktopAvatarSize]
-                    : desktopAvatarSizeClassMap[resolvedDesktopAvatarSize],
-                // Mobile: fill the motion wrapper when autoCompactOnScroll, else fixed size
+                // When autoCompactOnScroll, size is driven by motion wrappers (not classes)
                 autoCompactOnScroll
                     ? "w-full h-full min-w-full min-h-full"
-                    : (isScrollCompact ? "h-8 w-8 min-h-8 min-w-8" : "h-14 w-14 min-h-14 min-w-14")
+                    : cn(
+                        isScrollCompact
+                            ? compactDesktopAvatarSizeClassMap[resolvedDesktopAvatarSize]
+                            : desktopAvatarSizeClassMap[resolvedDesktopAvatarSize],
+                        isScrollCompact ? "h-8 w-8 min-h-8 min-w-8" : "h-14 w-14 min-h-14 min-w-14"
+                    )
             )}
         />
     ) : null
 
     const resolvedAvatar = hasAvatar ? (
         autoCompactOnScroll ? (
-            <motion.div
-                className="shrink-0 origin-bottom-left overflow-hidden"
-                style={{
-                    width: mobileAvatarPx,
-                    height: mobileAvatarPx,
-                    minWidth: mobileAvatarPx,
-                    minHeight: mobileAvatarPx,
-                }}
-            >
-                {avatarEl}
-            </motion.div>
+            <>
+                {/* Mobile: width/height layout animation */}
+                <motion.div
+                    className="md:hidden shrink-0 origin-bottom-left overflow-hidden"
+                    style={{
+                        width: mobileAvatarPx,
+                        height: mobileAvatarPx,
+                        minWidth: mobileAvatarPx,
+                        minHeight: mobileAvatarPx,
+                    }}
+                >
+                    {avatarEl}
+                </motion.div>
+                {/* Desktop: smooth width/height layout animation (replaces class switching) */}
+                <motion.div
+                    className="hidden md:flex shrink-0 origin-bottom-left overflow-hidden"
+                    style={{
+                        width: desktopAvatarPx,
+                        height: desktopAvatarPx,
+                        minWidth: desktopAvatarPx,
+                        minHeight: desktopAvatarPx,
+                    }}
+                >
+                    {avatarEl}
+                </motion.div>
+            </>
         ) : (
             avatarEl
         )
