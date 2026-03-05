@@ -1,12 +1,20 @@
-import '@/app/globals.css'
+import { withThemeByClassName } from '@storybook/addon-themes'
 
-import { ModeDecorator } from "@/.storybook/mode-decorator";
+import '@/app/globals.css'
 
 import type { Preview } from '@storybook/nextjs-vite'
 
-export const decorators = [ModeDecorator];
-
 const preview: Preview = {
+  decorators: [
+    withThemeByClassName({
+      themes: {
+        light: '',
+        dark: 'dark',
+      },
+      defaultTheme: 'light',
+      parentSelector: 'html',
+    }),
+  ],
   parameters: {
     controls: {
       matchers: {

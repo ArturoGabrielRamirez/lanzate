@@ -1,4 +1,4 @@
-import { expect, fn, userEvent, within } from "@storybook/test"
+import { expect, fn, userEvent, within } from "storybook/test"
 import { FileText, Home, Mail, Settings, Star, Users } from "lucide-react"
 
 import { GooeySidebar } from "@/features/global/components/gooey-sidebar/gooey-sidebar"
