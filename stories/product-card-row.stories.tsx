@@ -1,9 +1,16 @@
+import { useArgs } from '@storybook/preview-api';
 import { NextIntlClientProvider } from 'next-intl';
 import React from 'react';
 
 import { ProductCardRow } from '@/features/products/components/product-card-row';
 import type { ProductListItem } from '@/features/products/types';
 import messages from '@/messages/es.json';
+import {
+  actionControl,
+  booleanControl,
+  objectControl,
+  textControl,
+} from '@/stories/_shared/storybook-controls';
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
@@ -12,6 +19,19 @@ const meta = {
   component: ProductCardRow,
   parameters: { layout: 'padded' },
   tags: ['autodocs'],
+  decorators: [
+    (Story) => (
+      <NextIntlClientProvider locale="es" messages={messages}>
+        <Story />
+      </NextIntlClientProvider>
+    ),
+  ],
+  argTypes: {
+    product: objectControl,
+    subdomain: textControl,
+    isSelected: booleanControl,
+    onToggleSelect: actionControl('onToggleSelect'),
+  },
 } satisfies Meta<typeof ProductCardRow>;
 
 export default meta;
@@ -77,26 +97,24 @@ function DemoList({ maxWidth }: { maxWidth?: number }) {
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
 
   return (
-    <NextIntlClientProvider locale="es" messages={messages}>
-      <div className="flex flex-col gap-2" style={maxWidth ? { maxWidth } : undefined}>
-        {demoProducts.map((product) => (
-          <ProductCardRow
-            key={product.id}
-            product={product}
-            subdomain="demo"
-            isSelected={selected.has(product.id)}
-            onToggleSelect={(productId) => {
-              setSelected((prev) => {
-                const next = new Set(prev);
-                if (next.has(productId)) next.delete(productId);
-                else next.add(productId);
-                return next;
-              });
-            }}
-          />
-        ))}
-      </div>
-    </NextIntlClientProvider>
+    <div className="flex flex-col gap-2" style={maxWidth ? { maxWidth } : undefined}>
+      {demoProducts.map((product) => (
+        <ProductCardRow
+          key={product.id}
+          product={product}
+          subdomain="demo"
+          isSelected={selected.has(product.id)}
+          onToggleSelect={(productId) => {
+            setSelected((prev) => {
+              const next = new Set(prev);
+              if (next.has(productId)) next.delete(productId);
+              else next.add(productId);
+              return next;
+            });
+          }}
+        />
+      ))}
+    </div>
   );
 }
 
@@ -118,4 +136,34 @@ export const Mobile: Story = {
     subdomain: 'demo',
   },
   render: () => <DemoList maxWidth={390} />,
+};
+
+export const Playground: Story = {
+  parameters: {
+    controls: {
+      include: ['product', 'subdomain', 'isSelected'],
+    },
+  },
+  args: {
+    product: demoProducts[0]!,
+    subdomain: 'demo',
+    isSelected: false,
+    onToggleSelect : () => undefined,
+  },
+  render: (args) => {
+    const [{ isSelected }, updateArgs] = useArgs();
+
+    return (
+      <div className="flex flex-col gap-2">
+        <ProductCardRow
+          {...args}
+          isSelected={isSelected}
+          onToggleSelect={(productId) => {
+            updateArgs({ isSelected: !isSelected });
+            args.onToggleSelect?.(productId);
+          }}
+        />
+      </div>
+    );
+  },
 };

@@ -1,3 +1,4 @@
+import { useArgs } from "@storybook/preview-api"
 import {
     BarChart2,
     Building2,
@@ -31,6 +32,12 @@ import {
 } from "@/features/global/components/base-card"
 import { Button } from "@/features/global/components/button/button"
 import { Item } from "@/features/global/components/item/item"
+import {
+    actionControl,
+    booleanControl,
+    selectControl,
+    textControl,
+} from "@/stories/_shared/storybook-controls"
 
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 
@@ -40,23 +47,19 @@ const meta = {
     parameters: { layout: "centered" },
     tags: ["autodocs"],
     argTypes: {
-        variant: {
-            control: "select",
-            options: ["default", "muted", "secondary", "outline", "ghost", "destructive", "primary", "glow"],
-        },
-        size: {
-            control: "select",
-            options: ["sm", "md", "lg"],
-        },
-        rounded: {
-            control: "select",
-            options: ["sm", "md", "lg", "xl"],
-        },
-        hover: {
-            control: "select",
-            options: ["none", "default", "muted", "primary"],
-        },
-        divided: { control: "boolean" },
+        variant: selectControl(["default", "muted", "secondary", "outline", "ghost", "destructive", "primary", "glow"] as const),
+        size: selectControl(["sm", "md", "lg"] as const),
+        padding: selectControl(["none", "sm", "md", "lg"] as const),
+        rounded: selectControl(["sm", "md", "lg", "xl"] as const),
+        hover: selectControl(["none", "default", "muted", "primary"] as const),
+        layout: selectControl(["column", "row"] as const),
+        columnGap: selectControl(["none", "xs", "sm", "md", "lg", "xl"] as const),
+        divided: booleanControl,
+        expandable: booleanControl,
+        expanded: booleanControl,
+        defaultExpanded: booleanControl,
+        onExpandedChange: actionControl("onExpandedChange"),
+        className: textControl,
     },
 } satisfies Meta<typeof BaseCard>
 
@@ -968,36 +971,76 @@ export const ExpandableTableRows: Story = {
 export const Playground: Story = {
     parameters: {
         controls: {
-            include: ["variant", "size", "rounded", "hover", "divided", "layout", "columnGap"],
+            include: [
+                "variant",
+                "size",
+                "padding",
+                "rounded",
+                "hover",
+                "layout",
+                "columnGap",
+                "divided",
+                "expandable",
+                "expanded",
+                "defaultExpanded",
+                "className",
+            ],
         },
     },
-    render: (args) => (
-        <BaseCard {...args} className="w-80">
-            <BaseCardHeader
-                title="Card title"
-                description="Card description goes here"
-                action={
-                    <Button size="icon-sm" variant="ghost">
-                        <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                }
-            />
-            <BaseCardContent>
-                <div className="flex h-20 items-center justify-center rounded-lg bg-muted text-sm text-muted-foreground">
-                    Content area
-                </div>
-            </BaseCardContent>
-            <BaseCardFooter>
-                <span className="text-xs text-muted-foreground">Footer text</span>
-                <Button size="sm">Action</Button>
-            </BaseCardFooter>
-        </BaseCard>
-    ),
     args: {
         variant: "default",
         size: "md",
+        padding: "none",
         rounded: "xl",
         hover: "none",
+        layout: "column",
+        columnGap: "none",
         divided: false,
+        expandable: true,
+        expanded: false,
+        defaultExpanded: false,
+        className: "w-80",
+    },
+    render: (args) => {
+        const [{ expanded }, updateArgs] = useArgs()
+
+        return (
+            <BaseCard
+                {...args}
+                expanded={expanded}
+                onExpandedChange={(nextExpanded) => {
+                    updateArgs({ expanded: nextExpanded })
+                    args.onExpandedChange?.(nextExpanded)
+                }}
+            >
+                <BaseCardHeader
+                    title="Card title"
+                    description="Card description goes here"
+                    action={
+                        <Button size="icon-sm" variant="ghost" aria-label="More options">
+                            <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                    }
+                />
+                <BaseCardContent>
+                    <div className="flex h-20 items-center justify-center rounded-lg bg-muted text-sm text-muted-foreground">
+                        Content area
+                    </div>
+                </BaseCardContent>
+                <BaseCardFooter>
+                    <span className="text-xs text-muted-foreground">Footer text</span>
+                    <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => updateArgs({ expanded: !expanded })}
+                    >
+                        {expanded ? "Collapse" : "Expand"}
+                    </Button>
+                </BaseCardFooter>
+                <BaseCardExpandable className="border-t border-border">
+                    <div className="p-4 text-sm text-muted-foreground">Expandable content</div>
+                </BaseCardExpandable>
+            </BaseCard>
+        )
     },
 }

@@ -1,4 +1,9 @@
 import { Typography } from "@/features/global/components/typography/typography/typography"
+import {
+    booleanControl,
+    selectControl,
+    textControl,
+} from "@/stories/_shared/storybook-controls"
 
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 
@@ -10,33 +15,26 @@ const meta = {
     },
     tags: ["autodocs"],
     argTypes: {
-        variant: {
-            control: "select",
-            options: [
-                "h1",
-                "h2",
-                "h3",
-                "h4",
-                "p",
-                "blockquote",
-                "code",
-                "lead",
-                "large",
-                "small",
-                "muted",
-            ],
-        },
-        weight: {
-            control: "select",
-            options: ["light", "normal", "medium", "semibold", "bold"],
-        },
-        align: {
-            control: "select",
-            options: ["left", "center", "right", "justify"],
-        },
-        asChild: {
-            control: "boolean",
-        },
+        children: textControl,
+        variant: selectControl([
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "p",
+            "blockquote",
+            "code",
+            "lead",
+            "large",
+            "small",
+            "muted",
+            "2xs",
+        ] as const),
+        weight: selectControl(["light", "normal", "medium", "semibold", "bold"] as const),
+        align: selectControl(["left", "center", "right", "justify"] as const),
+        asChild: booleanControl,
+        as: selectControl(["p", "span", "div", "h1", "h2", "h3", "h4"] as const),
+        className: textControl,
     },
 } satisfies Meta<typeof Typography>
 
@@ -143,4 +141,22 @@ export const AsSpan: Story = {
         variant: "large",
         children: "This is rendered as a span instead of the default element.",
     },
+}
+
+export const Playground: Story = {
+    parameters: {
+        controls: {
+            include: ["children", "variant", "weight", "align", "as", "asChild", "className"],
+        },
+    },
+    args: {
+        children: "Playground typography text",
+        variant: "p",
+        weight: "normal",
+        align: "left",
+        as: "p",
+        asChild: false,
+        className: "max-w-[760px]",
+    },
+    render: (args) => <Typography {...args} />,
 }

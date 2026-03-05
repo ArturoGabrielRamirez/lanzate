@@ -2,9 +2,21 @@ import { expect, fn, within } from "@storybook/test"
 import { ArrowRight, ChevronRight, Mail } from "lucide-react"
 
 
+
 import { Button } from "@/features/global/components/button/button"
+import {
+    booleanControl,
+    selectControl,
+    textControl,
+} from "@/stories/_shared/storybook-controls"
 
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
+import type { ComponentProps } from "react"
+
+type ButtonPlaygroundArgs = ComponentProps<typeof Button> & {
+    startIconPreset?: "none" | "mail"
+    endIconPreset?: "none" | "arrowRight" | "chevronRight"
+}
 
 const meta = {
     title: "Core/Components/Button",
@@ -14,41 +26,25 @@ const meta = {
     },
     tags: ["autodocs"],
     argTypes: {
-        variant: {
-            control: "select",
-            options: [
-                "default",
-                "secondary",
-                "destructive",
-                "outline",
-                "ghost",
-                "link",
-            ],
-        },
-        size: {
-            control: "select",
-            options: ["default", "sm", "lg", "icon"],
-        },
-        asChild: {
-            control: "boolean",
-        },
-        isLoading: {
-            control: "boolean",
-        },
-        disabled: {
-            control: "boolean",
-        },
-        rounded: {
-            control: "boolean",
-        },
-        canGlow: {
-            control: "boolean",
-        },
+        children: textControl,
+        variant: selectControl(["default", "secondary", "destructive", "outline", "ghost", "link"] as const),
+        size: selectControl(["default", "sm", "lg", "icon"] as const),
+        asChild: booleanControl,
+        startIconPreset: selectControl(["none", "mail"] as const),
+        endIconPreset: selectControl(["none", "arrowRight", "chevronRight"] as const),
+        isLoading: booleanControl,
+        disabled: booleanControl,
+        rounded: booleanControl,
+        tooltip: textControl,
+        noTooltip: booleanControl,
+        canGlow: booleanControl,
+        className: textControl,
+        type: selectControl(["button", "submit", "reset"] as const),
     },
-} satisfies Meta<typeof Button>
+} satisfies Meta<ButtonPlaygroundArgs>
 
 export default meta
-type Story = StoryObj<typeof meta>
+type Story = StoryObj<ButtonPlaygroundArgs>
 
 export const Default: Story = {
     args: {
@@ -61,21 +57,54 @@ export const Default: Story = {
 
 export const Playground: Story = {
     parameters: {
-        controls: { include: ["variant", "size", "isLoading", "disabled", "rounded", "canGlow", "children", "startIcon", "endIcon", "tooltip"] },
+        controls: {
+            include: [
+                "children",
+                "variant",
+                "size",
+                "type",
+                "asChild",
+                "isLoading",
+                "disabled",
+                "rounded",
+                "canGlow",
+                "startIconPreset",
+                "endIconPreset",
+                "tooltip",
+                "noTooltip",
+                "className",
+            ],
+        },
     },
     args: {
         children: "Playground Button",
         variant: "default",
         size: "default",
+        type: "button",
+        asChild: false,
         rounded: false,
         isLoading: false,
         disabled: false,
         canGlow: false,
+        startIconPreset: "mail",
+        endIconPreset: "arrowRight",
+        tooltip: "Tooltip",
+        noTooltip: false,
     },
     render: (args) => {
+        const { startIconPreset, endIconPreset, ...buttonArgs } = args
+
+        const startIcon = startIconPreset === "mail" ? <Mail className="h-4 w-4" /> : undefined
+        const endIcon =
+            endIconPreset === "arrowRight" ? (
+                <ArrowRight className="h-4 w-4" />
+            ) : endIconPreset === "chevronRight" ? (
+                <ChevronRight className="h-4 w-4" />
+            ) : undefined
+
         return (
             <div className="flex flex-col gap-4 items-start">
-                <Button {...args} />
+                <Button {...buttonArgs} startIcon={startIcon} endIcon={endIcon} />
             </div>
         )
     },

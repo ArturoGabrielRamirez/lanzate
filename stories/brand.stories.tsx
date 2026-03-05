@@ -1,4 +1,9 @@
 import { Brand } from "@/features/global/components/brand/brand"
+import {
+    booleanControl,
+    radioControl,
+    textControl,
+} from "@/stories/_shared/storybook-controls"
 
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 
@@ -10,25 +15,12 @@ const meta: Meta<typeof Brand> = {
     },
     tags: ["autodocs"],
     argTypes: {
-        direction: {
-            control: "radio",
-            options: ["horizontal", "vertical"],
-        },
-        align: {
-            control: "radio",
-            options: ["start", "center", "end"],
-        },
-        color: {
-            control: "radio",
-            options: ["primary", "light", "dark"],
-        },
-        size: {
-            control: "radio",
-            options: ["sm", "md"],
-        },
-        showText: {
-            control: "boolean",
-        },
+        direction: radioControl(["horizontal", "vertical"] as const),
+        align: radioControl(["start", "center", "end"] as const),
+        color: radioControl(["primary", "light", "dark"] as const),
+        size: radioControl(["sm", "md"] as const),
+        showText: booleanControl,
+        className: textControl,
     },
 }
 
@@ -111,4 +103,21 @@ export const AlignVariants: Story = {
         size: "md",
         showText: true,
     },
+}
+
+export const Playground: Story = {
+    parameters: {
+        controls: {
+            include: ["direction", "align", "color", "size", "showText", "className"],
+        },
+    },
+    args: {
+        direction: "horizontal",
+        align: "center",
+        color: "primary",
+        size: "md",
+        showText: true,
+        className: "",
+    },
+    render: (args) => <Brand {...args} />,
 }

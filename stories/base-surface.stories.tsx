@@ -1,4 +1,9 @@
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface"
+import {
+    booleanControl,
+    selectControl,
+    textControl,
+} from "@/stories/_shared/storybook-controls"
 
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 
@@ -9,24 +14,14 @@ const meta = {
     parameters: { layout: "centered" },
     tags: ["autodocs"],
     argTypes: {
-        variant: {
-            control: "select",
-            options: ["default", "muted", "secondary", "outline", "ghost", "destructive", "primary", "glow"],
-        },
-        hover: {
-            control: "select",
-            options: ["none", "default", "muted", "primary"],
-        },
-        padding: {
-            control: "select",
-            options: ["none", "sm", "md", "lg"],
-        },
-        rounded: {
-            control: "select",
-            options: ["sm", "md", "lg", "xl"],
-        },
-        interactive: { control: "boolean" },
-        asChild: { control: "boolean" },
+        children: textControl,
+        variant: selectControl(["default", "muted", "secondary", "outline", "ghost", "destructive", "primary", "glow"] as const),
+        hover: selectControl(["none", "default", "muted", "primary"] as const),
+        padding: selectControl(["none", "sm", "md", "lg"] as const),
+        rounded: selectControl(["sm", "md", "lg", "xl"] as const),
+        interactive: booleanControl,
+        asChild: booleanControl,
+        className: textControl,
     },
 } satisfies Meta<typeof BaseSurface>
 
@@ -148,7 +143,7 @@ export const GlowVariant: Story = {
 export const Playground: Story = {
     parameters: {
         controls: {
-            include: ["variant", "hover", "padding", "rounded", "interactive"],
+            include: ["children", "variant", "hover", "padding", "rounded", "interactive", "asChild", "className"],
         },
     },
     args: {
@@ -157,11 +152,16 @@ export const Playground: Story = {
         padding: "md",
         rounded: "lg",
         interactive: false,
-        children: (
+        children: "Playground content",
+        asChild: false,
+        className: "w-72",
+    },
+    render: (args) => (
+        <BaseSurface {...args}>
             <div>
-                <p className="text-sm font-medium">Playground</p>
+                <p className="text-sm font-medium">{args.children}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">Use the controls to explore</p>
             </div>
-        ),
-    },
+        </BaseSurface>
+    ),
 }

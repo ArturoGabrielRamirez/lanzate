@@ -1,10 +1,19 @@
+import { useArgs } from "@storybook/preview-api"
 import { expect, fn, userEvent, within } from "@storybook/test"
 import { FileText, Home, Mail, Settings, Star, Users } from "lucide-react"
 
 import { GooeySidebar } from "@/features/global/components/gooey-sidebar/gooey-sidebar"
 import type { GooeyTabItem } from "@/features/global/types/gooey-sidebar.types"
+import {
+    actionControl,
+    numberControl,
+    rangeControl,
+    selectControl,
+    textControl,
+} from "@/stories/_shared/storybook-controls"
 
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
+import type { ComponentProps } from "react"
 
 const sampleTabs: GooeyTabItem[] = [
     {
@@ -87,6 +96,10 @@ const minimalTabs: GooeyTabItem[] = [
     },
 ]
 
+type GooeySidebarPlaygroundArgs = ComponentProps<typeof GooeySidebar> & {
+    tabsPreset?: "sample" | "minimal"
+}
+
 const meta = {
     title: "Core/Components/GooeySidebar",
     component: GooeySidebar,
@@ -95,25 +108,21 @@ const meta = {
     },
     tags: ["autodocs"],
     argTypes: {
-        size: {
-            control: "select",
-            options: ["tight", "loose"],
-        },
-        orientation: {
-            control: "select",
-            options: ["vertical", "horizontal"],
-        },
-        gooeyStrength: {
-            control: { type: "range", min: 1, max: 30, step: 1 },
-        },
-        defaultActiveTab: {
-            control: { type: "number", min: 0 },
-        },
+        tabsPreset: selectControl(["sample", "minimal"] as const),
+        size: selectControl(["tight", "loose"] as const),
+        orientation: selectControl(["vertical", "horizontal"] as const),
+        gooeyStrength: rangeControl({ min: 1, max: 30, step: 1 }),
+        defaultActiveTab: numberControl,
+        activeTab: numberControl,
+        onTabChange: actionControl("onTabChange"),
+        filterId: textControl,
+        className: textControl,
+        tabs: { table: { disable: true } },
     },
-} satisfies Meta<typeof GooeySidebar>
+} satisfies Meta<GooeySidebarPlaygroundArgs>
 
 export default meta
-type Story = StoryObj<typeof meta>
+type Story = StoryObj<GooeySidebarPlaygroundArgs>
 
 export const Default: Story = {
     args: {
@@ -204,5 +213,50 @@ export const StartOnSecondTab: Story = {
         const canvas = within(canvasElement)
         await expect(canvas.getByText("Team")).toBeInTheDocument()
         await expect(canvas.getByText("Manage your team members and their roles.")).toBeInTheDocument()
+    },
+}
+
+export const Playground: Story = {
+    parameters: {
+        controls: {
+            include: [
+                "tabsPreset",
+                "size",
+                "orientation",
+                "gooeyStrength",
+                "defaultActiveTab",
+                "activeTab",
+                "filterId",
+                "className",
+            ],
+        },
+    },
+    args: {
+        tabsPreset: "sample",
+        size: "loose",
+        orientation: "vertical",
+        gooeyStrength: 6,
+        defaultActiveTab: 0,
+        activeTab: 0,
+        filterId: "",
+        className: "h-[400px] w-[600px]",
+    },
+    render: (args) => {
+        const [{ activeTab }, updateArgs] = useArgs()
+        const { tabsPreset, ...sidebarArgs } = args
+
+        const tabs = tabsPreset === "minimal" ? minimalTabs : sampleTabs
+
+        return (
+            <GooeySidebar
+                {...sidebarArgs}
+                tabs={tabs}
+                activeTab={activeTab}
+                onTabChange={(nextTab) => {
+                    updateArgs({ activeTab: nextTab })
+                    args.onTabChange?.(nextTab)
+                }}
+            />
+        )
     },
 }

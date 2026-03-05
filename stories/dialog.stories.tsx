@@ -1,3 +1,4 @@
+import { useArgs } from "@storybook/preview-api"
 import { fn } from "@storybook/test"
 
 import { Button } from "@/features/global/components/button/button"
@@ -11,6 +12,11 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/features/global/components/dialog/dialog"
+import {
+    actionControl,
+    booleanControl,
+    selectControl,
+} from "@/stories/_shared/storybook-controls"
 
 
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
@@ -23,10 +29,9 @@ const meta = {
     },
     tags: ["autodocs"],
     argTypes: {
-        responsive: {
-            control: "select",
-            options: ["default", "fullscreen-mobile", "drawer-mobile"],
-        },
+        responsive: selectControl(["default", "fullscreen-mobile", "drawer-mobile"] as const),
+        open: booleanControl,
+        onOpenChange: actionControl("onOpenChange"),
     },
 } satisfies Meta<typeof Dialog>
 
@@ -261,4 +266,53 @@ export const WithForm: Story = {
             </DialogContent>
         </Dialog>
     ),
+}
+
+export const Playground: Story = {
+    parameters: {
+        controls: {
+            include: ["responsive", "open"],
+        },
+    },
+    args: {
+        responsive: "default",
+        open: false,
+    },
+    render: (args) => {
+        const [{ open }, updateArgs] = useArgs()
+
+        return (
+            <Dialog
+                {...args}
+                open={open}
+                onOpenChange={(nextOpen) => {
+                    updateArgs({ open: nextOpen })
+                    args.onOpenChange?.(nextOpen)
+                }}
+            >
+                <DialogTrigger asChild>
+                    <Button variant="outline">Open Dialog</Button>
+                </DialogTrigger>
+                <DialogContent size="sm">
+                    <DialogHeader>
+                        <DialogTitle>Playground</DialogTitle>
+                        <DialogDescription>
+                            Use the controls to change responsive behavior.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <div className="py-4">
+                        <p className="text-sm text-muted-foreground">
+                            This is the playground dialog content.
+                        </p>
+                    </div>
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button variant="outline">Close</Button>
+                        </DialogClose>
+                        <Button>Confirm</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        )
+    },
 }

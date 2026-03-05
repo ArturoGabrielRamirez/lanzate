@@ -1,5 +1,10 @@
 
 import { Title } from "@/features/global/components/typography/title/title"
+import {
+    booleanControl,
+    selectControl,
+    textControl,
+} from "@/stories/_shared/storybook-controls"
 
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 
@@ -11,18 +16,12 @@ const meta = {
     },
     tags: ["autodocs"],
     argTypes: {
-        size: {
-            control: "select",
-            options: ["lg", "md", "sm"],
-        },
-        weight: {
-            control: "select",
-            options: ["light", "normal", "medium", "semibold", "bold"],
-        },
-        align: {
-            control: "select",
-            options: ["left", "center", "right", "justify"],
-        },
+        children: textControl,
+        size: selectControl(["lg", "md", "sm"] as const),
+        weight: selectControl(["light", "normal", "medium", "semibold", "bold"] as const),
+        align: selectControl(["left", "center", "right", "justify"] as const),
+        asChild: booleanControl,
+        className: textControl,
     },
 } satisfies Meta<typeof Title>
 
@@ -48,4 +47,21 @@ export const Small: Story = {
         size: "sm",
         children: "Section Title Small",
     },
+}
+
+export const Playground: Story = {
+    parameters: {
+        controls: {
+            include: ["children", "size", "weight", "align", "asChild", "className"],
+        },
+    },
+    args: {
+        children: "Playground title",
+        size: "md",
+        weight: "semibold",
+        align: "left",
+        asChild: false,
+        className: "max-w-[760px]",
+    },
+    render: (args) => <Title {...args} />,
 }

@@ -2,12 +2,24 @@
 import { Bell, Pencil, Share2, UserPlus } from "lucide-react"
 import * as React from "react"
 
-
 import { EntityBanner } from "@/features/global/components/entity-banner/entity-banner"
 import { Text } from "@/features/global/components/typography/text/text"
 import { Title } from "@/features/global/components/typography/title/title"
+import type { EntityBannerActionItem } from "@/features/global/types/entity-banner.types"
+import {
+    actionControl,
+    booleanControl,
+    rangeControl,
+    selectControl,
+    textControl,
+} from "@/stories/_shared/storybook-controls"
 
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
+import type { ComponentProps } from "react"
+
+type EntityBannerPlaygroundArgs = ComponentProps<typeof EntityBanner> & {
+    actionItemsPreset?: "none" | "twoActions"
+}
 
 const meta = {
     title: "Core/Components/EntityBanner",
@@ -17,28 +29,54 @@ const meta = {
     },
     tags: ["autodocs"],
     argTypes: {
-        size: {
-            control: "select",
-            options: ["base", "lg"],
-        },
-        avatarPosition: {
-            control: "select",
-            options: ["inside", "overlap-bottom"],
-        },
-        showAvatar: {
-            control: "boolean",
-        },
+        size: selectControl(["base", "lg"] as const),
+        avatarPosition: selectControl(["inside", "overlap-bottom"] as const),
+        showAvatar: booleanControl,
+        avatarSrc: textControl,
+        avatarAlt: textControl,
+        avatarFallback: textControl,
+        title: textControl,
+        description: textControl,
+        coverSrc: textControl,
+        coverAlt: textControl,
+        autoCompactOnScroll: booleanControl,
+        compactOnScrollThreshold: rangeControl({ min: 0, max: 200, step: 1 }),
+        onCompactChange: actionControl("onCompactChange"),
+        actionItemsPreset: selectControl(["none", "twoActions"] as const),
+        className: textControl,
+        bannerClassName: textControl,
+        contentClassName: textControl,
+        actionsClassName: textControl,
+        innerClassName: textControl,
+        avatar: { table: { disable: true } },
+        titleNode: { table: { disable: true } },
+        descriptionNode: { table: { disable: true } },
+        actionItems: { table: { disable: true } },
+        actions: { table: { disable: true } },
     },
-} satisfies Meta<typeof EntityBanner>
+} satisfies Meta<EntityBannerPlaygroundArgs>
 
 export default meta
-type Story = StoryObj<typeof meta>
+type Story = StoryObj<EntityBannerPlaygroundArgs>
 
 const defaultAvatar = {
     src: "https://github.com/shadcn.png",
     alt: "Store Owner",
     fallback: "SO",
 }
+
+const playgroundActions = [
+    {
+        label: "View public profile",
+        icon: <Bell className="h-4 w-4" />,
+        buttonProps: { variant: "outline" },
+    },
+    {
+        label: "Edit store",
+        icon: <Pencil className="h-4 w-4" />,
+        buttonProps: { variant: "default" },
+    },
+] satisfies EntityBannerActionItem[]
 
 function AutoCompactOnScrollPreview(args: React.ComponentProps<typeof EntityBanner>) {
     const anchorRef = React.useRef<HTMLDivElement | null>(null)
@@ -287,4 +325,62 @@ export const AutoCompactOnScroll: Story = {
         ],
     },
     render: (args) => <AutoCompactOnScrollPreview {...args} />,
+}
+
+export const Playground: Story = {
+    parameters: {
+        controls: {
+            include: [
+                "title",
+                "description",
+                "size",
+                "avatarPosition",
+                "showAvatar",
+                "avatarSrc",
+                "avatarAlt",
+                "avatarFallback",
+                "coverSrc",
+                "coverAlt",
+                "actionItemsPreset",
+                "autoCompactOnScroll",
+                "compactOnScrollThreshold",
+                "className",
+                "bannerClassName",
+                "contentClassName",
+                "actionsClassName",
+                "innerClassName",
+            ],
+        },
+    },
+    args: {
+        title: "Playground banner",
+        description: "Use controls to explore the banner behavior.",
+        size: "base",
+        avatarPosition: "inside",
+        showAvatar: true,
+        avatarSrc: defaultAvatar.src,
+        avatarAlt: defaultAvatar.alt,
+        avatarFallback: defaultAvatar.fallback,
+        coverSrc: "",
+        coverAlt: "",
+        actionItemsPreset: "twoActions",
+        autoCompactOnScroll: false,
+        compactOnScrollThreshold: 48,
+        className: "",
+        bannerClassName: "",
+        contentClassName: "",
+        actionsClassName: "",
+        innerClassName: "",
+    },
+    render: (args) => {
+        const { actionItemsPreset, ...bannerArgs } = args
+
+        const actionItems = actionItemsPreset === "twoActions" ? playgroundActions : undefined
+
+        return (
+            <div className="w-full p-6">
+                <EntityBanner {...bannerArgs} actionItems={actionItems} />
+            </div>
+        )
+    },
 }

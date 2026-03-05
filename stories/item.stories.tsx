@@ -13,11 +13,23 @@ import {
 } from "lucide-react"
 
 
+
 import { Badge } from "@/features/global/components/badge/badge"
 import { Button } from "@/features/global/components/button/button"
 import { Item } from "@/features/global/components/item/item"
+import {
+    booleanControl,
+    selectControl,
+    textControl,
+} from "@/stories/_shared/storybook-controls"
 
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
+import type { ComponentProps } from "react"
+
+type ItemPlaygroundArgs = ComponentProps<typeof Item> & {
+    iconPreset?: "barChart" | "users" | "package" | "zap" | "none"
+    suffixPreset?: "none" | "chevron" | "badge" | "button"
+}
 
 const meta = {
     title: "Core/Components/Item",
@@ -25,46 +37,31 @@ const meta = {
     parameters: { layout: "centered" },
     tags: ["autodocs"],
     argTypes: {
-        variant: {
-            control: "select",
-            options: ["default", "muted", "secondary", "outline", "ghost", "destructive", "primary", "glow"],
-        },
-        hover: {
-            control: "select",
-            options: ["none", "default", "muted", "primary"],
-        },
-        layout: {
-            control: "select",
-            options: ["horizontal", "vertical"],
-        },
-        size: {
-            control: "select",
-            options: ["sm", "md", "lg"],
-        },
-        iconVariant: {
-            control: "select",
-            options: ["default", "primary", "secondary", "muted", "destructive", "outline", "ghost"],
-        },
-        padding: {
-            control: "select",
-            options: ["none", "sm", "md", "lg"],
-        },
-        rounded: {
-            control: "select",
-            options: ["sm", "md", "lg", "xl"],
-        },
-        interactive: { control: "boolean" },
-        animate: { control: "boolean" },
-        showStatusDot: { control: "boolean" },
-        statusDotColor: {
-            control: "select",
-            options: ["success", "error", "warning", "info"],
-        },
+        label: textControl,
+        description: textControl,
+        iconPreset: selectControl(["barChart", "users", "package", "zap", "none"] as const),
+        suffixPreset: selectControl(["none", "chevron", "badge", "button"] as const),
+        variant: selectControl(["default", "muted", "secondary", "outline", "ghost", "destructive", "primary", "glow"] as const),
+        hover: selectControl(["none", "default", "muted", "primary"] as const),
+        layout: selectControl(["horizontal", "vertical"] as const),
+        size: selectControl(["sm", "md", "lg"] as const),
+        iconVariant: selectControl(["default", "primary", "secondary", "muted", "destructive", "outline", "ghost"] as const),
+        padding: selectControl(["none", "sm", "md", "lg"] as const),
+        rounded: selectControl(["sm", "md", "lg", "xl"] as const),
+        interactive: booleanControl,
+        animate: booleanControl,
+        selected: booleanControl,
+        showStatusDot: booleanControl,
+        statusDotColor: selectControl(["success", "error", "warning", "info"] as const),
+        className: textControl,
+        icon: { table: { disable: true } },
+        suffix: { table: { disable: true } },
+        children: { table: { disable: true } },
     },
-} satisfies Meta<typeof Item>
+} satisfies Meta<ItemPlaygroundArgs>
 
 export default meta
-type Story = StoryObj<typeof meta>
+type Story = StoryObj<ItemPlaygroundArgs>
 
 export const Default: Story = {
     args: {
@@ -306,6 +303,10 @@ export const Playground: Story = {
     parameters: {
         controls: {
             include: [
+                "label",
+                "description",
+                "iconPreset",
+                "suffixPreset",
                 "variant",
                 "hover",
                 "layout",
@@ -315,13 +316,16 @@ export const Playground: Story = {
                 "rounded",
                 "interactive",
                 "animate",
+                "selected",
                 "showStatusDot",
                 "statusDotColor",
+                "className",
             ],
         },
     },
     args: {
-        icon: <BarChart2 className="h-4 w-4" />,
+        iconPreset: "barChart",
+        suffixPreset: "chevron",
         label: "Metric label",
         description: "Supporting description",
         iconVariant: "primary",
@@ -333,7 +337,36 @@ export const Playground: Story = {
         hover: "none",
         interactive: false,
         animate: false,
+        selected: false,
         showStatusDot: false,
         statusDotColor: "success",
+        className: "w-80",
+    },
+    render: (args) => {
+        const { iconPreset, suffixPreset, ...itemArgs } = args
+
+        const icon =
+            iconPreset === "barChart" ? (
+                <BarChart2 className="h-4 w-4" />
+            ) : iconPreset === "users" ? (
+                <Users className="h-4 w-4" />
+            ) : iconPreset === "package" ? (
+                <Package className="h-4 w-4" />
+            ) : iconPreset === "zap" ? (
+                <Zap className="h-4 w-4" />
+            ) : undefined
+
+        const suffix =
+            suffixPreset === "chevron" ? (
+                <ChevronRight className="h-4 w-4 text-muted-foreground" />
+            ) : suffixPreset === "badge" ? (
+                <Badge variant="secondary" size="sm">New</Badge>
+            ) : suffixPreset === "button" ? (
+                <Button size="icon-sm" variant="ghost" aria-label="Action">
+                    <ChevronRight className="h-4 w-4" />
+                </Button>
+            ) : undefined
+
+        return <Item {...itemArgs} icon={icon} suffix={suffix} />
     },
 }

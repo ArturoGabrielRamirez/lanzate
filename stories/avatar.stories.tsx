@@ -1,31 +1,36 @@
 import { Avatar } from "@/features/global/components/avatar/avatar"
+import {
+    objectControl,
+    selectControl,
+    textControl,
+} from "@/stories/_shared/storybook-controls"
 
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 
-const meta: Meta<typeof Avatar> = {
-    title: "Core/components/Avatar",
+const meta = {
+    title: "Core/Components/Avatar",
     component: Avatar,
     parameters: {
         layout: "centered",
     },
+    tags: ["autodocs"],
     argTypes: {
-        size: {
-            control: "select",
-            options: ["sm", "md", "lg", "xl"],
-        },
-        shape: {
-            control: "select",
-            options: ["circle", "square"],
-        },
-        status: {
-            control: "select",
-            options: ["none", "success", "error", "custom"],
-        },
+        src: textControl,
+        alt: textControl,
+        fallback: textControl,
+        size: selectControl(["sm", "md", "lg", "xl"] as const),
+        shape: selectControl(["circle", "square"] as const),
+        status: selectControl(["none", "success", "error", "custom"] as const),
+        statusColor: { control: { type: "color" } },
+        tooltip: textControl,
+        badge: objectControl,
+        className: textControl,
+        children: { table: { disable: true } },
     },
-}
+} satisfies Meta<typeof Avatar>
 
 export default meta
-type Story = StoryObj<typeof Avatar>
+type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
     args: {
@@ -98,4 +103,40 @@ export const Fallback: Story = {
         alt: "JD",
         fallback: "JD",
     },
+}
+
+export const Playground: Story = {
+    parameters: {
+        controls: {
+            include: [
+                "src",
+                "alt",
+                "fallback",
+                "size",
+                "shape",
+                "status",
+                "statusColor",
+                "tooltip",
+                "badge",
+                "className",
+            ],
+        },
+    },
+    args: {
+        src: "https://github.com/shadcn.png",
+        alt: "User",
+        fallback: "JD",
+        size: "md",
+        shape: "circle",
+        status: "none",
+        statusColor: "#eab308",
+        tooltip: "User Profile",
+        badge: {
+            text: "1",
+            variant: "destructive",
+            size: "sm",
+            shape: "circle",
+        },
+    },
+    render: (args) => <Avatar {...args} />,
 }

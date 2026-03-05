@@ -1,6 +1,11 @@
 import { Mail } from "lucide-react"
 
 import { Badge } from "@/features/global/components/badge/badge"
+import {
+    booleanControl,
+    selectControl,
+    textControl,
+} from "@/stories/_shared/storybook-controls"
 
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 
@@ -12,21 +17,13 @@ const meta: Meta<typeof Badge> = {
     },
     tags: ["autodocs"],
     argTypes: {
-        variant: {
-            control: "select",
-            options: ["default", "secondary", "destructive", "outline"],
-        },
-        size: {
-            control: "select",
-            options: ["sm", "md", "lg"],
-        },
-        shape: {
-            control: "select",
-            options: ["rectangle", "circle"],
-        },
-        showDot: {
-            control: "boolean",
-        },
+        children: textControl,
+        variant: selectControl(["default", "secondary", "destructive", "outline"] as const),
+        size: selectControl(["sm", "md", "lg"] as const),
+        shape: selectControl(["rectangle", "circle"] as const),
+        tooltip: textControl,
+        showDot: booleanControl,
+        className: textControl,
     },
 }
 
@@ -110,4 +107,22 @@ export const WithTooltip: Story = {
         children: "Hover me",
         tooltip: "This is a badge tooltip!",
     },
+}
+
+export const Playground: Story = {
+    parameters: {
+        controls: {
+            include: ["children", "variant", "size", "shape", "showDot", "tooltip", "className"],
+        },
+    },
+    args: {
+        children: "Playground Badge",
+        variant: "default",
+        size: "md",
+        shape: "rectangle",
+        showDot: false,
+        tooltip: "Tooltip",
+        className: "",
+    },
+    render: (args) => <Badge {...args} />,
 }
