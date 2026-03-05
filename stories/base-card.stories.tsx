@@ -1,4 +1,3 @@
-import { useArgs } from "@storybook/preview-api"
 import {
     BarChart2,
     Building2,
@@ -1001,9 +1000,8 @@ export const Playground: Story = {
         defaultExpanded: false,
         className: "w-80",
     },
-    render: (args) => {
-        const [{ expanded }, updateArgs] = useArgs()
-
+    render: (args, { updateArgs }) => {
+        const expanded = args.expanded ?? false
         return (
             <BaseCard
                 {...args}

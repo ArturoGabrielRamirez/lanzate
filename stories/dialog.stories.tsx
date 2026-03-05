@@ -1,4 +1,3 @@
-import { useArgs } from "@storybook/preview-api"
 import { fn } from "@storybook/test"
 
 import { Button } from "@/features/global/components/button/button"
@@ -278,8 +277,8 @@ export const Playground: Story = {
         responsive: "default",
         open: false,
     },
-    render: (args) => {
-        const [{ open }, updateArgs] = useArgs()
+    render: (args, { updateArgs }) => {
+        const open = args.open ?? false
 
         return (
             <Dialog

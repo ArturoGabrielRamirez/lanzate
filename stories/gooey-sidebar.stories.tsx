@@ -1,4 +1,3 @@
-import { useArgs } from "@storybook/preview-api"
 import { expect, fn, userEvent, within } from "@storybook/test"
 import { FileText, Home, Mail, Settings, Star, Users } from "lucide-react"
 
@@ -241,8 +240,8 @@ export const Playground: Story = {
         filterId: "",
         className: "h-[400px] w-[600px]",
     },
-    render: (args) => {
-        const [{ activeTab }, updateArgs] = useArgs()
+    render: (args, { updateArgs }) => {
+        const activeTab = args.activeTab ?? args.defaultActiveTab ?? 0
         const { tabsPreset, ...sidebarArgs } = args
 
         const tabs = tabsPreset === "minimal" ? minimalTabs : sampleTabs

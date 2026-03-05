@@ -1,4 +1,3 @@
-import { useArgs } from '@storybook/preview-api';
 import { NextIntlClientProvider } from 'next-intl';
 import React from 'react';
 
@@ -150,9 +149,8 @@ export const Playground: Story = {
     isSelected: false,
     onToggleSelect : () => undefined,
   },
-  render: (args) => {
-    const [{ isSelected }, updateArgs] = useArgs();
-
+  render: (args, { updateArgs }) => {
+    const isSelected = args.isSelected ?? false;
     return (
       <div className="flex flex-col gap-2">
         <ProductCardRow
