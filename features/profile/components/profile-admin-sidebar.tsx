@@ -27,6 +27,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { Button } from '@/features/global/components/button/button'
 import { GooeySidebar } from '@/features/global/components/gooey-sidebar/gooey-sidebar'
 import { Text } from '@/features/global/components/typography/text/text'
+import { PROFILE_LEADING_SLASH_REGEX } from '@/features/profile/constants'
 
 interface NavBtn {
   icon: React.ReactNode
@@ -42,7 +43,7 @@ export function ProfileAdminSidebar() {
   const profileBase = pathname.split('/profile')[0] + '/profile'
   const dashboardHref = pathname.split('/profile')[0] + '/dashboard'
   const afterBase = pathname.split('/profile')[1] ?? ''
-  const segment = afterBase.replace(/^\//, '').split('/')[0] ?? ''
+  const segment = afterBase.replace(PROFILE_LEADING_SLASH_REGEX, '').split('/')[0] ?? ''
 
   const getNavButtons = (): NavBtn[] => {
     switch (segment) {

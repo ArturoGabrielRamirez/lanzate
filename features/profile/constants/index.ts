@@ -6,3 +6,4 @@
 
 export * from '@/features/profile/constants/messages';
 export * from '@/features/profile/constants/profile-page-header.constants';
+export * from '@/features/profile/constants/profile.constants';
