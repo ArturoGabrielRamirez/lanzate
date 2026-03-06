@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
@@ -7,6 +8,7 @@ import { handleGoogleLoginAction } from "@/features/auth/actions/handle-google-l
 import { AUTH_OAUTH_UI_MESSAGES } from "@/features/auth/constants";
 import { Button } from "@/features/global/components/button/button";
 import { GoogleLogo } from "@/features/global/components/icons";
+import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 
 /**
  * GoogleAuthButton Component
@@ -41,12 +43,13 @@ import { GoogleLogo } from "@/features/global/components/icons";
  */
 export function GoogleAuthButton({ locale }: { locale: string }) {
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations();
 
   const handleGoogleLogin = async () => {
     startTransition(async () => {
       try {
         // Show loading toast
-        const loadingToast = toast.loading(AUTH_OAUTH_UI_MESSAGES.GOOGLE_LOADING);
+        const loadingToast = toast.loading(t(AUTH_OAUTH_UI_MESSAGES.GOOGLE_LOADING));
 
         // Call the server action to get OAuth URL, passing locale
         const result = await handleGoogleLoginAction(locale);
@@ -56,19 +59,25 @@ export function GoogleAuthButton({ locale }: { locale: string }) {
 
         if (result.hasError) {
           // Show error toast
-          toast.error(result.message || AUTH_OAUTH_UI_MESSAGES.GOOGLE_ERROR);
+          toast.error(
+            translateMessageKey(
+              result.message,
+              t,
+              t(AUTH_OAUTH_UI_MESSAGES.GOOGLE_ERROR)
+            )
+          );
           return;
         }
 
         // Redirect to Google OAuth page
         if (result.payload?.url) {
-          toast.success(AUTH_OAUTH_UI_MESSAGES.GOOGLE_REDIRECTING);
+          toast.success(t(AUTH_OAUTH_UI_MESSAGES.GOOGLE_REDIRECTING));
           window.location.href = result.payload.url;
         } else {
-          toast.error(AUTH_OAUTH_UI_MESSAGES.NO_REDIRECT_URL);
+          toast.error(t(AUTH_OAUTH_UI_MESSAGES.NO_REDIRECT_URL));
         }
       } catch (error) {
-        toast.error(AUTH_OAUTH_UI_MESSAGES.UNEXPECTED_ERROR);
+        toast.error(t(AUTH_OAUTH_UI_MESSAGES.UNEXPECTED_ERROR));
         console.error("Google OAuth error:", error);
       }
     });
@@ -84,7 +93,9 @@ export function GoogleAuthButton({ locale }: { locale: string }) {
       variant="outline"
     >
       <GoogleLogo className="h-5 w-5 mr-2" />
-      {isPending ? AUTH_OAUTH_UI_MESSAGES.GOOGLE_CONNECTING : "Continuar con Google"}
+      {isPending
+        ? t(AUTH_OAUTH_UI_MESSAGES.GOOGLE_CONNECTING)
+        : t(AUTH_OAUTH_UI_MESSAGES.GOOGLE_BUTTON)}
     </Button>
   );
 }

@@ -3,6 +3,7 @@
 import { headers } from 'next/headers';
 
 import {
+  AUTH_ERROR_MESSAGES,
   AUTH_RESET_PASSWORD_UPDATE_ROUTE,
   AUTH_SUCCESS_MESSAGES,
 } from '@/features/auth/constants';
@@ -66,7 +67,8 @@ export async function handleResetPasswordRequestAction(
     });
 
     if (error) {
-      throw new Error(error.message);
+      console.error('[handleResetPasswordRequestAction] Supabase reset error:', error);
+      throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
     }
 
     // Always return success even if email doesn't exist

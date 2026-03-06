@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useTransition } from "react";
 import {
   FormProvider,
@@ -16,6 +17,7 @@ import { toast } from "sonner";
 import { LoadingSubmitButton } from "@/features/global/components/form/loading-submit-button";
 import type { ServerResponse } from "@/features/global/types/action-wrapper.types";
 import { FormProps } from "@/features/global/types/form";
+import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { cn } from "@/features/shadcn/utils/cn";
 
 /**
@@ -58,7 +60,7 @@ export function Form<T extends FieldValues>({
   contentButton,
   formAction,
   successRedirect,
-  successMessage = "Operación exitosa!",
+  successMessage = "Operacion exitosa!",
   loadingMessage = "Cargando...",
   className,
   onComplete,
@@ -74,6 +76,7 @@ export function Form<T extends FieldValues>({
 }: FormProps<T>) {
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
+  const t = useTranslations();
 
   // Configure React Hook Form
   const config: UseFormProps<T> = {
@@ -102,62 +105,51 @@ export function Form<T extends FieldValues>({
   const onSubmit: SubmitHandler<T> = async (data) => {
     if (!formAction) return;
 
-    // Call onSubmitStart if provided
     if (onSubmitStart) await onSubmitStart();
 
-    // Use transition for non-blocking updates
     startTransition(async () => {
-      // Create promise for toast.promise to track
-      const actionPromise = new Promise<ServerResponse<unknown>>(async (resolve, reject) => {
-        try {
-          // Execute the form action
-          const response = await formAction(data);
+      const actionPromise = new Promise<ServerResponse<unknown>>(
+        async (resolve, reject) => {
+          try {
+            const response = await formAction(data);
 
-          // Handle error response
-          if (response.hasError) {
-            reject(new Error(response.message || "Ocurrió un error"));
-          } else {
-            resolve(response);
+            if (response.hasError) {
+              const translatedMessage = translateMessageKey(
+                response.message,
+                t,
+                "An unexpected error occurred"
+              );
+              reject(new Error(translatedMessage));
+            } else {
+              resolve(response);
+            }
+          } catch (error) {
+            reject(error);
           }
-        } catch (error) {
-          reject(error);
         }
-      });
+      );
 
-      // Use toast.promise to show loading, success, and error states
       toast.promise(actionPromise, {
         loading: loadingMessage,
         success: (response: ServerResponse<unknown>) => {
-          // Reset form if configured
           if (resetOnSuccess) reset();
-
-          // Redirect if configured
           if (successRedirect) router.push(successRedirect);
-
-          // Call onSuccess callback
           if (onSuccess) onSuccess();
 
-          return response?.message || successMessage;
+          return translateMessageKey(response?.message, t, successMessage);
         },
         error: (error: Error) => {
-          // Call onError callback
           if (onError) onError();
-
           return error.message || "An unexpected error occurred";
         },
       });
 
-      // Wait for promise to complete before calling callbacks
       try {
         await actionPromise;
       } catch (error) {
-        // Error already handled by toast.promise
         console.error("Form submission error:", error);
       } finally {
-        // Always call onComplete callback
         if (onComplete) onComplete();
-
-        // Call onSubmitEnd if provided
         if (onSubmitEnd) await onSubmitEnd();
       }
     });
@@ -181,3 +173,4 @@ export function Form<T extends FieldValues>({
     </FormProvider>
   );
 }
+

@@ -48,11 +48,9 @@ import { InputField } from "@/features/global/components/form";
  * ```
  */
 export function PasswordResetForm() {
-  const t = useTranslations();
   const tForm = useTranslations("auth.resetPasswordUpdate.form");
 
-  // Create schema with translation function
-  const resetPasswordSchema = createResetPasswordSchema((key) => t(key));
+  const resetPasswordSchema = createResetPasswordSchema();
 
   return (
     <Form<ResetPasswordInput>

@@ -1,6 +1,9 @@
 'use server';
 
-import { AUTH_SUCCESS_MESSAGES } from '@/features/auth/constants';
+import {
+  AUTH_ERROR_MESSAGES,
+  AUTH_SUCCESS_MESSAGES,
+} from '@/features/auth/constants';
 import {
   resetPasswordSchema,
   type ResetPasswordInput,
@@ -54,7 +57,8 @@ export async function handleResetPasswordAction(input: ResetPasswordInput) {
     });
 
     if (error) {
-      throw new Error(error.message);
+      console.error('[handleResetPasswordAction] Supabase update error:', error);
+      throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
     }
 
     return formatSuccess(AUTH_SUCCESS_MESSAGES.PASSWORD_RESET, null);

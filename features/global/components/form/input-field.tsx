@@ -1,10 +1,12 @@
 "use client";
 
 import { EyeIcon, EyeOffIcon, InfoIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useFormContext, Controller, useForm } from "react-hook-form";
 
 import { InputFieldProps } from "@/features/global/types/form";
+import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import {
   Field,
   FieldDescription,
@@ -93,6 +95,7 @@ export function InputField({
   minHeight,
   rows,
 }: InputFieldProps) {
+  const t = useTranslations();
   const context = useFormContext();
   const control = context?.control || undefined;
   const backupControl = useForm().control;
@@ -184,7 +187,9 @@ export function InputField({
         };
 
         return (
-          <Field data-invalid={fieldState.invalid}>
+          <Field
+            data-invalid={fieldState.invalid}
+          >
             {!hideLabel && (
               <FieldLabel htmlFor={field.name}>
                 {label}
@@ -290,7 +295,22 @@ export function InputField({
               </InputGroup>
             )}
             {description && <FieldDescription>{description}</FieldDescription>}
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            {fieldState.invalid && (
+              <FieldError
+                errors={[
+                  fieldState.error
+                    ? {
+                        ...fieldState.error,
+                        message: translateMessageKey(
+                          fieldState.error.message,
+                          t,
+                          fieldState.error.message || "Validation error"
+                        ),
+                      }
+                    : undefined,
+                ]}
+              />
+            )}
           </Field>
         );
       }}

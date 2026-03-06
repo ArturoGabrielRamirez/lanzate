@@ -326,6 +326,15 @@
       "rateLimitExceeded": "Demasiados intentos. Por favor espera antes de intentar nuevamente.",
       "notAuthenticated": "Debes iniciar sesion para continuar",
       "noRedirectUrl": "URL de redireccion no encontrada"
+    },
+    "oauthUi": {
+      "googleLoading": "Iniciando sesion con Google...",
+      "googleConnecting": "Conectando con Google...",
+      "googleRedirecting": "Redirigiendo a Google...",
+      "googleError": "Error al iniciar sesion con Google",
+      "noRedirectUrl": "No se recibio la URL de autenticacion",
+      "unexpectedError": "Ocurrio un error inesperado",
+      "googleButton": "Continuar con Google"
     }
   },
   "validation": {

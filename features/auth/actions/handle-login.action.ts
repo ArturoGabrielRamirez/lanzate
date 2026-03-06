@@ -55,7 +55,8 @@ export async function handleLoginAction(input: LoginInput) {
       });
 
     if (authError) {
-      throw new Error(authError.message);
+      console.error('[handleLoginAction] Supabase auth error:', authError);
+      throw new Error(AUTH_ERROR_MESSAGES.INVALID_CREDENTIALS);
     }
 
     if (!authData.user) {

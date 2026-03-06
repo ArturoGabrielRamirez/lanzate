@@ -57,7 +57,8 @@ export async function handleSignupAction(input: SignupInput) {
     });
 
     if (authError) {
-      throw new Error(authError.message);
+      console.error('[handleSignupAction] Supabase auth error:', authError);
+      throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
     }
 
     if (!authData.user) {

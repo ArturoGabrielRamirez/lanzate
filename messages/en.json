@@ -326,6 +326,15 @@
       "rateLimitExceeded": "Too many attempts. Please wait before trying again.",
       "notAuthenticated": "You must be logged in to continue",
       "noRedirectUrl": "Redirect URL not found"
+    },
+    "oauthUi": {
+      "googleLoading": "Starting Google sign in...",
+      "googleConnecting": "Connecting with Google...",
+      "googleRedirecting": "Redirecting to Google...",
+      "googleError": "Error while signing in with Google",
+      "noRedirectUrl": "Authentication URL was not received",
+      "unexpectedError": "An unexpected error occurred",
+      "googleButton": "Continue with Google"
     }
   },
   "validation": {

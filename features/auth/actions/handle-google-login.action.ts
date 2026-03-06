@@ -50,7 +50,8 @@ export async function handleGoogleLoginAction(locale: string = 'es') {
     });
 
     if (error) {
-      throw new Error(error.message);
+      console.error('[handleGoogleLoginAction] Supabase OAuth error:', error);
+      throw new Error(AUTH_ERROR_MESSAGES.OAUTH_ERROR);
     }
 
     if (!data.url) {

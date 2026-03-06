@@ -46,13 +46,11 @@ import { InputField } from "@/features/global/components/form";
  * ```
  */
 export function ProfileEditForm() {
-  const t = useTranslations();
   const tForm = useTranslations("auth.profile.form");
   const [currentEmail, setCurrentEmail] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
 
-  // Create schema with translation function
-  const updateProfileSchema = createUpdateProfileSchema((key) => t(key));
+  const updateProfileSchema = createUpdateProfileSchema();
 
   // Fetch current user data on component mount
   useEffect(() => {

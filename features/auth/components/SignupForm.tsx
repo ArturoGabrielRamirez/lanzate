@@ -42,11 +42,9 @@ import { InputField } from "@/features/global/components/form";
  * ```
  */
 export function SignupForm() {
-  const t = useTranslations();
   const tForm = useTranslations("auth.signup.form");
 
-  // Create schema with translation function
-  const signupSchema = createSignupSchema((key) => t(key));
+  const signupSchema = createSignupSchema();
 
   return (
     <Form<SignupInput>

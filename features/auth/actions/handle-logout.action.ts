@@ -2,7 +2,10 @@
 
 import { revalidatePath } from 'next/cache';
 
-import { AUTH_SUCCESS_MESSAGES } from '@/features/auth/constants';
+import {
+  AUTH_ERROR_MESSAGES,
+  AUTH_SUCCESS_MESSAGES,
+} from '@/features/auth/constants';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { createClient } from '@/lib/supabase/server';
@@ -38,7 +41,8 @@ export async function handleLogoutAction() {
     const { error } = await supabase.auth.signOut();
 
     if (error) {
-      throw new Error(error.message);
+      console.error('[handleLogoutAction] Supabase signOut error:', error);
+      throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
     }
 
     revalidatePath('/');
