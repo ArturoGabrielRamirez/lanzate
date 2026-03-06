@@ -84,7 +84,7 @@ export function ProfileEditForm() {
 
   return (
     <Form<UpdateProfileInput>
-      resolver={yupResolver(updateProfileSchema)}
+      resolver={yupResolver<UpdateProfileInput, unknown, UpdateProfileInput>(updateProfileSchema)}
       formAction={updateProfileAction}
       successMessage={tForm("messages.success")}
       loadingMessage={tForm("messages.loading")}
