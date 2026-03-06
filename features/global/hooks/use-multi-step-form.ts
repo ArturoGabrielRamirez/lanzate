@@ -97,8 +97,14 @@ export function useMultiStepForm<TValues extends Record<string, unknown>>(
   const createStepSetter = useCallback(
     <K extends keyof TValues>(key: K) =>
       (data: Partial<TValues[K]>) => {
+        const currentValue = context.values[key];
+        const newValue =
+          typeof currentValue === "object" && currentValue !== null
+            ? { ...(currentValue as object), ...(data as object) }
+            : data;
+
         context.setValues({
-          [key]: { ...context.values[key], ...data },
+          [key]: newValue,
         } as Partial<TValues>);
       },
     [context]
