@@ -1,3 +1,4 @@
+import { REVIEW_STATUS_PENDING } from '@/features/products/constants';
 import type { CreateReviewDataInput } from '@/features/products/types';
 import { prisma } from '@/lib/prisma';
 
@@ -16,7 +17,7 @@ export async function createReviewData(data: CreateReviewDataInput) {
       rating: data.rating,
       title: data.title,
       body: data.body,
-      status: 'PENDING', // Reviews start as pending
+      status: REVIEW_STATUS_PENDING, // Reviews start as pending
     },
     include: {
       product: true,

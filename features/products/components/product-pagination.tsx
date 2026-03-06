@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { Button } from '@/features/global/components/button/button';
+import { PRODUCT_PAGE_SIZE_OPTIONS } from '@/features/products/constants';
 import type { ProductPaginationProps } from '@/features/products/types/components';
 import {
     Select,
@@ -41,11 +42,9 @@ export function ProductPagination({
                                 <SelectValue placeholder={pageSize.toString()} />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="5">5</SelectItem>
-                                <SelectItem value="10">10</SelectItem>
-                                <SelectItem value="20">20</SelectItem>
-                                <SelectItem value="50">50</SelectItem>
-                                <SelectItem value="100">100</SelectItem>
+                                {PRODUCT_PAGE_SIZE_OPTIONS.map((size) => (
+                                    <SelectItem key={size} value={size.toString()}>{size}</SelectItem>
+                                ))}
                             </SelectContent>
                         </Select>
                     </div>

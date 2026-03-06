@@ -20,6 +20,7 @@
 
 import * as yup from 'yup';
 
+import { PRODUCT_DEFAULT_STATUS } from '@/features/products/constants';
 import {
   nameField,
   descriptionField,
@@ -48,7 +49,7 @@ export const productBasicInfoSchema = yup.object({
   description: descriptionField.optional(),
   slug: slugField.required('El slug es obligatorio'),
   brand: brandField.optional(),
-  status: productStatusField.default('DRAFT'),
+  status: productStatusField.default(PRODUCT_DEFAULT_STATUS),
   isDigital: yup.boolean().default(false),
   isFeatured: yup.boolean().default(false),
   isNew: yup.boolean().default(false),

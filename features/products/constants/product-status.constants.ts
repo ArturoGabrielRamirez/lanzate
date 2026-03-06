@@ -1,0 +1,11 @@
+/** All valid product status values. */
+export const PRODUCT_STATUSES = ['ACTIVE', 'DRAFT', 'ARCHIVED'] as const;
+
+/** Default status when creating a new product. */
+export const PRODUCT_DEFAULT_STATUS = 'DRAFT';
+
+/** Status required for a product to be publicly visible in the storefront. */
+export const PRODUCT_STATUS_ACTIVE = 'ACTIVE';
+
+/** Initial status for a newly submitted review (awaiting moderation). */
+export const REVIEW_STATUS_PENDING = 'PENDING';

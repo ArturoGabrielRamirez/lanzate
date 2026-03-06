@@ -4,6 +4,7 @@
  * Constants for the multi-step product creation form.
  */
 
+import { PRODUCT_DEFAULT_STATUS } from '@/features/products/constants/product-status.constants';
 import type { CreateProductFormState } from '@/features/products/types';
 
 /**
@@ -27,7 +28,7 @@ export const CREATE_PRODUCT_INITIAL_VALUES: CreateProductFormState = {
     description: "",
     slug: "",
     brand: "",
-    status: "DRAFT",
+    status: PRODUCT_DEFAULT_STATUS,
     seoTitle: "",
     seoDescription: "",
     urlSlug: "",

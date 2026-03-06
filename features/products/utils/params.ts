@@ -1,3 +1,9 @@
+import {
+  PRODUCT_DEFAULT_PAGE,
+  PRODUCT_DEFAULT_PAGE_SIZE,
+  PRODUCT_DEFAULT_SORT,
+  PRODUCT_STATUSES,
+} from '@/features/products/constants';
 import { ProductStatus } from "@/features/products/types";
 
 export interface ParsedProductParams {
@@ -16,11 +22,11 @@ export function parseProductQueryParams(searchParams: Record<string, string | st
     const search = typeof searchParams.search === 'string' ? searchParams.search : '';
 
     const statusParam = typeof searchParams.status === 'string' ? searchParams.status : '';
-    const status = statusParam && ['ACTIVE', 'DRAFT', 'ARCHIVED'].includes(statusParam)
+    const status = statusParam && (PRODUCT_STATUSES as readonly string[]).includes(statusParam)
         ? (statusParam as ProductStatus)
         : undefined;
 
-    const sortParam = typeof searchParams.sort === 'string' ? searchParams.sort : 'createdAt-desc';
+    const sortParam = typeof searchParams.sort === 'string' ? searchParams.sort : PRODUCT_DEFAULT_SORT;
     const [sortByPart, sortOrderPart] = sortParam.split('-');
 
     const sortBy = ['name', 'createdAt', 'updatedAt', 'price', 'stock'].includes(sortByPart)
@@ -29,16 +35,16 @@ export function parseProductQueryParams(searchParams: Record<string, string | st
 
     const sortOrder = sortOrderPart === 'asc' ? 'asc' : 'desc';
 
-    const page = typeof searchParams.page === 'string' ? parseInt(searchParams.page, 10) : 1;
-    const pageSizeParam = typeof searchParams.pageSize === 'string' ? parseInt(searchParams.pageSize, 10) : 10;
-    const pageSize = !isNaN(pageSizeParam) && pageSizeParam > 0 ? pageSizeParam : 10;
+    const page = typeof searchParams.page === 'string' ? parseInt(searchParams.page, 10) : PRODUCT_DEFAULT_PAGE;
+    const pageSizeParam = typeof searchParams.pageSize === 'string' ? parseInt(searchParams.pageSize, 10) : PRODUCT_DEFAULT_PAGE_SIZE;
+    const pageSize = !isNaN(pageSizeParam) && pageSizeParam > 0 ? pageSizeParam : PRODUCT_DEFAULT_PAGE_SIZE;
 
     return {
         search,
         status,
         sortBy,
         sortOrder,
-        page: !isNaN(page) && page > 0 ? page : 1,
-        pageSize: !isNaN(pageSize) && pageSize > 0 ? pageSize : 10,
+        page: !isNaN(page) && page > 0 ? page : PRODUCT_DEFAULT_PAGE,
+        pageSize: !isNaN(pageSize) && pageSize > 0 ? pageSize : PRODUCT_DEFAULT_PAGE_SIZE,
     };
 }

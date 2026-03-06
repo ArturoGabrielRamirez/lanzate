@@ -3,7 +3,7 @@
 import type { ServerResponse } from '@/features/global/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
+import { PRODUCT_DEFAULT_PAGE_SIZE, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { getProductReviewsData } from '@/features/products/data/get-product-reviews.data';
 import type { PaginatedReviews } from '@/features/products/types/product.types';
 
@@ -35,7 +35,7 @@ import type { PaginatedReviews } from '@/features/products/types/product.types';
 export async function getProductReviewsAction(
   productId: string,
   page: number = 1,
-  limit: number = 10
+  limit: number = PRODUCT_DEFAULT_PAGE_SIZE
 ): Promise<ServerResponse<PaginatedReviews>> {
   return actionWrapper<PaginatedReviews>(async () => {
     const result = await getProductReviewsData(productId, page, limit);

@@ -14,7 +14,7 @@ import { CreateProductForm } from "@/features/products/components/create-form";
 import { ProductCardRow } from "@/features/products/components/product-card-row";
 import { ProductFilters } from "@/features/products/components/product-filters";
 import { ProductPagination } from "@/features/products/components/product-pagination";
-import { PRODUCT_UI_MESSAGES } from "@/features/products/constants";
+import { PRODUCT_DEFAULT_PAGE_SIZE, PRODUCT_DEFAULT_SORT, PRODUCT_UI_MESSAGES } from "@/features/products/constants";
 import type {
   BulkProductOperation,
   ProductListContainerProps,
@@ -88,9 +88,9 @@ export function ProductListContainer({
     {
       search: parseAsString.withDefault(""),
       status: parseAsString.withDefault(""),
-      sort: parseAsString.withDefault("createdAt-desc"),
+      sort: parseAsString.withDefault(PRODUCT_DEFAULT_SORT),
       page: parseAsInteger.withDefault(1),
-      pageSize: parseAsInteger.withDefault(10),
+      pageSize: parseAsInteger.withDefault(PRODUCT_DEFAULT_PAGE_SIZE),
     },
     { shallow: false },
   );
@@ -119,7 +119,7 @@ export function ProductListContainer({
       setSearchParams({
         search: "",
         status: "",
-        sort: "createdAt-desc",
+        sort: PRODUCT_DEFAULT_SORT,
         page: 1,
       });
     });

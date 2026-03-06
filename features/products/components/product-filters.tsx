@@ -7,7 +7,8 @@ import { useState, useEffect, useTransition, useOptimistic } from "react";
 import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
 import { InputField } from "@/features/global/components/form";
-import { PRODUCT_STATUS_MESSAGES } from "@/features/products/constants";
+import { DEBOUNCE_SEARCH } from "@/features/global/constants";
+import { PRODUCT_SORT_OPTIONS, PRODUCT_STATUS_MESSAGES } from "@/features/products/constants";
 import type {
   ProductFiltersProps,
   ProductSortSelectProps,
@@ -37,33 +38,7 @@ function ProductSortSelect({
   onChange,
   className = "",
 }: ProductSortSelectProps) {
-  const sortOptions = [
-    {
-      value: "createdAt-desc",
-      label: "Más recientes",
-      description: "Productos agregados recientemente primero",
-    },
-    {
-      value: "price-asc",
-      label: "Menor precio",
-      description: "Productos con el precio más bajo primero",
-    },
-    {
-      value: "price-desc",
-      label: "Mayor precio",
-      description: "Productos con el precio más alto primero",
-    },
-    {
-      value: "name-asc",
-      label: "Nombre A-Z",
-      description: "Productos ordenados alfabéticamente",
-    },
-    {
-      value: "name-desc",
-      label: "Nombre Z-A",
-      description: "Productos ordenados alfabéticamente en reversa",
-    },
-  ];
+  const sortOptions = PRODUCT_SORT_OPTIONS;
 
   const currentOption = sortOptions.find((option) => option.value === value);
 
@@ -190,7 +165,7 @@ export function ProductFilters({
           onSearchChange(localSearch);
         });
       }
-    }, 400);
+    }, DEBOUNCE_SEARCH);
 
     return () => clearTimeout(timer);
   }, [localSearch, search, onSearchChange]);

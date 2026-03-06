@@ -17,6 +17,7 @@
  * }
  */
 
+import { PRODUCT_STATUS_ACTIVE } from '@/features/products/constants';
 import type { ProductWithAllRelations } from '@/features/products/types/product.types';
 import { prisma } from '@/lib/prisma';
 
@@ -28,7 +29,7 @@ export async function getProductBySlugData(
     where: {
       storeId,
       slug,
-      status: 'ACTIVE', // Only return active products for public access
+      status: PRODUCT_STATUS_ACTIVE, // Only return active products for public access
     },
     include: {
       variants: {

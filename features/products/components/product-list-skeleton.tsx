@@ -4,6 +4,7 @@ import { useQueryStates, parseAsInteger, parseAsString } from 'nuqs';
 
 import { ProductFilters } from '@/features/products/components/product-filters';
 import { ProductPagination } from '@/features/products/components/product-pagination';
+import { PRODUCT_DEFAULT_PAGE_SIZE, PRODUCT_DEFAULT_SORT } from '@/features/products/constants';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 
 const SKELETON_ROWS = 5;
@@ -20,9 +21,9 @@ export function ProductListSkeleton() {
     const [searchParams] = useQueryStates({
         search: parseAsString.withDefault(''),
         status: parseAsString.withDefault(''),
-        sort: parseAsString.withDefault('createdAt-desc'),
+        sort: parseAsString.withDefault(PRODUCT_DEFAULT_SORT),
         page: parseAsInteger.withDefault(1),
-        pageSize: parseAsInteger.withDefault(10),
+        pageSize: parseAsInteger.withDefault(PRODUCT_DEFAULT_PAGE_SIZE),
     });
 
     const noop = () => { };

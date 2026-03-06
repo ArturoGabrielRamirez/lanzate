@@ -20,6 +20,7 @@
  * });
  */
 
+import { PRODUCT_DEFAULT_PAGE_SIZE } from '@/features/products/constants';
 import type { GetProductsFilters, PaginatedProducts } from '@/features/products/types/product.types';
 import { prisma } from '@/lib/prisma';
 
@@ -29,7 +30,7 @@ export async function getProductsData(
   filters: GetProductsFilters
 ): Promise<PaginatedProducts> {
   const page = filters.page ?? 1;
-  const pageSize = filters.pageSize ?? 10;
+  const pageSize = filters.pageSize ?? PRODUCT_DEFAULT_PAGE_SIZE;
   const skip = (page - 1) * pageSize;
   const sortBy = filters.sortBy ?? 'createdAt';
   const sortOrder = filters.sortOrder ?? 'desc';

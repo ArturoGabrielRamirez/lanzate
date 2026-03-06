@@ -1,3 +1,4 @@
+import { PRODUCT_DEFAULT_PAGE_SIZE } from '@/features/products/constants';
 import type { PaginatedReviews } from '@/features/products/types/product.types';
 import { prisma } from '@/lib/prisma';
 
@@ -11,7 +12,7 @@ import { prisma } from '@/lib/prisma';
 export async function getProductReviewsData(
   productId: string,
   page: number = 1,
-  limit: number = 10
+  limit: number = PRODUCT_DEFAULT_PAGE_SIZE
 ): Promise<PaginatedReviews> {
   const skip = (page - 1) * limit;
 
