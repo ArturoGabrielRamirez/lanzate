@@ -5,6 +5,7 @@
  * Displays placeholder cards while data is being fetched.
  */
 
+import { DASHBOARD_SKELETON_CARD_COUNT } from '@/features/dashboard/constants/dashboard.constants';
 import type { StoreStatsSkeletonProps } from '@/features/dashboard/types';
 import {
   Card,
@@ -15,7 +16,7 @@ import {
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 
 
-export function StoreStatsSkeleton({ cardCount = 3 }: StoreStatsSkeletonProps) {
+export function StoreStatsSkeleton({ cardCount = DASHBOARD_SKELETON_CARD_COUNT }: StoreStatsSkeletonProps) {
   return (
     <div>
       {/* Header skeleton */}

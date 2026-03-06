@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 
+import { DASHBOARD_HEADER_ANIMATION_DELAY } from '@/features/dashboard/constants/dashboard.constants';
 import type { DashboardHeaderProps } from '@/features/dashboard/types/store-stats';
 import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
@@ -39,7 +40,7 @@ export function DashboardHeader({ userName, userEmail }: DashboardHeaderProps) {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
+          transition={{ delay: DASHBOARD_HEADER_ANIMATION_DELAY }}
         >
           <Text size="xs">
             Welcome back to Lanzate

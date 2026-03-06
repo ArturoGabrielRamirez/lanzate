@@ -17,6 +17,7 @@
 
 import Link from 'next/link';
 
+import { DASHBOARD_SECTION_MORE_TEXT } from '@/features/dashboard/constants/dashboard.constants';
 import type { SectionHeaderProps } from '@/features/dashboard/types/store-stats';
 import { Button } from "@/features/global/components/button/button";
 import { Title } from "@/features/global/components/typography/title/title";
@@ -25,7 +26,7 @@ export function SectionHeader({
   title,
   count,
   href,
-  linkText = 'Ver más →',
+  linkText = DASHBOARD_SECTION_MORE_TEXT,
   className,
 }: SectionHeaderProps) {
   return (
