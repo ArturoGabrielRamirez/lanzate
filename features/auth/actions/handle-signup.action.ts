@@ -2,7 +2,11 @@
 
 import { revalidatePath } from 'next/cache';
 
-import { AUTH_ERROR_MESSAGES, AUTH_SUCCESS_MESSAGES } from '@/features/auth/constants';
+import {
+  AUTH_DASHBOARD_ROUTE,
+  AUTH_ERROR_MESSAGES,
+  AUTH_SUCCESS_MESSAGES,
+} from '@/features/auth/constants';
 import { signupSchema, type SignupInput } from '@/features/auth/schemas/auth.schema';
 import { createUserService } from '@/features/auth/services';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
@@ -65,7 +69,7 @@ export async function handleSignupAction(input: SignupInput) {
       supabaseId: authData.user.id,
     });
 
-    revalidatePath('/dashboard');
+    revalidatePath(AUTH_DASHBOARD_ROUTE);
 
     return formatSuccess(AUTH_SUCCESS_MESSAGES.SIGNUP, {
       user: dbUser,

@@ -66,3 +66,18 @@ export const AUTH_VALIDATION_MESSAGES = {
   CONFIRM_PASSWORD_REQUIRED: 'auth.validation.password.confirmRequired',
   PASSWORDS_MUST_MATCH: 'auth.validation.password.mustMatch',
 } as const;
+
+/**
+ * OAuth UI Messages
+ *
+ * Literal strings for OAuth toast notifications shown directly to the user.
+ * These are NOT i18n keys — they are displayed as-is.
+ */
+export const AUTH_OAUTH_UI_MESSAGES = {
+  GOOGLE_LOADING: 'Iniciando sesión con Google...',
+  GOOGLE_CONNECTING: 'Conectando con Google...',
+  GOOGLE_REDIRECTING: 'Redirigiendo a Google...',
+  GOOGLE_ERROR: 'Error al iniciar sesión con Google',
+  NO_REDIRECT_URL: 'No se recibió la URL de autenticación',
+  UNEXPECTED_ERROR: 'Ocurrió un error inesperado',
+} as const;

@@ -11,6 +11,12 @@
 
 import * as yup from 'yup';
 
+import {
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_NUMBER_REGEX,
+  PASSWORD_UPPERCASE_REGEX,
+} from '@/features/auth/constants/validation.constants';
+
 /**
  * Email field validator
  *
@@ -39,6 +45,6 @@ export const emailField = yup
  */
 export const passwordField = yup
   .string()
-  .min(8, 'La contraseña debe tener al menos 8 caracteres')
-  .matches(/[A-Z]/, 'Debe contener al menos una letra mayúscula')
-  .matches(/[0-9]/, 'Debe contener al menos un número');
+  .min(PASSWORD_MIN_LENGTH, 'La contraseña debe tener al menos 8 caracteres')
+  .matches(PASSWORD_UPPERCASE_REGEX, 'Debe contener al menos una letra mayúscula')
+  .matches(PASSWORD_NUMBER_REGEX, 'Debe contener al menos un número');

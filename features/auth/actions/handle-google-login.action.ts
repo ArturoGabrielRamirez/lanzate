@@ -1,6 +1,11 @@
 'use server';
 
-import { AUTH_ERROR_MESSAGES, AUTH_SUCCESS_MESSAGES } from '@/features/auth/constants';
+import {
+  AUTH_ERROR_MESSAGES,
+  AUTH_SUCCESS_MESSAGES,
+  DEV_BASE_URL,
+  GOOGLE_OAUTH_PROVIDER,
+} from '@/features/auth/constants';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { createClient } from '@/lib/supabase/server';
@@ -34,11 +39,11 @@ export async function handleGoogleLoginAction(locale: string = 'es') {
   return actionWrapper(async () => {
     const supabase = await createClient();
 
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || DEV_BASE_URL;
     const redirectUrl = `${baseUrl}/auth/callback?locale=${locale}`;
 
     const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
+      provider: GOOGLE_OAUTH_PROVIDER,
       options: {
         redirectTo: redirectUrl,
       },

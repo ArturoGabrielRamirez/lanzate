@@ -24,6 +24,12 @@
 
 import * as yup from 'yup';
 
+import {
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_NUMBER_REGEX,
+  PASSWORD_UPPERCASE_REGEX,
+} from '@/features/auth/constants/validation.constants';
+
 /**
  * Translation function type
  * Accepts a translation key and returns the translated string
@@ -66,9 +72,9 @@ export const createEmailField = (t: TranslationFunction) =>
 export const createPasswordField = (t: TranslationFunction) =>
   yup
     .string()
-    .min(8, t('auth.validation.password.minLength'))
-    .matches(/[A-Z]/, t('auth.validation.password.uppercase'))
-    .matches(/[0-9]/, t('auth.validation.password.number'));
+    .min(PASSWORD_MIN_LENGTH, t('auth.validation.password.minLength'))
+    .matches(PASSWORD_UPPERCASE_REGEX, t('auth.validation.password.uppercase'))
+    .matches(PASSWORD_NUMBER_REGEX, t('auth.validation.password.number'));
 
 /**
  * Signup Schema Factory

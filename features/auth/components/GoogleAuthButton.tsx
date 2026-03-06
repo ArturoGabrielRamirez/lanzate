@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 
 import { handleGoogleLoginAction } from "@/features/auth/actions/handle-google-login.action";
+import { AUTH_OAUTH_UI_MESSAGES } from "@/features/auth/constants";
 import { Button } from "@/features/global/components/button/button";
 import { GoogleLogo } from "@/features/global/components/icons";
 
@@ -45,7 +46,7 @@ export function GoogleAuthButton({ locale }: { locale: string }) {
     startTransition(async () => {
       try {
         // Show loading toast
-        const loadingToast = toast.loading("Iniciando sesión con Google...");
+        const loadingToast = toast.loading(AUTH_OAUTH_UI_MESSAGES.GOOGLE_LOADING);
 
         // Call the server action to get OAuth URL, passing locale
         const result = await handleGoogleLoginAction(locale);
@@ -55,19 +56,19 @@ export function GoogleAuthButton({ locale }: { locale: string }) {
 
         if (result.hasError) {
           // Show error toast
-          toast.error(result.message || "Error al iniciar sesión con Google");
+          toast.error(result.message || AUTH_OAUTH_UI_MESSAGES.GOOGLE_ERROR);
           return;
         }
 
         // Redirect to Google OAuth page
         if (result.payload?.url) {
-          toast.success("Redirigiendo a Google...");
+          toast.success(AUTH_OAUTH_UI_MESSAGES.GOOGLE_REDIRECTING);
           window.location.href = result.payload.url;
         } else {
-          toast.error("No se recibió la URL de autenticación");
+          toast.error(AUTH_OAUTH_UI_MESSAGES.NO_REDIRECT_URL);
         }
       } catch (error) {
-        toast.error("Ocurrió un error inesperado");
+        toast.error(AUTH_OAUTH_UI_MESSAGES.UNEXPECTED_ERROR);
         console.error("Google OAuth error:", error);
       }
     });
@@ -83,7 +84,7 @@ export function GoogleAuthButton({ locale }: { locale: string }) {
       variant="outline"
     >
       <GoogleLogo className="h-5 w-5 mr-2" />
-      {isPending ? "Conectando con Google..." : "Continuar con Google"}
+      {isPending ? AUTH_OAUTH_UI_MESSAGES.GOOGLE_CONNECTING : "Continuar con Google"}
     </Button>
   );
 }

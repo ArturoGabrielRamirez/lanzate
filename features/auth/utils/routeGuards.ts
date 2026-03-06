@@ -6,10 +6,11 @@
  */
 
 import {
-  PROTECTED_ROUTES,
   AUTH_ROUTES,
+  PROTECTED_ROUTES,
   PUBLIC_ROUTES,
 } from '@/features/auth/constants/routes';
+import { LOCALE_PATH_REGEX } from '@/features/auth/constants/validation.constants';
 
 /**
  * Check if a route is protected (requires authentication)
@@ -74,7 +75,7 @@ export function isPublicRoute(pathname: string): boolean {
  */
 export function getPathnameWithoutLocale(pathname: string): string {
   // Match locale pattern: /en, /es, etc.
-  const localeMatch = pathname.match(/^\/([a-z]{2})(\/.*)?$/);
+  const localeMatch = pathname.match(LOCALE_PATH_REGEX);
 
   if (localeMatch) {
     // Return path without locale, or '/' if no path after locale

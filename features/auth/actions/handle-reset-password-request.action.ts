@@ -2,7 +2,10 @@
 
 import { headers } from 'next/headers';
 
-import { AUTH_SUCCESS_MESSAGES } from '@/features/auth/constants';
+import {
+  AUTH_RESET_PASSWORD_UPDATE_ROUTE,
+  AUTH_SUCCESS_MESSAGES,
+} from '@/features/auth/constants';
 import {
   resetPasswordRequestSchema,
   type ResetPasswordRequestInput,
@@ -59,7 +62,7 @@ export async function handleResetPasswordRequestAction(
     const supabase = await createClient();
 
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${baseUrl}/reset-password/update`,
+      redirectTo: `${baseUrl}${AUTH_RESET_PASSWORD_UPDATE_ROUTE}`,
     });
 
     if (error) {

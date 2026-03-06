@@ -2,7 +2,11 @@
 
 import { revalidatePath } from 'next/cache';
 
-import { AUTH_ERROR_MESSAGES, AUTH_SUCCESS_MESSAGES } from '@/features/auth/constants';
+import {
+  AUTH_ERROR_MESSAGES,
+  AUTH_PROFILE_ROUTE,
+  AUTH_SUCCESS_MESSAGES,
+} from '@/features/auth/constants';
 import {
   updateProfileSchema,
   type UpdateProfileInput,
@@ -76,7 +80,7 @@ export async function updateProfileAction(input: UpdateProfileInput) {
       updateParams
     );
 
-    revalidatePath('/profile');
+    revalidatePath(AUTH_PROFILE_ROUTE);
 
     return formatSuccess(AUTH_SUCCESS_MESSAGES.PROFILE_UPDATE, {
       user: updatedUser,

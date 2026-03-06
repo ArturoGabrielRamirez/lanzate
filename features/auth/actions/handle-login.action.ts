@@ -2,7 +2,11 @@
 
 import { revalidatePath } from 'next/cache';
 
-import { AUTH_ERROR_MESSAGES, AUTH_SUCCESS_MESSAGES } from '@/features/auth/constants';
+import {
+  AUTH_DASHBOARD_ROUTE,
+  AUTH_ERROR_MESSAGES,
+  AUTH_SUCCESS_MESSAGES,
+} from '@/features/auth/constants';
 import { loginSchema, type LoginInput } from '@/features/auth/schemas/auth.schema';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
@@ -58,7 +62,7 @@ export async function handleLoginAction(input: LoginInput) {
       throw new Error(AUTH_ERROR_MESSAGES.INVALID_CREDENTIALS);
     }
 
-    revalidatePath('/dashboard');
+    revalidatePath(AUTH_DASHBOARD_ROUTE);
 
     return formatSuccess(AUTH_SUCCESS_MESSAGES.LOGIN, {
       user: authData.user,
