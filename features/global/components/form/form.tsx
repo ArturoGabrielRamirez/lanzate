@@ -108,7 +108,7 @@ export function Form<T extends FieldValues>({
     // Use transition for non-blocking updates
     startTransition(async () => {
       // Create promise for toast.promise to track
-      const actionPromise = new Promise(async (resolve, reject) => {
+      const actionPromise = new Promise<ServerResponse<unknown>>(async (resolve, reject) => {
         try {
           // Execute the form action
           const response = await formAction(data);
