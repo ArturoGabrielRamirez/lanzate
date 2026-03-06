@@ -19,6 +19,7 @@ import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { useTransition } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
+import { PRODUCT_DEFAULT_SORT, PRODUCT_SORT_OPTIONS } from '@/features/products/constants';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -27,23 +28,14 @@ import {
 } from '@/features/shadcn/components/ui/dropdown-menu';
 import { Input } from '@/features/shadcn/components/ui/input';
 import { StorefrontProductGrid } from '@/features/storefront/components/storefront-product-grid';
+import { STOREFRONT_SEARCH_DEBOUNCE_MS } from '@/features/storefront/constants';
 import type { StorefrontProductListContainerProps } from '@/features/storefront/types/storefront.types';
-
-// ─── Sort options ─────────────────────────────────────────────────────────────
-
-const SORT_OPTIONS = [
-    { value: 'createdAt-desc', label: 'Más recientes' },
-    { value: 'price-asc', label: 'Menor precio' },
-    { value: 'price-desc', label: 'Mayor precio' },
-    { value: 'name-asc', label: 'Nombre A-Z' },
-    { value: 'name-desc', label: 'Nombre Z-A' },
-] as const;
 
 // ─── nuqs parsers ────────────────────────────────────────────────────────────
 
 const listParsers = {
     search: parseAsString.withDefault(''),
-    sort: parseAsString.withDefault('createdAt-desc'),
+    sort: parseAsString.withDefault(PRODUCT_DEFAULT_SORT),
     page: parseAsInteger.withDefault(1),
 };
 
@@ -66,9 +58,9 @@ export function StorefrontProductListContainer({
     });
 
     const currentSortLabel =
-        SORT_OPTIONS.find((o) => o.value === sort)?.label ?? 'Ordenar por';
+        PRODUCT_SORT_OPTIONS.find((o) => o.value === sort)?.label ?? 'Ordenar por';
 
-    const hasActiveFilters = search !== '' || sort !== 'createdAt-desc';
+    const hasActiveFilters = search !== '' || sort !== PRODUCT_DEFAULT_SORT;
 
     function handleSearchChange(value: string) {
         setQuery({ search: value || null, page: 1 });
@@ -101,7 +93,7 @@ export function StorefrontProductListContainer({
                             const val = e.target.value;
                             // Debounce via a small timeout to avoid hammering the router
                             clearTimeout((window as typeof window & { _sfSearchTimeout?: ReturnType<typeof setTimeout> })._sfSearchTimeout);
-                            (window as typeof window & { _sfSearchTimeout?: ReturnType<typeof setTimeout> })._sfSearchTimeout = setTimeout(() => handleSearchChange(val), 350);
+                            (window as typeof window & { _sfSearchTimeout?: ReturnType<typeof setTimeout> })._sfSearchTimeout = setTimeout(() => handleSearchChange(val), STOREFRONT_SEARCH_DEBOUNCE_MS);
                         }}
                         className="pl-10"
                         aria-label="Buscar productos"
@@ -118,7 +110,7 @@ export function StorefrontProductListContainer({
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-48">
-                            {SORT_OPTIONS.map((option) => (
+                            {PRODUCT_SORT_OPTIONS.map((option) => (
                                 <DropdownMenuItem
                                     key={option.value}
                                     onClick={() => handleSortChange(option.value)}

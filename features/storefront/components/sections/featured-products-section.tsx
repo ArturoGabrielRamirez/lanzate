@@ -6,7 +6,9 @@
  */
 
 import { getProductsAction } from '@/features/products/actions';
+import { PRODUCT_STATUS_ACTIVE } from '@/features/products/constants';
 import { StorefrontProductGrid } from '@/features/storefront/components/storefront-product-grid';
+import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
 import type { FeaturedProductsSectionProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
 
@@ -20,7 +22,7 @@ export async function FeaturedProductsSection({
 
     const productsResult = await getProductsAction({
         storeId,
-        status: 'ACTIVE',
+        status: PRODUCT_STATUS_ACTIVE,
         isFeatured: true,
         pageSize: maxItems,
         sortBy: 'createdAt',
@@ -63,7 +65,7 @@ export async function FeaturedProductsSection({
             {products.length > 0 && (
                 <div className="mt-8 text-center">
                     <Link
-                        href="/products"
+                        href={STOREFRONT_PRODUCTS_ROUTE}
                         className="text-sm font-medium underline underline-offset-4"
                         style={{ color: 'var(--sf-primary)' }}
                     >

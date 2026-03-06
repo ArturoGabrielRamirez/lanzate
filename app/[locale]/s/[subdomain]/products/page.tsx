@@ -20,8 +20,9 @@ import { notFound } from 'next/navigation';
 
 import { Container } from '@/features/global/components/container';
 import { getProductsAction } from '@/features/products/actions';
+import { PRODUCT_DEFAULT_SORT, PRODUCT_STATUS_ACTIVE } from '@/features/products/constants';
 import { StorefrontProductListContainer } from '@/features/storefront/components';
-import { STOREFRONT_PAGE_SIZE } from '@/features/storefront/config';
+import { STOREFRONT_PAGE_SIZE, STOREFRONT_REVALIDATE_PERIOD } from '@/features/storefront/constants';
 import { type ProductListingPageProps } from '@/features/storefront/types/storefront.types';
 import { mapProductsToStorefront } from '@/features/storefront/utils';
 import { getStorePublicDataAction } from '@/features/stores/actions';
@@ -76,7 +77,7 @@ export default async function StorefrontProductsPage({
   // Fetch paginated products
   const productsResult = await getProductsAction({
     storeId: store.id,
-    status: 'ACTIVE',
+    status: PRODUCT_STATUS_ACTIVE,
     search: search ?? undefined,
     sortBy,
     sortOrder,
@@ -112,11 +113,11 @@ export default async function StorefrontProductsPage({
         totalCount={totalCount}
         storeSubdomain={subdomain}
         initialSearch={search ?? ''}
-        initialSort={sort ?? 'createdAt-desc'}
+        initialSort={sort ?? PRODUCT_DEFAULT_SORT}
         initialPage={currentPage}
       />
     </Container>
   );
 }
 
-export const revalidate = 3600; // ISR: revalidate every hour
+export const revalidate = STOREFRONT_REVALIDATE_PERIOD;

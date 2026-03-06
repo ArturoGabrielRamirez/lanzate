@@ -5,6 +5,7 @@ import { useCallback, useMemo } from "react";
 import type {
   MultiStepFormContext,
   UseMultiStepFormOptions,
+  EnhancedMultiStepForm,
 } from "@/features/global/types";
 
 /**
@@ -36,7 +37,7 @@ import type {
 export function useMultiStepForm<TValues extends Record<string, unknown>>(
   context: MultiStepFormContext<TValues>,
   options: UseMultiStepFormOptions<TValues> = {}
-) {
+): EnhancedMultiStepForm<TValues> {
   const { validateStep, onValidationError } = options;
 
   /**

@@ -1,0 +1,2 @@
+export const STOREFRONT_SEARCH_DEBOUNCE_MS = 350;
+export const STOREFRONT_REVALIDATE_PERIOD = 3600; // 1 hour

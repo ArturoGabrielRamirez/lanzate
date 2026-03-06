@@ -13,6 +13,7 @@
 
 import Image from 'next/image';
 
+import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
 import type { StorefrontHeaderProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
 
@@ -65,7 +66,7 @@ export function StorefrontHeader({ store, theme }: StorefrontHeaderProps) {
                 {theme.headerLayout !== 'centered' && (
                     <nav className="flex items-center gap-1">
                         <Link
-                            href="/products"
+                            href={STOREFRONT_PRODUCTS_ROUTE}
                             className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
                             style={{ color: 'var(--sf-text)' }}
                         >
@@ -78,7 +79,7 @@ export function StorefrontHeader({ store, theme }: StorefrontHeaderProps) {
                 {theme.headerLayout === 'centered' && (
                     <nav className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1">
                         <Link
-                            href="/products"
+                            href={STOREFRONT_PRODUCTS_ROUTE}
                             className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
                             style={{ color: 'var(--sf-text)' }}
                         >

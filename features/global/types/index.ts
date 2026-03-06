@@ -73,6 +73,7 @@ export type {
   MultiStepFormProviderResult,
   StepSetter,
   UseMultiStepFormOptions,
+  EnhancedMultiStepForm,
 } from "@/features/global/types/multi-step-form";
 
 export type { BreadcrumbEntry, PageHeaderProps } from "@/features/global/types/page-header.types";

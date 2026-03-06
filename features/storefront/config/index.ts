@@ -1,7 +1,4 @@
 /**
- * Storefront configuration constants
+ * Storefront configuration — constants moved to features/storefront/constants/.
  */
 
-export const STOREFRONT_PAGE_SIZE = 20;
-
-export const DEFAULT_REVALIDATE_PERIOD = 3600; // 1 hour

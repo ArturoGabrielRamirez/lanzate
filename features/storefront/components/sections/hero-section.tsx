@@ -6,6 +6,7 @@
  */
 
 
+import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
 import type { HeroSectionProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
 
@@ -37,7 +38,7 @@ export function HeroSection({ store, settings }: HeroSectionProps) {
                     </p>
                 )}
                 <Link
-                    href="/products"
+                    href={STOREFRONT_PRODUCTS_ROUTE}
                     className="mt-8 inline-flex items-center gap-2 rounded-lg px-6 py-3 font-medium text-white transition-opacity hover:opacity-90"
                     style={{
                         backgroundColor: 'var(--sf-primary)',

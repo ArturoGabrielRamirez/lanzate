@@ -109,3 +109,26 @@ export interface UseMultiStepFormOptions<TValues> {
   /** Callback when validation fails */
   onValidationError?: (step: number) => void;
 }
+
+/**
+ * Enhanced multi-step form context with additional utilities
+ * Returned by useMultiStepForm hook
+ */
+export interface EnhancedMultiStepForm<TValues> extends MultiStepFormContext<TValues> {
+  /** Advance to next step with validation */
+  nextStepWithValidation: () => Promise<boolean>;
+  /** Check if all steps up to current are valid */
+  isFormProgressValid: boolean;
+  /** Check if entire form is complete (all steps valid) */
+  isFormComplete: boolean;
+  /** Completion percentage based on validated steps */
+  completionPercentage: number;
+  /** Create a step-specific setter for a key in values */
+  createStepSetter: <K extends keyof TValues>(
+    key: K
+  ) => (data: Partial<TValues[K]>) => void;
+  /** Get a specific section of values */
+  getStepValues: <K extends keyof TValues>(key: K) => TValues[K];
+  /** Validate current step and mark it */
+  validateCurrentStep: (isValid: boolean) => Promise<boolean>;
+}

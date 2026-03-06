@@ -72,27 +72,3 @@ export type AnyPageSection = {
     [T in SectionType]: PageSection<T>;
 }[SectionType];
 
-// ---------------------------------------------------------------------------
-// Default section configuration (static until DB persistence is added)
-// ---------------------------------------------------------------------------
-
-export const DEFAULT_HOME_SECTIONS: AnyPageSection[] = [
-    {
-        id: 'hero',
-        type: 'hero',
-        enabled: true,
-        order: 0,
-        settings: {
-            showCoverImage: false,
-        },
-    },
-    {
-        id: 'featured-products',
-        type: 'featured-products',
-        enabled: true,
-        order: 1,
-        settings: {
-            maxItems: 8,
-        },
-    },
-];
