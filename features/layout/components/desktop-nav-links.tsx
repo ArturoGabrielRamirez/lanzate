@@ -10,7 +10,10 @@
 
 import { useTranslations } from 'next-intl';
 
+import { AUTH_DASHBOARD_ROUTE, AUTH_PROFILE_ROUTE } from '@/features/auth/constants';
+import { DASHBOARD_STORES_ROUTE } from '@/features/dashboard/constants';
 import { Button } from "@/features/global/components/button/button";
+import { LAYOUT_NEW_SALE_ROUTE } from '@/features/layout/constants/routes';
 import type { DesktopNavLinksProps } from '@/features/layout/types';
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link, usePathname } from '@/i18n/navigation';
@@ -25,10 +28,10 @@ export function DesktopNavLinks({ className }: DesktopNavLinksProps) {
   };
 
   const navLinks = [
-    { href: '/dashboard', label: t('dashboard'), key: 'dashboard' },
-    { href: '/new-sale', label: t('newSale'), key: 'new-sale' },
-    { href: '/stores', label: t('stores'), key: 'stores' },
-    { href: '/profile', label: t('profile'), key: 'profile' },
+    { href: AUTH_DASHBOARD_ROUTE, label: t('dashboard'), key: 'dashboard' },
+    { href: LAYOUT_NEW_SALE_ROUTE, label: t('newSale'), key: 'new-sale' },
+    { href: DASHBOARD_STORES_ROUTE, label: t('stores'), key: 'stores' },
+    { href: AUTH_PROFILE_ROUTE, label: t('profile'), key: 'profile' },
   ];
 
   return (

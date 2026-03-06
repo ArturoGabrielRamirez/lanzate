@@ -11,6 +11,7 @@
 
 import { Suspense } from 'react';
 
+import { AUTH_DASHBOARD_ROUTE } from '@/features/auth/constants';
 import { Brand } from '@/features/global/components/brand/brand';
 import { DesktopNavLinks } from '@/features/layout/components/desktop-nav-links';
 import { LanguageSwitcher } from '@/features/layout/components/language-switcher';
@@ -24,7 +25,7 @@ export function PrivateHeaderNav() {
     <nav className="h-16 z-10 bg-background/20 backdrop-blur-sm px-2">
       <div className="flex w-full items-center justify-between container mx-auto h-16">
         {/* Logo/Brand */}
-        <Link href="/dashboard">
+        <Link href={AUTH_DASHBOARD_ROUTE}>
           <Brand />
         </Link>
 

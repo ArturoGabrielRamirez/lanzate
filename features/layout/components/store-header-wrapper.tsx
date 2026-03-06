@@ -7,6 +7,7 @@
  * Only displays children when the pathname is a store detail route.
  */
 
+import { DASHBOARD_STORES_ROUTE } from '@/features/dashboard/constants';
 import type { StoreHeaderWrapperProps } from '@/features/layout/types';
 import { usePathname } from '@/i18n/navigation';
 
@@ -16,7 +17,7 @@ export function StoreHeaderWrapper({ children }: StoreHeaderWrapperProps) {
 
   // usePathname de next-intl devuelve el path SIN el locale
   // Ej: /es/stores/lodemauri -> /stores/lodemauri
-  const isStoreDetailRoute = pathname.startsWith('/stores/') && pathname.split('/').length > 2;
+  const isStoreDetailRoute = pathname.startsWith(DASHBOARD_STORES_ROUTE + '/') && pathname.split('/').length > 2;
 
   if (!isStoreDetailRoute) {
     return null;

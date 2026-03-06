@@ -1,7 +1,9 @@
 import { getTranslations } from 'next-intl/server';
 
+import { AUTH_LOGIN_ROUTE } from '@/features/auth/constants';
 import { Brand } from '@/features/global/components/brand/brand';
 import { ContainerInner } from '@/features/global/components/container';
+import { LAYOUT_HOME_ROUTE } from '@/features/layout/constants/routes';
 import { Link } from '@/i18n/navigation';
 
 export async function LandingFooter() {
@@ -16,10 +18,10 @@ export async function LandingFooter() {
           </span>
         </div>
         <div className="flex gap-6">
-          <Link href="/" className="text-sm text-muted-foreground transition-colors hover:text-primary">
+          <Link href={LAYOUT_HOME_ROUTE} className="text-sm text-muted-foreground transition-colors hover:text-primary">
             {t('nav.home')}
           </Link>
-          <Link href="/login" className="text-sm text-muted-foreground transition-colors hover:text-primary">
+          <Link href={AUTH_LOGIN_ROUTE} className="text-sm text-muted-foreground transition-colors hover:text-primary">
             {t('nav.access')}
           </Link>
           <Link href="#" className="text-sm text-muted-foreground transition-colors hover:text-primary">

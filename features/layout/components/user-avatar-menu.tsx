@@ -13,7 +13,9 @@ import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 
 import { handleLogoutAction } from '@/features/auth/actions/handle-logout.action';
+import { AUTH_PROFILE_ROUTE } from '@/features/auth/constants';
 import { Avatar } from '@/features/global/components/avatar/avatar';
+import { LAYOUT_HOME_ROUTE, LAYOUT_SETTINGS_ROUTE } from '@/features/layout/constants/routes';
 import type { UserAvatarMenuProps } from '@/features/layout/types';
 /* import { Avatar, AvatarFallback, AvatarImage } from '@/features/shadcn/components/ui/avatar'; */
 import {
@@ -44,7 +46,7 @@ export function UserAvatarMenu({ user }: UserAvatarMenuProps) {
   const handleLogout = () => {
     startTransition(async () => {
       await handleLogoutAction();
-      router.push('/');
+      router.push(LAYOUT_HOME_ROUTE);
     });
   };
 
@@ -72,13 +74,13 @@ export function UserAvatarMenu({ user }: UserAvatarMenuProps) {
 
         <DropDrawerGroup>
           <DropDrawerItem asChild>
-            <Link href="/profile" className="flex items-center gap-2">
+            <Link href={AUTH_PROFILE_ROUTE} className="flex items-center gap-2">
               <User className="h-4 w-4" />
               Ver Perfil
             </Link>
           </DropDrawerItem>
           <DropDrawerItem asChild>
-            <Link href="/settings" className="flex items-center gap-2">
+            <Link href={LAYOUT_SETTINGS_ROUTE} className="flex items-center gap-2">
               <Settings className="h-4 w-4" />
               Configuración
             </Link>

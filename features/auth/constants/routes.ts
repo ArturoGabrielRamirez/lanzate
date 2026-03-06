@@ -32,6 +32,7 @@ export const PUBLIC_ROUTES = [
 ];
 
 /** Named route constants for use in revalidatePath, redirects, and route guards. */
+export const AUTH_LOGIN_ROUTE = '/login';
 export const AUTH_DASHBOARD_ROUTE = '/dashboard';
 export const AUTH_PROFILE_ROUTE = '/profile';
 export const AUTH_RESET_PASSWORD_UPDATE_ROUTE = '/reset-password/update';

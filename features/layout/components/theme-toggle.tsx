@@ -7,6 +7,7 @@ import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
 
 import { Button } from "@/features/global/components/button/button";
+import { THEME_DARK, THEME_LIGHT, THEME_TOGGLE_ANIMATION_DURATION } from '@/features/layout/constants/layout.constants';
 
 function ThemeToggle() {
   const { theme, setTheme } = useTheme();
@@ -24,10 +25,10 @@ function ThemeToggle() {
     );
   }
 
-  const isDark = theme === 'dark';
+  const isDark = theme === THEME_DARK;
 
   const toggleTheme = () => {
-    setTheme(isDark ? 'light' : 'dark');
+    setTheme(isDark ? THEME_LIGHT : THEME_DARK);
   };
 
   return (
@@ -35,8 +36,8 @@ function ThemeToggle() {
       variant="outline"
       size="icon"
       onClick={toggleTheme}
-      aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
-      tooltip={`Switch to ${isDark ? 'light' : 'dark'} mode`}
+      aria-label={`Switch to ${isDark ? THEME_LIGHT : THEME_DARK} mode`}
+      tooltip={`Switch to ${isDark ? THEME_LIGHT : THEME_DARK} mode`}
     >
       <AnimatePresence mode="popLayout" initial={false}>
         {isDark ? (
@@ -45,7 +46,7 @@ function ThemeToggle() {
             initial={{ scale: 0, rotate: -180 }}
             animate={{ scale: 1, rotate: 0 }}
             exit={{ scale: 0, rotate: 180 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: THEME_TOGGLE_ANIMATION_DURATION }}
           >
             <Sun />
           </motion.div>
@@ -55,7 +56,7 @@ function ThemeToggle() {
             initial={{ scale: 0, rotate: 180 }}
             animate={{ scale: 1, rotate: 0 }}
             exit={{ scale: 0, rotate: -180 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: THEME_TOGGLE_ANIMATION_DURATION }}
           >
             <Moon />
           </motion.div>
