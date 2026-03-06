@@ -3,11 +3,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { getTranslations } from "next-intl/server";
 
+import { AUTH_DASHBOARD_ROUTE } from '@/features/auth/constants';
 import { Button } from "@/features/global/components/button/button";
 import { Container } from "@/features/global/components/container";
 import { HeroText } from "@/features/global/components/typography/hero-text/hero-text";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import HeroImage from '@/features/landing/assets/hero-section.svg';
+import { LANDING_FEATURES_ANCHOR } from '@/features/landing/constants/landing.constants';
 
 async function HeroSection() {
   const t = await getTranslations();
@@ -31,13 +33,13 @@ async function HeroSection() {
 
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <Button size="lg" variant="default" canGlow endIcon={<ArrowRight />}>
-            <Link href="/dashboard">
+            <Link href={AUTH_DASHBOARD_ROUTE}>
               {t('hero.cta.primary')}
             </Link>
           </Button>
 
           <Button size="lg" asChild variant="outline">
-            <Link href="#features">
+            <Link href={LANDING_FEATURES_ANCHOR}>
               {t('hero.cta.secondary')}
             </Link>
           </Button>
