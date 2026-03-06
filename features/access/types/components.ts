@@ -28,6 +28,10 @@ export interface AccessManagerProviderProps {
  */
 export interface AccessGateProps {
   children: ReactNode;
+  /** External condition to allow/deny access (useful for numeric quotas) */
+  when?: boolean;
+  /** Avoid wrapper element; applies classes to the child via Radix Slot */
+  asChild?: boolean;
   roles?: string | string[];
   permissions?: string | string[];
   requireAllRoles?: boolean;

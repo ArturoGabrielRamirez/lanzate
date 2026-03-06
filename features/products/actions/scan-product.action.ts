@@ -14,7 +14,7 @@ import type { ScanProductResult } from '@/features/products/types/scan-product.t
  */
 export async function scanProductAction(formData: FormData) {
   return actionWrapper<ScanProductResult>(async () => {
-    await requireAuth('Iniciá sesión para escanear productos');
+    const { dbUser } = await requireAuth('Iniciá sesión para escanear productos');
 
     const file = formData.get('file') as File | null;
 
@@ -22,7 +22,7 @@ export async function scanProductAction(formData: FormData) {
       return formatError('No se recibió ninguna imagen. Intentá tomar la foto de nuevo.');
     }
 
-    const result = await scanProductService({ file });
+    const result = await scanProductService({ file }, dbUser.id);
 
     return formatSuccess('Producto identificado exitosamente', result);
   });

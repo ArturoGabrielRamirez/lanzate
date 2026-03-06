@@ -7,8 +7,10 @@ import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { AccessGate, useAccessManager } from "@/features/access/components";
 import { Button } from "@/features/global/components/button/button";
 import { bulkUpdateProductsAction } from "@/features/products/actions";
+import { CreateProductForm } from "@/features/products/components/create-form";
 import { ProductCardRow } from "@/features/products/components/product-card-row";
 import { ProductFilters } from "@/features/products/components/product-filters";
 import { ProductPagination } from "@/features/products/components/product-pagination";
@@ -18,6 +20,9 @@ import type {
   ProductListContainerProps,
 } from "@/features/products/types";
 import { cn } from "@/features/shadcn/utils/cn";
+import { DEFAULT_ACCOUNT_TYPE, getProductsPerStoreLimit, hasReachedProductsPerStoreLimit } from "@/features/subscriptions/config";
+
+import type { AccountType } from "@prisma/client";
 
 // Animation variants
 const containerVariants: Variants = {
@@ -59,10 +64,19 @@ const itemVariants: Variants = {
 export function ProductListContainer({
   products,
   total: _total,
+  totalAll,
   storeId: _storeId,
   subdomain,
 }: ProductListContainerProps) {
   const t = useTranslations();
+  const { user } = useAccessManager();
+
+  const accountType = (user?.roles?.[0] ?? DEFAULT_ACCOUNT_TYPE) as AccountType;
+  const productsLimit = getProductsPerStoreLimit(accountType);
+  const isProductLimitReached = hasReachedProductsPerStoreLimit(accountType, totalAll);
+  const productLimitTooltip = isProductLimitReached
+    ? `Alcanzaste el límite de ${productsLimit === Infinity ? "productos" : productsLimit} productos para tu plan. Mejorá tu suscripción para seguir creando.`
+    : undefined;
   // Bulk selection state
   const [selectedProducts, setSelectedProducts] = useState<Set<string>>(
     new Set(),
@@ -182,6 +196,20 @@ export function ProductListContainer({
   return (
     <div className="flex min-h-[calc(100vh-280px)] w-full flex-col gap-6">
       <div className="flex flex-1 flex-col gap-2">
+        <div className="flex items-center justify-end">
+          <AccessGate
+            when={!isProductLimitReached}
+            mode="disable"
+            tooltip={productLimitTooltip}
+            className="w-fit"
+          >
+            <CreateProductForm
+              storeId={_storeId}
+              trigger={<Button>Crear producto</Button>}
+            />
+          </AccessGate>
+        </div>
+
         {/* Search and Filters UI */}
         <ProductFilters
           search={searchParams.search}

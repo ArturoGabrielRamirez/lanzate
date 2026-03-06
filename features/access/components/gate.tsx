@@ -1,5 +1,6 @@
 "use client"
 
+import { Slot } from '@radix-ui/react-slot'
 import { useRouter } from 'next/navigation'
 import { createContext, useContext, useMemo, useEffect } from 'react'
 
@@ -174,6 +175,8 @@ export function AccessManagerProvider({
 
 export function AccessGate({
   children,
+  when = true,
+  asChild = false,
   roles,
   permissions,
   requireAllRoles = false,
@@ -195,6 +198,10 @@ export function AccessGate({
   } = useAccessManager()
 
   const checkAccess = (): boolean => {
+    if (!when) {
+      return false
+    }
+
     if (requireValidSession && !isSessionValid()) {
       return false
     }
@@ -232,8 +239,35 @@ export function AccessGate({
       case 'show-fallback':
         return fallback ? <>{fallback}</> : null
       case 'disable':
-        const disabledContent = (
-          <div className={cn(className, disabledClassName, ACCESS_DISABLED_CLASSES)}>
+        const disabledClasses =
+          tooltip && asChild
+            ? ACCESS_DISABLED_CLASSES.replace('pointer-events-none', '').trim()
+            : ACCESS_DISABLED_CLASSES
+
+        const disabledContent = asChild ? (
+          <Slot
+            className={cn(className, disabledClassName, disabledClasses)}
+            aria-disabled="true"
+            tabIndex={0}
+            onClickCapture={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+            }}
+            onPointerDownCapture={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+            }}
+            onKeyDownCapture={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                e.stopPropagation()
+              }
+            }}
+          >
+            {children}
+          </Slot>
+        ) : (
+          <div className={cn(className, disabledClassName, disabledClasses)}>
             {children}
           </div>
         )
@@ -242,9 +276,7 @@ export function AccessGate({
           return (
             <Tooltip>
               <TooltipTrigger asChild>
-                <div tabIndex={0}>
-                  {disabledContent}
-                </div>
+                {asChild ? disabledContent : <div tabIndex={0}>{disabledContent}</div>}
               </TooltipTrigger>
               <TooltipContent>
                 <p>{tooltip}</p>
@@ -259,7 +291,11 @@ export function AccessGate({
     }
   }
 
-  const content = <div className={className}>{children}</div>
+  const content = asChild ? (
+    <Slot className={className}>{children}</Slot>
+  ) : (
+    <div className={className}>{children}</div>
+  )
 
   if (tooltip) {
     return (

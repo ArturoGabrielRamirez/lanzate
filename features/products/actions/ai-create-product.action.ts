@@ -3,6 +3,7 @@
 import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatError, formatSuccess } from '@/features/global/utils/format-response';
+import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
 import { aiCreateProductService } from '@/features/products/services/ai-create-product.service';
 import type { ScanProductResult } from '@/features/products/types/scan-product.types';
 
@@ -14,7 +15,7 @@ import type { ScanProductResult } from '@/features/products/types/scan-product.t
  */
 export async function aiCreateProductAction(formData: FormData) {
   return actionWrapper<ScanProductResult>(async () => {
-    await requireAuth('Iniciá sesión para usar la creación con IA');
+    const { dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
     const description = formData.get('description') as string | null;
 
@@ -22,7 +23,7 @@ export async function aiCreateProductAction(formData: FormData) {
       return formatError('Describí tu producto para continuar.');
     }
 
-    const result = await aiCreateProductService({ description: description.trim() });
+    const result = await aiCreateProductService({ description: description.trim() }, dbUser.id);
 
     return formatSuccess('Producto generado exitosamente', result);
   });

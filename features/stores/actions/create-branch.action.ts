@@ -20,7 +20,7 @@ import type { Branch, OpeningHours } from '@/features/stores/types/branch';
  */
 export async function createBranchAction(data: Record<string, unknown>) {
     return await actionWrapper<Branch>(async () => {
-        await requireAuth(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED);
+        const { dbUser } = await requireAuth(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
         // Validation messages
         const t = (key: string) => key;
@@ -41,7 +41,7 @@ export async function createBranchAction(data: Record<string, unknown>) {
             ...validatedData,
             openingHours: validatedData.openingHours as OpeningHours | undefined,
             storeId: data.storeId,
-        });
+        }, dbUser.id);
 
         // Revalidate paths - we'll need the store slug/subdomain for precise revalidation
         // if we wanted to be more specific, but revalidating dashboard/stores is safe.

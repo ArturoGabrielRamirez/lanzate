@@ -1,8 +1,10 @@
 "use client";
 
 import { Camera, ClipboardList, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+import { AccessGate } from "@/features/access/components";
+import { ACCESS_PERMISSIONS } from "@/features/access/constants";
 import { Button } from "@/features/global/components/button/button";
 import {
   DialogContent,
@@ -20,12 +22,34 @@ import {
   RadioGroup,
   RadioGroupItem,
 } from "@/features/shadcn/components/ui/radio-group";
+import { getAiQuotaStatusAction } from "@/features/subscriptions/actions/get-ai-quota-status.action";
 
 export function CreateProductMethodSelectionContent({
   onContinue,
   onCancel,
 }: CreateProductMethodSelectionContentProps) {
   const [selectedMethod, setSelectedMethod] = useState<CreateProductMethod>("manual");
+  const [aiAllowed, setAiAllowed] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+
+    (async () => {
+      const result = await getAiQuotaStatusAction();
+      if (!mounted) return;
+
+      setAiAllowed(!result.hasError && result.payload?.allowed === true);
+    })();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const aiQuotaDenied = aiAllowed === false;
+  const aiQuotaTooltip = aiQuotaDenied
+    ? "Alcanzaste el límite mensual de IA de tu plan. Mejorá tu suscripción para seguir usándola."
+    : undefined;
 
   return (
     <DialogContent className="sm:max-w-md">
@@ -44,36 +68,52 @@ export function CreateProductMethodSelectionContent({
         >
           {/* Escanear producto */}
           <RadioGroupItem value="scan" asChild>
-            <Item
-              layout="horizontal"
-              size="md"
-              icon={<Camera className="size-5" />}
-              iconVariant="primary"
-              label="Escanear producto"
-              description="Tomá una foto y reconocemos los datos automáticamente."
-              interactive
-              hover="primary"
-              selected={selectedMethod === "scan"}
-              className="w-full"
-              onClick={() => setSelectedMethod("scan")}
-            />
+            <AccessGate
+              asChild
+              permissions={ACCESS_PERMISSIONS.PRODUCTS_AI_SCAN}
+              when={!aiQuotaDenied}
+              mode="disable"
+              tooltip={aiQuotaTooltip}
+            >
+              <Item
+                layout="horizontal"
+                size="md"
+                icon={<Camera className="size-5" />}
+                iconVariant="primary"
+                label="Escanear producto"
+                description="Tomá una foto y reconocemos los datos automáticamente."
+                interactive
+                hover="primary"
+                selected={selectedMethod === "scan"}
+                className="w-full"
+                onClick={() => setSelectedMethod("scan")}
+              />
+            </AccessGate>
           </RadioGroupItem>
 
           {/* Crear con IA */}
           <RadioGroupItem value="ai" asChild>
-            <Item
-              layout="horizontal"
-              size="md"
-              icon={<Sparkles className="size-5" />}
-              iconVariant="primary"
-              label="Crear con IA"
-              description="Describí tu producto y la IA completa el formulario por vos."
-              interactive
-              hover="primary"
-              selected={selectedMethod === "ai"}
-              className="w-full"
-              onClick={() => setSelectedMethod("ai")}
-            />
+            <AccessGate
+              asChild
+              permissions={ACCESS_PERMISSIONS.PRODUCTS_AI_CREATE}
+              when={!aiQuotaDenied}
+              mode="disable"
+              tooltip={aiQuotaTooltip}
+            >
+              <Item
+                layout="horizontal"
+                size="md"
+                icon={<Sparkles className="size-5" />}
+                iconVariant="primary"
+                label="Crear con IA"
+                description="Describí tu producto y la IA completa el formulario por vos."
+                interactive
+                hover="primary"
+                selected={selectedMethod === "ai"}
+                className="w-full"
+                onClick={() => setSelectedMethod("ai")}
+              />
+            </AccessGate>
           </RadioGroupItem>
 
           {/* Ingresar manualmente */}

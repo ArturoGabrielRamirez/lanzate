@@ -39,6 +39,11 @@ export async function getProductsData(
     storeId: filters.storeId,
   };
 
+  // Quota count should ignore filters and include all statuses
+  const whereAll: Prisma.ProductWhereInput = {
+    storeId: filters.storeId,
+  };
+
   // Add optional filters
   if (filters.status) where.status = filters.status;
   if (filters.isDigital !== undefined) where.isDigital = filters.isDigital;
@@ -71,8 +76,9 @@ export async function getProductsData(
   }
 
   // Execute count and findMany in parallel
-  const [total, data] = await Promise.all([
+  const [total, totalAll, data] = await Promise.all([
     prisma.product.count({ where }),
+    prisma.product.count({ where: whereAll }),
     prisma.product.findMany({
       where,
       skip,
@@ -126,6 +132,7 @@ export async function getProductsData(
   return {
     data: serializedData,
     total,
+    totalAll,
     page,
     pageSize,
     totalPages,

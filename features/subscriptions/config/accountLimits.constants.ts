@@ -6,6 +6,10 @@ import type { AccountType } from '@prisma/client';
 export interface AccountLimits {
   stores: number;
   productAttributes: number;
+  productsPerStore: number;
+  branchesPerStore: number;
+  aiCallsPerMonth: number;
+  aiTokensPerMonth: number;
 }
 
 /**
@@ -30,13 +34,25 @@ export const ACCOUNT_LIMITS: Record<AccountType, AccountLimits> = {
   FREE: {
     stores: 2,
     productAttributes: 5,
+    productsPerStore: 1000,
+    branchesPerStore: 3,
+    aiCallsPerMonth: 20,
+    aiTokensPerMonth: 100_000,
   },
   PRO: {
     stores: 5,
     productAttributes: 50,
+    productsPerStore: 10_000,
+    branchesPerStore: 10,
+    aiCallsPerMonth: 200,
+    aiTokensPerMonth: 1_000_000,
   },
   ENTERPRISE: {
     stores: Infinity,
     productAttributes: Infinity,
+    productsPerStore: Infinity,
+    branchesPerStore: Infinity,
+    aiCallsPerMonth: 2_000,
+    aiTokensPerMonth: 10_000_000,
   },
 } as const;

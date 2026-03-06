@@ -104,6 +104,9 @@ export const PRODUCT_ERROR_MESSAGES = {
   ATTRIBUTE_LIMIT_FREE: 'products.errors.attributeLimitFree',
   ATTRIBUTE_LIMIT_PRO: 'products.errors.attributeLimitPro',
   ATTRIBUTE_LIMIT_EXCEEDED: 'products.errors.attributeLimitExceeded',
+  PRODUCT_LIMIT_FREE: 'products.errors.productLimitFree',
+  PRODUCT_LIMIT_PRO: 'products.errors.productLimitPro',
+  PRODUCT_LIMIT_EXCEEDED: 'products.errors.productLimitExceeded',
 
   // Inventory
   INVENTORY_UPDATE_FAILED: 'products.errors.inventoryUpdateFailed',

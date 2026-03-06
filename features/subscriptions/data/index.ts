@@ -6,3 +6,6 @@
  */
 
 export { getUserSubscriptionData } from '@/features/subscriptions/data/getUserSubscription.data';
+
+export { getAiUsageData } from '@/features/subscriptions/data/get-ai-usage.data';
+export { incrementAiUsageData } from '@/features/subscriptions/data/upsert-ai-usage.data';

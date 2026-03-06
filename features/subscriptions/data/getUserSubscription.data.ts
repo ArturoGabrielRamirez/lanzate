@@ -1,3 +1,4 @@
+"use server";
 /**
  * Get User Subscription Data Function
  *

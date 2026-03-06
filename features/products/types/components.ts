@@ -25,6 +25,11 @@ type StorefrontVariant = Omit<ProductVariant, 'price' | 'promotionalPrice' | 'co
   cost: number | null;
 };
 
+/**
+ * Raw URL search params shape used by server components.
+ */
+export type RawSearchParams = Record<string, string | string[] | undefined>;
+
 // ---------------------------------------------------------------------------
 // Page props
 // ---------------------------------------------------------------------------
@@ -96,10 +101,23 @@ export interface ProductListContainerProps {
   products: ProductListItem[];
   /** Total number of products for pagination */
   total: number;
+  /** Total number of products in the store ignoring filters (quota checks) */
+  totalAll: number;
   /** Store ID for the current store */
   storeId: string;
   /** Store subdomain for navigation */
   subdomain: string;
+}
+
+/**
+ * Props for ProductListFetcher component
+ *
+ * Async server component that fetches products and passes them to ProductListContainer.
+ */
+export interface ProductListFetcherProps {
+  storeId: string;
+  subdomain: string;
+  searchParams: RawSearchParams;
 }
 
 /**

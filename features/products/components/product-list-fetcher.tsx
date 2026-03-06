@@ -1,14 +1,7 @@
 import { getProductsAction } from '@/features/products/actions';
 import { ProductListContainer } from '@/features/products/components/product-list-container';
+import type { ProductListFetcherProps } from '@/features/products/types';
 import { parseProductQueryParams } from '@/features/products/utils';
-
-type RawSearchParams = Record<string, string | string[] | undefined>;
-
-interface ProductListFetcherProps {
-    storeId: string;
-    subdomain: string;
-    searchParams: RawSearchParams;
-}
 
 /**
  * ProductListFetcher Component
@@ -57,6 +50,7 @@ export async function ProductListFetcher({
         <ProductListContainer
             products={productsResult.payload.data}
             total={productsResult.payload.total}
+            totalAll={productsResult.payload.totalAll}
             storeId={storeId}
             subdomain={subdomain}
         />

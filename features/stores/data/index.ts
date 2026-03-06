@@ -16,6 +16,7 @@ export { getStoreProductsPreviewData } from '@/features/stores/data/get-store-pr
 export { countStoreBranchesData } from '@/features/stores/data/count-store-branches.data';
 export { getStorePublicDataData } from '@/features/stores/data/get-store-public-data.data';
 export { countStoreActiveProductsData } from '@/features/stores/data/count-store-active-products.data';
+export { countStoreProductsData } from '@/features/stores/data/count-store-products.data';
 export { createBranchData } from '@/features/stores/data/create-branch.data';
 export { getStoreBranchesData } from '@/features/stores/data/get-store-branches.data';
 export { getStoreBranchesPaginatedData } from '@/features/stores/data/get-store-branches-paginated.data';

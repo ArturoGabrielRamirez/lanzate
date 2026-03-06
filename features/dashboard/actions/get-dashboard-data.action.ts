@@ -37,11 +37,11 @@ import { getUserSubscriptionData } from '@/features/subscriptions/data';
  */
 export async function getDashboardDataAction() {
   return actionWrapper(async () => {
-    const { authUser: user } = await requireAuth(DASHBOARD_ERROR_MESSAGES.NOT_AUTHENTICATED);
+    const { authUser: user, dbUser } = await requireAuth(DASHBOARD_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
     const userData = await getUserDashboardData(user.id);
 
-    const subscription = await getUserSubscriptionData(user.id);
+    const subscription = await getUserSubscriptionData(dbUser.id);
     const accountType = subscription?.accountType ?? AccountType.FREE;
 
     const userName = user.user_metadata?.name || user.user_metadata?.full_name || null;

@@ -83,7 +83,7 @@ describe('createBranchService', () => {
             name: 'Secondary Branch',
             storeId: store.id,
             isMain: false,
-        });
+        }, TEST_USER_ID);
 
         expect(branch).toBeDefined();
         expect(branch.isMain).toBe(false);
@@ -108,7 +108,7 @@ describe('createBranchService', () => {
                 name: 'Another Main',
                 storeId: store.id,
                 isMain: true,
-            });
+            }, TEST_USER_ID);
             expect(true).toBe(false); // Should not reach here
         } catch (error: unknown) {
             expect((error as Error).message).toBe('errors.branch.mainAlreadyExists');

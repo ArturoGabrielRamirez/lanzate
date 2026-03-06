@@ -85,6 +85,7 @@ export type {
   ProductDetailPageProps,
   ProductDataTableProps,
   ProductListContainerProps,
+  ProductListFetcherProps,
   ProductCardRowProps,
   ProductCardProps,
   ProductGridProps,
@@ -99,6 +100,7 @@ export type {
   ProductDetailContentProps,
   ProductVariantSectionProps,
   ProductActionsProps,
+  RawSearchParams,
 } from '@/features/products/types/components';
 
 // Create Product Form types
@@ -136,6 +138,8 @@ export type {
 // AI Create Product types
 export type {
   AiCreateProductInput,
+  AiDataResult,
   AiCreateProductContentProps,
   AiCreateProductPhase,
+  AiSdkUsage,
 } from '@/features/products/types/ai-create-product.types';

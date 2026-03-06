@@ -15,7 +15,7 @@ async function HeroSection() {
   const t = await getTranslations();
 
   return (
-    <Container as="section" innerClassName="md:grid md:grid-cols-2 items-end">
+    <Container as="section" innerClassName="md:grid md:grid-cols-2 items-end" className="w-full">
 
       {/* Left side - Text content */}
       <div className="flex flex-1 flex-col gap-8 text-center md:text-left">

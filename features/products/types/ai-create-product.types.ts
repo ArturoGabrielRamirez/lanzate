@@ -14,6 +14,21 @@ export interface AiCreateProductInput {
 }
 
 /**
+ * Minimal token usage metadata returned by AI SDK calls.
+ */
+export interface AiSdkUsage {
+  totalTokens?: number;
+}
+
+/**
+ * Generic AI data-layer result wrapper including optional usage info.
+ */
+export interface AiDataResult<T> {
+  output: T;
+  usage: AiSdkUsage | null;
+}
+
+/**
  * Props for the AiCreateProductContent dialog component.
  */
 export interface AiCreateProductContentProps {

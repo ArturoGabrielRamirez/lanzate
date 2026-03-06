@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 
 import { AccessManagerProvider } from '@/features/access/components';
+import { ROLE_PERMISSION_MAP } from '@/features/access/constants';
 import type { UserSession } from '@/features/access/types/access';
 import { requireAuth } from '@/features/auth/utils';
 import { BottomNavBar } from '@/features/global/components/bottom-nav';
@@ -43,7 +44,7 @@ export default async function PrivateLayout({ children }: PrivateLayoutProps) {
   }
 
   // Get user's subscription to determine account type
-  const subscription = await getUserSubscriptionData(authUser.id);
+  const subscription = await getUserSubscriptionData(dbUser.id);
   const accountType = subscription?.accountType ?? DEFAULT_ACCOUNT_TYPE;
 
   // Build user session for AccessManagerProvider
@@ -55,7 +56,7 @@ export default async function PrivateLayout({ children }: PrivateLayoutProps) {
   };
 
   return (
-    <AccessManagerProvider user={userSession}>
+    <AccessManagerProvider user={userSession} rolePermissionMap={ROLE_PERMISSION_MAP}>
       <TooltipProvider>
         <BottomNavProvider>
           <DefaultBottomNavRegistrar />

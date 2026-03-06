@@ -9,14 +9,14 @@ import { google } from '@ai-sdk/google';
 import { generateText, Output } from 'ai';
 
 import { scanProductSchema } from '@/features/products/schemas/scan-product.schema';
-import type { ScanProductResult } from '@/features/products/types/scan-product.types';
+import type { AiDataResult, AiSdkUsage, ScanProductResult } from '@/features/products/types';
 
 /**
  * Calls the AI model with a text description and returns structured product data.
  *
  * @param description - Free-text product description provided by the seller
  */
-export async function aiCreateProductData(description: string): Promise<ScanProductResult> {
+export async function aiCreateProductData(description: string): Promise<AiDataResult<ScanProductResult>> {
   const result = await generateText({
     model: google('gemini-2.0-flash'),
     output: Output.object({ schema: scanProductSchema }),
@@ -47,5 +47,8 @@ Reglas para suggestedVariants (MUY IMPORTANTE):
     ],
   });
 
-  return result.output as ScanProductResult;
+  return {
+    output: result.output as ScanProductResult,
+    usage: ((result as unknown as { usage?: AiSdkUsage }).usage) ?? null,
+  };
 }

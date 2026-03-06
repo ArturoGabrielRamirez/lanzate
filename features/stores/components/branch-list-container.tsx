@@ -5,11 +5,17 @@ import { GitBranch } from "lucide-react";
 import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
 import { useTransition } from "react";
 
+import { AccessGate, useAccessManager } from "@/features/access/components";
+import { Button } from "@/features/global/components/button/button";
 import { Pagination } from "@/features/global/components/pagination/pagination";
 import { cn } from "@/features/shadcn/utils/cn";
 import { BranchCardRow } from "@/features/stores/components/branch-card-row";
 import { BranchFilters } from "@/features/stores/components/branch-filters";
+import { CreateBranchForm } from "@/features/stores/components/create-branch-form";
 import type { BranchListContainerProps } from "@/features/stores/types/components";
+import { DEFAULT_ACCOUNT_TYPE, getBranchesPerStoreLimit, hasReachedBranchesPerStoreLimit } from "@/features/subscriptions/config";
+
+import type { AccountType } from "@prisma/client";
 
 // Animation variants (same as product list)
 const containerVariants: Variants = {
@@ -43,8 +49,17 @@ const itemVariants: Variants = {
 export function BranchListContainer({
     branches,
     total,
+    storeId,
 }: BranchListContainerProps) {
     const [isPending, startTransition] = useTransition();
+    const { user } = useAccessManager();
+
+    const accountType = (user?.roles?.[0] ?? DEFAULT_ACCOUNT_TYPE) as AccountType;
+    const branchesLimit = getBranchesPerStoreLimit(accountType);
+    const isBranchLimitReached = hasReachedBranchesPerStoreLimit(accountType, total);
+    const branchLimitTooltip = isBranchLimitReached
+        ? `Alcanzaste el límite de ${branchesLimit === Infinity ? "sucursales" : branchesLimit} sucursales para tu plan. Mejorá tu suscripción para agregar más.`
+        : undefined;
 
     const [searchParams, setSearchParams] = useQueryStates(
         {
@@ -92,6 +107,20 @@ export function BranchListContainer({
     return (
         <div className="flex min-h-[calc(100vh-280px)] w-full flex-col gap-6">
             <div className="flex flex-1 flex-col gap-2">
+                <div className="flex items-center justify-end">
+                    <AccessGate
+                        when={!isBranchLimitReached}
+                        mode="disable"
+                        tooltip={branchLimitTooltip}
+                        className="w-fit"
+                    >
+                        <CreateBranchForm
+                            storeId={storeId}
+                            trigger={<Button>Crear sucursal</Button>}
+                        />
+                    </AccessGate>
+                </div>
+
                 <BranchFilters
                     search={searchParams.search}
                     sort={searchParams.sort}

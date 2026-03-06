@@ -49,3 +49,53 @@ export function hasExceededAttributeLimit(
   const limit = getProductAttributeLimit(accountType);
   return attributeCount > limit;
 }
+
+/**
+ * Get the product limit per store for an account type
+ */
+export function getProductsPerStoreLimit(accountType: AccountType): number {
+  return ACCOUNT_LIMITS[accountType].productsPerStore;
+}
+
+/**
+ * Check if a store has reached its product limit for an account type
+ */
+export function hasReachedProductsPerStoreLimit(
+  accountType: AccountType,
+  currentProductCount: number
+): boolean {
+  const limit = getProductsPerStoreLimit(accountType);
+  return currentProductCount >= limit;
+}
+
+/**
+ * Get the branch limit per store for an account type
+ */
+export function getBranchesPerStoreLimit(accountType: AccountType): number {
+  return ACCOUNT_LIMITS[accountType].branchesPerStore;
+}
+
+/**
+ * Check if a store has reached its branch limit for an account type
+ */
+export function hasReachedBranchesPerStoreLimit(
+  accountType: AccountType,
+  currentBranchCount: number
+): boolean {
+  const limit = getBranchesPerStoreLimit(accountType);
+  return currentBranchCount >= limit;
+}
+
+/**
+ * Get AI calls limit per month for an account type
+ */
+export function getAiCallsPerMonthLimit(accountType: AccountType): number {
+  return ACCOUNT_LIMITS[accountType].aiCallsPerMonth;
+}
+
+/**
+ * Get AI tokens limit per month for an account type
+ */
+export function getAiTokensPerMonthLimit(accountType: AccountType): number {
+  return ACCOUNT_LIMITS[accountType].aiTokensPerMonth;
+}

@@ -80,6 +80,8 @@ export type ProductListItem = Product & {
 export interface PaginatedProducts {
   data: ProductListItem[];
   total: number;
+  /** Total products for the store ignoring filters (used for quota checks) */
+  totalAll: number;
   page: number;
   pageSize: number;
   totalPages: number;

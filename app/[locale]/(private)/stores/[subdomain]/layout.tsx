@@ -1,13 +1,15 @@
+import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 
+import { requireAuth } from '@/features/auth/utils'
 import { Container } from '@/features/global/components/container'
 import { StoreHeaderWrapper } from '@/features/layout/components'
 import type { AppLayoutPropsWithParams, LocaleSubdomainParams } from '@/features/layout/types'
-import { getStoreBySubdomainAction } from '@/features/stores/actions'
 import { StoreHeaderBar, StoreHeaderSkeleton } from '@/features/stores/components'
 import { StoreAdminSidebar } from '@/features/stores/components/store-admin-sidebar'
 import { StoreBottomNavRegistrar } from '@/features/stores/components/store-bottom-nav-registrar'
 import { StorePageHeader } from '@/features/stores/components/store-page-header'
+import { getOwnedStoreBySubdomainData } from '@/features/stores/data'
 
 /**
  * Store Subdomain Layout
@@ -23,8 +25,16 @@ export default async function StoreSubdomainLayout({
   params,
 }: AppLayoutPropsWithParams<LocaleSubdomainParams>) {
   const { subdomain } = await params
-  const storeResult = await getStoreBySubdomainAction(subdomain)
-  const storeId = storeResult.payload?.id
+
+  const { dbUser } = await requireAuth()
+
+  const store = await getOwnedStoreBySubdomainData(subdomain.toLowerCase(), dbUser.id)
+
+  if (!store) {
+    notFound()
+  }
+
+  const storeId = store.id
 
   return (
     <>
