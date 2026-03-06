@@ -3,6 +3,11 @@
 import { useRouter } from 'next/navigation'
 import { createContext, useContext, useMemo, useEffect } from 'react'
 
+import {
+  ACCESS_DISABLED_CLASSES,
+  ACCESS_GATE_DEFAULT_MODE,
+  SESSION_EXPIRING_THRESHOLD_MINUTES,
+} from '@/features/access/constants/access.constants'
 import type {
   UserSession,
   RolePermissionMap,
@@ -131,7 +136,7 @@ export function AccessManagerProvider({
       return timeRemaining > 0 ? timeRemaining : 0
     }
 
-    const isSessionExpiring = (thresholdMinutes: number = 5): boolean => {
+    const isSessionExpiring = (thresholdMinutes: number = SESSION_EXPIRING_THRESHOLD_MINUTES): boolean => {
       if (!user || !user.expiresAt) return false
 
       const expirationDate = typeof user.expiresAt === 'string'
@@ -176,7 +181,7 @@ export function AccessGate({
   requireValidSession = true,
   fallback = null,
   onUnauthorized,
-  mode = 'hide',
+  mode = ACCESS_GATE_DEFAULT_MODE,
   className,
   disabledClassName,
   tooltip
@@ -228,7 +233,7 @@ export function AccessGate({
         return fallback ? <>{fallback}</> : null
       case 'disable':
         const disabledContent = (
-          <div className={cn(className, disabledClassName, "opacity-50 pointer-events-none cursor-not-allowed")}>
+          <div className={cn(className, disabledClassName, ACCESS_DISABLED_CLASSES)}>
             {children}
           </div>
         )
