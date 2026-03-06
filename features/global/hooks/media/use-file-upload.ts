@@ -39,13 +39,14 @@ export function useFileUpload(): UseFileUploadReturn {
 
       if (cancelledRef.current) return null
 
-      if (!result.success || !result.data) {
+      if (result.hasError || !result.payload) {
+        console.error('useFileUpload: upload failed', result.message)
         setProgress(0)
         return null
       }
 
       setProgress(100)
-      return result.data.url
+      return result.payload.url
     } catch (err) {
       console.error('useFileUpload: upload error', err)
       setProgress(0)
