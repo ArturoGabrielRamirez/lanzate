@@ -16,6 +16,10 @@
  * });
  */
 
+import {
+  BILLING_DEFAULT_PAGE,
+  BILLING_DEFAULT_PAGE_SIZE,
+} from '@/features/billing/constants/invoice.constants';
 import type { PaymentFilters, PaginatedPayments } from '@/features/billing/types/billing';
 import { prisma } from '@/lib/prisma';
 
@@ -25,8 +29,8 @@ export async function getPaymentsBySubscriptionData(
   subscriptionId: string,
   filters?: PaymentFilters
 ): Promise<PaginatedPayments> {
-  const page = filters?.page ?? 1;
-  const pageSize = filters?.pageSize ?? 10;
+  const page = filters?.page ?? BILLING_DEFAULT_PAGE;
+  const pageSize = filters?.pageSize ?? BILLING_DEFAULT_PAGE_SIZE;
   const skip = (page - 1) * pageSize;
 
   // Build where clause

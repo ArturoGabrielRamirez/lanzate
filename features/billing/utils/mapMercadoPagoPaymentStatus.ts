@@ -11,20 +11,11 @@
  * mapMercadoPagoPaymentStatus('refunded') // returns 'REFUNDED'
  */
 
+import { MP_DEFAULT_DB_STATUS, MP_PAYMENT_STATUS_MAP } from '@/features/billing/constants/mercadopago.constants';
+
 import type { PaymentStatus } from '@prisma/client';
 
-export function mapMercadoPagoPaymentStatus(mpStatus: string): PaymentStatus {
-  const statusMap: Record<string, PaymentStatus> = {
-    approved: 'APPROVED',
-    pending: 'PENDING',
-    rejected: 'REJECTED',
-    refunded: 'REFUNDED',
-    partially_refunded: 'PARTIALLY_REFUNDED',
-    cancelled: 'CANCELLED',
-    in_process: 'PENDING',
-    in_mediation: 'PENDING',
-    charged_back: 'REFUNDED',
-  };
 
-  return statusMap[mpStatus] || 'PENDING';
+export function mapMercadoPagoPaymentStatus(mpStatus: string): PaymentStatus {
+  return (MP_PAYMENT_STATUS_MAP[mpStatus] as PaymentStatus) || (MP_DEFAULT_DB_STATUS as PaymentStatus);
 }

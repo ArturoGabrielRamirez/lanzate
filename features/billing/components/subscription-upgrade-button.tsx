@@ -28,6 +28,10 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { createSubscriptionCheckoutAction } from '@/features/billing/actions/create-subscription-checkout.action';
+import {
+  BILLING_CHECKOUT_TOAST_ID,
+  BILLING_CHECKOUT_UI_MESSAGES,
+} from '@/features/billing/constants/messages';
 import type { SubscriptionUpgradeButtonProps } from '@/features/billing/types/components';
 import { Button } from "@/features/global/components/button/button";
 import { cn } from '@/features/shadcn/utils/cn';
@@ -58,23 +62,23 @@ export function SubscriptionUpgradeButton({
     if (isDisabled || isLoading) return;
 
     setIsLoading(true);
-    toast.loading('Preparando checkout...', { id: 'checkout' });
+    toast.loading(BILLING_CHECKOUT_UI_MESSAGES.LOADING, { id: BILLING_CHECKOUT_TOAST_ID });
 
     try {
       const result = await createSubscriptionCheckoutAction(targetPlan);
 
       if (result.hasError || !result.payload) {
-        toast.error(result.message || 'Error al crear el checkout', { id: 'checkout' });
+        toast.error(result.message || BILLING_CHECKOUT_UI_MESSAGES.CHECKOUT_ERROR, { id: BILLING_CHECKOUT_TOAST_ID });
         return;
       }
 
-      toast.success('Redirigiendo a MercadoPago...', { id: 'checkout' });
+      toast.success(BILLING_CHECKOUT_UI_MESSAGES.SUCCESS, { id: BILLING_CHECKOUT_TOAST_ID });
 
       // Redirect to MercadoPago checkout
       router.push(result.payload);
     } catch (error) {
       console.error('Error creating checkout:', error);
-      toast.error('Error al conectar con MercadoPago', { id: 'checkout' });
+      toast.error(BILLING_CHECKOUT_UI_MESSAGES.CONNECTION_ERROR, { id: BILLING_CHECKOUT_TOAST_ID });
     } finally {
       setIsLoading(false);
     }

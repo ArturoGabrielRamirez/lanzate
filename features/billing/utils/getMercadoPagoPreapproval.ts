@@ -13,6 +13,7 @@
 
 import { PreApproval } from 'mercadopago';
 
+import { MP_RAW_DEFAULT_STATUS } from '@/features/billing/constants/mercadopago.constants';
 import type { MPPreapprovalData } from '@/features/billing/types/billing';
 import { getMercadoPagoConfig } from '@/features/billing/utils/mercadopagoConfig';
 
@@ -22,7 +23,7 @@ export async function getMercadoPagoPreapproval(preapprovalId: string): Promise<
 
   return {
     id: response.id ?? preapprovalId,
-    status: response.status ?? 'pending',
+    status: response.status ?? MP_RAW_DEFAULT_STATUS,
     external_reference: response.external_reference ?? undefined,
     next_payment_date: response.next_payment_date ?? undefined,
   };

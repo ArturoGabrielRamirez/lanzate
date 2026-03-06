@@ -13,6 +13,10 @@
 
 import { Payment } from 'mercadopago';
 
+import {
+  BILLING_DEFAULT_CURRENCY,
+  MP_RAW_DEFAULT_STATUS,
+} from '@/features/billing/constants/mercadopago.constants';
 import type { MPPaymentData } from '@/features/billing/types/billing';
 import { getMercadoPagoConfig } from '@/features/billing/utils/mercadopagoConfig';
 
@@ -22,9 +26,9 @@ export async function getMercadoPagoPayment(paymentId: string): Promise<MPPaymen
 
   return {
     id: response.id ?? paymentId,
-    status: response.status ?? 'pending',
+    status: response.status ?? MP_RAW_DEFAULT_STATUS,
     transaction_amount: response.transaction_amount ?? 0,
-    currency_id: response.currency_id ?? 'ARS',
+    currency_id: response.currency_id ?? BILLING_DEFAULT_CURRENCY,
     date_approved: response.date_approved ?? undefined,
     payer: response.payer
       ? {

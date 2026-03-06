@@ -13,6 +13,10 @@
  * // Returns: 'INV-2026-0001'
  */
 
+import {
+  INVOICE_NUMBER_PADDING,
+  INVOICE_NUMBER_PREFIX,
+} from '@/features/billing/constants/invoice.constants';
 import { prisma } from '@/lib/prisma';
 
 export async function getNextInvoiceNumberData(
@@ -24,7 +28,7 @@ export async function getNextInvoiceNumberData(
   const lastInvoice = await prisma.invoice.findFirst({
     where: {
       invoiceNumber: {
-        startsWith: `INV-${currentYear}-`,
+        startsWith: `${INVOICE_NUMBER_PREFIX}${currentYear}-`,
       },
     },
     orderBy: {
@@ -41,8 +45,8 @@ export async function getNextInvoiceNumberData(
     nextSequence = lastSequence + 1;
   }
 
-  // Format with leading zeros (minimum 4 digits)
-  const sequenceStr = nextSequence.toString().padStart(4, '0');
+  // Format with leading zeros
+  const sequenceStr = nextSequence.toString().padStart(INVOICE_NUMBER_PADDING, '0');
 
-  return `INV-${currentYear}-${sequenceStr}`;
+  return `${INVOICE_NUMBER_PREFIX}${currentYear}-${sequenceStr}`;
 }

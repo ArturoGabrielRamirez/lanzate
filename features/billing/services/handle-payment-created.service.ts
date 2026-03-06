@@ -18,6 +18,7 @@
  * });
  */
 
+import { BILLING_DEFAULT_CURRENCY } from '@/features/billing/constants/mercadopago.constants';
 import {
   createPaymentData,
   getPaymentByMercadopagoIdData,
@@ -62,7 +63,7 @@ export async function handlePaymentCreated(
     subscriptionId,
     mercadopagoPaymentId: String(paymentData.id),
     amount: paymentData.transaction_amount,
-    currency: paymentData.currency_id || 'ARS',
+    currency: paymentData.currency_id || BILLING_DEFAULT_CURRENCY,
     status: mapMercadoPagoPaymentStatus(paymentData.status),
     paidAt: paymentData.date_approved ? new Date(paymentData.date_approved) : undefined,
   });

@@ -22,6 +22,7 @@
 import { Download } from 'lucide-react';
 
 import { PaymentStatusBadge } from '@/features/billing/components/payment-status-badge';
+import { INVOICE_API_PATH } from '@/features/billing/constants/invoice.constants';
 import type { Payment, PaymentStatus } from '@/features/billing/types/billing';
 import type { BillingHistoryTableProps } from '@/features/billing/types/components';
 import { Button } from "@/features/global/components/button/button";
@@ -62,7 +63,7 @@ export function BillingHistoryTable({
   const handleDownloadInvoice = async (paymentId: string) => {
     try {
       // Open download URL in new tab
-      window.open(`/api/billing/invoice/${paymentId}`, '_blank');
+      window.open(`${INVOICE_API_PATH}${paymentId}`, '_blank');
     } catch (error) {
       console.error('Error downloading invoice:', error);
     }

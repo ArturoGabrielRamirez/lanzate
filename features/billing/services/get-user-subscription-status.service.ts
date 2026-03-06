@@ -17,6 +17,7 @@
  * console.log(status.status);  // 'AUTHORIZED' | 'PENDING' | etc.
  */
 
+import { SUBSCRIPTION_FREE_STATUS } from '@/features/billing/constants/mercadopago.constants';
 import { getSubscriptionByUserEmailData } from '@/features/billing/data';
 import { getSubscriptionStatus } from '@/features/billing/services';
 import type { SubscriptionStatus } from '@/features/billing/types/billing';
@@ -30,7 +31,7 @@ export async function getUserSubscriptionStatus(userEmail: string): Promise<Subs
   if (!subscription) {
     return {
       planType: DEFAULT_ACCOUNT_TYPE,
-      status: 'AUTHORIZED', // FREE users are considered authorized
+      status: SUBSCRIPTION_FREE_STATUS, // FREE users are considered authorized
       nextBillingDate: null,
       mercadopagoId: null,
       lastPayment: null,
@@ -46,12 +47,12 @@ export async function getUserSubscriptionStatus(userEmail: string): Promise<Subs
     // Fallback to FREE status if something goes wrong
     return {
       planType: DEFAULT_ACCOUNT_TYPE,
-      status: 'AUTHORIZED',
+      status: SUBSCRIPTION_FREE_STATUS,
       nextBillingDate: null,
       mercadopagoId: null,
       lastPayment: null,
     };
   }
-  
+
   return subscriptionStatus;
 }

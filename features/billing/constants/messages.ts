@@ -32,3 +32,20 @@ export const BILLING_ERROR_MESSAGES = {
   SUBSCRIPTION_NOT_FOUND: 'billing.errors.subscriptionNotFound',
   GENERIC_ERROR: 'billing.errors.genericError',
 } as const;
+
+/**
+ * Checkout UI Messages
+ *
+ * Literal strings for checkout toast notifications shown directly to the user.
+ * These are NOT i18n keys — they are displayed as-is.
+ */
+export const BILLING_CHECKOUT_UI_MESSAGES = {
+  LOADING: 'Preparando checkout...',
+  SUCCESS: 'Redirigiendo a MercadoPago...',
+  CHECKOUT_ERROR: 'Error al crear el checkout',
+  CONNECTION_ERROR: 'Error al conectar con MercadoPago',
+  BUTTON_LOADING: 'Cargando...',
+} as const;
+
+/** Sonner toast ID used to update the checkout loading/success/error toast. */
+export const BILLING_CHECKOUT_TOAST_ID = 'checkout';

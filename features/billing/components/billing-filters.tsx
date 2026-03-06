@@ -14,15 +14,8 @@
 
 import { useQueryState } from 'nuqs';
 
+import { BILLING_PAYMENT_STATUS_FILTER_OPTIONS } from '@/features/billing/constants/billing-filters.constants';
 import { FilterButtons } from '@/features/global/components/filter-buttons';
-import type { FilterOption } from '@/features/global/types/filter-buttons';
-
-const statusOptions: FilterOption[] = [
-  { label: 'Todos', value: '' },
-  { label: 'Aprobados', value: 'APPROVED' },
-  { label: 'Pendientes', value: 'PENDING' },
-  { label: 'Reembolsados', value: 'REFUNDED' },
-];
 
 export function BillingFilters() {
   const [status, setStatus] = useQueryState('status', {
@@ -37,7 +30,7 @@ export function BillingFilters() {
           Filtrar por estado:
         </span>
         <FilterButtons
-          options={statusOptions}
+          options={BILLING_PAYMENT_STATUS_FILTER_OPTIONS}
           paramName="status"
           value={status}
           onChange={(value) => setStatus(value as string)}
