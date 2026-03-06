@@ -20,6 +20,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 // ** import components
 import { Button } from "@/features/global/components/button/button";
+// ** import constants
+import { DEFAULT_PAGE_SIZE_OPTIONS } from "@/features/global/constants/pagination.constants";
 // ** import types
 import type { PaginationProps } from "@/features/global/types/pagination";
 // ** import utils
@@ -62,7 +64,7 @@ export function Pagination({
   currentPage,
   pageSize,
   totalItems,
-  pageSizeOptions = [5, 10, 25, 50, 100],
+  pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
   showRange = false,
   onPageChange,
   onPageSizeChange,

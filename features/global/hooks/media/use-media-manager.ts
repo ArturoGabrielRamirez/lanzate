@@ -4,6 +4,10 @@ import { useState, useCallback, useRef, useEffect } from 'react'
 
 import { deleteMediaAction } from '@/features/global/actions/media/delete-media.action'
 import { uploadMediaAction } from '@/features/global/actions/media/upload-media.action'
+import {
+  UPLOAD_PROGRESS_PROCESSING,
+  UPLOAD_PROGRESS_START,
+} from '@/features/global/constants/media.constants'
 import type {
   MediaItem,
   MediaManagerConfig,
@@ -70,7 +74,7 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
       setItems((prev) =>
         prev.map((i) => (i.id === itemId ? { ...i, status: 'uploading' } : i))
       )
-      setUploadProgress((prev) => ({ ...prev, [itemId]: 10 }))
+      setUploadProgress((prev) => ({ ...prev, [itemId]: UPLOAD_PROGRESS_START }))
 
       console.log('[useMediaManager] Starting upload:', { itemId, uploadType, entityId, fileName: item.file.name, fileSize: item.file.size })
       const formData = new FormData()
@@ -78,7 +82,7 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
       formData.append('uploadType', uploadType)
       formData.append('entityId', entityId)
 
-      setUploadProgress((prev) => ({ ...prev, [itemId]: 50 }))
+      setUploadProgress((prev) => ({ ...prev, [itemId]: UPLOAD_PROGRESS_PROCESSING }))
 
       try {
         const result = await uploadMediaAction(formData)

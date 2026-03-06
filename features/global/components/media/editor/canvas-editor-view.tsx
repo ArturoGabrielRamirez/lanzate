@@ -5,6 +5,15 @@
 import { Eraser, Sparkles, Undo2, Redo2, RotateCcw, Loader2, ZoomIn, ZoomOut } from 'lucide-react'
 
 import { Button } from '@/features/global/components/button/button'
+import {
+  CANVAS_BRUSH_SIZE_MAX,
+  CANVAS_BRUSH_SIZE_MIN,
+  CANVAS_BRUSH_SIZE_STEP,
+  CANVAS_ZOOM_MAX,
+  CANVAS_ZOOM_MIN,
+  CANVAS_ZOOM_STEP,
+  CHECKERBOARD_BG_STYLE,
+} from '@/features/global/constants/media.constants'
 import type { CanvasEditorViewProps } from '@/features/global/types/media.types'
 import { Label } from '@/features/shadcn/components/ui/label'
 
@@ -97,9 +106,9 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
           </Label>
           <input
             type="range"
-            min={5}
-            max={100}
-            step={5}
+            min={CANVAS_BRUSH_SIZE_MIN}
+            max={CANVAS_BRUSH_SIZE_MAX}
+            step={CANVAS_BRUSH_SIZE_STEP}
             value={editor.brushSize}
             onChange={(e) => editor.setBrushSize(Number(e.target.value))}
             className="accent-primary cursor-pointer"
@@ -114,16 +123,16 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
               variant="outline"
               size="sm"
               className="shrink-0 h-7 w-7 p-0"
-              onClick={() => editor.setZoom(Math.max(50, editor.zoom - 10))}
+              onClick={() => editor.setZoom(Math.max(CANVAS_ZOOM_MIN, editor.zoom - CANVAS_ZOOM_STEP))}
               aria-label="Reducir zoom"
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </Button>
             <input
               type="range"
-              min={50}
-              max={200}
-              step={10}
+              min={CANVAS_ZOOM_MIN}
+              max={CANVAS_ZOOM_MAX}
+              step={CANVAS_ZOOM_STEP}
               value={editor.zoom}
               onChange={(e) => editor.setZoom(Number(e.target.value))}
               className="flex-1 accent-primary cursor-pointer"
@@ -133,7 +142,7 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
               variant="outline"
               size="sm"
               className="shrink-0 h-7 w-7 p-0"
-              onClick={() => editor.setZoom(Math.min(200, editor.zoom + 10))}
+              onClick={() => editor.setZoom(Math.min(CANVAS_ZOOM_MAX, editor.zoom + CANVAS_ZOOM_STEP))}
               aria-label="Aumentar zoom"
             >
               <ZoomIn className="w-3.5 h-3.5" />
@@ -145,12 +154,7 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
       {/* Canvas display area */}
       <div
         className="relative h-80 rounded-lg overflow-hidden border-2 flex items-center justify-center"
-        style={{
-          backgroundImage:
-            'linear-gradient(45deg, #ccc 25%, transparent 25%), linear-gradient(-45deg, #ccc 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ccc 75%), linear-gradient(-45deg, transparent 75%, #ccc 75%)',
-          backgroundSize: '20px 20px',
-          backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
-        }}
+        style={CHECKERBOARD_BG_STYLE}
       >
         {editor.canvasInitialized && editor.canvasDimensions ? (
           <canvas

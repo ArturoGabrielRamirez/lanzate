@@ -2,6 +2,13 @@
 
 import { useState, useCallback, useRef, useEffect } from 'react'
 
+import {
+  CANVAS_BRUSH_SIZE_DEFAULT,
+  CANVAS_HISTORY_MAX_STATES,
+  CANVAS_IMAGE_LOAD_DELAY_MS,
+  CANVAS_OPACITY_DEFAULT,
+  CANVAS_ZOOM_DEFAULT,
+} from '@/features/global/constants/media.constants'
 import type { EditMode, UseCanvasEditorReturn } from '@/features/global/types/media.types'
 
 interface UseCanvasEditorProps {
@@ -30,9 +37,9 @@ export function useCanvasEditor({
   processedBlob,
 }: UseCanvasEditorProps): UseCanvasEditorReturn {
   const [editMode, setEditMode] = useState<EditMode>('none')
-  const [brushSize, setBrushSize] = useState(20)
-  const [opacity, setOpacity] = useState(100)
-  const [zoom, setZoom] = useState(100)
+  const [brushSize, setBrushSize] = useState(CANVAS_BRUSH_SIZE_DEFAULT)
+  const [opacity, setOpacity] = useState(CANVAS_OPACITY_DEFAULT)
+  const [zoom, setZoom] = useState(CANVAS_ZOOM_DEFAULT)
   const [isDrawing, setIsDrawing] = useState(false)
   const [historyStack, setHistoryStack] = useState<ImageData[]>([])
   const [historyIndex, setHistoryIndex] = useState(-1)
@@ -89,7 +96,7 @@ export function useCanvasEditor({
       if (canvasRef.current && compareCanvasRef.current) {
         loadImageToCanvas()
       }
-    }, 200)
+    }, CANVAS_IMAGE_LOAD_DELAY_MS)
 
     return () => clearTimeout(timer)
   }, [previewUrl, processedBlob, canvasInitialized, loadImageToCanvas])
@@ -161,7 +168,7 @@ export function useCanvasEditor({
     const imageData = ctx.getImageData(0, 0, canvasRef.current.width, canvasRef.current.height)
     const newStack = historyStack.slice(0, historyIndex + 1)
     newStack.push(imageData)
-    if (newStack.length > 20) newStack.shift()
+    if (newStack.length > CANVAS_HISTORY_MAX_STATES) newStack.shift()
     setHistoryStack(newStack)
     setHistoryIndex(newStack.length - 1)
   }, [historyStack, historyIndex])
@@ -221,9 +228,9 @@ export function useCanvasEditor({
     setCanvasDimensions(null)
     setHistoryStack([])
     setHistoryIndex(-1)
-    setZoom(100)
-    setBrushSize(20)
-    setOpacity(100)
+    setZoom(CANVAS_ZOOM_DEFAULT)
+    setBrushSize(CANVAS_BRUSH_SIZE_DEFAULT)
+    setOpacity(CANVAS_OPACITY_DEFAULT)
     setIsDrawing(false)
   }, [])
 

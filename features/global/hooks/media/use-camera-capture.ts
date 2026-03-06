@@ -2,6 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import {
+  CAMERA_CAPTURE_QUALITY,
+  CAMERA_VIDEO_IDEAL_HEIGHT,
+  CAMERA_VIDEO_IDEAL_WIDTH,
+  IMAGE_EXPORT_QUALITY,
+} from '@/features/global/constants/media.constants'
 import type { UseCameraCaptureReturn } from '@/features/global/types/media.types'
 
 /**
@@ -40,7 +46,7 @@ export function useCameraCapture(onCapture?: (file: File) => void): UseCameraCap
       streamRef.current?.getTracks().forEach((track) => track.stop())
 
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
+        video: { facingMode, width: { ideal: CAMERA_VIDEO_IDEAL_WIDTH }, height: { ideal: CAMERA_VIDEO_IDEAL_HEIGHT } },
         audio: false,
       })
 
@@ -70,13 +76,13 @@ export function useCameraCapture(onCapture?: (file: File) => void): UseCameraCap
     canvas.height = video.videoHeight
     canvas.getContext('2d')?.drawImage(video, 0, 0)
 
-    const url = canvas.toDataURL('image/jpeg', 0.9)
+    const url = canvas.toDataURL('image/jpeg', CAMERA_CAPTURE_QUALITY)
     setCapturedImageUrl(url)
     stopCamera()
   }, [isStreaming, stopCamera])
 
   const confirmPhoto = useCallback(
-    (quality = 0.85) => {
+    (quality = IMAGE_EXPORT_QUALITY) => {
       const canvas = canvasRef.current
       if (!canvas || !capturedImageUrl) return
 

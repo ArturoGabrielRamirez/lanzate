@@ -2,6 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import {
+  BARCODE_DEBOUNCE_MS,
+  BARCODE_FORMATS,
+  CAMERA_VIDEO_IDEAL_HEIGHT,
+  CAMERA_VIDEO_IDEAL_WIDTH,
+} from '@/features/global/constants/media.constants'
 import type { UseBarcodeScannerReturn } from '@/features/global/types/media.types'
 
 // ─── BarcodeDetector type (not in standard lib.dom yet) ───────────────────────
@@ -13,7 +19,6 @@ declare const BarcodeDetector: {
   getSupportedFormats(): Promise<string[]>
 }
 
-const DEBOUNCE_MS = 1500
 
 /**
  * useBarcodeScanner — low-level barcode scanning hook.
@@ -56,7 +61,7 @@ export function useBarcodeScanner(
       const last = lastDetectionRef.current
 
       // Debounce: ignore same code scanned repeatedly within DEBOUNCE_MS
-      if (last && last.code === code && now - last.timestamp < DEBOUNCE_MS) return
+      if (last && last.code === code && now - last.timestamp < BARCODE_DEBOUNCE_MS) return
 
       lastDetectionRef.current = { code, timestamp: now }
       setLastDetected(code)
@@ -142,8 +147,8 @@ export function useBarcodeScanner(
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: facingModeRef.current,
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
+          width: { ideal: CAMERA_VIDEO_IDEAL_WIDTH },
+          height: { ideal: CAMERA_VIDEO_IDEAL_HEIGHT },
         },
         audio: false,
       })
@@ -166,7 +171,7 @@ export function useBarcodeScanner(
 
       if (isNativeSupported) {
         const detector = new BarcodeDetector({
-          formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code', 'data_matrix'],
+          formats: [...BARCODE_FORMATS],
         })
         startNativeScan(video, detector)
       } else {

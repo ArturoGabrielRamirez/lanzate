@@ -2,6 +2,12 @@
 
 import { useState, useCallback, useRef } from 'react'
 
+import {
+  BG_REMOVAL_COMPLETION_DELAY_MS,
+  BG_REMOVAL_PROGRESS_INCREMENT,
+  BG_REMOVAL_PROGRESS_TARGET,
+  BG_REMOVAL_PROGRESS_TICK_MS,
+} from '@/features/global/constants/media.constants'
 import type { UseBackgroundRemoverReturn } from '@/features/global/types/media.types'
 
 /**
@@ -46,8 +52,8 @@ export function useBackgroundRemover(): UseBackgroundRemoverReturn {
         let currentProgress = 0
 
         const animateProgress = () => {
-          if (currentProgress >= 90) {
-            setProgress(90)
+          if (currentProgress >= BG_REMOVAL_PROGRESS_TARGET) {
+            setProgress(BG_REMOVAL_PROGRESS_TARGET)
             if (progressTimerRef.current) {
               clearTimeout(progressTimerRef.current)
               progressTimerRef.current = null
@@ -56,9 +62,9 @@ export function useBackgroundRemover(): UseBackgroundRemoverReturn {
             return
           }
 
-          currentProgress += 1
+          currentProgress += BG_REMOVAL_PROGRESS_INCREMENT
           setProgress(currentProgress)
-          progressTimerRef.current = setTimeout(animateProgress, 100)
+          progressTimerRef.current = setTimeout(animateProgress, BG_REMOVAL_PROGRESS_TICK_MS)
         }
 
         animateProgress()
@@ -73,7 +79,7 @@ export function useBackgroundRemover(): UseBackgroundRemoverReturn {
 
       // Phase 4: Show 100% briefly, then expose result
       setProgress(100)
-      await new Promise((resolve) => setTimeout(resolve, 300))
+      await new Promise((resolve) => setTimeout(resolve, BG_REMOVAL_COMPLETION_DELAY_MS))
 
       const url = URL.createObjectURL(blob)
       setPreviewUrl(url)

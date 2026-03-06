@@ -6,6 +6,17 @@ import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
 
 import { Button } from '@/features/global/components/button/button'
+import {
+  CANVAS_ZOOM_DEFAULT,
+  CANVAS_ZOOM_MAX,
+  CANVAS_ZOOM_MIN,
+  CANVAS_ZOOM_STEP,
+  CROP_MIN_HEIGHT,
+  CROP_MIN_WIDTH,
+  CROP_SIZE_OTHER,
+  CROP_SIZE_SQUARE,
+  CROP_SIZE_WIDE,
+} from '@/features/global/constants/media.constants'
 import type { CropViewProps } from '@/features/global/types/media.types'
 
 /**
@@ -32,7 +43,7 @@ export function CropView({
   const [completedCrop, setCompletedCrop] = useState<PixelCrop>()
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [isProcessing, setIsProcessing] = useState(false)
-  const [zoom, setZoom] = useState(100)
+  const [zoom, setZoom] = useState(CANVAS_ZOOM_DEFAULT)
   const [aspectLocked, setAspectLocked] = useState(true)
   const [cropMode, setCropMode] = useState<'normal' | 'maximized'>('normal')
 
@@ -54,7 +65,7 @@ export function CropView({
       setPreviewUrl(null)
       setCrop(undefined)
       setCompletedCrop(undefined)
-      setZoom(100)
+      setZoom(CANVAS_ZOOM_DEFAULT)
       setCropMode('normal')
     }
   }, [file])
@@ -63,8 +74,8 @@ export function CropView({
     const { naturalWidth, naturalHeight } = e.currentTarget
     const ratio = aspectRatio ?? naturalWidth / naturalHeight
 
-    // Initial crop: 65% for 1:1, 75% for wide, 60% for others
-    const cropSize = ratio === 1 ? 65 : ratio >= 16 / 9 ? 75 : 60
+    // Initial crop: CROP_SIZE_SQUARE for 1:1, CROP_SIZE_WIDE for wide, CROP_SIZE_OTHER for others
+    const cropSize = ratio === 1 ? CROP_SIZE_SQUARE : ratio >= 16 / 9 ? CROP_SIZE_WIDE : CROP_SIZE_OTHER
     const cropW = ratio >= 1 ? cropSize : cropSize * ratio
     const cropH = ratio <= 1 ? cropSize : cropSize / ratio
 
@@ -81,7 +92,7 @@ export function CropView({
     if (!imgRef.current) return
     setCropMode('normal')
     const ratio = aspectRatio ?? 1
-    const cropSize = ratio === 1 ? 65 : ratio >= 16 / 9 ? 75 : 60
+    const cropSize = ratio === 1 ? CROP_SIZE_SQUARE : ratio >= 16 / 9 ? CROP_SIZE_WIDE : CROP_SIZE_OTHER
     const cropW = ratio >= 1 ? cropSize : cropSize * ratio
     const cropH = ratio <= 1 ? cropSize : cropSize / ratio
     setCrop({
@@ -91,7 +102,7 @@ export function CropView({
       width: cropW,
       height: cropH,
     })
-    setZoom(100)
+    setZoom(CANVAS_ZOOM_DEFAULT)
   }, [aspectRatio])
 
   const handleMaximizeCrop = useCallback(() => {
@@ -176,16 +187,16 @@ export function CropView({
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setZoom((z) => Math.max(50, z - 10))}
-            disabled={zoom <= 50}
+            onClick={() => setZoom((z) => Math.max(CANVAS_ZOOM_MIN, z - CANVAS_ZOOM_STEP))}
+            disabled={zoom <= CANVAS_ZOOM_MIN}
           >
             <ZoomOut className="w-4 h-4" />
           </Button>
           <input
             type="range"
-            min={50}
-            max={200}
-            step={10}
+            min={CANVAS_ZOOM_MIN}
+            max={CANVAS_ZOOM_MAX}
+            step={CANVAS_ZOOM_STEP}
             value={zoom}
             onChange={(e) => setZoom(Number(e.target.value))}
             className="w-24 accent-primary cursor-pointer"
@@ -194,8 +205,8 @@ export function CropView({
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setZoom((z) => Math.min(200, z + 10))}
-            disabled={zoom >= 200}
+            onClick={() => setZoom((z) => Math.min(CANVAS_ZOOM_MAX, z + CANVAS_ZOOM_STEP))}
+            disabled={zoom >= CANVAS_ZOOM_MAX}
           >
             <ZoomIn className="w-4 h-4" />
           </Button>
@@ -265,8 +276,8 @@ export function CropView({
               onChange={(c) => setCrop(c)}
               onComplete={(c) => setCompletedCrop(c)}
               aspect={aspectLocked && aspectRatio !== undefined ? aspectRatio : undefined}
-              minWidth={50}
-              minHeight={50}
+              minWidth={CROP_MIN_WIDTH}
+              minHeight={CROP_MIN_HEIGHT}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img

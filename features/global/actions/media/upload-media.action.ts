@@ -1,6 +1,7 @@
 'use server'
 
 import { requireAuth } from '@/features/auth/utils/require-auth'
+import { MEDIA_CACHE_CONTROL } from '@/features/global/constants/media.constants'
 import type { UploadMediaInput, UploadMediaResult } from '@/features/global/types/media.types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatError, formatSuccess } from '@/features/global/utils/format-response'
@@ -41,7 +42,7 @@ export async function uploadMediaAction(formData: FormData) {
 
     const supabase = await createClient()
     const { error } = await supabase.storage.from(bucket).upload(storagePath, file, {
-      cacheControl: '3600',
+      cacheControl: MEDIA_CACHE_CONTROL,
       upsert: false,
     })
 

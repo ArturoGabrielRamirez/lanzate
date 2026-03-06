@@ -6,6 +6,10 @@ import { useState, useEffect, useCallback } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
 import { CanvasEditorView } from '@/features/global/components/media/editor/canvas-editor-view'
+import {
+  CHECKERBOARD_BG_STYLE,
+  IMAGE_EXPORT_QUALITY,
+} from '@/features/global/constants/media.constants'
 import { useBackgroundRemover } from '@/features/global/hooks/media/use-background-remover'
 import { useCanvasEditor } from '@/features/global/hooks/media/use-canvas-editor'
 import type { BackgroundRemoverViewProps } from '@/features/global/types/media.types'
@@ -60,7 +64,7 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
     if (!editor.refs.canvasRef.current) return
     setIsExporting(true)
     try {
-      const blob = await optimizeCanvas(editor.refs.canvasRef.current, 0.85)
+      const blob = await optimizeCanvas(editor.refs.canvasRef.current, IMAGE_EXPORT_QUALITY)
       const outputFile = new File([blob], `bg-removed_${Date.now()}.webp`, {
         type: 'image/webp',
         lastModified: Date.now(),
@@ -158,12 +162,7 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
                     <p className="text-sm font-medium text-center">Sin fondo</p>
                     <div
                       className="relative h-48 rounded-lg overflow-hidden border-2 border-primary"
-                      style={{
-                        backgroundImage:
-                          'linear-gradient(45deg, #ccc 25%, transparent 25%), linear-gradient(-45deg, #ccc 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ccc 75%), linear-gradient(-45deg, transparent 75%, #ccc 75%)',
-                        backgroundSize: '20px 20px',
-                        backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
-                      }}
+                      style={CHECKERBOARD_BG_STYLE}
                     >
                       {editor.canvasInitialized && editor.canvasDimensions ? (
                         <canvas

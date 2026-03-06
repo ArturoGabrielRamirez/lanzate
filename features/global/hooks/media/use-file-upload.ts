@@ -3,6 +3,11 @@
 import { useState, useCallback, useRef } from 'react'
 
 import { uploadMediaAction } from '@/features/global/actions/media/upload-media.action'
+import {
+  UPLOAD_PROGRESS_COMPLETE,
+  UPLOAD_PROGRESS_PROCESSING,
+  UPLOAD_PROGRESS_START,
+} from '@/features/global/constants/media.constants'
 import type { UploadMediaInput, UseFileUploadReturn } from '@/features/global/types/media.types'
 
 /**
@@ -26,7 +31,7 @@ export function useFileUpload(): UseFileUploadReturn {
   const upload = useCallback(async (input: UploadMediaInput): Promise<string | null> => {
     cancelledRef.current = false
     setIsUploading(true)
-    setProgress(10)
+    setProgress(UPLOAD_PROGRESS_START)
 
     try {
       const formData = new FormData()
@@ -34,7 +39,7 @@ export function useFileUpload(): UseFileUploadReturn {
       formData.append('uploadType', input.uploadType)
       formData.append('entityId', input.entityId)
 
-      setProgress(50)
+      setProgress(UPLOAD_PROGRESS_PROCESSING)
       const result = await uploadMediaAction(formData)
 
       if (cancelledRef.current) return null
@@ -45,7 +50,7 @@ export function useFileUpload(): UseFileUploadReturn {
         return null
       }
 
-      setProgress(100)
+      setProgress(UPLOAD_PROGRESS_COMPLETE)
       return result.payload.url
     } catch (err) {
       console.error('useFileUpload: upload error', err)

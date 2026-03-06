@@ -8,6 +8,8 @@ import { useState } from "react";
 
 import { BottomNavItem } from "@/features/global/components/bottom-nav/bottom-nav-item";
 import { BottomNavPanel } from "@/features/global/components/bottom-nav/bottom-nav-panel";
+import { SEARCH_INPUT_FOCUS_DELAY_MS } from "@/features/global/constants/timings.constants";
+import { BOTTOM_NAV_BAR_SPRING } from "@/features/global/constants/ui.constants";
 import { useBottomNav } from "@/features/global/hooks/use-bottom-nav";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import { useScrollDirection } from "@/features/global/hooks/use-scroll-direction";
@@ -18,7 +20,7 @@ function SearchPanelContent() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => inputRef.current?.focus(), 150);
+    const timer = setTimeout(() => inputRef.current?.focus(), SEARCH_INPUT_FOCUS_DELAY_MS);
     return () => clearTimeout(timer);
   }, []);
 
@@ -100,7 +102,7 @@ export function BottomNavBar() {
       ref={containerRef}
       className="fixed bottom-0 left-0 right-0 z-50 flex flex-col items-center pb-[env(safe-area-inset-bottom,0px)] px-4"
       animate={{ y: isVisible ? "0%" : "110%" }}
-      transition={{ type: "spring", stiffness: 300, damping: 30, mass: 0.8 }}
+      transition={BOTTOM_NAV_BAR_SPRING}
     >
       {/* Panel above toolbar */}
       <BottomNavPanel activePanel={activePanel} content={panelContent} />
