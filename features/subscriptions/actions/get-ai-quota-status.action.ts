@@ -5,7 +5,7 @@ import { AccountType } from '@prisma/client';
 import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { getAiCallsPerMonthLimit, getAiTokensPerMonthLimit } from '@/features/subscriptions/config';
+import { getAiCallsPerMonthLimit, getAiTokensPerMonthLimit, SUBSCRIPTION_SUCCESS_MESSAGES } from '@/features/subscriptions/config';
 import { getAiUsageData } from '@/features/subscriptions/data/get-ai-usage.data';
 import { getUserSubscriptionData } from '@/features/subscriptions/data/getUserSubscription.data';
 import type { AiQuotaStatusPayload } from '@/features/subscriptions/types/ai-usage.types';
@@ -29,7 +29,7 @@ export async function getAiQuotaStatusAction() {
 
     const allowed = callsUsed < callsLimit && tokensUsed < tokensLimit;
 
-    return formatSuccess('success.ai.quotaStatus', {
+    return formatSuccess(SUBSCRIPTION_SUCCESS_MESSAGES.AI_QUOTA_STATUS, {
       periodStart: periodStart.toISOString(),
       callsUsed,
       tokensUsed,

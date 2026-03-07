@@ -1,3 +1,9 @@
+// Message constants
+export {
+  SUBSCRIPTION_SUCCESS_MESSAGES,
+  SUBSCRIPTION_ERROR_MESSAGES,
+} from '@/features/subscriptions/config/messages.constants';
+
 // Account limits constants
 export { ACCOUNT_LIMITS } from '@/features/subscriptions/config/accountLimits.constants';
 

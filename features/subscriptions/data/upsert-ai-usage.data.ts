@@ -7,6 +7,7 @@
 
 import { randomUUID } from 'crypto';
 
+import { SUBSCRIPTION_ERROR_MESSAGES } from '@/features/subscriptions/config';
 import type { IncrementAiUsageInput } from '@/features/subscriptions/types/ai-usage.types';
 import { prisma } from '@/lib/prisma';
 
@@ -45,7 +46,7 @@ export async function incrementAiUsageData(
   `;
 
   if (!rows[0]) {
-    throw new Error('errors.ai.usageUpsertFailed');
+    throw new Error(SUBSCRIPTION_ERROR_MESSAGES.AI_USAGE_UPSERT_FAILED);
   }
 
   return rows[0];

@@ -5,7 +5,7 @@
  */
 
 
-import { getAiCallsPerMonthLimit, getAiTokensPerMonthLimit } from '@/features/subscriptions/config';
+import { getAiCallsPerMonthLimit, getAiTokensPerMonthLimit, SUBSCRIPTION_ERROR_MESSAGES } from '@/features/subscriptions/config';
 import { getAiUsageData } from '@/features/subscriptions/data/get-ai-usage.data';
 import type { AiQuotaStatus, AssertAiQuotaInput } from '@/features/subscriptions/types/ai-usage.types';
 import { getUtcMonthStart } from '@/features/subscriptions/utils/ai-period.utils';
@@ -25,11 +25,11 @@ export async function assertAiQuotaOrThrow({
   const tokensUsed = usage?.tokensUsed ?? 0;
 
   if (callsUsed >= callsLimit) {
-    throw new Error('errors.ai.limitReached.calls');
+    throw new Error(SUBSCRIPTION_ERROR_MESSAGES.AI_LIMIT_CALLS);
   }
 
   if (tokensUsed >= tokensLimit) {
-    throw new Error('errors.ai.limitReached.tokens');
+    throw new Error(SUBSCRIPTION_ERROR_MESSAGES.AI_LIMIT_TOKENS);
   }
 
   return {
