@@ -8,6 +8,7 @@ import {
   Store as StoreIcon,
   Settings,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Button } from "@/features/global/components/button/button";
@@ -42,6 +43,7 @@ export function StoreHeaderToolbar({
   store,
   isOwner = true,
 }: StoreHeaderToolbarProps) {
+  const t = useTranslations("store.toolbar");
   const router = useRouter();
   const isMobile = useIsMobile();
   const [isShareOpen, setIsShareOpen] = useState(false);
@@ -63,8 +65,8 @@ export function StoreHeaderToolbar({
             variant="outline"
             size="icon"
             onClick={handleGoBack}
-            aria-label="Volver"
-            tooltip="Volver"
+            aria-label={t("back")}
+            tooltip={t("back")}
           >
             <ArrowLeft className="h-4 w-4" />
           </Button>
@@ -72,8 +74,8 @@ export function StoreHeaderToolbar({
             variant="outline"
             size="icon"
             onClick={handleShare}
-            aria-label="Compartir"
-            tooltip="Compartir"
+            aria-label={t("share")}
+            tooltip={t("share")}
           >
             <Share2 className="h-4 w-4" />
           </Button>
@@ -84,18 +86,18 @@ export function StoreHeaderToolbar({
                 <Button
                   variant="outline"
                   size="icon"
-                  aria-label="Crear producto"
-                  tooltip="Crear producto"
+                  aria-label={t("createProduct")}
+                  tooltip={t("createProduct")}
                 >
                   <Package className="h-4 w-4" />
                 </Button>
               }
             />
           )}
-          <Button variant="outline" size="icon" aria-label="Editar tienda" tooltip="Editar tienda" disabled>
+          <Button variant="outline" size="icon" aria-label={t("editStore")} tooltip={t("editStore")} disabled>
             <StoreIcon className="h-4 w-4" />
           </Button>
-          <Button variant="outline" size="icon" aria-label="Configuración" tooltip="Configuración" disabled>
+          <Button variant="outline" size="icon" aria-label={t("settings")} tooltip={t("settings")} disabled>
             <Settings className="h-4 w-4" />
           </Button>
         </>
@@ -108,7 +110,7 @@ export function StoreHeaderToolbar({
             <Button
               variant="outline"
               size="icon"
-              aria-label="Más opciones"
+              aria-label={t("moreOptions")}
               noTooltip
             >
               <MoreHorizontal className="h-4 w-4" />
@@ -118,11 +120,11 @@ export function StoreHeaderToolbar({
             <DropDrawerGroup>
               <DropDrawerItem onClick={handleGoBack}>
                 <ArrowLeft className="h-4 w-4 mr-2" />
-                Volver
+                {t("back")}
               </DropDrawerItem>
               <DropDrawerItem onClick={handleShare}>
                 <Share2 className="h-4 w-4 mr-2" />
-                Compartir
+                {t("share")}
               </DropDrawerItem>
             </DropDrawerGroup>
             <DropDrawerSeparator />
@@ -133,18 +135,18 @@ export function StoreHeaderToolbar({
                   trigger={
                     <DropDrawerItem>
                       <Package className="h-4 w-4 mr-2" />
-                      Crear producto
+                      {t("createProduct")}
                     </DropDrawerItem>
                   }
                 />
               )}
               <DropDrawerItem disabled>
                 <StoreIcon className="h-4 w-4 mr-2" />
-                Editar tienda
+                {t("editStore")}
               </DropDrawerItem>
               <DropDrawerItem disabled>
                 <Settings className="h-4 w-4 mr-2" />
-                Configuración
+                {t("settings")}
               </DropDrawerItem>
             </DropDrawerGroup>
           </DropDrawerContent>

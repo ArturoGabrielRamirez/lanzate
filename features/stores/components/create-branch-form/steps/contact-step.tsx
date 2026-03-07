@@ -1,6 +1,7 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useTranslations } from "next-intl";
 import { useForm, FormProvider } from "react-hook-form";
 
 import { InputField } from "@/features/global/components/form";
@@ -13,6 +14,7 @@ import type { CreateBranchContact } from "@/features/stores/types/create-branch-
  * ContactStep - Step 2 of branch creation
  */
 export function ContactStep() {
+    const t = useTranslations("store.create.branch.steps.contact");
     const { values, setValues, setStepValid } = useCreateBranchContext();
     const { contact } = values;
 
@@ -40,22 +42,22 @@ export function ContactStep() {
         <FormProvider {...methods}>
             <div className="space-y-6">
                 <div className="space-y-2">
-                    <h2 className="text-xl font-semibold">Información de Contacto</h2>
+                    <h2 className="text-xl font-semibold">{t("title")}</h2>
                     <p className="text-sm text-muted-foreground">
-                        Datos de comunicación para esta sucursal (opcional)
+                        {t("description")}
                     </p>
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2">
                     <InputField
                         name="phone"
-                        label="Teléfono"
-                        placeholder="Ej: +1 234 567 890"
+                        label={t("phoneLabel")}
+                        placeholder={t("phonePlaceholder")}
                     />
                     <InputField
                         name="email"
-                        label="Email"
-                        placeholder="Ej: sucursal@ejemplo.com"
+                        label={t("emailLabel")}
+                        placeholder={t("emailPlaceholder")}
                         type="email"
                     />
                 </div>

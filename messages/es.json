@@ -384,6 +384,15 @@
       "subdomainRequired": "El subdominio es obligatorio",
       "storeIdRequired": "El ID de la tienda es obligatorio",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente."
+    },
+    "branch": {
+      "limitReached": {
+        "free": "Has alcanzado el limite de sucursales para tu cuenta GRATUITA. Actualiza a PRO para mas sucursales.",
+        "pro": "Has alcanzado el limite de sucursales para tu cuenta PRO. Actualiza a ENTERPRISE para sucursales ilimitadas."
+      },
+      "mainAlreadyExists": "Ya existe una sucursal principal para esta tienda",
+      "storeNotFound": "Tienda no encontrada",
+      "genericError": "Ocurrio un error. Por favor intenta nuevamente."
     }
   },
   "success": {
@@ -393,6 +402,9 @@
       "found": "Tienda encontrada",
       "dataLoaded": "Datos de la tienda cargados exitosamente",
       "publicDataFetched": "Datos de la tienda obtenidos exitosamente"
+    },
+    "branch": {
+      "created": "Sucursal creada exitosamente"
     }
   },
   "store": {
@@ -459,6 +471,116 @@
             "label": "Imagen de Portada",
             "description": "Imagen de portada. Recomendado 1920×640px, máximo 5MB."
           }
+        },
+        "navigation": {
+          "back": "Anterior",
+          "next": "Siguiente",
+          "creating": "Creando...",
+          "submit": "Crear Tienda",
+          "cancel": "Cancelar y cerrar"
+        },
+        "validation": {
+          "incompleteBasicInfo": "Completa la información básica de la tienda"
+        },
+        "steps": {
+          "basicInfo": {
+            "title": "Información Básica",
+            "description": "Ingresa el nombre y la URL de tu tienda."
+          },
+          "media": {
+            "title": "Imagen de Tienda",
+            "description": "Agrega el logo y la imagen de portada de tu tienda."
+          },
+          "contact": {
+            "title": "Contacto",
+            "description": "Agrega los datos de contacto de tu tienda."
+          },
+          "settings": {
+            "title": "Ajustes",
+            "description": "Configura la visibilidad y ajustes iniciales de tu tienda."
+          }
+        },
+        "stepIndicator": {
+          "basicInfo": {
+            "label": "Info Básica",
+            "description": "Nombre y url"
+          },
+          "media": {
+            "label": "Imágenes",
+            "description": "Logo y portada"
+          },
+          "contact": {
+            "label": "Contacto",
+            "description": "Teléfono y email"
+          },
+          "settings": {
+            "label": "Ajustes",
+            "description": "Configuración inicial"
+          }
+        }
+      },
+      "branch": {
+        "title": "Crear Nueva Sucursal",
+        "navigation": {
+          "back": "Anterior",
+          "next": "Siguiente",
+          "creating": "Creando...",
+          "submit": "Crear Sucursal",
+          "cancel": "Cancelar y cerrar"
+        },
+        "validation": {
+          "incompleteBasicInfo": "Completa la información básica de la sucursal",
+          "storeNotFound": "No se encontró la tienda"
+        },
+        "steps": {
+          "basicInfo": {
+            "title": "Información Básica",
+            "description": "Asigna un nombre a tu nueva sucursal",
+            "nameLabel": "Nombre de la sucursal",
+            "namePlaceholder": "Ej: Sucursal Centro",
+            "isMainLabel": "Esta es la sucursal principal",
+            "isMainHelper": "Solo puede haber una sucursal principal por tienda."
+          },
+          "contact": {
+            "title": "Información de Contacto",
+            "description": "Datos de comunicación para esta sucursal (opcional)",
+            "phoneLabel": "Teléfono",
+            "phonePlaceholder": "Ej: +1 234 567 890",
+            "emailLabel": "Email",
+            "emailPlaceholder": "Ej: sucursal@ejemplo.com"
+          },
+          "address": {
+            "title": "Ubicación",
+            "description": "Ingresa la dirección física de esta sucursal",
+            "addressLabel": "Dirección",
+            "addressPlaceholder": "Ej: Av. Principal 123, Ciudad",
+            "mapTitle": "Marcador de Mapa (Próximamente)",
+            "mapDescription": "La integración con Google Maps se añadirá en una versión posterior."
+          },
+          "inventory": {
+            "title": "Inventario Inicial",
+            "description": "Configura el stock inicial para tus productos en esta sucursal (próximamente)",
+            "stockTitle": "Asignación de Stock",
+            "stockDescription": "Una vez creada la sucursal, podrás transferir stock desde la sucursal principal o cargar inventario manualmente."
+          }
+        },
+        "stepIndicator": {
+          "basicInfo": {
+            "label": "Info Básica",
+            "description": "Nombre y tipo"
+          },
+          "contact": {
+            "label": "Contacto",
+            "description": "Teléfono y email"
+          },
+          "address": {
+            "label": "Dirección",
+            "description": "Ubicación física"
+          },
+          "inventory": {
+            "label": "Inventario",
+            "description": "Stock inicial"
+          }
         }
       }
     },
@@ -480,6 +602,22 @@
         "error": "Error al eliminar la tienda",
         "loading": "Eliminando tienda..."
       }
+    },
+    "share": {
+      "title": "Compartir tienda",
+      "descriptionWithName": "Comparte el enlace de {storeName} con tus clientes",
+      "description": "Comparte el enlace de tu tienda con tus clientes",
+      "copyButton": "Copiar URL",
+      "copySuccess": "URL copiada al portapapeles",
+      "copyError": "No se pudo copiar la URL"
+    },
+    "toolbar": {
+      "back": "Volver",
+      "share": "Compartir",
+      "createProduct": "Crear producto",
+      "editStore": "Editar tienda",
+      "settings": "Configuración",
+      "moreOptions": "Más opciones"
     }
   },
   "billing": {

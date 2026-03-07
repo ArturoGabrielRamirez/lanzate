@@ -22,13 +22,10 @@ export async function createBranchAction(data: Record<string, unknown>) {
     return await actionWrapper<Branch>(async () => {
         const { dbUser } = await requireAuth(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
-        // Validation messages
-        const t = (key: string) => key;
-
         // Use current branch schema, but we need to ensure storeId is present
-        // The schema in factory doesn't include storeId because it's usually 
+        // The schema in factory doesn't include storeId because it's usually
         // passed from the context/URL. For the action, we'll validate it.
-        const validatedData = (await createBranchSchema(t).validate(data, {
+        const validatedData = (await createBranchSchema().validate(data, {
             abortEarly: false,
             stripUnknown: true,
         })) as CreateBranchInput;

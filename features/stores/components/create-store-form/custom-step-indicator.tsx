@@ -1,34 +1,20 @@
 "use client";
 
 import { Image, Info, Phone, Settings } from "lucide-react";
+import { useTranslations } from "next-intl";
 
-import { createStepIndicator } from "@/features/global/multi-step-form/factories";
-import type { StepConfig } from "@/features/global/multi-step-form/types";
+import { GenericStepIndicator } from "@/features/global/multi-step-form/components/generic-step-indicator";
+import type { StepConfig, StepIndicatorProps } from "@/features/global/multi-step-form/types/step-config";
 
-/**
- * Step configurations for store creation form
- *
- * **Before refactor:** ~60 lines of custom indicator component
- * **After refactor:** ~15 lines using factory
- *
- * Reduction: 75% less code (45 lines eliminated)
- */
-export const STORE_STEP_CONFIGS: StepConfig[] = [
-    { id: 1, label: "Info Básica", description: "Nombre y url" },
-    { id: 2, label: "Imágenes", description: "Logo y portada" },
-    { id: 3, label: "Contacto", description: "Teléfono y email" },
-    { id: 4, label: "Ajustes", description: "Configuración inicial" },
-];
+const STEP_ICONS = [Info, Image, Phone, Settings];
 
-/**
- * Icons for each step
- */
-export const STORE_STEP_ICONS = [Info, Image, Phone, Settings];
-
-/**
- * Custom step indicator created using factory
- */
-export const CustomStepIndicator = createStepIndicator({
-    stepConfigs: STORE_STEP_CONFIGS,
-    stepIcons: STORE_STEP_ICONS,
-});
+export function CustomStepIndicator(props: StepIndicatorProps) {
+    const t = useTranslations("store.create.form.stepIndicator");
+    const stepConfigs: StepConfig[] = [
+        { id: 1, label: t("basicInfo.label"), description: t("basicInfo.description") },
+        { id: 2, label: t("media.label"), description: t("media.description") },
+        { id: 3, label: t("contact.label"), description: t("contact.description") },
+        { id: 4, label: t("settings.label"), description: t("settings.description") },
+    ];
+    return <GenericStepIndicator {...props} stepConfigs={stepConfigs} stepIcons={STEP_ICONS} />;
+}

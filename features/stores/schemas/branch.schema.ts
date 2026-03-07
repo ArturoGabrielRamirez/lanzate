@@ -1,43 +1,43 @@
 import * as yup from 'yup';
 
-/**
- * Branch Basic Info Schema
- */
+const BRANCH_VALIDATION_KEYS = {
+    NAME_REQUIRED: 'validation.branch.name.required',
+    NAME_MIN: 'validation.branch.name.min',
+    NAME_MAX: 'validation.branch.name.max',
+    PHONE_MAX: 'validation.branch.phone.max',
+    EMAIL_FORMAT: 'validation.branch.email.format',
+    ADDRESS_MAX: 'validation.branch.address.max',
+} as const;
+
 export const branchBasicInfoSchema = yup.object({
     name: yup
         .string()
-        .required('El nombre de la sucursal es obligatorio')
-        .min(1, 'El nombre debe tener al menos 1 caracter')
-        .max(100, 'El nombre no puede exceder los 100 caracteres')
+        .required(BRANCH_VALIDATION_KEYS.NAME_REQUIRED)
+        .min(1, BRANCH_VALIDATION_KEYS.NAME_MIN)
+        .max(100, BRANCH_VALIDATION_KEYS.NAME_MAX)
         .trim(),
     isMain: yup.boolean().default(false).required(),
 });
 
-/**
- * Branch Contact Schema
- */
 export const branchContactSchema = yup.object({
     phone: yup
         .string()
-        .max(20, 'El telefono no puede exceder los 20 caracteres')
+        .max(20, BRANCH_VALIDATION_KEYS.PHONE_MAX)
         .nullable()
         .transform((value) => (value === '' ? null : value))
         .required(),
     email: yup
         .string()
-        .email('Formato de email invalido')
+        .email(BRANCH_VALIDATION_KEYS.EMAIL_FORMAT)
         .nullable()
         .transform((value) => (value === '' ? null : value))
         .required(),
 });
 
-/**
- * Branch Address Schema
- */
 export const branchAddressSchema = yup.object({
     address: yup
         .string()
-        .max(200, 'La direccion no puede exceder los 200 caracteres')
+        .max(200, BRANCH_VALIDATION_KEYS.ADDRESS_MAX)
         .nullable()
         .transform((value) => (value === '' ? null : value))
         .required(),

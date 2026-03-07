@@ -1,5 +1,5 @@
-import { expect, fn, userEvent, within } from "storybook/test"
 import { FileText, Home, Mail, Settings, Star, Users } from "lucide-react"
+import { expect, fn, userEvent, within } from "storybook/test"
 
 import { GooeySidebar } from "@/features/global/components/gooey-sidebar/gooey-sidebar"
 import type { GooeyTabItem } from "@/features/global/types/gooey-sidebar.types"

@@ -384,6 +384,15 @@
       "subdomainRequired": "Subdomain is required",
       "storeIdRequired": "Store ID is required",
       "genericError": "An error occurred. Please try again."
+    },
+    "branch": {
+      "limitReached": {
+        "free": "You have reached the branch limit for your FREE account. Upgrade to PRO for more branches.",
+        "pro": "You have reached the branch limit for your PRO account. Upgrade to ENTERPRISE for unlimited branches."
+      },
+      "mainAlreadyExists": "A main branch already exists for this store",
+      "storeNotFound": "Store not found",
+      "genericError": "An error occurred. Please try again."
     }
   },
   "success": {
@@ -393,6 +402,9 @@
       "found": "Store found",
       "dataLoaded": "Store data loaded successfully",
       "publicDataFetched": "Store data fetched successfully"
+    },
+    "branch": {
+      "created": "Branch created successfully"
     }
   },
   "store": {
@@ -459,6 +471,116 @@
             "label": "Cover Image",
             "description": "Banner image. Recommended 1920×640px, max 5MB."
           }
+        },
+        "navigation": {
+          "back": "Back",
+          "next": "Next",
+          "creating": "Creating...",
+          "submit": "Create Store",
+          "cancel": "Cancel and close"
+        },
+        "validation": {
+          "incompleteBasicInfo": "Please complete the store's basic information"
+        },
+        "steps": {
+          "basicInfo": {
+            "title": "Basic Information",
+            "description": "Enter your store name and URL."
+          },
+          "media": {
+            "title": "Store Images",
+            "description": "Add your store logo and cover image."
+          },
+          "contact": {
+            "title": "Contact",
+            "description": "Add your store contact details."
+          },
+          "settings": {
+            "title": "Settings",
+            "description": "Configure your store visibility and initial settings."
+          }
+        },
+        "stepIndicator": {
+          "basicInfo": {
+            "label": "Basic Info",
+            "description": "Name and URL"
+          },
+          "media": {
+            "label": "Images",
+            "description": "Logo and cover"
+          },
+          "contact": {
+            "label": "Contact",
+            "description": "Phone and email"
+          },
+          "settings": {
+            "label": "Settings",
+            "description": "Initial config"
+          }
+        }
+      },
+      "branch": {
+        "title": "Create New Branch",
+        "navigation": {
+          "back": "Back",
+          "next": "Next",
+          "creating": "Creating...",
+          "submit": "Create Branch",
+          "cancel": "Cancel and close"
+        },
+        "validation": {
+          "incompleteBasicInfo": "Please complete the branch's basic information",
+          "storeNotFound": "Store not found"
+        },
+        "steps": {
+          "basicInfo": {
+            "title": "Basic Information",
+            "description": "Assign a name to your new branch",
+            "nameLabel": "Branch name",
+            "namePlaceholder": "e.g. Downtown Branch",
+            "isMainLabel": "This is the main branch",
+            "isMainHelper": "Only one main branch per store is allowed."
+          },
+          "contact": {
+            "title": "Contact Information",
+            "description": "Communication details for this branch (optional)",
+            "phoneLabel": "Phone",
+            "phonePlaceholder": "e.g. +1 234 567 890",
+            "emailLabel": "Email",
+            "emailPlaceholder": "e.g. branch@example.com"
+          },
+          "address": {
+            "title": "Location",
+            "description": "Enter the physical address of this branch",
+            "addressLabel": "Address",
+            "addressPlaceholder": "e.g. 123 Main Street, City",
+            "mapTitle": "Map Marker (Coming Soon)",
+            "mapDescription": "Google Maps integration will be added in a future version."
+          },
+          "inventory": {
+            "title": "Initial Inventory",
+            "description": "Configure initial stock for your products at this branch (coming soon)",
+            "stockTitle": "Stock Assignment",
+            "stockDescription": "Once the branch is created, you can transfer stock from the main branch or load inventory manually."
+          }
+        },
+        "stepIndicator": {
+          "basicInfo": {
+            "label": "Basic Info",
+            "description": "Name and type"
+          },
+          "contact": {
+            "label": "Contact",
+            "description": "Phone and email"
+          },
+          "address": {
+            "label": "Address",
+            "description": "Physical location"
+          },
+          "inventory": {
+            "label": "Inventory",
+            "description": "Initial stock"
+          }
         }
       }
     },
@@ -480,6 +602,22 @@
         "error": "Error deleting store",
         "loading": "Deleting store..."
       }
+    },
+    "share": {
+      "title": "Share Store",
+      "descriptionWithName": "Share the {storeName} link with your customers",
+      "description": "Share your store link with your customers",
+      "copyButton": "Copy URL",
+      "copySuccess": "URL copied to clipboard",
+      "copyError": "Could not copy the URL"
+    },
+    "toolbar": {
+      "back": "Back",
+      "share": "Share",
+      "createProduct": "Create product",
+      "editStore": "Edit store",
+      "settings": "Settings",
+      "moreOptions": "More options"
     }
   },
   "billing": {

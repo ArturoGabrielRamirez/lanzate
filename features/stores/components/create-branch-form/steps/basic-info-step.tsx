@@ -1,6 +1,7 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useTranslations } from "next-intl";
 import { useForm, FormProvider } from "react-hook-form";
 
 import { InputField } from "@/features/global/components/form";
@@ -14,6 +15,7 @@ import type { CreateBranchBasicInfo } from "@/features/stores/types/create-branc
  * BasicInfoStep - Step 1 of branch creation
  */
 export function BasicInfoStep() {
+    const t = useTranslations("store.create.branch.steps.basicInfo");
     const { values, setValues, setStepValid } = useCreateBranchContext();
     const { basicInfo } = values;
 
@@ -42,17 +44,17 @@ export function BasicInfoStep() {
         <FormProvider {...methods}>
             <div className="space-y-6">
                 <div className="space-y-2">
-                    <h2 className="text-xl font-semibold">Información Básica</h2>
+                    <h2 className="text-xl font-semibold">{t("title")}</h2>
                     <p className="text-sm text-muted-foreground">
-                        Asigna un nombre a tu nueva sucursal
+                        {t("description")}
                     </p>
                 </div>
 
                 <div className="space-y-4">
                     <InputField
                         name="name"
-                        label="Nombre de la sucursal"
-                        placeholder="Ej: Sucursal Centro"
+                        label={t("nameLabel")}
+                        placeholder={t("namePlaceholder")}
                         isRequired
                     />
 
@@ -70,10 +72,10 @@ export function BasicInfoStep() {
                                 htmlFor="isMain"
                                 className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                             >
-                                Esta es la sucursal principal
+                                {t("isMainLabel")}
                             </label>
                             <p className="text-xs text-muted-foreground">
-                                Solo puede haber una sucursal principal por tienda.
+                                {t("isMainHelper")}
                             </p>
                         </div>
                     </div>

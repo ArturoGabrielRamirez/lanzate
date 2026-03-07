@@ -1,6 +1,7 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
+import { useTranslations } from "next-intl";
 import { useForm, FormProvider } from "react-hook-form";
 
 import { InputField } from "@/features/global/components/form";
@@ -13,6 +14,7 @@ import type { CreateBranchAddress } from "@/features/stores/types/create-branch-
  * AddressStep - Step 3 of branch creation
  */
 export function AddressStep() {
+    const t = useTranslations("store.create.branch.steps.address");
     const { values, setValues, setStepValid } = useCreateBranchContext();
     const { address } = values;
 
@@ -40,25 +42,25 @@ export function AddressStep() {
         <FormProvider {...methods}>
             <div className="space-y-6">
                 <div className="space-y-2">
-                    <h2 className="text-xl font-semibold">Ubicación</h2>
+                    <h2 className="text-xl font-semibold">{t("title")}</h2>
                     <p className="text-sm text-muted-foreground">
-                        Ingresa la dirección física de esta sucursal
+                        {t("description")}
                     </p>
                 </div>
 
                 <div className="space-y-4">
                     <InputField
                         name="address"
-                        label="Dirección"
-                        placeholder="Ej: Av. Principal 123, Ciudad"
+                        label={t("addressLabel")}
+                        placeholder={t("addressPlaceholder")}
                         as="textarea"
                     />
 
                     <div className="flex items-center justify-center p-8 border-2 border-dashed rounded-lg bg-muted/30">
                         <div className="text-center space-y-2">
-                            <p className="text-sm font-medium">Marcador de Mapa (Próximamente)</p>
+                            <p className="text-sm font-medium">{t("mapTitle")}</p>
                             <p className="text-xs text-muted-foreground">
-                                La integración con Google Maps se añadirá en una versión posterior.
+                                {t("mapDescription")}
                             </p>
                         </div>
                     </div>

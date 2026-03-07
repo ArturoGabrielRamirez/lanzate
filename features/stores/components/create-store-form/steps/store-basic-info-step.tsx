@@ -17,13 +17,11 @@ import type { Resolver } from "react-hook-form";
  * StoreBasicInfoStep - Step 1 of store creation
  */
 export function StoreBasicInfoStep() {
-    const t = useTranslations();
     const tForm = useTranslations("store.create.form");
     const { values, setValues, setStepValid } = useCreateStoreContext();
     const { basicInfo } = values;
 
-    // Create validation schema with translation function
-    const storeSchema = createStoreSchema((key) => t(key));
+    const storeSchema = createStoreSchema();
 
     const methods = useForm<CreateStoreBasicInfo>({
         resolver: yupResolver(storeSchema) as Resolver<CreateStoreBasicInfo>,

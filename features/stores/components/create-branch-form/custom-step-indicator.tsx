@@ -1,34 +1,20 @@
 "use client";
 
 import { Info, Phone, MapPin, Package } from "lucide-react";
+import { useTranslations } from "next-intl";
 
-import { createStepIndicator } from "@/features/global/multi-step-form/factories";
-import type { StepConfig } from "@/features/global/multi-step-form/types";
+import { GenericStepIndicator } from "@/features/global/multi-step-form/components/generic-step-indicator";
+import type { StepConfig, StepIndicatorProps } from "@/features/global/multi-step-form/types/step-config";
 
-/**
- * Step configurations for branch creation form
- *
- * **Before refactor:** ~62 lines of custom indicator component
- * **After refactor:** ~25 lines using factory
- *
- * Reduction: 60% less code (37 lines eliminated)
- */
-export const STEP_CONFIGS: StepConfig[] = [
-    { id: 1, label: "Info Básica", description: "Nombre y tipo" },
-    { id: 2, label: "Contacto", description: "Teléfono y email" },
-    { id: 3, label: "Dirección", description: "Ubicación física" },
-    { id: 4, label: "Inventario", description: "Stock inicial" },
-];
+const STEP_ICONS = [Info, Phone, MapPin, Package];
 
-/**
- * Icons for each step
- */
-export const STEP_ICONS = [Info, Phone, MapPin, Package];
-
-/**
- * Custom step indicator created using factory
- */
-export const CustomStepIndicator = createStepIndicator({
-    stepConfigs: STEP_CONFIGS,
-    stepIcons: STEP_ICONS,
-});
+export function CustomStepIndicator(props: StepIndicatorProps) {
+    const t = useTranslations("store.create.branch.stepIndicator");
+    const stepConfigs: StepConfig[] = [
+        { id: 1, label: t("basicInfo.label"), description: t("basicInfo.description") },
+        { id: 2, label: t("contact.label"), description: t("contact.description") },
+        { id: 3, label: t("address.label"), description: t("address.description") },
+        { id: 4, label: t("inventory.label"), description: t("inventory.description") },
+    ];
+    return <GenericStepIndicator {...props} stepConfigs={stepConfigs} stepIcons={STEP_ICONS} />;
+}

@@ -39,10 +39,7 @@ export async function createStoreAction(data: Record<string, unknown>) {
 
     const { dbUser } = await requireAuth(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
-    // Validation messages for createStoreMultiStepSchema
-    const t = (key: string) => key;
-
-    const validatedData = await createStoreMultiStepSchema(t).validate(data, {
+    const validatedData = await createStoreMultiStepSchema().validate(data, {
       abortEarly: false,
       stripUnknown: true,
     });

@@ -17,13 +17,11 @@ import type { Resolver } from "react-hook-form";
  * StoreContactStep - Step 2 of store creation (Contact for main branch)
  */
 export function StoreContactStep() {
-    const t = useTranslations();
     const tForm = useTranslations("store.create.form");
     const { values, setValues, setStepValid } = useCreateStoreContext();
     const { contact } = values;
 
-    // Use specific store contact schema
-    const contactSchema = createStoreContactSchema((key) => t(key));
+    const contactSchema = createStoreContactSchema();
 
     const methods = useForm<CreateStoreContact>({
         resolver: yupResolver(contactSchema) as Resolver<CreateStoreContact>,

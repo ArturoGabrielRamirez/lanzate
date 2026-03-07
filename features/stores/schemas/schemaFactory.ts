@@ -1,70 +1,60 @@
 /**
  * Store Schema Factory Functions
  *
- * This file contains factory functions that create Yup validation schemas
- * with internationalized error messages. Each factory accepts a translation
- * function and returns a fully configured schema with translated validation errors.
- *
- * This approach enables dynamic validation messages based on the user's locale
- * while maintaining type safety and reusability.
+ * Validation schemas use i18n key strings as error messages.
+ * Translation happens at the UI render boundary (InputField component),
+ * not at schema creation time.
  *
  * Usage in Client Components:
  * ```tsx
- * import { useTranslations } from 'next-intl';
  * import { createStoreSchema } from '@/features/stores/schemas/schemaFactory';
  *
- * const t = useTranslations();
- * const storeSchema = createStoreSchema((key) => t(key));
+ * const storeSchema = createStoreSchema();
  * ```
  */
 
 import * as yup from 'yup';
 
-/**
- * Translation function type
- * Accepts a translation key and returns the translated string
- */
-type TranslationFunction = (key: string) => string;
+const STORE_VALIDATION_KEYS = {
+  NAME_REQUIRED: 'validation.store.name.required',
+  NAME_MIN: 'validation.store.name.min',
+  NAME_MAX: 'validation.store.name.max',
+  DESCRIPTION_MAX: 'validation.store.description.max',
+  SUBDOMAIN_REQUIRED: 'validation.store.subdomain.required',
+  SUBDOMAIN_FORMAT: 'validation.store.subdomain.format',
+  SUBDOMAIN_MIN: 'validation.store.subdomain.min',
+  SUBDOMAIN_MAX: 'validation.store.subdomain.max',
+} as const;
 
-/**
- * Store Schema Factory
- *
- * Creates a store validation schema with translated error messages.
- * Validates store creation with:
- * - name: required, 1-100 characters, trimmed
- * - description: optional, max 500 characters, trimmed
- * - subdomain: required, lowercase, alphanumeric + hyphens only, 3-63 characters, trimmed
- *
- * @param t - Translation function
- * @returns Configured store validation schema
- *
- * @example
- * ```tsx
- * const t = useTranslations();
- * const schema = createStoreSchema((key) => t(key));
- * const resolver = yupResolver(schema);
- * ```
- */
-export const createStoreSchema = (t: TranslationFunction) =>
+const BRANCH_VALIDATION_KEYS = {
+  NAME_REQUIRED: 'validation.branch.name.required',
+  NAME_MIN: 'validation.branch.name.min',
+  NAME_MAX: 'validation.branch.name.max',
+  PHONE_MAX: 'validation.branch.phone.max',
+  EMAIL_FORMAT: 'validation.branch.email.format',
+  ADDRESS_MAX: 'validation.branch.address.max',
+} as const;
+
+export const createStoreSchema = () =>
   yup.object({
     name: yup
       .string()
-      .required(t('validation.store.name.required'))
-      .min(1, t('validation.store.name.min'))
-      .max(100, t('validation.store.name.max'))
+      .required(STORE_VALIDATION_KEYS.NAME_REQUIRED)
+      .min(1, STORE_VALIDATION_KEYS.NAME_MIN)
+      .max(100, STORE_VALIDATION_KEYS.NAME_MAX)
       .trim(),
     description: yup
       .string()
-      .max(500, t('validation.store.description.max'))
+      .max(500, STORE_VALIDATION_KEYS.DESCRIPTION_MAX)
       .trim()
       .default(undefined),
     subdomain: yup
       .string()
-      .required(t('validation.store.subdomain.required'))
+      .required(STORE_VALIDATION_KEYS.SUBDOMAIN_REQUIRED)
       .lowercase()
-      .matches(/^[a-z0-9-]+$/, t('validation.store.subdomain.format'))
-      .min(3, t('validation.store.subdomain.min'))
-      .max(63, t('validation.store.subdomain.max'))
+      .matches(/^[a-z0-9-]+$/, STORE_VALIDATION_KEYS.SUBDOMAIN_FORMAT)
+      .min(3, STORE_VALIDATION_KEYS.SUBDOMAIN_MIN)
+      .max(63, STORE_VALIDATION_KEYS.SUBDOMAIN_MAX)
       .trim(),
   });
 
@@ -78,46 +68,29 @@ export const createStoreSchema = (t: TranslationFunction) =>
  * Note: Since factories return schemas dynamically, we infer types
  * from a dummy translation function for type consistency.
  */
-//const dummyT = (key: string) => key;
-
 export type CreateStoreInput = yup.InferType<ReturnType<typeof createStoreSchema>>;
 
-/**
- * Branch Schema Factory
- *
- * Creates a branch validation schema with translated error messages.
- * Validates branch creation/update with:
- * - name: required, 1-100 characters, trimmed
- * - phone: optional, max 20 characters
- * - email: optional, valid email format
- * - address: optional, max 200 characters
- * - openingHours: optional, Json
- * - isMain: boolean, default false
- *
- * @param t - Translation function
- * @returns Configured branch validation schema
- */
-export const createBranchSchema = (t: TranslationFunction) =>
+export const createBranchSchema = () =>
   yup.object({
     name: yup
       .string()
-      .required(t('validation.branch.name.required'))
-      .min(1, t('validation.branch.name.min'))
-      .max(100, t('validation.branch.name.max'))
+      .required(BRANCH_VALIDATION_KEYS.NAME_REQUIRED)
+      .min(1, BRANCH_VALIDATION_KEYS.NAME_MIN)
+      .max(100, BRANCH_VALIDATION_KEYS.NAME_MAX)
       .trim(),
     phone: yup
       .string()
-      .max(20, t('validation.branch.phone.max'))
+      .max(20, BRANCH_VALIDATION_KEYS.PHONE_MAX)
       .nullable()
       .default(null),
     email: yup
       .string()
-      .email(t('validation.branch.email.format'))
+      .email(BRANCH_VALIDATION_KEYS.EMAIL_FORMAT)
       .nullable()
       .default(null),
     address: yup
       .string()
-      .max(200, t('validation.branch.address.max'))
+      .max(200, BRANCH_VALIDATION_KEYS.ADDRESS_MAX)
       .nullable()
       .default(null),
     openingHours: yup.mixed().optional(),
@@ -126,43 +99,43 @@ export const createBranchSchema = (t: TranslationFunction) =>
 
 export type CreateBranchInput = yup.InferType<ReturnType<typeof createBranchSchema>>;
 
-export const createStoreMultiStepSchema = (t: TranslationFunction) =>
+export const createStoreMultiStepSchema = () =>
   yup.object({
     // Store Info
     name: yup
       .string()
-      .required(t('validation.store.name.required'))
-      .min(1, t('validation.store.name.min'))
-      .max(100, t('validation.store.name.max'))
+      .required(STORE_VALIDATION_KEYS.NAME_REQUIRED)
+      .min(1, STORE_VALIDATION_KEYS.NAME_MIN)
+      .max(100, STORE_VALIDATION_KEYS.NAME_MAX)
       .trim(),
     description: yup
       .string()
-      .max(500, t('validation.store.description.max'))
+      .max(500, STORE_VALIDATION_KEYS.DESCRIPTION_MAX)
       .trim()
       .default(undefined),
     subdomain: yup
       .string()
-      .required(t('validation.store.subdomain.required'))
+      .required(STORE_VALIDATION_KEYS.SUBDOMAIN_REQUIRED)
       .lowercase()
-      .matches(/^[a-z0-9-]+$/, t('validation.store.subdomain.format'))
-      .min(3, t('validation.store.subdomain.min'))
-      .max(63, t('validation.store.subdomain.max'))
+      .matches(/^[a-z0-9-]+$/, STORE_VALIDATION_KEYS.SUBDOMAIN_FORMAT)
+      .min(3, STORE_VALIDATION_KEYS.SUBDOMAIN_MIN)
+      .max(63, STORE_VALIDATION_KEYS.SUBDOMAIN_MAX)
       .trim(),
 
     // Initial Branch Info
     phone: yup
       .string()
-      .max(20, t('validation.branch.phone.max'))
+      .max(20, BRANCH_VALIDATION_KEYS.PHONE_MAX)
       .nullable()
       .default(null),
     email: yup
       .string()
-      .email(t('validation.branch.email.format'))
+      .email(BRANCH_VALIDATION_KEYS.EMAIL_FORMAT)
       .nullable()
       .default(null),
     address: yup
       .string()
-      .max(200, t('validation.branch.address.max'))
+      .max(200, BRANCH_VALIDATION_KEYS.ADDRESS_MAX)
       .nullable()
       .default(null),
     openingHours: yup.mixed().optional(),
@@ -174,21 +147,16 @@ export const createStoreMultiStepSchema = (t: TranslationFunction) =>
 
 export type CreateStoreMultiStepInput = yup.InferType<ReturnType<typeof createStoreMultiStepSchema>>;
 
-/**
- * Store Contact Schema Factory
- * 
- * Validates only the contact fields for store creation.
- */
-export const createStoreContactSchema = (t: TranslationFunction) =>
+export const createStoreContactSchema = () =>
   yup.object({
     phone: yup
       .string()
-      .max(20, t('validation.branch.phone.max'))
+      .max(20, BRANCH_VALIDATION_KEYS.PHONE_MAX)
       .nullable()
       .default(null),
     email: yup
       .string()
-      .email(t('validation.branch.email.format'))
+      .email(BRANCH_VALIDATION_KEYS.EMAIL_FORMAT)
       .nullable()
       .default(null),
   });

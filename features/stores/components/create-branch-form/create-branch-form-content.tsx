@@ -44,13 +44,13 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
     const validateAllSteps = useCallback((): boolean => {
         // Step 1 (Basic Info) must be valid
         if (!isStepValid[1]) {
-            toast.error("Completa la información básica de la sucursal");
+            toast.error(t("store.create.branch.validation.incompleteBasicInfo"));
             setStep(1);
             return false;
         }
         // Other steps are technically optional or placeholders for now
         return true;
-    }, [isStepValid, setStep]);
+    }, [isStepValid, setStep, t]);
 
     /**
      * Handle form completion - calls createBranchAction
@@ -58,7 +58,7 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
     const handleComplete = useCallback(async () => {
         if (!validateAllSteps()) return;
         if (!storeId) {
-            toast.error("No se encontró la tienda");
+            toast.error(t("store.create.branch.validation.storeNotFound"));
             return;
         }
 
@@ -106,7 +106,7 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
     return (
         <DialogContent size="lg" className="overflow-hidden flex flex-col p-0 max-h-[90vh] h-fit inset-0 max-sm:transform-none max-sm:top-0 max-sm:left-0 max-sm:translate-none sm:top-1/2 sm:left-1/2">
             <DialogHeader className="px-6 pt-6 pb-2">
-                <DialogTitle>Crear Nueva Sucursal</DialogTitle>
+                <DialogTitle>{t("store.create.branch.title")}</DialogTitle>
             </DialogHeader>
 
             <div className="flex-1 overflow-hidden px-2 md:px-3 xl:px-6 xl:pb-6 min-h-0">
@@ -119,11 +119,11 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
                     allowStepClick
                     renderStepIndicator={(props) => <CustomStepIndicator {...props} />}
                     navigationConfig={{
-                        backButtonText: "Anterior",
-                        nextButtonText: "Siguiente",
-                        completeButtonText: isSubmitting ? "Creando..." : "Crear Sucursal",
+                        backButtonText: t("store.create.branch.navigation.back"),
+                        nextButtonText: t("store.create.branch.navigation.next"),
+                        completeButtonText: isSubmitting ? t("store.create.branch.navigation.creating") : t("store.create.branch.navigation.submit"),
                         showBackOnFirstStep: true,
-                        exitFlowTooltip: "Cancelar y cerrar",
+                        exitFlowTooltip: t("store.create.branch.navigation.cancel"),
                     }}
                     classNames={{
                         root: "h-full",

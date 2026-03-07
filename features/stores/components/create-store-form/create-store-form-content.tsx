@@ -39,12 +39,12 @@ export function CreateStoreFormContent() {
      */
     const validateAllSteps = useCallback((): boolean => {
         if (!isStepValid[1]) {
-            toast.error("Completa la información básica de la tienda");
+            toast.error(t("store.create.form.validation.incompleteBasicInfo"));
             setStep(1);
             return false;
         }
         return true;
-    }, [isStepValid, setStep]);
+    }, [isStepValid, setStep, t]);
 
     /**
      * Handle form completion - calls createStoreAction
@@ -107,11 +107,11 @@ export function CreateStoreFormContent() {
                     allowStepClick
                     renderStepIndicator={(props) => <CustomStepIndicator {...props} />}
                     navigationConfig={{
-                        backButtonText: "Anterior",
-                        nextButtonText: "Siguiente",
-                        completeButtonText: isSubmitting ? "Creando..." : "Crear Tienda",
+                        backButtonText: t("store.create.form.navigation.back"),
+                        nextButtonText: t("store.create.form.navigation.next"),
+                        completeButtonText: isSubmitting ? t("store.create.form.navigation.creating") : t("store.create.form.navigation.submit"),
                         showBackOnFirstStep: true,
-                        exitFlowTooltip: "Cancelar y cerrar",
+                        exitFlowTooltip: t("store.create.form.navigation.cancel"),
                     }}
                     classNames={{
                         root: "h-full",

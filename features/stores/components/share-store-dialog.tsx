@@ -1,6 +1,7 @@
 "use client";
 
 import { Copy, Check, Link } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { Button } from "@/features/global/components/button/button";
@@ -32,15 +33,16 @@ export function ShareStoreDialog({
   subdomain,
   storeName,
 }: ShareStoreDialogProps) {
+  const t = useTranslations("store.share");
   const { copy, copied } = useCopyToClipboard();
   const storeUrl = `https://${subdomain}.lanzate.app`;
 
   const handleCopy = async () => {
     const success = await copy(storeUrl);
     if (success) {
-      toast.success("URL copiada al portapapeles");
+      toast.success(t("copySuccess"));
     } else {
-      toast.error("No se pudo copiar la URL");
+      toast.error(t("copyError"));
     }
   };
 
@@ -50,12 +52,12 @@ export function ShareStoreDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Link className="h-5 w-5" />
-            Compartir tienda
+            {t("title")}
           </DialogTitle>
           <DialogDescription>
             {storeName
-              ? `Comparte el enlace de ${storeName} con tus clientes`
-              : "Comparte el enlace de tu tienda con tus clientes"}
+              ? t("descriptionWithName", { storeName })
+              : t("description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -77,7 +79,7 @@ export function ShareStoreDialog({
             ) : (
               <Copy className="h-4 w-4" />
             )}
-            <span className="sr-only">Copiar URL</span>
+            <span className="sr-only">{t("copyButton")}</span>
           </Button>
         </div>
       </DialogContent>
