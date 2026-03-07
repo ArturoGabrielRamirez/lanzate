@@ -6,7 +6,7 @@ import { getUserBySupabaseId } from '@/features/auth/data';
 import { getAuthUser } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES } from '@/features/stores/constants';
+import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES, STORES_REVALIDATE_DASHBOARD_PATH, STORES_REVALIDATE_PATH } from '@/features/stores/constants';
 import { deleteStoreService } from '@/features/stores/services/delete-store.service';
 
 /**
@@ -51,8 +51,8 @@ export async function deleteStoreAction(storeId: string) {
 
     await deleteStoreService(storeId, dbUser.id);
 
-    revalidatePath('/[locale]/dashboard', 'page');
-    revalidatePath('/[locale]/stores', 'page');
+    revalidatePath(STORES_REVALIDATE_DASHBOARD_PATH, 'page');
+    revalidatePath(STORES_REVALIDATE_PATH, 'page');
 
     return formatSuccess(STORE_SUCCESS_MESSAGES.DELETED, null);
   });

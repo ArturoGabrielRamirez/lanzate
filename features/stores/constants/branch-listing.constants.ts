@@ -1,3 +1,5 @@
+export const BRANCH_DEFAULT_SORT = 'createdAt-desc';
+
 export const BRANCH_SORT_OPTIONS = [
     { value: "createdAt-desc", label: "Más recientes" },
     { value: "createdAt-asc", label: "Más antiguas" },

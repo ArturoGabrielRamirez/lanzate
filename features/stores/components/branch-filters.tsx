@@ -22,7 +22,8 @@ import {
     DropdownMenuTrigger,
 } from "@/features/shadcn/components/ui/dropdown-menu";
 import { cn } from "@/features/shadcn/utils/cn";
-import { BRANCH_SORT_OPTIONS } from "@/features/stores/constants/branch-listing.constants";
+import { DEBOUNCE_SEARCH } from "@/features/global/constants";
+import { BRANCH_DEFAULT_SORT, BRANCH_SORT_OPTIONS } from "@/features/stores/constants";
 import type { BranchFiltersProps } from "@/features/stores/types/components";
 
 /**
@@ -58,7 +59,7 @@ export function BranchFilters({
             if (localSearch !== search) {
                 onSearchChange(localSearch);
             }
-        }, 400);
+        }, DEBOUNCE_SEARCH);
         return () => clearTimeout(timer);
     }, [localSearch, search, onSearchChange]);
 
@@ -71,7 +72,7 @@ export function BranchFilters({
 
     const activeFiltersCount = [
         search !== "",
-        sort !== "createdAt-desc",
+        sort !== BRANCH_DEFAULT_SORT,
     ].filter(Boolean).length;
 
     const hasActiveFilters = activeFiltersCount > 0;

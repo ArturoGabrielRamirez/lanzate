@@ -6,7 +6,7 @@ import { getLocale } from 'next-intl/server';
 import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES } from '@/features/stores/constants';
+import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES, STORES_REVALIDATE_DASHBOARD_PATH, STORES_REVALIDATE_PATH } from '@/features/stores/constants';
 import { createStoreMultiStepSchema } from '@/features/stores/schemas/schemaFactory';
 import { createStoreService } from '@/features/stores/services';
 import { redirect } from '@/i18n/navigation';
@@ -49,8 +49,8 @@ export async function createStoreAction(data: Record<string, unknown>) {
 
     const store = await createStoreService(validatedData, dbUser.id);
 
-    revalidatePath('/[locale]/dashboard');
-    revalidatePath('/[locale]/stores');
+    revalidatePath(STORES_REVALIDATE_DASHBOARD_PATH);
+    revalidatePath(STORES_REVALIDATE_PATH);
 
     storeSubdomain = store.subdomain;
 

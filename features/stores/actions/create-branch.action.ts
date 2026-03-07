@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES } from '@/features/stores/constants';
+import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES, STORES_REVALIDATE_DASHBOARD_PATH } from '@/features/stores/constants';
 import { createBranchSchema, CreateBranchInput } from '@/features/stores/schemas/schemaFactory';
 import { createBranchService } from '@/features/stores/services';
 import type { Branch, OpeningHours } from '@/features/stores/types/branch';
@@ -45,7 +45,7 @@ export async function createBranchAction(data: Record<string, unknown>) {
 
         // Revalidate paths - we'll need the store slug/subdomain for precise revalidation
         // if we wanted to be more specific, but revalidating dashboard/stores is safe.
-        revalidatePath('/[locale]/dashboard');
+        revalidatePath(STORES_REVALIDATE_DASHBOARD_PATH);
 
         return formatSuccess(STORE_SUCCESS_MESSAGES.CREATED, branch);
     });

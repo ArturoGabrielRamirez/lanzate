@@ -7,6 +7,7 @@
  * @param filters - Pagination, search and sort options
  * @returns Paginated branches with metadata
  */
+import { BRANCH_DEFAULT_PAGE, BRANCH_DEFAULT_PAGE_SIZE } from '@/features/stores/constants';
 import type {
     GetBranchesFilters,
     PaginatedBranches,
@@ -18,8 +19,8 @@ export async function getStoreBranchesPaginatedData(
 ): Promise<PaginatedBranches> {
     const {
         storeId,
-        page = 1,
-        pageSize = 10,
+        page = BRANCH_DEFAULT_PAGE,
+        pageSize = BRANCH_DEFAULT_PAGE_SIZE,
         search,
         sortBy = 'createdAt',
         sortOrder = 'desc',

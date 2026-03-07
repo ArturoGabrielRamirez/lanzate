@@ -4,7 +4,7 @@ import { getUserBySupabaseId } from '@/features/auth/data';
 import { getAuthUser } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES } from '@/features/stores/constants';
+import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES, STORE_PRODUCTS_PREVIEW_LIMIT } from '@/features/stores/constants';
 import {
   countStoreBranchesData,
   countStoreActiveProductsData,
@@ -65,7 +65,7 @@ export async function getStoreDetailAction(subdomain: string) {
     }
 
     const [products, productCount, branchCount] = await Promise.all([
-      getStoreProductsPreviewData(store.id, 10),
+      getStoreProductsPreviewData(store.id, STORE_PRODUCTS_PREVIEW_LIMIT),
       countStoreActiveProductsData(store.id),
       countStoreBranchesData(store.id),
     ]);

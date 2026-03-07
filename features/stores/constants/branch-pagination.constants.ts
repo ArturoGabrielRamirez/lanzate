@@ -1,0 +1,3 @@
+export const BRANCH_DEFAULT_PAGE = 1;
+export const BRANCH_DEFAULT_PAGE_SIZE = 10;
+export const STORE_PRODUCTS_PREVIEW_LIMIT = 10;

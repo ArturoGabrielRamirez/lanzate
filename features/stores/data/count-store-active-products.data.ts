@@ -4,6 +4,7 @@
  * Pure database operation to count active products for a store.
  */
 
+import { PRODUCT_STATUS_ACTIVE } from '@/features/products/constants';
 import { prisma } from '@/lib/prisma';
 
 /**
@@ -14,6 +15,6 @@ import { prisma } from '@/lib/prisma';
  */
 export async function countStoreActiveProductsData(storeId: string): Promise<number> {
   return prisma.product.count({
-    where: { storeId, status: 'ACTIVE' },
+    where: { storeId, status: PRODUCT_STATUS_ACTIVE },
   });
 }

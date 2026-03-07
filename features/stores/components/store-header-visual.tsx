@@ -16,6 +16,7 @@ import { EntityBanner } from '@/features/global/components/entity-banner/entity-
 import { Text } from '@/features/global/components/typography/text/text';
 import { Title } from '@/features/global/components/typography/title/title';
 import { StoreHeaderToolbar } from '@/features/stores/components/store-header-toolbar';
+import { STORE_DEFAULT_DESCRIPTION } from '@/features/stores/constants';
 import type { StoreHeaderVisualProps } from '@/features/stores/types';
 
 export function StoreHeaderVisual({ store, isOwner = true }: StoreHeaderVisualProps) {
@@ -66,7 +67,7 @@ export function StoreHeaderVisual({ store, isOwner = true }: StoreHeaderVisualPr
   const descriptionNode = (
     <motion.div style={{ opacity: descriptionOpacity, maxHeight: descriptionMaxHeight, overflow: 'hidden' }}>
       <Text size="xs" className="truncate leading-snug text-muted-foreground/90">
-        {store.description ?? 'Sin descripción'}
+        {store.description ?? STORE_DEFAULT_DESCRIPTION}
       </Text>
     </motion.div>
   );

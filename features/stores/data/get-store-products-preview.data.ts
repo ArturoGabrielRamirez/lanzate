@@ -5,6 +5,7 @@
  * for display on the store detail page preview.
  */
 
+import { PRODUCT_STATUS_ACTIVE } from '@/features/products/constants';
 import type { ProductWithRelations } from '@/features/stores/types/store';
 import { prisma } from '@/lib/prisma';
 
@@ -23,7 +24,7 @@ export async function getStoreProductsPreviewData(
   const data = await prisma.product.findMany({
     where: {
       storeId,
-      status: 'ACTIVE',
+      status: PRODUCT_STATUS_ACTIVE,
     },
     include: {
       images: true,
