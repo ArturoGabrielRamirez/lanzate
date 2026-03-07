@@ -7,7 +7,16 @@
 
 import { type NextRequest } from 'next/server';
 
-import { BASE_DOMAINS, ROOT_DOMAIN } from '@/features/subdomain/constants';
+import {
+  BASE_DOMAINS,
+  LOCALHOST_HOST,
+  LOCALHOST_IP,
+  LOCALHOST_SUFFIX,
+  ROOT_DOMAIN,
+  VERCEL_BRANCH_SEPARATOR,
+  VERCEL_DOMAIN_SUFFIX,
+  WWW_SUBDOMAIN,
+} from '@/features/subdomain/constants';
 
 /**
  * Extract subdomain from the request hostname.
@@ -34,10 +43,10 @@ export function extractSubdomain(request: NextRequest): string | null {
   const hostname = host.split(':')[0];
 
   // Handle localhost development
-  if (hostname.includes('localhost') || hostname.includes('127.0.0.1')) {
+  if (hostname.includes(LOCALHOST_HOST) || hostname.includes(LOCALHOST_IP)) {
     // Check for subdomain.localhost pattern
-    if (hostname.endsWith('.localhost')) {
-      const subdomain = hostname.replace('.localhost', '');
+    if (hostname.endsWith(LOCALHOST_SUFFIX)) {
+      const subdomain = hostname.replace(LOCALHOST_SUFFIX, '');
       // Ensure subdomain is valid and not a base domain
       if (subdomain && !BASE_DOMAINS.includes(subdomain)) {
         return subdomain;
@@ -48,13 +57,13 @@ export function extractSubdomain(request: NextRequest): string | null {
   }
 
   // Handle Vercel preview deployments (tenant---branch.vercel.app)
-  if (hostname.includes('---') && hostname.endsWith('.vercel.app')) {
-    const parts = hostname.split('---');
+  if (hostname.includes(VERCEL_BRANCH_SEPARATOR) && hostname.endsWith(VERCEL_DOMAIN_SUFFIX)) {
+    const parts = hostname.split(VERCEL_BRANCH_SEPARATOR);
     return parts.length > 0 ? parts[0] : null;
   }
 
   // Handle Vercel main domain (no subdomain)
-  if (hostname.endsWith('.vercel.app') && !hostname.includes('---')) {
+  if (hostname.endsWith(VERCEL_DOMAIN_SUFFIX) && !hostname.includes(VERCEL_BRANCH_SEPARATOR)) {
     return null;
   }
 
@@ -64,7 +73,7 @@ export function extractSubdomain(request: NextRequest): string | null {
   // If hostname matches root domain exactly, no subdomain
   if (
     hostname === rootDomainWithoutPort ||
-    hostname === `www.${rootDomainWithoutPort}`
+    hostname === `${WWW_SUBDOMAIN}.${rootDomainWithoutPort}`
   ) {
     return null;
   }
@@ -75,7 +84,7 @@ export function extractSubdomain(request: NextRequest): string | null {
     // Exclude 'www' as a subdomain
     if (
       subdomain &&
-      subdomain !== 'www' &&
+      subdomain !== WWW_SUBDOMAIN &&
       !BASE_DOMAINS.includes(subdomain)
     ) {
       return subdomain;
