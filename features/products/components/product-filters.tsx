@@ -145,6 +145,7 @@ export function ProductFilters({
   isPending: parentIsPending,
   className = "",
 }: ProductFiltersProps) {
+  const t = useTranslations();
   const [localSearch, setLocalSearch] = useState(search);
   const [isPending, startTransition] = useTransition();
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
