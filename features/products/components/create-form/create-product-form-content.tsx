@@ -47,21 +47,21 @@ export function CreateProductFormContent({ storeId, onGoBack }: CreateProductFor
   const validateAllSteps = useCallback((): boolean => {
     // Step 1 (Basic Info) must be valid
     if (!isStepValid[1]) {
-      toast.error("Completa la informacion basica del producto");
+      toast.error(t("products.create.validation.incompleteBasicInfo"));
       setStep(1);
       return false;
     }
     // Step 2 (Media) is optional, always valid
     // Step 3 (Variants) - if has variants, must have at least one valid
     if (!isStepValid[3]) {
-      toast.error("Revisa las opciones y variantes del producto");
+      toast.error(t("products.create.validation.incompleteVariants"));
       setStep(3);
       return false;
     }
     // Step 4 (Type Specific) is optional
     // Step 5 (Configurations) is optional, always valid
     return true;
-  }, [isStepValid, setStep]);
+  }, [isStepValid, setStep, t]);
 
   /**
    * Handle form completion - calls createProductAction
@@ -69,7 +69,7 @@ export function CreateProductFormContent({ storeId, onGoBack }: CreateProductFor
   const handleComplete = useCallback(async () => {
     if (!validateAllSteps()) return;
     if (!storeId) {
-      toast.error("No se encontro la tienda");
+      toast.error(t("products.create.validation.storeNotFound"));
       return;
     }
 
@@ -120,12 +120,12 @@ export function CreateProductFormContent({ storeId, onGoBack }: CreateProductFor
           allowStepClick
           renderStepIndicator={(props) => <CustomStepIndicator {...props} />}
           navigationConfig={{
-            backButtonText: "Anterior",
-            nextButtonText: "Siguiente",
-            completeButtonText: isSubmitting ? "Creando..." : "Crear Producto",
-            cancelButtonText: "Cancelar",
+            backButtonText: t("products.create.navigation.back"),
+            nextButtonText: t("products.create.navigation.next"),
+            completeButtonText: isSubmitting ? t("products.create.navigation.creating") : t("products.create.navigation.submit"),
+            cancelButtonText: t("products.create.navigation.back"),
             showBackOnFirstStep: true,
-            exitFlowTooltip: "Volver al menú",
+            exitFlowTooltip: t("products.create.navigation.cancel"),
           }}
           classNames={{
             root: "h-full",

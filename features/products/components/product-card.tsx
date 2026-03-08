@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Product Card Component
  *
@@ -8,12 +10,14 @@
 import { ShoppingCart } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 
 import { Button } from "@/features/global/components/button/button";
 import type { ProductCardProps } from '@/features/products/types';
 import { cn } from '@/features/shadcn/utils/cn';
 
 export function ProductCard({ product, storeSubdomain }: ProductCardProps) {
+  const t = useTranslations("products");
   // Get primary image or first image
   const primaryImage = product.images?.find((img) => img.isPrimary) ?? product.images?.[0];
 
@@ -57,12 +61,12 @@ export function ProductCard({ product, storeSubdomain }: ProductCardProps) {
           <div className="absolute left-2 top-2 flex flex-col gap-1">
             {product.isNew && (
               <span className="rounded-full bg-blue-500 px-2 py-0.5 text-xs font-medium text-white">
-                Nuevo
+                {t("ui.new")}
               </span>
             )}
             {product.isOnSale && (
               <span className="rounded-full bg-red-500 px-2 py-0.5 text-xs font-medium text-white">
-                Oferta
+                {t("ui.onSale")}
               </span>
             )}
           </div>
@@ -83,7 +87,7 @@ export function ProductCard({ product, storeSubdomain }: ProductCardProps) {
                   ${displayPrice.toFixed(2)}
                 </p>
               ) : (
-                <p className="text-sm text-muted-foreground">Sin precio</p>
+                <p className="text-sm text-muted-foreground">{t("ui.noPrice")}</p>
               )}
             </div>
             <Button

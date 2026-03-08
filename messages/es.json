@@ -711,7 +711,9 @@
       "reviewsFetched": "Reseñas cargadas exitosamente",
       "bundlesFetched": "Paquetes cargados exitosamente",
       "inventoryFetched": "Inventario cargado exitosamente",
-      "downloadUrlFetched": "Enlace de descarga cargado exitosamente"
+      "downloadUrlFetched": "Enlace de descarga cargado exitosamente",
+      "scanIdentified": "Producto identificado exitosamente",
+      "aiGenerated": "Producto generado exitosamente"
     },
     "errors": {
       "genericError": "Ocurrio un error. Por favor intenta nuevamente.",
@@ -758,7 +760,9 @@
       "attributeCreateFailed": "Error al crear el atributo",
       "attributeNotFound": "Atributo no encontrado",
       "attributeInUse": "Este atributo esta en uso y no puede eliminarse",
-      "slugExists": "Ya existe un producto con esta URL"
+      "slugExists": "Ya existe un producto con esta URL",
+      "scanNoImage": "No se recibio ninguna imagen. Por favor intentá tomar la foto de nuevo.",
+      "aiDescriptionRequired": "Describí tu producto para continuar."
     },
     "validation": {
       "nameRequired": "El nombre del producto es obligatorio",
@@ -857,7 +861,286 @@
       "confirmDelete": "¿Estas seguro que deseas eliminar este producto?",
       "confirmDeleteBulk": "¿Estas seguro que deseas eliminar los productos seleccionados?",
       "confirmArchive": "¿Estas seguro que deseas archivar este producto?",
-      "deleteWarning": "Esta accion no se puede deshacer"
+      "deleteWarning": "Esta accion no se puede deshacer",
+      "noPrice": "Sin precio"
+    },
+    "create": {
+      "navigation": {
+        "back": "Anterior",
+        "next": "Siguiente",
+        "creating": "Creando...",
+        "submit": "Crear Producto",
+        "cancel": "Volver al menú"
+      },
+      "validation": {
+        "incompleteBasicInfo": "Completa la información básica del producto",
+        "incompleteVariants": "Revisa las opciones y variantes del producto",
+        "storeNotFound": "No se encontró la tienda"
+      },
+      "stepIndicator": {
+        "basicInfo": {
+          "label": "Info Básica",
+          "description": "Nombre y detalles"
+        },
+        "media": {
+          "label": "Multimedia",
+          "description": "Imágenes y video"
+        },
+        "optionsVariants": {
+          "label": "Opciones",
+          "description": "Variantes y SKUs"
+        },
+        "typeSpecific": {
+          "label": "Detalles",
+          "description": "Info por tipo"
+        },
+        "configurations": {
+          "label": "Config",
+          "description": "Ajustes y visibilidad"
+        }
+      },
+      "steps": {
+        "basicInfo": {
+          "nameLabel": "Nombre del producto",
+          "namePlaceholder": "Ej: Camiseta de algodón",
+          "nameTooltip": "El nombre de tu producto. Esto es lo que verán los clientes, así que hazlo descriptivo y atractivo.",
+          "slugLabel": "URL amigable (slug)",
+          "slugPlaceholder": "camiseta-algodon",
+          "slugTooltip": "La parte de la URL que identifica tu producto. Se genera automáticamente a partir del nombre, pero puedes desbloquearlo para editarlo manualmente. Solo letras minúsculas, números y guiones.",
+          "slugEditAria": "Editar slug manualmente",
+          "slugLockAria": "Bloquear slug",
+          "descriptionLabel": "Descripción",
+          "descriptionPlaceholder": "Describe tu producto...",
+          "advancedSoon": "Avanzado (próximamente)",
+          "advancedTitle": "Avanzado",
+          "advancedDescription": "Marca, estado y SEO",
+          "brandLabel": "Marca",
+          "brandPlaceholder": "Ej: Mi Marca",
+          "brandTooltip": "La marca del fabricante o distribuidor del producto.",
+          "statusLabel": "Estado",
+          "seoTitleLabel": "Título SEO",
+          "seoTitlePlaceholder": "Título para buscadores (máx. 60 caracteres)",
+          "seoTitleTooltip": "El título que aparecerá en los resultados de búsqueda",
+          "ogImageLabel": "Imagen para redes sociales",
+          "ogImagePlaceholder": "https://ejemplo.com/imagen.jpg",
+          "ogImageTooltip": "URL de la imagen que se mostrará al compartir en redes sociales",
+          "seoDescriptionLabel": "Descripción SEO",
+          "seoDescriptionPlaceholder": "Descripción para buscadores (máx. 160 caracteres)",
+          "seoDescriptionTooltip": "La descripción que aparecerá en los resultados de búsqueda"
+        },
+        "configurations": {
+          "inventoryLabel": "Control de inventario",
+          "inventoryDescription": "Rastrea la cantidad disponible de este producto.",
+          "featuredLabel": "Producto destacado",
+          "featuredDescription": "Muestra este producto en secciones destacadas.",
+          "isNewLabel": "Marcar como nuevo",
+          "isNewDescription": "Muestra un badge de \"Nuevo\" en el producto.",
+          "onSaleLabel": "En oferta",
+          "onSaleDescription": "Muestra un badge de \"Oferta\" en el producto.",
+          "allowPromotionsLabel": "Permitir promociones",
+          "allowPromotionsDescription": "Permite que este producto participe en promociones."
+        },
+        "optionsVariants": {
+          "simpleLabel": "Producto simple",
+          "simpleDescription": "Un único precio y stock",
+          "withVariantsLabel": "Con variantes",
+          "withVariantsDescription": "Talla, color u otras opciones",
+          "priceLabel": "Precio",
+          "pricePlaceholder": "0.00",
+          "stockLabel": "Stock",
+          "stockPlaceholder": "Sin límite",
+          "skuLabel": "SKU",
+          "skuPlaceholder": "Ej: PROD-001",
+          "skuTooltip": "Código único interno para identificar este producto en tu inventario.",
+          "barcodeLabel": "Código de barras",
+          "barcodePlaceholder": "Ej: 7890123456789",
+          "barcodeTooltip": "Código de barras del producto (EAN, UPC, ISBN, etc.)",
+          "optionsTitle": "Opciones",
+          "generateVariants": "Generar variantes",
+          "addOption": "Agregar opcion",
+          "noOptions": "No hay opciones. Agrega una opcion como \"Talla\" o \"Color\".",
+          "newOption": "Nueva opcion",
+          "valuesCount": "{count} valores",
+          "optionNameLabel": "Nombre de la opcion",
+          "optionNamePlaceholder": "Ej: Talla, Color, Material",
+          "optionNameTooltip": "El nombre de la opción, por ejemplo: Talla, Color, Material.",
+          "valuesLabel": "Valores",
+          "addValue": "Agregar valor",
+          "valueLabel": "Valor",
+          "valuePlaceholder": "Ej: S, M, L o Rojo, Azul",
+          "valueTooltip": "El valor de la opción, por ejemplo: S, M, L para Talla; Rojo, Azul para Color.",
+          "variantsTitle": "Variantes ({count})",
+          "variantColumnVariant": "Variante",
+          "variantColumnSku": "SKU",
+          "variantColumnPrice": "Precio",
+          "variantColumnStock": "Stock",
+          "variantSkuPlaceholder": "SKU",
+          "variantSkuTooltip": "Código único interno para identificar esta variante en tu inventario.",
+          "variantPriceTooltip": "El precio de venta de esta variante.",
+          "variantStockPlaceholder": "Sin límite",
+          "variantStockTooltip": "Las unidades disponibles de esta variante. Déjalo vacío si no quieres llevar control de stock."
+        },
+        "typeSpecific": {
+          "physicalLabel": "Producto Físico",
+          "physicalDescription": "Requiere envío y tiene dimensiones físicas.",
+          "digitalLabel": "Producto Digital",
+          "digitalDescription": "Descarga instantánea, sin envío físico.",
+          "weightLabel": "Peso",
+          "widthLabel": "Ancho",
+          "heightLabel": "Alto",
+          "depthLabel": "Profundidad",
+          "downloadUrlLabel": "URL de descarga",
+          "downloadUrlPlaceholder": "https://...",
+          "downloadUrlTooltip": "URL del archivo que recibirá el comprador al completar la compra.",
+          "fileNameLabel": "Nombre del archivo",
+          "fileNamePlaceholder": "mi-archivo.pdf",
+          "fileTypeLabel": "Tipo de archivo",
+          "fileTypePlaceholder": "PDF, ZIP, MP3...",
+          "fileTypeTooltip": "Ej: PDF, ZIP, MP3, MP4",
+          "fileSizeLabel": "Tamaño del archivo",
+          "expirationDateLabel": "Fecha de expiración (opcional)",
+          "expirationDateTooltip": "Después de esta fecha el enlace de descarga dejará de funcionar.",
+          "downloadLimitLabel": "Límite de descargas (opcional)",
+          "downloadLimitPlaceholder": "Sin límite",
+          "downloadLimitDescription": "Número máximo de veces que el comprador puede descargar el archivo."
+        },
+        "media": {
+          "cameraTitle": "Tomar foto"
+        }
+      },
+      "ai": {
+        "title": "Describí tu producto",
+        "description": "Contanos sobre tu producto y la IA completará los datos automáticamente.",
+        "placeholder": "Ej: remera de algodón para mujer, talle M, disponible en blanco y negro, ideal para uso diario...",
+        "goBack": "Volver",
+        "cancel": "Cancelar",
+        "generate": "Generar datos",
+        "defaultError": "No pudimos generar los datos. Intentá con una descripción más detallada.",
+        "processingTitle": "Generando datos",
+        "processingDescription": "La IA está creando la ficha de tu producto...",
+        "processingWait": "Esto puede tardar unos segundos..."
+      },
+      "scan": {
+        "title": "Escanear producto",
+        "description": "Tomá una foto clara del producto para que la IA lo identifique.",
+        "goBack": "Volver",
+        "cancel": "Cancelar",
+        "processingTitle": "Analizando tu producto",
+        "processingDescription": "La IA está identificando el producto en la foto...",
+        "processingWait": "Esto puede tardar unos segundos...",
+        "confirmTitle": "Producto identificado",
+        "generatedData": "Datos generados",
+        "confirmPrompt": "¿Es el producto correcto? Podés editar los datos en el formulario.",
+        "retry": "Reintentar",
+        "confirm": "Sí, continuar",
+        "fieldName": "Nombre",
+        "fieldDescription": "Descripción",
+        "fieldBrand": "Marca",
+        "fieldEstimatedPrice": "Precio estimado",
+        "defaultError": "No pudimos identificar el producto. Intentá con otra foto.",
+        "imageAlt": "Foto del producto"
+      },
+      "methodSelection": {
+        "aiQuotaTooltip": "Alcanzaste el límite mensual de IA de tu plan. Mejorá tu suscripción para seguir usándola.",
+        "title": "¿Cómo querés crear tu producto?",
+        "description": "Elegí cómo vas a ingresar los datos de tu nuevo producto.",
+        "scanLabel": "Escanear producto",
+        "scanDescription": "Tomá una foto y reconocemos los datos automáticamente.",
+        "aiLabel": "Crear con IA",
+        "aiDescription": "Describí tu producto y la IA completa el formulario por vos.",
+        "manualLabel": "Ingresar manualmente",
+        "manualDescription": "Completá el formulario con todos los detalles de tu producto.",
+        "cancel": "Cancelar",
+        "continue": "Continuar"
+      }
+    },
+    "list": {
+      "limitTooltip": "Alcanzaste el límite de {limit} productos para tu plan. Mejorá tu suscripción para seguir creando.",
+      "limitTooltipUnlimited": "Alcanzaste el límite de productos para tu plan. Mejorá tu suscripción para seguir creando.",
+      "bulkError": "Error al procesar la acción en lote",
+      "bulkSuccess": "Operación completada con éxito",
+      "unexpectedError": "Ocurrió un error inesperado",
+      "createButton": "Crear producto",
+      "noResultsFiltered": "No se encontraron productos con los filtros aplicados. Intenta ajustar tu búsqueda o criterios de filtrado.",
+      "clearFilters": "Limpiar filtros",
+      "columnProduct": "Producto",
+      "columnSku": "SKU",
+      "columnStatus": "Estado",
+      "columnPrice": "Precio",
+      "columnStock": "Stock",
+      "columnActions": "Acciones",
+      "bulkSelected": "Seleccionados",
+      "bulkActivate": "Activar",
+      "bulkArchive": "Archivar",
+      "bulkDelete": "Eliminar",
+      "bulkDeleteConfirm": "¿Estás seguro de que deseas eliminar los productos seleccionados? Esta acción no se puede deshacer.",
+      "bulkCancel": "Cancelar"
+    },
+    "cardRow": {
+      "collapseAria": "Contraer",
+      "expandAria": "Expandir",
+      "collapseRowAria": "Contraer fila",
+      "expandRowAria": "Expandir fila",
+      "noBrand": "Sin marca",
+      "moreActionsAria": "Más acciones",
+      "moreActionsButton": "Más acciones",
+      "editAria": "Editar",
+      "copySkuAria": "Copiar SKU",
+      "edit": "Editar",
+      "viewDetails": "Ver detalles",
+      "duplicate": "Duplicar",
+      "archive": "Archivar",
+      "delete": "Eliminar",
+      "outOfStock": "Sin stock",
+      "variantsTitle": "Variantes del producto",
+      "noVariants": "Este producto no tiene variantes configuradas."
+    },
+    "filters": {
+      "searchLabel": "Buscar productos",
+      "searchPlaceholder": "Buscar...",
+      "searchClearAria": "Limpiar búsqueda",
+      "filterButtonAria": "Abrir filtros",
+      "filterButton": "Filtrar",
+      "filterTitle": "Filtros",
+      "filterCloseAria": "Cerrar filtros",
+      "filterClear": "Limpiar filtros",
+      "filterApply": "Listo",
+      "filterNone": "Sin filtros aplicados",
+      "statusLabel": "Estado",
+      "statusAll": "Todos los estados",
+      "sortLabel": "Orden",
+      "activeFilter": "{count} filtro activo",
+      "activeFilters": "{count} filtros activos",
+      "filterClearShort": "Limpiar",
+      "filtered": "Filtrado",
+      "total": "Total",
+      "loading": "Cargando"
+    },
+    "pagination": {
+      "showing": "Mostrando",
+      "to": "a",
+      "of": "de",
+      "items": "productos",
+      "rowsPerPage": "Filas por página:",
+      "previous": "Anterior",
+      "next": "Siguiente"
+    },
+    "table": {
+      "columns": {
+        "name": "Nombre",
+        "status": "Estado",
+        "createdAt": "Fecha de creación"
+      }
+    },
+    "reviews": {
+      "single": "reseña",
+      "plural": "reseñas",
+      "noReviewsText": "Todavía no hay reseñas para este producto.",
+      "beFirst": "¡Sé el primero en opinar!",
+      "by": "Por {name}",
+      "anonymous": "Cliente anónimo",
+      "loadMore": "Cargar más reseñas",
+      "loadingMore": "Cargando..."
     }
   }
 }

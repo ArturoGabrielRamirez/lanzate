@@ -21,6 +21,7 @@
 import * as yup from 'yup';
 
 import { PRODUCT_DEFAULT_STATUS } from '@/features/products/constants';
+import { PRODUCT_VALIDATION_MESSAGES as V } from '@/features/products/constants/messages';
 import {
   nameField,
   descriptionField,
@@ -45,9 +46,9 @@ import {
  * Product Basic Info Schema
  */
 export const productBasicInfoSchema = yup.object({
-  name: nameField.required('El nombre del producto es obligatorio'),
+  name: nameField.required(V.NAME_REQUIRED),
   description: descriptionField.optional(),
-  slug: slugField.required('El slug es obligatorio'),
+  slug: slugField.required(V.SLUG_REQUIRED),
   brand: brandField.optional(),
   status: productStatusField.default(PRODUCT_DEFAULT_STATUS),
   isDigital: yup.boolean().default(false),
@@ -69,13 +70,13 @@ export const productMediaSchema = yup.object({
   images: yup.array().of(
     yup.object({
       id: yup.string().optional(),
-      url: urlField.required('La URL de la imagen es obligatoria'),
-      altText: yup.string().max(200, 'El texto alt no puede exceder 200 caracteres').optional(),
+      url: urlField.required(V.IMAGE_URL_REQUIRED),
+      altText: yup.string().max(200, V.IMAGE_ALT_MAX_LENGTH).optional(),
       position: yup.number().integer().min(0).default(0),
       isPrimary: yup.boolean().default(false),
     })
-  ).min(1, 'Debes agregar al menos una imagen')
-    .test('unique-primary', 'Solo puede haber una imagen primaria', function (images) {
+  ).min(1, V.IMAGE_MIN_REQUIRED)
+    .test('unique-primary', 'products.errors.singlePrimaryImage', function (images) {
       const primaryImages = images?.filter(img => img.isPrimary) || [];
       return primaryImages.length <= 1;
     }),
@@ -85,21 +86,21 @@ export const productMediaSchema = yup.object({
  * Product Variant Schema
  */
 export const productVariantSchema = yup.object({
-  sku: skuField.required('El SKU es obligatorio'),
-  price: priceField.required('El precio es obligatorio'),
+  sku: skuField.required(V.SKU_REQUIRED),
+  price: priceField.required(V.PRICE_REQUIRED),
   promotionalPrice: promotionalPriceField.optional(),
   cost: priceField.optional(),
   barcode: yup.string().max(100).optional(),
   attributeValueIds: yup.array()
-    .of(yup.string().required('El ID del valor de atributo es obligatorio'))
-    .min(1, 'La variante debe tener al menos un valor de atributo'),
+    .of(yup.string().required(V.ATTRIBUTE_VALUE_REQUIRED))
+    .min(1, V.VARIANT_ATTRIBUTE_REQUIRED),
 });
 
 /**
  * Simple Variant Schema (product without attribute variants)
  */
 export const simpleVariantSchema = yup.object({
-  price: priceField.required('El precio es obligatorio'),
+  price: priceField.required(V.PRICE_REQUIRED),
   stock: quantityField.nullable().optional(),
   sku: yup.string().optional(),
   barcode: yup.string().optional(),
@@ -114,13 +115,13 @@ export const productConfigSchema = yup.object({
   digitalProduct: yup.object().when('isDigital', {
     is: true,
     then: (schema) => schema.shape({
-      downloadUrl: urlField.required('La URL de descarga es obligatoria'),
+      downloadUrl: urlField.required(V.DOWNLOAD_URL_REQUIRED),
       fileName: yup.string().min(1).max(255).required(),
-      fileType: yup.string().matches(/^[a-z0-9\/]+$/, 'Tipo de archivo invalido').required(),
-      fileSize: yup.number().positive().required('El tamano del archivo es obligatorio'),
+      fileType: yup.string().matches(/^[a-z0-9\/]+$/, V.FILE_TYPE_INVALID).required(),
+      fileSize: yup.number().positive().required(V.FILE_SIZE_REQUIRED),
       expirationDate: yup.date().nullable().optional(),
       downloadLimit: yup.number().integer().min(1).optional(),
-    }).required('Los campos del producto digital son obligatorios'),
+    }).required(V.DIGITAL_FIELDS_REQUIRED),
     otherwise: (schema) => schema.optional().strip(),
   }),
 });
@@ -129,20 +130,20 @@ export const productConfigSchema = yup.object({
  * Product Attribute Schema
  */
 export const productAttributeSchema = yup.object({
-  name: nameField.required('El nombre del atributo es obligatorio'),
-  type: attributeTypeField.required('El tipo de atributo es obligatorio'),
+  name: nameField.required(V.ATTRIBUTE_NAME_REQUIRED),
+  type: attributeTypeField.required(V.ATTRIBUTE_TYPE_REQUIRED),
   values: yup.array()
-    .of(yup.string().trim().min(1, 'El valor no puede estar vacio'))
-    .min(1, 'El atributo debe tener al menos un valor'),
+    .of(yup.string().trim().min(1, V.ATTRIBUTE_VALUE_EMPTY))
+    .min(1, V.ATTRIBUTE_VALUE_MIN),
 });
 
 /**
  * Inventory Update Schema
  */
 export const inventoryUpdateSchema = yup.object({
-  variantId: yup.string().required('El ID de la variante es obligatorio'),
-  branchId: yup.string().required('El ID de la sucursal es obligatorio'),
-  quantity: quantityField.required('La cantidad es obligatoria'),
+  variantId: yup.string().required(V.VARIANT_ATTRIBUTE_REQUIRED),
+  branchId: yup.string().required(V.ATTRIBUTE_VALUE_REQUIRED),
+  quantity: quantityField.required(V.QUANTITY_MIN),
   lowStockThreshold: lowStockThresholdField.optional(),
 });
 
@@ -150,10 +151,10 @@ export const inventoryUpdateSchema = yup.object({
  * Review Schema
  */
 export const reviewSchema = yup.object({
-  productId: yup.string().required('El ID del producto es obligatorio'),
-  orderItemId: yup.string().required('El ID del item de orden es obligatorio'),
-  rating: ratingField.required('La calificacion es obligatoria'),
-  title: reviewTitleField.required('El titulo es obligatorio'),
+  productId: yup.string().required(V.SLUG_REQUIRED),
+  orderItemId: yup.string().required(V.SLUG_REQUIRED),
+  rating: ratingField.required(V.RATING_REQUIRED),
+  title: reviewTitleField.required(V.REVIEW_TITLE_REQUIRED),
   body: reviewBodyField.optional(),
 });
 
@@ -161,7 +162,7 @@ export const reviewSchema = yup.object({
  * Bundle Item Schema
  */
 const bundleItemSchema = yup.object({
-  productId: yup.string().required('El ID del producto es obligatorio'),
+  productId: yup.string().required(V.BUNDLE_PRODUCT_ID_REQUIRED),
   variantId: yup.string().optional(),
   quantity: yup.number().integer().min(1).default(1),
 });
@@ -170,52 +171,52 @@ const bundleItemSchema = yup.object({
  * Bundle Schema
  */
 export const bundleSchema = yup.object({
-  name: nameField.required('El nombre del bundle es obligatorio'),
+  name: nameField.required(V.BUNDLE_NAME_REQUIRED),
   description: descriptionField.optional(),
-  price: priceField.required('El precio del bundle es obligatorio'),
+  price: priceField.required(V.BUNDLE_PRICE_REQUIRED),
   isActive: yup.boolean().default(true),
-  items: yup.array().of(bundleItemSchema).min(2, 'El bundle debe tener al menos 2 productos').required('Los productos son obligatorios'),
+  items: yup.array().of(bundleItemSchema).min(2, V.BUNDLE_MIN_ITEMS).required(V.BUNDLE_NAME_REQUIRED),
 });
 
 /**
  * Delete Bundle Schema
  */
 export const deleteBundleSchema = yup.object({
-  id: yup.string().required('ID del paquete es requerido'),
+  id: yup.string().required(V.BUNDLE_NAME_REQUIRED),
 });
 
 /**
  * Update Bundle Schema
  */
 export const updateBundleSchema = yup.object({
-  id: yup.string().required('ID del paquete es requerido'),
-  name: yup.string().required('Nombre es requerido'),
+  id: yup.string().required(V.BUNDLE_NAME_REQUIRED),
+  name: yup.string().required(V.BUNDLE_NAME_REQUIRED),
   description: yup.string().optional(),
-  price: yup.number().positive('Precio debe ser positivo').required('Precio es requerido'),
-  isActive: yup.boolean().required('Estado activo es requerido'),
+  price: yup.number().positive(V.PRICE_POSITIVE).required(V.BUNDLE_PRICE_REQUIRED),
+  isActive: yup.boolean().required(),
   items: yup
     .array()
     .of(
       yup.object({
-        productId: yup.string().required('ID del producto es requerido'),
+        productId: yup.string().required(V.BUNDLE_PRODUCT_ID_REQUIRED),
         variantId: yup.string().optional(),
         quantity: yup
           .number()
           .integer()
-          .positive('Cantidad debe ser positiva')
-          .required('Cantidad es requerida'),
+          .positive(V.PRICE_POSITIVE)
+          .required(V.QUANTITY_MIN),
       })
     )
-    .min(2, 'El paquete debe contener al menos 2 productos')
-    .required('Items son requeridos'),
+    .min(2, V.BUNDLE_MIN_ITEMS)
+    .required(V.BUNDLE_NAME_REQUIRED),
 });
 
 /**
  * Get Download URL Schema
  */
 export const getDownloadUrlSchema = yup.object({
-  productId: yup.string().required('ID del producto es requerido'),
-  orderItemId: yup.string().required('ID del artículo de pedido es requerido'),
+  productId: yup.string().required(V.NAME_REQUIRED),
+  orderItemId: yup.string().required(V.NAME_REQUIRED),
 });
 
 /**

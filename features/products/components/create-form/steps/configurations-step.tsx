@@ -1,6 +1,7 @@
 "use client";
 
 import { Package, Sparkles, Tag, Star, Megaphone } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Item } from "@/features/global/components/item/item";
 import { useStepValidation } from "@/features/global/multi-step-form/hooks";
@@ -17,6 +18,7 @@ import { useCreateProductContext } from "@/features/products/hooks";
  * - Allow promotions
  */
 export function ConfigurationsStep() {
+  const t = useTranslations("products.create.steps.configurations");
   const { values, setValues, setStepValid } = useCreateProductContext();
   const { configurations } = values;
   const {
@@ -54,8 +56,8 @@ export function ConfigurationsStep() {
           size="md"
           icon={<Package className="h-5 w-5" />}
           iconVariant="primary"
-          label="Control de inventario"
-          description="Rastrea la cantidad disponible de este producto."
+          label={t("inventoryLabel")}
+          description={t("inventoryDescription")}
           interactive
           hover="primary"
           selected={trackInventory}
@@ -66,8 +68,8 @@ export function ConfigurationsStep() {
           size="md"
           icon={<Star className="h-5 w-5" />}
           iconVariant="primary"
-          label="Producto destacado"
-          description="Muestra este producto en secciones destacadas."
+          label={t("featuredLabel")}
+          description={t("featuredDescription")}
           interactive
           hover="primary"
           selected={isFeatured}
@@ -78,8 +80,8 @@ export function ConfigurationsStep() {
           size="md"
           icon={<Sparkles className="h-5 w-5" />}
           iconVariant="primary"
-          label="Marcar como nuevo"
-          description='Muestra un badge de "Nuevo" en el producto.'
+          label={t("isNewLabel")}
+          description={t("isNewDescription")}
           interactive
           hover="primary"
           selected={isNew}
@@ -90,8 +92,8 @@ export function ConfigurationsStep() {
           size="md"
           icon={<Tag className="h-5 w-5" />}
           iconVariant="primary"
-          label="En oferta"
-          description='Muestra un badge de "Oferta" en el producto.'
+          label={t("onSaleLabel")}
+          description={t("onSaleDescription")}
           interactive
           hover="primary"
           selected={isOnSale}
@@ -102,8 +104,8 @@ export function ConfigurationsStep() {
           size="md"
           icon={<Megaphone className="h-5 w-5" />}
           iconVariant="primary"
-          label="Permitir promociones"
-          description="Permite que este producto participe en promociones."
+          label={t("allowPromotionsLabel")}
+          description={t("allowPromotionsDescription")}
           interactive
           hover="primary"
           selected={allowPromotions}

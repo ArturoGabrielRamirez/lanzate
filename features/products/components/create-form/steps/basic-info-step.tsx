@@ -2,14 +2,15 @@
 
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Box, Building2, ChevronDown, ImageIcon, Link, Lock, Pencil, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { useForm, FormProvider, useWatch } from "react-hook-form";
-import * as yup from "yup";
+import { useForm, FormProvider, useWatch, type Resolver } from "react-hook-form";
 
 import { InputField } from "@/features/global/components/form";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
-import type { CreateProductBasicInfo } from "@/features/products/types";
+import { productBasicInfoSchema } from "@/features/products/schemas/product.schema";
+import type { CreateProductBasicInfo, ProductStatus } from "@/features/products/types";
 import {
   Collapsible,
   CollapsibleContent,
@@ -17,31 +18,6 @@ import {
 } from "@/features/shadcn/components/ui/collapsible";
 import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
 import { Switch } from "@/features/shadcn/components/ui/switch";
-
-/**
- * Validation schema for basic info step
- */
-const basicInfoSchema = yup.object({
-  name: yup
-    .string()
-    .required("El nombre es requerido")
-    .min(2, "El nombre debe tener al menos 2 caracteres")
-    .max(100, "El nombre no puede exceder 100 caracteres"),
-  description: yup
-    .string()
-    .max(2000, "La descripción no puede exceder 2000 caracteres")
-    .default(""),
-  slug: yup
-    .string()
-    .required("El slug es requerido")
-    .matches(/^[a-z0-9-]+$/, "El slug solo puede contener letras minúsculas, números y guiones"),
-  brand: yup.string().max(50, "La marca no puede exceder 50 caracteres").default(""),
-  status: yup.string().oneOf(["DRAFT", "ACTIVE", "ARCHIVED"]).required(),
-  seoTitle: yup.string().max(60, "El título SEO no puede exceder 60 caracteres").default(""),
-  seoDescription: yup.string().max(160, "La descripción SEO no puede exceder 160 caracteres").default(""),
-  urlSlug: yup.string().default(""),
-  ogImageUrl: yup.string().url("Debe ser una URL válida").default(""),
-});
 
 /**
  * Slugify helper - converts string to URL-friendly slug
@@ -64,11 +40,13 @@ function slugify(text: string): string {
  * - Brand, Status, and SEO fields (inside "Opciones avanzadas" collapsible)
  */
 export function BasicInfoStep() {
+  const t = useTranslations("products.create.steps.basicInfo");
+  const tStatus = useTranslations("products.status");
   const { values, setValues, setStepValid } = useCreateProductContext();
   const { basicInfo } = values;
 
   const methods = useForm<CreateProductBasicInfo>({
-    resolver: yupResolver(basicInfoSchema),
+    resolver: yupResolver(productBasicInfoSchema) as Resolver<CreateProductBasicInfo>,
     defaultValues: basicInfo,
     mode: "onChange",
   });
@@ -103,27 +81,27 @@ export function BasicInfoStep() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <InputField
               name="name"
-              label="Nombre del producto"
-              placeholder="Ej: Camiseta de algodón"
+              label={t("nameLabel")}
+              placeholder={t("namePlaceholder")}
               isRequired
               autoFocus
-              startIcon={<Box/>}
-              tooltip="El nombre de tu producto. Esto es lo que verán los clientes, así que hazlo descriptivo y atractivo."
+              startIcon={<Box />}
+              tooltip={t("nameTooltip")}
             />
             <InputField
               name="slug"
-              label="URL amigable (slug)"
-              placeholder="camiseta-algodon"
+              label={t("slugLabel")}
+              placeholder={t("slugPlaceholder")}
               isRequired
               readOnly={slugLocked}
-              startIcon={<Link/>}
-              tooltip="La parte de la URL que identifica tu producto. Se genera automáticamente a partir del nombre, pero puedes desbloquearlo para editarlo manualmente. Solo letras minúsculas, números y guiones."
+              startIcon={<Link />}
+              tooltip={t("slugTooltip")}
               endIcon={
                 <InputGroupButton
                   variant="ghost"
                   size="icon-xs"
                   type="button"
-                  aria-label={slugLocked ? "Editar slug manualmente" : "Bloquear slug"}
+                  aria-label={slugLocked ? t("slugEditAria") : t("slugLockAria")}
                   onClick={() => setSlugLocked((prev) => !prev)}
                 >
                   {slugLocked ? (
@@ -140,26 +118,26 @@ export function BasicInfoStep() {
           <div className="space-y-2">
             <InputField
               name="description"
-              label="Descripción"
-              placeholder="Describe tu producto..."
+              label={t("descriptionLabel")}
+              placeholder={t("descriptionPlaceholder")}
               as="textarea"
             />
             <div className="flex items-center gap-2 pl-1">
               <Switch size="sm" disabled />
               <span className="text-xs text-muted-foreground">
-                Avanzado (próximamente)
+                {t("advancedSoon")}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Opciones avanzadas: Brand + Status + SEO */}
+        {/* Advanced: Brand + Status + SEO */}
         <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
           <CollapsibleTrigger className="flex items-center gap-2 w-full text-left group">
             <div className="space-y-0.5">
-              <h3 className="text-base font-semibold">Opciones avanzadas</h3>
+              <h3 className="text-base font-semibold">{t("advancedTitle")}</h3>
               <p className="text-sm text-muted-foreground">
-                Marca, estado y SEO del producto
+                {t("advancedDescription")}
               </p>
             </div>
             <ChevronDown
@@ -172,28 +150,29 @@ export function BasicInfoStep() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <InputField
                 name="brand"
-                label="Marca"
-                placeholder="Ej: Mi Marca"
+                label={t("brandLabel")}
+                placeholder={t("brandPlaceholder")}
                 startIcon={<Building2 />}
-                tooltip="La marca del fabricante o distribuidor del producto."
+                tooltip={t("brandTooltip")}
               />
               <div className="space-y-2">
-                <label className="text-sm font-medium">Estado</label>
+                <label className="text-sm font-medium">{t("statusLabel")}</label>
                 <select
                   className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm h-10"
                   value={basicInfo.status}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const status = e.target.value as ProductStatus;
                     setValues({
                       basicInfo: {
                         ...basicInfo,
-                        status: e.target.value as "DRAFT" | "ACTIVE" | "ARCHIVED",
+                        status,
                       },
-                    })
-                  }
+                    });
+                  }}
                 >
-                  <option value="DRAFT">Borrador</option>
-                  <option value="ACTIVE">Activo</option>
-                  <option value="ARCHIVED">Archivado</option>
+                  <option value="DRAFT">{tStatus("draft")}</option>
+                  <option value="ACTIVE">{tStatus("active")}</option>
+                  <option value="ARCHIVED">{tStatus("archived")}</option>
                 </select>
               </div>
             </div>
@@ -202,25 +181,25 @@ export function BasicInfoStep() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <InputField
                 name="seoTitle"
-                label="Título SEO"
-                placeholder="Título para buscadores (máx. 60 caracteres)"
+                label={t("seoTitleLabel")}
+                placeholder={t("seoTitlePlaceholder")}
                 startIcon={<Search />}
-                tooltip="El título que aparecerá en los resultados de búsqueda"
+                tooltip={t("seoTitleTooltip")}
               />
               <InputField
                 name="ogImageUrl"
-                label="Imagen para redes sociales"
-                placeholder="https://ejemplo.com/imagen.jpg"
+                label={t("ogImageLabel")}
+                placeholder={t("ogImagePlaceholder")}
                 startIcon={<ImageIcon />}
-                tooltip="URL de la imagen que se mostrará al compartir en redes sociales"
+                tooltip={t("ogImageTooltip")}
               />
             </div>
             <InputField
               name="seoDescription"
-              label="Descripción SEO"
-              placeholder="Descripción para buscadores (máx. 160 caracteres)"
+              label={t("seoDescriptionLabel")}
+              placeholder={t("seoDescriptionPlaceholder")}
               as="textarea"
-              tooltip="La descripción que aparecerá en los resultados de búsqueda"
+              tooltip={t("seoDescriptionTooltip")}
             />
           </CollapsibleContent>
         </Collapsible>

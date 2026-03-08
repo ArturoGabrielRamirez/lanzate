@@ -1,35 +1,21 @@
 "use client";
 
 import { Box, ImageIcon, Layers, Package, Settings } from "lucide-react";
+import { useTranslations } from "next-intl";
 
-import { createStepIndicator } from "@/features/global/multi-step-form/factories";
-import type { StepConfig } from "@/features/global/multi-step-form/types";
+import { GenericStepIndicator } from "@/features/global/multi-step-form/components/generic-step-indicator";
+import type { StepConfig, StepIndicatorProps } from "@/features/global/multi-step-form/types/step-config";
 
-/**
- * Step configurations for product creation form
- *
- * **Before refactor:** ~65 lines of custom indicator component
- * **After refactor:** ~25 lines using factory
- *
- * Reduction: 62% less code (40 lines eliminated)
- */
-export const STEP_CONFIGS: StepConfig[] = [
-  { id: 1, label: "Info Básica", description: "Nombre y detalles" },
-  { id: 2, label: "Imágenes", description: "Fotos del producto" },
-  { id: 3, label: "Variantes", description: "Opciones y precios" },
-  { id: 4, label: "Tipo", description: "Físico o digital" },
-  { id: 5, label: "Configuración", description: "Ajustes finales" },
-];
+const STEP_ICONS = [Box, ImageIcon, Layers, Package, Settings];
 
-/**
- * Icons for each step
- */
-export const STEP_ICONS = [Box, ImageIcon, Layers, Package, Settings];
-
-/**
- * Custom step indicator created using factory
- */
-export const CustomStepIndicator = createStepIndicator({
-  stepConfigs: STEP_CONFIGS,
-  stepIcons: STEP_ICONS,
-});
+export function CustomStepIndicator(props: StepIndicatorProps) {
+  const t = useTranslations("products.create.stepIndicator");
+  const stepConfigs: StepConfig[] = [
+    { id: 1, label: t("basicInfo.label"), description: t("basicInfo.description") },
+    { id: 2, label: t("media.label"), description: t("media.description") },
+    { id: 3, label: t("optionsVariants.label"), description: t("optionsVariants.description") },
+    { id: 4, label: t("typeSpecific.label"), description: t("typeSpecific.description") },
+    { id: 5, label: t("configurations.label"), description: t("configurations.description") },
+  ];
+  return <GenericStepIndicator {...props} stepConfigs={stepConfigs} stepIcons={STEP_ICONS} />;
+}

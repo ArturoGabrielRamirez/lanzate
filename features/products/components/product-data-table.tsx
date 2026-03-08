@@ -39,13 +39,13 @@ export function ProductDataTable({
   const productColumns: ColumnDef<Product>[] = [
     {
       id: 'name',
-      header: 'Nombre',
+      header: t("products.table.columns.name"),
       accessor: (row) => row.name,
       sortable: true,
     },
     {
       id: 'status',
-      header: 'Estado',
+      header: t("products.table.columns.status"),
       accessor: (row) => row.status,
       sortable: true,
       cell: (value) => {
@@ -68,7 +68,7 @@ export function ProductDataTable({
     },
     {
       id: 'createdAt',
-      header: 'Fecha de creacion',
+      header: t("products.table.columns.createdAt"),
       accessor: (row) => row.createdAt.toISOString(),
       sortable: true,
       cell: (value) => {

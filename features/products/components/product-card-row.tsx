@@ -144,7 +144,7 @@ export function ProductCardRow({
             toggleExpanded();
           }}
           className={cn('transition-transform duration-200', expanded && 'rotate-180')}
-          aria-label={expanded ? 'Contraer' : 'Expandir'}
+          aria-label={expanded ? t("products.cardRow.collapseAria") : t("products.cardRow.expandAria")}
         >
           <ChevronDown className="h-4 w-4" />
         </Button>
@@ -156,7 +156,7 @@ export function ProductCardRow({
         role="button"
         tabIndex={0}
         aria-expanded={expanded}
-        aria-label={expanded ? 'Contraer fila' : 'Expandir fila'}
+        aria-label={expanded ? t("products.cardRow.collapseRowAria") : t("products.cardRow.expandRowAria")}
         onClick={(event) => {
           const target = event.target as HTMLElement | null;
           if (target?.closest('[data-row-interactive="true"]')) return;
@@ -204,7 +204,7 @@ export function ProductCardRow({
                 {product.name}
               </div>
               <div className="truncate text-xs text-muted-foreground leading-snug">
-                {product.brand || 'Sin marca'}
+                {product.brand || t("products.cardRow.noBrand")}
               </div>
             </div>
 
@@ -243,7 +243,7 @@ export function ProductCardRow({
                 data-row-interactive="true"
                 size="icon-sm"
                 variant="outline"
-                aria-label="Más acciones"
+                aria-label={t("products.cardRow.moreActionsAria")}
                 onClick={(event) => event.stopPropagation()}
               >
                 <MoreHorizontal className="h-3.5 w-3.5" />
@@ -251,14 +251,14 @@ export function ProductCardRow({
             </DropDrawerTrigger>
             <DropDrawerContent>
               <DropDrawerGroup>
-                <DropDrawerItem onClick={handleEdit}>Editar</DropDrawerItem>
-                <DropDrawerItem onClick={handleView}>Ver detalles</DropDrawerItem>
-                <DropDrawerItem onClick={handleDuplicate}>Duplicar</DropDrawerItem>
+                <DropDrawerItem onClick={handleEdit}>{t("products.cardRow.edit")}</DropDrawerItem>
+                <DropDrawerItem onClick={handleView}>{t("products.cardRow.viewDetails")}</DropDrawerItem>
+                <DropDrawerItem onClick={handleDuplicate}>{t("products.cardRow.duplicate")}</DropDrawerItem>
               </DropDrawerGroup>
               <DropDrawerSeparator />
               <DropDrawerGroup>
-                <DropDrawerItem onClick={handleArchive}>Archivar</DropDrawerItem>
-                <DropDrawerItem variant="destructive" onClick={handleDelete}>Eliminar</DropDrawerItem>
+                <DropDrawerItem onClick={handleArchive}>{t("products.cardRow.archive")}</DropDrawerItem>
+                <DropDrawerItem variant="destructive" onClick={handleDelete}>{t("products.cardRow.delete")}</DropDrawerItem>
               </DropDrawerGroup>
             </DropDrawerContent>
           </DropDrawer>
@@ -304,7 +304,7 @@ export function ProductCardRow({
           </div>
         }
         title={product.name}
-        description={product.brand || 'Sin marca'}
+        description={product.brand || t("products.cardRow.noBrand")}
       />
 
       {/* Column 2: SKU with copy button */}
@@ -323,7 +323,7 @@ export function ProductCardRow({
               data-row-interactive="true"
               onClick={handleCopySKU}
               onMouseDown={(event) => event.stopPropagation()}
-              aria-label="Copiar SKU"
+              aria-label={t("products.cardRow.copySkuAria")}
             >
               <Copy className="h-3.5 w-3.5" />
             </Button>
@@ -380,7 +380,7 @@ export function ProductCardRow({
             event.stopPropagation();
             handleEdit();
           }}
-          aria-label="Editar"
+          aria-label={t("products.cardRow.editAria")}
         >
           <Edit />
         </Button>
@@ -392,7 +392,7 @@ export function ProductCardRow({
               data-row-interactive="true"
               size="icon"
               variant="outline"
-              aria-label="Más acciones"
+              aria-label={t("products.cardRow.moreActionsAria")}
               onClick={(event) => event.stopPropagation()}
             >
               <MoreHorizontal className="h-3.5 w-3.5" />
@@ -400,14 +400,14 @@ export function ProductCardRow({
           </DropDrawerTrigger>
           <DropDrawerContent>
             <DropDrawerGroup>
-              <DropDrawerItem onClick={handleEdit}>Editar</DropDrawerItem>
-              <DropDrawerItem onClick={handleView}>Ver detalles</DropDrawerItem>
-              <DropDrawerItem onClick={handleDuplicate}>Duplicar</DropDrawerItem>
+              <DropDrawerItem onClick={handleEdit}>{t("products.cardRow.edit")}</DropDrawerItem>
+              <DropDrawerItem onClick={handleView}>{t("products.cardRow.viewDetails")}</DropDrawerItem>
+              <DropDrawerItem onClick={handleDuplicate}>{t("products.cardRow.duplicate")}</DropDrawerItem>
             </DropDrawerGroup>
             <DropDrawerSeparator />
             <DropDrawerGroup>
-              <DropDrawerItem onClick={handleArchive}>Archivar</DropDrawerItem>
-              <DropDrawerItem variant="destructive" onClick={handleDelete}>Eliminar</DropDrawerItem>
+              <DropDrawerItem onClick={handleArchive}>{t("products.cardRow.archive")}</DropDrawerItem>
+              <DropDrawerItem variant="destructive" onClick={handleDelete}>{t("products.cardRow.delete")}</DropDrawerItem>
             </DropDrawerGroup>
           </DropDrawerContent>
         </DropDrawer>
@@ -423,26 +423,26 @@ export function ProductCardRow({
                 size="sm"
                 variant="outline"
                 onClick={handleEdit}
-                aria-label="Editar"
+                aria-label={t("products.cardRow.editAria")}
               >
-                Editar
+                {t("products.cardRow.edit")}
               </Button>
 
               <DropDrawer>
                 <DropDrawerTrigger asChild>
-                  <Button size="sm" variant="outline" aria-label="Más acciones">
-                    Más acciones
+                  <Button size="sm" variant="outline" aria-label={t("products.cardRow.moreActionsAria")}>
+                    {t("products.cardRow.moreActionsButton")}
                   </Button>
                 </DropDrawerTrigger>
                 <DropDrawerContent>
                   <DropDrawerGroup>
-                    <DropDrawerItem onClick={handleView}>Ver detalles</DropDrawerItem>
-                    <DropDrawerItem onClick={handleDuplicate}>Duplicar</DropDrawerItem>
+                    <DropDrawerItem onClick={handleView}>{t("products.cardRow.viewDetails")}</DropDrawerItem>
+                    <DropDrawerItem onClick={handleDuplicate}>{t("products.cardRow.duplicate")}</DropDrawerItem>
                   </DropDrawerGroup>
                   <DropDrawerSeparator />
                   <DropDrawerGroup>
-                    <DropDrawerItem onClick={handleArchive}>Archivar</DropDrawerItem>
-                    <DropDrawerItem variant="destructive" onClick={handleDelete}>Eliminar</DropDrawerItem>
+                    <DropDrawerItem onClick={handleArchive}>{t("products.cardRow.archive")}</DropDrawerItem>
+                    <DropDrawerItem variant="destructive" onClick={handleDelete}>{t("products.cardRow.delete")}</DropDrawerItem>
                   </DropDrawerGroup>
                 </DropDrawerContent>
               </DropDrawer>
@@ -468,7 +468,7 @@ export function ProductCardRow({
             </div>
 
             <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Variantes del producto
+              {t("products.cardRow.variantsTitle")}
             </h4>
 
             {product.variants.length > 0 ? (
@@ -495,7 +495,7 @@ export function ProductCardRow({
 
                     <div className="flex items-center gap-4">
                       {variant.totalStock === 0 ? (
-                        <Badge variant="destructive" size="sm">Sin stock</Badge>
+                        <Badge variant="destructive" size="sm">{t("products.cardRow.outOfStock")}</Badge>
                       ) : (
                         <span className="text-xs text-muted-foreground">{variant.totalStock} uds.</span>
                       )}
@@ -513,7 +513,7 @@ export function ProductCardRow({
               </div>
             ) : (
               <div className="flex h-16 items-center justify-center rounded-md border border-dashed border-border bg-background/20 text-sm text-muted-foreground">
-                Este producto no tiene variantes configuradas.
+                {t("products.cardRow.noVariants")}
               </div>
             )}
           </div>

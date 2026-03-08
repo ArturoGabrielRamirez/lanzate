@@ -75,7 +75,9 @@ export function ProductListContainer({
   const productsLimit = getProductsPerStoreLimit(accountType);
   const isProductLimitReached = hasReachedProductsPerStoreLimit(accountType, totalAll);
   const productLimitTooltip = isProductLimitReached
-    ? `Alcanzaste el límite de ${productsLimit === Infinity ? "productos" : productsLimit} productos para tu plan. Mejorá tu suscripción para seguir creando.`
+    ? productsLimit === Infinity
+      ? t("products.list.limitTooltipUnlimited")
+      : t("products.list.limitTooltip", { limit: productsLimit })
     : undefined;
   // Bulk selection state
   const [selectedProducts, setSelectedProducts] = useState<Set<string>>(
@@ -159,13 +161,13 @@ export function ProductListContainer({
         } as BulkProductOperation);
 
         if (result.hasError) {
-          toast.error(result.message || "Error al procesar la acción en lote");
+          toast.error(result.message || t("products.list.bulkError"));
         } else {
-          toast.success(result.message || "Operación completada con éxito");
+          toast.success(result.message || t("products.list.bulkSuccess"));
           setSelectedProducts(new Set());
         }
       } catch (error) {
-        toast.error("Ocurrió un error inesperado");
+        toast.error(t("products.list.unexpectedError"));
         console.error(error);
       }
     });
@@ -205,7 +207,7 @@ export function ProductListContainer({
           >
             <CreateProductForm
               storeId={_storeId}
-              trigger={<Button>Crear producto</Button>}
+              trigger={<Button>{t("products.list.createButton")}</Button>}
             />
           </AccessGate>
         </div>
@@ -250,7 +252,7 @@ export function ProductListContainer({
               </h3>
               <p className="max-w-[400px] text-center text-sm text-muted-foreground leading-relaxed">
                 {searchParams.search || searchParams.status
-                  ? "No se encontraron productos con los filtros aplicados. Intenta ajustar tu búsqueda o criterios de filtrado."
+                  ? t("products.list.noResultsFiltered")
                   : t(PRODUCT_UI_MESSAGES.NO_PRODUCTS_DESCRIPTION)}
               </p>
               {hasActiveFilters && (
@@ -260,7 +262,7 @@ export function ProductListContainer({
                   onClick={handleClearFilters}
                   className="mt-6"
                 >
-                  Limpiar filtros
+                  {t("products.list.clearFilters")}
                 </Button>
               )}
             </div>
@@ -291,21 +293,21 @@ export function ProductListContainer({
                     className="h-4 w-4 rounded border-border bg-background text-primary focus:ring-2 focus:ring-primary/20 focus:ring-offset-0 transition-all cursor-pointer"
                   />
                 </div>
-                <div className="flex h-8 items-center pl-10">Producto</div>
+                <div className="flex h-8 items-center pl-10">{t("products.list.columnProduct")}</div>
                 <div className="flex flex-1 items-center justify-center">
-                  SKU
+                  {t("products.list.columnSku")}
                 </div>
                 <div className="flex flex-1 items-center justify-center">
-                  Estado
+                  {t("products.list.columnStatus")}
                 </div>
                 <div className="flex flex-1 items-center justify-center">
-                  Precio
+                  {t("products.list.columnPrice")}
                 </div>
                 <div className="flex flex-1 items-center justify-center">
-                  Stock
+                  {t("products.list.columnStock")}
                 </div>
                 <div className="flex w-[100px] items-center justify-end pr-2 text-right">
-                  Acciones
+                  {t("products.list.columnActions")}
                 </div>
               </div>
               <AnimatePresence mode="popLayout" initial={false}>
@@ -340,7 +342,7 @@ export function ProductListContainer({
               {selectedProducts.size}
             </div>
             <span className="text-sm font-semibold tracking-tight">
-              Seleccionados
+              {t("products.list.bulkSelected")}
             </span>
           </div>
 
@@ -353,7 +355,7 @@ export function ProductListContainer({
               className="h-9 gap-2 px-3 text-xs font-semibold hover:bg-emerald-500/10 hover:text-emerald-500 rounded-xl transition-all"
             >
               <CheckCircle className="h-4 w-4" />
-              <span className="hidden sm:inline">Activar</span>
+              <span className="hidden sm:inline">{t("products.list.bulkActivate")}</span>
             </Button>
 
             <Button
@@ -364,18 +366,14 @@ export function ProductListContainer({
               className="h-9 gap-2 px-3 text-xs font-semibold hover:bg-amber-500/10 hover:text-amber-500 rounded-xl transition-all"
             >
               <Archive className="h-4 w-4" />
-              <span className="hidden sm:inline">Archivar</span>
+              <span className="hidden sm:inline">{t("products.list.bulkArchive")}</span>
             </Button>
 
             <Button
               variant="ghost"
               size="sm"
               onClick={() => {
-                if (
-                  confirm(
-                    "¿Estás seguro de que deseas eliminar los productos seleccionados? Esta acción no se puede deshacer.",
-                  )
-                ) {
+                if (confirm(t("products.list.bulkDeleteConfirm"))) {
                   handleBulkAction("delete");
                 }
               }}
@@ -383,7 +381,7 @@ export function ProductListContainer({
               className="h-9 gap-2 px-3 text-xs font-semibold hover:bg-destructive/10 hover:text-destructive rounded-xl transition-all"
             >
               <Trash2 className="h-4 w-4" />
-              <span className="hidden sm:inline">Eliminar</span>
+              <span className="hidden sm:inline">{t("products.list.bulkDelete")}</span>
             </Button>
           </div>
 
@@ -394,7 +392,7 @@ export function ProductListContainer({
               onClick={() => setSelectedProducts(new Set())}
               className="h-8 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg px-2.5 transition-colors"
             >
-              Cancelar
+              {t("products.list.bulkCancel")}
             </Button>
           </div>
         </div>

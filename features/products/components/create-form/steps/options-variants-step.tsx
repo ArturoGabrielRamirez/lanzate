@@ -3,8 +3,9 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Boxes, DollarSign, Hash, Layers, Package, Plus, ScanLine, Tag, Trash2, ChevronDown, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { useTranslations } from "next-intl";
 import { useEffect, useState, useCallback } from "react";
-import { useForm, FormProvider } from "react-hook-form";
+import { useForm, FormProvider, type Resolver } from "react-hook-form";
 import { v4 as uuidv4 } from "uuid";
 
 import { Button } from "@/features/global/components/button/button";
@@ -41,6 +42,7 @@ import {
  *   set price/stock/sku per variant
  */
 export function OptionsVariantsStep() {
+  const t = useTranslations("products.create.steps.optionsVariants");
   const { values, setValues, setStepValid } = useCreateProductContext();
   const { variants } = values;
   const { hasVariants, options, variants: variantsList, simpleVariant } = variants;
@@ -53,7 +55,7 @@ export function OptionsVariantsStep() {
 
   // Local RHF form for simple variant (price & stock)
   const simpleVariantMethods = useForm<CreateProductSimpleVariant>({
-    resolver: yupResolver(simpleVariantSchema),
+    resolver: yupResolver(simpleVariantSchema) as Resolver<CreateProductSimpleVariant>,
     defaultValues: simpleVariant,
     mode: "onChange",
   });
@@ -270,8 +272,8 @@ export function OptionsVariantsStep() {
             size="md"
             icon={<Package className="h-5 w-5" />}
             iconVariant="primary"
-            label="Producto simple"
-            description="Un único precio y stock"
+            label={t("simpleLabel")}
+            description={t("simpleDescription")}
             interactive
             hover="primary"
             selected={!hasVariants}
@@ -284,8 +286,8 @@ export function OptionsVariantsStep() {
             size="md"
             icon={<Layers className="h-5 w-5" />}
             iconVariant="primary"
-            label="Con variantes"
-            description="Talla, color u otras opciones"
+            label={t("withVariantsLabel")}
+            description={t("withVariantsDescription")}
             interactive
             hover="primary"
             selected={hasVariants}
@@ -309,8 +311,8 @@ export function OptionsVariantsStep() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <NumberField
                   name="price"
-                  label="Precio"
-                  placeholder="0.00"
+                  label={t("priceLabel")}
+                  placeholder={t("pricePlaceholder")}
                   prefix={<DollarSign />}
                   min={0}
                   step={0.01}
@@ -319,8 +321,8 @@ export function OptionsVariantsStep() {
                 />
                 <NumberField
                   name="stock"
-                  label="Stock"
-                  placeholder="Sin límite"
+                  label={t("stockLabel")}
+                  placeholder={t("stockPlaceholder")}
                   prefix={<Boxes />}
                   allowDecimals={false}
                   min={0}
@@ -329,17 +331,17 @@ export function OptionsVariantsStep() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <InputField
                   name="sku"
-                  label="SKU"
-                  placeholder="Ej: PROD-001"
+                  label={t("skuLabel")}
+                  placeholder={t("skuPlaceholder")}
                   startIcon={<Hash />}
-                  tooltip="Código único interno para identificar este producto en tu inventario."
+                  tooltip={t("skuTooltip")}
                 />
                 <InputField
                   name="barcode"
-                  label="Código de barras"
-                  placeholder="Ej: 7890123456789"
+                  label={t("barcodeLabel")}
+                  placeholder={t("barcodePlaceholder")}
                   startIcon={<ScanLine />}
-                  tooltip="Código de barras del producto (EAN, UPC, ISBN, etc.)"
+                  tooltip={t("barcodeTooltip")}
                   endIcon={
                     <BarcodeScannerButton
                       onScan={(code) => simpleVariantMethods.setValue('barcode', code)}
@@ -363,7 +365,7 @@ export function OptionsVariantsStep() {
             {/* Options Section */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-medium">Opciones</h3>
+                <h3 className="text-lg font-medium">{t("optionsTitle")}</h3>
                 <div className="flex items-center gap-2">
                   <Button
                     type="button"
@@ -375,7 +377,7 @@ export function OptionsVariantsStep() {
                     }
                     onClick={handleGenerateVariants}
                   >
-                    Generar variantes
+                    {t("generateVariants")}
                     {options.length > 0 &&
                       options.every((opt) => opt.name.trim() !== "" && opt.values.length > 0) &&
                       ` (${options.reduce((acc, opt) => acc * opt.values.length, 1)})`}
@@ -387,7 +389,7 @@ export function OptionsVariantsStep() {
                     onClick={handleAddOption}
                   >
                     <Plus className="h-4 w-4 mr-2" />
-                    Agregar opcion
+                    {t("addOption")}
                   </Button>
                 </div>
               </div>
@@ -402,7 +404,7 @@ export function OptionsVariantsStep() {
                     transition={{ duration: 0.15 }}
                     className="text-center text-sm text-muted-foreground py-4 border rounded-lg"
                   >
-                    No hay opciones. Agrega una opcion como &quot;Talla&quot; o &quot;Color&quot;.
+                    {t("noOptions")}
                   </motion.p>
                 )}
               </AnimatePresence>
@@ -430,10 +432,10 @@ export function OptionsVariantsStep() {
                                 <ChevronDown className="h-4 w-4" />
                               )}
                               <span className="font-medium">
-                                {option.name || "Nueva opcion"}
+                                {option.name || t("newOption")}
                               </span>
                               <span className="text-sm text-muted-foreground">
-                                ({option.values.length} valores)
+                                ({t("valuesCount", { count: option.values.length })})
                               </span>
                             </div>
                             <Button
@@ -456,17 +458,17 @@ export function OptionsVariantsStep() {
                             <InputField
                               value={option.name}
                               onChange={(e) => handleUpdateOptionName(option.id, e.target.value)}
-                              label="Nombre de la opcion"
-                              placeholder="Ej: Talla, Color, Material"
+                              label={t("optionNameLabel")}
+                              placeholder={t("optionNamePlaceholder")}
                               startIcon={<Tag />}
-                              tooltip="El nombre de la opción, por ejemplo: Talla, Color, Material."
+                              tooltip={t("optionNameTooltip")}
                               autoFocus={option.id === lastAddedOptionId}
                             />
 
                             {/* Values */}
                             <div className="space-y-2">
                               <div className="flex items-center justify-between">
-                                <label className="text-sm font-medium">Valores</label>
+                                <label className="text-sm font-medium">{t("valuesLabel")}</label>
                                 <Button
                                   type="button"
                                   variant="ghost"
@@ -474,7 +476,7 @@ export function OptionsVariantsStep() {
                                   onClick={() => handleAddValue(option.id)}
                                 >
                                   <Plus className="h-4 w-4 mr-1" />
-                                  Agregar valor
+                                  {t("addValue")}
                                 </Button>
                               </div>
                               <div className="space-y-2">
@@ -492,10 +494,10 @@ export function OptionsVariantsStep() {
                                         <InputField
                                           value={value.value}
                                           onChange={(e) => handleUpdateValue(option.id, value.id, e.target.value)}
-                                          label="Valor"
-                                          placeholder="Ej: S, M, L o Rojo, Azul"
+                                          label={t("valueLabel")}
+                                          placeholder={t("valuePlaceholder")}
                                           startIcon={<Tag />}
-                                          tooltip="El valor de la opción, por ejemplo: S, M, L para Talla; Rojo, Azul para Color."
+                                          tooltip={t("valueTooltip")}
                                           hideLabel
                                           autoFocus={value.id === lastAddedValueId}
                                         />
@@ -536,16 +538,16 @@ export function OptionsVariantsStep() {
                   className="space-y-4"
                 >
                   <h3 className="text-lg font-medium">
-                    Variantes ({variantsList.length})
+                    {t("variantsTitle", { count: variantsList.length })}
                   </h3>
                   <div className="border rounded-lg overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead className="bg-muted">
                         <tr>
-                          <th className="text-left p-3">Variante</th>
-                          <th className="text-left p-3">SKU</th>
-                          <th className="text-left p-3">Precio</th>
-                          <th className="text-left p-3">Stock</th>
+                          <th className="text-left p-3">{t("variantColumnVariant")}</th>
+                          <th className="text-left p-3">{t("variantColumnSku")}</th>
+                          <th className="text-left p-3">{t("variantColumnPrice")}</th>
+                          <th className="text-left p-3">{t("variantColumnStock")}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y">
@@ -558,10 +560,10 @@ export function OptionsVariantsStep() {
                               <InputField
                                 value={variant.sku}
                                 onChange={(e) => handleUpdateVariant(variant.id, "sku", e.target.value)}
-                                label="SKU"
-                                placeholder="SKU"
+                                label={t("variantColumnSku")}
+                                placeholder={t("variantSkuPlaceholder")}
                                 startIcon={<Hash />}
-                                tooltip="Código único interno para identificar esta variante en tu inventario."
+                                tooltip={t("variantSkuTooltip")}
                                 hideLabel
                                 className="w-44"
                               />
@@ -570,11 +572,11 @@ export function OptionsVariantsStep() {
                               <NumberField
                                 value={variant.price}
                                 controlledOnChange={(val) => handleUpdateVariant(variant.id, "price", val ?? 0)}
-                                label="Precio"
+                                label={t("variantColumnPrice")}
                                 hideLabel
-                                placeholder="0.00"
+                                placeholder={t("pricePlaceholder")}
                                 prefix={<DollarSign />}
-                                tooltip="El precio de venta de esta variante."
+                                tooltip={t("variantPriceTooltip")}
                                 min={0}
                                 step={0.01}
                                 className="w-40"
@@ -584,11 +586,11 @@ export function OptionsVariantsStep() {
                               <NumberField
                                 value={variant.stock}
                                 controlledOnChange={(val) => handleUpdateVariant(variant.id, "stock", val)}
-                                label="Stock"
+                                label={t("variantColumnStock")}
                                 hideLabel
-                                placeholder="Sin límite"
+                                placeholder={t("variantStockPlaceholder")}
                                 prefix={<Boxes />}
-                                tooltip="Las unidades disponibles de esta variante. Déjalo vacío si no quieres llevar control de stock."
+                                tooltip={t("variantStockTooltip")}
                                 allowDecimals={false}
                                 min={0}
                                 className="w-40"

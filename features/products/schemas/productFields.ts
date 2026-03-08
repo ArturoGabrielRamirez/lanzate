@@ -12,32 +12,34 @@
 import { AttributeType, ProductStatus } from '@prisma/client';
 import * as yup from 'yup';
 
+import { PRODUCT_VALIDATION_MESSAGES as V } from '@/features/products/constants/messages';
+
 /**
  * Text fields
  */
 
 export const nameField = yup
   .string()
-  .min(1, 'El nombre es obligatorio')
-  .max(200, 'El nombre no puede exceder 200 caracteres')
+  .min(1, V.NAME_REQUIRED)
+  .max(200, V.NAME_MAX_LENGTH)
   .trim();
 
 export const descriptionField = yup
   .string()
-  .max(2000, 'La descripción no puede exceder 2000 caracteres')
+  .max(2000, V.DESCRIPTION_MAX_LENGTH)
   .trim();
 
 export const slugField = yup
   .string()
-  .matches(/^[a-z0-9-]+$/, 'El slug solo puede contener letras minúsculas, números y guiones')
-  .min(1, 'El slug es obligatorio')
-  .max(100, 'El slug no puede exceder 100 caracteres')
+  .matches(/^[a-z0-9-]+$/, V.SLUG_FORMAT)
+  .min(1, V.SLUG_REQUIRED)
+  .max(100, V.SLUG_MAX_LENGTH)
   .lowercase()
   .trim();
 
 export const brandField = yup
   .string()
-  .max(100, 'La marca no puede exceder 100 caracteres')
+  .max(100, V.BRAND_MAX_LENGTH)
   .trim();
 
 /**
@@ -46,12 +48,12 @@ export const brandField = yup
 
 export const seoTitleField = yup
   .string()
-  .max(60, 'El título SEO no puede exceder 60 caracteres')
+  .max(60, V.SEO_TITLE_MAX_LENGTH)
   .trim();
 
 export const seoDescriptionField = yup
   .string()
-  .max(160, 'La descripción SEO no puede exceder 160 caracteres')
+  .max(160, V.SEO_DESCRIPTION_MAX_LENGTH)
   .trim();
 
 /**
@@ -60,7 +62,7 @@ export const seoDescriptionField = yup
 
 export const urlField = yup
   .string()
-  .url('URL inválida');
+  .url(V.URL_INVALID);
 
 /**
  * Price fields
@@ -68,15 +70,15 @@ export const urlField = yup
 
 export const priceField = yup
   .number()
-  .typeError('El precio debe ser un número')
-  .positive('El precio debe ser mayor a 0')
-  .max(999999.99, 'El precio no puede exceder 999,999.99');
+  .typeError(V.PRICE_TYPE_ERROR)
+  .positive(V.PRICE_POSITIVE)
+  .max(999999.99, V.PRICE_MAX);
 
 export const promotionalPriceField = yup
   .number()
-  .typeError('El precio promocional debe ser un número')
-  .positive('El precio promocional debe ser mayor a 0')
-  .test('less-than-regular', 'El precio promocional debe ser menor al precio regular', function(value) {
+  .typeError(V.PRICE_TYPE_ERROR)
+  .positive(V.PRICE_POSITIVE)
+  .test('less-than-regular', V.PROMOTIONAL_PRICE_LESS_THAN_REGULAR, function(value) {
     const { price } = this.parent;
     return !value || !price || value < price;
   });
@@ -89,9 +91,9 @@ export const skuField = yup
   .string()
   .uppercase()
   .trim()
-  .matches(/^[A-Z0-9-]+$/, 'El SKU solo puede contener mayúsculas, números y guiones')
-  .min(1, 'El SKU es obligatorio')
-  .max(50, 'El SKU no puede exceder 50 caracteres');
+  .matches(/^[A-Z0-9-]+$/, V.SKU_FORMAT)
+  .min(1, V.SKU_REQUIRED)
+  .max(50, V.SKU_MAX_LENGTH);
 
 /**
  * Quantity and inventory fields
@@ -99,15 +101,15 @@ export const skuField = yup
 
 export const quantityField = yup
   .number()
-  .typeError('La cantidad debe ser un número')
-  .integer('La cantidad debe ser un número entero')
-  .min(0, 'La cantidad no puede ser negativa');
+  .typeError(V.QUANTITY_TYPE_ERROR)
+  .integer(V.QUANTITY_INTEGER)
+  .min(0, V.QUANTITY_MIN);
 
 export const lowStockThresholdField = yup
   .number()
-  .typeError('El umbral debe ser un número')
-  .integer('El umbral debe ser un número entero')
-  .min(0, 'El umbral no puede ser negativo')
+  .typeError(V.THRESHOLD_TYPE_ERROR)
+  .integer(V.THRESHOLD_INTEGER)
+  .min(0, V.THRESHOLD_MIN)
   .default(10);
 
 /**
@@ -116,20 +118,20 @@ export const lowStockThresholdField = yup
 
 export const ratingField = yup
   .number()
-  .typeError('La calificación debe ser un número')
-  .integer('La calificación debe ser un número entero')
-  .min(1, 'La calificación mínima es 1')
-  .max(5, 'La calificación máxima es 5');
+  .typeError(V.RATING_TYPE_ERROR)
+  .integer(V.RATING_INTEGER)
+  .min(1, V.RATING_MIN)
+  .max(5, V.RATING_MAX);
 
 export const reviewTitleField = yup
   .string()
-  .min(1, 'El título es obligatorio')
-  .max(100, 'El título no puede exceder 100 caracteres')
+  .min(1, V.REVIEW_TITLE_REQUIRED)
+  .max(100, V.REVIEW_TITLE_MAX_LENGTH)
   .trim();
 
 export const reviewBodyField = yup
   .string()
-  .max(2000, 'El comentario no puede exceder 2000 caracteres')
+  .max(2000, V.REVIEW_BODY_MAX_LENGTH)
   .trim();
 
 /**
@@ -138,7 +140,7 @@ export const reviewBodyField = yup
 
 export const attributeTypeField = yup
   .mixed<AttributeType>()
-  .oneOf(Object.values(AttributeType), 'Tipo de atributo inválido');
+  .oneOf(Object.values(AttributeType), V.ATTRIBUTE_TYPE_INVALID);
 
 /**
  * Enum fields
@@ -146,4 +148,4 @@ export const attributeTypeField = yup
 
 export const productStatusField = yup
   .mixed<ProductStatus>()
-  .oneOf(Object.values(ProductStatus), 'Estado de producto inválido');
+  .oneOf(Object.values(ProductStatus), V.STATUS_INVALID);

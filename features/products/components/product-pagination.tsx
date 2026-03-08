@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { Button } from '@/features/global/components/button/button';
 import { PRODUCT_PAGE_SIZE_OPTIONS } from '@/features/products/constants';
@@ -22,6 +23,7 @@ export function ProductPagination({
     onPageSizeChange,
     isPending = false,
 }: ProductPaginationProps) {
+    const t = useTranslations("products.pagination");
     const totalPages = Math.ceil(totalItems / pageSize);
     const hasNextPage = currentPage < totalPages;
     const hasPrevPage = currentPage > 1;
@@ -31,12 +33,12 @@ export function ProductPagination({
             <div className="mt-4 flex flex-col items-center justify-between gap-4 border-t pt-4 sm:flex-row">
                 <div className="flex items-center gap-4">
                     <div className="text-sm text-muted-foreground whitespace-nowrap">
-                        Mostrando <span className="font-medium">—</span> a{' '}
-                        <span className="font-medium">—</span> de{' '}
-                        <span className="font-medium">—</span> productos
+                        {t("showing")} <span className="font-medium">—</span> {t("to")}{' '}
+                        <span className="font-medium">—</span> {t("of")}{' '}
+                        <span className="font-medium">—</span> {t("items")}
                     </div>
                     <div className="flex items-center gap-2">
-                        <span className="text-xs text-muted-foreground whitespace-nowrap hidden md:inline">Filas por página:</span>
+                        <span className="text-xs text-muted-foreground whitespace-nowrap hidden md:inline">{t("rowsPerPage")}</span>
                         <Select value={pageSize.toString()} disabled>
                             <SelectTrigger className="h-8 w-17.5">
                                 <SelectValue placeholder={pageSize.toString()} />
@@ -52,7 +54,7 @@ export function ProductPagination({
                 <div className="flex items-center gap-2">
                     <Button variant="outline" size="sm" disabled className="gap-1">
                         <ChevronLeft className="h-4 w-4" />
-                        Anterior
+                        {t("previous")}
                     </Button>
                     <div className="flex items-center gap-1">
                         <Button variant="default" size="icon-sm" disabled className="h-8 w-8">
@@ -60,7 +62,7 @@ export function ProductPagination({
                         </Button>
                     </div>
                     <Button variant="outline" size="sm" disabled className="gap-1">
-                        Siguiente
+                        {t("next")}
                         <ChevronRight className="h-4 w-4" />
                     </Button>
                 </div>
@@ -72,13 +74,13 @@ export function ProductPagination({
         <div className="mt-4 flex flex-col items-center justify-between gap-4 border-t pt-4 sm:flex-row">
             <div className="flex items-center gap-4">
                 <div className="text-sm text-muted-foreground whitespace-nowrap">
-                    Mostrando <span className="font-medium">{(currentPage - 1) * pageSize + 1}</span> a{' '}
-                    <span className="font-medium">{Math.min(currentPage * pageSize, totalItems)}</span> de{' '}
-                    <span className="font-medium">{totalItems}</span> productos
+                    {t("showing")} <span className="font-medium">{(currentPage - 1) * pageSize + 1}</span> {t("to")}{' '}
+                    <span className="font-medium">{Math.min(currentPage * pageSize, totalItems)}</span> {t("of")}{' '}
+                    <span className="font-medium">{totalItems}</span> {t("items")}
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground whitespace-nowrap hidden md:inline">Filas por página:</span>
+                    <span className="text-xs text-muted-foreground whitespace-nowrap hidden md:inline">{t("rowsPerPage")}</span>
                     <Select
                         value={pageSize.toString()}
                         onValueChange={onPageSizeChange}
@@ -107,7 +109,7 @@ export function ProductPagination({
                     className="gap-1"
                 >
                     <ChevronLeft className="h-4 w-4" />
-                    Anterior
+                    {t("previous")}
                 </Button>
 
                 <div className="flex items-center gap-1">
@@ -143,7 +145,7 @@ export function ProductPagination({
                     disabled={!hasNextPage || isPending}
                     className="gap-1"
                 >
-                    Siguiente
+                    {t("next")}
                     <ChevronRight className="h-4 w-4" />
                 </Button>
             </div>

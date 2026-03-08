@@ -65,11 +65,15 @@ import type { Control, FieldValues } from "react-hook-form";
  *   setStepValid
  * );
  */
-export function useFormStepSync<T extends FieldValues>(
-  control: Control<T>,
+export function useFormStepSync<
+  TFieldValues extends FieldValues = FieldValues,
+  TContext = unknown,
+  TTransformedValues extends FieldValues | undefined = undefined,
+>(
+  control: Control<TFieldValues, TContext, TTransformedValues>,
   isValid: boolean,
   stepNumber: number,
-  onValuesChange: (values: T) => void,
+  onValuesChange: (values: TFieldValues) => void,
   onValidationChange: (step: number, valid: boolean) => void
 ) {
   const formValues = useWatch({ control });
@@ -81,7 +85,7 @@ export function useFormStepSync<T extends FieldValues>(
   // Sync form values to context
   useEffect(() => {
     if (formValues) {
-      stableOnValuesChange(formValues as T);
+      stableOnValuesChange(formValues as TFieldValues);
     }
   }, [formValues]);
 

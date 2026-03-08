@@ -3,7 +3,7 @@
 import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatError, formatSuccess } from '@/features/global/utils/format-response';
-import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
+import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants/messages';
 import { aiCreateProductService } from '@/features/products/services/ai-create-product.service';
 import type { ScanProductResult } from '@/features/products/types/scan-product.types';
 
@@ -20,11 +20,11 @@ export async function aiCreateProductAction(formData: FormData) {
     const description = formData.get('description') as string | null;
 
     if (!description?.trim()) {
-      return formatError('Describí tu producto para continuar.');
+      return formatError(PRODUCT_ERROR_MESSAGES.AI_DESCRIPTION_REQUIRED);
     }
 
     const result = await aiCreateProductService({ description: description.trim() }, dbUser.id);
 
-    return formatSuccess('Producto generado exitosamente', result);
+    return formatSuccess(PRODUCT_SUCCESS_MESSAGES.AI_GENERATED, result);
   });
 }

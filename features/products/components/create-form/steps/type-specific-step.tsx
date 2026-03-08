@@ -2,6 +2,7 @@
 
 import { ArrowLeftRight, ArrowUpDown, Box, CalendarX, Download, FileText, HardDrive, Layers, Link, Package, FileDown, Weight } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { useTranslations } from "next-intl";
 import { useForm, FormProvider } from "react-hook-form";
 
 import { InputField, NumberField } from "@/features/global/components/form";
@@ -31,6 +32,7 @@ import {
  * Digital product fields appear conditionally when is_digital is true.
  */
 export function TypeSpecificStep() {
+  const t = useTranslations("products.create.steps.typeSpecific");
   const { values, setValues, setStepValid } = useCreateProductContext();
   const { configurations } = values;
   const { isDigital, physical, digital } = configurations;
@@ -72,24 +74,24 @@ export function TypeSpecificStep() {
         physical: isDigitalProduct
           ? null
           : physical || {
-              weight: null,
-              weightUnit: "kg",
-              width: null,
-              widthUnit: "cm",
-              height: null,
-              heightUnit: "cm",
-              depth: null,
-              depthUnit: "cm",
-            },
+            weight: null,
+            weightUnit: "kg",
+            width: null,
+            widthUnit: "cm",
+            height: null,
+            heightUnit: "cm",
+            depth: null,
+            depthUnit: "cm",
+          },
         digital: isDigitalProduct
           ? digital || {
-              downloadUrl: "",
-              fileName: "",
-              fileType: "",
-              fileSize: 0,
-              expirationDate: null,
-              downloadLimit: null,
-            }
+            downloadUrl: "",
+            fileName: "",
+            fileType: "",
+            fileSize: 0,
+            expirationDate: null,
+            downloadLimit: null,
+          }
           : null,
       },
     });
@@ -148,8 +150,8 @@ export function TypeSpecificStep() {
             size="md"
             icon={<Package className="size-5" />}
             iconVariant="primary"
-            label="Producto Físico"
-            description="Requiere envío y tiene dimensiones físicas."
+            label={t("physicalLabel")}
+            description={t("physicalDescription")}
             interactive
             hover="primary"
             selected={!isDigital}
@@ -163,8 +165,8 @@ export function TypeSpecificStep() {
             size="md"
             icon={<FileDown className="size-5" />}
             iconVariant="primary"
-            label="Producto Digital"
-            description="Descarga instantánea, sin envío físico."
+            label={t("digitalLabel")}
+            description={t("digitalDescription")}
             interactive
             hover="primary"
             selected={isDigital}
@@ -188,12 +190,12 @@ export function TypeSpecificStep() {
               <div className="grid grid-cols-2 gap-4">
                 {/* Peso */}
                 <div className="space-y-1.5">
-                  <Label>Peso</Label>
+                  <Label>{t("weightLabel")}</Label>
                   <div className="flex gap-2 items-end">
                     <div className="flex-1">
                       <NumberField
                         name="weight"
-                        label="Peso"
+                        label={t("weightLabel")}
                         hideLabel
                         placeholder="0.00"
                         prefix={<Weight />}
@@ -227,12 +229,12 @@ export function TypeSpecificStep() {
 
                 {/* Ancho */}
                 <div className="space-y-1.5">
-                  <Label>Ancho</Label>
+                  <Label>{t("widthLabel")}</Label>
                   <div className="flex gap-2 items-end">
                     <div className="flex-1">
                       <NumberField
                         name="width"
-                        label="Ancho"
+                        label={t("widthLabel")}
                         hideLabel
                         placeholder="0.00"
                         prefix={<ArrowLeftRight />}
@@ -261,12 +263,12 @@ export function TypeSpecificStep() {
 
                 {/* Alto */}
                 <div className="space-y-1.5">
-                  <Label>Alto</Label>
+                  <Label>{t("heightLabel")}</Label>
                   <div className="flex gap-2 items-end">
                     <div className="flex-1">
                       <NumberField
                         name="height"
-                        label="Alto"
+                        label={t("heightLabel")}
                         hideLabel
                         placeholder="0.00"
                         prefix={<ArrowUpDown />}
@@ -295,12 +297,12 @@ export function TypeSpecificStep() {
 
                 {/* Profundidad */}
                 <div className="space-y-1.5">
-                  <Label>Profundidad</Label>
+                  <Label>{t("depthLabel")}</Label>
                   <div className="flex gap-2 items-end">
                     <div className="flex-1">
                       <NumberField
                         name="depth"
-                        label="Profundidad"
+                        label={t("depthLabel")}
                         hideLabel
                         placeholder="0.00"
                         prefix={<Box />}
@@ -344,11 +346,11 @@ export function TypeSpecificStep() {
               {/* Download URL */}
               <InputField
                 name="downloadUrl"
-                label="URL de descarga"
-                placeholder="https://..."
+                label={t("downloadUrlLabel")}
+                placeholder={t("downloadUrlPlaceholder")}
                 type="url"
                 startIcon={<Link />}
-                tooltip="URL del archivo que recibirá el comprador al completar la compra."
+                tooltip={t("downloadUrlTooltip")}
                 autoFocus
                 onChange={(e) => handleDigitalChange("downloadUrl", e.target.value)}
               />
@@ -357,17 +359,17 @@ export function TypeSpecificStep() {
               <div className="grid grid-cols-2 gap-4">
                 <InputField
                   name="fileName"
-                  label="Nombre del archivo"
-                  placeholder="mi-archivo.pdf"
+                  label={t("fileNameLabel")}
+                  placeholder={t("fileNamePlaceholder")}
                   startIcon={<FileText />}
                   onChange={(e) => handleDigitalChange("fileName", e.target.value)}
                 />
                 <InputField
                   name="fileType"
-                  label="Tipo de archivo"
-                  placeholder="PDF, ZIP, MP3..."
+                  label={t("fileTypeLabel")}
+                  placeholder={t("fileTypePlaceholder")}
                   startIcon={<Layers />}
-                  tooltip="Ej: PDF, ZIP, MP3, MP4"
+                  tooltip={t("fileTypeTooltip")}
                   onChange={(e) => handleDigitalChange("fileType", e.target.value)}
                 />
               </div>
@@ -376,7 +378,7 @@ export function TypeSpecificStep() {
               <div className="grid grid-cols-2 gap-4">
                 <NumberField
                   name="fileSize"
-                  label="Tamaño del archivo"
+                  label={t("fileSizeLabel")}
                   placeholder="0"
                   prefix={<HardDrive />}
                   suffix="MB"
@@ -385,11 +387,12 @@ export function TypeSpecificStep() {
                   onChange={(val) => handleDigitalChange("fileSize", val ?? 0)}
                 />
                 <InputField
+                  placeholder=""
                   name="expirationDate"
-                  label="Fecha de expiración (opcional)"
+                  label={t("expirationDateLabel")}
                   type="date"
                   startIcon={<CalendarX />}
-                  tooltip="Después de esta fecha el enlace de descarga dejará de funcionar."
+                  tooltip={t("expirationDateTooltip")}
                   onChange={(e) =>
                     handleDigitalChange(
                       "expirationDate",
@@ -402,12 +405,12 @@ export function TypeSpecificStep() {
               {/* Download Limit */}
               <NumberField
                 name="downloadLimit"
-                label="Límite de descargas (opcional)"
-                placeholder="Sin límite"
+                label={t("downloadLimitLabel")}
+                placeholder={t("downloadLimitPlaceholder")}
                 prefix={<Download />}
                 allowDecimals={false}
                 min={0}
-                description="Número máximo de veces que el comprador puede descargar el archivo."
+                description={t("downloadLimitDescription")}
                 onChange={(val) => handleDigitalChange("downloadLimit", val)}
               />
             </FormProvider>

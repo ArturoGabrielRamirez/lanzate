@@ -14,6 +14,7 @@
 "use client";
 
 import { Star, StarHalf } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState, useCallback } from 'react';
 
 import { Button } from "@/features/global/components/button/button";
@@ -56,6 +57,7 @@ function StarRating({ rating, size = 16 }: { rating: number; size?: number }) {
  * Review summary component
  */
 function ReviewSummary({ averageRating, totalReviews, className = "" }: ReviewSummaryProps) {
+  const t = useTranslations("products.reviews");
   return (
     <div className={cn("flex items-center gap-4 text-sm", className)}>
       <div className="flex items-center gap-2">
@@ -66,7 +68,7 @@ function ReviewSummary({ averageRating, totalReviews, className = "" }: ReviewSu
       </div>
 
       <span className="text-muted-foreground">
-        ({totalReviews} {totalReviews === 1 ? 'reseña' : 'reseñas'})
+        ({totalReviews} {totalReviews === 1 ? t("single") : t("plural")})
       </span>
     </div>
   );
@@ -82,6 +84,7 @@ function ReviewItem({
   review: ProductReviewWithUser;
   isLast?: boolean;
 }) {
+  const t = useTranslations("products.reviews");
   return (
     <div className={cn(
       "border-b border-muted pb-4",
@@ -94,7 +97,7 @@ function ReviewItem({
             {review.title}
           </h4>
           <p className="text-sm text-muted-foreground">
-            Por {review.user?.username || 'Cliente anónimo'}
+            {t("by", { name: review.user?.username || t("anonymous") })}
           </p>
         </div>
         <time className="text-sm text-muted-foreground" dateTime={review.createdAt.toISOString()}>
@@ -125,6 +128,7 @@ export function ProductReviews({
   totalReviews = 0,
   className = ""
 }: ProductReviewsProps) {
+  const t = useTranslations("products.reviews");
   const [reviews] = useState(initialReviews);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore] = useState(true);
@@ -166,10 +170,10 @@ export function ProductReviews({
         {reviews.length === 0 ? (
           <div className="text-center py-8">
             <p className="text-muted-foreground">
-              Todavía no hay reseñas para este producto.
+              {t("noReviewsText")}
             </p>
             <p className="text-sm text-muted-foreground mt-2">
-              ¡Sé el primero en opinar!
+              {t("beFirst")}
             </p>
           </div>
         ) : (
@@ -191,7 +195,7 @@ export function ProductReviews({
             onClick={handleLoadMore}
             disabled={loadingMore}
           >
-            {loadingMore ? 'Cargando...' : 'Cargar más reseñas'}
+            {loadingMore ? t("loadingMore") : t("loadMore")}
           </Button>
         </div>
       )}

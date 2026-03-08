@@ -11,6 +11,7 @@ import {
   Building2,
 } from "lucide-react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 
 import { Button } from "@/features/global/components/button/button";
@@ -30,6 +31,7 @@ import type {
 } from "@/features/products/types/scan-product.types";
 
 export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProductContentProps) {
+  const t = useTranslations("products.create.scan");
   const [phase, setPhase] = useState<ScanPhase>("camera");
   const [capturedUrl, setCapturedUrl] = useState<string | null>(null);
   const [result, setResult] = useState<ScanProductResult | null>(null);
@@ -48,7 +50,7 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
     const response = await scanProductAction(formData);
 
     if (response.hasError || !response.payload) {
-      setError(response.message ?? "No pudimos identificar el producto. Intentá con otra foto.");
+      setError(response.message ?? t("defaultError"));
       setPhase("camera");
       setCapturedUrl(null);
       photoConfirmedRef.current = false;
@@ -57,7 +59,7 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
 
     setResult(response.payload);
     setPhase("confirm");
-  }, []);
+  }, [t]);
 
   const handleCapture = useCallback(
     (file: File) => {
@@ -91,11 +93,11 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
     return (
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Escanear producto</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
             {error
               ? error
-              : "Tomá una foto clara del producto para que la IA lo identifique."}
+              : t("description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -112,8 +114,8 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
         />
 
         <DialogFooter className="flex flex-row gap-2 justify-start">
-          <Button variant="outline" onClick={onGoBack}>Volver</Button>
-          <Button variant="outline" onClick={onCancel}>Cancelar</Button>
+          <Button variant="outline" onClick={onGoBack}>{t("goBack")}</Button>
+          <Button variant="outline" onClick={onCancel}>{t("cancel")}</Button>
         </DialogFooter>
       </DialogContent>
     );
@@ -124,9 +126,9 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
     return (
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Analizando tu producto</DialogTitle>
+          <DialogTitle>{t("processingTitle")}</DialogTitle>
           <DialogDescription>
-            La IA está identificando el producto en la foto...
+            {t("processingDescription")}
           </DialogDescription>
         </DialogHeader>
 
@@ -135,7 +137,7 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
             <div className="relative size-32 overflow-hidden rounded-lg border">
               <Image
                 src={capturedUrl}
-                alt="Foto del producto"
+                alt={t("imageAlt")}
                 fill
                 className="object-cover"
               />
@@ -144,7 +146,7 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
           <div className="flex flex-col items-center gap-3 text-center">
             <Loader2 className="size-8 animate-spin text-primary" />
             <p className="text-sm text-muted-foreground">
-              Esto puede tardar unos segundos...
+              {t("processingWait")}
             </p>
           </div>
         </div>
@@ -155,14 +157,14 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
   // ─── Confirm phase ───────────────────────────────────────────────────────────
   if (phase === "confirm" && result) {
     const fields = [
-      { icon: <Tag className="size-4" />, label: "Nombre", value: result.name },
-      { icon: <FileText className="size-4" />, label: "Descripción", value: result.description },
-      ...(result.brand ? [{ icon: <Building2 className="size-4" />, label: "Marca", value: result.brand }] : []),
+      { icon: <Tag className="size-4" />, label: t("fieldName"), value: result.name },
+      { icon: <FileText className="size-4" />, label: t("fieldDescription"), value: result.description },
+      ...(result.brand ? [{ icon: <Building2 className="size-4" />, label: t("fieldBrand"), value: result.brand }] : []),
       ...(result.estimatedPrice != null
         ? [
             {
               icon: <DollarSign className="size-4" />,
-              label: "Precio estimado",
+              label: t("fieldEstimatedPrice"),
               value: `$${result.estimatedPrice.toLocaleString("es-AR")}`,
             },
           ]
@@ -172,7 +174,7 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
     return (
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Producto identificado</DialogTitle>
+          <DialogTitle>{t("confirmTitle")}</DialogTitle>
           <DialogDescription>{result.identifiedAs}</DialogDescription>
         </DialogHeader>
 
@@ -181,7 +183,7 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
             <div className="relative h-40 overflow-hidden rounded-lg border">
               <Image
                 src={capturedUrl}
-                alt="Foto del producto"
+                alt={t("imageAlt")}
                 fill
                 className="object-cover"
               />
@@ -190,7 +192,7 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
 
           <div className="rounded-md border bg-muted/30 p-3">
             <p className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
-              Datos generados
+              {t("generatedData")}
             </p>
             <ul className="flex flex-col gap-2">
               {fields.map(({ icon, label, value }) => (
@@ -207,7 +209,7 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
           </div>
 
           <p className="text-center text-sm text-muted-foreground">
-            ¿Es el producto correcto? Podés editar los datos en el formulario.
+            {t("confirmPrompt")}
           </p>
         </div>
 
@@ -215,12 +217,12 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
           <div className="flex gap-2">
             <Button variant="outline" onClick={handleRetry}>
               <RotateCcw className="mr-2 size-4" />
-              Reintentar
+              {t("retry")}
             </Button>
-            <Button variant="outline" onClick={onCancel}>Cancelar</Button>
+            <Button variant="outline" onClick={onCancel}>{t("cancel")}</Button>
           </div>
           <Button onClick={() => onComplete(result)}>
-            Sí, continuar
+            {t("confirm")}
           </Button>
         </DialogFooter>
       </DialogContent>

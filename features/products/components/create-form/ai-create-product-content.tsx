@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertCircle, Loader2, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
 import { Button } from "@/features/global/components/button/button";
@@ -17,6 +18,7 @@ import type { AiCreateProductContentProps, AiCreateProductPhase } from "@/featur
 import { Textarea } from "@/features/shadcn/components/ui/textarea";
 
 export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCreateProductContentProps) {
+  const t = useTranslations("products.create.ai");
   const [phase, setPhase] = useState<AiCreateProductPhase>("input");
   const [description, setDescription] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -33,13 +35,13 @@ export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCre
     const response = await aiCreateProductAction(formData);
 
     if (response.hasError || !response.payload) {
-      setError(response.message ?? "No pudimos generar los datos. Intentá con una descripción más detallada.");
+      setError(response.message ?? t("defaultError"));
       setPhase("input");
       return;
     }
 
     onComplete(response.payload);
-  }, [description, onComplete]);
+  }, [description, onComplete, t]);
 
   const charCount = description.length;
   const isValid = charCount >= MIN_DESCRIPTION_LENGTH;
@@ -49,9 +51,9 @@ export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCre
     return (
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Describí tu producto</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            Contanos sobre tu producto y la IA completará los datos automáticamente.
+            {t("description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -66,7 +68,7 @@ export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCre
           <Textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Ej: remera de algodón para mujer, talle M, disponible en blanco y negro, ideal para uso diario..."
+            placeholder={t("placeholder")}
             rows={5}
             maxLength={MAX_DESCRIPTION_LENGTH}
             className="resize-none"
@@ -82,12 +84,12 @@ export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCre
 
         <DialogFooter className="flex justify-between flex-row">
           <div className="flex gap-2">
-            <Button variant="outline" onClick={onGoBack}>Volver</Button>
-            <Button variant="outline" onClick={onCancel}>Cancelar</Button>
+            <Button variant="outline" onClick={onGoBack}>{t("goBack")}</Button>
+            <Button variant="outline" onClick={onCancel}>{t("cancel")}</Button>
           </div>
           <Button onClick={handleSubmit} disabled={!isValid}>
             <Sparkles className="mr-2 size-4" />
-            Generar datos
+            {t("generate")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -98,9 +100,9 @@ export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCre
   return (
     <DialogContent className="sm:max-w-md">
       <DialogHeader>
-        <DialogTitle>Generando datos</DialogTitle>
+        <DialogTitle>{t("processingTitle")}</DialogTitle>
         <DialogDescription>
-          La IA está creando la ficha de tu producto...
+          {t("processingDescription")}
         </DialogDescription>
       </DialogHeader>
 
@@ -108,7 +110,7 @@ export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCre
         <div className="flex flex-col items-center gap-3 text-center">
           <Loader2 className="size-8 animate-spin text-primary" />
           <p className="text-sm text-muted-foreground">
-            Esto puede tardar unos segundos...
+            {t("processingWait")}
           </p>
         </div>
         {description && (

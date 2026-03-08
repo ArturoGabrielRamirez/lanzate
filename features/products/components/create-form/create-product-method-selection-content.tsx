@@ -1,6 +1,7 @@
 "use client";
 
 import { Camera, ClipboardList, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { AccessGate } from "@/features/access/components";
@@ -28,6 +29,7 @@ export function CreateProductMethodSelectionContent({
   onContinue,
   onCancel,
 }: CreateProductMethodSelectionContentProps) {
+  const t = useTranslations("products.create.methodSelection");
   const [selectedMethod, setSelectedMethod] = useState<CreateProductMethod>("manual");
   const [aiAllowed, setAiAllowed] = useState<boolean | null>(null);
 
@@ -48,15 +50,15 @@ export function CreateProductMethodSelectionContent({
 
   const aiQuotaDenied = aiAllowed === false;
   const aiQuotaTooltip = aiQuotaDenied
-    ? "Alcanzaste el límite mensual de IA de tu plan. Mejorá tu suscripción para seguir usándola."
+    ? t("aiQuotaTooltip")
     : undefined;
 
   return (
     <DialogContent className="sm:max-w-md">
       <DialogHeader>
-        <DialogTitle>¿Cómo querés crear tu producto?</DialogTitle>
+        <DialogTitle>{t("title")}</DialogTitle>
         <DialogDescription>
-          Elegí cómo vas a ingresar los datos de tu nuevo producto.
+          {t("description")}
         </DialogDescription>
       </DialogHeader>
 
@@ -80,8 +82,8 @@ export function CreateProductMethodSelectionContent({
                 size="md"
                 icon={<Camera className="size-5" />}
                 iconVariant="primary"
-                label="Escanear producto"
-                description="Tomá una foto y reconocemos los datos automáticamente."
+                label={t("scanLabel")}
+                description={t("scanDescription")}
                 interactive
                 hover="primary"
                 selected={selectedMethod === "scan"}
@@ -105,8 +107,8 @@ export function CreateProductMethodSelectionContent({
                 size="md"
                 icon={<Sparkles className="size-5" />}
                 iconVariant="primary"
-                label="Crear con IA"
-                description="Describí tu producto y la IA completa el formulario por vos."
+                label={t("aiLabel")}
+                description={t("aiDescription")}
                 interactive
                 hover="primary"
                 selected={selectedMethod === "ai"}
@@ -123,8 +125,8 @@ export function CreateProductMethodSelectionContent({
               size="md"
               icon={<ClipboardList className="size-5" />}
               iconVariant="primary"
-              label="Ingresar manualmente"
-              description="Completá el formulario con todos los detalles de tu producto."
+              label={t("manualLabel")}
+              description={t("manualDescription")}
               interactive
               hover="primary"
               selected={selectedMethod === "manual"}
@@ -137,10 +139,10 @@ export function CreateProductMethodSelectionContent({
 
       <DialogFooter className="flex justify-between flex-row">
         <Button variant="destructive" onClick={onCancel}>
-          Cancelar
+          {t("cancel")}
         </Button>
         <Button onClick={() => onContinue(selectedMethod)}>
-          Continuar
+          {t("continue")}
         </Button>
       </DialogFooter>
     </DialogContent>

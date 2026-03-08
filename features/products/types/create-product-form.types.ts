@@ -7,25 +7,18 @@
  */
 
 import type { MediaItem } from '@/features/global/types/media.types';
+import { productBasicInfoSchema, simpleVariantSchema } from '@/features/products/schemas/product.schema';
 
-import type { ProductStatus, AttributeType } from '@prisma/client';
+import type { AttributeType } from '@prisma/client';
+import type { InferType } from 'yup';
+
 
 /**
  * Basic Info Step Data
  *
- * Contains product name, description, slug, brand, status, and SEO fields.
+ * Inferred from productBasicInfoSchema to ensure perfect type alignment.
  */
-export interface CreateProductBasicInfo {
-  name: string;
-  description: string;
-  slug: string;
-  brand: string;
-  status: ProductStatus;
-  seoTitle: string;
-  seoDescription: string;
-  urlSlug: string;
-  ogImageUrl: string;
-}
+export type CreateProductBasicInfo = InferType<typeof productBasicInfoSchema>;
 
 /**
  * Media Step Data
@@ -71,14 +64,9 @@ export interface CreateProductVariantForm {
 /**
  * Simple product variant (no options/attributes)
  *
- * Stores price, stock, SKU and barcode for products without variants.
+ * Inferred from simpleVariantSchema.
  */
-export interface CreateProductSimpleVariant {
-  price: number;
-  stock: number | null;
-  barcode: string;
-  sku: string;
-}
+export type CreateProductSimpleVariant = InferType<typeof simpleVariantSchema>;
 
 /**
  * Variants Step Data

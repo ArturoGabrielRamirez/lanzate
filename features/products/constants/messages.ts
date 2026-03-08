@@ -72,6 +72,10 @@ export const PRODUCT_SUCCESS_MESSAGES = {
   BUNDLES_FETCHED: 'products.success.bundlesFetched',
   INVENTORY_FETCHED: 'products.success.inventoryFetched',
   DOWNLOAD_URL_FETCHED: 'products.success.downloadUrlFetched',
+
+  // Scan / AI
+  SCAN_IDENTIFIED: 'products.success.scanIdentified',
+  AI_GENERATED: 'products.success.aiGenerated',
 } as const;
 
 /**
@@ -151,6 +155,10 @@ export const PRODUCT_ERROR_MESSAGES = {
 
   // Slug
   SLUG_EXISTS: 'products.errors.slugExists',
+
+  // Scan / AI
+  SCAN_NO_IMAGE: 'products.errors.scanNoImage',
+  AI_DESCRIPTION_REQUIRED: 'products.errors.aiDescriptionRequired',
 } as const;
 
 /**

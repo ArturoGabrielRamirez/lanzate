@@ -38,6 +38,7 @@ function ProductSortSelect({
   onChange,
   className = "",
 }: ProductSortSelectProps) {
+  const t = useTranslations();
   const sortOptions = PRODUCT_SORT_OPTIONS;
 
   const currentOption = sortOptions.find((option) => option.value === value);
@@ -50,7 +51,7 @@ function ProductSortSelect({
           className={cn("justify-between w-full md:w-48", className)}
         >
           <span className="truncate">
-            {currentOption?.label || "Ordenar por"}
+            {currentOption?.label || t("products.filters.sortLabel")}
           </span>
           <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
         </Button>
@@ -93,7 +94,7 @@ function ProductStatusSelect({
 }) {
   const t = useTranslations();
   const statusOptions = [
-    { value: "", label: "Todos los estados" },
+    { value: "", label: t("products.filters.statusAll") },
     { value: "ACTIVE", label: t(PRODUCT_STATUS_MESSAGES.ACTIVE) },
     { value: "DRAFT", label: t(PRODUCT_STATUS_MESSAGES.DRAFT) },
     { value: "ARCHIVED", label: t(PRODUCT_STATUS_MESSAGES.ARCHIVED) },
@@ -206,10 +207,10 @@ export function ProductFilters({
           <div className="flex w-full items-center gap-2">
             <div className="flex-1 md:flex-none md:max-w-55">
               <InputField
-                label="Buscar productos"
-                ariaLabel="Buscar productos"
+                label={t("products.filters.searchLabel")}
+                ariaLabel={t("products.filters.searchLabel")}
                 hideLabel
-                placeholder="Buscar..."
+                placeholder={t("products.filters.searchPlaceholder")}
                 value={localSearch}
                 inputMode="search"
                 onChange={(e) => setLocalSearch(e.currentTarget.value)}
@@ -233,7 +234,7 @@ export function ProductFilters({
                     size="icon-sm"
                     onClick={() => setLocalSearch("")}
                     className="h-8 w-8 p-0 hover:bg-transparent"
-                    aria-label="Limpiar búsqueda"
+                    aria-label={t("products.filters.searchClearAria")}
                   >
                     <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
                   </Button>
@@ -248,10 +249,10 @@ export function ProductFilters({
                     variant="outline"
                     size="sm"
                     className="relative h-9 gap-2 px-3"
-                    aria-label="Abrir filtros"
+                    aria-label={t("products.filters.filterButtonAria")}
                   >
                     <Filter className="h-4 w-4" />
-                    <span className="text-xs font-medium">Filtrar</span>
+                    <span className="text-xs font-medium">{t("products.filters.filterButton")}</span>
                     {hasActiveFilters ? (
                       <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
                         {activeFiltersCount}
@@ -263,24 +264,24 @@ export function ProductFilters({
                 <DrawerContent className="pb-4">
                   <DrawerHeader>
                     <div className="flex items-center justify-between gap-3">
-                      <DrawerTitle>Filtros</DrawerTitle>
+                      <DrawerTitle>{t("products.filters.filterTitle")}</DrawerTitle>
                       <DrawerClose asChild>
-                        <Button variant="ghost" size="icon-sm" aria-label="Cerrar filtros">
+                        <Button variant="ghost" size="icon-sm" aria-label={t("products.filters.filterCloseAria")}>
                           <X className="h-4 w-4" />
                         </Button>
                       </DrawerClose>
                     </div>
                     <div className="text-xs text-muted-foreground">
                       {hasActiveFilters
-                        ? `${activeFiltersCount} ${activeFiltersCount === 1 ? "filtro activo" : "filtros activos"}`
-                        : "Sin filtros aplicados"}
+                        ? (activeFiltersCount === 1 ? t("products.filters.activeFilter", { count: activeFiltersCount }) : t("products.filters.activeFilters", { count: activeFiltersCount }))
+                        : t("products.filters.filterNone")}
                     </div>
                   </DrawerHeader>
 
                   <div className="flex flex-col gap-3 px-4">
                     <div className="flex flex-col gap-1.5">
                       <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
-                        Estado
+                        {t("products.filters.statusLabel")}
                       </div>
                       <ProductStatusSelect
                         value={optimisticStatus}
@@ -291,7 +292,7 @@ export function ProductFilters({
 
                     <div className="flex flex-col gap-1.5">
                       <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
-                        Orden
+                        {t("products.filters.sortLabel")}
                       </div>
                       <ProductSortSelect
                         value={optimisticSort}
@@ -307,10 +308,10 @@ export function ProductFilters({
                       onClick={handleClearFilters}
                       disabled={!hasActiveFilters || isPending || parentIsPending}
                     >
-                      Limpiar filtros
+                      {t("products.filters.filterClear")}
                     </Button>
                     <DrawerClose asChild>
-                      <Button disabled={isPending || parentIsPending}>Listo</Button>
+                      <Button disabled={isPending || parentIsPending}>{t("products.filters.filterApply")}</Button>
                     </DrawerClose>
                   </DrawerFooter>
                 </DrawerContent>
@@ -327,10 +328,9 @@ export function ProductFilters({
               >
                 <Filter className="h-3 w-3" />
                 <span className="hidden sm:inline">
-                  {activeFiltersCount}{" "}
                   {activeFiltersCount === 1
-                    ? "filtro activo"
-                    : "filtros activos"}
+                    ? t("products.filters.activeFilter", { count: activeFiltersCount })
+                    : t("products.filters.activeFilters", { count: activeFiltersCount })}
                 </span>
                 <span className="sm:hidden">{activeFiltersCount}</span>
                 <Button
@@ -338,10 +338,10 @@ export function ProductFilters({
                   size="sm"
                   onClick={handleClearFilters}
                   className="h-auto px-1 py-0.5 ml-1 hover:bg-primary/20 rounded text-xs"
-                  aria-label="Limpiar filtros"
+                  aria-label={t("products.filters.filterClear")}
                 >
                   <X className="h-3 w-3 mr-1" />
-                  Limpiar
+                  {t("products.filters.filterClearShort")}
                 </Button>
               </Badge>
             )}
@@ -351,24 +351,24 @@ export function ProductFilters({
               {hasActiveFilters && !(isPending || parentIsPending) && (
                 <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/10 border border-primary/20 h-6">
                   <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
-                    Filtrado
+                    {t("products.filters.filtered")}
                   </span>
                 </div>
               )}
-              
+
               {!hasActiveFilters && !(isPending || parentIsPending) && (
                 <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-muted/20 border border-muted/30 h-6">
                   <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-tighter">
-                    Total
+                    {t("products.filters.total")}
                   </span>
                 </div>
               )}
-              
+
               {(isPending || parentIsPending) && (
                 <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 animate-in fade-in duration-300 h-6">
                   <div className="h-1 w-1 rounded-full bg-primary animate-bounce" />
                   <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
-                    Cargando
+                    {t("products.filters.loading")}
                   </span>
                 </div>
               )}

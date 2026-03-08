@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useEffect } from 'react'
 
 import { CameraDialog } from '@/features/global/components/media/camera/camera-dialog'
@@ -26,6 +27,7 @@ interface MediaStepProps {
  * Uses storeId as entityId so images can be uploaded before the product exists.
  */
 export function MediaStep({ storeId }: MediaStepProps) {
+  const t = useTranslations("products.create.steps.media");
   const { setValues, setStepValid, values } = useCreateProductContext()
 
   // Media step is optional — always valid
@@ -104,7 +106,7 @@ export function MediaStep({ storeId }: MediaStepProps) {
         open={manager.cameraOpen}
         onOpenChange={manager.setCameraOpen}
         onCapture={handleCameraCapture}
-        title="Tomar foto"
+        title={t("cameraTitle")}
         maxWidth={PRODUCT_CONFIG.maxWidth}
         maxHeight={PRODUCT_CONFIG.maxHeight}
         quality={PRODUCT_CONFIG.quality}
