@@ -1,28 +1,28 @@
 /**
  * Utility functions for SubscriptionStatusCard component
  *
- * Contains helper functions for formatting dates, mapping status to UI variants,
- * and translating status codes to user-friendly Spanish text.
+ * Contains helper functions for formatting dates and mapping status to UI variants.
  */
 
 /**
  * Formats a date for Argentine locale display
- * 
+ *
  * @param date - Date to format or null
- * @returns Formatted date string in Spanish or 'No disponible'
+ * @param fallback - String to return when date is null
+ * @returns Formatted date string or fallback
  */
-export function formatDateForArgentina(date: Date | null): string {
-  if (!date) return 'No disponible';
-  
-  return new Intl.DateTimeFormat("es-AR", { 
-    dateStyle: "long", 
-    timeStyle: "short" 
+export function formatDateForArgentina(date: Date | null, fallback: string): string {
+  if (!date) return fallback;
+
+  return new Intl.DateTimeFormat("es-AR", {
+    dateStyle: "long",
+    timeStyle: "short"
   }).format(date);
 }
 
 /**
  * Maps subscription status to Badge variant
- * 
+ *
  * @param status - Subscription status string
  * @returns Badge variant for styling
  */
@@ -33,21 +33,5 @@ export function getStatusBadgeVariant(status: string): "default" | "secondary" |
     case 'CANCELLED': return 'destructive';
     case 'PAUSED': return 'outline';
     default: return 'secondary';
-  }
-}
-
-/**
- * Gets status display text in Spanish
- * 
- * @param status - Subscription status string
- * @returns User-friendly Spanish status text
- */
-export function getStatusDisplayText(status: string): string {
-  switch (status) {
-    case 'AUTHORIZED': return 'Autorizada';
-    case 'PENDING': return 'Pendiente';
-    case 'CANCELLED': return 'Cancelada';
-    case 'PAUSED': return 'Pausada';
-    default: return status;
   }
 }

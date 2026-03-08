@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * BillingPageHeader Component
  *
@@ -6,18 +8,21 @@
  */
 
 import { ChevronRight } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import type { BillingPageHeaderProps } from '@/features/billing/types/components';
 import { Link } from '@/i18n/navigation';
 
 
 export function BillingPageHeader({ title, subtitle }: BillingPageHeaderProps) {
+  const t = useTranslations('billing.breadcrumb');
+
   return (
     <div className="mb-8">
       {/* Breadcrumb */}
       <nav className="mb-4 flex items-center gap-1 text-sm text-muted-foreground">
         <Link href="/profile" className="hover:text-foreground transition-colors">
-          Perfil
+          {t('profile')}
         </Link>
         <ChevronRight className="h-4 w-4" />
         <span className="text-foreground">{title}</span>

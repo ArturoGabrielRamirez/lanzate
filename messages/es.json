@@ -654,6 +654,74 @@
       "invoiceNotFound": "Factura no encontrada",
       "subscriptionNotFound": "No se encontro ninguna suscripcion activa",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente."
+    },
+    "validation": {
+      "pageInteger": "La página debe ser un número entero",
+      "pagePositive": "La página debe ser positiva",
+      "pageSizeInteger": "El tamaño de página debe ser un número entero",
+      "pageSizeMin": "El tamaño de página mínimo es 1",
+      "pageSizeMax": "El tamaño de página máximo es 100",
+      "paymentStatusInvalid": "Estado de pago inválido",
+      "dateRangeInvalid": "La fecha final debe ser posterior a la fecha inicial",
+      "subscriptionIdRequired": "El ID de suscripción es obligatorio",
+      "paymentIdRequired": "El ID de pago es obligatorio",
+      "previousPlanInvalid": "Tipo de plan anterior inválido",
+      "previousPlanRequired": "El plan anterior es obligatorio",
+      "newPlanInvalid": "Tipo de plan nuevo inválido",
+      "newPlanRequired": "El plan nuevo es obligatorio",
+      "initiatorTypeInvalid": "Tipo de iniciador inválido",
+      "initiatorTypeRequired": "El tipo de iniciador es obligatorio"
+    },
+    "checkout": {
+      "loading": "Preparando checkout...",
+      "success": "Redirigiendo a MercadoPago...",
+      "error": "Error al crear el checkout",
+      "connectionError": "Error al conectar con MercadoPago",
+      "buttonLoading": "Cargando...",
+      "upgradeLabel": "Upgrade a {plan}"
+    },
+    "filters": {
+      "filterByStatus": "Filtrar por estado:",
+      "all": "Todos",
+      "approved": "Aprobados",
+      "pending": "Pendientes",
+      "refunded": "Reembolsados"
+    },
+    "table": {
+      "dateHeader": "Fecha",
+      "paymentIdHeader": "ID Pago",
+      "amountHeader": "Monto",
+      "statusHeader": "Estado",
+      "actionsHeader": "Acciones",
+      "downloadInvoice": "Descargar factura",
+      "noPayments": "No hay pagos registrados"
+    },
+    "paymentStatus": {
+      "approved": "Aprobado",
+      "pending": "Pendiente",
+      "rejected": "Rechazado",
+      "refunded": "Reembolsado",
+      "partiallyRefunded": "Reembolso parcial",
+      "cancelled": "Cancelado"
+    },
+    "card": {
+      "title": "Membresía",
+      "planLabel": "Plan:",
+      "statusLabel": "Estado:",
+      "nextBillingLabel": "Próximo cobro:",
+      "mercadopagoIdLabel": "ID MercadoPago:",
+      "upgradeSectionTitle": "Mejorar plan",
+      "viewHistoryLink": "Ver historial de pagos →",
+      "notAvailable": "No disponible"
+    },
+    "subscriptionStatus": {
+      "authorized": "Autorizada",
+      "pending": "Pendiente",
+      "cancelled": "Cancelada",
+      "paused": "Pausada"
+    },
+    "breadcrumb": {
+      "profile": "Perfil"
     }
   },
   "profile": {

@@ -20,6 +20,7 @@
  */
 
 import { Download } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { PaymentStatusBadge } from '@/features/billing/components/payment-status-badge';
 import { INVOICE_API_PATH } from '@/features/billing/constants/invoice.constants';
@@ -55,8 +56,10 @@ function formatAmount(amount: number | string, currency: string = 'ARS'): string
 
 export function BillingHistoryTable({
   payments,
-  emptyMessage = 'No hay pagos registrados',
+  emptyMessage,
 }: BillingHistoryTableProps) {
+  const t = useTranslations('billing.table');
+
   /**
    * Handle invoice download
    */
@@ -75,13 +78,13 @@ export function BillingHistoryTable({
   const columns: ColumnDef<Payment>[] = [
     {
       id: 'paidAt',
-      header: 'Fecha',
+      header: t('dateHeader'),
       accessor: (row) => formatDate(row.paidAt || row.createdAt),
       sortable: true,
     },
     {
       id: 'mercadopagoPaymentId',
-      header: 'ID Pago',
+      header: t('paymentIdHeader'),
       accessor: (row) => row.mercadopagoPaymentId,
       cell: (value) => (
         <span className="font-mono text-xs">{String(value).slice(-8)}</span>
@@ -89,7 +92,7 @@ export function BillingHistoryTable({
     },
     {
       id: 'amount',
-      header: 'Monto',
+      header: t('amountHeader'),
       accessor: (row) => Number(row.amount),
       cell: (value, row) => (
         <span className="font-medium">
@@ -100,13 +103,13 @@ export function BillingHistoryTable({
     },
     {
       id: 'status',
-      header: 'Estado',
+      header: t('statusHeader'),
       accessor: (row) => row.status,
       cell: (value) => <PaymentStatusBadge status={value as PaymentStatus} />,
     },
     {
       id: 'actions',
-      header: 'Acciones',
+      header: t('actionsHeader'),
       accessor: (row) => row.id,
       cell: (value, row) => (
         <Button
@@ -114,10 +117,10 @@ export function BillingHistoryTable({
           size="sm"
           onClick={() => handleDownloadInvoice(row.id)}
           className="h-8 w-8 p-0"
-          title="Descargar factura"
+          title={t('downloadInvoice')}
         >
           <Download className="h-4 w-4" />
-          <span className="sr-only">Descargar factura</span>
+          <span className="sr-only">{t('downloadInvoice')}</span>
         </Button>
       ),
     },
@@ -127,7 +130,7 @@ export function BillingHistoryTable({
     <DataTable<Payment>
       data={payments}
       columns={columns}
-      emptyMessage={emptyMessage}
+      emptyMessage={emptyMessage ?? t('noPayments')}
     />
   );
 }

@@ -654,6 +654,74 @@
       "invoiceNotFound": "Invoice not found",
       "subscriptionNotFound": "No active subscription found",
       "genericError": "An error occurred. Please try again."
+    },
+    "validation": {
+      "pageInteger": "Page must be an integer",
+      "pagePositive": "Page must be positive",
+      "pageSizeInteger": "Page size must be an integer",
+      "pageSizeMin": "Minimum page size is 1",
+      "pageSizeMax": "Maximum page size is 100",
+      "paymentStatusInvalid": "Invalid payment status",
+      "dateRangeInvalid": "End date must be after start date",
+      "subscriptionIdRequired": "Subscription ID is required",
+      "paymentIdRequired": "Payment ID is required",
+      "previousPlanInvalid": "Invalid previous plan type",
+      "previousPlanRequired": "Previous plan is required",
+      "newPlanInvalid": "Invalid new plan type",
+      "newPlanRequired": "New plan is required",
+      "initiatorTypeInvalid": "Invalid initiator type",
+      "initiatorTypeRequired": "Initiator type is required"
+    },
+    "checkout": {
+      "loading": "Preparing checkout...",
+      "success": "Redirecting to MercadoPago...",
+      "error": "Error creating checkout",
+      "connectionError": "Error connecting to MercadoPago",
+      "buttonLoading": "Loading...",
+      "upgradeLabel": "Upgrade to {plan}"
+    },
+    "filters": {
+      "filterByStatus": "Filter by status:",
+      "all": "All",
+      "approved": "Approved",
+      "pending": "Pending",
+      "refunded": "Refunded"
+    },
+    "table": {
+      "dateHeader": "Date",
+      "paymentIdHeader": "Payment ID",
+      "amountHeader": "Amount",
+      "statusHeader": "Status",
+      "actionsHeader": "Actions",
+      "downloadInvoice": "Download invoice",
+      "noPayments": "No payments recorded"
+    },
+    "paymentStatus": {
+      "approved": "Approved",
+      "pending": "Pending",
+      "rejected": "Rejected",
+      "refunded": "Refunded",
+      "partiallyRefunded": "Partial refund",
+      "cancelled": "Cancelled"
+    },
+    "card": {
+      "title": "Membership",
+      "planLabel": "Plan:",
+      "statusLabel": "Status:",
+      "nextBillingLabel": "Next billing:",
+      "mercadopagoIdLabel": "MercadoPago ID:",
+      "upgradeSectionTitle": "Upgrade plan",
+      "viewHistoryLink": "View payment history →",
+      "notAvailable": "Not available"
+    },
+    "subscriptionStatus": {
+      "authorized": "Authorized",
+      "pending": "Pending",
+      "cancelled": "Cancelled",
+      "paused": "Paused"
+    },
+    "breadcrumb": {
+      "profile": "Profile"
     }
   },
   "profile": {

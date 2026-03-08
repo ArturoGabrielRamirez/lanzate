@@ -1,3 +1,5 @@
+'use client';
+
 /**
  * PaymentStatusBadge Component
  *
@@ -13,6 +15,8 @@
  * - CANCELLED: gray (secondary)
  */
 
+import { useTranslations } from 'next-intl';
+
 import type { PaymentStatus } from '@/features/billing/types/billing';
 import type { PaymentStatusBadgeProps } from '@/features/billing/types/components';
 import { Badge } from '@/features/shadcn/components/ui/badge';
@@ -23,61 +27,64 @@ import { cn } from '@/features/shadcn/utils/cn';
  */
 function getStatusConfig(status: PaymentStatus): {
   variant: 'default' | 'secondary' | 'destructive' | 'outline';
-  label: string;
   className?: string;
 } {
   switch (status) {
     case 'APPROVED':
       return {
         variant: 'default',
-        label: 'Aprobado',
         className: 'bg-green-600 hover:bg-green-700',
       };
     case 'PENDING':
       return {
         variant: 'secondary',
-        label: 'Pendiente',
         className: 'bg-yellow-500 text-yellow-950 hover:bg-yellow-600',
       };
     case 'REJECTED':
       return {
         variant: 'destructive',
-        label: 'Rechazado',
       };
     case 'REFUNDED':
       return {
         variant: 'outline',
-        label: 'Reembolsado',
         className: 'border-blue-500 text-blue-600',
       };
     case 'PARTIALLY_REFUNDED':
       return {
         variant: 'outline',
-        label: 'Reembolso parcial',
         className: 'border-blue-500 text-blue-600',
       };
     case 'CANCELLED':
       return {
         variant: 'secondary',
-        label: 'Cancelado',
       };
     default:
       return {
         variant: 'secondary',
-        label: status,
       };
   }
 }
 
+const STATUS_TRANSLATION_KEYS: Record<PaymentStatus, string> = {
+  APPROVED: 'approved',
+  PENDING: 'pending',
+  REJECTED: 'rejected',
+  REFUNDED: 'refunded',
+  PARTIALLY_REFUNDED: 'partiallyRefunded',
+  CANCELLED: 'cancelled',
+};
+
 export function PaymentStatusBadge({ status, className }: PaymentStatusBadgeProps) {
+  const t = useTranslations('billing.paymentStatus');
   const config = getStatusConfig(status);
+  const label = STATUS_TRANSLATION_KEYS[status] ? t(STATUS_TRANSLATION_KEYS[status]) : status;
 
   return (
     <Badge
       variant={config.variant}
       className={cn(config.className, className)}
     >
-      {config.label}
+      {label}
     </Badge>
   );
 }

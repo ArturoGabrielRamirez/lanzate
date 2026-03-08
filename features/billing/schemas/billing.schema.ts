@@ -11,6 +11,8 @@
 import { AccountType, InitiatorType, PaymentStatus } from '@prisma/client';
 import * as yup from 'yup';
 
+import { BILLING_VALIDATION_MESSAGES as V } from '@/features/billing/constants/messages';
+
 /**
  * Valid payment status values for filtering
  */
@@ -39,20 +41,20 @@ const validInitiatorTypes = Object.values(InitiatorType);
 export const paymentFiltersSchema = yup.object({
   page: yup
     .number()
-    .integer('La pagina debe ser un numero entero')
-    .positive('La pagina debe ser positiva')
+    .integer(V.PAGE_INTEGER)
+    .positive(V.PAGE_POSITIVE)
     .default(1),
   pageSize: yup
     .number()
-    .integer('El tamano de pagina debe ser un numero entero')
-    .min(1, 'El tamano de pagina minimo es 1')
-    .max(100, 'El tamano de pagina maximo es 100')
+    .integer(V.PAGE_SIZE_INTEGER)
+    .min(1, V.PAGE_SIZE_MIN)
+    .max(100, V.PAGE_SIZE_MAX)
     .default(10),
   status: yup
     .mixed<PaymentStatus>()
     .oneOf(
       [...validPaymentStatuses, undefined],
-      'Estado de pago invalido'
+      V.PAYMENT_STATUS_INVALID
     )
     .optional(),
   dateFrom: yup
@@ -75,7 +77,7 @@ export const paymentFiltersSchema = yup.object({
     })
     .test(
       'date-range',
-      'La fecha final debe ser posterior a la fecha inicial',
+      V.DATE_RANGE_INVALID,
       function (dateTo) {
         const { dateFrom } = this.parent;
         if (!dateFrom || !dateTo) return true;
@@ -91,7 +93,7 @@ export const paymentFiltersSchema = yup.object({
  */
 export const subscriptionIdSchema = yup
   .string()
-  .required('El ID de suscripcion es obligatorio')
+  .required(V.SUBSCRIPTION_ID_REQUIRED)
   .trim();
 
 /**
@@ -101,7 +103,7 @@ export const subscriptionIdSchema = yup
  */
 export const paymentIdSchema = yup
   .string()
-  .required('El ID de pago es obligatorio')
+  .required(V.PAYMENT_ID_REQUIRED)
   .trim();
 
 /**
@@ -117,20 +119,20 @@ export const paymentIdSchema = yup
 export const planChangeInputSchema = yup.object({
   subscriptionId: yup
     .string()
-    .required('El ID de suscripcion es obligatorio')
+    .required(V.SUBSCRIPTION_ID_REQUIRED)
     .trim(),
   previousPlan: yup
     .mixed<AccountType>()
-    .oneOf(validAccountTypes, 'Tipo de plan anterior invalido')
-    .required('El plan anterior es obligatorio'),
+    .oneOf(validAccountTypes, V.PREVIOUS_PLAN_INVALID)
+    .required(V.PREVIOUS_PLAN_REQUIRED),
   newPlan: yup
     .mixed<AccountType>()
-    .oneOf(validAccountTypes, 'Tipo de plan nuevo invalido')
-    .required('El plan nuevo es obligatorio'),
+    .oneOf(validAccountTypes, V.NEW_PLAN_INVALID)
+    .required(V.NEW_PLAN_REQUIRED),
   initiatorType: yup
     .mixed<InitiatorType>()
-    .oneOf(validInitiatorTypes, 'Tipo de iniciador invalido')
-    .required('El tipo de iniciador es obligatorio'),
+    .oneOf(validInitiatorTypes, V.INITIATOR_TYPE_INVALID)
+    .required(V.INITIATOR_TYPE_REQUIRED),
   initiatorId: yup
     .string()
     .nullable()

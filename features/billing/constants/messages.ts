@@ -34,17 +34,39 @@ export const BILLING_ERROR_MESSAGES = {
 } as const;
 
 /**
- * Checkout UI Messages
+ * Validation Message Keys
  *
- * Literal strings for checkout toast notifications shown directly to the user.
- * These are NOT i18n keys — they are displayed as-is.
+ * Translation keys for billing schema validation errors.
+ */
+export const BILLING_VALIDATION_MESSAGES = {
+  PAGE_INTEGER: 'billing.validation.pageInteger',
+  PAGE_POSITIVE: 'billing.validation.pagePositive',
+  PAGE_SIZE_INTEGER: 'billing.validation.pageSizeInteger',
+  PAGE_SIZE_MIN: 'billing.validation.pageSizeMin',
+  PAGE_SIZE_MAX: 'billing.validation.pageSizeMax',
+  PAYMENT_STATUS_INVALID: 'billing.validation.paymentStatusInvalid',
+  DATE_RANGE_INVALID: 'billing.validation.dateRangeInvalid',
+  SUBSCRIPTION_ID_REQUIRED: 'billing.validation.subscriptionIdRequired',
+  PAYMENT_ID_REQUIRED: 'billing.validation.paymentIdRequired',
+  PREVIOUS_PLAN_INVALID: 'billing.validation.previousPlanInvalid',
+  PREVIOUS_PLAN_REQUIRED: 'billing.validation.previousPlanRequired',
+  NEW_PLAN_INVALID: 'billing.validation.newPlanInvalid',
+  NEW_PLAN_REQUIRED: 'billing.validation.newPlanRequired',
+  INITIATOR_TYPE_INVALID: 'billing.validation.initiatorTypeInvalid',
+  INITIATOR_TYPE_REQUIRED: 'billing.validation.initiatorTypeRequired',
+} as const;
+
+/**
+ * Checkout UI Message Keys
+ *
+ * Translation keys for checkout toast notifications.
  */
 export const BILLING_CHECKOUT_UI_MESSAGES = {
-  LOADING: 'Preparando checkout...',
-  SUCCESS: 'Redirigiendo a MercadoPago...',
-  CHECKOUT_ERROR: 'Error al crear el checkout',
-  CONNECTION_ERROR: 'Error al conectar con MercadoPago',
-  BUTTON_LOADING: 'Cargando...',
+  LOADING: 'billing.checkout.loading',
+  SUCCESS: 'billing.checkout.success',
+  CHECKOUT_ERROR: 'billing.checkout.error',
+  CONNECTION_ERROR: 'billing.checkout.connectionError',
+  BUTTON_LOADING: 'billing.checkout.buttonLoading',
 } as const;
 
 /** Sonner toast ID used to update the checkout loading/success/error toast. */

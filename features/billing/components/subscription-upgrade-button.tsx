@@ -24,6 +24,7 @@
 
 import { Loader2, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -35,14 +36,7 @@ import {
 import type { SubscriptionUpgradeButtonProps } from '@/features/billing/types/components';
 import { Button } from "@/features/global/components/button/button";
 import { cn } from '@/features/shadcn/utils/cn';
-import { getPlanDisplayName, canUpgradeTo, type PaidPlan } from '@/features/subscriptions/config';
-
-/**
- * Get button label for target plan using centralized config
- */
-function getUpgradeLabel(targetPlan: PaidPlan): string {
-  return `Upgrade a ${getPlanDisplayName(targetPlan)}`;
-}
+import { getPlanDisplayName, canUpgradeTo } from '@/features/subscriptions/config';
 
 export function SubscriptionUpgradeButton({
   currentPlan,
@@ -53,6 +47,7 @@ export function SubscriptionUpgradeButton({
   fullWidth = false,
 }: SubscriptionUpgradeButtonProps) {
   const router = useRouter();
+  const t = useTranslations();
   const [isLoading, setIsLoading] = useState(false);
 
   // Disable if current plan is equal or higher than target
@@ -62,23 +57,23 @@ export function SubscriptionUpgradeButton({
     if (isDisabled || isLoading) return;
 
     setIsLoading(true);
-    toast.loading(BILLING_CHECKOUT_UI_MESSAGES.LOADING, { id: BILLING_CHECKOUT_TOAST_ID });
+    toast.loading(t(BILLING_CHECKOUT_UI_MESSAGES.LOADING), { id: BILLING_CHECKOUT_TOAST_ID });
 
     try {
       const result = await createSubscriptionCheckoutAction(targetPlan);
 
       if (result.hasError || !result.payload) {
-        toast.error(result.message || BILLING_CHECKOUT_UI_MESSAGES.CHECKOUT_ERROR, { id: BILLING_CHECKOUT_TOAST_ID });
+        toast.error(result.message || t(BILLING_CHECKOUT_UI_MESSAGES.CHECKOUT_ERROR), { id: BILLING_CHECKOUT_TOAST_ID });
         return;
       }
 
-      toast.success(BILLING_CHECKOUT_UI_MESSAGES.SUCCESS, { id: BILLING_CHECKOUT_TOAST_ID });
+      toast.success(t(BILLING_CHECKOUT_UI_MESSAGES.SUCCESS), { id: BILLING_CHECKOUT_TOAST_ID });
 
       // Redirect to MercadoPago checkout
       router.push(result.payload);
     } catch (error) {
       console.error('Error creating checkout:', error);
-      toast.error(BILLING_CHECKOUT_UI_MESSAGES.CONNECTION_ERROR, { id: BILLING_CHECKOUT_TOAST_ID });
+      toast.error(t(BILLING_CHECKOUT_UI_MESSAGES.CONNECTION_ERROR), { id: BILLING_CHECKOUT_TOAST_ID });
     } finally {
       setIsLoading(false);
     }
@@ -95,12 +90,12 @@ export function SubscriptionUpgradeButton({
       {isLoading ? (
         <>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Cargando...
+          {t(BILLING_CHECKOUT_UI_MESSAGES.BUTTON_LOADING)}
         </>
       ) : (
         <>
           <Sparkles className="mr-2 h-4 w-4" />
-          {getUpgradeLabel(targetPlan)}
+          {t('billing.checkout.upgradeLabel', { plan: getPlanDisplayName(targetPlan) })}
         </>
       )}
     </Button>
