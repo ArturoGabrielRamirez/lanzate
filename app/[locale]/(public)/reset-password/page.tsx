@@ -57,7 +57,7 @@ export default async function ResetPasswordPage() {
   const t = await getTranslations("auth.resetPassword");
 
   return (
-    <Container innerClassName="py-8 md:py-12">
+    <Container innerClassName="py-8 md:py-12"  className="w-full" as="section">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 xl:gap-16 items-center">
         {/* Left Column - Form Section */}
         <div className="w-full max-w-md mx-auto md:mx-0 md:justify-self-end">

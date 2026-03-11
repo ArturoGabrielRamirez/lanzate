@@ -1,11 +1,7 @@
 import { HeroSection } from '@/features/landing/components';
 
 function HomePage() {
-  return (
-    <>
-      <HeroSection />
-    </>
-  );
+  return <HeroSection />
 }
 
 export default HomePage;

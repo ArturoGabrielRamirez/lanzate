@@ -49,7 +49,7 @@ export default async function ResetPasswordConfirmationPage() {
   const t = await getTranslations("auth.resetPassword.confirmation");
 
   return (
-    <Container innerClassName="py-8 md:py-12">
+    <Container innerClassName="py-8 md:py-12" className="w-full" as="section">
       <div className="flex justify-center items-center min-h-[60vh]">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center space-y-4">
