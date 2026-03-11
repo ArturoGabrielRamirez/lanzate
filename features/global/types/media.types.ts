@@ -441,3 +441,13 @@ export interface MediaFieldProps {
   label?: string
   description?: string
 }
+
+// ============================================================
+// BarcodeScannerButton
+// ============================================================
+
+export interface BarcodeScannerButtonProps {
+  onScan: (code: string) => void
+  disabled?: boolean
+  tooltip?: string
+}

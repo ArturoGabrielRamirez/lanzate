@@ -15,9 +15,11 @@
  * <SectionHeader title="Orders" count={5} href="/orders" linkText="View all" />
  */
 
-import Link from 'next/link';
+"use client";
 
-import { DASHBOARD_SECTION_MORE_TEXT } from '@/features/dashboard/constants/dashboard.constants';
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+
 import type { SectionHeaderProps } from '@/features/dashboard/types/store-stats';
 import { Button } from "@/features/global/components/button/button";
 import { Title } from "@/features/global/components/typography/title/title";
@@ -26,9 +28,11 @@ export function SectionHeader({
   title,
   count,
   href,
-  linkText = DASHBOARD_SECTION_MORE_TEXT,
+  linkText,
   className,
 }: SectionHeaderProps) {
+  const t = useTranslations('dashboard.sectionHeader');
+
   return (
     <div className={`mb-1 lg:mb-4 flex items-center justify-between ${className ?? ''}`}>
       <Title size="sm">
@@ -38,7 +42,7 @@ export function SectionHeader({
       {href && (
         <Link href={href}>
           <Button variant="link" className="text-primary hover:text-primary/80 pr-0">
-            {linkText}
+            {linkText ?? t('viewMore')}
           </Button>
         </Link>
       )}

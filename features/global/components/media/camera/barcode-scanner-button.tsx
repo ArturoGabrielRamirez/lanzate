@@ -1,9 +1,11 @@
 'use client'
 
 import { ScanLine } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { BarcodeScannerDialog } from '@/features/global/components/media/camera/barcode-scanner-dialog'
+import type { BarcodeScannerButtonProps } from '@/features/global/types/media.types'
 import {
   InputGroupButton,
 } from '@/features/shadcn/components/ui/input-group'
@@ -12,12 +14,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/features/shadcn/components/ui/tooltip'
-
-interface BarcodeScannerButtonProps {
-  onScan: (code: string) => void
-  disabled?: boolean
-  tooltip?: string
-}
 
 /**
  * BarcodeScannerButton — self-contained trigger for barcode scanning.
@@ -41,8 +37,10 @@ interface BarcodeScannerButtonProps {
 export function BarcodeScannerButton({
   onScan,
   disabled = false,
-  tooltip = 'Escanear código de barras',
+  tooltip,
 }: BarcodeScannerButtonProps) {
+  const t = useTranslations('media.barcodeScanner');
+  const resolvedTooltip = tooltip ?? t('tooltip');
   const [open, setOpen] = useState(false)
 
   const handleScan = (code: string) => {
@@ -57,7 +55,7 @@ export function BarcodeScannerButton({
           <InputGroupButton
             size="icon-xs"
             variant="ghost"
-            aria-label={tooltip}
+            aria-label={resolvedTooltip}
             disabled={disabled}
             onClick={() => setOpen(true)}
           >
@@ -65,7 +63,7 @@ export function BarcodeScannerButton({
           </InputGroupButton>
         </TooltipTrigger>
         <TooltipContent>
-          <p>{tooltip}</p>
+          <p>{resolvedTooltip}</p>
         </TooltipContent>
       </Tooltip>
 
@@ -74,7 +72,7 @@ export function BarcodeScannerButton({
         onOpenChange={setOpen}
         onScan={handleScan}
         continuous={false}
-        title="Escanear código de barras"
+        title={resolvedTooltip}
       />
     </>
   )

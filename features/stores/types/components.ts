@@ -133,3 +133,7 @@ export interface BranchFiltersProps {
     onClearFilters: () => void;
     className?: string;
 }
+
+export interface BranchCardRowProps {
+    branch: Branch;
+}

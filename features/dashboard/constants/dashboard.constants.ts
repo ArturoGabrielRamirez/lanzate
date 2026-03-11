@@ -1,6 +1,3 @@
-/** Default "see more" link text used in dashboard section headers. */
-export const DASHBOARD_SECTION_MORE_TEXT = 'Ver más →';
-
 /** Animation delay (in seconds) for the dashboard header entrance animation. */
 export const DASHBOARD_HEADER_ANIMATION_DELAY = 0.15;
 

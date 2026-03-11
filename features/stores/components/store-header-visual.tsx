@@ -10,16 +10,17 @@
 
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { Store as StoreIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { EntityBanner } from '@/features/global/components/entity-banner/entity-banner';
 import { Text } from '@/features/global/components/typography/text/text';
 import { Title } from '@/features/global/components/typography/title/title';
 import { StoreHeaderToolbar } from '@/features/stores/components/store-header-toolbar';
-import { STORE_DEFAULT_DESCRIPTION } from '@/features/stores/constants';
 import type { StoreHeaderVisualProps } from '@/features/stores/types';
 
 export function StoreHeaderVisual({ store, isOwner = true }: StoreHeaderVisualProps) {
+  const t = useTranslations('store.header');
   const compactOnScrollThreshold = 48;
 
   const { scrollY } = useScroll();
@@ -56,8 +57,8 @@ export function StoreHeaderVisual({ store, isOwner = true }: StoreHeaderVisualPr
           className="overflow-hidden"
           style={{ opacity: ownerBadgeOpacity, scale: ownerBadgeScale, maxWidth: ownerBadgeMaxWidth }}
         >
-          <Badge variant="outline" size="sm" tooltip="Sos el dueño de la tienda">
-            <Text size="xs">propietario</Text>
+          <Badge variant="outline" size="sm" tooltip={t('ownerTooltip')}>
+            <Text size="xs">{t('ownerBadge')}</Text>
           </Badge>
         </motion.div>
       ) : null}
@@ -67,7 +68,7 @@ export function StoreHeaderVisual({ store, isOwner = true }: StoreHeaderVisualPr
   const descriptionNode = (
     <motion.div style={{ opacity: descriptionOpacity, maxHeight: descriptionMaxHeight, overflow: 'hidden' }}>
       <Text size="xs" className="truncate leading-snug text-muted-foreground/90">
-        {store.description ?? STORE_DEFAULT_DESCRIPTION}
+        {store.description ?? t('noDescription')}
       </Text>
     </motion.div>
   );

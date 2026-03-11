@@ -1,6 +1,7 @@
 'use client'
 
 import { Camera, UploadCloud } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useRef, useState } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
@@ -22,6 +23,7 @@ export function MediaUploadZone({
   currentCount = 0,
   className,
 }: MediaUploadZoneProps) {
+  const t = useTranslations('media.uploadZone')
   const inputRef = useRef<HTMLInputElement>(null)
   const [isDragging, setIsDragging] = useState(false)
 
@@ -58,7 +60,7 @@ export function MediaUploadZone({
     <div
       role="button"
       tabIndex={disabled || isAtLimit ? -1 : 0}
-      aria-label="Zona de carga de imágenes"
+      aria-label={t('aria')}
       className={[
         'relative flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-4 transition-colors cursor-pointer',
         isDragging ? 'border-primary bg-primary/5' : 'border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/40',
@@ -91,11 +93,11 @@ export function MediaUploadZone({
 
       <div className="text-center">
         <p className="text-sm font-medium">
-          {isAtLimit ? 'Límite alcanzado' : 'Arrastrá o tocá para subir'}
+          {isAtLimit ? t('limitReached') : t('uploadPrompt')}
         </p>
         {!isAtLimit && (
           <p className="text-xs text-muted-foreground mt-0.5">
-            {accept?.join(', ') ?? 'Imágenes'}
+            {accept?.join(', ') ?? t('imagesButton')}
             {maxItems !== undefined && ` · ${currentCount} / ${maxItems}`}
           </p>
         )}
@@ -113,7 +115,7 @@ export function MediaUploadZone({
           }}
         >
           <Camera className="w-4 h-4 mr-1.5" />
-          Cámara
+          {t('cameraButton')}
         </Button>
       )}
     </div>

@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { GitBranch } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
 import { useTransition } from "react";
 
@@ -53,12 +54,15 @@ export function BranchListContainer({
 }: BranchListContainerProps) {
     const [isPending, startTransition] = useTransition();
     const { user } = useAccessManager();
+    const t = useTranslations('store.branches');
 
     const accountType = (user?.roles?.[0] ?? DEFAULT_ACCOUNT_TYPE) as AccountType;
     const branchesLimit = getBranchesPerStoreLimit(accountType);
     const isBranchLimitReached = hasReachedBranchesPerStoreLimit(accountType, total);
     const branchLimitTooltip = isBranchLimitReached
-        ? `Alcanzaste el límite de ${branchesLimit === Infinity ? "sucursales" : branchesLimit} sucursales para tu plan. Mejorá tu suscripción para agregar más.`
+        ? (branchesLimit === Infinity
+            ? t('limitTooltipUnlimited')
+            : t('limitTooltip', { limit: branchesLimit }))
         : undefined;
 
     const [searchParams, setSearchParams] = useQueryStates(
@@ -116,7 +120,7 @@ export function BranchListContainer({
                     >
                         <CreateBranchForm
                             storeId={storeId}
-                            trigger={<Button>Crear sucursal</Button>}
+                            trigger={<Button>{t('create')}</Button>}
                         />
                     </AccessGate>
                 </div>
@@ -142,12 +146,12 @@ export function BranchListContainer({
                                 <GitBranch className="h-8 w-8 text-muted-foreground" />
                             </div>
                             <h3 className="mb-2 text-xl font-semibold tracking-tight">
-                                Sin sucursales
+                                {t('emptyTitle')}
                             </h3>
                             <p className="max-w-100 text-center text-sm text-muted-foreground leading-relaxed">
                                 {hasActiveFilters
-                                    ? "No se encontraron sucursales con los filtros aplicados. Intenta ajustar tu búsqueda."
-                                    : "Aún no tienes sucursales registradas. Crea una para comenzar a gestionar tus puntos de venta."}
+                                    ? t('emptyFiltered')
+                                    : t('emptyDefault')}
                             </p>
                         </div>
                     ) : (
@@ -160,13 +164,13 @@ export function BranchListContainer({
                             {/* Column header row */}
                             <div className="hidden md:flex items-center rounded-lg border bg-muted/40 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80 ring-1 ring-border/50">
                                 <div className="flex h-8 min-w-50 flex-1 items-center">
-                                    Sucursal
+                                    {t('colBranch')}
                                 </div>
-                                <div className="flex flex-1 items-center">Dirección</div>
-                                <div className="flex flex-1 items-center">Contacto</div>
-                                <div className="flex flex-1 items-center">Horario</div>
+                                <div className="flex flex-1 items-center">{t('colAddress')}</div>
+                                <div className="flex flex-1 items-center">{t('colContact')}</div>
+                                <div className="flex flex-1 items-center">{t('colSchedule')}</div>
                                 <div className="flex w-25 items-center justify-end pr-2 text-right">
-                                    Acciones
+                                    {t('colActions')}
                                 </div>
                             </div>
 

@@ -12,6 +12,13 @@
     "errors": {
       "notAuthenticated": "You must be logged in to continue",
       "genericError": "An error occurred. Please try again."
+    },
+    "header": {
+      "greeting": "Hi, {name}!",
+      "welcomeBack": "Welcome back to Lanzate"
+    },
+    "sectionHeader": {
+      "viewMore": "View more →"
     }
   },
   "stores": "Stores",
@@ -618,6 +625,49 @@
       "editStore": "Edit store",
       "settings": "Settings",
       "moreOptions": "More options"
+    },
+    "header": {
+      "ownerTooltip": "You are the store owner",
+      "ownerBadge": "owner",
+      "noDescription": "No description"
+    },
+    "adminPanel": {
+      "title": "Admin Panel",
+      "viewAll": "View all",
+      "products": "Products",
+      "productCount": "{count} active items",
+      "employees": "Employees",
+      "comingSoon": "Coming soon",
+      "branches": "Branches",
+      "branchCount": "{count, plural, one {# location} other {# locations}}",
+      "analytics": "Analytics"
+    },
+    "branches": {
+      "limitTooltip": "You've reached the {limit} branch limit for your plan. Upgrade to add more.",
+      "limitTooltipUnlimited": "You've reached your branch limit. Upgrade to add more.",
+      "create": "Create branch",
+      "colBranch": "Branch",
+      "colAddress": "Address",
+      "colContact": "Contact",
+      "colSchedule": "Schedule",
+      "colActions": "Actions",
+      "emptyTitle": "No branches",
+      "emptyFiltered": "No branches found with the applied filters. Try adjusting your search.",
+      "emptyDefault": "You don't have any branches yet. Create one to start managing your locations.",
+      "noAddress": "No address",
+      "noContact": "No contact info",
+      "mainTitle": "Main branch",
+      "mainBadge": "Main",
+      "editAria": "Edit branch",
+      "deleteAria": "Delete branch",
+      "moreOptionsAria": "More options",
+      "hours": {
+        "noSchedule": "No schedule",
+        "closed": "Closed",
+        "allDays": "Every day",
+        "daysRange": "{count} days · {openTime}–{closeTime}",
+        "daysOpen": "{count} days open"
+      }
     }
   },
   "billing": {
@@ -732,6 +782,33 @@
       "notAuthenticated": "You must be logged in to continue",
       "userNotFound": "User not found",
       "genericError": "An error occurred. Please try again."
+    },
+    "header": {
+      "accountTooltip": "Your personal account",
+      "accountBadge": "my account"
+    },
+    "toolbar": {
+      "back": "Back",
+      "moreOptions": "More options",
+      "editProfile": "Edit profile",
+      "settings": "Settings"
+    },
+    "sidebar": {
+      "myProfile": "My profile",
+      "billing": "Billing",
+      "security": "Security",
+      "notifications": "Notifications",
+      "back": "Back",
+      "paymentHistory": "Payment history",
+      "myPlan": "My plan",
+      "password": "Password",
+      "sessions": "Sessions",
+      "general": "General",
+      "appearance": "Appearance",
+      "language": "Language",
+      "timezone": "Timezone",
+      "theme": "Theme",
+      "support": "Support"
     }
   },
   "storefront": {
@@ -740,6 +817,12 @@
       "noPrice": "No price",
       "newBadge": "New",
       "saleBadge": "Sale"
+    },
+    "footer": {
+      "rights": ". All rights reserved."
+    },
+    "featuredProducts": {
+      "comingSoon": "Products coming soon."
     }
   },
   "products": {
@@ -1120,6 +1203,13 @@
         "manualDescription": "Fill in the form with all your product details.",
         "cancel": "Cancel",
         "continue": "Continue"
+      },
+      "dialogHeader": {
+        "1": { "title": "Basic Information", "subtitle": "Enter the basic details of your product" },
+        "2": { "title": "Product Images", "subtitle": "Upload your product images. The first image will be the main one." },
+        "3": { "title": "Options & Variants", "subtitle": "Configure product options (size, color, etc.) to generate variants with individual prices." },
+        "4": { "title": "Product Type", "subtitle": "Select whether your product is physical or digital and configure the specific details." },
+        "5": { "title": "Configurations", "subtitle": "Configure additional product options." }
       }
     },
     "list": {
@@ -1209,6 +1299,27 @@
       "anonymous": "Anonymous customer",
       "loadMore": "Load more reviews",
       "loadingMore": "Loading..."
+    }
+  },
+  "layout": {
+    "userMenu": {
+      "defaultName": "User",
+      "viewProfile": "View Profile",
+      "settings": "Settings",
+      "loggingOut": "Logging out...",
+      "logout": "Log Out"
+    }
+  },
+  "media": {
+    "barcodeScanner": {
+      "tooltip": "Scan barcode"
+    },
+    "uploadZone": {
+      "aria": "Image upload area",
+      "limitReached": "Limit reached",
+      "uploadPrompt": "Drag or tap to upload",
+      "imagesButton": "Images",
+      "cameraButton": "Camera"
     }
   }
 }

@@ -10,6 +10,7 @@
 
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { User as UserIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { EntityBanner } from '@/features/global/components/entity-banner/entity-banner';
@@ -19,6 +20,7 @@ import { ProfileHeaderToolbar } from '@/features/profile/components/profile-head
 import type { ProfileHeaderVisualProps } from '@/features/profile/types';
 
 export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
+  const t = useTranslations('profile.header');
   const compactOnScrollThreshold = 48;
 
   const { scrollY } = useScroll();
@@ -54,8 +56,8 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
         className="overflow-hidden"
         style={{ opacity: badgeOpacity, scale: badgeScale, maxWidth: badgeMaxWidth }}
       >
-        <Badge variant="outline" size="sm" tooltip="Tu cuenta personal">
-          <Text size="xs">mi cuenta</Text>
+        <Badge variant="outline" size="sm" tooltip={t('accountTooltip')}>
+          <Text size="xs">{t('accountBadge')}</Text>
         </Badge>
       </motion.div>
     </div>

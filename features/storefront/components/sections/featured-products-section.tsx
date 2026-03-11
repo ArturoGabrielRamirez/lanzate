@@ -5,6 +5,8 @@
  * Fetches its own data — works as an async Server Component.
  */
 
+import { getTranslations } from 'next-intl/server';
+
 import { getProductsAction } from '@/features/products/actions';
 import { PRODUCT_STATUS_ACTIVE } from '@/features/products/constants';
 import { StorefrontProductGrid } from '@/features/storefront/components/storefront-product-grid';
@@ -17,6 +19,7 @@ export async function FeaturedProductsSection({
     storeSubdomain,
     settings,
 }: FeaturedProductsSectionProps) {
+    const t = await getTranslations('storefront.featuredProducts');
     const title = settings.title;
     const maxItems = settings.maxItems;
 
@@ -60,7 +63,7 @@ export async function FeaturedProductsSection({
                     })),
                 }))}
                 storeSubdomain={storeSubdomain}
-                emptyMessage="Próximamente habrá productos disponibles."
+                emptyMessage={t('comingSoon')}
             />
             {products.length > 0 && (
                 <div className="mt-8 text-center">

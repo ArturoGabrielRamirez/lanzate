@@ -1,6 +1,7 @@
 "use client";
 
 import { Edit, Mail, MapPin, MoreHorizontal, Phone, Star, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import {
@@ -16,45 +17,8 @@ import {
     DropDrawerSeparator,
     DropDrawerTrigger,
 } from "@/features/shadcn/components/ui/dropdrawer";
-import type { Branch } from "@/features/stores/types/branch";
-import type { OpeningHours } from "@/features/stores/types/branch";
-
-interface BranchCardRowProps {
-    branch: Branch;
-}
-
-/**
- * Returns a readable summary of the opening hours JSON.
- * e.g. "5 días abierto" or "Sin horario"
- */
-function getOpeningHoursSummary(raw: Branch["openingHours"]): string {
-    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return "Sin horario";
-
-    try {
-        const hours = raw as unknown as OpeningHours;
-        const days = [
-            hours.monday,
-            hours.tuesday,
-            hours.wednesday,
-            hours.thursday,
-            hours.friday,
-            hours.saturday,
-            hours.sunday,
-        ];
-        const openDays = days.filter((d) => d?.isOpen).length;
-        if (openDays === 0) return "Cerrado";
-        if (openDays === 7) return "Todos los días";
-
-        // Show time range from the first open weekday
-        const firstOpen = days.find((d) => d?.isOpen);
-        if (firstOpen?.openTime && firstOpen?.closeTime) {
-            return `${openDays} día${openDays !== 1 ? "s" : ""} · ${firstOpen.openTime}–${firstOpen.closeTime}`;
-        }
-        return `${openDays} día${openDays !== 1 ? "s" : ""} abierto`;
-    } catch {
-        return "Sin horario";
-    }
-}
+import type { BranchCardRowProps } from "@/features/stores/types";
+import type { Branch, OpeningHours } from "@/features/stores/types/branch";
 
 /**
  * BranchCardRow Component
@@ -63,6 +27,36 @@ function getOpeningHoursSummary(raw: Branch["openingHours"]): string {
  * address, contact info, hours summary, and action menu.
  */
 export function BranchCardRow({ branch }: BranchCardRowProps) {
+    const t = useTranslations('store.branches');
+
+    const getHoursSummary = (raw: Branch["openingHours"]): string => {
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return t('hours.noSchedule');
+
+        try {
+            const hours = raw as unknown as OpeningHours;
+            const days = [
+                hours.monday,
+                hours.tuesday,
+                hours.wednesday,
+                hours.thursday,
+                hours.friday,
+                hours.saturday,
+                hours.sunday,
+            ];
+            const openDays = days.filter((d) => d?.isOpen).length;
+            if (openDays === 0) return t('hours.closed');
+            if (openDays === 7) return t('hours.allDays');
+
+            const firstOpen = days.find((d) => d?.isOpen);
+            if (firstOpen?.openTime && firstOpen?.closeTime) {
+                return t('hours.daysRange', { count: openDays, openTime: firstOpen.openTime, closeTime: firstOpen.closeTime });
+            }
+            return t('hours.daysOpen', { count: openDays });
+        } catch {
+            return t('hours.noSchedule');
+        }
+    };
+
     return (
         <BaseCard
             variant="default"
@@ -73,12 +67,12 @@ export function BranchCardRow({ branch }: BranchCardRowProps) {
             className="border border-border/60 bg-card ring-1 ring-border/30 transition-shadow hover:shadow-sm"
         >
             <BaseCardContent className="flex w-full items-center gap-2 px-4 py-3">
-                {/* Sucursal: name + isMain badge */}
+                {/* Branch: name + isMain badge */}
                 <div className="flex min-w-[200px] flex-1 items-center gap-2.5">
                     {branch.isMain && (
                         <span
                             className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/30"
-                            title="Sucursal principal"
+                            title={t('mainTitle')}
                         >
                             <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
                         </span>
@@ -97,13 +91,13 @@ export function BranchCardRow({ branch }: BranchCardRowProps) {
                                 variant="outline"
                                 className="mt-0.5 h-4 px-1.5 text-[9px] font-bold uppercase tracking-widest text-amber-600 border-amber-300 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-700 dark:text-amber-400"
                             >
-                                Principal
+                                {t('mainBadge')}
                             </Badge>
                         )}
                     </div>
                 </div>
 
-                {/* Dirección */}
+                {/* Address */}
                 <div className="flex flex-1 items-center gap-1.5 min-w-0">
                     {branch.address ? (
                         <>
@@ -117,12 +111,12 @@ export function BranchCardRow({ branch }: BranchCardRowProps) {
                         </>
                     ) : (
                         <p className="text-xs text-muted-foreground/50 italic">
-                            Sin dirección
+                            {t('noAddress')}
                         </p>
                     )}
                 </div>
 
-                {/* Contacto */}
+                {/* Contact */}
                 <div className="flex flex-1 flex-col gap-0.5 min-w-0">
                     {branch.phone ? (
                         <div className="flex items-center gap-1.5">
@@ -142,25 +136,25 @@ export function BranchCardRow({ branch }: BranchCardRowProps) {
                     ) : null}
                     {!branch.phone && !branch.email && (
                         <p className="text-xs text-muted-foreground/50 italic">
-                            Sin contacto
+                            {t('noContact')}
                         </p>
                     )}
                 </div>
 
-                {/* Horario */}
+                {/* Schedule */}
                 <div className="flex flex-1 items-center min-w-0">
                     <p className="text-xs text-muted-foreground truncate">
-                        {getOpeningHoursSummary(branch.openingHours)}
+                        {getHoursSummary(branch.openingHours)}
                     </p>
                 </div>
 
-                {/* Acciones */}
+                {/* Actions */}
                 <div className="flex w-[100px] shrink-0 items-center justify-end gap-1">
                     <Button
                         variant="ghost"
                         size="sm"
                         className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
-                        aria-label="Editar sucursal"
+                        aria-label={t('editAria')}
                         disabled
                     >
                         <Edit className="h-4 w-4" />
@@ -172,7 +166,7 @@ export function BranchCardRow({ branch }: BranchCardRowProps) {
                                 variant="ghost"
                                 size="sm"
                                 className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
-                                aria-label="Más opciones"
+                                aria-label={t('moreOptionsAria')}
                             >
                                 <MoreHorizontal className="h-4 w-4" />
                             </Button>
@@ -185,7 +179,7 @@ export function BranchCardRow({ branch }: BranchCardRowProps) {
                                     disabled
                                 >
                                     <Edit className="h-3.5 w-3.5 mr-2" />
-                                    Editar sucursal
+                                    {t('editAria')}
                                 </DropDrawerItem>
                             </DropDrawerGroup>
                             <DropDrawerSeparator />
@@ -196,7 +190,7 @@ export function BranchCardRow({ branch }: BranchCardRowProps) {
                                     disabled
                                 >
                                     <Trash2 className="h-3.5 w-3.5 mr-2" />
-                                    Eliminar sucursal
+                                    {t('deleteAria')}
                                 </DropDrawerItem>
                             </DropDrawerGroup>
                         </DropDrawerContent>

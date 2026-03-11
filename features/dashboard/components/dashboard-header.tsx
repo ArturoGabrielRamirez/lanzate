@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
 
 import { DASHBOARD_HEADER_ANIMATION_DELAY } from '@/features/dashboard/constants/dashboard.constants';
 import type { DashboardHeaderProps } from '@/features/dashboard/types/store-stats';
@@ -21,6 +22,7 @@ import { Title } from "@/features/global/components/typography/title/title";
  * - Responsive design
  */
 export function DashboardHeader({ userName, userEmail }: DashboardHeaderProps) {
+  const t = useTranslations('dashboard.header');
   const displayName = userName || userEmail;
 
   return (
@@ -34,7 +36,7 @@ export function DashboardHeader({ userName, userEmail }: DashboardHeaderProps) {
           animate={{ opacity: 1, y: 0 }}
         >
           <Title size="lg">
-            Hola, {displayName}!
+            {t('greeting', { name: displayName })}
           </Title>
         </motion.div>
         <motion.div
@@ -43,7 +45,7 @@ export function DashboardHeader({ userName, userEmail }: DashboardHeaderProps) {
           transition={{ delay: DASHBOARD_HEADER_ANIMATION_DELAY }}
         >
           <Text size="xs">
-            Welcome back to Lanzate
+            {t('welcomeBack')}
           </Text>
         </motion.div>
       </div>

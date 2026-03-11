@@ -12,6 +12,13 @@
     "errors": {
       "notAuthenticated": "Debes iniciar sesion para continuar",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente."
+    },
+    "header": {
+      "greeting": "¡Hola, {name}!",
+      "welcomeBack": "Bienvenido de vuelta a Lanzate"
+    },
+    "sectionHeader": {
+      "viewMore": "Ver más →"
     }
   },
   "stores": "Tiendas",
@@ -618,6 +625,49 @@
       "editStore": "Editar tienda",
       "settings": "Configuración",
       "moreOptions": "Más opciones"
+    },
+    "header": {
+      "ownerTooltip": "Sos el dueño de la tienda",
+      "ownerBadge": "propietario",
+      "noDescription": "Sin descripción"
+    },
+    "adminPanel": {
+      "title": "Panel Administrativo",
+      "viewAll": "Ver todos",
+      "products": "Productos",
+      "productCount": "{count} items activos",
+      "employees": "Empleados",
+      "comingSoon": "Próximamente",
+      "branches": "Sucursales",
+      "branchCount": "{count, plural, one {# local} other {# locales}}",
+      "analytics": "Analíticas"
+    },
+    "branches": {
+      "limitTooltip": "Alcanzaste el límite de {limit} sucursales para tu plan. Mejorá para agregar más.",
+      "limitTooltipUnlimited": "Alcanzaste el límite de sucursales. Mejorá para agregar más.",
+      "create": "Crear sucursal",
+      "colBranch": "Sucursal",
+      "colAddress": "Dirección",
+      "colContact": "Contacto",
+      "colSchedule": "Horario",
+      "colActions": "Acciones",
+      "emptyTitle": "Sin sucursales",
+      "emptyFiltered": "No se encontraron sucursales con los filtros aplicados. Intentá ajustar tu búsqueda.",
+      "emptyDefault": "Todavía no tenés sucursales. Creá una para comenzar a gestionar tus locales.",
+      "noAddress": "Sin dirección",
+      "noContact": "Sin contacto",
+      "mainTitle": "Sucursal principal",
+      "mainBadge": "Principal",
+      "editAria": "Editar sucursal",
+      "deleteAria": "Eliminar sucursal",
+      "moreOptionsAria": "Más opciones",
+      "hours": {
+        "noSchedule": "Sin horario",
+        "closed": "Cerrado",
+        "allDays": "Todos los días",
+        "daysRange": "{count} días · {openTime}–{closeTime}",
+        "daysOpen": "{count} días abierto"
+      }
     }
   },
   "billing": {
@@ -732,6 +782,33 @@
       "notAuthenticated": "Debes iniciar sesion para continuar",
       "userNotFound": "Usuario no encontrado",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente."
+    },
+    "header": {
+      "accountTooltip": "Tu cuenta personal",
+      "accountBadge": "mi cuenta"
+    },
+    "toolbar": {
+      "back": "Volver",
+      "moreOptions": "Más opciones",
+      "editProfile": "Editar perfil",
+      "settings": "Configuración"
+    },
+    "sidebar": {
+      "myProfile": "Mi perfil",
+      "billing": "Facturación",
+      "security": "Seguridad",
+      "notifications": "Notificaciones",
+      "back": "Volver",
+      "paymentHistory": "Historial de pagos",
+      "myPlan": "Mi plan",
+      "password": "Contraseña",
+      "sessions": "Sesiones",
+      "general": "General",
+      "appearance": "Apariencia",
+      "language": "Idioma",
+      "timezone": "Zona horaria",
+      "theme": "Tema",
+      "support": "Soporte"
     }
   },
   "storefront": {
@@ -740,6 +817,12 @@
       "noPrice": "Sin precio",
       "newBadge": "Nuevo",
       "saleBadge": "Oferta"
+    },
+    "footer": {
+      "rights": ". Todos los derechos reservados."
+    },
+    "featuredProducts": {
+      "comingSoon": "Próximamente habrá productos disponibles."
     }
   },
   "products": {
@@ -1120,6 +1203,13 @@
         "manualDescription": "Completá el formulario con todos los detalles de tu producto.",
         "cancel": "Cancelar",
         "continue": "Continuar"
+      },
+      "dialogHeader": {
+        "1": { "title": "Información básica", "subtitle": "Ingresá los datos básicos de tu producto" },
+        "2": { "title": "Imágenes del producto", "subtitle": "Subí las imágenes de tu producto. La primera imagen será la principal." },
+        "3": { "title": "Opciones y variantes", "subtitle": "Configurá las opciones del producto (talle, color, etc.) para generar variantes con precios individuales." },
+        "4": { "title": "Tipo de producto", "subtitle": "Seleccioná si tu producto es físico o digital y configurá los detalles específicos." },
+        "5": { "title": "Configuraciones", "subtitle": "Configurá opciones adicionales del producto." }
       }
     },
     "list": {
@@ -1209,6 +1299,27 @@
       "anonymous": "Cliente anónimo",
       "loadMore": "Cargar más reseñas",
       "loadingMore": "Cargando..."
+    }
+  },
+  "layout": {
+    "userMenu": {
+      "defaultName": "Usuario",
+      "viewProfile": "Ver Perfil",
+      "settings": "Configuración",
+      "loggingOut": "Cerrando sesión...",
+      "logout": "Cerrar Sesión"
+    }
+  },
+  "media": {
+    "barcodeScanner": {
+      "tooltip": "Escanear código de barras"
+    },
+    "uploadZone": {
+      "aria": "Zona de carga de imágenes",
+      "limitReached": "Límite alcanzado",
+      "uploadPrompt": "Arrastrá o tocá para subir",
+      "imagesButton": "Imágenes",
+      "cameraButton": "Cámara"
     }
   }
 }

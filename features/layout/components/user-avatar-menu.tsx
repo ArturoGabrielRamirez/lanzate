@@ -10,6 +10,7 @@
 
 import { LogOut, Settings, User } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 
 import { handleLogoutAction } from '@/features/auth/actions/handle-logout.action';
@@ -33,6 +34,7 @@ import { Link } from '@/i18n/navigation';
 export function UserAvatarMenu({ user }: UserAvatarMenuProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations('layout.userMenu');
 
   const initials = user.name
     ? user.name
@@ -66,7 +68,7 @@ export function UserAvatarMenu({ user }: UserAvatarMenuProps) {
 
       <DropDrawerContent>
         <DropDrawerLabel className="flex flex-col">
-          <span className="font-semibold text-foreground">{user.name || 'Usuario'}</span>
+          <span className="font-semibold text-foreground">{user.name || t('defaultName')}</span>
           <span className="text-xs text-muted-foreground">{user.email}</span>
         </DropDrawerLabel>
 
@@ -76,13 +78,13 @@ export function UserAvatarMenu({ user }: UserAvatarMenuProps) {
           <DropDrawerItem asChild>
             <Link href={AUTH_PROFILE_ROUTE} className="flex items-center gap-2">
               <User className="h-4 w-4" />
-              Ver Perfil
+              {t('viewProfile')}
             </Link>
           </DropDrawerItem>
           <DropDrawerItem asChild>
             <Link href={LAYOUT_SETTINGS_ROUTE} className="flex items-center gap-2">
               <Settings className="h-4 w-4" />
-              Configuración
+              {t('settings')}
             </Link>
           </DropDrawerItem>
         </DropDrawerGroup>
@@ -97,7 +99,7 @@ export function UserAvatarMenu({ user }: UserAvatarMenuProps) {
         >
           <div className="flex items-center gap-2">
             <LogOut className="h-4 w-4" />
-            {isPending ? 'Cerrando sesión...' : 'Cerrar Sesión'}
+            {isPending ? t('loggingOut') : t('logout')}
           </div>
         </DropDrawerItem>
       </DropDrawerContent>

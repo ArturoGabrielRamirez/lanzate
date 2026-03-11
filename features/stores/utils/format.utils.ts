@@ -4,8 +4,6 @@
  * Shared formatting functions for store-related components.
  */
 
-import { STORE_DEFAULT_DESCRIPTION } from '@/features/stores/constants';
-
 /**
  * Format date to localized string (Argentina)
  *
@@ -31,7 +29,7 @@ export function formatDate(date: Date, format: 'short' | 'long' = 'short'): stri
 export function truncateText(
   text: string | null,
   maxLength: number,
-  defaultText: string = STORE_DEFAULT_DESCRIPTION
+  defaultText: string = ''
 ): string {
   if (!text) return defaultText;
   if (text.length <= maxLength) return text;

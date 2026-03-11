@@ -6,6 +6,7 @@ import {
   Settings,
   User,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/features/global/components/button/button";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
@@ -28,6 +29,7 @@ import { useRouter } from "@/i18n/navigation";
 export function ProfileHeaderToolbar() {
   const router = useRouter();
   const isMobile = useIsMobile();
+  const t = useTranslations('profile.toolbar');
 
   const handleGoBack = () => {
     router.back();
@@ -41,8 +43,8 @@ export function ProfileHeaderToolbar() {
           variant="outline"
           size="icon"
           onClick={handleGoBack}
-          aria-label="Volver"
-          tooltip="Volver"
+          aria-label={t('back')}
+          tooltip={t('back')}
         >
           <ArrowLeft className="h-4 w-4" />
         </Button>
@@ -54,7 +56,7 @@ export function ProfileHeaderToolbar() {
           <Button
             variant="outline"
             size="icon"
-            aria-label="Más opciones"
+            aria-label={t('moreOptions')}
             noTooltip
           >
             <MoreHorizontal className="h-4 w-4" />
@@ -66,7 +68,7 @@ export function ProfileHeaderToolbar() {
             <DropDrawerGroup>
               <DropDrawerItem onClick={handleGoBack}>
                 <ArrowLeft className="h-4 w-4 mr-2" />
-                Volver
+                {t('back')}
               </DropDrawerItem>
             </DropDrawerGroup>
           )}
@@ -76,11 +78,11 @@ export function ProfileHeaderToolbar() {
           <DropDrawerGroup>
             <DropDrawerItem disabled>
               <User className="h-4 w-4 mr-2" />
-              Editar perfil
+              {t('editProfile')}
             </DropDrawerItem>
             <DropDrawerItem disabled>
               <Settings className="h-4 w-4 mr-2" />
-              Configuración
+              {t('settings')}
             </DropDrawerItem>
           </DropDrawerGroup>
         </DropDrawerContent>

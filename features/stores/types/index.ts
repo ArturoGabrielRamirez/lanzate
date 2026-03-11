@@ -20,6 +20,7 @@ export type {
   CreateStoreFormProps,
   CreateStoreButtonProps,
   FirstStoreCTAProps,
+  BranchCardRowProps,
 } from '@/features/stores/types/components';
 
 export type {

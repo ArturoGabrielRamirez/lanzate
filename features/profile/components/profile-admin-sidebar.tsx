@@ -23,22 +23,18 @@ import {
   User,
 } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
 import { GooeySidebar } from '@/features/global/components/gooey-sidebar/gooey-sidebar'
 import { Text } from '@/features/global/components/typography/text/text'
 import { PROFILE_LEADING_SLASH_REGEX } from '@/features/profile/constants'
-
-interface NavBtn {
-  icon: React.ReactNode
-  label: string
-  href: string
-  active?: boolean
-}
+import type { NavBtn } from '@/features/profile/types'
 
 export function ProfileAdminSidebar() {
   const pathname = usePathname()
   const router = useRouter()
+  const t = useTranslations('profile.sidebar')
 
   const profileBase = pathname.split('/profile')[0] + '/profile'
   const dashboardHref = pathname.split('/profile')[0] + '/dashboard'
@@ -50,33 +46,33 @@ export function ProfileAdminSidebar() {
       case '':
         return [
           { icon: <ArrowLeft className="size-4.5" />, label: 'Dashboard', href: dashboardHref },
-          { icon: <User className="size-4.5" />, label: 'Mi perfil', href: profileBase, active: true },
-          { icon: <CreditCard className="size-4.5" />, label: 'Facturación', href: `${profileBase}/billing` },
-          { icon: <Shield className="size-4.5" />, label: 'Seguridad', href: profileBase },
-          { icon: <Bell className="size-4.5" />, label: 'Notificaciones', href: profileBase },
+          { icon: <User className="size-4.5" />, label: t('myProfile'), href: profileBase, active: true },
+          { icon: <CreditCard className="size-4.5" />, label: t('billing'), href: `${profileBase}/billing` },
+          { icon: <Shield className="size-4.5" />, label: t('security'), href: profileBase },
+          { icon: <Bell className="size-4.5" />, label: t('notifications'), href: profileBase },
         ]
       case 'billing':
         return [
-          { icon: <ArrowLeft className="size-4.5" />, label: 'Volver', href: profileBase },
-          { icon: <CreditCard className="size-4.5" />, label: 'Historial de pagos', href: `${profileBase}/billing`, active: true },
-          { icon: <Package className="size-4.5" />, label: 'Mi plan', href: `${profileBase}/billing` },
+          { icon: <ArrowLeft className="size-4.5" />, label: t('back'), href: profileBase },
+          { icon: <CreditCard className="size-4.5" />, label: t('paymentHistory'), href: `${profileBase}/billing`, active: true },
+          { icon: <Package className="size-4.5" />, label: t('myPlan'), href: `${profileBase}/billing` },
         ]
       case 'security':
         return [
-          { icon: <ArrowLeft className="size-4.5" />, label: 'Volver', href: profileBase },
-          { icon: <KeyRound className="size-4.5" />, label: 'Contraseña', href: `${profileBase}/security`, active: true },
+          { icon: <ArrowLeft className="size-4.5" />, label: t('back'), href: profileBase },
+          { icon: <KeyRound className="size-4.5" />, label: t('password'), href: `${profileBase}/security`, active: true },
           { icon: <Smartphone className="size-4.5" />, label: '2FA', href: `${profileBase}/security` },
-          { icon: <Activity className="size-4.5" />, label: 'Sesiones', href: `${profileBase}/security` },
+          { icon: <Activity className="size-4.5" />, label: t('sessions'), href: `${profileBase}/security` },
         ]
       case 'notifications':
         return [
-          { icon: <ArrowLeft className="size-4.5" />, label: 'Volver', href: profileBase },
-          { icon: <Bell className="size-4.5" />, label: 'General', href: `${profileBase}/notifications`, active: true },
+          { icon: <ArrowLeft className="size-4.5" />, label: t('back'), href: profileBase },
+          { icon: <Bell className="size-4.5" />, label: t('general'), href: `${profileBase}/notifications`, active: true },
           { icon: <Mail className="size-4.5" />, label: 'Email', href: `${profileBase}/notifications` },
         ]
       default:
         return [
-          { icon: <ArrowLeft className="size-4.5" />, label: 'Volver', href: profileBase },
+          { icon: <ArrowLeft className="size-4.5" />, label: t('back'), href: profileBase },
         ]
     }
   }
@@ -101,10 +97,10 @@ export function ProfileAdminSidebar() {
   const preferencesContent = (
     <div className="grid grid-cols-4 gap-2 p-3">
       {[
-        { icon: <Palette className="size-4.5" />, label: 'Apariencia' },
-        { icon: <Globe className="size-4.5" />, label: 'Idioma' },
-        { icon: <Clock className="size-4.5" />, label: 'Zona horaria' },
-        { icon: <LayoutDashboard className="size-4.5" />, label: 'Tema' },
+        { icon: <Palette className="size-4.5" />, label: t('appearance') },
+        { icon: <Globe className="size-4.5" />, label: t('language') },
+        { icon: <Clock className="size-4.5" />, label: t('timezone') },
+        { icon: <LayoutDashboard className="size-4.5" />, label: t('theme') },
       ].map((btn, i) => (
         <Button key={i} variant="outline" className="aspect-square w-full flex-col gap-1 p-1 h-auto" tooltip={btn.label}>
           {btn.icon}
@@ -118,7 +114,7 @@ export function ProfileAdminSidebar() {
     <div className="grid grid-cols-4 gap-2 p-3">
       {[
         { icon: <BookOpen className="size-4.5" />, label: 'Docs' },
-        { icon: <MessageCircle className="size-4.5" />, label: 'Soporte' },
+        { icon: <MessageCircle className="size-4.5" />, label: t('support') },
         { icon: <Star className="size-4.5" />, label: 'Feedback' },
       ].map((btn, i) => (
         <Button key={i} variant="outline" className="aspect-square w-full flex-col gap-1 p-1 h-auto" tooltip={btn.label}>
