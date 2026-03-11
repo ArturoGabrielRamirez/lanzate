@@ -44,7 +44,7 @@ export default async function StoreSubdomainLayout({
           {subdomain && <StoreHeaderBar subdomain={subdomain} />}
         </Suspense>
       </StoreHeaderWrapper>
-      <Container innerClassName="min-h-0 flex-1 gap-4 py-6 grid grid-cols-1 lg:grid-cols-[1fr_4fr]">
+      <Container as="section" innerClassName="min-h-0 flex-1 gap-4 py-2 lg:py-6 grid grid-cols-1 lg:grid-cols-[1fr_4fr]">
         <StoreAdminSidebar subdomain={subdomain} storeId={storeId} />
         <div className="min-w-0 flex-1">
           <StorePageHeader subdomain={subdomain} />
