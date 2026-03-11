@@ -5,15 +5,17 @@
  * Settings can be customized per-store; falls back to store data.
  */
 
+import { getTranslations } from 'next-intl/server';
 
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
 import type { HeroSectionProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
 
-export function HeroSection({ store, settings }: HeroSectionProps) {
-    const title = settings.title ?? `Bienvenido a ${store.name}`;
+export async function HeroSection({ store, settings }: HeroSectionProps) {
+    const t = await getTranslations('storefront.hero');
+    const title = settings.title ?? t('defaultTitle', { name: store.name });
     const subtitle = settings.subtitle ?? store.description;
-    const ctaLabel = settings.ctaLabel ?? 'Ver todos los productos';
+    const ctaLabel = settings.ctaLabel ?? t('ctaLabel');
 
     return (
         <section

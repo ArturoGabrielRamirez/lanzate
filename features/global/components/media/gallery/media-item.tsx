@@ -11,6 +11,7 @@ import {
   ChevronDown,
   Check,
 } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
 import type { MediaItemProps } from '@/features/global/types/media.types'
@@ -42,6 +43,7 @@ export function MediaItem({
   disabled,
   uploadProgress,
 }: MediaItemExtendedProps) {
+  const t = useTranslations('media.gallery')
   const isUploading = item.status === 'uploading'
 
   return (
@@ -125,7 +127,7 @@ export function MediaItem({
                     e.stopPropagation()
                     onRemove()
                   }}
-                  aria-label="Eliminar imagen"
+                  aria-label={t('removeImage')}
                 >
                   <X className="w-3.5 h-3.5" />
                 </Button>
@@ -140,7 +142,7 @@ export function MediaItem({
                     e.stopPropagation()
                     onEdit()
                   }}
-                  aria-label="Editar imagen"
+                  aria-label={t('editImage')}
                 >
                   <Pencil className="w-3.5 h-3.5" />
                 </Button>

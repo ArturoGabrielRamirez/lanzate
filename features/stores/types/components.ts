@@ -137,3 +137,16 @@ export interface BranchFiltersProps {
 export interface BranchCardRowProps {
     branch: Branch;
 }
+
+export interface BottomNavStoreLabels {
+    back: string;
+    general: string;
+    products: string;
+    orders: string;
+    operations: string;
+    createProduct: string;
+    categories: string;
+    branches: string;
+    employees: string;
+    suppliers: string;
+}

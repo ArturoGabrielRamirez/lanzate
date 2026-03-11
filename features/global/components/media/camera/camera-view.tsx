@@ -2,6 +2,7 @@
 
 import { Camera, RotateCcw, Check, AlertCircle } from 'lucide-react'
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 import { useEffect } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
@@ -15,6 +16,7 @@ import type { CameraViewProps } from '@/features/global/types/media.types'
  * Mount this inside any container (CameraDialog, a fullscreen view, etc.).
  */
 export function CameraView({ onCapture, onClose, maxWidth: _maxWidth, maxHeight: _maxHeight, quality = 0.85 }: CameraViewProps) {
+  const t = useTranslations('media.cameraView')
   const camera = useCameraCapture((file) => {
     onCapture(file)
     onClose()
@@ -30,19 +32,19 @@ export function CameraView({ onCapture, onClose, maxWidth: _maxWidth, maxHeight:
   return (
     <div className="flex flex-col gap-4">
       {/* Stream / preview area */}
-      <div className="relative bg-black rounded-lg overflow-hidden aspect-video flex items-center justify-center min-h-[240px]">
+      <div className="relative bg-black rounded-lg overflow-hidden aspect-video flex items-center justify-center min-h-60">
         {camera.error ? (
           <div className="flex flex-col items-center gap-3 text-white p-8 text-center">
             <AlertCircle className="w-12 h-12 text-destructive" />
             <p className="text-sm text-muted-foreground">{camera.error}</p>
             <Button variant="secondary" size="sm" onClick={camera.startCamera}>
-              Reintentar
+              {t('retry')}
             </Button>
           </div>
         ) : camera.capturedImageUrl ? (
           <Image
             src={camera.capturedImageUrl}
-            alt="Foto capturada"
+            alt={t('capturedAlt')}
             fill
             className="object-contain"
           />
@@ -57,7 +59,7 @@ export function CameraView({ onCapture, onClose, maxWidth: _maxWidth, maxHeight:
             {!camera.isStreaming && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white">
                 <Camera className="w-12 h-12 animate-pulse" />
-                <p className="text-sm">Iniciando cámara...</p>
+                <p className="text-sm">{t('starting')}</p>
               </div>
             )}
           </>
@@ -72,7 +74,7 @@ export function CameraView({ onCapture, onClose, maxWidth: _maxWidth, maxHeight:
             onClick={camera.switchCamera}
           >
             <RotateCcw className="w-4 h-4" />
-            <span className="sr-only">Cambiar cámara</span>
+            <span className="sr-only">{t('switchCamera')}</span>
           </Button>
         )}
       </div>
@@ -86,17 +88,17 @@ export function CameraView({ onCapture, onClose, maxWidth: _maxWidth, maxHeight:
           <>
             <Button variant="outline" onClick={camera.retakePhoto}>
               <RotateCcw className="w-4 h-4 mr-2" />
-              Retomar
+              {t('retake')}
             </Button>
             <Button onClick={() => camera.confirmPhoto(quality)}>
               <Check className="w-4 h-4 mr-2" />
-              Usar foto
+              {t('usePhoto')}
             </Button>
           </>
         ) : (
           <>
             <Button variant="outline" onClick={onClose}>
-              Cancelar
+              {t('cancel')}
             </Button>
             <Button
               size="lg"
@@ -104,16 +106,14 @@ export function CameraView({ onCapture, onClose, maxWidth: _maxWidth, maxHeight:
               onClick={camera.capturePhoto}
             >
               <Camera className="w-5 h-5 mr-2" />
-              Tomar foto
+              {t('takePhoto')}
             </Button>
           </>
         )}
       </div>
 
       <p className="text-center text-xs text-muted-foreground">
-        {camera.capturedImageUrl
-          ? 'Revisá la foto y confirmá si te gusta'
-          : 'Posicioná el objeto y presioná para tomar la foto'}
+        {camera.capturedImageUrl ? t('reviewHint') : t('captureHint')}
       </p>
     </div>
   )

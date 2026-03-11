@@ -34,7 +34,7 @@ export async function FeaturedProductsSection({
     });
 
     const products = productsResult.payload?.data ?? [];
-    const heading = title ?? (products.length > 0 ? 'Productos destacados' : 'Últimos productos');
+    const heading = title ?? (products.length > 0 ? t('headingFeatured') : t('headingLatest'));
 
     return (
         <section className="container mx-auto px-4 py-12">
@@ -72,7 +72,7 @@ export async function FeaturedProductsSection({
                         className="text-sm font-medium underline underline-offset-4"
                         style={{ color: 'var(--sf-primary)' }}
                     >
-                        Ver catálogo completo →
+                        {t('viewAll')}
                     </Link>
                 </div>
             )}

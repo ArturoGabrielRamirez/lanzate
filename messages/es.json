@@ -708,6 +708,22 @@
     },
     "comingSoon": {
       "default": "Próximamente"
+    },
+    "bottomNav": {
+      "back": "Atrás",
+      "general": "General",
+      "products": "Productos",
+      "orders": "Órdenes",
+      "operations": "Operaciones",
+      "createProduct": "Crear producto",
+      "categories": "Categorías",
+      "branches": "Sucursales",
+      "employees": "Empleados",
+      "suppliers": "Proveedores"
+    },
+    "newStoreCard": {
+      "title": "Nueva tienda",
+      "subtitle": "¡Crea tu tienda en segundos!"
     }
   },
   "billing": {
@@ -865,7 +881,26 @@
       "rights": ". Todos los derechos reservados."
     },
     "featuredProducts": {
-      "comingSoon": "Próximamente habrá productos disponibles."
+      "comingSoon": "Próximamente habrá productos disponibles.",
+      "headingFeatured": "Productos destacados",
+      "headingLatest": "Últimos productos",
+      "viewAll": "Ver catálogo completo →"
+    },
+    "hero": {
+      "defaultTitle": "Bienvenido a {name}",
+      "ctaLabel": "Ver todos los productos"
+    },
+    "productList": {
+      "searchPlaceholder": "Buscar productos...",
+      "searchLabel": "Buscar productos",
+      "clear": "Limpiar",
+      "clearFilters": "Limpiar filtros",
+      "resultCount": "{count, plural, one {# producto} other {# productos}}",
+      "noResults": "No se encontraron productos con los filtros seleccionados.",
+      "previous": "Anterior",
+      "pagination": "Página {page} de {totalPages}",
+      "next": "Siguiente",
+      "sortBy": "Ordenar por"
     }
   },
   "products": {
@@ -1342,6 +1377,18 @@
       "anonymous": "Cliente anónimo",
       "loadMore": "Cargar más reseñas",
       "loadingMore": "Cargando..."
+    },
+    "sortOptions": {
+      "newestLabel": "Más recientes",
+      "newestDesc": "Productos agregados recientemente primero",
+      "priceAscLabel": "Menor precio",
+      "priceAscDesc": "Productos con el precio más bajo primero",
+      "priceDescLabel": "Mayor precio",
+      "priceDescDesc": "Productos con el precio más alto primero",
+      "nameAscLabel": "Nombre A-Z",
+      "nameAscDesc": "Productos ordenados alfabéticamente",
+      "nameDescLabel": "Nombre Z-A",
+      "nameDescDesc": "Productos ordenados alfabéticamente en reversa"
     }
   },
   "layout": {
@@ -1384,6 +1431,48 @@
       "uploadPrompt": "Arrastrá o tocá para subir",
       "imagesButton": "Imágenes",
       "cameraButton": "Cámara"
+    },
+    "cameraView": {
+      "retry": "Reintentar",
+      "capturedAlt": "Foto capturada",
+      "starting": "Iniciando cámara...",
+      "switchCamera": "Cambiar cámara",
+      "retake": "Retomar",
+      "usePhoto": "Usar foto",
+      "cancel": "Cancelar",
+      "takePhoto": "Tomar foto",
+      "reviewHint": "Revisá la foto y confirmá si te gusta",
+      "captureHint": "Posicioná el objeto y presioná para tomar la foto"
+    },
+    "cropView": {
+      "cancel": "Cancelar",
+      "processing": "Procesando...",
+      "cropAndUse": "Recortar y Usar"
+    },
+    "backgroundRemover": {
+      "cancel": "Cancelar",
+      "removeBackground": "Quitar fondo con IA",
+      "processing": "Procesando con IA...",
+      "progress": "Progreso",
+      "firstTimeHint": "La primera vez puede demorar mientras se carga el modelo de IA",
+      "tabCompare": "Comparar",
+      "tabEdit": "Editar detalles",
+      "labelOriginal": "Original",
+      "labelNoBg": "Sin fondo",
+      "opacity": "Opacidad",
+      "exporting": "Exportando...",
+      "useImage": "Usar imagen"
+    },
+    "imageEditor": {
+      "titleEdit": "Editar imagen",
+      "titleCrop": "Recortar imagen",
+      "titleBgRemoval": "Quitar fondo",
+      "tabCrop": "Recortar",
+      "tabBgRemoval": "Quitar fondo"
+    },
+    "gallery": {
+      "removeImage": "Eliminar imagen",
+      "editImage": "Editar imagen"
     }
   }
 }

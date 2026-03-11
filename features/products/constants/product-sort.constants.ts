@@ -29,3 +29,14 @@ export const PRODUCT_SORT_OPTIONS = [
     description: 'Productos ordenados alfabéticamente en reversa',
   },
 ] as const;
+
+/** Returns sort options with translated labels. Call from a client component. */
+export function getProductSortOptions(t: (key: string) => string) {
+  return [
+    { value: 'createdAt-desc', label: t('newestLabel'), description: t('newestDesc') },
+    { value: 'price-asc', label: t('priceAscLabel'), description: t('priceAscDesc') },
+    { value: 'price-desc', label: t('priceDescLabel'), description: t('priceDescDesc') },
+    { value: 'name-asc', label: t('nameAscLabel'), description: t('nameAscDesc') },
+    { value: 'name-desc', label: t('nameDescLabel'), description: t('nameDescDesc') },
+  ]
+}

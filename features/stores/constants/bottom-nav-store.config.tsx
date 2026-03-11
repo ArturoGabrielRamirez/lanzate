@@ -17,10 +17,14 @@ import type { BottomNavConfig } from "@/features/global/types/bottom-nav.types";
 import { CreateProductForm } from "@/features/products/components/create-form/create-product-form";
 import { cn } from "@/features/shadcn/utils/cn";
 import { BOTTOM_NAV_PANEL_SHARED_HOVER } from "@/features/stores/constants/bottom-nav-store.constants";
-import type { ProductsActionsPanelProps } from "@/features/stores/types";
+import type { BottomNavStoreLabels, ProductsActionsPanelProps } from "@/features/stores/types";
 import { Link } from "@/i18n/navigation";
 
-function ProductsActionsPanel({ storeBase, storeId }: ProductsActionsPanelProps) {
+interface ProductsActionsPanelInternalProps extends ProductsActionsPanelProps {
+  labels: Pick<BottomNavStoreLabels, 'createProduct' | 'categories'>;
+}
+
+function ProductsActionsPanel({ storeBase, storeId, labels }: ProductsActionsPanelInternalProps) {
   const { setActivePanel } = useBottomNav();
 
   return (
@@ -38,7 +42,7 @@ function ProductsActionsPanel({ storeBase, storeId }: ProductsActionsPanelProps)
                 size={18}
                 className="text-muted-foreground group-hover:text-foreground transition-all duration-75"
               />
-              <span>Crear producto</span>
+              <span>{labels.createProduct}</span>
             </button>
           }
         />
@@ -49,13 +53,18 @@ function ProductsActionsPanel({ storeBase, storeId }: ProductsActionsPanelProps)
           size={18}
           className="text-muted-foreground group-hover:text-foreground transition-all duration-75"
         />
-        <span>Categorías</span>
+        <span>{labels.categories}</span>
       </Link>
     </div>
   );
 }
 
-function OperationsActionsPanel({ storeBase }: { storeBase: string }) {
+interface OperationsActionsPanelInternalProps {
+  storeBase: string;
+  labels: Pick<BottomNavStoreLabels, 'branches' | 'employees' | 'suppliers'>;
+}
+
+function OperationsActionsPanel({ storeBase, labels }: OperationsActionsPanelInternalProps) {
   return (
     <div className="space-y-0.5 min-w-55 p-1.5 py-0.5">
       <Link href={`${storeBase}/operations/branches`} className={cn(BOTTOM_NAV_PANEL_SHARED_HOVER)}>
@@ -64,7 +73,7 @@ function OperationsActionsPanel({ storeBase }: { storeBase: string }) {
           size={18}
           className="text-muted-foreground group-hover:text-foreground transition-all duration-75"
         />
-        <span>Sucursales</span>
+        <span>{labels.branches}</span>
       </Link>
       <Link href={`${storeBase}/operations/employees`} className={cn(BOTTOM_NAV_PANEL_SHARED_HOVER)}>
         <HugeiconsIcon
@@ -72,7 +81,7 @@ function OperationsActionsPanel({ storeBase }: { storeBase: string }) {
           size={18}
           className="text-muted-foreground group-hover:text-foreground transition-all duration-75"
         />
-        <span>Empleados</span>
+        <span>{labels.employees}</span>
       </Link>
       <Link href={`${storeBase}/operations/suppliers`} className={cn(BOTTOM_NAV_PANEL_SHARED_HOVER)}>
         <HugeiconsIcon
@@ -80,7 +89,7 @@ function OperationsActionsPanel({ storeBase }: { storeBase: string }) {
           size={18}
           className="text-muted-foreground group-hover:text-foreground transition-all duration-75"
         />
-        <span>Proveedores</span>
+        <span>{labels.suppliers}</span>
       </Link>
     </div>
   );
@@ -89,31 +98,38 @@ function OperationsActionsPanel({ storeBase }: { storeBase: string }) {
 interface BuildStoreNavConfigOptions {
   storeId?: string;
   goBack?: () => void;
+  labels: BottomNavStoreLabels;
 }
 
 export function buildStoreNavConfig(
   storeBase: string,
   segment: string,
-  options: BuildStoreNavConfigOptions = {}
+  options: BuildStoreNavConfigOptions
 ): BottomNavConfig {
-  const { storeId, goBack } = options;
+  const { storeId, goBack, labels } = options;
 
   const productsItem =
     segment === "products"
       ? {
           id: "store-products",
           icon: Package01Icon,
-          label: "Productos",
+          label: labels.products,
           active: true,
           panel: {
             key: "products-actions",
-            content: <ProductsActionsPanel storeBase={storeBase} storeId={storeId} />,
+            content: (
+              <ProductsActionsPanel
+                storeBase={storeBase}
+                storeId={storeId}
+                labels={labels}
+              />
+            ),
           },
         }
       : {
           id: "store-products",
           icon: Package01Icon,
-          label: "Productos",
+          label: labels.products,
           href: `${storeBase}/products`,
           active: false,
         };
@@ -123,17 +139,17 @@ export function buildStoreNavConfig(
       ? {
           id: "store-operations",
           icon: GearsIcon,
-          label: "Operaciones",
+          label: labels.operations,
           active: true,
           panel: {
             key: "operations-actions",
-            content: <OperationsActionsPanel storeBase={storeBase} />,
+            content: <OperationsActionsPanel storeBase={storeBase} labels={labels} />,
           },
         }
       : {
           id: "store-operations",
           icon: GearsIcon,
-          label: "Operaciones",
+          label: labels.operations,
           href: `${storeBase}/operations`,
           active: false,
         };
@@ -145,7 +161,7 @@ export function buildStoreNavConfig(
             {
               id: "store-back",
               icon: ArrowLeft01Icon,
-              label: "Atrás",
+              label: labels.back,
               onClick: goBack,
             },
           ]
@@ -153,7 +169,7 @@ export function buildStoreNavConfig(
       {
         id: "store-overview",
         icon: Home01Icon,
-        label: "General",
+        label: labels.general,
         href: storeBase,
         active: segment === "",
       },
@@ -161,7 +177,7 @@ export function buildStoreNavConfig(
       {
         id: "store-orders",
         icon: ShoppingCart01Icon,
-        label: "Órdenes",
+        label: labels.orders,
         href: `${storeBase}/orders`,
         active: segment === "orders",
       },

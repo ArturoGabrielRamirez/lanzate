@@ -14,6 +14,7 @@
 
 import { motion } from 'framer-motion';
 import { Store } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import {
@@ -33,6 +34,7 @@ export function NewStoreCard({
   index = 0,
   animationDelay = DEFAULT_ANIMATION_DELAY,
 }: NewStoreCardProps) {
+  const t = useTranslations('store.newStoreCard')
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
@@ -45,8 +47,8 @@ export function NewStoreCard({
             <Store />
           </Avatar>
           <div>
-            <Title size="sm" className="text-center hidden md:block">Nueva tienda</Title>
-            <Text size="xs" className="text-center">Crea tu tienda en segundos!</Text>
+            <Title size="sm" className="text-center hidden md:block">{t('title')}</Title>
+            <Text size="xs" className="text-center">{t('subtitle')}</Text>
           </div>
           <CreateStoreButtonGate
             currentStoreCount={currentStoreCount}

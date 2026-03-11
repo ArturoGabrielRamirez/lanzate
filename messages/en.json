@@ -708,6 +708,22 @@
     },
     "comingSoon": {
       "default": "Coming soon"
+    },
+    "bottomNav": {
+      "back": "Back",
+      "general": "General",
+      "products": "Products",
+      "orders": "Orders",
+      "operations": "Operations",
+      "createProduct": "Create product",
+      "categories": "Categories",
+      "branches": "Branches",
+      "employees": "Employees",
+      "suppliers": "Suppliers"
+    },
+    "newStoreCard": {
+      "title": "New store",
+      "subtitle": "Create your store in seconds!"
     }
   },
   "billing": {
@@ -865,7 +881,26 @@
       "rights": ". All rights reserved."
     },
     "featuredProducts": {
-      "comingSoon": "Products coming soon."
+      "comingSoon": "Products coming soon.",
+      "headingFeatured": "Featured products",
+      "headingLatest": "Latest products",
+      "viewAll": "View full catalog →"
+    },
+    "hero": {
+      "defaultTitle": "Welcome to {name}",
+      "ctaLabel": "View all products"
+    },
+    "productList": {
+      "searchPlaceholder": "Search products...",
+      "searchLabel": "Search products",
+      "clear": "Clear",
+      "clearFilters": "Clear filters",
+      "resultCount": "{count, plural, one {# product} other {# products}}",
+      "noResults": "No products found with the selected filters.",
+      "previous": "Previous",
+      "pagination": "Page {page} of {totalPages}",
+      "next": "Next",
+      "sortBy": "Sort by"
     }
   },
   "products": {
@@ -1342,6 +1377,18 @@
       "anonymous": "Anonymous customer",
       "loadMore": "Load more reviews",
       "loadingMore": "Loading..."
+    },
+    "sortOptions": {
+      "newestLabel": "Newest",
+      "newestDesc": "Recently added products first",
+      "priceAscLabel": "Lowest price",
+      "priceAscDesc": "Products with lowest price first",
+      "priceDescLabel": "Highest price",
+      "priceDescDesc": "Products with highest price first",
+      "nameAscLabel": "Name A-Z",
+      "nameAscDesc": "Products sorted alphabetically",
+      "nameDescLabel": "Name Z-A",
+      "nameDescDesc": "Products sorted alphabetically in reverse"
     }
   },
   "layout": {
@@ -1384,6 +1431,48 @@
       "uploadPrompt": "Drag or tap to upload",
       "imagesButton": "Images",
       "cameraButton": "Camera"
+    },
+    "cameraView": {
+      "retry": "Retry",
+      "capturedAlt": "Captured photo",
+      "starting": "Starting camera...",
+      "switchCamera": "Switch camera",
+      "retake": "Retake",
+      "usePhoto": "Use photo",
+      "cancel": "Cancel",
+      "takePhoto": "Take photo",
+      "reviewHint": "Check the photo and confirm if you like it",
+      "captureHint": "Position the object and press to take the photo"
+    },
+    "cropView": {
+      "cancel": "Cancel",
+      "processing": "Processing...",
+      "cropAndUse": "Crop & Use"
+    },
+    "backgroundRemover": {
+      "cancel": "Cancel",
+      "removeBackground": "Remove background with AI",
+      "processing": "Processing with AI...",
+      "progress": "Progress",
+      "firstTimeHint": "First time may take longer while the AI model loads",
+      "tabCompare": "Compare",
+      "tabEdit": "Edit details",
+      "labelOriginal": "Original",
+      "labelNoBg": "No background",
+      "opacity": "Opacity",
+      "exporting": "Exporting...",
+      "useImage": "Use image"
+    },
+    "imageEditor": {
+      "titleEdit": "Edit image",
+      "titleCrop": "Crop image",
+      "titleBgRemoval": "Remove background",
+      "tabCrop": "Crop",
+      "tabBgRemoval": "Remove background"
+    },
+    "gallery": {
+      "removeImage": "Remove image",
+      "editImage": "Edit image"
     }
   }
 }

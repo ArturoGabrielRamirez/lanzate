@@ -1,6 +1,7 @@
 'use client'
 
 import { Check, X, Loader2, ZoomIn, ZoomOut, Minimize2, Maximize2, Lock, Unlock } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useState, useRef, useCallback, useEffect } from 'react'
 import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
@@ -39,6 +40,7 @@ export function CropView({
   onComplete,
   onCancel,
 }: CropViewProps) {
+  const t = useTranslations('media.cropView')
   const [crop, setCrop] = useState<Crop>()
   const [completedCrop, setCompletedCrop] = useState<PixelCrop>()
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
@@ -303,18 +305,18 @@ export function CropView({
       <div className="flex items-center justify-end gap-2 pt-2 border-t">
         <Button variant="outline" onClick={onCancel} disabled={isProcessing}>
           <X className="w-4 h-4 mr-1" />
-          Cancelar
+          {t('cancel')}
         </Button>
         <Button onClick={cropImage} disabled={isProcessing || !completedCrop}>
           {isProcessing ? (
             <>
               <Loader2 className="w-4 h-4 mr-1 animate-spin" />
-              Procesando...
+              {t('processing')}
             </>
           ) : (
             <>
               <Check className="w-4 h-4 mr-1" />
-              Recortar y Usar
+              {t('cropAndUse')}
             </>
           )}
         </Button>

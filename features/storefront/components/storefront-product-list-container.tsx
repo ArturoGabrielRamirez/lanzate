@@ -15,11 +15,13 @@
  */
 
 import { Search, ChevronDown, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { useTransition } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
-import { PRODUCT_DEFAULT_SORT, PRODUCT_SORT_OPTIONS } from '@/features/products/constants';
+import { PRODUCT_DEFAULT_SORT } from '@/features/products/constants';
+import { getProductSortOptions } from '@/features/products/constants/product-sort.constants';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -46,10 +48,9 @@ export function StorefrontProductListContainer({
     totalPages,
     totalCount,
     storeSubdomain,
-    /* initialSearch = '',
-    initialSort = 'createdAt-desc',
-    initialPage = 1, */
 }: StorefrontProductListContainerProps) {
+    const t = useTranslations('storefront.productList')
+    const tSort = useTranslations('products.sortOptions')
     const [isPending, startTransition] = useTransition();
 
     const [{ search, sort, page }, setQuery] = useQueryStates(listParsers, {
@@ -57,8 +58,9 @@ export function StorefrontProductListContainer({
         startTransition,
     });
 
+    const sortOptions = getProductSortOptions(tSort)
     const currentSortLabel =
-        PRODUCT_SORT_OPTIONS.find((o) => o.value === sort)?.label ?? 'Ordenar por';
+        sortOptions.find((o) => o.value === sort)?.label ?? t('sortBy');
 
     const hasActiveFilters = search !== '' || sort !== PRODUCT_DEFAULT_SORT;
 
@@ -87,7 +89,7 @@ export function StorefrontProductListContainer({
                     <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
                     <Input
                         type="search"
-                        placeholder="Buscar productos..."
+                        placeholder={t('searchPlaceholder')}
                         defaultValue={search}
                         onChange={(e) => {
                             const val = e.target.value;
@@ -96,7 +98,7 @@ export function StorefrontProductListContainer({
                             (window as typeof window & { _sfSearchTimeout?: ReturnType<typeof setTimeout> })._sfSearchTimeout = setTimeout(() => handleSearchChange(val), STOREFRONT_SEARCH_DEBOUNCE_MS);
                         }}
                         className="pl-10"
-                        aria-label="Buscar productos"
+                        aria-label={t('searchLabel')}
                     />
                 </div>
 
@@ -110,7 +112,7 @@ export function StorefrontProductListContainer({
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-48">
-                            {PRODUCT_SORT_OPTIONS.map((option) => (
+                            {sortOptions.map((option) => (
                                 <DropdownMenuItem
                                     key={option.value}
                                     onClick={() => handleSortChange(option.value)}
@@ -128,17 +130,17 @@ export function StorefrontProductListContainer({
                             variant="ghost"
                             size="sm"
                             onClick={handleClearFilters}
-                            aria-label="Limpiar filtros"
+                            aria-label={t('clearFilters')}
                         >
                             <X className="h-4 w-4" />
-                            <span className="ml-1 text-xs">Limpiar</span>
+                            <span className="ml-1 text-xs">{t('clear')}</span>
                         </Button>
                     )}
                 </div>
 
                 {/* Result count */}
                 <p className="text-sm text-muted-foreground sm:ml-auto">
-                    {totalCount} {totalCount === 1 ? 'producto' : 'productos'}
+                    {t('resultCount', { count: totalCount })}
                 </p>
             </div>
 
@@ -146,7 +148,7 @@ export function StorefrontProductListContainer({
             <StorefrontProductGrid
                 products={initialProducts}
                 storeSubdomain={storeSubdomain}
-                emptyMessage="No se encontraron productos con los filtros seleccionados."
+                emptyMessage={t('noResults')}
             />
 
             {/* ── Pagination ── */}
@@ -158,11 +160,11 @@ export function StorefrontProductListContainer({
                         disabled={page <= 1}
                         onClick={() => handlePageChange(page - 1)}
                     >
-                        Anterior
+                        {t('previous')}
                     </Button>
 
                     <span className="text-sm text-muted-foreground">
-                        Página {page} de {totalPages}
+                        {t('pagination', { page, totalPages })}
                     </span>
 
                     <Button
@@ -171,7 +173,7 @@ export function StorefrontProductListContainer({
                         disabled={page >= totalPages}
                         onClick={() => handlePageChange(page + 1)}
                     >
-                        Siguiente
+                        {t('next')}
                     </Button>
                 </div>
             )}

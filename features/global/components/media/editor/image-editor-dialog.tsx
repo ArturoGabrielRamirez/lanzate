@@ -1,6 +1,7 @@
 'use client'
 
 import { Crop } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useState, useCallback } from 'react'
 
 import {
@@ -53,6 +54,7 @@ export function ImageEditorDialog({
   enableCrop = true,
   enableBackgroundRemoval = false,
 }: ImageEditorDialogProps) {
+  const t = useTranslations('media.imageEditor')
   const showBothTabs = enableCrop && enableBackgroundRemoval
 
   const [activeTab, setActiveTab] = useState<'crop' | 'bg-removal'>('crop')
@@ -100,10 +102,10 @@ export function ImageEditorDialog({
   const fileForCrop = imageFile
 
   const title = showBothTabs
-    ? 'Editar imagen'
+    ? t('titleEdit')
     : enableCrop
-      ? 'Recortar imagen'
-      : 'Quitar fondo'
+      ? t('titleCrop')
+      : t('titleBgRemoval')
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange} responsive="drawer-mobile">
@@ -124,9 +126,9 @@ export function ImageEditorDialog({
                   onValueChange={(v) => setActiveTab(v as 'crop' | 'bg-removal')}
                 >
                   <TabsList className="grid w-full grid-cols-2 mb-4">
-                    <TabsTrigger value="crop">Recortar</TabsTrigger>
+                    <TabsTrigger value="crop">{t('tabCrop')}</TabsTrigger>
                     <TabsTrigger value="bg-removal" disabled={!enableBackgroundRemoval}>
-                      Quitar fondo
+                      {t('tabBgRemoval')}
                     </TabsTrigger>
                   </TabsList>
 
