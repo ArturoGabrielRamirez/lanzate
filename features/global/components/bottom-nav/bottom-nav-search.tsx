@@ -3,6 +3,7 @@
 import { Search01Icon, MultiplicationSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion } from "motion/react";
+import { useTranslations } from "next-intl";
 import { useRef } from "react";
 
 import { BOTTOM_NAV_SPRING } from "@/features/global/constants/bottom-nav.constants";
@@ -13,6 +14,7 @@ export function BottomNavSearch({
   onExpand,
   onCollapse,
 }: BottomNavSearchProps) {
+  const t = useTranslations('layout.bottomNavSearch')
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleExpand = () => {
@@ -49,7 +51,7 @@ export function BottomNavSearch({
         <input
           ref={inputRef}
           type="text"
-          placeholder="Buscar..."
+          placeholder={t('placeholder')}
           className="border-0 outline-none bg-transparent text-sm focus-visible:ring-0 focus-visible:ring-offset-0 w-40 text-foreground placeholder:text-muted-foreground"
           onClick={(e) => e.stopPropagation()}
         />

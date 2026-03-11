@@ -724,6 +724,48 @@
     "newStoreCard": {
       "title": "Nueva tienda",
       "subtitle": "¡Crea tu tienda en segundos!"
+    },
+    "storeTabs": {
+      "products": "Productos",
+      "publications": "Publicaciones",
+      "reviews": "Reseñas",
+      "comingSoonPublications": "Próximamente: publicaciones de la tienda",
+      "communityReviews": "Reseñas de la comunidad",
+      "noReviews": "Aún no hay reseñas para esta tienda"
+    },
+    "branchFilters": {
+      "searchLabel": "Buscar sucursales",
+      "searchPlaceholder": "Buscar sucursales...",
+      "clearSearch": "Limpiar búsqueda",
+      "openFilters": "Abrir filtros",
+      "filter": "Filtrar",
+      "filtersTitle": "Filtros",
+      "closeFilters": "Cerrar filtros",
+      "activeFilterCount": "{count, plural, one {# filtro activo} other {# filtros activos}}",
+      "noFilters": "Sin filtros aplicados",
+      "sortSection": "Orden",
+      "sortBy": "Ordenar por",
+      "clearFilters": "Limpiar filtros",
+      "done": "Listo",
+      "clear": "Limpiar",
+      "badgeFiltered": "Filtrado",
+      "badgeTotal": "Total",
+      "badgeLoading": "Cargando"
+    },
+    "branchSort": {
+      "newestLabel": "Más recientes",
+      "oldestLabel": "Más antiguas",
+      "nameAscLabel": "Nombre A-Z",
+      "nameDescLabel": "Nombre Z-A"
+    },
+    "storePageHeader": {
+      "products": "Productos",
+      "orders": "Órdenes",
+      "operations": "Operaciones",
+      "history": "Historial"
+    },
+    "branchFetcher": {
+      "loadError": "Error al cargar las sucursales. Por favor intenta nuevamente."
     }
   },
   "billing": {
@@ -865,6 +907,10 @@
       "timezone": "Zona horaria",
       "theme": "Tema",
       "support": "Soporte"
+    },
+    "pageHeader": {
+      "profile": "Perfil",
+      "billing": "Facturación"
     }
   },
   "storefront": {
@@ -1389,6 +1435,9 @@
       "nameAscDesc": "Productos ordenados alfabéticamente",
       "nameDescLabel": "Nombre Z-A",
       "nameDescDesc": "Productos ordenados alfabéticamente en reversa"
+    },
+    "fetcher": {
+      "loadError": "Error al cargar los productos. Por favor intenta nuevamente."
     }
   },
   "layout": {
@@ -1398,6 +1447,15 @@
       "settings": "Configuración",
       "loggingOut": "Cerrando sesión...",
       "logout": "Cerrar Sesión"
+    },
+    "bottomNav": {
+      "home": "Inicio",
+      "newSale": "Venta",
+      "stores": "Tiendas",
+      "profile": "Perfil"
+    },
+    "bottomNavSearch": {
+      "placeholder": "Buscar..."
     }
   },
   "global": {
@@ -1420,7 +1478,12 @@
   "media": {
     "barcodeScanner": {
       "tooltip": "Escanear código de barras",
-      "dialogTitle": "Escanear código"
+      "dialogTitle": "Escanear código",
+      "retry": "Reintentar",
+      "starting": "Iniciando escáner...",
+      "switchCamera": "Cambiar cámara",
+      "continuousHint": "Apuntá la cámara al código de barras. Seguirá escaneando automáticamente.",
+      "singleHint": "Apuntá la cámara al código de barras para escanearlo."
     },
     "camera": {
       "dialogTitle": "Tomar foto"
@@ -1461,7 +1524,8 @@
       "labelNoBg": "Sin fondo",
       "opacity": "Opacidad",
       "exporting": "Exportando...",
-      "useImage": "Usar imagen"
+      "useImage": "Usar imagen",
+      "processingError": "Error al procesar la imagen. Por favor, intentá de nuevo."
     },
     "imageEditor": {
       "titleEdit": "Editar imagen",
@@ -1472,7 +1536,33 @@
     },
     "gallery": {
       "removeImage": "Eliminar imagen",
-      "editImage": "Editar imagen"
+      "editImage": "Editar imagen",
+      "imageAlt": "Imagen {index}",
+      "imagePrimary": "Principal",
+      "uploadError": "Error al subir",
+      "statusPending": "Pendiente",
+      "setPrimary": "Establecer como principal",
+      "moveUp": "Mover arriba",
+      "moveDown": "Mover abajo"
+    },
+    "canvasEditor": {
+      "erase": "Borrar",
+      "restore": "Restaurar",
+      "undo": "Deshacer",
+      "redo": "Rehacer",
+      "reset": "Reiniciar",
+      "brush": "Pincel",
+      "brushAriaLabel": "Tamaño del pincel: {size}px",
+      "zoom": "Zoom",
+      "zoomAriaLabel": "Zoom: {zoom}%",
+      "zoomIn": "Aumentar zoom",
+      "zoomOut": "Reducir zoom",
+      "loadingEditor": "Cargando editor...",
+      "eraseHint": "Hacé clic y arrastrá para borrar áreas del fondo",
+      "restoreHint": "Hacé clic y arrastrá para restaurar áreas eliminadas"
+    },
+    "mediaField": {
+      "cameraTitle": "Tomar foto"
     }
   }
 }

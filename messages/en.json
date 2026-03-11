@@ -724,6 +724,48 @@
     "newStoreCard": {
       "title": "New store",
       "subtitle": "Create your store in seconds!"
+    },
+    "storeTabs": {
+      "products": "Products",
+      "publications": "Publications",
+      "reviews": "Reviews",
+      "comingSoonPublications": "Coming soon: store publications",
+      "communityReviews": "Community reviews",
+      "noReviews": "No reviews for this store yet"
+    },
+    "branchFilters": {
+      "searchLabel": "Search branches",
+      "searchPlaceholder": "Search branches...",
+      "clearSearch": "Clear search",
+      "openFilters": "Open filters",
+      "filter": "Filter",
+      "filtersTitle": "Filters",
+      "closeFilters": "Close filters",
+      "activeFilterCount": "{count, plural, one {# active filter} other {# active filters}}",
+      "noFilters": "No filters applied",
+      "sortSection": "Sort",
+      "sortBy": "Sort by",
+      "clearFilters": "Clear filters",
+      "done": "Done",
+      "clear": "Clear",
+      "badgeFiltered": "Filtered",
+      "badgeTotal": "Total",
+      "badgeLoading": "Loading"
+    },
+    "branchSort": {
+      "newestLabel": "Newest",
+      "oldestLabel": "Oldest",
+      "nameAscLabel": "Name A-Z",
+      "nameDescLabel": "Name Z-A"
+    },
+    "storePageHeader": {
+      "products": "Products",
+      "orders": "Orders",
+      "operations": "Operations",
+      "history": "History"
+    },
+    "branchFetcher": {
+      "loadError": "Error loading branches. Please try again."
     }
   },
   "billing": {
@@ -865,6 +907,10 @@
       "timezone": "Timezone",
       "theme": "Theme",
       "support": "Support"
+    },
+    "pageHeader": {
+      "profile": "Profile",
+      "billing": "Billing"
     }
   },
   "storefront": {
@@ -1389,6 +1435,9 @@
       "nameAscDesc": "Products sorted alphabetically",
       "nameDescLabel": "Name Z-A",
       "nameDescDesc": "Products sorted alphabetically in reverse"
+    },
+    "fetcher": {
+      "loadError": "Error loading products. Please try again."
     }
   },
   "layout": {
@@ -1398,6 +1447,15 @@
       "settings": "Settings",
       "loggingOut": "Logging out...",
       "logout": "Log Out"
+    },
+    "bottomNav": {
+      "home": "Home",
+      "newSale": "Sale",
+      "stores": "Stores",
+      "profile": "Profile"
+    },
+    "bottomNavSearch": {
+      "placeholder": "Search..."
     }
   },
   "global": {
@@ -1420,7 +1478,12 @@
   "media": {
     "barcodeScanner": {
       "tooltip": "Scan barcode",
-      "dialogTitle": "Scan barcode"
+      "dialogTitle": "Scan barcode",
+      "retry": "Retry",
+      "starting": "Starting scanner...",
+      "switchCamera": "Switch camera",
+      "continuousHint": "Point the camera at the barcode. It will keep scanning automatically.",
+      "singleHint": "Point the camera at the barcode to scan it."
     },
     "camera": {
       "dialogTitle": "Take photo"
@@ -1461,7 +1524,8 @@
       "labelNoBg": "No background",
       "opacity": "Opacity",
       "exporting": "Exporting...",
-      "useImage": "Use image"
+      "useImage": "Use image",
+      "processingError": "Error processing image. Please try again."
     },
     "imageEditor": {
       "titleEdit": "Edit image",
@@ -1472,7 +1536,33 @@
     },
     "gallery": {
       "removeImage": "Remove image",
-      "editImage": "Edit image"
+      "editImage": "Edit image",
+      "imageAlt": "Image {index}",
+      "imagePrimary": "Primary",
+      "uploadError": "Upload error",
+      "statusPending": "Pending",
+      "setPrimary": "Set as primary",
+      "moveUp": "Move up",
+      "moveDown": "Move down"
+    },
+    "canvasEditor": {
+      "erase": "Erase",
+      "restore": "Restore",
+      "undo": "Undo",
+      "redo": "Redo",
+      "reset": "Reset",
+      "brush": "Brush",
+      "brushAriaLabel": "Brush size: {size}px",
+      "zoom": "Zoom",
+      "zoomAriaLabel": "Zoom: {zoom}%",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "loadingEditor": "Loading editor...",
+      "eraseHint": "Click and drag to erase background areas",
+      "restoreHint": "Click and drag to restore removed areas"
+    },
+    "mediaField": {
+      "cameraTitle": "Take photo"
     }
   }
 }

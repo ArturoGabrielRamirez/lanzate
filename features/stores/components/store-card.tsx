@@ -36,7 +36,7 @@ export function StoreCard({
   animationDelay = DEFAULT_ANIMATION_DELAY,
 }: StoreCardProps) {
   return (
-    <motion.div
+    <motion.article
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, delay: index * animationDelay }}
@@ -65,6 +65,6 @@ export function StoreCard({
           </div>
         </BaseCardFooter>
       </BaseCard>
-    </motion.div>
+    </motion.article>
   );
 }

@@ -3,6 +3,7 @@
 /* eslint-disable react-hooks/refs -- False positive: React Compiler flags all editor.* accesses because the prop object type contains RefObject fields. The state values (editMode, brushSize, zoom, etc.) and callbacks are render-safe. Known issue: github.com/facebook/react/issues/31330 */
 
 import { Eraser, Sparkles, Undo2, Redo2, RotateCcw, Loader2, ZoomIn, ZoomOut } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
 import {
@@ -33,6 +34,7 @@ import { Label } from '@/features/shadcn/components/ui/label'
  * - Checkerboard background to visualize transparency
  */
 export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
+  const t = useTranslations('media.canvasEditor')
   const canUndo = editor.historyIndex > 0
   const canRedo = editor.historyIndex < editor.historyStack.length - 1
 
@@ -55,7 +57,7 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
           }
         >
           <Eraser className="w-4 h-4 mr-1.5" />
-          Borrar
+          {t('erase')}
         </Button>
 
         <Button
@@ -67,7 +69,7 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
           }
         >
           <Sparkles className="w-4 h-4 mr-1.5" />
-          Restaurar
+          {t('restore')}
         </Button>
 
         <div className="h-6 w-px bg-border self-center" />
@@ -77,7 +79,7 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
           size="sm"
           onClick={editor.undo}
           disabled={!canUndo}
-          aria-label="Deshacer"
+          aria-label={t('undo')}
         >
           <Undo2 className="w-4 h-4" />
         </Button>
@@ -87,14 +89,14 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
           size="sm"
           onClick={editor.redo}
           disabled={!canRedo}
-          aria-label="Rehacer"
+          aria-label={t('redo')}
         >
           <Redo2 className="w-4 h-4" />
         </Button>
 
         <Button variant="outline" size="sm" onClick={editor.resetCanvas}>
           <RotateCcw className="w-4 h-4 mr-1.5" />
-          Reiniciar
+          {t('reset')}
         </Button>
       </div>
 
@@ -102,7 +104,7 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
       <div className="grid grid-cols-2 gap-4">
         <div className="flex flex-col gap-1.5">
           <Label className="text-xs text-muted-foreground">
-            Pincel: {editor.brushSize}px
+            {t('brush')}: {editor.brushSize}px
           </Label>
           <input
             type="range"
@@ -112,19 +114,19 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
             value={editor.brushSize}
             onChange={(e) => editor.setBrushSize(Number(e.target.value))}
             className="accent-primary cursor-pointer"
-            aria-label={`Tamaño del pincel: ${editor.brushSize}px`}
+            aria-label={t('brushAriaLabel', { size: editor.brushSize })}
           />
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <Label className="text-xs text-muted-foreground">Zoom: {editor.zoom}%</Label>
+          <Label className="text-xs text-muted-foreground">{t('zoom')}: {editor.zoom}%</Label>
           <div className="flex items-center gap-1.5">
             <Button
               variant="outline"
               size="sm"
               className="shrink-0 h-7 w-7 p-0"
               onClick={() => editor.setZoom(Math.max(CANVAS_ZOOM_MIN, editor.zoom - CANVAS_ZOOM_STEP))}
-              aria-label="Reducir zoom"
+              aria-label={t('zoomOut')}
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </Button>
@@ -136,14 +138,14 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
               value={editor.zoom}
               onChange={(e) => editor.setZoom(Number(e.target.value))}
               className="flex-1 accent-primary cursor-pointer"
-              aria-label={`Zoom: ${editor.zoom}%`}
+              aria-label={t('zoomAriaLabel', { zoom: editor.zoom })}
             />
             <Button
               variant="outline"
               size="sm"
               className="shrink-0 h-7 w-7 p-0"
               onClick={() => editor.setZoom(Math.min(CANVAS_ZOOM_MAX, editor.zoom + CANVAS_ZOOM_STEP))}
-              aria-label="Aumentar zoom"
+              aria-label={t('zoomIn')}
             >
               <ZoomIn className="w-3.5 h-3.5" />
             </Button>
@@ -185,7 +187,7 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
         ) : (
           <div className="flex flex-col items-center gap-2 text-muted-foreground">
             <Loader2 className="w-8 h-8 animate-spin" />
-            <p className="text-sm">Cargando editor...</p>
+            <p className="text-sm">{t('loadingEditor')}</p>
           </div>
         )}
       </div>
@@ -193,9 +195,7 @@ export function CanvasEditorView({ editor }: CanvasEditorViewProps) {
       {/* Mode hint */}
       {editor.editMode !== 'none' && editor.canvasInitialized && (
         <p className="text-xs text-muted-foreground text-center">
-          {editor.editMode === 'erase'
-            ? 'Hacé clic y arrastrá para borrar áreas del fondo'
-            : 'Hacé clic y arrastrá para restaurar áreas eliminadas'}
+          {editor.editMode === 'erase' ? t('eraseHint') : t('restoreHint')}
         </p>
       )}
     </div>

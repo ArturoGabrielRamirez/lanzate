@@ -1,3 +1,5 @@
+import { getTranslations } from 'next-intl/server';
+
 import { getBranchesAction } from '@/features/stores/actions/get-branches.action';
 import { BranchListContainer } from '@/features/stores/components/branch-list-container';
 import type { BranchListFetcherProps } from '@/features/stores/types/components';
@@ -14,6 +16,7 @@ export async function BranchListFetcher({
     subdomain,
     searchParams,
 }: BranchListFetcherProps) {
+    const t = await getTranslations('store.branchFetcher');
     const { search, sortBy, sortOrder, page, pageSize } =
         parseBranchQueryParams(searchParams);
 
@@ -30,7 +33,7 @@ export async function BranchListFetcher({
         return (
             <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
                 <p className="text-destructive">
-                    Error al cargar las sucursales. Por favor intenta nuevamente.
+                    {t('loadError')}
                 </p>
             </div>
         );

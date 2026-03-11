@@ -23,7 +23,7 @@ export function StoreStats({ stores, accountType, totalCount }: StoreStatsProps)
   const hasStores = stores.length > 0;
 
   return (
-    <div>
+    <>
       <SectionHeader
         title="Your Stores"
         count={totalCount}
@@ -34,6 +34,6 @@ export function StoreStats({ stores, accountType, totalCount }: StoreStatsProps)
         accountType={accountType}
         totalCount={totalCount}
       />
-    </div>
+    </>
   );
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useEffect } from 'react'
 import { Controller } from 'react-hook-form'
 
@@ -38,6 +39,7 @@ function MediaFieldInner({
   enableEditor = false,
   disabled = false,
 }: MediaFieldInnerProps) {
+  const t = useTranslations('media.mediaField')
   // Suppress unused-vars warning — value is used for external reset detection
   void value
 
@@ -117,7 +119,7 @@ function MediaFieldInner({
           open={manager.cameraOpen}
           onOpenChange={manager.setCameraOpen}
           onCapture={handleCameraCapture}
-          title="Tomar foto"
+          title={t('cameraTitle')}
           maxWidth={config.maxWidth}
           maxHeight={config.maxHeight}
           quality={config.quality}

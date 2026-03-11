@@ -239,7 +239,7 @@ function EntityBanner({
                                 (title ? (
                                     <Title
                                         size="md"
-                                        className="truncate border-b-0 pb-0 leading-tight text-foreground/95"
+                                        className="truncate border-b-0 pb-0 leading-tight text-red-500"
                                     >
                                         {title}
                                     </Title>

@@ -11,7 +11,7 @@ export {
 export { CreateBranchForm } from '@/features/stores/components/create-branch-form/create-branch-form';
 export { CreateBranchFormDialog } from '@/features/stores/components/create-branch-form/create-branch-form-dialog';
 export { CreateBranchFormContent } from '@/features/stores/components/create-branch-form/create-branch-form-content';
-export { CustomStepIndicator, STEP_CONFIGS } from '@/features/stores/components/create-branch-form/custom-step-indicator';
+export { CustomStepIndicator } from '@/features/stores/components/create-branch-form/custom-step-indicator';
 
 // Step components
 export {

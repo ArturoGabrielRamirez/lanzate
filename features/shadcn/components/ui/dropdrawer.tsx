@@ -1,5 +1,6 @@
 "use client";
 
+import { Slot } from "@radix-ui/react-slot";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import * as React from "react";
@@ -397,6 +398,7 @@ function DropDrawerItem({
   variant = "default",
   inset,
   disabled,
+  asChild,
   ...props
 }: React.ComponentProps<typeof DropdownMenuItem> & {
   icon?: React.ReactNode;
@@ -423,7 +425,7 @@ function DropDrawerItem({
   );
 
   // Create a ref to check if the item is in a group
-  const itemRef = React.useRef<HTMLDivElement>(null);
+  const itemRef = React.useRef<HTMLElement>(null);
   const [isInsideGroup, setIsInsideGroup] = React.useState(false);
 
   React.useEffect(() => {
@@ -441,35 +443,43 @@ function DropDrawerItem({
   }, [isInGroup, isMobile]);
 
   if (isMobile) {
-    const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const handleClick = (e: React.MouseEvent<HTMLElement>) => {
       if (disabled) return;
-      if (onClick) onClick(e);
+      if (onClick) onClick(e as unknown as React.MouseEvent<HTMLDivElement>);
       if (onSelect) onSelect(e as unknown as Event);
     };
 
     // Only wrap in DrawerClose if it's not a submenu item
-    const content = (
-      <div
-        ref={itemRef}
-        data-slot="drop-drawer-item"
-        data-variant={variant}
-        data-inset={inset}
-        data-disabled={disabled}
-        className={cn(
-          "flex cursor-pointer items-center justify-between px-4 py-4",
-          // Only apply margin, background and rounded corners if not in a group
-          !isInsideGroup && "bg-accent dark:bg-accent mx-2 my-1.5 rounded-md",
-          // For items in a group, don't add background but add more padding
-          isInsideGroup && "bg-transparent py-4",
-          inset && "pl-8",
-          variant === "destructive" && "text-destructive dark:text-destructive",
-          disabled && "pointer-events-none opacity-50",
-          className
-        )}
-        onClick={handleClick}
-        aria-disabled={disabled}
-        {...props}
-      >
+    const setItemRef = (node: HTMLElement | null) => {
+      itemRef.current = node;
+    };
+
+    const sharedProps = {
+      ref: setItemRef,
+      "data-slot": "drop-drawer-item",
+      "data-variant": variant,
+      "data-inset": inset,
+      "data-disabled": disabled,
+      className: cn(
+        "flex cursor-pointer items-center justify-between px-4 py-4",
+        // Only apply margin, background and rounded corners if not in a group
+        !isInsideGroup && "bg-accent dark:bg-accent mx-2 my-1.5 rounded-md",
+        // For items in a group, don't add background but add more padding
+        isInsideGroup && "bg-transparent py-4",
+        inset && "pl-8",
+        variant === "destructive" && "text-destructive dark:text-destructive",
+        disabled && "pointer-events-none opacity-50",
+        className
+      ),
+      onClick: handleClick,
+      "aria-disabled": disabled,
+      ...props,
+    } as const;
+
+    const content = asChild ? (
+      <Slot {...sharedProps}>{children}</Slot>
+    ) : (
+      <div {...sharedProps}>
         <div className="flex items-center gap-2">{children}</div>
         {icon && <div className="flex-shrink-0">{icon}</div>}
       </div>
@@ -494,16 +504,21 @@ function DropDrawerItem({
       data-inset={inset}
       className={className}
       onSelect={onSelect}
-      onClick={onClick as React.MouseEventHandler<HTMLDivElement>}
+      onClick={onClick as React.MouseEventHandler<HTMLElement>}
       variant={variant}
       inset={inset}
       disabled={disabled}
+      asChild={asChild}
       {...props}
     >
-      <div className="flex w-full items-center justify-between">
-        <div>{children}</div>
-        {icon && <div>{icon}</div>}
-      </div>
+      {asChild ? (
+        children
+      ) : (
+        <div className="flex w-full items-center justify-between">
+          <div>{children}</div>
+          {icon && <div>{icon}</div>}
+        </div>
+      )}
     </DropdownMenuItem>
   );
 }

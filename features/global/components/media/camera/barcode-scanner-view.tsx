@@ -1,6 +1,7 @@
 'use client'
 
 import { ScanLine, RotateCcw, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useEffect } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
@@ -22,6 +23,7 @@ interface BarcodeScannerViewProps {
  * - Auto-close on first scan (single mode)
  */
 export function BarcodeScannerView({ onScan, onClose, continuous = false }: BarcodeScannerViewProps) {
+  const t = useTranslations('media.barcodeScanner')
   const scanner = useBarcodeScanner(
     (code) => {
       onScan(code)
@@ -40,13 +42,13 @@ export function BarcodeScannerView({ onScan, onClose, continuous = false }: Barc
   return (
     <div className="flex flex-col gap-4">
       {/* Stream + overlay */}
-      <div className="relative bg-black rounded-lg overflow-hidden aspect-video flex items-center justify-center min-h-[240px]">
+      <div className="relative bg-black rounded-lg overflow-hidden aspect-video flex items-center justify-center min-h-60">
         {scanner.error ? (
           <div className="flex flex-col items-center gap-3 text-white p-8 text-center">
             <AlertCircle className="w-12 h-12 text-destructive" />
             <p className="text-sm text-muted-foreground">{scanner.error}</p>
             <Button variant="secondary" size="sm" onClick={scanner.startScan}>
-              Reintentar
+              {t('retry')}
             </Button>
           </div>
         ) : (
@@ -80,7 +82,7 @@ export function BarcodeScannerView({ onScan, onClose, continuous = false }: Barc
             {!scanner.isScanning && !scanner.error && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white">
                 <ScanLine className="w-12 h-12 animate-pulse" />
-                <p className="text-sm">Iniciando escáner...</p>
+                <p className="text-sm">{t('starting')}</p>
               </div>
             )}
           </>
@@ -95,7 +97,7 @@ export function BarcodeScannerView({ onScan, onClose, continuous = false }: Barc
             onClick={scanner.switchCamera}
           >
             <RotateCcw className="w-4 h-4" />
-            <span className="sr-only">Cambiar cámara</span>
+            <span className="sr-only">{t('switchCamera')}</span>
           </Button>
         )}
 
@@ -109,9 +111,7 @@ export function BarcodeScannerView({ onScan, onClose, continuous = false }: Barc
       </div>
 
       <p className="text-center text-xs text-muted-foreground">
-        {continuous
-          ? 'Apuntá la cámara al código de barras. Seguirá escaneando automáticamente.'
-          : 'Apuntá la cámara al código de barras para escanearlo.'}
+        {continuous ? t('continuousHint') : t('singleHint')}
       </p>
     </div>
   )

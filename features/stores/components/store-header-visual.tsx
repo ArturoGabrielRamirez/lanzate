@@ -47,7 +47,7 @@ export function StoreHeaderVisual({ store, isOwner = true }: StoreHeaderVisualPr
   const titleNode = (
     <div className="flex flex-wrap items-center gap-2">
       <motion.div className="origin-left" style={{ scale: titleScale, y: titleY }}>
-        <Title size="lg" className="border-none leading-tight">
+        <Title size="lg" className="border-none leading-tight pb-0">
           {store.name}
         </Title>
       </motion.div>
@@ -74,7 +74,7 @@ export function StoreHeaderVisual({ store, isOwner = true }: StoreHeaderVisualPr
   );
 
   return (
-    <div className='sticky top-0 z-10'>
+    <header className='sticky top-0 z-10'>
       <EntityBanner
         size="base"
         avatarPosition="inside"
@@ -92,6 +92,6 @@ export function StoreHeaderVisual({ store, isOwner = true }: StoreHeaderVisualPr
         className="rounded-none group"
         bannerClassName="rounded-none border-x-0 border-t-0"
       />
-    </div>
+    </header>
   );
 }

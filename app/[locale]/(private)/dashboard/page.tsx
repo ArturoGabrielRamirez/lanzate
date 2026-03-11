@@ -60,14 +60,14 @@ export default async function DashboardPage() {
         <DashboardHeader userName={userName} userEmail={userEmail} />
 
         {/* Store Statistics - Autonomous with Suspense */}
-        <div className="lg:mt-8">
+        <section className="lg:mt-8">
           <Suspense fallback={<StoreStatsSkeleton />}>
             <StoreStatsContainer />
           </Suspense>
-        </div>
+        </section>
 
         {/* Activity Feed Section - Empty State */}
-        <div className="mt-8">
+        <section className="mt-8">
           <SectionHeader title="Tu feed" />
           <div className="rounded-lg border border-border bg-card p-12 text-center">
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
@@ -90,7 +90,7 @@ export default async function DashboardPage() {
               Aquí podrás ver todos los likes, comentarios y pedidos de tus tiendas.
             </p>
           </div>
-        </div>
+        </section>
     </Container>
   );
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useState, useCallback, useRef } from 'react'
 
 import {
@@ -28,6 +29,7 @@ import type { UseBackgroundRemoverReturn } from '@/features/global/types/media.t
  * await removeBackground(file)
  */
 export function useBackgroundRemover(): UseBackgroundRemoverReturn {
+  const t = useTranslations('media.backgroundRemover')
   const [isProcessing, setIsProcessing] = useState(false)
   const [progress, setProgress] = useState(0)
   const [error, setError] = useState<string | null>(null)
@@ -95,12 +97,12 @@ export function useBackgroundRemover(): UseBackgroundRemoverReturn {
       const message =
         err instanceof Error
           ? err.message
-          : 'Error al procesar la imagen. Por favor, intentá de nuevo.'
+          : t('processingError')
       setError(message)
     } finally {
       setIsProcessing(false)
     }
-  }, [])
+  }, [t])
 
   const cleanup = useCallback(() => {
     if (previewUrl) URL.revokeObjectURL(previewUrl)

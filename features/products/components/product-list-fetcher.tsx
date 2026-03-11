@@ -1,3 +1,5 @@
+import { getTranslations } from 'next-intl/server';
+
 import { getProductsAction } from '@/features/products/actions';
 import { ProductListContainer } from '@/features/products/components/product-list-container';
 import type { ProductListFetcherProps } from '@/features/products/types';
@@ -18,6 +20,7 @@ export async function ProductListFetcher({
     subdomain,
     searchParams,
 }: ProductListFetcherProps) {
+    const t = await getTranslations('products.fetcher');
 
     const { search, status, sortBy, sortOrder, page, pageSize } =
         parseProductQueryParams(searchParams);
@@ -38,7 +41,7 @@ export async function ProductListFetcher({
                 <div className="container mx-auto py-8">
                     <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
                         <p className="text-destructive">
-                            Error al cargar los productos. Por favor intenta nuevamente.
+                            {t('loadError')}
                         </p>
                     </div>
                 </div>

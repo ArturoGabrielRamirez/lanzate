@@ -33,3 +33,8 @@ export type {
 export type {
     PrivateLayoutProps,
 } from '@/features/layout/types/private-layout.types';
+
+export type {
+    DefaultBottomNavLabels,
+} from '@/features/layout/types/bottom-nav.types';
+

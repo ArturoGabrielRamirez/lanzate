@@ -11,7 +11,7 @@ import type { StorefrontProductGridProps } from '@/features/storefront/types/sto
 export function StorefrontProductGrid({
     products,
     storeSubdomain,
-    emptyMessage = 'No hay productos disponibles en este momento.',
+    emptyMessage = '',
 }: StorefrontProductGridProps) {
     if (products.length === 0) {
         return (

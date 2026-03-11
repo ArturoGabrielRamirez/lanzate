@@ -7,6 +7,7 @@
  */
 
 import { Star } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
 
 import { ProductGrid } from '@/features/products/components/product-grid';
@@ -24,6 +25,7 @@ export function StoreTabs({
   products,
   reviews = [],
 }: StoreTabsProps) {
+  const t = useTranslations('store.storeTabs')
   return (
     <Tabs defaultValue="productos" className="w-full">
       <TabsList className="w-full justify-start rounded-none border-b bg-transparent p-0">
@@ -31,19 +33,19 @@ export function StoreTabs({
           value="productos"
           className="rounded-none border-b-2 border-transparent px-4 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
         >
-          Productos
+          {t('products')}
         </TabsTrigger>
         <TabsTrigger
           value="publicaciones"
           className="rounded-none border-b-2 border-transparent px-4 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
         >
-          Publicaciones
+          {t('publications')}
         </TabsTrigger>
         <TabsTrigger
           value="resenas"
           className="rounded-none border-b-2 border-transparent px-4 py-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
         >
-          Reseñas
+          {t('reviews')}
         </TabsTrigger>
       </TabsList>
 
@@ -54,7 +56,7 @@ export function StoreTabs({
       <TabsContent value="publicaciones" className="mt-4">
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <p className="text-muted-foreground">
-            Próximamente: publicaciones de la tienda
+            {t('comingSoonPublications')}
           </p>
         </div>
       </TabsContent>
@@ -62,7 +64,7 @@ export function StoreTabs({
       <TabsContent value="resenas" className="mt-4">
         {reviews.length > 0 ? (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Reseñas de la comunidad</h3>
+            <h3 className="text-lg font-semibold">{t('communityReviews')}</h3>
             <div className="space-y-4">
               {reviews.map((review) => (
                 <ReviewCard key={review.id} review={review} />
@@ -72,7 +74,7 @@ export function StoreTabs({
         ) : (
           <div className="flex flex-col items-center justify-center py-12 text-center">
             <p className="text-muted-foreground">
-              Aún no hay reseñas para esta tienda
+              {t('noReviews')}
             </p>
           </div>
         )}
