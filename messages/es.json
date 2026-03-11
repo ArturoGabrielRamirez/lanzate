@@ -668,6 +668,46 @@
         "daysRange": "{count} días · {openTime}–{closeTime}",
         "daysOpen": "{count} días abierto"
       }
+    },
+    "sidebar": {
+      "navigation": "Navegación",
+      "subNavigation": "Sub-navegación",
+      "actions": "Acciones",
+      "settings": "Configuración",
+      "general": "General",
+      "appearance": "Apariencia",
+      "payments": "Pagos",
+      "alerts": "Alertas",
+      "danger": "Peligro",
+      "help": "Ayuda & Recursos",
+      "docs": "Docs",
+      "support": "Soporte",
+      "feedback": "Feedback",
+      "back": "Volver",
+      "dashboard": "Dashboard",
+      "products": "Productos",
+      "orders": "Órdenes",
+      "operations": "Operaciones",
+      "history": "Historial",
+      "all": "Todos",
+      "categories": "Categorías",
+      "inventory": "Inventario",
+      "branches": "Sucursales",
+      "employees": "Empleados",
+      "suppliers": "Proveedores",
+      "supplierOrders": "Órds. proveedor",
+      "createProduct": "Crear Producto",
+      "newSale": "Nueva Venta",
+      "createCategory": "Crear Categoría",
+      "updateStock": "Actualizar Stock",
+      "addBranch": "Agregar Sucursal",
+      "addEmployee": "Agregar Empleado",
+      "addSupplier": "Agregar Proveedor",
+      "newSupplierOrder": "Nueva orden proveedor",
+      "exportHistory": "Exportar Historial"
+    },
+    "comingSoon": {
+      "default": "Próximamente"
     }
   },
   "billing": {
@@ -812,6 +852,9 @@
     }
   },
   "storefront": {
+    "header": {
+      "products": "Productos"
+    },
     "product": {
       "startingAt": "Desde",
       "noPrice": "Sin precio",
@@ -1310,9 +1353,30 @@
       "logout": "Cerrar Sesión"
     }
   },
+  "global": {
+    "stepNavigation": {
+      "back": "Anterior",
+      "next": "Continuar",
+      "complete": "Completar",
+      "cancel": "Cancelar",
+      "exitTooltip": "Volver",
+      "backTooltip": "Volver al paso anterior",
+      "processing": "Procesando...",
+      "fillRequired": "Completa los campos requeridos",
+      "finish": "Finalizar",
+      "nextTooltip": "Continuar al siguiente paso"
+    },
+    "form": {
+      "loading": "Cargando..."
+    }
+  },
   "media": {
     "barcodeScanner": {
-      "tooltip": "Escanear código de barras"
+      "tooltip": "Escanear código de barras",
+      "dialogTitle": "Escanear código"
+    },
+    "camera": {
+      "dialogTitle": "Tomar foto"
     },
     "uploadZone": {
       "aria": "Zona de carga de imágenes",

@@ -47,4 +47,4 @@ export type {
   UpdateBranchDataInput,
 } from '@/features/stores/types/data';
 
-export type { NavBtn } from '@/features/stores/types/sidebar.types';
+export type { NavBtn, FixedNavLabels, SubNavLabels, QuickActionLabels } from '@/features/stores/types/sidebar.types';

@@ -15,6 +15,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { usePathname } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 
 import { GooeySidebar } from '@/features/global/components/gooey-sidebar/gooey-sidebar'
 import { CreateProductFormDialog } from '@/features/products/components/create-form/create-product-form-dialog'
@@ -52,6 +53,7 @@ export function StoreAdminSidebar({ subdomain, storeId }: StoreAdminSidebarProps
 
 function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
   const pathname = usePathname()
+  const t = useTranslations('store.sidebar')
   const { openDialog: openProductDialog } = useCreateProductContext()
   const { openDialog: openBranchDialog } = useCreateBranchContext()
 
@@ -62,17 +64,21 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
   const segment = segments[0] ?? ''
   const subsegment = segments[1] ?? ''
 
-  const subNav = getSubNavButtons(storeBase, segment, subsegment)
+  const fixedNavLabels = { back: t('back'), dashboard: t('dashboard'), products: t('products'), orders: t('orders'), operations: t('operations'), history: t('history') }
+  const subNavLabels = { all: t('all'), categories: t('categories'), inventory: t('inventory'), branches: t('branches'), employees: t('employees'), suppliers: t('suppliers'), supplierOrders: t('supplierOrders') }
+  const actionLabels = { createProduct: t('createProduct'), newSale: t('newSale'), createCategory: t('createCategory'), updateStock: t('updateStock'), addBranch: t('addBranch'), addEmployee: t('addEmployee'), addSupplier: t('addSupplier'), newSupplierOrder: t('newSupplierOrder'), exportHistory: t('exportHistory') }
+
+  const subNav = getSubNavButtons(storeBase, segment, subsegment, subNavLabels)
   const quickActions = getQuickActionButtons(storeBase, segment, {
     onCreateProduct: openProductDialog,
     onCreateBranch: openBranchDialog,
-  })
+  }, actionLabels)
 
   const navContent = (
     <div className="p-3 flex flex-col gap-4">
       <SidebarSection
-        title="Navegación"
-        buttons={getFixedNavButtons(storesListHref, storeBase, segment)}
+        title={t('navigation')}
+        buttons={getFixedNavButtons(storesListHref, storeBase, segment, fixedNavLabels)}
       />
       <AnimatePresence mode="wait">
         {subNav.length > 0 && (
@@ -83,7 +89,7 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
           >
-            <SidebarSection title="Sub-navegación" buttons={subNav} cols={4} />
+            <SidebarSection title={t('subNavigation')} buttons={subNav} cols={4} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -96,7 +102,7 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: 'easeOut', delay: 0.05 }}
           >
-            <SidebarSection title="Acciones" buttons={quickActions} variant="actions" />
+            <SidebarSection title={t('actions')} buttons={quickActions} variant="actions" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -106,13 +112,13 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
   const configContent = (
     <div className="p-3 flex flex-col gap-4">
       <SidebarSection
-        title="Configuración"
+        title={t('settings')}
         buttons={[
-          { icon: <Store className="size-4.5" />, label: 'General', href: '' },
-          { icon: <Palette className="size-4.5" />, label: 'Apariencia', href: '' },
-          { icon: <CreditCard className="size-4.5" />, label: 'Pagos', href: '' },
-          { icon: <Bell className="size-4.5" />, label: 'Alertas', href: '' },
-          { icon: <Trash2 className="size-4.5" />, label: 'Peligro', href: '' },
+          { icon: <Store className="size-4.5" />, label: t('general'), href: '' },
+          { icon: <Palette className="size-4.5" />, label: t('appearance'), href: '' },
+          { icon: <CreditCard className="size-4.5" />, label: t('payments'), href: '' },
+          { icon: <Bell className="size-4.5" />, label: t('alerts'), href: '' },
+          { icon: <Trash2 className="size-4.5" />, label: t('danger'), href: '' },
         ]}
       />
     </div>
@@ -121,11 +127,11 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
   const helpContent = (
     <div className="p-3 flex flex-col gap-4">
       <SidebarSection
-        title="Ayuda & Recursos"
+        title={t('help')}
         buttons={[
-          { icon: <BookOpen className="size-4.5" />, label: 'Docs', href: '' },
-          { icon: <MessageCircle className="size-4.5" />, label: 'Soporte', href: '' },
-          { icon: <Star className="size-4.5" />, label: 'Feedback', href: '' },
+          { icon: <BookOpen className="size-4.5" />, label: t('docs'), href: '' },
+          { icon: <MessageCircle className="size-4.5" />, label: t('support'), href: '' },
+          { icon: <Star className="size-4.5" />, label: t('feedback'), href: '' },
         ]}
       />
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useFormContext } from "react-hook-form";
 
 import { Button } from "@/features/global/components/button/button";
@@ -32,6 +33,7 @@ export function LoadingSubmitButton({
   disabled = false,
   className,
 }: LoadingSubmitButtonProps) {
+  const t = useTranslations('global.form');
   const { formState: { isSubmitting , errors } } = useFormContext();
 
   const hasErrors = Object.keys(errors).length > 0;
@@ -47,7 +49,7 @@ export function LoadingSubmitButton({
       size="lg"
     >
       {isSubmitting && <Loader className="w-4 h-4 animate-spin" />}
-      {isSubmitting ? "Cargando..." : text}
+      {isSubmitting ? t('loading') : text}
     </Button>
   );
 }

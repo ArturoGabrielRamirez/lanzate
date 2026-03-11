@@ -20,46 +20,47 @@ import {
   ShoppingBag,
 } from 'lucide-react'
 
-import type { NavBtn } from '@/features/stores/types/sidebar.types'
+import type { FixedNavLabels, NavBtn, QuickActionLabels, SubNavLabels } from '@/features/stores/types/sidebar.types'
 
 export function getFixedNavButtons(
   storesListHref: string,
   storeBase: string,
   segment: string,
+  labels: FixedNavLabels,
 ): NavBtn[] {
   return [
     {
       icon: <ArrowLeft className="size-4.5" />,
-      label: 'Volver',
+      label: labels.back,
       href: storesListHref,
     },
     {
       icon: <LayoutDashboard className="size-4.5" />,
-      label: 'Dashboard',
+      label: labels.dashboard,
       href: storeBase,
       active: segment === '',
     },
     {
       icon: <Package className="size-4.5" />,
-      label: 'Productos',
+      label: labels.products,
       href: `${storeBase}/products`,
       active: segment === 'products',
     },
     {
       icon: <ClipboardList className="size-4.5" />,
-      label: 'Órdenes',
+      label: labels.orders,
       href: `${storeBase}/orders`,
       active: segment === 'orders',
     },
     {
       icon: <Boxes className="size-4.5" />,
-      label: 'Operaciones',
+      label: labels.operations,
       href: `${storeBase}/operations`,
       active: segment === 'operations',
     },
     {
       icon: <History className="size-4.5" />,
-      label: 'Historial',
+      label: labels.history,
       href: `${storeBase}/history`,
       active: segment === 'history',
     },
@@ -70,25 +71,26 @@ export function getSubNavButtons(
   storeBase: string,
   segment: string,
   subsegment: string,
+  labels: SubNavLabels,
 ): NavBtn[] {
   switch (segment) {
     case 'products':
       return [
         {
           icon: <LayoutList className="size-4.5" />,
-          label: 'Todos',
+          label: labels.all,
           href: `${storeBase}/products`,
           active: subsegment === '',
         },
         {
           icon: <Tags className="size-4.5" />,
-          label: 'Categorías',
+          label: labels.categories,
           href: `${storeBase}/products/categories`,
           active: subsegment === 'categories',
         },
         {
           icon: <Archive className="size-4.5" />,
-          label: 'Inventario',
+          label: labels.inventory,
           href: `${storeBase}/products/inventory`,
           active: subsegment === 'inventory',
         },
@@ -97,25 +99,25 @@ export function getSubNavButtons(
       return [
         {
           icon: <MapPin className="size-4.5" />,
-          label: 'Sucursales',
+          label: labels.branches,
           href: `${storeBase}/operations/branches`,
           active: subsegment === 'branches',
         },
         {
           icon: <Users className="size-4.5" />,
-          label: 'Empleados',
+          label: labels.employees,
           href: `${storeBase}/operations/employees`,
           active: subsegment === 'employees',
         },
         {
           icon: <Truck className="size-4.5" />,
-          label: 'Proveedores',
+          label: labels.suppliers,
           href: `${storeBase}/operations/suppliers`,
           active: subsegment === 'suppliers',
         },
         {
           icon: <ClipboardList className="size-4.5" />,
-          label: 'Órds. proveedor',
+          label: labels.supplierOrders,
           href: `${storeBase}/operations/purchase-orders`,
           active: subsegment === 'purchase-orders',
         },
@@ -128,20 +130,21 @@ export function getSubNavButtons(
 export function getQuickActionButtons(
   storeBase: string,
   segment: string,
-  callbacks?: {
+  callbacks: {
     onCreateProduct?: () => void
     onCreateBranch?: () => void
-  },
+  } | undefined,
+  labels: QuickActionLabels,
 ): NavBtn[] {
   const createProductBtn: NavBtn = {
     icon: <PackagePlus className="size-4.5" />,
-    label: 'Crear Producto',
+    label: labels.createProduct,
     onClick: callbacks?.onCreateProduct,
   }
 
   const newSaleBtn: NavBtn = {
     icon: <ShoppingCart className="size-4.5" />,
-    label: 'Nueva Venta',
+    label: labels.newSale,
     href: `${storeBase}/orders/new`,
   }
 
@@ -153,12 +156,12 @@ export function getQuickActionButtons(
         createProductBtn,
         {
           icon: <Tags className="size-4.5" />,
-          label: 'Crear Categoría',
+          label: labels.createCategory,
           href: `${storeBase}/products/categories/new`,
         },
         {
           icon: <PackageSearch className="size-4.5" />,
-          label: 'Actualizar Stock',
+          label: labels.updateStock,
           href: `${storeBase}/products/inventory`,
         },
       ]
@@ -168,23 +171,23 @@ export function getQuickActionButtons(
       return [
         {
           icon: <Building2 className="size-4.5" />,
-          label: 'Agregar Sucursal',
+          label: labels.addBranch,
           href: callbacks?.onCreateBranch ? undefined : `${storeBase}/operations/branches/new`,
           onClick: callbacks?.onCreateBranch,
         },
         {
           icon: <UserPlus className="size-4.5" />,
-          label: 'Agregar Empleado',
+          label: labels.addEmployee,
           href: `${storeBase}/operations/employees/new`,
         },
         {
           icon: <Truck className="size-4.5" />,
-          label: 'Agregar Proveedor',
+          label: labels.addSupplier,
           href: `${storeBase}/operations/suppliers/new`,
         },
         {
           icon: <ShoppingBag className="size-4.5" />,
-          label: 'Nueva orden proveedor',
+          label: labels.newSupplierOrder,
           href: `${storeBase}/operations/purchase-orders/new`,
         },
       ]
@@ -192,7 +195,7 @@ export function getQuickActionButtons(
       return [
         {
           icon: <Download className="size-4.5" />,
-          label: 'Exportar Historial',
+          label: labels.exportHistory,
           href: `${storeBase}/history/export`,
         },
       ]

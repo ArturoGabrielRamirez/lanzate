@@ -12,12 +12,14 @@
  */
 
 import Image from 'next/image';
+import { getTranslations } from 'next-intl/server';
 
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
 import type { StorefrontHeaderProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
 
-export function StorefrontHeader({ store, theme }: StorefrontHeaderProps) {
+export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) {
+  const t = await getTranslations('storefront.header');
     const alignClass =
         theme.headerLayout === 'centered'
             ? 'justify-center'
@@ -70,7 +72,7 @@ export function StorefrontHeader({ store, theme }: StorefrontHeaderProps) {
                             className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
                             style={{ color: 'var(--sf-text)' }}
                         >
-                            Productos
+                            {t('products')}
                         </Link>
                     </nav>
                 )}
@@ -83,7 +85,7 @@ export function StorefrontHeader({ store, theme }: StorefrontHeaderProps) {
                             className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
                             style={{ color: 'var(--sf-text)' }}
                         >
-                            Productos
+                            {t('products')}
                         </Link>
                     </nav>
                 )}

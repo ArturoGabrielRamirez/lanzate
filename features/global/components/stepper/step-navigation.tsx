@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/features/global/components/button/button";
 import type { StepNavigationProps } from "@/features/global/types";
@@ -29,16 +30,22 @@ export function StepNavigation({
   config = {},
   className,
 }: StepNavigationProps) {
+  const t = useTranslations('global.stepNavigation');
   const {
-    backButtonText = "Anterior",
-    nextButtonText = "Continuar",
-    completeButtonText = "Completar",
-    cancelButtonText = "Cancelar",
+    backButtonText,
+    nextButtonText,
+    completeButtonText,
+    cancelButtonText,
     showBackOnFirstStep = true,
-    exitFlowTooltip = "Volver",
+    exitFlowTooltip,
     backButtonProps = {},
     nextButtonProps = {},
   } = config;
+  const resolvedBack     = backButtonText     ?? t('back');
+  const resolvedNext     = nextButtonText     ?? t('next');
+  const resolvedComplete = completeButtonText ?? t('complete');
+  const resolvedCancel   = cancelButtonText   ?? t('cancel');
+  const resolvedExit     = exitFlowTooltip    ?? t('exitTooltip');
 
   const isFirstStep = currentStep === 1;
   const showBackButton = showBackOnFirstStep || !isFirstStep;
@@ -59,11 +66,11 @@ export function StepNavigation({
                   {...backButtonProps}
                 >
                   <ArrowLeft className="mr-2 h-4 w-4" />
-                  {backButtonText}
+                  {resolvedBack}
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
-                {isFirstStep ? exitFlowTooltip : "Volver al paso anterior"}
+                {isFirstStep ? resolvedExit : t('backTooltip')}
               </TooltipContent>
             </Tooltip>
           )}
@@ -73,7 +80,7 @@ export function StepNavigation({
               onClick={onCancel}
               disabled={isSubmitting}
             >
-              {cancelButtonText}
+              {resolvedCancel}
             </Button>
           )}
         </div>
@@ -93,16 +100,16 @@ export function StepNavigation({
             {isSubmitting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Procesando...
+                {t('processing')}
               </>
             ) : isLastStep ? (
               <>
-                {completeButtonText}
+                {resolvedComplete}
                 <Check className="ml-2 h-4 w-4" />
               </>
             ) : (
               <>
-                {nextButtonText}
+                {resolvedNext}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </>
             )}
@@ -110,10 +117,10 @@ export function StepNavigation({
         </TooltipTrigger>
         <TooltipContent>
           {!canGoNext
-            ? "Completa los campos requeridos"
+            ? t('fillRequired')
             : isLastStep
-              ? "Finalizar"
-              : "Continuar al siguiente paso"}
+              ? t('finish')
+              : t('nextTooltip')}
         </TooltipContent>
       </Tooltip>
     </div>

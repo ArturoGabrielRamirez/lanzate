@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from 'next-intl';
 import { useQueryStates, parseAsInteger, parseAsString } from 'nuqs';
 
 import { ProductFilters } from '@/features/products/components/product-filters';
@@ -17,6 +18,7 @@ const SKELETON_ROWS = 5;
  * of ProductListContainer so the layout does not shift on load.
  */
 export function ProductListSkeleton() {
+    const t = useTranslations('products.list');
     // nuqs search params state management (read-only for skeleton)
     const [searchParams] = useQueryStates({
         search: parseAsString.withDefault(''),
@@ -53,12 +55,12 @@ export function ProductListSkeleton() {
                                 className="h-4 w-4 rounded border-border bg-background text-primary focus:ring-2 focus:ring-primary/20 focus:ring-offset-0 transition-all cursor-not-allowed opacity-50"
                             />
                         </div>
-                        <div className="flex h-8 items-center pl-10">Producto</div>
+                        <div className="flex h-8 items-center pl-10">{t('columnProduct')}</div>
                         <div className="flex flex-1 items-center justify-center">SKU</div>
-                        <div className="flex flex-1 items-center justify-center">Estado</div>
-                        <div className="flex flex-1 items-center justify-center">Precio</div>
-                        <div className="flex flex-1 items-center justify-center">Stock</div>
-                        <div className="flex w-25 items-center justify-end pr-2 text-right">Acciones</div>
+                        <div className="flex flex-1 items-center justify-center">{t('columnStatus')}</div>
+                        <div className="flex flex-1 items-center justify-center">{t('columnPrice')}</div>
+                        <div className="flex flex-1 items-center justify-center">{t('columnStock')}</div>
+                        <div className="flex w-25 items-center justify-end pr-2 text-right">{t('columnActions')}</div>
                     </div>
 
                     {/* Card row skeletons — only rows are skeletal */}

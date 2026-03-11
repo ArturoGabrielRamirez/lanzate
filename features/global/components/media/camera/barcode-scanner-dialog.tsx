@@ -1,6 +1,7 @@
 'use client'
 
 import { ScanLine } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
 import {
   Dialog,
@@ -45,15 +46,17 @@ export function BarcodeScannerDialog({
   onOpenChange,
   onScan,
   continuous = false,
-  title = 'Escanear código',
+  title,
 }: BarcodeScannerDialogProps) {
+  const t = useTranslations('media.barcodeScanner');
+  const resolvedTitle = title ?? t('dialogTitle');
   return (
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
       <DialogContent size="md" className="p-0 overflow-hidden">
         <DialogHeader className="px-6 pt-6 pb-0">
           <DialogTitle className="flex items-center gap-2">
             <ScanLine className="h-5 w-5" />
-            {title}
+            {resolvedTitle}
           </DialogTitle>
         </DialogHeader>
 

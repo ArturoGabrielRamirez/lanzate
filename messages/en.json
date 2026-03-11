@@ -668,6 +668,46 @@
         "daysRange": "{count} days · {openTime}–{closeTime}",
         "daysOpen": "{count} days open"
       }
+    },
+    "sidebar": {
+      "navigation": "Navigation",
+      "subNavigation": "Sub-navigation",
+      "actions": "Actions",
+      "settings": "Settings",
+      "general": "General",
+      "appearance": "Appearance",
+      "payments": "Payments",
+      "alerts": "Alerts",
+      "danger": "Danger",
+      "help": "Help & Resources",
+      "docs": "Docs",
+      "support": "Support",
+      "feedback": "Feedback",
+      "back": "Back",
+      "dashboard": "Dashboard",
+      "products": "Products",
+      "orders": "Orders",
+      "operations": "Operations",
+      "history": "History",
+      "all": "All",
+      "categories": "Categories",
+      "inventory": "Inventory",
+      "branches": "Branches",
+      "employees": "Employees",
+      "suppliers": "Suppliers",
+      "supplierOrders": "Suppl. orders",
+      "createProduct": "Create Product",
+      "newSale": "New Sale",
+      "createCategory": "Create Category",
+      "updateStock": "Update Stock",
+      "addBranch": "Add Branch",
+      "addEmployee": "Add Employee",
+      "addSupplier": "Add Supplier",
+      "newSupplierOrder": "New supplier order",
+      "exportHistory": "Export History"
+    },
+    "comingSoon": {
+      "default": "Coming soon"
     }
   },
   "billing": {
@@ -812,6 +852,9 @@
     }
   },
   "storefront": {
+    "header": {
+      "products": "Products"
+    },
     "product": {
       "startingAt": "Starting at",
       "noPrice": "No price",
@@ -1310,9 +1353,30 @@
       "logout": "Log Out"
     }
   },
+  "global": {
+    "stepNavigation": {
+      "back": "Back",
+      "next": "Continue",
+      "complete": "Complete",
+      "cancel": "Cancel",
+      "exitTooltip": "Back",
+      "backTooltip": "Back to previous step",
+      "processing": "Processing...",
+      "fillRequired": "Fill in required fields",
+      "finish": "Finish",
+      "nextTooltip": "Continue to next step"
+    },
+    "form": {
+      "loading": "Loading..."
+    }
+  },
   "media": {
     "barcodeScanner": {
-      "tooltip": "Scan barcode"
+      "tooltip": "Scan barcode",
+      "dialogTitle": "Scan barcode"
+    },
+    "camera": {
+      "dialogTitle": "Take photo"
     },
     "uploadZone": {
       "aria": "Image upload area",
