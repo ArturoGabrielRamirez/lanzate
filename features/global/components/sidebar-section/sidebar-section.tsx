@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/features/global/components/button/button'
 import { Text } from '@/features/global/components/typography/text/text'
 import { Title } from '@/features/global/components/typography/title/title'
-import type { NavBtn } from '@/features/stores/types/sidebar.types'
+import type { NavBtn } from '@/features/global/types/sidebar-nav.types'
 
 const containerVariants = {
   hidden: {},

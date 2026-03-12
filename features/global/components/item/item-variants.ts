@@ -56,7 +56,7 @@ export const itemLabelVariants = cva("font-medium leading-none truncate", {
 })
 
 export const itemDescriptionVariants = cva(
-    "text-muted-foreground leading-snug truncate",
+    "text-muted-foreground leading-snug truncate text-wrap",
     {
         variants: {
             size: {

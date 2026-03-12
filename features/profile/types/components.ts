@@ -4,13 +4,8 @@
 
 import type { UserWithStores } from '@/features/auth/types';
 
+export type { NavBtn } from '@/features/global/types/sidebar-nav.types';
+
 export interface ProfileHeaderVisualProps {
   user: UserWithStores;
-}
-
-export interface NavBtn {
-  icon: React.ReactNode;
-  label: string;
-  href: string;
-  active?: boolean;
 }

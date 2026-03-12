@@ -918,11 +918,23 @@
       "language": "Idioma",
       "timezone": "Zona horaria",
       "theme": "Tema",
-      "support": "Soporte"
+      "support": "Soporte",
+      "navigation": "Navegación",
+      "preferences": "Preferencias",
+      "help": "Ayuda & Recursos",
+      "docs": "Docs",
+      "feedback": "Feedback"
     },
     "pageHeader": {
       "profile": "Perfil",
       "billing": "Facturación"
+    },
+    "bottomNav": {
+      "back": "Volver",
+      "myProfile": "Mi perfil",
+      "billing": "Facturación",
+      "security": "Seguridad",
+      "notifications": "Notificaciones"
     }
   },
   "storefront": {

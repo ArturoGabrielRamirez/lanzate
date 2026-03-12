@@ -1,12 +1,4 @@
-import type * as React from 'react'
-
-export interface NavBtn {
-  icon: React.ReactNode
-  label: string
-  href?: string
-  onClick?: () => void
-  active?: boolean
-}
+export type { NavBtn } from '@/features/global/types/sidebar-nav.types'
 
 export interface FixedNavLabels {
   back: string

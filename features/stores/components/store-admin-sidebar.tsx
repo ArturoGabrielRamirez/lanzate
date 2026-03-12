@@ -23,7 +23,7 @@ import { CreateProductProvider } from '@/features/products/components/create-for
 import { useCreateProductContext } from '@/features/products/hooks'
 import { CreateBranchFormDialog } from '@/features/stores/components/create-branch-form/create-branch-form-dialog'
 import { CreateBranchProvider, useCreateBranchContext } from '@/features/stores/components/create-branch-form/create-branch-provider'
-import { SidebarSection } from '@/features/stores/components/sidebar-section'
+import { SidebarSection } from '@/features/global/components/sidebar-section/sidebar-section'
 import {
   getFixedNavButtons,
   getQuickActionButtons,
