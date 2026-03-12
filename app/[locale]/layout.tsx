@@ -1,7 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages, getTranslations } from 'next-intl/server';
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
 import "@/app/globals.css";
@@ -55,6 +55,8 @@ export function generateStaticParams() {
 export default async function LocaleLayout({ children, params }: LocaleLayoutPropsWithParams) {
 
   const { locale } = await params;
+
+  setRequestLocale(locale);
 
   if (!routing.locales.includes(locale as Locale)) {
     notFound();
