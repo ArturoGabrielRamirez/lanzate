@@ -11,6 +11,7 @@ export interface BottomNavItem {
   id: string;
   icon: IconSvgElement;
   label: string;
+  hideLabel?: boolean;
   href?: string;
   onClick?: () => void;
   panel?: BottomNavPanelContent;

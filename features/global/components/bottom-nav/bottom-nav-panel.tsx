@@ -39,7 +39,7 @@ export function BottomNavPanel({ activePanel, content }: BottomNavPanelProps) {
             ease: [0.45, 0, 0.25, 1],
           }}
           style={{ transformOrigin: "bottom center" }}
-          className="overflow-hidden mb-2"
+          className="overflow-hidden mb-2 w-full"
         >
           <div className="rounded-[18px] bg-background/95 backdrop-blur-xl border border-border">
             <AnimatePresence initial={false} mode="popLayout">

@@ -28,7 +28,7 @@ export function BottomNavItem({
     <motion.div
       whileTap={{ scale: 0.88 }}
       className={cn(
-        "flex flex-col items-center justify-center gap-0.5 px-3 py-2 rounded-2xl transition-colors relative min-w-[52px]",
+        "flex flex-col items-center justify-center gap-0.5 rounded-2xl transition-colors relative aspect-square h-full mx-auto",
         isHighlighted
           ? "text-foreground"
           : "text-muted-foreground"
@@ -44,19 +44,21 @@ export function BottomNavItem({
       <HugeiconsIcon
         icon={item.icon}
         className={cn(
-          "w-5 h-5 relative z-10 transition-colors",
+          "size-5 relative z-10 transition-colors",
           isHighlighted ? "text-foreground" : "text-muted-foreground"
         )}
       />
-      <span className="text-[10px] font-medium relative z-10 leading-none whitespace-nowrap">
-        {item.label}
-      </span>
+      {!item.hideLabel && (
+        <span className="text-[10px] font-medium relative z-10 leading-none truncate max-w-10/12 px-1 hidden md:inline">
+          {item.label}
+        </span>
+      )}
     </motion.div>
   );
 
   if (item.panel) {
     return (
-      <button onClick={() => onPanelToggle(item.id)} className="cursor-pointer">
+      <button onClick={() => onPanelToggle(item.id)} className="cursor-pointer flex-1 h-full flex">
         {content}
       </button>
     );
@@ -64,15 +66,15 @@ export function BottomNavItem({
 
   if (item.onClick) {
     return (
-      <button onClick={item.onClick} className="cursor-pointer">
+      <button onClick={item.onClick} className="cursor-pointer flex-1 h-full flex">
         {content}
       </button>
     );
   }
 
   if (item.href) {
-    return <Link href={item.href}>{content}</Link>;
+    return <Link href={item.href} className="flex-1 h-full flex">{content}</Link>;
   }
 
-  return <div>{content}</div>;
+  return <div className="flex-1 h-full flex">{content}</div>;
 }

@@ -25,7 +25,7 @@ function SearchPanelContent() {
   }, []);
 
   return (
-    <div className="px-3 py-2 min-w-65">
+    <div className="px-3 py-2">
       <input
         ref={inputRef}
         type="text"
@@ -108,34 +108,36 @@ export function BottomNavBar() {
       <BottomNavPanel activePanel={activePanel} content={panelContent} />
 
       {/* Toolbar pill */}
-      <div className="flex items-center gap-1 bg-card/55 backdrop-blur-xl border border-border rounded-[18px] p-1 mb-3 w-full max-w-sm">
-        <motion.div layout className="flex items-center gap-0.5 flex-1 justify-center">
-          {config.primaryItems.map((item) => (
-            <BottomNavItem
-              key={item.id}
-              item={item}
-              isActivePanel={activePanel === item.id}
-              onPanelToggle={handlePanelToggle}
-            />
-          ))}
-        </motion.div>
-
-        {/* Divider */}
-        {config.primaryItems.length > 0 && (
-          <div className="w-px h-6 bg-border shrink-0" />
-        )}
+      <motion.div layout className="flex items-center bg-card/55 backdrop-blur-xl border border-border rounded-[18px] p-1 mb-3 w-full max-w-sm h-14">
+        {config.primaryItems.map((item) => (
+          <BottomNavItem
+            key={item.id}
+            item={item}
+            isActivePanel={activePanel === item.id}
+            onPanelToggle={handlePanelToggle}
+          />
+        ))}
 
         {/* Search */}
         <button
           onClick={() => handlePanelToggle(SEARCH_PANEL_ID)}
-          className="shrink-0 flex items-center justify-center w-10 h-10 cursor-pointer"
+          className="flex-1 h-full flex items-center justify-center cursor-pointer"
         >
-          <HugeiconsIcon
-            icon={Search01Icon}
-            className="w-5 h-5 text-muted-foreground"
-          />
+          <motion.div
+            className="aspect-square h-full flex items-center justify-center rounded-2xl mx-auto transition-colors"
+            animate={{
+              backgroundColor: activePanel === SEARCH_PANEL_ID
+                ? "hsl(var(--accent))"
+                : "transparent",
+            }}
+          >
+            <HugeiconsIcon
+              icon={Search01Icon}
+              className="size-5 text-muted-foreground"
+            />
+          </motion.div>
         </button>
-      </div>
+      </motion.div>
     </motion.footer>
   );
 }

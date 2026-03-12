@@ -28,7 +28,7 @@ function ProductsActionsPanel({ storeBase, storeId, labels }: ProductsActionsPan
   const { setActivePanel } = useBottomNav();
 
   return (
-    <div className="space-y-0.5 min-w-55 p-1.5 py-0.5">
+    <div className="space-y-0.5 p-1.5 py-0.5">
       {storeId && (
         <CreateProductForm
           storeId={storeId}
@@ -66,7 +66,7 @@ interface OperationsActionsPanelInternalProps {
 
 function OperationsActionsPanel({ storeBase, labels }: OperationsActionsPanelInternalProps) {
   return (
-    <div className="space-y-0.5 min-w-55 p-1.5 py-0.5">
+    <div className="space-y-0.5 p-1.5 py-0.5">
       <Link href={`${storeBase}/operations/branches`} className={cn(BOTTOM_NAV_PANEL_SHARED_HOVER)}>
         <HugeiconsIcon
           icon={Building01Icon}
@@ -162,6 +162,7 @@ export function buildStoreNavConfig(
               id: "store-back",
               icon: ArrowLeft01Icon,
               label: labels.back,
+              hideLabel: true,
               onClick: goBack,
             },
           ]
