@@ -1,4 +1,3 @@
-import { cookies } from 'next/headers';
 import { hasLocale } from 'next-intl';
 import { getRequestConfig } from 'next-intl/server';
 
@@ -19,13 +18,9 @@ export default getRequestConfig(async ({ requestLocale }) => {
   // Validate that the incoming `locale` parameter is valid
   // If not valid or undefined, use the default locale
   const requested = await requestLocale;
-  const requestCookies = await cookies()
-  const localeCookie = requestCookies.get("NEXT_LOCALE")
 
-  const requestedLocale = localeCookie?.value || requested
-
-  const locale = requestedLocale && hasLocale(routing.locales, requestedLocale)
-    ? requestedLocale
+  const locale = requested && hasLocale(routing.locales, requested)
+    ? requested
     : routing.defaultLocale;
 
   return {

@@ -11,8 +11,8 @@ import { Typography } from "@/features/global/components/typography/typography/t
 import HeroImage from '@/features/landing/assets/hero-section.svg';
 import { LANDING_FEATURES_ANCHOR } from '@/features/landing/constants/landing.constants';
 
-async function HeroSection() {
-  const t = await getTranslations();
+async function HeroSection({ locale }: { locale: string }) {
+  const t = await getTranslations({ locale });
 
   return (
     <Container as="section" innerClassName="md:grid md:grid-cols-2 items-end" className="w-full">

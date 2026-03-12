@@ -31,7 +31,7 @@ export const viewport: Viewport = {
 
 export async function generateMetadata({ params }: LocaleMetadataProps): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations('metadata');
+  const t = await getTranslations({ locale, namespace: 'metadata' });
 
   return {
     title: t('title'),
@@ -60,7 +60,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
     notFound();
   }
 
-  const messages = await getMessages();
+  const messages = await getMessages({ locale });
 
   return (
     <html lang={locale} suppressHydrationWarning>

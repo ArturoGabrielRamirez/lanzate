@@ -6,8 +6,8 @@ import { ContainerInner } from '@/features/global/components/container';
 import { LAYOUT_HOME_ROUTE } from '@/features/layout/constants/routes';
 import { Link } from '@/i18n/navigation';
 
-export async function LandingFooter() {
-  const t = await getTranslations();
+export async function LandingFooter({ locale }: { locale: string }) {
+  const t = await getTranslations({ locale });
 
   return (
     <footer className="z-10 border-t border-primary/10 bg-background/90 backdrop-blur-sm h-16 px-4">

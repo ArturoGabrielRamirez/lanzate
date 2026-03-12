@@ -1,5 +1,5 @@
 import { LandingFooter, LandingHeader } from "@/features/layout/components";
-import type { LocaleLayoutProps } from "@/features/layout/types";
+import type { LocaleLayoutPropsWithParams } from "@/features/layout/types";
 
 /**
  * PublicLayout - Shared Layout for Public Routes
@@ -38,7 +38,8 @@ import type { LocaleLayoutProps } from "@/features/layout/types";
  * // - /[locale]/signup
  * // - /[locale]/reset-password
  */
-export default function PublicLayout({ children }: LocaleLayoutProps) {
+export default async function PublicLayout({ children, params }: LocaleLayoutPropsWithParams) {
+    const { locale } = await params;
     return (
         <>
 
@@ -60,7 +61,7 @@ export default function PublicLayout({ children }: LocaleLayoutProps) {
             </main>
 
             {/* Footer - Fixed at bottom with links and copyright */}
-            <LandingFooter />
+            <LandingFooter locale={locale} />
 
         </>
     );
