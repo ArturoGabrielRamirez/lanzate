@@ -18,6 +18,7 @@ import React, { useEffect, useState } from "react";
 import useMeasure from "@/features/shadcn/hooks/use-measure";
 
 const ICON_SIZE = 24;
+type HugeIcon = typeof InboxIcon;
 
 // Change Here
 const primaryTools = [
@@ -50,7 +51,7 @@ function ToolbarButton({
   isBlurred = false,
   className = "",
 }: {
-  icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+  icon: HugeIcon;
   size?: number;
   blur?: boolean;
   isBlurred?: boolean;
