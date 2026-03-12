@@ -22,19 +22,21 @@ import { Container } from '@/features/global/components/container';
 import { getProductsAction } from '@/features/products/actions';
 import { PRODUCT_DEFAULT_SORT, PRODUCT_STATUS_ACTIVE } from '@/features/products/constants';
 import { StorefrontProductListContainer } from '@/features/storefront/components';
-import { STOREFRONT_PAGE_SIZE, STOREFRONT_REVALIDATE_PERIOD } from '@/features/storefront/constants';
+import { STOREFRONT_PAGE_SIZE } from '@/features/storefront/constants';
 import { type ProductListingPageProps } from '@/features/storefront/types/storefront.types';
 import { mapProductsToStorefront } from '@/features/storefront/utils';
 import { getStorePublicDataAction } from '@/features/stores/actions';
 
 import type { Metadata } from 'next';
 
+export const revalidate = 3600;
+
 export async function generateMetadata({
   params,
 }: ProductListingPageProps): Promise<Metadata> {
   const { subdomain } = await params;
   const result = await getStorePublicDataAction(subdomain);
-
+  
   if (result.hasError || !result.payload) {
     return { title: 'Tienda no encontrada', robots: { index: false, follow: false } };
   }
@@ -119,5 +121,3 @@ export default async function StorefrontProductsPage({
     </Container>
   );
 }
-
-export const revalidate = STOREFRONT_REVALIDATE_PERIOD;
