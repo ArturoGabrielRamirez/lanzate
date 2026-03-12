@@ -8,7 +8,7 @@ import { useTransition } from "react";
 
 /* import { AccessGate, useAccessManager } from "@/features/access/components";
 import { Button } from "@/features/global/components/button/button"; */
-import { Pagination } from "@/features/global/components/pagination/pagination";
+import { ListPagination } from "@/features/global/components/pagination/list-pagination";
 import { cn } from "@/features/shadcn/utils/cn";
 import { BranchCardRow } from "@/features/stores/components/branch-card-row";
 import { BranchFilters } from "@/features/stores/components/branch-filters";
@@ -99,9 +99,9 @@ export function BranchListContainer({
         });
     };
 
-    const handlePageSizeChange = (newSize: number) => {
+    const handlePageSizeChange = (newSize: string) => {
         startTransition(() => {
-            setSearchParams({ pageSize: newSize, page: 1 });
+            setSearchParams({ pageSize: parseInt(newSize, 10), page: 1 });
         });
     };
 
@@ -109,8 +109,8 @@ export function BranchListContainer({
         searchParams.search !== "" || searchParams.sort !== "createdAt-desc";
 
     return (
-        <div className="flex w-full flex-col gap-6">
-            <div className="flex flex-1 flex-col gap-2">
+        <div className="flex w-full flex-col gap-6 grow">
+            <div className="flex flex-1 flex-col gap-4">
                 {/* <div className="flex items-center justify-end">
                     <AccessGate
                         when={!isBranchLimitReached}
@@ -194,16 +194,14 @@ export function BranchListContainer({
             </div>
 
             {/* Pagination */}
-            <div className="mt-auto pt-4 border-t border-border/40">
-                <Pagination
-                    currentPage={searchParams.page}
-                    pageSize={searchParams.pageSize}
-                    totalItems={total}
-                    onPageChange={handlePageChange}
-                    onPageSizeChange={handlePageSizeChange}
-                    showRange
-                />
-            </div>
+            <ListPagination
+                currentPage={searchParams.page}
+                pageSize={searchParams.pageSize}
+                totalItems={total}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
+                isPending={isPending}
+            />
         </div>
     );
 }

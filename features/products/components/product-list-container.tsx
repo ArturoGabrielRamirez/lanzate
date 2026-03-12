@@ -196,7 +196,7 @@ export function ProductListContainer({
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-280px)] w-full flex-col gap-6">
+    <div className="flex w-full flex-col gap-6 grow">
       <div className="flex flex-1 flex-col gap-4">
         {/* <div className="flex items-center justify-end">
           <AccessGate

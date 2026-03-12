@@ -35,7 +35,7 @@ export default async function ProductListPage({
   }
 
   return (
-    <ContainerInner>
+    <ContainerInner className='grow flex flex-col'>
       <Suspense fallback={<ProductListSkeleton />}>
         <ProductListFetcher
           storeId={store.id}

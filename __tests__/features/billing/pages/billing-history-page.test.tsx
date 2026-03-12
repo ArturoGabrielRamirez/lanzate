@@ -54,7 +54,7 @@ mock.module('@/i18n/navigation', () => ({
 }));
 
 // Import components after mocking
-import { Pagination } from '@/features/global/components/pagination/pagination';
+import { ListPagination } from '@/features/global/components/pagination/list-pagination';
 
 // Sample payment data for testing
 const createMockPayment = (overrides: Partial<Payment> = {}): Payment => ({
@@ -167,11 +167,12 @@ describe('BillingHistoryPage', () => {
       const mockOnPageChange = mock(() => {});
 
       const { getByLabelText } = render(
-        <Pagination
+        <ListPagination
           currentPage={1}
           pageSize={10}
           totalItems={30}
           onPageChange={mockOnPageChange}
+          onPageSizeChange={() => {}}
         />
       );
 
@@ -185,11 +186,12 @@ describe('BillingHistoryPage', () => {
       const mockOnPageChange = mock(() => {});
 
       const { getByLabelText } = render(
-        <Pagination
+        <ListPagination
           currentPage={2}
           pageSize={10}
           totalItems={30}
           onPageChange={mockOnPageChange}
+          onPageSizeChange={() => {}}
         />
       );
 
@@ -201,10 +203,12 @@ describe('BillingHistoryPage', () => {
 
     it('should disable Previous button on first page', () => {
       const { getByLabelText } = render(
-        <Pagination
+        <ListPagination
           currentPage={1}
           pageSize={10}
           totalItems={30}
+          onPageChange={() => {}}
+          onPageSizeChange={() => {}}
         />
       );
 
@@ -214,10 +218,12 @@ describe('BillingHistoryPage', () => {
 
     it('should disable Next button on last page', () => {
       const { getByLabelText } = render(
-        <Pagination
+        <ListPagination
           currentPage={3}
           pageSize={10}
           totalItems={30}
+          onPageChange={() => {}}
+          onPageSizeChange={() => {}}
         />
       );
 

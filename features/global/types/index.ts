@@ -27,10 +27,7 @@ export type { DataTableExpandedContentProps } from "@/features/global/types/data
 export type { ExpandIconProps } from "@/features/global/types/expand-icon";
 export type { SortIconProps } from "@/features/global/types/sort-icon";
 
-export type {
-  PaginationProps,
-  PaginationState,
-} from "@/features/global/types/pagination";
+export type { PaginationState } from "@/features/global/types/pagination";
 
 export type { TableSortState } from "@/features/global/types/table-params";
 

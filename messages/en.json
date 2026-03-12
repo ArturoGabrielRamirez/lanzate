@@ -1398,15 +1398,6 @@
       "total": "Total",
       "loading": "Loading"
     },
-    "pagination": {
-      "showing": "Showing",
-      "to": "to",
-      "of": "of",
-      "items": "products",
-      "rowsPerPage": "Rows per page:",
-      "previous": "Previous",
-      "next": "Next"
-    },
     "table": {
       "columns": {
         "name": "Name",
@@ -1564,5 +1555,14 @@
     "mediaField": {
       "cameraTitle": "Take photo"
     }
+  },
+  "pagination": {
+    "showing": "Showing",
+    "to": "to",
+    "of": "of",
+    "items": "items",
+    "rowsPerPage": "Rows per page:",
+    "previous": "Previous",
+    "next": "Next"
   }
 }

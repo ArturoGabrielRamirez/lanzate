@@ -1,1 +1,1 @@
-export { Pagination } from '@/features/global/components/pagination/pagination'
+export { ListPagination } from '@/features/global/components/pagination/list-pagination'

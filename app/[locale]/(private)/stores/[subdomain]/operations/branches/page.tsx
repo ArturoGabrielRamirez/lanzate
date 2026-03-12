@@ -31,7 +31,7 @@ export default async function BranchesPage({
     }
 
     return (
-        <ContainerInner>
+        <ContainerInner className='grow flex flex-col'>
             <Suspense fallback={<BranchListSkeleton />}>
                 <BranchListFetcher
                     storeId={store.id}
