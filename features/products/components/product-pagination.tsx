@@ -71,8 +71,8 @@ export function ProductPagination({
     }
 
     return (
-        <div className="mt-4 flex flex-col items-center justify-between gap-4 border-t pt-4 sm:flex-row">
-            <div className="flex items-center gap-4">
+        <div className="flex flex-col-reverse md:flex-col items-center justify-between gap-4 sm:flex-row">
+            <div className="hidden md:flex items-center gap-4">
                 <div className="text-sm text-muted-foreground whitespace-nowrap">
                     {t("showing")} <span className="font-medium">{(currentPage - 1) * pageSize + 1}</span> {t("to")}{' '}
                     <span className="font-medium">{Math.min(currentPage * pageSize, totalItems)}</span> {t("of")}{' '}
@@ -100,7 +100,7 @@ export function ProductPagination({
                 </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 w-full justify-between">
                 <Button
                     variant="outline"
                     size="sm"

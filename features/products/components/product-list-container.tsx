@@ -197,7 +197,7 @@ export function ProductListContainer({
 
   return (
     <div className="flex min-h-[calc(100vh-280px)] w-full flex-col gap-6">
-      <div className="flex flex-1 flex-col gap-2">
+      <div className="flex flex-1 flex-col gap-4">
         {/* <div className="flex items-center justify-end">
           <AccessGate
             when={!isProductLimitReached}
@@ -399,16 +399,14 @@ export function ProductListContainer({
       )}
 
       {/* Pagination Controls - anchored at the bottom */}
-      <div className="mt-auto pt-4 border-t border-border/40">
-        <ProductPagination
-          currentPage={searchParams.page}
-          pageSize={searchParams.pageSize}
-          totalItems={_total}
-          onPageChange={handlePageChange}
-          onPageSizeChange={handlePageSizeChange}
-          isPending={isPending}
-        />
-      </div>
+      <ProductPagination
+        currentPage={searchParams.page}
+        pageSize={searchParams.pageSize}
+        totalItems={_total}
+        onPageChange={handlePageChange}
+        onPageSizeChange={handlePageSizeChange}
+        isPending={isPending}
+      />
     </div>
   );
 }

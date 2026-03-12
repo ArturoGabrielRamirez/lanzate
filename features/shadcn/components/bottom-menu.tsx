@@ -19,13 +19,14 @@ import { AnimatePresence, motion } from "motion/react";
 import React, { useMemo, useState, useRef, useEffect } from "react";
 import useMeasure from "react-use-measure";
 
-import { cn } from "@/features/shadcn/utils";
+import { cn } from "@/features/shadcn/utils/cn";
 
 // View types
 type ViewType = "default" | "home" | "search" | "notifications" | "profile" | "theme";
 
-// Change Here
-const MAIN_NAV: Array<{ icon: React.ComponentType<React.SVGProps<SVGSVGElement>>; name: Exclude<ViewType, "default"> }> = [
+type HugeIcon = typeof Search01Icon;
+
+const MAIN_NAV: Array<{ icon: HugeIcon; name: Exclude<ViewType, "default"> }> = [
   { icon: PlusSignIcon, name: "home" },
   { icon: Search01Icon, name: "search" },
   { icon: Notification03Icon, name: "notifications" },
