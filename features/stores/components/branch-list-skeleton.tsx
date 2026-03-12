@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
@@ -15,6 +16,7 @@ const SKELETON_ROWS = 5;
  * to avoid layout shift on load.
  */
 export function BranchListSkeleton() {
+    const t = useTranslations('store.branchSkeleton')
     const [searchParams] = useQueryStates({
         search: parseAsString.withDefault(''),
         sort: parseAsString.withDefault('createdAt-desc'),
@@ -39,11 +41,11 @@ export function BranchListSkeleton() {
                 <div className="flex w-full flex-col gap-1.5">
                     {/* Column header row */}
                     <div className="flex items-center rounded-lg border bg-muted/40 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80 ring-1 ring-border/50">
-                        <div className="flex h-8 min-w-[200px] flex-1 items-center">Sucursal</div>
-                        <div className="flex flex-1 items-center">Dirección</div>
-                        <div className="flex flex-1 items-center">Contacto</div>
-                        <div className="flex flex-1 items-center">Horario</div>
-                        <div className="flex w-[100px] items-center justify-end pr-2 text-right">Acciones</div>
+                        <div className="flex h-8 min-w-50 flex-1 items-center">{t('branchColumn')}</div>
+                        <div className="flex flex-1 items-center">{t('addressColumn')}</div>
+                        <div className="flex flex-1 items-center">{t('contactColumn')}</div>
+                        <div className="flex flex-1 items-center">{t('scheduleColumn')}</div>
+                        <div className="flex w-25 items-center justify-end pr-2 text-right">{t('actionsColumn')}</div>
                     </div>
 
                     <div className="flex flex-col gap-2">

@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import {
@@ -21,6 +22,7 @@ import type { UseCameraCaptureReturn } from '@/features/global/types/media.types
  *   camera.confirmPhoto(0.85) → fires onCapture(file) callback
  */
 export function useCameraCapture(onCapture?: (file: File) => void): UseCameraCaptureReturn {
+  const t = useTranslations('media.camera')
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -63,9 +65,9 @@ export function useCameraCapture(onCapture?: (file: File) => void): UseCameraCap
       setDevices(allDevices.filter((d) => d.kind === 'videoinput'))
     } catch (err) {
       console.error('useCameraCapture: startCamera error', err)
-      setError('No se pudo acceder a la cámara. Verificá los permisos del navegador.')
+      setError(t('permissionError'))
     }
-  }, [facingMode])
+  }, [facingMode, t])
 
   const capturePhoto = useCallback(() => {
     const video = videoRef.current

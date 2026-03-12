@@ -49,7 +49,8 @@
     "dashboard": "Panel",
     "newSale": "Nueva Venta",
     "stores": "Tiendas",
-    "profile": "Perfil"
+    "profile": "Perfil",
+    "footerRights": "© {year} - Todos los derechos reservados."
   },
   "auth": {
     "signup": {
@@ -731,7 +732,18 @@
       "reviews": "Reseñas",
       "comingSoonPublications": "Próximamente: publicaciones de la tienda",
       "communityReviews": "Reseñas de la comunidad",
-      "noReviews": "Aún no hay reseñas para esta tienda"
+      "noReviews": "Aún no hay reseñas para esta tienda",
+      "unknownUser": "Usuario"
+    },
+    "storesList": {
+      "title": "Tus Tiendas"
+    },
+    "branchSkeleton": {
+      "branchColumn": "Sucursal",
+      "addressColumn": "Dirección",
+      "contactColumn": "Contacto",
+      "scheduleColumn": "Horario",
+      "actionsColumn": "Acciones"
     },
     "branchFilters": {
       "searchLabel": "Buscar sucursales",
@@ -935,6 +947,24 @@
     "hero": {
       "defaultTitle": "Bienvenido a {name}",
       "ctaLabel": "Ver todos los productos"
+    },
+    "home": {
+      "nav": {
+        "products": "Productos"
+      },
+      "hero": {
+        "welcome": "Bienvenido a {name}",
+        "description": "Descubre nuestros productos destacados y ofertas especiales.",
+        "cta": "Ver todos los productos"
+      },
+      "featured": {
+        "heading": "Productos destacados",
+        "description": "Los mejores productos seleccionados especialmente para ti",
+        "empty": "No hay productos destacados disponibles en este momento."
+      },
+      "footer": {
+        "copyright": "© {year} {name}. Todos los derechos reservados."
+      }
     },
     "productList": {
       "searchPlaceholder": "Buscar productos...",
@@ -1429,6 +1459,12 @@
     },
     "fetcher": {
       "loadError": "Error al cargar los productos. Por favor intenta nuevamente."
+    },
+    "variantSelector": {
+      "selectVariant": "Seleccionar {value}",
+      "lowStock": "✓ Solo quedan {quantity} unidades",
+      "inStock": "✓ En stock ({quantity} unidades disponibles)",
+      "outOfStock": "✗ Sin stock"
     }
   },
   "layout": {
@@ -1477,7 +1513,8 @@
       "singleHint": "Apuntá la cámara al código de barras para escanearlo."
     },
     "camera": {
-      "dialogTitle": "Tomar foto"
+      "dialogTitle": "Tomar foto",
+      "permissionError": "No se pudo acceder a la cámara. Verificá los permisos del navegador."
     },
     "uploadZone": {
       "aria": "Zona de carga de imágenes",
@@ -1501,7 +1538,12 @@
     "cropView": {
       "cancel": "Cancelar",
       "processing": "Procesando...",
-      "cropAndUse": "Recortar y Usar"
+      "cropAndUse": "Recortar y Usar",
+      "normal": "Normal",
+      "maximize": "Maximizar",
+      "locked": "Bloqueado",
+      "unlocked": "Libre",
+      "previewAlt": "Vista previa"
     },
     "backgroundRemover": {
       "cancel": "Cancelar",
@@ -1555,6 +1597,10 @@
     "mediaField": {
       "cameraTitle": "Tomar foto"
     }
+  },
+  "form": {
+    "successDefault": "¡Operación exitosa!",
+    "loadingDefault": "Cargando..."
   },
   "pagination": {
     "showing": "Mostrando",

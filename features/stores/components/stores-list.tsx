@@ -13,14 +13,17 @@
  * - Link to store detail page
  */
 
+import { useTranslations } from 'next-intl';
+
 import { SectionHeader } from '@/features/dashboard/components/section-header';
 import { StoresGrid } from '@/features/stores/components/stores-grid';
 import type { StoresListProps } from '@/features/stores/types';
 
 export function StoresList({ stores, accountType, totalCount }: StoresListProps) {
+  const t = useTranslations('store.storesList')
   return (
     <div>
-      <SectionHeader title="Tus Tiendas" count={totalCount} />
+      <SectionHeader title={t('title')} count={totalCount} />
       <StoresGrid
         stores={stores}
         accountType={accountType}

@@ -14,6 +14,7 @@
 "use client";
 
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 import { useState, useCallback, useMemo } from 'react';
 
 import type { VariantSelectorProps, VariantOptionProps } from '@/features/products/types/components';
@@ -23,13 +24,14 @@ import { cn } from '@/features/shadcn/utils/cn';
 /**
  * Individual variant option button
  */
-function VariantOption({ 
-  value, 
-  selected, 
-  disabled = false, 
+function VariantOption({
+  value,
+  selected,
+  disabled = false,
   type = 'TEXT',
-  onClick 
+  onClick
 }: VariantOptionProps) {
+  const t = useTranslations('products.variantSelector')
   const baseClasses = "px-3 py-2 text-sm font-medium rounded-md border transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary/20";
   
   const typeClasses = useMemo(() => {
@@ -54,7 +56,7 @@ function VariantOption({
       )}
       onClick={onClick}
       disabled={disabled}
-      aria-label={`Seleccionar ${value}`}
+      aria-label={t('selectVariant', { value })}
       aria-pressed={selected}
     >
       {type === 'COLOR' ? (
@@ -81,11 +83,12 @@ function VariantOption({
 /**
  * Variant selector with grouped attributes
  */
-export function VariantSelector({ 
-  variants, 
-  onVariantChange, 
-  className = "" 
+export function VariantSelector({
+  variants,
+  onVariantChange,
+  className = ""
 }: VariantSelectorProps) {
+  const t = useTranslations('products.variantSelector')
   const [selectedAttributes, setSelectedAttributes] = useState<Record<string, string>>({});
   const [selectedVariant, setSelectedVariant] = useState(() => variants[0]);
 
@@ -250,16 +253,16 @@ export function VariantSelector({
           {inventoryStatus.available ? (
             inventoryStatus.isLowStock ? (
               <p className="text-amber-600 dark:text-amber-400">
-                ✓ Solo quedan {inventoryStatus.quantity} unidades
+                {t('lowStock', { quantity: inventoryStatus.quantity })}
               </p>
             ) : (
               <p className="text-green-600 dark:text-green-400">
-                ✓ En stock ({inventoryStatus.quantity} unidades disponibles)
+                {t('inStock', { quantity: inventoryStatus.quantity })}
               </p>
             )
           ) : (
             <p className="text-red-600 dark:text-red-400">
-              ✗ Sin stock
+              {t('outOfStock')}
             </p>
           )}
         </div>

@@ -60,8 +60,8 @@ export function Form<T extends FieldValues>({
   contentButton,
   formAction,
   successRedirect,
-  successMessage = "Operacion exitosa!",
-  loadingMessage = "Cargando...",
+  successMessage,
+  loadingMessage,
   className,
   onComplete,
   onSuccess,
@@ -77,6 +77,8 @@ export function Form<T extends FieldValues>({
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
   const t = useTranslations();
+  const displaySuccess = successMessage ?? t('form.successDefault')
+  const displayLoading = loadingMessage ?? t('form.loadingDefault')
 
   // Configure React Hook Form
   const config: UseFormProps<T> = {
@@ -130,13 +132,13 @@ export function Form<T extends FieldValues>({
       );
 
       toast.promise(actionPromise, {
-        loading: loadingMessage,
+        loading: displayLoading,
         success: (response: ServerResponse<unknown>) => {
           if (resetOnSuccess) reset();
           if (successRedirect) router.push(successRedirect);
           if (onSuccess) onSuccess();
 
-          return translateMessageKey(response?.message, t, successMessage);
+          return translateMessageKey(response?.message, t, displaySuccess);
         },
         error: (error: Error) => {
           if (onError) onError();

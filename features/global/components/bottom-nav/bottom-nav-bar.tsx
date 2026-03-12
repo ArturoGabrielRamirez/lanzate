@@ -3,6 +3,7 @@
 import { Search01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { motion } from "motion/react";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { useState } from "react";
 
@@ -17,6 +18,7 @@ import { useScrollDirection } from "@/features/global/hooks/use-scroll-direction
 const SEARCH_PANEL_ID = "search";
 
 function SearchPanelContent() {
+  const t = useTranslations('layout.bottomNavSearch')
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -29,7 +31,7 @@ function SearchPanelContent() {
       <input
         ref={inputRef}
         type="text"
-        placeholder="Buscar..."
+        placeholder={t('placeholder')}
         className="w-full border-0 outline-none bg-transparent text-sm focus-visible:ring-0 focus-visible:ring-offset-0 text-foreground placeholder:text-muted-foreground"
       />
     </div>

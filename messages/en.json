@@ -49,7 +49,8 @@
     "dashboard": "Dashboard",
     "newSale": "New Sale",
     "stores": "Stores",
-    "profile": "Profile"
+    "profile": "Profile",
+    "footerRights": "© {year} - All rights reserved."
   },
   "auth": {
     "validation": {
@@ -731,7 +732,18 @@
       "reviews": "Reviews",
       "comingSoonPublications": "Coming soon: store publications",
       "communityReviews": "Community reviews",
-      "noReviews": "No reviews for this store yet"
+      "noReviews": "No reviews for this store yet",
+      "unknownUser": "User"
+    },
+    "storesList": {
+      "title": "Your Stores"
+    },
+    "branchSkeleton": {
+      "branchColumn": "Branch",
+      "addressColumn": "Address",
+      "contactColumn": "Contact",
+      "scheduleColumn": "Schedule",
+      "actionsColumn": "Actions"
     },
     "branchFilters": {
       "searchLabel": "Search branches",
@@ -935,6 +947,24 @@
     "hero": {
       "defaultTitle": "Welcome to {name}",
       "ctaLabel": "View all products"
+    },
+    "home": {
+      "nav": {
+        "products": "Products"
+      },
+      "hero": {
+        "welcome": "Welcome to {name}",
+        "description": "Discover our featured products and special offers.",
+        "cta": "View all products"
+      },
+      "featured": {
+        "heading": "Featured products",
+        "description": "The best products specially selected for you",
+        "empty": "No featured products available at this time."
+      },
+      "footer": {
+        "copyright": "© {year} {name}. All rights reserved."
+      }
     },
     "productList": {
       "searchPlaceholder": "Search products...",
@@ -1429,6 +1459,12 @@
     },
     "fetcher": {
       "loadError": "Error loading products. Please try again."
+    },
+    "variantSelector": {
+      "selectVariant": "Select {value}",
+      "lowStock": "✓ Only {quantity} units left",
+      "inStock": "✓ In stock ({quantity} units available)",
+      "outOfStock": "✗ Out of stock"
     }
   },
   "layout": {
@@ -1477,7 +1513,8 @@
       "singleHint": "Point the camera at the barcode to scan it."
     },
     "camera": {
-      "dialogTitle": "Take photo"
+      "dialogTitle": "Take photo",
+      "permissionError": "Could not access the camera. Check your browser permissions."
     },
     "uploadZone": {
       "aria": "Image upload area",
@@ -1501,7 +1538,12 @@
     "cropView": {
       "cancel": "Cancel",
       "processing": "Processing...",
-      "cropAndUse": "Crop & Use"
+      "cropAndUse": "Crop & Use",
+      "normal": "Normal",
+      "maximize": "Maximize",
+      "locked": "Locked",
+      "unlocked": "Free",
+      "previewAlt": "Preview"
     },
     "backgroundRemover": {
       "cancel": "Cancel",
@@ -1555,6 +1597,10 @@
     "mediaField": {
       "cameraTitle": "Take photo"
     }
+  },
+  "form": {
+    "successDefault": "Operation successful!",
+    "loadingDefault": "Loading..."
   },
   "pagination": {
     "showing": "Showing",

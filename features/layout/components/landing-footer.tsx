@@ -14,7 +14,7 @@ export async function LandingFooter({ locale }: { locale: string }) {
       <ContainerInner className="flex flex-col items-center md:justify-between md:flex-row h-full gap-0 justify-center">
         <div className="text-center md:text-left">
           <span className="text-sm text-muted-foreground flex items-center gap-1">
-            <Brand size='sm'/> - © 2025 - All rights reserved.
+            <Brand size='sm'/> - {t('nav.footerRights', { year: new Date().getFullYear() })}
           </span>
         </div>
         <div className="flex gap-6">

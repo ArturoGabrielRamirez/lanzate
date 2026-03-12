@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import {
@@ -38,6 +39,7 @@ export function useBarcodeScanner(
   onDetected: (code: string) => void,
   continuous = false
 ): UseBarcodeScannerReturn {
+  const t = useTranslations('media.camera')
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const rafRef = useRef<number | null>(null)
@@ -181,9 +183,9 @@ export function useBarcodeScanner(
       }
     } catch (err) {
       console.error('useBarcodeScanner: startScan error', err)
-      setError('No se pudo acceder a la cámara. Verificá los permisos del navegador.')
+      setError(t('permissionError'))
     }
-  }, [isNativeSupported, startNativeScan, startZxingScan])
+  }, [isNativeSupported, startNativeScan, startZxingScan, t])
 
   // ─── Switch camera ────────────────────────────────────────────────────────
   const switchCamera = useCallback(() => {

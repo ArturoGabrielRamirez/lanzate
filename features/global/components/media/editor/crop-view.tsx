@@ -225,7 +225,7 @@ export function CropView({
           className={cropMode === 'normal' ? 'border-primary bg-primary/10 text-primary' : ''}
         >
           <Minimize2 className="w-4 h-4 mr-1" />
-          Normal
+          {t('normal')}
         </Button>
         <Button
           variant="outline"
@@ -234,7 +234,7 @@ export function CropView({
           className={cropMode === 'maximized' ? 'border-primary bg-primary/10 text-primary' : ''}
         >
           <Maximize2 className="w-4 h-4 mr-1" />
-          Maximizar
+          {t('maximize')}
         </Button>
 
         {/* Aspect ratio lock (only when aspectRatio is provided) */}
@@ -250,12 +250,12 @@ export function CropView({
               {aspectLocked ? (
                 <>
                   <Lock className="w-4 h-4 mr-1" />
-                  Bloqueado
+                  {t('locked')}
                 </>
               ) : (
                 <>
                   <Unlock className="w-4 h-4 mr-1" />
-                  Libre
+                  {t('unlocked')}
                 </>
               )}
             </Button>
@@ -264,7 +264,7 @@ export function CropView({
       </div>
 
       {/* Crop area */}
-      <div className="flex items-center justify-center overflow-auto bg-muted/20 rounded-lg p-4 min-h-[300px]">
+      <div className="flex items-center justify-center overflow-auto bg-muted/20 rounded-lg p-4 min-h-75">
         {previewUrl ? (
           <div
             style={{
@@ -285,7 +285,7 @@ export function CropView({
               <img
                 ref={imgRef}
                 src={previewUrl}
-                alt="Vista previa"
+                alt={t('previewAlt')}
                 onLoad={onImageLoad}
                 style={{ maxWidth: '800px', maxHeight: '500px', width: 'auto', height: 'auto' }}
               />

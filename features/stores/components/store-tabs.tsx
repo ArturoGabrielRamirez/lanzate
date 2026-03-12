@@ -7,7 +7,7 @@
  */
 
 import { Star } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import React, { useMemo } from 'react';
 
 import { ProductGrid } from '@/features/products/components/product-grid';
@@ -84,7 +84,9 @@ export function StoreTabs({
 }
 
 function ReviewCard({ review }: ReviewCardProps) {
-  const userName = review.user?.name || 'Usuario';
+  const t = useTranslations('store.storeTabs')
+  const locale = useLocale()
+  const userName = review.user?.name || t('unknownUser');
   const userInitial = userName.charAt(0).toUpperCase();
 
   // Format date - use useState to capture current time once when component mounts
@@ -94,8 +96,8 @@ function ReviewCard({ review }: ReviewCardProps) {
 
   const formattedDate = useMemo(() => {
     const diffInDays = Math.ceil((review.createdAt.getTime() - currentTime) / (1000 * 60 * 60 * 24));
-    return new Intl.RelativeTimeFormat('es', { numeric: 'auto' }).format(diffInDays, 'day');
-  }, [review.createdAt, currentTime]);
+    return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(diffInDays, 'day');
+  }, [review.createdAt, currentTime, locale]);
 
   return (
     <div className="rounded-2xl bg-card p-4">
