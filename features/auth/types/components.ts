@@ -16,3 +16,8 @@ export type AuthCardProps = {
   footer?: ReactNode;
   className?: string;
 };
+
+export interface EditProfileDialogProps {
+  email: string;
+  trigger?: ReactNode;
+}

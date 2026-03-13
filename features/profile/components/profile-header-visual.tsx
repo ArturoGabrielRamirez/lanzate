@@ -80,7 +80,7 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
         avatarAlt={user.email}
         titleNode={titleNode}
         descriptionNode={descriptionNode}
-        actions={<ProfileHeaderToolbar />}
+        actions={<ProfileHeaderToolbar email={user.email} />}
         autoCompactOnScroll
         compactOnScrollThreshold={compactOnScrollThreshold}
         innerClassName="container mx-auto"

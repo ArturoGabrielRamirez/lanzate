@@ -10,7 +10,7 @@ export type {
   AuthUser,
 } from "@/features/auth/types/auth";
 
-export type { AuthCardProps } from "@/features/auth/types/components";
+export type { AuthCardProps, EditProfileDialogProps } from "@/features/auth/types/components";
 
 export * from "@/features/auth/types/types";
 export * from "@/features/auth/types/service";

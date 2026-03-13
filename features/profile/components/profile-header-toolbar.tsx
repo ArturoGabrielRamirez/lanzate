@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { EditProfileDialog } from "@/features/auth/components/edit-profile-dialog";
 import { Button } from "@/features/global/components/button/button";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import {
@@ -18,6 +19,7 @@ import {
   DropDrawerGroup,
   DropDrawerSeparator,
 } from "@/features/shadcn/components/ui/dropdrawer";
+import type { ProfileHeaderToolbarProps } from "@/features/profile/types";
 import { useRouter } from "@/i18n/navigation";
 
 /**
@@ -26,7 +28,7 @@ import { useRouter } from "@/i18n/navigation";
  * Provides navigation (go back) and more options.
  * Responsive: Desktop shows separate buttons, Mobile shows DropDrawer only.
  */
-export function ProfileHeaderToolbar() {
+export function ProfileHeaderToolbar({ email }: ProfileHeaderToolbarProps) {
   const router = useRouter();
   const isMobile = useIsMobile();
   const t = useTranslations('profile.toolbar');
@@ -49,9 +51,14 @@ export function ProfileHeaderToolbar() {
           >
             <ArrowLeft className="h-4 w-4" />
           </Button>
-          <Button variant="outline" size="icon" aria-label={t('editProfile')} tooltip={t('editProfile')} disabled>
-            <User className="h-4 w-4" />
-          </Button>
+          <EditProfileDialog
+            email={email}
+            trigger={
+              <Button variant="outline" size="icon" aria-label={t('editProfile')} tooltip={t('editProfile')}>
+                <User className="h-4 w-4" />
+              </Button>
+            }
+          />
           <Button variant="outline" size="icon" aria-label={t('settings')} tooltip={t('settings')} disabled>
             <Settings className="h-4 w-4" />
           </Button>
@@ -80,10 +87,15 @@ export function ProfileHeaderToolbar() {
             </DropDrawerGroup>
             <DropDrawerSeparator />
             <DropDrawerGroup>
-              <DropDrawerItem disabled>
-                <User className="h-4 w-4 mr-2" />
-                {t('editProfile')}
-              </DropDrawerItem>
+              <EditProfileDialog
+                email={email}
+                trigger={
+                  <DropDrawerItem>
+                    <User className="h-4 w-4 mr-2" />
+                    {t('editProfile')}
+                  </DropDrawerItem>
+                }
+              />
               <DropDrawerItem disabled>
                 <Settings className="h-4 w-4 mr-2" />
                 {t('settings')}

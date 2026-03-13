@@ -9,3 +9,7 @@ export type { NavBtn } from '@/features/global/types/sidebar-nav.types';
 export interface ProfileHeaderVisualProps {
   user: UserWithStores;
 }
+
+export interface ProfileHeaderToolbarProps {
+  email: string;
+}
