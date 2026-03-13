@@ -16,6 +16,8 @@
  */
 
 // ** import types
+import { useTranslations } from "next-intl";
+
 import { Button } from "@/features/global/components/button/button";
 import type { FilterButtonsProps } from "@/features/global/types/filter-buttons";
 // ** import components
@@ -30,6 +32,7 @@ export function FilterButtons({
   onChange,
   className,
 }: FilterButtonsProps) {
+  const t = useTranslations("global.filterButtons");
   /**
    * Check if an option is currently active
    * For single mode: compare string values
@@ -73,7 +76,7 @@ export function FilterButtons({
     <div
       className={cn("flex flex-wrap items-center gap-2", className)}
       role="group"
-      aria-label={`Filter by ${paramName}`}
+      aria-label={t("ariaLabel", { paramName })}
     >
       {options.map((option) => {
         const active = isActive(option.value);

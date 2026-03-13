@@ -1,6 +1,7 @@
 "use client";
 
 import { InfoIcon, Minus, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   Button,
   Group,
@@ -86,6 +87,7 @@ export function NumberField({
   const context = useFormContext();
   const control = context?.control || undefined;
   const backupControl = useForm().control;
+  const t = useTranslations();
 
   const isControlledMode = value !== undefined || name === undefined;
 
@@ -171,7 +173,7 @@ export function NumberField({
             <TooltipTrigger asChild>
               <button
                 type="button"
-                aria-label="Info"
+                aria-label={t("global.form.infoAriaLabel")}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground/80 transition-colors hover:text-foreground"
               >
                 <InfoIcon size={16} aria-hidden="true" />

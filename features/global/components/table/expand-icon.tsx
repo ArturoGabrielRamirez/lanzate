@@ -2,6 +2,7 @@
 
 // ** import core packages
 import { ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 // ** import types
 import { Button } from "@/features/global/components/button/button";
@@ -14,6 +15,8 @@ export function ExpandIcon<TData>({
   className,
   hideWhenSingle = false
 }: ExpandIconProps<TData>) {
+  const t = useTranslations("global.table");
+
   // Check if row can be expanded
   if (!row.getCanExpand()) {
     return <div className="w-4" />; // Spacer for alignment
@@ -30,7 +33,7 @@ export function ExpandIcon<TData>({
       size="icon"
       onClick={row.getToggleExpandedHandler()}
       className={cn("h-6 w-6", className)}
-      aria-label={row.getIsExpanded() ? "Collapse row" : "Expand row"}
+      aria-label={row.getIsExpanded() ? t("collapseRow") : t("expandRow")}
       aria-expanded={row.getIsExpanded()}
     >
       <ChevronRight

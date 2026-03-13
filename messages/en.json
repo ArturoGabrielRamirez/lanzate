@@ -1516,12 +1516,16 @@
       "nextTooltip": "Continue to next step"
     },
     "form": {
-      "loading": "Loading..."
+      "loading": "Loading...",
+      "togglePasswordVisibility": "Toggle password visibility",
+      "infoAriaLabel": "Info"
     },
     "errors": {
       "validationFailed": "Validation failed",
       "invalidData": "Invalid data provided",
-      "unexpected": "An unexpected error occurred"
+      "unexpected": "An unexpected error occurred",
+      "stepNotValid": "Step is not valid",
+      "hookMisuseBottomNav": "useBottomNav must be used within a BottomNavProvider"
     },
     "prisma": {
       "uniqueConstraint": "A record with this {field} already exists",
@@ -1560,6 +1564,24 @@
       "canvasContextFailed": "Could not create the canvas context",
       "imageProcessFailed": "Error processing the image",
       "imageLoadFailed": "Error loading the image"
+    },
+    "filterButtons": {
+      "ariaLabel": "Filter by {paramName}"
+    },
+    "table": {
+      "expandRow": "Expand row",
+      "collapseRow": "Collapse row",
+      "expandedContent": "Expanded content"
+    },
+    "stepper": {
+      "step": "Step {step}"
+    },
+    "entityBanner": {
+      "actions": "Actions",
+      "openActions": "Open actions"
+    },
+    "dialog": {
+      "close": "Close"
     }
   },
   "media": {
@@ -1603,7 +1625,8 @@
       "maximize": "Maximize",
       "locked": "Locked",
       "unlocked": "Free",
-      "previewAlt": "Preview"
+      "previewAlt": "Preview",
+      "zoomAriaLabel": "Zoom: {zoom}%"
     },
     "backgroundRemover": {
       "cancel": "Cancel",

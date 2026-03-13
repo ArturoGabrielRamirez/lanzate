@@ -1516,12 +1516,16 @@
       "nextTooltip": "Continuar al siguiente paso"
     },
     "form": {
-      "loading": "Cargando..."
+      "loading": "Cargando...",
+      "togglePasswordVisibility": "Mostrar u ocultar contraseña",
+      "infoAriaLabel": "Información"
     },
     "errors": {
       "validationFailed": "Falló la validación",
       "invalidData": "Los datos ingresados no son válidos",
-      "unexpected": "Ocurrió un error inesperado"
+      "unexpected": "Ocurrió un error inesperado",
+      "stepNotValid": "El paso no es válido",
+      "hookMisuseBottomNav": "useBottomNav debe usarse dentro de un BottomNavProvider"
     },
     "prisma": {
       "uniqueConstraint": "Ya existe un registro con este {field}",
@@ -1560,6 +1564,24 @@
       "canvasContextFailed": "No se pudo crear el contexto del canvas",
       "imageProcessFailed": "Error al procesar la imagen",
       "imageLoadFailed": "Error al cargar la imagen"
+    },
+    "filterButtons": {
+      "ariaLabel": "Filtrá por {paramName}"
+    },
+    "table": {
+      "expandRow": "Expandir fila",
+      "collapseRow": "Colapsar fila",
+      "expandedContent": "Contenido expandido"
+    },
+    "stepper": {
+      "step": "Paso {step}"
+    },
+    "entityBanner": {
+      "actions": "Acciones",
+      "openActions": "Abrir acciones"
+    },
+    "dialog": {
+      "close": "Cerrar"
     }
   },
   "media": {
@@ -1603,7 +1625,8 @@
       "maximize": "Maximizar",
       "locked": "Bloqueado",
       "unlocked": "Libre",
-      "previewAlt": "Vista previa"
+      "previewAlt": "Vista previa",
+      "zoomAriaLabel": "Zoom: {zoom}%"
     },
     "backgroundRemover": {
       "cancel": "Cancelar",

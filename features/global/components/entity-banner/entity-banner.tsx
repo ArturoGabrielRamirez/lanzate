@@ -3,6 +3,7 @@
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion"
 import { MoreHorizontal } from "lucide-react"
 import Image from "next/image"
+import { useTranslations } from "next-intl"
 import * as React from "react"
 
 
@@ -56,6 +57,7 @@ function EntityBanner({
     innerClassName,
     ...props
 }: EntityBannerProps) {
+    const t = useTranslations("global.entityBanner")
     // Scroll-linked animation
     const { scrollY } = useScroll()
     const rawProgress = useTransform(scrollY, [0, compactOnScrollThreshold], [0, 1], { clamp: true })
@@ -287,14 +289,14 @@ function EntityBanner({
                                                     size="icon"
                                                     rounded
                                                     noTooltip
-                                                    aria-label="Open actions"
+                                                    aria-label={t("openActions")}
                                                 >
                                                     <MoreHorizontal className="h-4 w-4" />
                                                 </Button>
                                             </DrawerTrigger>
                                             <DrawerContent className="px-4 pb-4">
                                                 <DrawerHeader className="px-0">
-                                                    <DrawerTitle>Actions</DrawerTitle>
+                                                    <DrawerTitle>{t("actions")}</DrawerTitle>
                                                 </DrawerHeader>
                                                 <div className="flex flex-col gap-2">
                                                     {actionItems.map((item) => (

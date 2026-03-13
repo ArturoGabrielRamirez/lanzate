@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react';
 
+import { GLOBAL_ERROR_MESSAGES } from '@/features/global/constants/messages';
 import type { SetStepCallbackType, UseStepActions } from '@/features/global/types';
 
 /**
@@ -28,7 +29,7 @@ export function useStep(maxStep: number): [number, UseStepActions] {
         return;
       }
 
-      throw new Error('Step not valid');
+      throw new Error(GLOBAL_ERROR_MESSAGES.STEP_NOT_VALID);
     },
     [maxStep, currentStep],
   );

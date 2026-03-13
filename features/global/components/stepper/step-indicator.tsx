@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { useTranslations } from "next-intl";
 
 import type { StepIndicatorProps, StepStatus } from "@/features/global/types";
 import { cn } from "@/features/shadcn/utils/cn";
@@ -78,6 +79,8 @@ export function StepIndicator({
   disabled,
   className,
 }: StepIndicatorProps) {
+  const t = useTranslations("global.stepper");
+
   // Use provided status or calculate from step position
   const status = statusProp ?? getStepStatus(step, currentStep);
 
@@ -117,7 +120,7 @@ export function StepIndicator({
       initial={false}
       role="button"
       tabIndex={disabled ? -1 : 0}
-      aria-label={config?.label ?? `Step ${step}`}
+      aria-label={config?.label ?? t("step", { step })}
       aria-current={status === "active" ? "step" : undefined}
     >
       <motion.div

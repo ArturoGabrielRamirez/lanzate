@@ -66,7 +66,13 @@ export function ListPagination({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" disabled className="gap-1" aria-label={t("previous")}>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled
+            className="gap-1"
+            aria-label={t("previous")}
+          >
             <ChevronLeft className="h-4 w-4" />
             {t("previous")}
           </Button>
@@ -75,7 +81,13 @@ export function ListPagination({
               {currentPage}
             </Button>
           </div>
-          <Button variant="outline" size="sm" disabled className="gap-1" aria-label={t("next")}>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled
+            className="gap-1"
+            aria-label={t("next")}
+          >
             {t("next")}
             <ChevronRight className="h-4 w-4" />
           </Button>
@@ -91,7 +103,9 @@ export function ListPagination({
           {t("showing")}{" "}
           <span className="font-medium">{(currentPage - 1) * pageSize + 1}</span>{" "}
           {t("to")}{" "}
-          <span className="font-medium">{Math.min(currentPage * pageSize, totalItems)}</span>{" "}
+          <span className="font-medium">
+            {Math.min(currentPage * pageSize, totalItems)}
+          </span>{" "}
           {t("of")} <span className="font-medium">{totalItems}</span> {t("items")}
         </div>
 
@@ -125,7 +139,7 @@ export function ListPagination({
           onClick={() => onPageChange(currentPage - 1)}
           disabled={!hasPrevPage || isPending}
           className="gap-1"
-          aria-label="Previous page"
+          aria-label={t("previous")}
         >
           <ChevronLeft className="h-4 w-4" />
           {t("previous")}
@@ -163,7 +177,7 @@ export function ListPagination({
           onClick={() => onPageChange(currentPage + 1)}
           disabled={!hasNextPage || isPending}
           className="gap-1"
-          aria-label="Next page"
+          aria-label={t("next")}
         >
           {t("next")}
           <ChevronRight className="h-4 w-4" />
@@ -172,3 +186,4 @@ export function ListPagination({
     </div>
   );
 }
+

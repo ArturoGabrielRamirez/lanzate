@@ -1,8 +1,11 @@
 "use client";
 
 // ** import types
+import { useTranslations } from "next-intl";
+
 import type { ColumnDef } from "@/features/global/types/data-table";
 import type { DataTableExpandedContentProps } from "@/features/global/types/data-table-expanded-content";
+// ** import i18n
 // ** import ui components
 import { TableRow, TableCell } from "@/features/shadcn/components/ui/table";
 // ** import utils
@@ -14,6 +17,7 @@ export function DataTableExpandedContent<T>({
   subRowsField = "subRows",
   subRowsConfig,
 }: DataTableExpandedContentProps<T>) {
+  const t = useTranslations("global.table");
   const subRows = row[subRowsField as keyof T] as T[];
 
   if (!subRows || !Array.isArray(subRows) || subRows.length === 0) {
@@ -77,7 +81,7 @@ export function DataTableExpandedContent<T>({
     <TableRow>
       <TableCell colSpan={columns.length} className="p-0">
         <div className="p-4 bg-muted/30 border-l-4 border-primary">
-          <div className="text-sm font-medium mb-2">Expanded Content</div>
+          <div className="text-sm font-medium mb-2">{t("expandedContent")}</div>
           <div className="text-xs text-muted-foreground">
             {JSON.stringify(subRows, null, 2)}
           </div>

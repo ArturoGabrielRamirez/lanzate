@@ -142,7 +142,7 @@ export function InputField({
             <InputGroupAddon align="inline-end">
               <InputGroupButton
                 variant="ghost"
-                aria-label="Toggle password visibility"
+                aria-label={t("global.form.togglePasswordVisibility")}
                 size="icon-xs"
                 onClick={handleTogglePasswordVisibility}
               >
@@ -154,7 +154,11 @@ export function InputField({
             <InputGroupAddon align="inline-end">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <InputGroupButton variant="ghost" aria-label="Info" size="icon-xs">
+                  <InputGroupButton
+                    variant="ghost"
+                    aria-label={t("global.form.infoAriaLabel")}
+                    size="icon-xs"
+                  >
                     <InfoIcon />
                   </InputGroupButton>
                 </TooltipTrigger>
@@ -266,7 +270,7 @@ export function InputField({
                   <InputGroupAddon align="inline-end">
                     <InputGroupButton
                       variant="ghost"
-                      aria-label="Toggle password visibility"
+                      aria-label={t("global.form.togglePasswordVisibility")}
                       size="icon-xs"
                       onClick={handleTogglePasswordVisibility}
                     >
@@ -276,16 +280,16 @@ export function InputField({
                 )}
                 {tooltip && (
                   <InputGroupAddon align="inline-end">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <InputGroupButton
-                          variant="ghost"
-                          aria-label="Info"
-                          size="icon-xs"
-                        >
-                          <InfoIcon />
-                        </InputGroupButton>
-                      </TooltipTrigger>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <InputGroupButton
+                              variant="ghost"
+                              aria-label={t("global.form.infoAriaLabel")}
+                              size="icon-xs"
+                            >
+                              <InfoIcon />
+                            </InputGroupButton>
+                          </TooltipTrigger>
                       <TooltipContent className="max-w-xs">
                         <p>{tooltip}</p>
                       </TooltipContent>

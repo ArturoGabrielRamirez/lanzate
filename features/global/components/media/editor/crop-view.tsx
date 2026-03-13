@@ -7,6 +7,7 @@ import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
 
 import { Button } from '@/features/global/components/button/button'
+import { GLOBAL_MEDIA_PROCESSING_MESSAGES } from '@/features/global/constants'
 import {
   CANVAS_ZOOM_DEFAULT,
   CANVAS_ZOOM_MAX,
@@ -124,7 +125,7 @@ export function CropView({
       const image = imgRef.current
       const canvas = canvasRef.current
       const ctx = canvas.getContext('2d')
-      if (!ctx) throw new Error('No se pudo obtener el contexto del canvas')
+      if (!ctx) throw new Error(GLOBAL_MEDIA_PROCESSING_MESSAGES.CANVAS_CONTEXT_FAILED)
 
       const scaleX = image.naturalWidth / image.width
       const scaleY = image.naturalHeight / image.height
@@ -202,7 +203,7 @@ export function CropView({
             value={zoom}
             onChange={(e) => setZoom(Number(e.target.value))}
             className="w-24 accent-primary cursor-pointer"
-            aria-label={`Zoom: ${zoom}%`}
+            aria-label={t('zoomAriaLabel', { zoom })}
           />
           <Button
             variant="outline"

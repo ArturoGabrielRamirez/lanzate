@@ -8,6 +8,8 @@ export const GLOBAL_ERROR_MESSAGES = {
   VALIDATION_FAILED: "global.errors.validationFailed",
   INVALID_DATA: "global.errors.invalidData",
   UNEXPECTED: "global.errors.unexpected",
+  STEP_NOT_VALID: "global.errors.stepNotValid",
+  HOOK_MISUSE_BOTTOM_NAV: "global.errors.hookMisuseBottomNav",
 } as const;
 
 export const GLOBAL_PRISMA_MESSAGES = {
