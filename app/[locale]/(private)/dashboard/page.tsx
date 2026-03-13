@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { getDashboardDataAction } from '@/features/dashboard/actions';
@@ -31,6 +32,7 @@ import { Container } from '@/features/global/components/container';
  */
 export default async function DashboardPage() {
   // Auth is handled by the parent layout
+  const t = await getTranslations('dashboard.sectionHeader');
 
   // Fetch dashboard data using Server Action
   const result = await getDashboardDataAction();
@@ -68,7 +70,7 @@ export default async function DashboardPage() {
 
         {/* Activity Feed Section - Empty State */}
         <section className="mt-8">
-          <SectionHeader title="Tu feed" />
+          <SectionHeader title={t('feedTitle')} />
           <div className="rounded-lg border border-border bg-card p-12 text-center">
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
               <svg
@@ -87,7 +89,7 @@ export default async function DashboardPage() {
             </div>
             <h3 className="mb-2 text-lg font-medium text-foreground">No activity</h3>
             <p className="text-sm text-muted-foreground">
-              Aquí podrás ver todos los likes, comentarios y pedidos de tus tiendas.
+              {t('feedDescription')}
             </p>
           </div>
         </section>

@@ -18,7 +18,9 @@
       "welcomeBack": "Welcome back to Lanzate"
     },
     "sectionHeader": {
-      "viewMore": "View more →"
+      "viewMore": "View more →",
+      "feedTitle": "Your feed",
+      "feedDescription": "Here you'll see all likes, comments and orders from your stores."
     }
   },
   "stores": "Stores",
@@ -736,6 +738,7 @@
       "employees": "Employees",
       "suppliers": "Suppliers",
       "supplierOrders": "Suppl. orders",
+      "purchaseOrders": "Purchase Orders",
       "createProduct": "Create Product",
       "newSale": "New Sale",
       "createCategory": "Create Category",
@@ -1254,7 +1257,16 @@
       "confirmDeleteBulk": "Are you sure you want to delete the selected products?",
       "confirmArchive": "Are you sure you want to archive this product?",
       "deleteWarning": "This action cannot be undone",
-      "noPrice": "No price"
+      "noPrice": "No price",
+      "imageGallery": {
+        "expandedImageAria": "View enlarged image of {name}",
+        "prevImageAria": "Previous image",
+        "nextImageAria": "Next image",
+        "thumbnailAria": "View image {index} of {name}",
+        "imageAlt": "{name} - Image {index}",
+        "expandedAria": "Enlarged image",
+        "closeExpandedAria": "Close enlarged image"
+      }
     },
     "create": {
       "navigation": {

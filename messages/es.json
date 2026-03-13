@@ -18,7 +18,9 @@
       "welcomeBack": "Bienvenido de vuelta a Lanzate"
     },
     "sectionHeader": {
-      "viewMore": "Ver más →"
+      "viewMore": "Ver más →",
+      "feedTitle": "Tu feed",
+      "feedDescription": "Aquí podrás ver todos los likes, comentarios y pedidos de tus tiendas."
     }
   },
   "stores": "Tiendas",
@@ -736,6 +738,7 @@
       "employees": "Empleados",
       "suppliers": "Proveedores",
       "supplierOrders": "Órds. proveedor",
+      "purchaseOrders": "Órdenes a Proveedor",
       "createProduct": "Crear Producto",
       "newSale": "Nueva Venta",
       "createCategory": "Crear Categoría",
@@ -1254,7 +1257,16 @@
       "confirmDeleteBulk": "¿Estas seguro que deseas eliminar los productos seleccionados?",
       "confirmArchive": "¿Estas seguro que deseas archivar este producto?",
       "deleteWarning": "Esta accion no se puede deshacer",
-      "noPrice": "Sin precio"
+      "noPrice": "Sin precio",
+      "imageGallery": {
+        "expandedImageAria": "Ver imagen ampliada de {name}",
+        "prevImageAria": "Imagen anterior",
+        "nextImageAria": "Siguiente imagen",
+        "thumbnailAria": "Ver imagen {index} de {name}",
+        "imageAlt": "{name} - Imagen {index}",
+        "expandedAria": "Imagen ampliada",
+        "closeExpandedAria": "Cerrar imagen ampliada"
+      }
     },
     "create": {
       "navigation": {

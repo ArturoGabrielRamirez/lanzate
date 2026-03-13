@@ -15,6 +15,7 @@
 
 import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 import { useState, useCallback } from 'react';
 
 import type { ProductImageGalleryProps } from '@/features/products/types/components';
@@ -27,6 +28,7 @@ export function ProductImageGallery({
   productName, 
   className = "" 
 }: ProductImageGalleryProps) {
+  const t = useTranslations('products.ui.imageGallery');
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
 
@@ -88,7 +90,7 @@ export function ProductImageGallery({
         onClick={handleMainImageClick}
         role="button"
         tabIndex={0}
-        aria-label={`Ver imagen ampliada de ${productName}`}
+        aria-label={t('expandedImageAria', { name: productName })}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             handleMainImageClick();
@@ -118,7 +120,7 @@ export function ProductImageGallery({
                     e.stopPropagation();
                     handlePrevious();
                   }}
-                  aria-label="Imagen anterior"
+                  aria-label={t('prevImageAria')}
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -128,7 +130,7 @@ export function ProductImageGallery({
                     e.stopPropagation();
                     handleNext();
                   }}
-                  aria-label="Siguiente imagen"
+                  aria-label={t('nextImageAria')}
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -150,12 +152,12 @@ export function ProductImageGallery({
                   : 'border-transparent hover:border-muted-foreground/20'
               }`}
               onClick={() => handleThumbnailClick(index)}
-              aria-label={`Ver imagen ${index + 1} de ${productName}`}
+              aria-label={t('thumbnailAria', { index: index + 1, name: productName })}
               aria-current={selectedImageIndex === index}
             >
               <Image
                 src={image.url}
-                alt={image.altText || `${productName} - Imagen ${index + 1}`}
+                alt={image.altText || t('imageAlt', { name: productName, index: index + 1 })}
                 fill
                 className="object-cover"
                 sizes="64px"
@@ -172,7 +174,7 @@ export function ProductImageGallery({
           onClick={handleZoomClose}
           role="dialog"
           aria-modal="true"
-          aria-label="Imagen ampliada"
+          aria-label={t('expandedAria')}
         >
           <div className="relative max-w-90vw max-h-90vh">
             <Image
@@ -186,7 +188,7 @@ export function ProductImageGallery({
             <button
               className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm transition hover:bg-black/70"
               onClick={handleZoomClose}
-              aria-label="Cerrar imagen ampliada"
+              aria-label={t('closeExpandedAria')}
             >
               <X className="h-4 w-4" />
             </button>
