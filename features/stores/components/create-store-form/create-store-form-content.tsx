@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { DialogContent } from "@/features/global/components/dialog/dialog";
 import { Stepper, Step } from "@/features/global/components/stepper";
+import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { createStoreAction } from "@/features/stores/actions/create-store.action";
 import { CreateStoreDialogHeader } from "@/features/stores/components/create-store-form/create-store-dialog-header";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
@@ -70,7 +71,14 @@ export function CreateStoreFormContent() {
                 const result = await createStoreAction(actionInput);
 
                 if (result.hasError) {
-                    toast.error(result.message || t(STORE_ERROR_MESSAGES.GENERIC_ERROR));
+                    toast.error(
+                        translateMessageKey(
+                            result.message,
+                            t,
+                            t(STORE_ERROR_MESSAGES.GENERIC_ERROR),
+                            result.messageValues
+                        )
+                    );
                     return;
                 }
 

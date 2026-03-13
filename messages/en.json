@@ -400,7 +400,8 @@
     "branch": {
       "limitReached": {
         "free": "You have reached the branch limit for your FREE account. Upgrade to PRO for more branches.",
-        "pro": "You have reached the branch limit for your PRO account. Upgrade to ENTERPRISE for unlimited branches."
+        "pro": "You have reached the branch limit for your PRO account. Upgrade to ENTERPRISE for unlimited branches.",
+        "exceeded": "You have reached the branch limit for your plan."
       },
       "mainAlreadyExists": "A main branch already exists for this store",
       "storeNotFound": "Store not found",
@@ -801,6 +802,7 @@
       "nameDescLabel": "Name Z-A"
     },
     "storePageHeader": {
+      "dashboard": "Dashboard",
       "products": "Products",
       "orders": "Orders",
       "operations": "Operations",

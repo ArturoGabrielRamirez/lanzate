@@ -10,6 +10,7 @@ import {
     DialogTitle,
 } from "@/features/global/components/dialog/dialog";
 import { Stepper, Step } from "@/features/global/components/stepper";
+import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { createBranchAction } from "@/features/stores/actions/create-branch.action";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
 import { CustomStepIndicator } from "@/features/stores/components/create-branch-form/custom-step-indicator";
@@ -19,7 +20,7 @@ import {
     AddressStep,
     InventoryStep,
 } from "@/features/stores/components/create-branch-form/steps";
-import { STORE_SUCCESS_MESSAGES, STORE_ERROR_MESSAGES } from "@/features/stores/constants";
+import { BRANCH_ERROR_MESSAGES, BRANCH_SUCCESS_MESSAGES } from "@/features/stores/constants";
 import type { CreateBranchFormContentProps } from "@/features/stores/types/create-branch-form.types";
 
 /**
@@ -80,16 +81,23 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
                 const result = await createBranchAction(actionInput);
 
                 if (result.hasError) {
-                    toast.error(result.message || t(STORE_ERROR_MESSAGES.GENERIC_ERROR));
+                    toast.error(
+                        translateMessageKey(
+                            result.message,
+                            t,
+                            t(BRANCH_ERROR_MESSAGES.GENERIC_ERROR),
+                            result.messageValues
+                        )
+                    );
                     return;
                 }
 
-                toast.success(t(STORE_SUCCESS_MESSAGES.CREATED));
+                toast.success(t(BRANCH_SUCCESS_MESSAGES.CREATED));
                 closeDialog();
                 reset();
             } catch (error) {
                 console.error("Error creating branch:", error);
-                toast.error(t(STORE_ERROR_MESSAGES.GENERIC_ERROR));
+                toast.error(t(BRANCH_ERROR_MESSAGES.GENERIC_ERROR));
             } finally {
                 setIsSubmitting(false);
             }

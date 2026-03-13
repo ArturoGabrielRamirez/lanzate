@@ -7,6 +7,7 @@ import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from "@/features/global/components/button/button";
+import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import {
   Dialog,
   DialogContent,
@@ -34,6 +35,7 @@ import type { DeleteStoreButtonProps } from '@/features/stores/types';
  */
 export function DeleteStoreButton({ store }: DeleteStoreButtonProps) {
   const t = useTranslations('store.delete');
+  const tCommon = useTranslations();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -46,7 +48,15 @@ export function DeleteStoreButton({ store }: DeleteStoreButtonProps) {
         const result = await deleteStoreAction(store.id);
 
         if (result.hasError) {
-          toast.error(result.message || t('messages.error'), { id: 'delete-store' });
+          toast.error(
+            translateMessageKey(
+              result.message,
+              tCommon,
+              t('messages.error'),
+              result.messageValues
+            ),
+            { id: 'delete-store' }
+          );
           return;
         }
 

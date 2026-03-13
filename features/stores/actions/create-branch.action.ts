@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES, STORES_REVALIDATE_DASHBOARD_PATH } from '@/features/stores/constants';
+import { BRANCH_SUCCESS_MESSAGES, STORE_ERROR_MESSAGES, STORES_REVALIDATE_DASHBOARD_PATH } from '@/features/stores/constants';
 import { createBranchSchema, CreateBranchInput } from '@/features/stores/schemas/schemaFactory';
 import { createBranchService } from '@/features/stores/services';
 import type { Branch, OpeningHours } from '@/features/stores/types/branch';
@@ -31,7 +31,7 @@ export async function createBranchAction(data: Record<string, unknown>) {
         })) as CreateBranchInput;
 
         if (!data.storeId || typeof data.storeId !== 'string') {
-            throw new Error('errors.store.idRequired');
+            throw new Error(STORE_ERROR_MESSAGES.STORE_ID_REQUIRED);
         }
 
         const branch = await createBranchService({
@@ -44,6 +44,6 @@ export async function createBranchAction(data: Record<string, unknown>) {
         // if we wanted to be more specific, but revalidating dashboard/stores is safe.
         revalidatePath(STORES_REVALIDATE_DASHBOARD_PATH);
 
-        return formatSuccess(STORE_SUCCESS_MESSAGES.CREATED, branch);
+        return formatSuccess(BRANCH_SUCCESS_MESSAGES.CREATED, branch);
     });
 }

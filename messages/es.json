@@ -400,7 +400,8 @@
     "branch": {
       "limitReached": {
         "free": "Has alcanzado el limite de sucursales para tu cuenta GRATUITA. Actualiza a PRO para mas sucursales.",
-        "pro": "Has alcanzado el limite de sucursales para tu cuenta PRO. Actualiza a ENTERPRISE para sucursales ilimitadas."
+        "pro": "Has alcanzado el limite de sucursales para tu cuenta PRO. Actualiza a ENTERPRISE para sucursales ilimitadas.",
+        "exceeded": "Alcanzaste el l\u00edmite de sucursales de tu plan."
       },
       "mainAlreadyExists": "Ya existe una sucursal principal para esta tienda",
       "storeNotFound": "Tienda no encontrada",
@@ -801,6 +802,7 @@
       "nameDescLabel": "Nombre Z-A"
     },
     "storePageHeader": {
+      "dashboard": "Dashboard",
       "products": "Productos",
       "orders": "Órdenes",
       "operations": "Operaciones",

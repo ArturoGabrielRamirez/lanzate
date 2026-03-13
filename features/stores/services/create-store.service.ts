@@ -21,6 +21,7 @@
  */
 import { AccountType } from '@prisma/client';
 
+import { STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { createStoreData, countUserStoresData, createBranchData } from '@/features/stores/data';
 import type { CreateStoreMultiStepInput } from '@/features/stores/schemas/schemaFactory';
 import type { OpeningHours } from '@/features/stores/types/branch';
@@ -47,8 +48,8 @@ export async function createStoreService(
   if (hasReachedStoreLimit(accountType, currentStoreCount)) {
     const errorKey =
       accountType === AccountType.FREE
-        ? 'errors.store.limitReached.free'
-        : 'errors.store.limitReached.pro';
+        ? STORE_ERROR_MESSAGES.LIMIT_REACHED_FREE
+        : STORE_ERROR_MESSAGES.LIMIT_REACHED_PRO;
     throw new Error(errorKey);
   }
 

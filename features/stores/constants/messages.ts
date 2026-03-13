@@ -19,6 +19,10 @@ export const STORE_SUCCESS_MESSAGES = {
   PUBLIC_DATA_FETCHED: 'success.store.publicDataFetched',
 } as const;
 
+export const BRANCH_SUCCESS_MESSAGES = {
+  CREATED: 'success.branch.created',
+} as const;
+
 /**
  * Error Message Keys
  *
@@ -29,5 +33,15 @@ export const STORE_ERROR_MESSAGES = {
   NOT_FOUND: 'errors.store.notFound',
   SUBDOMAIN_REQUIRED: 'errors.store.subdomainRequired',
   STORE_ID_REQUIRED: 'errors.store.storeIdRequired',
+  LIMIT_REACHED_FREE: 'errors.store.limitReached.free',
+  LIMIT_REACHED_PRO: 'errors.store.limitReached.pro',
   GENERIC_ERROR: 'errors.store.genericError',
+} as const;
+
+export const BRANCH_ERROR_MESSAGES = {
+  LIMIT_REACHED_FREE: 'errors.branch.limitReached.free',
+  LIMIT_REACHED_PRO: 'errors.branch.limitReached.pro',
+  LIMIT_REACHED_EXCEEDED: 'errors.branch.limitReached.exceeded',
+  MAIN_ALREADY_EXISTS: 'errors.branch.mainAlreadyExists',
+  GENERIC_ERROR: 'errors.branch.genericError',
 } as const;

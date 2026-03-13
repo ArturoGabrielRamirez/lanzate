@@ -18,6 +18,7 @@
  */
 import { AccountType } from '@prisma/client';
 
+import { BRANCH_ERROR_MESSAGES, STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { createBranchData, countStoreBranchesData, getOwnedStoreByIdData, getStoreBranchesData } from '@/features/stores/data';
 import type { Branch } from '@/features/stores/types/branch';
 import type { CreateBranchDataInput } from '@/features/stores/types/data';
@@ -31,7 +32,7 @@ export async function createBranchService(
     const ownedStore = await getOwnedStoreByIdData(input.storeId, userId);
 
     if (!ownedStore) {
-        throw new Error('errors.store.notFound');
+        throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
     }
 
     const subscription = await getUserSubscriptionData(userId);
@@ -42,10 +43,10 @@ export async function createBranchService(
     if (hasReachedBranchesPerStoreLimit(accountType, currentBranchCount)) {
         const errorKey =
             accountType === AccountType.FREE
-                ? 'errors.branch.limitReached.free'
+                ? BRANCH_ERROR_MESSAGES.LIMIT_REACHED_FREE
                 : accountType === AccountType.PRO
-                    ? 'errors.branch.limitReached.pro'
-                    : 'errors.branch.limitReached.exceeded';
+                    ? BRANCH_ERROR_MESSAGES.LIMIT_REACHED_PRO
+                    : BRANCH_ERROR_MESSAGES.LIMIT_REACHED_EXCEEDED;
 
         throw new Error(errorKey);
     }
@@ -56,7 +57,7 @@ export async function createBranchService(
         const hasMainBranch = existingBranches.some((b) => b.isMain);
 
         if (hasMainBranch) {
-            throw new Error('errors.branch.mainAlreadyExists');
+            throw new Error(BRANCH_ERROR_MESSAGES.MAIN_ALREADY_EXISTS);
         }
     }
 
