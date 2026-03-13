@@ -1,3 +1,4 @@
+import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
 import { createBundleData } from '@/features/products/data/create-bundle.data';
 import type { CreateBundleInput } from '@/features/products/types/product.types';
 import { prisma } from '@/lib/prisma';
@@ -19,7 +20,7 @@ export async function createBundleService(
   });
 
   if (!store) {
-    throw new Error('Tienda no encontrada');
+    throw new Error(PRODUCT_ERROR_MESSAGES.STORE_NOT_FOUND);
   }
 
   // Validate all products exist and belong to the store
@@ -35,7 +36,7 @@ export async function createBundleService(
   });
 
   if (products.length !== productIds.length) {
-    throw new Error('Uno o más productos no existen o no pertenecen a tu tienda');
+    throw new Error(PRODUCT_ERROR_MESSAGES.BUNDLE_PRODUCT_NOT_FOUND);
   }
 
   // Validate variants (if specified) belong to their products
@@ -45,9 +46,7 @@ export async function createBundleService(
       const variantExists = product?.variants.some((v) => v.id === item.variantId);
 
       if (!variantExists) {
-        throw new Error(
-          `La variante ${item.variantId} no pertenece al producto ${item.productId}`
-        );
+        throw new Error(PRODUCT_ERROR_MESSAGES.BUNDLE_VARIANT_INVALID);
       }
     }
   }

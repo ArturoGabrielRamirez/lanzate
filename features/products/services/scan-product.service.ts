@@ -7,6 +7,7 @@
 
 import { AccountType } from '@prisma/client';
 
+import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
 import { scanProductData } from '@/features/products/data/scan-product.data';
 import type { ScanProductInput, ScanProductResult } from '@/features/products/types/scan-product.types';
 import { getUserSubscriptionData } from '@/features/subscriptions/data';
@@ -23,11 +24,11 @@ export async function scanProductService(
   const { file } = input;
 
   if (!ALLOWED_MIME_TYPES.includes(file.type)) {
-    throw new Error(`Tipo de archivo no soportado: ${file.type}. Usá JPEG, PNG, WebP o GIF.`);
+    throw new Error(PRODUCT_ERROR_MESSAGES.SCAN_FILE_TYPE_INVALID);
   }
 
   if (file.size > MAX_FILE_SIZE_BYTES) {
-    throw new Error('La imagen es demasiado grande. El máximo es 10 MB.');
+    throw new Error(PRODUCT_ERROR_MESSAGES.SCAN_FILE_TOO_LARGE);
   }
 
   const subscription = await getUserSubscriptionData(userId);

@@ -413,6 +413,10 @@
         "tokens": "Alcanzaste el l\u00edmite mensual de tokens de IA de tu plan"
       },
       "usageUpsertFailed": "No se pudo actualizar el uso de IA"
+    },
+    "sale": {
+      "notAuthenticated": "Debés iniciar sesión para continuar",
+      "storeRequired": "Es necesario seleccionar una tienda para continuar"
     }
   },
   "success": {
@@ -428,6 +432,10 @@
     },
     "ai": {
       "quotaStatus": "Estado de cuota de IA cargado exitosamente"
+    },
+    "sale": {
+      "storesLoaded": "Tiendas cargadas correctamente",
+      "saleNumberLoaded": "Número de venta cargado correctamente"
     }
   },
   "subscriptions": {
@@ -918,6 +926,33 @@
       "profile": "Perfil"
     }
   },
+  "sales": {
+    "pos": {
+      "item": "ítem",
+      "items": "ítems",
+      "subtotal": "Subtotal",
+      "addItemsToCheckout": "Agregar ítems para cobrar",
+      "checkout": "Cobrar",
+      "camera": "Cámara",
+      "network": "Red",
+      "scanBarcode": "Escanear código de barras",
+      "scanProducts": "Escanear productos",
+      "searchProduct": "Buscar producto",
+      "searchPlaceholder": "Buscar producto o escanear código...",
+      "emptyCartTitle": "Carrito vacío",
+      "emptyCartDescription": "Escanea un código, busca un producto o tócalo para comenzar",
+      "createStore": "Crear tienda",
+      "changeStore": "Cambiar tienda",
+      "exitFullscreen": "Salir de pantalla completa",
+      "enterFullscreen": "Pantalla completa",
+      "toolbar": {
+        "customer": "Cliente",
+        "discount": "Descuento",
+        "hold": "En espera",
+        "void": "Anular"
+      }
+    }
+  },
   "profile": {
     "success": {
       "headerFetched": "Datos del perfil cargados exitosamente"
@@ -1072,6 +1107,7 @@
       "unauthorized": "No tienes autorizacion para realizar esta accion",
       "notAuthenticated": "Debes iniciar sesion para continuar",
       "storeNotFound": "Tienda no encontrada",
+      "branchNotFound": "Sucursal no encontrada",
       "orderItemNotFound": "Articulo de pedido no encontrado",
       "orderItemMismatch": "El articulo de pedido no corresponde al producto",
       "createFailed": "Error al crear el producto",
@@ -1096,6 +1132,7 @@
       "bundleNotFound": "Paquete no encontrado",
       "bundleMinProducts": "Un paquete debe contener al menos 2 productos",
       "bundleProductNotFound": "Uno o mas productos del paquete no fueron encontrados",
+      "bundleVariantInvalid": "Una o mas variantes seleccionadas no son validas para los productos elegidos",
       "downloadExpired": "Este enlace de descarga ha expirado",
       "downloadLimitReached": "Limite de descargas alcanzado para este producto",
       "downloadNotAvailable": "La descarga no esta disponible",
@@ -1113,7 +1150,11 @@
       "attributeInUse": "Este atributo esta en uso y no puede eliminarse",
       "slugExists": "Ya existe un producto con esta URL",
       "scanNoImage": "No se recibio ninguna imagen. Por favor intentá tomar la foto de nuevo.",
-      "aiDescriptionRequired": "Describí tu producto para continuar."
+      "scanFileTypeInvalid": "Tipo de archivo no soportado. Subí una imagen válida.",
+      "scanFileTooLarge": "La imagen es demasiado grande. El máximo es 10 MB.",
+      "aiDescriptionRequired": "Describí tu producto para continuar.",
+      "aiDescriptionTooShort": "La descripción es demasiado corta. Sumale más detalles.",
+      "aiDescriptionTooLong": "La descripción es demasiado larga. Acortala un poco."
     },
     "validation": {
       "nameRequired": "El nombre del producto es obligatorio",

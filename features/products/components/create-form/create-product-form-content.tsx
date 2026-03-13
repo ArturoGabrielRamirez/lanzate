@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { DialogContent } from "@/features/global/components/dialog/dialog";
 import { Stepper, Step } from "@/features/global/components/stepper";
+import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { createProductAction } from "@/features/products/actions";
 import { CreateProductDialogHeader } from "@/features/products/components/create-form/create-product-dialog-header";
 import { CustomStepIndicator } from "@/features/products/components/create-form/custom-step-indicator";
@@ -82,7 +83,14 @@ export function CreateProductFormContent({ storeId, onGoBack }: CreateProductFor
         const result = await createProductAction(actionInput);
 
         if (result.hasError) {
-          toast.error(result.message || t(PRODUCT_ERROR_MESSAGES.CREATE_FAILED));
+          toast.error(
+            translateMessageKey(
+              result.message,
+              t,
+              t(PRODUCT_ERROR_MESSAGES.CREATE_FAILED),
+              result.messageValues
+            )
+          );
           return;
         }
 

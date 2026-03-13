@@ -2,6 +2,7 @@
 
 import { Check, ChevronDown, Store } from 'lucide-react'
 import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 import { useEffect, useOptimistic, useState, useTransition } from 'react'
 
 import { Avatar } from '@/features/global/components/avatar/avatar'
@@ -29,6 +30,7 @@ import { cn } from '@/features/shadcn/utils/cn'
  * - useOptimistic: instant visual feedback when switching stores
  */
 export function PosStoreSelector() {
+  const t = useTranslations('sales.pos')
   const { selectedStore, setSelectedStore, setIsLoadingStore } = useSelectedStore()
   const [stores, setStores] = useState<PosStore[]>([])
   const [isPending, startTransition] = useTransition()
@@ -77,7 +79,7 @@ export function PosStoreSelector() {
         )}
       >
         <Store className="w-4 h-4 shrink-0" />
-        <span className="hidden sm:block">Crear tienda</span>
+        <span className="hidden sm:block">{t('createStore')}</span>
       </Link>
     )
   }
@@ -108,7 +110,7 @@ export function PosStoreSelector() {
       </DropDrawerTrigger>
 
       <DropDrawerContent>
-        <DropDrawerLabel>Cambiar tienda</DropDrawerLabel>
+        <DropDrawerLabel>{t('changeStore')}</DropDrawerLabel>
         {stores.map((store) => {
           const isSelected = store.id === displayStore?.id
           return (

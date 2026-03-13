@@ -90,6 +90,7 @@ export const PRODUCT_ERROR_MESSAGES = {
   UNAUTHORIZED: 'products.errors.unauthorized',
   NOT_AUTHENTICATED: 'products.errors.notAuthenticated',
   STORE_NOT_FOUND: 'products.errors.storeNotFound',
+  BRANCH_NOT_FOUND: 'products.errors.branchNotFound',
   ORDER_ITEM_NOT_FOUND: 'products.errors.orderItemNotFound',
   ORDER_ITEM_MISMATCH: 'products.errors.orderItemMismatch',
 
@@ -129,6 +130,7 @@ export const PRODUCT_ERROR_MESSAGES = {
   BUNDLE_NOT_FOUND: 'products.errors.bundleNotFound',
   BUNDLE_MIN_PRODUCTS: 'products.errors.bundleMinProducts',
   BUNDLE_PRODUCT_NOT_FOUND: 'products.errors.bundleProductNotFound',
+  BUNDLE_VARIANT_INVALID: 'products.errors.bundleVariantInvalid',
 
   // Digital products
   DOWNLOAD_EXPIRED: 'products.errors.downloadExpired',
@@ -158,7 +160,11 @@ export const PRODUCT_ERROR_MESSAGES = {
 
   // Scan / AI
   SCAN_NO_IMAGE: 'products.errors.scanNoImage',
+  SCAN_FILE_TYPE_INVALID: 'products.errors.scanFileTypeInvalid',
+  SCAN_FILE_TOO_LARGE: 'products.errors.scanFileTooLarge',
   AI_DESCRIPTION_REQUIRED: 'products.errors.aiDescriptionRequired',
+  AI_DESCRIPTION_TOO_SHORT: 'products.errors.aiDescriptionTooShort',
+  AI_DESCRIPTION_TOO_LONG: 'products.errors.aiDescriptionTooLong',
 } as const;
 
 /**

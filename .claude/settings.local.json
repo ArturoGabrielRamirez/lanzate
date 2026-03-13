@@ -13,7 +13,8 @@
       "Bash(npm install react-image-crop @imgly/background-removal nanoid @zxing/library)",
       "Bash(npm install @zxing/library --legacy-peer-deps)",
       "mcp__supabase__list_storage_buckets",
-      "mcp__supabase__execute_sql"
+      "mcp__supabase__execute_sql",
+      "Bash(python3 -c \"import json; data = json.load\\(open\\(''/e/personal-dev/lanzate/messages/en.json''\\)\\); print\\(''Top-level keys:''\\); print\\(list\\(data.keys\\(\\)\\)\\)\")"
     ],
     "deny": [],
     "ask": []

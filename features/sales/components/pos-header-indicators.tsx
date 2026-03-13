@@ -1,10 +1,11 @@
 'use client'
 
 import { Camera, Usb, Wifi } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
-import { cn } from '@/features/shadcn/utils/cn'
 import type { ConnectionStatus } from '@/features/sales/types/pos.types'
+import { cn } from '@/features/shadcn/utils/cn'
 
 function LedDot({ status }: { status: ConnectionStatus }) {
   return (
@@ -48,6 +49,7 @@ function Indicator({ icon, status, label }: IndicatorProps) {
 }
 
 export function PosHeaderIndicators() {
+  const t = useTranslations('sales.pos')
   const [networkStatus, setNetworkStatus] = useState<ConnectionStatus>(
     typeof navigator !== 'undefined' && navigator.onLine ? 'connected' : 'disconnected',
   )
@@ -88,12 +90,12 @@ export function PosHeaderIndicators() {
       <Indicator
         icon={<Camera className="w-3.5 h-3.5" />}
         status={cameraStatus}
-        label="Cámara"
+        label={t('camera')}
       />
       <Indicator
         icon={<Wifi className="w-3.5 h-3.5" />}
         status={networkStatus}
-        label="Red"
+        label={t('network')}
       />
     </div>
   )

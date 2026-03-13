@@ -8,7 +8,7 @@ import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
 import { InputField } from "@/features/global/components/form";
 import { DEBOUNCE_SEARCH } from "@/features/global/constants";
-import { PRODUCT_SORT_OPTIONS, PRODUCT_STATUS_MESSAGES } from "@/features/products/constants";
+import { getProductSortOptions, PRODUCT_STATUS_MESSAGES } from "@/features/products/constants";
 import type {
   ProductFiltersProps,
   ProductSortSelectProps,
@@ -39,7 +39,8 @@ function ProductSortSelect({
   className = "",
 }: ProductSortSelectProps) {
   const t = useTranslations();
-  const sortOptions = PRODUCT_SORT_OPTIONS;
+  const tSort = useTranslations('products.sortOptions');
+  const sortOptions = getProductSortOptions(tSort);
 
   const currentOption = sortOptions.find((option) => option.value === value);
 

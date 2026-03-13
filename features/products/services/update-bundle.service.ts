@@ -22,7 +22,7 @@ export async function updateBundleService(
   });
 
   if (!bundle) {
-    throw new Error('Paquete no encontrado');
+    throw new Error(PRODUCT_ERROR_MESSAGES.BUNDLE_NOT_FOUND);
   }
 
   if (bundle.store.ownerId !== userId) {
@@ -42,7 +42,7 @@ export async function updateBundleService(
   });
 
   if (products.length !== productIds.length) {
-    throw new Error('Uno o más productos no existen o no pertenecen a tu tienda');
+    throw new Error(PRODUCT_ERROR_MESSAGES.BUNDLE_PRODUCT_NOT_FOUND);
   }
 
   // Validate variants (if specified) belong to their products
@@ -52,9 +52,7 @@ export async function updateBundleService(
       const variantExists = product?.variants.some((v) => v.id === item.variantId);
 
       if (!variantExists) {
-        throw new Error(
-          `La variante ${item.variantId} no pertenece al producto ${item.productId}`
-        );
+        throw new Error(PRODUCT_ERROR_MESSAGES.BUNDLE_VARIANT_INVALID);
       }
     }
   }

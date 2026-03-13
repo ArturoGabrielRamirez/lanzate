@@ -1,22 +1,24 @@
 'use client'
 
 import { PauseCircle, Percent, UserRound, X } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
 import type { PosToolbarProps } from '@/features/sales/types'
 import { cn } from '@/features/shadcn/utils/cn'
 
 const TOOLBAR_ACTIONS = [
-  { id: 'customer', label: 'Cliente', icon: UserRound, destructive: false },
-  { id: 'discount', label: 'Descuento', icon: Percent, destructive: false },
-  { id: 'hold', label: 'En espera', icon: PauseCircle, destructive: false },
-  { id: 'void', label: 'Anular', icon: X, destructive: true },
+  { id: 'customer', icon: UserRound, destructive: false },
+  { id: 'discount', icon: Percent, destructive: false },
+  { id: 'hold', icon: PauseCircle, destructive: false },
+  { id: 'void', icon: X, destructive: true },
 ] as const
 
 export function PosToolbar({ onAction }: PosToolbarProps) {
+  const t = useTranslations('sales.pos.toolbar')
   return (
     <div className="flex items-center gap-1 px-3 py-1.5 overflow-x-auto scrollbar-none border-b border-zinc-800/60 shrink-0">
-      {TOOLBAR_ACTIONS.map(({ id, label, icon: Icon, destructive }) => (
+      {TOOLBAR_ACTIONS.map(({ id, icon: Icon, destructive }) => (
         <Button
           key={id}
           variant="ghost"
@@ -30,7 +32,7 @@ export function PosToolbar({ onAction }: PosToolbarProps) {
               : 'hover:text-zinc-200',
           )}
         >
-          {label}
+          {t(id)}
         </Button>
       ))}
     </div>

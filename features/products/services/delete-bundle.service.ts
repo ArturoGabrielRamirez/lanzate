@@ -17,7 +17,7 @@ export async function deleteBundleService(bundleId: string, userId: string) {
   });
 
   if (!bundle) {
-    throw new Error('Paquete no encontrado');
+    throw new Error(PRODUCT_ERROR_MESSAGES.BUNDLE_NOT_FOUND);
   }
 
   if (bundle.store.ownerId !== userId) {

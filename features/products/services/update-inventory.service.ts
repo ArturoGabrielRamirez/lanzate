@@ -26,7 +26,7 @@ export async function updateInventoryService(
   });
 
   if (!variant) {
-    throw new Error('Variante no encontrada');
+    throw new Error(PRODUCT_ERROR_MESSAGES.VARIANT_NOT_FOUND);
   }
 
   if (variant.product.store.ownerId !== userId) {
@@ -42,7 +42,7 @@ export async function updateInventoryService(
   });
 
   if (!branch) {
-    throw new Error('Sucursal no encontrada');
+    throw new Error(PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND);
   }
 
   if (branch.store.ownerId !== userId) {

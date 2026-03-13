@@ -27,6 +27,7 @@ export {
 export {
   PRODUCT_SORT_OPTIONS,
   PRODUCT_DEFAULT_SORT,
+  getProductSortOptions,
 } from '@/features/products/constants/product-sort.constants';
 
 export {

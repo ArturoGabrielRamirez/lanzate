@@ -9,6 +9,7 @@ import { toast } from "sonner";
 
 /* import { AccessGate, useAccessManager } from "@/features/access/components"; */
 import { Button } from "@/features/global/components/button/button";
+import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { bulkUpdateProductsAction } from "@/features/products/actions";
 /* import { CreateProductForm } from "@/features/products/components/create-form"; */
 import { ProductCardRow } from "@/features/products/components/product-card-row";
@@ -161,9 +162,23 @@ export function ProductListContainer({
         } as BulkProductOperation);
 
         if (result.hasError) {
-          toast.error(result.message || t("products.list.bulkError"));
+          toast.error(
+            translateMessageKey(
+              result.message,
+              t,
+              t("products.list.bulkError"),
+              result.messageValues
+            )
+          );
         } else {
-          toast.success(result.message || t("products.list.bulkSuccess"));
+          toast.success(
+            translateMessageKey(
+              result.message,
+              t,
+              t("products.list.bulkSuccess"),
+              result.messageValues
+            )
+          );
           setSelectedProducts(new Set());
         }
       } catch (error) {

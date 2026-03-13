@@ -413,6 +413,10 @@
         "tokens": "You've reached your monthly AI tokens limit for your plan"
       },
       "usageUpsertFailed": "Could not update AI usage"
+    },
+    "sale": {
+      "notAuthenticated": "You must be logged in to continue",
+      "storeRequired": "A store is required to continue"
     }
   },
   "success": {
@@ -428,6 +432,10 @@
     },
     "ai": {
       "quotaStatus": "AI quota status loaded successfully"
+    },
+    "sale": {
+      "storesLoaded": "Stores loaded successfully",
+      "saleNumberLoaded": "Sale number loaded successfully"
     }
   },
   "subscriptions": {
@@ -918,6 +926,33 @@
       "profile": "Profile"
     }
   },
+  "sales": {
+    "pos": {
+      "item": "item",
+      "items": "items",
+      "subtotal": "Subtotal",
+      "addItemsToCheckout": "Add items to checkout",
+      "checkout": "Checkout",
+      "camera": "Camera",
+      "network": "Network",
+      "scanBarcode": "Scan barcode",
+      "scanProducts": "Scan products",
+      "searchProduct": "Search product",
+      "searchPlaceholder": "Search product or scan code...",
+      "emptyCartTitle": "Empty cart",
+      "emptyCartDescription": "Scan a code, search for a product or tap it to start",
+      "createStore": "Create store",
+      "changeStore": "Change store",
+      "exitFullscreen": "Exit fullscreen",
+      "enterFullscreen": "Fullscreen",
+      "toolbar": {
+        "customer": "Customer",
+        "discount": "Discount",
+        "hold": "Hold",
+        "void": "Void"
+      }
+    }
+  },
   "profile": {
     "success": {
       "headerFetched": "Profile data loaded successfully"
@@ -1072,6 +1107,7 @@
       "unauthorized": "You are not authorized to perform this action",
       "notAuthenticated": "You must be logged in to continue",
       "storeNotFound": "Store not found",
+      "branchNotFound": "Branch not found",
       "orderItemNotFound": "Order item not found",
       "orderItemMismatch": "Order item does not match the product",
       "createFailed": "Failed to create product",
@@ -1096,6 +1132,7 @@
       "bundleNotFound": "Bundle not found",
       "bundleMinProducts": "A bundle must contain at least 2 products",
       "bundleProductNotFound": "One or more bundle products not found",
+      "bundleVariantInvalid": "One or more selected variants are invalid for the chosen products",
       "downloadExpired": "This download link has expired",
       "downloadLimitReached": "Download limit reached for this product",
       "downloadNotAvailable": "Download is not available",
@@ -1113,7 +1150,11 @@
       "attributeInUse": "This attribute is in use and cannot be deleted",
       "slugExists": "A product with this URL slug already exists",
       "scanNoImage": "No image received. Please try taking the photo again.",
-      "aiDescriptionRequired": "Please describe your product to continue."
+      "scanFileTypeInvalid": "Unsupported file type. Please upload a valid image.",
+      "scanFileTooLarge": "Image is too large. The maximum size is 10 MB.",
+      "aiDescriptionRequired": "Please describe your product to continue.",
+      "aiDescriptionTooShort": "Description is too short. Please add more details.",
+      "aiDescriptionTooLong": "Description is too long. Please shorten it."
     },
     "validation": {
       "nameRequired": "Product name is required",

@@ -1,6 +1,7 @@
 'use client'
 
 import { Maximize2, Minimize2 } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
 import { PosHeaderIndicators } from '@/features/sales/components/pos-header-indicators'
@@ -9,6 +10,7 @@ import { PosStoreSelector } from '@/features/sales/components/pos-store-selector
 import type { PosHeaderProps } from '@/features/sales/types'
 
 export function PosHeader({ isFullscreen, onToggleFullscreen }: PosHeaderProps) {
+  const t = useTranslations('sales.pos')
   return (
     <header className="flex items-center justify-between px-3 h-14 border-b border-zinc-800 bg-zinc-950 shrink-0">
       {/* Left: Store selector + sale number */}
@@ -25,7 +27,7 @@ export function PosHeader({ isFullscreen, onToggleFullscreen }: PosHeaderProps) 
           variant="ghost"
           size="icon-sm"
           onClick={onToggleFullscreen}
-          tooltip={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
+          tooltip={isFullscreen ? t('exitFullscreen') : t('enterFullscreen')}
           className="text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800"
         >
           {isFullscreen
