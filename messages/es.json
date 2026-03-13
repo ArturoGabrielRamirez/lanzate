@@ -1487,10 +1487,23 @@
   "layout": {
     "userMenu": {
       "defaultName": "Usuario",
+      "avatarAlt": "Avatar de usuario",
       "viewProfile": "Ver Perfil",
       "settings": "Configuración",
       "loggingOut": "Cerrando sesión...",
+      "openMenuTooltip": "Hacé clic para ver más opciones",
       "logout": "Cerrar Sesión"
+    },
+    "languageSwitcher": {
+      "switchTo": "Cambiá a {language}",
+      "spanish": "español",
+      "english": "inglés"
+    },
+    "themeToggle": {
+      "toggleTheme": "Cambiá el tema",
+      "switchToMode": "Cambiá a modo {mode}",
+      "light": "claro",
+      "dark": "oscuro"
     },
     "bottomNav": {
       "home": "Inicio",

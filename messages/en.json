@@ -1487,10 +1487,23 @@
   "layout": {
     "userMenu": {
       "defaultName": "User",
+      "avatarAlt": "User avatar",
       "viewProfile": "View Profile",
       "settings": "Settings",
       "loggingOut": "Logging out...",
+      "openMenuTooltip": "Click to see more options",
       "logout": "Log Out"
+    },
+    "languageSwitcher": {
+      "switchTo": "Switch to {language}",
+      "spanish": "Spanish",
+      "english": "English"
+    },
+    "themeToggle": {
+      "toggleTheme": "Toggle theme",
+      "switchToMode": "Switch to {mode} mode",
+      "light": "light",
+      "dark": "dark"
     },
     "bottomNav": {
       "home": "Home",

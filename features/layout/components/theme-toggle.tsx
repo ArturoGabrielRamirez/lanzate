@@ -4,6 +4,7 @@ import { AnimatePresence } from 'framer-motion';
 import { Moon, Sun } from 'lucide-react';
 import * as motion from 'motion/react-client';
 import { useTheme } from 'next-themes';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { Button } from "@/features/global/components/button/button";
@@ -12,6 +13,7 @@ import { THEME_DARK, THEME_LIGHT, THEME_TOGGLE_ANIMATION_DURATION } from '@/feat
 function ThemeToggle() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const t = useTranslations('layout.themeToggle');
 
   useEffect(() => {
     setMounted(true);
@@ -19,7 +21,7 @@ function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <Button variant="outline" size="icon" aria-label="Toggle theme">
+      <Button variant="outline" size="icon" aria-label={t('toggleTheme')}>
         <Sun />
       </Button>
     );
@@ -31,13 +33,16 @@ function ThemeToggle() {
     setTheme(isDark ? THEME_LIGHT : THEME_DARK);
   };
 
+  const nextModeLabel = isDark ? t('light') : t('dark');
+  const switchLabel = t('switchToMode', { mode: nextModeLabel });
+
   return (
     <Button
       variant="outline"
       size="icon"
       onClick={toggleTheme}
-      aria-label={`Switch to ${isDark ? THEME_LIGHT : THEME_DARK} mode`}
-      tooltip={`Switch to ${isDark ? THEME_LIGHT : THEME_DARK} mode`}
+      aria-label={switchLabel}
+      tooltip={switchLabel}
     >
       <AnimatePresence mode="popLayout" initial={false}>
         {isDark ? (

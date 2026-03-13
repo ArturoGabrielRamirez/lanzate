@@ -58,10 +58,10 @@ export function UserAvatarMenu({ user }: UserAvatarMenuProps) {
         <Avatar
           size='sm'
           src={user.image || ''}
-          alt={user.name || 'User avatar'}
+          alt={user.name || t('avatarAlt')}
           fallback={initials}
           status="success"
-          tooltip='Click to see more options'
+          tooltip={t('openMenuTooltip')}
           shape='square'
         />
       </DropDrawerTrigger>

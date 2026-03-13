@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 import { Button } from "@/features/global/components/button/button";
 import { Locale, routing } from '@/i18n/routing';
@@ -8,6 +9,7 @@ import { Locale, routing } from '@/i18n/routing';
 function LanguageSwitcher() {
   const router = useRouter();
   const pathname = usePathname();
+  const t = useTranslations('layout.languageSwitcher');
 
   const getCurrentLocale = (): 'es' | 'en' => {
     const segments = pathname.split('/');
@@ -17,6 +19,8 @@ function LanguageSwitcher() {
 
   const currentLocale = getCurrentLocale();
   const nextLocale = currentLocale === 'es' ? 'en' : 'es';
+  const nextLanguageLabel = nextLocale === 'es' ? t('spanish') : t('english');
+  const switchLabel = t('switchTo', { language: nextLanguageLabel });
 
   const switchLocale = () => {
     const segments = pathname.split('/');
@@ -30,9 +34,9 @@ function LanguageSwitcher() {
       variant="outline"
       size="icon"
       onClick={switchLocale}
-      aria-label={`Switch to ${nextLocale === 'es' ? 'Spanish' : 'English'}`}
-      title={`Switch to ${nextLocale === 'es' ? 'Spanish' : 'English'}`}
-      tooltip={`Switch to ${nextLocale === 'es' ? 'Spanish' : 'English'}`}
+      aria-label={switchLabel}
+      title={switchLabel}
+      tooltip={switchLabel}
     >
       <div className="flex items-center justify-center gap-1">
         <span className="text-xs font-semibold uppercase">
