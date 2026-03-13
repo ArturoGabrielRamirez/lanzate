@@ -11,6 +11,7 @@
 
 import * as yup from 'yup';
 
+import { AUTH_VALIDATION_MESSAGES } from '@/features/auth/constants/messages';
 import {
   PASSWORD_MIN_LENGTH,
   PASSWORD_NUMBER_REGEX,
@@ -28,7 +29,7 @@ import {
  */
 export const emailField = yup
   .string()
-  .email('Email inválido')
+  .email(AUTH_VALIDATION_MESSAGES.EMAIL_INVALID)
   .lowercase()
   .trim();
 
@@ -45,6 +46,6 @@ export const emailField = yup
  */
 export const passwordField = yup
   .string()
-  .min(PASSWORD_MIN_LENGTH, 'La contraseña debe tener al menos 8 caracteres')
-  .matches(PASSWORD_UPPERCASE_REGEX, 'Debe contener al menos una letra mayúscula')
-  .matches(PASSWORD_NUMBER_REGEX, 'Debe contener al menos un número');
+  .min(PASSWORD_MIN_LENGTH, AUTH_VALIDATION_MESSAGES.PASSWORD_MIN_LENGTH)
+  .matches(PASSWORD_UPPERCASE_REGEX, AUTH_VALIDATION_MESSAGES.PASSWORD_UPPERCASE)
+  .matches(PASSWORD_NUMBER_REGEX, AUTH_VALIDATION_MESSAGES.PASSWORD_NUMBER);

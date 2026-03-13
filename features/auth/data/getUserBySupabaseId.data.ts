@@ -8,6 +8,7 @@
  * It should be called from service or action layers, not directly from UI components.
  */
 
+import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
 import { UserWithStores } from '@/features/auth/types';
 import { prisma } from '@/lib/prisma';
 
@@ -48,7 +49,7 @@ export async function getUserBySupabaseId(
 
     // Handle not found case
     if (!user) {
-      throw new Error('User not found in database');
+      throw new Error(AUTH_ERROR_MESSAGES.USER_NOT_FOUND);
     }
 
     // Return typed data — spread Prisma fields, add computed storesCount
@@ -59,6 +60,6 @@ export async function getUserBySupabaseId(
     if (error instanceof Error) {
       throw error;
     }
-    throw new Error('Failed to fetch user data');
+    throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
   }
 }

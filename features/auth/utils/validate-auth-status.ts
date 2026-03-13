@@ -30,7 +30,7 @@ export async function validateAuthStatus(
     } = await supabase.auth.getSession();
 
     if (error) {
-        throw new Error(error.message);
+        throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
     }
 
     if (!session) {

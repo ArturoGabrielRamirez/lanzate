@@ -47,6 +47,7 @@ export const AUTH_VALIDATION_MESSAGES = {
   PASSWORD_NUMBER: "auth.validation.password.number",
   CONFIRM_PASSWORD_REQUIRED: "auth.validation.password.confirmRequired",
   PASSWORDS_MUST_MATCH: "auth.validation.password.mustMatch",
+  PROFILE_AT_LEAST_ONE_FIELD: "auth.validation.profile.atLeastOneField",
 } as const;
 
 export const AUTH_OAUTH_UI_MESSAGES = {
@@ -58,4 +59,3 @@ export const AUTH_OAUTH_UI_MESSAGES = {
   UNEXPECTED_ERROR: "auth.oauthUi.unexpectedError",
   GOOGLE_BUTTON: "auth.oauthUi.googleButton",
 } as const;
-

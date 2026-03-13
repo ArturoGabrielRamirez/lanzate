@@ -44,7 +44,7 @@ export async function requireAuth(
     } = await supabase.auth.getUser();
 
     if (authError) {
-        throw new Error(authError.message);
+        throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
     }
 
     if (!authUser) {
