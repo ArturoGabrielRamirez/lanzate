@@ -1517,6 +1517,32 @@
     },
     "form": {
       "loading": "Cargando..."
+    },
+    "errors": {
+      "validationFailed": "Falló la validación",
+      "invalidData": "Los datos ingresados no son válidos",
+      "unexpected": "Ocurrió un error inesperado"
+    },
+    "prisma": {
+      "uniqueConstraint": "Ya existe un registro con este {field}",
+      "recordNotFound": "No se encontró el registro",
+      "foreignKeyViolation": "No se puede eliminar o actualizar por datos relacionados",
+      "requiredRelationViolation": "Falta un campo obligatorio",
+      "valueTooLong": "El valor es demasiado largo para el campo",
+      "relatedRecordMissing": "No existe el registro relacionado",
+      "operationFailed": "Falló la operación en la base de datos"
+    },
+    "media": {
+      "missingParams": "Faltan parámetros requeridos.",
+      "invalidUploadType": "Tipo de upload inválido: {uploadType}",
+      "uploadFailed": "Error al subir el archivo: {details}",
+      "uploadSuccess": "Archivo subido exitosamente",
+      "listFailed": "Error al listar archivos: {details}",
+      "listSuccess": "Archivos listados exitosamente",
+      "invalidUrl": "La URL del archivo es inválida o no pertenece a este bucket",
+      "permissionDenied": "No tenés permiso para eliminar este archivo",
+      "deleteFailed": "Error al eliminar el archivo: {details}",
+      "deleteSuccess": "Archivo eliminado exitosamente"
     }
   },
   "media": {

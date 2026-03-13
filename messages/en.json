@@ -1517,6 +1517,32 @@
     },
     "form": {
       "loading": "Loading..."
+    },
+    "errors": {
+      "validationFailed": "Validation failed",
+      "invalidData": "Invalid data provided",
+      "unexpected": "An unexpected error occurred"
+    },
+    "prisma": {
+      "uniqueConstraint": "A record with this {field} already exists",
+      "recordNotFound": "Record not found",
+      "foreignKeyViolation": "Cannot delete or update record due to related data",
+      "requiredRelationViolation": "A required field is missing",
+      "valueTooLong": "A value is too long for the field",
+      "relatedRecordMissing": "Related record does not exist",
+      "operationFailed": "Database operation failed"
+    },
+    "media": {
+      "missingParams": "Missing required parameters.",
+      "invalidUploadType": "Invalid upload type: {uploadType}",
+      "uploadFailed": "Failed to upload file: {details}",
+      "uploadSuccess": "File uploaded successfully",
+      "listFailed": "Failed to list files: {details}",
+      "listSuccess": "Files listed successfully",
+      "invalidUrl": "Invalid file URL or it doesn't belong to this bucket",
+      "permissionDenied": "You don't have permission to delete this file",
+      "deleteFailed": "Failed to delete file: {details}",
+      "deleteSuccess": "File deleted successfully"
     }
   },
   "media": {

@@ -4,10 +4,14 @@
  * If the value does not look like a key or translation fails, it falls back
  * to the original value (or the provided fallback).
  */
+
+import type { MessageValues } from "@/features/global/types";
+
 export function translateMessageKey(
   message: string | null | undefined,
-  t: (key: string) => string,
-  fallback: string
+  t: (key: string, values?: MessageValues) => string,
+  fallback: string,
+  values?: MessageValues
 ): string {
   if (!message) return fallback;
 
@@ -16,7 +20,7 @@ export function translateMessageKey(
   }
 
   try {
-    const translated = t(message);
+    const translated = t(message, values);
     return translated || fallback;
   } catch {
     return message || fallback;

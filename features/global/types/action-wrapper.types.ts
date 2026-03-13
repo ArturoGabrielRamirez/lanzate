@@ -11,11 +11,15 @@
  *
  * @template T - The type of the payload data being returned
  * @property message - Human-readable message describing the result
+ * @property messageValues - Optional values for i18n interpolation
  * @property payload - The data returned on success, null on error
  * @property hasError - Boolean flag indicating if an error occurred
  */
+export type MessageValues = Record<string, string | number | Date>;
+
 export type ServerResponse<T> = {
   message: string;
+  messageValues?: MessageValues;
   payload: T | null;
   hasError: boolean;
 };

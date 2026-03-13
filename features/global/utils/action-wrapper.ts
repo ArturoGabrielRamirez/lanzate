@@ -9,6 +9,7 @@
 import { Prisma } from "@prisma/client";
 import { ValidationError } from "yup";
 
+import { GLOBAL_ERROR_MESSAGES, GLOBAL_PRISMA_MESSAGES } from "@/features/global/constants";
 import { ActionFunction, ServerResponse } from "@/features/global/types";
 import { formatError } from "@/features/global/utils/format-response";
 
@@ -56,17 +57,18 @@ export async function actionWrapper<T = unknown>(
 
     // Handle Yup validation errors
     if (error instanceof ValidationError) {
-      return formatError(error.errors[0] || "Validation failed");
+      return formatError(error.errors[0] || GLOBAL_ERROR_MESSAGES.VALIDATION_FAILED);
     }
 
     // Handle Prisma database errors
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      return formatError(normalizePrismaError(error));
+      const prismaError = normalizePrismaError(error);
+      return formatError(prismaError.key, prismaError.values);
     }
 
     // Handle generic Prisma errors
     if (error instanceof Prisma.PrismaClientValidationError) {
-      return formatError("Invalid data provided");
+      return formatError(GLOBAL_ERROR_MESSAGES.INVALID_DATA);
     }
 
     // Return formatted error response for generic errors
@@ -75,7 +77,7 @@ export async function actionWrapper<T = unknown>(
     }
 
     // Fallback for unknown error types
-    return formatError("An unexpected error occurred");
+    return formatError(GLOBAL_ERROR_MESSAGES.UNEXPECTED);
   }
 }
 
@@ -106,31 +108,31 @@ function isRedirectError(error: unknown): boolean {
  */
 function normalizePrismaError(
   error: Prisma.PrismaClientKnownRequestError
-): string {
+): { key: string; values?: Record<string, string | number | Date> } {
   switch (error.code) {
     case "P2002": {
       // Unique constraint violation
       const target = error.meta?.target as string[] | undefined;
       const field = target?.[0] || "field";
-      return `A record with this ${field} already exists`;
+      return { key: GLOBAL_PRISMA_MESSAGES.UNIQUE_CONSTRAINT, values: { field } };
     }
     case "P2025":
       // Record not found
-      return "Record not found";
+      return { key: GLOBAL_PRISMA_MESSAGES.RECORD_NOT_FOUND };
     case "P2003":
       // Foreign key constraint violation
-      return "Cannot delete or update record due to related data";
+      return { key: GLOBAL_PRISMA_MESSAGES.FOREIGN_KEY_VIOLATION };
     case "P2014":
       // Required relation violation
-      return "Required field is missing";
+      return { key: GLOBAL_PRISMA_MESSAGES.REQUIRED_RELATION_VIOLATION };
     case "P2000":
       // Value too long
-      return "Value is too long for the field";
+      return { key: GLOBAL_PRISMA_MESSAGES.VALUE_TOO_LONG };
     case "P2001":
       // Record does not exist
-      return "Related record does not exist";
+      return { key: GLOBAL_PRISMA_MESSAGES.RELATED_RECORD_MISSING };
     default:
       // Generic database error
-      return "Database operation failed";
+      return { key: GLOBAL_PRISMA_MESSAGES.OPERATION_FAILED };
   }
 }

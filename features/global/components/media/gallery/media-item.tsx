@@ -15,6 +15,7 @@ import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
 import type { MediaItemProps } from '@/features/global/types/media.types'
+import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 
 interface MediaItemExtendedProps extends MediaItemProps {
   uploadProgress?: number
@@ -44,6 +45,7 @@ export function MediaItem({
   uploadProgress,
 }: MediaItemExtendedProps) {
   const t = useTranslations('media.gallery')
+  const tCommon = useTranslations()
   const isUploading = item.status === 'uploading'
 
   return (
@@ -98,7 +100,12 @@ export function MediaItem({
         <div className="absolute inset-0 bg-destructive/80 flex flex-col items-center justify-center gap-1 p-2 z-20">
           <AlertCircle className="w-5 h-5 text-white" />
           <p className="text-[10px] text-white text-center leading-tight line-clamp-2">
-            {item.errorMessage ?? t('uploadError')}
+            {translateMessageKey(
+              item.errorMessage,
+              tCommon,
+              t('uploadError'),
+              item.errorMessageValues
+            )}
           </p>
         </div>
       )}

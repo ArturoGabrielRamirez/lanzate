@@ -1,6 +1,7 @@
 'use server'
 
 import { requireAuth } from '@/features/auth/utils/require-auth'
+import { GLOBAL_MEDIA_MESSAGES } from '@/features/global/constants'
 import { MEDIA_CACHE_CONTROL } from '@/features/global/constants/media.constants'
 import type { UploadMediaInput, UploadMediaResult } from '@/features/global/types/media.types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
@@ -19,7 +20,7 @@ import { createClient } from '@/lib/supabase/server'
  */
 export async function uploadMediaAction(formData: FormData) {
   return actionWrapper<UploadMediaResult>(async () => {
-    await requireAuth('Iniciá sesión para subir archivos')
+    await requireAuth()
 
     const file = formData.get('file') as File | null
     const uploadType = formData.get('uploadType') as string | null
@@ -27,14 +28,14 @@ export async function uploadMediaAction(formData: FormData) {
 
     if (!file || !uploadType || !entityId) {
       console.error('[uploadMediaAction] Missing params:', { hasFile: !!file, uploadType, entityId })
-      return formatError('Faltan parámetros requeridos: file, uploadType, entityId')
+      return formatError(GLOBAL_MEDIA_MESSAGES.MISSING_PARAMS)
     }
 
     // Validate that uploadType is known
     const bucket = getBucket(uploadType as UploadMediaInput['uploadType'])
     if (!bucket) {
       console.error('[uploadMediaAction] Invalid uploadType:', uploadType)
-      return formatError(`Tipo de upload inválido: ${uploadType}`)
+      return formatError(GLOBAL_MEDIA_MESSAGES.INVALID_UPLOAD_TYPE, { uploadType })
     }
 
     const storagePath = buildStoragePath(entityId, file)
@@ -49,12 +50,12 @@ export async function uploadMediaAction(formData: FormData) {
     if (error) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       console.error('[uploadMediaAction] Supabase storage error:', { message: error.message, name: error.name, cause: (error as any).cause })
-      return formatError(`Error al subir el archivo: ${error.message}`)
+      return formatError(GLOBAL_MEDIA_MESSAGES.UPLOAD_FAILED, { details: error.message })
     }
 
     const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(storagePath)
 
-    return formatSuccess('Archivo subido exitosamente', {
+    return formatSuccess(GLOBAL_MEDIA_MESSAGES.UPLOAD_SUCCESS, {
       url: urlData.publicUrl,
       path: storagePath,
       bucket,

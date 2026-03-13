@@ -6,6 +6,8 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
+    "i18n:check": "bun run scripts/i18n-check.ts",
+    "i18n-check": "bun run scripts/i18n-check.ts",
     "lint": "eslint . --fix",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"

@@ -1,5 +1,7 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react'
 
+import type { MessageValues } from '@/features/global/types'
+
 // ============================================================
 // Upload Types & Config
 // ============================================================
@@ -103,6 +105,7 @@ export interface MediaItem {
   isPrimary: boolean
   status: MediaItemStatus
   errorMessage?: string
+  errorMessageValues?: MessageValues
 }
 
 // ============================================================

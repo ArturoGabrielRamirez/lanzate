@@ -1,6 +1,7 @@
 'use server'
 
 import { requireAuth } from '@/features/auth/utils/require-auth'
+import { GLOBAL_MEDIA_MESSAGES } from '@/features/global/constants'
 import type { DeleteMediaInput } from '@/features/global/types/media.types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatError, formatSuccess } from '@/features/global/utils/format-response'
@@ -21,20 +22,20 @@ import { createClient } from '@/lib/supabase/server'
  */
 export async function deleteMediaAction({ url, uploadType }: DeleteMediaInput) {
   return actionWrapper<{ deletedPath: string }>(async () => {
-    const { dbUser } = await requireAuth('Iniciá sesión para eliminar archivos')
+    const { dbUser } = await requireAuth()
 
     const bucket = getBucket(uploadType)
     const storagePath = extractFilePathFromUrl(url, bucket)
 
     if (!storagePath) {
-      return formatError('URL de archivo inválida o no pertenece a este bucket')
+      return formatError(GLOBAL_MEDIA_MESSAGES.INVALID_URL)
     }
 
     // For user-owned types, verify ownership via the entityId in the path
     if (uploadType === 'user-avatar' || uploadType === 'user-banner') {
       const entityId = extractEntityIdFromPath(storagePath)
       if (entityId !== dbUser.id) {
-        return formatError('No tenés permiso para eliminar este archivo')
+        return formatError(GLOBAL_MEDIA_MESSAGES.PERMISSION_DENIED)
       }
     }
 
@@ -42,9 +43,9 @@ export async function deleteMediaAction({ url, uploadType }: DeleteMediaInput) {
     const { error } = await supabase.storage.from(bucket).remove([storagePath])
 
     if (error) {
-      return formatError(`Error al eliminar el archivo: ${error.message}`)
+      return formatError(GLOBAL_MEDIA_MESSAGES.DELETE_FAILED, { details: error.message })
     }
 
-    return formatSuccess('Archivo eliminado exitosamente', { deletedPath: storagePath })
+    return formatSuccess(GLOBAL_MEDIA_MESSAGES.DELETE_SUCCESS, { deletedPath: storagePath })
   })
 }

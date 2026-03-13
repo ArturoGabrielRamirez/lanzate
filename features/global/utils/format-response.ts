@@ -7,6 +7,7 @@
  */
 
 import {
+  type MessageValues,
   ServerError,
   ServerResponse,
   ServerSuccess,
@@ -26,10 +27,12 @@ import {
 export function formatResponse<T>(
   message: string,
   payload: T,
-  error: boolean
+  error: boolean,
+  messageValues?: MessageValues
 ): ServerResponse<T> {
   return {
     message,
+    messageValues,
     payload,
     hasError: error,
   };
@@ -47,8 +50,11 @@ export function formatResponse<T>(
  * // Returns: { message: "User not found", payload: null, hasError: true }
  * ```
  */
-export function formatError(message: string): ServerError {
-  return formatResponse(message, null, true) as ServerError;
+export function formatError(
+  message: string,
+  messageValues?: MessageValues
+): ServerError {
+  return formatResponse(message, null, true, messageValues) as ServerError;
 }
 
 /**
@@ -67,7 +73,8 @@ export function formatError(message: string): ServerError {
  */
 export function formatSuccess<T>(
   message: string,
-  payload: T
+  payload: T,
+  messageValues?: MessageValues
 ): ServerSuccess<T> {
-  return formatResponse<T>(message, payload, false) as ServerSuccess<T>;
+  return formatResponse<T>(message, payload, false, messageValues) as ServerSuccess<T>;
 }

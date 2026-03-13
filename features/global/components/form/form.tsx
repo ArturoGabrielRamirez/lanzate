@@ -119,7 +119,8 @@ export function Form<T extends FieldValues>({
               const translatedMessage = translateMessageKey(
                 response.message,
                 t,
-                "An unexpected error occurred"
+                "An unexpected error occurred",
+                response.messageValues
               );
               reject(new Error(translatedMessage));
             } else {
@@ -138,7 +139,12 @@ export function Form<T extends FieldValues>({
           if (successRedirect) router.push(successRedirect);
           if (onSuccess) onSuccess();
 
-          return translateMessageKey(response?.message, t, displaySuccess);
+          return translateMessageKey(
+            response?.message,
+            t,
+            displaySuccess,
+            response?.messageValues
+          );
         },
         error: (error: Error) => {
           if (onError) onError();

@@ -1,6 +1,7 @@
 'use server'
 
 import { requireAuth } from '@/features/auth/utils/require-auth'
+import { GLOBAL_MEDIA_MESSAGES } from '@/features/global/constants'
 import type {
   GetUserMediaInput,
   GetUserMediaResult,
@@ -22,11 +23,13 @@ import { createClient } from '@/lib/supabase/server'
  */
 export async function getUserMediaAction(input: GetUserMediaInput) {
   return actionWrapper<GetUserMediaResult>(async () => {
-    await requireAuth('Iniciá sesión para acceder a tus archivos')
+    await requireAuth()
 
     const bucket = getBucket(input.uploadType)
     if (!bucket) {
-      return formatError(`Tipo de upload inválido: ${input.uploadType}`)
+      return formatError(GLOBAL_MEDIA_MESSAGES.INVALID_UPLOAD_TYPE, {
+        uploadType: input.uploadType,
+      })
     }
 
     const supabase = await createClient()
@@ -37,7 +40,7 @@ export async function getUserMediaAction(input: GetUserMediaInput) {
     })
 
     if (error) {
-      return formatError(`Error al listar archivos: ${error.message}`)
+      return formatError(GLOBAL_MEDIA_MESSAGES.LIST_FAILED, { details: error.message })
     }
 
     const urls = (data ?? []).map((file) => {
@@ -46,7 +49,7 @@ export async function getUserMediaAction(input: GetUserMediaInput) {
       return urlData.publicUrl
     })
 
-    return formatSuccess('Archivos listados exitosamente', {
+    return formatSuccess(GLOBAL_MEDIA_MESSAGES.LIST_SUCCESS, {
       urls,
       count: urls.length,
     })

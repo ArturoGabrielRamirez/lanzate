@@ -93,7 +93,12 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
           setItems((prev) =>
             prev.map((i) =>
               i.id === itemId
-                ? { ...i, status: 'error', errorMessage: result.message ?? 'Error al subir' }
+                ? {
+                    ...i,
+                    status: 'error',
+                    errorMessage: result.message || 'global.errors.unexpected',
+                    errorMessageValues: result.messageValues,
+                  }
                 : i
             )
           )
@@ -127,7 +132,9 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
         console.error('useMediaManager: upload error', err)
         setItems((prev) =>
           prev.map((i) =>
-            i.id === itemId ? { ...i, status: 'error', errorMessage: 'Error inesperado' } : i
+            i.id === itemId
+              ? { ...i, status: 'error', errorMessage: 'global.errors.unexpected' }
+              : i
           )
         )
         setUploadProgress((prev) => {
