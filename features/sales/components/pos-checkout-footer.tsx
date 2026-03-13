@@ -3,21 +3,9 @@
 import { CreditCard } from 'lucide-react'
 
 import { Button } from '@/features/global/components/button/button'
+import { formatCurrency } from '@/features/global/utils/format-currency'
+import type { PosCheckoutFooterProps } from '@/features/sales/types'
 import { cn } from '@/features/shadcn/utils/cn'
-import type { CartItem } from '@/features/sales/types/pos.types'
-
-interface PosCheckoutFooterProps {
-  cartItems: CartItem[]
-  onCheckout: () => void
-}
-
-function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: 'ARS',
-    minimumFractionDigits: 2,
-  }).format(amount)
-}
 
 export function PosCheckoutFooter({ cartItems, onCheckout }: PosCheckoutFooterProps) {
   const totalItems = cartItems.reduce((acc, item) => acc + item.quantity, 0)

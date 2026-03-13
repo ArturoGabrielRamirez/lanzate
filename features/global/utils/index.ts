@@ -8,3 +8,4 @@ export { actionWrapper } from "@/features/global/utils/action-wrapper";
 export { formatResponse, formatError, formatSuccess } from "@/features/global/utils/format-response";
 export { deepMerge } from "@/features/global/utils/deep-merge";
 export { translateMessageKey } from "@/features/global/utils/translate-message-key";
+export { formatCurrency } from "@/features/global/utils/format-currency";

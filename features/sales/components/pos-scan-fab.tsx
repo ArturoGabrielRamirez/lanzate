@@ -4,10 +4,7 @@ import { ScanLine } from 'lucide-react'
 import { useState } from 'react'
 
 import { BarcodeScannerDialog } from '@/features/global/components/media/camera/barcode-scanner-dialog'
-
-interface PosScanFabProps {
-  onScan: (code: string) => void
-}
+import type { PosScanFabProps } from '@/features/sales/types'
 
 export function PosScanFab({ onScan }: PosScanFabProps) {
   const [open, setOpen] = useState(false)

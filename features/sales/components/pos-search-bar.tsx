@@ -4,11 +4,7 @@ import { Search } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 
 import { InputField } from '@/features/global/components/form/input-field'
-
-interface PosSearchBarProps {
-  value: string
-  onChange: (value: string) => void
-}
+import type { PosSearchBarProps } from '@/features/sales/types'
 
 export function PosSearchBar({ value, onChange }: PosSearchBarProps) {
   const containerRef = useRef<HTMLDivElement>(null)

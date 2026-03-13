@@ -3,6 +3,7 @@
 import { PauseCircle, Percent, UserRound, X } from 'lucide-react'
 
 import { Button } from '@/features/global/components/button/button'
+import type { PosToolbarProps } from '@/features/sales/types'
 import { cn } from '@/features/shadcn/utils/cn'
 
 const TOOLBAR_ACTIONS = [
@@ -11,10 +12,6 @@ const TOOLBAR_ACTIONS = [
   { id: 'hold', label: 'En espera', icon: PauseCircle, destructive: false },
   { id: 'void', label: 'Anular', icon: X, destructive: true },
 ] as const
-
-interface PosToolbarProps {
-  onAction: (actionId: string) => void
-}
 
 export function PosToolbar({ onAction }: PosToolbarProps) {
   return (

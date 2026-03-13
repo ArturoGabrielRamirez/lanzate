@@ -146,10 +146,23 @@ model Store {
   branches Branch[]
   bundles  ProductBundle[]
   orders   Order[]
+  sales    Sale[]
 
   @@index([subdomain])
   @@index([ownerId])
   @@map("stores")
+}
+
+model Sale {
+  id        String   @id @default(cuid())
+  number    Int
+  storeId   String   @map("store_id")
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([storeId, number])
+  @@index([storeId])
+  @@map("sales")
 }
 
 model Branch {

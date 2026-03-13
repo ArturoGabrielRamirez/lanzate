@@ -1,8 +1,13 @@
 'use client'
 
-import { ChevronDown, Check } from 'lucide-react'
+import { Check, ChevronDown, Store } from 'lucide-react'
+import Link from 'next/link'
+import { useEffect, useOptimistic, useState, useTransition } from 'react'
 
 import { Avatar } from '@/features/global/components/avatar/avatar'
+import { getPosStoresAction } from '@/features/sales/actions'
+import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
+import type { PosStore } from '@/features/sales/types'
 import {
   DropDrawer,
   DropDrawerContent,
@@ -10,20 +15,75 @@ import {
   DropDrawerLabel,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer'
+import { Skeleton } from '@/features/shadcn/components/ui/skeleton'
 import { cn } from '@/features/shadcn/utils/cn'
-import type { MockStore } from '@/features/sales/types/pos.types'
 
-const MOCK_STORES: MockStore[] = [
-  { id: '1', name: 'Mi Tienda Principal', subdomain: 'mi-tienda' },
-  { id: '2', name: 'Sucursal Norte', subdomain: 'norte' },
-]
+/**
+ * PosStoreSelector
+ *
+ * Self-contained store selector for the POS header.
+ * Fetches the user's stores independently via server action —
+ * no props required, no parent needed for data.
+ *
+ * - useTransition: drives the initial async fetch
+ * - useOptimistic: instant visual feedback when switching stores
+ */
+export function PosStoreSelector() {
+  const { selectedStore, setSelectedStore, setIsLoadingStore } = useSelectedStore()
+  const [stores, setStores] = useState<PosStore[]>([])
+  const [isPending, startTransition] = useTransition()
+  const [optimisticSelected, setOptimisticSelected] = useOptimistic<PosStore | null>(selectedStore)
 
-interface PosStoreSelectorProps {
-  selectedStore: MockStore
-  onStoreChange: (store: MockStore) => void
-}
+  useEffect(() => {
+    startTransition(async () => {
+      const result = await getPosStoresAction()
 
-export function PosStoreSelector({ selectedStore, onStoreChange }: PosStoreSelectorProps) {
+      if (!result.hasError && result.payload) {
+        setStores(result.payload)
+
+        if (result.payload.length > 0) {
+          setSelectedStore(result.payload[0])
+        }
+      }
+
+      setIsLoadingStore(false)
+    })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const handleStoreChange = (store: PosStore) => {
+    startTransition(() => {
+      setOptimisticSelected(store)
+      setSelectedStore(store)
+    })
+  }
+
+  if (isPending && stores.length === 0) {
+    return (
+      <div className="flex items-center gap-2 px-2 py-1.5">
+        <Skeleton className="w-6 h-6 rounded-md bg-zinc-800" />
+        <Skeleton className="hidden sm:block h-3.5 w-24 rounded bg-zinc-800" />
+      </div>
+    )
+  }
+
+  if (!isPending && stores.length === 0) {
+    return (
+      <Link
+        href="/stores/new"
+        className={cn(
+          'flex items-center gap-2 rounded-lg px-2 py-1.5',
+          'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-colors text-sm',
+        )}
+      >
+        <Store className="w-4 h-4 shrink-0" />
+        <span className="hidden sm:block">Crear tienda</span>
+      </Link>
+    )
+  }
+
+  const displayStore = optimisticSelected ?? selectedStore
+
   return (
     <DropDrawer>
       <DropDrawerTrigger asChild>
@@ -34,14 +94,14 @@ export function PosStoreSelector({ selectedStore, onStoreChange }: PosStoreSelec
           )}
         >
           <Avatar
-            size="xs"
+            size="sm"
             shape="square"
-            fallback={selectedStore.name.charAt(0)}
-            src={selectedStore.logoUrl}
-            alt={selectedStore.name}
+            fallback={displayStore?.name.charAt(0) ?? '?'}
+            src={displayStore?.logoUrl ?? undefined}
+            alt={displayStore?.name ?? ''}
           />
-          <span className="hidden sm:block text-sm font-medium text-zinc-100 max-w-[120px] truncate">
-            {selectedStore.name}
+          <span className="hidden sm:block text-sm font-medium text-zinc-100 max-w-30 truncate">
+            {displayStore?.name}
           </span>
           <ChevronDown className="hidden sm:block w-3.5 h-3.5 text-zinc-500 shrink-0" />
         </button>
@@ -49,24 +109,20 @@ export function PosStoreSelector({ selectedStore, onStoreChange }: PosStoreSelec
 
       <DropDrawerContent>
         <DropDrawerLabel>Cambiar tienda</DropDrawerLabel>
-        {MOCK_STORES.map((store) => {
-          const isSelected = store.id === selectedStore.id
+        {stores.map((store) => {
+          const isSelected = store.id === displayStore?.id
           return (
             <DropDrawerItem
               key={store.id}
-              onClick={() => onStoreChange(store)}
-              icon={
-                isSelected ? (
-                  <Check className="w-4 h-4 text-primary" />
-                ) : undefined
-              }
+              onClick={() => handleStoreChange(store)}
+              icon={isSelected ? <Check className="w-4 h-4 text-primary" /> : undefined}
             >
               <div className="flex items-center gap-2.5">
                 <Avatar
-                  size="xs"
+                  size="sm"
                   shape="square"
                   fallback={store.name.charAt(0)}
-                  src={store.logoUrl}
+                  src={store.logoUrl ?? undefined}
                   alt={store.name}
                 />
                 <span className="text-sm">{store.name}</span>

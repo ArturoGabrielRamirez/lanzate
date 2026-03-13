@@ -4,35 +4,17 @@ import { Maximize2, Minimize2 } from 'lucide-react'
 
 import { Button } from '@/features/global/components/button/button'
 import { PosHeaderIndicators } from '@/features/sales/components/pos-header-indicators'
+import { PosSaleNumber } from '@/features/sales/components/pos-sale-number'
 import { PosStoreSelector } from '@/features/sales/components/pos-store-selector'
-import type { MockStore } from '@/features/sales/types/pos.types'
+import type { PosHeaderProps } from '@/features/sales/types'
 
-interface PosHeaderProps {
-  saleNumber: number
-  selectedStore: MockStore
-  onStoreChange: (store: MockStore) => void
-  isFullscreen: boolean
-  onToggleFullscreen: () => void
-}
-
-export function PosHeader({
-  saleNumber,
-  selectedStore,
-  onStoreChange,
-  isFullscreen,
-  onToggleFullscreen,
-}: PosHeaderProps) {
+export function PosHeader({ isFullscreen, onToggleFullscreen }: PosHeaderProps) {
   return (
     <header className="flex items-center justify-between px-3 h-14 border-b border-zinc-800 bg-zinc-950 shrink-0">
       {/* Left: Store selector + sale number */}
       <div className="flex items-center gap-2 min-w-0">
-        <PosStoreSelector
-          selectedStore={selectedStore}
-          onStoreChange={onStoreChange}
-        />
-        <span className="hidden sm:block text-xs font-mono text-zinc-600 tabular-nums">
-          #{String(saleNumber).padStart(4, '0')}
-        </span>
+        <PosStoreSelector />
+        <PosSaleNumber />
       </div>
 
       {/* Right: Indicators + divider + fullscreen */}
