@@ -7,18 +7,13 @@
  * Note: StoreHeader is rendered in the store layout (PrivateHeader).
  */
 
-import { StoreTabs } from '@/features/stores/components/store-tabs';
+import { StoreComingSoon } from '@/features/stores/components/store-coming-soon';
 import type { StoreDetailProps } from '@/features/stores/types';
 
 export function StoreDetail({
-  store,
-  products = [],
+  /* store, */
 }: StoreDetailProps) {
   return (
-    <div className="space-y-4">
-      <div className="rounded-lg bg-card p-4 shadow-sm">
-        <StoreTabs storeSubdomain={store.subdomain} products={products} />
-      </div>
-    </div>
+    <StoreComingSoon title="Dashboard" />
   );
 }

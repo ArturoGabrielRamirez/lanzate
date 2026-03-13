@@ -11,19 +11,18 @@ import {
   Palette,
   Settings2,
   Star,
-  Store,
   Trash2,
 } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
 import { GooeySidebar } from '@/features/global/components/gooey-sidebar/gooey-sidebar'
+import { SidebarSection } from '@/features/global/components/sidebar-section/sidebar-section'
 import { CreateProductFormDialog } from '@/features/products/components/create-form/create-product-form-dialog'
 import { CreateProductProvider } from '@/features/products/components/create-form/create-product-provider'
 import { useCreateProductContext } from '@/features/products/hooks'
 import { CreateBranchFormDialog } from '@/features/stores/components/create-branch-form/create-branch-form-dialog'
 import { CreateBranchProvider, useCreateBranchContext } from '@/features/stores/components/create-branch-form/create-branch-provider'
-import { SidebarSection } from '@/features/global/components/sidebar-section/sidebar-section'
 import {
   getFixedNavButtons,
   getQuickActionButtons,
@@ -114,11 +113,10 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
       <SidebarSection
         title={t('settings')}
         buttons={[
-          { icon: <Store className="size-4.5" />, label: t('general'), href: '' },
-          { icon: <Palette className="size-4.5" />, label: t('appearance'), href: '' },
-          { icon: <CreditCard className="size-4.5" />, label: t('payments'), href: '' },
-          { icon: <Bell className="size-4.5" />, label: t('alerts'), href: '' },
-          { icon: <Trash2 className="size-4.5" />, label: t('danger'), href: '' },
+          { icon: <Palette className="size-4.5" />, label: t('appearance'), href: `${storeBase}/settings/appearance` },
+          { icon: <CreditCard className="size-4.5" />, label: t('payments'), href: `${storeBase}/settings/payments` },
+          { icon: <Bell className="size-4.5" />, label: t('alerts'), href: `${storeBase}/settings/alerts` },
+          { icon: <Trash2 className="size-4.5" />, label: t('danger'), href: `${storeBase}/settings/danger` },
         ]}
       />
     </div>
@@ -129,8 +127,8 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
       <SidebarSection
         title={t('help')}
         buttons={[
-          { icon: <BookOpen className="size-4.5" />, label: t('docs'), href: '' },
-          { icon: <MessageCircle className="size-4.5" />, label: t('support'), href: '' },
+          { icon: <BookOpen className="size-4.5" />, label: t('docs'), href: `${storeBase}/docs` },
+          { icon: <MessageCircle className="size-4.5" />, label: t('support'), href: `${storeBase}/support` },
           { icon: <Star className="size-4.5" />, label: t('feedback'), href: '' },
         ]}
       />

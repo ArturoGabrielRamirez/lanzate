@@ -34,7 +34,7 @@ export function EditProfileDialog({ email }: EditProfileDialogProps) {
           {t("trigger")}
         </Button>
       </DialogTrigger>
-      <DialogContent size="sm">
+      <DialogContent size="sm" className="p-4">
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
         </DialogHeader>
