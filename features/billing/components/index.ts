@@ -10,3 +10,4 @@ export { BillingHistoryTable } from '@/features/billing/components/billing-histo
 export { PaymentStatusBadge } from '@/features/billing/components/payment-status-badge';
 export { BillingFilters } from '@/features/billing/components/billing-filters';
 export { BillingPageHeader } from '@/features/billing/components/billing-page-header';
+export { MembershipSummaryCard } from '@/features/billing/components/membership-summary-card';

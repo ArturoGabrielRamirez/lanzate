@@ -39,6 +39,7 @@ export function ProfileAdminSidebar() {
   const dashboardHref = pathname.split('/profile')[0] + '/dashboard'
   const afterBase = pathname.split('/profile')[1] ?? ''
   const segment = afterBase.replace(PROFILE_LEADING_SLASH_REGEX, '').split('/')[0] ?? ''
+  const subSegment = afterBase.replace(PROFILE_LEADING_SLASH_REGEX, '').split('/')[1] ?? ''
 
   const getMainNavButtons = (): NavBtn[] => [
     { icon: <ArrowLeft className="size-4.5" />, label: 'Dashboard', href: dashboardHref },
@@ -52,8 +53,8 @@ export function ProfileAdminSidebar() {
     switch (segment) {
       case 'billing':
         return [
-          { icon: <CreditCard className="size-4.5" />, label: t('paymentHistory'), href: `${profileBase}/billing`, active: true },
-          { icon: <Package className="size-4.5" />, label: t('myPlan'), href: `${profileBase}/billing` },
+          { icon: <Package className="size-4.5" />, label: t('myPlan'), href: `${profileBase}/billing/my-plan`, active: subSegment === 'my-plan' },
+          { icon: <CreditCard className="size-4.5" />, label: t('paymentHistory'), href: `${profileBase}/billing`, active: subSegment === '' },
         ]
       case 'security':
         return [

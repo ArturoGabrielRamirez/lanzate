@@ -260,6 +260,10 @@
           "description": "Actualiza tu correo electronico y contraseña"
         }
       },
+      "editDialog": {
+        "title": "Editar perfil",
+        "trigger": "Editar"
+      },
       "form": {
         "fields": {
           "email": {
@@ -872,6 +876,7 @@
       "mercadopagoIdLabel": "ID MercadoPago:",
       "upgradeSectionTitle": "Mejorar plan",
       "viewHistoryLink": "Ver historial de pagos →",
+      "viewPlanLink": "Ver mi plan →",
       "notAvailable": "No disponible"
     },
     "subscriptionStatus": {

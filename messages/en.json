@@ -277,6 +277,10 @@
           "description": "Update your email and password settings"
         }
       },
+      "editDialog": {
+        "title": "Edit Profile",
+        "trigger": "Edit"
+      },
       "form": {
         "fields": {
           "email": {
@@ -872,6 +876,7 @@
       "mercadopagoIdLabel": "MercadoPago ID:",
       "upgradeSectionTitle": "Upgrade plan",
       "viewHistoryLink": "View payment history →",
+      "viewPlanLink": "View my plan →",
       "notAvailable": "Not available"
     },
     "subscriptionStatus": {

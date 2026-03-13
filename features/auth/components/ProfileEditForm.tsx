@@ -45,15 +45,22 @@ import { InputField } from "@/features/global/components/form";
  * }
  * ```
  */
-export function ProfileEditForm() {
+interface ProfileEditFormProps {
+  email?: string;
+  onSuccess?: () => void;
+}
+
+export function ProfileEditForm({ email: emailProp, onSuccess }: ProfileEditFormProps = {}) {
   const tForm = useTranslations("auth.profile.form");
-  const [currentEmail, setCurrentEmail] = useState<string>("");
-  const [isLoading, setIsLoading] = useState(true);
+  const [currentEmail, setCurrentEmail] = useState<string>(emailProp ?? "");
+  const [isLoading, setIsLoading] = useState(!emailProp);
 
   const updateProfileSchema = createUpdateProfileSchema();
 
-  // Fetch current user data on component mount
+  // Fetch current user data only if email wasn't passed as prop
   useEffect(() => {
+    if (emailProp !== undefined) return;
+
     async function fetchCurrentUser() {
       try {
         const result = await getCurrentUserAction();
@@ -69,7 +76,7 @@ export function ProfileEditForm() {
     }
 
     fetchCurrentUser();
-  }, []);
+  }, [emailProp]);
 
   // Show loading state while fetching user data
   if (isLoading) {
@@ -89,6 +96,7 @@ export function ProfileEditForm() {
       contentButton={tForm("actions.submit")}
       className="flex flex-col gap-4 w-full"
       resetOnSuccess={false}
+      onSuccess={onSuccess}
       defaultValues={{
         email: currentEmail,
         password: "",
