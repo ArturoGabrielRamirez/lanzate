@@ -79,6 +79,7 @@ export function Form<T extends FieldValues>({
   const t = useTranslations();
   const displaySuccess = successMessage ?? t('form.successDefault')
   const displayLoading = loadingMessage ?? t('form.loadingDefault')
+  const unexpectedError = t('global.errors.unexpected')
 
   // Configure React Hook Form
   const config: UseFormProps<T> = {
@@ -119,7 +120,7 @@ export function Form<T extends FieldValues>({
               const translatedMessage = translateMessageKey(
                 response.message,
                 t,
-                "An unexpected error occurred",
+                unexpectedError,
                 response.messageValues
               );
               reject(new Error(translatedMessage));
@@ -148,7 +149,7 @@ export function Form<T extends FieldValues>({
         },
         error: (error: Error) => {
           if (onError) onError();
-          return error.message || "An unexpected error occurred";
+          return error.message || unexpectedError;
         },
       });
 

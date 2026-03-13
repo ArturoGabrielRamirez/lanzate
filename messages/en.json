@@ -1543,6 +1543,23 @@
       "permissionDenied": "You don't have permission to delete this file",
       "deleteFailed": "Failed to delete file: {details}",
       "deleteSuccess": "File deleted successfully"
+    },
+    "mediaValidation": {
+      "uploadTypeInvalid": "Invalid upload type. Allowed: {allowed}",
+      "fileRequired": "No file was provided",
+      "fileTooLarge": "The file exceeds the {maxMB}MB limit. Current size: {sizeMB}MB",
+      "fileTypeInvalid": "File type not allowed. Accepted formats: {types}",
+      "imageMinWidth": "The image must be at least {minWidth}px wide",
+      "imageMinHeight": "The image must be at least {minHeight}px tall",
+      "imageTooLarge": "The image is too large ({width}px). Max recommended: {maxWidth}px",
+      "imageReadFailed": "Could not read the image"
+    },
+    "mediaProcessing": {
+      "imageReadFailed": "Could not read the image",
+      "fileReadFailed": "Error reading file",
+      "canvasContextFailed": "Could not create the canvas context",
+      "imageProcessFailed": "Error processing the image",
+      "imageLoadFailed": "Error loading the image"
     }
   },
   "media": {

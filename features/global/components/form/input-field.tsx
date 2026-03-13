@@ -304,7 +304,8 @@ export function InputField({
                         message: translateMessageKey(
                           fieldState.error.message,
                           t,
-                          fieldState.error.message || "Validation error"
+                          fieldState.error.message ||
+                            t('global.errors.validationFailed')
                         ),
                       }
                     : undefined,

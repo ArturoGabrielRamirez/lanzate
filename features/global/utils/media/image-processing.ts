@@ -3,6 +3,8 @@
  * All functions run client-side only.
  */
 
+import { GLOBAL_MEDIA_PROCESSING_MESSAGES } from '@/features/global/constants'
+
 export function getImageDimensions(file: File): Promise<{ width: number; height: number }> {
   return new Promise((resolve, reject) => {
     const img = new Image()
@@ -14,7 +16,7 @@ export function getImageDimensions(file: File): Promise<{ width: number; height:
     }
     img.onerror = () => {
       URL.revokeObjectURL(url)
-      reject(new Error('No se pudo leer la imagen'))
+      reject(new Error(GLOBAL_MEDIA_PROCESSING_MESSAGES.IMAGE_READ_FAILED))
     }
     img.src = url
   })
@@ -45,7 +47,7 @@ export function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => resolve(reader.result as string)
-    reader.onerror = () => reject(new Error('Error leyendo archivo'))
+    reader.onerror = () => reject(new Error(GLOBAL_MEDIA_PROCESSING_MESSAGES.FILE_READ_FAILED))
     reader.readAsDataURL(file)
   })
 }
@@ -83,7 +85,7 @@ export function resizeImage(
       canvas.height = height
       const ctx = canvas.getContext('2d')
       if (!ctx) {
-        reject(new Error('No se pudo crear el contexto del canvas'))
+        reject(new Error(GLOBAL_MEDIA_PROCESSING_MESSAGES.CANVAS_CONTEXT_FAILED))
         return
       }
       ctx.imageSmoothingQuality = 'high'
@@ -96,7 +98,7 @@ export function resizeImage(
       canvas.toBlob(
         (blob) => {
           if (!blob) {
-            reject(new Error('Error al procesar la imagen'))
+            reject(new Error(GLOBAL_MEDIA_PROCESSING_MESSAGES.IMAGE_PROCESS_FAILED))
             return
           }
           const baseName = file.name.replace(/\.[^/.]+$/, '')
@@ -109,7 +111,7 @@ export function resizeImage(
 
     img.onerror = () => {
       URL.revokeObjectURL(url)
-      reject(new Error('Error al cargar la imagen'))
+      reject(new Error(GLOBAL_MEDIA_PROCESSING_MESSAGES.IMAGE_LOAD_FAILED))
     }
     img.src = url
   })

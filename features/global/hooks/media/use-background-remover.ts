@@ -94,11 +94,7 @@ export function useBackgroundRemover(): UseBackgroundRemoverReturn {
         progressTimerRef.current = null
       }
 
-      const message =
-        err instanceof Error
-          ? err.message
-          : t('processingError')
-      setError(message)
+      setError(t('processingError'))
     } finally {
       setIsProcessing(false)
     }

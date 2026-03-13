@@ -32,3 +32,22 @@ export const GLOBAL_MEDIA_MESSAGES = {
   DELETE_FAILED: "global.media.deleteFailed",
   DELETE_SUCCESS: "global.media.deleteSuccess",
 } as const;
+
+export const GLOBAL_MEDIA_VALIDATION_MESSAGES = {
+  UPLOAD_TYPE_INVALID: "global.mediaValidation.uploadTypeInvalid",
+  FILE_REQUIRED: "global.mediaValidation.fileRequired",
+  FILE_TOO_LARGE: "global.mediaValidation.fileTooLarge",
+  FILE_TYPE_INVALID: "global.mediaValidation.fileTypeInvalid",
+  IMAGE_MIN_WIDTH: "global.mediaValidation.imageMinWidth",
+  IMAGE_MIN_HEIGHT: "global.mediaValidation.imageMinHeight",
+  IMAGE_TOO_LARGE: "global.mediaValidation.imageTooLarge",
+  IMAGE_READ_FAILED: "global.mediaValidation.imageReadFailed",
+} as const;
+
+export const GLOBAL_MEDIA_PROCESSING_MESSAGES = {
+  IMAGE_READ_FAILED: "global.mediaProcessing.imageReadFailed",
+  FILE_READ_FAILED: "global.mediaProcessing.fileReadFailed",
+  CANVAS_CONTEXT_FAILED: "global.mediaProcessing.canvasContextFailed",
+  IMAGE_PROCESS_FAILED: "global.mediaProcessing.imageProcessFailed",
+  IMAGE_LOAD_FAILED: "global.mediaProcessing.imageLoadFailed",
+} as const;

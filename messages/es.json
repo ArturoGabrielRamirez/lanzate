@@ -1543,6 +1543,23 @@
       "permissionDenied": "No tenés permiso para eliminar este archivo",
       "deleteFailed": "Error al eliminar el archivo: {details}",
       "deleteSuccess": "Archivo eliminado exitosamente"
+    },
+    "mediaValidation": {
+      "uploadTypeInvalid": "Tipo de subida inválido. Permitidos: {allowed}",
+      "fileRequired": "No se proporcionó ningún archivo",
+      "fileTooLarge": "El archivo supera el límite de {maxMB}MB. Tamaño actual: {sizeMB}MB",
+      "fileTypeInvalid": "Tipo de archivo no permitido. Formatos aceptados: {types}",
+      "imageMinWidth": "La imagen debe tener al menos {minWidth}px de ancho",
+      "imageMinHeight": "La imagen debe tener al menos {minHeight}px de alto",
+      "imageTooLarge": "La imagen es demasiado grande ({width}px). Máximo recomendado: {maxWidth}px",
+      "imageReadFailed": "No se pudo leer la imagen"
+    },
+    "mediaProcessing": {
+      "imageReadFailed": "No se pudo leer la imagen",
+      "fileReadFailed": "Error leyendo archivo",
+      "canvasContextFailed": "No se pudo crear el contexto del canvas",
+      "imageProcessFailed": "Error al procesar la imagen",
+      "imageLoadFailed": "Error al cargar la imagen"
     }
   },
   "media": {

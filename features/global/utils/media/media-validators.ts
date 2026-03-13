@@ -1,9 +1,17 @@
+import {
+  GLOBAL_MEDIA_PROCESSING_MESSAGES,
+  GLOBAL_MEDIA_VALIDATION_MESSAGES,
+} from '@/features/global/constants'
+import type { MessageValues } from '@/features/global/types'
 import type { FileValidationOptions, UploadType } from '@/features/global/types/media.types'
 
 export class MediaValidationError extends Error {
-  constructor(message: string) {
+  values?: MessageValues
+
+  constructor(message: string, values?: MessageValues) {
     super(message)
     this.name = 'MediaValidationError'
+    this.values = values
   }
 }
 
@@ -31,39 +39,44 @@ const VALID_UPLOAD_TYPES: UploadType[] = [
 
 export function assertValidUploadType(type: string): asserts type is UploadType {
   if (!VALID_UPLOAD_TYPES.includes(type as UploadType)) {
-    throw new MediaValidationError(
-      `Tipo de subida inválido. Debe ser uno de: ${VALID_UPLOAD_TYPES.join(', ')}`
-    )
+    throw new MediaValidationError(GLOBAL_MEDIA_VALIDATION_MESSAGES.UPLOAD_TYPE_INVALID, {
+      allowed: VALID_UPLOAD_TYPES.join(', '),
+    })
   }
 }
 
 export function assertFileExists(file: File | null | undefined): asserts file is File {
-  if (!file) throw new MediaValidationError('No se proporcionó ningún archivo')
+  if (!file) throw new MediaValidationError(GLOBAL_MEDIA_VALIDATION_MESSAGES.FILE_REQUIRED)
 }
 
 export function validateFileSize(file: File, maxFileSizeMB: number): void {
   const maxBytes = maxFileSizeMB * 1024 * 1024
-  if (file.size > maxBytes) {
-    throw new MediaValidationError(
-      `El archivo supera el límite de ${maxFileSizeMB}MB. Tamaño actual: ${(file.size / 1024 / 1024).toFixed(1)}MB`
-    )
-  }
+  if (file.size <= maxBytes) return
+
+  throw new MediaValidationError(GLOBAL_MEDIA_VALIDATION_MESSAGES.FILE_TOO_LARGE, {
+    maxMB: maxFileSizeMB,
+    sizeMB: Number((file.size / 1024 / 1024).toFixed(1)),
+  })
 }
 
-export function validateFileType(file: File, accept?: string[]): { isVideo: boolean; isImage: boolean } {
+export function validateFileType(
+  file: File,
+  accept?: string[]
+): { isVideo: boolean; isImage: boolean } {
   const allowedTypes = accept ?? [...ALLOWED_IMAGE_TYPES, ...ALLOWED_VIDEO_TYPES]
   const isImage = ALLOWED_IMAGE_TYPES.includes(file.type)
   const isVideo = ALLOWED_VIDEO_TYPES.includes(file.type)
 
-  if (!allowedTypes.includes(file.type)) {
-    const readableTypes = allowedTypes
-      .map((t) => t.split('/')[1]?.toUpperCase())
-      .filter(Boolean)
-      .join(', ')
-    throw new MediaValidationError(`Tipo de archivo no permitido. Formatos aceptados: ${readableTypes}`)
-  }
+  if (allowedTypes.includes(file.type)) return { isImage, isVideo }
 
-  return { isImage, isVideo }
+  const readableTypes = allowedTypes
+    .map((t) => t.split('/')[1]?.toUpperCase())
+    .filter(Boolean)
+    .join(', ')
+
+  throw new MediaValidationError(GLOBAL_MEDIA_VALIDATION_MESSAGES.FILE_TYPE_INVALID, {
+    types: readableTypes,
+  })
 }
 
 export async function validateFileDimensions(
@@ -79,16 +92,30 @@ export async function validateFileDimensions(
       const { width, height } = img
 
       if (options.minWidth && width < options.minWidth) {
-        reject(new MediaValidationError(`La imagen debe tener al menos ${options.minWidth}px de ancho`))
+        reject(
+          new MediaValidationError(GLOBAL_MEDIA_VALIDATION_MESSAGES.IMAGE_MIN_WIDTH, {
+            minWidth: options.minWidth,
+          })
+        )
         return
       }
+
       if (options.minHeight && height < options.minHeight) {
-        reject(new MediaValidationError(`La imagen debe tener al menos ${options.minHeight}px de alto`))
+        reject(
+          new MediaValidationError(GLOBAL_MEDIA_VALIDATION_MESSAGES.IMAGE_MIN_HEIGHT, {
+            minHeight: options.minHeight,
+          })
+        )
         return
       }
+
       if (options.maxWidth && width > options.maxWidth * 3) {
-        // Solo alertamos si es extremadamente grande (3x el max)
-        reject(new MediaValidationError(`La imagen es demasiado grande (${width}px). Máximo recomendado: ${options.maxWidth}px`))
+        reject(
+          new MediaValidationError(GLOBAL_MEDIA_VALIDATION_MESSAGES.IMAGE_TOO_LARGE, {
+            width,
+            maxWidth: options.maxWidth,
+          })
+        )
         return
       }
 
@@ -97,17 +124,14 @@ export async function validateFileDimensions(
 
     img.onerror = () => {
       URL.revokeObjectURL(url)
-      reject(new MediaValidationError('No se pudo leer la imagen'))
+      reject(new MediaValidationError(GLOBAL_MEDIA_PROCESSING_MESSAGES.IMAGE_READ_FAILED))
     }
 
     img.src = url
   })
 }
 
-export async function validateFile(
-  file: File,
-  options: FileValidationOptions
-): Promise<void> {
+export async function validateFile(file: File, options: FileValidationOptions): Promise<void> {
   assertFileExists(file)
 
   if (options.maxFileSizeMB) {
@@ -116,12 +140,15 @@ export async function validateFile(
 
   const { isImage } = validateFileType(file, options.accept)
 
-  if (isImage && (options.maxWidth || options.maxHeight || options.minWidth || options.minHeight)) {
-    await validateFileDimensions(file, {
-      maxWidth: options.maxWidth,
-      maxHeight: options.maxHeight,
-      minWidth: options.minWidth,
-      minHeight: options.minHeight,
-    })
-  }
+  if (!isImage) return
+
+  if (!(options.maxWidth || options.maxHeight || options.minWidth || options.minHeight)) return
+
+  await validateFileDimensions(file, {
+    maxWidth: options.maxWidth,
+    maxHeight: options.maxHeight,
+    minWidth: options.minWidth,
+    minHeight: options.minHeight,
+  })
 }
+
