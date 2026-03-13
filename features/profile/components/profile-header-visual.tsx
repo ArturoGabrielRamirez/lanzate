@@ -46,14 +46,14 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
     .slice(0, 2);
 
   const titleNode = (
-    <div className="flex flex-wrap items-center gap-2">
-      <motion.div className="origin-left" style={{ scale: titleScale, y: titleY }}>
-        <Title size="lg" className="border-none leading-tight">
+    <div className="flex items-center gap-2">
+      <motion.div className="origin-left truncate" style={{ scale: titleScale, y: titleY }}>
+        <Title size="lg" className="border-none leading-tight pb-0 truncate">
           {emailPrefix}
         </Title>
       </motion.div>
       <motion.div
-        className="overflow-hidden"
+        className="overflow-hidden shrink-0"
         style={{ opacity: badgeOpacity, scale: badgeScale, maxWidth: badgeMaxWidth }}
       >
         <Badge variant="outline" size="sm" tooltip={t('accountTooltip')}>

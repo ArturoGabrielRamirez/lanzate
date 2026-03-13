@@ -37,56 +37,61 @@ export function ProfileHeaderToolbar() {
 
   return (
     <div className="flex items-center gap-2 justify-end container mx-auto mt-auto opacity-50 group-hover:opacity-100 transition-opacity">
-      {/* Desktop-only buttons */}
+      {/* Desktop: all actions as inline icon buttons */}
       {!isMobile && (
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={handleGoBack}
-          aria-label={t('back')}
-          tooltip={t('back')}
-        >
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
-      )}
-
-      {/* DropDrawer - visible on both mobile and desktop */}
-      <DropDrawer>
-        <DropDrawerTrigger asChild>
+        <>
           <Button
             variant="outline"
             size="icon"
-            aria-label={t('moreOptions')}
-            noTooltip
+            onClick={handleGoBack}
+            aria-label={t('back')}
+            tooltip={t('back')}
           >
-            <MoreHorizontal className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" />
           </Button>
-        </DropDrawerTrigger>
-        <DropDrawerContent>
-          {/* Mobile-only navigation */}
-          {isMobile && (
+          <Button variant="outline" size="icon" aria-label={t('editProfile')} tooltip={t('editProfile')} disabled>
+            <User className="h-4 w-4" />
+          </Button>
+          <Button variant="outline" size="icon" aria-label={t('settings')} tooltip={t('settings')} disabled>
+            <Settings className="h-4 w-4" />
+          </Button>
+        </>
+      )}
+
+      {/* Mobile: only the three-dots trigger, all actions inside the drawer */}
+      {isMobile && (
+        <DropDrawer>
+          <DropDrawerTrigger asChild>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label={t('moreOptions')}
+              noTooltip
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </DropDrawerTrigger>
+          <DropDrawerContent>
             <DropDrawerGroup>
               <DropDrawerItem onClick={handleGoBack}>
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 {t('back')}
               </DropDrawerItem>
             </DropDrawerGroup>
-          )}
-
-          {isMobile && <DropDrawerSeparator />}
-
-          <DropDrawerGroup>
-            <DropDrawerItem disabled>
-              <User className="h-4 w-4 mr-2" />
-              {t('editProfile')}
-            </DropDrawerItem>
-            <DropDrawerItem disabled>
-              <Settings className="h-4 w-4 mr-2" />
-              {t('settings')}
-            </DropDrawerItem>
-          </DropDrawerGroup>
-        </DropDrawerContent>
-      </DropDrawer>
+            <DropDrawerSeparator />
+            <DropDrawerGroup>
+              <DropDrawerItem disabled>
+                <User className="h-4 w-4 mr-2" />
+                {t('editProfile')}
+              </DropDrawerItem>
+              <DropDrawerItem disabled>
+                <Settings className="h-4 w-4 mr-2" />
+                {t('settings')}
+              </DropDrawerItem>
+            </DropDrawerGroup>
+          </DropDrawerContent>
+        </DropDrawer>
+      )}
     </div>
   );
 }

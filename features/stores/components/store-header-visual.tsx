@@ -46,12 +46,11 @@ export function StoreHeaderVisual({ store, isOwner = true }: StoreHeaderVisualPr
 
   const titleNode = (
     <div className="flex flex-wrap items-center gap-2">
-      <motion.div className="origin-left" style={{ scale: titleScale, y: titleY }}>
-        <Title size="lg" className="border-none leading-tight pb-0">
+      <motion.div className="origin-left truncate" style={{ scale: titleScale, y: titleY }}>
+        <Title size="lg" className="border-none leading-tight pb-0 truncate">
           {store.name}
         </Title>
       </motion.div>
-
       {isOwner ? (
         <motion.div
           className="overflow-hidden"

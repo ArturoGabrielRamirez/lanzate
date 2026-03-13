@@ -29,7 +29,7 @@ export function EditProfileDialog({ email }: EditProfileDialogProps) {
       responsive="drawer-mobile"
     >
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="gap-2">
+        <Button variant="outline" size="sm" className="gap-2 self-end">
           <PencilIcon className="h-4 w-4" />
           {t("trigger")}
         </Button>
