@@ -20,7 +20,7 @@
  */
 
 import { Download } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { PaymentStatusBadge } from '@/features/billing/components/payment-status-badge';
 import { INVOICE_API_PATH } from '@/features/billing/constants/invoice.constants';
@@ -33,10 +33,10 @@ import type { ColumnDef } from '@/features/global/types/data-table';
 /**
  * Formats a date for Argentine locale display
  */
-function formatDate(date: Date | string | null): string {
+function formatDate(date: Date | string | null, locale: string): string {
   if (!date) return '-';
   const d = typeof date === 'string' ? new Date(date) : date;
-  return new Intl.DateTimeFormat('es-AR', {
+  return new Intl.DateTimeFormat(locale, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -46,9 +46,9 @@ function formatDate(date: Date | string | null): string {
 /**
  * Formats amount as ARS currency
  */
-function formatAmount(amount: number | string, currency: string = 'ARS'): string {
+function formatAmount(amount: number | string, locale: string, currency: string = 'ARS'): string {
   const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
-  return new Intl.NumberFormat('es-AR', {
+  return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: currency,
   }).format(numAmount);
@@ -59,6 +59,8 @@ export function BillingHistoryTable({
   emptyMessage,
 }: BillingHistoryTableProps) {
   const t = useTranslations('billing.table');
+  const locale = useLocale();
+  const intlLocale = locale === "es" ? "es-AR" : "en-US";
 
   /**
    * Handle invoice download
@@ -79,7 +81,7 @@ export function BillingHistoryTable({
     {
       id: 'paidAt',
       header: t('dateHeader'),
-      accessor: (row) => formatDate(row.paidAt || row.createdAt),
+      accessor: (row) => formatDate(row.paidAt || row.createdAt, intlLocale),
       sortable: true,
     },
     {
@@ -96,7 +98,7 @@ export function BillingHistoryTable({
       accessor: (row) => Number(row.amount),
       cell: (value, row) => (
         <span className="font-medium">
-          {formatAmount(value as number, row.currency)}
+          {formatAmount(value as number, intlLocale, row.currency)}
         </span>
       ),
       sortable: true,

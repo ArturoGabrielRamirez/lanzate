@@ -12,6 +12,8 @@
 
 import { MercadoPagoConfig } from 'mercadopago';
 
+import { BILLING_ERROR_MESSAGES } from '@/features/billing/constants/messages';
+
 let _config: MercadoPagoConfig | null = null;
 
 /**
@@ -23,7 +25,7 @@ let _config: MercadoPagoConfig | null = null;
 export function getMercadoPagoConfig(): MercadoPagoConfig {
   if (!_config) {
     if (!process.env.MP_ACCESS_TOKEN) {
-      throw new Error('MP_ACCESS_TOKEN environment variable is required');
+      throw new Error(BILLING_ERROR_MESSAGES.MP_ACCESS_TOKEN_REQUIRED);
     }
     _config = new MercadoPagoConfig({
       accessToken: process.env.MP_ACCESS_TOKEN,

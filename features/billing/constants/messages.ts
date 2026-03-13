@@ -31,6 +31,7 @@ export const BILLING_ERROR_MESSAGES = {
   INVOICE_NOT_FOUND: 'billing.errors.invoiceNotFound',
   SUBSCRIPTION_NOT_FOUND: 'billing.errors.subscriptionNotFound',
   GENERIC_ERROR: 'billing.errors.genericError',
+  MP_ACCESS_TOKEN_REQUIRED: 'billing.errors.mpAccessTokenRequired',
 } as const;
 
 /**

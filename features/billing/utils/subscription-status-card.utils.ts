@@ -5,16 +5,21 @@
  */
 
 /**
- * Formats a date for Argentine locale display
+ * Formats a date for locale display
  *
  * @param date - Date to format or null
  * @param fallback - String to return when date is null
+ * @param locale - Intl locale for formatting (defaults to `es-AR`)
  * @returns Formatted date string or fallback
  */
-export function formatDateForArgentina(date: Date | null, fallback: string): string {
+export function formatDateForArgentina(
+  date: Date | null,
+  fallback: string,
+  locale: string = "es-AR"
+): string {
   if (!date) return fallback;
 
-  return new Intl.DateTimeFormat("es-AR", {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: "long",
     timeStyle: "short"
   }).format(date);

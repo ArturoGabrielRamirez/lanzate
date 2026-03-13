@@ -35,6 +35,7 @@ import {
 } from '@/features/billing/constants/messages';
 import type { SubscriptionUpgradeButtonProps } from '@/features/billing/types/components';
 import { Button } from "@/features/global/components/button/button";
+import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { cn } from '@/features/shadcn/utils/cn';
 import { getPlanDisplayName, canUpgradeTo } from '@/features/subscriptions/config';
 
@@ -63,7 +64,15 @@ export function SubscriptionUpgradeButton({
       const result = await createSubscriptionCheckoutAction(targetPlan);
 
       if (result.hasError || !result.payload) {
-        toast.error(result.message || t(BILLING_CHECKOUT_UI_MESSAGES.CHECKOUT_ERROR), { id: BILLING_CHECKOUT_TOAST_ID });
+        toast.error(
+          translateMessageKey(
+            result.message,
+            t,
+            t(BILLING_CHECKOUT_UI_MESSAGES.CHECKOUT_ERROR),
+            result.messageValues
+          ),
+          { id: BILLING_CHECKOUT_TOAST_ID }
+        );
         return;
       }
 

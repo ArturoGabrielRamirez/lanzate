@@ -16,7 +16,7 @@
  */
 
 import { CreditCard } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { SubscriptionUpgradeButton } from '@/features/billing/components/subscription-upgrade-button';
 import type { SubscriptionStatusCardProps } from '@/features/billing/types/components';
@@ -39,6 +39,8 @@ export function SubscriptionStatusCard({
 }: SubscriptionStatusCardProps) {
   const tCard = useTranslations('billing.card');
   const tStatus = useTranslations('billing.subscriptionStatus');
+  const locale = useLocale();
+  const intlLocale = locale === "es" ? "es-AR" : "en-US";
 
   const { planType, status, nextBillingDate, mercadopagoId } = subscriptionStatus;
   const statusLabel = STATUS_TRANSLATION_KEYS[status] ? tStatus(STATUS_TRANSLATION_KEYS[status]) : status;
@@ -71,7 +73,7 @@ export function SubscriptionStatusCard({
           <div className="flex items-center justify-between">
             <span className="text-sm text-muted-foreground">{tCard('nextBillingLabel')}</span>
             <span className="text-sm font-medium">
-              {formatDateForArgentina(nextBillingDate, tCard('notAvailable'))}
+              {formatDateForArgentina(nextBillingDate, tCard('notAvailable'), intlLocale)}
             </span>
           </div>
 

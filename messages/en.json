@@ -817,6 +817,7 @@
       "paymentNotFound": "Payment not found",
       "invoiceNotFound": "Invoice not found",
       "subscriptionNotFound": "No active subscription found",
+      "mpAccessTokenRequired": "MercadoPago access token is required",
       "genericError": "An error occurred. Please try again."
     },
     "validation": {

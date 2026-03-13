@@ -817,6 +817,7 @@
       "paymentNotFound": "Pago no encontrado",
       "invoiceNotFound": "Factura no encontrada",
       "subscriptionNotFound": "No se encontro ninguna suscripcion activa",
+      "mpAccessTokenRequired": "Falta configurar el access token de MercadoPago",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente."
     },
     "validation": {
