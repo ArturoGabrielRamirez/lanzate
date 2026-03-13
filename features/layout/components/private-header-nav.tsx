@@ -13,6 +13,7 @@ import { Suspense } from 'react';
 
 import { AUTH_DASHBOARD_ROUTE } from '@/features/auth/constants';
 import { Brand } from '@/features/global/components/brand/brand';
+import { Container } from '@/features/global/components/container';
 import { DesktopNavLinks } from '@/features/layout/components/desktop-nav-links';
 import { LanguageSwitcher } from '@/features/layout/components/language-switcher';
 import { ThemeToggle } from '@/features/layout/components/theme-toggle';
@@ -22,16 +23,14 @@ import { Link } from '@/i18n/navigation';
 
 export function PrivateHeaderNav() {
   return (
-    <nav className="h-16 z-10 bg-background/20 backdrop-blur-sm px-4 flex w-full items-center justify-between container mx-auto">
-      {/* Logo/Brand */}
+    <Container as="nav" innerClassName='h-16 z-10 bg-background/20 backdrop-blur-sm flex w-full items-center justify-between container mx-auto'>
+
       <Link href={AUTH_DASHBOARD_ROUTE}>
         <Brand />
       </Link>
 
-      {/* Desktop Navigation Links */}
       <DesktopNavLinks />
 
-      {/* Right Side Actions */}
       <div className="flex items-center gap-2">
         <LanguageSwitcher />
         <ThemeToggle />
@@ -39,6 +38,6 @@ export function PrivateHeaderNav() {
           <UserAvatarContainer />
         </Suspense>
       </div>
-    </nav>
+    </Container>
   );
 }
