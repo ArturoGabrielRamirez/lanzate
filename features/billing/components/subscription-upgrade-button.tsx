@@ -104,7 +104,7 @@ export function SubscriptionUpgradeButton({
       ) : (
         <>
           <Sparkles className="mr-2 h-4 w-4" />
-          {t('billing.checkout.upgradeLabel', { plan: getPlanDisplayName(targetPlan) })}
+          {t('billing.checkout.upgradeLabel', { plan: t(getPlanDisplayName(targetPlan)) })}
         </>
       )}
     </Button>

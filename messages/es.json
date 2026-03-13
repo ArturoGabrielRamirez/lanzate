@@ -405,6 +405,13 @@
       "mainAlreadyExists": "Ya existe una sucursal principal para esta tienda",
       "storeNotFound": "Tienda no encontrada",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente."
+    },
+    "ai": {
+      "limitReached": {
+        "calls": "Alcanzaste el l\u00edmite mensual de llamadas a IA de tu plan",
+        "tokens": "Alcanzaste el l\u00edmite mensual de tokens de IA de tu plan"
+      },
+      "usageUpsertFailed": "No se pudo actualizar el uso de IA"
     }
   },
   "success": {
@@ -417,6 +424,25 @@
     },
     "branch": {
       "created": "Sucursal creada exitosamente"
+    },
+    "ai": {
+      "quotaStatus": "Estado de cuota de IA cargado exitosamente"
+    }
+  },
+  "subscriptions": {
+    "plans": {
+      "free": {
+        "name": "Starter",
+        "description": "Para empezar tu negocio"
+      },
+      "pro": {
+        "name": "Business",
+        "description": "Para negocios en crecimiento"
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "description": "Para grandes empresas"
+      }
     }
   },
   "store": {

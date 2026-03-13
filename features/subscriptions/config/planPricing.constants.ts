@@ -25,10 +25,10 @@ export const ACCOUNT_TYPES = {
 export interface PlanConfig {
   /** Price in ARS (monthly) - 0 for free plan */
   price: number;
-  /** Display name shown to users */
-  displayName: string;
-  /** Short description of the plan */
-  description: string;
+  /** Display name i18n key shown to users */
+  displayNameKey: string;
+  /** Short description i18n key of the plan */
+  descriptionKey: string;
   /** Currency code */
   currency: string;
   /** Billing frequency in months */
@@ -54,27 +54,27 @@ export type PaidPlan = Exclude<AccountType, typeof ACCOUNT_TYPES.FREE>;
  * import { PLAN_CONFIG } from '@/features/subscriptions/config';
  *
  * const proPrice = PLAN_CONFIG.PRO.price; // 10000
- * const proName = PLAN_CONFIG.PRO.displayName; // 'Business'
+ * const proNameKey = PLAN_CONFIG.PRO.displayNameKey; // 'subscriptions.plans.pro.name'
  */
 export const PLAN_CONFIG: Record<AccountType, PlanConfig> = {
   [ACCOUNT_TYPES.FREE]: {
     price: 0,
-    displayName: 'Starter',
-    description: 'Para empezar tu negocio',
+    displayNameKey: 'subscriptions.plans.free.name',
+    descriptionKey: 'subscriptions.plans.free.description',
     currency: 'ARS',
     billingFrequency: 1,
   },
   [ACCOUNT_TYPES.PRO]: {
     price: 10000,
-    displayName: 'Business',
-    description: 'Para negocios en crecimiento',
+    displayNameKey: 'subscriptions.plans.pro.name',
+    descriptionKey: 'subscriptions.plans.pro.description',
     currency: 'ARS',
     billingFrequency: 1,
   },
   [ACCOUNT_TYPES.ENTERPRISE]: {
     price: 25000,
-    displayName: 'Enterprise',
-    description: 'Para grandes empresas',
+    displayNameKey: 'subscriptions.plans.enterprise.name',
+    descriptionKey: 'subscriptions.plans.enterprise.description',
     currency: 'ARS',
     billingFrequency: 1,
   },

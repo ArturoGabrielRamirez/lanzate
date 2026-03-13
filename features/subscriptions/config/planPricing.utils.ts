@@ -21,7 +21,7 @@ import type { AccountType } from '@prisma/client';
  * import { getPlanPrice, getPlanDisplayName } from '@/features/subscriptions/config';
  *
  * const proPrice = getPlanPrice('PRO'); // 10000
- * const proName = getPlanDisplayName('PRO'); // 'Business'
+ * const proName = t(getPlanDisplayName('PRO')); // 'Business'
  */
 
 /**
@@ -35,7 +35,14 @@ export function getPlanPrice(plan: AccountType): number {
  * Get the display name for a plan
  */
 export function getPlanDisplayName(plan: AccountType): string {
-  return PLAN_CONFIG[plan].displayName;
+  return PLAN_CONFIG[plan].displayNameKey;
+}
+
+/**
+ * Get the description key for a plan
+ */
+export function getPlanDescription(plan: AccountType): string {
+  return PLAN_CONFIG[plan].descriptionKey;
 }
 
 /**

@@ -405,6 +405,13 @@
       "mainAlreadyExists": "A main branch already exists for this store",
       "storeNotFound": "Store not found",
       "genericError": "An error occurred. Please try again."
+    },
+    "ai": {
+      "limitReached": {
+        "calls": "You've reached your monthly AI calls limit for your plan",
+        "tokens": "You've reached your monthly AI tokens limit for your plan"
+      },
+      "usageUpsertFailed": "Could not update AI usage"
     }
   },
   "success": {
@@ -417,6 +424,25 @@
     },
     "branch": {
       "created": "Branch created successfully"
+    },
+    "ai": {
+      "quotaStatus": "AI quota status loaded successfully"
+    }
+  },
+  "subscriptions": {
+    "plans": {
+      "free": {
+        "name": "Starter",
+        "description": "To get your business started"
+      },
+      "pro": {
+        "name": "Business",
+        "description": "For growing businesses"
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "description": "For large companies"
+      }
     }
   },
   "store": {

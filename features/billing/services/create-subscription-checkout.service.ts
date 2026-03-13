@@ -17,7 +17,6 @@ import {
   getPlanPrice,
   getPlanCurrency,
   getPlanBillingFrequency,
-  getPlanDisplayName,
   type PaidPlan,
 } from '@/features/subscriptions/config';
 
@@ -39,12 +38,11 @@ export async function createSubscriptionCheckout(
   const planPrice = getPlanPrice(targetPlan);
   const planCurrency = getPlanCurrency(targetPlan);
   const planFrequency = getPlanBillingFrequency(targetPlan);
-  const planName = getPlanDisplayName(targetPlan);
 
   const subscription = await preApproval.create({
     body: {
       back_url: `${process.env.APP_URL}/profile`,
-      reason: `Lanzate ${planName}`,
+      reason: `Lanzate ${targetPlan}`,
       auto_recurring: {
         frequency: planFrequency,
         frequency_type: 'months',
