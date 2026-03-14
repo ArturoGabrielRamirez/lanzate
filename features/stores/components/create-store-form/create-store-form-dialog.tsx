@@ -6,14 +6,9 @@ import {
 } from "@/features/global/components/dialog/dialog";
 import { CreateStoreFormContent } from "@/features/stores/components/create-store-form/create-store-form-content";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
+import type { CreateStoreFormDialogProps } from "@/features/stores/types/components";
 
-/**
- * Props for CreateStoreFormDialog
- */
-export interface CreateStoreFormDialogProps {
-    /** Custom trigger button */
-    trigger?: React.ReactNode;
-}
+export type { CreateStoreFormDialogProps };
 
 /**
  * CreateStoreFormDialog - Dialog wrapper for the store creation form

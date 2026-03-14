@@ -1,6 +1,16 @@
 import type { LucideIcon } from "lucide-react";
 
 /**
+ * Configuration for creating a step indicator component
+ */
+export interface CreateStepIndicatorConfig {
+  /** Array of step configurations (labels, descriptions) */
+  stepConfigs: StepConfig[];
+  /** Array of Lucide icons matching step order */
+  stepIcons: LucideIcon[];
+}
+
+/**
  * Simple step configuration for multi-step forms
  * Simplified version focused on form steps rather than complex stepper UI
  */

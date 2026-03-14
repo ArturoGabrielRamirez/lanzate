@@ -7,7 +7,7 @@ export {
 // Account limits constants
 export { ACCOUNT_LIMITS } from '@/features/subscriptions/config/accountLimits.constants';
 
-export type { AccountLimits } from '@/features/subscriptions/config/accountLimits.constants';
+export type { AccountLimits } from '@/features/subscriptions/types/subscription';
 
 // Account limits utilities
 export {
@@ -35,7 +35,7 @@ export {
 export type {
   PlanConfig,
   PaidPlan,
-} from '@/features/subscriptions/config/planPricing.constants';
+} from '@/features/subscriptions/types/subscription';
 
 // Plan pricing utilities
 export {

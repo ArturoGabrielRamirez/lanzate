@@ -1,1 +1,1 @@
-export type { NavBtn, ProfileHeaderVisualProps, ProfileHeaderToolbarProps } from '@/features/profile/types/components';
+export type { NavBtn, ProfileHeaderVisualProps, ProfileHeaderToolbarProps, ProfileBottomNavLabels, ProfileSegmentConfig } from '@/features/profile/types/components';

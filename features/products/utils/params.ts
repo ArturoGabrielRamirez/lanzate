@@ -5,15 +5,9 @@ import {
   PRODUCT_STATUSES,
 } from '@/features/products/constants';
 import { ProductStatus } from "@/features/products/types";
+import type { ParsedProductParams } from "@/features/products/types/product-listing.types";
 
-export interface ParsedProductParams {
-    search: string;
-    status?: ProductStatus;
-    sortBy: 'name' | 'createdAt' | 'updatedAt' | 'price' | 'stock';
-    sortOrder: 'asc' | 'desc';
-    page: number;
-    pageSize: number;
-}
+export type { ParsedProductParams };
 
 /**
  * Parses search parameters for the product listing page.

@@ -138,6 +138,16 @@ export interface BranchCardRowProps {
     branch: Branch;
 }
 
+export interface CreateStoreFormDialogProps {
+    /** Custom trigger button */
+    trigger?: React.ReactNode;
+}
+
+export interface StoreSegmentConfig {
+  title: string;
+  label: string;
+}
+
 export interface BottomNavStoreLabels {
     back: string;
     general: string;

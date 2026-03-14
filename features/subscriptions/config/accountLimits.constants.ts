@@ -1,16 +1,8 @@
+import type { AccountLimits } from '@/features/subscriptions/types/subscription';
+
 import type { AccountType } from '@prisma/client';
 
-/**
- * Account limits configuration type
- */
-export interface AccountLimits {
-  stores: number;
-  productAttributes: number;
-  productsPerStore: number;
-  branchesPerStore: number;
-  aiCallsPerMonth: number;
-  aiTokensPerMonth: number;
-}
+export type { AccountLimits };
 
 /**
  * Centralized account limits configuration

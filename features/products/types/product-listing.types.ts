@@ -10,6 +10,15 @@ import type {
   ProductStatus,
 } from '@prisma/client';
 
+export interface ParsedProductParams {
+    search: string;
+    status?: ProductStatus;
+    sortBy: 'name' | 'createdAt' | 'updatedAt' | 'price' | 'stock';
+    sortOrder: 'asc' | 'desc';
+    page: number;
+    pageSize: number;
+}
+
 /**
  * Product listing filters
  */

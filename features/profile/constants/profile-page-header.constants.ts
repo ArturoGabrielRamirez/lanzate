@@ -1,7 +1,6 @@
-export interface ProfileSegmentConfig {
-  title: string
-  label: string
-}
+import type { ProfileSegmentConfig } from "@/features/profile/types/components";
+
+export type { ProfileSegmentConfig };
 
 export function getProfileSegmentConfig(t: (key: string) => string): Record<string, ProfileSegmentConfig> {
   return {

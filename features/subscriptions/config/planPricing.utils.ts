@@ -5,9 +5,8 @@ import {
   DEFAULT_ACCOUNT_TYPE,
   PLAN_HIERARCHY,
   ACCOUNT_TYPES,
-  type PlanConfig,
-  type PaidPlan,
 } from '@/features/subscriptions/config/planPricing.constants';
+import type { PlanConfig, PaidPlan } from '@/features/subscriptions/types/subscription';
 
 import type { AccountType } from '@prisma/client';
 /**

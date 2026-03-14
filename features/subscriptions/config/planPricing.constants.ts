@@ -1,4 +1,8 @@
+import type { PlanConfig, PaidPlan } from '@/features/subscriptions/types/subscription';
+
 import type { AccountType } from '@prisma/client';
+
+export type { PlanConfig, PaidPlan };
 
 /**
  * Account type constants to avoid hardcoded strings
@@ -16,32 +20,6 @@ export const ACCOUNT_TYPES = {
   PRO: 'PRO',
   ENTERPRISE: 'ENTERPRISE',
 } as const satisfies Record<AccountType, AccountType>;
-
-/**
- * Plan configuration type
- *
- * Defines the structure for plan pricing and metadata.
- */
-export interface PlanConfig {
-  /** Price in ARS (monthly) - 0 for free plan */
-  price: number;
-  /** Display name i18n key shown to users */
-  displayNameKey: string;
-  /** Short description i18n key of the plan */
-  descriptionKey: string;
-  /** Currency code */
-  currency: string;
-  /** Billing frequency in months */
-  billingFrequency: number;
-}
-
-/**
- * Paid plans only (excludes FREE)
- *
- * Note: TypeScript type expressions require literal types, so we use
- * ACCOUNT_TYPES.FREE here for clarity even though it resolves to 'FREE'
- */
-export type PaidPlan = Exclude<AccountType, typeof ACCOUNT_TYPES.FREE>;
 
 /**
  * Complete plan configuration for all account types

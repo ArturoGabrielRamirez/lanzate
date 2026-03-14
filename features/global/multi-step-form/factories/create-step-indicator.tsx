@@ -2,19 +2,9 @@
 
 
 import { GenericStepIndicator } from "@/features/global/multi-step-form/components/generic-step-indicator";
-import type { StepConfig, StepIndicatorProps } from "@/features/global/multi-step-form/types/step-config";
+import type { CreateStepIndicatorConfig, StepIndicatorProps } from "@/features/global/multi-step-form/types/step-config";
 
-import type { LucideIcon } from "lucide-react";
-
-/**
- * Configuration for creating a step indicator component
- */
-export interface CreateStepIndicatorConfig {
-  /** Array of step configurations (labels, descriptions) */
-  stepConfigs: StepConfig[];
-  /** Array of Lucide icons matching step order */
-  stepIcons: LucideIcon[];
-}
+export type { CreateStepIndicatorConfig };
 
 /**
  * Factory to create custom step indicator components

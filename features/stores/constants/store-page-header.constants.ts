@@ -1,7 +1,6 @@
-export interface StoreSegmentConfig {
-  title: string;
-  label: string;
-}
+import type { StoreSegmentConfig } from "@/features/stores/types/components";
+
+export type { StoreSegmentConfig };
 
 export function getStoreSegmentConfig(
   t: (key: string) => string

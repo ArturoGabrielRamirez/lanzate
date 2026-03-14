@@ -7,14 +7,9 @@ import {
 } from "@hugeicons/core-free-icons";
 
 import type { BottomNavConfig } from "@/features/global/types/bottom-nav.types";
+import type { ProfileBottomNavLabels } from "@/features/profile/types/components";
 
-export interface ProfileBottomNavLabels {
-  back: string;
-  myProfile: string;
-  billing: string;
-  security: string;
-  notifications: string;
-}
+export type { ProfileBottomNavLabels };
 
 interface BuildProfileNavConfigOptions {
   goBack?: () => void;

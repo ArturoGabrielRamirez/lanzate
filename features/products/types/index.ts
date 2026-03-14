@@ -76,6 +76,7 @@ export type {
 export type {
   ProductListingFilters,
   ProductWithBasicRelations,
+  ParsedProductParams,
 } from '@/features/products/types/product-listing.types';
 
 // Component props
