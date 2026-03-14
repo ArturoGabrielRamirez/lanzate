@@ -14,6 +14,7 @@
  */
 
 import { notFound } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { Suspense } from 'react';
 
 import { Container } from '@/features/global/components/container';
@@ -99,6 +100,7 @@ export async function generateMetadata({
  * Main product detail content component
  */
 function ProductDetailContent({ product, storeSubdomain: _storeSubdomain }: ProductDetailContentProps) {
+  const t = useTranslations('storefront');
   const averageRating = 4.5; // TODO: Calculate from reviews
   const totalReviews = 23; // TODO: Get from reviews count
 
@@ -133,7 +135,7 @@ function ProductDetailContent({ product, storeSubdomain: _storeSubdomain }: Prod
           {product.description && (
             <div>
               <h2 className="text-lg font-semibold text-foreground mb-2">
-                Descripción
+                {t('product.descriptionHeading')}
               </h2>
               <div className="prose prose-sm text-muted-foreground">
                 <p>{product.description}</p>

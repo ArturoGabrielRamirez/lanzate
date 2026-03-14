@@ -16,6 +16,7 @@
  */
 
 import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 
 import { SectionRenderer } from '@/features/storefront/components/sections/section-renderer';
 import { getStorePublicDataAction } from '@/features/stores/actions';
@@ -25,20 +26,22 @@ import type { Metadata } from 'next';
 
 export async function generateMetadata({ params }: StorefrontPageProps): Promise<Metadata> {
   const { subdomain } = await params;
+  const t = await getTranslations('storefront');
   const result = await getStorePublicDataAction(subdomain);
 
   if (result.hasError || !result.payload) {
-    return { title: 'Tienda no encontrada', robots: { index: false, follow: false } };
+    return { title: t('meta.storeNotFound'), robots: { index: false, follow: false } };
   }
 
   const { store } = result.payload;
+  const fallbackDesc = t('hero.defaultTitle', { name: store.name });
 
   return {
     title: store.name,
-    description: store.description ?? `Bienvenido a ${store.name}`,
+    description: store.description ?? fallbackDesc,
     openGraph: {
       title: store.name,
-      description: store.description ?? `Bienvenido a ${store.name}`,
+      description: store.description ?? fallbackDesc,
       type: 'website',
     },
     robots: { index: true, follow: true },

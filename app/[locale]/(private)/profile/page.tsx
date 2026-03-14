@@ -16,6 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ProfilePage() {
   const tBilling = await getTranslations("billing.membership");
+  const tProfile = await getTranslations("auth.profile.page");
 
   const userResult = await getCurrentUserAction();
   const subscriptionResult = await getUserSubscriptionStatusAction();
@@ -24,10 +25,10 @@ export default async function ProfilePage() {
     return (
       <div className="rounded-lg border border-destructive bg-destructive/10 p-6 text-center">
         <h2 className="text-lg font-semibold text-destructive">
-          Error loading profile
+          {tProfile('errorLoading')}
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          {userResult.message || "Failed to load user data"}
+          {userResult.message || tProfile('errorLoadingDesc')}
         </p>
       </div>
     );
@@ -38,7 +39,7 @@ export default async function ProfilePage() {
       <div className="flex flex-col gap-4">
         <div className="flex justify-between border-b border-border pb-3">
           <span className="text-sm font-medium text-muted-foreground">
-            Email
+            {tProfile('emailLabel')}
           </span>
           <span className="text-sm text-foreground">
             {userResult.payload.user.email}
@@ -46,7 +47,7 @@ export default async function ProfilePage() {
         </div>
         <div className="flex justify-between border-b border-border pb-3">
           <span className="text-sm font-medium text-muted-foreground">
-            User ID
+            {tProfile('userIdLabel')}
           </span>
           <span className="text-sm text-foreground font-mono">
             {userResult.payload.user.id}
@@ -54,7 +55,7 @@ export default async function ProfilePage() {
         </div>
         <div className="flex justify-between">
           <span className="text-sm font-medium text-muted-foreground">
-            Account Created
+            {tProfile('accountCreatedLabel')}
           </span>
           <span className="text-sm text-foreground">
             {new Date(userResult.payload.user.createdAt).toLocaleDateString()}
@@ -65,7 +66,7 @@ export default async function ProfilePage() {
       {subscriptionResult.hasError ? (
         <div className="rounded-lg border border-destructive bg-destructive/10 p-6 text-center">
           <h3 className="text-lg font-semibold text-destructive">
-            Error loading membership information
+            {tProfile('errorLoadingMembership')}
           </h3>
           <p className="mt-2 text-sm text-muted-foreground">
             {tBilling("error")}

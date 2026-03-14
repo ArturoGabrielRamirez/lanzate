@@ -7,13 +7,16 @@
  * Note: StoreHeader is rendered in the store layout (PrivateHeader).
  */
 
+import { useTranslations } from 'next-intl';
+
 import { StoreComingSoon } from '@/features/stores/components/store-coming-soon';
 import type { StoreDetailProps } from '@/features/stores/types';
 
 export function StoreDetail({
   /* store, */
 }: StoreDetailProps) {
+  const t = useTranslations('nav');
   return (
-    <StoreComingSoon title="Dashboard" />
+    <StoreComingSoon title={t('dashboard')} />
   );
 }

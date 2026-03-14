@@ -11,7 +11,8 @@
     },
     "errors": {
       "notAuthenticated": "You must be logged in to continue",
-      "genericError": "An error occurred. Please try again."
+      "genericError": "An error occurred. Please try again.",
+      "loadingError": "Error loading dashboard"
     },
     "header": {
       "greeting": "Hi, {name}!",
@@ -20,7 +21,9 @@
     "sectionHeader": {
       "viewMore": "View more →",
       "feedTitle": "Your feed",
-      "feedDescription": "Here you'll see all likes, comments and orders from your stores."
+      "feedDescription": "Here you'll see all likes, comments and orders from your stores.",
+      "storesTitle": "Your Stores",
+      "noActivity": "No activity"
     }
   },
   "stores": "Stores",
@@ -71,6 +74,9 @@
       "profile": {
         "atLeastOneField": "You must provide at least one field to update"
       }
+    },
+    "errors": {
+      "logoutFailed": "Failed to logout. Please try again."
     },
     "signup": {
       "page": {
@@ -277,7 +283,13 @@
         "header": {
           "title": "Edit Profile",
           "description": "Update your email and password settings"
-        }
+        },
+        "errorLoading": "Error loading profile",
+        "errorLoadingDesc": "Failed to load user data",
+        "emailLabel": "Email",
+        "userIdLabel": "User ID",
+        "accountCreatedLabel": "Account Created",
+        "errorLoadingMembership": "Error loading membership information"
       },
       "editDialog": {
         "title": "Edit Profile",
@@ -1013,11 +1025,20 @@
     "header": {
       "products": "Products"
     },
+    "meta": {
+      "storeNotFound": "Store not found"
+    },
     "product": {
       "startingAt": "Starting at",
       "noPrice": "No price",
       "newBadge": "New",
-      "saleBadge": "Sale"
+      "saleBadge": "Sale",
+      "descriptionHeading": "Description"
+    },
+    "products": {
+      "heading": "All products",
+      "metaTitle": "Products — {name}",
+      "metaDesc": "Explore the complete catalog of {name}"
     },
     "footer": {
       "rights": ". All rights reserved."
@@ -1504,7 +1525,10 @@
       "delete": "Delete",
       "outOfStock": "Out of stock",
       "variantsTitle": "Product variants",
-      "noVariants": "This product has no variants configured."
+      "noVariants": "This product has no variants configured.",
+      "selectAria": "Select {name}",
+      "unitsAbbr": "{count} units",
+      "moreVariants": "+{count} more"
     },
     "filters": {
       "searchLabel": "Search products",

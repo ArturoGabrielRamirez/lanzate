@@ -11,7 +11,8 @@
     },
     "errors": {
       "notAuthenticated": "Debes iniciar sesion para continuar",
-      "genericError": "Ocurrio un error. Por favor intenta nuevamente."
+      "genericError": "Ocurrio un error. Por favor intenta nuevamente.",
+      "loadingError": "Error al cargar el panel"
     },
     "header": {
       "greeting": "¡Hola, {name}!",
@@ -20,7 +21,9 @@
     "sectionHeader": {
       "viewMore": "Ver más →",
       "feedTitle": "Tu feed",
-      "feedDescription": "Aquí podrás ver todos los likes, comentarios y pedidos de tus tiendas."
+      "feedDescription": "Aquí podrás ver todos los likes, comentarios y pedidos de tus tiendas.",
+      "storesTitle": "Tus tiendas",
+      "noActivity": "Sin actividad"
     }
   },
   "stores": "Tiendas",
@@ -260,7 +263,13 @@
         "header": {
           "title": "Editar perfil",
           "description": "Actualiza tu correo electronico y contraseña"
-        }
+        },
+        "errorLoading": "Error al cargar el perfil",
+        "errorLoadingDesc": "No se pudieron cargar los datos del usuario",
+        "emailLabel": "Correo electrónico",
+        "userIdLabel": "ID de usuario",
+        "accountCreatedLabel": "Cuenta creada",
+        "errorLoadingMembership": "Error al cargar la información de membresía"
       },
       "editDialog": {
         "title": "Editar perfil",
@@ -310,6 +319,9 @@
       "profile": {
         "atLeastOneField": "Debes proporcionar al menos un campo para actualizar"
       }
+    },
+    "errors": {
+      "logoutFailed": "Error al cerrar sesión. Por favor, inténtalo de nuevo."
     },
     "success": {
       "signup": "Te has registrado exitosamente",
@@ -1010,6 +1022,9 @@
     }
   },
   "storefront": {
+    "meta": {
+      "storeNotFound": "Tienda no encontrada"
+    },
     "header": {
       "products": "Productos"
     },
@@ -1017,7 +1032,13 @@
       "startingAt": "Desde",
       "noPrice": "Sin precio",
       "newBadge": "Nuevo",
-      "saleBadge": "Oferta"
+      "saleBadge": "Oferta",
+      "descriptionHeading": "Descripción"
+    },
+    "products": {
+      "heading": "Todos los productos",
+      "metaTitle": "Productos — {name}",
+      "metaDesc": "Explora el catálogo completo de {name}"
     },
     "footer": {
       "rights": ". Todos los derechos reservados."
@@ -1504,7 +1525,10 @@
       "delete": "Eliminar",
       "outOfStock": "Sin stock",
       "variantsTitle": "Variantes del producto",
-      "noVariants": "Este producto no tiene variantes configuradas."
+      "noVariants": "Este producto no tiene variantes configuradas.",
+      "selectAria": "Seleccionar {name}",
+      "unitsAbbr": "{count} uds.",
+      "moreVariants": "+{count} más"
     },
     "filters": {
       "searchLabel": "Buscar productos",

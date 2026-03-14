@@ -14,18 +14,21 @@
  * - Link to see all stores
  */
 
+import { useTranslations } from 'next-intl';
+
 import { SectionHeader } from '@/features/dashboard/components/section-header';
 import { DASHBOARD_STORES_ROUTE } from '@/features/dashboard/constants/routes';
 import type { StoreStatsProps } from '@/features/dashboard/types';
 import { StoresGrid } from '@/features/stores/components';
 
 export function StoreStats({ stores, accountType, totalCount }: StoreStatsProps) {
+  const t = useTranslations('dashboard.sectionHeader');
   const hasStores = stores.length > 0;
 
   return (
     <>
       <SectionHeader
-        title="Your Stores"
+        title={t('storesTitle')}
         count={totalCount}
         href={hasStores ? DASHBOARD_STORES_ROUTE : undefined}
       />

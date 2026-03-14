@@ -56,7 +56,7 @@ export function ProductListSkeleton() {
                             />
                         </div>
                         <div className="flex h-8 items-center pl-10">{t('columnProduct')}</div>
-                        <div className="flex flex-1 items-center justify-center">SKU</div>
+                        <div className="flex flex-1 items-center justify-center">{t('columnSku')}</div>
                         <div className="flex flex-1 items-center justify-center">{t('columnStatus')}</div>
                         <div className="flex flex-1 items-center justify-center">{t('columnPrice')}</div>
                         <div className="flex flex-1 items-center justify-center">{t('columnStock')}</div>

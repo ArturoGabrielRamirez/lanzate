@@ -32,7 +32,7 @@ import { Container } from '@/features/global/components/container';
  */
 export default async function DashboardPage() {
   // Auth is handled by the parent layout
-  const t = await getTranslations('dashboard.sectionHeader');
+  const t = await getTranslations('dashboard');
 
   // Fetch dashboard data using Server Action
   const result = await getDashboardDataAction();
@@ -44,7 +44,7 @@ export default async function DashboardPage() {
         <main className="mx-auto max-w-7xl px-6 py-8 md:px-12 lg:px-16">
           <div className="rounded-lg border border-destructive bg-destructive/10 p-6 text-center">
             <h2 className="text-lg font-semibold text-destructive">
-              Error loading dashboard
+              {t('errors.loadingError')}
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">{result.message}</p>
           </div>
@@ -70,7 +70,7 @@ export default async function DashboardPage() {
 
         {/* Activity Feed Section - Empty State */}
         <section className="mt-8">
-          <SectionHeader title={t('feedTitle')} />
+          <SectionHeader title={t('sectionHeader.feedTitle')} />
           <div className="rounded-lg border border-border bg-card p-12 text-center">
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
               <svg
@@ -87,9 +87,9 @@ export default async function DashboardPage() {
                 />
               </svg>
             </div>
-            <h3 className="mb-2 text-lg font-medium text-foreground">No activity</h3>
+            <h3 className="mb-2 text-lg font-medium text-foreground">{t('sectionHeader.noActivity')}</h3>
             <p className="text-sm text-muted-foreground">
-              {t('feedDescription')}
+              {t('sectionHeader.feedDescription')}
             </p>
           </div>
         </section>

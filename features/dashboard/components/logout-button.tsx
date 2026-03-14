@@ -1,6 +1,7 @@
 'use client';
 
 import { LogOut } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 
 import { handleLogoutAction } from '@/features/auth/actions/handle-logout.action';
@@ -19,6 +20,7 @@ import { Button } from "@/features/global/components/button/button";
  * - Accessible with proper ARIA labels
  */
 export function LogoutButton() {
+  const t = useTranslations();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -31,7 +33,7 @@ export function LogoutButton() {
         }
         // Success - user will be redirected by the action
       } catch (err) {
-        setError('Failed to logout. Please try again.');
+        setError(t('auth.errors.logoutFailed'));
       }
     });
   };
@@ -43,8 +45,8 @@ export function LogoutButton() {
         size="icon"
         onClick={handleLogout}
         disabled={isPending}
-        aria-label="Logout"
-        title="Logout"
+        aria-label={t('layout.userMenu.logout')}
+        title={t('layout.userMenu.logout')}
       >
         <LogOut className="h-5 w-5" />
       </Button>

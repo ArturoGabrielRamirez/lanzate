@@ -178,7 +178,7 @@ export function ProductCardRow({
             onClick={(event) => event.stopPropagation()}
             onChange={() => onToggleSelect(product.id)}
             className="hidden md:block h-4 w-4 rounded border-border bg-background text-primary focus:ring-2 focus:ring-primary focus:ring-offset-0"
-            aria-label={`Select ${product.name}`}
+            aria-label={t('products.cardRow.selectAria', { name: product.name })}
           />
 
           <div className="relative h-10 w-10 overflow-hidden rounded-md bg-muted">
@@ -231,7 +231,7 @@ export function ProductCardRow({
                 {t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)}
               </Badge>
             ) : (
-              <span className="text-xs text-muted-foreground">{totalStock} uds.</span>
+              <span className="text-xs text-muted-foreground">{t('products.cardRow.unitsAbbr', { count: totalStock })}</span>
             )}
           </div>
         </div>
@@ -283,7 +283,7 @@ export function ProductCardRow({
               onClick={(event) => event.stopPropagation()}
               onChange={() => onToggleSelect(product.id)}
               className="h-4 w-4 rounded border-border bg-background text-primary focus:ring-2 focus:ring-primary focus:ring-offset-0"
-              aria-label={`Select ${product.name}`}
+              aria-label={t('products.cardRow.selectAria', { name: product.name })}
             />
 
             {/* Product image or placeholder */}
@@ -314,7 +314,7 @@ export function ProductCardRow({
             <div className="flex flex-col">
               <span className="font-mono text-xs text-foreground">{firstVariantSku}</span>
               {product.variants.length > 1 && (
-                <span className="text-xs text-muted-foreground">+{product.variants.length - 1} más</span>
+                <span className="text-xs text-muted-foreground">{t('products.cardRow.moreVariants', { count: product.variants.length - 1 })}</span>
               )}
             </div>
             <Button

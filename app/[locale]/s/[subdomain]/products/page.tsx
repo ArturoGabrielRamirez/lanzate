@@ -17,6 +17,7 @@
  */
 
 import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 
 import { Container } from '@/features/global/components/container';
 import { getProductsAction } from '@/features/products/actions';
@@ -35,20 +36,21 @@ export async function generateMetadata({
   params,
 }: ProductListingPageProps): Promise<Metadata> {
   const { subdomain } = await params;
+  const t = await getTranslations('storefront');
   const result = await getStorePublicDataAction(subdomain);
-  
+
   if (result.hasError || !result.payload) {
-    return { title: 'Tienda no encontrada', robots: { index: false, follow: false } };
+    return { title: t('meta.storeNotFound'), robots: { index: false, follow: false } };
   }
 
   const { store } = result.payload;
 
   return {
-    title: `Productos — ${store.name}`,
-    description: `Explora el catálogo completo de ${store.name}`,
+    title: t('products.metaTitle', { name: store.name }),
+    description: t('products.metaDesc', { name: store.name }),
     openGraph: {
-      title: `Productos — ${store.name}`,
-      description: `Explora el catálogo completo de ${store.name}`,
+      title: t('products.metaTitle', { name: store.name }),
+      description: t('products.metaDesc', { name: store.name }),
       type: 'website',
     },
     robots: { index: true, follow: true },
@@ -61,6 +63,7 @@ export default async function StorefrontProductsPage({
 }: ProductListingPageProps) {
   const { subdomain } = await params;
   const { search, sort, page } = await searchParams;
+  const t = await getTranslations('storefront');
 
   const storeResult = await getStorePublicDataAction(subdomain);
 
@@ -98,7 +101,7 @@ export default async function StorefrontProductsPage({
           className="text-3xl font-bold tracking-tight"
           style={{ color: 'var(--sf-text)' }}
         >
-          Todos los productos
+          {t('products.heading')}
         </h1>
         <p
           className="mt-1 text-base"
