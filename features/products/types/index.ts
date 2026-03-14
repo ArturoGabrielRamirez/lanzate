@@ -144,3 +144,9 @@ export type {
   AiCreateProductPhase,
   AiSdkUsage,
 } from '@/features/products/types/ai-create-product.types';
+
+// Inventory Transfer types
+export type {
+  TransferInventoryDialogProps,
+  InventoryTransferInput,
+} from '@/features/products/types/inventory-transfer.types';

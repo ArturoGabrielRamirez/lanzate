@@ -1243,6 +1243,22 @@
       "unitsAvailable": "{count} unidades disponibles",
       "unitsRemaining": "{count} unidades restantes"
     },
+    "inventory": {
+      "transfer": {
+        "title": "Transferir Inventario",
+        "description": "Mover stock entre sucursales",
+        "sourceBranch": "Desde Sucursal",
+        "destinationBranch": "Hacia Sucursal",
+        "quantity": "Cantidad a Transferir",
+        "availableStock": "Disponible: {count} unidades",
+        "insufficientStock": "No hay suficiente stock en la sucursal origen",
+        "sameBranchError": "El origen y destino deben ser diferentes",
+        "transferButton": "Transferir Stock",
+        "transferSuccess": "Stock transferido exitosamente",
+        "transferFailed": "Error al transferir stock",
+        "selectSourceFirst": "Selecciona la sucursal origen primero"
+      }
+    },
     "status": {
       "active": "Activo",
       "draft": "Borrador",

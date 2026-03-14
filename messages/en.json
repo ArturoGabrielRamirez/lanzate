@@ -1243,6 +1243,22 @@
       "unitsAvailable": "{count} units available",
       "unitsRemaining": "{count} units remaining"
     },
+    "inventory": {
+      "transfer": {
+        "title": "Transfer Inventory",
+        "description": "Move stock between branches",
+        "sourceBranch": "From Branch",
+        "destinationBranch": "To Branch",
+        "quantity": "Quantity to Transfer",
+        "availableStock": "Available: {count} units",
+        "insufficientStock": "Not enough stock at source branch",
+        "sameBranchError": "Source and destination must be different",
+        "transferButton": "Transfer Stock",
+        "transferSuccess": "Stock transferred successfully",
+        "transferFailed": "Failed to transfer stock",
+        "selectSourceFirst": "Select source branch first"
+      }
+    },
     "status": {
       "active": "Active",
       "draft": "Draft",
