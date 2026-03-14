@@ -1,5 +1,8 @@
+import { getTranslations } from 'next-intl/server'
+
 import { StoreComingSoon } from "@/features/stores/components/store-coming-soon"
 
-export default function StoreDocsPage() {
-  return <StoreComingSoon title="Documentación" />
+export default async function StoreDocsPage() {
+  const t = await getTranslations('stores.sidebar')
+  return <StoreComingSoon title={t('docs')} />
 }

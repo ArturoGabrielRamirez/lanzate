@@ -15,6 +15,7 @@
 
 import { notFound } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { Container } from '@/features/global/components/container';
@@ -37,14 +38,15 @@ export async function generateMetadata({
   params,
 }: ProductDetailPageProps): Promise<Metadata> {
   const { subdomain, slug } = await params;
+  const t = await getTranslations('storefront.meta');
 
   // Get product data for metadata generation
   const productResult = await getProductBySlugAction(slug, subdomain);
 
   if (productResult.hasError || !productResult.payload) {
     return {
-      title: 'Producto no encontrado',
-      description: 'El producto que buscas no existe o no está disponible.',
+      title: t('productNotFound'),
+      description: t('productNotFoundDesc'),
       robots: {
         index: false,
         follow: false,

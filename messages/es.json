@@ -1023,7 +1023,9 @@
   },
   "storefront": {
     "meta": {
-      "storeNotFound": "Tienda no encontrada"
+      "storeNotFound": "Tienda no encontrada",
+      "productNotFound": "Producto no encontrado",
+      "productNotFoundDesc": "El producto que buscas no existe o no está disponible."
     },
     "header": {
       "products": "Productos"
