@@ -136,6 +136,7 @@ export interface BranchFiltersProps {
 
 export interface BranchCardRowProps {
     branch: Branch;
+    storeId: string;
 }
 
 export interface CreateStoreFormDialogProps {

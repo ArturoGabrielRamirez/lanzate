@@ -135,6 +135,8 @@ export interface ProductCardRowProps {
   onToggleSelect: (productId: string) => void;
   /** Store subdomain for navigation */
   subdomain: string;
+  /** Store ID for inventory transfer actions */
+  storeId: string;
 }
 
 // ---------------------------------------------------------------------------
