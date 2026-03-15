@@ -76,7 +76,23 @@
       }
     },
     "errors": {
-      "logoutFailed": "Failed to logout. Please try again."
+      "invalidCredentials": "Invalid email or password",
+      "userAlreadyExists": "An account with this email already exists",
+      "userNotFound": "No account found with this email",
+      "weakPassword": "Password does not meet the security requirements",
+      "passwordsDoNotMatch": "Passwords do not match",
+      "invalidEmail": "Invalid email format",
+      "invalidToken": "This link is invalid or has expired",
+      "sessionExpired": "Your session has expired. Please log in again.",
+      "unauthorized": "You are not authorized to perform this action",
+      "genericError": "An error occurred. Please try again.",
+      "networkError": "Network error. Please check your connection.",
+      "oauthError": "Authentication failed. Please try again.",
+      "oauthCancelled": "Authentication was cancelled",
+      "emailInUse": "This email is already in use",
+      "rateLimitExceeded": "Too many attempts. Please wait before trying again.",
+      "notAuthenticated": "You must be logged in to continue",
+      "noRedirectUrl": "Redirect URL not found"
     },
     "signup": {
       "page": {
@@ -333,25 +349,6 @@
       "emailUpdate": "Email updated successfully",
       "passwordUpdate": "Password updated successfully",
       "oauthInitiated": "Redirecting to authentication provider..."
-    },
-    "errors": {
-      "invalidCredentials": "Invalid email or password",
-      "userAlreadyExists": "An account with this email already exists",
-      "userNotFound": "No account found with this email",
-      "weakPassword": "Password does not meet the security requirements",
-      "passwordsDoNotMatch": "Passwords do not match",
-      "invalidEmail": "Invalid email format",
-      "invalidToken": "This link is invalid or has expired",
-      "sessionExpired": "Your session has expired. Please log in again.",
-      "unauthorized": "You are not authorized to perform this action",
-      "genericError": "An error occurred. Please try again.",
-      "networkError": "Network error. Please check your connection.",
-      "oauthError": "Authentication failed. Please try again.",
-      "oauthCancelled": "Authentication was cancelled",
-      "emailInUse": "This email is already in use",
-      "rateLimitExceeded": "Too many attempts. Please wait before trying again.",
-      "notAuthenticated": "You must be logged in to continue",
-      "noRedirectUrl": "Redirect URL not found"
     },
     "oauthUi": {
       "googleLoading": "Starting Google sign in...",
@@ -721,7 +718,9 @@
         "allDays": "Every day",
         "daysRange": "{count} days · {openTime}–{closeTime}",
         "daysOpen": "{count} days open"
-      }
+      },
+      "transferStock": "Transfer Stock",
+      "transferStockAria": "Transfer stock from {name}"
     },
     "sidebar": {
       "navigation": "Navigation",
@@ -833,6 +832,20 @@
     },
     "branchFetcher": {
       "loadError": "Error loading branches. Please try again."
+    },
+    "branchTransferDialog": {
+      "title": "Transfer from {branchName}",
+      "description": "Select a product variant and destination branch",
+      "variantLabel": "Product / Variant",
+      "selectVariantPlaceholder": "Select a variant",
+      "destinationBranch": "To Branch",
+      "quantity": "Quantity to Transfer",
+      "availableStock": "Available: {count} units",
+      "transfer": "Transfer Stock",
+      "cancel": "Cancel",
+      "noVariantsWithStock": "No variants with stock at this branch",
+      "transferSuccess": "Stock transferred successfully",
+      "loadingInventory": "Loading..."
     }
   },
   "billing": {
@@ -1514,11 +1527,26 @@
         "continue": "Continue"
       },
       "dialogHeader": {
-        "1": { "title": "Basic Information", "subtitle": "Enter the basic details of your product" },
-        "2": { "title": "Product Images", "subtitle": "Upload your product images. The first image will be the main one." },
-        "3": { "title": "Options & Variants", "subtitle": "Configure product options (size, color, etc.) to generate variants with individual prices." },
-        "4": { "title": "Product Type", "subtitle": "Select whether your product is physical or digital and configure the specific details." },
-        "5": { "title": "Configurations", "subtitle": "Configure additional product options." }
+        "1": {
+          "title": "Basic Information",
+          "subtitle": "Enter the basic details of your product"
+        },
+        "2": {
+          "title": "Product Images",
+          "subtitle": "Upload your product images. The first image will be the main one."
+        },
+        "3": {
+          "title": "Options & Variants",
+          "subtitle": "Configure product options (size, color, etc.) to generate variants with individual prices."
+        },
+        "4": {
+          "title": "Product Type",
+          "subtitle": "Select whether your product is physical or digital and configure the specific details."
+        },
+        "5": {
+          "title": "Configurations",
+          "subtitle": "Configure additional product options."
+        }
       }
     },
     "list": {
@@ -1563,7 +1591,10 @@
       "noVariants": "This product has no variants configured.",
       "selectAria": "Select {name}",
       "unitsAbbr": "{count} units",
-      "moreVariants": "+{count} more"
+      "moreVariants": "+{count} more",
+      "transferStock": "Transfer Stock",
+      "transferStockAria": "Transfer stock for {name}",
+      "selectVariant": "Select variant"
     },
     "filters": {
       "searchLabel": "Search products",
@@ -1623,6 +1654,13 @@
       "lowStock": "✓ Only {quantity} units left",
       "inStock": "✓ In stock ({quantity} units available)",
       "outOfStock": "✗ Out of stock"
+    },
+    "productTransferDialog": {
+      "title": "Transfer Stock",
+      "description": "Move stock between branches",
+      "variantLabel": "Variant",
+      "selectVariantPlaceholder": "Select a variant",
+      "noVariantsWithStock": "No variants with stock available"
     }
   },
   "layout": {

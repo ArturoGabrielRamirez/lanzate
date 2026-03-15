@@ -1,0 +1,71 @@
+import { prisma } from "@/lib/prisma";
+
+/**
+ * Get all product variants for a store with their inventory across all branches.
+ * Also returns the list of branches for the store.
+ *
+ * @param storeId - The store ID to fetch inventory for
+ * @returns Object with variants and branches arrays
+ */
+export async function getStoreInventoryData(storeId: string) {
+  const [variants, branches] = await Promise.all([
+    prisma.productVariant.findMany({
+      where: {
+        product: {
+          storeId,
+        },
+      },
+      include: {
+        product: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            images: {
+              where: {
+                isPrimary: true,
+              },
+              take: 1,
+            },
+          },
+        },
+        inventory: {
+          include: {
+            branch: {
+              select: {
+                id: true,
+                name: true,
+                isMain: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: {
+        product: {
+          name: "asc",
+        },
+      },
+    }),
+    prisma.branch.findMany({
+      where: {
+        storeId,
+      },
+      select: {
+        id: true,
+        name: true,
+        isMain: true,
+      },
+      orderBy: [
+        {
+          isMain: "desc",
+        },
+        {
+          name: "asc",
+        },
+      ],
+    }),
+  ]);
+
+  return { variants, branches };
+}
