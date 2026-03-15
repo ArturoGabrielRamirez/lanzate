@@ -3,7 +3,7 @@
 import { actionWrapper } from "@/features/global/utils/action-wrapper";
 import { formatSuccess } from "@/features/global/utils/format-response";
 import { PRODUCT_SUCCESS_MESSAGES } from "@/features/products/constants/messages";
-import { getStoreInventoryData } from "@/features/products/data/get-store-inventory.data";
+import { getStoreInventoryService } from "@/features/products/services/get-store-inventory.service";
 
 /**
  * Get Store Inventory Server Action
@@ -25,7 +25,7 @@ import { getStoreInventoryData } from "@/features/products/data/get-store-invent
  */
 export async function getStoreInventoryAction(storeId: string) {
   return actionWrapper(async () => {
-    const data = await getStoreInventoryData(storeId);
-    return formatSuccess(PRODUCT_SUCCESS_MESSAGES.INVENTORY_FETCHED, data);
+    const result = await getStoreInventoryService(storeId);
+    return formatSuccess(PRODUCT_SUCCESS_MESSAGES.INVENTORY_FETCHED, result);
   });
 }

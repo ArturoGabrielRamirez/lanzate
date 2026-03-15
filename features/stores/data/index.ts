@@ -21,3 +21,4 @@ export { createBranchData } from '@/features/stores/data/create-branch.data';
 export { getStoreBranchesData } from '@/features/stores/data/get-store-branches.data';
 export { getStoreBranchesPaginatedData } from '@/features/stores/data/get-store-branches-paginated.data';
 export { updateBranchData } from '@/features/stores/data/update-branch.data';
+export { getBranchWithStoreData } from '@/features/stores/data/get-branch-with-store.data';
