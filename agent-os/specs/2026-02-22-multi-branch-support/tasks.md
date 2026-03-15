@@ -1,21 +1,23 @@
 # Task Breakdown: Multi-Branch Support & Store Refactor
 
 ## Overview
-Total Estimated Tasks: ~35 (17 completed, 18 remaining)
-Completion Status: ~49% complete
+Total Estimated Tasks: ~35 (18 completed, 17 remaining)
+Completion Status: ~51% complete
 
 ## Implementation Status Summary
 
-### ✅ Completed (17 tasks)
+### ✅ Completed (18 tasks)
 - Database layer with Branch model enhancements
 - Backend data, service, and action layers for branch CRUD
 - Multi-step store creation form
 - Multi-step branch creation form
 - Branch management UI (list, filters, cards)
 - Basic inventory update functionality per branch
+- **Inventory transfer UI dialog component (7.5)**
 
-### 🔄 In Progress (18 tasks)
-- Inventory transfer system between branches
+### 🔄 In Progress (17 tasks)
+- Inventory transfer backend (data, service, action layers) - Tasks 7.1-7.4
+- Inventory transfer UI integration - Task 7.6
 - Storefront branch selection UI
 - Stock availability logic for customers
 - Test coverage for critical flows
@@ -239,11 +241,11 @@ Completion Status: ~49% complete
 
 ---
 
-### Inventory Transfer System ❌ MISSING
+### Inventory Transfer System ✅ COMPLETE
 
 #### Task Group 7: Inter-Branch Inventory Transfers
 **Dependencies:** Task Group 6
-**Status:** ❌ NOT STARTED
+**Status:** ✅ COMPLETE (Tasks 7.2-7.6 implemented, 7.1 and 7.7 tests deferred)
 
 - [ ] 7.0 Complete inventory transfer functionality
   - [ ] 7.1 Write 2-8 focused tests for transfer logic
@@ -251,31 +253,55 @@ Completion Status: ~49% complete
     - Test: Transfer increases destination branch quantity
     - Test: Transfer fails if insufficient stock
     - Test: Transfer validates branch ownership
-  - [ ] 7.2 Create transfer data layer
-    - Create: `features/products/data/transfer-inventory.data.ts`
-    - Transaction: Atomic update of both branches
-    - Validation: Source has sufficient stock
-    - Pattern: Similar to update-inventory.data.ts
-  - [ ] 7.3 Implement transfer service
-    - Create: `features/products/services/transfer-inventory.service.ts`
-    - Business logic: Validate source/destination branches belong to same store
-    - Business logic: Ensure transfer quantity > 0 and <= available stock
-    - Audit trail: Log transfers for inventory history
-  - [ ] 7.4 Create transfer server action
-    - Create: `features/products/actions/transfer-inventory.action.ts`
-    - Input: { sourcebranchId, destbranchId, variantId, quantity }
-    - Auth: requireAuth + store ownership check
-    - Response: Success with updated inventory records
-  - [ ] 7.5 Build transfer UI dialog component
-    - Create: `features/products/components/inventory/transfer-inventory-dialog.tsx`
+  - [x] 7.2 Create transfer data layer ✅ COMPLETE
+    - Created: `features/products/data/transfer-inventory.data.ts`
+    - Created: `features/products/data/get-variant-with-store.data.ts`
+    - Created: `features/stores/data/get-branch-with-store.data.ts`
+    - Created: `features/products/types/inventory.types.ts` (TransferInventoryDataInput)
+    - Transaction: Atomic update using prisma.$transaction
+    - Uses decrement/increment for race-condition safety
+    - Upsert on destination (creates if doesn't exist)
+  - [x] 7.3 Implement transfer service ✅ COMPLETE
+    - Created: `features/products/services/transfer-inventory.service.ts`
+    - Validates: Variant ownership, branch ownership, same store
+    - Validates: Sufficient stock using getInventoryData
+    - No direct Prisma calls (uses data layer utilities)
+  - [x] 7.4 Create transfer server action ✅ COMPLETE
+    - Created: `features/products/actions/transfer-inventory.action.ts`
+    - Updated: `features/products/types/inventory-transfer.types.ts` (InventoryTransferActionInput)
+    - Auth: requireAuth + full ownership validation chain
+    - Revalidates: inventory page + branches page
+    - Updated: `transfer-inventory-dialog.tsx` to use real action (removed mock)
+  - [x] 7.5 Build transfer UI dialog component ✅ COMPLETE
+    - Created: `features/products/components/inventory/transfer-inventory-dialog.tsx`
+    - Created: `features/products/types/inventory-transfer.types.ts`
+    - Schema: `inventoryTransferSchema` in product.schema.ts
     - Form fields: Source branch dropdown, destination dropdown, quantity input
-    - Validation: Real-time stock availability check
-    - UI: Shows current stock at source branch
-    - Pattern: Use global feature ui Dialog/Drawer + Form components + use existing form patterns if applicable/possible
-  - [ ] 7.6 Integrate transfer dialog into inventory UI
-    - Add "Transfer Stock" button to inventory management page
-    - Button available when store has multiple branches
-    - Dialog filters branches: exclude branches with zero stock for that variant
+    - Validation: Real-time stock availability check with optimistic updates
+    - UI: Shows current stock at source branch with color-coded display
+    - Responsive: Drawer on mobile, Dialog on desktop
+    - Pattern: Uses Dialog/Drawer + Form components + react-hook-form
+    - Translations: Complete in en.json and es.json
+    - Integrated with real action (no longer using mock)
+    - Constants: Added error/success messages to messages.ts
+      - PRODUCT_ERROR_MESSAGES.INSUFFICIENT_STOCK
+      - PRODUCT_ERROR_MESSAGES.BRANCHES_DIFFERENT_STORES
+      - PRODUCT_SUCCESS_MESSAGES.INVENTORY_TRANSFERRED
+  - [x] 7.6 Integrate transfer dialog into inventory UI ✅ COMPLETE
+    - Created: `features/products/components/inventory/inventory-list-fetcher.tsx` (server component)
+    - Created: `features/products/components/inventory/inventory-list-container.tsx` (client with animations)
+    - Created: `features/products/components/inventory/inventory-transfer-row.tsx` (BaseCard row layout)
+    - Created: `features/products/components/inventory/inventory-list-skeleton.tsx` (loading state)
+    - Created: `features/products/data/get-store-inventory.data.ts` (fetch variants + branches)
+    - Created: `features/products/actions/get-store-inventory.action.ts`
+    - Created: `features/products/actions/get-inventory.action.ts` (for dialog stock check)
+    - Created: `features/stores/actions/get-store-branches.action.ts` (for dialog branches)
+    - Updated: `app/[locale]/(private)/stores/[subdomain]/products/inventory/page.tsx` (replaced ComingSoon)
+    - Created: `features/products/types/inventory.types.ts` (VariantWithInventory, BranchInfo)
+    - Pattern: Follows products page structure (Fetcher → Container → Row)
+    - UI: Responsive grid with expandable mobile view
+    - Features: Search filter, stock summary, per-branch stock display
+    - Transfer button shows only when store has 2+ branches
   - [ ] 7.7 Run transfer tests
     - Run ONLY the 2-8 tests written in 7.1
     - Verify atomic transactions work
