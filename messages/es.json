@@ -368,7 +368,8 @@
       "passwordSetup": "Contrasena configurada exitosamente. Ahora puedes iniciar sesion con tu email y contrasena.",
       "emailChangeRequest": "Solicitud de cambio de correo enviada. Revisa tu bandeja de entrada.",
       "emailChangeCancelled": "Cambio de correo cancelado exitosamente.",
-      "emailChangeCompleted": "Correo electronico cambiado exitosamente."
+      "emailChangeCompleted": "Correo electronico cambiado exitosamente.",
+      "emailChangeResent": "Correos de confirmacion reenviados exitosamente."
     },
     "oauthUi": {
       "googleLoading": "Iniciando sesion con Google...",
@@ -471,10 +472,28 @@
           },
           "actions": {
             "verify": "Verificar estado",
-            "cancel": "Cancelar cambio"
+            "cancel": "Cancelar cambio",
+            "resend": "Reenviar emails"
           },
           "expiration": "Expira en: {time}"
         }
+      }
+    },
+    "emailConfirmed": {
+      "loading": "Verificando enlace de confirmacion...",
+      "error": {
+        "invalidToken": "El enlace de confirmacion no es valido o ha expirado.",
+        "expiredLink": "El enlace de confirmacion expiro. Por favor solicita un nuevo cambio de correo."
+      },
+      "first": {
+        "title": "¡Email anterior confirmado!",
+        "description": "Revisa tu nuevo correo y confirma el cambio para completarlo.",
+        "hint": "Una vez que confirmes desde tu nuevo correo, el cambio se completara automaticamente."
+      },
+      "complete": {
+        "title": "¡Cambio de email completado!",
+        "description": "Tu nuevo correo electronico es:",
+        "backToProfile": "Volver al perfil"
       }
     }
   },

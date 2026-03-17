@@ -368,7 +368,8 @@
       "passwordSetup": "Password set up successfully. You can now log in with your email and password.",
       "emailChangeRequest": "Email change request sent. Check your inbox.",
       "emailChangeCancelled": "Email change cancelled successfully.",
-      "emailChangeCompleted": "Email address changed successfully."
+      "emailChangeCompleted": "Email address changed successfully.",
+      "emailChangeResent": "Confirmation emails resent successfully."
     },
     "oauthUi": {
       "googleLoading": "Starting Google sign in...",
@@ -471,10 +472,28 @@
           },
           "actions": {
             "verify": "Check status",
-            "cancel": "Cancel change"
+            "cancel": "Cancel change",
+            "resend": "Resend emails"
           },
           "expiration": "Expires in: {time}"
         }
+      }
+    },
+    "emailConfirmed": {
+      "loading": "Verifying confirmation link...",
+      "error": {
+        "invalidToken": "The confirmation link is invalid or has expired.",
+        "expiredLink": "The confirmation link has expired. Please request a new email change."
+      },
+      "first": {
+        "title": "Previous email confirmed!",
+        "description": "Check your new email inbox and confirm the change to complete it.",
+        "hint": "Once you confirm from your new email address, the change will be finalized automatically."
+      },
+      "complete": {
+        "title": "Email change completed!",
+        "description": "Your new email address is:",
+        "backToProfile": "Back to profile"
       }
     }
   },

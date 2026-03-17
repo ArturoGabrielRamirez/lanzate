@@ -19,7 +19,7 @@ import { requireAuth } from "@/features/auth/utils";
  * Renders:
  * - EmailChangeForm when no active request exists
  * - EmailChangePendingStatus when a pending request is found (passes oldEmail,
- *   newEmail, expiresAt as ISO date string)
+ *   newEmail, expiresAt, oldEmailConfirmed, newEmailConfirmed from the DB record)
  */
 export async function EmailChangePageContent() {
   const { authUser, dbUser } = await requireAuth();
@@ -49,6 +49,8 @@ export async function EmailChangePageContent() {
             oldEmail={currentRequest.oldEmail}
             newEmail={currentRequest.newEmail}
             expiresAt={currentRequest.expiresAt.toISOString()}
+            oldEmailConfirmed={currentRequest.oldEmailConfirmed}
+            newEmailConfirmed={currentRequest.newEmailConfirmed}
           />
         ) : (
           <EmailChangeForm />

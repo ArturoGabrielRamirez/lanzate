@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Clock, Loader2, Mail } from "lucide-react";
+import { CheckCircle2, Clock, Loader2, Mail, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useTransition } from "react";
@@ -8,6 +8,7 @@ import { toast } from "sonner";
 
 import { handleCancelEmailChangeAction } from "@/features/auth/actions/handle-cancel-email-change.action";
 import { handleCheckEmailChangeStatusAction } from "@/features/auth/actions/handle-check-email-change-status.action";
+import { handleResendEmailChangeAction } from "@/features/auth/actions/handle-resend-email-change.action";
 import { AUTH_SUCCESS_MESSAGES } from "@/features/auth/constants";
 import type { EmailChangePendingStatusProps } from "@/features/auth/types/components";
 import { Button } from "@/features/global/components/button/button";
@@ -21,8 +22,9 @@ import { Card, CardContent } from "@/features/shadcn/components/ui/card";
  *
  * Shows:
  * - The old and new email addresses involved in the change
- * - Two step indicators (both shown as pending — 1-of-2 detection is not supported)
+ * - Two step indicators reflecting actual confirmation state from the DB record
  * - Time remaining until the request expires
+ * - "Reenviar emails" button to resend the confirmation emails
  * - "Verify status" button to manually check if both sides confirmed
  * - "Cancel" button to abort the pending request
  *
@@ -32,11 +34,14 @@ export function EmailChangePendingStatus({
   oldEmail,
   newEmail,
   expiresAt,
+  oldEmailConfirmed,
+  newEmailConfirmed,
 }: EmailChangePendingStatusProps) {
   const t = useTranslations("auth.security.email.pending");
   const router = useRouter();
   const [isVerifying, startVerifyTransition] = useTransition();
   const [isCancelling, startCancelTransition] = useTransition();
+  const [isResending, startResendTransition] = useTransition();
 
   // Compute human-readable time remaining
   const expiresDate = new Date(expiresAt);
@@ -49,6 +54,8 @@ export function EmailChangePendingStatus({
     diffHours > 0
       ? `${diffHours}h ${remainingMinutes}m`
       : `${remainingMinutes}m`;
+
+  const isAnyLoading = isVerifying || isCancelling || isResending;
 
   function handleVerify() {
     startVerifyTransition(async () => {
@@ -81,6 +88,19 @@ export function EmailChangePendingStatus({
     });
   }
 
+  function handleResend() {
+    startResendTransition(async () => {
+      const result = await handleResendEmailChangeAction();
+
+      if (result.hasError) {
+        toast.error(result.message);
+        return;
+      }
+
+      toast.success(result.message);
+    });
+  }
+
   return (
     <div className="space-y-6">
       <div className="space-y-1">
@@ -108,18 +128,30 @@ export function EmailChangePendingStatus({
             </div>
           </div>
 
-          {/* Step indicators — both shown as pending */}
+          {/* Step indicators — reflect actual confirmation state */}
           <div className="space-y-2 pt-2 border-t">
             <div className="flex items-center gap-2">
-              <Clock className="size-4 text-amber-500" />
+              {oldEmailConfirmed ? (
+                <CheckCircle2 className="size-4 text-green-500" />
+              ) : (
+                <Clock className="size-4 text-amber-500" />
+              )}
               <span className="text-sm text-muted-foreground">
-                {t("status.pending")} — {oldEmail}
+                {oldEmailConfirmed
+                  ? t("status.confirmed")
+                  : t("status.pending")} — {oldEmail}
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <Clock className="size-4 text-amber-500" />
+              {newEmailConfirmed ? (
+                <CheckCircle2 className="size-4 text-green-500" />
+              ) : (
+                <Clock className="size-4 text-amber-500" />
+              )}
               <span className="text-sm text-muted-foreground">
-                {t("status.pending")} — {newEmail}
+                {newEmailConfirmed
+                  ? t("status.confirmed")
+                  : t("status.pending")} — {newEmail}
               </span>
             </div>
           </div>
@@ -132,10 +164,23 @@ export function EmailChangePendingStatus({
       </Card>
 
       {/* Action buttons */}
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
+        <Button
+          onClick={handleResend}
+          disabled={isAnyLoading}
+          variant="outline"
+          size="sm"
+        >
+          {isResending ? (
+            <Loader2 className="size-4 animate-spin mr-2" />
+          ) : (
+            <RefreshCw className="size-4 mr-2" />
+          )}
+          {t("actions.resend")}
+        </Button>
         <Button
           onClick={handleVerify}
-          disabled={isVerifying || isCancelling}
+          disabled={isAnyLoading}
           variant="default"
           size="sm"
         >
@@ -148,8 +193,8 @@ export function EmailChangePendingStatus({
         </Button>
         <Button
           onClick={handleCancel}
-          disabled={isVerifying || isCancelling}
-          variant="outline"
+          disabled={isAnyLoading}
+          variant="ghost"
           size="sm"
         >
           {isCancelling && <Loader2 className="size-4 animate-spin mr-2" />}
