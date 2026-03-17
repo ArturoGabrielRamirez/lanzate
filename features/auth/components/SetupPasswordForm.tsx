@@ -2,6 +2,7 @@
 
 import { yupResolver } from "@hookform/resolvers/yup";
 import { LockIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { handleSetupPasswordAction } from "@/features/auth/actions/handle-setup-password.action";
@@ -36,6 +37,7 @@ import { InputField } from "@/features/global/components/form";
  */
 export function SetupPasswordForm() {
   const tForm = useTranslations("auth.security.setupPassword.form");
+  const router = useRouter();
 
   const setupPasswordSchema = createResetPasswordSchema();
 
@@ -48,6 +50,7 @@ export function SetupPasswordForm() {
       contentButton={tForm("actions.submit")}
       className="flex flex-col gap-4 w-full"
       resetOnSuccess={true}
+      onSuccess={() => router.refresh()}
     >
       <InputField
         name="password"
