@@ -7,7 +7,10 @@ import {
   AUTH_ERROR_MESSAGES,
   AUTH_SUCCESS_MESSAGES,
 } from '@/features/auth/constants';
+import { getUserBySupabaseId } from '@/features/auth/data';
 import { loginSchema, type LoginInput } from '@/features/auth/schemas/auth.schema';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { createClient } from '@/lib/supabase/server';
@@ -21,8 +24,10 @@ import { createClient } from '@/lib/supabase/server';
  * Flow:
  * 1. Validate input with loginSchema
  * 2. Sign in via Supabase Auth
- * 3. Revalidate /dashboard path
- * 4. Return success response
+ * 3. Retrieve database user via getUserBySupabaseId
+ * 4. Fire-and-forget: log USER_LOGIN activity
+ * 5. Revalidate /dashboard path
+ * 6. Return success response
  *
  * @param input - Login form data (email, password)
  * @returns ServerResponse with auth user data or error
@@ -61,6 +66,21 @@ export async function handleLoginAction(input: LoginInput) {
 
     if (!authData.user) {
       throw new Error(AUTH_ERROR_MESSAGES.INVALID_CREDENTIALS);
+    }
+
+    // Retrieve database user to get the internal user ID for the log entry
+    const dbUser = await getUserBySupabaseId(authData.user.id);
+
+    // Fire-and-forget: log login activity — never block login response
+    try {
+      void insertActivityLog({
+        userId: dbUser.id,
+        action: ACTIVITY_ACTIONS.USER_LOGIN,
+        entityType: ENTITY_TYPES.USER,
+        entityId: dbUser.id,
+      });
+    } catch (e) {
+      console.error('[handleLoginAction] Log error:', e);
     }
 
     revalidatePath(AUTH_DASHBOARD_ROUTE);

@@ -10,6 +10,8 @@ import {
 import { signupSchema, type SignupInput } from '@/features/auth/schemas/auth.schema';
 import { createUserService } from '@/features/auth/services';
 import { WelcomeEmail } from '@/features/global/components/email-templates';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { sendEmail } from '@/features/global/services/email.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
@@ -26,8 +28,9 @@ import { createClient } from '@/lib/supabase/server';
  * 2. Create Supabase auth user
  * 3. Create database user via createUserService (auto-generates username)
  * 4. Fire-and-forget: send WelcomeEmail
- * 5. Revalidate /dashboard path
- * 6. Return success response
+ * 5. Fire-and-forget: log USER_SIGNUP activity
+ * 6. Revalidate /dashboard path
+ * 7. Return success response
  *
  * @param input - Signup form data (email, password, confirmPassword)
  * @returns ServerResponse with user data or error
@@ -82,6 +85,18 @@ export async function handleSignupAction(input: SignupInput) {
       });
     } catch (e) {
       console.error('[handleSignupAction] Email send error:', e);
+    }
+
+    // Fire-and-forget: log signup activity — never block signup response
+    try {
+      void insertActivityLog({
+        userId: dbUser.id,
+        action: ACTIVITY_ACTIONS.USER_SIGNUP,
+        entityType: ENTITY_TYPES.USER,
+        entityId: dbUser.id,
+      });
+    } catch (e) {
+      console.error('[handleSignupAction] Log error:', e);
     }
 
     revalidatePath(AUTH_DASHBOARD_ROUTE);
