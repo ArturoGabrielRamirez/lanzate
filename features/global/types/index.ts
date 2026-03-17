@@ -84,3 +84,6 @@ export type {
   StoreCreatedEmailProps,
   FirstProductEmailProps,
 } from "@/features/global/types/email.types";
+
+// Activity log types
+export type { InsertActivityLogParams } from "@/features/global/types/activity-log.types";

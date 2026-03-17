@@ -77,14 +77,33 @@ model User {
   updatedAt  DateTime @updatedAt @map("updated_at")
 
   // Relations
-  stores       Store[]
-  subscription Subscription?
-  aiUsage      AiUsage[]
-  orders       Order[]
-  reviews      ProductReview[]
+  stores        Store[]
+  subscription  Subscription?
+  aiUsage       AiUsage[]
+  orders        Order[]
+  reviews       ProductReview[]
+  activityLogs  ActivityLog[]
 
   @@index([email])
   @@map("users")
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String   @map("entity_id")
+  details    String?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([action])
+  @@index([entityType])
+  @@map("activity_logs")
 }
 
 model Subscription {
