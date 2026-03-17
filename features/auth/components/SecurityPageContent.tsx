@@ -1,36 +1,29 @@
-"use client";
-
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 
 import { ChangePasswordForm } from "@/features/auth/components/ChangePasswordForm";
 import { SetupPasswordForm } from "@/features/auth/components/SetupPasswordForm";
-
-interface SecurityPageContentProps {
-  hasPasswordIdentity: boolean;
-}
+import { requireAuth } from "@/features/auth/utils";
 
 /**
  * SecurityPageContent Component
  *
- * A thin client wrapper that detects which password management form to show
- * based on the user's identity type (email/password vs OAuth-only).
+ * Async server component that detects which password management form to show
+ * based on the authenticated user's identity type.
  *
- * Props:
- * - hasPasswordIdentity: determined server-side; true when the user has an email
- *   identity in Supabase (email/password login), false for OAuth-only users
+ * Fetches auth state internally so the parent page can wrap it in a Suspense
+ * boundary with a skeleton loader.
  *
  * Renders:
- * - ChangePasswordForm when hasPasswordIdentity is true
- * - SetupPasswordForm when hasPasswordIdentity is false
- *
- * @example
- * ```tsx
- * // Used in the security page server component
- * <SecurityPageContent hasPasswordIdentity={hasPasswordIdentity} />
- * ```
+ * - ChangePasswordForm when the user has a password (email/password login or previously set up)
+ * - SetupPasswordForm when the user is OAuth-only and has never set a password
  */
-export function SecurityPageContent({ hasPasswordIdentity }: SecurityPageContentProps) {
-  const t = useTranslations("auth.security");
+export async function SecurityPageContent() {
+  const { authUser } = await requireAuth();
+  const t = await getTranslations("auth.security");
+
+  const hasPasswordIdentity =
+    authUser.user_metadata?.has_password === true ||
+    (authUser.identities?.some((identity) => identity.provider === "email") ?? false);
 
   return (
     <div className="space-y-6">
