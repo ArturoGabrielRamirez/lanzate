@@ -117,9 +117,14 @@ export async function handleRequestEmailChangeAction(input: EmailChangeInput) {
     );
 
     if (updateError) {
-      console.error('[handleRequestEmailChangeAction] Supabase updateUser error:', updateError.message, updateError.status, updateError);
+      console.error('[handleRequestEmailChangeAction] Supabase updateUser error:', updateError);
       // Roll back the DB record since Supabase failed
       await prisma.emailChangeRequest.delete({ where: { id: newRequest.id } });
+
+      if (updateError.status === 429) {
+        throw new Error(AUTH_ERROR_MESSAGES.RATE_LIMIT_EXCEEDED);
+      }
+
       throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
     }
 
