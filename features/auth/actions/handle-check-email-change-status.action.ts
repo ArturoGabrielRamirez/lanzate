@@ -74,16 +74,22 @@ export async function handleCheckEmailChangeStatusAction() {
       return formatSuccess(AUTH_ERROR_MESSAGES.EMAIL_CHANGE_NOT_FOUND, null);
     }
 
-    // Completion detection: authUser.email matches newEmail and new_email is gone
+    // Completion detection: authUser.email matches newEmail and new_email is gone.
+    // authUser.new_email is a top-level field on the Supabase User object —
+    // it is set when a change is pending and cleared when both sides confirm.
     const isCompleted =
       authUser.email === activeRequest.newEmail &&
-      !authUser.user_metadata?.new_email &&
-      !(authUser as { new_email?: string }).new_email;
+      !authUser.new_email;
 
     if (isCompleted) {
+      const now = new Date();
       await updateEmailChangeRequestData(activeRequest.id, {
         completed: true,
-        completedAt: new Date(),
+        completedAt: now,
+        oldEmailConfirmed: true,
+        oldEmailConfirmedAt: now,
+        newEmailConfirmed: true,
+        newEmailConfirmedAt: now,
       });
 
       // Sync the database user's email to match the confirmed new email

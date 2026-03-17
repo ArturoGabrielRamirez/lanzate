@@ -26,7 +26,7 @@ import { prisma } from '@/lib/prisma';
  */
 export async function updateEmailChangeRequestData(
   id: string,
-  data: Partial<Pick<EmailChangeRequest, 'completed' | 'completedAt' | 'cancelledAt'>>
+  data: Partial<Pick<EmailChangeRequest, 'completed' | 'completedAt' | 'cancelledAt' | 'oldEmailConfirmed' | 'oldEmailConfirmedAt' | 'newEmailConfirmed' | 'newEmailConfirmedAt'>>
 ) {
   return await prisma.emailChangeRequest.update({
     where: { id },
