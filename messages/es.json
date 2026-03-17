@@ -357,7 +357,9 @@
       "profileUpdate": "Perfil actualizado exitosamente",
       "emailUpdate": "Correo electronico actualizado exitosamente",
       "passwordUpdate": "Contraseña actualizada exitosamente",
-      "oauthInitiated": "Redirigiendo al proveedor de autenticacion..."
+      "oauthInitiated": "Redirigiendo al proveedor de autenticacion...",
+      "passwordChange": "Contrasena cambiada exitosamente",
+      "passwordSetup": "Contrasena configurada exitosamente. Ahora puedes iniciar sesion con tu email y contrasena."
     },
     "oauthUi": {
       "googleLoading": "Iniciando sesion con Google...",
@@ -367,6 +369,62 @@
       "noRedirectUrl": "No se recibio la URL de autenticacion",
       "unexpectedError": "Ocurrio un error inesperado",
       "googleButton": "Continuar con Google"
+    },
+    "security": {
+      "title": "Seguridad",
+      "changePassword": {
+        "description": "Cambia tu contrasena actual. Necesitaras ingresar tu contrasena actual para confirmar el cambio.",
+        "form": {
+          "fields": {
+            "currentPassword": {
+              "label": "Contrasena actual",
+              "placeholder": "Ingresa tu contrasena actual",
+              "tooltip": "Ingresa tu contrasena actual para verificar tu identidad"
+            },
+            "password": {
+              "label": "Nueva contrasena",
+              "placeholder": "Minimo 8 caracteres",
+              "tooltip": "Debe tener al menos 8 caracteres, una letra mayuscula y un numero"
+            },
+            "confirmPassword": {
+              "label": "Confirmar nueva contrasena",
+              "placeholder": "Confirma tu nueva contrasena",
+              "tooltip": "Debe coincidir con la nueva contrasena ingresada arriba"
+            }
+          },
+          "actions": {
+            "submit": "Cambiar contrasena"
+          },
+          "messages": {
+            "success": "Contrasena cambiada exitosamente",
+            "loading": "Cambiando contrasena..."
+          }
+        }
+      },
+      "setupPassword": {
+        "description": "Configura una contrasena para poder iniciar sesion con tu correo electronico ademas de con Google.",
+        "form": {
+          "fields": {
+            "password": {
+              "label": "Nueva contrasena",
+              "placeholder": "Minimo 8 caracteres",
+              "tooltip": "Debe tener al menos 8 caracteres, una letra mayuscula y un numero"
+            },
+            "confirmPassword": {
+              "label": "Confirmar contrasena",
+              "placeholder": "Confirma tu contrasena",
+              "tooltip": "Debe coincidir con la contrasena ingresada arriba"
+            }
+          },
+          "actions": {
+            "submit": "Configurar contrasena"
+          },
+          "messages": {
+            "success": "Contrasena configurada exitosamente. Ahora puedes iniciar sesion con tu email y contrasena.",
+            "loading": "Configurando contrasena..."
+          }
+        }
+      }
     }
   },
   "validation": {

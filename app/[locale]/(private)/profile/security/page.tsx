@@ -1,8 +1,12 @@
-import { getTranslations } from 'next-intl/server'
-
-import { StoreComingSoon } from "@/features/stores/components/store-coming-soon"
+import { SecurityPageContent } from '@/features/auth/components';
+import { requireAuth } from '@/features/auth/utils';
 
 export default async function ProfileSecurityPage() {
-  const t = await getTranslations('profile.sidebar')
-  return <StoreComingSoon title={t('security')} />
+  const { authUser } = await requireAuth();
+
+  const hasPasswordIdentity = authUser.identities?.some(
+    (identity) => identity.provider === 'email'
+  ) ?? false;
+
+  return <SecurityPageContent hasPasswordIdentity={hasPasswordIdentity} />;
 }
