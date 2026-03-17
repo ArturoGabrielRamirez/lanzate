@@ -254,6 +254,15 @@
           "success": "Contraseña restablecida exitosamente. Ya puedes iniciar sesion.",
           "loading": "Restableciendo contraseña..."
         }
+      },
+      "handler": {
+        "loading": "Verificando enlace de restablecimiento...",
+        "error": {
+          "invalidToken": "El enlace de restablecimiento no es válido. Por favor solicitá uno nuevo.",
+          "expiredLink": "El enlace de restablecimiento expiró. Por favor solicitá uno nuevo.",
+          "oauthUser": "Iniciaste sesión con Google. No podés resetear contraseña. Creá una contraseña desde tu perfil.",
+          "requestNewLink": "Solicitar un nuevo enlace"
+        }
       }
     },
     "profile": {
@@ -321,20 +330,6 @@
       }
     },
     "errors": {
-      "logoutFailed": "Error al cerrar sesión. Por favor, inténtalo de nuevo."
-    },
-    "success": {
-      "signup": "Te has registrado exitosamente",
-      "login": "Inicio de sesion exitoso. ¡Bienvenido de nuevo!",
-      "logout": "Has cerrado sesion exitosamente",
-      "passwordResetRequest": "Correo de restablecimiento enviado. Por favor revisa tu bandeja de entrada.",
-      "passwordReset": "Contraseña restablecida exitosamente. Ya puedes iniciar sesion.",
-      "profileUpdate": "Perfil actualizado exitosamente",
-      "emailUpdate": "Correo electronico actualizado exitosamente",
-      "passwordUpdate": "Contraseña actualizada exitosamente",
-      "oauthInitiated": "Redirigiendo al proveedor de autenticacion..."
-    },
-    "errors": {
       "invalidCredentials": "Correo electronico o contraseña invalidos",
       "userAlreadyExists": "Ya existe una cuenta con este correo electronico",
       "userNotFound": "No se encontro ninguna cuenta con este correo electronico",
@@ -352,6 +347,17 @@
       "rateLimitExceeded": "Demasiados intentos. Por favor espera antes de intentar nuevamente.",
       "notAuthenticated": "Debes iniciar sesion para continuar",
       "noRedirectUrl": "URL de redireccion no encontrada"
+    },
+    "success": {
+      "signup": "Te has registrado exitosamente",
+      "login": "Inicio de sesion exitoso. ¡Bienvenido de nuevo!",
+      "logout": "Has cerrado sesion exitosamente",
+      "passwordResetRequest": "Correo de restablecimiento enviado. Por favor revisa tu bandeja de entrada.",
+      "passwordReset": "Contraseña restablecida exitosamente. Ya puedes iniciar sesion.",
+      "profileUpdate": "Perfil actualizado exitosamente",
+      "emailUpdate": "Correo electronico actualizado exitosamente",
+      "passwordUpdate": "Contraseña actualizada exitosamente",
+      "oauthInitiated": "Redirigiendo al proveedor de autenticacion..."
     },
     "oauthUi": {
       "googleLoading": "Iniciando sesion con Google...",
@@ -415,7 +421,7 @@
       "limitReached": {
         "free": "Has alcanzado el limite de sucursales para tu cuenta GRATUITA. Actualiza a PRO para mas sucursales.",
         "pro": "Has alcanzado el limite de sucursales para tu cuenta PRO. Actualiza a ENTERPRISE para sucursales ilimitadas.",
-        "exceeded": "Alcanzaste el l\u00edmite de sucursales de tu plan."
+        "exceeded": "Alcanzaste el límite de sucursales de tu plan."
       },
       "mainAlreadyExists": "Ya existe una sucursal principal para esta tienda",
       "storeNotFound": "Tienda no encontrada",
@@ -423,8 +429,8 @@
     },
     "ai": {
       "limitReached": {
-        "calls": "Alcanzaste el l\u00edmite mensual de llamadas a IA de tu plan",
-        "tokens": "Alcanzaste el l\u00edmite mensual de tokens de IA de tu plan"
+        "calls": "Alcanzaste el límite mensual de llamadas a IA de tu plan",
+        "tokens": "Alcanzaste el límite mensual de tokens de IA de tu plan"
       },
       "usageUpsertFailed": "No se pudo actualizar el uso de IA"
     },
@@ -1481,11 +1487,26 @@
         "continue": "Continuar"
       },
       "dialogHeader": {
-        "1": { "title": "Información básica", "subtitle": "Ingresá los datos básicos de tu producto" },
-        "2": { "title": "Imágenes del producto", "subtitle": "Subí las imágenes de tu producto. La primera imagen será la principal." },
-        "3": { "title": "Opciones y variantes", "subtitle": "Configurá las opciones del producto (talle, color, etc.) para generar variantes con precios individuales." },
-        "4": { "title": "Tipo de producto", "subtitle": "Seleccioná si tu producto es físico o digital y configurá los detalles específicos." },
-        "5": { "title": "Configuraciones", "subtitle": "Configurá opciones adicionales del producto." }
+        "1": {
+          "title": "Información básica",
+          "subtitle": "Ingresá los datos básicos de tu producto"
+        },
+        "2": {
+          "title": "Imágenes del producto",
+          "subtitle": "Subí las imágenes de tu producto. La primera imagen será la principal."
+        },
+        "3": {
+          "title": "Opciones y variantes",
+          "subtitle": "Configurá las opciones del producto (talle, color, etc.) para generar variantes con precios individuales."
+        },
+        "4": {
+          "title": "Tipo de producto",
+          "subtitle": "Seleccioná si tu producto es físico o digital y configurá los detalles específicos."
+        },
+        "5": {
+          "title": "Configuraciones",
+          "subtitle": "Configurá opciones adicionales del producto."
+        }
       }
     },
     "list": {

@@ -76,7 +76,23 @@
       }
     },
     "errors": {
-      "logoutFailed": "Failed to logout. Please try again."
+      "invalidCredentials": "Invalid email or password",
+      "userAlreadyExists": "An account with this email already exists",
+      "userNotFound": "No account found with this email",
+      "weakPassword": "Password does not meet the security requirements",
+      "passwordsDoNotMatch": "Passwords do not match",
+      "invalidEmail": "Invalid email format",
+      "invalidToken": "This link is invalid or has expired",
+      "sessionExpired": "Your session has expired. Please log in again.",
+      "unauthorized": "You are not authorized to perform this action",
+      "genericError": "An error occurred. Please try again.",
+      "networkError": "Network error. Please check your connection.",
+      "oauthError": "Authentication failed. Please try again.",
+      "oauthCancelled": "Authentication was cancelled",
+      "emailInUse": "This email is already in use",
+      "rateLimitExceeded": "Too many attempts. Please wait before trying again.",
+      "notAuthenticated": "You must be logged in to continue",
+      "noRedirectUrl": "Redirect URL not found"
     },
     "signup": {
       "page": {
@@ -274,6 +290,15 @@
           "success": "Password reset successfully. You can now log in.",
           "loading": "Resetting password..."
         }
+      },
+      "handler": {
+        "loading": "Verifying reset link...",
+        "error": {
+          "invalidToken": "The reset link is invalid. Please request a new one.",
+          "expiredLink": "The reset link has expired. Please request a new one.",
+          "oauthUser": "You signed in with Google. You cannot reset a password. Create a password from your profile settings.",
+          "requestNewLink": "Request a new link"
+        }
       }
     },
     "profile": {
@@ -333,25 +358,6 @@
       "emailUpdate": "Email updated successfully",
       "passwordUpdate": "Password updated successfully",
       "oauthInitiated": "Redirecting to authentication provider..."
-    },
-    "errors": {
-      "invalidCredentials": "Invalid email or password",
-      "userAlreadyExists": "An account with this email already exists",
-      "userNotFound": "No account found with this email",
-      "weakPassword": "Password does not meet the security requirements",
-      "passwordsDoNotMatch": "Passwords do not match",
-      "invalidEmail": "Invalid email format",
-      "invalidToken": "This link is invalid or has expired",
-      "sessionExpired": "Your session has expired. Please log in again.",
-      "unauthorized": "You are not authorized to perform this action",
-      "genericError": "An error occurred. Please try again.",
-      "networkError": "Network error. Please check your connection.",
-      "oauthError": "Authentication failed. Please try again.",
-      "oauthCancelled": "Authentication was cancelled",
-      "emailInUse": "This email is already in use",
-      "rateLimitExceeded": "Too many attempts. Please wait before trying again.",
-      "notAuthenticated": "You must be logged in to continue",
-      "noRedirectUrl": "Redirect URL not found"
     },
     "oauthUi": {
       "googleLoading": "Starting Google sign in...",
@@ -1481,11 +1487,26 @@
         "continue": "Continue"
       },
       "dialogHeader": {
-        "1": { "title": "Basic Information", "subtitle": "Enter the basic details of your product" },
-        "2": { "title": "Product Images", "subtitle": "Upload your product images. The first image will be the main one." },
-        "3": { "title": "Options & Variants", "subtitle": "Configure product options (size, color, etc.) to generate variants with individual prices." },
-        "4": { "title": "Product Type", "subtitle": "Select whether your product is physical or digital and configure the specific details." },
-        "5": { "title": "Configurations", "subtitle": "Configure additional product options." }
+        "1": {
+          "title": "Basic Information",
+          "subtitle": "Enter the basic details of your product"
+        },
+        "2": {
+          "title": "Product Images",
+          "subtitle": "Upload your product images. The first image will be the main one."
+        },
+        "3": {
+          "title": "Options & Variants",
+          "subtitle": "Configure product options (size, color, etc.) to generate variants with individual prices."
+        },
+        "4": {
+          "title": "Product Type",
+          "subtitle": "Select whether your product is physical or digital and configure the specific details."
+        },
+        "5": {
+          "title": "Configurations",
+          "subtitle": "Configure additional product options."
+        }
       }
     },
     "list": {

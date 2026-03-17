@@ -21,3 +21,20 @@ export interface EditProfileDialogProps {
   email: string;
   trigger?: ReactNode;
 }
+
+/**
+ * PasswordResetHandlerState
+ *
+ * The three lifecycle states of the PasswordResetHandler component.
+ */
+export type PasswordResetHandlerState = 'loading' | 'error' | 'success';
+
+/**
+ * PasswordResetHandlerErrorInfo
+ *
+ * Describes an error encountered during the token verification flow.
+ */
+export interface PasswordResetHandlerErrorInfo {
+  message: string;
+  showRequestLink: boolean;
+}
