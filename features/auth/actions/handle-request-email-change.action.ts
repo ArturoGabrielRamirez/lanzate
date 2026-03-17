@@ -1,5 +1,6 @@
 'use server';
 
+import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 
 import {
@@ -92,8 +93,13 @@ export async function handleRequestEmailChangeAction(input: EmailChangeInput) {
       throw new Error(AUTH_ERROR_MESSAGES.EMAIL_CHANGE_ALREADY_PENDING);
     }
 
+    // Derive app origin from request headers (works in dev and prod without env vars)
+    const headersList = await headers();
+    const host = headersList.get('host') ?? 'localhost:3000';
+    const protocol = host.includes('localhost') ? 'http' : 'https';
+    const appUrl = `${protocol}://${host}`;
+
     // Trigger Supabase dual-confirmation email change flow with redirect URL
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? '';
     const { error: updateError } = await supabase.auth.updateUser(
       { email: newEmail },
       { emailRedirectTo: `${appUrl}/auth/email-confirmed` }
