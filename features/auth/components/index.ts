@@ -13,3 +13,6 @@ export { PasswordResetForm } from "@/features/auth/components/PasswordResetForm"
 export { PasswordResetHandler } from "@/features/auth/components/PasswordResetHandler";
 export { ProfileEditForm } from "@/features/auth/components/ProfileEditForm";
 export { AuthCard } from "@/features/auth/components/AuthCard";
+export { ChangePasswordForm } from "@/features/auth/components/ChangePasswordForm";
+export { SetupPasswordForm } from "@/features/auth/components/SetupPasswordForm";
+export { SecurityPageContent } from "@/features/auth/components/SecurityPageContent";
