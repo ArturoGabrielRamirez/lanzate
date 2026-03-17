@@ -4,6 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { getLocale } from 'next-intl/server';
 
 import { requireAuth } from '@/features/auth/utils';
+import { StoreCreatedEmail } from '@/features/global/components/email-templates';
+import { sendEmail } from '@/features/global/services/email.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES, STORES_REVALIDATE_DASHBOARD_PATH, STORES_REVALIDATE_PATH } from '@/features/stores/constants';
@@ -24,8 +26,9 @@ import type { Store } from '@prisma/client';
  * 2. Fetch database user record by Supabase ID
  * 3. Validate input data with createStoreMultiStepSchema
  * 4. Call createStoreService (enforces account limits and creates initial branch)
- * 5. Revalidate dashboard and stores paths
- * 6. Redirect to the new store page
+ * 5. Fire-and-forget: send StoreCreatedEmail
+ * 6. Revalidate dashboard and stores paths
+ * 7. Redirect to the new store page
  *
  * @param data - JSON data containing store and initial branch fields
  * @returns ServerResponse with created store or error
@@ -45,6 +48,17 @@ export async function createStoreAction(data: Record<string, unknown>) {
     });
 
     const store = await createStoreService(validatedData, dbUser.id);
+
+    // Fire-and-forget: send store created email — never block the main response
+    try {
+      void sendEmail({
+        to: dbUser.email,
+        subject: `¡Tu tienda ${store.name} fue creada!`,
+        react: StoreCreatedEmail({ email: dbUser.email, storeName: store.name }),
+      });
+    } catch (e) {
+      console.error('[createStoreAction] Email send error:', e);
+    }
 
     revalidatePath(STORES_REVALIDATE_DASHBOARD_PATH);
     revalidatePath(STORES_REVALIDATE_PATH);

@@ -11,6 +11,8 @@ import {
   resetPasswordRequestSchema,
   type ResetPasswordRequestInput,
 } from '@/features/auth/schemas/auth.schema';
+import { PasswordResetEmail } from '@/features/global/components/email-templates';
+import { sendEmail } from '@/features/global/services/email.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { createClient } from '@/lib/supabase/server';
@@ -19,14 +21,15 @@ import { createClient } from '@/lib/supabase/server';
  * Password Reset Request Server Action
  *
  * Sends a password reset email to the user via Supabase Auth.
- * The email contains a link to the password reset form.
+ * Also fires a supplementary branded confirmation email.
  *
  * Flow:
  * 1. Validate email with resetPasswordRequestSchema
  * 2. Extract host from headers to build redirect URL
  * 3. Create Supabase client
  * 4. Send reset email via Supabase resetPasswordForEmail
- * 5. Return success response
+ * 5. Fire-and-forget: send branded PasswordResetEmail confirmation
+ * 6. Return success response
  *
  * Security Note:
  * - Always returns success even if email doesn't exist in system
@@ -69,6 +72,17 @@ export async function handleResetPasswordRequestAction(
     if (error) {
       console.error('[handleResetPasswordRequestAction] Supabase reset error:', error);
       throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
+    }
+
+    // Fire-and-forget: send supplementary branded confirmation email
+    try {
+      void sendEmail({
+        to: email,
+        subject: 'Solicitud de cambio de contraseña',
+        react: PasswordResetEmail({ email }),
+      });
+    } catch (e) {
+      console.error('[handleResetPasswordRequestAction] Email send error:', e);
     }
 
     // Always return success even if email doesn't exist
