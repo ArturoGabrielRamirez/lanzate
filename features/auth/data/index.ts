@@ -8,3 +8,6 @@ export { findUserByEmailData } from '@/features/auth/data/findUserByEmail.data';
 export { findUserByIdData } from '@/features/auth/data/findUserById.data';
 export { updateUserData } from '@/features/auth/data/updateUser.data';
 export { getUserBySupabaseId } from '@/features/auth/data/getUserBySupabaseId.data';
+export { createEmailChangeRequestData } from '@/features/auth/data/createEmailChangeRequest.data';
+export { findActiveEmailChangeRequestData } from '@/features/auth/data/findActiveEmailChangeRequest.data';
+export { updateEmailChangeRequestData } from '@/features/auth/data/updateEmailChangeRequest.data';
