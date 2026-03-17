@@ -38,3 +38,15 @@ export interface PasswordResetHandlerErrorInfo {
   message: string;
   showRequestLink: boolean;
 }
+
+/**
+ * EmailChangePendingStatusProps
+ *
+ * Props for the EmailChangePendingStatus component which shows the pending
+ * email change state with verification and cancel controls.
+ */
+export interface EmailChangePendingStatusProps {
+  oldEmail: string;
+  newEmail: string;
+  expiresAt: string;
+}
