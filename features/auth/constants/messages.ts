@@ -16,6 +16,8 @@ export const AUTH_SUCCESS_MESSAGES = {
   EMAIL_UPDATE: "auth.success.emailUpdate",
   PASSWORD_UPDATE: "auth.success.passwordUpdate",
   OAUTH_INITIATED: "auth.success.oauthInitiated",
+  PASSWORD_CHANGE: "auth.success.passwordChange",
+  PASSWORD_SETUP: "auth.success.passwordSetup",
 } as const;
 
 export const AUTH_ERROR_MESSAGES = {
