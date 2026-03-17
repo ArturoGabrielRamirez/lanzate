@@ -6,7 +6,7 @@ import { inventoryTransferSchema } from "@/features/products/schemas/product.sch
  * Props for the Transfer Inventory Dialog component
  */
 export interface TransferInventoryDialogProps {
-  /** Optional custom trigger button */
+  /** Optional custom trigger button (uncontrolled mode) */
   trigger?: React.ReactNode;
   /** Which product variant to transfer */
   variantId: string;
@@ -14,6 +14,10 @@ export interface TransferInventoryDialogProps {
   storeId: string;
   /** Callback after successful transfer */
   onTransferComplete?: () => void;
+  /** Controlled open state — when provided, DialogTrigger is not rendered */
+  open?: boolean;
+  /** Controlled open change handler */
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**

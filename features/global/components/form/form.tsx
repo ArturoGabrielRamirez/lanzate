@@ -73,6 +73,7 @@ export function Form<T extends FieldValues>({
   onSubmitStart,
   onSubmitEnd,
   defaultValues,
+  methods: externalMethods,
 }: FormProps<T>) {
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
@@ -81,7 +82,7 @@ export function Form<T extends FieldValues>({
   const displayLoading = loadingMessage ?? t('form.loadingDefault')
   const unexpectedError = t('global.errors.unexpected')
 
-  // Configure React Hook Form
+  // Internal form — only used when no external methods are provided
   const config: UseFormProps<T> = {
     mode: "onChange",
     disabled,
@@ -89,15 +90,16 @@ export function Form<T extends FieldValues>({
   };
   if (resolver) config.resolver = resolver as Resolver<T, unknown, T>;
 
-  const methods = useForm<T>(config);
+  const internalMethods = useForm<T>(config);
+  const methods = externalMethods ?? internalMethods;
   const { handleSubmit, reset } = methods;
 
-  // Update form values when defaultValues change
+  // Update internal form values when defaultValues change (skip when using external methods)
   useEffect(() => {
-    if (defaultValues) {
+    if (!externalMethods && defaultValues) {
       reset(defaultValues as DefaultValues<T>);
     }
-  }, [defaultValues, reset]);
+  }, [externalMethods, defaultValues, reset]);
 
   /**
    * Handle form submission with useTransition pattern

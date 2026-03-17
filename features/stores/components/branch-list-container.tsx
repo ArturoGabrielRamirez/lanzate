@@ -50,7 +50,7 @@ const itemVariants: Variants = {
 export function BranchListContainer({
     branches,
     total,
-    /* storeId, */
+    storeId,
 }: BranchListContainerProps) {
     const [isPending, startTransition] = useTransition();
     /* const { user } = useAccessManager(); */
@@ -184,7 +184,7 @@ export function BranchListContainer({
                                         exit="exit"
                                         layout
                                     >
-                                        <BranchCardRow branch={branch} />
+                                        <BranchCardRow branch={branch} storeId={storeId} />
                                     </motion.div>
                                 ))}
                             </AnimatePresence>

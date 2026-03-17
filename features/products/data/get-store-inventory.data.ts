@@ -15,7 +15,13 @@ export async function getStoreInventoryData(storeId: string) {
           storeId,
         },
       },
-      include: {
+      select: {
+        id: true,
+        sku: true,
+        barcode: true,
+        productId: true,
+        createdAt: true,
+        updatedAt: true,
         product: {
           select: {
             id: true,
@@ -30,7 +36,10 @@ export async function getStoreInventoryData(storeId: string) {
           },
         },
         inventory: {
-          include: {
+          select: {
+            id: true,
+            quantity: true,
+            branchId: true,
             branch: {
               select: {
                 id: true,

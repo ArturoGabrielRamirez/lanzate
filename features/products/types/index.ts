@@ -87,6 +87,8 @@ export type {
   ProductDataTableProps,
   ProductListContainerProps,
   ProductListFetcherProps,
+  InventoryListFetcherProps,
+  InventoryTransferRowProps,
   ProductCardRowProps,
   ProductCardProps,
   ProductGridProps,

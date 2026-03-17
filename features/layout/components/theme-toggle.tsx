@@ -3,8 +3,8 @@
 import { AnimatePresence } from 'framer-motion';
 import { Moon, Sun } from 'lucide-react';
 import * as motion from 'motion/react-client';
-import { useTheme } from 'next-themes';
 import { useTranslations } from 'next-intl';
+import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
 
 import { Button } from "@/features/global/components/button/button";

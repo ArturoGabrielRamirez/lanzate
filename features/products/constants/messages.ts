@@ -34,6 +34,7 @@ export const PRODUCT_SUCCESS_MESSAGES = {
 
   // Inventory
   INVENTORY_UPDATED: 'products.success.inventoryUpdated',
+  INVENTORY_TRANSFERRED: 'products.success.inventoryTransferred',
   STOCK_ADDED: 'products.success.stockAdded',
   STOCK_ADJUSTED: 'products.success.stockAdjusted',
 
@@ -117,6 +118,8 @@ export const PRODUCT_ERROR_MESSAGES = {
   INVENTORY_UPDATE_FAILED: 'products.errors.inventoryUpdateFailed',
   INVENTORY_NOT_FOUND: 'products.errors.inventoryNotFound',
   NEGATIVE_QUANTITY: 'products.errors.negativeQuantity',
+  INSUFFICIENT_STOCK: 'products.errors.insufficientStock',
+  BRANCHES_DIFFERENT_STORES: 'products.errors.branchesDifferentStores',
 
   // Reviews
   REVIEW_CREATE_FAILED: 'products.errors.reviewCreateFailed',

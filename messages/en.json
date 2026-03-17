@@ -1710,7 +1710,9 @@
     "form": {
       "loading": "Loading...",
       "togglePasswordVisibility": "Toggle password visibility",
-      "infoAriaLabel": "Info"
+      "infoAriaLabel": "Info",
+      "selectOption": "Select an option",
+      "noOptions": "No options available"
     },
     "errors": {
       "validationFailed": "Validation failed",

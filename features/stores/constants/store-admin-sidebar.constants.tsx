@@ -1,5 +1,4 @@
 import {
-  Archive,
   ArrowLeft,
   Boxes,
   ClipboardList,
@@ -14,7 +13,6 @@ import {
   Tags,
   Truck,
   Users,
-  PackageSearch,
   UserPlus,
   Building2,
   ShoppingBag,
@@ -88,12 +86,6 @@ export function getSubNavButtons(
           href: `${storeBase}/products/categories`,
           active: subsegment === 'categories',
         },
-        {
-          icon: <Archive className="size-4.5" />,
-          label: labels.inventory,
-          href: `${storeBase}/products/inventory`,
-          active: subsegment === 'inventory',
-        },
       ]
     case 'operations':
       return [
@@ -158,11 +150,6 @@ export function getQuickActionButtons(
           icon: <Tags className="size-4.5" />,
           label: labels.createCategory,
           href: `${storeBase}/products/categories/new`,
-        },
-        {
-          icon: <PackageSearch className="size-4.5" />,
-          label: labels.updateStock,
-          href: `${storeBase}/products/inventory`,
         },
       ]
     case 'orders':

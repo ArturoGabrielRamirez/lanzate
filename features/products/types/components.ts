@@ -5,6 +5,10 @@
  */
 
 import type {
+  BranchInfo,
+  VariantWithInventory,
+} from '@/features/products/types/inventory.types';
+import type {
   ProductDetail,
   VariantWithRelations,
 } from '@/features/products/types/product-detail.types';
@@ -118,6 +122,48 @@ export interface ProductListFetcherProps {
   storeId: string;
   subdomain: string;
   searchParams: RawSearchParams;
+}
+
+/**
+ * Props for InventoryListFetcher component
+ *
+ * Async server component that fetches inventory data and branches for a store,
+ * then renders InventoryListContainer with the results.
+ */
+export interface InventoryListFetcherProps {
+  storeId: string;
+}
+
+/**
+ * Props for InventoryTransferRow component
+ *
+ * Single inventory row using BaseCard with layout="row".
+ * Displays variant information with stock per branch and transfer action.
+ */
+export interface InventoryTransferRowProps {
+  variant: VariantWithInventory;
+  branches: BranchInfo[];
+  storeId: string;
+  totalStock: number;
+  gridTemplateColumns: string;
+}
+
+/**
+ * Props for ProductTransferButton component
+ *
+ * Handles stock transfer for a product row.
+ * Single-variant products delegate to TransferInventoryDialog directly.
+ * Multi-variant products show a variant selector dialog first.
+ */
+export interface ProductTransferButtonProps {
+  product: ProductListItem;
+  storeId: string;
+  /** Trigger element (uncontrolled mode only) */
+  trigger?: React.ReactNode;
+  onTransferComplete?: () => void;
+  /** Controlled open state — when provided, DialogTrigger is not rendered */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**

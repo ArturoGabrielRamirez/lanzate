@@ -42,11 +42,11 @@ import type { VariantInventory } from '@prisma/client';
  */
 export async function updateInventoryAction(input: InventoryUpdateInput) {
   return actionWrapper<VariantInventory>(async () => {
-    const { authUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
+    const { dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
     await inventoryUpdateSchema.validate(input, { abortEarly: false });
 
-    const result = await updateInventoryService(input, authUser.id);
+    const result = await updateInventoryService(input, dbUser.id);
 
     revalidatePath('/[locale]/dashboard/[storeSlug]/products');
 

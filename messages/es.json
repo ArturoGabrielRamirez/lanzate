@@ -1710,7 +1710,9 @@
     "form": {
       "loading": "Cargando...",
       "togglePasswordVisibility": "Mostrar u ocultar contraseña",
-      "infoAriaLabel": "Información"
+      "infoAriaLabel": "Información",
+      "selectOption": "Seleccionar una opción",
+      "noOptions": "No hay opciones disponibles"
     },
     "errors": {
       "validationFailed": "Falló la validación",

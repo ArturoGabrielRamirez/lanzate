@@ -29,7 +29,7 @@ import type { InventoryTransferActionInput } from "@/features/products/types/inv
 export async function transferInventoryAction(input: InventoryTransferActionInput) {
   return actionWrapper(async () => {
     // 1. Authenticate user
-    const { authUser } = await requireAuth(
+    const { dbUser } = await requireAuth(
       PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED
     );
 
@@ -37,7 +37,7 @@ export async function transferInventoryAction(input: InventoryTransferActionInpu
     await inventoryTransferSchema.validate(input, { abortEarly: false });
 
     // 3. Execute transfer via service layer
-    const result = await transferInventoryService(input, authUser.id);
+    const result = await transferInventoryService(input, dbUser.id);
 
     // 4. Revalidate affected pages
     revalidatePath("/[locale]/(private)/stores/[subdomain]/products/inventory", "page");

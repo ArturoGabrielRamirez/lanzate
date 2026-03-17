@@ -64,8 +64,8 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
   const subsegment = segments[1] ?? ''
 
   const fixedNavLabels = { back: t('back'), dashboard: t('dashboard'), products: t('products'), orders: t('orders'), operations: t('operations'), history: t('history') }
-  const subNavLabels = { all: t('all'), categories: t('categories'), inventory: t('inventory'), branches: t('branches'), employees: t('employees'), suppliers: t('suppliers'), supplierOrders: t('supplierOrders') }
-  const actionLabels = { createProduct: t('createProduct'), newSale: t('newSale'), createCategory: t('createCategory'), updateStock: t('updateStock'), addBranch: t('addBranch'), addEmployee: t('addEmployee'), addSupplier: t('addSupplier'), newSupplierOrder: t('newSupplierOrder'), exportHistory: t('exportHistory') }
+  const subNavLabels = { all: t('all'), categories: t('categories'), branches: t('branches'), employees: t('employees'), suppliers: t('suppliers'), supplierOrders: t('supplierOrders') }
+  const actionLabels = { createProduct: t('createProduct'), newSale: t('newSale'), createCategory: t('createCategory'), addBranch: t('addBranch'), addEmployee: t('addEmployee'), addSupplier: t('addSupplier'), newSupplierOrder: t('newSupplierOrder'), exportHistory: t('exportHistory') }
 
   const subNav = getSubNavButtons(storeBase, segment, subsegment, subNavLabels)
   const quickActions = getQuickActionButtons(storeBase, segment, {

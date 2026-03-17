@@ -4,8 +4,8 @@ import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
 import { useBottomNav } from "@/features/global/hooks/use-bottom-nav";
-import { buildProfileNavConfig } from "@/features/profile/constants/bottom-nav-profile.config";
 import { PROFILE_LEADING_SLASH_REGEX } from "@/features/profile/constants";
+import { buildProfileNavConfig } from "@/features/profile/constants/bottom-nav-profile.config";
 import { usePathname, useRouter } from "@/i18n/navigation";
 
 export function ProfileBottomNavRegistrar() {

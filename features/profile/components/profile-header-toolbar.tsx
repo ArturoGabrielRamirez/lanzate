@@ -11,6 +11,7 @@ import { useTranslations } from "next-intl";
 import { EditProfileDialog } from "@/features/auth/components/edit-profile-dialog";
 import { Button } from "@/features/global/components/button/button";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
+import type { ProfileHeaderToolbarProps } from "@/features/profile/types";
 import {
   DropDrawer,
   DropDrawerContent,
@@ -19,7 +20,6 @@ import {
   DropDrawerGroup,
   DropDrawerSeparator,
 } from "@/features/shadcn/components/ui/dropdrawer";
-import type { ProfileHeaderToolbarProps } from "@/features/profile/types";
 import { useRouter } from "@/i18n/navigation";
 
 /**

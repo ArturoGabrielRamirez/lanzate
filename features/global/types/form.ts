@@ -5,7 +5,7 @@
  * used throughout the application.
  */
 
-import { FieldValues, Resolver, DefaultValues } from "react-hook-form";
+import { FieldValues, Resolver, DefaultValues, UseFormReturn } from "react-hook-form";
 
 import { ServerResponse } from "@/features/global/types";
 
@@ -123,6 +123,8 @@ export type FormProps<T extends FieldValues> = {
   onSubmitStart?: () => void | Promise<void>;
   onSubmitEnd?: () => void | Promise<void>;
   defaultValues?: DefaultValues<T>;
+  /** Optional external useForm instance. When provided, Form skips its own useForm and uses this instead. */
+  methods?: UseFormReturn<T>;
 };
 
 /**

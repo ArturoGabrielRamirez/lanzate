@@ -26,8 +26,8 @@ import {
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
-import { SidebarSection } from '@/features/global/components/sidebar-section/sidebar-section'
 import { GooeySidebar } from '@/features/global/components/gooey-sidebar/gooey-sidebar'
+import { SidebarSection } from '@/features/global/components/sidebar-section/sidebar-section'
 import { PROFILE_LEADING_SLASH_REGEX } from '@/features/profile/constants'
 import type { NavBtn } from '@/features/profile/types'
 

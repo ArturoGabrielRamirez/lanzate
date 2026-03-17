@@ -27,10 +27,6 @@ export async function transferInventoryData(input: TransferInventoryDataInput) {
           decrement: quantity,
         },
       },
-      include: {
-        variant: true,
-        branch: true,
-      },
     });
 
     // 2. Increment or create stock in destination branch
@@ -51,10 +47,6 @@ export async function transferInventoryData(input: TransferInventoryDataInput) {
         branchId: destinationBranchId,
         quantity,
         lowStockThreshold: 10, // Default threshold
-      },
-      include: {
-        variant: true,
-        branch: true,
       },
     });
 

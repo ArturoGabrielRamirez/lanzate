@@ -139,6 +139,18 @@ export interface BranchCardRowProps {
     storeId: string;
 }
 
+export interface BranchTransferDialogProps {
+    branchId: string;
+    branchName: string;
+    storeId: string;
+    /** Trigger element (uncontrolled mode only) */
+    trigger?: React.ReactNode;
+    onTransferComplete?: () => void;
+    /** Controlled open state — when provided, DialogTrigger is not rendered */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+}
+
 export interface CreateStoreFormDialogProps {
     /** Custom trigger button */
     trigger?: React.ReactNode;
