@@ -32,6 +32,7 @@ import {
   DropDrawerSeparator,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip';
 import { cn } from '@/features/shadcn/utils/cn';
 
 /**
@@ -552,7 +553,25 @@ export function ProductCardRow({
                         {variant.totalStock === 0 ? (
                           <Badge variant="destructive" size="sm">{t("products.cardRow.outOfStock")}</Badge>
                         ) : (
-                          <span className="text-xs text-muted-foreground">{variant.totalStock} uds.</span>
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span className="cursor-default text-xs text-muted-foreground underline decoration-dotted">
+                                  {variant.totalStock} uds.
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent side="left">
+                                <div className="flex flex-col gap-1">
+                                  {variant.inventory.map((inv) => (
+                                    <div key={inv.branchName} className="flex justify-between gap-4">
+                                      <span className="text-muted-foreground">{inv.branchName}</span>
+                                      <span className="font-medium">{inv.quantity} uds.</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
                         )}
                         {variant.promotionalPrice ? (
                           <>
