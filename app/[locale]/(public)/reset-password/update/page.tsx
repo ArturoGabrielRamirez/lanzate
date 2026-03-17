@@ -3,7 +3,7 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 
 import resetPasswordImage from "@/features/auth/assets/reset-password-pana.svg";
-import { AuthCard, PasswordResetForm } from "@/features/auth/components";
+import { AuthCard, PasswordResetHandler } from "@/features/auth/components";
 import { Container } from "@/features/global/components/container";
 import { Text } from "@/features/global/components/typography/text/text";
 import { Link } from "@/i18n/navigation";
@@ -25,40 +25,27 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * ResetPasswordUpdatePage - Password Reset Form Page
  *
- * A server component that renders the password reset form page after the user
- * clicks the reset link from their email. Users enter their new password and
- * confirm it to complete the password reset process.
+ * A server component that renders the layout for the password reset page.
+ * The PasswordResetHandler client component reads window.location.hash on mount
+ * to extract the Supabase recovery tokens and establish the session before
+ * rendering the PasswordResetForm.
  *
  * Layout:
  * - Desktop: Two-column layout (form left, illustration right)
  * - Mobile: Single column (illustration hidden)
  *
  * Features:
- * - PasswordResetForm wrapped in AuthCard for consistent styling
- * - Token extraction handled automatically by Supabase session
+ * - PasswordResetHandler wrapped in AuthCard for consistent styling
+ * - Token extraction handled client-side by PasswordResetHandler
  * - Links to login page and help page
  * - Responsive design with mobile-first approach
  * - Internationalized content using next-intl
  *
- * Security Note:
- * - Token from URL is automatically validated by Supabase Auth
- * - Invalid or expired tokens will result in error messages
- * - Users must have clicked the reset link from their email
- *
- * Flow:
- * 1. User clicks reset link in email (contains token parameter)
- * 2. Supabase Auth validates token and sets temporary session
- * 3. User enters new password and confirms it
- * 4. Form validates password strength
- * 5. Server action updates password via Supabase Auth
- * 6. User is redirected to login page with success message
- *
  * Route: /[locale]/reset-password/update
- * Protection: Public route (requires valid reset token)
+ * Protection: Public route (requires valid reset token in URL hash)
  *
  * @example
- * Access via: /en/reset-password/update or /es/reset-password/update
- * Note: Users reach this page through email link with token parameter
+ * Access via: /en/reset-password/update#access_token=...&type=recovery
  */
 export default async function ResetPasswordUpdatePage() {
   const t = await getTranslations("auth.resetPasswordUpdate");
@@ -101,7 +88,7 @@ export default async function ResetPasswordUpdatePage() {
               </div>
             }
           >
-            <PasswordResetForm />
+            <PasswordResetHandler />
           </AuthCard>
         </div>
 
