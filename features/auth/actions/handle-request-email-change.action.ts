@@ -21,6 +21,7 @@ import { insertActivityLog } from '@/features/global/data/insert-activity-log.da
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { createClient } from '@/lib/supabase/server';
+import { prisma } from '@/lib/prisma';
 
 /**
  * Request Email Change Server Action
@@ -99,24 +100,28 @@ export async function handleRequestEmailChangeAction(input: EmailChangeInput) {
     const protocol = host.includes('localhost') ? 'http' : 'https';
     const appUrl = `${protocol}://${host}`;
 
-    // Trigger Supabase dual-confirmation email change flow with redirect URL
-    const { error: updateError } = await supabase.auth.updateUser(
-      { email: newEmail },
-      { emailRedirectTo: `${appUrl}/auth/email-confirmed` }
-    );
-
-    if (updateError) {
-      console.error('[handleRequestEmailChangeAction] Supabase updateUser error:', updateError);
-      throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
-    }
-
-    // Persist the pending request (expires in 1 hour)
-    await createEmailChangeRequestData({
+    // Persist the pending request first to get its ID for the redirect URL
+    const newRequest = await createEmailChangeRequestData({
       userId: dbUser.id,
       oldEmail: authUser.email!,
       newEmail,
       expiresAt: new Date(Date.now() + 60 * 60 * 1000),
     });
+
+    // Trigger Supabase dual-confirmation email change flow.
+    // Include requestId so the confirmation page can mark oldEmailConfirmed
+    // via an unauthenticated API endpoint (no session available in that tab).
+    const { error: updateError } = await supabase.auth.updateUser(
+      { email: newEmail },
+      { emailRedirectTo: `${appUrl}/auth/email-confirmed?requestId=${newRequest.id}` }
+    );
+
+    if (updateError) {
+      console.error('[handleRequestEmailChangeAction] Supabase updateUser error:', updateError);
+      // Roll back the DB record since Supabase failed
+      await prisma.emailChangeRequest.delete({ where: { id: newRequest.id } });
+      throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
+    }
 
     // Fire-and-forget: log email change request activity — never block response
     try {
