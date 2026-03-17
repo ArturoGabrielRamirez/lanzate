@@ -17,3 +17,5 @@ export { handleSetupPasswordAction } from "@/features/auth/actions/handle-setup-
 export { handleRequestEmailChangeAction } from "@/features/auth/actions/handle-request-email-change.action";
 export { handleCheckEmailChangeStatusAction } from "@/features/auth/actions/handle-check-email-change-status.action";
 export { handleCancelEmailChangeAction } from "@/features/auth/actions/handle-cancel-email-change.action";
+export { handleEmailConfirmationAction } from "@/features/auth/actions/handle-email-confirmation.action";
+export { handleResendEmailChangeAction } from "@/features/auth/actions/handle-resend-email-change.action";

@@ -21,6 +21,7 @@ export const AUTH_SUCCESS_MESSAGES = {
   EMAIL_CHANGE_REQUEST: "auth.success.emailChangeRequest",
   EMAIL_CHANGE_CANCELLED: "auth.success.emailChangeCancelled",
   EMAIL_CHANGE_COMPLETED: "auth.success.emailChangeCompleted",
+  EMAIL_CHANGE_RESENT: "auth.success.emailChangeResent",
 } as const;
 
 export const AUTH_ERROR_MESSAGES = {

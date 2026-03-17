@@ -11,3 +11,7 @@ export { getUserBySupabaseId } from '@/features/auth/data/getUserBySupabaseId.da
 export { createEmailChangeRequestData } from '@/features/auth/data/createEmailChangeRequest.data';
 export { findActiveEmailChangeRequestData } from '@/features/auth/data/findActiveEmailChangeRequest.data';
 export { updateEmailChangeRequestData } from '@/features/auth/data/updateEmailChangeRequest.data';
+export {
+  markOldEmailConfirmed,
+  markNewEmailConfirmed,
+} from '@/features/auth/data/updateEmailChangeRequestConfirmation.data';

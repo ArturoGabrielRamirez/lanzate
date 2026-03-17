@@ -1,0 +1,60 @@
+'use server';
+
+import {
+  AUTH_ERROR_MESSAGES,
+  AUTH_SUCCESS_MESSAGES,
+} from '@/features/auth/constants';
+import { findActiveEmailChangeRequestData } from '@/features/auth/data';
+import { requireAuth } from '@/features/auth/utils';
+import { actionWrapper } from '@/features/global/utils/action-wrapper';
+import { formatSuccess } from '@/features/global/utils/format-response';
+import { createClient } from '@/lib/supabase/server';
+
+/**
+ * Resend Email Change Server Action
+ *
+ * Resends the Supabase email change confirmation emails to both the old and
+ * new email addresses. Requires an active EmailChangeRequest to exist.
+ *
+ * Flow:
+ * 1. Call requireAuth() to get authUser + dbUser
+ * 2. Find active EmailChangeRequest — must exist
+ * 3. If no active request: throw EMAIL_CHANGE_NOT_FOUND error
+ * 4. Call supabase.auth.resend with type='email_change' and the current auth email
+ * 5. Return success response
+ *
+ * @returns ServerResponse indicating success or error
+ *
+ * @example
+ * ```tsx
+ * const result = await handleResendEmailChangeAction();
+ * if (!result.hasError) {
+ *   // Emails resent successfully
+ * }
+ * ```
+ */
+export async function handleResendEmailChangeAction() {
+  return actionWrapper(async () => {
+    const { authUser, dbUser } = await requireAuth();
+
+    const activeRequest = await findActiveEmailChangeRequestData(dbUser.id);
+
+    if (!activeRequest) {
+      throw new Error(AUTH_ERROR_MESSAGES.EMAIL_CHANGE_NOT_FOUND);
+    }
+
+    const supabase = await createClient();
+
+    const { error: resendError } = await supabase.auth.resend({
+      type: 'email_change',
+      email: authUser.email!,
+    });
+
+    if (resendError) {
+      console.error('[handleResendEmailChangeAction] Resend error:', resendError);
+      throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
+    }
+
+    return formatSuccess(AUTH_SUCCESS_MESSAGES.EMAIL_CHANGE_RESENT, null);
+  });
+}

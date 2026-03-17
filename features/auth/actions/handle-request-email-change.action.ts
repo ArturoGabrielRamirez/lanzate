@@ -34,7 +34,7 @@ import { createClient } from '@/lib/supabase/server';
  * 3. Reauthenticate: verify currentPassword via signInWithPassword
  * 4. Check newEmail differs from current email
  * 5. Check no active EmailChangeRequest already exists
- * 6. Trigger Supabase email change via updateUser({ email: newEmail })
+ * 6. Trigger Supabase email change via updateUser({ email: newEmail }, { emailRedirectTo })
  * 7. Create EmailChangeRequest record (expires in 1 hour)
  * 8. Fire-and-forget: log EMAIL_CHANGE_REQUEST activity
  * 9. Revalidate /profile/security/email path
@@ -92,8 +92,12 @@ export async function handleRequestEmailChangeAction(input: EmailChangeInput) {
       throw new Error(AUTH_ERROR_MESSAGES.EMAIL_CHANGE_ALREADY_PENDING);
     }
 
-    // Trigger Supabase dual-confirmation email change flow
-    const { error: updateError } = await supabase.auth.updateUser({ email: newEmail });
+    // Trigger Supabase dual-confirmation email change flow with redirect URL
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? '';
+    const { error: updateError } = await supabase.auth.updateUser(
+      { email: newEmail },
+      { emailRedirectTo: `${appUrl}/auth/email-confirmed` }
+    );
 
     if (updateError) {
       console.error('[handleRequestEmailChangeAction] Supabase updateUser error:', updateError);
