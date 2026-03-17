@@ -18,6 +18,9 @@ export const AUTH_SUCCESS_MESSAGES = {
   OAUTH_INITIATED: "auth.success.oauthInitiated",
   PASSWORD_CHANGE: "auth.success.passwordChange",
   PASSWORD_SETUP: "auth.success.passwordSetup",
+  EMAIL_CHANGE_REQUEST: "auth.success.emailChangeRequest",
+  EMAIL_CHANGE_CANCELLED: "auth.success.emailChangeCancelled",
+  EMAIL_CHANGE_COMPLETED: "auth.success.emailChangeCompleted",
 } as const;
 
 export const AUTH_ERROR_MESSAGES = {
@@ -38,6 +41,10 @@ export const AUTH_ERROR_MESSAGES = {
   RATE_LIMIT_EXCEEDED: "auth.errors.rateLimitExceeded",
   NOT_AUTHENTICATED: "auth.errors.notAuthenticated",
   NO_REDIRECT_URL: "auth.errors.noRedirectUrl",
+  EMAIL_CHANGE_ALREADY_PENDING: "auth.errors.emailChangeAlreadyPending",
+  EMAIL_CHANGE_NOT_FOUND: "auth.errors.emailChangeNotFound",
+  EMAIL_CHANGE_EXPIRED: "auth.errors.emailChangeExpired",
+  SAME_EMAIL: "auth.errors.sameEmail",
 } as const;
 
 export const AUTH_VALIDATION_MESSAGES = {
@@ -50,6 +57,8 @@ export const AUTH_VALIDATION_MESSAGES = {
   CONFIRM_PASSWORD_REQUIRED: "auth.validation.password.confirmRequired",
   PASSWORDS_MUST_MATCH: "auth.validation.password.mustMatch",
   PROFILE_AT_LEAST_ONE_FIELD: "auth.validation.profile.atLeastOneField",
+  NEW_EMAIL_REQUIRED: "auth.validation.email.newRequired",
+  SAME_EMAIL: "auth.validation.email.sameEmail",
 } as const;
 
 export const AUTH_OAUTH_UI_MESSAGES = {
