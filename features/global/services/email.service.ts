@@ -6,11 +6,8 @@
  *
  * Usage pattern (fire-and-forget in server actions):
  * ```ts
- * try {
- *   void sendEmail({ to, subject, react: MyTemplate({ ...props }) });
- * } catch (e) {
- *   console.error('[actionName] Email send error:', e);
- * }
+ * sendEmail({ to, subject, react: MyTemplate({ ...props }) })
+ *   .catch((e) => console.error('[actionName] Email send error:', e));
  * ```
  */
 

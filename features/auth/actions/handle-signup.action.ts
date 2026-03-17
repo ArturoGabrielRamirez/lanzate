@@ -77,15 +77,11 @@ export async function handleSignupAction(input: SignupInput) {
     });
 
     // Fire-and-forget: send welcome email — never block signup response
-    try {
-      void sendEmail({
-        to: email,
-        subject: '¡Bienvenido a Lanzate!',
-        react: WelcomeEmail({ email }),
-      });
-    } catch (e) {
-      console.error('[handleSignupAction] Email send error:', e);
-    }
+    sendEmail({
+      to: email,
+      subject: '¡Bienvenido a Lanzate!',
+      react: WelcomeEmail({ email }),
+    }).catch((e) => console.error('[handleSignupAction] Email send error:', e));
 
     // Fire-and-forget: log signup activity — never block signup response
     try {

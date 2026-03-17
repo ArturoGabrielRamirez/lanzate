@@ -80,15 +80,11 @@ export async function handleResetPasswordRequestAction(
     }
 
     // Fire-and-forget: send supplementary branded confirmation email
-    try {
-      void sendEmail({
-        to: email,
-        subject: 'Solicitud de cambio de contraseña',
-        react: PasswordResetEmail({ email }),
-      });
-    } catch (e) {
-      console.error('[handleResetPasswordRequestAction] Email send error:', e);
-    }
+    sendEmail({
+      to: email,
+      subject: 'Solicitud de cambio de contraseña',
+      react: PasswordResetEmail({ email }),
+    }).catch((e) => console.error('[handleResetPasswordRequestAction] Email send error:', e));
 
     // Fire-and-forget: log password reset request — skip if user not found (anti-enumeration)
     const dbUser = await findUserByEmailData(email);

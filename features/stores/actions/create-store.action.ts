@@ -53,15 +53,11 @@ export async function createStoreAction(data: Record<string, unknown>) {
     const store = await createStoreService(validatedData, dbUser.id);
 
     // Fire-and-forget: send store created email — never block the main response
-    try {
-      void sendEmail({
-        to: dbUser.email,
-        subject: `¡Tu tienda ${store.name} fue creada!`,
-        react: StoreCreatedEmail({ email: dbUser.email, storeName: store.name }),
-      });
-    } catch (e) {
-      console.error('[createStoreAction] Email send error:', e);
-    }
+    sendEmail({
+      to: dbUser.email,
+      subject: `¡Tu tienda ${store.name} fue creada!`,
+      react: StoreCreatedEmail({ email: dbUser.email, storeName: store.name }),
+    }).catch((e) => console.error('[createStoreAction] Email send error:', e));
 
     // Fire-and-forget: log store creation activity — never block the main response
     try {
