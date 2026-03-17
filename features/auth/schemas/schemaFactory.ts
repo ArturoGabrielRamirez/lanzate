@@ -37,6 +37,24 @@ export const createResetPasswordSchema = () =>
       .required(AUTH_VALIDATION_MESSAGES.CONFIRM_PASSWORD_REQUIRED),
   });
 
+/**
+ * Change Password Schema Factory
+ *
+ * Used by authenticated email/password users to change their current password.
+ * - currentPassword: plain string required — no strength rules, just presence check
+ * - password: full strength validation via passwordField
+ * - confirmPassword: must match password
+ */
+export const createChangePasswordSchema = () =>
+  yup.object({
+    currentPassword: yup.string().required(AUTH_VALIDATION_MESSAGES.PASSWORD_REQUIRED),
+    password: createPasswordField().required(AUTH_VALIDATION_MESSAGES.PASSWORD_REQUIRED),
+    confirmPassword: yup
+      .string()
+      .oneOf([yup.ref("password")], AUTH_VALIDATION_MESSAGES.PASSWORDS_MUST_MATCH)
+      .required(AUTH_VALIDATION_MESSAGES.CONFIRM_PASSWORD_REQUIRED),
+  });
+
 export const createUpdateProfileSchema = () =>
   yup
     .object({
@@ -62,5 +80,7 @@ export type {
   LoginInput,
   ResetPasswordRequestInput,
   ResetPasswordInput,
+  ChangePasswordInput,
+  SetupPasswordInput,
   UpdateProfileInput,
 } from "@/features/auth/schemas/auth.schema";
