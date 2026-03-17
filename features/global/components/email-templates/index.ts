@@ -4,9 +4,9 @@
  * Exports all four branded email templates and the shared design constants.
  */
 
-export { WelcomeEmail } from './WelcomeEmail';
-export { PasswordResetEmail } from './PasswordResetEmail';
-export { StoreCreatedEmail } from './StoreCreatedEmail';
-export { FirstProductEmail } from './FirstProductEmail';
+export { WelcomeEmail } from '@/features/global/components/email-templates/WelcomeEmail';
+export { PasswordResetEmail } from '@/features/global/components/email-templates/PasswordResetEmail';
+export { StoreCreatedEmail } from '@/features/global/components/email-templates/StoreCreatedEmail';
+export { FirstProductEmail } from '@/features/global/components/email-templates/FirstProductEmail';
 
-export * from './constants';
+export * from '@/features/global/components/email-templates/constants';

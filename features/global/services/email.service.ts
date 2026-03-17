@@ -16,12 +16,10 @@
 
 import { Resend } from 'resend';
 
+import { EMAIL_FROM } from '@/features/global/constants/email.constants';
 import type { SendEmailInput } from '@/features/global/types/email.types';
 
-/**
- * From address used for all outgoing emails.
- */
-export const EMAIL_FROM = 'Lanzate <noreply@lanzate.app>';
+export { EMAIL_FROM };
 
 /**
  * Sends a transactional email via Resend.

@@ -16,7 +16,7 @@ import {
 
 import type { WelcomeEmailProps } from '@/features/global/types/email.types';
 
-import { LOGO_URL, BRAND_COLOR, LANZATE_URL } from './constants';
+import { LOGO_URL, BRAND_COLOR, LANZATE_URL } from '@/features/global/components/email-templates/constants';
 
 /**
  * WelcomeEmail template

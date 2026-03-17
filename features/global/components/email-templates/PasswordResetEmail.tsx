@@ -16,7 +16,7 @@ import {
 
 import type { PasswordResetEmailProps } from '@/features/global/types/email.types';
 
-import { LOGO_URL, BRAND_COLOR, LANZATE_URL } from './constants';
+import { LOGO_URL, BRAND_COLOR, LANZATE_URL } from '@/features/global/components/email-templates/constants';
 
 /**
  * PasswordResetEmail template
