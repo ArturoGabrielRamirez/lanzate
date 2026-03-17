@@ -14,3 +14,6 @@ export { getCurrentUserAction } from "@/features/auth/actions/get-current-user.a
 export { updateProfileAction } from "@/features/auth/actions/update-profile.action";
 export { handleChangePasswordAction } from "@/features/auth/actions/handle-change-password.action";
 export { handleSetupPasswordAction } from "@/features/auth/actions/handle-setup-password.action";
+export { handleRequestEmailChangeAction } from "@/features/auth/actions/handle-request-email-change.action";
+export { handleCheckEmailChangeStatusAction } from "@/features/auth/actions/handle-check-email-change-status.action";
+export { handleCancelEmailChangeAction } from "@/features/auth/actions/handle-cancel-email-change.action";
