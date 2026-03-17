@@ -62,6 +62,7 @@ export async function handleSetupPasswordAction(input: SetupPasswordInput) {
 
     const { error: updateError } = await supabase.auth.updateUser({
       password,
+      data: { has_password: true },
     });
 
     if (updateError) {
