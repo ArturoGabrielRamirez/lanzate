@@ -95,6 +95,18 @@ export const updateProfileSchema = yup
   );
 
 /**
+ * Email Change Schema
+ *
+ * Used by authenticated users to request an email address change.
+ * - newEmail: valid email format, required
+ * - currentPassword: plain string required — reauthentication before email update
+ */
+export const emailChangeSchema = yup.object({
+  newEmail: emailField.required(AUTH_VALIDATION_MESSAGES.NEW_EMAIL_REQUIRED),
+  currentPassword: yup.string().required(AUTH_VALIDATION_MESSAGES.PASSWORD_REQUIRED),
+});
+
+/**
  * Inferred TypeScript types from schemas
  */
 export type SignupInput = yup.InferType<typeof signupSchema>;
@@ -104,3 +116,4 @@ export type ResetPasswordInput = yup.InferType<typeof resetPasswordSchema>;
 export type ChangePasswordInput = yup.InferType<typeof changePasswordSchema>;
 export type SetupPasswordInput = ResetPasswordInput;
 export type UpdateProfileInput = yup.InferType<typeof updateProfileSchema>;
+export type EmailChangeInput = yup.InferType<typeof emailChangeSchema>;
