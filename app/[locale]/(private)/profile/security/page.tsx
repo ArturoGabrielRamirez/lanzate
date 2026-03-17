@@ -1,8 +1,11 @@
-import { getTranslations } from 'next-intl/server'
+import { Suspense } from 'react';
 
-import { StoreComingSoon } from "@/features/stores/components/store-coming-soon"
+import { SecurityPageContent } from '@/features/auth/components';
 
-export default async function ProfileSecurityPage() {
-  const t = await getTranslations('profile.sidebar')
-  return <StoreComingSoon title={t('security')} />
+export default function ProfileSecurityPage() {
+  return (
+    <Suspense>
+      <SecurityPageContent />
+    </Suspense>
+  );
 }
