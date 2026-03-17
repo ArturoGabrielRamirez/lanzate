@@ -117,7 +117,7 @@ export async function handleRequestEmailChangeAction(input: EmailChangeInput) {
     );
 
     if (updateError) {
-      console.error('[handleRequestEmailChangeAction] Supabase updateUser error:', updateError);
+      console.error('[handleRequestEmailChangeAction] Supabase updateUser error:', updateError.message, updateError.status, updateError);
       // Roll back the DB record since Supabase failed
       await prisma.emailChangeRequest.delete({ where: { id: newRequest.id } });
       throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
