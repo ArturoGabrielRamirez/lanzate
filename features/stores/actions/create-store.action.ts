@@ -5,6 +5,8 @@ import { getLocale } from 'next-intl/server';
 
 import { requireAuth } from '@/features/auth/utils';
 import { StoreCreatedEmail } from '@/features/global/components/email-templates';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { sendEmail } from '@/features/global/services/email.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
@@ -27,8 +29,9 @@ import type { Store } from '@prisma/client';
  * 3. Validate input data with createStoreMultiStepSchema
  * 4. Call createStoreService (enforces account limits and creates initial branch)
  * 5. Fire-and-forget: send StoreCreatedEmail
- * 6. Revalidate dashboard and stores paths
- * 7. Redirect to the new store page
+ * 6. Fire-and-forget: log STORE_CREATED activity
+ * 7. Revalidate dashboard and stores paths
+ * 8. Redirect to the new store page
  *
  * @param data - JSON data containing store and initial branch fields
  * @returns ServerResponse with created store or error
@@ -58,6 +61,18 @@ export async function createStoreAction(data: Record<string, unknown>) {
       });
     } catch (e) {
       console.error('[createStoreAction] Email send error:', e);
+    }
+
+    // Fire-and-forget: log store creation activity — never block the main response
+    try {
+      void insertActivityLog({
+        userId: dbUser.id,
+        action: ACTIVITY_ACTIONS.STORE_CREATED,
+        entityType: ENTITY_TYPES.STORE,
+        entityId: store.id,
+      });
+    } catch (e) {
+      console.error('[createStoreAction] Log error:', e);
     }
 
     revalidatePath(STORES_REVALIDATE_DASHBOARD_PATH);
