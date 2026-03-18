@@ -47,16 +47,12 @@ export async function EmailChangePageContent() {
         newEmailConfirmedAt: now,
       });
       await updateUserData(dbUser.id, { email: activeRequest.newEmail });
-      try {
-        void insertActivityLog({
-          userId: dbUser.id,
-          action: ACTIVITY_ACTIONS.EMAIL_CHANGE_COMPLETED,
-          entityType: ENTITY_TYPES.USER,
-          entityId: dbUser.id,
-        });
-      } catch (e) {
-        console.error("[EmailChangePageContent] Log error:", e);
-      }
+      insertActivityLog({
+        userId: dbUser.id,
+        action: ACTIVITY_ACTIONS.EMAIL_CHANGE_COMPLETED,
+        entityType: ENTITY_TYPES.USER,
+        entityId: dbUser.id,
+      }).catch((e) => console.error("[EmailChangePageContent] Log error:", e));
     }
   }
 
