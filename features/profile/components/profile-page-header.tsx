@@ -35,7 +35,7 @@ export function ProfilePageHeader() {
     ? t(SUB_SEGMENT_LABELS[segment][subSegment])
     : undefined
 
-  const title = subLabel ?? config.title
+  const title = config.title
 
   let breadcrumbs: BreadcrumbEntry[]
   if (segment === "") {
