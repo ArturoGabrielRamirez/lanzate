@@ -1146,7 +1146,10 @@
     },
     "pageHeader": {
       "profile": "Profile",
-      "billing": "Billing"
+      "billing": "Billing",
+      "security": "Security",
+      "password": "Password",
+      "email": "Email"
     },
     "bottomNav": {
       "back": "Back",
