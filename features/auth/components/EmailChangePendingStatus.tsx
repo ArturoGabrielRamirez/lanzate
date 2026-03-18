@@ -3,7 +3,7 @@
 import { CheckCircle2, Clock, Loader2, Mail, RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { handleCancelEmailChangeAction } from "@/features/auth/actions/handle-cancel-email-change.action";
@@ -14,21 +14,19 @@ import type { EmailChangePendingStatusProps } from "@/features/auth/types/compon
 import { Button } from "@/features/global/components/button/button";
 import { Card, CardContent } from "@/features/shadcn/components/ui/card";
 
+const POLL_INTERVAL_MS = 5_000;
+const COMPLETION_DELAY_MS = 1_500;
+
 /**
  * EmailChangePendingStatus Component
  *
  * Displays the pending email change state for a user who has submitted a change
  * request but not yet completed both confirmation steps.
  *
- * Shows:
- * - The old and new email addresses involved in the change
- * - Two step indicators reflecting actual confirmation state from the DB record
- * - Time remaining until the request expires
- * - "Reenviar emails" button to resend the confirmation emails
- * - "Verify status" button to manually check if both sides confirmed
- * - "Cancel" button to abort the pending request
- *
- * Uses router.refresh() to re-render the parent server component after actions.
+ * Polls every 5 seconds automatically. When completion is detected:
+ * - Both ticks flip green immediately (client-side, before re-render)
+ * - Toast is shown
+ * - After 1.5s, router.refresh() transitions back to the email change form
  */
 export function EmailChangePendingStatus({
   oldEmail,
@@ -43,6 +41,7 @@ export function EmailChangePendingStatus({
   const [isVerifying, startVerifyTransition] = useTransition();
   const [isCancelling, startCancelTransition] = useTransition();
   const [isResending, startResendTransition] = useTransition();
+  const [isCompleting, setIsCompleting] = useState(false);
 
   // Compute human-readable time remaining
   const expiresDate = new Date(expiresAt);
@@ -56,7 +55,32 @@ export function EmailChangePendingStatus({
       ? `${diffHours}h ${remainingMinutes}m`
       : `${remainingMinutes}m`;
 
-  const isAnyLoading = isVerifying || isCancelling || isResending;
+  // Auto-poll every 5s — silent on errors, clears itself on completion
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      const result = await handleCheckEmailChangeStatusAction();
+      if (!result.hasError && result.message === AUTH_SUCCESS_MESSAGES.EMAIL_CHANGE_COMPLETED) {
+        clearInterval(interval);
+        setIsCompleting(true);
+      }
+    }, POLL_INTERVAL_MS);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  // When completion is detected: show toast then transition back to form
+  useEffect(() => {
+    if (!isCompleting) return;
+    toast.success(tSuccess("emailChangeCompleted"));
+    const timer = setTimeout(() => router.refresh(), COMPLETION_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [isCompleting]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const isAnyLoading = isVerifying || isCancelling || isResending || isCompleting;
+
+  // During the completion animation both ticks show green immediately
+  const showOldConfirmed = oldEmailConfirmed || isCompleting;
+  const showNewConfirmed = newEmailConfirmed || isCompleting;
 
   function handleVerify() {
     startVerifyTransition(async () => {
@@ -68,7 +92,8 @@ export function EmailChangePendingStatus({
       }
 
       if (result.message === AUTH_SUCCESS_MESSAGES.EMAIL_CHANGE_COMPLETED) {
-        toast.success(tSuccess("emailChangeCompleted"));
+        setIsCompleting(true);
+        return;
       }
 
       router.refresh();
@@ -132,25 +157,25 @@ export function EmailChangePendingStatus({
           {/* Step indicators — reflect actual confirmation state */}
           <div className="space-y-2 pt-2 border-t">
             <div className="flex items-center gap-2">
-              {oldEmailConfirmed ? (
+              {showOldConfirmed ? (
                 <CheckCircle2 className="size-4 text-green-500" />
               ) : (
                 <Clock className="size-4 text-amber-500" />
               )}
               <span className="text-sm text-muted-foreground">
-                {oldEmailConfirmed
+                {showOldConfirmed
                   ? t("status.confirmed")
                   : t("status.pending")} — {oldEmail}
               </span>
             </div>
             <div className="flex items-center gap-2">
-              {newEmailConfirmed ? (
+              {showNewConfirmed ? (
                 <CheckCircle2 className="size-4 text-green-500" />
               ) : (
                 <Clock className="size-4 text-amber-500" />
               )}
               <span className="text-sm text-muted-foreground">
-                {newEmailConfirmed
+                {showNewConfirmed
                   ? t("status.confirmed")
                   : t("status.pending")} — {newEmail}
               </span>
