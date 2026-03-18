@@ -381,7 +381,7 @@
       "googleButton": "Continuar con Google"
     },
     "security": {
-      "title": "Seguridad",
+      "title": "Contrase\u00f1a",
       "changePassword": {
         "description": "Cambia tu contrasena actual. Necesitaras ingresar tu contrasena actual para confirmar el cambio.",
         "form": {

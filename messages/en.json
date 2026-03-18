@@ -381,7 +381,7 @@
       "googleButton": "Continue with Google"
     },
     "security": {
-      "title": "Security",
+      "title": "Password",
       "changePassword": {
         "description": "Change your current password. You will need to enter your current password to confirm the change.",
         "form": {

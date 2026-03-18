@@ -1,11 +1,10 @@
-import { Suspense } from 'react';
+import { redirect } from 'next/navigation';
 
-import { SecurityPageContent } from '@/features/auth/components';
+interface SecurityPageProps {
+  params: Promise<{ locale: string }>;
+}
 
-export default function ProfileSecurityPage() {
-  return (
-    <Suspense>
-      <SecurityPageContent />
-    </Suspense>
-  );
+export default async function ProfileSecurityPage({ params }: SecurityPageProps) {
+  const { locale } = await params;
+  redirect(`/${locale}/profile/security/password`);
 }
