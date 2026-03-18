@@ -90,8 +90,18 @@ describe('handleRequestEmailChangeAction', () => {
     // Temporarily make mockFindActive return an active request
     mockFindActive.mockImplementation(async () => ({
       id: 'existing-req-id',
+      userId: 'db-user-id',
+      oldEmail: 'current@example.com',
       newEmail: 'pending@example.com',
       expiresAt: new Date(Date.now() + 60000),
+      completed: false,
+      cancelledAt: null,
+      completedAt: null,
+      createdAt: new Date(),
+      oldEmailConfirmed: false,
+      newEmailConfirmed: false,
+      oldEmailConfirmedAt: null,
+      newEmailConfirmedAt: null,
     }));
 
     const { handleRequestEmailChangeAction } = await import(
@@ -144,11 +154,18 @@ describe('handleCheckEmailChangeStatusAction - completion detection', () => {
 
     mockFindActive.mockImplementation(async () => ({
       id: 'req-id',
+      userId: 'db-user-id',
       oldEmail: 'current@example.com',
       newEmail: 'new@example.com',
       expiresAt: new Date(Date.now() + 60000),
       completed: false,
       cancelledAt: null,
+      completedAt: null,
+      createdAt: new Date(),
+      oldEmailConfirmed: true,
+      newEmailConfirmed: false,
+      oldEmailConfirmedAt: new Date(),
+      newEmailConfirmedAt: null,
     }));
 
     const { handleCheckEmailChangeStatusAction } = await import(

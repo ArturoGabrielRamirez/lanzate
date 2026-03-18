@@ -61,11 +61,18 @@ describe('handleCheckEmailChangeStatusAction - expiration handling', () => {
 
     mockPrismaFindFirst.mockImplementation(async () => ({
       id: 'expired-req-id',
+      userId: 'db-user-id',
       oldEmail: 'current@example.com',
       newEmail: 'pending@example.com',
       expiresAt: expiredDate,
       completed: false,
       cancelledAt: null,
+      completedAt: null,
+      createdAt: new Date(),
+      oldEmailConfirmed: false,
+      newEmailConfirmed: false,
+      oldEmailConfirmedAt: null,
+      newEmailConfirmedAt: null,
     }));
 
     const { handleCheckEmailChangeStatusAction } = await import(
@@ -87,11 +94,18 @@ describe('handleCheckEmailChangeStatusAction - expiration handling', () => {
     const { findActiveEmailChangeRequestData } = await import('@/features/auth/data');
     (findActiveEmailChangeRequestData as ReturnType<typeof mock>).mockImplementation(async () => ({
       id: 'active-req-id',
+      userId: 'db-user-id',
       oldEmail: 'current@example.com',
       newEmail: 'new@example.com',
       expiresAt: new Date(Date.now() + 60000),
       completed: false,
       cancelledAt: null,
+      completedAt: null,
+      createdAt: new Date(),
+      oldEmailConfirmed: false,
+      newEmailConfirmed: false,
+      oldEmailConfirmedAt: null,
+      newEmailConfirmedAt: null,
     }));
 
     const { handleCheckEmailChangeStatusAction } = await import(
