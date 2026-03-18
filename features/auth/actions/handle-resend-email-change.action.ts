@@ -1,5 +1,8 @@
 'use server';
 
+import { headers } from 'next/headers';
+import { getLocale } from 'next-intl/server';
+
 import {
   AUTH_ERROR_MESSAGES,
   AUTH_SUCCESS_MESSAGES,
@@ -44,10 +47,16 @@ export async function handleResendEmailChangeAction() {
     }
 
     const supabase = await createClient();
+    const headersList = await headers();
+    const host = headersList.get('host') ?? 'localhost:3000';
+    const protocol = host.includes('localhost') ? 'http' : 'https';
+    const locale = await getLocale();
+    const emailRedirectTo = `${protocol}://${host}/${locale}/auth/email-confirmed?requestId=${activeRequest.id}`;
 
     const { error: resendError } = await supabase.auth.resend({
       type: 'email_change',
       email: authUser.email!,
+      options: { emailRedirectTo },
     });
 
     if (resendError) {

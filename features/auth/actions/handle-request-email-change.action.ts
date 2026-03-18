@@ -2,6 +2,7 @@
 
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
+import { getLocale } from 'next-intl/server';
 
 import {
   AUTH_ERROR_MESSAGES,
@@ -99,6 +100,7 @@ export async function handleRequestEmailChangeAction(input: EmailChangeInput) {
     const host = headersList.get('host') ?? 'localhost:3000';
     const protocol = host.includes('localhost') ? 'http' : 'https';
     const appUrl = `${protocol}://${host}`;
+    const locale = await getLocale();
 
     // Persist the pending request first to get its ID for the redirect URL
     const newRequest = await createEmailChangeRequestData({
@@ -113,7 +115,7 @@ export async function handleRequestEmailChangeAction(input: EmailChangeInput) {
     // via an unauthenticated API endpoint (no session available in that tab).
     const { error: updateError } = await supabase.auth.updateUser(
       { email: newEmail },
-      { emailRedirectTo: `${appUrl}/auth/email-confirmed?requestId=${newRequest.id}` }
+      { emailRedirectTo: `${appUrl}/${locale}/auth/email-confirmed?requestId=${newRequest.id}` }
     );
 
     if (updateError) {
