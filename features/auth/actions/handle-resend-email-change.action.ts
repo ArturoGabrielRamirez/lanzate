@@ -61,6 +61,9 @@ export async function handleResendEmailChangeAction() {
 
     if (resendError) {
       console.error('[handleResendEmailChangeAction] Resend error:', resendError);
+      if (resendError.status === 429) {
+        throw new Error(AUTH_ERROR_MESSAGES.RATE_LIMIT_EXCEEDED);
+      }
       throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
     }
 

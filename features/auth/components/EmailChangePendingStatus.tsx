@@ -16,6 +16,7 @@ import { Card, CardContent } from "@/features/shadcn/components/ui/card";
 
 const POLL_INTERVAL_MS = 5_000;
 const COMPLETION_DELAY_MS = 1_500;
+const RESEND_COOLDOWN_S = 60;
 
 /**
  * EmailChangePendingStatus Component
@@ -42,6 +43,7 @@ export function EmailChangePendingStatus({
   const [isCancelling, startCancelTransition] = useTransition();
   const [isResending, startResendTransition] = useTransition();
   const [isCompleting, setIsCompleting] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
 
   // Compute human-readable time remaining
   const expiresDate = new Date(expiresAt);
@@ -68,6 +70,13 @@ export function EmailChangePendingStatus({
     return () => clearInterval(interval);
   }, []);
 
+  // Resend cooldown countdown — decrements once per second until zero
+  useEffect(() => {
+    if (resendCooldown === 0) return;
+    const timer = setTimeout(() => setResendCooldown((s) => Math.max(0, s - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
+
   // When completion is detected: show toast then transition back to form
   useEffect(() => {
     if (!isCompleting) return;
@@ -77,6 +86,7 @@ export function EmailChangePendingStatus({
   }, [isCompleting]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const isAnyLoading = isVerifying || isCancelling || isResending || isCompleting;
+  const isResendDisabled = isAnyLoading || resendCooldown > 0;
 
   // During the completion animation both ticks show green immediately
   const showOldConfirmed = oldEmailConfirmed || isCompleting;
@@ -124,6 +134,7 @@ export function EmailChangePendingStatus({
       }
 
       toast.success(tSuccess("emailChangeResent"));
+      setResendCooldown(RESEND_COOLDOWN_S);
     });
   }
 
@@ -193,7 +204,7 @@ export function EmailChangePendingStatus({
       <div className="flex flex-wrap gap-3">
         <Button
           onClick={handleResend}
-          disabled={isAnyLoading}
+          disabled={isResendDisabled}
           variant="outline"
           size="sm"
         >
@@ -202,7 +213,9 @@ export function EmailChangePendingStatus({
           ) : (
             <RefreshCw className="size-4 mr-2" />
           )}
-          {t("actions.resend")}
+          {resendCooldown > 0
+            ? `${t("actions.resend")} (${resendCooldown}s)`
+            : t("actions.resend")}
         </Button>
         <Button
           onClick={handleVerify}
