@@ -38,6 +38,7 @@ export function EmailChangePendingStatus({
   newEmailConfirmed,
 }: EmailChangePendingStatusProps) {
   const t = useTranslations("auth.security.email.pending");
+  const tSuccess = useTranslations("auth.success");
   const router = useRouter();
   const [isVerifying, startVerifyTransition] = useTransition();
   const [isCancelling, startCancelTransition] = useTransition();
@@ -67,7 +68,7 @@ export function EmailChangePendingStatus({
       }
 
       if (result.message === AUTH_SUCCESS_MESSAGES.EMAIL_CHANGE_COMPLETED) {
-        toast.success(result.message);
+        toast.success(tSuccess("emailChangeCompleted"));
       }
 
       router.refresh();

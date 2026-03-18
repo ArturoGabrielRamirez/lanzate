@@ -112,9 +112,7 @@ export async function handleCheckEmailChangeStatusAction() {
       return formatSuccess(AUTH_SUCCESS_MESSAGES.EMAIL_CHANGE_COMPLETED, null);
     }
 
-    // Still pending — neither side has confirmed yet (or only partial, which we don't surface)
-    revalidatePath('/profile/security/email');
-
+    // Still pending — neither side has confirmed yet (or only partial)
     return formatSuccess(AUTH_SUCCESS_MESSAGES.EMAIL_CHANGE_REQUEST, null);
   });
 }
