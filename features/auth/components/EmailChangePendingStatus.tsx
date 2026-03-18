@@ -123,7 +123,7 @@ export function EmailChangePendingStatus({
         return;
       }
 
-      toast.success(result.message);
+      toast.success(tSuccess("emailChangeResent"));
     });
   }
 
