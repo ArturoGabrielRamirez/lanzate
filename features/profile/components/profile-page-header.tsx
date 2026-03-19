@@ -8,13 +8,22 @@ import type { BreadcrumbEntry } from "@/features/global/types/page-header.types"
 import { PROFILE_LEADING_SLASH_REGEX } from "@/features/profile/constants"
 import { getProfileSegmentConfig } from "@/features/profile/constants/profile-page-header.constants"
 
+const SUB_SEGMENT_LABELS: Record<string, Record<string, string>> = {
+  security: {
+    password: 'password',
+    email: 'email',
+  },
+}
+
 export function ProfilePageHeader() {
   const t = useTranslations('profile.pageHeader')
   const pathname = usePathname()
 
   const profileBase = pathname.split("/profile")[0] + "/profile"
   const afterBase = pathname.split("/profile")[1] ?? ""
-  const segment = afterBase.replace(PROFILE_LEADING_SLASH_REGEX, "").split("/")[0] ?? ""
+  const parts = afterBase.replace(PROFILE_LEADING_SLASH_REGEX, "").split("/")
+  const segment = parts[0] ?? ""
+  const subSegment = parts[1] ?? ""
 
   const segmentConfig = getProfileSegmentConfig(t)
   const config = segmentConfig[segment] ?? {
@@ -22,10 +31,27 @@ export function ProfilePageHeader() {
     label: segment,
   }
 
-  const breadcrumbs: BreadcrumbEntry[] =
-    segment === ""
-      ? [{ label: config.label }]
-      : [{ label: segmentConfig[""].label, href: profileBase }, { label: config.label }]
+  const subLabel = SUB_SEGMENT_LABELS[segment]?.[subSegment]
+    ? t(SUB_SEGMENT_LABELS[segment][subSegment])
+    : undefined
 
-  return <PageHeader title={config.title} breadcrumbs={breadcrumbs} />
+  const title = config.title
+
+  let breadcrumbs: BreadcrumbEntry[]
+  if (segment === "") {
+    breadcrumbs = [{ label: config.label }]
+  } else if (subLabel) {
+    breadcrumbs = [
+      { label: segmentConfig[""].label, href: profileBase },
+      { label: config.label, href: `${profileBase}/${segment}` },
+      { label: subLabel },
+    ]
+  } else {
+    breadcrumbs = [
+      { label: segmentConfig[""].label, href: profileBase },
+      { label: config.label },
+    ]
+  }
+
+  return <PageHeader title={title} breadcrumbs={breadcrumbs} />
 }

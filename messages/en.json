@@ -71,7 +71,9 @@
     "validation": {
       "email": {
         "required": "Email is required",
-        "invalid": "Invalid email format"
+        "invalid": "Invalid email format",
+        "newRequired": "New email address is required.",
+        "sameEmail": "The new email must be different from the current one."
       },
       "password": {
         "required": "Password is required",
@@ -102,7 +104,11 @@
       "emailInUse": "This email is already in use",
       "rateLimitExceeded": "Too many attempts. Please wait before trying again.",
       "notAuthenticated": "You must be logged in to continue",
-      "noRedirectUrl": "Redirect URL not found"
+      "noRedirectUrl": "Redirect URL not found",
+      "emailChangeAlreadyPending": "You already have a pending email change request.",
+      "emailChangeNotFound": "No pending email change request found.",
+      "emailChangeExpired": "The email change request has expired.",
+      "sameEmail": "The new email must be different from your current email."
     },
     "signup": {
       "page": {
@@ -371,7 +377,13 @@
       "profileUpdate": "Profile updated successfully",
       "emailUpdate": "Email updated successfully",
       "passwordUpdate": "Password updated successfully",
-      "oauthInitiated": "Redirecting to authentication provider..."
+      "oauthInitiated": "Redirecting to authentication provider...",
+      "passwordChange": "Password changed successfully",
+      "passwordSetup": "Password set up successfully. You can now log in with your email and password.",
+      "emailChangeRequest": "Email change request sent. Check your inbox.",
+      "emailChangeCancelled": "Email change cancelled successfully.",
+      "emailChangeCompleted": "Email address changed successfully.",
+      "emailChangeResent": "Confirmation emails resent successfully."
     },
     "oauthUi": {
       "googleLoading": "Starting Google sign in...",
@@ -383,7 +395,7 @@
       "googleButton": "Continue with Google"
     },
     "security": {
-      "title": "Security",
+      "title": "Password",
       "changePassword": {
         "description": "Change your current password. You will need to enter your current password to confirm the change.",
         "form": {
@@ -436,6 +448,66 @@
             "loading": "Setting up password..."
           }
         }
+      },
+      "email": {
+        "title": "Change Email Address",
+        "description": "Change the email address associated with your account. You will need to confirm the change from both addresses.",
+        "form": {
+          "fields": {
+            "newEmail": {
+              "label": "New email address",
+              "placeholder": "new@example.com",
+              "tooltip": "Enter the new email address you want to use"
+            },
+            "currentPassword": {
+              "label": "Current password",
+              "placeholder": "Enter your current password",
+              "tooltip": "Enter your current password to verify your identity"
+            }
+          },
+          "actions": {
+            "submit": "Request email change"
+          },
+          "messages": {
+            "success": "Request sent. Check both inboxes to confirm the change.",
+            "loading": "Requesting change..."
+          }
+        },
+        "pending": {
+          "title": "Email change pending",
+          "description": "Confirmation emails were sent to both addresses. You must confirm from both to complete the change.",
+          "steps": {
+            "oldEmail": "Current email",
+            "newEmail": "New email"
+          },
+          "status": {
+            "pending": "Pending confirmation",
+            "confirmed": "Confirmed"
+          },
+          "actions": {
+            "verify": "Check status",
+            "cancel": "Cancel change",
+            "resend": "Resend emails"
+          },
+          "expiration": "Expires in: {time}"
+        }
+      }
+    },
+    "emailConfirmed": {
+      "loading": "Verifying confirmation link...",
+      "error": {
+        "invalidToken": "The confirmation link is invalid or has expired.",
+        "expiredLink": "The confirmation link has expired. Please request a new email change."
+      },
+      "first": {
+        "title": "Previous email confirmed!",
+        "description": "Check your new email inbox and confirm the change to complete it.",
+        "hint": "Once you confirm from your new email address, the change will be finalized automatically."
+      },
+      "complete": {
+        "title": "Email change completed!",
+        "description": "Your new email address is:",
+        "backToProfile": "Back to profile"
       }
     }
   },
@@ -1122,11 +1194,15 @@
       "preferences": "Preferences",
       "help": "Help & Resources",
       "docs": "Docs",
-      "feedback": "Feedback"
+      "feedback": "Feedback",
+      "email": "Email address"
     },
     "pageHeader": {
       "profile": "Profile",
-      "billing": "Billing"
+      "billing": "Billing",
+      "security": "Security",
+      "password": "Password",
+      "email": "Email"
     },
     "bottomNav": {
       "back": "Back",

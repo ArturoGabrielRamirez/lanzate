@@ -15,6 +15,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function StoreAlertsPage() {
-  const t = await getTranslations('stores.sidebar')
+  const t = await getTranslations('store.sidebar')
   return <StoreComingSoon title={t('alerts')} />
 }

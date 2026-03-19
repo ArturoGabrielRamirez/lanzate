@@ -16,3 +16,7 @@ export { AuthCard } from "@/features/auth/components/AuthCard";
 export { ChangePasswordForm } from "@/features/auth/components/ChangePasswordForm";
 export { SetupPasswordForm } from "@/features/auth/components/SetupPasswordForm";
 export { SecurityPageContent } from "@/features/auth/components/SecurityPageContent";
+export { EmailChangeForm } from "@/features/auth/components/EmailChangeForm";
+export { EmailChangePendingStatus } from "@/features/auth/components/EmailChangePendingStatus";
+export { EmailChangePageContent } from "@/features/auth/components/EmailChangePageContent";
+export { EmailConfirmedHandler } from "@/features/auth/components/EmailConfirmedHandler";

@@ -329,7 +329,9 @@
     "validation": {
       "email": {
         "required": "El email es obligatorio",
-        "invalid": "Email invalido"
+        "invalid": "Email invalido",
+        "newRequired": "El nuevo correo electronico es obligatorio.",
+        "sameEmail": "El nuevo correo debe ser diferente al actual."
       },
       "password": {
         "required": "La contraseña es obligatoria",
@@ -360,7 +362,11 @@
       "emailInUse": "Este correo electronico ya esta en uso",
       "rateLimitExceeded": "Demasiados intentos. Por favor espera antes de intentar nuevamente.",
       "notAuthenticated": "Debes iniciar sesion para continuar",
-      "noRedirectUrl": "URL de redireccion no encontrada"
+      "noRedirectUrl": "URL de redireccion no encontrada",
+      "emailChangeAlreadyPending": "Ya tienes una solicitud de cambio de correo pendiente.",
+      "emailChangeNotFound": "No se encontro ninguna solicitud de cambio de correo pendiente.",
+      "emailChangeExpired": "La solicitud de cambio de correo ha expirado.",
+      "sameEmail": "El nuevo correo debe ser diferente al correo actual."
     },
     "success": {
       "signup": "Te has registrado exitosamente",
@@ -373,7 +379,11 @@
       "passwordUpdate": "Contraseña actualizada exitosamente",
       "oauthInitiated": "Redirigiendo al proveedor de autenticacion...",
       "passwordChange": "Contrasena cambiada exitosamente",
-      "passwordSetup": "Contrasena configurada exitosamente. Ahora puedes iniciar sesion con tu email y contrasena."
+      "passwordSetup": "Contrasena configurada exitosamente. Ahora puedes iniciar sesion con tu email y contrasena.",
+      "emailChangeRequest": "Solicitud de cambio de correo enviada. Revisa tu bandeja de entrada.",
+      "emailChangeCancelled": "Cambio de correo cancelado exitosamente.",
+      "emailChangeCompleted": "Correo electronico cambiado exitosamente.",
+      "emailChangeResent": "Correos de confirmacion reenviados exitosamente."
     },
     "oauthUi": {
       "googleLoading": "Iniciando sesion con Google...",
@@ -385,7 +395,7 @@
       "googleButton": "Continuar con Google"
     },
     "security": {
-      "title": "Seguridad",
+      "title": "Contrase\u00f1a",
       "changePassword": {
         "description": "Cambia tu contrasena actual. Necesitaras ingresar tu contrasena actual para confirmar el cambio.",
         "form": {
@@ -438,6 +448,66 @@
             "loading": "Configurando contrasena..."
           }
         }
+      },
+      "email": {
+        "title": "Cambiar correo electronico",
+        "description": "Cambia el correo electronico asociado a tu cuenta. Necesitaras confirmar el cambio desde ambas direcciones.",
+        "form": {
+          "fields": {
+            "newEmail": {
+              "label": "Nuevo correo electronico",
+              "placeholder": "nuevo@ejemplo.com",
+              "tooltip": "Ingresa la nueva direccion de correo electronico que deseas usar"
+            },
+            "currentPassword": {
+              "label": "Contrasena actual",
+              "placeholder": "Ingresa tu contrasena actual",
+              "tooltip": "Ingresa tu contrasena actual para verificar tu identidad"
+            }
+          },
+          "actions": {
+            "submit": "Solicitar cambio de correo"
+          },
+          "messages": {
+            "success": "Solicitud enviada. Revisa ambos correos para confirmar el cambio.",
+            "loading": "Solicitando cambio..."
+          }
+        },
+        "pending": {
+          "title": "Cambio de correo pendiente",
+          "description": "Se enviaron correos de confirmacion a ambas direcciones. Debes confirmar desde ambas para completar el cambio.",
+          "steps": {
+            "oldEmail": "Correo actual",
+            "newEmail": "Nuevo correo"
+          },
+          "status": {
+            "pending": "Pendiente de confirmacion",
+            "confirmed": "Confirmado"
+          },
+          "actions": {
+            "verify": "Verificar estado",
+            "cancel": "Cancelar cambio",
+            "resend": "Reenviar emails"
+          },
+          "expiration": "Expira en: {time}"
+        }
+      }
+    },
+    "emailConfirmed": {
+      "loading": "Verificando enlace de confirmacion...",
+      "error": {
+        "invalidToken": "El enlace de confirmacion no es valido o ha expirado.",
+        "expiredLink": "El enlace de confirmacion expiro. Por favor solicita un nuevo cambio de correo."
+      },
+      "first": {
+        "title": "¡Email anterior confirmado!",
+        "description": "Revisa tu nuevo correo y confirma el cambio para completarlo.",
+        "hint": "Una vez que confirmes desde tu nuevo correo, el cambio se completara automaticamente."
+      },
+      "complete": {
+        "title": "¡Cambio de email completado!",
+        "description": "Tu nuevo correo electronico es:",
+        "backToProfile": "Volver al perfil"
       }
     }
   },
@@ -1124,11 +1194,15 @@
       "preferences": "Preferencias",
       "help": "Ayuda & Recursos",
       "docs": "Docs",
-      "feedback": "Feedback"
+      "feedback": "Feedback",
+      "email": "Correo electronico"
     },
     "pageHeader": {
       "profile": "Perfil",
-      "billing": "Facturación"
+      "billing": "Facturación",
+      "security": "Seguridad",
+      "password": "Contraseña",
+      "email": "Correo electrónico"
     },
     "bottomNav": {
       "back": "Volver",

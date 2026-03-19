@@ -75,6 +75,19 @@ export const createUpdateProfileSchema = () =>
       (value) => !!(value.email || value.password)
     );
 
+/**
+ * Email Change Schema Factory
+ *
+ * Used by authenticated users to request an email address change.
+ * - newEmail: valid email format, required
+ * - currentPassword: plain string required — reauthentication before email update
+ */
+export const createEmailChangeSchema = () =>
+  yup.object({
+    newEmail: createEmailField().required(AUTH_VALIDATION_MESSAGES.NEW_EMAIL_REQUIRED),
+    currentPassword: yup.string().required(AUTH_VALIDATION_MESSAGES.PASSWORD_REQUIRED),
+  });
+
 export type {
   SignupInput,
   LoginInput,
@@ -83,4 +96,5 @@ export type {
   ChangePasswordInput,
   SetupPasswordInput,
   UpdateProfileInput,
+  EmailChangeInput,
 } from "@/features/auth/schemas/auth.schema";

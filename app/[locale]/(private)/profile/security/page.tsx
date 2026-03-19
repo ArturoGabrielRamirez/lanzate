@@ -1,22 +1,9 @@
-import { Suspense } from 'react';
+import { redirect } from 'next/navigation';
 
-import { SecurityPageContent } from '@/features/auth/components';
+import { SecurityPageProps } from '@/features/profile/types/components';
 
-import type { Metadata } from 'next'
 
-export async function generateMetadata(): Promise<Metadata> {
-  const tTitle = await getTranslations('profile.sidebar')
-  const t = await getTranslations('profile.comingSoon')
-  return {
-    title: tTitle('security'),
-    description: t('description'),
-  }
-}
-
-export default async function ProfileSecurityPage() {
-  return (
-    <Suspense>
-      <SecurityPageContent />
-    </Suspense>
-    )
+export default async function ProfileSecurityPage({ params }: SecurityPageProps) {
+  const { locale } = await params;
+  redirect(`/${locale}/profile/security/password`);
 }

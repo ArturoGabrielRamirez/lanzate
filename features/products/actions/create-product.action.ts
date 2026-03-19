@@ -71,11 +71,11 @@ export async function createProductAction(input: CreateFullProductInput) {
     try {
       const productCount = await getProductCountByUserId(dbUser.id);
       if (productCount === 1) {
-        void sendEmail({
+        sendEmail({
           to: dbUser.email,
           subject: '¡Creaste tu primer producto!',
           react: FirstProductEmail({ email: dbUser.email, productName: product.name }),
-        });
+        }).catch((e) => console.error('[createProductAction] First product email error:', e));
       }
     } catch (e) {
       console.error('[createProductAction] First product email error:', e);

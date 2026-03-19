@@ -38,3 +38,30 @@ export interface PasswordResetHandlerErrorInfo {
   message: string;
   showRequestLink: boolean;
 }
+
+/**
+ * EmailChangePendingStatusProps
+ *
+ * Props for the EmailChangePendingStatus component which shows the pending
+ * email change state with verification and cancel controls.
+ * Includes confirmation state for each side of the dual-confirmation flow.
+ */
+export interface EmailChangePendingStatusProps {
+  oldEmail: string;
+  newEmail: string;
+  expiresAt: string;
+  createdAt: string;
+  oldEmailConfirmed: boolean;
+  newEmailConfirmed: boolean;
+}
+
+/**
+ * EmailConfirmedHandlerState
+ *
+ * The four lifecycle states of the EmailConfirmedHandler component.
+ * - loading: Parsing hash and establishing session
+ * - error: Invalid/missing token or session error
+ * - first: Old email confirmed, awaiting new email confirmation
+ * - complete: Both sides confirmed, email change finalized
+ */
+export type EmailConfirmedHandlerState = 'loading' | 'error' | 'first' | 'complete';
