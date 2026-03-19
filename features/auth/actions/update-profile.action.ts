@@ -13,6 +13,8 @@ import {
 } from '@/features/auth/schemas/auth.schema';
 import { updateUserProfileService } from '@/features/auth/services';
 import { requireAuth } from '@/features/auth/utils';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 
@@ -27,8 +29,9 @@ import { formatSuccess } from '@/features/global/utils/format-response';
  * 2. Get current authenticated user from Supabase
  * 3. Fetch database user via getUserBySupabaseId
  * 4. Update via updateUserProfileService (handles Supabase and database)
- * 5. Revalidate /profile path
- * 6. Return success response
+ * 5. Fire-and-forget: log PROFILE_UPDATE activity
+ * 6. Revalidate /profile path
+ * 7. Return success response
  *
  * Security:
  * - User must be authenticated
@@ -79,6 +82,18 @@ export async function updateProfileAction(input: UpdateProfileInput) {
       dbUser.id,
       updateParams
     );
+
+    // Fire-and-forget: log profile update activity — never block response
+    try {
+      void insertActivityLog({
+        userId: dbUser.id,
+        action: ACTIVITY_ACTIONS.PROFILE_UPDATE,
+        entityType: ENTITY_TYPES.USER,
+        entityId: dbUser.id,
+      });
+    } catch (e) {
+      console.error('[updateProfileAction] Log error:', e);
+    }
 
     revalidatePath(AUTH_PROFILE_ROUTE);
 

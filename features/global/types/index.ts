@@ -75,3 +75,15 @@ export type {
 } from "@/features/global/types/multi-step-form";
 
 export type { BreadcrumbEntry, PageHeaderProps } from "@/features/global/types/page-header.types";
+
+// Email service types
+export type {
+  SendEmailInput,
+  WelcomeEmailProps,
+  PasswordResetEmailProps,
+  StoreCreatedEmailProps,
+  FirstProductEmailProps,
+} from "@/features/global/types/email.types";
+
+// Activity log types
+export type { InsertActivityLogParams } from "@/features/global/types/activity-log.types";

@@ -304,6 +304,15 @@
           "success": "Password reset successfully. You can now log in.",
           "loading": "Resetting password..."
         }
+      },
+      "handler": {
+        "loading": "Verifying reset link...",
+        "error": {
+          "invalidToken": "The reset link is invalid. Please request a new one.",
+          "expiredLink": "The reset link has expired. Please request a new one.",
+          "oauthUser": "You signed in with Google. You cannot reset a password. Create a password from your profile settings.",
+          "requestNewLink": "Request a new link"
+        }
       }
     },
     "profile": {
@@ -372,6 +381,62 @@
       "noRedirectUrl": "Authentication URL was not received",
       "unexpectedError": "An unexpected error occurred",
       "googleButton": "Continue with Google"
+    },
+    "security": {
+      "title": "Security",
+      "changePassword": {
+        "description": "Change your current password. You will need to enter your current password to confirm the change.",
+        "form": {
+          "fields": {
+            "currentPassword": {
+              "label": "Current password",
+              "placeholder": "Enter your current password",
+              "tooltip": "Enter your current password to verify your identity"
+            },
+            "password": {
+              "label": "New password",
+              "placeholder": "Minimum 8 characters",
+              "tooltip": "Must be at least 8 characters with an uppercase letter and a number"
+            },
+            "confirmPassword": {
+              "label": "Confirm new password",
+              "placeholder": "Confirm your new password",
+              "tooltip": "Must match the new password entered above"
+            }
+          },
+          "actions": {
+            "submit": "Change password"
+          },
+          "messages": {
+            "success": "Password changed successfully",
+            "loading": "Changing password..."
+          }
+        }
+      },
+      "setupPassword": {
+        "description": "Set up a password to log in with your email address in addition to Google.",
+        "form": {
+          "fields": {
+            "password": {
+              "label": "New password",
+              "placeholder": "Minimum 8 characters",
+              "tooltip": "Must be at least 8 characters with an uppercase letter and a number"
+            },
+            "confirmPassword": {
+              "label": "Confirm password",
+              "placeholder": "Confirm your password",
+              "tooltip": "Must match the password entered above"
+            }
+          },
+          "actions": {
+            "submit": "Set up password"
+          },
+          "messages": {
+            "success": "Password set up successfully. You can now log in with your email and password.",
+            "loading": "Setting up password..."
+          }
+        }
+      }
     }
   },
   "validation": {

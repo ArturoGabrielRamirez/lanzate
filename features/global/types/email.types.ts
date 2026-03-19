@@ -1,0 +1,47 @@
+/**
+ * Email Service Types
+ *
+ * Type definitions for the Resend-based email service and
+ * all four branded email templates.
+ */
+
+import type { ReactElement } from 'react';
+
+/**
+ * Input type for the sendEmail service function.
+ */
+export interface SendEmailInput {
+  to: string;
+  subject: string;
+  react: ReactElement;
+}
+
+/**
+ * Props for the WelcomeEmail template.
+ */
+export interface WelcomeEmailProps {
+  email: string;
+}
+
+/**
+ * Props for the PasswordResetEmail template.
+ */
+export interface PasswordResetEmailProps {
+  email: string;
+}
+
+/**
+ * Props for the StoreCreatedEmail template.
+ */
+export interface StoreCreatedEmailProps {
+  email: string;
+  storeName: string;
+}
+
+/**
+ * Props for the FirstProductEmail template.
+ */
+export interface FirstProductEmailProps {
+  email: string;
+  productName: string;
+}

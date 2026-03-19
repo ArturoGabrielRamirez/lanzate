@@ -56,6 +56,23 @@ export const resetPasswordSchema = yup.object({
 });
 
 /**
+ * Change Password Schema
+ *
+ * Used by authenticated email/password users to change their current password.
+ * - currentPassword: plain string required — no strength rules, just presence check
+ * - password: full strength validation via passwordField
+ * - confirmPassword: must match password
+ */
+export const changePasswordSchema = yup.object({
+  currentPassword: yup.string().required(AUTH_VALIDATION_MESSAGES.PASSWORD_REQUIRED),
+  password: passwordField.required(AUTH_VALIDATION_MESSAGES.PASSWORD_REQUIRED),
+  confirmPassword: yup
+    .string()
+    .oneOf([yup.ref('password')], AUTH_VALIDATION_MESSAGES.PASSWORDS_MUST_MATCH)
+    .required(AUTH_VALIDATION_MESSAGES.CONFIRM_PASSWORD_REQUIRED),
+});
+
+/**
  * Update Profile Schema
  */
 export const updateProfileSchema = yup
@@ -84,4 +101,6 @@ export type SignupInput = yup.InferType<typeof signupSchema>;
 export type LoginInput = yup.InferType<typeof loginSchema>;
 export type ResetPasswordRequestInput = yup.InferType<typeof resetPasswordRequestSchema>;
 export type ResetPasswordInput = yup.InferType<typeof resetPasswordSchema>;
+export type ChangePasswordInput = yup.InferType<typeof changePasswordSchema>;
+export type SetupPasswordInput = ResetPasswordInput;
 export type UpdateProfileInput = yup.InferType<typeof updateProfileSchema>;

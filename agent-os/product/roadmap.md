@@ -40,7 +40,7 @@
 
 19. [ ] Advanced Search & Filtering — Implement global search across products, orders, and customers with filters, sorting, and URL state management using nuqs. `M`
 
-20. [ ] Email Notifications — Set up transactional email system for order confirmations, status updates, password resets, and employee invitations. `S`
+20. [x] Email Notifications — Set up transactional email system for order confirmations, status updates, password resets, and employee invitations. `S`
 
 21. [ ] Performance Optimization & SEO — Optimize image loading, implement ISR for product pages, add meta tags and structured data for public storefronts. `M`
 

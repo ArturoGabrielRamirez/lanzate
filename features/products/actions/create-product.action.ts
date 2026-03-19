@@ -3,9 +3,12 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
+import { FirstProductEmail } from '@/features/global/components/email-templates';
+import { sendEmail } from '@/features/global/services/email.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
+import { getProductCountByUserId } from '@/features/products/data/get-product-count-by-user-id.data';
 import {
   productBasicInfoSchema,
   productMediaSchema,
@@ -27,8 +30,9 @@ import type {
  * 2. Fetch database user record by Supabase ID
  * 3. Validate input data with Yup schemas (basicInfo, media, variants)
  * 4. Call createProductService (enforces attribute limits per subscription tier)
- * 5. Revalidate product list path
- * 6. Return created product
+ * 5. Fire-and-forget: send FirstProductEmail if this is the user's first product
+ * 6. Revalidate product list path
+ * 7. Return created product
  *
  * @param input - Full product creation input
  * @returns ServerResponse with created product or error
@@ -61,6 +65,21 @@ export async function createProductAction(input: CreateFullProductInput) {
     }
 
     const product = await createProductService(input, dbUser.id);
+
+    // Fire-and-forget: send first-product milestone email if applicable
+    // The entire check+send is wrapped so any failure (count query or email) is silently logged
+    try {
+      const productCount = await getProductCountByUserId(dbUser.id);
+      if (productCount === 1) {
+        void sendEmail({
+          to: dbUser.email,
+          subject: '¡Creaste tu primer producto!',
+          react: FirstProductEmail({ email: dbUser.email, productName: product.name }),
+        });
+      }
+    } catch (e) {
+      console.error('[createProductAction] First product email error:', e);
+    }
 
     revalidatePath('/[locale]/dashboard/[storeSlug]/products');
 

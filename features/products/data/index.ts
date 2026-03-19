@@ -51,6 +51,9 @@ export { scanProductData } from '@/features/products/data/scan-product.data';
 // AI create product
 export { aiCreateProductData } from '@/features/products/data/ai-create-product.data';
 
+// Product count query
+export { getProductCountByUserId } from '@/features/products/data/get-product-count-by-user-id.data';
+
 // Export types
 export type {
   CreateProductInput,
