@@ -12,7 +12,7 @@ import type {
   ProductDetail,
   VariantWithRelations,
 } from '@/features/products/types/product-detail.types';
-import type { AdminProductDetail, AdminProductInfoData, AdminProductVariant } from '@/features/products/types/product-detail.types';
+import type { AdminProductDetail, AdminProductInfoData, AdminProductVariant, AdminVariantDetail } from '@/features/products/types/product-detail.types';
 import type {
   ProductListItem,
   ProductReviewWithUser,
@@ -405,6 +405,7 @@ export interface ProductAdminVariantsListProps {
   variants: AdminProductVariant[];
   storeId: string;
   productId: string;
+  subdomain: string;
 }
 
 /**
@@ -413,6 +414,34 @@ export interface ProductAdminVariantsListProps {
 export interface VariantCardRowProps {
   variant: AdminProductVariant;
   storeId: string;
+  productId: string;
+  subdomain: string;
+}
+
+/**
+ * Props for ProductVariantAdminDetailPage
+ * Route: /app/[locale]/(private)/stores/[subdomain]/products/[productId]/variants/[variantId]
+ */
+export interface ProductVariantAdminDetailPageProps {
+  params: Promise<{ subdomain: string; productId: string; variantId: string; locale: string }>;
+}
+
+/**
+ * Props for VariantAdminDetailFetcher — async server component
+ */
+export interface VariantAdminDetailFetcherProps {
+  variantId: string;
+  productId: string;
+  subdomain: string;
+}
+
+/**
+ * Props for VariantAdminDetailContent — variant detail view
+ */
+export interface VariantAdminDetailContentProps {
+  variant: AdminVariantDetail;
+  productId: string;
+  subdomain: string;
 }
 
 /**

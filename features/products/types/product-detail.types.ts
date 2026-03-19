@@ -72,3 +72,32 @@ export type AdminProductVariant = {
 export type AdminProductDetail = Omit<ProductWithAllRelations, 'variants'> & {
   variants: AdminProductVariant[];
 };
+
+/**
+ * Variant shape for the admin variant detail page.
+ * Includes per-branch inventory with lowStockThreshold, and parent product reference.
+ */
+export type AdminVariantDetail = {
+  id: string;
+  sku: string;
+  barcode: string | null;
+  price: number;
+  promotionalPrice: number | null;
+  cost: number | null;
+  totalStock: number;
+  inventory: {
+    branchId: string;
+    branchName: string;
+    quantity: number;
+    lowStockThreshold: number;
+    isMain: boolean;
+  }[];
+  attributeValues: {
+    attribute: { name: string; type: AttributeType };
+    value: string;
+  }[];
+  product: {
+    id: string;
+    name: string;
+  };
+};
