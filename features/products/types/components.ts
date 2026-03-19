@@ -349,7 +349,6 @@ export interface ProductAdminDetailPageProps {
  */
 export interface ProductAdminDetailContentProps {
   product: AdminProductDetail;
-  subdomain: string;
 }
 
 /**
@@ -357,7 +356,6 @@ export interface ProductAdminDetailContentProps {
  */
 export interface ProductAdminDetailHeaderProps {
   product: AdminProductDetail;
-  subdomain: string;
 }
 
 /**
@@ -365,7 +363,6 @@ export interface ProductAdminDetailHeaderProps {
  */
 export interface ProductAdminDetailInfoProps {
   product: AdminProductDetail;
-  subdomain: string;
 }
 
 /**

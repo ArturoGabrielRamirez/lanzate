@@ -4,9 +4,9 @@ import { Duplicate, FloppyDiskIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowRightLeft, ChevronDown, Copy, Edit, Edit2, Eye, MoreHorizontal, Package, Trash2 } from 'lucide-react';
 import NextImage from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
-/* import Link from 'next/link'; */
 
 import { Badge } from '@/features/global/components/badge/badge';
 import {
@@ -55,9 +55,10 @@ export function ProductCardRow({
   isSelected,
   onToggleSelect,
   storeId,
-  /* subdomain, */
+  subdomain,
 }: ProductCardRowProps) {
   const t = useTranslations();
+  const router = useRouter();
   const [expanded, setExpanded] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
   const toggleExpanded = React.useCallback(() => {
@@ -106,7 +107,7 @@ export function ProductCardRow({
 
   // Handle dropdown actions
   const handleView = () => {
-    console.log('View product:', product.id);
+    router.push(`/stores/${subdomain}/products/${product.id}`);
   };
 
   const handleDuplicate = () => {

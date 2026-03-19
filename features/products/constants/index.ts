@@ -37,6 +37,7 @@ export {
   PRODUCT_STATUSES,
   PRODUCT_DEFAULT_STATUS,
   PRODUCT_STATUS_ACTIVE,
+  PRODUCT_STATUS_BADGE_VARIANTS,
   REVIEW_STATUS_PENDING,
 } from '@/features/products/constants/product-status.constants';
 
