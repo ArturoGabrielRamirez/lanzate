@@ -12,12 +12,16 @@ import type {
   ProductDetail,
   VariantWithRelations,
 } from '@/features/products/types/product-detail.types';
+import type { AdminProductDetail, AdminProductVariant } from '@/features/products/types/product-detail.types';
 import type {
   ProductListItem,
   ProductReviewWithUser,
 } from '@/features/products/types/product.types';
 
 import type { AttributeType, Product, ProductImage, ProductVariant } from '@prisma/client';
+// ---------------------------------------------------------------------------
+// Admin product detail props
+// ---------------------------------------------------------------------------
 
 /**
  * Minimal serialized variant for storefront card/grid props.
@@ -328,6 +332,57 @@ export interface ReviewSummaryProps {
 export interface ProductDetailContentProps {
   product: ProductDetail;
   storeSubdomain: string;
+}
+
+
+
+/**
+ * Props for admin product detail page
+ * Route: /app/[locale]/(private)/stores/[subdomain]/products/[productId]
+ */
+export interface ProductAdminDetailPageProps {
+  params: Promise<{ subdomain: string; productId: string; locale: string }>;
+}
+
+/**
+ * Props for ProductAdminDetailContent — main layout wrapper
+ */
+export interface ProductAdminDetailContentProps {
+  product: AdminProductDetail;
+  subdomain: string;
+}
+
+/**
+ * Props for ProductAdminDetailHeader — image gallery + info two-column section
+ */
+export interface ProductAdminDetailHeaderProps {
+  product: AdminProductDetail;
+  subdomain: string;
+}
+
+/**
+ * Props for ProductAdminDetailInfo — right-column product info (client)
+ */
+export interface ProductAdminDetailInfoProps {
+  product: AdminProductDetail;
+  subdomain: string;
+}
+
+/**
+ * Props for ProductAdminVariantsList — variants list container
+ */
+export interface ProductAdminVariantsListProps {
+  variants: AdminProductVariant[];
+  storeId: string;
+  productId: string;
+}
+
+/**
+ * Props for VariantCardRow — single variant row (BaseCard row layout)
+ */
+export interface VariantCardRowProps {
+  variant: AdminProductVariant;
+  storeId: string;
 }
 
 /**
