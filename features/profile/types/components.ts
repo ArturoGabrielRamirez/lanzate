@@ -26,3 +26,7 @@ export interface ProfileHeaderVisualProps {
 export interface ProfileHeaderToolbarProps {
   email: string;
 }
+
+export interface SecurityPageProps {
+  params: Promise<{ locale: string }>;
+}
