@@ -4,6 +4,7 @@ import { Duplicate, FloppyDiskIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowRightLeft, ChevronDown, Copy, Edit, Edit2, Eye, MoreHorizontal, Package, Trash2 } from 'lucide-react';
 import NextImage from 'next/image';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
@@ -209,9 +210,14 @@ export function ProductCardRow({
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 items-start justify-between gap-2">
               <div className="min-w-0">
-                <div className="truncate text-sm font-semibold leading-tight text-foreground">
+                <Link
+                  href={`/stores/${subdomain}/products/${product.id}`}
+                  data-row-interactive="true"
+                  className="truncate text-sm font-semibold leading-tight text-foreground hover:underline"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   {product.name}
-                </div>
+                </Link>
                 <div className="truncate text-xs text-muted-foreground leading-snug">
                   {product.brand || t("products.cardRow.noBrand")}
                 </div>
@@ -319,7 +325,16 @@ export function ProductCardRow({
               </div>
             </div>
           }
-          title={product.name}
+          title={
+            <Link
+              href={`/stores/${subdomain}/products/${product.id}`}
+              data-row-interactive="true"
+              className="hover:underline"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {product.name}
+            </Link>
+          }
           description={product.brand || t("products.cardRow.noBrand")}
         />
 
