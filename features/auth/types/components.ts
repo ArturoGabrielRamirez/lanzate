@@ -50,6 +50,7 @@ export interface EmailChangePendingStatusProps {
   oldEmail: string;
   newEmail: string;
   expiresAt: string;
+  createdAt: string;
   oldEmailConfirmed: boolean;
   newEmailConfirmed: boolean;
 }

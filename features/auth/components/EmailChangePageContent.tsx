@@ -71,6 +71,7 @@ export async function EmailChangePageContent() {
             oldEmail={currentRequest.oldEmail}
             newEmail={currentRequest.newEmail}
             expiresAt={currentRequest.expiresAt.toISOString()}
+            createdAt={currentRequest.createdAt.toISOString()}
             oldEmailConfirmed={currentRequest.oldEmailConfirmed}
             newEmailConfirmed={currentRequest.newEmailConfirmed}
           />

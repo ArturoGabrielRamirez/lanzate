@@ -10,7 +10,7 @@ import {
 import { findActiveEmailChangeRequestData } from '@/features/auth/data';
 import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
-import { formatSuccess } from '@/features/global/utils/format-response';
+import { formatError, formatSuccess } from '@/features/global/utils/format-response';
 import { createClient } from '@/lib/supabase/server';
 
 /**
@@ -36,6 +36,8 @@ import { createClient } from '@/lib/supabase/server';
  * }
  * ```
  */
+const RESEND_COOLDOWN_S = 60;
+
 export async function handleResendEmailChangeAction() {
   return actionWrapper(async () => {
     const { authUser, dbUser } = await requireAuth();
@@ -62,7 +64,11 @@ export async function handleResendEmailChangeAction() {
     if (resendError) {
       console.error('[handleResendEmailChangeAction] Resend error:', resendError);
       if (resendError.status === 429) {
-        throw new Error(AUTH_ERROR_MESSAGES.RATE_LIMIT_EXCEEDED);
+        // Parse the exact wait seconds from Supabase's message so the client
+        // can show an accurate countdown instead of a generic error toast.
+        const match = resendError.message.match(/after (\d+) seconds/i);
+        const seconds = match ? parseInt(match[1], 10) : RESEND_COOLDOWN_S;
+        return formatError(AUTH_ERROR_MESSAGES.RATE_LIMIT_EXCEEDED, { seconds });
       }
       throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
     }

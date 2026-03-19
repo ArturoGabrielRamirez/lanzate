@@ -33,6 +33,7 @@ export function EmailChangePendingStatus({
   oldEmail,
   newEmail,
   expiresAt,
+  createdAt,
   oldEmailConfirmed,
   newEmailConfirmed,
 }: EmailChangePendingStatusProps) {
@@ -43,7 +44,13 @@ export function EmailChangePendingStatus({
   const [isCancelling, startCancelTransition] = useTransition();
   const [isResending, startResendTransition] = useTransition();
   const [isCompleting, setIsCompleting] = useState(false);
-  const [resendCooldown, setResendCooldown] = useState(0);
+
+  // Initialize cooldown from createdAt — the initial request just sent emails
+  // so Supabase's rate limit window is already active.
+  const [resendCooldown, setResendCooldown] = useState(() => {
+    const elapsed = Math.floor((Date.now() - new Date(createdAt).getTime()) / 1000);
+    return Math.max(0, RESEND_COOLDOWN_S - elapsed);
+  });
 
   // Compute human-readable time remaining
   const expiresDate = new Date(expiresAt);
@@ -129,6 +136,12 @@ export function EmailChangePendingStatus({
       const result = await handleResendEmailChangeAction();
 
       if (result.hasError) {
+        const retryAfter = result.messageValues?.seconds;
+        if (typeof retryAfter === 'number') {
+          // 429 from Supabase — start countdown silently instead of toasting
+          setResendCooldown(retryAfter);
+          return;
+        }
         toast.error(result.message);
         return;
       }
