@@ -1749,7 +1749,9 @@
       "columnStatus": "Estado",
       "columnPrice": "Precio",
       "columnStock": "Stock",
+      "columnVariant": "Variante",
       "columnActions": "Acciones",
+      "newVariant": "Nueva variante",
       "bulkSelected": "Seleccionados",
       "bulkActivate": "Activar",
       "bulkArchive": "Archivar",
@@ -1780,7 +1782,17 @@
       "moreVariants": "+{count} más",
       "transferStock": "Transferir stock",
       "transferStockAria": "Transferir stock de {name}",
-      "selectVariant": "Seleccionar variante"
+      "selectVariant": "Seleccionar variante",
+      "brand": "Marca",
+      "variantsCount": "{count} variantes",
+      "barcodeLabel": "Cód."
+    },
+    "detail": {
+      "tabVariants": "Variantes",
+      "tabShipping": "Envío / Digital",
+      "tabBranches": "Sucursales",
+      "tabActivity": "Actividad",
+      "comingSoon": "Próximamente"
     },
     "filters": {
       "searchLabel": "Buscar productos",
