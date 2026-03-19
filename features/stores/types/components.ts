@@ -156,6 +156,10 @@ export interface CreateStoreFormDialogProps {
     trigger?: React.ReactNode;
 }
 
+export interface StorePageHeaderProps {
+  subdomain: string;
+}
+
 export interface StoreSegmentConfig {
   title: string;
   label: string;

@@ -1,6 +1,7 @@
 'use client';
 
-import { Edit, MoreHorizontal, Trash2 } from 'lucide-react';
+import { ArrowRight, MoreHorizontal, Trash2 } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { Badge } from '@/features/global/components/badge/badge';
@@ -36,7 +37,7 @@ function getInventoryStatus(stock: number) {
  * Single variant displayed as a BaseCard row, mirroring the ProductCardRow pattern.
  * Columns: Variant name | SKU | Price | Stock | Actions
  */
-export function VariantCardRow({ variant }: VariantCardRowProps) {
+export function VariantCardRow({ variant, storeId: _storeId, productId, subdomain }: VariantCardRowProps) {
   const t = useTranslations();
 
   const inventoryStatus = getInventoryStatus(variant.totalStock);
@@ -46,9 +47,7 @@ export function VariantCardRow({ variant }: VariantCardRowProps) {
       ? variant.attributeValues.map((av) => `${av.attribute.name}: ${av.value}`).join(' / ')
       : variant.sku;
 
-  const handleEdit = () => {
-    console.log('Edit variant:', variant.id);
-  };
+  const href = `/stores/${subdomain}/products/${productId}/variants/${variant.id}`;
 
   const handleDelete = () => {
     console.log('Delete variant:', variant.id);
@@ -72,7 +71,11 @@ export function VariantCardRow({ variant }: VariantCardRowProps) {
     >
       {/* Column 1: Variant name (attr combination) */}
       <BaseCardHeader
-        title={variantLabel}
+        title={
+          <Link href={href} className="hover:underline">
+            {variantLabel}
+          </Link>
+        }
         description={variant.barcode ? `${t(PRODUCT_CARD_ROW_MESSAGES.BARCODE_LABEL)}: ${variant.barcode}` : undefined}
       />
 
@@ -138,10 +141,12 @@ export function VariantCardRow({ variant }: VariantCardRowProps) {
         <Button
           size="icon"
           variant="outline"
-          onClick={handleEdit}
+          asChild
           aria-label={t(PRODUCT_CARD_ROW_MESSAGES.EDIT_ARIA)}
         >
-          <Edit className="h-3.5 w-3.5" />
+          <Link href={href}>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
         </Button>
 
         <DropDrawer>
@@ -156,11 +161,11 @@ export function VariantCardRow({ variant }: VariantCardRowProps) {
           </DropDrawerTrigger>
           <DropDrawerContent>
             <DropDrawerGroup>
-              <DropDrawerItem onClick={handleEdit}>
-                <div className="flex items-center gap-1">
-                  <Edit className="h-3.5 w-3.5" />
-                  {t(PRODUCT_CARD_ROW_MESSAGES.EDIT)}
-                </div>
+              <DropDrawerItem asChild>
+                <Link href={href} className="flex items-center gap-1">
+                  <ArrowRight className="h-3.5 w-3.5" />
+                  {t(PRODUCT_CARD_ROW_MESSAGES.EDIT_ARIA)}
+                </Link>
               </DropDrawerItem>
             </DropDrawerGroup>
             <DropDrawerSeparator />
@@ -179,7 +184,9 @@ export function VariantCardRow({ variant }: VariantCardRowProps) {
       {/* Mobile compact row */}
       <BaseCardContent className="flex w-full flex-none basis-full items-center justify-between gap-3 md:hidden">
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-semibold">{variantLabel}</div>
+          <Link href={href} className="truncate text-sm font-semibold hover:underline block">
+            {variantLabel}
+          </Link>
           <div className="font-mono text-xs text-muted-foreground">{variant.sku}</div>
         </div>
         <div className="flex shrink-0 items-center gap-3">
@@ -193,6 +200,11 @@ export function VariantCardRow({ variant }: VariantCardRowProps) {
           ) : (
             <span className="text-xs text-muted-foreground">{t(PRODUCT_CARD_ROW_MESSAGES.UNITS_ABBR, { count: variant.totalStock })}</span>
           )}
+          <Button size="icon" variant="ghost" asChild className="h-7 w-7">
+            <Link href={href}>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </Button>
         </div>
       </BaseCardContent>
     </BaseCard>

@@ -6,10 +6,7 @@ import { useTranslations } from "next-intl"
 import { PageHeader } from "@/features/global/components/page-header/page-header"
 import type { BreadcrumbEntry } from "@/features/global/types/page-header.types"
 import { getStoreSegmentConfig } from "@/features/stores/constants/store-page-header.constants"
-
-interface StorePageHeaderProps {
-  subdomain: string
-}
+import type { StorePageHeaderProps } from "@/features/stores/types/components"
 
 export function StorePageHeader({ subdomain }: StorePageHeaderProps) {
   const t = useTranslations('store.storePageHeader')
@@ -19,7 +16,11 @@ export function StorePageHeader({ subdomain }: StorePageHeaderProps) {
   const storeBase = pathname.split(`/stores/${subdomain}`)[0] + `/stores/${subdomain}`
   const storesListHref = pathname.split(`/stores/${subdomain}`)[0] + "/stores"
   const afterBase = pathname.split(`/stores/${subdomain}`)[1] ?? ""
-  const segment = afterBase.replace(/^\//, "").split("/")[0] ?? ""
+  const segments = afterBase.replace(/^\//, "").split("/")
+
+  const segment = segments[0] ?? ""
+  const isProductDetail = segment === "products" && !!segments[1]
+  const isVariantDetail = isProductDetail && segments[2] === "variants" && !!segments[3]
 
   const segmentConfig = getStoreSegmentConfig(t)
   const config = segmentConfig[segment] ?? {
@@ -27,14 +28,37 @@ export function StorePageHeader({ subdomain }: StorePageHeaderProps) {
     label: segment,
   }
 
-  const breadcrumbs: BreadcrumbEntry[] =
-    segment === ""
-      ? [{ label: tLayout('stores'), href: storesListHref }, { label: subdomain }]
-      : [
-          { label: tLayout('stores'), href: storesListHref },
-          { label: subdomain, href: storeBase },
-          { label: config.label },
-        ]
+  let title: string
+  let breadcrumbs: BreadcrumbEntry[]
 
-  return <PageHeader title={config.title} breadcrumbs={breadcrumbs} />
+  if (isVariantDetail) {
+    title = t("variantDetail")
+    breadcrumbs = [
+      { label: tLayout('stores'), href: storesListHref },
+      { label: subdomain, href: storeBase },
+      { label: config.label, href: `${storeBase}/products` },
+      { label: t("productDetail"), href: `${storeBase}/products/${segments[1]}` },
+      { label: t("variantDetail") },
+    ]
+  } else if (isProductDetail) {
+    title = t("productDetail")
+    breadcrumbs = [
+      { label: tLayout('stores'), href: storesListHref },
+      { label: subdomain, href: storeBase },
+      { label: config.label, href: `${storeBase}/products` },
+      { label: t("productDetail") },
+    ]
+  } else if (segment === "") {
+    title = config.title
+    breadcrumbs = [{ label: tLayout('stores'), href: storesListHref }, { label: subdomain }]
+  } else {
+    title = config.title
+    breadcrumbs = [
+      { label: tLayout('stores'), href: storesListHref },
+      { label: subdomain, href: storeBase },
+      { label: config.label },
+    ]
+  }
+
+  return <PageHeader title={title} breadcrumbs={breadcrumbs} />
 }

@@ -38,11 +38,11 @@ const itemVariants: Variants = {
  * Displays all variants of a product using the same BaseCard row pattern
  * as ProductListContainer + ProductCardRow. No DataTable — pure BaseCard.
  */
-export function ProductAdminVariantsList({ variants, storeId, productId: _productId }: ProductAdminVariantsListProps) {
+export function ProductAdminVariantsList({ variants, storeId, productId, subdomain }: ProductAdminVariantsListProps) {
   const t = useTranslations();
 
   const handleNewVariant = () => {
-    console.log('New variant for product:', _productId);
+    console.log('New variant for product:', productId);
   };
 
   return (
@@ -99,7 +99,7 @@ export function ProductAdminVariantsList({ variants, storeId, productId: _produc
                 exit="exit"
                 layout
               >
-                <VariantCardRow variant={variant} storeId={storeId} />
+                <VariantCardRow variant={variant} storeId={storeId} productId={productId} subdomain={subdomain} />
               </motion.div>
             ))}
           </AnimatePresence>

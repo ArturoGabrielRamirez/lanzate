@@ -18,6 +18,7 @@ export async function ProductAdminVariantsFetcher({ productId, subdomain }: Prod
       variants={result.payload.variants}
       storeId={result.payload.storeId}
       productId={productId}
+      subdomain={subdomain}
     />
   );
 }
