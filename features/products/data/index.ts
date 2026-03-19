@@ -14,7 +14,10 @@ export { deleteProductData } from '@/features/products/data/delete-product.data'
 
 // Inventory data
 export { getInventoryData } from '@/features/products/data/get-inventory.data';
+export { getStoreInventoryData } from '@/features/products/data/get-store-inventory.data';
 export { updateInventoryData } from '@/features/products/data/update-inventory.data';
+export { getVariantWithStoreData } from '@/features/products/data/get-variant-with-store.data';
+export { transferInventoryData } from '@/features/products/data/transfer-inventory.data';
 
 // Review data
 export { createReviewData } from '@/features/products/data/create-review.data';

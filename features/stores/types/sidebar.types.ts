@@ -12,7 +12,6 @@ export interface FixedNavLabels {
 export interface SubNavLabels {
   all: string
   categories: string
-  inventory: string
   branches: string
   employees: string
   suppliers: string
@@ -23,7 +22,6 @@ export interface QuickActionLabels {
   createProduct: string
   newSale: string
   createCategory: string
-  updateStock: string
   addBranch: string
   addEmployee: string
   addSupplier: string

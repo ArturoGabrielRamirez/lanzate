@@ -148,6 +148,26 @@ export const inventoryUpdateSchema = yup.object({
 });
 
 /**
+ * Inventory Transfer Schema
+ */
+export const inventoryTransferSchema = yup.object({
+  sourceBranchId: yup.string().required(V.SOURCE_BRANCH_REQUIRED),
+  destinationBranchId: yup
+    .string()
+    .required(V.DESTINATION_BRANCH_REQUIRED)
+    .test(
+      'different-branch',
+      V.BRANCHES_MUST_DIFFER,
+      function (value) {
+        return value !== this.parent.sourceBranchId;
+      }
+    ),
+  quantity: quantityField
+    .required(V.QUANTITY_REQUIRED)
+    .min(1, V.QUANTITY_MIN),
+});
+
+/**
  * Review Schema
  */
 export const reviewSchema = yup.object({
@@ -228,6 +248,7 @@ export type ProductVariantInput = yup.InferType<typeof productVariantSchema>;
 export type ProductConfigInput = yup.InferType<typeof productConfigSchema>;
 export type ProductAttributeInput = yup.InferType<typeof productAttributeSchema>;
 export type InventoryUpdateInput = yup.InferType<typeof inventoryUpdateSchema>;
+export type InventoryTransferInput = yup.InferType<typeof inventoryTransferSchema>;
 export type ReviewInput = yup.InferType<typeof reviewSchema>;
 export type BundleItemInput = yup.InferType<typeof bundleItemSchema>;
 export type BundleInput = yup.InferType<typeof bundleSchema>;

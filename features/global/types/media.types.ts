@@ -1,6 +1,7 @@
+import type { MessageValues } from '@/features/global/types'
+
 import type { Dispatch, RefObject, SetStateAction } from 'react'
 
-import type { MessageValues } from '@/features/global/types'
 
 // ============================================================
 // Upload Types & Config

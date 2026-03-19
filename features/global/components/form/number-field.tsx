@@ -83,6 +83,7 @@ export function NumberField({
   step = 1,
   allowDecimals = true,
   onChange,
+  translateError,
 }: NumberFieldProps) {
   const context = useFormContext();
   const control = context?.control || undefined;
@@ -203,7 +204,15 @@ export function NumberField({
               fieldState.invalid
             )}
             {description && <FieldDescription>{description}</FieldDescription>}
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            {fieldState.invalid && (
+              <FieldError
+                errors={[
+                  translateError && fieldState.error?.message
+                    ? { message: translateError(fieldState.error.message) }
+                    : fieldState.error,
+                ]}
+              />
+            )}
           </Field>
         )}
       />

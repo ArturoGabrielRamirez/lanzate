@@ -13,6 +13,17 @@ import {
 } from "@/features/shadcn/components/ui/card";
 import { Link } from "@/i18n/navigation";
 
+import type { Metadata } from 'next';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('auth.resetPassword.confirmation.page');
+  return {
+    title: t('title'),
+    description: t('description'),
+    robots: { index: false, follow: false },
+  };
+}
+
 /**
  * ResetPasswordConfirmationPage - Password Reset Email Sent Confirmation Page
  *

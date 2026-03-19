@@ -14,9 +14,5 @@ export async function getInventoryData(variantId: string, branchId: string) {
         branchId,
       },
     },
-    include: {
-      variant: true,
-      branch: true,
-    },
   });
 }

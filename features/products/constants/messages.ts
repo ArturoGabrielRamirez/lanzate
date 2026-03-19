@@ -34,6 +34,7 @@ export const PRODUCT_SUCCESS_MESSAGES = {
 
   // Inventory
   INVENTORY_UPDATED: 'products.success.inventoryUpdated',
+  INVENTORY_TRANSFERRED: 'products.success.inventoryTransferred',
   STOCK_ADDED: 'products.success.stockAdded',
   STOCK_ADJUSTED: 'products.success.stockAdjusted',
 
@@ -117,6 +118,8 @@ export const PRODUCT_ERROR_MESSAGES = {
   INVENTORY_UPDATE_FAILED: 'products.errors.inventoryUpdateFailed',
   INVENTORY_NOT_FOUND: 'products.errors.inventoryNotFound',
   NEGATIVE_QUANTITY: 'products.errors.negativeQuantity',
+  INSUFFICIENT_STOCK: 'products.errors.insufficientStock',
+  BRANCHES_DIFFERENT_STORES: 'products.errors.branchesDifferentStores',
 
   // Reviews
   REVIEW_CREATE_FAILED: 'products.errors.reviewCreateFailed',
@@ -262,6 +265,12 @@ export const PRODUCT_VALIDATION_MESSAGES = {
 
   // Status validation
   STATUS_INVALID: 'products.validation.statusInvalid',
+
+  // Inventory transfer validation
+  SOURCE_BRANCH_REQUIRED: 'products.validation.sourceBranchRequired',
+  DESTINATION_BRANCH_REQUIRED: 'products.validation.destinationBranchRequired',
+  BRANCHES_MUST_DIFFER: 'products.validation.branchesMustDiffer',
+  QUANTITY_REQUIRED: 'products.validation.quantityRequired',
 } as const;
 
 /**

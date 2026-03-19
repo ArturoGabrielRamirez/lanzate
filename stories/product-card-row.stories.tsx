@@ -102,6 +102,7 @@ function DemoList({ maxWidth }: { maxWidth?: number }) {
           key={product.id}
           product={product}
           subdomain="demo"
+          storeId="demo-store"
           isSelected={selected.has(product.id)}
           onToggleSelect={(productId) => {
             setSelected((prev) => {
@@ -123,6 +124,7 @@ export const Desktop: Story = {
     isSelected: false,
     onToggleSelect: () => undefined,
     subdomain: 'demo',
+    storeId: 'demo-store',
   },
   render: () => <DemoList />,
 };
@@ -133,6 +135,7 @@ export const Mobile: Story = {
     isSelected: false,
     onToggleSelect: () => undefined,
     subdomain: 'demo',
+    storeId: 'demo-store',
   },
   render: () => <DemoList maxWidth={390} />,
 };
@@ -146,6 +149,7 @@ export const Playground: Story = {
   args: {
     product: demoProducts[0]!,
     subdomain: 'demo',
+    storeId: 'demo-store',
     isSelected: false,
     onToggleSelect : () => undefined,
   },

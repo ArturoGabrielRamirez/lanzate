@@ -34,8 +34,11 @@ export async function generateMetadata({ params }: LocaleMetadataProps): Promise
   const t = await getTranslations({ locale, namespace: 'metadata' });
 
   return {
-    title: t('title'),
-    description: t('description'),
+    title: {
+      template: 'Lanzate | %s',
+      default: t('defaultTitle'),
+    },
+    description: t('defaultDescription'),
     alternates: {
       languages: {
         en: '/en',
