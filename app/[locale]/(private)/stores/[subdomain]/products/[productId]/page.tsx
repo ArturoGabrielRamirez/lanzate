@@ -32,7 +32,7 @@ export default async function ProductAdminDetailPage({ params }: ProductAdminDet
   const { subdomain, productId } = await params;
 
   return (
-    <ContainerInner className="grow py-6">
+    <ContainerInner className="grow">
       <Suspense fallback={<div className="h-96 animate-pulse rounded-xl bg-muted" />}>
         <ProductAdminDetailContent productId={productId} subdomain={subdomain} />
       </Suspense>

@@ -6,6 +6,8 @@ import { useCallback } from 'react';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
+import { Text } from '@/features/global/components/typography/text/text';
+import { Typography } from '@/features/global/components/typography/typography/typography';
 import { PRODUCT_CARD_ROW_MESSAGES, PRODUCT_STATUS_BADGE_VARIANTS, PRODUCT_STATUS_MESSAGES, PRODUCT_UI_MESSAGES } from '@/features/products/constants';
 import type { ProductAdminDetailInfoProps } from '@/features/products/types/components';
 
@@ -32,9 +34,9 @@ export function ProductAdminDetailInfo({ product }: ProductAdminDetailInfoProps)
       <div className="flex items-center justify-between gap-2">
         {primarySku ? (
           <div className="flex items-center gap-1.5">
-            <span className="font-mono text-xs text-muted-foreground">
+            <Text size="2xs" as="span" className="font-mono">
               SKU-{primarySku}
-            </span>
+            </Text>
             <Button
               size="icon-sm"
               variant="ghost"
@@ -45,7 +47,7 @@ export function ProductAdminDetailInfo({ product }: ProductAdminDetailInfoProps)
             </Button>
           </div>
         ) : (
-          <span className="text-xs text-muted-foreground">—</span>
+          <Text size="2xs" as="span">—</Text>
         )}
 
         <Button size="sm" variant="outline" disabled>
@@ -55,9 +57,9 @@ export function ProductAdminDetailInfo({ product }: ProductAdminDetailInfoProps)
       </div>
 
       {/* Product name */}
-      <h1 className="text-2xl font-bold leading-tight tracking-tight text-foreground">
+      <Typography variant="h3" as="p" weight="bold" className="leading-tight">
         {product.name}
-      </h1>
+      </Typography>
 
       {/* Status badge */}
       <div className="flex flex-wrap items-center gap-2">
@@ -84,23 +86,23 @@ export function ProductAdminDetailInfo({ product }: ProductAdminDetailInfoProps)
 
       {/* Description */}
       {product.description && (
-        <p className="text-sm leading-relaxed text-muted-foreground">
+        <Text size="xs" as="p" className="leading-relaxed">
           {product.description}
-        </p>
+        </Text>
       )}
 
       {/* Brand */}
       {product.brand && (
-        <div className="text-xs text-muted-foreground">
+        <Text size="2xs" as="p">
           <span className="font-medium text-foreground">{t(PRODUCT_CARD_ROW_MESSAGES.BRAND)}:</span>{' '}
           {product.brand}
-        </div>
+        </Text>
       )}
 
       {/* Variant count */}
-      <div className="text-xs text-muted-foreground">
+      <Text size="2xs" as="p">
         {t(PRODUCT_CARD_ROW_MESSAGES.VARIANTS_COUNT, { count: product._count.variants })}
-      </div>
+      </Text>
     </div>
   );
 }

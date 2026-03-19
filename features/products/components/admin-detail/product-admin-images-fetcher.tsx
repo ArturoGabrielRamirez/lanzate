@@ -14,7 +14,7 @@ export async function ProductAdminImagesFetcher({ productId, subdomain }: Produc
   if (result.hasError || !result.payload) notFound();
 
   return (
-    <div className="max-h-105 overflow-hidden">
+    <div className="max-h-90 overflow-hidden rounded-lg">
       <ProductImageGallery
         images={result.payload.images}
         productName={result.payload.name}
