@@ -995,7 +995,9 @@
       "products": "Products",
       "orders": "Orders",
       "operations": "Operations",
-      "history": "History"
+      "history": "History",
+      "productDetail": "Product detail",
+      "variantDetail": "Variant detail"
     },
     "branchFetcher": {
       "loadError": "Error loading branches. Please try again."
@@ -1793,6 +1795,13 @@
       "tabBranches": "Branches",
       "tabActivity": "Activity",
       "comingSoon": "Coming soon"
+    },
+    "variantDetail": {
+      "stockByBranchTitle": "Stock by branch",
+      "mainBranchBadge": "Main",
+      "lowStockThreshold": "Min. threshold: {threshold} u.",
+      "parentProductTitle": "Product",
+      "viewProductButton": "View product"
     },
     "filters": {
       "searchLabel": "Search products",

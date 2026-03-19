@@ -429,6 +429,19 @@ export const PRODUCT_DETAIL_MESSAGES = {
 } as const;
 
 /**
+ * Variant Detail Message Keys
+ *
+ * Translation keys for the admin variant detail page.
+ */
+export const VARIANT_DETAIL_MESSAGES = {
+  STOCK_BY_BRANCH_TITLE: 'products.variantDetail.stockByBranchTitle',
+  MAIN_BRANCH_BADGE: 'products.variantDetail.mainBranchBadge',
+  LOW_STOCK_THRESHOLD: 'products.variantDetail.lowStockThreshold',
+  PARENT_PRODUCT_TITLE: 'products.variantDetail.parentProductTitle',
+  VIEW_PRODUCT_BUTTON: 'products.variantDetail.viewProductButton',
+} as const;
+
+/**
  * Combined PRODUCT_MESSAGES export
  *
  * Single object containing all product-related messages for easy import.
@@ -443,4 +456,5 @@ export const PRODUCT_MESSAGES = {
   CARD_ROW: PRODUCT_CARD_ROW_MESSAGES,
   LIST: PRODUCT_LIST_MESSAGES,
   DETAIL: PRODUCT_DETAIL_MESSAGES,
+  VARIANT_DETAIL: VARIANT_DETAIL_MESSAGES,
 } as const;

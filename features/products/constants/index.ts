@@ -15,6 +15,7 @@ export {
   PRODUCT_CARD_ROW_MESSAGES,
   PRODUCT_LIST_MESSAGES,
   PRODUCT_DETAIL_MESSAGES,
+  VARIANT_DETAIL_MESSAGES,
 } from '@/features/products/constants/messages';
 
 export {

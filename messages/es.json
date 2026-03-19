@@ -995,7 +995,9 @@
       "products": "Productos",
       "orders": "Órdenes",
       "operations": "Operaciones",
-      "history": "Historial"
+      "history": "Historial",
+      "productDetail": "Detalle de producto",
+      "variantDetail": "Detalle de variante"
     },
     "branchFetcher": {
       "loadError": "Error al cargar las sucursales. Por favor intenta nuevamente."
@@ -1793,6 +1795,13 @@
       "tabBranches": "Sucursales",
       "tabActivity": "Actividad",
       "comingSoon": "Próximamente"
+    },
+    "variantDetail": {
+      "stockByBranchTitle": "Stock por sucursal",
+      "mainBranchBadge": "Principal",
+      "lowStockThreshold": "Umbral mínimo: {threshold} u.",
+      "parentProductTitle": "Producto",
+      "viewProductButton": "Ver producto"
     },
     "filters": {
       "searchLabel": "Buscar productos",
