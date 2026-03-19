@@ -12,13 +12,14 @@ import type {
   ProductDetail,
   VariantWithRelations,
 } from '@/features/products/types/product-detail.types';
-import type { AdminProductDetail, AdminProductVariant } from '@/features/products/types/product-detail.types';
+import type { AdminProductDetail, AdminProductInfoData, AdminProductVariant } from '@/features/products/types/product-detail.types';
 import type {
   ProductListItem,
   ProductReviewWithUser,
 } from '@/features/products/types/product.types';
 
 import type { AttributeType, Product, ProductImage, ProductVariant } from '@prisma/client';
+import type { ReactNode } from 'react';
 // ---------------------------------------------------------------------------
 // Admin product detail props
 // ---------------------------------------------------------------------------
@@ -345,10 +346,11 @@ export interface ProductAdminDetailPageProps {
 }
 
 /**
- * Props for ProductAdminDetailContent — main layout wrapper
+ * Props for ProductAdminDetailContent — main layout wrapper (async server component)
  */
 export interface ProductAdminDetailContentProps {
-  product: AdminProductDetail;
+  productId: string;
+  subdomain: string;
 }
 
 /**
@@ -362,7 +364,38 @@ export interface ProductAdminDetailHeaderProps {
  * Props for ProductAdminDetailInfo — right-column product info (client)
  */
 export interface ProductAdminDetailInfoProps {
-  product: AdminProductDetail;
+  product: AdminProductInfoData;
+}
+
+/**
+ * Props for ProductAdminDetailTabs — client component handling tab state
+ */
+export interface ProductAdminDetailTabsProps {
+  variantsContent: ReactNode;
+}
+
+/**
+ * Props for ProductAdminImagesFetcher — async server component
+ */
+export interface ProductAdminImagesFetcherProps {
+  productId: string;
+  subdomain: string;
+}
+
+/**
+ * Props for ProductAdminInfoFetcher — async server component
+ */
+export interface ProductAdminInfoFetcherProps {
+  productId: string;
+  subdomain: string;
+}
+
+/**
+ * Props for ProductAdminVariantsFetcher — async server component
+ */
+export interface ProductAdminVariantsFetcherProps {
+  productId: string;
+  subdomain: string;
 }
 
 /**

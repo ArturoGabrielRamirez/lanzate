@@ -5,12 +5,15 @@
  * Used for public product pages in the storefront.
  */
 
+import type { AdminProductInfoData } from '@/features/products/data/get-product-admin-info.data';
 import type { ProductWithAllRelations } from '@/features/products/types/product.types';
 
 import type {
   AttributeType,
   ProductVariant,
 } from '@prisma/client';
+
+export type { AdminProductInfoData };
 
 /**
  * Product type for detail page
