@@ -13,6 +13,8 @@
  */
 
 import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
+import { cache } from 'react';
 
 import {
     StorefrontFooter,
@@ -23,13 +25,39 @@ import { StorefrontContextProvider } from '@/features/storefront/context/storefr
 import { StorefrontShellLayoutProps } from '@/features/storefront/types/layout.types';
 import { getStorePublicDataAction } from '@/features/stores/actions';
 
+import type { Metadata } from 'next';
+
+const getStorePublicData = cache(async (subdomain: string) => {
+    return getStorePublicDataAction(subdomain);
+});
+
+export async function generateMetadata({ params }: StorefrontShellLayoutProps): Promise<Metadata> {
+    const { locale, subdomain } = await params;
+    const t = await getTranslations({ locale, namespace: 'storefront.meta' });
+    const result = await getStorePublicData(subdomain);
+
+    if (result.hasError || !result.payload) {
+        return { title: t('storeNotFound'), robots: { index: false, follow: false } };
+    }
+
+    const { store } = result.payload;
+
+    return {
+        title: {
+            template: `${store.name} | %s`,
+            default: store.name,
+        },
+        description: store.description ?? t('defaultDescription', { name: store.name }),
+    };
+}
+
 export default async function StorefrontShellLayout({
     params,
     children,
 }: StorefrontShellLayoutProps) {
     const { subdomain } = await params;
 
-    const result = await getStorePublicDataAction(subdomain);
+    const result = await getStorePublicData(subdomain);
 
     if (result.hasError || !result.payload) {
         notFound();

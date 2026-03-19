@@ -37,7 +37,6 @@ export async function generateMetadata({ params }: StorefrontPageProps): Promise
   const fallbackDesc = t('hero.defaultTitle', { name: store.name });
 
   return {
-    title: store.name,
     description: store.description ?? fallbackDesc,
     openGraph: {
       title: store.name,

@@ -66,7 +66,7 @@ export function ProductListContainer({
   products,
   total: _total,
   /* totalAll, */
-  storeId: _storeId,
+  storeId,
   subdomain,
 }: ProductListContainerProps) {
   const t = useTranslations();
@@ -157,7 +157,7 @@ export function ProductListContainer({
     startTransition(async () => {
       try {
         const productIds = Array.from(selectedProducts);
-        const result = await bulkUpdateProductsAction(productIds, _storeId, {
+        const result = await bulkUpdateProductsAction(productIds, storeId, {
           type,
         } as BulkProductOperation);
 
@@ -340,6 +340,7 @@ export function ProductListContainer({
                       isSelected={selectedProducts.has(product.id)}
                       onToggleSelect={handleToggleSelect}
                       subdomain={subdomain}
+                      storeId={storeId}
                     />
                   </motion.div>
                 ))}

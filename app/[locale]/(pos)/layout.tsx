@@ -7,6 +7,12 @@ import { validateAuthStatus } from '@/features/auth/utils'
 import { TooltipProvider } from '@/features/shadcn/components/ui/tooltip'
 import { DEFAULT_ACCOUNT_TYPE } from '@/features/subscriptions/config'
 
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+}
+
 /**
  * POS Layout
  *

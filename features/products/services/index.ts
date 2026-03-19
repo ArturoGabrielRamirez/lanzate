@@ -16,6 +16,7 @@ export {
 // Inventory services
 export { updateInventoryService } from '@/features/products/services/update-inventory.service';
 export { getInventoryStatusService } from '@/features/products/services/get-inventory-status.service';
+export { getStoreInventoryService } from '@/features/products/services/get-store-inventory.service';
 
 // Review services
 export { createReviewService } from '@/features/products/services/create-review.service';

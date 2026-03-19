@@ -46,10 +46,10 @@ export async function generateMetadata({
   const { store } = result.payload;
 
   return {
-    title: t('products.metaTitle', { name: store.name }),
+    title: t('products.metaTitle'),
     description: t('products.metaDesc', { name: store.name }),
     openGraph: {
-      title: t('products.metaTitle', { name: store.name }),
+      title: t('products.metaTitle'),
       description: t('products.metaDesc', { name: store.name }),
       type: 'website',
     },

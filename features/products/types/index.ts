@@ -87,6 +87,8 @@ export type {
   ProductDataTableProps,
   ProductListContainerProps,
   ProductListFetcherProps,
+  InventoryListFetcherProps,
+  InventoryTransferRowProps,
   ProductCardRowProps,
   ProductCardProps,
   ProductGridProps,
@@ -144,3 +146,17 @@ export type {
   AiCreateProductPhase,
   AiSdkUsage,
 } from '@/features/products/types/ai-create-product.types';
+
+// Inventory Transfer types
+export type {
+  TransferInventoryDialogProps,
+  InventoryTransferInput,
+  InventoryTransferActionInput,
+} from '@/features/products/types/inventory-transfer.types';
+
+// Inventory types
+export type {
+  TransferInventoryDataInput,
+  VariantWithInventory,
+  BranchInfo,
+} from '@/features/products/types/inventory.types';

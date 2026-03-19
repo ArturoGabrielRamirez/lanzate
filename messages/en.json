@@ -4,6 +4,10 @@
   "getStarted": "Get Started",
   "login": "Log In",
   "dashboard": {
+    "meta": {
+      "title": "Dashboard",
+      "description": "Overview of your stores and recent activity."
+    },
     "success": {
       "dataFetched": "Dashboard data loaded successfully",
       "storesFetched": "Stores loaded successfully",
@@ -33,8 +37,14 @@
   "light": "Light",
   "dark": "Dark",
   "metadata": {
-    "title": "Lanzate - You dream it, we make it happen",
-    "description": "E-commerce platform for creating and managing your online stores"
+    "defaultTitle": "You dream it, we make it happen",
+    "defaultDescription": "E-commerce platform for creating and managing your online stores"
+  },
+  "landing": {
+    "meta": {
+      "title": "Home",
+      "description": "Launch and manage your online store with Lanzate."
+    }
   },
   "hero": {
     "titleBefore": "You dream it,",
@@ -102,7 +112,7 @@
     },
     "signup": {
       "page": {
-        "title": "Signup - Lanzate",
+        "title": "Signup",
         "description": "Create your account to get started with Lanzate",
         "header": {
           "title": "Sign Up",
@@ -159,7 +169,7 @@
     },
     "login": {
       "page": {
-        "title": "Login - Lanzate",
+        "title": "Login",
         "description": "Sign in to your account to continue",
         "header": {
           "title": "Welcome Back",
@@ -206,7 +216,7 @@
     },
     "resetPassword": {
       "page": {
-        "title": "Reset Password - Lanzate",
+        "title": "Reset Password",
         "description": "Request a password reset link to recover your account",
         "header": {
           "title": "Reset Password",
@@ -242,6 +252,10 @@
         }
       },
       "confirmation": {
+        "page": {
+          "title": "Check Your Email",
+          "description": "We've sent a password reset link to your email address"
+        },
         "title": "Check Your Email",
         "description": "We've sent a password reset link to your email address",
         "instructions": "Please check your inbox and click the link in the email to reset your password. The link will expire in 24 hours.",
@@ -260,7 +274,7 @@
     },
     "resetPasswordUpdate": {
       "page": {
-        "title": "Create New Password - Lanzate",
+        "title": "Create New Password",
         "description": "Enter your new password to complete the reset process",
         "header": {
           "title": "Create New Password",
@@ -309,7 +323,7 @@
     },
     "profile": {
       "page": {
-        "title": "Edit Profile - Lanzate",
+        "title": "Profile",
         "description": "Manage your account settings and personal information",
         "header": {
           "title": "Edit Profile",
@@ -603,6 +617,22 @@
     }
   },
   "store": {
+    "meta": {
+      "defaultDescription": "Manage your store in Lanzate.",
+      "stores": {
+        "title": "Stores",
+        "description": "View and manage your stores."
+      },
+      "dashboard": {
+        "description": "Store overview, products, and branches."
+      },
+      "products": {
+        "description": "Manage products, variants, pricing, and inventory."
+      },
+      "branches": {
+        "description": "Manage branches, schedules, and inventory transfers."
+      }
+    },
     "create": {
       "title": "Create Store",
       "button": "Create Store",
@@ -855,7 +885,9 @@
         "allDays": "Every day",
         "daysRange": "{count} days · {openTime}–{closeTime}",
         "daysOpen": "{count} days open"
-      }
+      },
+      "transferStock": "Transfer Stock",
+      "transferStockAria": "Transfer stock from {name}"
     },
     "sidebar": {
       "navigation": "Navigation",
@@ -967,6 +999,20 @@
     },
     "branchFetcher": {
       "loadError": "Error loading branches. Please try again."
+    },
+    "branchTransferDialog": {
+      "title": "Transfer from {branchName}",
+      "description": "Select a product variant and destination branch",
+      "variantLabel": "Product / Variant",
+      "selectVariantPlaceholder": "Select a variant",
+      "destinationBranch": "To Branch",
+      "quantity": "Quantity to Transfer",
+      "availableStock": "Available: {count} units",
+      "transfer": "Transfer Stock",
+      "cancel": "Cancel",
+      "noVariantsWithStock": "No variants with stock at this branch",
+      "transferSuccess": "Stock transferred successfully",
+      "loadingInventory": "Loading..."
     }
   },
   "billing": {
@@ -976,7 +1022,7 @@
       "error": "Error loading membership information"
     },
     "history": {
-      "title": "Payment History - Lanzate",
+      "title": "Payment History",
       "description": "View your payment history and download invoices",
       "pageTitle": "Payment History",
       "pageDescription": "View your subscription payments and download invoices",
@@ -1055,7 +1101,7 @@
       "cancelled": "Cancelled"
     },
     "card": {
-      "title": "Membership",
+      "title": "My plan",
       "planLabel": "Plan:",
       "statusLabel": "Status:",
       "nextBillingLabel": "Next billing:",
@@ -1077,6 +1123,10 @@
   },
   "sales": {
     "pos": {
+      "meta": {
+        "title": "New sale",
+        "description": "Create a sale quickly with scanning and checkout."
+      },
       "item": "item",
       "items": "items",
       "subtotal": "Subtotal",
@@ -1103,6 +1153,9 @@
     }
   },
   "profile": {
+    "comingSoon": {
+      "description": "Coming soon."
+    },
     "success": {
       "headerFetched": "Profile data loaded successfully"
     },
@@ -1165,6 +1218,7 @@
     },
     "meta": {
       "storeNotFound": "Store not found",
+      "defaultDescription": "Shop {name} online.",
       "productNotFound": "Product not found",
       "productNotFoundDesc": "The product you are looking for does not exist or is not available."
     },
@@ -1177,7 +1231,7 @@
     },
     "products": {
       "heading": "All products",
-      "metaTitle": "Products — {name}",
+      "metaTitle": "Products",
       "metaDesc": "Explore the complete catalog of {name}"
     },
     "footer": {
@@ -1238,6 +1292,7 @@
       "statusArchived": "Product archived successfully",
       "statusDrafted": "Product moved to draft successfully",
       "inventoryUpdated": "Inventory updated successfully",
+      "inventoryTransferred": "Inventory transferred successfully",
       "stockAdded": "Stock added successfully",
       "stockAdjusted": "Stock adjusted successfully",
       "reviewCreated": "Review submitted successfully",
@@ -1287,6 +1342,8 @@
       "inventoryUpdateFailed": "Failed to update inventory",
       "inventoryNotFound": "Inventory record not found",
       "negativeQuantity": "Quantity cannot be negative",
+      "insufficientStock": "Insufficient stock at source branch",
+      "branchesDifferentStores": "Branches must belong to the same store",
       "reviewCreateFailed": "Failed to submit review",
       "reviewNotFound": "Review not found",
       "reviewAlreadyExists": "You have already reviewed this product",
@@ -1380,6 +1437,43 @@
       "outOfStock": "Out of Stock",
       "unitsAvailable": "{count} units available",
       "unitsRemaining": "{count} units remaining"
+    },
+    "inventory": {
+      "title": "Inventory Management",
+      "searchPlaceholder": "Search products, variants, SKU...",
+      "noResults": "No products match your search",
+      "noInventory": "No inventory found",
+      "product": "Product",
+      "sku": "SKU",
+      "total": "Total",
+      "totalVariants": "{count, plural, one {# variant} other {# variants}}",
+      "totalStock": "Total: {count} units",
+      "actions": "Actions",
+      "transferLabel": "Transfer",
+      "noBranches": "No branches",
+      "stockByBranch": "Stock by Branch",
+      "loadError": "Error loading inventory",
+      "transfer": {
+        "title": "Transfer Inventory",
+        "description": "Move stock between branches",
+        "sourceBranch": "From Branch",
+        "destinationBranch": "To Branch",
+        "quantity": "Quantity to Transfer",
+        "availableStock": "Available: {count} units",
+        "insufficientStock": "Not enough stock at source branch",
+        "sameBranchError": "Source and destination must be different",
+        "transferButton": "Transfer Stock",
+        "transferSuccess": "Stock transferred successfully",
+        "transferFailed": "Failed to transfer stock",
+        "selectSourceFirst": "Select source branch first",
+        "validation": {
+          "sourceBranchRequired": "Source branch is required",
+          "destinationBranchRequired": "Destination branch is required",
+          "branchesMustDiffer": "Source and destination must be different",
+          "quantityRequired": "Quantity is required",
+          "quantityMin": "Quantity must be at least 1"
+        }
+      }
     },
     "status": {
       "active": "Active",
@@ -1683,7 +1777,10 @@
       "noVariants": "This product has no variants configured.",
       "selectAria": "Select {name}",
       "unitsAbbr": "{count} units",
-      "moreVariants": "+{count} more"
+      "moreVariants": "+{count} more",
+      "transferStock": "Transfer Stock",
+      "transferStockAria": "Transfer stock for {name}",
+      "selectVariant": "Select variant"
     },
     "filters": {
       "searchLabel": "Search products",
@@ -1743,6 +1840,13 @@
       "lowStock": "✓ Only {quantity} units left",
       "inStock": "✓ In stock ({quantity} units available)",
       "outOfStock": "✗ Out of stock"
+    },
+    "productTransferDialog": {
+      "title": "Transfer Stock",
+      "description": "Move stock between branches",
+      "variantLabel": "Variant",
+      "selectVariantPlaceholder": "Select a variant",
+      "noVariantsWithStock": "No variants with stock available"
     }
   },
   "layout": {
@@ -1792,7 +1896,9 @@
     "form": {
       "loading": "Loading...",
       "togglePasswordVisibility": "Toggle password visibility",
-      "infoAriaLabel": "Info"
+      "infoAriaLabel": "Info",
+      "selectOption": "Select an option",
+      "noOptions": "No options available"
     },
     "errors": {
       "validationFailed": "Validation failed",

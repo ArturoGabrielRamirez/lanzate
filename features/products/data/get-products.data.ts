@@ -93,7 +93,13 @@ export async function getProductsData(
         },
         variants: {
           include: {
-            inventory: true,
+            inventory: {
+              include: {
+                branch: {
+                  select: { name: true },
+                },
+              },
+            },
             attributeValues: {
               include: {
                 attributeValue: {
@@ -120,6 +126,7 @@ export async function getProductsData(
       promotionalPrice: variant.promotionalPrice?.toNumber() ?? null,
       cost: variant.cost?.toNumber() ?? null,
       totalStock: _inventory.reduce((sum, inv) => sum + inv.quantity, 0),
+      inventory: _inventory.map((inv) => ({ branchName: inv.branch.name, quantity: inv.quantity })),
       attributeValues: _prismaAttributeValues ? _prismaAttributeValues.map(av => ({
         value: av.attributeValue.value,
         attribute: {
