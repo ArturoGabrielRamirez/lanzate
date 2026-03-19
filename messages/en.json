@@ -4,6 +4,10 @@
   "getStarted": "Get Started",
   "login": "Log In",
   "dashboard": {
+    "meta": {
+      "title": "Dashboard",
+      "description": "Overview of your stores and recent activity."
+    },
     "success": {
       "dataFetched": "Dashboard data loaded successfully",
       "storesFetched": "Stores loaded successfully",
@@ -33,8 +37,14 @@
   "light": "Light",
   "dark": "Dark",
   "metadata": {
-    "title": "Lanzate - You dream it, we make it happen",
-    "description": "E-commerce platform for creating and managing your online stores"
+    "defaultTitle": "You dream it, we make it happen",
+    "defaultDescription": "E-commerce platform for creating and managing your online stores"
+  },
+  "landing": {
+    "meta": {
+      "title": "Home",
+      "description": "Launch and manage your online store with Lanzate."
+    }
   },
   "hero": {
     "titleBefore": "You dream it,",
@@ -96,7 +106,7 @@
     },
     "signup": {
       "page": {
-        "title": "Signup - Lanzate",
+        "title": "Signup",
         "description": "Create your account to get started with Lanzate",
         "header": {
           "title": "Sign Up",
@@ -153,7 +163,7 @@
     },
     "login": {
       "page": {
-        "title": "Login - Lanzate",
+        "title": "Login",
         "description": "Sign in to your account to continue",
         "header": {
           "title": "Welcome Back",
@@ -200,7 +210,7 @@
     },
     "resetPassword": {
       "page": {
-        "title": "Reset Password - Lanzate",
+        "title": "Reset Password",
         "description": "Request a password reset link to recover your account",
         "header": {
           "title": "Reset Password",
@@ -236,6 +246,10 @@
         }
       },
       "confirmation": {
+        "page": {
+          "title": "Check Your Email",
+          "description": "We've sent a password reset link to your email address"
+        },
         "title": "Check Your Email",
         "description": "We've sent a password reset link to your email address",
         "instructions": "Please check your inbox and click the link in the email to reset your password. The link will expire in 24 hours.",
@@ -254,7 +268,7 @@
     },
     "resetPasswordUpdate": {
       "page": {
-        "title": "Create New Password - Lanzate",
+        "title": "Create New Password",
         "description": "Enter your new password to complete the reset process",
         "header": {
           "title": "Create New Password",
@@ -294,7 +308,7 @@
     },
     "profile": {
       "page": {
-        "title": "Edit Profile - Lanzate",
+        "title": "Profile",
         "description": "Manage your account settings and personal information",
         "header": {
           "title": "Edit Profile",
@@ -466,6 +480,22 @@
     }
   },
   "store": {
+    "meta": {
+      "defaultDescription": "Manage your store in Lanzate.",
+      "stores": {
+        "title": "Stores",
+        "description": "View and manage your stores."
+      },
+      "dashboard": {
+        "description": "Store overview, products, and branches."
+      },
+      "products": {
+        "description": "Manage products, variants, pricing, and inventory."
+      },
+      "branches": {
+        "description": "Manage branches, schedules, and inventory transfers."
+      }
+    },
     "create": {
       "title": "Create Store",
       "button": "Create Store",
@@ -855,7 +885,7 @@
       "error": "Error loading membership information"
     },
     "history": {
-      "title": "Payment History - Lanzate",
+      "title": "Payment History",
       "description": "View your payment history and download invoices",
       "pageTitle": "Payment History",
       "pageDescription": "View your subscription payments and download invoices",
@@ -934,7 +964,7 @@
       "cancelled": "Cancelled"
     },
     "card": {
-      "title": "Membership",
+      "title": "My plan",
       "planLabel": "Plan:",
       "statusLabel": "Status:",
       "nextBillingLabel": "Next billing:",
@@ -956,6 +986,10 @@
   },
   "sales": {
     "pos": {
+      "meta": {
+        "title": "New sale",
+        "description": "Create a sale quickly with scanning and checkout."
+      },
       "item": "item",
       "items": "items",
       "subtotal": "Subtotal",
@@ -982,6 +1016,9 @@
     }
   },
   "profile": {
+    "comingSoon": {
+      "description": "Coming soon."
+    },
     "success": {
       "headerFetched": "Profile data loaded successfully"
     },
@@ -1040,6 +1077,7 @@
     },
     "meta": {
       "storeNotFound": "Store not found",
+      "defaultDescription": "Shop {name} online.",
       "productNotFound": "Product not found",
       "productNotFoundDesc": "The product you are looking for does not exist or is not available."
     },
@@ -1052,7 +1090,7 @@
     },
     "products": {
       "heading": "All products",
-      "metaTitle": "Products — {name}",
+      "metaTitle": "Products",
       "metaDesc": "Explore the complete catalog of {name}"
     },
     "footer": {
@@ -1286,7 +1324,14 @@
         "transferButton": "Transfer Stock",
         "transferSuccess": "Stock transferred successfully",
         "transferFailed": "Failed to transfer stock",
-        "selectSourceFirst": "Select source branch first"
+        "selectSourceFirst": "Select source branch first",
+        "validation": {
+          "sourceBranchRequired": "Source branch is required",
+          "destinationBranchRequired": "Destination branch is required",
+          "branchesMustDiffer": "Source and destination must be different",
+          "quantityRequired": "Quantity is required",
+          "quantityMin": "Quantity must be at least 1"
+        }
       }
     },
     "status": {

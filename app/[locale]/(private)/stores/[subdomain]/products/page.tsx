@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
@@ -7,6 +8,18 @@ import { ProductListFetcher } from '@/features/products/components/product-list-
 import { ProductListSkeleton } from '@/features/products/components/product-list-skeleton';
 import type { ProductListPageProps } from '@/features/products/types';
 import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
+
+import type { Metadata } from 'next';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const tTitle = await getTranslations('store.storePageHeader');
+  const tDesc = await getTranslations('store.meta.products');
+
+  return {
+    title: tTitle('products'),
+    description: tDesc('description'),
+  };
+}
 
 /**
  * Product List Page

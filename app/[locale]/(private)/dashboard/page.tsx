@@ -8,6 +8,16 @@ import { StoreStatsContainer } from '@/features/dashboard/components/store-stats
 import { StoreStatsSkeleton } from '@/features/dashboard/components/store-stats-skeleton';
 import { Container } from '@/features/global/components/container';
 
+import type { Metadata } from 'next';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('dashboard.meta');
+  return {
+    title: t('title'),
+    description: t('description'),
+  };
+}
+
 /**
  * Protected Dashboard Page
  *

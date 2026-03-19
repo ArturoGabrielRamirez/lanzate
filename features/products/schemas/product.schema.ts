@@ -151,20 +151,20 @@ export const inventoryUpdateSchema = yup.object({
  * Inventory Transfer Schema
  */
 export const inventoryTransferSchema = yup.object({
-  sourceBranchId: yup.string().required('Source branch is required'),
+  sourceBranchId: yup.string().required(V.SOURCE_BRANCH_REQUIRED),
   destinationBranchId: yup
     .string()
-    .required('Destination branch is required')
+    .required(V.DESTINATION_BRANCH_REQUIRED)
     .test(
       'different-branch',
-      'Source and destination must be different',
+      V.BRANCHES_MUST_DIFFER,
       function (value) {
         return value !== this.parent.sourceBranchId;
       }
     ),
   quantity: quantityField
-    .required('Quantity is required')
-    .min(1, 'Quantity must be at least 1'),
+    .required(V.QUANTITY_REQUIRED)
+    .min(1, V.QUANTITY_MIN),
 });
 
 /**

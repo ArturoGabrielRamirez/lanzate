@@ -205,7 +205,9 @@ export function BranchTransferDialog({
                       </SelectContent>
                     </Select>
                   )}
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  {fieldState.invalid && (
+                    <FieldError errors={[{ message: fieldState.error?.message ? tTransfer(fieldState.error.message as Parameters<typeof tTransfer>[0]) : undefined }]} />
+                  )}
                 </Field>
               )}
             />
@@ -229,6 +231,7 @@ export function BranchTransferDialog({
               allowDecimals={false}
               isRequired={true}
               disabled={!destinationBranchId || sourceStock === 0}
+              translateError={(key) => tTransfer(key as Parameters<typeof tTransfer>[0])}
             />
           </Form>
         )}

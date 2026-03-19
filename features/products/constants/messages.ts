@@ -265,6 +265,12 @@ export const PRODUCT_VALIDATION_MESSAGES = {
 
   // Status validation
   STATUS_INVALID: 'products.validation.statusInvalid',
+
+  // Inventory transfer validation
+  SOURCE_BRANCH_REQUIRED: 'products.validation.sourceBranchRequired',
+  DESTINATION_BRANCH_REQUIRED: 'products.validation.destinationBranchRequired',
+  BRANCHES_MUST_DIFFER: 'products.validation.branchesMustDiffer',
+  QUANTITY_REQUIRED: 'products.validation.quantityRequired',
 } as const;
 
 /**

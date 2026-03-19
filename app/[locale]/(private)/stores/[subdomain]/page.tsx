@@ -1,8 +1,21 @@
 import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 
 import { getStoreDetailAction } from '@/features/stores/actions/get-store-detail.action';
 import { StoreDetail } from '@/features/stores/components/store-detail';
 import type { StorefrontPageProps } from '@/features/stores/types';
+
+import type { Metadata } from 'next';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const tTitle = await getTranslations('store.storePageHeader');
+  const tDesc = await getTranslations('store.meta.dashboard');
+
+  return {
+    title: tTitle('dashboard'),
+    description: tDesc('description'),
+  };
+}
 
 /**
  * Store Detail Page

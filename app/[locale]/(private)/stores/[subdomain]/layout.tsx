@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
-import { Suspense } from 'react'
+import { getTranslations } from 'next-intl/server'
+import { cache, Suspense } from 'react'
 
 import { requireAuth } from '@/features/auth/utils'
 import { Container } from '@/features/global/components/container'
@@ -10,6 +11,39 @@ import { StoreAdminSidebar } from '@/features/stores/components/store-admin-side
 import { StoreBottomNavRegistrar } from '@/features/stores/components/store-bottom-nav-registrar'
 import { StorePageHeader } from '@/features/stores/components/store-page-header'
 import { getOwnedStoreBySubdomainData } from '@/features/stores/data'
+
+import type { Metadata } from 'next'
+
+const getOwnedStore = cache(async (subdomain: string, userId: string) => {
+  return getOwnedStoreBySubdomainData(subdomain.toLowerCase(), userId)
+})
+
+export async function generateMetadata({
+  params,
+}: AppLayoutPropsWithParams<LocaleSubdomainParams>): Promise<Metadata> {
+  const { locale, subdomain } = await params
+  const t = await getTranslations({ locale, namespace: 'store.meta' })
+
+  const { dbUser } = await requireAuth()
+  const store = await getOwnedStore(subdomain, dbUser.id)
+
+  if (!store) {
+    return {
+      title: t('stores.title'),
+      description: t('stores.description'),
+      robots: { index: false, follow: false },
+    }
+  }
+
+  return {
+    title: {
+      template: `${store.name} | %s`,
+      default: store.name,
+    },
+    description: store.description ?? t('defaultDescription'),
+    robots: { index: false, follow: false },
+  }
+}
 
 /**
  * Store Subdomain Layout
@@ -28,7 +62,7 @@ export default async function StoreSubdomainLayout({
 
   const { dbUser } = await requireAuth()
 
-  const store = await getOwnedStoreBySubdomainData(subdomain.toLowerCase(), dbUser.id)
+  const store = await getOwnedStore(subdomain, dbUser.id)
 
   if (!store) {
     notFound()

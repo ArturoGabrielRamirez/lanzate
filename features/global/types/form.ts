@@ -94,6 +94,8 @@ export type NumberFieldProps = {
   /** When false, only whole integers are accepted. Defaults to true. */
   allowDecimals?: boolean;
   onChange?: (value: number | null) => void;
+  /** Optional function to translate validation error message keys (e.g. pass `t` from useTranslations). */
+  translateError?: (key: string) => string;
 };
 
 /**
