@@ -6,14 +6,9 @@ import {
   updateEmailChangeRequestData,
   updateUserData,
 } from '@/features/auth/data';
+import type { EmailChangeStatusResult } from '@/features/auth/types';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
-
-export type EmailChangeStatusResult =
-  | { status: 'completed'; newEmail: string }
-  | { status: 'expired' }
-  | { status: 'not_found' }
-  | { status: 'pending' };
 
 /**
  * Check Email Change Status Service

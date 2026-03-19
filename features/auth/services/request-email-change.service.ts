@@ -1,25 +1,13 @@
-import type { User } from '@supabase/supabase-js';
-import type { SupabaseClient } from '@supabase/supabase-js';
-
 import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
+import { EMAIL_CHANGE_EXPIRY_MS } from '@/features/auth/constants/email-change.constants';
 import {
   createEmailChangeRequestData,
   findActiveEmailChangeRequestData,
 } from '@/features/auth/data';
-import { EMAIL_CHANGE_EXPIRY_MS } from '@/features/auth/constants/email-change.constants';
+import type { RequestEmailChangeParams } from '@/features/auth/types';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { prisma } from '@/lib/prisma';
-
-interface RequestEmailChangeParams {
-  authUser: User;
-  dbUser: { id: string };
-  newEmail: string;
-  currentPassword: string;
-  /** Base URL without requestId — the service appends ?requestId after creating the record. */
-  emailRedirectToBase: string;
-  supabase: SupabaseClient;
-}
 
 /**
  * Request Email Change Service
