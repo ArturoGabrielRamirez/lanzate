@@ -7,6 +7,7 @@ import {
   AUTH_ERROR_MESSAGES,
   AUTH_SUCCESS_MESSAGES,
 } from '@/features/auth/constants';
+import { RESEND_COOLDOWN_S } from '@/features/auth/constants/email-change.constants';
 import { findActiveEmailChangeRequestData } from '@/features/auth/data';
 import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
@@ -36,8 +37,6 @@ import { createClient } from '@/lib/supabase/server';
  * }
  * ```
  */
-const RESEND_COOLDOWN_S = 60;
-
 export async function handleResendEmailChangeAction() {
   return actionWrapper(async () => {
     const { authUser, dbUser } = await requireAuth();

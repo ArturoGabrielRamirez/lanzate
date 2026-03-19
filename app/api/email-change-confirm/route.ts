@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 
-import { prisma } from '@/lib/prisma';
+import {
+  findAwaitingOldEmailConfirmData,
+  markOldEmailConfirmedByRequestIdData,
+} from '@/features/auth/data';
 
 /**
  * GET /api/email-change-confirm?requestId=xxx
@@ -23,27 +26,14 @@ export async function GET(request: Request) {
   }
 
   try {
-    const record = await prisma.emailChangeRequest.findFirst({
-      where: {
-        id: requestId,
-        completed: false,
-        cancelledAt: null,
-        oldEmailConfirmed: false,
-      },
-    });
+    const record = await findAwaitingOldEmailConfirmData(requestId);
 
     if (!record) {
       // Already confirmed or not found — return 200 so the page doesn't show an error
       return NextResponse.json({ ok: true });
     }
 
-    await prisma.emailChangeRequest.update({
-      where: { id: requestId },
-      data: {
-        oldEmailConfirmed: true,
-        oldEmailConfirmedAt: new Date(),
-      },
-    });
+    await markOldEmailConfirmedByRequestIdData(requestId);
 
     return NextResponse.json({ ok: true });
   } catch (error) {

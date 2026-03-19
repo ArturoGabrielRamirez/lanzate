@@ -10,13 +10,14 @@ import { handleCancelEmailChangeAction } from "@/features/auth/actions/handle-ca
 import { handleCheckEmailChangeStatusAction } from "@/features/auth/actions/handle-check-email-change-status.action";
 import { handleResendEmailChangeAction } from "@/features/auth/actions/handle-resend-email-change.action";
 import { AUTH_SUCCESS_MESSAGES } from "@/features/auth/constants";
+import {
+  COMPLETION_DELAY_MS,
+  POLL_INTERVAL_MS,
+  RESEND_COOLDOWN_S,
+} from "@/features/auth/constants/email-change.constants";
 import type { EmailChangePendingStatusProps } from "@/features/auth/types/components";
 import { Button } from "@/features/global/components/button/button";
 import { Card, CardContent } from "@/features/shadcn/components/ui/card";
-
-const POLL_INTERVAL_MS = 5_000;
-const COMPLETION_DELAY_MS = 1_500;
-const RESEND_COOLDOWN_S = 60;
 
 /**
  * EmailChangePendingStatus Component
