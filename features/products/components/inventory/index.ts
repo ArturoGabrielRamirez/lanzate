@@ -1,1 +1,1 @@
-export { TransferInventoryDialog } from "./transfer-inventory-dialog";
+export { TransferInventoryDialog } from "@/features/products/components/inventory/transfer-inventory-dialog";

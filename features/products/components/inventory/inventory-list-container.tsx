@@ -7,7 +7,7 @@ import { parseAsString, useQueryState } from "nuqs";
 import { useMemo } from "react";
 
 import { InventoryTransferRow } from "@/features/products/components/inventory/inventory-transfer-row";
-import type { VariantWithInventory, BranchInfo } from "@/features/products/types/inventory.types";
+import type { InventoryListContainerProps } from "@/features/products/types/inventory.types";
 import { Input } from "@/features/shadcn/components/ui/input";
 
 
@@ -41,12 +41,6 @@ const itemVariants: Variants = {
     },
   },
 };
-
-interface InventoryListContainerProps {
-  variants: VariantWithInventory[];
-  branches: BranchInfo[];
-  storeId: string;
-}
 
 /**
  * InventoryListContainer Component

@@ -59,3 +59,12 @@ export interface BranchInfo {
   name: string;
   isMain: boolean;
 }
+
+/**
+ * Props for the InventoryListContainer component.
+ */
+export interface InventoryListContainerProps {
+  variants: VariantWithInventory[];
+  branches: BranchInfo[];
+  storeId: string;
+}
