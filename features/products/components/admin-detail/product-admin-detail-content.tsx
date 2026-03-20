@@ -22,15 +22,22 @@ import type { ProductAdminDetailContentProps } from '@/features/products/types/c
 export async function ProductAdminDetailContent({ productId, subdomain }: ProductAdminDetailContentProps) {
   return (
     <div className="flex flex-col gap-8">
-      {/* Header: images (left) + info (right) */}
+      {/* Header: images (left on desktop) + info (right on desktop)
+          On mobile: info appears first, images grid below — achieved via CSS order. */}
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-        <Suspense fallback={<ProductAdminImagesSkeleton />}>
-          <ProductAdminImagesFetcher productId={productId} subdomain={subdomain} />
-        </Suspense>
+        {/* Info: first in DOM → first on mobile; pushed to right column on desktop */}
+        <div className="order-1 md:order-2">
+          <Suspense fallback={<ProductAdminInfoSkeleton />}>
+            <ProductAdminInfoFetcher productId={productId} subdomain={subdomain} />
+          </Suspense>
+        </div>
 
-        <Suspense fallback={<ProductAdminInfoSkeleton />}>
-          <ProductAdminInfoFetcher productId={productId} subdomain={subdomain} />
-        </Suspense>
+        {/* Images: second in DOM → below info on mobile (renders as small grid); left column on desktop */}
+        <div className="order-2 md:order-1">
+          <Suspense fallback={<ProductAdminImagesSkeleton />}>
+            <ProductAdminImagesFetcher productId={productId} subdomain={subdomain} />
+          </Suspense>
+        </div>
       </div>
 
       {/* Tabbed sections */}

@@ -1,6 +1,6 @@
 'use client';
 
-import { Copy, Edit, Trash2 } from 'lucide-react';
+import { Copy, Edit, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback, useOptimistic, useState, useTransition } from 'react';
@@ -27,6 +27,13 @@ import {
   PRODUCT_UI_MESSAGES,
 } from '@/features/products/constants';
 import type { ProductAdminDetailInfoProps } from '@/features/products/types/components';
+import {
+  DropDrawer,
+  DropDrawerContent,
+  DropDrawerGroup,
+  DropDrawerItem,
+  DropDrawerTrigger,
+} from '@/features/shadcn/components/ui/dropdrawer';
 
 /**
  * ProductAdminDetailInfo
@@ -65,71 +72,94 @@ export function ProductAdminDetailInfo({ product, productId, subdomain }: Produc
   return (
     <>
       <div className="flex flex-col gap-4">
-        {/* Top bar: SKU + action buttons */}
-        <div className="flex items-center justify-between gap-2">
-          {primarySku ? (
-            <div className="flex items-center gap-1.5">
-              <Text size="2xs" as="span" className="font-mono">
-                SKU-{primarySku}
-              </Text>
+        <div className='flex flex-col gap-2'>
+          {/* Top bar: SKU + action buttons */}
+          <div className="flex items-center justify-between gap-2">
+            {primarySku ? (
+              <div className="flex items-center gap-1.5">
+                <Text size="2xs" as="span" className="font-mono">
+                  SKU-{primarySku}
+                </Text>
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  onClick={handleCopySku}
+                  aria-label={t(PRODUCT_CARD_ROW_MESSAGES.COPY_SKU_ARIA)}
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            ) : (
+              <Text size="2xs" as="span">—</Text>
+            )}
+
+            {/* Mobile: single three-dots drawer */}
+            <DropDrawer>
+              <DropDrawerTrigger asChild>
+                <Button size="icon-sm" variant="outline" className="md:hidden" aria-label={t(PRODUCT_CARD_ROW_MESSAGES.MORE_ACTIONS_ARIA)}>
+                  <MoreHorizontal className="h-4 w-4" />
+                </Button>
+              </DropDrawerTrigger>
+              <DropDrawerContent>
+                <DropDrawerGroup>
+                  <DropDrawerItem disabled>
+                    <Edit className="h-3.5 w-3.5 mr-2" />
+                    {t(PRODUCT_CARD_ROW_MESSAGES.EDIT)}
+                  </DropDrawerItem>
+                  <DropDrawerItem variant="destructive" onSelect={() => setIsDeleteOpen(true)}>
+                    <Trash2 className="h-3.5 w-3.5 mr-2" />
+                    {t(PRODUCT_CARD_ROW_MESSAGES.DELETE)}
+                  </DropDrawerItem>
+                </DropDrawerGroup>
+              </DropDrawerContent>
+            </DropDrawer>
+
+            {/* Desktop: individual buttons */}
+            <div className="hidden md:flex items-center gap-2">
+              <Button size="sm" variant="outline" disabled>
+                <Edit className="h-3.5 w-3.5" />
+                {t(PRODUCT_CARD_ROW_MESSAGES.EDIT)}
+              </Button>
               <Button
-                size="icon-sm"
-                variant="ghost"
-                onClick={handleCopySku}
-                aria-label={t(PRODUCT_CARD_ROW_MESSAGES.COPY_SKU_ARIA)}
+                size="sm"
+                variant="destructive"
+                onClick={() => setIsDeleteOpen(true)}
+                disabled={isOptimisticallyDeleting}
               >
-                <Copy className="h-3.5 w-3.5" />
+                <Trash2 className="h-3.5 w-3.5" />
+                {t(PRODUCT_CARD_ROW_MESSAGES.DELETE)}
               </Button>
             </div>
-          ) : (
-            <Text size="2xs" as="span">—</Text>
-          )}
+          </div>
 
-          <div className="flex items-center gap-2">
-            <Button size="sm" variant="outline" disabled>
-              <Edit className="h-3.5 w-3.5" />
-              {t(PRODUCT_CARD_ROW_MESSAGES.EDIT)}
-            </Button>
-            <Button
-              size="sm"
-              variant="destructive"
-              onClick={() => setIsDeleteOpen(true)}
-              disabled={isOptimisticallyDeleting}
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              {t(PRODUCT_CARD_ROW_MESSAGES.DELETE)}
-            </Button>
+          {/* Product name */}
+          <Typography variant="h3" as="p" weight="bold" className="leading-tight">
+            {product.name}
+          </Typography>
+
+          {/* Status badge */}
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant={PRODUCT_STATUS_BADGE_VARIANTS[product.status]} size="sm">
+              {t(PRODUCT_STATUS_MESSAGES[product.status])}
+            </Badge>
+
+            {product.isNew && (
+              <Badge variant="secondary" size="sm">
+                {t(PRODUCT_UI_MESSAGES.NEW)}
+              </Badge>
+            )}
+            {product.isFeatured && (
+              <Badge variant="secondary" size="sm">
+                {t(PRODUCT_UI_MESSAGES.FEATURED)}
+              </Badge>
+            )}
+            {product.isOnSale && (
+              <Badge variant="secondary" size="sm">
+                {t(PRODUCT_UI_MESSAGES.ON_SALE)}
+              </Badge>
+            )}
           </div>
         </div>
-
-        {/* Product name */}
-        <Typography variant="h3" as="p" weight="bold" className="leading-tight">
-          {product.name}
-        </Typography>
-
-        {/* Status badge */}
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={PRODUCT_STATUS_BADGE_VARIANTS[product.status]} size="sm">
-            {t(PRODUCT_STATUS_MESSAGES[product.status])}
-          </Badge>
-
-          {product.isNew && (
-            <Badge variant="secondary" size="sm">
-              {t(PRODUCT_UI_MESSAGES.NEW)}
-            </Badge>
-          )}
-          {product.isFeatured && (
-            <Badge variant="secondary" size="sm">
-              {t(PRODUCT_UI_MESSAGES.FEATURED)}
-            </Badge>
-          )}
-          {product.isOnSale && (
-            <Badge variant="secondary" size="sm">
-              {t(PRODUCT_UI_MESSAGES.ON_SALE)}
-            </Badge>
-          )}
-        </div>
-
         {/* Description */}
         {product.description && (
           <Text size="xs" as="p" className="leading-relaxed">
