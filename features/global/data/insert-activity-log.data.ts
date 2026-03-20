@@ -1,6 +1,6 @@
+import type { InsertActivityLogParams } from '@/features/global/types/activity-log.types';
 import { prisma } from '@/lib/prisma';
 
-import type { InsertActivityLogParams } from '@/features/global/types/activity-log.types';
 
 /**
  * Insert Activity Log Data Function

@@ -1,6 +1,7 @@
+import { prisma } from '@/lib/prisma';
+
 import type { EmailChangeRequest } from '@prisma/client';
 
-import { prisma } from '@/lib/prisma';
 
 /**
  * Update Email Change Request Data Function

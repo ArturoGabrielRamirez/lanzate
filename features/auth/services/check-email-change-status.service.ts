@@ -1,4 +1,3 @@
-import type { User } from '@supabase/supabase-js';
 
 import {
   findActiveEmailChangeRequestData,
@@ -9,6 +8,8 @@ import {
 import type { EmailChangeStatusResult } from '@/features/auth/types';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
+
+import type { User } from '@supabase/supabase-js';
 
 /**
  * Check Email Change Status Service

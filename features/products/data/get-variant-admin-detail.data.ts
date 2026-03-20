@@ -9,7 +9,7 @@ export async function getVariantAdminDetailData(
     where: { id: variantId, product: { storeId } },
     include: {
       product: {
-        select: { id: true, name: true },
+        select: { id: true, name: true, storeId: true, _count: { select: { variants: true } } },
       },
       attributeValues: {
         include: {
@@ -55,9 +55,11 @@ export async function getVariantAdminDetailData(
       },
       value: av.attributeValue.value,
     })),
+    isLastVariant: variant.product._count.variants === 1,
     product: {
       id: variant.product.id,
       name: variant.product.name,
+      storeId: variant.product.storeId,
     },
   };
 }
