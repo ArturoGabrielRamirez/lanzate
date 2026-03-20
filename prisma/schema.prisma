@@ -77,13 +77,13 @@ model User {
   updatedAt  DateTime @updatedAt @map("updated_at")
 
   // Relations
-  stores               Store[]
-  subscription         Subscription?
-  aiUsage              AiUsage[]
-  orders               Order[]
-  reviews              ProductReview[]
-  activityLogs         ActivityLog[]
-  emailChangeRequests  EmailChangeRequest[]
+  stores              Store[]
+  subscription        Subscription?
+  aiUsage             AiUsage[]
+  orders              Order[]
+  reviews             ProductReview[]
+  activityLogs        ActivityLog[]
+  emailChangeRequests EmailChangeRequest[]
 
   @@index([email])
   @@map("users")
@@ -92,35 +92,41 @@ model User {
 model ActivityLog {
   id         String   @id @default(cuid())
   userId     String   @map("user_id")
+  storeId    String?  @map("store_id")
   action     String
   entityType String   @map("entity_type")
   entityId   String   @map("entity_id")
   details    String?
+  metadata   Json?
+  ipAddress  String?  @map("ip_address")
+  userAgent  String?  @map("user_agent")
   createdAt  DateTime @default(now()) @map("created_at")
 
   // Relations
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  store Store? @relation(fields: [storeId], references: [id], onDelete: SetNull)
 
   @@index([userId])
+  @@index([storeId])
   @@index([action])
   @@index([entityType])
   @@map("activity_logs")
 }
 
 model EmailChangeRequest {
-  id                   String    @id @default(cuid())
-  userId               String    @map("user_id")
-  oldEmail             String    @map("old_email")
-  newEmail             String    @map("new_email")
-  completed            Boolean   @default(false)
-  cancelledAt          DateTime? @map("cancelled_at")
-  completedAt          DateTime? @map("completed_at")
-  expiresAt            DateTime  @map("expires_at")
-  createdAt            DateTime  @default(now()) @map("created_at")
-  oldEmailConfirmed    Boolean   @default(false) @map("old_email_confirmed")
-  newEmailConfirmed    Boolean   @default(false) @map("new_email_confirmed")
-  oldEmailConfirmedAt  DateTime? @map("old_email_confirmed_at")
-  newEmailConfirmedAt  DateTime? @map("new_email_confirmed_at")
+  id                  String    @id @default(cuid())
+  userId              String    @map("user_id")
+  oldEmail            String    @map("old_email")
+  newEmail            String    @map("new_email")
+  completed           Boolean   @default(false)
+  cancelledAt         DateTime? @map("cancelled_at")
+  completedAt         DateTime? @map("completed_at")
+  expiresAt           DateTime  @map("expires_at")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  oldEmailConfirmed   Boolean   @default(false) @map("old_email_confirmed")
+  newEmailConfirmed   Boolean   @default(false) @map("new_email_confirmed")
+  oldEmailConfirmedAt DateTime? @map("old_email_confirmed_at")
+  newEmailConfirmedAt DateTime? @map("new_email_confirmed_at")
 
   // Relations
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -184,12 +190,13 @@ model Store {
   updatedAt   DateTime @updatedAt @map("updated_at")
 
   // Relations
-  owner    User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  products Product[]
-  branches Branch[]
-  bundles  ProductBundle[]
-  orders   Order[]
-  sales    Sale[]
+  owner        User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  products     Product[]
+  branches     Branch[]
+  bundles      ProductBundle[]
+  orders       Order[]
+  sales        Sale[]
+  activityLogs ActivityLog[]
 
   @@index([subdomain])
   @@index([ownerId])
@@ -411,16 +418,16 @@ model DigitalProduct {
 }
 
 model PhysicalProduct {
-  id            String  @id @default(cuid())
-  productId     String  @unique @map("product_id")
-  weight        Float?
-  weightUnit    String? @map("weight_unit") @db.VarChar(5)
-  width         Float?
-  widthUnit     String? @map("width_unit") @db.VarChar(5)
-  height        Float?
-  heightUnit    String? @map("height_unit") @db.VarChar(5)
-  depth         Float?
-  depthUnit     String? @map("depth_unit") @db.VarChar(5)
+  id         String  @id @default(cuid())
+  productId  String  @unique @map("product_id")
+  weight     Float?
+  weightUnit String? @map("weight_unit") @db.VarChar(5)
+  width      Float?
+  widthUnit  String? @map("width_unit") @db.VarChar(5)
+  height     Float?
+  heightUnit String? @map("height_unit") @db.VarChar(5)
+  depth      Float?
+  depthUnit  String? @map("depth_unit") @db.VarChar(5)
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
