@@ -85,6 +85,7 @@ export type AdminVariantDetail = {
   promotionalPrice: number | null;
   cost: number | null;
   totalStock: number;
+  isLastVariant: boolean;
   inventory: {
     branchId: string;
     branchName: string;
@@ -99,5 +100,6 @@ export type AdminVariantDetail = {
   product: {
     id: string;
     name: string;
+    storeId: string;
   };
 };

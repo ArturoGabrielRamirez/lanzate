@@ -326,6 +326,10 @@ export interface DownloadUrlResponse {
   downloadsRemaining?: number;
 }
 
+export interface DeleteVariantResult {
+  convertedToSimple: boolean;
+}
+
 /**
  * Re-export Prisma types for convenience
  */

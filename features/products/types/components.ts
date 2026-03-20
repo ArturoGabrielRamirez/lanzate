@@ -365,6 +365,8 @@ export interface ProductAdminDetailHeaderProps {
  */
 export interface ProductAdminDetailInfoProps {
   product: AdminProductInfoData;
+  productId: string;
+  subdomain: string;
 }
 
 /**
@@ -416,6 +418,7 @@ export interface VariantCardRowProps {
   storeId: string;
   productId: string;
   subdomain: string;
+  isLastVariant: boolean;
 }
 
 /**
