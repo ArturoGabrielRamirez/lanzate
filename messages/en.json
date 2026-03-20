@@ -627,7 +627,12 @@
         "description": "Store overview, products, and branches."
       },
       "products": {
+        "title": "Product",
         "description": "Manage products, variants, pricing, and inventory."
+      },
+      "variants": {
+        "title": "Variant",
+        "description": "Variant details."
       },
       "branches": {
         "description": "Manage branches, schedules, and inventory transfers."
@@ -1311,6 +1316,7 @@
       "variantCreated": "Variant created successfully",
       "variantUpdated": "Variant updated successfully",
       "variantDeleted": "Variant deleted successfully",
+      "convertedToSimple": "Product converted to simple successfully",
       "attributeCreated": "Attribute created successfully",
       "attributeUpdated": "Attribute updated successfully",
       "attributeDeleted": "Attribute deleted successfully",
@@ -1787,7 +1793,11 @@
       "selectVariant": "Select variant",
       "brand": "Brand",
       "variantsCount": "{count} variants",
-      "barcodeLabel": "Barcode"
+      "barcodeLabel": "Barcode",
+      "deleteConfirmTitle": "Delete product?",
+      "deleteConfirmDescription": "This action cannot be undone. The product and all its data will be permanently deleted.",
+      "deleteConfirmCancel": "Cancel",
+      "deleteConfirmAction": "Delete"
     },
     "detail": {
       "tabVariants": "Variants",
@@ -1801,7 +1811,23 @@
       "mainBranchBadge": "Main",
       "lowStockThreshold": "Min. threshold: {threshold} u.",
       "parentProductTitle": "Product",
-      "viewProductButton": "View product"
+      "viewProductButton": "View product",
+      "deleteButton": "Delete variant",
+      "deleteConfirmTitle": "Delete variant?",
+      "deleteConfirmDescription": "This action cannot be undone. The variant and all its inventory will be permanently deleted.",
+      "deleteCancel": "Cancel",
+      "deleteConfirmAction": "Delete",
+      "lastVariantTitle": "Convert to simple product?",
+      "lastVariantDescription": "This is the only variant. Confirming will remove all attributes and convert the product to simple, keeping the current SKU and price.",
+      "convertToSimpleAction": "Convert to simple",
+      "deleteProductButton": "Delete product",
+      "deleteProductTitle": "Delete product?",
+      "deleteProductDescription": "This action cannot be undone. The product and all its data will be permanently deleted.",
+      "pricingTitle": "Pricing",
+      "priceLabel": "Price",
+      "promotionalPriceLabel": "Promo",
+      "costLabel": "Cost",
+      "totalUnitsLabel": "total units"
     },
     "filters": {
       "searchLabel": "Search products",

@@ -1,8 +1,10 @@
+import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { ContainerInner } from '@/features/global/components/container';
 import { getVariantAdminDetailAction } from '@/features/products/actions/get-variant-admin-detail.action';
 import { VariantAdminDetailFetcher } from '@/features/products/components/admin-detail/variant-admin-detail-fetcher';
+import { PRODUCT_METADATA_MESSAGES } from '@/features/products/constants';
 import type { ProductVariantAdminDetailPageProps } from '@/features/products/types/components';
 
 import type { Metadata } from 'next';
@@ -11,9 +13,10 @@ export async function generateMetadata({
   params,
 }: ProductVariantAdminDetailPageProps): Promise<Metadata> {
   const { variantId, subdomain } = await params;
+  const t = await getTranslations();
 
   const result = await getVariantAdminDetailAction(variantId, subdomain);
-  return { title: result.payload?.sku ?? 'Variante' };
+  return { title: result.payload?.sku ?? t(PRODUCT_METADATA_MESSAGES.VARIANT_TITLE_FALLBACK) };
 }
 
 /**

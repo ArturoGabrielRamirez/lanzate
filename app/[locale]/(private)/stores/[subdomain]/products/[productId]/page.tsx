@@ -1,8 +1,10 @@
+import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { ContainerInner } from '@/features/global/components/container';
 import { getProductAdminInfoAction } from '@/features/products/actions/get-product-admin-info.action';
 import { ProductAdminDetailContent } from '@/features/products/components/admin-detail/product-admin-detail-content';
+import { PRODUCT_METADATA_MESSAGES } from '@/features/products/constants';
 import type { ProductAdminDetailPageProps } from '@/features/products/types/components';
 
 import type { Metadata } from 'next';
@@ -11,9 +13,10 @@ export async function generateMetadata({
   params,
 }: ProductAdminDetailPageProps): Promise<Metadata> {
   const { productId, subdomain } = await params;
+  const t = await getTranslations();
 
   const result = await getProductAdminInfoAction(productId, subdomain);
-  return { title: result.payload?.name ?? 'Producto' };
+  return { title: result.payload?.name ?? t(PRODUCT_METADATA_MESSAGES.PRODUCT_TITLE_FALLBACK) };
 }
 
 /**

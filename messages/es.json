@@ -627,7 +627,12 @@
         "description": "Resumen de la tienda, productos y sucursales."
       },
       "products": {
+        "title": "Producto",
         "description": "Administra productos, variantes, precios e inventario."
+      },
+      "variants": {
+        "title": "Variante",
+        "description": "Detalles de la variante."
       },
       "branches": {
         "description": "Administra sucursales, horarios y transferencias de inventario."
@@ -1311,6 +1316,7 @@
       "variantCreated": "Variante creada exitosamente",
       "variantUpdated": "Variante actualizada exitosamente",
       "variantDeleted": "Variante eliminada exitosamente",
+      "convertedToSimple": "Producto convertido a simple exitosamente",
       "attributeCreated": "Atributo creado exitosamente",
       "attributeUpdated": "Atributo actualizado exitosamente",
       "attributeDeleted": "Atributo eliminado exitosamente",
@@ -1787,7 +1793,11 @@
       "selectVariant": "Seleccionar variante",
       "brand": "Marca",
       "variantsCount": "{count} variantes",
-      "barcodeLabel": "Cód."
+      "barcodeLabel": "Cód.",
+      "deleteConfirmTitle": "¿Eliminar producto?",
+      "deleteConfirmDescription": "Esta acción no se puede deshacer. El producto y todos sus datos serán eliminados permanentemente.",
+      "deleteConfirmCancel": "Cancelar",
+      "deleteConfirmAction": "Eliminar"
     },
     "detail": {
       "tabVariants": "Variantes",
@@ -1801,7 +1811,23 @@
       "mainBranchBadge": "Principal",
       "lowStockThreshold": "Umbral mínimo: {threshold} u.",
       "parentProductTitle": "Producto",
-      "viewProductButton": "Ver producto"
+      "viewProductButton": "Ver producto",
+      "deleteButton": "Eliminar variante",
+      "deleteConfirmTitle": "¿Eliminar variante?",
+      "deleteConfirmDescription": "Esta acción no se puede deshacer. La variante y todo su inventario serán eliminados permanentemente.",
+      "deleteCancel": "Cancelar",
+      "deleteConfirmAction": "Eliminar",
+      "lastVariantTitle": "¿Convertir a producto simple?",
+      "lastVariantDescription": "Esta es la única variante del producto. Al confirmar, se eliminarán los atributos y el producto quedará como simple, conservando el SKU y precio actuales.",
+      "convertToSimpleAction": "Convertir a simple",
+      "deleteProductButton": "Eliminar producto",
+      "deleteProductTitle": "¿Eliminar producto?",
+      "deleteProductDescription": "Esta acción no se puede deshacer. El producto y todos sus datos serán eliminados permanentemente.",
+      "pricingTitle": "Precios",
+      "priceLabel": "Precio",
+      "promotionalPriceLabel": "Promo",
+      "costLabel": "Costo",
+      "totalUnitsLabel": "unidades totales"
     },
     "filters": {
       "searchLabel": "Buscar productos",

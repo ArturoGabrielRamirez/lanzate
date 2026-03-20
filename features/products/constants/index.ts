@@ -16,6 +16,7 @@ export {
   PRODUCT_LIST_MESSAGES,
   PRODUCT_DETAIL_MESSAGES,
   VARIANT_DETAIL_MESSAGES,
+  PRODUCT_METADATA_MESSAGES,
 } from '@/features/products/constants/messages';
 
 export {

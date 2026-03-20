@@ -12,11 +12,11 @@
 import { describe, it, expect } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-import { WelcomeEmail } from '@/features/global/components/email-templates/WelcomeEmail';
+import { LOGO_URL, BRAND_COLOR } from '@/features/global/components/email-templates/constants';
+import { FirstProductEmail } from '@/features/global/components/email-templates/FirstProductEmail';
 import { PasswordResetEmail } from '@/features/global/components/email-templates/PasswordResetEmail';
 import { StoreCreatedEmail } from '@/features/global/components/email-templates/StoreCreatedEmail';
-import { FirstProductEmail } from '@/features/global/components/email-templates/FirstProductEmail';
-import { LOGO_URL, BRAND_COLOR } from '@/features/global/components/email-templates/constants';
+import { WelcomeEmail } from '@/features/global/components/email-templates/WelcomeEmail';
 
 describe('WelcomeEmail template', () => {
   it('renders the user email address in the output', () => {

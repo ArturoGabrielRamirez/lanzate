@@ -61,6 +61,7 @@ export const PRODUCT_SUCCESS_MESSAGES = {
   VARIANT_CREATED: 'products.success.variantCreated',
   VARIANT_UPDATED: 'products.success.variantUpdated',
   VARIANT_DELETED: 'products.success.variantDeleted',
+  CONVERTED_TO_SIMPLE: 'products.success.convertedToSimple',
 
   // Attributes
   ATTRIBUTE_CREATED: 'products.success.attributeCreated',
@@ -383,6 +384,10 @@ export const PRODUCT_CARD_ROW_MESSAGES = {
   BRAND: 'products.cardRow.brand',
   VARIANTS_COUNT: 'products.cardRow.variantsCount',
   BARCODE_LABEL: 'products.cardRow.barcodeLabel',
+  DELETE_CONFIRM_TITLE: 'products.cardRow.deleteConfirmTitle',
+  DELETE_CONFIRM_DESCRIPTION: 'products.cardRow.deleteConfirmDescription',
+  DELETE_CONFIRM_CANCEL: 'products.cardRow.deleteConfirmCancel',
+  DELETE_CONFIRM_ACTION: 'products.cardRow.deleteConfirmAction',
 } as const;
 
 /**
@@ -439,6 +444,32 @@ export const VARIANT_DETAIL_MESSAGES = {
   LOW_STOCK_THRESHOLD: 'products.variantDetail.lowStockThreshold',
   PARENT_PRODUCT_TITLE: 'products.variantDetail.parentProductTitle',
   VIEW_PRODUCT_BUTTON: 'products.variantDetail.viewProductButton',
+  DELETE_BUTTON: 'products.variantDetail.deleteButton',
+  DELETE_CONFIRM_TITLE: 'products.variantDetail.deleteConfirmTitle',
+  DELETE_CONFIRM_DESCRIPTION: 'products.variantDetail.deleteConfirmDescription',
+  DELETE_CANCEL: 'products.variantDetail.deleteCancel',
+  DELETE_CONFIRM_ACTION: 'products.variantDetail.deleteConfirmAction',
+  LAST_VARIANT_TITLE: 'products.variantDetail.lastVariantTitle',
+  LAST_VARIANT_DESCRIPTION: 'products.variantDetail.lastVariantDescription',
+  CONVERT_TO_SIMPLE_ACTION: 'products.variantDetail.convertToSimpleAction',
+  DELETE_PRODUCT_BUTTON: 'products.variantDetail.deleteProductButton',
+  DELETE_PRODUCT_TITLE: 'products.variantDetail.deleteProductTitle',
+  DELETE_PRODUCT_DESCRIPTION: 'products.variantDetail.deleteProductDescription',
+  PRICING_TITLE: 'products.variantDetail.pricingTitle',
+  PRICE_LABEL: 'products.variantDetail.priceLabel',
+  PROMOTIONAL_PRICE_LABEL: 'products.variantDetail.promotionalPriceLabel',
+  COST_LABEL: 'products.variantDetail.costLabel',
+  TOTAL_UNITS_LABEL: 'products.variantDetail.totalUnitsLabel',
+} as const;
+
+/**
+ * Metadata Message Keys
+ *
+ * Translation keys for page titles and metadata fallbacks.
+ */
+export const PRODUCT_METADATA_MESSAGES = {
+  PRODUCT_TITLE_FALLBACK: 'store.meta.products.title',
+  VARIANT_TITLE_FALLBACK: 'store.meta.variants.title',
 } as const;
 
 /**
@@ -457,4 +488,5 @@ export const PRODUCT_MESSAGES = {
   LIST: PRODUCT_LIST_MESSAGES,
   DETAIL: PRODUCT_DETAIL_MESSAGES,
   VARIANT_DETAIL: VARIANT_DETAIL_MESSAGES,
+  METADATA: PRODUCT_METADATA_MESSAGES,
 } as const;
