@@ -1,7 +1,7 @@
 'use server';
 
-import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
+import { headers } from 'next/headers';
 import { getLocale } from 'next-intl/server';
 
 import { AUTH_SUCCESS_MESSAGES } from '@/features/auth/constants';
