@@ -1,4 +1,3 @@
-import * as React from 'react';
 import {
   Html,
   Head,
@@ -13,10 +12,11 @@ import {
   Tailwind,
   Link,
 } from '@react-email/components';
-
-import type { WelcomeEmailProps } from '@/features/global/types/email.types';
+import * as React from 'react';
 
 import { LOGO_URL, BRAND_COLOR, LANZATE_URL } from '@/features/global/components/email-templates/constants';
+import type { WelcomeEmailProps } from '@/features/global/types/email.types';
+
 
 /**
  * WelcomeEmail template

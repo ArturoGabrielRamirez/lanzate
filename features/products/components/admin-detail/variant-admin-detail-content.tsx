@@ -1,8 +1,10 @@
 'use client';
 
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useOptimistic, useState, useTransition } from 'react';
+import { toast } from 'sonner';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import {
@@ -11,26 +13,69 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/features/global/components/dialog/dialog';
 import { Text } from '@/features/global/components/typography/text/text';
 import { Typography } from '@/features/global/components/typography/typography/typography';
-import { INVENTORY_STATUS_MESSAGES, PRODUCT_CARD_ROW_MESSAGES, VARIANT_DETAIL_MESSAGES } from '@/features/products/constants';
+import { formatCurrency } from '@/features/global/utils/format-currency';
+import { deleteProductAction } from '@/features/products/actions/delete-product.action';
+import { deleteVariantAction } from '@/features/products/actions/delete-variant.action';
+import { INVENTORY_STATUS_MESSAGES, PRODUCT_CARD_ROW_MESSAGES, PRODUCT_SUCCESS_MESSAGES, VARIANT_DETAIL_MESSAGES } from '@/features/products/constants';
 import type { VariantAdminDetailContentProps } from '@/features/products/types/components';
 
 function getInventoryStatus(stock: number) {
-  if (stock === 0) return 'OUT_OF_STOCK';
-  if (stock < 10) return 'LOW_STOCK';
-  return 'IN_STOCK';
+  if (stock === 0) return 'OUT_OF_STOCK' as const;
+  if (stock < 10) return 'LOW_STOCK' as const;
+  return 'IN_STOCK' as const;
+}
+
+interface PricingRowProps {
+  label: string;
+  value: string;
+  muted?: boolean;
+}
+
+function PricingRow({ label, value, muted }: PricingRowProps) {
+  return (
+    <div className="flex items-center justify-between">
+      <Text size="xs" className={muted ? 'text-muted-foreground' : 'text-foreground'}>
+        {label}
+      </Text>
+      <Text size="xs" weight="semibold" as="span" className={`font-mono tabular-nums ${muted ? 'text-muted-foreground' : 'text-foreground'}`}>
+        {value}
+      </Text>
+    </div>
+  );
 }
 
 /**
  * VariantAdminDetailContent
  *
- * Minimal read-only view for an admin variant detail page.
- * Shows: variant header, total stock, per-branch breakdown, parent product reference.
+ * Admin view for a product variant — shows pricing, stock, branch breakdown, and parent product.
+ *
+ * Button behavior based on product state:
+ * - Multiple variants → "Delete variant" → permanent delete dialog
+ * - Last variant with attributes → "Delete variant" → convert-to-simple dialog
+ * - Last variant without attributes (simple product) → "Delete product" → delete product dialog
  */
 export function VariantAdminDetailContent({ variant, productId, subdomain }: VariantAdminDetailContentProps) {
   const t = useTranslations();
   const router = useRouter();
+
+  // State for delete variant / convert-to-simple dialog
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  // State for delete product dialog (simple product case)
+  const [isDeleteProductOpen, setIsDeleteProductOpen] = useState(false);
+  const [isPendingDelete, startDeleteTransition] = useTransition();
+  const [isOptimisticallyDeleting, setOptimisticDeleting] = useOptimistic(false);
 
   const variantLabel =
     variant.attributeValues.length > 0
@@ -39,46 +84,193 @@ export function VariantAdminDetailContent({ variant, productId, subdomain }: Var
 
   const inventoryStatus = getInventoryStatus(variant.totalStock);
   const productHref = `/stores/${subdomain}/products/${productId}`;
+  const productsHref = `/stores/${subdomain}/products`;
+
+  // A simple product is identified by having no attribute values on its single variant
+  const isSimpleProductVariant = variant.isLastVariant && variant.attributeValues.length === 0;
+
+  const statusBadgeVariant =
+    inventoryStatus === 'OUT_OF_STOCK' ? 'destructive' as const
+    : inventoryStatus === 'LOW_STOCK' ? 'secondary' as const
+    : 'default' as const;
+
+  const hasPricingDetails = variant.promotionalPrice !== null || variant.cost !== null;
+
+  async function handleDelete() {
+    setIsDeleting(true);
+    const result = await deleteVariantAction(variant.id, subdomain);
+    if (result.hasError) {
+      toast.error(t(result.message));
+      setIsDeleting(false);
+      return;
+    }
+    setIsDeleteOpen(false);
+    if (result.payload?.convertedToSimple) {
+      toast.success(t(PRODUCT_SUCCESS_MESSAGES.CONVERTED_TO_SIMPLE));
+    }
+    router.push(productHref);
+  }
+
+  function handleDeleteProduct() {
+    startDeleteTransition(async () => {
+      setOptimisticDeleting(true);
+      const result = await deleteProductAction(variant.product.id, variant.product.storeId);
+      if (result.hasError) {
+        toast.error(t(result.message));
+        return;
+      }
+      setIsDeleteProductOpen(false);
+      router.push(productsHref);
+    });
+  }
 
   return (
     <div className="flex flex-col gap-6">
       {/* Header */}
-      <div className="flex flex-col gap-1">
-        <Typography variant="h2" as="h1" weight="bold">
-          {variantLabel}
-        </Typography>
-        <div className="flex flex-wrap items-center gap-2">
-          <Text size="2xs" as="span" className="font-mono text-muted-foreground">
-            SKU: {variant.sku}
-          </Text>
-          {variant.barcode && (
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <Typography variant="h2" as="h1" weight="bold">
+            {variantLabel}
+          </Typography>
+          <div className="flex flex-wrap items-center gap-3">
             <Text size="2xs" as="span" className="font-mono text-muted-foreground">
-              {t(PRODUCT_CARD_ROW_MESSAGES.BARCODE_LABEL)}: {variant.barcode}
+              SKU: {variant.sku}
             </Text>
-          )}
+            {variant.barcode && (
+              <Text size="2xs" as="span" className="font-mono text-muted-foreground">
+                {t(PRODUCT_CARD_ROW_MESSAGES.BARCODE_LABEL)}: {variant.barcode}
+              </Text>
+            )}
+          </div>
+          <div className="flex items-baseline gap-2 mt-0.5">
+            <Text
+              size="sm"
+              weight="semibold"
+              className={variant.promotionalPrice !== null ? 'text-muted-foreground line-through' : 'text-foreground'}
+            >
+              {formatCurrency(variant.price)}
+            </Text>
+            {variant.promotionalPrice !== null && (
+              <Text size="sm" weight="semibold" className="text-primary">
+                {formatCurrency(variant.promotionalPrice)}
+              </Text>
+            )}
+          </div>
         </div>
+        <Button
+          variant="destructive"
+          size="sm"
+          startIcon={<Trash2 className="h-3.5 w-3.5" />}
+          onClick={() => isSimpleProductVariant ? setIsDeleteProductOpen(true) : setIsDeleteOpen(true)}
+          className="shrink-0"
+        >
+          {isSimpleProductVariant
+            ? t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_BUTTON)
+            : t(VARIANT_DETAIL_MESSAGES.DELETE_BUTTON)}
+        </Button>
       </div>
+
+      {/* Delete variant / convert-to-simple confirmation dialog */}
+      <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+        <DialogContent size="sm">
+          <DialogHeader>
+            <DialogTitle>
+              {variant.isLastVariant
+                ? t(VARIANT_DETAIL_MESSAGES.LAST_VARIANT_TITLE)
+                : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_TITLE)}
+            </DialogTitle>
+            <DialogDescription>
+              {variant.isLastVariant
+                ? t(VARIANT_DETAIL_MESSAGES.LAST_VARIANT_DESCRIPTION)
+                : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_DESCRIPTION)}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" size="sm" onClick={() => setIsDeleteOpen(false)} disabled={isDeleting}>
+              {t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
+            </Button>
+            <Button
+              variant={variant.isLastVariant ? 'default' : 'destructive'}
+              size="sm"
+              onClick={handleDelete}
+              isLoading={isDeleting}
+            >
+              {variant.isLastVariant
+                ? t(VARIANT_DETAIL_MESSAGES.CONVERT_TO_SIMPLE_ACTION)
+                : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_ACTION)}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete product confirmation dialog (simple product case) */}
+      <Dialog open={isDeleteProductOpen} onOpenChange={setIsDeleteProductOpen}>
+        <DialogContent size="sm">
+          <DialogHeader>
+            <DialogTitle>{t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_TITLE)}</DialogTitle>
+            <DialogDescription>{t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_DESCRIPTION)}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsDeleteProductOpen(false)}
+              disabled={isPendingDelete || isOptimisticallyDeleting}
+            >
+              {t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
+            </Button>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={handleDeleteProduct}
+              isLoading={isPendingDelete || isOptimisticallyDeleting}
+            >
+              {t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_ACTION)}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Pricing details (only if promo price or cost available) */}
+      {hasPricingDetails && (
+        <BaseCard variant="default" size="sm">
+          <BaseCardHeader title={t(VARIANT_DETAIL_MESSAGES.PRICING_TITLE)} />
+          <BaseCardContent className="flex flex-col gap-2.5">
+            <PricingRow
+              label={t(VARIANT_DETAIL_MESSAGES.PRICE_LABEL)}
+              value={formatCurrency(variant.price)}
+            />
+            {variant.promotionalPrice !== null && (
+              <PricingRow
+                label={t(VARIANT_DETAIL_MESSAGES.PROMOTIONAL_PRICE_LABEL)}
+                value={formatCurrency(variant.promotionalPrice)}
+              />
+            )}
+            {variant.cost !== null && (
+              <PricingRow
+                label={t(VARIANT_DETAIL_MESSAGES.COST_LABEL)}
+                value={formatCurrency(variant.cost)}
+                muted
+              />
+            )}
+          </BaseCardContent>
+        </BaseCard>
+      )}
 
       {/* Stock summary */}
       <BaseCard variant="default" size="sm">
-        <BaseCardHeader
-          title={t(PRODUCT_CARD_ROW_MESSAGES.UNITS_ABBR, { count: variant.totalStock })}
-          description={
-            inventoryStatus === 'OUT_OF_STOCK'
-              ? t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)
-              : inventoryStatus === 'LOW_STOCK'
-                ? t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)
-                : undefined
-          }
-        />
-        <BaseCardContent className="flex items-center">
-          {inventoryStatus === 'OUT_OF_STOCK' ? (
-            <Badge variant="destructive" size="sm">{t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}</Badge>
-          ) : inventoryStatus === 'LOW_STOCK' ? (
-            <Badge variant="secondary" size="sm">{t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)}</Badge>
-          ) : (
-            <Badge variant="default" size="sm">{t(INVENTORY_STATUS_MESSAGES.IN_STOCK)}</Badge>
-          )}
+        <BaseCardContent className="flex items-center justify-between">
+          <div className="flex flex-col gap-0.5">
+            <Typography variant="h3" weight="bold" className="leading-none tabular-nums">
+              {variant.totalStock}
+            </Typography>
+            <Text size="2xs" className="text-muted-foreground">
+              {t(VARIANT_DETAIL_MESSAGES.TOTAL_UNITS_LABEL)}
+            </Text>
+          </div>
+          <Badge variant={statusBadgeVariant} size="md">
+            {t(INVENTORY_STATUS_MESSAGES[inventoryStatus])}
+          </Badge>
         </BaseCardContent>
       </BaseCard>
 
@@ -92,7 +284,7 @@ export function VariantAdminDetailContent({ variant, productId, subdomain }: Var
             {variant.inventory.map((inv) => {
               const branchStatus = getInventoryStatus(inv.quantity);
               return (
-                <BaseCard key={inv.branchId} variant="default" size="sm">
+                <BaseCard key={inv.branchId} variant="default" size="sm" layout="row">
                   <BaseCardHeader
                     title={
                       <span className="flex items-center gap-2">
@@ -104,8 +296,8 @@ export function VariantAdminDetailContent({ variant, productId, subdomain }: Var
                     }
                     description={t(VARIANT_DETAIL_MESSAGES.LOW_STOCK_THRESHOLD, { threshold: inv.lowStockThreshold })}
                   />
-                  <BaseCardContent className="flex items-center gap-2">
-                    <span className="text-sm font-semibold">
+                  <BaseCardContent className="flex items-center gap-2 ml-auto shrink-0">
+                    <span className="text-base font-bold tabular-nums leading-none">
                       {t(PRODUCT_CARD_ROW_MESSAGES.UNITS_ABBR, { count: inv.quantity })}
                     </span>
                     {branchStatus === 'OUT_OF_STOCK' && (

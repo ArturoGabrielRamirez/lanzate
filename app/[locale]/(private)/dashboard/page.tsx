@@ -67,19 +67,19 @@ export default async function DashboardPage() {
   const { userName, userEmail } = result.payload;
 
   return (
-    <Container innerClassName="lg:py-8">
+    <Container innerClassName="lg:py-8 flex flex-col gap-2 lg:gap-6">
         {/* Dashboard Header with personalized greeting */}
         <DashboardHeader userName={userName} userEmail={userEmail} />
 
         {/* Store Statistics - Autonomous with Suspense */}
-        <section className="lg:mt-8">
+        <section>
           <Suspense fallback={<StoreStatsSkeleton />}>
             <StoreStatsContainer />
           </Suspense>
         </section>
 
         {/* Activity Feed Section - Empty State */}
-        <section className="mt-8">
+        <section>
           <SectionHeader title={t('sectionHeader.feedTitle')} />
           <div className="rounded-lg border border-border bg-card p-12 text-center">
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">

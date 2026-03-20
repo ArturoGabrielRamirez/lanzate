@@ -1,12 +1,12 @@
 "use client";
 
 import { CheckCircle2, Mail } from "lucide-react";
-import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { useEffect } from "react";
 
 import type { EmailConfirmedHandlerState } from "@/features/auth/types/components";
+import { Link } from "@/i18n/navigation";
 
 /**
  * EmailConfirmedHandler Component
@@ -41,7 +41,7 @@ export function EmailConfirmedHandler() {
     ? "first"
     : "complete";
 
-  const [state, setState] = useState<EmailConfirmedHandlerState>(initialState);
+  const state: EmailConfirmedHandlerState = initialState;
 
   useEffect(() => {
     if (state !== "first" || !requestId) return;

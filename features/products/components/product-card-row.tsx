@@ -7,7 +7,8 @@ import NextImage from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import React, { useState } from 'react';
+import React, { useOptimistic, useState, useTransition } from 'react';
+import { toast } from 'sonner';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import {
@@ -18,10 +19,21 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/features/global/components/dialog/dialog';
+import { deleteProductAction } from '@/features/products/actions/delete-product.action';
 import { ProductTransferButton } from '@/features/products/components/inventory/product-transfer-button';
 import { TransferInventoryDialog } from '@/features/products/components/inventory/transfer-inventory-dialog';
 import {
   INVENTORY_STATUS_MESSAGES,
+  PRODUCT_CARD_ROW_MESSAGES,
+  PRODUCT_ERROR_MESSAGES,
   PRODUCT_STATUS_MESSAGES,
 } from '@/features/products/constants';
 import type { ProductCardRowProps } from '@/features/products/types';
@@ -62,6 +74,9 @@ export function ProductCardRow({
   const router = useRouter();
   const [expanded, setExpanded] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isPendingDelete, startDeleteTransition] = useTransition();
+  const [isOptimisticallyDeleting, setOptimisticDeleting] = useOptimistic(false);
   const toggleExpanded = React.useCallback(() => {
     setExpanded((prev) => !prev);
   }, []);
@@ -120,7 +135,16 @@ export function ProductCardRow({
   };
 
   const handleDelete = () => {
-    console.log('Delete product:', product.id);
+    startDeleteTransition(async () => {
+      setOptimisticDeleting(true);
+      const result = await deleteProductAction(product.id, storeId);
+      if (result.hasError) {
+        toast.error(t(result.message ?? PRODUCT_ERROR_MESSAGES.DELETE_FAILED));
+        return;
+      }
+      setIsDeleteOpen(false);
+      router.refresh();
+    });
   };
 
   return (
@@ -207,13 +231,13 @@ export function ProductCardRow({
             </div>
           </div>
 
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 flex flex-col">
             <div className="flex min-w-0 items-start justify-between gap-2">
               <div className="min-w-0">
                 <Link
                   href={`/stores/${subdomain}/products/${product.id}`}
                   data-row-interactive="true"
-                  className="truncate text-sm font-semibold leading-tight text-foreground hover:underline"
+                  className="block truncate text-sm font-semibold leading-tight text-foreground hover:underline"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {product.name}
@@ -249,46 +273,46 @@ export function ProductCardRow({
                 <span className="text-xs text-muted-foreground">{t('products.cardRow.unitsAbbr', { count: totalStock })}</span>
               )}
             </div>
-          </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <DropDrawer>
-              <DropDrawerTrigger asChild>
-                <Button
-                  data-row-interactive="true"
-                  size="icon-sm"
-                  variant="outline"
-                  aria-label={t("products.cardRow.moreActionsAria")}
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  <MoreHorizontal className="h-3.5 w-3.5" />
-                </Button>
-              </DropDrawerTrigger>
-              <DropDrawerContent>
-                <DropDrawerGroup>
-                  <DropDrawerItem onClick={handleEdit}>{t("products.cardRow.edit")}</DropDrawerItem>
-                  <DropDrawerItem onClick={handleView}>{t("products.cardRow.viewDetails")}</DropDrawerItem>
-                  <DropDrawerItem onClick={handleDuplicate}>{t("products.cardRow.duplicate")}</DropDrawerItem>
-                </DropDrawerGroup>
-                <DropDrawerSeparator />
-                <DropDrawerGroup>
-                  <DropDrawerItem onSelect={() => setTransferOpen(true)}>
-                    <ArrowRightLeft className="h-3.5 w-3.5 mr-2" />
-                    {t("products.cardRow.transferStock")}
-                  </DropDrawerItem>
-                </DropDrawerGroup>
-                <DropDrawerSeparator />
-                <DropDrawerGroup>
-                  <DropDrawerItem onClick={handleArchive}>{t("products.cardRow.archive")}</DropDrawerItem>
-                  <DropDrawerItem variant="destructive" onClick={handleDelete}>{t("products.cardRow.delete")}</DropDrawerItem>
-                </DropDrawerGroup>
-              </DropDrawerContent>
-            </DropDrawer>
+            <div className="mt-1 flex items-center justify-end gap-2">
+              <DropDrawer>
+                <DropDrawerTrigger asChild>
+                  <Button
+                    data-row-interactive="true"
+                    size="icon-sm"
+                    variant="outline"
+                    aria-label={t("products.cardRow.moreActionsAria")}
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    <MoreHorizontal className="h-3.5 w-3.5" />
+                  </Button>
+                </DropDrawerTrigger>
+                <DropDrawerContent>
+                  <DropDrawerGroup>
+                    <DropDrawerItem onClick={handleEdit}>{t("products.cardRow.edit")}</DropDrawerItem>
+                    <DropDrawerItem onClick={handleView}>{t("products.cardRow.viewDetails")}</DropDrawerItem>
+                    <DropDrawerItem onClick={handleDuplicate}>{t("products.cardRow.duplicate")}</DropDrawerItem>
+                  </DropDrawerGroup>
+                  <DropDrawerSeparator />
+                  <DropDrawerGroup>
+                    <DropDrawerItem onSelect={() => setTransferOpen(true)}>
+                      <ArrowRightLeft className="h-3.5 w-3.5 mr-2" />
+                      {t("products.cardRow.transferStock")}
+                    </DropDrawerItem>
+                  </DropDrawerGroup>
+                  <DropDrawerSeparator />
+                  <DropDrawerGroup>
+                    <DropDrawerItem onClick={handleArchive}>{t("products.cardRow.archive")}</DropDrawerItem>
+                    <DropDrawerItem variant="destructive" onSelect={() => setIsDeleteOpen(true)}>{t("products.cardRow.delete")}</DropDrawerItem>
+                  </DropDrawerGroup>
+                </DropDrawerContent>
+              </DropDrawer>
 
-            <ChevronDown
-              aria-hidden="true"
-              className={cn('h-4 w-4 text-muted-foreground transition-transform duration-200', expanded && 'rotate-180')}
-            />
+              <ChevronDown
+                aria-hidden="true"
+                className={cn('h-4 w-4 text-muted-foreground transition-transform duration-200', expanded && 'rotate-180')}
+              />
+            </div>
           </div>
         </BaseCardContent>
 
@@ -467,7 +491,7 @@ export function ProductCardRow({
                     {t("products.cardRow.archive")}
                   </div>
                 </DropDrawerItem>
-                <DropDrawerItem variant="destructive" onClick={handleDelete}>
+                <DropDrawerItem variant="destructive" onSelect={() => setIsDeleteOpen(true)}>
                   <div className='flex items-center gap-1'>
                     <Trash2 className='text-destructive' />
                     {t("products.cardRow.delete")}
@@ -480,46 +504,8 @@ export function ProductCardRow({
 
         {/* Expandable Section: Variants List */}
         <BaseCardExpandable>
-          <div className="bg-muted/30 px-4 py-4 md:px-12">
+          <div className="bg-muted/30 px-4 py-4">
             <div className="flex flex-col gap-2">
-              {/* Mobile-only quick actions + details */}
-              <div className="flex items-center justify-between gap-2 md:hidden">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={handleEdit}
-                  aria-label={t("products.cardRow.editAria")}
-                >
-                  {t("products.cardRow.edit")}
-                </Button>
-
-                <DropDrawer>
-                  <DropDrawerTrigger asChild>
-                    <Button size="sm" variant="outline" aria-label={t("products.cardRow.moreActionsAria")}>
-                      {t("products.cardRow.moreActionsButton")}
-                    </Button>
-                  </DropDrawerTrigger>
-                  <DropDrawerContent>
-                    <DropDrawerGroup>
-                      <DropDrawerItem onClick={handleView}>{t("products.cardRow.viewDetails")}</DropDrawerItem>
-                      <DropDrawerItem onClick={handleDuplicate}>{t("products.cardRow.duplicate")}</DropDrawerItem>
-                    </DropDrawerGroup>
-                    <DropDrawerSeparator />
-                    <DropDrawerGroup>
-                      <DropDrawerItem onSelect={() => setTransferOpen(true)}>
-                        <ArrowRightLeft className="h-3.5 w-3.5 mr-2" />
-                        {t("products.cardRow.transferStock")}
-                      </DropDrawerItem>
-                    </DropDrawerGroup>
-                    <DropDrawerSeparator />
-                    <DropDrawerGroup>
-                      <DropDrawerItem onClick={handleArchive}>{t("products.cardRow.archive")}</DropDrawerItem>
-                      <DropDrawerItem variant="destructive" onClick={handleDelete}>{t("products.cardRow.delete")}</DropDrawerItem>
-                    </DropDrawerGroup>
-                  </DropDrawerContent>
-                </DropDrawer>
-              </div>
-
               <div className="grid grid-cols-2 gap-2 md:hidden">
                 <div className="rounded-md border border-border/50 bg-background/50 p-2">
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -551,7 +537,13 @@ export function ProductCardRow({
                       className="flex items-center justify-between rounded-md border border-border/50 bg-background/50 p-2 text-sm"
                     >
                       <div className="flex flex-1 items-center gap-4">
-                        <span className="font-mono text-xs text-muted-foreground">{variant.sku}</span>
+                        <Link
+                          href={`/stores/${subdomain}/products/${product.id}/variants/${variant.id}`}
+                          className="font-mono text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                          data-row-interactive="true"
+                        >
+                          {variant.sku}
+                        </Link>
 
                         {variant.attributeValues && variant.attributeValues.length > 0 && (
                           <div className="flex gap-2">
@@ -632,6 +624,34 @@ export function ProductCardRow({
         open={transferOpen}
         onOpenChange={setTransferOpen}
       />
+
+      {/* Delete confirmation dialog */}
+      <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_TITLE)}</DialogTitle>
+            <DialogDescription>{t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_DESCRIPTION)}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsDeleteOpen(false)}
+              disabled={isPendingDelete || isOptimisticallyDeleting}
+            >
+              {t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_CANCEL)}
+            </Button>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={handleDelete}
+              isLoading={isPendingDelete || isOptimisticallyDeleting}
+            >
+              {t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_ACTION)}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

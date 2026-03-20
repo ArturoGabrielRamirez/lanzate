@@ -13,5 +13,5 @@ export async function ProductAdminInfoFetcher({ productId, subdomain }: ProductA
 
   if (result.hasError || !result.payload) notFound();
 
-  return <ProductAdminDetailInfo product={result.payload} />;
+  return <ProductAdminDetailInfo product={result.payload} productId={productId} subdomain={subdomain} />;
 }

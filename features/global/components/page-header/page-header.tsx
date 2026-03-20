@@ -26,9 +26,9 @@ export function PageHeader({ title, breadcrumbs, actions }: PageHeaderProps) {
   const isCollapsible = breadcrumbs.length > 2
 
   return (
-    <header className="mb-4 flex items-center justify-between gap-4">
-      <Title size="md">{title}</Title>
-      <div className="flex items-center gap-4">
+    <header className="mb-4 flex flex-col lg:flex-row gap-0  lg:items-center justify-between lg:gap-4">
+      <Title size="md" className="shrink-0 whitespace-nowrap">{title}</Title>
+      <div className="flex shrink min-w-0 items-center gap-4 overflow-hidden">
         <Breadcrumb>
           <BreadcrumbList className="flex-nowrap">
             {!isCollapsible ? (

@@ -99,7 +99,7 @@ export function ProductAdminVariantsList({ variants, storeId, productId, subdoma
                 exit="exit"
                 layout
               >
-                <VariantCardRow variant={variant} storeId={storeId} productId={productId} subdomain={subdomain} />
+                <VariantCardRow variant={variant} storeId={storeId} productId={productId} subdomain={subdomain} isLastVariant={variants.length === 1} />
               </motion.div>
             ))}
           </AnimatePresence>

@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 
-import { createClient } from "@/lib/supabase/client";
-import { Link } from "@/i18n/navigation";
-import { Text } from "@/features/global/components/typography/text/text";
 import { PasswordResetForm } from "@/features/auth/components/PasswordResetForm";
 import type {
   PasswordResetHandlerState,
   PasswordResetHandlerErrorInfo,
 } from "@/features/auth/types/components";
+import { Text } from "@/features/global/components/typography/text/text";
+import { Link } from "@/i18n/navigation";
+import { createClient } from "@/lib/supabase/client";
 
 /**
  * PasswordResetHandler Component

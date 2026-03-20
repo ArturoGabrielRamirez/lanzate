@@ -30,7 +30,7 @@ export function DashboardHeader({ userName, userEmail }: DashboardHeaderProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
     >
-      <div className="mb-3 lg:mb-6">
+      <div>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
