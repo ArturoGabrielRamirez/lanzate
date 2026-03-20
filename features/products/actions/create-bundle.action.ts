@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
@@ -47,6 +49,18 @@ export async function createBundleAction(input: CreateBundleInput) {
     await bundleSchema.validate(input, { abortEarly: false });
 
     const result = await createBundleService(input, authUser.id);
+
+    try {
+      void insertActivityLog({
+        userId: authUser.id,
+        storeId: result.storeId,
+        action: ACTIVITY_ACTIONS.BUNDLE_CREATED,
+        entityType: ENTITY_TYPES.BUNDLE,
+        entityId: result.id,
+      });
+    } catch (e) {
+      console.error('[createBundleAction] Log error:', e);
+    }
 
     revalidatePath('/[locale]/dashboard/[storeSlug]/bundles');
 

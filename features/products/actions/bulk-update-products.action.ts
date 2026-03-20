@@ -2,6 +2,9 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { requireAuth } from '@/features/auth/utils';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
@@ -50,6 +53,8 @@ export async function bulkUpdateProductsAction(
   operation: BulkProductOperation
 ) {
   return actionWrapper<{ count: number }>(async () => {
+    const { dbUser } = await requireAuth();
+
     if (productIds.length === 0) {
       throw new Error(PRODUCT_ERROR_MESSAGES.BULK_NO_SELECTION);
     }
@@ -85,6 +90,19 @@ export async function bulkUpdateProductsAction(
 
       default:
         throw new Error(PRODUCT_ERROR_MESSAGES.BULK_OPERATION_INVALID);
+    }
+
+    try {
+      void insertActivityLog({
+        userId: dbUser.id,
+        storeId: storeId,
+        action: ACTIVITY_ACTIONS.PRODUCT_BULK_UPDATED,
+        entityType: ENTITY_TYPES.PRODUCT,
+        entityId: 'BULK',
+        metadata: { productIds, operation: operation.type, count },
+      });
+    } catch (e) {
+      console.error('[bulkUpdateProductsAction] Log error:', e);
     }
 
     revalidatePath('/[locale]/dashboard/[storeSlug]/products');

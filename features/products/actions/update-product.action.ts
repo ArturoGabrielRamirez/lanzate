@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
@@ -67,6 +69,18 @@ export async function updateProductAction(
     }
 
     const product = await updateProductService(productId, input, dbUser.id);
+
+    try {
+      void insertActivityLog({
+        userId: dbUser.id,
+        storeId: product.storeId,
+        action: ACTIVITY_ACTIONS.PRODUCT_UPDATED,
+        entityType: ENTITY_TYPES.PRODUCT,
+        entityId: product.id,
+      });
+    } catch (e) {
+      console.error('[updateProductAction] Log error:', e);
+    }
 
     revalidatePath('/[locale]/dashboard/[storeSlug]/products');
     revalidatePath(`/[locale]/dashboard/[storeSlug]/products/${productId}`);

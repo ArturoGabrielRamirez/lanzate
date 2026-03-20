@@ -3,6 +3,8 @@
 import { requireAuth } from '@/features/auth/utils';
 import { BILLING_ERROR_MESSAGES, BILLING_SUCCESS_MESSAGES } from '@/features/billing/constants';
 import { createSubscriptionCheckout } from '@/features/billing/services/create-subscription-checkout.service';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import type { ServerResponse } from '@/features/global/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
@@ -46,6 +48,18 @@ export async function createSubscriptionCheckoutAction(
     }
 
     const checkoutUrl = await createSubscriptionCheckout(targetPlan, user.email);
+
+    try {
+      void insertActivityLog({
+        userId: user.id,
+        action: ACTIVITY_ACTIONS.SUBSCRIPTION_CHECKOUT,
+        entityType: ENTITY_TYPES.SUBSCRIPTION,
+        entityId: 'CHECKOUT',
+        metadata: { targetPlan },
+      });
+    } catch (e) {
+      console.error('[createSubscriptionCheckoutAction] Log error:', e);
+    }
 
     return formatSuccess(BILLING_SUCCESS_MESSAGES.CHECKOUT_CREATED, checkoutUrl);
   });

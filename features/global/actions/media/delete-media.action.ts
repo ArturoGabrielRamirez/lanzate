@@ -2,6 +2,8 @@
 
 import { requireAuth } from '@/features/auth/utils/require-auth'
 import { GLOBAL_MEDIA_MESSAGES } from '@/features/global/constants'
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import type { DeleteMediaInput } from '@/features/global/types/media.types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatError, formatSuccess } from '@/features/global/utils/format-response'
@@ -44,6 +46,18 @@ export async function deleteMediaAction({ url, uploadType }: DeleteMediaInput) {
 
     if (error) {
       return formatError(GLOBAL_MEDIA_MESSAGES.DELETE_FAILED, { details: error.message })
+    }
+
+    try {
+      void insertActivityLog({
+        userId: dbUser.id,
+        action: ACTIVITY_ACTIONS.MEDIA_DELETED,
+        entityType: ENTITY_TYPES.MEDIA,
+        entityId: storagePath,
+        metadata: { bucket },
+      });
+    } catch (e) {
+      console.error('[deleteMediaAction] Log error:', e);
     }
 
     return formatSuccess(GLOBAL_MEDIA_MESSAGES.DELETE_SUCCESS, { deletedPath: storagePath })

@@ -63,6 +63,7 @@ export async function createStoreAction(data: Record<string, unknown>) {
     try {
       void insertActivityLog({
         userId: dbUser.id,
+        storeId: store.id,
         action: ACTIVITY_ACTIONS.STORE_CREATED,
         entityType: ENTITY_TYPES.STORE,
         entityId: store.id,

@@ -58,6 +58,7 @@ export async function deleteStoreAction(storeId: string) {
     try {
       void insertActivityLog({
         userId: dbUser.id,
+        storeId: storeId,
         action: ACTIVITY_ACTIONS.STORE_DELETED,
         entityType: ENTITY_TYPES.STORE,
         entityId: storeId,

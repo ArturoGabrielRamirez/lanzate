@@ -4,6 +4,8 @@ import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
 import { FirstProductEmail } from '@/features/global/components/email-templates';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { sendEmail } from '@/features/global/services/email.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
@@ -65,6 +67,18 @@ export async function createProductAction(input: CreateFullProductInput) {
     }
 
     const product = await createProductService(input, dbUser.id);
+
+    try {
+      void insertActivityLog({
+        userId: dbUser.id,
+        storeId: product.storeId,
+        action: ACTIVITY_ACTIONS.PRODUCT_CREATED,
+        entityType: ENTITY_TYPES.PRODUCT,
+        entityId: product.id,
+      });
+    } catch (e) {
+      console.error('[createProductAction] Log error:', e);
+    }
 
     // Fire-and-forget: send first-product milestone email if applicable
     // The entire check+send is wrapped so any failure (count query or email) is silently logged
