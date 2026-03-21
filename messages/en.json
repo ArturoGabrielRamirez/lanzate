@@ -820,7 +820,9 @@
         "description": "Are you sure you want to delete the store \"{storeName}\"?",
         "warning": "This action cannot be undone. All data associated with this store will be deleted.",
         "cancel": "Cancel",
-        "confirm": "Delete store"
+        "confirm": "Delete store",
+        "confirmLabel": "Type \"{storeName}\" to confirm",
+        "confirmPlaceholder": "Store name"
       },
       "messages": {
         "success": "Store deleted successfully",
@@ -1013,6 +1015,16 @@
       "noVariantsWithStock": "No variants with stock at this branch",
       "transferSuccess": "Stock transferred successfully",
       "loadingInventory": "Loading..."
+    },
+    "settings": {
+      "danger": {
+        "title": "Danger zone",
+        "description": "These actions are irreversible. Please proceed with caution.",
+        "deleteStore": {
+          "title": "Delete this store",
+          "description": "Once you delete a store, all its data including products, branches, orders and media will be permanently removed."
+        }
+      }
     }
   },
   "billing": {
