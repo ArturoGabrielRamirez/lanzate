@@ -627,7 +627,12 @@
         "description": "Resumen de la tienda, productos y sucursales."
       },
       "products": {
+        "title": "Producto",
         "description": "Administra productos, variantes, precios e inventario."
+      },
+      "variants": {
+        "title": "Variante",
+        "description": "Detalles de la variante."
       },
       "branches": {
         "description": "Administra sucursales, horarios y transferencias de inventario."
@@ -842,7 +847,20 @@
       "createProduct": "Crear producto",
       "editStore": "Editar tienda",
       "settings": "Configuración",
-      "moreOptions": "Más opciones"
+      "moreOptions": "Más opciones",
+      "editProduct": "Editar producto",
+      "deleteProduct": "Eliminar producto",
+      "newVariant": "Nueva variante",
+      "deleteProductTitle": "¿Eliminar producto?",
+      "deleteProductDescription": "Esta acción no se puede deshacer. Todas las variantes y datos serán eliminados permanentemente.",
+      "cancel": "Cancelar",
+      "delete": "Eliminar",
+      "productDeleted": "Producto eliminado exitosamente",
+      "editVariant": "Editar variante",
+      "deleteVariant": "Eliminar variante",
+      "deleteVariantTitle": "¿Eliminar variante?",
+      "deleteVariantDescription": "Esta acción no se puede deshacer. La variante y todo su inventario serán eliminados permanentemente.",
+      "variantDeleted": "Variante eliminada correctamente"
     },
     "header": {
       "ownerTooltip": "Sos el dueño de la tienda",
@@ -995,7 +1013,10 @@
       "products": "Productos",
       "orders": "Órdenes",
       "operations": "Operaciones",
-      "history": "Historial"
+      "history": "Historial",
+      "productDetail": "Detalle de producto",
+      "variantDetail": "Detalle de variante",
+      "variantTitle": "Variante: {sku}"
     },
     "branchFetcher": {
       "loadError": "Error al cargar las sucursales. Por favor intenta nuevamente."
@@ -1309,6 +1330,7 @@
       "variantCreated": "Variante creada exitosamente",
       "variantUpdated": "Variante actualizada exitosamente",
       "variantDeleted": "Variante eliminada exitosamente",
+      "convertedToSimple": "Producto convertido a simple exitosamente",
       "attributeCreated": "Atributo creado exitosamente",
       "attributeUpdated": "Atributo actualizado exitosamente",
       "attributeDeleted": "Atributo eliminado exitosamente",
@@ -1749,7 +1771,9 @@
       "columnStatus": "Estado",
       "columnPrice": "Precio",
       "columnStock": "Stock",
+      "columnVariant": "Variante",
       "columnActions": "Acciones",
+      "newVariant": "Nueva variante",
       "bulkSelected": "Seleccionados",
       "bulkActivate": "Activar",
       "bulkArchive": "Archivar",
@@ -1780,7 +1804,46 @@
       "moreVariants": "+{count} más",
       "transferStock": "Transferir stock",
       "transferStockAria": "Transferir stock de {name}",
-      "selectVariant": "Seleccionar variante"
+      "selectVariant": "Seleccionar variante",
+      "brand": "Marca",
+      "variantsCount": "{count} variantes",
+      "barcodeLabel": "Cód.",
+      "deleteConfirmTitle": "¿Eliminar producto?",
+      "deleteConfirmDescription": "Esta acción no se puede deshacer. El producto y todos sus datos serán eliminados permanentemente.",
+      "deleteConfirmCancel": "Cancelar",
+      "deleteConfirmAction": "Eliminar",
+      "simpleProduct": "Producto simple",
+      "viewVariant": "Ver variante"
+    },
+    "detail": {
+      "tabVariants": "Variantes",
+      "tabShipping": "Envío / Digital",
+      "tabBranches": "Sucursales",
+      "tabActivity": "Actividad",
+      "comingSoon": "Próximamente"
+    },
+    "variantDetail": {
+      "stockByBranchTitle": "Stock por sucursal",
+      "mainBranchBadge": "Principal",
+      "lowStockThreshold": "Umbral mínimo: {threshold} u.",
+      "parentProductTitle": "Producto",
+      "viewProductButton": "Ver producto",
+      "deleteButton": "Eliminar variante",
+      "deleteConfirmTitle": "¿Eliminar variante?",
+      "deleteConfirmDescription": "Esta acción no se puede deshacer. La variante y todo su inventario serán eliminados permanentemente.",
+      "deleteCancel": "Cancelar",
+      "deleteConfirmAction": "Eliminar",
+      "lastVariantTitle": "¿Convertir a producto simple?",
+      "lastVariantDescription": "Esta es la única variante del producto. Al confirmar, se eliminarán los atributos y el producto quedará como simple, conservando el SKU y precio actuales.",
+      "convertToSimpleAction": "Convertir a simple",
+      "deleteProductButton": "Eliminar producto",
+      "deleteProductTitle": "¿Eliminar producto?",
+      "deleteProductDescription": "Esta acción no se puede deshacer. El producto y todos sus datos serán eliminados permanentemente.",
+      "pricingTitle": "Precios",
+      "priceLabel": "Precio",
+      "promotionalPriceLabel": "Promo",
+      "costLabel": "Costo",
+      "totalUnitsLabel": "unidades totales"
     },
     "filters": {
       "searchLabel": "Buscar productos",

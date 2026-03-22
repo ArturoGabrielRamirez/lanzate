@@ -627,7 +627,12 @@
         "description": "Store overview, products, and branches."
       },
       "products": {
+        "title": "Product",
         "description": "Manage products, variants, pricing, and inventory."
+      },
+      "variants": {
+        "title": "Variant",
+        "description": "Variant details."
       },
       "branches": {
         "description": "Manage branches, schedules, and inventory transfers."
@@ -842,7 +847,20 @@
       "createProduct": "Create product",
       "editStore": "Edit store",
       "settings": "Settings",
-      "moreOptions": "More options"
+      "moreOptions": "More options",
+      "editProduct": "Edit product",
+      "deleteProduct": "Delete product",
+      "newVariant": "New variant",
+      "deleteProductTitle": "Delete product?",
+      "deleteProductDescription": "This action cannot be undone. All variants and data will be permanently deleted.",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "productDeleted": "Product deleted successfully",
+      "editVariant": "Edit variant",
+      "deleteVariant": "Delete variant",
+      "deleteVariantTitle": "Delete variant?",
+      "deleteVariantDescription": "This action cannot be undone. The variant and all its inventory will be permanently deleted.",
+      "variantDeleted": "Variant deleted successfully"
     },
     "header": {
       "ownerTooltip": "You are the store owner",
@@ -995,7 +1013,10 @@
       "products": "Products",
       "orders": "Orders",
       "operations": "Operations",
-      "history": "History"
+      "history": "History",
+      "productDetail": "Product detail",
+      "variantDetail": "Variant detail",
+      "variantTitle": "Variant: {sku}"
     },
     "branchFetcher": {
       "loadError": "Error loading branches. Please try again."
@@ -1309,6 +1330,7 @@
       "variantCreated": "Variant created successfully",
       "variantUpdated": "Variant updated successfully",
       "variantDeleted": "Variant deleted successfully",
+      "convertedToSimple": "Product converted to simple successfully",
       "attributeCreated": "Attribute created successfully",
       "attributeUpdated": "Attribute updated successfully",
       "attributeDeleted": "Attribute deleted successfully",
@@ -1481,6 +1503,7 @@
       "archived": "Archived"
     },
     "ui": {
+      "products": "Products",
       "startingAt": "Starting at",
       "regularPrice": "Regular Price",
       "promotionalPrice": "Promotional Price",
@@ -1749,7 +1772,9 @@
       "columnStatus": "Status",
       "columnPrice": "Price",
       "columnStock": "Stock",
+      "columnVariant": "Variant",
       "columnActions": "Actions",
+      "newVariant": "New variant",
       "bulkSelected": "Selected",
       "bulkActivate": "Activate",
       "bulkArchive": "Archive",
@@ -1780,7 +1805,46 @@
       "moreVariants": "+{count} more",
       "transferStock": "Transfer Stock",
       "transferStockAria": "Transfer stock for {name}",
-      "selectVariant": "Select variant"
+      "selectVariant": "Select variant",
+      "brand": "Brand",
+      "variantsCount": "{count} variants",
+      "barcodeLabel": "Barcode",
+      "deleteConfirmTitle": "Delete product?",
+      "deleteConfirmDescription": "This action cannot be undone. The product and all its data will be permanently deleted.",
+      "deleteConfirmCancel": "Cancel",
+      "deleteConfirmAction": "Delete",
+      "simpleProduct": "Simple product",
+      "viewVariant": "View variant"
+    },
+    "detail": {
+      "tabVariants": "Variants",
+      "tabShipping": "Shipping / Digital",
+      "tabBranches": "Branches",
+      "tabActivity": "Activity",
+      "comingSoon": "Coming soon"
+    },
+    "variantDetail": {
+      "stockByBranchTitle": "Stock by branch",
+      "mainBranchBadge": "Main",
+      "lowStockThreshold": "Min. threshold: {threshold} u.",
+      "parentProductTitle": "Product",
+      "viewProductButton": "View product",
+      "deleteButton": "Delete variant",
+      "deleteConfirmTitle": "Delete variant?",
+      "deleteConfirmDescription": "This action cannot be undone. The variant and all its inventory will be permanently deleted.",
+      "deleteCancel": "Cancel",
+      "deleteConfirmAction": "Delete",
+      "lastVariantTitle": "Convert to simple product?",
+      "lastVariantDescription": "This is the only variant. Confirming will remove all attributes and convert the product to simple, keeping the current SKU and price.",
+      "convertToSimpleAction": "Convert to simple",
+      "deleteProductButton": "Delete product",
+      "deleteProductTitle": "Delete product?",
+      "deleteProductDescription": "This action cannot be undone. The product and all its data will be permanently deleted.",
+      "pricingTitle": "Pricing",
+      "priceLabel": "Price",
+      "promotionalPriceLabel": "Promo",
+      "costLabel": "Cost",
+      "totalUnitsLabel": "total units"
     },
     "filters": {
       "searchLabel": "Search products",

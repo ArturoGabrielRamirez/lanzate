@@ -1,6 +1,13 @@
 /** All valid product status values. */
 export const PRODUCT_STATUSES = ['ACTIVE', 'DRAFT', 'ARCHIVED'] as const;
 
+/** Maps product status to the Badge variant used in UI. */
+export const PRODUCT_STATUS_BADGE_VARIANTS = {
+  ACTIVE: 'default',
+  DRAFT: 'outline',
+  ARCHIVED: 'outline',
+} as const;
+
 /** Default status when creating a new product. */
 export const PRODUCT_DEFAULT_STATUS = 'DRAFT';
 

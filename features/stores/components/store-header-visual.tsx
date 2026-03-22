@@ -10,6 +10,7 @@
 
 import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { Store as StoreIcon } from 'lucide-react';
+import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { Badge } from '@/features/global/components/badge/badge';
@@ -19,7 +20,12 @@ import { Title } from '@/features/global/components/typography/title/title';
 import { StoreHeaderToolbar } from '@/features/stores/components/store-header-toolbar';
 import type { StoreHeaderVisualProps } from '@/features/stores/types';
 
-export function StoreHeaderVisual({ store, isOwner = true }: StoreHeaderVisualProps) {
+export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHeaderVisualProps) {
+  const pathname = usePathname();
+  const productIdMatch = pathname.match(/\/products\/([^/]+)(?:\/|$)/);
+  const productId = productIdMatch?.[1];
+  const variantIdMatch = pathname.match(/\/variants\/([^/]+)(?:\/|$)/);
+  const variantId = variantIdMatch?.[1];
   const t = useTranslations('store.header');
   const compactOnScrollThreshold = 48;
 
@@ -84,7 +90,7 @@ export function StoreHeaderVisual({ store, isOwner = true }: StoreHeaderVisualPr
         coverAlt={`${store.name} cover`}
         titleNode={titleNode}
         descriptionNode={descriptionNode}
-        actions={<StoreHeaderToolbar store={store} isOwner={isOwner} />}
+        actions={<StoreHeaderToolbar store={store} isOwner={isOwner} productId={productId} variantId={variantId} subdomain={subdomain} />}
         autoCompactOnScroll
         compactOnScrollThreshold={compactOnScrollThreshold}
         innerClassName="container mx-auto"

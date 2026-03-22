@@ -1,0 +1,65 @@
+import type { AdminVariantDetail } from '@/features/products/types/product-detail.types';
+import { prisma } from '@/lib/prisma';
+
+export async function getVariantAdminDetailData(
+  variantId: string,
+  storeId: string,
+): Promise<AdminVariantDetail | null> {
+  const variant = await prisma.productVariant.findFirst({
+    where: { id: variantId, product: { storeId } },
+    include: {
+      product: {
+        select: { id: true, name: true, storeId: true, _count: { select: { variants: true } } },
+      },
+      attributeValues: {
+        include: {
+          attributeValue: {
+            include: {
+              attribute: true,
+            },
+          },
+        },
+      },
+      inventory: {
+        include: {
+          branch: {
+            select: { name: true, isMain: true },
+          },
+        },
+        orderBy: { branch: { isMain: 'desc' } },
+      },
+    },
+  });
+
+  if (!variant) return null;
+
+  return {
+    id: variant.id,
+    sku: variant.sku,
+    barcode: variant.barcode,
+    price: variant.price.toNumber(),
+    promotionalPrice: variant.promotionalPrice?.toNumber() ?? null,
+    cost: variant.cost?.toNumber() ?? null,
+    totalStock: variant.inventory.reduce((sum, inv) => sum + inv.quantity, 0),
+    inventory: variant.inventory.map((inv) => ({
+      branchId: inv.branchId,
+      branchName: inv.branch.name,
+      quantity: inv.quantity,
+      lowStockThreshold: inv.lowStockThreshold,
+      isMain: inv.branch.isMain,
+    })),
+    attributeValues: variant.attributeValues.map((av) => ({
+      attribute: {
+        name: av.attributeValue.attribute.name,
+        type: av.attributeValue.attribute.type,
+      },
+      value: av.attributeValue.value,
+    })),
+    isLastVariant: variant.product._count.variants === 1,
+    product: {
+      id: variant.product.id,
+      name: variant.product.name,
+      storeId: variant.product.storeId,
+    },
+  };
+}

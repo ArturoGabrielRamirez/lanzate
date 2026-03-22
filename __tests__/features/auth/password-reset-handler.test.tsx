@@ -9,8 +9,8 @@
  * - OAuth-only user edge case
  */
 
-import { describe, it, expect, mock, beforeEach } from 'bun:test';
 import { render, waitFor } from '@testing-library/react';
+import { describe, it, expect, mock, beforeEach } from 'bun:test';
 import React from 'react';
 
 // ---------------------------------------------------------------------------

@@ -60,6 +60,8 @@ export interface StoreHeaderBarProps {
 export interface StoreHeaderVisualProps {
     store: Store;
     isOwner?: boolean;
+    productId?: string;
+    subdomain?: string;
 }
 
 export interface AdminPanelSectionProps {
@@ -154,6 +156,10 @@ export interface BranchTransferDialogProps {
 export interface CreateStoreFormDialogProps {
     /** Custom trigger button */
     trigger?: React.ReactNode;
+}
+
+export interface StorePageHeaderProps {
+  subdomain: string;
 }
 
 export interface StoreSegmentConfig {

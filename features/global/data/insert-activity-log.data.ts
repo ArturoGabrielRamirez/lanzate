@@ -1,6 +1,8 @@
-import { prisma } from '@/lib/prisma';
+import { Prisma } from '@prisma/client';
 
 import type { InsertActivityLogParams } from '@/features/global/types/activity-log.types';
+import { prisma } from '@/lib/prisma';
+
 
 /**
  * Insert Activity Log Data Function
@@ -23,10 +25,14 @@ export async function insertActivityLog(params: InsertActivityLogParams) {
   return await prisma.activityLog.create({
     data: {
       userId: params.userId,
+      storeId: params.storeId,
       action: params.action,
       entityType: params.entityType,
       entityId: params.entityId,
       details: params.details,
+      metadata: params.metadata ? (params.metadata as Prisma.InputJsonValue) : Prisma.DbNull,
+      ipAddress: params.ipAddress,
+      userAgent: params.userAgent,
     },
   });
 }

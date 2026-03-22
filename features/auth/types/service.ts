@@ -4,11 +4,12 @@
  * Type definitions for auth service layer functions.
  */
 
-import type { User as SupabaseUser } from '@supabase/supabase-js';
-import type { SupabaseClient } from '@supabase/supabase-js';
 import type { UpdateProfileInput } from '@/features/auth/schemas/auth.schema';
 
 import type { User } from '@prisma/client';
+import type { User as SupabaseUser } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
+
 
 /**
  * Derived from Prisma User — email + supabaseId are the inputs provided

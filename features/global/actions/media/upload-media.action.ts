@@ -2,7 +2,9 @@
 
 import { requireAuth } from '@/features/auth/utils/require-auth'
 import { GLOBAL_MEDIA_MESSAGES } from '@/features/global/constants'
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { MEDIA_CACHE_CONTROL } from '@/features/global/constants/media.constants'
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import type { UploadMediaInput, UploadMediaResult } from '@/features/global/types/media.types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatError, formatSuccess } from '@/features/global/utils/format-response'
@@ -20,7 +22,7 @@ import { createClient } from '@/lib/supabase/server'
  */
 export async function uploadMediaAction(formData: FormData) {
   return actionWrapper<UploadMediaResult>(async () => {
-    await requireAuth()
+    const { dbUser } = await requireAuth()
 
     const file = formData.get('file') as File | null
     const uploadType = formData.get('uploadType') as string | null
@@ -54,6 +56,18 @@ export async function uploadMediaAction(formData: FormData) {
     }
 
     const { data: urlData } = supabase.storage.from(bucket).getPublicUrl(storagePath)
+
+    try {
+      void insertActivityLog({
+        userId: dbUser.id,
+        action: ACTIVITY_ACTIONS.MEDIA_UPLOADED,
+        entityType: ENTITY_TYPES.MEDIA,
+        entityId: storagePath,
+        metadata: { bucket, entityId },
+      });
+    } catch (e) {
+      console.error('[uploadMediaAction] Log error:', e);
+    }
 
     return formatSuccess(GLOBAL_MEDIA_MESSAGES.UPLOAD_SUCCESS, {
       url: urlData.publicUrl,

@@ -53,6 +53,9 @@ export type {
   GetDownloadUrlInput,
   DownloadUrlResponse,
 
+  // Service result types
+  DeleteVariantResult,
+
   // Prisma types re-exports
   Product,
   ProductVariant,

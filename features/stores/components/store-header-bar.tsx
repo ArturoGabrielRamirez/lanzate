@@ -13,12 +13,15 @@ import type { StoreHeaderBarProps } from '@/features/stores/types';
 export async function StoreHeaderBar({ subdomain }: StoreHeaderBarProps) {
   const result = await getStoreHeaderAction(subdomain);
 
-  // Don't render anything if there's an error or no store found
   if (result.hasError || !result.payload) {
     return null;
   }
 
   return (
-    <StoreHeaderVisual store={result.payload} isOwner />
+    <StoreHeaderVisual
+      store={result.payload}
+      isOwner
+      subdomain={subdomain}
+    />
   );
 }

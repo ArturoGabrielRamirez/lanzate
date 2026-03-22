@@ -7,4 +7,5 @@ export interface BadgeProps
     VariantProps<typeof badgeVariants> {
     tooltip?: string
     showDot?: boolean
+    pulse?: boolean
 }

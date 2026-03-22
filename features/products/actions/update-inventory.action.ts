@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
@@ -47,6 +49,18 @@ export async function updateInventoryAction(input: InventoryUpdateInput) {
     await inventoryUpdateSchema.validate(input, { abortEarly: false });
 
     const result = await updateInventoryService(input, dbUser.id);
+
+    try {
+      void insertActivityLog({
+        userId: dbUser.id,
+        action: ACTIVITY_ACTIONS.INVENTORY_UPDATED,
+        entityType: ENTITY_TYPES.VARIANT,
+        entityId: input.variantId,
+        metadata: { branchId: input.branchId, quantity: input.quantity },
+      });
+    } catch (e) {
+      console.error('[updateInventoryAction] Log error:', e);
+    }
 
     revalidatePath('/[locale]/dashboard/[storeSlug]/products');
 

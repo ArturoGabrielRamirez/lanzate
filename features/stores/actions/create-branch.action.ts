@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { BRANCH_SUCCESS_MESSAGES, STORE_ERROR_MESSAGES, STORES_REVALIDATE_DASHBOARD_PATH } from '@/features/stores/constants';
@@ -39,6 +41,19 @@ export async function createBranchAction(data: Record<string, unknown>) {
             openingHours: validatedData.openingHours as OpeningHours | undefined,
             storeId: data.storeId,
         }, dbUser.id);
+
+        // Fire-and-forget: log branch creation activity
+        try {
+            void insertActivityLog({
+                userId: dbUser.id,
+                storeId: data.storeId,
+                action: ACTIVITY_ACTIONS.BRANCH_CREATED,
+                entityType: ENTITY_TYPES.BRANCH,
+                entityId: branch.id,
+            });
+        } catch (e) {
+            console.error('[createBranchAction] Log error:', e);
+        }
 
         // Revalidate paths - we'll need the store slug/subdomain for precise revalidation
         // if we wanted to be more specific, but revalidating dashboard/stores is safe.
