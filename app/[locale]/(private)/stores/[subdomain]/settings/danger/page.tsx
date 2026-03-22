@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { getStoreBySubdomainAction } from '@/features/stores/actions/get-store-by-subdomain.action';
@@ -30,7 +30,7 @@ export default async function StoreDangerPage({ params }: StorefrontPageProps) {
   const result = await getStoreBySubdomainAction(subdomain);
 
   if (result.hasError || !result.payload) {
-    notFound();
+    redirect('/stores');
   }
 
   const store = result.payload;
