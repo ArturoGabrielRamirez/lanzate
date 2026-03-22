@@ -1,7 +1,6 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { getLocale } from 'next-intl/server';
 
 import { requireAuth } from '@/features/auth/utils';
 import { StoreCreatedEmail } from '@/features/global/components/email-templates';
@@ -13,7 +12,6 @@ import { formatSuccess } from '@/features/global/utils/format-response';
 import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES, STORES_REVALIDATE_DASHBOARD_PATH, STORES_REVALIDATE_PATH } from '@/features/stores/constants';
 import { createStoreMultiStepSchema } from '@/features/stores/schemas/schemaFactory';
 import { createStoreService } from '@/features/stores/services';
-import { redirect } from '@/i18n/navigation';
 
 import type { Store } from '@prisma/client';
 
@@ -31,18 +29,13 @@ import type { Store } from '@prisma/client';
  * 5. Fire-and-forget: send StoreCreatedEmail
  * 6. Fire-and-forget: log STORE_CREATED activity
  * 7. Revalidate dashboard and stores paths
- * 8. Redirect to the new store page
+ * 8. Return created store — navigation is handled by the client
  *
  * @param data - JSON data containing store and initial branch fields
  * @returns ServerResponse with created store or error
  */
 export async function createStoreAction(data: Record<string, unknown>) {
-  let storeSubdomain: string | undefined;
-  let locale: string | undefined;
-
-  const result = await actionWrapper<Store>(async () => {
-    locale = await getLocale();
-
+  return actionWrapper<Store>(async () => {
     const { dbUser } = await requireAuth(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
     const validatedData = await createStoreMultiStepSchema().validate(data, {
@@ -75,16 +68,6 @@ export async function createStoreAction(data: Record<string, unknown>) {
     revalidatePath(STORES_REVALIDATE_DASHBOARD_PATH);
     revalidatePath(STORES_REVALIDATE_PATH);
 
-    storeSubdomain = store.subdomain;
-
     return formatSuccess(STORE_SUCCESS_MESSAGES.CREATED, store);
   });
-
-  // redirect() throws a special Next.js error and must be called OUTSIDE of
-  // actionWrapper so it is not caught and swallowed by the wrapper's try/catch.
-  if (!result.hasError && storeSubdomain && locale) {
-    redirect({ href: `/stores/${storeSubdomain}`, locale });
-  }
-
-  return result;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { startTransition, useCallback } from "react";
 import { toast } from "sonner";
@@ -24,6 +25,7 @@ import { STORE_SUCCESS_MESSAGES, STORE_ERROR_MESSAGES } from "@/features/stores/
  */
 export function CreateStoreFormContent() {
     const t = useTranslations();
+    const router = useRouter();
     const {
         step,
         setStep,
@@ -85,12 +87,8 @@ export function CreateStoreFormContent() {
                 toast.success(t(STORE_SUCCESS_MESSAGES.CREATED));
                 closeDialog();
                 reset();
+                router.push(`/stores/${result.payload.subdomain}`);
             } catch (error) {
-                // Next.js redirect() throws internally with a NEXT_REDIRECT digest — let it propagate
-                if (error && typeof error === 'object' && 'digest' in error &&
-                    String((error as { digest: string }).digest).startsWith('NEXT_REDIRECT')) {
-                    throw error;
-                }
                 console.error("Error creating store:", error);
                 toast.error(t(STORE_ERROR_MESSAGES.GENERIC_ERROR));
             } finally {
