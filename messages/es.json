@@ -664,9 +664,9 @@
           "subdomain": {
             "label": "Subdominio",
             "placeholder": "mi-tienda",
-            "tooltip": "La URL de tu tienda sera subdominio.lanzate.com",
+            "tooltip": "La URL de tu tienda sera subdominio.lanzate.app",
             "prefix": "https://",
-            "suffix": ".lanzate.com",
+            "suffix": ".lanzate.app",
             "editAria": "Editar subdominio manualmente",
             "lockAria": "Volver a generar desde el nombre"
           },
