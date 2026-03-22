@@ -2,8 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 
-import { getUserBySupabaseId } from '@/features/auth/data';
-import { getAuthUser } from '@/features/auth/utils';
+import { requireAuth } from '@/features/auth/utils';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
@@ -19,12 +18,11 @@ import { deleteStoreService } from '@/features/stores/services/delete-store.serv
  *
  * Flow:
  * 1. Validate storeId is provided
- * 2. Get authenticated user via getAuthUser
- * 3. Fetch database user record by Supabase ID
- * 4. Delete store via deleteStoreService (handles ownership verification)
- * 5. Fire-and-forget: log STORE_DELETED activity
- * 6. Revalidate affected pages
- * 7. Return success response
+ * 2. Authenticate user via requireAuth (gets both authUser and dbUser)
+ * 3. Delete store via deleteStoreService (handles ownership verification)
+ * 4. Fire-and-forget: log STORE_DELETED activity
+ * 5. Revalidate affected pages
+ * 6. Return success response
  *
  * @param storeId - The ID of the store to delete
  * @returns ServerResponse with success or error message
@@ -44,13 +42,7 @@ export async function deleteStoreAction(storeId: string) {
       throw new Error(STORE_ERROR_MESSAGES.STORE_ID_REQUIRED);
     }
 
-    const authUser = await getAuthUser();
-
-    if (!authUser) {
-      throw new Error(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED);
-    }
-
-    const dbUser = await getUserBySupabaseId(authUser.id);
+    const { dbUser } = await requireAuth();
 
     await deleteStoreService(storeId, dbUser.id);
 

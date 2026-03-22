@@ -395,7 +395,7 @@
       "googleButton": "Continuar con Google"
     },
     "security": {
-      "title": "Contrase\u00f1a",
+      "title": "Contraseña",
       "changePassword": {
         "description": "Cambia tu contrasena actual. Necesitaras ingresar tu contrasena actual para confirmar el cambio.",
         "form": {
@@ -825,7 +825,9 @@
         "description": "¿Estás seguro que deseas eliminar la tienda \"{storeName}\"?",
         "warning": "Esta acción no se puede deshacer. Se eliminarán todos los datos asociados a esta tienda.",
         "cancel": "Cancelar",
-        "confirm": "Eliminar tienda"
+        "confirm": "Eliminar tienda",
+        "confirmLabel": "Escribe \"{storeName}\" para confirmar",
+        "confirmPlaceholder": "Nombre de la tienda"
       },
       "messages": {
         "success": "Tienda eliminada exitosamente",
@@ -1034,6 +1036,16 @@
       "noVariantsWithStock": "Sin stock disponible en esta sucursal",
       "transferSuccess": "Stock transferido exitosamente",
       "loadingInventory": "Cargando..."
+    },
+    "settings": {
+      "danger": {
+        "title": "Zona de peligro",
+        "description": "Estas acciones son irreversibles. Por favor, procede con precaución.",
+        "deleteStore": {
+          "title": "Eliminar esta tienda",
+          "description": "Al eliminar una tienda, todos sus datos incluyendo productos, sucursales, pedidos y archivos multimedia serán eliminados de forma permanente."
+        }
+      }
     }
   },
   "billing": {

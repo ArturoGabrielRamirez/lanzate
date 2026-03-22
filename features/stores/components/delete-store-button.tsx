@@ -17,6 +17,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/features/shadcn/components/ui/dialog';
+import { Input } from '@/features/shadcn/components/ui/input';
 import { deleteStoreAction } from '@/features/stores/actions';
 import type { DeleteStoreButtonProps } from '@/features/stores/types';
 
@@ -24,6 +25,7 @@ import type { DeleteStoreButtonProps } from '@/features/stores/types';
  * DeleteStoreButton Component
  *
  * A button that opens a confirmation dialog to delete a store.
+ * The user must type the exact store name before the confirm button is enabled.
  * Uses React's useTransition for pending state management.
  * Includes toast notifications and redirects to the stores list
  * after successful deletion.
@@ -39,6 +41,17 @@ export function DeleteStoreButton({ store }: DeleteStoreButtonProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const [confirmText, setConfirmText] = useState('');
+
+  const isConfirmed = confirmText === store.name;
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+    // Reset confirmation input whenever the dialog closes
+    if (!nextOpen) {
+      setConfirmText('');
+    }
+  };
 
   const handleDelete = () => {
     startTransition(async () => {
@@ -71,7 +84,7 @@ export function DeleteStoreButton({ store }: DeleteStoreButtonProps) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button variant="destructive" size="sm">
           <Trash2 className="h-4 w-4 mr-2" />
@@ -88,10 +101,23 @@ export function DeleteStoreButton({ store }: DeleteStoreButtonProps) {
         <p className="text-sm text-muted-foreground">
           {t('dialog.warning')}
         </p>
+        <div className="space-y-2">
+          <label htmlFor="confirm-store-name" className="text-sm font-medium">
+            {t('dialog.confirmLabel', { storeName: store.name })}
+          </label>
+          <Input
+            id="confirm-store-name"
+            value={confirmText}
+            onChange={(e) => setConfirmText(e.target.value)}
+            placeholder={t('dialog.confirmPlaceholder')}
+            disabled={isPending}
+            autoComplete="off"
+          />
+        </div>
         <DialogFooter className="gap-2 sm:gap-0">
           <Button
             variant="outline"
-            onClick={() => setOpen(false)}
+            onClick={() => handleOpenChange(false)}
             disabled={isPending}
           >
             {t('dialog.cancel')}
@@ -99,7 +125,7 @@ export function DeleteStoreButton({ store }: DeleteStoreButtonProps) {
           <Button
             variant="destructive"
             onClick={handleDelete}
-            disabled={isPending}
+            disabled={isPending || !isConfirmed}
           >
             {isPending ? (
               <>
