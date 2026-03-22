@@ -465,6 +465,7 @@ export const VARIANT_DETAIL_MESSAGES = {
   PROMOTIONAL_PRICE_LABEL: 'products.variantDetail.promotionalPriceLabel',
   COST_LABEL: 'products.variantDetail.costLabel',
   TOTAL_UNITS_LABEL: 'products.variantDetail.totalUnitsLabel',
+  EDIT_BUTTON: 'products.variantDetail.editButton',
 } as const;
 
 /**

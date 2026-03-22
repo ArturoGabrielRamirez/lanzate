@@ -1855,7 +1855,8 @@
       "priceLabel": "Precio",
       "promotionalPriceLabel": "Promo",
       "costLabel": "Costo",
-      "totalUnitsLabel": "unidades totales"
+      "totalUnitsLabel": "unidades totales",
+      "editButton": "Editar Variante"
     },
     "filters": {
       "searchLabel": "Buscar productos",
@@ -1922,6 +1923,61 @@
       "variantLabel": "Variante",
       "selectVariantPlaceholder": "Seleccionar una variante",
       "noVariantsWithStock": "No hay variantes con stock disponible"
+    },
+    "edit": {
+      "dialogHeader": {
+        "1": {
+          "title": "Información básica",
+          "subtitle": "Actualizá los datos básicos de tu producto"
+        },
+        "2": {
+          "title": "Imágenes del producto",
+          "subtitle": "Administrá las imágenes de tu producto."
+        },
+        "3": {
+          "title": "Opciones y variantes",
+          "subtitle": "Actualizá las opciones del producto y sus variantes."
+        },
+        "4": {
+          "title": "Tipo de producto",
+          "subtitle": "Actualizá la configuración física o digital."
+        },
+        "5": {
+          "title": "Configuraciones",
+          "subtitle": "Actualizá opciones adicionales del producto."
+        }
+      },
+      "navigation": {
+        "back": "Anterior",
+        "next": "Siguiente",
+        "updating": "Actualizando...",
+        "submit": "Guardar cambios",
+        "cancel": "Cerrar"
+      },
+      "validation": {
+        "incompleteBasicInfo": "Completá la información básica del producto",
+        "incompleteVariants": "Revisá las opciones y variantes del producto",
+        "storeNotFound": "No se encontró la tienda"
+      }
+    },
+    "editVariant": {
+      "dialogTitle": "Editar Variante",
+      "variantLabel": "Variante",
+      "skuLabel": "SKU",
+      "skuPlaceholder": "ej. PROD-ROJO-L",
+      "priceLabel": "Precio",
+      "promotionalPriceLabel": "Precio Promo",
+      "costLabel": "Costo",
+      "costDescription": "Costo interno — no se muestra a los clientes",
+      "barcodeLabel": "Código de barras",
+      "barcodePlaceholder": "Escaneá o escribí el código",
+      "inventoryTitle": "Inventario",
+      "stockLabel": "Stock",
+      "lowStockLabel": "Stock Mínimo",
+      "saveButton": "Guardar Cambios",
+      "cancelButton": "Cancelar",
+      "success": "Variante actualizada exitosamente",
+      "error": "Error al actualizar la variante"
     }
   },
   "layout": {
