@@ -86,6 +86,11 @@ export function CreateStoreFormContent() {
                 closeDialog();
                 reset();
             } catch (error) {
+                // Next.js redirect() throws internally with a NEXT_REDIRECT digest — let it propagate
+                if (error && typeof error === 'object' && 'digest' in error &&
+                    String((error as { digest: string }).digest).startsWith('NEXT_REDIRECT')) {
+                    throw error;
+                }
                 console.error("Error creating store:", error);
                 toast.error(t(STORE_ERROR_MESSAGES.GENERIC_ERROR));
             } finally {
