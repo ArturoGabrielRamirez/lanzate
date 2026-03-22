@@ -6,10 +6,10 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/feat
 import { cn } from "@/features/shadcn/utils/cn"
 
 
-function Badge({ className, variant, size, shape, tooltip, showDot, children, ...props }: BadgeProps) {
+function Badge({ className, variant, size, shape, tooltip, showDot, pulse, children, ...props }: BadgeProps) {
     const badge = (
         <div
-            className={cn(badgeVariants({ variant, size, shape, className }), showDot && "relative")}
+            className={cn(badgeVariants({ variant, size, shape, className }), showDot && "relative", pulse && "animate-pulse")}
             {...props}
         >
             {children}

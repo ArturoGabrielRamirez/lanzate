@@ -7,13 +7,29 @@ import {
   Package,
   Store as StoreIcon,
   Settings,
+  Pencil,
+  Trash2,
+  Plus,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/features/global/components/button/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/features/global/components/dialog/dialog";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
+import { deleteProductBySubdomainAction } from "@/features/products/actions/delete-product-by-subdomain.action";
+import { deleteVariantAction } from "@/features/products/actions/delete-variant.action";
+import { getVariantAdminDetailAction } from "@/features/products/actions/get-variant-admin-detail.action";
 import { CreateProductForm } from "@/features/products/components/create-form";
+import { PRODUCT_SUCCESS_MESSAGES } from "@/features/products/constants";
 import {
   DropDrawer,
   DropDrawerContent,
@@ -25,12 +41,19 @@ import {
 import { ShareStoreDialog } from "@/features/stores/components/share-store-dialog";
 import { useRouter } from "@/i18n/navigation";
 
-
 import type { Store } from "@prisma/client";
 
 interface StoreHeaderToolbarProps {
   store: Store;
   isOwner?: boolean;
+  productId?: string;
+  variantId?: string;
+  subdomain?: string;
+}
+
+interface VariantContext {
+  isLastVariant: boolean;
+  isSimpleProductVariant: boolean;
 }
 
 /**
@@ -38,15 +61,41 @@ interface StoreHeaderToolbarProps {
  *
  * Provides navigation (go back), sharing, and more options.
  * Responsive: Desktop shows separate buttons, Mobile shows DropDrawer only.
+ * Context-aware: shows product or variant actions depending on the current URL.
  */
 export function StoreHeaderToolbar({
   store,
   isOwner = true,
+  productId,
+  variantId,
+  subdomain,
 }: StoreHeaderToolbarProps) {
   const t = useTranslations("store.toolbar");
   const router = useRouter();
   const isMobile = useIsMobile();
   const [isShareOpen, setIsShareOpen] = useState(false);
+  const [isDeleteProductOpen, setIsDeleteProductOpen] = useState(false);
+  const [isPendingDelete, startDeleteTransition] = useTransition();
+  const [isDeleteVariantOpen, setIsDeleteVariantOpen] = useState(false);
+  const [isPendingDeleteVariant, startDeleteVariantTransition] = useTransition();
+  const [variantCtx, setVariantCtx] = useState<VariantContext | null>(null);
+
+  // Fetch variant context when on a variant detail page
+  useEffect(() => {
+    if (!variantId || !subdomain) {
+      setVariantCtx(null);
+      return;
+    }
+    getVariantAdminDetailAction(variantId, subdomain).then((result) => {
+      if (result.payload) {
+        const v = result.payload;
+        setVariantCtx({
+          isLastVariant: v.isLastVariant,
+          isSimpleProductVariant: v.isLastVariant && v.attributeValues.length === 0,
+        });
+      }
+    });
+  }, [variantId, subdomain]);
 
   const handleGoBack = () => {
     router.back();
@@ -54,6 +103,52 @@ export function StoreHeaderToolbar({
 
   const handleShare = () => {
     setIsShareOpen(true);
+  };
+
+  const handleEditProduct = () => {
+    console.log('Edit product:', productId);
+  };
+
+  const handleDeleteProduct = () => {
+    setIsDeleteProductOpen(true);
+  };
+
+  const handleNewVariant = () => {
+    console.log('New variant for product:', productId);
+  };
+
+  const confirmDeleteProduct = () => {
+    if (!productId || !subdomain) return;
+
+    startDeleteTransition(async () => {
+      const result = await deleteProductBySubdomainAction(productId, subdomain);
+      if (result.hasError) {
+        toast.error(t(result.message ?? 'Failed to delete product'));
+        return;
+      }
+      toast.success(t('productDeleted'));
+      router.push(`/stores/${subdomain}/products`);
+    });
+  };
+
+  const confirmDeleteVariant = () => {
+    if (!variantId || !subdomain || !productId) return;
+
+    startDeleteVariantTransition(async () => {
+      const result = await deleteVariantAction(variantId, subdomain);
+      if (result.hasError) {
+        toast.error(t(result.message ?? 'Failed to delete variant'));
+        return;
+      }
+      setIsDeleteVariantOpen(false);
+      if (result.payload?.convertedToSimple) {
+        toast.success(t(PRODUCT_SUCCESS_MESSAGES.CONVERTED_TO_SIMPLE));
+        router.push(`/stores/${subdomain}/products/${productId}`);
+      } else {
+        toast.success(t('variantDeleted'));
+        router.push(`/stores/${subdomain}/products`);
+      }
+    });
   };
 
   return (
@@ -149,6 +244,51 @@ export function StoreHeaderToolbar({
                 {t("settings")}
               </DropDrawerItem>
             </DropDrawerGroup>
+
+            {/* Variant-level actions (variant detail page) */}
+            {variantId && isOwner && (
+              <>
+                <DropDrawerSeparator />
+                <DropDrawerGroup>
+                  <DropDrawerItem disabled>
+                    <Pencil className="h-4 w-4 mr-2" />
+                    {t("editVariant")}
+                  </DropDrawerItem>
+                  {variantCtx?.isSimpleProductVariant ? (
+                    <DropDrawerItem onClick={handleDeleteProduct} variant="destructive">
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      {t("deleteProduct")}
+                    </DropDrawerItem>
+                  ) : (
+                    <DropDrawerItem onClick={() => setIsDeleteVariantOpen(true)} variant="destructive">
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      {t("deleteVariant")}
+                    </DropDrawerItem>
+                  )}
+                </DropDrawerGroup>
+              </>
+            )}
+
+            {/* Product-level actions (product detail page, not on variant) */}
+            {productId && !variantId && isOwner && (
+              <>
+                <DropDrawerSeparator />
+                <DropDrawerGroup>
+                  <DropDrawerItem onClick={handleEditProduct} disabled>
+                    <Pencil className="h-4 w-4 mr-2" />
+                    {t("editProduct")}
+                  </DropDrawerItem>
+                  <DropDrawerItem onClick={handleDeleteProduct} variant="destructive">
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    {t("deleteProduct")}
+                  </DropDrawerItem>
+                  <DropDrawerItem onClick={handleNewVariant} disabled>
+                    <Plus className="h-4 w-4 mr-2" />
+                    {t("newVariant")}
+                  </DropDrawerItem>
+                </DropDrawerGroup>
+              </>
+            )}
           </DropDrawerContent>
         </DropDrawer>
       )}
@@ -160,6 +300,42 @@ export function StoreHeaderToolbar({
         subdomain={store.subdomain}
         storeName={store.name}
       />
+
+      {/* Delete Product Dialog */}
+      <Dialog open={isDeleteProductOpen} onOpenChange={setIsDeleteProductOpen}>
+        <DialogContent size="sm">
+          <DialogHeader>
+            <DialogTitle>{t("deleteProductTitle")}</DialogTitle>
+            <DialogDescription>{t("deleteProductDescription")}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" size="sm" onClick={() => setIsDeleteProductOpen(false)}>
+              {t("cancel")}
+            </Button>
+            <Button variant="destructive" size="sm" onClick={confirmDeleteProduct} isLoading={isPendingDelete}>
+              {t("delete")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Variant Dialog */}
+      <Dialog open={isDeleteVariantOpen} onOpenChange={setIsDeleteVariantOpen}>
+        <DialogContent size="sm">
+          <DialogHeader>
+            <DialogTitle>{t("deleteVariantTitle")}</DialogTitle>
+            <DialogDescription>{t("deleteVariantDescription")}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" size="sm" onClick={() => setIsDeleteVariantOpen(false)}>
+              {t("cancel")}
+            </Button>
+            <Button variant="destructive" size="sm" onClick={confirmDeleteVariant} isLoading={isPendingDeleteVariant}>
+              {t("delete")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

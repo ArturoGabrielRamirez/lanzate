@@ -129,30 +129,18 @@ export function VariantAdminDetailContent({ variant, productId, subdomain }: Var
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <Typography variant="h2" as="h1" weight="bold">
-            {variantLabel}
-          </Typography>
+          {variant.attributeValues.length > 0 && (
+            <Text size="sm" weight="semibold" className="text-foreground">
+              {variantLabel}
+            </Text>
+          )}
           <div className="flex flex-wrap items-center gap-3">
-            <Text size="2xs" as="span" className="font-mono text-muted-foreground">
+            <Text size="xs" as="span" className="font-mono text-muted-foreground">
               SKU: {variant.sku}
             </Text>
             {variant.barcode && (
-              <Text size="2xs" as="span" className="font-mono text-muted-foreground">
+              <Text size="xs" as="span" className="font-mono text-muted-foreground">
                 {t(PRODUCT_CARD_ROW_MESSAGES.BARCODE_LABEL)}: {variant.barcode}
-              </Text>
-            )}
-          </div>
-          <div className="flex items-baseline gap-2 mt-0.5">
-            <Text
-              size="sm"
-              weight="semibold"
-              className={variant.promotionalPrice !== null ? 'text-muted-foreground line-through' : 'text-foreground'}
-            >
-              {formatCurrency(variant.price)}
-            </Text>
-            {variant.promotionalPrice !== null && (
-              <Text size="sm" weight="semibold" className="text-primary">
-                {formatCurrency(variant.promotionalPrice)}
               </Text>
             )}
           </div>
@@ -162,12 +150,49 @@ export function VariantAdminDetailContent({ variant, productId, subdomain }: Var
           size="sm"
           startIcon={<Trash2 className="h-3.5 w-3.5" />}
           onClick={() => isSimpleProductVariant ? setIsDeleteProductOpen(true) : setIsDeleteOpen(true)}
-          className="shrink-0"
+          className="hidden md:flex shrink-0"
         >
           {isSimpleProductVariant
             ? t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_BUTTON)
             : t(VARIANT_DETAIL_MESSAGES.DELETE_BUTTON)}
         </Button>
+      </div>
+
+      {/* Price + Stock summary */}
+      <div className="flex items-end justify-between gap-4">
+        {/* Left: total stock + badge */}
+        <div className="flex flex-col gap-1.5">
+          <Typography variant="h1" weight="bold" className="leading-none tabular-nums text-4xl">
+            {variant.totalStock}
+          </Typography>
+          <Text size="2xs" className="text-muted-foreground">
+            {t(VARIANT_DETAIL_MESSAGES.TOTAL_UNITS_LABEL)}
+          </Text>
+          <Badge variant={statusBadgeVariant} size="md" className="w-fit" pulse={inventoryStatus !== 'IN_STOCK'}>
+            {t(INVENTORY_STATUS_MESSAGES[inventoryStatus])}
+          </Badge>
+        </div>
+
+        {/* Right: price */}
+        <div className="flex flex-col items-end gap-1">
+          <Text size="xs" className="text-muted-foreground">
+            {t(VARIANT_DETAIL_MESSAGES.PRICE_LABEL)}
+          </Text>
+          {variant.promotionalPrice !== null ? (
+            <>
+              <Text size="sm" className="text-muted-foreground line-through font-mono tabular-nums">
+                {formatCurrency(variant.price)}
+              </Text>
+              <span className="text-3xl font-semibold font-mono tabular-nums leading-none text-primary">
+                {formatCurrency(variant.promotionalPrice)}
+              </span>
+            </>
+          ) : (
+            <span className="text-3xl font-semibold font-mono tabular-nums leading-none">
+              {formatCurrency(variant.price)}
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Delete variant / convert-to-simple confirmation dialog */}
@@ -256,23 +281,6 @@ export function VariantAdminDetailContent({ variant, productId, subdomain }: Var
           </BaseCardContent>
         </BaseCard>
       )}
-
-      {/* Stock summary */}
-      <BaseCard variant="default" size="sm">
-        <BaseCardContent className="flex items-center justify-between">
-          <div className="flex flex-col gap-0.5">
-            <Typography variant="h3" weight="bold" className="leading-none tabular-nums">
-              {variant.totalStock}
-            </Typography>
-            <Text size="2xs" className="text-muted-foreground">
-              {t(VARIANT_DETAIL_MESSAGES.TOTAL_UNITS_LABEL)}
-            </Text>
-          </div>
-          <Badge variant={statusBadgeVariant} size="md">
-            {t(INVENTORY_STATUS_MESSAGES[inventoryStatus])}
-          </Badge>
-        </BaseCardContent>
-      </BaseCard>
 
       {/* Per-branch breakdown */}
       {variant.inventory.length > 0 && (

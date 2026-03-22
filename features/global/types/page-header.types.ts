@@ -6,7 +6,7 @@ export interface BreadcrumbEntry {
 }
 
 export interface PageHeaderProps {
-  title: string
+  title: React.ReactNode
   breadcrumbs: BreadcrumbEntry[]
   actions?: React.ReactNode
 }

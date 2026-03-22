@@ -358,6 +358,8 @@ export interface ProductAdminDetailContentProps {
  */
 export interface ProductAdminDetailHeaderProps {
   product: AdminProductDetail;
+  productId: string;
+  subdomain: string;
 }
 
 /**

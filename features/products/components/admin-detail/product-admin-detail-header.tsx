@@ -10,7 +10,7 @@ import type { ProductAdminDetailHeaderProps } from '@/features/products/types/co
  * Two-column layout: product images on the left, basic product info on the right.
  * Stacks vertically on mobile.
  */
-export function ProductAdminDetailHeader({ product }: ProductAdminDetailHeaderProps) {
+export function ProductAdminDetailHeader({ product, productId, subdomain }: ProductAdminDetailHeaderProps) {
   return (
     <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
       {/* Left: Image gallery — capped height so variants are visible without scrolling */}
@@ -26,7 +26,7 @@ export function ProductAdminDetailHeader({ product }: ProductAdminDetailHeaderPr
       </Suspense>
 
       {/* Right: Product info */}
-      <ProductAdminDetailInfo product={product} />
+      <ProductAdminDetailInfo product={product} productId={productId} subdomain={subdomain} />
     </div>
   );
 }

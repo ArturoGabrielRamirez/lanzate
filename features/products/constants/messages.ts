@@ -304,6 +304,9 @@ export const PRODUCT_STATUS_MESSAGES = {
  * Translation keys for product-related UI elements.
  */
 export const PRODUCT_UI_MESSAGES = {
+  // Navigation
+  PRODUCTS: 'products.ui.products',
+
   // Pricing
   STARTING_AT: 'products.ui.startingAt',
   REGULAR_PRICE: 'products.ui.regularPrice',
@@ -388,6 +391,8 @@ export const PRODUCT_CARD_ROW_MESSAGES = {
   DELETE_CONFIRM_DESCRIPTION: 'products.cardRow.deleteConfirmDescription',
   DELETE_CONFIRM_CANCEL: 'products.cardRow.deleteConfirmCancel',
   DELETE_CONFIRM_ACTION: 'products.cardRow.deleteConfirmAction',
+  SIMPLE_PRODUCT: 'products.cardRow.simpleProduct',
+  VIEW_VARIANT: 'products.cardRow.viewVariant',
 } as const;
 
 /**

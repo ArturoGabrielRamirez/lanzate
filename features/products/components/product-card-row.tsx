@@ -111,6 +111,10 @@ export function ProductCardRow({
 
   const firstVariantSku = product.variants[0]?.sku ?? null;
 
+  const isSimpleProduct =
+    product.variants.length === 1 &&
+    (!product.variants[0].attributeValues || product.variants[0].attributeValues.length === 0);
+
   const handleCopySKU = async () => {
     if (firstVariantSku) {
       await navigator.clipboard.writeText(firstVariantSku);
@@ -502,117 +506,137 @@ export function ProductCardRow({
           </DropDrawer>
         </BaseCardFooter>
 
-        {/* Expandable Section: Variants List */}
+        {/* Expandable Section */}
         <BaseCardExpandable>
           <div className="bg-muted/30 px-4 py-4">
-            <div className="flex flex-col gap-2">
-              <div className="grid grid-cols-2 gap-2 md:hidden">
-                <div className="rounded-md border border-border/50 bg-background/50 p-2">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    SKU
-                  </div>
-                  <div className="mt-1 font-mono text-xs text-foreground">
-                    {firstVariantSku ?? '—'}
-                  </div>
+            {isSimpleProduct ? (
+              /* Simple product: show SKU + Stock once, link to variant detail */
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {t("products.cardRow.simpleProduct")}
+                  </span>
                 </div>
-                <div className="rounded-md border border-border/50 bg-background/50 p-2">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Stock
-                  </div>
-                  <div className="mt-1 text-xs text-foreground">
-                    {totalStock} uds.
-                  </div>
-                </div>
-              </div>
-
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {t("products.cardRow.variantsTitle")}
-              </h4>
-
-              {product.variants.length > 0 ? (
-                <div className="grid gap-2">
-                  {product.variants.map((variant) => (
-                    <div
-                      key={variant.id}
-                      className="flex items-center justify-between rounded-md border border-border/50 bg-background/50 p-2 text-sm"
-                    >
-                      <div className="flex flex-1 items-center gap-4">
-                        <Link
-                          href={`/stores/${subdomain}/products/${product.id}/variants/${variant.id}`}
-                          className="font-mono text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-                          data-row-interactive="true"
-                        >
-                          {variant.sku}
-                        </Link>
-
-                        {variant.attributeValues && variant.attributeValues.length > 0 && (
-                          <div className="flex gap-2">
-                            {variant.attributeValues.map((av, idx) => (
-                              <Badge key={idx} variant="outline" size="sm" className="bg-background">
-                                <span className="text-muted-foreground mr-1">{av.attribute.name}:</span>
-                                {av.value}
-                              </Badge>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-4">
-                        {variant.totalStock === 0 ? (
-                          <Badge variant="destructive" size="sm">{t("products.cardRow.outOfStock")}</Badge>
-                        ) : (
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <span className="cursor-default text-xs text-muted-foreground underline decoration-dotted">
-                                  {variant.totalStock} uds.
-                                </span>
-                              </TooltipTrigger>
-                              <TooltipContent side="left">
-                                <div className="flex flex-col gap-1">
-                                  {variant.inventory.map((inv) => (
-                                    <div key={inv.branchName} className="flex justify-between gap-4">
-                                      <span className="text-muted-foreground">{inv.branchName}</span>
-                                      <span className="font-medium">{inv.quantity} uds.</span>
-                                    </div>
-                                  ))}
-                                </div>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                        )}
-                        {variant.promotionalPrice ? (
-                          <>
-                            <span className="text-muted-foreground line-through">${variant.price.toFixed(2)}</span>
-                            <span className="font-semibold text-destructive">${variant.promotionalPrice.toFixed(2)}</span>
-                          </>
-                        ) : (
-                          <span className="font-semibold">${variant.price.toFixed(2)}</span>
-                        )}
-                        <TransferInventoryDialog
-                          variantId={variant.id}
-                          storeId={storeId}
-                          trigger={
-                            <Button
-                              size="icon-sm"
-                              variant="ghost"
-                              data-row-interactive="true"
-                              aria-label={t("products.cardRow.transferStockAria", { name: variant.sku })}
-                            >
-                              <ArrowRightLeft className="h-3.5 w-3.5" />
-                            </Button>
-                          }
-                        />
-                      </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="rounded-md border border-border/50 bg-background/50 p-2">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      SKU
                     </div>
-                  ))}
+                    <div className="mt-1 font-mono text-xs text-foreground">
+                      {firstVariantSku ?? '—'}
+                    </div>
+                  </div>
+                  <div className="rounded-md border border-border/50 bg-background/50 p-2">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Stock
+                    </div>
+                    <div className="mt-1 text-xs text-foreground">
+                      {totalStock} uds.
+                    </div>
+                  </div>
                 </div>
-              ) : (
-                <div className="flex h-16 items-center justify-center rounded-md border border-dashed border-border bg-background/20 text-sm text-muted-foreground">
-                  {t("products.cardRow.noVariants")}
-                </div>
-              )}
-            </div>
+                {product.variants[0] && (
+                  <Link
+                    href={`/stores/${subdomain}/products/${product.id}/variants/${product.variants[0].id}`}
+                    className="self-start text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                    data-row-interactive="true"
+                  >
+                    {t("products.cardRow.viewVariant")} →
+                  </Link>
+                )}
+              </div>
+            ) : (
+              /* Product with variants: show variants list without duplicate SKU/Stock header */
+              <div className="flex flex-col gap-2">
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {t("products.cardRow.variantsTitle")} · {product.variants.length}
+                </h4>
+
+                {product.variants.length > 0 ? (
+                  <div className="grid gap-2">
+                    {product.variants.map((variant) => (
+                      <div
+                        key={variant.id}
+                        className="flex items-center justify-between rounded-md border border-border/50 bg-background/50 p-2 text-sm"
+                      >
+                        <div className="flex flex-1 flex-wrap items-center gap-2">
+                          <Link
+                            href={`/stores/${subdomain}/products/${product.id}/variants/${variant.id}`}
+                            className="font-mono text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                            data-row-interactive="true"
+                          >
+                            {variant.sku}
+                          </Link>
+
+                          {variant.attributeValues && variant.attributeValues.length > 0 && (
+                            <div className="flex flex-wrap gap-1">
+                              {variant.attributeValues.map((av, idx) => (
+                                <Badge key={idx} variant="outline" size="sm" className="bg-background">
+                                  <span className="text-muted-foreground mr-1">{av.attribute.name}:</span>
+                                  {av.value}
+                                </Badge>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-3">
+                          {variant.totalStock === 0 ? (
+                            <Badge variant="destructive" size="sm">{t("products.cardRow.outOfStock")}</Badge>
+                          ) : (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <span className="cursor-default text-xs text-muted-foreground underline decoration-dotted">
+                                    {variant.totalStock} uds.
+                                  </span>
+                                </TooltipTrigger>
+                                <TooltipContent side="left">
+                                  <div className="flex flex-col gap-1">
+                                    {variant.inventory.map((inv) => (
+                                      <div key={inv.branchName} className="flex justify-between gap-4">
+                                        <span className="text-muted-foreground">{inv.branchName}</span>
+                                        <span className="font-medium">{inv.quantity} uds.</span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          )}
+                          {variant.promotionalPrice ? (
+                            <>
+                              <span className="text-muted-foreground line-through">${variant.price.toFixed(2)}</span>
+                              <span className="font-semibold text-destructive">${variant.promotionalPrice.toFixed(2)}</span>
+                            </>
+                          ) : (
+                            <span className="font-semibold">${variant.price.toFixed(2)}</span>
+                          )}
+                          <TransferInventoryDialog
+                            variantId={variant.id}
+                            storeId={storeId}
+                            trigger={
+                              <Button
+                                size="icon-sm"
+                                variant="ghost"
+                                data-row-interactive="true"
+                                aria-label={t("products.cardRow.transferStockAria", { name: variant.sku })}
+                              >
+                                <ArrowRightLeft className="h-3.5 w-3.5" />
+                              </Button>
+                            }
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex h-16 items-center justify-center rounded-md border border-dashed border-border bg-background/20 text-sm text-muted-foreground">
+                    {t("products.cardRow.noVariants")}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </BaseCardExpandable>
       </BaseCard>

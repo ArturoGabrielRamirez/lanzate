@@ -22,6 +22,11 @@ export function StorePageHeader({ subdomain }: StorePageHeaderProps) {
   const isProductDetail = segment === "products" && !!segments[1]
   const isVariantDetail = isProductDetail && segments[2] === "variants" && !!segments[3]
 
+  // Hide header on product/variant detail pages
+  if (isProductDetail || isVariantDetail) {
+    return null
+  }
+
   const segmentConfig = getStoreSegmentConfig(t)
   const config = segmentConfig[segment] ?? {
     title: segment.charAt(0).toUpperCase() + segment.slice(1),

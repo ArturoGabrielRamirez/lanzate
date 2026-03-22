@@ -136,8 +136,9 @@ export function VariantCardRow({ variant, storeId: _storeId, productId, subdomai
       >
         {/* Column 1: Variant name (attr combination) */}
         <BaseCardHeader
+          className='hidden'
           title={
-            <Link href={href} className="hover:underline">
+            <Link href={href} className="font-semibold text-base hover:underline">
               {variantLabel}
             </Link>
           }
@@ -156,32 +157,33 @@ export function VariantCardRow({ variant, storeId: _storeId, productId, subdomai
               <span className="text-xs text-muted-foreground line-through">
                 ${variant.price.toFixed(2)}
               </span>
-              <span className="text-sm font-semibold text-destructive">
+              <span className="text-lg font-bold text-primary">
                 ${variant.promotionalPrice.toFixed(2)}
               </span>
             </div>
           ) : (
-            <span className="text-sm font-semibold">${variant.price.toFixed(2)}</span>
+            <span className="text-lg font-bold text-primary">${variant.price.toFixed(2)}</span>
           )}
         </BaseCardContent>
 
         {/* Column 4: Stock */}
         <BaseCardContent className="hidden items-center md:flex">
           {inventoryStatus === 'OUT_OF_STOCK' ? (
-            <Badge variant="destructive" size="sm">
+            <Badge variant="destructive" size="md">
               {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
+            </Badge>
+          ) : inventoryStatus === 'LOW_STOCK' ? (
+            <Badge variant="outline" size="md">
+              {t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)} ({variant.totalStock})
             </Badge>
           ) : (
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <span className="cursor-default text-sm text-foreground underline decoration-dotted">
-                    {t(PRODUCT_CARD_ROW_MESSAGES.UNITS_ABBR, { count: variant.totalStock })}
-                    {inventoryStatus === 'LOW_STOCK' && (
-                      <Badge variant="secondary" size="sm" className="ml-2">
-                        {t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)}
-                      </Badge>
-                    )}
+                  <span className="cursor-default">
+                    <Badge variant="secondary" size="md">
+                      {t(PRODUCT_CARD_ROW_MESSAGES.UNITS_ABBR, { count: variant.totalStock })}
+                    </Badge>
                   </span>
                 </TooltipTrigger>
                 {variant.inventory.length > 0 && (
@@ -248,23 +250,30 @@ export function VariantCardRow({ variant, storeId: _storeId, productId, subdomai
 
         {/* Mobile compact row */}
         <BaseCardContent className="flex w-full flex-none basis-full items-center justify-between gap-3 md:hidden">
-          <div className="min-w-0 flex-1">
-            <Link href={href} className="truncate text-sm font-semibold hover:underline block">
-              {variantLabel}
+          {/* Left: SKU + stock badge */}
+          <div className="min-w-0 flex-1 flex flex-col gap-1 items-start">
+            <Link href={href} className="truncate font-mono font-semibold text-sm hover:underline block">
+              {variant.sku}
             </Link>
-            <div className="font-mono text-xs text-muted-foreground">{variant.sku}</div>
-          </div>
-          <div className="flex shrink-0 items-center gap-3">
-            <span className="text-sm font-semibold">
-              ${(variant.promotionalPrice ?? variant.price).toFixed(2)}
-            </span>
             {inventoryStatus === 'OUT_OF_STOCK' ? (
-              <Badge variant="destructive" size="sm">
+              <Badge variant="destructive" size="md">
                 {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
               </Badge>
+            ) : inventoryStatus === 'LOW_STOCK' ? (
+              <Badge variant="outline" size="md">
+                {t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)}
+              </Badge>
             ) : (
-              <span className="text-xs text-muted-foreground">{t(PRODUCT_CARD_ROW_MESSAGES.UNITS_ABBR, { count: variant.totalStock })}</span>
+              <Badge variant="secondary" size="md">
+                {t(PRODUCT_CARD_ROW_MESSAGES.UNITS_ABBR, { count: variant.totalStock })}
+              </Badge>
             )}
+          </div>
+          {/* Right: price + arrow button */}
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            <span className="text-lg font-bold text-primary">
+              ${(variant.promotionalPrice ?? variant.price).toFixed(2)}
+            </span>
             <Button size="icon" variant="ghost" asChild className="h-7 w-7">
               <Link href={href}>
                 <ArrowRight className="h-3.5 w-3.5" />

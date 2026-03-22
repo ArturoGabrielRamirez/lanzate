@@ -2,6 +2,8 @@ import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { ContainerInner } from '@/features/global/components/container';
+import { PageHeader } from '@/features/global/components/page-header/page-header';
+import type { BreadcrumbEntry } from '@/features/global/types/page-header.types';
 import { getProductAdminInfoAction } from '@/features/products/actions/get-product-admin-info.action';
 import { ProductAdminDetailContent } from '@/features/products/components/admin-detail/product-admin-detail-content';
 import { PRODUCT_METADATA_MESSAGES } from '@/features/products/constants';
@@ -32,12 +34,40 @@ export async function generateMetadata({
  * Security: auth + store ownership verification are handled inside each action/service.
  */
 export default async function ProductAdminDetailPage({ params }: ProductAdminDetailPageProps) {
-  const { subdomain, productId } = await params;
+  const { subdomain, productId, locale } = await params;
+
+  // Get translations
+  const t = await getTranslations('layout.bottomNav');
+  const tStore = await getTranslations('store.storePageHeader');
+
+  // Fetch product info for PageHeader
+  const productInfoResult = await getProductAdminInfoAction(productId, subdomain);
+  const productName = productInfoResult.payload?.name ?? t('products');
+
+  // Build breadcrumbs
+  const storeBase = `/${locale}/stores/${subdomain}`;
+  const breadcrumbs: BreadcrumbEntry[] = [
+    { label: t('stores'), href: `/${locale}/stores` },
+    { label: subdomain, href: storeBase },
+    { label: tStore('products'), href: `${storeBase}/products` },
+    { label: tStore('productDetail') },
+  ];
 
   return (
     <ContainerInner className="grow">
       <Suspense fallback={<div className="h-96 animate-pulse rounded-xl bg-muted" />}>
-        <ProductAdminDetailContent productId={productId} subdomain={subdomain} />
+        <div className="flex flex-col">
+          <PageHeader
+            title={
+              <>
+                <span className="lg:hidden">{productName}</span>
+                <span className="hidden lg:block">{tStore('productDetail')}</span>
+              </>
+            }
+            breadcrumbs={breadcrumbs}
+          />
+          <ProductAdminDetailContent productId={productId} subdomain={subdomain} />
+        </div>
       </Suspense>
     </ContainerInner>
   );

@@ -60,6 +60,8 @@ export interface StoreHeaderBarProps {
 export interface StoreHeaderVisualProps {
     store: Store;
     isOwner?: boolean;
+    productId?: string;
+    subdomain?: string;
 }
 
 export interface AdminPanelSectionProps {

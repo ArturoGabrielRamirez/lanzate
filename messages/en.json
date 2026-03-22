@@ -847,7 +847,20 @@
       "createProduct": "Create product",
       "editStore": "Edit store",
       "settings": "Settings",
-      "moreOptions": "More options"
+      "moreOptions": "More options",
+      "editProduct": "Edit product",
+      "deleteProduct": "Delete product",
+      "newVariant": "New variant",
+      "deleteProductTitle": "Delete product?",
+      "deleteProductDescription": "This action cannot be undone. All variants and data will be permanently deleted.",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "productDeleted": "Product deleted successfully",
+      "editVariant": "Edit variant",
+      "deleteVariant": "Delete variant",
+      "deleteVariantTitle": "Delete variant?",
+      "deleteVariantDescription": "This action cannot be undone. The variant and all its inventory will be permanently deleted.",
+      "variantDeleted": "Variant deleted successfully"
     },
     "header": {
       "ownerTooltip": "You are the store owner",
@@ -1002,7 +1015,8 @@
       "operations": "Operations",
       "history": "History",
       "productDetail": "Product detail",
-      "variantDetail": "Variant detail"
+      "variantDetail": "Variant detail",
+      "variantTitle": "Variant: {sku}"
     },
     "branchFetcher": {
       "loadError": "Error loading branches. Please try again."
@@ -1489,6 +1503,7 @@
       "archived": "Archived"
     },
     "ui": {
+      "products": "Products",
       "startingAt": "Starting at",
       "regularPrice": "Regular Price",
       "promotionalPrice": "Promotional Price",
@@ -1797,7 +1812,9 @@
       "deleteConfirmTitle": "Delete product?",
       "deleteConfirmDescription": "This action cannot be undone. The product and all its data will be permanently deleted.",
       "deleteConfirmCancel": "Cancel",
-      "deleteConfirmAction": "Delete"
+      "deleteConfirmAction": "Delete",
+      "simpleProduct": "Simple product",
+      "viewVariant": "View variant"
     },
     "detail": {
       "tabVariants": "Variants",

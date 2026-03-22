@@ -847,7 +847,20 @@
       "createProduct": "Crear producto",
       "editStore": "Editar tienda",
       "settings": "Configuración",
-      "moreOptions": "Más opciones"
+      "moreOptions": "Más opciones",
+      "editProduct": "Editar producto",
+      "deleteProduct": "Eliminar producto",
+      "newVariant": "Nueva variante",
+      "deleteProductTitle": "¿Eliminar producto?",
+      "deleteProductDescription": "Esta acción no se puede deshacer. Todas las variantes y datos serán eliminados permanentemente.",
+      "cancel": "Cancelar",
+      "delete": "Eliminar",
+      "productDeleted": "Producto eliminado exitosamente",
+      "editVariant": "Editar variante",
+      "deleteVariant": "Eliminar variante",
+      "deleteVariantTitle": "¿Eliminar variante?",
+      "deleteVariantDescription": "Esta acción no se puede deshacer. La variante y todo su inventario serán eliminados permanentemente.",
+      "variantDeleted": "Variante eliminada correctamente"
     },
     "header": {
       "ownerTooltip": "Sos el dueño de la tienda",
@@ -1002,7 +1015,8 @@
       "operations": "Operaciones",
       "history": "Historial",
       "productDetail": "Detalle de producto",
-      "variantDetail": "Detalle de variante"
+      "variantDetail": "Detalle de variante",
+      "variantTitle": "Variante: {sku}"
     },
     "branchFetcher": {
       "loadError": "Error al cargar las sucursales. Por favor intenta nuevamente."
@@ -1797,7 +1811,9 @@
       "deleteConfirmTitle": "¿Eliminar producto?",
       "deleteConfirmDescription": "Esta acción no se puede deshacer. El producto y todos sus datos serán eliminados permanentemente.",
       "deleteConfirmCancel": "Cancelar",
-      "deleteConfirmAction": "Eliminar"
+      "deleteConfirmAction": "Eliminar",
+      "simpleProduct": "Producto simple",
+      "viewVariant": "Ver variante"
     },
     "detail": {
       "tabVariants": "Variantes",

@@ -1,6 +1,5 @@
 import { Suspense } from 'react';
 
-import { ProductAdminDetailTabs } from '@/features/products/components/admin-detail/product-admin-detail-tabs';
 import { ProductAdminImagesFetcher } from '@/features/products/components/admin-detail/product-admin-images-fetcher';
 import { ProductAdminInfoFetcher } from '@/features/products/components/admin-detail/product-admin-info-fetcher';
 import { ProductAdminVariantsFetcher } from '@/features/products/components/admin-detail/product-admin-variants-fetcher';
@@ -17,7 +16,7 @@ import type { ProductAdminDetailContentProps } from '@/features/products/types/c
  * variants can load in parallel, each showing its own skeleton while fetching.
  *
  * 1. Header section — image gallery (left) + product info (right)
- * 2. Tabbed section — Variantes, Envío/Digital, Sucursales, Actividad
+ * 2. Variants list (no tabs)
  */
 export async function ProductAdminDetailContent({ productId, subdomain }: ProductAdminDetailContentProps) {
   return (
@@ -40,14 +39,10 @@ export async function ProductAdminDetailContent({ productId, subdomain }: Produc
         </div>
       </div>
 
-      {/* Tabbed sections */}
-      <ProductAdminDetailTabs
-        variantsContent={
-          <Suspense fallback={<ProductAdminVariantsSkeleton />}>
-            <ProductAdminVariantsFetcher productId={productId} subdomain={subdomain} />
-          </Suspense>
-        }
-      />
+      {/* Variants list (no tabs) */}
+      <Suspense fallback={<ProductAdminVariantsSkeleton />}>
+        <ProductAdminVariantsFetcher productId={productId} subdomain={subdomain} />
+      </Suspense>
     </div>
   );
 }

@@ -1,11 +1,9 @@
 'use client';
 
 import { AnimatePresence, motion, type Variants } from 'framer-motion';
-import { Package, Plus } from 'lucide-react';
+import { Package } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { Badge } from '@/features/global/components/badge/badge';
-import { Button } from '@/features/global/components/button/button';
 import { VariantCardRow } from '@/features/products/components/admin-detail/variant-card-row';
 import { PRODUCT_CARD_ROW_MESSAGES, PRODUCT_LIST_MESSAGES } from '@/features/products/constants';
 import type { ProductAdminVariantsListProps } from '@/features/products/types/components';
@@ -41,26 +39,8 @@ const itemVariants: Variants = {
 export function ProductAdminVariantsList({ variants, storeId, productId, subdomain }: ProductAdminVariantsListProps) {
   const t = useTranslations();
 
-  const handleNewVariant = () => {
-    console.log('New variant for product:', productId);
-  };
-
   return (
     <div className="flex flex-col gap-4">
-      {/* Section header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <h2 className="text-base font-semibold">{t(PRODUCT_CARD_ROW_MESSAGES.VARIANTS_TITLE)}</h2>
-          <Badge variant="secondary" size="sm">
-            {variants.length}
-          </Badge>
-        </div>
-        <Button size="sm" onClick={handleNewVariant} disabled>
-          <Plus className="h-3.5 w-3.5 mr-1.5" />
-          {t(PRODUCT_LIST_MESSAGES.NEW_VARIANT)}
-        </Button>
-      </div>
-
       {/* Column header row — desktop only, mirrors ProductListContainer header */}
       {variants.length > 0 && (
         <div className="hidden md:flex items-center rounded-lg border bg-muted/40 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80 ring-1 ring-border/50">

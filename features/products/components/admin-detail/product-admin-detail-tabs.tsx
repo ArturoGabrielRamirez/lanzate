@@ -14,7 +14,7 @@ import {
 } from '@/features/shadcn/components/ui/tabs';
 
 const TRIGGER_CLASS =
-  'flex items-center gap-1.5 rounded-none border-b-2 border-transparent px-3 py-2.5 text-sm font-medium data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none';
+  'flex items-center gap-2 rounded-none border-b-2 border-transparent px-4 py-3 text-sm font-medium data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none';
 
 /**
  * ProductAdminDetailTabs
@@ -28,25 +28,25 @@ export function ProductAdminDetailTabs({ variantsContent }: ProductAdminDetailTa
 
   return (
     <Tabs defaultValue="variants">
-      <TabsList className="w-full justify-start rounded-none border-b bg-transparent p-0 h-auto">
+      <TabsList className="w-full justify-start overflow-x-auto rounded-none border-b bg-transparent p-0 h-auto">
         <TabsTrigger value="variants" className={TRIGGER_CLASS}>
           <Package className="h-4 w-4 shrink-0" />
-          <span className="hidden sm:inline">{t(PRODUCT_DETAIL_MESSAGES.TAB_VARIANTS)}</span>
+          <span>{t(PRODUCT_DETAIL_MESSAGES.TAB_VARIANTS)}</span>
         </TabsTrigger>
 
         <TabsTrigger value="shipping" className={TRIGGER_CLASS}>
           <Truck className="h-4 w-4 shrink-0" />
-          <span className="hidden sm:inline">{t(PRODUCT_DETAIL_MESSAGES.TAB_SHIPPING)}</span>
+          <span>{t(PRODUCT_DETAIL_MESSAGES.TAB_SHIPPING)}</span>
         </TabsTrigger>
 
         <TabsTrigger value="branches" className={TRIGGER_CLASS}>
           <GitBranch className="h-4 w-4 shrink-0" />
-          <span className="hidden sm:inline">{t(PRODUCT_DETAIL_MESSAGES.TAB_BRANCHES)}</span>
+          <span>{t(PRODUCT_DETAIL_MESSAGES.TAB_BRANCHES)}</span>
         </TabsTrigger>
 
         <TabsTrigger value="activity" className={TRIGGER_CLASS}>
           <Activity className="h-4 w-4 shrink-0" />
-          <span className="hidden sm:inline">{t(PRODUCT_DETAIL_MESSAGES.TAB_ACTIVITY)}</span>
+          <span>{t(PRODUCT_DETAIL_MESSAGES.TAB_ACTIVITY)}</span>
         </TabsTrigger>
       </TabsList>
 
