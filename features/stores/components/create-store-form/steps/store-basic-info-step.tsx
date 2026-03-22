@@ -8,22 +8,11 @@ import { useForm, FormProvider, useWatch, type Resolver } from "react-hook-form"
 
 import { InputField } from "@/features/global/components/form";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
+import { slugify } from "@/features/global/utils";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
 import { createStoreSchema } from "@/features/stores/schemas/schemaFactory";
 import type { CreateStoreBasicInfo } from "@/features/stores/types/create-store-form.types";
 import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
-
-/**
- * Converts a string to a URL-friendly subdomain slug.
- */
-function slugify(text: string): string {
-    return text
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-}
 
 /**
  * StoreBasicInfoStep - Step 1 of store creation

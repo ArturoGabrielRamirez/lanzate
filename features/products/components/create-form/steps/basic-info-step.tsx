@@ -8,6 +8,7 @@ import { useForm, FormProvider, useWatch, type Resolver } from "react-hook-form"
 
 import { InputField } from "@/features/global/components/form";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
+import { slugify } from "@/features/global/utils";
 import { useCreateProductContext } from "@/features/products/hooks";
 import { productBasicInfoSchema } from "@/features/products/schemas/product.schema";
 import type { CreateProductBasicInfo, ProductStatus } from "@/features/products/types";
@@ -18,18 +19,6 @@ import {
 } from "@/features/shadcn/components/ui/collapsible";
 import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
 import { Switch } from "@/features/shadcn/components/ui/switch";
-
-/**
- * Slugify helper - converts string to URL-friendly slug
- */
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
 
 /**
  * BasicInfoStep - Step 1 of product creation
