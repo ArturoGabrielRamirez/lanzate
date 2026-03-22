@@ -1,20 +1,35 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { StoreIcon } from "lucide-react";
+import { Lock, Pencil, StoreIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useForm, FormProvider } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { useForm, FormProvider, useWatch, type Resolver } from "react-hook-form";
 
 import { InputField } from "@/features/global/components/form";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
 import { createStoreSchema } from "@/features/stores/schemas/schemaFactory";
 import type { CreateStoreBasicInfo } from "@/features/stores/types/create-store-form.types";
+import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
 
-import type { Resolver } from "react-hook-form";
+/**
+ * Converts a string to a URL-friendly subdomain slug.
+ */
+function slugify(text: string): string {
+    return text
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+}
 
 /**
  * StoreBasicInfoStep - Step 1 of store creation
+ *
+ * The subdomain field auto-fills from the store name while locked.
+ * The lock icon can be toggled to allow manual editing.
  */
 export function StoreBasicInfoStep() {
     const tForm = useTranslations("store.create.form");
@@ -29,10 +44,17 @@ export function StoreBasicInfoStep() {
         mode: "onChange",
     });
 
-    const {
-        formState: { isValid },
-        control,
-    } = methods;
+    const { setValue, control, formState: { isValid } } = methods;
+
+    const [subdomainLocked, setSubdomainLocked] = useState(true);
+
+    // Auto-generate subdomain from name when locked
+    const name = useWatch({ control, name: "name" });
+    useEffect(() => {
+        if (name && subdomainLocked) {
+            setValue("subdomain", slugify(name), { shouldValidate: true });
+        }
+    }, [name, subdomainLocked, setValue]);
 
     // Sync form values and validation to context using generic hook
     useFormStepSync(
@@ -72,7 +94,23 @@ export function StoreBasicInfoStep() {
                     tooltip={tForm("fields.subdomain.tooltip")}
                     startText={tForm("fields.subdomain.prefix")}
                     endText={tForm("fields.subdomain.suffix")}
+                    readOnly={subdomainLocked}
                     isRequired
+                    endIcon={
+                        <InputGroupButton
+                            variant="ghost"
+                            size="icon-xs"
+                            type="button"
+                            aria-label={subdomainLocked ? tForm("fields.subdomain.editAria") : tForm("fields.subdomain.lockAria")}
+                            onClick={() => setSubdomainLocked((prev) => !prev)}
+                        >
+                            {subdomainLocked ? (
+                                <Pencil className="h-3.5 w-3.5" />
+                            ) : (
+                                <Lock className="h-3.5 w-3.5" />
+                            )}
+                        </InputGroupButton>
+                    }
                 />
             </div>
         </FormProvider>
