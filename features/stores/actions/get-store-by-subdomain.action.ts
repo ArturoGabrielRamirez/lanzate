@@ -1,7 +1,7 @@
 'use server';
 
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
-import { formatSuccess } from '@/features/global/utils/format-response';
+import { formatError, formatSuccess } from '@/features/global/utils/format-response';
 import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES } from '@/features/stores/constants';
 import { findStoreBySubdomainData } from '@/features/stores/data';
 
@@ -41,7 +41,7 @@ export async function getStoreBySubdomainAction(subdomain: string) {
     const store = await findStoreBySubdomainData(subdomain.toLowerCase());
 
     if (!store) {
-      throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
+      return formatError(STORE_ERROR_MESSAGES.NOT_FOUND);
     }
 
     return formatSuccess(STORE_SUCCESS_MESSAGES.FOUND, store);
