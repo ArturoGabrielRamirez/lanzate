@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Filter, Search, X } from "lucide-react";
+import { ChevronDown, Filter, LayoutGrid, LayoutList, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useOptimistic, useState, useTransition } from "react";
 
@@ -37,9 +37,11 @@ export function BranchFilters({
     search,
     sort,
     isPending,
+    layout,
     onSearchChange,
     onSortChange,
     onClearFilters,
+    onLayoutChange,
     className = "",
 }: BranchFiltersProps) {
     const t = useTranslations('store.branchFilters');
@@ -131,6 +133,20 @@ export function BranchFilters({
                                 ) : undefined}
                             />
                         </div>
+
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-9 w-9 shrink-0 p-0"
+                            aria-label={layout === 'row' ? t('switchToGrid') : t('switchToRow')}
+                            onClick={() => onLayoutChange(layout === 'row' ? 'grid' : 'row')}
+                        >
+                            {layout === 'row' ? (
+                                <LayoutList className="h-4 w-4" />
+                            ) : (
+                                <LayoutGrid className="h-4 w-4" />
+                            )}
+                        </Button>
 
                         <div className="md:hidden">
                             <Drawer open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>

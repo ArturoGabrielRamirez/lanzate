@@ -71,24 +71,21 @@ export function BranchCardRow({ branch, storeId }: BranchCardRowProps) {
                 layout="row"
                 className="border border-border/60 bg-card ring-1 ring-border/30 transition-shadow hover:shadow-sm"
             >
-                <BaseCardContent className="flex w-full items-center gap-2 px-4 py-3">
+                <BaseCardContent className="flex w-full items-center gap-2">
                     {/* Branch: name + isMain badge */}
-                    <div className="flex min-w-[200px] flex-1 items-center gap-2.5">
-                        {branch.isMain && (
+                    <div className="flex min-w-45 flex-1 items-center gap-2">
+                        {branch.isMain ? (
                             <span
                                 className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/30"
                                 title={t('mainTitle')}
                             >
                                 <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
                             </span>
+                        ) : (
+                            <span className="h-6 w-6 shrink-0" />
                         )}
-                        {!branch.isMain && (
-                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted/50">
-                                <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/40" />
-                            </span>
-                        )}
-                        <div>
-                            <p className="text-sm font-semibold leading-tight tracking-tight">
+                        <div className="min-w-0">
+                            <p className="text-sm font-semibold leading-tight tracking-tight truncate">
                                 {branch.name}
                             </p>
                             {branch.isMain && (

@@ -4,12 +4,13 @@ import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { GitBranch } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
-import { useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 
 /* import { AccessGate, useAccessManager } from "@/features/access/components";
 import { Button } from "@/features/global/components/button/button"; */
 import { ListPagination } from "@/features/global/components/pagination/list-pagination";
 import { cn } from "@/features/shadcn/utils/cn";
+import { BranchCardDefault } from "@/features/stores/components/branch-card-default";
 import { BranchCardRow } from "@/features/stores/components/branch-card-row";
 import { BranchFilters } from "@/features/stores/components/branch-filters";
 /* import { CreateBranchForm } from "@/features/stores/components/create-branch-form"; */
@@ -53,8 +54,13 @@ export function BranchListContainer({
     storeId,
 }: BranchListContainerProps) {
     const [isPending, startTransition] = useTransition();
+    const [layout, setLayout] = useState<'row' | 'grid'>('row');
     /* const { user } = useAccessManager(); */
     const t = useTranslations('store.branches');
+
+    useEffect(() => {
+        if (window.innerWidth < 768) setLayout('grid');
+    }, []);
 
     /* const accountType = (user?.roles?.[0] ?? DEFAULT_ACCOUNT_TYPE) as AccountType;
     const branchesLimit = getBranchesPerStoreLimit(accountType);
@@ -129,9 +135,11 @@ export function BranchListContainer({
                     search={searchParams.search}
                     sort={searchParams.sort}
                     isPending={isPending}
+                    layout={layout}
                     onSearchChange={handleSearchChange}
                     onSortChange={handleSortChange}
                     onClearFilters={handleClearFilters}
+                    onLayoutChange={setLayout}
                 />
 
                 <div
@@ -161,18 +169,20 @@ export function BranchListContainer({
                             animate="visible"
                             className="flex flex-col gap-2"
                         >
-                            {/* Column header row */}
-                            <div className="hidden md:flex items-center rounded-lg border bg-muted/40 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80 ring-1 ring-border/50">
-                                <div className="flex h-8 min-w-50 flex-1 items-center">
-                                    {t('colBranch')}
+                            {/* Column header row — only in row layout */}
+                            {layout === 'row' && (
+                                <div className="hidden md:flex items-center rounded-lg border bg-muted/40 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80 ring-1 ring-border/50">
+                                    <div className="flex h-8 min-w-50 flex-1 items-center">
+                                        {t('colBranch')}
+                                    </div>
+                                    <div className="flex flex-1 items-center">{t('colAddress')}</div>
+                                    <div className="flex flex-1 items-center">{t('colContact')}</div>
+                                    <div className="flex flex-1 items-center">{t('colSchedule')}</div>
+                                    <div className="flex w-25 items-center justify-end pr-2 text-right">
+                                        {t('colActions')}
+                                    </div>
                                 </div>
-                                <div className="flex flex-1 items-center">{t('colAddress')}</div>
-                                <div className="flex flex-1 items-center">{t('colContact')}</div>
-                                <div className="flex flex-1 items-center">{t('colSchedule')}</div>
-                                <div className="flex w-25 items-center justify-end pr-2 text-right">
-                                    {t('colActions')}
-                                </div>
-                            </div>
+                            )}
 
                             <AnimatePresence mode="popLayout" initial={false}>
                                 {branches.map((branch) => (
@@ -184,7 +194,11 @@ export function BranchListContainer({
                                         exit="exit"
                                         layout
                                     >
-                                        <BranchCardRow branch={branch} storeId={storeId} />
+                                        {layout === 'row' ? (
+                                            <BranchCardRow branch={branch} storeId={storeId} />
+                                        ) : (
+                                            <BranchCardDefault branch={branch} storeId={storeId} />
+                                        )}
                                     </motion.div>
                                 ))}
                             </AnimatePresence>

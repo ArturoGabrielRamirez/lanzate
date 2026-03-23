@@ -1006,7 +1006,9 @@
       "clear": "Clear",
       "badgeFiltered": "Filtered",
       "badgeTotal": "Total",
-      "badgeLoading": "Loading"
+      "badgeLoading": "Loading",
+      "switchToGrid": "Switch to card view",
+      "switchToRow": "Switch to list view"
     },
     "branchSort": {
       "newestLabel": "Newest",
