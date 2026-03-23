@@ -126,7 +126,35 @@ export async function updateFullProductData(
             });
         }
 
-        // 5. Update digital product data if provided
+        // 5. Update physical product data if provided
+        if (input.physicalProduct) {
+            await tx.physicalProduct.upsert({
+                where: { productId },
+                update: {
+                    weight: input.physicalProduct.weight,
+                    weightUnit: input.physicalProduct.weightUnit,
+                    width: input.physicalProduct.width,
+                    widthUnit: input.physicalProduct.widthUnit,
+                    height: input.physicalProduct.height,
+                    heightUnit: input.physicalProduct.heightUnit,
+                    depth: input.physicalProduct.depth,
+                    depthUnit: input.physicalProduct.depthUnit,
+                },
+                create: {
+                    productId,
+                    weight: input.physicalProduct.weight,
+                    weightUnit: input.physicalProduct.weightUnit,
+                    width: input.physicalProduct.width,
+                    widthUnit: input.physicalProduct.widthUnit,
+                    height: input.physicalProduct.height,
+                    heightUnit: input.physicalProduct.heightUnit,
+                    depth: input.physicalProduct.depth,
+                    depthUnit: input.physicalProduct.depthUnit,
+                },
+            });
+        }
+
+        // 6. Update digital product data if provided
         if (input.digitalProduct) {
             await tx.digitalProduct.upsert({
                 where: { productId },
@@ -163,6 +191,7 @@ export async function updateFullProductData(
                 orderBy: { position: 'asc' },
             },
             digitalProduct: true,
+            physicalProduct: true,
             attributes: {
                 include: {
                     values: true,

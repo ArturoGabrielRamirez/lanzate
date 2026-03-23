@@ -30,6 +30,21 @@ export async function checkProductOwnershipData(productId: string, storeId: stri
 }
 
 /**
+ * Check Variant Ownership by Store
+ *
+ * Traverses variant → product → store to verify the variant belongs to the given store.
+ */
+export async function checkVariantOwnershipData(variantId: string, storeId: string) {
+    return await prisma.productVariant.findFirst({
+        where: {
+            id: variantId,
+            product: { storeId },
+        },
+        select: { id: true },
+    });
+}
+
+/**
  * Bulk Status Update Data
  */
 export async function bulkUpdateProductStatusData(
