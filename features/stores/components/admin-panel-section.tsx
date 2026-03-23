@@ -7,7 +7,6 @@
 "use client";
 
 import { BarChart3, Box, MapPin, Users } from 'lucide-react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { AdminCard } from '@/features/stores/components/admin-card';
@@ -26,12 +25,6 @@ export function AdminPanelSection({
         <h2 className="text-lg font-semibold text-foreground">
           {t('title')}
         </h2>
-        <Link
-          href={`/stores/${subdomain}/admin`}
-          className="text-sm text-primary hover:underline"
-        >
-          {t('viewAll')}
-        </Link>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 xl:grid-cols-2">

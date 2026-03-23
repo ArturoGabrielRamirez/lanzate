@@ -137,7 +137,7 @@ export function getQuickActionButtons(
   const newSaleBtn: NavBtn = {
     icon: <ShoppingCart className="size-4.5" />,
     label: labels.newSale,
-    href: `${storeBase}/orders/new`,
+    disabled: true,
   }
 
   switch (segment) {
@@ -149,7 +149,7 @@ export function getQuickActionButtons(
         {
           icon: <Tags className="size-4.5" />,
           label: labels.createCategory,
-          href: `${storeBase}/products/categories/new`,
+          disabled: true,
         },
       ]
     case 'orders':
@@ -165,17 +165,17 @@ export function getQuickActionButtons(
         {
           icon: <UserPlus className="size-4.5" />,
           label: labels.addEmployee,
-          href: `${storeBase}/operations/employees/new`,
+          disabled: true,
         },
         {
           icon: <Truck className="size-4.5" />,
           label: labels.addSupplier,
-          href: `${storeBase}/operations/suppliers/new`,
+          disabled: true,
         },
         {
           icon: <ShoppingBag className="size-4.5" />,
           label: labels.newSupplierOrder,
-          href: `${storeBase}/operations/purchase-orders/new`,
+          disabled: true,
         },
       ]
     case 'history':
@@ -183,7 +183,7 @@ export function getQuickActionButtons(
         {
           icon: <Download className="size-4.5" />,
           label: labels.exportHistory,
-          href: `${storeBase}/history/export`,
+          disabled: true,
         },
       ]
     default:

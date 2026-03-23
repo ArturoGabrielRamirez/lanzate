@@ -67,12 +67,14 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         const baseClasses = buttonVariants({ variant, size, className: undefined })
         const variantClasses = getVariantClasses()
 
+        const isDisabled = isLoading || props.disabled
         const button = (
             <motion.button
                 ref={ref}
                 whileTap={{ scale: 0.90 , transition: { duration: 0.1 } }}
                 className={cn(baseClasses, "cursor-pointer", className, variantClasses, rounded && "rounded-full" , "transition-none")}
-                disabled={isLoading || props.disabled}
+                disabled={isDisabled}
+                style={isDisabled && tooltip && !noTooltip ? { pointerEvents: 'auto' } : undefined}
                 {...(props as HTMLMotionProps<"button">)}
             >
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

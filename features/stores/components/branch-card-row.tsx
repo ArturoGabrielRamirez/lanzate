@@ -30,6 +30,7 @@ import type { Branch, OpeningHours } from "@/features/stores/types/branch";
  */
 export function BranchCardRow({ branch, storeId }: BranchCardRowProps) {
     const t = useTranslations('store.branches');
+    const tNav = useTranslations('nav');
     const [transferOpen, setTransferOpen] = useState(false);
 
     const getHoursSummary = (raw: Branch["openingHours"]): string => {
@@ -159,6 +160,7 @@ export function BranchCardRow({ branch, storeId }: BranchCardRowProps) {
                             size="sm"
                             className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
                             aria-label={t('editAria')}
+                            title={tNav('comingSoon')}
                             disabled
                         >
                             <Edit className="h-4 w-4" />
@@ -181,6 +183,7 @@ export function BranchCardRow({ branch, storeId }: BranchCardRowProps) {
                                         className="text-xs"
                                         onSelect={() => { }}
                                         disabled
+                                        title={tNav('comingSoon')}
                                     >
                                         <Edit className="h-3.5 w-3.5 mr-2" />
                                         {t('editAria')}
@@ -204,6 +207,7 @@ export function BranchCardRow({ branch, storeId }: BranchCardRowProps) {
                                         className="text-xs text-destructive focus:text-destructive"
                                         onSelect={() => { }}
                                         disabled
+                                        title={tNav('comingSoon')}
                                     >
                                         <Trash2 className="h-3.5 w-3.5 mr-2" />
                                         {t('deleteAria')}

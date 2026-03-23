@@ -129,7 +129,7 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
         buttons={[
           { icon: <BookOpen className="size-4.5" />, label: t('docs'), href: `${storeBase}/docs` },
           { icon: <MessageCircle className="size-4.5" />, label: t('support'), href: `${storeBase}/support` },
-          { icon: <Star className="size-4.5" />, label: t('feedback'), href: '' },
+          { icon: <Star className="size-4.5" />, label: t('feedback'), disabled: true },
         ]}
       />
     </div>
