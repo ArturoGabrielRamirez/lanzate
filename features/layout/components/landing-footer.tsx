@@ -24,9 +24,9 @@ export async function LandingFooter({ locale }: { locale: string }) {
           <Link href={AUTH_LOGIN_ROUTE} className="text-sm text-muted-foreground transition-colors hover:text-primary">
             {t('nav.access')}
           </Link>
-          <Link href="#" className="text-sm text-muted-foreground transition-colors hover:text-primary">
+          <span className="text-sm text-muted-foreground/50 cursor-not-allowed" title={t('nav.comingSoon')}>
             {t('nav.moreInfo')}
-          </Link>
+          </span>
         </div>
       </ContainerInner>
     </footer>

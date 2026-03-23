@@ -65,7 +65,8 @@
     "newSale": "New Sale",
     "stores": "Stores",
     "profile": "Profile",
-    "footerRights": "© {year} - All rights reserved."
+    "footerRights": "© {year} - All rights reserved.",
+    "comingSoon": "Coming soon"
   },
   "auth": {
     "validation": {

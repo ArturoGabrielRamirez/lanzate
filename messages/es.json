@@ -65,7 +65,8 @@
     "newSale": "Nueva Venta",
     "stores": "Tiendas",
     "profile": "Perfil",
-    "footerRights": "© {year} - Todos los derechos reservados."
+    "footerRights": "© {year} - Todos los derechos reservados.",
+    "comingSoon": "Próximamente"
   },
   "auth": {
     "signup": {
