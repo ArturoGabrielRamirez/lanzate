@@ -51,6 +51,9 @@ export {
 // Scan product schema
 export { scanProductSchema } from '@/features/products/schemas/scan-product.schema';
 
+// Edit variant schema
+export { editVariantSchema } from '@/features/products/schemas/edit-variant.schema';
+
 // Export inferred types
 export type {
   ProductBasicInfoInput,
