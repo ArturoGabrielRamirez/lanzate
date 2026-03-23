@@ -167,7 +167,11 @@ export function BranchListContainer({
                             variants={containerVariants}
                             initial="hidden"
                             animate="visible"
-                            className="flex flex-col gap-2"
+                            className={cn(
+                                layout === 'row'
+                                    ? "flex flex-col gap-2"
+                                    : "flex flex-col gap-3 md:grid md:grid-cols-2 lg:grid-cols-3",
+                            )}
                         >
                             {/* Column header row — only in row layout */}
                             {layout === 'row' && (

@@ -195,40 +195,34 @@ export function BranchCardDefault({ branch, storeId }: BranchCardRowProps) {
                     </div>
 
                     {/* md+: individual action buttons */}
-                    <div className="hidden md:flex items-center gap-0.5">
+                    <div className="hidden md:flex items-center gap-2">
                         <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 gap-1.5 px-2 text-xs text-muted-foreground hover:text-foreground"
+                            variant="outline"
+                            size="icon-sm"
                             aria-label={t('editAria')}
-                            title={tNav('comingSoon')}
+                            tooltip={t('editAria')}
                             disabled
                         >
-                            <Edit className="h-3.5 w-3.5 shrink-0" />
-                            <span className="hidden lg:inline">{t('editAria')}</span>
+                            <Edit />
                         </Button>
 
                         <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 gap-1.5 px-2 text-xs text-muted-foreground hover:text-foreground"
+                            variant="outline"
+                            size="icon-sm"
                             aria-label={t('transferStock')}
                             onClick={() => setTransferOpen(true)}
                         >
-                            <ArrowRightLeft className="h-3.5 w-3.5 shrink-0" />
-                            <span className="hidden lg:inline">{t('transferStock')}</span>
+                            <ArrowRightLeft />
                         </Button>
 
                         <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 gap-1.5 px-2 text-xs text-destructive/60 hover:text-destructive hover:bg-destructive/10"
+                            variant="destructive"
+                            size="icon-sm"
                             aria-label={t('deleteAria')}
-                            title={tNav('comingSoon')}
+                            className="border-destructive"
                             disabled
                         >
-                            <Trash2 className="h-3.5 w-3.5 shrink-0" />
-                            <span className="hidden lg:inline">{t('deleteAria')}</span>
+                            <Trash2 />
                         </Button>
                     </div>
                 </BaseCardFooter>
