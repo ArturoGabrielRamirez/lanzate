@@ -56,6 +56,7 @@ export function SidebarSection({ title, buttons, cols = 4, variant = 'nav' }: Si
                 startIcon={btn.icon}
                 className="w-full"
                 onClick={btn.onClick ?? (btn.href ? () => router.push(btn.href!) : undefined)}
+                disabled={btn.disabled}
               >
                 {btn.label}
               </Button>
@@ -68,6 +69,7 @@ export function SidebarSection({ title, buttons, cols = 4, variant = 'nav' }: Si
                 }
                 onClick={btn.onClick ?? (btn.href ? () => router.push(btn.href!) : undefined)}
                 tooltip={btn.label}
+                disabled={btn.disabled}
               >
                 {btn.icon}
                 <Text size="2xs" className="truncate max-w-full">{btn.label}</Text>

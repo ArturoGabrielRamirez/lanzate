@@ -6,4 +6,5 @@ export interface NavBtn {
   href?: string
   onClick?: () => void
   active?: boolean
+  disabled?: boolean
 }
