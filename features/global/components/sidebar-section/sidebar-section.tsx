@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
 import { Text } from '@/features/global/components/typography/text/text'
@@ -38,6 +39,7 @@ const colsClass: Record<number, string> = {
 
 export function SidebarSection({ title, buttons, cols = 4, variant = 'nav' }: SidebarSectionProps) {
   const router = useRouter()
+  const tNav = useTranslations('nav')
 
   return (
     <div className="flex flex-col gap-2">
@@ -57,6 +59,7 @@ export function SidebarSection({ title, buttons, cols = 4, variant = 'nav' }: Si
                 className="w-full"
                 onClick={btn.onClick ?? (btn.href ? () => router.push(btn.href!) : undefined)}
                 disabled={btn.disabled}
+                tooltip={btn.disabled ? tNav('comingSoon') : undefined}
               >
                 {btn.label}
               </Button>
@@ -68,7 +71,7 @@ export function SidebarSection({ title, buttons, cols = 4, variant = 'nav' }: Si
                   (btn.active ? '' : 'opacity-50 hover:opacity-100')
                 }
                 onClick={btn.onClick ?? (btn.href ? () => router.push(btn.href!) : undefined)}
-                tooltip={btn.label}
+                tooltip={btn.disabled ? tNav('comingSoon') : btn.label}
                 disabled={btn.disabled}
               >
                 {btn.icon}
