@@ -1,6 +1,6 @@
 import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
 import { getProductAdminInfoData } from '@/features/products/data/get-product-admin-info.data';
-import type { AdminProductInfoData } from '@/features/products/data/get-product-admin-info.data';
+import type { AdminProductInfoData } from '@/features/products/types/product-detail.types';
 import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
 
 export async function getProductAdminInfoService(

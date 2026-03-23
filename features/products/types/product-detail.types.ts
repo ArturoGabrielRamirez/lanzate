@@ -5,15 +5,58 @@
  * Used for public product pages in the storefront.
  */
 
-import type { AdminProductInfoData } from '@/features/products/data/get-product-admin-info.data';
 import type { ProductWithAllRelations } from '@/features/products/types/product.types';
 
 import type {
   AttributeType,
+  ProductStatus,
   ProductVariant,
 } from '@prisma/client';
 
-export type { AdminProductInfoData };
+export type AdminProductVariantInfo = {
+  id: string;
+  sku: string;
+  /** Flat attribute values (value string only) for building combination labels */
+  attributeValues: Array<{ value: string }>;
+};
+
+export type AdminProductInfoData = {
+  storeId: string;
+  name: string;
+  description: string | null;
+  brand: string | null;
+  status: ProductStatus;
+  isNew: boolean;
+  isFeatured: boolean;
+  isOnSale: boolean;
+  _count: { variants: number };
+  variants: AdminProductVariantInfo[];
+  // Configuration flags
+  trackInventory: boolean;
+  allowPromotions: boolean;
+  isDigital: boolean;
+  // SEO fields
+  seoTitle: string | null;
+  seoDescription: string | null;
+  urlSlug: string | null;
+  // Relations
+  attributes: Array<{
+    id: string;
+    name: string;
+    type: AttributeType;
+    values: Array<{ id: string; value: string }>;
+  }>;
+  physicalProduct: {
+    weight: number | null;
+    weightUnit: string | null;
+    width: number | null;
+    widthUnit: string | null;
+    height: number | null;
+    heightUnit: string | null;
+    depth: number | null;
+    depthUnit: string | null;
+  } | null;
+};
 
 /**
  * Product type for detail page
