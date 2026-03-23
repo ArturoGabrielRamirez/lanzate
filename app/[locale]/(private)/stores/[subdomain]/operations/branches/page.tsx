@@ -7,6 +7,7 @@ import { ContainerInner } from '@/features/global/components/container';
 import { BranchListFetcher } from '@/features/stores/components/branch-list-fetcher';
 import { BranchListSkeleton } from '@/features/stores/components/branch-list-skeleton';
 import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
+import type { BranchesPageProps } from '@/features/stores/types/branch-listing.types';
 
 import type { Metadata } from 'next';
 
@@ -18,11 +19,6 @@ export async function generateMetadata(): Promise<Metadata> {
         title: tTitle('branches'),
         description: tDesc('description'),
     };
-}
-
-interface BranchesPageProps {
-    params: Promise<{ subdomain: string; locale: string }>;
-    searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export default async function BranchesPage({

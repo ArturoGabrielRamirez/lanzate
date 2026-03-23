@@ -34,3 +34,8 @@ export interface ParsedBranchParams {
 }
 
 export type RawSearchParams = Record<string, string | string[] | undefined>;
+
+export interface BranchesPageProps {
+    params: Promise<{ subdomain: string; locale: string }>;
+    searchParams: Promise<RawSearchParams>;
+}
