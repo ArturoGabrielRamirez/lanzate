@@ -60,13 +60,13 @@ export function ProfileAdminSidebar() {
         return [
           { icon: <KeyRound className="size-4.5" />, label: t('password'), href: `${profileBase}/security/password`, active: subSegment === 'password' },
           { icon: <Mail className="size-4.5" />, label: t('email'), href: `${profileBase}/security/email`, active: subSegment === 'email' },
-          { icon: <Smartphone className="size-4.5" />, label: '2FA', href: `${profileBase}/security` },
-          { icon: <Activity className="size-4.5" />, label: t('sessions'), href: `${profileBase}/security` },
+          { icon: <Smartphone className="size-4.5" />, label: '2FA', disabled: true },
+          { icon: <Activity className="size-4.5" />, label: t('sessions'), disabled: true },
         ]
       case 'notifications':
         return [
           { icon: <Bell className="size-4.5" />, label: t('general'), href: `${profileBase}/notifications`, active: true },
-          { icon: <Mail className="size-4.5" />, label: 'Email', href: `${profileBase}/notifications` },
+          { icon: <Mail className="size-4.5" />, label: 'Email', disabled: true },
         ]
       default:
         return []
@@ -108,10 +108,10 @@ export function ProfileAdminSidebar() {
       <SidebarSection
         title={t('preferences')}
         buttons={[
-          { icon: <Palette className="size-4.5" />, label: t('appearance') },
-          { icon: <Globe className="size-4.5" />, label: t('language') },
-          { icon: <Clock className="size-4.5" />, label: t('timezone') },
-          { icon: <LayoutDashboard className="size-4.5" />, label: t('theme') },
+          { icon: <Palette className="size-4.5" />, label: t('appearance'), disabled: true },
+          { icon: <Globe className="size-4.5" />, label: t('language'), disabled: true },
+          { icon: <Clock className="size-4.5" />, label: t('timezone'), disabled: true },
+          { icon: <LayoutDashboard className="size-4.5" />, label: t('theme'), disabled: true },
         ]}
       />
     </div>
@@ -124,7 +124,7 @@ export function ProfileAdminSidebar() {
         buttons={[
           { icon: <BookOpen className="size-4.5" />, label: t('docs'), href: `${profileBase}/docs` },
           { icon: <MessageCircle className="size-4.5" />, label: t('support'), href: `${profileBase}/support` },
-          { icon: <Star className="size-4.5" />, label: t('feedback') },
+          { icon: <Star className="size-4.5" />, label: t('feedback'), disabled: true },
         ]}
       />
     </div>
