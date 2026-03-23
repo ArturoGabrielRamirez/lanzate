@@ -83,11 +83,16 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         )
 
         if (tooltip && !noTooltip) {
+            const isDisabled = isLoading || props.disabled
             return (
                 <TooltipProvider>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            {button}
+                            {isDisabled ? (
+                                <span className="inline-flex cursor-not-allowed">
+                                    <span style={{ pointerEvents: 'none' }}>{button}</span>
+                                </span>
+                            ) : button}
                         </TooltipTrigger>
                         <TooltipContent>
                             <p>{tooltip}</p>
