@@ -117,20 +117,6 @@ export function BranchListContainer({
     return (
         <div className="flex w-full flex-col gap-6 grow">
             <div className="flex flex-1 flex-col gap-4">
-                {/* <div className="flex items-center justify-end">
-                    <AccessGate
-                        when={!isBranchLimitReached}
-                        mode="disable"
-                        tooltip={branchLimitTooltip}
-                        className="w-fit"
-                    >
-                        <CreateBranchForm
-                            storeId={storeId}
-                            trigger={<Button>{t('create')}</Button>}
-                        />
-                    </AccessGate>
-                </div> */}
-
                 <BranchFilters
                     search={searchParams.search}
                     sort={searchParams.sort}
@@ -141,7 +127,6 @@ export function BranchListContainer({
                     onClearFilters={handleClearFilters}
                     onLayoutChange={setLayout}
                 />
-
                 <div
                     className={cn(
                         "flex w-full flex-col gap-1.5 transition-opacity duration-200",
@@ -173,21 +158,6 @@ export function BranchListContainer({
                                     : "flex flex-col gap-3 md:grid md:grid-cols-2 lg:grid-cols-3",
                             )}
                         >
-                            {/* Column header row — only in row layout */}
-                            {layout === 'row' && (
-                                <div className="hidden md:flex items-center rounded-lg border bg-muted/40 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80 ring-1 ring-border/50">
-                                    <div className="flex h-8 min-w-50 flex-1 items-center">
-                                        {t('colBranch')}
-                                    </div>
-                                    <div className="flex flex-1 items-center">{t('colAddress')}</div>
-                                    <div className="flex flex-1 items-center">{t('colContact')}</div>
-                                    <div className="flex flex-1 items-center">{t('colSchedule')}</div>
-                                    <div className="flex w-25 items-center justify-end pr-2 text-right">
-                                        {t('colActions')}
-                                    </div>
-                                </div>
-                            )}
-
                             <AnimatePresence mode="popLayout" initial={false}>
                                 {branches.map((branch) => (
                                     <motion.div
@@ -210,8 +180,6 @@ export function BranchListContainer({
                     )}
                 </div>
             </div>
-
-            {/* Pagination */}
             <ListPagination
                 currentPage={searchParams.page}
                 pageSize={searchParams.pageSize}

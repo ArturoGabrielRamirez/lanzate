@@ -903,6 +903,8 @@
       "editAria": "Edit branch",
       "deleteAria": "Delete branch",
       "moreOptionsAria": "More options",
+      "expandAria": "Show details",
+      "collapseAria": "Hide details",
       "hours": {
         "noSchedule": "No schedule",
         "closed": "Closed",

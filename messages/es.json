@@ -903,6 +903,8 @@
       "editAria": "Editar sucursal",
       "deleteAria": "Eliminar sucursal",
       "moreOptionsAria": "Más opciones",
+      "expandAria": "Ver detalles",
+      "collapseAria": "Ocultar detalles",
       "hours": {
         "noSchedule": "Sin horario",
         "closed": "Cerrado",
