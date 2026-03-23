@@ -267,10 +267,10 @@ export const PRODUCT_VALIDATION_MESSAGES = {
   // Status validation
   STATUS_INVALID: 'products.validation.statusInvalid',
 
-  // Inventory transfer validation
-  SOURCE_BRANCH_REQUIRED: 'products.validation.sourceBranchRequired',
-  DESTINATION_BRANCH_REQUIRED: 'products.validation.destinationBranchRequired',
-  BRANCHES_MUST_DIFFER: 'products.validation.branchesMustDiffer',
+  // Inventory transfer validation (relative to products.inventory.transfer namespace)
+  SOURCE_BRANCH_REQUIRED: 'validation.sourceBranchRequired',
+  DESTINATION_BRANCH_REQUIRED: 'validation.destinationBranchRequired',
+  BRANCHES_MUST_DIFFER: 'validation.branchesMustDiffer',
   QUANTITY_REQUIRED: 'products.validation.quantityRequired',
 } as const;
 
@@ -436,6 +436,25 @@ export const PRODUCT_DETAIL_MESSAGES = {
   TAB_BRANCHES: 'products.detail.tabBranches',
   TAB_ACTIVITY: 'products.detail.tabActivity',
   COMING_SOON: 'products.detail.comingSoon',
+  // Info panel — config/type rows
+  TRACK_INVENTORY: 'products.detail.trackInventory',
+  ALLOW_PROMOTIONS: 'products.detail.allowPromotions',
+  TYPE: 'products.detail.type',
+  PHYSICAL: 'products.detail.physical',
+  // Sections
+  ATTRIBUTES_TITLE: 'products.detail.attributesTitle',
+  PHYSICAL_DETAILS_TITLE: 'products.detail.physicalDetailsTitle',
+  SEO_WEB_TITLE: 'products.detail.seoWebTitle',
+  // Physical dimensions labels
+  WEIGHT: 'products.detail.weight',
+  HEIGHT: 'products.detail.height',
+  WIDTH: 'products.detail.width',
+  DEPTH: 'products.detail.depth',
+  // SEO labels
+  URL_SLUG: 'products.detail.urlSlug',
+  SEO_TITLE: 'products.detail.seoTitle',
+  SEO_DESCRIPTION: 'products.detail.seoDescription',
+  COPY_SLUG_ARIA: 'products.detail.copySlugAria',
 } as const;
 
 /**
@@ -466,6 +485,7 @@ export const VARIANT_DETAIL_MESSAGES = {
   COST_LABEL: 'products.variantDetail.costLabel',
   TOTAL_UNITS_LABEL: 'products.variantDetail.totalUnitsLabel',
   EDIT_BUTTON: 'products.variantDetail.editButton',
+  TRANSFER_BUTTON: 'products.variantDetail.transferButton',
 } as const;
 
 /**

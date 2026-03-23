@@ -862,7 +862,8 @@
       "deleteVariant": "Eliminar variante",
       "deleteVariantTitle": "¿Eliminar variante?",
       "deleteVariantDescription": "Esta acción no se puede deshacer. La variante y todo su inventario serán eliminados permanentemente.",
-      "variantDeleted": "Variante eliminada correctamente"
+      "variantDeleted": "Variante eliminada correctamente",
+      "transferStock": "Transferir stock"
     },
     "header": {
       "ownerTooltip": "Sos el dueño de la tienda",
@@ -1832,7 +1833,22 @@
       "tabShipping": "Envío / Digital",
       "tabBranches": "Sucursales",
       "tabActivity": "Actividad",
-      "comingSoon": "Próximamente"
+      "comingSoon": "Próximamente",
+      "trackInventory": "Control Inv.",
+      "allowPromotions": "Perm. Promos",
+      "type": "Tipo",
+      "physical": "Físico",
+      "attributesTitle": "Atributos",
+      "physicalDetailsTitle": "Detalles Físicos",
+      "seoWebTitle": "SEO & Web",
+      "weight": "Peso",
+      "height": "Alto",
+      "width": "Ancho",
+      "depth": "Profundidad",
+      "urlSlug": "URL Slug",
+      "seoTitle": "Título SEO",
+      "seoDescription": "Descripción SEO",
+      "copySlugAria": "Copiar slug"
     },
     "variantDetail": {
       "stockByBranchTitle": "Stock por sucursal",
@@ -1856,7 +1872,8 @@
       "promotionalPriceLabel": "Promo",
       "costLabel": "Costo",
       "totalUnitsLabel": "unidades totales",
-      "editButton": "Editar Variante"
+      "editButton": "Editar Variante",
+      "transferButton": "Transferir stock"
     },
     "filters": {
       "searchLabel": "Buscar productos",

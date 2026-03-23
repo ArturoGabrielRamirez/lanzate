@@ -862,7 +862,8 @@
       "deleteVariant": "Delete variant",
       "deleteVariantTitle": "Delete variant?",
       "deleteVariantDescription": "This action cannot be undone. The variant and all its inventory will be permanently deleted.",
-      "variantDeleted": "Variant deleted successfully"
+      "variantDeleted": "Variant deleted successfully",
+      "transferStock": "Transfer Stock"
     },
     "header": {
       "ownerTooltip": "You are the store owner",
@@ -1833,7 +1834,22 @@
       "tabShipping": "Shipping / Digital",
       "tabBranches": "Branches",
       "tabActivity": "Activity",
-      "comingSoon": "Coming soon"
+      "comingSoon": "Coming soon",
+      "trackInventory": "Track Inv.",
+      "allowPromotions": "Allow Promos",
+      "type": "Type",
+      "physical": "Physical",
+      "attributesTitle": "Attributes",
+      "physicalDetailsTitle": "Physical Details",
+      "seoWebTitle": "SEO & Web",
+      "weight": "Weight",
+      "height": "Height",
+      "width": "Width",
+      "depth": "Depth",
+      "urlSlug": "URL Slug",
+      "seoTitle": "SEO Title",
+      "seoDescription": "SEO Description",
+      "copySlugAria": "Copy slug"
     },
     "variantDetail": {
       "stockByBranchTitle": "Stock by branch",
@@ -1857,7 +1873,8 @@
       "promotionalPriceLabel": "Promo",
       "costLabel": "Cost",
       "totalUnitsLabel": "total units",
-      "editButton": "Edit Variant"
+      "editButton": "Edit Variant",
+      "transferButton": "Transfer Stock"
     },
     "filters": {
       "searchLabel": "Search products",
