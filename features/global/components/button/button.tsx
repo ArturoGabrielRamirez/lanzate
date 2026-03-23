@@ -89,7 +89,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
                     <Tooltip>
                         <TooltipTrigger asChild>
                             {isDisabled ? (
-                                <span className="inline-flex cursor-not-allowed">
+                                <span style={{ display: 'contents', cursor: 'not-allowed' }}>
                                     <span style={{ pointerEvents: 'none' }}>{button}</span>
                                 </span>
                             ) : button}
