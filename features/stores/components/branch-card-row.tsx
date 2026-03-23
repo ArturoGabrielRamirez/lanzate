@@ -162,8 +162,9 @@ export function BranchCardRow({ branch, storeId }: BranchCardRowProps) {
                                 variant="outline"
                                 size="icon-sm"
                                 aria-label={t('moreOptionsAria')}
+                                className="md:hidden"
                             >
-                                <MoreHorizontal className="h-4 w-4" />
+                                <MoreHorizontal />
                             </Button>
                         </DropDrawerTrigger>
                         <DropDrawerContent align="end">

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightLeft, Edit, Mail, MapPin, MoreHorizontal, Phone, Star, Store, Trash2 } from "lucide-react";
+import { ArrowRightLeft, Calendar, ChevronDown, Edit, Mail, MapPin, MoreHorizontal, Phone, Star, Store, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -8,11 +8,13 @@ import { Badge } from "@/features/global/components/badge/badge";
 import {
     BaseCard,
     BaseCardContent,
+    BaseCardExpandable,
     BaseCardFooter,
     BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { Title } from "@/features/global/components/typography/title/title";
+import { Typography } from "@/features/global/components/typography/typography/typography";
 import {
     DropDrawer,
     DropDrawerContent,
@@ -41,6 +43,7 @@ export function BranchCardDefault({ branch, storeId }: BranchCardRowProps) {
     const t = useTranslations('store.branches');
     const tNav = useTranslations('nav');
     const [transferOpen, setTransferOpen] = useState(false);
+    const [expanded, setExpanded] = useState(false);
 
     const getHoursSummary = (raw: Branch["openingHours"]): string => {
         if (!raw || typeof raw !== "object" || Array.isArray(raw)) return t('hours.noSchedule');
@@ -79,6 +82,9 @@ export function BranchCardDefault({ branch, storeId }: BranchCardRowProps) {
                 hover="muted"
                 layout="column"
                 divided
+                expandable
+                expanded={expanded}
+                onExpandedChange={setExpanded}
             >
                 <BaseCardHeader className="flex gap-2 items-center">
                     <span className={cn(
@@ -106,124 +112,145 @@ export function BranchCardDefault({ branch, storeId }: BranchCardRowProps) {
                 </BaseCardHeader>
 
                 <BaseCardContent className="flex flex-col gap-2">
-
                     {branch.address ? (
                         <div className="flex items-start gap-1.5 min-w-0">
                             <MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground mt-0.5" />
-                            <p className="text-xs text-muted-foreground leading-snug">
-                                {branch.address}
-                            </p>
+                            <Typography variant="muted">{branch.address}</Typography>
                         </div>
                     ) : (
-                        <p className="text-xs text-muted-foreground/50 italic">{t('noAddress')}</p>
+                        <div className="flex items-center gap-1.5">
+                            <MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                            <Typography variant="muted">{t('noAddress')}</Typography>
+                        </div>
                     )}
-
-                    <div className="flex flex-col gap-1">
-                        {branch.phone ? (
-                            <div className="flex items-center gap-1.5">
-                                <Phone className="h-3 w-3 shrink-0 text-muted-foreground" />
-                                <span className="text-xs text-muted-foreground truncate">{branch.phone}</span>
-                            </div>
-                        ) : null}
-                        {branch.email ? (
-                            <div className="flex items-center gap-1.5">
-                                <Mail className="h-3 w-3 shrink-0 text-muted-foreground" />
-                                <span className="text-xs text-muted-foreground truncate">{branch.email}</span>
-                            </div>
-                        ) : null}
-                        {!branch.phone && !branch.email && (
-                            <p className="text-xs text-muted-foreground/50 italic">{t('noContact')}</p>
-                        )}
-                    </div>
-
-                    {/* Hours */}
-                    <p className="text-xs text-muted-foreground">
-                        {getHoursSummary(branch.openingHours)}
-                    </p>
                 </BaseCardContent>
 
-                <BaseCardFooter align="end">
-                    {/* Mobile: three-dots → DropDrawer */}
-                    <div className="md:hidden">
-                        <DropDrawer>
-                            <DropDrawerTrigger asChild>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
-                                    aria-label={t('moreOptionsAria')}
-                                >
-                                    <MoreHorizontal className="h-4 w-4" />
-                                </Button>
-                            </DropDrawerTrigger>
-                            <DropDrawerContent align="end">
-                                <DropDrawerGroup>
-                                    <DropDrawerItem
-                                        className="text-xs"
-                                        onSelect={() => { }}
-                                        disabled
-                                        title={tNav('comingSoon')}
-                                    >
-                                        <Edit className="h-3.5 w-3.5 mr-2" />
-                                        {t('editAria')}
-                                    </DropDrawerItem>
-                                </DropDrawerGroup>
-                                <DropDrawerSeparator />
-                                <DropDrawerGroup>
-                                    <DropDrawerItem
-                                        className="text-xs"
-                                        onSelect={() => setTransferOpen(true)}
-                                    >
-                                        <ArrowRightLeft className="h-3.5 w-3.5 mr-2" />
-                                        {t('transferStock')}
-                                    </DropDrawerItem>
-                                </DropDrawerGroup>
-                                <DropDrawerSeparator />
-                                <DropDrawerGroup>
-                                    <DropDrawerItem
-                                        className="text-xs text-destructive focus:text-destructive"
-                                        onSelect={() => { }}
-                                        disabled
-                                        title={tNav('comingSoon')}
-                                    >
-                                        <Trash2 className="h-3.5 w-3.5 mr-2" />
-                                        {t('deleteAria')}
-                                    </DropDrawerItem>
-                                </DropDrawerGroup>
-                            </DropDrawerContent>
-                        </DropDrawer>
+                <BaseCardExpandable>
+                    <div className="flex flex-col gap-2 px-4 pb-3 pt-2 border-t border-border/50">
+                        {/* Contact */}
+                        <div className="flex flex-col gap-1">
+                            {branch.phone ? (
+                                <div className="flex items-center gap-1.5">
+                                    <Phone className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                                    <Typography variant="muted">{branch.phone}</Typography>
+                                </div>
+                            ) : null}
+                            {branch.email ? (
+                                <div className="flex items-center gap-1.5">
+                                    <Mail className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                                    <Typography variant="muted">{branch.email}</Typography>
+                                </div>
+                            ) : null}
+                            {!branch.phone && !branch.email && (
+                                <div className="flex items-center gap-1.5">
+                                    <Mail className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                                    <Typography variant="muted">{t('noContact')}</Typography>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Hours */}
+                        <div className="flex items-center gap-1.5">
+                            <Calendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                            <Typography variant="muted">{getHoursSummary(branch.openingHours)}</Typography>
+                        </div>
                     </div>
+                </BaseCardExpandable>
 
-                    {/* md+: individual action buttons */}
-                    <div className="hidden md:flex items-center gap-2">
-                        <Button
-                            variant="outline"
-                            size="icon-sm"
-                            aria-label={t('editAria')}
-                            tooltip={t('editAria')}
-                            disabled
-                        >
-                            <Edit />
-                        </Button>
+                <BaseCardFooter align="end">
+                    {/* Expand toggle */}
+                    <Button
+                        variant="outline"
+                        size="icon-sm"
+                        aria-label={expanded ? t('collapseAria') : t('expandAria')}
+                        onClick={() => setExpanded(v => !v)}
+                    >
+                        <ChevronDown className={cn("h-4 w-4 transition-transform duration-300", expanded && "rotate-180")} />
+                    </Button>
 
-                        <Button
-                            variant="outline"
-                            size="icon-sm"
-                            aria-label={t('transferStock')}
-                            onClick={() => setTransferOpen(true)}
-                        >
-                            <ArrowRightLeft />
-                        </Button>
+                    {/* Actions */}
+                    <div className="flex items-center gap-1">
+                        {/* Mobile: three-dots → DropDrawer */}
+                        <div className="md:hidden">
+                            <DropDrawer>
+                                <DropDrawerTrigger asChild>
+                                    <Button
+                                        variant="outline"
+                                        size="icon-sm"
+                                        aria-label={t('moreOptionsAria')}
+                                    >
+                                        <MoreHorizontal className="h-4 w-4" />
+                                    </Button>
+                                </DropDrawerTrigger>
+                                <DropDrawerContent align="end">
+                                    <DropDrawerGroup>
+                                        <DropDrawerItem
+                                            className="text-xs"
+                                            onSelect={() => { }}
+                                            disabled
+                                            title={tNav('comingSoon')}
+                                        >
+                                            <Edit className="h-3.5 w-3.5 mr-2" />
+                                            {t('editAria')}
+                                        </DropDrawerItem>
+                                    </DropDrawerGroup>
+                                    <DropDrawerSeparator />
+                                    <DropDrawerGroup>
+                                        <DropDrawerItem
+                                            className="text-xs"
+                                            onSelect={() => setTransferOpen(true)}
+                                        >
+                                            <ArrowRightLeft className="h-3.5 w-3.5 mr-2" />
+                                            {t('transferStock')}
+                                        </DropDrawerItem>
+                                    </DropDrawerGroup>
+                                    <DropDrawerSeparator />
+                                    <DropDrawerGroup>
+                                        <DropDrawerItem
+                                            className="text-xs text-destructive focus:text-destructive"
+                                            onSelect={() => { }}
+                                            disabled
+                                            title={tNav('comingSoon')}
+                                        >
+                                            <Trash2 className="h-3.5 w-3.5 mr-2" />
+                                            {t('deleteAria')}
+                                        </DropDrawerItem>
+                                    </DropDrawerGroup>
+                                </DropDrawerContent>
+                            </DropDrawer>
+                        </div>
 
-                        <Button
-                            variant="destructive"
-                            size="icon-sm"
-                            aria-label={t('deleteAria')}
-                            className="border-destructive"
-                            disabled
-                        >
-                            <Trash2 />
-                        </Button>
+                        {/* md+: individual action buttons */}
+                        <div className="hidden md:flex items-center gap-1">
+                            <Button
+                                variant="outline"
+                                size="icon-sm"
+                                aria-label={t('editAria')}
+                                tooltip={t('editAria')}
+                                disabled
+                            >
+                                <Edit />
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="icon-sm"
+                                aria-label={t('transferStock')}
+                                tooltip={t('transferStock')}
+                                onClick={() => setTransferOpen(true)}
+                            >
+                                <ArrowRightLeft />
+                            </Button>
+                            <Button
+                                variant="destructive"
+                                size="icon-sm"
+                                aria-label={t('deleteAria')}
+                                tooltip={t('deleteAria')}
+                                className="border-destructive"
+                                disabled
+                            >
+                                <Trash2 />
+                            </Button>
+                        </div>
                     </div>
                 </BaseCardFooter>
             </BaseCard>
