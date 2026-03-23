@@ -11,7 +11,7 @@ import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
 import type { Metadata } from 'next';
 
 export async function generateMetadata(): Promise<Metadata> {
-    const tTitle = await getTranslations('stores.sidebar');
+    const tTitle = await getTranslations('store.sidebar');
     const tDesc = await getTranslations('store.meta.branches');
 
     return {
