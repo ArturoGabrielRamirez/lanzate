@@ -54,7 +54,8 @@ export default async function SignupPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const t = await getTranslations("auth.signup");
+  const t = await getTranslations("auth.signup")
+  const tNav = await getTranslations("nav")
 
   return (
     <Container innerClassName="py-8 md:py-12" as="section" className="w-full">
@@ -96,12 +97,12 @@ export default async function SignupPage({
                     <Text size="xs" as="span">
                       {t("page.links.needHelp")}
                     </Text>
-                    <Link
-                      href="/help"
-                      className="text-sm font-medium text-primary hover:underline"
+                    <span
+                      className="text-sm font-medium text-muted-foreground/50 cursor-not-allowed"
+                      title={tNav("comingSoon")}
                     >
                       {t("page.links.helpLink")}
-                    </Link>
+                    </span>
                   </div>
                 </div>
               </div>

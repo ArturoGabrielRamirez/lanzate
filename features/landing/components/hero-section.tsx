@@ -9,7 +9,7 @@ import { Container } from "@/features/global/components/container";
 import { HeroText } from "@/features/global/components/typography/hero-text/hero-text";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import HeroImage from '@/features/landing/assets/hero-section.svg';
-import { LANDING_FEATURES_ANCHOR } from '@/features/landing/constants/landing.constants';
+;
 
 async function HeroSection({ locale }: { locale: string }) {
   const t = await getTranslations({ locale });
@@ -37,10 +37,8 @@ async function HeroSection({ locale }: { locale: string }) {
             </Link>
           </Button>
 
-          <Button size="lg" asChild variant="outline">
-            <Link href={LANDING_FEATURES_ANCHOR}>
-              {t('hero.cta.secondary')}
-            </Link>
+          <Button size="lg" variant="outline" disabled tooltip={t('nav.comingSoon')}>
+            {t('hero.cta.secondary')}
           </Button>
         </div>
       </div>

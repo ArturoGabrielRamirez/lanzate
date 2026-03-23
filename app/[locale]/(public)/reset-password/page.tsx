@@ -55,7 +55,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * Access via: /en/reset-password or /es/reset-password
  */
 export default async function ResetPasswordPage() {
-  const t = await getTranslations("auth.resetPassword");
+  const t = await getTranslations("auth.resetPassword")
+  const tNav = await getTranslations("nav")
 
   return (
     <Container innerClassName="py-8 md:py-12"  className="w-full" as="section">
@@ -95,12 +96,12 @@ export default async function ResetPasswordPage() {
                     <Text size="xs" as="span">
                       {t("page.links.needHelp")}
                     </Text>
-                    <Link
-                      href="/help"
-                      className="text-sm font-medium text-primary hover:underline"
+                    <span
+                      className="text-sm font-medium text-muted-foreground/50 cursor-not-allowed"
+                      title={tNav("comingSoon")}
                     >
                       {t("page.links.helpLink")}
-                    </Link>
+                    </span>
                   </div>
                 </div>
               </div>

@@ -57,7 +57,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * Access via: /en/reset-password/confirmation or /es/reset-password/confirmation
  */
 export default async function ResetPasswordConfirmationPage() {
-  const t = await getTranslations("auth.resetPassword.confirmation");
+  const t = await getTranslations("auth.resetPassword.confirmation")
+  const tNav = await getTranslations("nav")
 
   return (
     <Container innerClassName="py-8 md:py-12" className="w-full" as="section">
@@ -89,12 +90,12 @@ export default async function ResetPasswordConfirmationPage() {
               <span className="text-sm text-muted-foreground">
                 {t("links.needHelp")}
               </span>
-              <Link
-                href="/help"
-                className="text-sm font-medium text-primary hover:underline"
+              <span
+                className="text-sm font-medium text-muted-foreground/50 cursor-not-allowed"
+                title={tNav("comingSoon")}
               >
                 {t("links.helpLink")}
-              </Link>
+              </span>
             </div>
           </CardFooter>
         </Card>
