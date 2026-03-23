@@ -4,8 +4,15 @@
  * Constants for the multi-step product creation form.
  */
 
+import { MEDIA_CONFIGS } from '@/features/global/types/media.types';
 import { PRODUCT_DEFAULT_STATUS } from '@/features/products/constants/product-status.constants';
 import type { CreateProductFormState } from '@/features/products/types';
+
+/** Maximum number of images allowed per product */
+export const PRODUCT_MAX_IMAGES = 8;
+
+/** Media upload config for product images (derived from global MEDIA_CONFIGS) */
+export const PRODUCT_IMAGE_CONFIG = MEDIA_CONFIGS['product-image'];
 
 /**
  * Total number of steps in the create product form

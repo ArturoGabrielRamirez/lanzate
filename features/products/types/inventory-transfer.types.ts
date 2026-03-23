@@ -12,6 +12,8 @@ export interface TransferInventoryDialogProps {
   variantId: string;
   /** Store context for fetching branches */
   storeId: string;
+  /** Pre-select this branch as the transfer source when the dialog opens */
+  defaultSourceBranchId?: string;
   /** Callback after successful transfer */
   onTransferComplete?: () => void;
   /** Controlled open state — when provided, DialogTrigger is not rendered */

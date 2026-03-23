@@ -172,6 +172,7 @@ export interface UpdateFullProductInput {
   variants?: VariantInput[];
   images?: ImageInput[];
   digitalProduct?: DigitalProductInput;
+  physicalProduct?: PhysicalProductInput;
   inventory?: InventoryInput[];
 }
 

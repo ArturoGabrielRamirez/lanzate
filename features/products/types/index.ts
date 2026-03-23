@@ -163,3 +163,11 @@ export type {
   VariantWithInventory,
   BranchInfo,
 } from '@/features/products/types/inventory.types';
+
+// Edit Variant Form types
+export type {
+  EditVariantFormState,
+  EditVariantDialogProps,
+  VariantForEdit,
+  UpdateVariantInput,
+} from '@/features/products/types/edit-variant-form.types';

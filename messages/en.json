@@ -865,7 +865,8 @@
       "deleteVariant": "Delete variant",
       "deleteVariantTitle": "Delete variant?",
       "deleteVariantDescription": "This action cannot be undone. The variant and all its inventory will be permanently deleted.",
-      "variantDeleted": "Variant deleted successfully"
+      "variantDeleted": "Variant deleted successfully",
+      "transferStock": "Transfer Stock"
     },
     "header": {
       "ownerTooltip": "You are the store owner",
@@ -1836,7 +1837,22 @@
       "tabShipping": "Shipping / Digital",
       "tabBranches": "Branches",
       "tabActivity": "Activity",
-      "comingSoon": "Coming soon"
+      "comingSoon": "Coming soon",
+      "trackInventory": "Track Inv.",
+      "allowPromotions": "Allow Promos",
+      "type": "Type",
+      "physical": "Physical",
+      "attributesTitle": "Attributes",
+      "physicalDetailsTitle": "Physical Details",
+      "seoWebTitle": "SEO & Web",
+      "weight": "Weight",
+      "height": "Height",
+      "width": "Width",
+      "depth": "Depth",
+      "urlSlug": "URL Slug",
+      "seoTitle": "SEO Title",
+      "seoDescription": "SEO Description",
+      "copySlugAria": "Copy slug"
     },
     "variantDetail": {
       "stockByBranchTitle": "Stock by branch",
@@ -1859,7 +1875,9 @@
       "priceLabel": "Price",
       "promotionalPriceLabel": "Promo",
       "costLabel": "Cost",
-      "totalUnitsLabel": "total units"
+      "totalUnitsLabel": "total units",
+      "editButton": "Edit Variant",
+      "transferButton": "Transfer Stock"
     },
     "filters": {
       "searchLabel": "Search products",
@@ -1926,6 +1944,61 @@
       "variantLabel": "Variant",
       "selectVariantPlaceholder": "Select a variant",
       "noVariantsWithStock": "No variants with stock available"
+    },
+    "edit": {
+      "dialogHeader": {
+        "1": {
+          "title": "Basic Information",
+          "subtitle": "Update the basic details of your product"
+        },
+        "2": {
+          "title": "Product Images",
+          "subtitle": "Manage your product images."
+        },
+        "3": {
+          "title": "Options & Variants",
+          "subtitle": "Update product options and their variants."
+        },
+        "4": {
+          "title": "Product Type",
+          "subtitle": "Update the physical or digital configuration."
+        },
+        "5": {
+          "title": "Configurations",
+          "subtitle": "Update additional product options."
+        }
+      },
+      "navigation": {
+        "back": "Back",
+        "next": "Next",
+        "updating": "Updating...",
+        "submit": "Save Changes",
+        "cancel": "Close"
+      },
+      "validation": {
+        "incompleteBasicInfo": "Please complete the product basic information",
+        "incompleteVariants": "Please review the product options and variants",
+        "storeNotFound": "Store not found"
+      }
+    },
+    "editVariant": {
+      "dialogTitle": "Edit Variant",
+      "variantLabel": "Variant",
+      "skuLabel": "SKU",
+      "skuPlaceholder": "e.g. PROD-RED-L",
+      "priceLabel": "Price",
+      "promotionalPriceLabel": "Promo Price",
+      "costLabel": "Cost",
+      "costDescription": "Internal cost — not shown to customers",
+      "barcodeLabel": "Barcode",
+      "barcodePlaceholder": "Scan or type barcode",
+      "inventoryTitle": "Inventory",
+      "stockLabel": "Stock",
+      "lowStockLabel": "Low Stock",
+      "saveButton": "Save Changes",
+      "cancelButton": "Cancel",
+      "success": "Variant updated successfully",
+      "error": "Failed to update variant"
     }
   },
   "layout": {

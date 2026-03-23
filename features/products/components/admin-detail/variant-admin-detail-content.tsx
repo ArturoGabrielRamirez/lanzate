@@ -1,6 +1,6 @@
 'use client';
 
-import { ExternalLink, Trash2 } from 'lucide-react';
+import { ArrowRightLeft, ExternalLink, Pencil, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useOptimistic, useState, useTransition } from 'react';
@@ -10,6 +10,7 @@ import { Badge } from '@/features/global/components/badge/badge';
 import {
   BaseCard,
   BaseCardContent,
+  BaseCardFooter,
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
@@ -22,24 +23,14 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
 import { Text } from '@/features/global/components/typography/text/text';
-import { Typography } from '@/features/global/components/typography/typography/typography';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { deleteProductAction } from '@/features/products/actions/delete-product.action';
 import { deleteVariantAction } from '@/features/products/actions/delete-variant.action';
+import { TransferInventoryDialog } from '@/features/products/components/inventory/transfer-inventory-dialog';
+import { EditVariantDialog } from '@/features/products/components/variant-form/edit-variant-dialog';
 import { INVENTORY_STATUS_MESSAGES, PRODUCT_CARD_ROW_MESSAGES, PRODUCT_SUCCESS_MESSAGES, VARIANT_DETAIL_MESSAGES } from '@/features/products/constants';
-import type { VariantAdminDetailContentProps } from '@/features/products/types/components';
-
-function getInventoryStatus(stock: number) {
-  if (stock === 0) return 'OUT_OF_STOCK' as const;
-  if (stock < 10) return 'LOW_STOCK' as const;
-  return 'IN_STOCK' as const;
-}
-
-interface PricingRowProps {
-  label: string;
-  value: string;
-  muted?: boolean;
-}
+import type { PricingRowProps, VariantAdminDetailContentProps } from '@/features/products/types/components';
+import { getInventoryStatus } from '@/features/products/utils';
 
 function PricingRow({ label, value, muted }: PricingRowProps) {
   return (
@@ -145,50 +136,79 @@ export function VariantAdminDetailContent({ variant, productId, subdomain }: Var
             )}
           </div>
         </div>
-        <Button
-          variant="destructive"
-          size="sm"
-          startIcon={<Trash2 className="h-3.5 w-3.5" />}
-          onClick={() => isSimpleProductVariant ? setIsDeleteProductOpen(true) : setIsDeleteOpen(true)}
-          className="hidden md:flex shrink-0"
-        >
-          {isSimpleProductVariant
-            ? t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_BUTTON)
-            : t(VARIANT_DETAIL_MESSAGES.DELETE_BUTTON)}
-        </Button>
+        <div className="hidden md:flex items-center gap-2 shrink-0">
+          <TransferInventoryDialog
+            variantId={variant.id}
+            storeId={variant.product.storeId}
+            onTransferComplete={() => router.refresh()}
+            trigger={
+              <Button
+                variant="outline"
+                size="sm"
+                startIcon={<ArrowRightLeft className="h-3.5 w-3.5" />}
+              >
+                {t(VARIANT_DETAIL_MESSAGES.TRANSFER_BUTTON)}
+              </Button>
+            }
+          />
+          <EditVariantDialog
+            variantId={variant.id}
+            storeId={variant.product.storeId}
+            productId={productId}
+            trigger={
+              <Button
+                variant="outline"
+                size="sm"
+                startIcon={<Pencil className="h-3.5 w-3.5" />}
+              >
+                {t(VARIANT_DETAIL_MESSAGES.EDIT_BUTTON)}
+              </Button>
+            }
+          />
+          <Button
+            variant="destructive"
+            size="sm"
+            startIcon={<Trash2 className="h-3.5 w-3.5" />}
+            onClick={() => isSimpleProductVariant ? setIsDeleteProductOpen(true) : setIsDeleteOpen(true)}
+          >
+            {isSimpleProductVariant
+              ? t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_BUTTON)
+              : t(VARIANT_DETAIL_MESSAGES.DELETE_BUTTON)}
+          </Button>
+        </div>
       </div>
 
       {/* Price + Stock summary */}
-      <div className="flex items-end justify-between gap-4">
-        {/* Left: total stock + badge */}
-        <div className="flex flex-col gap-1.5">
-          <Typography variant="h1" weight="bold" className="leading-none tabular-nums text-4xl">
-            {variant.totalStock}
-          </Typography>
-          <Text size="2xs" className="text-muted-foreground">
+      <div className="grid grid-cols-2 gap-3">
+        {/* Stock card */}
+        <div className="flex flex-col gap-1.5 rounded-lg border p-3">
+          <Text size="2xs" className="uppercase tracking-wider text-muted-foreground">
             {t(VARIANT_DETAIL_MESSAGES.TOTAL_UNITS_LABEL)}
           </Text>
-          <Badge variant={statusBadgeVariant} size="md" className="w-fit" pulse={inventoryStatus !== 'IN_STOCK'}>
+          <span className="text-2xl font-bold tabular-nums leading-none">
+            {variant.totalStock}
+          </span>
+          <Badge variant={statusBadgeVariant} size="sm" className="w-fit" pulse={inventoryStatus !== 'IN_STOCK'}>
             {t(INVENTORY_STATUS_MESSAGES[inventoryStatus])}
           </Badge>
         </div>
 
-        {/* Right: price */}
-        <div className="flex flex-col items-end gap-1">
-          <Text size="xs" className="text-muted-foreground">
+        {/* Price card */}
+        <div className="flex flex-col gap-1.5 rounded-lg border p-3">
+          <Text size="2xs" className="uppercase tracking-wider text-muted-foreground">
             {t(VARIANT_DETAIL_MESSAGES.PRICE_LABEL)}
           </Text>
           {variant.promotionalPrice !== null ? (
             <>
-              <Text size="sm" className="text-muted-foreground line-through font-mono tabular-nums">
+              <Text size="xs" className="text-muted-foreground line-through font-mono tabular-nums leading-none">
                 {formatCurrency(variant.price)}
               </Text>
-              <span className="text-3xl font-semibold font-mono tabular-nums leading-none text-primary">
+              <span className="text-2xl font-bold font-mono tabular-nums leading-none text-primary">
                 {formatCurrency(variant.promotionalPrice)}
               </span>
             </>
           ) : (
-            <span className="text-3xl font-semibold font-mono tabular-nums leading-none">
+            <span className="text-2xl font-bold font-mono tabular-nums leading-none">
               {formatCurrency(variant.price)}
             </span>
           )}
@@ -304,7 +324,7 @@ export function VariantAdminDetailContent({ variant, productId, subdomain }: Var
                     }
                     description={t(VARIANT_DETAIL_MESSAGES.LOW_STOCK_THRESHOLD, { threshold: inv.lowStockThreshold })}
                   />
-                  <BaseCardContent className="flex items-center gap-2 ml-auto shrink-0">
+                  <BaseCardFooter className="flex items-center gap-2">
                     <span className="text-base font-bold tabular-nums leading-none">
                       {t(PRODUCT_CARD_ROW_MESSAGES.UNITS_ABBR, { count: inv.quantity })}
                     </span>
@@ -314,7 +334,25 @@ export function VariantAdminDetailContent({ variant, productId, subdomain }: Var
                     {branchStatus === 'LOW_STOCK' && (
                       <Badge variant="secondary" size="sm">{t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)}</Badge>
                     )}
-                  </BaseCardContent>
+                    {variant.inventory.length > 1 && (
+                      <TransferInventoryDialog
+                        variantId={variant.id}
+                        storeId={variant.product.storeId}
+                        defaultSourceBranchId={inv.branchId}
+                        onTransferComplete={() => router.refresh()}
+                        trigger={
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            aria-label={t(VARIANT_DETAIL_MESSAGES.TRANSFER_BUTTON)}
+                            className="opacity-30 transition-opacity hover:opacity-100"
+                          >
+                            <ArrowRightLeft className="h-4 w-4" />
+                          </Button>
+                        }
+                      />
+                    )}
+                  </BaseCardFooter>
                 </BaseCard>
               );
             })}

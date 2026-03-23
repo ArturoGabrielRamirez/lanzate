@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, MoreHorizontal, Trash2 } from 'lucide-react';
+import { ArrowRight, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -25,6 +25,7 @@ import {
 } from '@/features/global/components/dialog/dialog';
 import { deleteProductBySubdomainAction } from '@/features/products/actions/delete-product-by-subdomain.action';
 import { deleteVariantAction } from '@/features/products/actions/delete-variant.action';
+import { EditVariantDialog } from '@/features/products/components/variant-form/edit-variant-dialog';
 import {
   INVENTORY_STATUS_MESSAGES,
   PRODUCT_CARD_ROW_MESSAGES,
@@ -32,6 +33,7 @@ import {
   VARIANT_DETAIL_MESSAGES,
 } from '@/features/products/constants';
 import type { VariantCardRowProps } from '@/features/products/types/components';
+import { getInventoryStatus } from '@/features/products/utils';
 import {
   DropDrawer,
   DropDrawerContent,
@@ -43,12 +45,6 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip';
 import { cn } from '@/features/shadcn/utils/cn';
 
-function getInventoryStatus(stock: number) {
-  if (stock === 0) return 'OUT_OF_STOCK';
-  if (stock < 10) return 'LOW_STOCK';
-  return 'IN_STOCK';
-}
-
 /**
  * VariantCardRow
  *
@@ -59,7 +55,7 @@ function getInventoryStatus(stock: number) {
  * - isLastVariant=true  → "Delete product" (deleteProductBySubdomainAction) → redirect to products list
  * - isLastVariant=false → "Delete variant" (deleteVariantAction) → router.refresh()
  */
-export function VariantCardRow({ variant, storeId: _storeId, productId, subdomain, isLastVariant }: VariantCardRowProps) {
+export function VariantCardRow({ variant, storeId, productId, subdomain, isLastVariant }: VariantCardRowProps) {
   const t = useTranslations();
   const router = useRouter();
 
@@ -209,59 +205,56 @@ export function VariantCardRow({ variant, storeId: _storeId, productId, subdomai
             size="icon"
             variant="outline"
             asChild
-            aria-label={t(PRODUCT_CARD_ROW_MESSAGES.EDIT_ARIA)}
+            aria-label={t(PRODUCT_CARD_ROW_MESSAGES.VIEW_VARIANT)}
           >
             <Link href={href}>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </Button>
 
-          <DropDrawer>
-            <DropDrawerTrigger asChild>
+          <EditVariantDialog
+            variantId={variant.id}
+            storeId={storeId}
+            productId={productId}
+            onSuccess={() => router.refresh()}
+            trigger={
               <Button
                 size="icon"
                 variant="outline"
-                aria-label={t(PRODUCT_CARD_ROW_MESSAGES.MORE_ACTIONS_ARIA)}
+                aria-label={t(PRODUCT_CARD_ROW_MESSAGES.EDIT_ARIA)}
               >
-                <MoreHorizontal className="h-3.5 w-3.5" />
+                <Pencil className="h-3.5 w-3.5" />
               </Button>
-            </DropDrawerTrigger>
-            <DropDrawerContent>
-              <DropDrawerGroup>
-                <DropDrawerItem asChild>
-                  <Link href={href} className="flex items-center gap-1">
-                    <ArrowRight className="h-3.5 w-3.5" />
-                    {t(PRODUCT_CARD_ROW_MESSAGES.EDIT_ARIA)}
-                  </Link>
-                </DropDrawerItem>
-              </DropDrawerGroup>
-              <DropDrawerSeparator />
-              <DropDrawerGroup>
-                <DropDrawerItem variant="destructive" onSelect={() => setIsDeleteOpen(true)}>
-                  <div className="flex items-center gap-1">
-                    <Trash2 className="h-3.5 w-3.5 text-destructive" />
-                    {deleteLabel}
-                  </div>
-                </DropDrawerItem>
-              </DropDrawerGroup>
-            </DropDrawerContent>
-          </DropDrawer>
+            }
+          />
+
+          <Button
+            size="icon"
+            variant="outline"
+            aria-label={deleteLabel}
+            onClick={() => setIsDeleteOpen(true)}
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
         </BaseCardFooter>
 
         {/* Mobile compact row */}
         <BaseCardContent className="flex w-full flex-none basis-full items-center justify-between gap-3 md:hidden">
-          {/* Left: SKU + stock badge */}
+          {/* Left: Variant label + SKU + stock badge */}
           <div className="min-w-0 flex-1 flex flex-col gap-1 items-start">
-            <Link href={href} className="truncate font-mono font-semibold text-sm hover:underline block">
-              {variant.sku}
+            <Link href={href} className="truncate font-semibold text-sm hover:underline block">
+              {variantLabel}
             </Link>
+            <span className="font-mono text-[11px] text-muted-foreground truncate block">
+              {variant.sku}
+            </span>
             {inventoryStatus === 'OUT_OF_STOCK' ? (
               <Badge variant="destructive" size="md">
                 {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
               </Badge>
             ) : inventoryStatus === 'LOW_STOCK' ? (
               <Badge variant="outline" size="md">
-                {t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)}
+                {t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)} ({variant.totalStock})
               </Badge>
             ) : (
               <Badge variant="secondary" size="md">
@@ -269,11 +262,49 @@ export function VariantCardRow({ variant, storeId: _storeId, productId, subdomai
               </Badge>
             )}
           </div>
-          {/* Right: price + arrow button */}
-          <div className="flex shrink-0 flex-col items-end gap-1">
-            <span className="text-lg font-bold text-primary">
+          {/* Right: price + three-dots + arrow */}
+          <div className="flex shrink-0 items-center gap-1">
+            <span className="text-lg font-bold text-primary mr-1">
               ${(variant.promotionalPrice ?? variant.price).toFixed(2)}
             </span>
+
+            <DropDrawer>
+              <DropDrawerTrigger asChild>
+                <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={t(PRODUCT_CARD_ROW_MESSAGES.MORE_ACTIONS_ARIA)}>
+                  <MoreHorizontal className="h-3.5 w-3.5" />
+                </Button>
+              </DropDrawerTrigger>
+              <DropDrawerContent>
+                <DropDrawerGroup>
+                  <DropDrawerItem asChild>
+                    <Link href={href} className="flex items-center gap-2">
+                      <ArrowRight className="h-3.5 w-3.5" />
+                      {t(PRODUCT_CARD_ROW_MESSAGES.VIEW_VARIANT)}
+                    </Link>
+                  </DropDrawerItem>
+                  <EditVariantDialog
+                    variantId={variant.id}
+                    storeId={storeId}
+                    productId={productId}
+                    onSuccess={() => router.refresh()}
+                    trigger={
+                      <DropDrawerItem>
+                        <Pencil className="h-3.5 w-3.5" />
+                        {t(PRODUCT_CARD_ROW_MESSAGES.EDIT_ARIA)}
+                      </DropDrawerItem>
+                    }
+                  />
+                </DropDrawerGroup>
+                <DropDrawerSeparator />
+                <DropDrawerGroup>
+                  <DropDrawerItem variant="destructive" onSelect={() => setIsDeleteOpen(true)}>
+                    <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                    {deleteLabel}
+                  </DropDrawerItem>
+                </DropDrawerGroup>
+              </DropDrawerContent>
+            </DropDrawer>
+
             <Button size="icon" variant="ghost" asChild className="h-7 w-7">
               <Link href={href}>
                 <ArrowRight className="h-3.5 w-3.5" />

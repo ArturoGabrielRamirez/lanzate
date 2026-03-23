@@ -8,6 +8,16 @@ export const PRODUCT_STATUS_BADGE_VARIANTS = {
   ARCHIVED: 'outline',
 } as const;
 
+/**
+ * Maps product status to Badge variant used in the edit product dialog header.
+ * Shows the current status of the product being edited.
+ */
+export const PRODUCT_EDIT_STATUS_BADGE_VARIANTS = {
+  DRAFT: 'secondary',
+  ACTIVE: 'default',
+  ARCHIVED: 'outline',
+} as const;
+
 /** Default status when creating a new product. */
 export const PRODUCT_DEFAULT_STATUS = 'DRAFT';
 

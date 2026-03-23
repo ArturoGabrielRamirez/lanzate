@@ -9,24 +9,18 @@ import { MediaGrid } from '@/features/global/components/media/gallery/media-grid
 import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone'
 import { useMediaManager } from '@/features/global/hooks/media/use-media-manager'
 import { useStepValidation } from '@/features/global/multi-step-form/hooks'
-import { MEDIA_CONFIGS } from '@/features/global/types/media.types'
+import { PRODUCT_IMAGE_CONFIG, PRODUCT_MAX_IMAGES } from '@/features/products/constants'
 import { useCreateProductContext } from '@/features/products/hooks'
-
-const MAX_IMAGES = 8
-const PRODUCT_CONFIG = MEDIA_CONFIGS['product-image']
-
-interface MediaStepProps {
-  storeId: string
-}
+import type { MediaStepProps } from '@/features/products/types/components'
 
 /**
- * MediaStep - Step 2 of product creation
+ * MediaStep - Step 2 of product creation/editing
  *
  * Manages product images via useMediaManager (upload, camera, editor).
  * Syncs manager.items → form context via setValues on every change.
- * Uses storeId as entityId so images can be uploaded before the product exists.
+ * Uses entityId as the Supabase Storage prefix (storeId for create, productId for edit).
  */
-export function MediaStep({ storeId }: MediaStepProps) {
+export function MediaStep({ entityId }: MediaStepProps) {
   const t = useTranslations("products.create.steps.media");
   const { setValues, setStepValid, values } = useCreateProductContext()
 
@@ -39,9 +33,9 @@ export function MediaStep({ storeId }: MediaStepProps) {
   const restoredItems = values.media.images.filter((i) => i.status === 'uploaded')
 
   const manager = useMediaManager({
-    mediaConfig: PRODUCT_CONFIG,
-    entityId: storeId,
-    maxItems: MAX_IMAGES,
+    mediaConfig: PRODUCT_IMAGE_CONFIG,
+    entityId: entityId,
+    maxItems: PRODUCT_MAX_IMAGES,
     enableCamera: true,
     enableEditor: true,
     initialItems: restoredItems,
@@ -54,7 +48,7 @@ export function MediaStep({ storeId }: MediaStepProps) {
   }, [manager.items])
 
   const hasItems = manager.items.length > 0
-  const isAtLimit = manager.items.length >= MAX_IMAGES
+  const isAtLimit = manager.items.length >= PRODUCT_MAX_IMAGES
 
   const handleCameraCapture = (file: File) => {
     manager.setCameraOpen(false)
@@ -86,17 +80,17 @@ export function MediaStep({ storeId }: MediaStepProps) {
           columns={3}
           onFilesSelected={!isAtLimit ? manager.addFiles : undefined}
           onCameraOpen={!isAtLimit ? manager.openCamera : undefined}
-          accept={PRODUCT_CONFIG.accept}
-          maxItems={MAX_IMAGES}
+          accept={PRODUCT_IMAGE_CONFIG.accept}
+          maxItems={PRODUCT_MAX_IMAGES}
           uploadProgress={manager.uploadProgress}
         />
       ) : (
         <MediaUploadZone
           onFilesSelected={manager.addFiles}
           onCameraOpen={manager.openCamera}
-          accept={PRODUCT_CONFIG.accept}
+          accept={PRODUCT_IMAGE_CONFIG.accept}
           multiple
-          maxItems={MAX_IMAGES}
+          maxItems={PRODUCT_MAX_IMAGES}
           currentCount={0}
           className="min-h-40"
         />
@@ -107,9 +101,9 @@ export function MediaStep({ storeId }: MediaStepProps) {
         onOpenChange={manager.setCameraOpen}
         onCapture={handleCameraCapture}
         title={t("cameraTitle")}
-        maxWidth={PRODUCT_CONFIG.maxWidth}
-        maxHeight={PRODUCT_CONFIG.maxHeight}
-        quality={PRODUCT_CONFIG.quality}
+        maxWidth={PRODUCT_IMAGE_CONFIG.maxWidth}
+        maxHeight={PRODUCT_IMAGE_CONFIG.maxHeight}
+        quality={PRODUCT_IMAGE_CONFIG.quality}
       />
 
       {manager.editorTarget?.file && (
@@ -118,7 +112,7 @@ export function MediaStep({ storeId }: MediaStepProps) {
           onOpenChange={manager.setEditorOpen}
           imageFile={manager.editorTarget.file}
           onEditComplete={handleEditorComplete}
-          aspectRatio={PRODUCT_CONFIG.aspectRatio}
+          aspectRatio={PRODUCT_IMAGE_CONFIG.aspectRatio}
           enableCrop
           enableBackgroundRemoval
         />

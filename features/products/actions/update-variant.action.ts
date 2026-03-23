@@ -1,0 +1,41 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+
+import { requireAuth } from '@/features/auth/utils';
+import { actionWrapper } from '@/features/global/utils/action-wrapper';
+import { formatSuccess } from '@/features/global/utils/format-response';
+import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
+import { checkVariantOwnershipData } from '@/features/products/data/product-queries.data';
+import { updateVariantData } from '@/features/products/data/update-variant.data';
+import type { UpdateVariantInput } from '@/features/products/types/edit-variant-form.types';
+
+/**
+ * Update Variant Server Action
+ *
+ * Performs a targeted update on a single product variant (pricing, SKU,
+ * barcode, and per-branch inventory). Does not touch attribute values.
+ * Verifies store ownership before updating.
+ */
+export async function updateVariantAction(
+  variantId: string,
+  storeId: string,
+  input: UpdateVariantInput
+) {
+  return actionWrapper<{ updated: boolean }>(async () => {
+    await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
+
+    // Verify ownership: variant → product → store
+    const isOwner = await checkVariantOwnershipData(variantId, storeId);
+
+    if (!isOwner) {
+      throw new Error(PRODUCT_ERROR_MESSAGES.NOT_FOUND);
+    }
+
+    await updateVariantData(variantId, input);
+
+    revalidatePath('/[locale]/(private)/stores/[subdomain]/products/[productId]');
+
+    return formatSuccess(PRODUCT_SUCCESS_MESSAGES.VARIANT_UPDATED, { updated: true });
+  });
+}

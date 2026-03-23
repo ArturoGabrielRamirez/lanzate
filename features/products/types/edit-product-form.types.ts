@@ -1,0 +1,69 @@
+/**
+ * Edit Product Form Types
+ *
+ * Type definitions for the product edit form.
+ * ProductForEdit extends ProductWithAllRelations to include
+ * attributeValues on each variant (needed to reconstruct the form state).
+ */
+
+import type { CreateProductFormState } from '@/features/products/types';
+import type { ProductWithAllRelations } from '@/features/products/types/product.types';
+
+import type { ProductVariant } from '@prisma/client';
+
+/**
+ * Serialized variant with attributeValues included.
+ * Used only for the edit form initialization flow.
+ */
+export type ProductVariantForEdit = Omit<ProductVariant, 'price' | 'promotionalPrice' | 'cost'> & {
+  price: number;
+  promotionalPrice: number | null;
+  cost: number | null;
+  /** IDs of attribute values linked to this variant */
+  attributeValues: { attributeValueId: string }[];
+};
+
+/**
+ * Product with all relations plus attributeValues on each variant.
+ * Returned by getProductForEditData — used to initialize the edit form.
+ */
+export type ProductForEdit = Omit<ProductWithAllRelations, 'variants'> & {
+  variants: ProductVariantForEdit[];
+};
+
+/**
+ * Props for EditProductForm (entry point component)
+ */
+export interface EditProductFormProps {
+  /** Product ID to edit */
+  productId: string;
+  /** Store ID (used as media entity ID in edit mode) */
+  storeId: string;
+  /** Optional trigger element to open the dialog */
+  trigger?: React.ReactNode;
+}
+
+/**
+ * Props for EditProductFormDialog
+ */
+export interface EditProductFormDialogProps {
+  productId: string;
+  storeId: string;
+  trigger?: React.ReactNode;
+}
+
+/**
+ * Props for EditProductFormContent
+ */
+export interface EditProductFormContentProps {
+  productId: string;
+}
+
+/**
+ * Internal dialog state for EditProductForm
+ */
+export interface EditFormState {
+  isOpen: boolean;
+  isLoading: boolean;
+  initialValues?: Partial<CreateProductFormState>;
+}
