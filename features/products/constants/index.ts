@@ -22,6 +22,8 @@ export {
 export {
   CREATE_PRODUCT_TOTAL_STEPS,
   CREATE_PRODUCT_INITIAL_VALUES,
+  PRODUCT_MAX_IMAGES,
+  PRODUCT_IMAGE_CONFIG,
 } from '@/features/products/constants/create-product-form';
 
 export {
@@ -40,6 +42,7 @@ export {
   PRODUCT_DEFAULT_STATUS,
   PRODUCT_STATUS_ACTIVE,
   PRODUCT_STATUS_BADGE_VARIANTS,
+  PRODUCT_EDIT_STATUS_BADGE_VARIANTS,
   REVIEW_STATUS_PENDING,
 } from '@/features/products/constants/product-status.constants';
 

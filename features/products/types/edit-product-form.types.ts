@@ -6,6 +6,7 @@
  * attributeValues on each variant (needed to reconstruct the form state).
  */
 
+import type { CreateProductFormState } from '@/features/products/types';
 import type { ProductWithAllRelations } from '@/features/products/types/product.types';
 
 import type { ProductVariant } from '@prisma/client';
@@ -56,5 +57,13 @@ export interface EditProductFormDialogProps {
  */
 export interface EditProductFormContentProps {
   productId: string;
-  storeId: string;
+}
+
+/**
+ * Internal dialog state for EditProductForm
+ */
+export interface EditFormState {
+  isOpen: boolean;
+  isLoading: boolean;
+  initialValues?: Partial<CreateProductFormState>;
 }

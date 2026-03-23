@@ -395,6 +395,67 @@ export interface ProductAdminInfoFetcherProps {
 }
 
 /**
+ * Props for ProductAdminDetailSections — Attributes, Physical Details, SEO sections (client)
+ */
+export interface ProductAdminDetailSectionsProps {
+  product: AdminProductInfoData;
+  productId: string;
+}
+
+/**
+ * Props for MediaStep — step 2 of product create/edit form
+ */
+export interface MediaStepProps {
+  /** Entity ID for media uploads: storeId for create, productId for edit */
+  entityId: string;
+}
+
+/**
+ * Navigation label strings for ProductFormContent
+ */
+export interface ProductFormNavigationLabels {
+  back: string;
+  next: string;
+  submit: string;
+  submitting: string;
+  cancel: string;
+  exitTooltip: string;
+}
+
+/**
+ * Props for ProductFormContent — shared stepper shell for create and edit product forms
+ */
+export interface ProductFormContentProps {
+  /** Entity ID for media uploads: storeId for create, productId for edit */
+  entityId: string;
+  /** Called when user hits back on step 1. If absent, back on step 1 closes the dialog. */
+  onExitFlow?: () => void;
+  /** Called when the form is submitted (all steps valid). Caller owns the action call. */
+  onComplete: () => Promise<void>;
+  isSubmitting: boolean;
+  navigationLabels: ProductFormNavigationLabels;
+  /** Header rendered above the stepper (e.g. CreateProductDialogHeader or EditProductDialogHeader) */
+  headerComponent: ReactNode;
+}
+
+/**
+ * Props for ProductAdminImageGrid — mobile image grid with hero + thumbnails (client)
+ */
+export interface ProductAdminImageGridProps {
+  images: ProductImage[];
+  productName: string;
+}
+
+/**
+ * Props for PricingRow — local helper inside VariantAdminDetailContent
+ */
+export interface PricingRowProps {
+  label: string;
+  value: string;
+  muted?: boolean;
+}
+
+/**
  * Props for ProductAdminVariantsFetcher — async server component
  */
 export interface ProductAdminVariantsFetcherProps {

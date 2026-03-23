@@ -32,6 +32,22 @@ export interface VariantForEdit {
   attributeCombination: string;
 }
 
+/**
+ * Internal dialog state for EditVariantDialog
+ */
+export interface EditVariantDialogState {
+  isOpen: boolean;
+  isLoading: boolean;
+  variant?: VariantForEdit;
+}
+
+export interface EditVariantFormProps {
+  variant: VariantForEdit;
+  storeId: string;
+  onSuccess: () => void;
+  onCancel: () => void;
+}
+
 export interface UpdateVariantInput {
   sku: string;
   price: number;

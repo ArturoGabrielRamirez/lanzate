@@ -2,6 +2,7 @@
 
 import {
   ArrowLeft,
+  ArrowRightLeft,
   MoreHorizontal,
   Share2,
   Package,
@@ -29,6 +30,9 @@ import { deleteProductBySubdomainAction } from "@/features/products/actions/dele
 import { deleteVariantAction } from "@/features/products/actions/delete-variant.action";
 import { getVariantAdminDetailAction } from "@/features/products/actions/get-variant-admin-detail.action";
 import { CreateProductForm } from "@/features/products/components/create-form";
+import { EditProductForm } from "@/features/products/components/edit-form/edit-product-form";
+import { TransferInventoryDialog } from "@/features/products/components/inventory/transfer-inventory-dialog";
+import { EditVariantDialog } from "@/features/products/components/variant-form/edit-variant-dialog";
 import { PRODUCT_SUCCESS_MESSAGES } from "@/features/products/constants";
 import {
   DropDrawer,
@@ -39,22 +43,8 @@ import {
   DropDrawerSeparator,
 } from "@/features/shadcn/components/ui/dropdrawer";
 import { ShareStoreDialog } from "@/features/stores/components/share-store-dialog";
+import type { StoreHeaderToolbarProps, StoreHeaderToolbarVariantContext } from "@/features/stores/types/components";
 import { useRouter } from "@/i18n/navigation";
-
-import type { Store } from "@prisma/client";
-
-interface StoreHeaderToolbarProps {
-  store: Store;
-  isOwner?: boolean;
-  productId?: string;
-  variantId?: string;
-  subdomain?: string;
-}
-
-interface VariantContext {
-  isLastVariant: boolean;
-  isSimpleProductVariant: boolean;
-}
 
 /**
  * StoreHeaderToolbar - Toolbar with actions for the store header
@@ -78,7 +68,7 @@ export function StoreHeaderToolbar({
   const [isPendingDelete, startDeleteTransition] = useTransition();
   const [isDeleteVariantOpen, setIsDeleteVariantOpen] = useState(false);
   const [isPendingDeleteVariant, startDeleteVariantTransition] = useTransition();
-  const [variantCtx, setVariantCtx] = useState<VariantContext | null>(null);
+  const [variantCtx, setVariantCtx] = useState<StoreHeaderToolbarVariantContext | null>(null);
 
   // Fetch variant context when on a variant detail page
   useEffect(() => {
@@ -103,10 +93,6 @@ export function StoreHeaderToolbar({
 
   const handleShare = () => {
     setIsShareOpen(true);
-  };
-
-  const handleEditProduct = () => {
-    console.log('Edit product:', productId);
   };
 
   const handleDeleteProduct = () => {
@@ -189,6 +175,22 @@ export function StoreHeaderToolbar({
               }
             />
           )}
+          {productId && !variantId && isOwner && (
+            <EditProductForm
+              productId={productId}
+              storeId={store.id}
+              trigger={
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label={t("editProduct")}
+                  tooltip={t("editProduct")}
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+              }
+            />
+          )}
           <Button variant="outline" size="icon" aria-label={t("editStore")} tooltip={t("editStore")} disabled>
             <StoreIcon className="h-4 w-4" />
           </Button>
@@ -250,10 +252,28 @@ export function StoreHeaderToolbar({
               <>
                 <DropDrawerSeparator />
                 <DropDrawerGroup>
-                  <DropDrawerItem disabled>
-                    <Pencil className="h-4 w-4 mr-2" />
-                    {t("editVariant")}
-                  </DropDrawerItem>
+                  <EditVariantDialog
+                    variantId={variantId!}
+                    storeId={store.id}
+                    productId={productId!}
+                    trigger={
+                      <DropDrawerItem>
+                        <Pencil className="h-4 w-4 mr-2" />
+                        {t("editVariant")}
+                      </DropDrawerItem>
+                    }
+                  />
+                  <TransferInventoryDialog
+                    variantId={variantId!}
+                    storeId={store.id}
+                    onTransferComplete={() => router.refresh()}
+                    trigger={
+                      <DropDrawerItem>
+                        <ArrowRightLeft className="h-4 w-4 mr-2" />
+                        {t("transferStock")}
+                      </DropDrawerItem>
+                    }
+                  />
                   {variantCtx?.isSimpleProductVariant ? (
                     <DropDrawerItem onClick={handleDeleteProduct} variant="destructive">
                       <Trash2 className="h-4 w-4 mr-2" />
@@ -274,10 +294,16 @@ export function StoreHeaderToolbar({
               <>
                 <DropDrawerSeparator />
                 <DropDrawerGroup>
-                  <DropDrawerItem onClick={handleEditProduct} disabled>
-                    <Pencil className="h-4 w-4 mr-2" />
-                    {t("editProduct")}
-                  </DropDrawerItem>
+                  <EditProductForm
+                    productId={productId!}
+                    storeId={store.id}
+                    trigger={
+                      <DropDrawerItem>
+                        <Pencil className="h-4 w-4 mr-2" />
+                        {t("editProduct")}
+                      </DropDrawerItem>
+                    }
+                  />
                   <DropDrawerItem onClick={handleDeleteProduct} variant="destructive">
                     <Trash2 className="h-4 w-4 mr-2" />
                     {t("deleteProduct")}

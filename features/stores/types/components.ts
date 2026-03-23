@@ -167,6 +167,19 @@ export interface StoreSegmentConfig {
   label: string;
 }
 
+export interface StoreHeaderToolbarVariantContext {
+  isLastVariant: boolean;
+  isSimpleProductVariant: boolean;
+}
+
+export interface StoreHeaderToolbarProps {
+  store: Store;
+  isOwner?: boolean;
+  productId?: string;
+  variantId?: string;
+  subdomain?: string;
+}
+
 export interface BottomNavStoreLabels {
     back: string;
     general: string;
