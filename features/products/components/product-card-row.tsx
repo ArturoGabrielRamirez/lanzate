@@ -2,7 +2,7 @@
 
 import { Duplicate, FloppyDiskIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowRightLeft, ChevronDown, Copy, Edit, Edit2, Eye, MoreHorizontal, Package, Trash2 } from 'lucide-react';
+import { ArrowRightLeft, ChevronDown, Edit, Edit2, Eye, MoreHorizontal, Package, Trash2 } from 'lucide-react';
 import NextImage from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -19,6 +19,7 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { CopyButton } from '@/features/global/components/button/copy-button';
 import {
   Dialog,
   DialogContent,
@@ -114,12 +115,6 @@ export function ProductCardRow({
   const isSimpleProduct =
     product.variants.length === 1 &&
     (!product.variants[0].attributeValues || product.variants[0].attributeValues.length === 0);
-
-  const handleCopySKU = async () => {
-    if (firstVariantSku) {
-      await navigator.clipboard.writeText(firstVariantSku);
-    }
-  };
 
   const handleEdit = () => {
     console.log('Edit product:', product.id);
@@ -376,16 +371,13 @@ export function ProductCardRow({
                   <span className="text-xs text-muted-foreground">{t('products.cardRow.moreVariants', { count: product.variants.length - 1 })}</span>
                 )}
               </div>
-              <Button
+              <CopyButton
+                value={firstVariantSku}
                 size="icon-sm"
-                variant="ghost"
                 data-row-interactive="true"
-                onClick={handleCopySKU}
                 onMouseDown={(event) => event.stopPropagation()}
                 aria-label={t("products.cardRow.copySkuAria")}
-              >
-                <Copy className="h-3.5 w-3.5" />
-              </Button>
+              />
             </>
           ) : (
             <span className="text-sm text-muted-foreground">—</span>
