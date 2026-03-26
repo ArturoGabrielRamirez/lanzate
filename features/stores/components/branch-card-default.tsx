@@ -1,7 +1,8 @@
 "use client";
 
-import { ArrowRightLeft, Calendar, ChevronDown, Edit, Mail, MapPin, MoreHorizontal, Phone, Star, Store, Trash2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { ArrowRightLeft, ArrowUpRight, Calendar, ChevronDown, Edit, Mail, MapPin, MoreHorizontal, Phone, Star, Store, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Badge } from "@/features/global/components/badge/badge";
@@ -39,11 +40,14 @@ import type { Branch, OpeningHours } from "@/features/stores/types/branch";
  * - md: icon-only buttons
  * - lg+: icon + text buttons
  */
-export function BranchCardDefault({ branch, storeId }: BranchCardRowProps) {
+export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowProps) {
     const t = useTranslations('store.branches');
     const tNav = useTranslations('nav');
+    const locale = useLocale();
     const [transferOpen, setTransferOpen] = useState(false);
     const [expanded, setExpanded] = useState(false);
+
+    const detailHref = `/${locale}/stores/${subdomain}/operations/branches/${branch.id}`;
 
     const getHoursSummary = (raw: Branch["openingHours"]): string => {
         if (!raw || typeof raw !== "object" || Array.isArray(raw)) return t('hours.noSchedule');
@@ -98,7 +102,9 @@ export function BranchCardDefault({ branch, storeId }: BranchCardRowProps) {
                         }
                     </span>
                     <Title size="sm">
-                        {branch.name}
+                        <Link href={detailHref} className="hover:underline underline-offset-2">
+                            {branch.name}
+                        </Link>
                     </Title>
                     {branch.isMain && (
                         <Badge
@@ -170,6 +176,19 @@ export function BranchCardDefault({ branch, storeId }: BranchCardRowProps) {
 
                     {/* Actions */}
                     <div className="flex items-center gap-1">
+                        {/* Nav button — always visible */}
+                        <Button
+                            variant="outline"
+                            size="icon-sm"
+                            aria-label={t('viewDetailAria')}
+                            tooltip={t('viewDetailAria')}
+                            asChild
+                        >
+                            <Link href={detailHref}>
+                                <ArrowUpRight className="h-4 w-4" />
+                            </Link>
+                        </Button>
+
                         {/* Mobile: three-dots → DropDrawer */}
                         <div className="md:hidden">
                             <DropDrawer>

@@ -52,6 +52,7 @@ export function BranchListContainer({
     branches,
     total,
     storeId,
+    subdomain,
 }: BranchListContainerProps) {
     const [isPending, startTransition] = useTransition();
     const [layout, setLayout] = useState<'row' | 'grid'>('row');
@@ -169,9 +170,9 @@ export function BranchListContainer({
                                         layout
                                     >
                                         {layout === 'row' ? (
-                                            <BranchCardRow branch={branch} storeId={storeId} />
+                                            <BranchCardRow branch={branch} storeId={storeId} subdomain={subdomain} />
                                         ) : (
-                                            <BranchCardDefault branch={branch} storeId={storeId} />
+                                            <BranchCardDefault branch={branch} storeId={storeId} subdomain={subdomain} />
                                         )}
                                     </motion.div>
                                 ))}

@@ -1,7 +1,8 @@
 "use client";
 
-import { ArrowRightLeft, Calendar, ChevronDown, Edit, Mail, MapPin, MoreHorizontal, Phone, Star, Store, Trash2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { ArrowRightLeft, ArrowUpRight, Calendar, ChevronDown, Edit, Mail, MapPin, MoreHorizontal, Phone, Star, Store, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -32,11 +33,14 @@ import type { Branch, OpeningHours } from "@/features/stores/types/branch";
  * Single branch row in the admin list. Shows name (with isMain badge),
  * address, contact info, hours summary, and action menu.
  */
-export function BranchCardRow({ branch, storeId }: BranchCardRowProps) {
+export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps) {
     const t = useTranslations('store.branches');
     const tNav = useTranslations('nav');
+    const locale = useLocale();
     const [transferOpen, setTransferOpen] = useState(false);
     const [expanded, setExpanded] = useState(false);
+
+    const detailHref = `/${locale}/stores/${subdomain}/operations/branches/${branch.id}`;
 
     const getHoursSummary = (raw: Branch["openingHours"]): string => {
         if (!raw || typeof raw !== "object" || Array.isArray(raw)) return t('hours.noSchedule');
@@ -87,7 +91,7 @@ export function BranchCardRow({ branch, storeId }: BranchCardRowProps) {
                             {branch.isMain ? <Star /> : <Store />}
                         </span>
                     }
-                    title={branch.name}
+                    title={<Link href={detailHref} className="hover:underline underline-offset-2">{branch.name}</Link>}
                     description={Intl.DateTimeFormat("ES-ar", {}).format(branch.createdAt)}
                 />
                 <BaseCardContent className="hidden md:block">
@@ -154,6 +158,18 @@ export function BranchCardRow({ branch, storeId }: BranchCardRowProps) {
                         onClick={() => setExpanded(v => !v)}
                     >
                         <ChevronDown className={cn("h-4 w-4 transition-transform duration-300", expanded && "rotate-180")} />
+                    </Button>
+
+                    <Button
+                        variant="outline"
+                        size="icon-sm"
+                        aria-label={t('viewDetailAria')}
+                        tooltip={t('viewDetailAria')}
+                        asChild
+                    >
+                        <Link href={detailHref}>
+                            <ArrowUpRight className="h-4 w-4" />
+                        </Link>
                     </Button>
 
                     <DropDrawer>
