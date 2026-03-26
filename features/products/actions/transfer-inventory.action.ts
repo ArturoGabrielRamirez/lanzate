@@ -4,9 +4,9 @@ import { revalidatePath } from "next/cache";
 
 import { requireAuth } from "@/features/auth/utils";
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { actionWrapper } from "@/features/global/utils/action-wrapper";
 import { formatSuccess } from "@/features/global/utils/format-response";
+import { fireLog } from "@/features/global/utils";
 import {
   PRODUCT_ERROR_MESSAGES,
   PRODUCT_SUCCESS_MESSAGES,
@@ -41,17 +41,13 @@ export async function transferInventoryAction(input: InventoryTransferActionInpu
     // 3. Execute transfer via service layer
     const result = await transferInventoryService(input, dbUser.id);
 
-    try {
-      void insertActivityLog({
-        userId: dbUser.id,
-        action: ACTIVITY_ACTIONS.INVENTORY_UPDATED,
-        entityType: ENTITY_TYPES.VARIANT,
-        entityId: input.variantId,
-        metadata: { sourceBranchId: input.sourceBranchId, destinationBranchId: input.destinationBranchId, quantity: input.quantity },
-      });
-    } catch (e) {
-      console.error('[transferInventoryAction] Log error:', e);
-    }
+    fireLog({
+      userId: dbUser.id,
+      action: ACTIVITY_ACTIONS.INVENTORY_UPDATED,
+      entityType: ENTITY_TYPES.VARIANT,
+      entityId: input.variantId,
+      metadata: { sourceBranchId: input.sourceBranchId, destinationBranchId: input.destinationBranchId, quantity: input.quantity },
+    });
 
     // 4. Revalidate affected pages
     revalidatePath("/[locale]/(private)/stores/[subdomain]/products/inventory", "page");

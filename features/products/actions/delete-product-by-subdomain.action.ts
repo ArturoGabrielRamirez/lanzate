@@ -4,9 +4,9 @@ import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireLog } from '@/features/global/utils';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { deleteProductService } from '@/features/products/services';
 import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
@@ -23,17 +23,13 @@ export async function deleteProductBySubdomainAction(productId: string, subdomai
 
     await deleteProductService(productId, store.id);
 
-    try {
-      void insertActivityLog({
-        userId: dbUser.id,
-        storeId: store.id,
-        action: ACTIVITY_ACTIONS.PRODUCT_DELETED,
-        entityType: ENTITY_TYPES.PRODUCT,
-        entityId: productId,
-      });
-    } catch (e) {
-      console.error('[deleteProductBySubdomainAction] Log error:', e);
-    }
+    fireLog({
+      userId: dbUser.id,
+      storeId: store.id,
+      action: ACTIVITY_ACTIONS.PRODUCT_DELETED,
+      entityType: ENTITY_TYPES.PRODUCT,
+      entityId: productId,
+    });
 
     revalidatePath('/[locale]/(private)/stores/[subdomain]/products');
 

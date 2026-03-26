@@ -10,9 +10,9 @@ import {
 import { getUserBySupabaseId } from '@/features/auth/data';
 import { loginSchema, type LoginInput } from '@/features/auth/schemas/auth.schema';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireLog } from '@/features/global/utils';
 import { createClient } from '@/lib/supabase/server';
 
 /**
@@ -72,16 +72,12 @@ export async function handleLoginAction(input: LoginInput) {
     const dbUser = await getUserBySupabaseId(authData.user.id);
 
     // Fire-and-forget: log login activity — never block login response
-    try {
-      void insertActivityLog({
-        userId: dbUser.id,
-        action: ACTIVITY_ACTIONS.USER_LOGIN,
-        entityType: ENTITY_TYPES.USER,
-        entityId: dbUser.id,
-      });
-    } catch (e) {
-      console.error('[handleLoginAction] Log error:', e);
-    }
+    fireLog({
+      userId: dbUser.id,
+      action: ACTIVITY_ACTIONS.USER_LOGIN,
+      entityType: ENTITY_TYPES.USER,
+      entityId: dbUser.id,
+    });
 
     revalidatePath(AUTH_DASHBOARD_ROUTE);
 

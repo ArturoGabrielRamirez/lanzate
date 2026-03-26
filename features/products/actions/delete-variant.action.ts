@@ -4,9 +4,9 @@ import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireLog } from '@/features/global/utils';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { deleteVariantService } from '@/features/products/services/delete-variant.service';
 
@@ -16,16 +16,12 @@ export async function deleteVariantAction(variantId: string, subdomain: string) 
 
     const result = await deleteVariantService(variantId, subdomain, dbUser.id);
 
-    try {
-      void insertActivityLog({
-        userId: dbUser.id,
-        action: ACTIVITY_ACTIONS.VARIANT_DELETED,
-        entityType: ENTITY_TYPES.VARIANT,
-        entityId: variantId,
-      });
-    } catch (e) {
-      console.error('[deleteVariantAction] Log error:', e);
-    }
+    fireLog({
+      userId: dbUser.id,
+      action: ACTIVITY_ACTIONS.VARIANT_DELETED,
+      entityType: ENTITY_TYPES.VARIANT,
+      entityId: variantId,
+    });
 
     revalidatePath('/[locale]/(private)/stores/[subdomain]/products/[productId]');
 

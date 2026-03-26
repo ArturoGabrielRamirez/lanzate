@@ -3,8 +3,10 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireLog } from '@/features/global/utils';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { reviewSchema, type ReviewInput } from '@/features/products/schemas/product.schema';
 import { createReviewService } from '@/features/products/services/create-review.service';
@@ -41,11 +43,18 @@ import type { ProductReview } from '@prisma/client';
  */
 export async function createReviewAction(input: ReviewInput) {
   return actionWrapper<ProductReview>(async () => {
-    const { authUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
+    const { authUser, dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
     await reviewSchema.validate(input, { abortEarly: false });
 
     const result = await createReviewService(input, authUser.id);
+
+    fireLog({
+      userId: dbUser.id,
+      action: ACTIVITY_ACTIONS.REVIEW_CREATED,
+      entityType: ENTITY_TYPES.REVIEW,
+      entityId: result.id,
+    });
 
     revalidatePath('/[locale]/products/[slug]');
 

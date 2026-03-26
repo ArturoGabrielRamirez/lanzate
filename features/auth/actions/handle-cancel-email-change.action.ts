@@ -12,9 +12,9 @@ import {
 } from '@/features/auth/data';
 import { requireAuth } from '@/features/auth/utils';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireLog } from '@/features/global/utils';
 
 /**
  * Cancel Email Change Server Action
@@ -56,16 +56,12 @@ export async function handleCancelEmailChangeAction() {
     await updateEmailChangeRequestData(pendingRequest.id, { cancelledAt: new Date() });
 
     // Fire-and-forget: log email change cancelled activity — never block response
-    try {
-      void insertActivityLog({
-        userId: dbUser.id,
-        action: ACTIVITY_ACTIONS.EMAIL_CHANGE_CANCELLED,
-        entityType: ENTITY_TYPES.USER,
-        entityId: dbUser.id,
-      });
-    } catch (e) {
-      console.error('[handleCancelEmailChangeAction] Log error:', e);
-    }
+    fireLog({
+      userId: dbUser.id,
+      action: ACTIVITY_ACTIONS.EMAIL_CHANGE_CANCELLED,
+      entityType: ENTITY_TYPES.USER,
+      entityId: dbUser.id,
+    });
 
     revalidatePath('/profile/security/email');
 

@@ -3,10 +3,10 @@
 import { requireAuth } from '@/features/auth/utils/require-auth'
 import { GLOBAL_MEDIA_MESSAGES } from '@/features/global/constants'
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import type { DeleteMediaInput } from '@/features/global/types/media.types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatError, formatSuccess } from '@/features/global/utils/format-response'
+import { fireLog } from '@/features/global/utils'
 import { extractEntityIdFromPath, extractFilePathFromUrl } from '@/features/global/utils/media/extract-file-path'
 import { getBucket } from '@/features/global/utils/media/storage-paths'
 import { createClient } from '@/lib/supabase/server'
@@ -48,17 +48,13 @@ export async function deleteMediaAction({ url, uploadType }: DeleteMediaInput) {
       return formatError(GLOBAL_MEDIA_MESSAGES.DELETE_FAILED, { details: error.message })
     }
 
-    try {
-      void insertActivityLog({
-        userId: dbUser.id,
-        action: ACTIVITY_ACTIONS.MEDIA_DELETED,
-        entityType: ENTITY_TYPES.MEDIA,
-        entityId: storagePath,
-        metadata: { bucket },
-      });
-    } catch (e) {
-      console.error('[deleteMediaAction] Log error:', e);
-    }
+    fireLog({
+      userId: dbUser.id,
+      action: ACTIVITY_ACTIONS.MEDIA_DELETED,
+      entityType: ENTITY_TYPES.MEDIA,
+      entityId: storagePath,
+      metadata: { bucket },
+    });
 
     return formatSuccess(GLOBAL_MEDIA_MESSAGES.DELETE_SUCCESS, { deletedPath: storagePath })
   })

@@ -4,9 +4,9 @@ import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireLog } from '@/features/global/utils';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import {
   bulkDeleteProductsService,
@@ -92,18 +92,14 @@ export async function bulkUpdateProductsAction(
         throw new Error(PRODUCT_ERROR_MESSAGES.BULK_OPERATION_INVALID);
     }
 
-    try {
-      void insertActivityLog({
-        userId: dbUser.id,
-        storeId: storeId,
-        action: ACTIVITY_ACTIONS.PRODUCT_BULK_UPDATED,
-        entityType: ENTITY_TYPES.PRODUCT,
-        entityId: 'BULK',
-        metadata: { productIds, operation: operation.type, count },
-      });
-    } catch (e) {
-      console.error('[bulkUpdateProductsAction] Log error:', e);
-    }
+    fireLog({
+      userId: dbUser.id,
+      storeId: storeId,
+      action: ACTIVITY_ACTIONS.PRODUCT_BULK_UPDATED,
+      entityType: ENTITY_TYPES.PRODUCT,
+      entityId: 'BULK',
+      metadata: { productIds, operation: operation.type, count },
+    });
 
     revalidatePath('/[locale]/dashboard/[storeSlug]/products');
 
