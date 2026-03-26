@@ -1,11 +1,12 @@
 import { AlertTriangle, Package, Store, XCircle } from "lucide-react";
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { Item } from "@/features/global/components/item/item";
 import { getBranchStockSummaryAction } from "@/features/stores/actions/get-branch-stock-summary.action";
 import type { BranchStockSummaryProps } from "@/features/stores/types";
 
-export async function BranchStockSummary({ branchId }: BranchStockSummaryProps) {
+export async function BranchStockSummary({ branchId, subdomain }: BranchStockSummaryProps) {
     const t = await getTranslations("store.branches.detail.stockSummary");
 
     const result = await getBranchStockSummaryAction(branchId);
@@ -46,19 +47,32 @@ export async function BranchStockSummary({ branchId }: BranchStockSummaryProps) 
 
     return (
         <section className="grid grid-cols-2 gap-3">
-            {stats.map((stat) => (
-                <Item
-                    key={stat.key}
-                    padding="md"
-                    layout="vertical"
-                    size="md"
-                    rounded="md"
-                    icon={stat.icon}
-                    iconVariant={stat.iconVariant}
-                    label={stat.value}
-                    description={stat.label}
-                />
-            ))}
+            {stats.map((stat) => {
+                const item = (
+                    <Item
+                        key={stat.key}
+                        padding="md"
+                        layout="vertical"
+                        size="md"
+                        rounded="md"
+                        icon={stat.icon}
+                        iconVariant={stat.iconVariant}
+                        label={stat.value}
+                        description={stat.label}
+                        className="w-full"
+                    />
+                );
+
+                if (stat.key === "totalUnits") {
+                    return (
+                        <Link key={stat.key} href={`/stores/${subdomain}/products`} className="h-full flex w-full">
+                            {item}
+                        </Link>
+                    );
+                }
+
+                return item;
+            })}
         </section>
     );
 }

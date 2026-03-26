@@ -31,11 +31,11 @@ export default async function BranchDetailPage({ params }: BranchDetailPageProps
 
     return (
         <ContainerInner className='flex flex-col gap-4'>
-            <div className='grid grid-cols-[1fr_auto] gap-4'>
+            <div className='grid md:grid-cols-[1fr_auto] gap-4'>
                 <BranchDetailHeader branch={branch} subdomain={subdomain} />
 
                 <Suspense fallback={null}>
-                    <BranchStockSummary branchId={branch.id} />
+                    <BranchStockSummary branchId={branch.id} subdomain={subdomain} />
                 </Suspense>
             </div>
         </ContainerInner>

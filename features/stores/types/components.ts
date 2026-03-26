@@ -146,6 +146,7 @@ export interface BranchCardRowProps {
 
 export interface BranchStockSummaryProps {
     branchId: string;
+    subdomain: string;
 }
 
 export interface BranchTopProductsProps {

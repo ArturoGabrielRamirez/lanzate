@@ -1,4 +1,5 @@
-import { Clock, Mail, MapPin, Phone, Star, Store } from "lucide-react";
+import { Clock, ExternalLink, Mail, MapPin, Phone, Star, Store } from "lucide-react";
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -90,6 +91,15 @@ export async function BranchDetailHeader({ branch, subdomain }: BranchDetailHead
                             </Badge>
                         )}
                     </div>
+                )}
+                action={(
+                    <Link
+                        href={`/stores/${subdomain}`}
+                        className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                        <ExternalLink className="size-3" />
+                        {tDetail("goToStore")}
+                    </Link>
                 )}
                 icon={(
                     <span className={cn(

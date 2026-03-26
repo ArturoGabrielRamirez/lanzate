@@ -920,6 +920,7 @@
       "transferStockAria": "Transferir stock desde {name}",
       "detail": {
         "backToBranches": "Sucursales",
+        "goToStore": "Ir a tienda",
         "showHours": "Ver horarios",
         "hideHours": "Ocultar horarios",
         "openingHours": "Horarios de atención",
@@ -946,6 +947,7 @@
           "sectionSubtitle": "por stock disponible",
           "headerTitle": "Top {limit} productos",
           "emptyState": "No hay productos con stock en esta sucursal.",
+          "goToProducts": "Ir a productos",
           "variantCount": "{count} variantes",
           "units": "{count} uds"
         }

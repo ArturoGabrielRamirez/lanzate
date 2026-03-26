@@ -28,9 +28,19 @@ export async function BranchTopProducts(
             </div>
 
             {products.length === 0 ? (
-                <Text size="sm" className="text-muted-foreground py-6 text-center">
-                    {t("emptyState")}
-                </Text>
+                <Item size="lg" rounded="md" className="opacity-60 hover:opacity-100">
+                    <div className="flex flex-col items-center gap-1.5 mx-auto">
+                        <Text size="sm" className="text-muted-foreground text-center">
+                            {t("emptyState")}
+                        </Text>
+                        <Link
+                            href={`/stores/${subdomain}/products`}
+                            className="text-xs text-primary hover:underline"
+                        >
+                            {t("goToProducts")}
+                        </Link>
+                    </div>
+                </Item>
             ) : (
                 products.map((product) => (
                     <Item

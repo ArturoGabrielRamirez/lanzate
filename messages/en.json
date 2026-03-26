@@ -920,6 +920,7 @@
       "transferStockAria": "Transfer stock from {name}",
       "detail": {
         "backToBranches": "Branches",
+        "goToStore": "Go to store",
         "showHours": "Opening Hours",
         "hideHours": "Hide Hours",
         "openingHours": "Opening Hours",
@@ -946,6 +947,7 @@
           "sectionSubtitle": "by available stock",
           "headerTitle": "Top {limit} products",
           "emptyState": "No products with stock in this branch.",
+          "goToProducts": "Go to products",
           "variantCount": "{count} variants",
           "units": "{count} units"
         }
