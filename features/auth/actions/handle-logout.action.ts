@@ -9,9 +9,9 @@ import {
 import { getUserBySupabaseId } from '@/features/auth/data';
 import { getAuthUser } from '@/features/auth/utils';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireLog } from '@/features/global/utils';
 import { createClient } from '@/lib/supabase/server';
 
 /**
@@ -57,16 +57,12 @@ export async function handleLogoutAction() {
 
     // Fire-and-forget: log logout activity — never block logout response
     if (dbUser) {
-      try {
-        void insertActivityLog({
-          userId: dbUser.id,
-          action: ACTIVITY_ACTIONS.USER_LOGOUT,
-          entityType: ENTITY_TYPES.USER,
-          entityId: dbUser.id,
-        });
-      } catch (e) {
-        console.error('[handleLogoutAction] Log error:', e);
-      }
+      fireLog({
+        userId: dbUser.id,
+        action: ACTIVITY_ACTIONS.USER_LOGOUT,
+        entityType: ENTITY_TYPES.USER,
+        entityId: dbUser.id,
+      });
     }
 
     revalidatePath('/');

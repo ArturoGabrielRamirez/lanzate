@@ -3,8 +3,10 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireLog } from '@/features/global/utils';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { checkVariantOwnershipData } from '@/features/products/data/product-queries.data';
 import { updateVariantData } from '@/features/products/data/update-variant.data';
@@ -23,7 +25,7 @@ export async function updateVariantAction(
   input: UpdateVariantInput
 ) {
   return actionWrapper<{ updated: boolean }>(async () => {
-    await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
+    const { dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
     // Verify ownership: variant → product → store
     const isOwner = await checkVariantOwnershipData(variantId, storeId);
@@ -33,6 +35,14 @@ export async function updateVariantAction(
     }
 
     await updateVariantData(variantId, input);
+
+    fireLog({
+      userId: dbUser.id,
+      storeId,
+      action: ACTIVITY_ACTIONS.VARIANT_UPDATED,
+      entityType: ENTITY_TYPES.VARIANT,
+      entityId: variantId,
+    });
 
     revalidatePath('/[locale]/(private)/stores/[subdomain]/products/[productId]');
 

@@ -11,9 +11,9 @@ import {
 } from '@/features/auth/data';
 import { requireAuth } from '@/features/auth/utils';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireLog } from '@/features/global/utils';
 
 /**
  * Email Confirmation Handler Server Action
@@ -66,16 +66,12 @@ export async function handleEmailConfirmationAction(input: { isComplete: boolean
       await updateUserData(dbUser.id, { email: authUser.email! });
 
       // Fire-and-forget: log email change completed activity — never block response
-      try {
-        void insertActivityLog({
-          userId: dbUser.id,
-          action: ACTIVITY_ACTIONS.EMAIL_CHANGE_COMPLETED,
-          entityType: ENTITY_TYPES.USER,
-          entityId: dbUser.id,
-        });
-      } catch (e) {
-        console.error('[handleEmailConfirmationAction] Log error:', e);
-      }
+      fireLog({
+        userId: dbUser.id,
+        action: ACTIVITY_ACTIONS.EMAIL_CHANGE_COMPLETED,
+        entityType: ENTITY_TYPES.USER,
+        entityId: dbUser.id,
+      });
 
       revalidatePath('/profile/security/email');
 

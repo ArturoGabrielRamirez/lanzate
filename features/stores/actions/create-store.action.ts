@@ -5,10 +5,10 @@ import { revalidatePath } from 'next/cache';
 import { requireAuth } from '@/features/auth/utils';
 import { StoreCreatedEmail } from '@/features/global/components/email-templates';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { sendEmail } from '@/features/global/services/email.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireLog } from '@/features/global/utils';
 import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES, STORES_REVALIDATE_DASHBOARD_PATH, STORES_REVALIDATE_PATH } from '@/features/stores/constants';
 import { createStoreMultiStepSchema } from '@/features/stores/schemas/schemaFactory';
 import { createStoreService } from '@/features/stores/services';
@@ -53,17 +53,13 @@ export async function createStoreAction(data: Record<string, unknown>) {
     }).catch((e) => console.error('[createStoreAction] Email send error:', e));
 
     // Fire-and-forget: log store creation activity — never block the main response
-    try {
-      void insertActivityLog({
-        userId: dbUser.id,
-        storeId: store.id,
-        action: ACTIVITY_ACTIONS.STORE_CREATED,
-        entityType: ENTITY_TYPES.STORE,
-        entityId: store.id,
-      });
-    } catch (e) {
-      console.error('[createStoreAction] Log error:', e);
-    }
+    fireLog({
+      userId: dbUser.id,
+      storeId: store.id,
+      action: ACTIVITY_ACTIONS.STORE_CREATED,
+      entityType: ENTITY_TYPES.STORE,
+      entityId: store.id,
+    });
 
     revalidatePath(STORES_REVALIDATE_DASHBOARD_PATH);
     revalidatePath(STORES_REVALIDATE_PATH);

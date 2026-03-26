@@ -4,9 +4,9 @@ import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireLog } from '@/features/global/utils';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { deleteBundleSchema } from '@/features/products/schemas';
 import { deleteBundleService } from '@/features/products/services/delete-bundle.service';
@@ -38,23 +38,19 @@ import type { ProductBundle } from '@prisma/client';
  */
 export async function deleteBundleAction(bundleId: string) {
   return actionWrapper<ProductBundle>(async () => {
-    const { authUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
+    const { authUser, dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
     await deleteBundleSchema.validate({ id: bundleId }, { abortEarly: false });
 
     const result = await deleteBundleService(bundleId, authUser.id);
 
-    try {
-      void insertActivityLog({
-        userId: authUser.id,
-        storeId: result.storeId,
-        action: ACTIVITY_ACTIONS.BUNDLE_DELETED,
-        entityType: ENTITY_TYPES.BUNDLE,
-        entityId: result.id,
-      });
-    } catch (e) {
-      console.error('[deleteBundleAction] Log error:', e);
-    }
+    fireLog({
+      userId: dbUser.id,
+      storeId: result.storeId,
+      action: ACTIVITY_ACTIONS.BUNDLE_DELETED,
+      entityType: ENTITY_TYPES.BUNDLE,
+      entityId: result.id,
+    });
 
     revalidatePath('/[locale]/dashboard/[storeSlug]/bundles');
 

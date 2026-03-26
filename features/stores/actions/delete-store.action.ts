@@ -4,9 +4,9 @@ import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireLog } from '@/features/global/utils';
 import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES, STORES_REVALIDATE_DASHBOARD_PATH, STORES_REVALIDATE_PATH } from '@/features/stores/constants';
 import { deleteStoreService } from '@/features/stores/services/delete-store.service';
 
@@ -47,17 +47,13 @@ export async function deleteStoreAction(storeId: string) {
     await deleteStoreService(storeId, dbUser.id);
 
     // Fire-and-forget: log store deletion activity — never block the main response
-    try {
-      void insertActivityLog({
-        userId: dbUser.id,
-        storeId: storeId,
-        action: ACTIVITY_ACTIONS.STORE_DELETED,
-        entityType: ENTITY_TYPES.STORE,
-        entityId: storeId,
-      });
-    } catch (e) {
-      console.error('[deleteStoreAction] Log error:', e);
-    }
+    fireLog({
+      userId: dbUser.id,
+      storeId: storeId,
+      action: ACTIVITY_ACTIONS.STORE_DELETED,
+      entityType: ENTITY_TYPES.STORE,
+      entityId: storeId,
+    });
 
     revalidatePath(STORES_REVALIDATE_DASHBOARD_PATH, 'page');
     revalidatePath(STORES_REVALIDATE_PATH, 'page');

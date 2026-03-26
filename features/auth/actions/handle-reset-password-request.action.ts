@@ -14,10 +14,10 @@ import {
 } from '@/features/auth/schemas/auth.schema';
 import { PasswordResetEmail } from '@/features/global/components/email-templates';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { sendEmail } from '@/features/global/services/email.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireLog } from '@/features/global/utils';
 import { createClient } from '@/lib/supabase/server';
 
 /**
@@ -89,16 +89,12 @@ export async function handleResetPasswordRequestAction(
     // Fire-and-forget: log password reset request — skip if user not found (anti-enumeration)
     const dbUser = await findUserByEmailData(email);
     if (dbUser) {
-      try {
-        void insertActivityLog({
-          userId: dbUser.id,
-          action: ACTIVITY_ACTIONS.PASSWORD_RESET_REQUEST,
-          entityType: ENTITY_TYPES.USER,
-          entityId: dbUser.id,
-        });
-      } catch (e) {
-        console.error('[handleResetPasswordRequestAction] Log error:', e);
-      }
+      fireLog({
+        userId: dbUser.id,
+        action: ACTIVITY_ACTIONS.PASSWORD_RESET_REQUEST,
+        entityType: ENTITY_TYPES.USER,
+        entityId: dbUser.id,
+      });
     }
 
     // Always return success even if email doesn't exist

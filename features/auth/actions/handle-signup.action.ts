@@ -11,10 +11,10 @@ import { signupSchema, type SignupInput } from '@/features/auth/schemas/auth.sch
 import { createUserService } from '@/features/auth/services';
 import { WelcomeEmail } from '@/features/global/components/email-templates';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { sendEmail } from '@/features/global/services/email.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireLog } from '@/features/global/utils';
 import { createClient } from '@/lib/supabase/server';
 
 /**
@@ -84,16 +84,12 @@ export async function handleSignupAction(input: SignupInput) {
     }).catch((e) => console.error('[handleSignupAction] Email send error:', e));
 
     // Fire-and-forget: log signup activity — never block signup response
-    try {
-      void insertActivityLog({
-        userId: dbUser.id,
-        action: ACTIVITY_ACTIONS.USER_SIGNUP,
-        entityType: ENTITY_TYPES.USER,
-        entityId: dbUser.id,
-      });
-    } catch (e) {
-      console.error('[handleSignupAction] Log error:', e);
-    }
+    fireLog({
+      userId: dbUser.id,
+      action: ACTIVITY_ACTIONS.USER_SIGNUP,
+      entityType: ENTITY_TYPES.USER,
+      entityId: dbUser.id,
+    });
 
     revalidatePath(AUTH_DASHBOARD_ROUTE);
 

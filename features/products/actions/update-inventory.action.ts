@@ -4,9 +4,9 @@ import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireLog } from '@/features/global/utils';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { inventoryUpdateSchema, type InventoryUpdateInput } from '@/features/products/schemas';
 import { updateInventoryService } from '@/features/products/services/update-inventory.service';
@@ -50,17 +50,13 @@ export async function updateInventoryAction(input: InventoryUpdateInput) {
 
     const result = await updateInventoryService(input, dbUser.id);
 
-    try {
-      void insertActivityLog({
-        userId: dbUser.id,
-        action: ACTIVITY_ACTIONS.INVENTORY_UPDATED,
-        entityType: ENTITY_TYPES.VARIANT,
-        entityId: input.variantId,
-        metadata: { branchId: input.branchId, quantity: input.quantity },
-      });
-    } catch (e) {
-      console.error('[updateInventoryAction] Log error:', e);
-    }
+    fireLog({
+      userId: dbUser.id,
+      action: ACTIVITY_ACTIONS.INVENTORY_UPDATED,
+      entityType: ENTITY_TYPES.VARIANT,
+      entityId: input.variantId,
+      metadata: { branchId: input.branchId, quantity: input.quantity },
+    });
 
     revalidatePath('/[locale]/dashboard/[storeSlug]/products');
 

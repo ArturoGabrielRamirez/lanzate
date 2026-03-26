@@ -11,8 +11,10 @@ import {
 } from '@/features/auth/schemas/auth.schema';
 import { requestEmailChangeService } from '@/features/auth/services';
 import { requireAuth } from '@/features/auth/utils';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { fireLog } from '@/features/global/utils';
 import { createClient } from '@/lib/supabase/server';
 
 export async function handleRequestEmailChangeAction(input: EmailChangeInput) {
@@ -39,6 +41,13 @@ export async function handleRequestEmailChangeAction(input: EmailChangeInput) {
     });
 
     revalidatePath('/profile/security/email');
+
+    fireLog({
+      userId: dbUser.id,
+      action: ACTIVITY_ACTIONS.EMAIL_CHANGE_REQUEST,
+      entityType: ENTITY_TYPES.USER,
+      entityId: dbUser.id,
+    });
 
     return formatSuccess(AUTH_SUCCESS_MESSAGES.EMAIL_CHANGE_REQUEST, null);
   });
