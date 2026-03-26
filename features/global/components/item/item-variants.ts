@@ -44,7 +44,7 @@ export const itemIconContainerVariants = cva(
     }
 )
 
-export const itemLabelVariants = cva("font-medium leading-none truncate", {
+export const itemLabelVariants = cva("block font-medium leading-none truncate w-[90%]", {
     variants: {
         size: {
             sm: "text-xs",

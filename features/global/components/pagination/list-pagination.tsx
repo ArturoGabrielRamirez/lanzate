@@ -126,14 +126,13 @@ export function ListPagination({
       <div className="flex items-center gap-2 w-full justify-between">
         <Button
           variant="outline"
-          size="sm"
+          size="icon-lg"
           onClick={() => onPageChange(currentPage - 1)}
           disabled={!hasPrevPage || isPending}
           className="gap-1"
           aria-label={t("previous")}
         >
           <ChevronLeft className="h-4 w-4" />
-          {t("previous")}
         </Button>
 
         <div className="flex items-center gap-1">
@@ -151,10 +150,9 @@ export function ListPagination({
               <Button
                 key={pageNum}
                 variant={currentPage === pageNum ? "default" : "outline"}
-                size="icon-sm"
+                size="icon-lg"
                 onClick={() => onPageChange(pageNum)}
                 disabled={isPending}
-                className="h-8 w-8"
               >
                 {pageNum}
               </Button>
@@ -164,13 +162,12 @@ export function ListPagination({
 
         <Button
           variant="outline"
-          size="sm"
+          size="icon-lg"
           onClick={() => onPageChange(currentPage + 1)}
           disabled={!hasNextPage || isPending}
           className="gap-1"
           aria-label={t("next")}
         >
-          {t("next")}
           <ChevronRight className="h-4 w-4" />
         </Button>
       </div>

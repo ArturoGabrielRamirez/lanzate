@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowRightLeft, ExternalLink, Pencil, Trash2 } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useOptimistic, useState, useTransition } from 'react';
@@ -26,24 +27,12 @@ import { Text } from '@/features/global/components/typography/text/text';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { deleteProductAction } from '@/features/products/actions/delete-product.action';
 import { deleteVariantAction } from '@/features/products/actions/delete-variant.action';
+import { PricingRow } from '@/features/products/components/admin-detail/pricing-row';
 import { TransferInventoryDialog } from '@/features/products/components/inventory/transfer-inventory-dialog';
 import { EditVariantDialog } from '@/features/products/components/variant-form/edit-variant-dialog';
 import { INVENTORY_STATUS_MESSAGES, PRODUCT_CARD_ROW_MESSAGES, PRODUCT_SUCCESS_MESSAGES, VARIANT_DETAIL_MESSAGES } from '@/features/products/constants';
-import type { PricingRowProps, VariantAdminDetailContentProps } from '@/features/products/types/components';
+import type { VariantAdminDetailContentProps } from '@/features/products/types/components';
 import { getInventoryStatus } from '@/features/products/utils';
-
-function PricingRow({ label, value, muted }: PricingRowProps) {
-  return (
-    <div className="flex items-center justify-between">
-      <Text size="xs" className={muted ? 'text-muted-foreground' : 'text-foreground'}>
-        {label}
-      </Text>
-      <Text size="xs" weight="semibold" as="span" className={`font-mono tabular-nums ${muted ? 'text-muted-foreground' : 'text-foreground'}`}>
-        {value}
-      </Text>
-    </div>
-  );
-}
 
 /**
  * VariantAdminDetailContent
@@ -312,11 +301,16 @@ export function VariantAdminDetailContent({ variant, productId, subdomain }: Var
             {variant.inventory.map((inv) => {
               const branchStatus = getInventoryStatus(inv.quantity);
               return (
-                <BaseCard key={inv.branchId} variant="default" size="sm" layout="row">
+                <BaseCard key={inv.branchId} variant="default" size="sm" layout="row" rounded="md">
                   <BaseCardHeader
                     title={
                       <span className="flex items-center gap-2">
-                        {inv.branchName}
+                        <Link
+                          href={`/stores/${subdomain}/operations/branches/${inv.branchId}`}
+                          className="hover:underline"
+                        >
+                          {inv.branchName}
+                        </Link>
                         {inv.isMain && (
                           <Badge variant="secondary" size="sm">{t(VARIANT_DETAIL_MESSAGES.MAIN_BRANCH_BADGE)}</Badge>
                         )}
@@ -361,7 +355,7 @@ export function VariantAdminDetailContent({ variant, productId, subdomain }: Var
       )}
 
       {/* Parent product reference */}
-      <BaseCard variant="default" size="sm">
+      <BaseCard variant="default" size="sm" rounded="md">
         <BaseCardHeader
           title={t(VARIANT_DETAIL_MESSAGES.PARENT_PRODUCT_TITLE)}
           description={variant.product.name}

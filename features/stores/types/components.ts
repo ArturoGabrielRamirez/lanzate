@@ -130,15 +130,29 @@ export interface BranchFiltersProps {
     search: string;
     sort: string;
     isPending: boolean;
+    layout: 'row' | 'grid';
     onSearchChange: (value: string) => void;
     onSortChange: (value: string) => void;
     onClearFilters: () => void;
+    onLayoutChange: (layout: 'row' | 'grid') => void;
     className?: string;
 }
 
 export interface BranchCardRowProps {
     branch: Branch;
     storeId: string;
+    subdomain: string;
+}
+
+export interface BranchStockSummaryProps {
+    branchId: string;
+    subdomain: string;
+}
+
+export interface BranchTopProductsProps {
+    branchId: string;
+    subdomain: string;
+    limit?: number;
 }
 
 export interface BranchTransferDialogProps {
@@ -191,4 +205,11 @@ export interface BottomNavStoreLabels {
     branches: string;
     employees: string;
     suppliers: string;
+}
+
+export interface ShareStoreDialogProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    subdomain: string;
+    storeName?: string;
 }

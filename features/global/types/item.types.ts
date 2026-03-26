@@ -24,6 +24,8 @@ export interface ItemProps
     description?: React.ReactNode
     suffix?: React.ReactNode
     iconVariant?: ItemIconVariant
+    iconSize?: ItemSize
+    labelSize?: ItemSize
     showStatusDot?: boolean
     statusDotColor?: ItemStatusDotColor
     animate?: boolean

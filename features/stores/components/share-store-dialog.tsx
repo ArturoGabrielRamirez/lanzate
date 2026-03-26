@@ -1,11 +1,10 @@
 "use client";
 
-import { Copy, Check, Link } from "lucide-react";
+import { Link } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
-import { Button } from "@/features/global/components/button/button";
-import { useCopyToClipboard } from "@/features/global/hooks/use-copy-to-clipboard";
+import { CopyButton } from "@/features/global/components/button/copy-button";
 import {
   Dialog,
   DialogContent,
@@ -14,13 +13,7 @@ import {
   DialogDescription,
 } from "@/features/shadcn/components/ui/dialog";
 import { Input } from "@/features/shadcn/components/ui/input";
-
-interface ShareStoreDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  subdomain: string;
-  storeName?: string;
-}
+import type { ShareStoreDialogProps } from "@/features/stores/types/components";
 
 /**
  * ShareStoreDialog - Dialog for sharing store URL
@@ -34,17 +27,7 @@ export function ShareStoreDialog({
   storeName,
 }: ShareStoreDialogProps) {
   const t = useTranslations("store.share");
-  const { copy, copied } = useCopyToClipboard();
   const storeUrl = `https://${subdomain}.lanzate.app`;
-
-  const handleCopy = async () => {
-    const success = await copy(storeUrl);
-    if (success) {
-      toast.success(t("copySuccess"));
-    } else {
-      toast.error(t("copyError"));
-    }
-  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -67,20 +50,15 @@ export function ShareStoreDialog({
             readOnly
             className="flex-1 font-mono text-sm"
           />
-          <Button
-            type="button"
+          <CopyButton
+            value={storeUrl}
             size="icon"
-            variant={copied ? "default" : "outline"}
-            onClick={handleCopy}
+            variant="outline"
+            copiedVariant="default"
+            onCopy={(success) => success ? toast.success(t("copySuccess")) : toast.error(t("copyError"))}
+            aria-label={t("copyButton")}
             className="shrink-0"
-          >
-            {copied ? (
-              <Check className="h-4 w-4" />
-            ) : (
-              <Copy className="h-4 w-4" />
-            )}
-            <span className="sr-only">{t("copyButton")}</span>
-          </Button>
+          />
         </div>
       </DialogContent>
     </Dialog>

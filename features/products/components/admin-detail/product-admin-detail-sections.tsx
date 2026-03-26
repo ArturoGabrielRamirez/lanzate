@@ -1,8 +1,7 @@
 'use client';
 
-import { Copy, Pencil } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useCallback } from 'react';
 
 import {
   BaseCard,
@@ -10,6 +9,7 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { CopyButton } from '@/features/global/components/button/copy-button';
 import { Item } from '@/features/global/components/item/item';
 import { Text } from '@/features/global/components/typography/text/text';
 import { EditProductForm } from '@/features/products/components/edit-form/edit-product-form';
@@ -28,12 +28,6 @@ export function ProductAdminDetailSections({
   const hasSeoData = Boolean(product.urlSlug || product.seoTitle || product.seoDescription);
   const hasAttributes = product.attributes.length > 0;
   const hasPhysical = product.physicalProduct !== null;
-
-  const handleCopySlug = useCallback(async () => {
-    if (product.urlSlug) {
-      await navigator.clipboard.writeText(`/${product.urlSlug}`);
-    }
-  }, [product.urlSlug]);
 
   if (!hasAttributes && !hasPhysical && !hasSeoData) return null;
 
@@ -137,14 +131,11 @@ export function ProductAdminDetailSections({
                 description={
                   <span className="flex items-center gap-1.5">
                     <span className="font-mono text-xs">/{product.urlSlug}</span>
-                    <Button
+                    <CopyButton
+                      value={`/${product.urlSlug}`}
                       size="icon-sm"
-                      variant="ghost"
-                      onClick={handleCopySlug}
                       aria-label={t(PRODUCT_DETAIL_MESSAGES.COPY_SLUG_ARIA)}
-                    >
-                      <Copy className="h-3 w-3" />
-                    </Button>
+                    />
                   </span>
                 }
               />

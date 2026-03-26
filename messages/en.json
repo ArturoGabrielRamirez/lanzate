@@ -897,12 +897,18 @@
       "emptyFiltered": "No branches found with the applied filters. Try adjusting your search.",
       "emptyDefault": "You don't have any branches yet. Create one to start managing your locations.",
       "noAddress": "No address",
+      "noPhone": "No phone",
+      "noEmail": "No email",
       "noContact": "No contact info",
       "mainTitle": "Main branch",
       "mainBadge": "Main",
       "editAria": "Edit branch",
       "deleteAria": "Delete branch",
       "moreOptionsAria": "More options",
+      "expandAria": "Show details",
+      "collapseAria": "Hide details",
+      "viewDetailAria": "View branch",
+      "detailPageTitle": "Branch detail",
       "hours": {
         "noSchedule": "No schedule",
         "closed": "Closed",
@@ -911,7 +917,41 @@
         "daysOpen": "{count} days open"
       },
       "transferStock": "Transfer Stock",
-      "transferStockAria": "Transfer stock from {name}"
+      "transferStockAria": "Transfer stock from {name}",
+      "detail": {
+        "backToBranches": "Branches",
+        "goToStore": "Go to store",
+        "showHours": "Opening Hours",
+        "hideHours": "Hide Hours",
+        "openingHours": "Opening Hours",
+        "noHours": "No schedule configured",
+        "dayClosed": "Closed",
+        "days": {
+          "monday": "Monday",
+          "tuesday": "Tuesday",
+          "wednesday": "Wednesday",
+          "thursday": "Thursday",
+          "friday": "Friday",
+          "saturday": "Saturday",
+          "sunday": "Sunday"
+        },
+        "stockSummary": {
+          "sectionTitle": "Branch Stock",
+          "totalUnits": "Total units",
+          "distinctProducts": "Products with stock",
+          "lowStockItems": "Low stock",
+          "outOfStockItems": "Out of stock"
+        },
+        "topProducts": {
+          "sectionTitle": "Top Products",
+          "sectionSubtitle": "by available stock",
+          "headerTitle": "Top {limit} products",
+          "emptyState": "No products with stock in this branch.",
+          "goToProducts": "Go to products",
+          "variantCount": "{count} variants",
+          "units": "{count} units"
+        }
+      }
     },
     "sidebar": {
       "navigation": "Navigation",
@@ -1006,7 +1046,9 @@
       "clear": "Clear",
       "badgeFiltered": "Filtered",
       "badgeTotal": "Total",
-      "badgeLoading": "Loading"
+      "badgeLoading": "Loading",
+      "switchToGrid": "Switch to card view",
+      "switchToRow": "Switch to list view"
     },
     "branchSort": {
       "newestLabel": "Newest",

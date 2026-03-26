@@ -5,9 +5,11 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
-import { Text } from '@/features/global/components/typography/text/text'
+import { Item } from '@/features/global/components/item/item'
 import { Title } from '@/features/global/components/typography/title/title'
 import type { NavBtn } from '@/features/global/types/sidebar-nav.types'
+import { Link } from '@/i18n/navigation'
+
 
 const containerVariants = {
   hidden: {},
@@ -64,19 +66,28 @@ export function SidebarSection({ title, buttons, cols = 4, variant = 'nav' }: Si
                 {btn.label}
               </Button>
             ) : (
-              <Button
-                variant={btn.active ? 'secondary' : 'outline'}
-                className={
-                  'aspect-square w-full flex-col gap-1 p-1 h-auto transition-opacity ' +
-                  (btn.active ? '' : 'opacity-50 hover:opacity-100')
-                }
-                onClick={btn.onClick ?? (btn.href ? () => router.push(btn.href!) : undefined)}
-                tooltip={btn.disabled ? tNav('comingSoon') : btn.label}
-                disabled={btn.disabled}
-              >
-                {btn.icon}
-                <Text size="2xs" className="truncate max-w-full">{btn.label}</Text>
-              </Button>
+              <Link href={btn.href || ""}>
+                <Item
+                  hover="primary"
+                  layout="vertical"
+                  icon={btn.icon}
+                  label={btn.label}
+                  interactive
+                  rounded="sm"
+                  size="sm"
+                  iconVariant={btn.active ? "primary" : 'ghost'}
+                  iconSize='md'
+                  variant={btn.active ? 'primary' : 'outline'}
+                  className={
+                    'aspect-square w-full gap-1 p-1 h-auto transition-opacity ' +
+                    (btn.active ? '' : 'opacity-50 hover:opacity-100')
+                  }
+                /* tooltip={btn.disabled ? tNav('comingSoon') : btn.label} */
+                /* disabled={btn.disabled} */
+                >
+                  
+                </Item>
+              </Link>
             )}
           </motion.div>
         ))}

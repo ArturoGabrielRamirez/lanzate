@@ -65,5 +65,5 @@ export function StorePageHeader({ subdomain }: StorePageHeaderProps) {
     ]
   }
 
-  return <PageHeader title={title} breadcrumbs={breadcrumbs} />
+  return <PageHeader title={title} breadcrumbs={breadcrumbs} titleSize="sm" titleClassName="text-muted-foreground"/>
 }

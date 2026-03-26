@@ -22,3 +22,5 @@ export { getStoreBranchesData } from '@/features/stores/data/get-store-branches.
 export { getStoreBranchesPaginatedData } from '@/features/stores/data/get-store-branches-paginated.data';
 export { updateBranchData } from '@/features/stores/data/update-branch.data';
 export { getBranchWithStoreData } from '@/features/stores/data/get-branch-with-store.data';
+export { getBranchStockSummaryData } from '@/features/stores/data/get-branch-stock-summary.data';
+export { getBranchTopProductsData } from '@/features/stores/data/get-branch-top-products.data';

@@ -21,6 +21,8 @@ export type {
   CreateStoreButtonProps,
   FirstStoreCTAProps,
   BranchCardRowProps,
+  BranchStockSummaryProps,
+  BranchTopProductsProps,
   BottomNavStoreLabels,
 } from '@/features/stores/types/components';
 
