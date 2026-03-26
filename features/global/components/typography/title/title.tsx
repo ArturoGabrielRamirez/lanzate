@@ -10,6 +10,7 @@ const Title = React.forwardRef<HTMLElement, TitleProps>(
             lg: "h2",
             md: "h3",
             sm: "h4",
+            xs: "h5",
         }
 
         return (
