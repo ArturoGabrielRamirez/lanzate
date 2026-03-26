@@ -9,10 +9,10 @@ import { useForm, FormProvider, useWatch, type Resolver } from "react-hook-form"
 import { InputField } from "@/features/global/components/form";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { slugify } from "@/features/global/utils";
+import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
 import { createStoreSchema } from "@/features/stores/schemas/schemaFactory";
 import type { CreateStoreBasicInfo } from "@/features/stores/types/create-store-form.types";
-import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
 
 /**
  * StoreBasicInfoStep - Step 1 of store creation
