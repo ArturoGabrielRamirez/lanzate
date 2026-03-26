@@ -18,6 +18,21 @@ import type { CreateBranchFormState } from '@/features/stores/types/create-branc
 export const CREATE_BRANCH_TOTAL_STEPS = 4;
 
 /**
+ * Ordered list of week days used in opening hours
+ */
+export const WEEK_DAY_KEYS = [
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+    "sunday",
+] as const;
+
+export type WeekDayKey = typeof WEEK_DAY_KEYS[number];
+
+/**
  * Initial form values for branch creation
  */
 export const CREATE_BRANCH_INITIAL_VALUES: CreateBranchFormState = {

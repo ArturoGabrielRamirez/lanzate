@@ -17,10 +17,10 @@
 
 import { extractFilePathFromUrl } from '@/features/global/utils/media/extract-file-path';
 import { getBucket } from '@/features/global/utils/media/storage-paths';
-import { createClient } from '@/lib/supabase/server';
 import { STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { deleteStoreData } from '@/features/stores/data/delete-store.data';
 import { getOwnedStoreByIdData } from '@/features/stores/data/get-owned-store-by-id.data';
+import { createClient } from '@/lib/supabase/server';
 
 import type { Store } from '@prisma/client';
 

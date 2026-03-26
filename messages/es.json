@@ -897,6 +897,8 @@
       "emptyFiltered": "No se encontraron sucursales con los filtros aplicados. Intentá ajustar tu búsqueda.",
       "emptyDefault": "Todavía no tenés sucursales. Creá una para comenzar a gestionar tus locales.",
       "noAddress": "Sin dirección",
+      "noPhone": "Sin teléfono",
+      "noEmail": "Sin email",
       "noContact": "Sin contacto",
       "mainTitle": "Sucursal principal",
       "mainBadge": "Principal",
@@ -905,6 +907,8 @@
       "moreOptionsAria": "Más opciones",
       "expandAria": "Ver detalles",
       "collapseAria": "Ocultar detalles",
+      "viewDetailAria": "Ver sucursal",
+      "detailPageTitle": "Detalle de sucursal",
       "hours": {
         "noSchedule": "Sin horario",
         "closed": "Cerrado",
@@ -913,7 +917,39 @@
         "daysOpen": "{count} días abierto"
       },
       "transferStock": "Transferir stock",
-      "transferStockAria": "Transferir stock desde {name}"
+      "transferStockAria": "Transferir stock desde {name}",
+      "detail": {
+        "backToBranches": "Sucursales",
+        "showHours": "Ver horarios",
+        "hideHours": "Ocultar horarios",
+        "openingHours": "Horarios de atención",
+        "noHours": "Sin horario configurado",
+        "dayClosed": "Cerrado",
+        "days": {
+          "monday": "Lunes",
+          "tuesday": "Martes",
+          "wednesday": "Miércoles",
+          "thursday": "Jueves",
+          "friday": "Viernes",
+          "saturday": "Sábado",
+          "sunday": "Domingo"
+        },
+        "stockSummary": {
+          "sectionTitle": "Stock en sucursal",
+          "totalUnits": "Total de unidades",
+          "distinctProducts": "Productos con stock",
+          "lowStockItems": "Stock bajo",
+          "outOfStockItems": "Sin stock"
+        },
+        "topProducts": {
+          "sectionTitle": "Top productos",
+          "sectionSubtitle": "por stock disponible",
+          "headerTitle": "Top {limit} productos",
+          "emptyState": "No hay productos con stock en esta sucursal.",
+          "variantCount": "{count} variantes",
+          "units": "{count} uds"
+        }
+      }
     },
     "sidebar": {
       "navigation": "Navegación",

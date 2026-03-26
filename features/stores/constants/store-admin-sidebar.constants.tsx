@@ -53,7 +53,7 @@ export function getFixedNavButtons(
     {
       icon: <Boxes className="size-4.5" />,
       label: labels.operations,
-      href: `${storeBase}/operations`,
+      href: `${storeBase}/operations/branches`,
       active: segment === 'operations',
     },
     {

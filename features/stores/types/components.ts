@@ -141,6 +141,17 @@ export interface BranchFiltersProps {
 export interface BranchCardRowProps {
     branch: Branch;
     storeId: string;
+    subdomain: string;
+}
+
+export interface BranchStockSummaryProps {
+    branchId: string;
+}
+
+export interface BranchTopProductsProps {
+    branchId: string;
+    subdomain: string;
+    limit?: number;
 }
 
 export interface BranchTransferDialogProps {
@@ -193,4 +204,11 @@ export interface BottomNavStoreLabels {
     branches: string;
     employees: string;
     suppliers: string;
+}
+
+export interface ShareStoreDialogProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    subdomain: string;
+    storeName?: string;
 }

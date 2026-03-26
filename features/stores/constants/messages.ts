@@ -21,6 +21,8 @@ export const STORE_SUCCESS_MESSAGES = {
 
 export const BRANCH_SUCCESS_MESSAGES = {
   CREATED: 'success.branch.created',
+  STOCK_SUMMARY_FETCHED: 'success.branch.stockSummaryFetched',
+  TOP_PRODUCTS_FETCHED: 'success.branch.topProductsFetched',
 } as const;
 
 /**
