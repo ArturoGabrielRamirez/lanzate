@@ -160,7 +160,7 @@ function EntityBanner({
                 </motion.div>
                 {/* Desktop: smooth width/height layout animation (replaces class switching) */}
                 <motion.div
-                    className="hidden md:flex shrink-0 origin-bottom-left overflow-hidden"
+                    className="hidden md:flex shrink-0 origin-bottom-left"
                     style={{
                         width: desktopAvatarPx,
                         height: desktopAvatarPx,
