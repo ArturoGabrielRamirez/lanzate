@@ -43,6 +43,8 @@ function Item({
     description,
     suffix,
     iconVariant = "default",
+    iconSize,
+    labelSize,
     showStatusDot,
     statusDotColor = "success",
     animate,
@@ -78,7 +80,7 @@ function Item({
                 <div
                     data-slot="item-icon"
                     className={cn(
-                        itemIconContainerVariants({ size, iconVariant }),
+                        itemIconContainerVariants({ size: iconSize ?? size, iconVariant }),
                         "relative shrink-0"
                     )}
                 >
@@ -99,14 +101,14 @@ function Item({
                 <div
                     data-slot="item-content"
                     className={cn(
-                        "flex min-w-0 flex-1 flex-col",
+                        "flex min-w-0 flex-1 flex-col w-full",
                         layout === "vertical" && "items-center"
                     )}
                 >
                     {label && (
                         <span
                             data-slot="item-label"
-                            className={cn(itemLabelVariants({ size }))}
+                            className={cn(itemLabelVariants({ size: labelSize ?? size }))}
                         >
                             {label}
                         </span>

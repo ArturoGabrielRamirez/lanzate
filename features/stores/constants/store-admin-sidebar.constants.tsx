@@ -28,36 +28,36 @@ export function getFixedNavButtons(
 ): NavBtn[] {
   return [
     {
-      icon: <ArrowLeft className="size-4.5" />,
+      icon: <ArrowLeft className="size-5" />,
       label: labels.back,
       href: storesListHref,
     },
     {
-      icon: <LayoutDashboard className="size-4.5" />,
+      icon: <LayoutDashboard className="size-5" />,
       label: labels.dashboard,
       href: storeBase,
       active: segment === '',
     },
     {
-      icon: <Package className="size-4.5" />,
+      icon: <Package className="size-5" />,
       label: labels.products,
       href: `${storeBase}/products`,
       active: segment === 'products',
     },
     {
-      icon: <ClipboardList className="size-4.5" />,
+      icon: <ClipboardList className="size-5" />,
       label: labels.orders,
       href: `${storeBase}/orders`,
       active: segment === 'orders',
     },
     {
-      icon: <Boxes className="size-4.5" />,
+      icon: <Boxes className="size-5" />,
       label: labels.operations,
       href: `${storeBase}/operations/branches`,
       active: segment === 'operations',
     },
     {
-      icon: <History className="size-4.5" />,
+      icon: <History className="size-5" />,
       label: labels.history,
       href: `${storeBase}/history`,
       active: segment === 'history',

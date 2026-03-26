@@ -13,7 +13,6 @@ import {
   Star,
   Trash2,
 } from 'lucide-react'
-import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
 import { GooeySidebar } from '@/features/global/components/gooey-sidebar/gooey-sidebar'
@@ -28,6 +27,7 @@ import {
   getQuickActionButtons,
   getSubNavButtons,
 } from '@/features/stores/constants/store-admin-sidebar.constants'
+import { usePathname } from '@/i18n/navigation'
 
 interface StoreAdminSidebarProps {
   subdomain: string
