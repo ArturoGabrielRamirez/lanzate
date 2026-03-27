@@ -568,7 +568,9 @@
       },
       "mainAlreadyExists": "Ya existe una sucursal principal para esta tienda",
       "storeNotFound": "Tienda no encontrada",
-      "genericError": "Ocurrio un error. Por favor intenta nuevamente."
+      "genericError": "Ocurrio un error. Por favor intenta nuevamente.",
+      "notFound": "Sucursal no encontrada",
+      "updateFailed": "Error al actualizar la sucursal"
     },
     "ai": {
       "limitReached": {
@@ -591,7 +593,9 @@
       "publicDataFetched": "Datos de la tienda obtenidos exitosamente"
     },
     "branch": {
-      "created": "Sucursal creada exitosamente"
+      "created": "Sucursal creada exitosamente",
+      "updated": "Sucursal actualizada exitosamente",
+      "fetched": "Sucursal obtenida exitosamente"
     },
     "ai": {
       "quotaStatus": "Estado de cuota de IA cargado exitosamente"
@@ -813,6 +817,32 @@
           "inventory": {
             "label": "Inventario",
             "description": "Stock inicial"
+          }
+        },
+        "edit": {
+          "dialog": {
+            "title": {
+              "1": "Información básica",
+              "2": "Contacto",
+              "3": "Dirección",
+              "4": "Inventario"
+            },
+            "subtitle": {
+              "1": "Editá el nombre y configuración principal de la sucursal",
+              "2": "Actualizá los datos de contacto de la sucursal",
+              "3": "Modificá la dirección y horarios de atención",
+              "4": "Revisá la asignación de inventario de la sucursal"
+            }
+          },
+          "actions": {
+            "submit": "Guardar cambios",
+            "cancel": "Cancelar",
+            "updating": "Guardando...",
+            "back": "Atrás",
+            "next": "Siguiente"
+          },
+          "validation": {
+            "incompleteBasicInfo": "Completá la información básica antes de continuar"
           }
         }
       }

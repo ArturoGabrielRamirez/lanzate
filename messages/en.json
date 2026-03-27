@@ -568,7 +568,9 @@
       },
       "mainAlreadyExists": "A main branch already exists for this store",
       "storeNotFound": "Store not found",
-      "genericError": "An error occurred. Please try again."
+      "genericError": "An error occurred. Please try again.",
+      "notFound": "Branch not found",
+      "updateFailed": "Failed to update branch"
     },
     "ai": {
       "limitReached": {
@@ -591,7 +593,9 @@
       "publicDataFetched": "Store data fetched successfully"
     },
     "branch": {
-      "created": "Branch created successfully"
+      "created": "Branch created successfully",
+      "updated": "Branch updated successfully",
+      "fetched": "Branch fetched successfully"
     },
     "ai": {
       "quotaStatus": "AI quota status loaded successfully"
@@ -813,6 +817,32 @@
           "inventory": {
             "label": "Inventory",
             "description": "Initial stock"
+          }
+        },
+        "edit": {
+          "dialog": {
+            "title": {
+              "1": "Basic information",
+              "2": "Contact",
+              "3": "Address",
+              "4": "Inventory"
+            },
+            "subtitle": {
+              "1": "Edit the branch name and main settings",
+              "2": "Update the branch contact details",
+              "3": "Update the address and opening hours",
+              "4": "Review the branch inventory assignment"
+            }
+          },
+          "actions": {
+            "submit": "Save changes",
+            "cancel": "Cancel",
+            "updating": "Saving...",
+            "back": "Back",
+            "next": "Next"
+          },
+          "validation": {
+            "incompleteBasicInfo": "Complete the basic information before continuing"
           }
         }
       }
