@@ -17,7 +17,7 @@ export function PosCheckoutFooter({ cartItems, onCheckout }: PosCheckoutFooterPr
   return (
     <div>
       {!isEmpty && (
-        <div className="flex items-center justify-between py-2 border-b border-zinc-800/40">
+        <div className="flex items-center justify-between py-2">
           <span className="text-xs text-zinc-500">
             {t('subtotal')} ({totalItems} {totalItems === 1 ? t('item') : t('items')})
           </span>
@@ -34,7 +34,7 @@ export function PosCheckoutFooter({ cartItems, onCheckout }: PosCheckoutFooterPr
         onClick={onCheckout}
         startIcon={<CreditCard className="w-4 h-4" />}
         className={cn(
-          'w-full rounded-xl font-semibold text-sm',
+          'w-full rounded-md font-semibold text-sm',
           !isEmpty && 'bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white border-0',
         )}
       >

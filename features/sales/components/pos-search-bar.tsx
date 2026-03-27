@@ -1,9 +1,10 @@
 'use client'
 
-import { Search } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef } from 'react'
 
+import { Button } from '@/features/global/components/button/button'
 import { InputField } from '@/features/global/components/form/input-field'
 import type { PosSearchBarProps } from '@/features/sales/types'
 
@@ -33,6 +34,17 @@ export function PosSearchBar({ value, onChange }: PosSearchBarProps) {
         onChange={(e) => onChange((e as React.ChangeEvent<HTMLInputElement>).target.value)}
         placeholder={t('searchPlaceholder')}
         startIcon={<Search className="w-4 h-4 text-zinc-500" />}
+        endIcon={
+          value.length > 0 ? (
+            <Button
+              onClick={() => onChange('')}
+              aria-label="Clear search"
+              variant="destructive"
+            >
+              <X className="w-4 h-4" />
+            </Button>
+          ) : undefined
+        }
         autoFocus
       />
     </div>

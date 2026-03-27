@@ -1,40 +1,82 @@
 'use client'
 
-import { Package } from 'lucide-react'
+import { Minus, Package, Plus, Trash2 } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 
+import { Button } from '@/features/global/components/button/button'
 import { Item } from '@/features/global/components/item/item'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import type { PosCartItemsProps } from '@/features/sales/types'
 
-export function PosCartItems({ cartItems }: PosCartItemsProps) {
+export function PosCartItems({ cartItems, onIncrease, onDecrease, onRemove }: PosCartItemsProps) {
+  const t = useTranslations('sales.pos')
+
   return (
-    <div className="flex flex-col gap-2 p-3">
-      {cartItems.map((item) => (
-        <Item
-          key={item.id}
-          hover="muted"
-          interactive
-          icon={
-            item.imageUrl ? (
-              <div className="relative size-10 shrink-0 overflow-hidden rounded-md">
-                <Image src={item.imageUrl} alt={item.name} fill className="object-cover" sizes="40px" />
-              </div>
-            ) : (
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-zinc-800 text-zinc-500">
-                <Package className="size-4" />
-              </div>
-            )
-          }
-          label={item.name}
-          description={`x${item.quantity}`}
-          suffix={
-            <span className="text-sm font-mono tabular-nums text-zinc-300">
-              {formatCurrency(item.price * item.quantity)}
-            </span>
-          }
-        />
-      ))}
+    <div className="flex flex-col gap-2">
+      <AnimatePresence initial={false}>
+        {cartItems.map((item) => (
+          <motion.div
+            key={item.id}
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, x: -16, scale: 0.97 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+          >
+            <Item
+              hover="primary"
+              interactive
+              icon={
+                item.imageUrl ? (
+                  <div className="relative size-10 shrink-0 overflow-hidden rounded-md">
+                    <Image src={item.imageUrl} alt={item.name} fill className="object-cover" sizes="40px" />
+                  </div>
+                ) : (
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-zinc-800 text-zinc-500">
+                    <Package className="size-4" />
+                  </div>
+                )
+              }
+              label={item.name}
+              description={formatCurrency(item.price * item.quantity)}
+              suffix={
+                <div className="flex items-center gap-1">
+                  <Button
+                    size="icon-sm"
+                    variant="outline"
+                    tooltip={t('decreaseQuantity')}
+                    onClick={(e) => { e.stopPropagation(); onDecrease(item.id) }}
+                    aria-label={t('decreaseQuantity')}
+                  >
+                    <Minus />
+                  </Button>
+                  <span className="w-6 text-center text-sm tabular-nums">{item.quantity}</span>
+                  <Button
+                    size="icon-sm"
+                    variant="outline"
+                    tooltip={t('increaseQuantity')}
+                    onClick={(e) => { e.stopPropagation(); onIncrease(item.id) }}
+                    aria-label={t('increaseQuantity')}
+                  >
+                    <Plus />
+                  </Button>
+                  <Button
+                    size="icon-sm"
+                    variant="destructive"
+                    tooltip={t('removeFromCart')}
+                    onClick={(e) => { e.stopPropagation(); onRemove(item.id) }}
+                    aria-label={t('removeFromCart')}
+                    className="border-destructive"
+                  >
+                    <Trash2 />
+                  </Button>
+                </div>
+              }
+            />
+          </motion.div>
+        ))}
+      </AnimatePresence>
     </div>
   )
 }

@@ -39,6 +39,24 @@ export function PosPageContent() {
     console.log('Checkout initiated')
   }, [])
 
+  const handleIncrease = useCallback((id: string) => {
+    setCartItems((prev) =>
+      prev.map((item) => item.id === id ? { ...item, quantity: item.quantity + 1 } : item)
+    )
+  }, [])
+
+  const handleDecrease = useCallback((id: string) => {
+    setCartItems((prev) =>
+      prev
+        .map((item) => item.id === id ? { ...item, quantity: item.quantity - 1 } : item)
+        .filter((item) => item.quantity > 0)
+    )
+  }, [])
+
+  const handleRemove = useCallback((id: string) => {
+    setCartItems((prev) => prev.filter((item) => item.id !== id))
+  }, [])
+
   const handleAddToCart = useCallback((product: ProductListItem) => {
     const firstVariant = product.variants[0]
     if (!firstVariant) return
@@ -94,7 +112,12 @@ export function PosPageContent() {
             {cartItems.length === 0 ? (
               <PosEmptyState />
             ) : (
-              <PosCartItems cartItems={cartItems} />
+              <PosCartItems
+                cartItems={cartItems}
+                onIncrease={handleIncrease}
+                onDecrease={handleDecrease}
+                onRemove={handleRemove}
+              />
             )}
           </div>
 

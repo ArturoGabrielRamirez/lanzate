@@ -32,6 +32,9 @@ export interface PosScanFabProps {
 
 export interface PosCartItemsProps {
   cartItems: CartItem[]
+  onIncrease: (id: string) => void
+  onDecrease: (id: string) => void
+  onRemove: (id: string) => void
 }
 
 export interface PosSearchResultsProps {
