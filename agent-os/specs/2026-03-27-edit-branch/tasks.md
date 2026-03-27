@@ -108,20 +108,20 @@ This feature adds the ability for store owners to edit an existing branch via a 
 #### Task Group 3: Edit Branch Provider and Context Bridge
 **Dependencies:** Task Group 2
 
-- [ ] 3.0 Complete provider, bridge, and dialog header components
-  - [ ] 3.1 Write 2 focused tests for the provider/bridge layer
+- [x] 3.0 Complete provider, bridge, and dialog header components
+  - [x] 3.1 Write 2 focused tests for the provider/bridge layer
     - Test that `EditBranchProvider` provides form state to children
     - Test that `EditToCreateBridge` re-publishes edit context value under `CreateBranchContext` so existing step components can consume it
-  - [ ] 3.2 Create `features/stores/components/edit-branch-form/edit-branch-provider.tsx`
+  - [x] 3.2 Create `features/stores/components/edit-branch-form/edit-branch-provider.tsx`
     - Use `createMultiStepFormProvider<CreateBranchFormState>` with `displayName: "EditBranch"`, `initialValues: CREATE_BRANCH_INITIAL_VALUES`, `totalSteps: CREATE_BRANCH_TOTAL_STEPS`
     - Export `EditBranchProvider`, `useEditBranchContext`, `EditBranchContext`
     - Export `EditToCreateBridge` component that reads edit context and provides it under `CreateBranchContext`
     - Use shadcn/ui conventions; always functions, never classes
-  - [ ] 3.3 Create `features/stores/components/edit-branch-form/edit-branch-dialog-header.tsx`
+  - [x] 3.3 Create `features/stores/components/edit-branch-form/edit-branch-dialog-header.tsx`
     - Show step-specific title and subtitle from i18n keys
     - Read current step from `useCreateBranchContext` (available via bridge)
     - Use `useTranslations` for i18n access
-  - [ ] 3.4 Ensure provider/bridge tests pass
+  - [x] 3.4 Ensure provider/bridge tests pass
     - Run ONLY the 2 tests written in 3.1
     - Do NOT run the entire test suite
 
@@ -137,12 +137,12 @@ This feature adds the ability for store owners to edit an existing branch via a 
 #### Task Group 4: Edit Branch Form Entry and Form Content
 **Dependencies:** Task Group 3
 
-- [ ] 4.0 Complete form entry component and form content with submit logic
-  - [ ] 4.1 Write 3 focused tests for form entry and content
+- [x] 4.0 Complete form entry component and form content with submit logic
+  - [x] 4.1 Write 3 focused tests for form entry and content
     - Test that `EditBranchForm` shows skeleton while loading and renders content after data loads
     - Test that `EditBranchFormContent` calls `updateBranchAction` on submit and shows success toast
     - Test that `EditBranchFormContent` navigates to first invalid step when validation fails
-  - [ ] 4.2 Create `features/stores/components/edit-branch-form/edit-branch-form-content.tsx`
+  - [x] 4.2 Create `features/stores/components/edit-branch-form/edit-branch-form-content.tsx`
     - Collect form values via `useCreateBranchContext` (from bridge)
     - On submit: call `mapBranchFormStateToUpdateInput`, then `updateBranchAction(branchId, storeId, input)`
     - On success: `toast.success` + `closeDialog()` + `reset()`
@@ -151,7 +151,7 @@ This feature adds the ability for store owners to edit an existing branch via a 
     - Render `EditBranchDialogHeader` for step titles
     - Validate all steps before submit; navigate to first invalid step with toast on failure
     - Components call actions only, never services/data directly
-  - [ ] 4.3 Create `features/stores/components/edit-branch-form/edit-branch-form.tsx`
+  - [x] 4.3 Create `features/stores/components/edit-branch-form/edit-branch-form.tsx`
     - Use `useState<EditFormState>` for dialog state management
     - `handleOpen`: set `isOpen + isLoading` to true
     - `useEffect`: fetch data via `getBranchForEditAction` on open, map with `mapBranchToFormState` on success
@@ -160,9 +160,9 @@ This feature adds the ability for store owners to edit an existing branch via a 
     - When ready: render `EditBranchProvider` > `EditToCreateBridge` > `EditBranchFormContent`
     - Include `EditFormSync` inner component for syncing provider dialog state (same ref pattern as edit product)
     - Import types from `@/features/stores/types/edit-branch-form.types`
-  - [ ] 4.4 Create `features/stores/components/edit-branch-form/index.ts`
+  - [x] 4.4 Create `features/stores/components/edit-branch-form/index.ts`
     - Barrel export `EditBranchForm` as the public API
-  - [ ] 4.5 Ensure form component tests pass
+  - [x] 4.5 Ensure form component tests pass
     - Run ONLY the 3 tests written in 4.1
     - Do NOT run the entire test suite
 

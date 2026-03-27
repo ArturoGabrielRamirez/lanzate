@@ -1,0 +1,144 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { startTransition, useCallback } from "react";
+import { toast } from "sonner";
+
+import { DialogContent } from "@/features/global/components/dialog/dialog";
+import { Stepper, Step } from "@/features/global/components/stepper";
+import { translateMessageKey } from "@/features/global/utils/translate-message-key";
+import { updateBranchAction } from "@/features/stores/actions/update-branch.action";
+import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
+import { CustomStepIndicator } from "@/features/stores/components/create-branch-form/custom-step-indicator";
+import {
+    BasicInfoStep,
+    ContactStep,
+    AddressStep,
+    InventoryStep,
+} from "@/features/stores/components/create-branch-form/steps";
+import { EditBranchDialogHeader } from "@/features/stores/components/edit-branch-form/edit-branch-dialog-header";
+import { BRANCH_ERROR_MESSAGES, BRANCH_SUCCESS_MESSAGES } from "@/features/stores/constants";
+import type { EditBranchFormContentProps } from "@/features/stores/types/edit-branch-form.types";
+import { mapBranchFormStateToUpdateInput } from "@/features/stores/utils/map-branch-form-state-to-update-input";
+
+/**
+ * EditBranchFormContent - Form content for the edit branch dialog.
+ *
+ * Owns the submit logic (updateBranchAction). Consumes CreateBranchContext
+ * (populated by EditToCreateBridge). Reuses all 4 existing create-branch
+ * step components unchanged.
+ */
+export function EditBranchFormContent({ branchId, storeId }: EditBranchFormContentProps) {
+    const t = useTranslations();
+    const {
+        step,
+        setStep,
+        isStepValid,
+        closeDialog,
+        reset,
+        setIsSubmitting,
+        isSubmitting,
+        values,
+    } = useCreateBranchContext();
+
+    /**
+     * Validate required steps before submission.
+     * Step 1 (Basic Info) must be valid before proceeding.
+     */
+    const validateAllSteps = useCallback((): boolean => {
+        if (!isStepValid[1]) {
+            toast.error(t("store.branch.edit.validation.incompleteBasicInfo"));
+            setStep(1);
+            return false;
+        }
+        return true;
+    }, [isStepValid, setStep, t]);
+
+    /**
+     * Handle form completion — maps form state to update input and calls updateBranchAction.
+     */
+    const handleComplete = useCallback(async () => {
+        if (!validateAllSteps()) return;
+
+        setIsSubmitting(true);
+
+        startTransition(async () => {
+            try {
+                const updateInput = mapBranchFormStateToUpdateInput(values);
+                const result = await updateBranchAction(branchId, storeId, updateInput);
+
+                if (result.hasError) {
+                    toast.error(
+                        translateMessageKey(
+                            result.message,
+                            t,
+                            t(BRANCH_ERROR_MESSAGES.UPDATE_FAILED),
+                            result.messageValues
+                        )
+                    );
+                    return;
+                }
+
+                toast.success(t(BRANCH_SUCCESS_MESSAGES.UPDATED));
+                closeDialog();
+                reset();
+            } catch {
+                toast.error(t(BRANCH_ERROR_MESSAGES.UPDATE_FAILED));
+            } finally {
+                setIsSubmitting(false);
+            }
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [values, branchId, storeId, setIsSubmitting, closeDialog, reset, validateAllSteps]);
+
+    /**
+     * Handle exit flow (back on first step).
+     */
+    const handleExitFlow = useCallback(() => {
+        closeDialog();
+    }, [closeDialog]);
+
+    return (
+        <DialogContent size="lg" className="overflow-hidden flex flex-col p-0 max-h-[90vh] h-fit inset-0 max-sm:transform-none max-sm:top-0 max-sm:left-0 max-sm:translate-none sm:top-1/2 sm:left-1/2">
+            <EditBranchDialogHeader />
+
+            <div className="flex-1 overflow-hidden px-2 md:px-3 xl:px-6 xl:pb-6 min-h-0">
+                <Stepper
+                    currentStep={step}
+                    onStepChange={setStep}
+                    onFinalStepCompleted={handleComplete}
+                    onExitFlow={handleExitFlow}
+                    stepValidation={isStepValid}
+                    allowStepClick
+                    renderStepIndicator={(props) => <CustomStepIndicator {...props} />}
+                    navigationConfig={{
+                        backButtonText: t("store.branch.edit.actions.back"),
+                        nextButtonText: t("store.branch.edit.actions.next"),
+                        completeButtonText: isSubmitting
+                            ? t("store.branch.edit.actions.updating")
+                            : t("store.branch.edit.actions.submit"),
+                        showBackOnFirstStep: true,
+                        exitFlowTooltip: t("store.branch.edit.actions.cancel"),
+                    }}
+                    classNames={{
+                        root: "h-full",
+                        content: "flex-1 min-h-0",
+                    }}
+                >
+                    <Step>
+                        <BasicInfoStep />
+                    </Step>
+                    <Step>
+                        <ContactStep />
+                    </Step>
+                    <Step>
+                        <AddressStep />
+                    </Step>
+                    <Step>
+                        <InventoryStep />
+                    </Step>
+                </Stepper>
+            </div>
+        </DialogContent>
+    );
+}
