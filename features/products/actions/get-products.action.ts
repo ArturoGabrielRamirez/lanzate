@@ -3,7 +3,7 @@
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
-import { getProductsData } from '@/features/products/data';
+import { getProductsService } from '@/features/products/services/get-products.service';
 import type {
   GetProductsFilters,
   PaginatedProducts,
@@ -37,7 +37,7 @@ import type {
  */
 export async function getProductsAction(filters: GetProductsFilters) {
   return actionWrapper<PaginatedProducts>(async () => {
-    const result = await getProductsData(filters);
+    const result = await getProductsService(filters);
 
     return formatSuccess(PRODUCT_SUCCESS_MESSAGES.FETCHED, result);
   });

@@ -1219,6 +1219,8 @@
       "searchPlaceholder": "Buscar producto o escanear código...",
       "emptyCartTitle": "Carrito vacío",
       "emptyCartDescription": "Escanea un código, busca un producto o tócalo para comenzar",
+      "searchResultsEmpty": "No se encontraron productos",
+      "addToCart": "Agregar",
       "createStore": "Crear tienda",
       "changeStore": "Cambiar tienda",
       "exitFullscreen": "Salir de pantalla completa",

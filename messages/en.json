@@ -1219,6 +1219,8 @@
       "searchPlaceholder": "Search product or scan code...",
       "emptyCartTitle": "Empty cart",
       "emptyCartDescription": "Scan a code, search for a product or tap it to start",
+      "searchResultsEmpty": "No products found",
+      "addToCart": "Add",
       "createStore": "Create store",
       "changeStore": "Change store",
       "exitFullscreen": "Exit fullscreen",

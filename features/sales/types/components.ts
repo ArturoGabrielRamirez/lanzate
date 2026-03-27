@@ -4,6 +4,7 @@
  * Props interfaces for POS and sales-related components.
  */
 
+import type { ProductListItem } from '@/features/products/types/product.types'
 import type { CartItem } from '@/features/sales/types/pos.types'
 
 export interface PosHeaderProps {
@@ -27,4 +28,14 @@ export interface PosCheckoutFooterProps {
 
 export interface PosScanFabProps {
   onScan: (code: string) => void
+}
+
+export interface PosCartItemsProps {
+  cartItems: CartItem[]
+}
+
+export interface PosSearchResultsProps {
+  results: ProductListItem[]
+  isPending: boolean
+  onAddToCart: (product: ProductListItem) => void
 }
