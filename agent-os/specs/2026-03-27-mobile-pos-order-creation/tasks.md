@@ -15,17 +15,17 @@ This breakdown follows the project's features-based architecture pattern (action
 **Complexity:** Low
 **Estimated Effort:** 1-2 hours
 
-- [ ] 1.0 Create type definitions for order creation
-  - [ ] 1.1 Create `features/sales/types/order-creation.types.ts`
+- [x] 1.0 Create type definitions for order creation
+  - [x] 1.1 Create `features/sales/types/order-creation.types.ts`
     - Define `PosOrderInput` interface with storeId and items array
     - Define `PosOrderItemInput` interface with variantId, quantity, price (Decimal)
     - Define `PosOrderResult` interface with orderId, saleNumber, total, itemCount, createdAt
     - Export validation schemas for use in action layer
-  - [ ] 1.2 Create `features/sales/types/offline-queue.types.ts`
+  - [x] 1.2 Create `features/sales/types/offline-queue.types.ts`
     - Define `PendingOrder` interface for IndexedDB storage
     - Define `SyncStatus` type union ('pending' | 'syncing' | 'failed' | 'requires_review')
     - Define `QueuedOrderMetadata` with timestamp, retryCount, status, error
-  - [ ] 1.3 Update cart types if needed
+  - [x] 1.3 Update cart types if needed
     - Review existing `CartItem` type in `features/sales/types/index.ts`
     - Ensure compatibility with `PosOrderItemInput` for mapping
 
