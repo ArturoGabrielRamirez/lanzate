@@ -13,6 +13,7 @@ import { CopyButton } from "@/features/global/components/button/copy-button";
 import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
 import { cn } from "@/features/shadcn/utils/cn";
+import { BranchEditTrigger } from "@/features/stores/components/branch-edit-trigger";
 import { BranchTopProducts } from "@/features/stores/components/branch-top-products";
 import { WEEK_DAY_KEYS } from "@/features/stores/constants";
 import type { OpeningHours } from "@/features/stores/types/branch";
@@ -93,13 +94,16 @@ export async function BranchDetailHeader({ branch, subdomain }: BranchDetailHead
                     </div>
                 )}
                 action={(
-                    <Link
-                        href={`/stores/${subdomain}`}
-                        className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                        <ExternalLink className="size-3" />
-                        {tDetail("goToStore")}
-                    </Link>
+                    <div className="flex items-center gap-2">
+                        <BranchEditTrigger branchId={branch.id} storeId={branch.storeId} />
+                        <Link
+                            href={`/stores/${subdomain}`}
+                            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                            <ExternalLink className="size-3" />
+                            {tDetail("goToStore")}
+                        </Link>
+                    </div>
                 )}
                 icon={(
                     <span className={cn(

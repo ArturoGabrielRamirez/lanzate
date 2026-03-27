@@ -24,6 +24,7 @@ import {
 } from "@/features/shadcn/components/ui/dropdrawer";
 import { cn } from "@/features/shadcn/utils/cn";
 import { BranchTransferDialog } from "@/features/stores/components/branch-transfer-dialog";
+import { EditBranchForm } from "@/features/stores/components/edit-branch-form";
 import type { BranchCardRowProps } from "@/features/stores/types";
 import type { Branch, OpeningHours } from "@/features/stores/types/branch";
 
@@ -35,7 +36,6 @@ import type { Branch, OpeningHours } from "@/features/stores/types/branch";
  */
 export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps) {
     const t = useTranslations('store.branches');
-    const tNav = useTranslations('nav');
     const locale = useLocale();
     const [transferOpen, setTransferOpen] = useState(false);
     const [expanded, setExpanded] = useState(false);
@@ -185,15 +185,16 @@ export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps
                         </DropDrawerTrigger>
                         <DropDrawerContent align="end">
                             <DropDrawerGroup>
-                                <DropDrawerItem
-                                    className="text-xs"
-                                    onSelect={() => { }}
-                                    disabled
-                                    title={tNav('comingSoon')}
-                                >
-                                    <Edit className="h-3.5 w-3.5 mr-2" />
-                                    {t('editAria')}
-                                </DropDrawerItem>
+                                <EditBranchForm
+                                    branchId={branch.id}
+                                    storeId={storeId}
+                                    trigger={
+                                        <DropDrawerItem className="text-xs" onSelect={() => { }}>
+                                            <Edit className="h-3.5 w-3.5 mr-2" />
+                                            {t('editAria')}
+                                        </DropDrawerItem>
+                                    }
+                                />
                             </DropDrawerGroup>
                             <DropDrawerSeparator />
                             <DropDrawerGroup>
@@ -211,7 +212,6 @@ export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps
                                     className="text-xs text-destructive focus:text-destructive"
                                     onSelect={() => { }}
                                     disabled
-                                    title={tNav('comingSoon')}
                                 >
                                     <Trash2 className="h-3.5 w-3.5 mr-2" />
                                     {t('deleteAria')}
@@ -222,15 +222,20 @@ export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps
 
                     {/* md+: individual action buttons */}
                     <div className="hidden md:flex items-center gap-2">
-                        <Button
-                            variant="outline"
-                            size="icon"
-                            aria-label={t('editAria')}
-                            tooltip={t('editAria')}
-                            disabled
-                        >
-                            <Edit />
-                        </Button>
+                        <EditBranchForm
+                            branchId={branch.id}
+                            storeId={storeId}
+                            trigger={
+                                <Button
+                                    variant="outline"
+                                    size="icon"
+                                    aria-label={t('editAria')}
+                                    tooltip={t('editAria')}
+                                >
+                                    <Edit />
+                                </Button>
+                            }
+                        />
 
                         <Button
                             variant="outline"
