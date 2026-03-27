@@ -3,19 +3,19 @@
 import { ShoppingCart } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
+import { Item } from '@/features/global/components/item/item'
+
 export function PosEmptyState() {
   const t = useTranslations('sales.pos')
+
   return (
-    <div className="flex flex-col items-center justify-center h-full select-none py-16 px-4">
-      <div className="w-16 h-16 rounded-2xl bg-zinc-900 border border-zinc-800/60 flex items-center justify-center mb-4">
-        <ShoppingCart className="w-7 h-7 text-zinc-700" />
-      </div>
-      <p className="text-zinc-300 font-medium text-base mb-1.5">
-        {t('emptyCartTitle')}
-      </p>
-      <p className="text-zinc-600 text-sm text-center max-w-[200px] leading-relaxed">
-        {t('emptyCartDescription')}
-      </p>
-    </div>
+    <Item
+      variant={"muted"}
+      layout={"vertical"}
+      icon={<ShoppingCart />}
+      label={t('emptyCartTitle')}
+      description={t('emptyCartDescription')}
+      className='border-dashed! border-primary opacity-50 hover:opacity-100 w-full justify-center'
+    />
   )
 }

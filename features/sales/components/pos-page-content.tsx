@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react'
 
+import { Container } from '@/features/global/components/container'
 import { PosCheckoutFooter } from '@/features/sales/components/pos-checkout-footer'
 import { PosEmptyState } from '@/features/sales/components/pos-empty-state'
 import { PosHeader } from '@/features/sales/components/pos-header'
@@ -34,19 +35,16 @@ export function PosPageContent() {
   return (
     // Force dark mode for the POS regardless of user's theme preference.
     // Portal-based components (dialogs, drawers) inherit from the document root.
-    <div className="dark flex flex-col h-dvh overflow-hidden bg-zinc-950 text-zinc-100">
-      <PosHeader
-        isFullscreen={isFullscreen}
-        onToggleFullscreen={toggleFullscreen}
-      />
-
-      <PosSearchBar value={searchValue} onChange={setSearchValue} />
-
-      <PosToolbar onAction={handleToolbarAction} />
-
-      {/* Cart area — only this region scrolls */}
-      <div className="flex-1 overflow-hidden relative">
-        <div className="h-full overflow-y-auto">
+    <Container className='grow flex pb-4' innerClassName='grow flex flex-col'>
+      <div className='flex flex-col gap-4 grow'>
+        <PosHeader
+          isFullscreen={isFullscreen}
+          onToggleFullscreen={toggleFullscreen}
+        />
+        <PosSearchBar value={searchValue} onChange={setSearchValue} />
+        <PosToolbar onAction={handleToolbarAction} />
+        {/* Cart area — only this region scrolls */}
+        <div className="flex-1 overflow-hidden relative flex w-full">
           {cartItems.length === 0 ? (
             <PosEmptyState />
           ) : (
@@ -54,15 +52,15 @@ export function PosPageContent() {
               {/* Cart items list — rendered in a future iteration */}
             </div>
           )}
-        </div>
 
-        {/* FAB anchored to bottom-right of the cart area */}
-        <div className="absolute bottom-4 right-4 z-10">
+          {/* FAB anchored to bottom-right of the cart area */}
           <PosScanFab onScan={handleScan} />
         </div>
+        <PosCheckoutFooter cartItems={cartItems} onCheckout={handleCheckout} />
       </div>
 
-      <PosCheckoutFooter cartItems={cartItems} onCheckout={handleCheckout} />
-    </div>
+
+
+    </Container>
   )
 }

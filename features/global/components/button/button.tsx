@@ -22,7 +22,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         noTooltip,
         canGlow,
         children,
-         
+
         asChild: _asChild,
         ...props
     }, ref) => {
@@ -71,8 +71,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         const button = (
             <motion.button
                 ref={ref}
-                whileTap={{ scale: 0.90 , transition: { duration: 0.1 } }}
-                className={cn(baseClasses, "cursor-pointer", className, variantClasses, rounded && "rounded-full" , "transition-none")}
+                whileTap={{ scale: 0.90, transition: { duration: 0.1 } }}
+                className={cn(baseClasses, "cursor-pointer", className, variantClasses, rounded && "rounded-full", "transition-none")}
                 disabled={isDisabled}
                 style={isDisabled && tooltip && !noTooltip ? { pointerEvents: 'auto' } : undefined}
                 {...(props as HTMLMotionProps<"button">)}

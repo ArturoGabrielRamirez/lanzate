@@ -17,12 +17,12 @@ const TOOLBAR_ACTIONS = [
 export function PosToolbar({ onAction }: PosToolbarProps) {
   const t = useTranslations('sales.pos.toolbar')
   return (
-    <div className="flex items-center gap-1 px-3 py-1.5 overflow-x-auto scrollbar-none border-b border-zinc-800/60 shrink-0">
+    <div className="grid grid-cols-2 lg:flex lg:items-center gap-1 shrink-0">
       {TOOLBAR_ACTIONS.map(({ id, icon: Icon, destructive }) => (
         <Button
           key={id}
-          variant="ghost"
-          size="sm"
+          variant={destructive ? "destructive" : "secondary"}
+          size="lg"
           onClick={() => onAction(id)}
           startIcon={<Icon className="w-3.5 h-3.5" />}
           className={cn(

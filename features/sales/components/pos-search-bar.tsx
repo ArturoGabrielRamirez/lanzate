@@ -25,10 +25,7 @@ export function PosSearchBar({ value, onChange }: PosSearchBarProps) {
   }, [])
 
   return (
-    <div
-      ref={containerRef}
-      className="px-3 py-2 border-b border-zinc-800/60 bg-zinc-950 shrink-0"
-    >
+    <div ref={containerRef}>
       <InputField
         label={t('searchProduct')}
         hideLabel
@@ -37,8 +34,6 @@ export function PosSearchBar({ value, onChange }: PosSearchBarProps) {
         placeholder={t('searchPlaceholder')}
         startIcon={<Search className="w-4 h-4 text-zinc-500" />}
         autoFocus
-        className="bg-zinc-900 border-zinc-800"
-        inputClassName="text-zinc-100 placeholder:text-zinc-600 text-sm"
       />
     </div>
   )

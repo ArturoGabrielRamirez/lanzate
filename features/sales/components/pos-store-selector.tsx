@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useOptimistic, useState, useTransition } from 'react'
 
 import { Avatar } from '@/features/global/components/avatar/avatar'
+import { Button } from '@/features/global/components/button/button'
 import { getPosStoresAction } from '@/features/sales/actions'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosStore } from '@/features/sales/types'
@@ -50,7 +51,7 @@ export function PosStoreSelector() {
 
       setIsLoadingStore(false)
     })
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const handleStoreChange = (store: PosStore) => {
@@ -89,24 +90,19 @@ export function PosStoreSelector() {
   return (
     <DropDrawer>
       <DropDrawerTrigger asChild>
-        <button
-          className={cn(
-            'flex items-center gap-2 rounded-lg px-2 py-1.5 cursor-pointer',
-            'transition-colors hover:bg-zinc-800 active:bg-zinc-700',
-          )}
-        >
+        <Button size="lg" className='px-1.5'>
           <Avatar
-            size="sm"
             shape="square"
             fallback={displayStore?.name.charAt(0) ?? '?'}
             src={displayStore?.logoUrl ?? undefined}
             alt={displayStore?.name ?? ''}
+            className='size-6! min-w-[initial] min-h-[initial] rounded-md'
           />
           <span className="hidden sm:block text-sm font-medium text-zinc-100 max-w-30 truncate">
             {displayStore?.name}
           </span>
           <ChevronDown className="hidden sm:block w-3.5 h-3.5 text-zinc-500 shrink-0" />
-        </button>
+        </Button>
       </DropDrawerTrigger>
 
       <DropDrawerContent>

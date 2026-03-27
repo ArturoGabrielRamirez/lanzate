@@ -15,7 +15,7 @@ export function PosCheckoutFooter({ cartItems, onCheckout }: PosCheckoutFooterPr
   const isEmpty = cartItems.length === 0
 
   return (
-    <div className="shrink-0 border-t border-zinc-800 bg-zinc-950 px-3">
+    <div>
       {!isEmpty && (
         <div className="flex items-center justify-between py-2 border-b border-zinc-800/40">
           <span className="text-xs text-zinc-500">
@@ -27,21 +27,19 @@ export function PosCheckoutFooter({ cartItems, onCheckout }: PosCheckoutFooterPr
         </div>
       )}
 
-      <div className="py-3">
-        <Button
-          variant="default"
-          size="lg"
-          disabled={isEmpty}
-          onClick={onCheckout}
-          startIcon={<CreditCard className="w-4 h-4" />}
-          className={cn(
-            'w-full rounded-xl font-semibold text-sm',
-            !isEmpty && 'bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white border-0',
-          )}
-        >
-          {isEmpty ? t('addItemsToCheckout') : `${t('checkout')} ${formatCurrency(subtotal)}`}
-        </Button>
-      </div>
+      <Button
+        variant="default"
+        size="lg"
+        disabled={isEmpty}
+        onClick={onCheckout}
+        startIcon={<CreditCard className="w-4 h-4" />}
+        className={cn(
+          'w-full rounded-xl font-semibold text-sm',
+          !isEmpty && 'bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white border-0',
+        )}
+      >
+        {isEmpty ? t('addItemsToCheckout') : `${t('checkout')} ${formatCurrency(subtotal)}`}
+      </Button>
     </div>
   )
 }
