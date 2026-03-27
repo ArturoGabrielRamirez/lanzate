@@ -48,7 +48,7 @@ export function PosSaleNumber() {
   }
 
   return (
-    <span className="hidden sm:block text-xs font-mono text-zinc-600 tabular-nums">
+    <span className="block text-xs font-mono text-zinc-600 tabular-nums">
       #{String(optimisticNumber).padStart(4, '0')}
     </span>
   )

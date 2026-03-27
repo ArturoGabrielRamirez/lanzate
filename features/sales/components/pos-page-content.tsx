@@ -30,8 +30,9 @@ export function PosPageContent() {
   }, [])
 
   const handleToolbarAction = useCallback((actionId: string) => {
-    // Placeholder: future dialogs (customer, discount, hold, void)
-    console.log('Toolbar action:', actionId)
+    if (actionId === 'void') {
+      setCartItems([])
+    }
   }, [])
 
   const handleCheckout = useCallback(() => {

@@ -21,6 +21,8 @@ export function PosToolbar({ onAction }: PosToolbarProps) {
       {TOOLBAR_ACTIONS.map(({ id, icon: Icon, destructive }) => (
         <Button
           key={id}
+          disabled={id !== 'void'}
+          tooltip={id !== 'void' ? 'Proximamente' : undefined}
           variant={destructive ? "destructive" : "secondary"}
           size="lg"
           onClick={() => onAction(id)}
