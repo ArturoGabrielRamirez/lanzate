@@ -35,6 +35,9 @@ export function PosPageContent() {
   return (
     // Force dark mode for the POS regardless of user's theme preference.
     // Portal-based components (dialogs, drawers) inherit from the document root.
+    // When fullscreen, the wrapper covers the entire viewport (including the sticky header)
+    // via a fixed overlay with z-index higher than the header's z-50.
+    <div className={isFullscreen ? 'fixed inset-0 z-[200] bg-background flex flex-col pt-4' : 'contents'}>
     <Container className='grow flex pb-4' innerClassName='grow flex flex-col'>
       <div className='flex flex-col gap-4 grow'>
         <PosHeader
@@ -62,5 +65,6 @@ export function PosPageContent() {
 
 
     </Container>
+    </div>
   )
 }
