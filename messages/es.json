@@ -819,32 +819,6 @@
             "description": "Stock inicial"
           }
         },
-        "edit": {
-          "dialog": {
-            "title": {
-              "1": "Información básica",
-              "2": "Contacto",
-              "3": "Dirección",
-              "4": "Inventario"
-            },
-            "subtitle": {
-              "1": "Editá el nombre y configuración principal de la sucursal",
-              "2": "Actualizá los datos de contacto de la sucursal",
-              "3": "Modificá la dirección y horarios de atención",
-              "4": "Revisá la asignación de inventario de la sucursal"
-            }
-          },
-          "actions": {
-            "submit": "Guardar cambios",
-            "cancel": "Cancelar",
-            "updating": "Guardando...",
-            "back": "Atrás",
-            "next": "Siguiente"
-          },
-          "validation": {
-            "incompleteBasicInfo": "Completá la información básica antes de continuar"
-          }
-        }
       }
     },
     "firstStore": {
@@ -980,6 +954,34 @@
           "goToProducts": "Ir a productos",
           "variantCount": "{count} variantes",
           "units": "{count} uds"
+        }
+      }
+    },
+    "branch": {
+      "edit": {
+        "dialog": {
+          "title": {
+            "1": "Información básica",
+            "2": "Contacto",
+            "3": "Dirección",
+            "4": "Inventario"
+          },
+          "subtitle": {
+            "1": "Editá el nombre y configuración principal de la sucursal",
+            "2": "Actualizá los datos de contacto de la sucursal",
+            "3": "Modificá la dirección y horarios de atención",
+            "4": "Revisá la asignación de inventario de la sucursal"
+          }
+        },
+        "actions": {
+          "submit": "Guardar cambios",
+          "cancel": "Cancelar",
+          "updating": "Guardando...",
+          "back": "Atrás",
+          "next": "Siguiente"
+        },
+        "validation": {
+          "incompleteBasicInfo": "Completá la información básica antes de continuar"
         }
       }
     },

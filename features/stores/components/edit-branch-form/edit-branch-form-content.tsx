@@ -46,7 +46,7 @@ export function EditBranchFormContent({ branchId, storeId }: EditBranchFormConte
      * Step 1 (Basic Info) must be valid before proceeding.
      */
     const validateAllSteps = useCallback((): boolean => {
-        if (!isStepValid[1]) {
+        if (isStepValid[1] === false) {
             toast.error(t("store.branch.edit.validation.incompleteBasicInfo"));
             setStep(1);
             return false;

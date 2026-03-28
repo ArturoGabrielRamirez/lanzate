@@ -819,32 +819,6 @@
             "description": "Initial stock"
           }
         },
-        "edit": {
-          "dialog": {
-            "title": {
-              "1": "Basic information",
-              "2": "Contact",
-              "3": "Address",
-              "4": "Inventory"
-            },
-            "subtitle": {
-              "1": "Edit the branch name and main settings",
-              "2": "Update the branch contact details",
-              "3": "Update the address and opening hours",
-              "4": "Review the branch inventory assignment"
-            }
-          },
-          "actions": {
-            "submit": "Save changes",
-            "cancel": "Cancel",
-            "updating": "Saving...",
-            "back": "Back",
-            "next": "Next"
-          },
-          "validation": {
-            "incompleteBasicInfo": "Complete the basic information before continuing"
-          }
-        }
       }
     },
     "firstStore": {
@@ -980,6 +954,34 @@
           "goToProducts": "Go to products",
           "variantCount": "{count} variants",
           "units": "{count} units"
+        }
+      }
+    },
+    "branch": {
+      "edit": {
+        "dialog": {
+          "title": {
+            "1": "Basic information",
+            "2": "Contact",
+            "3": "Address",
+            "4": "Inventory"
+          },
+          "subtitle": {
+            "1": "Edit the branch name and main settings",
+            "2": "Update the branch contact details",
+            "3": "Update the address and opening hours",
+            "4": "Review the branch inventory assignment"
+          }
+        },
+        "actions": {
+          "submit": "Save changes",
+          "cancel": "Cancel",
+          "updating": "Saving...",
+          "back": "Back",
+          "next": "Next"
+        },
+        "validation": {
+          "incompleteBasicInfo": "Complete the basic information before continuing"
         }
       }
     },
