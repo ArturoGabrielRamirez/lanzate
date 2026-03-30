@@ -5,11 +5,7 @@ import { useTranslations } from "next-intl";
 
 import { Button } from "@/features/global/components/button/button";
 import { EditBranchForm } from "@/features/stores/components/edit-branch-form";
-
-type BranchEditTriggerProps = {
-    branchId: string;
-    storeId: string;
-};
+import type { BranchEditTriggerProps } from "@/features/stores/types/edit-branch-form.types";
 
 /**
  * BranchEditTrigger

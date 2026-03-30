@@ -10,7 +10,7 @@ import { Switch } from "@/features/shadcn/components/ui/switch";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
 import { WEEK_DAY_KEYS } from "@/features/stores/constants/create-branch-form";
 import type { WeekDayKey } from "@/features/stores/constants/create-branch-form";
-import type { OpeningHours, TimeSlotGroup } from "@/features/stores/types/branch";
+import type { OpeningHours, ScheduleCardProps } from "@/features/stores/types/branch";
 
 const DAY_KEYS: WeekDayKey[] = [...WEEK_DAY_KEYS];
 
@@ -148,17 +148,6 @@ export function OpeningHoursStep() {
             )}
         </div>
     );
-}
-
-type ScheduleCardProps = {
-    slot: TimeSlotGroup;
-    index: number;
-    isLast: boolean;
-    onToggleDay: (index: number, day: WeekDayKey) => void;
-    onTimeChange: (index: number, field: "openTime" | "closeTime", value: string) => void;
-    onRemove: (index: number) => void;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    t: (key: string, values?: any) => string;
 }
 
 function ScheduleCard({ slot, index, isLast, onToggleDay, onTimeChange, onRemove, t }: ScheduleCardProps) {
