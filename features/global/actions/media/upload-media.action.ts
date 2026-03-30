@@ -7,7 +7,7 @@ import { MEDIA_CACHE_CONTROL } from '@/features/global/constants/media.constants
 import type { UploadMediaInput, UploadMediaResult } from '@/features/global/types/media.types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatError, formatSuccess } from '@/features/global/utils/format-response'
-import { fireLog } from '@/features/global/utils'
+import { fireLog } from '@/features/global/utils/fire-log'
 import { buildStoragePath, getBucket } from '@/features/global/utils/media/storage-paths'
 import { createClient } from '@/lib/supabase/server'
 

@@ -12,7 +12,7 @@ import { loginSchema, type LoginInput } from '@/features/auth/schemas/auth.schem
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { fireLog } from '@/features/global/utils';
+import { fireLog } from '@/features/global/utils/fire-log';
 import { createClient } from '@/lib/supabase/server';
 
 /**

@@ -180,17 +180,17 @@ This feature adds the ability for store owners to edit an existing branch via a 
 #### Task Group 5: Wire Edit Branch into Existing Views
 **Dependencies:** Task Group 4
 
-- [ ] 5.0 Integrate EditBranchForm triggers into branch card and detail views
-  - [ ] 5.1 Update `features/stores/components/branch-card-row.tsx`
+- [x] 5.0 Integrate EditBranchForm triggers into branch card and detail views
+  - [x] 5.1 Update `features/stores/components/branch-card-row.tsx`
     - Replace the disabled Edit `DropDrawerItem` (mobile) with one that renders inside `EditBranchForm` trigger
     - Replace the disabled Edit `Button` (desktop) with an enabled button wrapped by `EditBranchForm`
     - Remove `disabled` prop and `title={tNav('comingSoon')}` from both edit triggers
     - Pass `branchId`, `storeId`, and the button/item as `trigger` prop to `EditBranchForm`
-  - [ ] 5.2 Update `features/stores/components/branch-detail-header.tsx`
+  - [x] 5.2 Update `features/stores/components/branch-detail-header.tsx`
     - Add an Edit button in the header action area (next to the existing "go to store" link)
     - Wrap with `EditBranchForm` passing `branchId`, `storeId`, and the button as trigger
     - Handle the server/client component boundary correctly: use a client component island for the edit trigger since `branch-detail-header.tsx` is an async server component
-  - [ ] 5.3 Manually verify trigger integration
+  - [x] 5.3 Manually verify trigger integration
     - Confirm Edit button appears enabled in branch card row (both mobile and desktop views)
     - Confirm Edit button appears in branch detail header
     - Confirm clicking opens the edit dialog with pre-filled branch data
@@ -208,24 +208,24 @@ This feature adds the ability for store owners to edit an existing branch via a 
 #### Task Group 6: Test Review and Gap Analysis
 **Dependencies:** Task Groups 1-5
 
-- [ ] 6.0 Review existing tests and fill critical gaps only
-  - [ ] 6.1 Review tests from Task Groups 1-5
+- [x] 6.0 Review existing tests and fill critical gaps only
+  - [x] 6.1 Review tests from Task Groups 1-5
     - Review the 4 tests from Task Group 1 (data/service/action)
     - Review the 3 tests from Task Group 2 (mapping utilities)
     - Review the 2 tests from Task Group 3 (provider/bridge)
     - Review the 3 tests from Task Group 4 (form entry/content)
     - Total existing tests: 12 tests
-  - [ ] 6.2 Analyze test coverage gaps for edit-branch feature only
+  - [x] 6.2 Analyze test coverage gaps for edit-branch feature only
     - Identify critical user workflows that lack coverage
     - Focus ONLY on gaps related to this spec's feature requirements
     - Prioritize end-to-end workflows (open dialog > load data > edit > submit > success) over unit gaps
     - Do NOT assess entire application test coverage
-  - [ ] 6.3 Write up to 8 additional strategic tests maximum
+  - [x] 6.3 Write up to 8 additional strategic tests maximum
     - Fill identified critical gaps (e.g., error handling in submit flow, dialog close/reset behavior, i18n key resolution)
     - Focus on integration points between layers
     - Do NOT write comprehensive coverage for all scenarios
     - Skip edge cases unless business-critical
-  - [ ] 6.4 Run feature-specific tests only
+  - [x] 6.4 Run feature-specific tests only
     - Run ONLY tests related to edit-branch feature (tests from 1.1, 2.1, 3.1, 4.1, and 6.3)
     - Expected total: approximately 12-20 tests maximum
     - Do NOT run the entire application test suite

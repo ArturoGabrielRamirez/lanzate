@@ -7,7 +7,7 @@ import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/acti
 import type { ServerResponse } from '@/features/global/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { fireLog } from '@/features/global/utils';
+import { fireLog } from '@/features/global/utils/fire-log';
 import { isPaidPlan, type PaidPlan } from '@/features/subscriptions/config';
 
 /**
