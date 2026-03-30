@@ -87,7 +87,7 @@ export function CreateStoreFormContent() {
                 toast.success(t(STORE_SUCCESS_MESSAGES.CREATED));
                 closeDialog();
                 reset();
-                router.push(`/stores/${result.payload.subdomain}`);
+                router.push(`/stores/${result.payload?.subdomain}`);
             } catch (error) {
                 console.error("Error creating store:", error);
                 toast.error(t(STORE_ERROR_MESSAGES.GENERIC_ERROR));

@@ -36,6 +36,8 @@ export function BranchListSkeleton() {
                     onSearchChange={noop}
                     onSortChange={noop}
                     onClearFilters={noop}
+                    layout="row"
+                    onLayoutChange={noop}
                 />
 
                 <div className="flex w-full flex-col gap-1.5">

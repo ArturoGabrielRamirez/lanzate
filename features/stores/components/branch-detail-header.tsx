@@ -13,6 +13,7 @@ import { CopyButton } from "@/features/global/components/button/copy-button";
 import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
 import { cn } from "@/features/shadcn/utils/cn";
+import { BranchEditTrigger } from "@/features/stores/components/branch-edit-trigger";
 import { BranchTopProducts } from "@/features/stores/components/branch-top-products";
 import { WEEK_DAY_KEYS } from "@/features/stores/constants";
 import type { OpeningHours } from "@/features/stores/types/branch";
@@ -34,41 +35,50 @@ export async function BranchDetailHeader({ branch, subdomain }: BranchDetailHead
     const hoursSummary = (() => {
         if (!hours) return "";
 
-        const openDays = WEEK_DAY_KEYS
-            .map((key) => {
-                const s = hours[key];
-                return s?.isOpen && s.openTime && s.closeTime
-                    ? { key, label: tDetail(`days.${key}`).slice(0, 3), openTime: s.openTime, closeTime: s.closeTime }
-                    : null;
+        if (hours.isOpen24Hours) return t("hours.open24Hours");
+        if (!hours.schedules || hours.schedules.length === 0) return "";
+
+        return hours.schedules
+            .map((slot) => {
+                if (!slot.days || slot.days.length === 0) return null;
+
+                // Build a compact day range label using consecutive day detection
+                const sortedDays = [...slot.days].sort(
+                    (a, b) => WEEK_DAY_KEYS.indexOf(a) - WEEK_DAY_KEYS.indexOf(b)
+                );
+
+                const groups: { first: string; last: string }[] = [];
+                let current = {
+                    first: tDetail(`days.${sortedDays[0]}`).slice(0, 3),
+                    last: tDetail(`days.${sortedDays[0]}`).slice(0, 3),
+                    firstIdx: WEEK_DAY_KEYS.indexOf(sortedDays[0]),
+                    lastIdx: WEEK_DAY_KEYS.indexOf(sortedDays[0]),
+                };
+
+                for (let i = 1; i < sortedDays.length; i++) {
+                    const currIdx = WEEK_DAY_KEYS.indexOf(sortedDays[i]);
+                    if (currIdx === current.lastIdx + 1) {
+                        current.last = tDetail(`days.${sortedDays[i]}`).slice(0, 3);
+                        current.lastIdx = currIdx;
+                    } else {
+                        groups.push({ first: current.first, last: current.last });
+                        current = {
+                            first: tDetail(`days.${sortedDays[i]}`).slice(0, 3),
+                            last: tDetail(`days.${sortedDays[i]}`).slice(0, 3),
+                            firstIdx: currIdx,
+                            lastIdx: currIdx,
+                        };
+                    }
+                }
+                groups.push({ first: current.first, last: current.last });
+
+                const dayLabel = groups
+                    .map((g) => (g.first === g.last ? g.first : `${g.first} – ${g.last}`))
+                    .join(", ");
+
+                return `${dayLabel}: ${slot.openTime} – ${slot.closeTime}`;
             })
-            .filter(Boolean) as { key: string; label: string; openTime: string; closeTime: string }[];
-
-        if (openDays.length === 0) return "";
-
-        const groups: { first: string; last: string; openTime: string; closeTime: string }[] = [];
-        let current = { first: openDays[0].label, last: openDays[0].label, openTime: openDays[0].openTime, closeTime: openDays[0].closeTime };
-
-        for (let i = 1; i < openDays.length; i++) {
-            const d = openDays[i];
-            const prevIdx = WEEK_DAY_KEYS.indexOf(openDays[i - 1].key as typeof WEEK_DAY_KEYS[number]);
-            const currIdx = WEEK_DAY_KEYS.indexOf(d.key as typeof WEEK_DAY_KEYS[number]);
-            const isConsecutive = currIdx === prevIdx + 1;
-            const sameTimes = d.openTime === current.openTime && d.closeTime === current.closeTime;
-
-            if (isConsecutive && sameTimes) {
-                current.last = d.label;
-            } else {
-                groups.push(current);
-                current = { first: d.label, last: d.label, openTime: d.openTime, closeTime: d.closeTime };
-            }
-        }
-        groups.push(current);
-
-        return groups
-            .map((g) => {
-                const range = g.first === g.last ? g.first : `${g.first} – ${g.last}`;
-                return `${range}: ${g.openTime} – ${g.closeTime}`;
-            })
+            .filter(Boolean)
             .join(" · ");
     })();
 
@@ -93,13 +103,16 @@ export async function BranchDetailHeader({ branch, subdomain }: BranchDetailHead
                     </div>
                 )}
                 action={(
-                    <Link
-                        href={`/stores/${subdomain}`}
-                        className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                        <ExternalLink className="size-3" />
-                        {tDetail("goToStore")}
-                    </Link>
+                    <div className="flex items-center gap-2">
+                        <BranchEditTrigger branchId={branch.id} storeId={branch.storeId} />
+                        <Link
+                            href={`/stores/${subdomain}`}
+                            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                            <ExternalLink className="size-3" />
+                            {tDetail("goToStore")}
+                        </Link>
+                    </div>
                 )}
                 icon={(
                     <span className={cn(

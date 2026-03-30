@@ -11,3 +11,4 @@ export { deleteStoreService } from '@/features/stores/services/delete-store.serv
 export { getStorePublicDataService } from '@/features/stores/services/get-store-public-data.service';
 export { getBranchStockSummaryService } from '@/features/stores/services/get-branch-stock-summary.service';
 export { getBranchTopProductsService } from '@/features/stores/services/get-branch-top-products.service';
+export { updateBranchService } from '@/features/stores/services/update-branch.service';

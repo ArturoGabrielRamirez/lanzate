@@ -21,6 +21,8 @@ export const STORE_SUCCESS_MESSAGES = {
 
 export const BRANCH_SUCCESS_MESSAGES = {
   CREATED: 'success.branch.created',
+  UPDATED: 'success.branch.updated',
+  FETCHED: 'success.branch.fetched',
   STOCK_SUMMARY_FETCHED: 'success.branch.stockSummaryFetched',
   TOP_PRODUCTS_FETCHED: 'success.branch.topProductsFetched',
 } as const;
@@ -46,4 +48,6 @@ export const BRANCH_ERROR_MESSAGES = {
   LIMIT_REACHED_EXCEEDED: 'errors.branch.limitReached.exceeded',
   MAIN_ALREADY_EXISTS: 'errors.branch.mainAlreadyExists',
   GENERIC_ERROR: 'errors.branch.genericError',
+  NOT_FOUND: 'errors.branch.notFound',
+  UPDATE_FAILED: 'errors.branch.updateFailed',
 } as const;

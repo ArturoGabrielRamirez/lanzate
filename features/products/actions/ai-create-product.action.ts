@@ -4,7 +4,7 @@ import { requireAuth } from '@/features/auth/utils';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatError, formatSuccess } from '@/features/global/utils/format-response';
-import { fireLog } from '@/features/global/utils';
+import { fireLog } from '@/features/global/utils/fire-log';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants/messages';
 import { aiCreateProductService } from '@/features/products/services/ai-create-product.service';
 import type { ScanProductResult } from '@/features/products/types/scan-product.types';

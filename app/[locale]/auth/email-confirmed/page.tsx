@@ -1,5 +1,7 @@
 import { EmailConfirmedHandler } from "@/features/auth/components";
 
+export const dynamic = 'force-dynamic';
+
 /**
  * Email Confirmed Page
  *
