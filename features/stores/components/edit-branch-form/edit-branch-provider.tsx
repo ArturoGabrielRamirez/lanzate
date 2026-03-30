@@ -3,7 +3,10 @@
 import type { ReactNode } from "react";
 
 import { createMultiStepFormProvider } from "@/features/global/multi-step-form/factories";
-import { CreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
+import {
+    CreateBranchContext,
+    BranchFormMetaProvider,
+} from "@/features/stores/components/create-branch-form/create-branch-provider";
 import {
     CREATE_BRANCH_TOTAL_STEPS,
     CREATE_BRANCH_INITIAL_VALUES,
@@ -38,12 +41,23 @@ export {
  * Re-publishes the EditBranch context value under CreateBranchContext so that
  * all step components (which call useCreateBranchContext) work unchanged in
  * the edit flow without any modifications.
+ *
+ * Also provides BranchFormMeta (e.g. isMainLocked) so steps can adapt their
+ * UI for edit mode without knowing about the edit-specific provider.
  */
-export function EditToCreateBridge({ children }: { children: ReactNode }) {
+export function EditToCreateBridge({
+    isMainLocked = false,
+    children,
+}: {
+    isMainLocked?: boolean;
+    children: ReactNode;
+}) {
     const editCtx = useContext();
     return (
         <CreateBranchContext.Provider value={editCtx}>
-            {children}
+            <BranchFormMetaProvider isMainLocked={isMainLocked}>
+                {children}
+            </BranchFormMetaProvider>
         </CreateBranchContext.Provider>
     );
 }

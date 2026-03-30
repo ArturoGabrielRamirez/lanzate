@@ -15,6 +15,7 @@ import {
     ContactStep,
     AddressStep,
     InventoryStep,
+    OpeningHoursStep,
 } from "@/features/stores/components/create-branch-form/steps";
 import { EditBranchDialogHeader } from "@/features/stores/components/edit-branch-form/edit-branch-dialog-header";
 import { BRANCH_ERROR_MESSAGES, BRANCH_SUCCESS_MESSAGES } from "@/features/stores/constants";
@@ -25,7 +26,7 @@ import { mapBranchFormStateToUpdateInput } from "@/features/stores/utils/map-bra
  * EditBranchFormContent - Form content for the edit branch dialog.
  *
  * Owns the submit logic (updateBranchAction). Consumes CreateBranchContext
- * (populated by EditToCreateBridge). Reuses all 4 existing create-branch
+ * (populated by EditToCreateBridge). Reuses all existing create-branch
  * step components unchanged.
  */
 export function EditBranchFormContent({ branchId, storeId }: EditBranchFormContentProps) {
@@ -136,6 +137,9 @@ export function EditBranchFormContent({ branchId, storeId }: EditBranchFormConte
                     </Step>
                     <Step>
                         <InventoryStep />
+                    </Step>
+                    <Step>
+                        <OpeningHoursStep />
                     </Step>
                 </Stepper>
             </div>

@@ -63,10 +63,12 @@ export function EditBranchForm({ branchId, storeId, trigger }: EditBranchFormPro
                     setState({ isOpen: false, isLoading: false, initialValues: undefined });
                     return;
                 }
+                const branch = result.payload as BranchForEdit;
                 setState({
                     isOpen: true,
                     isLoading: false,
-                    initialValues: mapBranchToFormState(result.payload as BranchForEdit),
+                    initialValues: mapBranchToFormState(branch),
+                    isMainLocked: branch.isMain && branch.branchCount === 1,
                 });
             })
             .catch(() => {
@@ -98,7 +100,7 @@ export function EditBranchForm({ branchId, storeId, trigger }: EditBranchFormPro
             ) : state.initialValues ? (
                 <EditBranchProvider initialValues={state.initialValues}>
                     <EditFormSync onClose={handleClose} />
-                    <EditToCreateBridge>
+                    <EditToCreateBridge isMainLocked={state.isMainLocked}>
                         <EditBranchFormContent branchId={branchId} storeId={storeId} />
                     </EditToCreateBridge>
                 </EditBranchProvider>
