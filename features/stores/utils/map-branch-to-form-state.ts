@@ -18,7 +18,6 @@ import type { CreateBranchFormState } from '@/features/stores/types/create-branc
 import type { OpeningHours } from '@/features/stores/types/branch';
 
 export function mapBranchToFormState(branch: BranchForEdit): CreateBranchFormState {
-    // Parse openingHours from JSON - fall back to initial values if null/undefined
     let openingHours: OpeningHours = CREATE_BRANCH_INITIAL_VALUES.openingHours;
 
     if (branch.openingHours !== null && branch.openingHours !== undefined) {
@@ -29,7 +28,12 @@ export function mapBranchToFormState(branch: BranchForEdit): CreateBranchFormSta
                     : branch.openingHours;
 
             if (parsed && typeof parsed === 'object') {
-                openingHours = parsed as OpeningHours;
+                // New shape: has isOpen24Hours field
+                if ('isOpen24Hours' in parsed) {
+                    openingHours = parsed as OpeningHours;
+                }
+                // Old shape (has 'monday' key): migrate to initial values
+                // rather than attempting a complex conversion
             }
         } catch {
             openingHours = CREATE_BRANCH_INITIAL_VALUES.openingHours;

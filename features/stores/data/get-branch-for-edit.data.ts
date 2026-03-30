@@ -2,23 +2,24 @@
  * Get Branch For Edit Data Function
  *
  * Pure database operation to fetch a branch record by ID
- * for use in edit forms. Selects all editable fields.
- * Does NOT contain business logic - only database interaction.
- *
- * @param branchId - The ID of the branch to fetch
- * @returns The branch record if found, null otherwise
- *
- * @example
- * const branch = await getBranchForEditData('branch-123');
- * if (branch) {
- *   console.log(branch.name);
- * }
+ * for use in edit forms. Also includes the total branch count
+ * for the store so the edit form can lock isMain when appropriate.
  */
-import type { Branch } from '@prisma/client';
-
 import { prisma } from '@/lib/prisma';
 
-export async function getBranchForEditData(branchId: string): Promise<Branch | null> {
+export type BranchForEditRaw = {
+    id: string;
+    name: string;
+    phone: string | null;
+    email: string | null;
+    address: string | null;
+    openingHours: unknown;
+    isMain: boolean;
+    storeId: string;
+    branchCount: number;
+};
+
+export async function getBranchForEditData(branchId: string): Promise<BranchForEditRaw | null> {
     const branch = await prisma.branch.findUnique({
         where: { id: branchId },
         select: {
@@ -30,10 +31,16 @@ export async function getBranchForEditData(branchId: string): Promise<Branch | n
             openingHours: true,
             isMain: true,
             storeId: true,
-            createdAt: true,
-            updatedAt: true,
+            store: {
+                select: {
+                    _count: { select: { branches: true } },
+                },
+            },
         },
     });
 
-    return branch as Branch | null;
+    if (!branch) return null;
+
+    const { store, ...rest } = branch;
+    return { ...rest, branchCount: store._count.branches };
 }

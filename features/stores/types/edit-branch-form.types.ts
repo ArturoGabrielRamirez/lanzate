@@ -7,17 +7,13 @@
 
 import type { ReactNode } from 'react';
 
-import type { Branch } from '@prisma/client';
-
 import type { CreateBranchFormState } from '@/features/stores/types/create-branch-form.types';
+import type { BranchForEditRaw } from '@/features/stores/data/get-branch-for-edit.data';
 
 /**
- * Subset of Branch fields that are editable via the edit branch form.
+ * Branch data returned for the edit form, including store branch count.
  */
-export type BranchForEdit = Pick<
-    Branch,
-    'id' | 'name' | 'phone' | 'email' | 'address' | 'openingHours' | 'isMain' | 'storeId'
->;
+export type BranchForEdit = BranchForEditRaw;
 
 /**
  * Props for the EditBranchForm entry-point component.
@@ -44,4 +40,5 @@ export interface EditFormState {
     isOpen: boolean;
     isLoading: boolean;
     initialValues?: CreateBranchFormState;
+    isMainLocked?: boolean;
 }

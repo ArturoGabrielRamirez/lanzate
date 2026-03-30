@@ -1,6 +1,6 @@
 /**
  * Create Branch Form Constants
- * 
+ *
  * Constants for the multi-step branch creation form.
  */
 
@@ -8,14 +8,15 @@ import type { CreateBranchFormState } from '@/features/stores/types/create-branc
 
 /**
  * Total number of steps in the create branch form
- * 
+ *
  * Steps:
  * 1. Basic Info - Name, isMain
  * 2. Contact - Phone, email
  * 3. Address - Physical address
  * 4. Inventory - Initial stock assignment
+ * 5. Opening Hours - Schedule configuration
  */
-export const CREATE_BRANCH_TOTAL_STEPS = 4;
+export const CREATE_BRANCH_TOTAL_STEPS = 5;
 
 /**
  * Ordered list of week days used in opening hours
@@ -51,12 +52,13 @@ export const CREATE_BRANCH_INITIAL_VALUES: CreateBranchFormState = {
         initialStock: [],
     },
     openingHours: {
-        monday: { isOpen: true, openTime: "09:00", closeTime: "18:00" },
-        tuesday: { isOpen: true, openTime: "09:00", closeTime: "18:00" },
-        wednesday: { isOpen: true, openTime: "09:00", closeTime: "18:00" },
-        thursday: { isOpen: true, openTime: "09:00", closeTime: "18:00" },
-        friday: { isOpen: true, openTime: "09:00", closeTime: "18:00" },
-        saturday: { isOpen: false, openTime: "09:00", closeTime: "13:00" },
-        sunday: { isOpen: false, openTime: "09:00", closeTime: "13:00" },
+        isOpen24Hours: false,
+        schedules: [
+            {
+                days: ["monday", "tuesday", "wednesday", "thursday", "friday"],
+                openTime: "09:00",
+                closeTime: "18:00",
+            },
+        ],
     },
 };
