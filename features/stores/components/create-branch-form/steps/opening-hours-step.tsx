@@ -150,7 +150,7 @@ export function OpeningHoursStep() {
     );
 }
 
-interface ScheduleCardProps {
+type ScheduleCardProps = {
     slot: TimeSlotGroup;
     index: number;
     isLast: boolean;

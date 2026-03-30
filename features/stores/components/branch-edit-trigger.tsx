@@ -6,10 +6,10 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/features/global/components/button/button";
 import { EditBranchForm } from "@/features/stores/components/edit-branch-form";
 
-interface BranchEditTriggerProps {
+type BranchEditTriggerProps = {
     branchId: string;
     storeId: string;
-}
+};
 
 /**
  * BranchEditTrigger

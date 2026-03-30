@@ -52,9 +52,9 @@ export type { MultiStepFormContext as CreateBranchContextType } from "@/features
  * without coupling them to the edit-specific provider.
  * Default value is safe for create mode (isMainLocked = false).
  */
-interface BranchFormMeta {
+type BranchFormMeta = {
     isMainLocked: boolean;
-}
+};
 
 const BranchFormMetaContext = createContext<BranchFormMeta>({ isMainLocked: false });
 
