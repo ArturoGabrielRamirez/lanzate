@@ -8,12 +8,23 @@
 import type { ReactNode } from 'react';
 
 import type { CreateBranchFormState } from '@/features/stores/types/create-branch-form.types';
-import type { BranchForEditRaw } from '@/features/stores/data/get-branch-for-edit.data';
 
 /**
  * Branch data returned for the edit form, including store branch count.
+ * Defined here (in types/) so client components can import it without
+ * pulling in the data layer (and transitively Prisma/pg).
  */
-export type BranchForEdit = BranchForEditRaw;
+export interface BranchForEdit {
+    id: string;
+    name: string;
+    phone: string | null;
+    email: string | null;
+    address: string | null;
+    openingHours: unknown;
+    isMain: boolean;
+    storeId: string;
+    branchCount: number;
+}
 
 /**
  * Props for the EditBranchForm entry-point component.

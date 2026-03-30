@@ -5,21 +5,10 @@
  * for use in edit forms. Also includes the total branch count
  * for the store so the edit form can lock isMain when appropriate.
  */
+import type { BranchForEdit } from '@/features/stores/types/edit-branch-form.types';
 import { prisma } from '@/lib/prisma';
 
-export type BranchForEditRaw = {
-    id: string;
-    name: string;
-    phone: string | null;
-    email: string | null;
-    address: string | null;
-    openingHours: unknown;
-    isMain: boolean;
-    storeId: string;
-    branchCount: number;
-};
-
-export async function getBranchForEditData(branchId: string): Promise<BranchForEditRaw | null> {
+export async function getBranchForEditData(branchId: string): Promise<BranchForEdit | null> {
     const branch = await prisma.branch.findUnique({
         where: { id: branchId },
         select: {
@@ -42,5 +31,5 @@ export async function getBranchForEditData(branchId: string): Promise<BranchForE
     if (!branch) return null;
 
     const { store, ...rest } = branch;
-    return { ...rest, branchCount: store._count.branches };
+    return { ...rest, branchCount: store._count.branches } as BranchForEdit;
 }
