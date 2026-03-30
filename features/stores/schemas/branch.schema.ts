@@ -24,12 +24,14 @@ export const branchContactSchema = yup.object({
         .string()
         .max(20, BRANCH_VALIDATION_KEYS.PHONE_MAX)
         .nullable()
-        .transform((value) => (value === '' ? null : value)),
+        .transform((value) => (value === '' ? null : value))
+        .default(null),
     email: yup
         .string()
         .email(BRANCH_VALIDATION_KEYS.EMAIL_FORMAT)
         .nullable()
-        .transform((value) => (value === '' ? null : value)),
+        .transform((value) => (value === '' ? null : value))
+        .default(null),
 });
 
 export const branchAddressSchema = yup.object({
@@ -37,7 +39,8 @@ export const branchAddressSchema = yup.object({
         .string()
         .max(200, BRANCH_VALIDATION_KEYS.ADDRESS_MAX)
         .nullable()
-        .transform((value) => (value === '' ? null : value)),
+        .transform((value) => (value === '' ? null : value))
+        .default(null),
 });
 
 /**
