@@ -47,24 +47,17 @@ export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps
 
         try {
             const hours = raw as unknown as OpeningHours;
-            const days = [
-                hours.monday,
-                hours.tuesday,
-                hours.wednesday,
-                hours.thursday,
-                hours.friday,
-                hours.saturday,
-                hours.sunday,
-            ];
-            const openDays = days.filter((d) => d?.isOpen).length;
-            if (openDays === 0) return t('hours.closed');
-            if (openDays === 7) return t('hours.allDays');
 
-            const firstOpen = days.find((d) => d?.isOpen);
-            if (firstOpen?.openTime && firstOpen?.closeTime) {
-                return t('hours.daysRange', { count: openDays, openTime: firstOpen.openTime, closeTime: firstOpen.closeTime });
+            if (hours.isOpen24Hours) return t('hours.open24Hours');
+            if (!hours.schedules || hours.schedules.length === 0) return t('hours.closed');
+
+            const first = hours.schedules[0];
+            if (first?.openTime && first?.closeTime) {
+                const count = hours.schedules.reduce((acc, s) => acc + s.days.length, 0);
+                return t('hours.daysRange', { count, openTime: first.openTime, closeTime: first.closeTime });
             }
-            return t('hours.daysOpen', { count: openDays });
+
+            return t('hours.noSchedule');
         } catch {
             return t('hours.noSchedule');
         }

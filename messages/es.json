@@ -776,7 +776,8 @@
             "nameLabel": "Nombre de la sucursal",
             "namePlaceholder": "Ej: Sucursal Centro",
             "isMainLabel": "Esta es la sucursal principal",
-            "isMainHelper": "Solo puede haber una sucursal principal por tienda."
+            "isMainHelper": "Solo puede haber una sucursal principal por tienda.",
+            "isMainLockedHelper": "Esta es la única sucursal y debe ser la principal."
           },
           "contact": {
             "title": "Información de Contacto",
@@ -799,6 +800,26 @@
             "description": "Configura el stock inicial para tus productos en esta sucursal (próximamente)",
             "stockTitle": "Asignación de Stock",
             "stockDescription": "Una vez creada la sucursal, podrás transferir stock desde la sucursal principal o cargar inventario manualmente."
+          },
+          "openingHours": {
+            "title": "Horarios de Atención",
+            "description": "Configurá cuándo está abierta tu sucursal para los clientes",
+            "open24Hours": "Abierto 24 horas",
+            "open24HoursHelper": "Tu sucursal está siempre abierta",
+            "addSchedule": "Agregar horario",
+            "deleteSchedule": "Eliminar",
+            "noSchedule": "No hay horarios configurados",
+            "days": {
+              "mon": "Lun",
+              "tue": "Mar",
+              "wed": "Mié",
+              "thu": "Jue",
+              "fri": "Vie",
+              "sat": "Sáb",
+              "sun": "Dom"
+            },
+            "openTime": "Abre",
+            "closeTime": "Cierra"
           }
         },
         "stepIndicator": {
@@ -817,8 +838,12 @@
           "inventory": {
             "label": "Inventario",
             "description": "Stock inicial"
+          },
+          "openingHours": {
+            "label": "Horarios",
+            "description": "Cuándo abrís"
           }
-        },
+        }
       }
     },
     "firstStore": {
@@ -918,7 +943,8 @@
         "closed": "Cerrado",
         "allDays": "Todos los días",
         "daysRange": "{count} días · {openTime}–{closeTime}",
-        "daysOpen": "{count} días abierto"
+        "daysOpen": "{count} días abierto",
+        "open24Hours": "Abierto 24 horas"
       },
       "transferStock": "Transferir stock",
       "transferStockAria": "Transferir stock desde {name}",
@@ -964,13 +990,15 @@
             "1": "Información básica",
             "2": "Contacto",
             "3": "Dirección",
-            "4": "Inventario"
+            "4": "Inventario",
+            "5": "Horarios de Atención"
           },
           "subtitle": {
             "1": "Editá el nombre y configuración principal de la sucursal",
             "2": "Actualizá los datos de contacto de la sucursal",
             "3": "Modificá la dirección y horarios de atención",
-            "4": "Revisá la asignación de inventario de la sucursal"
+            "4": "Revisá la asignación de inventario de la sucursal",
+            "5": "Configurá cuándo está abierta tu sucursal"
           }
         },
         "actions": {
