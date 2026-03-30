@@ -57,6 +57,7 @@ export interface EditProductFormDialogProps {
  */
 export interface EditProductFormContentProps {
   productId: string;
+  storeId: string;
 }
 
 /**
