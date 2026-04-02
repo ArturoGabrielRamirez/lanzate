@@ -9,11 +9,14 @@ type Tx = PrismaTransactionClient | PrismaClient
 export async function restockOrderInventoryData(
   input: RestockOrderInventoryInput & { tx: Tx }
 ): Promise<void> {
-  const { tx, orderId, items, createdByUserId } = input
+  const { tx, orderId, items, createdByUserId, orderRefundId } = input
+  const movementType = orderRefundId ? 'RETURN_RESTOCK' : 'CANCEL_RESTOCK'
 
-  // Idempotency: skip if restock movements already exist for this order
+  // Idempotency: skip if restock movements of the same type already exist for this order/refund
   const alreadyRestocked = await tx.inventoryMovement.findFirst({
-    where: { orderId, type: 'CANCEL_RESTOCK' },
+    where: orderRefundId
+      ? { orderRefundId, type: 'RETURN_RESTOCK' }
+      : { orderId, type: 'CANCEL_RESTOCK' },
     select: { id: true },
   })
 
@@ -60,9 +63,10 @@ export async function restockOrderInventoryData(
       data: {
         variantId,
         branchId,
-        type: 'CANCEL_RESTOCK',
+        type: movementType,
         quantityDelta: quantity,
         orderId,
+        orderRefundId,
         createdByUserId,
       },
     })
