@@ -1,3 +1,5 @@
+import type { useTranslations } from 'next-intl'
+
 import type { PosCheckoutMode, PosFulfillmentType } from '@/features/sales/types/order-creation.types'
 import type { CartItem } from '@/features/sales/types/pos.types'
 
@@ -57,6 +59,20 @@ export interface PosCheckoutFormState {
   scheduledFor: string // ISO datetime string, empty = immediate
   pickupBranchId: string // empty = same branch as POS
   deliveryAddress: CheckoutDeliveryAddress
+}
+
+export interface BalanceBarProps {
+  allocatedTotal: number
+  cartTotal: number
+  modeAllowsPartial: boolean
+  modeRequiresPayment: boolean
+  t: ReturnType<typeof useTranslations>
+}
+
+export interface CheckoutSingleStepProps {
+  cartTotal: number
+  storeId: string
+  showDeliveryError: boolean
 }
 
 export interface MapCheckoutFormToOrderInputParams {
