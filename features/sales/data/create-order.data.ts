@@ -25,6 +25,7 @@ export async function createOrderData(input: CreateOrderDataInput): Promise<Orde
     customerPhone,
     checkoutMode,
     quoteExpiresAt,
+    notes,
   } = orderInput
 
   // QUOTE gets its own lifecycle status. All other modes start as OPEN —
@@ -60,6 +61,7 @@ export async function createOrderData(input: CreateOrderDataInput): Promise<Orde
       paymentStatus: 'UNPAID',
       placedAt: new Date(),
       quoteExpiresAt: quoteExpiresAt ? new Date(quoteExpiresAt) : null,
+      notes: notes ?? null,
     },
   })
 }
