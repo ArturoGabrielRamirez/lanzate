@@ -4,6 +4,7 @@ import { Maximize2, Minimize2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
+import { PosBranchSelector } from '@/features/sales/components/pos-branch-selector'
 import { PosHeaderIndicators } from '@/features/sales/components/pos-header-indicators'
 import { PosSaleNumber } from '@/features/sales/components/pos-sale-number'
 import { PosStoreSelector } from '@/features/sales/components/pos-store-selector'
@@ -16,6 +17,7 @@ export function PosHeader({ isFullscreen, onToggleFullscreen }: PosHeaderProps) 
       {/* Left: Store selector + sale number */}
       <div className="flex items-center gap-2 min-w-0">
         <PosStoreSelector />
+        <PosBranchSelector />
         <PosSaleNumber />
       </div>
 
