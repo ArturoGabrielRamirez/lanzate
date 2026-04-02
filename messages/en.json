@@ -1224,8 +1224,14 @@
       "decreaseQuantity": "Decrease",
       "increaseQuantity": "Increase",
       "removeFromCart": "Remove",
+      "selectBranch": "Select branch",
+      "changeBranch": "Change branch",
+      "mainBranch": "Main",
       "createStore": "Create store",
       "changeStore": "Change store",
+      "checkoutLoading": "Creating order...",
+      "checkoutSuccess": "Order created",
+      "checkoutQueued": "Saved offline. Will sync when online.",
       "exitFullscreen": "Exit fullscreen",
       "enterFullscreen": "Fullscreen",
       "toolbar": {
@@ -1233,6 +1239,23 @@
         "discount": "Discount",
         "hold": "Hold",
         "void": "Void"
+      },
+      "checkout": {
+        "title": "Confirm sale",
+        "total": "Total",
+        "charge": "Charge",
+        "saveUnpaid": "Save without payment",
+        "confirmCharge": "Confirm charge",
+        "confirmSave": "Save order",
+        "addPayment": "Add payment",
+        "remaining": "Remaining",
+        "balanced": "Balance covered"
+      },
+      "payment": {
+        "cash": "Cash",
+        "card": "Card",
+        "transfer": "Transfer",
+        "other": "Other"
       }
     }
   },
