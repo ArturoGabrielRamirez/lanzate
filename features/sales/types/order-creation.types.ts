@@ -1,3 +1,14 @@
+import { Prisma } from '@prisma/client'
+
+import type { PrismaTransactionClient } from '@/features/global/types'
+import {
+  posOrderItemSchema,
+  posOrderSchema,
+} from '@/features/sales/schemas/order-creation.schema'
+
+import type * as yup from 'yup'
+
+
 /**
  * Order Creation Types
  *
@@ -7,9 +18,22 @@
  * Flow:
  * 1. CartItem[] (UI state) → PosOrderInput (action input)
  * 2. Action validates with schema → Service layer
- * 3. Service creates Order + OrderItems + Sale record
+ * 3. Service creates Order + OrderItems (+ fulfillment/audit records)
  * 4. Returns PosOrderResult (client-compatible)
  */
+
+export type PosCheckoutMode = 'PAID' | 'UNPAID' | 'RESERVED' | 'PREORDER' | 'QUOTE'
+
+export type PosFulfillmentType = 'PICKUP' | 'DELIVERY'
+
+export interface PosDeliveryAddress {
+  street: string
+  city: string
+  state?: string
+  zipCode?: string
+  country: string
+  notes?: string
+}
 
 /**
  * POS Order Item Input
@@ -37,10 +61,25 @@ export interface PosOrderItemInput {
   quantity: number;
 
   /**
-   * Price per unit at time of sale
-   * Uses number type (client-side), will be converted to Prisma Decimal in data layer
+   * Price per unit at time of sale (sent from client for reference, overridden by DB price for variants)
+   * NOTE: Server fetches the actual price from DB for any item with variantId.
+   * For items with variantId=null (custom/service items), customUnitPrice is used instead.
    */
   price: number;
+
+  /**
+   * Custom unit price — only used when variantId is null (precio libre)
+   * Set by the cashier for custom/service items with no product variant in the system.
+   * Trusted server-side since there is no DB price to look up.
+   */
+  customUnitPrice?: number;
+
+  /**
+   * Fulfillment group key — for mixed fulfillment (items taken now + items shipped later)
+   * Items sharing the same group key are assigned to the same OrderFulfillment.
+   * Items without a group key go to the default fulfillment.
+   */
+  fulfillmentGroup?: string;
 }
 
 /**
@@ -52,56 +91,200 @@ export interface PosOrderItemInput {
 export interface PosOrderInput {
   /**
    * Store ID for this order
-   * Used to create Sale record with auto-incrementing sale number
+   * Used to generate an auto-incrementing sale number per store
    */
   storeId: string;
 
   /**
-   * Array of order items
-   * Minimum 1 item required (enforced by schema)
+   * Branch ID where the order is created (determines inventory source)
+   */
+  branchId: string;
+
+  /**
+   * Array of order items — minimum 1 required
    */
   items: PosOrderItemInput[];
+
+  /**
+   * Client-generated UUID for offline idempotency
+   * Prevents duplicate orders when offline queue replays
+   */
+  clientReferenceId?: string;
+
+  /** POS device identifier for audit trail */
+  posDeviceId?: string;
+
+  // ─── Customer info (guest-friendly, all optional) ──────────────────────────
+
+  /** Store customer ID — links to account for cuenta corriente (FK to future StoreCustomer model) */
+  storeCustomerId?: string;
+
+  customerName?: string;
+  customerEmail?: string;
+  customerPhone?: string;
+
+  // ─── Checkout intent ───────────────────────────────────────────────────────
+
+  /**
+   * Checkout mode — determines payment, stock, and fulfillment behavior.
+   *
+   * 'PAID'     — payment captured now, stock deducted, fulfillment completed (for PICKUP)
+   * 'UNPAID'   — order saved open, no payment, no stock touch (payment deferred, no guarantee)
+   * 'RESERVED' — stock reserved via InventoryReservation, optional partial payment (seña)
+   * 'PREORDER' — no stock check/deduction (product not yet in stock), optional payment captured
+   * 'QUOTE'    — estimate only, lifecycleStatus=QUOTE, no stock, no payment
+   *
+   * Default: 'PAID' for backward compatibility
+   */
+  checkoutMode?: PosCheckoutMode;
+
+  /**
+   * Payment breakdown — relevant when checkoutMode is 'PAID', 'RESERVED', or 'PREORDER'
+   * If absent and checkoutMode='PAID', defaults to a single CASH payment for the full total
+   * MERCADOPAGO excluded — POS payments are always in-person
+   * ACCOUNT — for cuenta corriente (charge to customer account)
+   */
+  payments?: Array<{
+    method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT';
+    amount: number;
+  }>;
+
+  // ─── Fulfillment ────────────────────────────────────────────────────────────
+
+  /**
+   * Fulfillment type — defaults to 'PICKUP'
+   * 'DELIVERY' requires deliveryAddress
+   */
+  fulfillmentType?: PosFulfillmentType;
+
+  /**
+   * Delivery address — required when fulfillmentType='DELIVERY'
+   */
+  deliveryAddress?: PosDeliveryAddress;
+
+  /**
+   * Scheduled datetime (ISO string) for programmed pickup or delivery
+   * When set with PICKUP+PAID, fulfillment starts as PENDING instead of COMPLETED
+   */
+  scheduledFor?: string;
+
+  /**
+   * Branch where the customer will pick up — defaults to branchId
+   * Use when the customer pays at branch A but picks up at branch B
+   */
+  pickupBranchId?: string;
+
+  /**
+   * When true, each distinct fulfillmentGroup in items creates a separate OrderFulfillment.
+   * Items without a fulfillmentGroup go to the default fulfillment.
+   * Use for mixed orders (some items taken now, others shipped/prepared separately).
+   */
+  useMixedFulfillment?: boolean;
+
+  /**
+   * Quote expiration datetime (ISO string) — only relevant when checkoutMode='QUOTE'
+   * Maps to Order.quoteExpiresAt
+   */
+  quoteExpiresAt?: string;
 }
 
 /**
  * POS Order Result
  *
- * Response data returned after successful order creation.
+ * Response returned after successful order creation.
  * All Decimal fields serialized to number for client consumption.
  */
 export interface PosOrderResult {
-  /**
-   * Created order ID
-   */
   orderId: string;
-
-  /**
-   * Auto-incremented sale number for the store
-   * Display format: "#0001", "#0002", etc.
-   */
   saleNumber: number;
-
-  /**
-   * Total order amount
-   * Serialized from Prisma Decimal to number
-   */
   total: number;
-
-  /**
-   * Total quantity of items in order
-   * Sum of all item quantities
-   */
   itemCount: number;
-
-  /**
-   * Order creation timestamp
-   * ISO 8601 string for client serialization
-   */
   createdAt: string;
-
-  /**
-   * Order status at creation
-   * Always 'PENDING' for POS orders
-   */
-  status: string;
+  lifecycleStatus: string;
+  paymentStatus: string;
 }
+
+// ─── Data layer input types ───────────────────────────────────────────────────
+
+
+
+export interface CreateOrderDataInput {
+  tx: PrismaTransactionClient
+  userId: string
+  orderInput: PosOrderInput
+  saleNumber: number
+  subtotal: Prisma.Decimal
+  total: Prisma.Decimal
+}
+
+export interface AddOrderPaymentDataInput {
+  tx: PrismaTransactionClient
+  orderId: string
+  branchId: string
+  payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT'; amount: number }>
+  createdByUserId: string
+  /**
+   * When true, skips inventory deduction even if payment status becomes terminal.
+   * Use for PREORDER orders where stock does not yet exist.
+   */
+  skipInventoryDeduction?: boolean
+}
+
+export type FulfillmentState = {
+  status: 'AWAITING_STOCK' | 'PENDING' | 'COMPLETED'
+  pickupStatus: 'PICKED_UP' | 'IN_PREPARATION' | null
+  deliveryStatus: 'AWAITING_COURIER' | null
+}
+
+export interface CancelOrderActionInput {
+  orderId: string
+  reasonCode?: string
+  reasonText?: string
+  stockReturnMode: 'NONE' | 'RESTOCK_ALL' | 'RESTOCK_ITEMS'
+  /** Item IDs to restock selectively. Only used when stockReturnMode === 'RESTOCK_ITEMS'. */
+  itemIds?: string[]
+}
+
+export interface AddOrderPaymentInput {
+  orderId: string
+  payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'; amount: number }>
+}
+
+export interface AddOrderPaymentResult {
+  orderId: string
+  paymentStatus: string
+}
+
+export interface AddOrderPaymentActionInput {
+  orderId: string
+  payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'; amount: number }>
+}
+
+export interface ReserveOrderInventoryDataInput {
+  tx: import('@/features/global/types').PrismaTransactionClient
+  orderId: string
+  /** orderItemId per variantId — built after createOrderItemsData */
+  orderItems: Array<{ id: string; variantId: string | null }>
+  items: PosOrderItemInput[]
+  branchId: string
+}
+
+export interface CreateOrderItemsDataInput {
+  tx: import('@/features/global/types').PrismaTransactionClient
+  orderId: string
+  items: PosOrderItemInput[]
+  /** Map of variantId → DB price (Decimal). Built from getVariantPricesData. */
+  pricesMap: Map<string, import('@prisma/client').Prisma.Decimal>
+  /** Map of fulfillmentGroup → fulfillmentId. Built from createOrderFulfillmentsData. */
+  fulfillmentMap: Map<string, string>
+}
+
+export interface CreateOrderFulfillmentsDataInput {
+  tx: import('@/features/global/types').PrismaTransactionClient
+  orderId: string
+  orderInput: PosOrderInput
+}
+
+
+export type PosOrderItemSchemaType = yup.InferType<typeof posOrderItemSchema>
+export type PosOrderSchemaType = yup.InferType<typeof posOrderSchema>

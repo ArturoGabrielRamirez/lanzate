@@ -3,3 +3,4 @@ export { getMercadoPagoPayment } from '@/features/billing/utils/getMercadoPagoPa
 export { getMercadoPagoPreapproval } from '@/features/billing/utils/getMercadoPagoPreapproval';
 export { mapMercadoPagoPaymentStatus } from '@/features/billing/utils/mapMercadoPagoPaymentStatus';
 export { mapMercadoPagoSubscriptionStatus } from '@/features/billing/utils/mapMercadoPagoSubscriptionStatus';
+export { mapMpStatusToOrderPaymentStatus } from '@/features/billing/utils/mapMpStatusToOrderPaymentStatus';

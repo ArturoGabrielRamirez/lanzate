@@ -87,3 +87,6 @@ export type {
 
 // Activity log types
 export type { InsertActivityLogParams } from "@/features/global/types/activity-log.types";
+
+// Prisma types
+export type { PrismaTransactionClient } from "@/features/global/types/prisma.types";

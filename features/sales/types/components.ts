@@ -5,7 +5,14 @@
  */
 
 import type { ProductListItem } from '@/features/products/types/product.types'
+import type { CheckoutMode, PosPaymentMethod } from '@/features/sales/types/order-management.types'
 import type { CartItem } from '@/features/sales/types/pos.types'
+
+export interface PaymentRow {
+  id: string
+  method: PosPaymentMethod
+  amount: string
+}
 
 export interface PosHeaderProps {
   isFullscreen: boolean
@@ -41,4 +48,14 @@ export interface PosSearchResultsProps {
   results: ProductListItem[]
   isPending: boolean
   onAddToCart: (product: ProductListItem) => void
+}
+
+export interface PosCheckoutDialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  cartItems: CartItem[]
+  onConfirm: (
+    mode: CheckoutMode,
+    payments: Array<{ method: PosPaymentMethod; amount: number }>
+  ) => void
 }

@@ -11,8 +11,16 @@ export interface PosStore {
   logoUrl: string | null
 }
 
+export interface PosBranch {
+  id: string
+  name: string
+  isMain: boolean
+}
+
 export interface CartItem {
   id: string
+  productId: string
+  variantId: string
   name: string
   price: number
   quantity: number
@@ -20,6 +28,9 @@ export interface CartItem {
 }
 
 export type ConnectionStatus = 'connected' | 'warning' | 'disconnected'
+
+import { TERMINAL_PAYMENT_STATUSES } from '@/features/sales/constants/pos-order'
+export type TerminalPaymentStatus = typeof TERMINAL_PAYMENT_STATUSES[number]
 
 /**
  * Selected Store Context
@@ -31,4 +42,11 @@ export interface SelectedStoreContextType {
   setSelectedStore: (store: PosStore) => void
   isLoadingStore: boolean
   setIsLoadingStore: (value: boolean) => void
+}
+
+export interface SelectedBranchContextType {
+  selectedBranch: PosBranch | null
+  setSelectedBranch: (branch: PosBranch | null) => void
+  isLoadingBranch: boolean
+  setIsLoadingBranch: (value: boolean) => void
 }

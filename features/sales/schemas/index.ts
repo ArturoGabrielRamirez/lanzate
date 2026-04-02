@@ -11,8 +11,3 @@ export {
   posOrderItemSchema,
 } from '@/features/sales/schemas/order-creation.schema';
 
-// Re-export inferred types
-export type {
-  PosOrderSchemaType,
-  PosOrderItemSchemaType,
-} from '@/features/sales/schemas/order-creation.schema';
