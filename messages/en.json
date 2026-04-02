@@ -1210,7 +1210,7 @@
       "items": "items",
       "subtotal": "Subtotal",
       "addItemsToCheckout": "Add items to checkout",
-      "checkout": "Checkout",
+      "checkoutCta": "Checkout",
       "camera": "Camera",
       "network": "Network",
       "scanBarcode": "Scan barcode",
@@ -1247,15 +1247,88 @@
         "saveUnpaid": "Save without payment",
         "confirmCharge": "Confirm charge",
         "confirmSave": "Save order",
+        "confirm": "Confirm sale",
         "addPayment": "Add payment",
         "remaining": "Remaining",
-        "balanced": "Balance covered"
+        "balanced": "Balance covered",
+        "steps": {
+          "order": { "label": "Order", "description": "Mode & customer" },
+          "payment": { "label": "Payment", "description": "Payment methods" },
+          "fulfillment": { "label": "Fulfillment", "description": "How & when" }
+        },
+        "modes": {
+          "PAID": {
+            "label": "Charge now",
+            "description": "Payment captured, stock deducted"
+          },
+          "UNPAID": {
+            "label": "Save unpaid",
+            "description": "Open order, no payment or stock"
+          },
+          "RESERVED": {
+            "label": "Reserve",
+            "description": "Stock held, optional deposit"
+          },
+          "PREORDER": {
+            "label": "Pre-order",
+            "description": "No stock yet, optional payment"
+          },
+          "QUOTE": {
+            "label": "Quote",
+            "description": "Estimate only, no stock or payment"
+          }
+        },
+        "order": {
+          "modeLabel": "Sale type",
+          "notes": "Order notes",
+          "notesPlaceholder": "Special instructions...",
+          "quoteExpiry": "Quote expiry date"
+        },
+        "customer": {
+          "title": "Customer details",
+          "name": "Name",
+          "namePlaceholder": "Customer name",
+          "phone": "Phone",
+          "phonePlaceholder": "+1 555 123-4567",
+          "email": "Email",
+          "emailPlaceholder": "customer@example.com"
+        },
+        "noPaymentRequired": {
+          "UNPAID": "This order is saved without payment. Payment will be recorded later.",
+          "QUOTE": "Quotes don't record payment. Proceed to configure fulfillment."
+        },
+        "fulfillment": {
+          "type": "Fulfillment type",
+          "pickup": "Store pickup",
+          "delivery": "Home delivery",
+          "scheduledFor": "Scheduled date & time",
+          "optional": "optional",
+          "pickupBranch": "Pickup branch",
+          "sameBranch": "Same branch",
+          "main": "Main",
+          "address": {
+            "title": "Delivery address",
+            "street": "Street & number",
+            "streetPlaceholder": "123 Main St",
+            "city": "City",
+            "cityPlaceholder": "New York",
+            "state": "State / Province",
+            "statePlaceholder": "NY",
+            "zipCode": "ZIP / Postal code",
+            "zipCodePlaceholder": "10001",
+            "country": "Country",
+            "countryPlaceholder": "United States",
+            "notes": "Delivery notes",
+            "notesPlaceholder": "Apartment, floor, references..."
+          }
+        }
       },
       "payment": {
         "cash": "Cash",
         "card": "Card",
         "transfer": "Transfer",
-        "other": "Other"
+        "other": "Other",
+        "account": "Account"
       }
     }
   },

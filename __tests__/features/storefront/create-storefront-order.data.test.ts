@@ -1,8 +1,8 @@
-﻿import { describe, it, expect, beforeAll, afterAll } from 'bun:test'
-import { Prisma } from '@prisma/client'
+﻿import { Prisma } from '@prisma/client'
+import { describe, it, expect, beforeAll, afterAll } from 'bun:test'
 
-import { prisma } from '@/lib/prisma'
 import { createStorefrontOrderData } from '@/features/storefront/orders/data/create-storefront-order.data'
+import { prisma } from '@/lib/prisma'
 
 const testUserEmail = 'storefront-order-test@example.com'
 const testStoreSubdomain = 'storefront-order-test-store'

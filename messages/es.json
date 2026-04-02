@@ -1210,7 +1210,7 @@
       "items": "ítems",
       "subtotal": "Subtotal",
       "addItemsToCheckout": "Agregar ítems para cobrar",
-      "checkout": "Cobrar",
+      "checkoutCta": "Cobrar",
       "camera": "Cámara",
       "network": "Red",
       "scanBarcode": "Escanear código de barras",
@@ -1247,15 +1247,88 @@
         "saveUnpaid": "Guardar sin cobrar",
         "confirmCharge": "Confirmar cobro",
         "confirmSave": "Guardar orden",
+        "confirm": "Confirmar venta",
         "addPayment": "Agregar pago",
         "remaining": "Restante",
-        "balanced": "Saldo cubierto"
+        "balanced": "Saldo cubierto",
+        "steps": {
+          "order": { "label": "Orden", "description": "Modo y cliente" },
+          "payment": { "label": "Pago", "description": "Métodos de pago" },
+          "fulfillment": { "label": "Entrega", "description": "Cómo y cuándo" }
+        },
+        "modes": {
+          "PAID": {
+            "label": "Cobrar ahora",
+            "description": "Pago capturado, stock descontado"
+          },
+          "UNPAID": {
+            "label": "Sin cobrar",
+            "description": "Orden abierta, sin pago ni stock"
+          },
+          "RESERVED": {
+            "label": "Reservar",
+            "description": "Stock reservado, seña opcional"
+          },
+          "PREORDER": {
+            "label": "Preventa",
+            "description": "Sin stock aún, pago opcional"
+          },
+          "QUOTE": {
+            "label": "Presupuesto",
+            "description": "Solo estimación, sin stock ni pago"
+          }
+        },
+        "order": {
+          "modeLabel": "Tipo de venta",
+          "notes": "Notas del pedido",
+          "notesPlaceholder": "Instrucciones especiales...",
+          "quoteExpiry": "Vencimiento del presupuesto"
+        },
+        "customer": {
+          "title": "Datos del cliente",
+          "name": "Nombre",
+          "namePlaceholder": "Nombre del cliente",
+          "phone": "Teléfono",
+          "phonePlaceholder": "+54 9 11 1234-5678",
+          "email": "Email",
+          "emailPlaceholder": "cliente@ejemplo.com"
+        },
+        "noPaymentRequired": {
+          "UNPAID": "Esta orden se guarda sin cobrar. El pago se registrará más adelante.",
+          "QUOTE": "Los presupuestos no registran pago. Avanzá para configurar la entrega."
+        },
+        "fulfillment": {
+          "type": "Tipo de entrega",
+          "pickup": "Retiro en local",
+          "delivery": "Envío a domicilio",
+          "scheduledFor": "Fecha y hora programada",
+          "optional": "opcional",
+          "pickupBranch": "Sucursal de retiro",
+          "sameBranch": "Misma sucursal",
+          "main": "Principal",
+          "address": {
+            "title": "Dirección de envío",
+            "street": "Calle y número",
+            "streetPlaceholder": "Av. Corrientes 1234",
+            "city": "Ciudad",
+            "cityPlaceholder": "Buenos Aires",
+            "state": "Provincia / Estado",
+            "statePlaceholder": "Buenos Aires",
+            "zipCode": "Código postal",
+            "zipCodePlaceholder": "1043",
+            "country": "País",
+            "countryPlaceholder": "Argentina",
+            "notes": "Notas de entrega",
+            "notesPlaceholder": "Piso, departamento, referencias..."
+          }
+        }
       },
       "payment": {
         "cash": "Efectivo",
         "card": "Tarjeta",
         "transfer": "Transferencia",
-        "other": "Otro"
+        "other": "Otro",
+        "account": "Cuenta corriente"
       }
     }
   },

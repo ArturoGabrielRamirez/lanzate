@@ -2,9 +2,9 @@ import { describe, it, expect, beforeAll, afterAll, setDefaultTimeout } from 'bu
 
 // Each test hits a remote Supabase DB with 15-20 queries — 5s default is insufficient.
 setDefaultTimeout(30000);
-import { prisma } from '@/lib/prisma';
 import { createPosOrderService } from '@/features/sales/services/create-pos-order.service';
 import type { PosOrderInput } from '@/features/sales/types';
+import { prisma } from '@/lib/prisma';
 
 const testUserEmail = 'pos-order-test@example.com';
 let testUserId: string;
