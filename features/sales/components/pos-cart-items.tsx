@@ -14,7 +14,7 @@ export function PosCartItems({ cartItems, onIncrease, onDecrease, onRemove }: Po
   const t = useTranslations('sales.pos')
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2 w-full">
       <AnimatePresence initial={false}>
         {cartItems.map((item) => (
           <motion.div
@@ -25,7 +25,8 @@ export function PosCartItems({ cartItems, onIncrease, onDecrease, onRemove }: Po
             transition={{ duration: 0.2, ease: 'easeOut' }}
           >
             <Item
-              hover="primary"
+              variant="primary"
+              hover="default"
               interactive
               icon={
                 item.imageUrl ? (

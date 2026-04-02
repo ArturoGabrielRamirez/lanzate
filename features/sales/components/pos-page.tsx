@@ -1,6 +1,7 @@
 'use client'
 
-import { PosPageContent } from '@/features/sales/components/pos-page-content'
+import { PosCheckoutProvider } from '@/features/sales/components/checkout-form/pos-checkout-provider'
+import { PosPageContentBody } from '@/features/sales/components/pos-page-content'
 import { SelectedBranchProvider } from '@/features/sales/context/selected-branch-context'
 import { SelectedStoreProvider } from '@/features/sales/context/selected-store-context'
 
@@ -8,7 +9,9 @@ export function PosPage() {
   return (
     <SelectedStoreProvider>
       <SelectedBranchProvider>
-        <PosPageContent />
+        <PosCheckoutProvider>
+          <PosPageContentBody />
+        </PosCheckoutProvider>
       </SelectedBranchProvider>
     </SelectedStoreProvider>
   )

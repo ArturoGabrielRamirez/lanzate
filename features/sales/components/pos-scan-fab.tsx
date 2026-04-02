@@ -13,7 +13,7 @@ export function PosScanFab({ onScan }: PosScanFabProps) {
   const [open, setOpen] = useState(false)
 
   return (
-    <div className='absolute bottom-4 right-0'>
+    <div className='sticky bottom-4 ml-auto w-fit z-10 lg:hidden'>
       <Button
         onClick={() => setOpen(true)}
         aria-label={t('scanBarcode')}

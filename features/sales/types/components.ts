@@ -31,6 +31,7 @@ export interface PosToolbarProps {
 export interface PosCheckoutFooterProps {
   cartItems: CartItem[]
   onCheckout: () => void
+  onToolbarAction: (actionId: string) => void
 }
 
 export interface PosScanFabProps {
@@ -45,6 +46,7 @@ export interface PosCartItemsProps {
 }
 
 export interface PosSearchResultsProps {
+  query: string
   results: ProductListItem[]
   isPending: boolean
   onAddToCart: (product: ProductListItem) => void

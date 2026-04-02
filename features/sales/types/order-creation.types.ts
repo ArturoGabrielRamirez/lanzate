@@ -186,6 +186,12 @@ export interface PosOrderInput {
    * Maps to Order.quoteExpiresAt
    */
   quoteExpiresAt?: string;
+
+  /**
+   * Order notes — free-text instructions from the cashier
+   * Maps to Order.notes
+   */
+  notes?: string;
 }
 
 /**

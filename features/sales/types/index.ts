@@ -1,4 +1,5 @@
 export * from '@/features/sales/types/components'
+export * from '@/features/sales/types/checkout-form.types'
 export * from '@/features/sales/types/order-management.types'
 export * from '@/features/sales/types/pos.types'
 export * from '@/features/sales/types/order-creation.types'

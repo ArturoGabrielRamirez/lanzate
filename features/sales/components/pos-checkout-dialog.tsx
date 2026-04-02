@@ -200,7 +200,7 @@ export function PosCheckoutDialog({
 
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {t('global.actions.cancel')}
+            {t('global.stepNavigation.cancel')}
           </Button>
           <Button
             disabled={!canConfirm}

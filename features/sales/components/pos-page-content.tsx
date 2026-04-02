@@ -1,23 +1,21 @@
 'use client'
 
+import { ReceiptText, Sparkles } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
-import { toast } from 'sonner'
 
 import { Container } from '@/features/global/components/container'
-import { translateMessageKey } from '@/features/global/utils/translate-message-key'
+import { Item } from '@/features/global/components/item/item'
 import type { ProductListItem } from '@/features/products/types/product.types'
-import { createPosOrderAction } from '@/features/sales/actions'
+import { PosCheckoutFormDialog } from '@/features/sales/components/checkout-form/pos-checkout-form-dialog'
+import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { PosCartItems } from '@/features/sales/components/pos-cart-items'
-import { PosCheckoutDialog } from '@/features/sales/components/pos-checkout-dialog'
 import { PosCheckoutFooter } from '@/features/sales/components/pos-checkout-footer'
 import { PosEmptyState } from '@/features/sales/components/pos-empty-state'
 import { PosHeader } from '@/features/sales/components/pos-header'
 import { PosScanFab } from '@/features/sales/components/pos-scan-fab'
 import { PosSearchBar } from '@/features/sales/components/pos-search-bar'
 import { PosSearchResults } from '@/features/sales/components/pos-search-results'
-import { PosToolbar } from '@/features/sales/components/pos-toolbar'
-import { enqueuePendingOrder } from '@/features/sales/data/pending-orders-queue.data'
 import { useFullscreen } from '@/features/sales/hooks/use-fullscreen'
 import { useOfflineOrderSync } from '@/features/sales/hooks/use-offline-order-sync'
 import { usePosProductSearch } from '@/features/sales/hooks/use-pos-product-search'
@@ -25,14 +23,14 @@ import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { CartItem } from '@/features/sales/types'
 
-export function PosPageContent() {
-  const t = useTranslations()
+function PosPageContentBody() {
   useOfflineOrderSync()
   const [cartItems, setCartItems] = useState<CartItem[]>([])
-  const [checkoutDialogOpen, setCheckoutDialogOpen] = useState(false)
+  const t = useTranslations('sales.pos')
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen()
   const { selectedStore } = useSelectedStore()
   const { selectedBranch } = useSelectedBranch()
+  const { openDialog } = usePosCheckoutContext()
   const storeId = selectedStore?.id
   const branchId = selectedBranch?.id
 
@@ -52,98 +50,8 @@ export function PosPageContent() {
   const handleCheckout = useCallback(() => {
     if (!storeId || !branchId) return
     if (cartItems.length === 0) return
-    setCheckoutDialogOpen(true)
-  }, [cartItems, branchId, storeId])
-
-  const handleCheckoutConfirm = useCallback(
-    (
-      checkoutMode: 'PAID' | 'UNPAID',
-      payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'; amount: number }>
-    ) => {
-      if (!storeId || !branchId) return
-
-      const getOrCreatePosDeviceId = () => {
-        const key = 'lanzate.pos.deviceId'
-        const existing = typeof window !== 'undefined' ? window.localStorage.getItem(key) : null
-        if (existing) return existing
-        const created =
-          typeof crypto !== 'undefined' && 'randomUUID' in crypto
-            ? crypto.randomUUID()
-            : `${Date.now()}-${Math.random().toString(16).slice(2)}`
-        window.localStorage.setItem(key, created)
-        return created
-      }
-
-      const clientReferenceId =
-        typeof crypto !== 'undefined' && 'randomUUID' in crypto
-          ? crypto.randomUUID()
-          : `${Date.now()}-${Math.random().toString(16).slice(2)}`
-
-      const posDeviceId = getOrCreatePosDeviceId()
-
-      const orderData = {
-        storeId,
-        branchId,
-        clientReferenceId,
-        posDeviceId,
-        checkoutMode,
-        payments: payments.length > 0 ? payments : undefined,
-        items: cartItems.map((item) => ({
-          productId: item.productId,
-          variantId: item.variantId,
-          quantity: item.quantity,
-          price: item.price,
-        })),
-      }
-
-      if (typeof navigator !== 'undefined' && !navigator.onLine) {
-        enqueuePendingOrder({
-          id: clientReferenceId,
-          orderData,
-          userId: 'unknown',
-          metadata: {
-            timestamp: new Date().toISOString(),
-            retryCount: 0,
-            status: 'pending',
-            error: null,
-            lastAttemptAt: null,
-            nextRetryAt: null,
-          },
-        }).catch(() => {})
-
-        toast.success(t('sales.pos.checkoutQueued'))
-        setCartItems([])
-        return
-      }
-
-      const actionPromise = (async () => {
-        const result = await createPosOrderAction(orderData)
-
-        if (result.hasError) {
-          const msg = translateMessageKey(
-            result.message,
-            t,
-            t('global.errors.unexpected'),
-            result.messageValues
-          )
-          throw new Error(msg)
-        }
-
-        return result
-      })()
-
-      toast.promise(actionPromise, {
-        loading: t('sales.pos.checkoutLoading'),
-        success: () => t('sales.pos.checkoutSuccess'),
-        error: (err: Error) => err.message,
-      })
-
-      actionPromise
-        .then(() => setCartItems([]))
-        .catch(() => {})
-    },
-    [cartItems, branchId, storeId, t]
-  )
+    openDialog()
+  }, [cartItems, branchId, storeId, openDialog])
 
   const handleIncrease = useCallback((id: string) => {
     setCartItems((prev) =>
@@ -164,8 +72,9 @@ export function PosPageContent() {
   }, [])
 
   const handleAddToCart = useCallback((product: ProductListItem) => {
-    const firstVariant = product.variants[0]
-    if (!firstVariant) return
+    const firstInStockVariant = product.variants.find((variant) => variant.totalStock > 0)
+    const firstVariant = firstInStockVariant ?? product.variants[0]
+    if (!firstVariant || firstVariant.totalStock <= 0) return
 
     setCartItems((prev) => {
       const existing = prev.find((item) => item.id === firstVariant.id)
@@ -194,53 +103,85 @@ export function PosPageContent() {
     // Portal-based components (dialogs, drawers) inherit from the document root.
     // When fullscreen, the wrapper covers the entire viewport (including the sticky header)
     // via a fixed overlay with z-index higher than the header's z-50.
-    <div className={isFullscreen ? 'fixed inset-0 z-[200] bg-background flex flex-col pt-4' : 'contents'}>
+    <div className={isFullscreen ? 'fixed inset-0 z-200 bg-background flex flex-col pt-4' : 'contents'}>
       <Container className='grow flex pb-4' innerClassName='grow flex flex-col'>
-        <div className='flex flex-col gap-4 grow'>
+        <div className='flex flex-col gap-4 grow min-h-0'>
           <PosHeader
             isFullscreen={isFullscreen}
             onToggleFullscreen={toggleFullscreen}
           />
           <PosSearchBar value={query} onChange={setQuery} />
-          <PosToolbar onAction={handleToolbarAction} />
-          {/* Cart area — only this region scrolls */}
           {/* Search results panel — visible only when there is an active query */}
-          {query.length > 0 && (
-            <div className="max-h-[50%] overflow-y-auto shrink-0">
-              <PosSearchResults
-                results={results}
-                isPending={isPending}
-                onAddToCart={handleAddToCart}
+          <div className="grid grid-cols-1 gap-4 flex-1 min-h-0 lg:grid-cols-[minmax(0,1fr)_420px]">
+            {/* Left column: search results + placeholders */}
+            <div className="flex flex-col gap-4 min-h-0">
+              <div className="max-h-[45vh] overflow-y-auto shrink-0 lg:max-h-none lg:flex-1 lg:min-h-0">
+                <PosSearchResults
+                  query={query}
+                  results={results}
+                  isPending={isPending}
+                  onAddToCart={handleAddToCart}
+                />
+              </div>
+
+              <div className="hidden lg:grid grid-cols-2 gap-4 shrink-0">
+                <Item
+                  variant="muted"
+                  layout="vertical"
+                  icon={<Sparkles className="size-5" />}
+                  label={t('topProductsPlaceholderTitle')}
+                  description={t('topProductsPlaceholderDescription')}
+                  className="w-full justify-center border-dashed! opacity-50"
+                />
+                <Item
+                  variant="muted"
+                  layout="vertical"
+                  icon={<ReceiptText className="size-5" />}
+                  label={t('lastOrdersPlaceholderTitle')}
+                  description={t('lastOrdersPlaceholderDescription')}
+                  className="w-full justify-center border-dashed! opacity-50"
+                />
+              </div>
+            </div>
+
+            {/* Right column: cart (sticky on desktop) */}
+            <div className="relative flex flex-col gap-4 min-h-0 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-8rem)]">
+              <div className="flex-1 overflow-y-auto min-h-0 flex">
+                {cartItems.length === 0 ? (
+                  <PosEmptyState />
+                ) : (
+                  <PosCartItems
+                    cartItems={cartItems}
+                    onIncrease={handleIncrease}
+                    onDecrease={handleDecrease}
+                    onRemove={handleRemove}
+                  />
+                )}
+              </div>
+
+              {/* FAB anchored to bottom-right of the cart area */}
+              <PosScanFab onScan={handleScan} />
+              <PosCheckoutFooter
+                cartItems={cartItems}
+                onCheckout={handleCheckout}
+                onToolbarAction={handleToolbarAction}
               />
             </div>
-          )}
-
-          {/* Cart section — always visible below results */}
-          <div className="flex-1 overflow-y-auto">
-            {cartItems.length === 0 ? (
-              <PosEmptyState />
-            ) : (
-              <PosCartItems
-                cartItems={cartItems}
-                onIncrease={handleIncrease}
-                onDecrease={handleDecrease}
-                onRemove={handleRemove}
-              />
-            )}
           </div>
 
-          {/* FAB anchored to bottom-right of the cart area */}
-          <PosScanFab onScan={handleScan} />
-          <PosCheckoutFooter cartItems={cartItems} onCheckout={handleCheckout} />
+          {/* Cart section — always visible below results */}
+
         </div>
       </Container>
 
-      <PosCheckoutDialog
-        open={checkoutDialogOpen}
-        onOpenChange={setCheckoutDialogOpen}
+      <PosCheckoutFormDialog
         cartItems={cartItems}
-        onConfirm={handleCheckoutConfirm}
+        storeId={storeId ?? ''}
+        branchId={branchId ?? ''}
+        onSuccess={() => setCartItems([])}
       />
     </div>
   )
 }
+
+export { PosPageContentBody }
