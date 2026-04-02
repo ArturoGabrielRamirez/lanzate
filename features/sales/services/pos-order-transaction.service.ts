@@ -1,0 +1,218 @@
+'use server'
+
+import { Prisma } from '@prisma/client'
+
+import type { PrismaTransactionClient } from '@/features/global/types'
+import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.data'
+import { createOrderFulfillmentsData } from '@/features/sales/data/create-order-fulfillments.data'
+import { createOrderItemsData } from '@/features/sales/data/create-order-items.data'
+import { createOrderData } from '@/features/sales/data/create-order.data'
+import { getLastSaleNumberData } from '@/features/sales/data/get-last-sale-number.data'
+import { getVariantPricesData } from '@/features/sales/data/get-variant-prices.data'
+import { reserveOrderInventoryData } from '@/features/sales/data/reserve-order-inventory.data'
+import { validateVariantAvailabilityData } from '@/features/sales/data/validate-variant-availability.data'
+import type { PosOrderInput, PosOrderResult } from '@/features/sales/types'
+import { calculateOrderTotal } from '@/features/sales/utils/calculate-order-total'
+import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
+import { prisma } from '@/lib/prisma'
+
+/**
+ * Create POS Order Transaction
+ *
+ * Executes the full POS order creation inside a single Prisma transaction.
+ * This is the core business logic layer — it decides WHICH steps to run
+ * based on checkoutMode, delegating each step to a focused data function.
+ *
+ * ─── Transaction steps (always run) ───────────────────────────────────────
+ *
+ * 1. getVariantPricesData    — fetches DB prices for all items with variantId
+ * 2. calculateOrderTotal     — computes subtotal/total (DB prices + customUnitPrice)
+ * 3. createOrderData         — creates the Order record (lifecycleStatus=OPEN|QUOTE)
+ * 4. createOrderFulfillmentsData — creates OrderFulfillment(s), returns fulfillmentMap
+ * 5. createOrderItemsData    — creates OrderItems with price snapshots + fulfillmentId
+ *
+ * ─── Mode-specific steps ──────────────────────────────────────────────────
+ *
+ * PAID
+ *   addOrderPaymentData → validates stock availability, deducts variantInventory,
+ *   creates InventoryMovement(SALE_DEDUCT), recalculates paymentStatus, calls
+ *   maybeCompleteOrderLifecycle (OPEN → COMPLETED for instant PICKUP).
+ *   If no payments[] provided, defaults to a single CASH payment for the full total.
+ *
+ * RESERVED
+ *   validateVariantAvailabilityData per item → ensures stock exists before reserving.
+ *   reserveOrderInventoryData → creates InventoryReservation rows (soft hold, no deduction).
+ *   Optional addOrderPaymentData for seña (partial payment) — stock NOT deducted yet
+ *   because the order is not yet terminal.
+ *
+ * PREORDER
+ *   addOrderPaymentData with skipInventoryDeduction=true → captures payment without
+ *   touching variantInventory. Fulfillment is AWAITING_STOCK.
+ *
+ * UNPAID / QUOTE
+ *   No stock touch, no payment. Order stays OPEN (or QUOTE for QUOTE mode).
+ *
+ * ─── After transaction ────────────────────────────────────────────────────
+ *
+ * A final findUnique outside the transaction fetches the committed state for
+ * clean serialization (avoids returning Prisma internal transaction proxies).
+ *
+ * ─── Concurrency ──────────────────────────────────────────────────────────
+ *
+ * - SET LOCAL lock_timeout = '10s' prevents indefinite waits on row locks.
+ * - variantIds are sorted alphabetically before locking in addOrderPaymentData
+ *   to prevent deadlocks on concurrent transactions touching the same variants.
+ * - saleNumber is generated OUTSIDE the transaction to avoid holding a gap lock
+ *   on the orders table. P2002 collisions are handled by the retry loop in
+ *   createPosOrderService.
+ *
+ * Called by: createPosOrderService
+ */
+export async function createPosOrderTransaction(
+  userId: string,
+  orderInput: PosOrderInput
+): Promise<PosOrderResult> {
+  const { storeId, branchId, items, checkoutMode = 'PAID', payments } = orderInput
+
+  // Generate sale number OUTSIDE transaction (avoids holding a lock)
+  const saleNumber = await getLastSaleNumberData(storeId)
+
+  const order = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
+    await tx.$executeRaw`SET LOCAL lock_timeout = '10s'`
+
+    // 1. Fetch prices from DB for all items that have a variantId
+    const variantIds = items
+      .map((i) => i.variantId)
+      .filter((id): id is string => id !== null)
+
+    const pricesMap = variantIds.length > 0
+      ? await getVariantPricesData(variantIds, tx)
+      : new Map<string, Prisma.Decimal>()
+
+    // 2. Calculate totals (DB prices for variants, customUnitPrice for custom items)
+    const subtotal = calculateOrderTotal(items, pricesMap)
+    const total = subtotal // Simplified — tax/shipping/discount logic added later
+
+    // 3. Create the Order record
+    const createdOrder = await createOrderData({ tx, userId, orderInput, saleNumber, subtotal, total })
+
+    // 4. Create fulfillment(s)
+    const fulfillmentMap = await createOrderFulfillmentsData({
+      tx,
+      orderId: createdOrder.id,
+      orderInput,
+    })
+
+    // 5. Create items with snapshots
+    await createOrderItemsData({
+      tx,
+      orderId: createdOrder.id,
+      items,
+      pricesMap,
+      fulfillmentMap,
+    })
+
+    // 6. Mode-specific logic ─────────────────────────────────────────────────
+
+    if (checkoutMode === 'PAID') {
+      // addOrderPaymentData validates stock + deducts + recalculates + completes lifecycle
+      const resolvedPayments = payments && payments.length > 0
+        ? payments
+        : [{ method: 'CASH' as const, amount: total.toNumber() }]
+
+      await addOrderPaymentData({
+        tx,
+        orderId: createdOrder.id,
+        branchId,
+        payments: resolvedPayments,
+        createdByUserId: userId,
+      })
+    }
+
+    if (checkoutMode === 'RESERVED') {
+      // Validate availability and reserve stock (soft hold, no deduction)
+      for (const item of items) {
+        if (item.variantId) {
+          await validateVariantAvailabilityData(item.variantId, item.quantity, branchId, tx)
+        }
+      }
+
+      // Fetch created item IDs for reservation linking
+      const createdItems = await tx.orderItem.findMany({
+        where: { orderId: createdOrder.id },
+        select: { id: true, variantId: true },
+      })
+
+      await reserveOrderInventoryData({
+        tx,
+        orderId: createdOrder.id,
+        orderItems: createdItems,
+        items,
+        branchId,
+      })
+
+      // Optional seña payment (partial) — creates PARTIALLY_PAID, no stock deduction yet
+      if (payments && payments.length > 0) {
+        await addOrderPaymentData({
+          tx,
+          orderId: createdOrder.id,
+          branchId,
+          payments,
+          createdByUserId: userId,
+        })
+      }
+    }
+
+    if (checkoutMode === 'PREORDER') {
+      // No stock check — stock doesn't exist yet. Payment captured without inventory deduction.
+      if (payments && payments.length > 0) {
+        await addOrderPaymentData({
+          tx,
+          orderId: createdOrder.id,
+          branchId,
+          payments,
+          createdByUserId: userId,
+          skipInventoryDeduction: true,
+        })
+      }
+    }
+
+    // UNPAID: order stays open, no payment, no stock touch
+    // QUOTE:  order stays as QUOTE lifecycle, no payment, no stock touch
+
+    // 7. Audit event
+    await tx.orderEvent.create({
+      data: createOrderEventData(createdOrder.id, userId, {
+        eventType: 'CREATED',
+        metadata: {
+          channel: 'POS',
+          itemCount: items.length,
+          total: total.toNumber(),
+          branchId,
+        },
+      }),
+    })
+
+    return createdOrder
+  })
+
+  // Fetch final state outside transaction for clean serialization
+  const completeOrder = await prisma.order.findUnique({
+    where: { id: order.id },
+    include: { items: true },
+  })
+
+  if (!completeOrder) throw new Error('Order not found after creation')
+
+  const itemCount = completeOrder.items.reduce((sum, item) => sum + item.quantity, 0)
+
+  return {
+    orderId: completeOrder.id,
+    saleNumber: completeOrder.saleNumber,
+    total: completeOrder.total.toNumber(),
+    itemCount,
+    createdAt: completeOrder.createdAt.toISOString(),
+    lifecycleStatus: completeOrder.lifecycleStatus,
+    paymentStatus: completeOrder.paymentStatus,
+  }
+}
