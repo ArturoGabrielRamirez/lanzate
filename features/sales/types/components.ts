@@ -6,7 +6,7 @@
 
 import type { ProductListItem } from '@/features/products/types/product.types'
 import type { CheckoutMode, PosPaymentMethod } from '@/features/sales/types/order-management.types'
-import type { CartItem } from '@/features/sales/types/pos.types'
+import type { CartItem, PosBranch } from '@/features/sales/types/pos.types'
 
 export interface PaymentRow {
   id: string
@@ -50,6 +50,14 @@ export interface PosSearchResultsProps {
   results: ProductListItem[]
   isPending: boolean
   onAddToCart: (product: ProductListItem) => void
+}
+
+export interface PaymentItemProps {
+  cartTotal: number
+}
+
+export interface BranchItemProps {
+  branches: PosBranch[]
 }
 
 export interface PosCheckoutDialogProps {

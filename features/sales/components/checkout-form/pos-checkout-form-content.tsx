@@ -1,14 +1,6 @@
 "use client"
 
-import {
-  BookMarked,
-  CalendarDays,
-  CheckCircle2,
-  ChevronDown,
-  Clock,
-  FileText,
-  X,
-} from 'lucide-react'
+import { CheckCircle2, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { startTransition, useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
@@ -20,35 +12,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
-import { Item } from '@/features/global/components/item/item'
-import { Text } from '@/features/global/components/typography/text/text'
 import { Title } from '@/features/global/components/typography/title/title'
-import { formatCurrency } from '@/features/global/utils/format-currency'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { createPosOrderAction } from '@/features/sales/actions'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { CheckoutSingleStep } from '@/features/sales/components/checkout-form/steps/checkout-single-step'
 import { enqueuePendingOrder } from '@/features/sales/data/pending-orders-queue.data'
 import type { PosCheckoutFormContentProps } from '@/features/sales/types/checkout-form.types'
-import type { PosCheckoutMode } from '@/features/sales/types/order-creation.types'
 import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout-form-to-order-input'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/features/shadcn/components/ui/dropdown-menu'
-import { cn } from '@/features/shadcn/utils/cn'
-
-const CHECKOUT_MODES: PosCheckoutMode[] = ['PAID', 'UNPAID', 'RESERVED', 'PREORDER', 'QUOTE']
-
-const MODE_ICONS: Record<PosCheckoutMode, React.ElementType> = {
-  PAID: CheckCircle2,
-  UNPAID: Clock,
-  RESERVED: BookMarked,
-  PREORDER: CalendarDays,
-  QUOTE: FileText,
-}
 
 const MODES_WITHOUT_PAYMENT = ['UNPAID', 'QUOTE'] as const
 
@@ -64,7 +35,6 @@ export function PosCheckoutFormContent({
     isSubmitting,
     setIsSubmitting,
     values,
-    setValues,
     closeDialog,
     reset,
   } = usePosCheckoutContext()
@@ -189,52 +159,12 @@ export function PosCheckoutFormContent({
     isDeliveryValid, setIsSubmitting, closeDialog, reset, onSuccess, t,
   ])
 
-  const CurrentModeIcon = MODE_ICONS[values.checkoutMode]
-
   return (
     <DialogContent size="lg" className="overflow-hidden p-0 gap-0">
       {/* Header */}
       <DialogHeader className="px-6 pt-5 pb-4 border-b border-border">
-        <DialogTitle className="flex items-center justify-between">
+        <DialogTitle>
           <Title size='md'>{tCheckout('title')}</Title>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                startIcon={<CurrentModeIcon />}
-                endIcon={<ChevronDown />}
-                variant="outline"
-                size="sm"
-              >
-                <Text className='mt-0!' as="span">{tCheckout(`modes.${values.checkoutMode}.label`)}</Text>
-                <Text className='mt-0! text-primary' as="span">{formatCurrency(cartTotal)}</Text>
-              </Button>
-            </DropdownMenuTrigger>
-
-            <DropdownMenuContent align="end" className="w-64 p-1">
-              {CHECKOUT_MODES.map((mode) => {
-                const Icon = MODE_ICONS[mode]
-                const isActive = values.checkoutMode === mode
-                return (
-                  <DropdownMenuItem
-                    key={mode}
-                    onClick={() => setValues({ checkoutMode: mode })}
-                    className={cn(isActive && 'bg-primary')}
-                    asChild
-                  >
-                    <Item
-                      icon={<Icon />}
-                      hover="primary"
-                      variant={isActive ? 'primary' : 'ghost'}
-                      size="sm"
-                      className={cn(isActive ? 'text-foreground' : 'text-muted-foreground')}
-                      label={tCheckout(`modes.${mode}.label`)}
-                      description={tCheckout(`modes.${mode}.description`)}
-                    />
-                  </DropdownMenuItem>
-                )
-              })}
-            </DropdownMenuContent>
-          </DropdownMenu>
         </DialogTitle>
       </DialogHeader>
 

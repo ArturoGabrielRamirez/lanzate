@@ -1288,11 +1288,13 @@
         "order": {
           "modeLabel": "Tipo de venta",
           "notes": "Notas del pedido",
+          "noNotes": "Sin notas",
           "notesPlaceholder": "Instrucciones especiales...",
           "quoteExpiry": "Vencimiento del presupuesto"
         },
         "customer": {
           "title": "Datos del cliente",
+          "anonymous": "Cliente anónimo",
           "name": "Nombre",
           "namePlaceholder": "Nombre del cliente",
           "phone": "Teléfono",

@@ -1,7 +1,8 @@
-import type { useTranslations } from 'next-intl'
 
 import type { PosCheckoutMode, PosFulfillmentType } from '@/features/sales/types/order-creation.types'
-import type { CartItem } from '@/features/sales/types/pos.types'
+import type { CartItem, PosBranch } from '@/features/sales/types/pos.types'
+
+import type { useTranslations } from 'next-intl'
 
 export type CheckoutPaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT'
 
@@ -73,6 +74,13 @@ export interface CheckoutSingleStepProps {
   cartTotal: number
   storeId: string
   showDeliveryError: boolean
+}
+
+export interface CheckoutContextBarProps {
+  branches: PosBranch[]
+  values: PosCheckoutFormState
+  setValues: (partial: Partial<PosCheckoutFormState>) => void
+  t: ReturnType<typeof useTranslations>
 }
 
 export interface MapCheckoutFormToOrderInputParams {

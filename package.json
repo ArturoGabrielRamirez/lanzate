@@ -60,6 +60,7 @@
     "radix-ui": "^1.4.3",
     "react": "19.2.3",
     "react-aria-components": "^1.15.1",
+    "react-day-picker": "^9.14.0",
     "react-dom": "19.2.3",
     "react-hook-form": "^7.69.0",
     "react-hotkeys-hook": "^5.2.4",

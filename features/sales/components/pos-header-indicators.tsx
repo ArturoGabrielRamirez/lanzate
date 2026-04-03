@@ -50,15 +50,14 @@ function Indicator({ icon, status, label }: IndicatorProps) {
 
 export function PosHeaderIndicators() {
   const t = useTranslations('sales.pos')
-  const [networkStatus, setNetworkStatus] = useState<ConnectionStatus>(
-    typeof navigator !== 'undefined' && navigator.onLine ? 'connected' : 'disconnected',
-  )
+  const [networkStatus, setNetworkStatus] = useState<ConnectionStatus>('disconnected')
   const [cameraStatus, setCameraStatus] = useState<ConnectionStatus>('disconnected')
   // USB HID detection is not available without WebUSB API permissions.
   // Show 'warning' (amber) as an ambient state — scanner present but not verified.
   const [usbStatus] = useState<ConnectionStatus>('warning')
 
   useEffect(() => {
+    setNetworkStatus(navigator.onLine ? 'connected' : 'disconnected')
     const handleOnline = () => setNetworkStatus('connected')
     const handleOffline = () => setNetworkStatus('disconnected')
     window.addEventListener('online', handleOnline)

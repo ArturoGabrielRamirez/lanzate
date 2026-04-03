@@ -1288,11 +1288,13 @@
         "order": {
           "modeLabel": "Sale type",
           "notes": "Order notes",
+          "noNotes": "None",
           "notesPlaceholder": "Special instructions...",
           "quoteExpiry": "Quote expiry date"
         },
         "customer": {
           "title": "Customer details",
+          "anonymous": "Anonymous customer",
           "name": "Name",
           "namePlaceholder": "Customer name",
           "phone": "Phone",
