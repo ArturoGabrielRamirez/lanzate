@@ -2,42 +2,15 @@
 
 import { PodiumIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Package } from 'lucide-react'
-import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface'
 import { Item } from '@/features/global/components/item/item'
 import { Title } from '@/features/global/components/typography/title/title'
+import { ProductThumb } from '@/features/sales/components/product-thumb'
+import { POS_TOP_PRODUCTS_GRID_SIZE } from '@/features/sales/constants/pos'
 import { usePosTopProducts } from '@/features/sales/hooks/use-pos-top-products'
-import type { PosTopProduct } from '@/features/sales/types/pos.types'
-
-const GRID_SIZE = 4
-
-interface ProductThumbProps {
-  imageUrl: string | null
-  name: string
-}
-
-function ProductThumb({ imageUrl, name }: ProductThumbProps) {
-  if (!imageUrl) {
-    return <Package className="size-5 text-muted-foreground" />
-  }
-  return (
-    <Image
-      src={imageUrl}
-      alt={name}
-      width={32}
-      height={32}
-      className="rounded-md object-cover size-8"
-    />
-  )
-}
-
-interface PosTopProductsProps {
-  storeId: string
-  onProductClick?: (productName: string) => void
-}
+import type { PosTopProduct, PosTopProductsProps } from '@/features/sales/types/pos.types'
 
 function PosTopProducts({ storeId, onProductClick }: PosTopProductsProps) {
   const t = useTranslations('sales.pos')
@@ -45,7 +18,7 @@ function PosTopProducts({ storeId, onProductClick }: PosTopProductsProps) {
 
   const slots: (PosTopProduct | null)[] = [
     ...topProducts,
-    ...Array(Math.max(0, GRID_SIZE - topProducts.length)).fill(null),
+    ...Array(Math.max(0, POS_TOP_PRODUCTS_GRID_SIZE - topProducts.length)).fill(null),
   ]
 
   return (

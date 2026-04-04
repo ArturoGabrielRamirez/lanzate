@@ -1,5 +1,7 @@
 'use server'
 
+import { revalidatePath } from 'next/cache'
+
 import { requireAuth } from '@/features/auth/utils'
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
@@ -130,6 +132,8 @@ export async function createPosOrderAction(
     await posOrderSchema.validate(input, { abortEarly: false })
 
     const result = await createPosOrderService(dbUser.id, input)
+
+    revalidatePath('/[locale]/new-sale', 'page')
 
     return formatSuccess(ORDER_SUCCESS_MESSAGES.CREATED, result)
   })

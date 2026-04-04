@@ -1,15 +1,15 @@
 'use client'
 
-import { ReceiptText, ShoppingCart } from 'lucide-react'
+import { ShoppingCart } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface'
 import { Container } from '@/features/global/components/container'
-import { Item } from '@/features/global/components/item/item'
 import { Title } from '@/features/global/components/typography/title/title'
+import { getLastSaleNumberAction } from '@/features/sales/actions/get-last-sale-number.action'
 import { PosCheckoutFormDialog } from '@/features/sales/components/checkout-form/pos-checkout-form-dialog'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { PosCartItems } from '@/features/sales/components/pos-cart-items'
@@ -17,6 +17,7 @@ import { PosCheckoutFooter } from '@/features/sales/components/pos-checkout-foot
 import { PosEmptyState } from '@/features/sales/components/pos-empty-state'
 import { PosHeader } from '@/features/sales/components/pos-header'
 import { PosHideBottomNav } from '@/features/sales/components/pos-hide-bottom-nav'
+import { PosLastOrders } from '@/features/sales/components/pos-last-orders'
 import { PosScanFab } from '@/features/sales/components/pos-scan-fab'
 import { PosSearchBar } from '@/features/sales/components/pos-search-bar'
 import { PosSearchResults } from '@/features/sales/components/pos-search-results'
@@ -40,6 +41,20 @@ function PosPageContentBody() {
   const branchId = selectedBranch?.id
   const taxRate = selectedStore?.taxRate ?? 0
   const paymentMethods = selectedStore?.paymentMethods ?? []
+
+  const [nextSaleNumber, setNextSaleNumber] = useState<number | null>(null)
+
+  const fetchNextSaleNumber = useCallback(async () => {
+    if (!storeId) return
+    const result = await getLastSaleNumberAction(storeId)
+    if (!result.hasError && result.payload != null) {
+      setNextSaleNumber(result.payload)
+    }
+  }, [storeId])
+
+  useEffect(() => {
+    fetchNextSaleNumber()
+  }, [fetchNextSaleNumber])
 
   const { query, setQuery, results, isPending } = usePosProductSearch(storeId ?? null)
 
@@ -163,14 +178,7 @@ function PosPageContentBody() {
 
               <div className="grid grid-cols-2 gap-4 shrink-0">
                 <PosTopProducts storeId={storeId ?? ''} onProductClick={setQuery} />
-                <Item
-                  variant="muted"
-                  layout="vertical"
-                  icon={<ReceiptText className="size-5" />}
-                  label={t('lastOrdersPlaceholderTitle')}
-                  description={t('lastOrdersPlaceholderDescription')}
-                  className="w-full justify-center border-dashed! opacity-50"
-                />
+                <PosLastOrders storeId={storeId ?? ''} />
               </div>
             </div>
 
@@ -192,7 +200,12 @@ function PosPageContentBody() {
                 <BaseSurface className="flex-1 overflow-y-auto min-h-0 flex flex-col gap-2" rounded="md">
                   <div className="flex items-center gap-2">
                     <ShoppingCart className='text-muted-foreground' />
-                    <Title size='xs' className='text-muted-foreground'>Current Order</Title>
+                    <Title size='xs' className='text-muted-foreground'>{t('currentOrderTitle')}</Title>
+                    {nextSaleNumber != null && (
+                      <span className="font-mono text-xs text-muted-foreground">
+                        #{String(nextSaleNumber).padStart(4, '0')}
+                      </span>
+                    )}
                   </div>
                   <div className='grow'>
                     {cartItems.length === 0 ? (
@@ -228,7 +241,10 @@ function PosPageContentBody() {
         cartItems={cartItems}
         storeId={storeId ?? ''}
         branchId={branchId ?? ''}
-        onSuccess={() => setCartItems([])}
+        onSuccess={() => {
+          setCartItems([])
+          fetchNextSaleNumber()
+        }}
       />
     </div>
   )

@@ -1234,6 +1234,7 @@
       "topProductsSoldLabel": "sold",
       "lastOrdersPlaceholderTitle": "Last orders",
       "lastOrdersPlaceholderDescription": "Coming soon: your most recent orders.",
+      "currentOrderTitle": "Current Order",
       "addedToCart": "Added to cart",
       "removedFromCart": "Removed from cart",
       "cartCleared": "Cart cleared",

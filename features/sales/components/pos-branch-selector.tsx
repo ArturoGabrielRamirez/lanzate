@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useOptimistic, useState, useTransition } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
+import { Typography } from '@/features/global/components/typography/typography/typography'
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosBranch } from '@/features/sales/types/pos.types'
@@ -83,16 +84,20 @@ export function PosBranchSelector() {
     <DropDrawer>
       <DropDrawerTrigger asChild>
         <Button size="lg" className="px-2">
-          <MapPin className="w-4 h-4 text-zinc-500 shrink-0" />
-          <span className="hidden sm:block text-sm font-medium text-zinc-100 max-w-30 truncate">
+          <MapPin />
+          <span className="hidden sm:block max-w-30 truncate">
             {displayBranch?.name ?? t('selectBranch')}
           </span>
-          <ChevronDown className="hidden sm:block w-3.5 h-3.5 text-zinc-500 shrink-0" />
+          <ChevronDown className="hidden sm:block shrink-0" />
         </Button>
       </DropDrawerTrigger>
 
       <DropDrawerContent>
-        <DropDrawerLabel>{t('changeBranch')}</DropDrawerLabel>
+        <DropDrawerLabel>
+          <Typography variant='muted'>
+            {t('changeBranch')}
+          </Typography>
+        </DropDrawerLabel>
         {branches.map((branch) => {
           const isSelected = branch.id === displayBranch?.id
           return (

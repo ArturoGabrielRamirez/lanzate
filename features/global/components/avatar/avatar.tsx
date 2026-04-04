@@ -35,7 +35,7 @@ const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
 
                 {/* Main Avatar Content */}
                 <div className={cn(
-                    "relative z-20 flex h-full w-full items-center justify-center overflow-hidden bg-muted",
+                    "relative z-20 flex h-full w-full items-center justify-center overflow-hidden bg-background",
                     shape === "circle" ? "rounded-full" : "rounded-md"
                 )}>
                     {src && !hasError ? (

@@ -55,6 +55,33 @@ export interface PosTopProduct {
   totalSold: number
 }
 
+export interface ProductThumbProps {
+  imageUrl: string | null
+  name: string
+}
+
+export interface PosTopProductsProps {
+  storeId: string
+  onProductClick?: (productName: string) => void
+}
+
+export interface PosLastOrder {
+  id: string
+  saleNumber: number
+  customerName: string | null
+  total: number
+  currency: string
+  lifecycleStatus: string
+  paymentStatus: string
+  channel: string
+  itemCount: number
+  createdAt: string
+}
+
+export interface PosLastOrdersProps {
+  storeId: string
+}
+
 export type ConnectionStatus = 'connected' | 'warning' | 'disconnected'
 
 import { TERMINAL_PAYMENT_STATUSES } from '@/features/sales/constants/pos-order'
