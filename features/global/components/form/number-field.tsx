@@ -139,7 +139,7 @@ export function NumberField({
         >
           <Button
             slot="decrement"
-            className="-ms-px flex aspect-square h-[inherit] items-center justify-center rounded-s-lg border border-input bg-background text-muted-foreground/80 transition-shadow hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
+            className="-ms-px flex aspect-square h-[inherit] items-center justify-center rounded-s-lg border border-input bg-primary text-primary-foreground transition-shadow hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Minus size={16} strokeWidth={2} aria-hidden="true" />
           </Button>
@@ -153,7 +153,7 @@ export function NumberField({
             placeholder={placeholder}
             autoFocus={autoFocus}
             className={cn(
-              "w-full grow bg-background px-3 py-2 tabular-nums text-foreground focus:outline-none",
+              "w-full grow bg-input px-3 py-2 tabular-nums text-foreground focus:outline-none",
               prefix ? "text-left" : "text-center"
             )}
           />
@@ -164,7 +164,7 @@ export function NumberField({
           )}
           <Button
             slot="increment"
-            className="-me-px flex aspect-square h-[inherit] items-center justify-center rounded-e-lg border border-input bg-background text-muted-foreground/80 transition-shadow hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
+            className="-me-px flex aspect-square h-[inherit] items-center justify-center rounded-e-lg border border-input bg-primary text-primary-foreground transition-shadow hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Plus size={16} strokeWidth={2} aria-hidden="true" />
           </Button>

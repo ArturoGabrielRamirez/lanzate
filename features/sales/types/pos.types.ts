@@ -4,11 +4,20 @@
  * Minimal store projection used throughout the POS UI.
  * Kept lightweight — only what the POS needs to display and route.
  */
+export interface PosStorePaymentMethod {
+  method: string
+  label: string | null
+  isEnabled: boolean
+  surchargeRate: number
+}
+
 export interface PosStore {
   id: string
   name: string
   subdomain: string
   logoUrl: string | null
+  taxRate: number
+  paymentMethods: PosStorePaymentMethod[]
 }
 
 export interface PosBranch {
@@ -25,6 +34,18 @@ export interface CartItem {
   price: number
   quantity: number
   imageUrl?: string
+}
+
+export interface PosVariantResult {
+  variantId: string
+  productId: string
+  productName: string
+  sku: string
+  price: number
+  promotionalPrice: number | null
+  totalStock: number
+  imageUrl: string | null
+  variantLabel: string | null
 }
 
 export type ConnectionStatus = 'connected' | 'warning' | 'disconnected'

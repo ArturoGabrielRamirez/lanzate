@@ -1209,6 +1209,8 @@
       "item": "ítem",
       "items": "ítems",
       "subtotal": "Subtotal",
+      "tax": "IVA ({rate})",
+      "total": "Total",
       "addItemsToCheckout": "Agregar ítems para cobrar",
       "checkoutCta": "Cobrar",
       "camera": "Cámara",
@@ -1217,8 +1219,12 @@
       "scanProducts": "Escanear productos",
       "searchProduct": "Buscar producto",
       "searchPlaceholder": "Buscar producto o escanear código...",
+      "searchTooltip": "Presiona / para enfocar la búsqueda",
       "emptyCartTitle": "Carrito vacío",
       "emptyCartDescription": "Escanea un código, busca un producto o tócalo para comenzar",
+      "clearSearch": "Limpiar búsqueda",
+      "searchResultsCount": "{count, plural, one {# resultado} other {# resultados}}",
+      "stockAvailable": "{count, plural, one {# unidad} other {# unidades}}",
       "searchResultsEmpty": "No se encontraron productos",
       "searchResultsIdleTitle": "Resultados de bÃºsqueda",
       "searchResultsIdleDescription": "AcÃ¡ se van a ver los resultados de tu bÃºsqueda.",
@@ -1227,6 +1233,9 @@
       "topProductsPlaceholderDescription": "PrÃ³ximamente vas a ver los productos mÃ¡s vendidos.",
       "lastOrdersPlaceholderTitle": "Ãšltimas ventas",
       "lastOrdersPlaceholderDescription": "PrÃ³ximamente vas a ver las Ãºltimas ventas.",
+      "addedToCart": "Agregado al carrito",
+      "removedFromCart": "Eliminado del carrito",
+      "cartCleared": "Carrito vaciado",
       "addToCart": "Agregar",
       "decreaseQuantity": "Disminuir",
       "increaseQuantity": "Aumentar",
@@ -2376,5 +2385,44 @@
     "rowsPerPage": "Filas por página:",
     "previous": "Anterior",
     "next": "Siguiente"
+  },
+  "orders": {
+    "list": {
+      "columnOrder": "Orden",
+      "columnChannel": "Canal",
+      "columnCustomer": "Cliente",
+      "columnStatus": "Estado",
+      "columnPayment": "Pago",
+      "columnTotal": "Total",
+      "columnDate": "Fecha",
+      "columnActions": "Acciones",
+      "noOrders": "Sin órdenes",
+      "noOrdersDescription": "Aún no hay órdenes en esta tienda. Las órdenes aparecerán aquí cuando se creen desde el POS o la tienda.",
+      "noResultsFiltered": "No se encontraron órdenes con los filtros aplicados."
+    },
+    "cardRow": {
+      "unknownCustomer": "Cliente desconocido",
+      "item": "producto",
+      "items": "productos",
+      "moreActionsAria": "Más acciones",
+      "viewDetails": "Ver detalles"
+    },
+    "lifecycleStatus": {
+      "OPEN": "Abierta",
+      "COMPLETED": "Completada",
+      "CANCELLED": "Cancelada",
+      "QUOTE": "Cotización"
+    },
+    "paymentStatus": {
+      "PAID": "Pagada",
+      "UNPAID": "Sin pagar",
+      "PARTIALLY_PAID": "Pago parcial",
+      "PARTIALLY_REFUNDED": "Reembolso parcial",
+      "REFUNDED": "Reembolsada"
+    },
+    "channel": {
+      "POS": "POS",
+      "STOREFRONT": "Tienda"
+    }
   }
 }

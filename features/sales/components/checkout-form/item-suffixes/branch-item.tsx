@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { Item } from '@/features/global/components/item/item'
-import { Typography } from '@/features/global/components/typography/typography/typography'
+import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { SummaryEditButton } from '@/features/sales/components/checkout-form/item-suffixes/summary-edit-button'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import type { BranchItemProps } from '@/features/sales/types/components'
@@ -21,6 +21,7 @@ import { cn } from '@/features/shadcn/utils/cn'
 export function BranchItem({ branches }: BranchItemProps) {
   const tCheckout = useTranslations('sales.pos.checkout')
   const { values, setValues } = usePosCheckoutContext()
+  const isMobile = useIsMobile()
   const [hovered, setHovered] = useState(false)
   const [open, setOpen] = useState(false)
 
@@ -36,49 +37,51 @@ export function BranchItem({ branches }: BranchItemProps) {
       padding="sm"
       rounded="md"
       icon={<Building2 size={16} />}
+      iconVariant='primary'
       layout="horizontal"
       label="Sucursal"
+      description={selectedBranch?.name ?? tCheckout('fulfillment.sameBranch')}
+      interactive={isMobile}
+      onClick={isMobile ? () => setOpen(true) : undefined}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       suffix={
-        <div className="flex items-center gap-2">
-          <Typography variant="muted">
-            {selectedBranch?.name ?? tCheckout('fulfillment.sameBranch')}
-          </Typography>
-          {(hovered || open) && (
-            <DropDrawer open={open} onOpenChange={setOpen}>
-              <DropDrawerTrigger asChild>
-                <SummaryEditButton />
-              </DropDrawerTrigger>
-              <DropDrawerContent className="w-48 p-1">
-                {branches.map((branch) => {
-                  const isActive =
-                    values.pickupBranchId === branch.id ||
-                    (!values.pickupBranchId && branch.isMain)
-                  return (
-                    <DropDrawerItem
-                      key={branch.id}
-                      onSelect={() => {
-                        setValues({ pickupBranchId: branch.id })
-                        setOpen(false)
-                      }}
-                      asChild
-                    >
-                      <Item
-                        icon={<Building2 size={16} />}
-                        hover="primary"
-                        variant={isActive ? 'primary' : 'ghost'}
-                        size="sm"
-                        className={cn(isActive ? 'text-foreground' : 'text-muted-foreground')}
-                        label={branch.name}
-                      />
-                    </DropDrawerItem>
-                  )
-                })}
-              </DropDrawerContent>
-            </DropDrawer>
-          )}
-        </div>
+        (hovered || open || isMobile) ? (
+          <DropDrawer open={open} onOpenChange={setOpen}>
+            <DropDrawerTrigger asChild>
+              <SummaryEditButton />
+            </DropDrawerTrigger>
+            <DropDrawerContent>
+              {branches.map((branch) => {
+                const isActive =
+                  values.pickupBranchId === branch.id ||
+                  (!values.pickupBranchId && branch.isMain)
+                return (
+                  <DropDrawerItem
+                    key={branch.id}
+                    onSelect={() => {
+                      setValues({ pickupBranchId: branch.id })
+                      setOpen(false)
+                    }}
+                    asChild
+                  >
+                    <Item
+                      icon={<Building2 size={16} />}
+                      iconVariant={isActive ? 'primary' : 'ghost'}
+                      hover="primary"
+                      variant={isActive ? 'primary' : 'ghost'}
+                      showStatusDot={isActive}
+                      interactive
+                      size="sm"
+                      className={cn(isActive ? 'text-foreground' : 'text-muted-foreground')}
+                      label={branch.name}
+                    />
+                  </DropDrawerItem>
+                )
+              })}
+            </DropDrawerContent>
+          </DropDrawer>
+        ) : null
       }
     />
   )

@@ -4,7 +4,7 @@ import { Calendar as CalendarIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import { Item } from '@/features/global/components/item/item'
-import { Typography } from '@/features/global/components/typography/typography/typography'
+import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { SummaryEditButton } from '@/features/sales/components/checkout-form/item-suffixes/summary-edit-button'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { formatScheduledFor, isoToTimeValue, mergeDateAndTime } from '@/features/sales/utils/scheduled-date'
@@ -20,6 +20,7 @@ today.setHours(0, 0, 0, 0)
 
 export function DateItem() {
   const { values, setValues } = usePosCheckoutContext()
+  const isMobile = useIsMobile()
   const [hovered, setHovered] = useState(false)
   const [open, setOpen] = useState(false)
 
@@ -46,43 +47,42 @@ export function DateItem() {
       icon={<CalendarIcon size={16} />}
       layout="horizontal"
       label="Fecha"
+      iconVariant='primary'
+      description={values.scheduledFor ? formatScheduledFor(values.scheduledFor) : 'Hoy'}
+      interactive={isMobile}
+      onClick={isMobile ? () => setOpen(true) : undefined}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       suffix={
-        <div className="flex items-center gap-2">
-          <Typography variant="muted">
-            {values.scheduledFor ? formatScheduledFor(values.scheduledFor) : 'Hoy'}
-          </Typography>
-          {(hovered || open) && (
-            <DropDrawer open={open} onOpenChange={setOpen}>
-              <DropDrawerTrigger asChild>
-                <SummaryEditButton />
-              </DropDrawerTrigger>
-              <DropDrawerContent className="p-0">
-                <div className="flex flex-col items-center gap-3 p-3">
-                  <Calendar
-                    mode="single"
-                    selected={selectedDate}
-                    onSelect={handleDaySelect}
-                    disabled={(date) => date < today}
+        (hovered || open || isMobile) ? (
+          <DropDrawer open={open} onOpenChange={setOpen}>
+            <DropDrawerTrigger asChild>
+              <SummaryEditButton />
+            </DropDrawerTrigger>
+            <DropDrawerContent className="p-0">
+              <div className="flex flex-col items-center gap-3 p-3">
+                <Calendar
+                  mode="single"
+                  selected={selectedDate}
+                  onSelect={handleDaySelect}
+                  disabled={(date) => date < today}
+                />
+                <div className="flex w-full items-center gap-2 border-t pt-3 px-1">
+                  <CalendarIcon size={14} className="text-muted-foreground shrink-0" />
+                  <label className="text-xs text-muted-foreground uppercase tracking-widest shrink-0">
+                    Hora
+                  </label>
+                  <input
+                    type="time"
+                    value={isoToTimeValue(values.scheduledFor)}
+                    onChange={handleTimeChange}
+                    className="flex-1 bg-transparent text-sm text-foreground outline-none border-b border-border focus:border-foreground transition-colors py-0.5"
                   />
-                  <div className="flex w-full items-center gap-2 border-t pt-3 px-1">
-                    <CalendarIcon size={14} className="text-muted-foreground shrink-0" />
-                    <label className="text-xs text-muted-foreground uppercase tracking-widest shrink-0">
-                      Hora
-                    </label>
-                    <input
-                      type="time"
-                      value={isoToTimeValue(values.scheduledFor)}
-                      onChange={handleTimeChange}
-                      className="flex-1 bg-transparent text-sm text-foreground outline-none border-b border-border focus:border-foreground transition-colors py-0.5"
-                    />
-                  </div>
                 </div>
-              </DropDrawerContent>
-            </DropDrawer>
-          )}
-        </div>
+              </div>
+            </DropDrawerContent>
+          </DropDrawer>
+        ) : null
       }
     />
   )

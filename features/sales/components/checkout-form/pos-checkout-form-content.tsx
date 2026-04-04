@@ -12,7 +12,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
-import { Title } from '@/features/global/components/typography/title/title'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { createPosOrderAction } from '@/features/sales/actions'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
@@ -164,7 +163,7 @@ export function PosCheckoutFormContent({
       {/* Header */}
       <DialogHeader className="px-6 pt-5 pb-4 border-b border-border">
         <DialogTitle>
-          <Title size='md'>{tCheckout('title')}</Title>
+          {/* <Title size='md'> */}{tCheckout('title')}{/* </Title> */}
         </DialogTitle>
       </DialogHeader>
 

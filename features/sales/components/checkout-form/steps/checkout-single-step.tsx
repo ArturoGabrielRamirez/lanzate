@@ -103,6 +103,19 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError }: Ch
 
   const remaining = cartTotal - allocatedTotal
 
+  const isBalanced = Math.abs(allocatedTotal - cartTotal) < 0.01
+  const isOver = allocatedTotal > cartTotal + 0.01
+
+  const totalColor = !modeRequiresPayment
+    ? 'text-primary'
+    : isOver
+      ? 'text-destructive'
+      : isBalanced
+        ? 'text-emerald-600 dark:text-emerald-400'
+        : modeAllowsPartial
+          ? 'text-amber-600 dark:text-amber-400'
+          : 'text-destructive'
+
   const addPaymentRow = useCallback(() => {
     setValues({
       payments: [
@@ -145,14 +158,14 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError }: Ch
   const [addressOpen, setAddressOpen] = useState(true)
 
   return (
-    <div className="px-6 py-6 overflow-y-auto max-h-[62vh] flex flex-col gap-6">
+    <div className="p-3 md:px-6 md:py-6 overflow-y-auto max-h-[62vh] flex flex-col gap-6">
 
       {/* ── Header: total + mode selector ── */}
       <div className="flex flex-col gap-4">
         <div className='flex items-end justify-between'>
           <div className="flex items-end gap-1.5">
             <Typography variant="muted" className="mb-0.5 text-base">$</Typography>
-            <Typography variant="h1" as="p" className="text-primary leading-none">
+            <Typography variant="h1" as="p" className={cn('leading-none', totalColor)}>
               {cartTotal.toFixed(2)}
             </Typography>
           </div>
@@ -203,7 +216,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError }: Ch
       </div>
 
       {/* ── Items grid ── */}
-      <div className="grid lg:grid-cols-[1fr_auto_1fr] gap-6 border-y py-6">
+      <div className="grid grid-cols-2 lg:grid-cols-[1fr_auto_1fr] gap-6 border-y py-6">
 
         {/* Left col: Modalidad · Sucursal · Fecha · Cliente */}
         <div>
@@ -214,7 +227,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError }: Ch
         </div>
 
         {/* Divider */}
-        <div className="h-full grow w-px bg-muted" />
+        <div className="h-full grow w-0.5 bg-border hidden md:block" />
 
         {/* Right col: Notas · Tipo de orden (disabled) · Pago · Total (disabled) */}
         <div>
@@ -226,13 +239,10 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError }: Ch
             padding="sm"
             rounded="md"
             icon={<CurrentModeIcon size={16} />}
+            iconVariant='primary'
             layout="horizontal"
             label="Tipo de orden"
-            suffix={
-              <Typography variant="muted" className="opacity-60">
-                {tCheckout(`modes.${values.checkoutMode}.label`)}
-              </Typography>
-            }
+            description={tCheckout(`modes.${values.checkoutMode}.label`)}
           />
           <PaymentItem cartTotal={cartTotal} />
           <Item
@@ -242,10 +252,11 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError }: Ch
             padding="sm"
             rounded="md"
             icon={<DollarSign size={16} />}
+            iconVariant='primary'
             layout="horizontal"
             label="Total"
             suffix={
-              <Typography variant="muted" className="opacity-60 font-semibold">
+              <Typography className={cn('font-semibold text-sm', totalColor)}>
                 ${cartTotal.toFixed(2)}
               </Typography>
             }
@@ -267,7 +278,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError }: Ch
                 key={row.id}
                 className={cn(
                   'grid items-center gap-2',
-                  values.payments.length > 1 ? 'grid-cols-[1fr_auto_auto]' : 'grid-cols-[1fr_auto]'
+                  values.payments.length > 1 ? 'grid-cols-[1fr_1fr_auto] md:grid-cols-[1fr_auto_auto]' : 'grid-cols-2 md:grid-cols-[1fr_auto]'
                 )}
               >
                 <Select
@@ -276,7 +287,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError }: Ch
                     updatePaymentRow(row.id, { method: value as CheckoutPaymentMethod })
                   }
                 >
-                  <SelectTrigger size="default" className="w-full rounded-md">
+                  <SelectTrigger size="default" className="w-full rounded-md bg-input">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -296,7 +307,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError }: Ch
                   step={1}
                   hideLabel
                   label=""
-                  className="rounded-md"
+                  className="rounded-md bg-input"
                 />
                 {values.payments.length > 1 && (
                   <Button

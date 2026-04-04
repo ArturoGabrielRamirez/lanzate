@@ -1,6 +1,6 @@
 "use client"
 
-import { CreditCard, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeftRight, Banknote, CreditCard, HelpCircle, Layers, Plus, Trash2, UserRound } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
 import { useCallback, useMemo, useState } from 'react'
@@ -8,7 +8,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { Button } from '@/features/global/components/button/button'
 import { NumberField } from '@/features/global/components/form'
 import { Item } from '@/features/global/components/item/item'
-import { Typography } from '@/features/global/components/typography/typography/typography'
+import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { BalanceBar } from '@/features/sales/components/checkout-form/balance-bar'
 import { SummaryEditButton } from '@/features/sales/components/checkout-form/item-suffixes/summary-edit-button'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
@@ -36,9 +36,18 @@ import {
 import { cn } from '@/features/shadcn/utils/cn'
 
 
+const PAYMENT_METHOD_ICONS: Record<CheckoutPaymentMethod, React.ElementType> = {
+  CASH: Banknote,
+  CARD: CreditCard,
+  TRANSFER: ArrowLeftRight,
+  OTHER: HelpCircle,
+  ACCOUNT: UserRound,
+}
+
 export function PaymentItem({ cartTotal }: PaymentItemProps) {
   const tPay = useTranslations('sales.pos')
   const { values, setValues } = usePosCheckoutContext()
+  const isMobile = useIsMobile()
   const [hovered, setHovered] = useState(false)
   const [open, setOpen] = useState(false)
 
@@ -95,6 +104,10 @@ export function PaymentItem({ cartTotal }: PaymentItemProps) {
     [values.payments, setValues]
   )
 
+  const PaymentIcon = isMultiPago
+    ? Layers
+    : PAYMENT_METHOD_ICONS[values.payments[0]?.method ?? 'CASH']
+
   const suffixLabel = !modeRequiresPayment
     ? 'Sin cobro'
     : isMultiPago
@@ -110,25 +123,28 @@ export function PaymentItem({ cartTotal }: PaymentItemProps) {
       hover="primary"
       padding="sm"
       rounded="md"
-      icon={<CreditCard size={16} />}
+      icon={<PaymentIcon size={16} />}
+      iconVariant='primary'
       layout="horizontal"
       label="Pago"
+      description={suffixLabel}
+      interactive={isMobile}
+      onClick={isMobile ? () => setOpen(true) : undefined}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       suffix={
-        <div className="flex items-center gap-2">
-          <Typography variant="muted">{suffixLabel}</Typography>
-          {(hovered || open) && (
-            <DropDrawer open={open} onOpenChange={setOpen}>
-              <DropDrawerTrigger asChild>
-                <SummaryEditButton />
-              </DropDrawerTrigger>
+        (hovered || open || isMobile) ? (
+          <DropDrawer open={open} onOpenChange={setOpen}>
+            <DropDrawerTrigger asChild>
+              <SummaryEditButton />
+            </DropDrawerTrigger>
 
               {/* Single payment mode — method list */}
               {!isMultiPago ? (
-                <DropDrawerContent className="w-52 p-1">
+                <DropDrawerContent>
                   {PAYMENT_METHODS.map((method) => {
                     const isActive = values.payments.length === 1 && values.payments[0].method === method
+                    const MethodIcon = PAYMENT_METHOD_ICONS[method]
                     return (
                       <DropDrawerItem
                         key={method}
@@ -145,9 +161,13 @@ export function PaymentItem({ cartTotal }: PaymentItemProps) {
                         asChild
                       >
                         <Item
+                          icon={<MethodIcon size={14} />}
+                          iconVariant={isActive ? 'primary' : 'ghost'}
                           hover="primary"
                           variant={isActive ? 'primary' : 'ghost'}
-                          size="sm"
+                          showStatusDot={isActive}
+                          interactive
+                          size="md"
                           className={cn(isActive ? 'text-foreground' : 'text-muted-foreground')}
                           label={methodLabels[method]}
                         />
@@ -174,7 +194,6 @@ export function PaymentItem({ cartTotal }: PaymentItemProps) {
               ) : (
                 /* Multi-pago mode — rows with amounts */
                 <DropDrawerContent
-                  className="w-72 p-3"
                   onInteractOutside={(e) => {
                     // Allow interacting with inputs inside without closing
                     const target = e.target as HTMLElement
@@ -192,7 +211,7 @@ export function PaymentItem({ cartTotal }: PaymentItemProps) {
                       t={tPay}
                     />
                     {values.payments.map((row) => (
-                      <div key={row.id} className="grid grid-cols-[1fr_auto_auto] items-center gap-2">
+                      <div key={row.id} className="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
                         <Select
                           value={row.method}
                           onValueChange={(value) =>
@@ -265,9 +284,8 @@ export function PaymentItem({ cartTotal }: PaymentItemProps) {
                   </div>
                 </DropDrawerContent>
               )}
-            </DropDrawer>
-          )}
-        </div>
+          </DropDrawer>
+        ) : null
       }
     />
   )

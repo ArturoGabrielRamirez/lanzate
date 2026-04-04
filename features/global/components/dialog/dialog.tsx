@@ -8,6 +8,7 @@ import * as React from "react"
 import { dialogContentVariants } from "@/features/global/components/dialog/dialog-variants"
 import { DialogContext } from "@/features/global/contexts/dialog-context"
 import { useDialogContext } from "@/features/global/hooks/use-dialog-context"
+import { useIsMobile } from "@/features/global/hooks/use-mobile"
 import type {
     DialogCloseProps,
     DialogContentProps,
@@ -39,7 +40,6 @@ import {
     DrawerTitle,
     DrawerTrigger,
 } from "@/features/shadcn/components/ui/drawer"
-import { useIsMobile } from "@/features/shadcn/hooks/use-mobile"
 import { cn } from "@/features/shadcn/utils/cn"
 
 

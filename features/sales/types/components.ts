@@ -4,9 +4,8 @@
  * Props interfaces for POS and sales-related components.
  */
 
-import type { ProductListItem } from '@/features/products/types/product.types'
 import type { CheckoutMode, PosPaymentMethod } from '@/features/sales/types/order-management.types'
-import type { CartItem, PosBranch } from '@/features/sales/types/pos.types'
+import type { CartItem, PosBranch, PosStorePaymentMethod, PosVariantResult } from '@/features/sales/types/pos.types'
 
 export interface PaymentRow {
   id: string
@@ -30,6 +29,8 @@ export interface PosToolbarProps {
 
 export interface PosCheckoutFooterProps {
   cartItems: CartItem[]
+  taxRate: number
+  paymentMethods: PosStorePaymentMethod[]
   onCheckout: () => void
   onToolbarAction: (actionId: string) => void
 }
@@ -47,9 +48,10 @@ export interface PosCartItemsProps {
 
 export interface PosSearchResultsProps {
   query: string
-  results: ProductListItem[]
+  results: PosVariantResult[]
   isPending: boolean
-  onAddToCart: (product: ProductListItem) => void
+  onAddToCart: (variant: PosVariantResult) => void
+  onClearSearch: () => void
 }
 
 export interface PaymentItemProps {

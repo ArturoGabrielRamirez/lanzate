@@ -1209,6 +1209,8 @@
       "item": "item",
       "items": "items",
       "subtotal": "Subtotal",
+      "tax": "Tax ({rate})",
+      "total": "Total",
       "addItemsToCheckout": "Add items to checkout",
       "checkoutCta": "Checkout",
       "camera": "Camera",
@@ -1217,8 +1219,12 @@
       "scanProducts": "Scan products",
       "searchProduct": "Search product",
       "searchPlaceholder": "Search product or scan code...",
+      "searchTooltip": "Press / to focus the search",
       "emptyCartTitle": "Empty cart",
       "emptyCartDescription": "Scan a code, search for a product or tap it to start",
+      "clearSearch": "Clear search",
+      "searchResultsCount": "{count, plural, one {# result} other {# results}}",
+      "stockAvailable": "{count, plural, one {# unit} other {# units}}",
       "searchResultsEmpty": "No products found",
       "searchResultsIdleTitle": "Search results",
       "searchResultsIdleDescription": "Your search results will appear here.",
@@ -1227,6 +1233,9 @@
       "topProductsPlaceholderDescription": "Coming soon: your best-selling products.",
       "lastOrdersPlaceholderTitle": "Last orders",
       "lastOrdersPlaceholderDescription": "Coming soon: your most recent orders.",
+      "addedToCart": "Added to cart",
+      "removedFromCart": "Removed from cart",
+      "cartCleared": "Cart cleared",
       "addToCart": "Add",
       "decreaseQuantity": "Decrease",
       "increaseQuantity": "Increase",
@@ -2377,5 +2386,44 @@
     "rowsPerPage": "Rows per page:",
     "previous": "Previous",
     "next": "Next"
+  },
+  "orders": {
+    "list": {
+      "columnOrder": "Order",
+      "columnChannel": "Channel",
+      "columnCustomer": "Customer",
+      "columnStatus": "Status",
+      "columnPayment": "Payment",
+      "columnTotal": "Total",
+      "columnDate": "Date",
+      "columnActions": "Actions",
+      "noOrders": "No orders",
+      "noOrdersDescription": "There are no orders in this store yet. Orders will appear here once created from the POS or storefront.",
+      "noResultsFiltered": "No orders matched the applied filters."
+    },
+    "cardRow": {
+      "unknownCustomer": "Unknown customer",
+      "item": "item",
+      "items": "items",
+      "moreActionsAria": "More actions",
+      "viewDetails": "View details"
+    },
+    "lifecycleStatus": {
+      "OPEN": "Open",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "QUOTE": "Quote"
+    },
+    "paymentStatus": {
+      "PAID": "Paid",
+      "UNPAID": "Unpaid",
+      "PARTIALLY_PAID": "Partial payment",
+      "PARTIALLY_REFUNDED": "Partial refund",
+      "REFUNDED": "Refunded"
+    },
+    "channel": {
+      "POS": "POS",
+      "STOREFRONT": "Storefront"
+    }
   }
 }
