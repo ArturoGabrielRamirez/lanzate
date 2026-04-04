@@ -1231,6 +1231,7 @@
       "outOfStock": "Out of stock",
       "topProductsPlaceholderTitle": "Top products",
       "topProductsPlaceholderDescription": "Coming soon: your best-selling products.",
+      "topProductsSoldLabel": "sold",
       "lastOrdersPlaceholderTitle": "Last orders",
       "lastOrdersPlaceholderDescription": "Coming soon: your most recent orders.",
       "addedToCart": "Added to cart",

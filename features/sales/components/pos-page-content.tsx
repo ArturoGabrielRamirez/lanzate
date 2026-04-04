@@ -1,6 +1,6 @@
 'use client'
 
-import { ReceiptText, ShoppingCart, Sparkles } from 'lucide-react'
+import { ReceiptText, ShoppingCart } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
 import { useCallback, useState } from 'react'
@@ -20,6 +20,7 @@ import { PosHideBottomNav } from '@/features/sales/components/pos-hide-bottom-na
 import { PosScanFab } from '@/features/sales/components/pos-scan-fab'
 import { PosSearchBar } from '@/features/sales/components/pos-search-bar'
 import { PosSearchResults } from '@/features/sales/components/pos-search-results'
+import { PosTopProducts } from '@/features/sales/components/pos-top-products'
 import { useFullscreen } from '@/features/sales/hooks/use-fullscreen'
 import { useOfflineOrderSync } from '@/features/sales/hooks/use-offline-order-sync'
 import { usePosProductSearch } from '@/features/sales/hooks/use-pos-product-search'
@@ -161,14 +162,7 @@ function PosPageContentBody() {
               </div>
 
               <div className="grid grid-cols-2 gap-4 shrink-0">
-                <Item
-                  variant="muted"
-                  layout="vertical"
-                  icon={<Sparkles className="size-5" />}
-                  label={t('topProductsPlaceholderTitle')}
-                  description={t('topProductsPlaceholderDescription')}
-                  className="w-full justify-center border-dashed! opacity-50"
-                />
+                <PosTopProducts storeId={storeId ?? ''} onProductClick={setQuery} />
                 <Item
                   variant="muted"
                   layout="vertical"

@@ -48,6 +48,13 @@ export interface PosVariantResult {
   variantLabel: string | null
 }
 
+export interface PosTopProduct {
+  productId: string
+  productName: string
+  imageUrl: string | null
+  totalSold: number
+}
+
 export type ConnectionStatus = 'connected' | 'warning' | 'disconnected'
 
 import { TERMINAL_PAYMENT_STATUSES } from '@/features/sales/constants/pos-order'
