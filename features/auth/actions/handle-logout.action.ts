@@ -10,8 +10,8 @@ import { getUserBySupabaseId } from '@/features/auth/data';
 import { getAuthUser } from '@/features/auth/utils';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
-import { formatSuccess } from '@/features/global/utils/format-response';
 import { fireLog } from '@/features/global/utils/fire-log';
+import { formatSuccess } from '@/features/global/utils/format-response';
 import { createClient } from '@/lib/supabase/server';
 
 /**

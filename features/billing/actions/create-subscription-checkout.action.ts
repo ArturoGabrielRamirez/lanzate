@@ -6,8 +6,8 @@ import { createSubscriptionCheckout } from '@/features/billing/services/create-s
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import type { ServerResponse } from '@/features/global/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
-import { formatSuccess } from '@/features/global/utils/format-response';
 import { fireLog } from '@/features/global/utils/fire-log';
+import { formatSuccess } from '@/features/global/utils/format-response';
 import { isPaidPlan, type PaidPlan } from '@/features/subscriptions/config';
 
 /**
