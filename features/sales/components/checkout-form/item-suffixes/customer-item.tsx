@@ -33,6 +33,7 @@ export function CustomerItem() {
       rounded="md"
       iconVariant='primary'
       icon={<User size={16} />}
+      className='py-1 px-1.5'
       layout="horizontal"
       label="Cliente"
       description={displayName}

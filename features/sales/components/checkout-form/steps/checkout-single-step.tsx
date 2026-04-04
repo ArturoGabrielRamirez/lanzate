@@ -158,18 +158,67 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError }: Ch
   const [addressOpen, setAddressOpen] = useState(true)
 
   return (
-    <div className="p-3 md:px-6 md:py-6 overflow-y-auto max-h-[62vh] flex flex-col gap-6">
+    <div className="p-3 md:px-6 md:py-6 overflow-y-auto max-h-[62vh] flex flex-col gap-2">
 
-      {/* ── Header: total + mode selector ── */}
-      <div className="flex flex-col gap-4">
-        <div className='flex items-end justify-between'>
-          <div className="flex items-end gap-1.5">
+      <div className="grid grid-cols-2 lg:grid-cols-[1fr_auto_1fr] gap-6 border-b pb-4 md:pb-6">
+
+        {/* Left col: Modalidad · Sucursal · Fecha · Cliente */}
+        <div>
+          <ModalityItem />
+          <BranchItem branches={branches} />
+          <DateItem />
+          <CustomerItem />
+        </div>
+
+        {/* Divider */}
+        <div className="h-full grow w-0.5 bg-border hidden md:block" />
+
+        {/* Right col: Notas · Tipo de orden (disabled) · Pago · Total (disabled) */}
+        <div>
+          <NotesItem />
+          <Item
+            size="sm"
+            variant="ghost"
+            className='py-1 px-1.5'
+            hover="none"
+            padding="sm"
+            rounded="md"
+            icon={<CurrentModeIcon size={16} />}
+            iconVariant='primary'
+            layout="horizontal"
+            label="Tipo de orden"
+            description={tCheckout(`modes.${values.checkoutMode}.label`)}
+          />
+          <PaymentItem cartTotal={cartTotal} />
+          <Item
+            size="sm"
+            variant="ghost"
+            className='py-1 px-1.5'
+            hover="none"
+            padding="sm"
+            rounded="md"
+            icon={<DollarSign size={16} />}
+            iconVariant='primary'
+            layout="horizontal"
+            label="Total"
+            suffix={
+              <Typography className={cn('font-semibold text-sm', totalColor)}>
+                ${cartTotal.toFixed(2)}
+              </Typography>
+            }
+          />
+        </div>
+
+      </div>
+
+      <div className='border-b pb-4 md:pb-6 flex flex-col gap-4'>
+        <div className='flex justify-between items-end'>
+          <div className='flex items-end justify-center md:justify-start'>
             <Typography variant="muted" className="mb-0.5 text-base">$</Typography>
             <Typography variant="h1" as="p" className={cn('leading-none', totalColor)}>
               {cartTotal.toFixed(2)}
             </Typography>
           </div>
-
           <DropDrawer>
             <DropDrawerTrigger asChild>
               <Button
@@ -181,7 +230,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError }: Ch
                 {tCheckout(`modes.${values.checkoutMode}.label`)}
               </Button>
             </DropDrawerTrigger>
-            <DropDrawerContent className="w-64 p-1">
+            <DropDrawerContent>
               {CHECKOUT_MODES.map((mode) => {
                 const Icon = CHECKOUT_MODE_ICONS[mode]
                 const isActive = values.checkoutMode === mode
@@ -194,6 +243,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError }: Ch
                     <Item
                       icon={<Icon />}
                       hover="primary"
+                      showStatusDot={isActive}
                       variant={isActive ? 'primary' : 'ghost'}
                       size="sm"
                       className={cn(isActive ? 'text-foreground' : 'text-muted-foreground')}
@@ -215,57 +265,6 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError }: Ch
         />
       </div>
 
-      {/* ── Items grid ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-[1fr_auto_1fr] gap-6 border-y py-6">
-
-        {/* Left col: Modalidad · Sucursal · Fecha · Cliente */}
-        <div>
-          <ModalityItem />
-          <BranchItem branches={branches} />
-          <DateItem />
-          <CustomerItem />
-        </div>
-
-        {/* Divider */}
-        <div className="h-full grow w-0.5 bg-border hidden md:block" />
-
-        {/* Right col: Notas · Tipo de orden (disabled) · Pago · Total (disabled) */}
-        <div>
-          <NotesItem />
-          <Item
-            size="sm"
-            variant="ghost"
-            hover="none"
-            padding="sm"
-            rounded="md"
-            icon={<CurrentModeIcon size={16} />}
-            iconVariant='primary'
-            layout="horizontal"
-            label="Tipo de orden"
-            description={tCheckout(`modes.${values.checkoutMode}.label`)}
-          />
-          <PaymentItem cartTotal={cartTotal} />
-          <Item
-            size="sm"
-            variant="ghost"
-            hover="none"
-            padding="sm"
-            rounded="md"
-            icon={<DollarSign size={16} />}
-            iconVariant='primary'
-            layout="horizontal"
-            label="Total"
-            suffix={
-              <Typography className={cn('font-semibold text-sm', totalColor)}>
-                ${cartTotal.toFixed(2)}
-              </Typography>
-            }
-          />
-        </div>
-
-      </div>
-
-      {/* ── Accordion: Medio de pago ── */}
       {modeRequiresPayment && (
         <Collapsible open={paymentOpen} onOpenChange={setPaymentOpen}>
           <CollapsibleTrigger className="flex w-full items-center justify-between py-2 text-xs font-medium uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
@@ -278,7 +277,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError }: Ch
                 key={row.id}
                 className={cn(
                   'grid items-center gap-2',
-                  values.payments.length > 1 ? 'grid-cols-[1fr_1fr_auto] md:grid-cols-[1fr_auto_auto]' : 'grid-cols-2 md:grid-cols-[1fr_auto]'
+                  values.payments.length > 1 ? 'grid-cols-[1fr_1fr_auto] md:grid-cols-[1fr_auto_auto]' : 'grid-cols-2 md:grid-cols-2'
                 )}
               >
                 <Select
@@ -334,7 +333,6 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError }: Ch
         </Collapsible>
       )}
 
-      {/* ── Accordion: Dirección de envío (solo DELIVERY) ── */}
       {isDelivery && (
         <Collapsible open={addressOpen} onOpenChange={setAddressOpen}>
           <CollapsibleTrigger className="flex w-full items-center justify-between py-2 text-xs font-medium uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">

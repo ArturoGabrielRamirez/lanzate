@@ -37,6 +37,7 @@ export function BranchItem({ branches }: BranchItemProps) {
       padding="sm"
       rounded="md"
       icon={<Building2 size={16} />}
+      className='py-1 px-1.5'
       iconVariant='primary'
       layout="horizontal"
       label="Sucursal"

@@ -33,6 +33,7 @@ export function NotesItem() {
       hover="primary"
       padding="sm"
       rounded="md"
+      className='py-1 px-1.5'
       icon={<FileText size={16} />}
       iconVariant='primary'
       layout="horizontal"

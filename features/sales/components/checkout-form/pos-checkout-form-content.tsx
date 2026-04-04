@@ -2,7 +2,7 @@
 
 import { CheckCircle2, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { startTransition, useCallback, useMemo, useState } from 'react'
+import { startTransition, useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 
 import { Button } from '@/features/global/components/button/button'
@@ -12,11 +12,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
+import { Text } from '@/features/global/components/typography/text/text'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
-import { createPosOrderAction } from '@/features/sales/actions'
+import { createPosOrderAction, getLastSaleNumberAction } from '@/features/sales/actions'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { CheckoutSingleStep } from '@/features/sales/components/checkout-form/steps/checkout-single-step'
 import { enqueuePendingOrder } from '@/features/sales/data/pending-orders-queue.data'
+import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosCheckoutFormContentProps } from '@/features/sales/types/checkout-form.types'
 import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout-form-to-order-input'
 
@@ -29,7 +31,6 @@ export function PosCheckoutFormContent({
   onSuccess,
 }: PosCheckoutFormContentProps) {
   const t = useTranslations()
-  const tCheckout = useTranslations('sales.pos.checkout')
   const {
     isSubmitting,
     setIsSubmitting,
@@ -38,7 +39,22 @@ export function PosCheckoutFormContent({
     reset,
   } = usePosCheckoutContext()
 
+  const { selectedStore } = useSelectedStore()
+  const [orderNumber, setOrderNumber] = useState<number | null>(null)
   const [showDeliveryError, setShowDeliveryError] = useState(false)
+
+  useEffect(() => {
+    if (!storeId) return
+    getLastSaleNumberAction(storeId).then((result) => {
+      if (!result.hasError && result.payload != null) {
+        setOrderNumber(result.payload)
+      }
+    })
+  }, [storeId])
+
+  const today = new Date().toLocaleDateString('es', {
+    day: '2-digit', month: '2-digit', year: 'numeric',
+  })
 
   const cartTotal = useMemo(
     () => cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0),
@@ -160,11 +176,17 @@ export function PosCheckoutFormContent({
 
   return (
     <DialogContent size="lg" className="overflow-hidden p-0 gap-0">
-      {/* Header */}
       <DialogHeader className="px-6 pt-5 pb-4 border-b border-border">
-        <DialogTitle>
-          {/* <Title size='md'> */}{tCheckout('title')}{/* </Title> */}
-        </DialogTitle>
+        <DialogTitle >{selectedStore?.name ?? '—'}</DialogTitle>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 justify-center md:justify-start">
+          <Text size="xs">Sin dirección</Text>
+          <Text size="xs">·</Text>
+          <Text size="xs">{today}</Text>
+          <Text size="xs">·</Text>
+          <Text size="xs">
+            {orderNumber != null ? `#${String(orderNumber).padStart(4, '0')}` : '—'}
+          </Text>
+        </div>
       </DialogHeader>
 
       {/* Body */}
@@ -175,7 +197,7 @@ export function PosCheckoutFormContent({
       />
 
       {/* Footer */}
-      <DialogFooter className="lg:pb-4 lg:px-6">
+      <DialogFooter className="p-3 pt-0 lg:pb-4 lg:px-6 max-md:grid max-md:grid-cols-2">
         <Button
           type="button"
           size="lg"

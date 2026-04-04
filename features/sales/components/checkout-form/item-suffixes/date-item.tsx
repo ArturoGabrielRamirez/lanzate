@@ -44,6 +44,7 @@ export function DateItem() {
       hover="primary"
       padding="sm"
       rounded="md"
+      className='py-1 px-1.5'
       icon={<CalendarIcon size={16} />}
       layout="horizontal"
       label="Fecha"

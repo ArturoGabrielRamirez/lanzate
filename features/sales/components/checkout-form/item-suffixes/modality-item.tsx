@@ -40,6 +40,7 @@ export function ModalityItem() {
       padding="sm"
       rounded="md"
       icon={<CurrentIcon size={16} />}
+      className='py-1 px-1.5'
       iconVariant='primary'
       layout="horizontal"
       label="Modalidad"
