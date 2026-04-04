@@ -1,0 +1,34 @@
+export interface GetOrdersFilters {
+  storeId: string;
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  lifecycleStatus?: string;
+  channel?: string;
+  sortBy?: string;
+  sortOrder?: 'asc' | 'desc';
+}
+
+export interface OrderListItem {
+  id: string;
+  saleNumber: number;
+  channel: string;
+  lifecycleStatus: string;
+  paymentStatus: string;
+  customerName: string | null;
+  total: number;
+  currency: string;
+  placedAt: string | null;
+  createdAt: string;
+  itemCount: number;
+  fulfillmentStatus: string | null;
+  branchName: string | null;
+}
+
+export interface PaginatedOrders {
+  data: OrderListItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}

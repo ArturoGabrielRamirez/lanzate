@@ -10,6 +10,10 @@ const globalForPrisma = globalThis as unknown as {
 // Create a PostgreSQL connection pool
 const pool = globalForPrisma.pool ?? new Pool({
   connectionString: process.env.PRISMA_DATABASE_URL,
+  // Fail fast if pool is exhausted (prevents indefinite hangs on connection wait)
+  connectionTimeoutMillis: 10000,
+  // Set per-connection lock timeout so hung lock waits fail fast
+  options: '-c lock_timeout=10000ms',
 })
 
 // Create the Prisma adapter

@@ -1,0 +1,101 @@
+import { Prisma } from '@prisma/client'
+import { z } from 'zod'
+
+import { fulfillmentUpdateSchema } from '@/features/sales/schemas/fulfillment-validation.schema'
+
+import type { DeliveryStatus, DigitalStatus, PickupStatus } from '@prisma/client'
+
+// ─── Shared primitives ────────────────────────────────────────────────────────
+
+export type CheckoutMode = 'PAID' | 'UNPAID'
+export type PosPaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'
+
+// ─── Cancel order ─────────────────────────────────────────────────────────────
+
+export interface RestockOrderInventoryItem {
+  variantId: string | null
+  branchId: string
+  quantity: number
+}
+
+export interface RestockOrderInventoryInput {
+  orderId: string
+  items: RestockOrderInventoryItem[]
+  createdByUserId: string | null
+  /** When set, movements are recorded as RETURN_RESTOCK and linked to this refund instead of CANCEL_RESTOCK. */
+  orderRefundId?: string
+}
+
+export interface UpdateOrderCancelledInput {
+  orderId: string
+  cancelledByUserId: string | null
+  reasonCode?: string
+  reasonText?: string
+  stockReturnMode: 'NONE' | 'RESTOCK_ALL' | 'RESTOCK_ITEMS'
+}
+
+export interface CancelOrderInput {
+  orderId: string
+  cancelledByUserId: string
+  reasonCode?: string
+  reasonText?: string
+  stockReturnMode: 'NONE' | 'RESTOCK_ALL' | 'RESTOCK_ITEMS'
+  /** Item IDs to restock selectively. Only used when stockReturnMode === 'RESTOCK_ITEMS'. */
+  itemIds?: string[]
+}
+
+// ─── Refund order ─────────────────────────────────────────────────────────────
+
+export interface CreateOrderRefundDataInput {
+  orderId: string
+  orderPaymentId?: string
+  amount: Prisma.Decimal
+  currency: string
+  reason?: string
+}
+
+export interface CreateOrderRefundInput {
+  orderId: string
+  amount: Prisma.Decimal
+  reason?: string
+  actorUserId: string
+  /** FK to the OrderPayment being refunded. Required for MercadoPago refunds; optional for manual POS refunds. */
+  orderPaymentId?: string
+  /** Whether to return items to stock. Defaults to 'NONE'. */
+  stockReturnMode?: 'NONE' | 'RESTOCK_ALL' | 'RESTOCK_ITEMS'
+  /** Item IDs to restock selectively. Only used when stockReturnMode === 'RESTOCK_ITEMS'. */
+  itemIds?: string[]
+}
+
+export interface CreateOrderRefundActionInput {
+  orderId: string
+  amount: number
+  reason?: string
+  /** FK to the OrderPayment being refunded. Optional for manual POS refunds. */
+  orderPaymentId?: string
+  /** Whether to return items to stock. Defaults to 'NONE'. */
+  stockReturnMode?: 'NONE' | 'RESTOCK_ALL' | 'RESTOCK_ITEMS'
+  /** Item IDs to restock selectively. Only used when stockReturnMode === 'RESTOCK_ITEMS'. */
+  itemIds?: string[]
+}
+
+// ─── Fulfillment update ───────────────────────────────────────────────────────
+
+export interface UpdateOrderFulfillmentInput {
+  fulfillmentId: string
+  deliveryStatus?: DeliveryStatus
+  pickupStatus?: PickupStatus
+  digitalStatus?: DigitalStatus
+  allowOverride?: boolean
+  actorUserId: string
+}
+
+export interface UpdateOrderFulfillmentActionInput {
+  fulfillmentId: string
+  deliveryStatus?: DeliveryStatus
+  pickupStatus?: PickupStatus
+  digitalStatus?: DigitalStatus
+  allowOverride?: boolean
+}
+
+export type FulfillmentUpdateInput = z.infer<typeof fulfillmentUpdateSchema>

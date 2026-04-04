@@ -5,6 +5,7 @@ import { ROLE_PERMISSION_MAP } from '@/features/access/constants';
 import type { UserSession } from '@/features/access/types/access';
 import { requireAuth } from '@/features/auth/utils';
 import { BottomNavBar } from '@/features/global/components/bottom-nav';
+import { MainContent } from '@/features/global/components/layout/main-content';
 import { BottomNavProvider } from '@/features/global/providers/bottom-nav-provider';
 import { DefaultBottomNavRegistrar, PrivateHeader } from '@/features/layout/components';
 import { PrivateLayoutProps } from '@/features/layout/types';
@@ -67,9 +68,9 @@ export default async function PrivateLayout({ children }: PrivateLayoutProps) {
         <BottomNavProvider>
           <DefaultBottomNavRegistrar />
           <PrivateHeader />
-          <main className="flex flex-col grow pb-24 md:pb-0">
+          <MainContent>
             {children}
-          </main>
+          </MainContent>
           <BottomNavBar />
         </BottomNavProvider>
       </TooltipProvider>

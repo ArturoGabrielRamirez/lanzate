@@ -1269,18 +1269,47 @@
       "item": "item",
       "items": "items",
       "subtotal": "Subtotal",
+      "tax": "Tax ({rate})",
+      "total": "Total",
       "addItemsToCheckout": "Add items to checkout",
-      "checkout": "Checkout",
+      "checkoutCta": "Checkout",
       "camera": "Camera",
       "network": "Network",
       "scanBarcode": "Scan barcode",
       "scanProducts": "Scan products",
       "searchProduct": "Search product",
       "searchPlaceholder": "Search product or scan code...",
+      "searchTooltip": "Press / to focus the search",
       "emptyCartTitle": "Empty cart",
       "emptyCartDescription": "Scan a code, search for a product or tap it to start",
+      "clearSearch": "Clear search",
+      "searchResultsCount": "{count, plural, one {# result} other {# results}}",
+      "stockAvailable": "{count, plural, one {# unit} other {# units}}",
+      "searchResultsEmpty": "No products found",
+      "searchResultsIdleTitle": "Search results",
+      "searchResultsIdleDescription": "Your search results will appear here.",
+      "outOfStock": "Out of stock",
+      "topProductsPlaceholderTitle": "Top products",
+      "topProductsPlaceholderDescription": "Coming soon: your best-selling products.",
+      "topProductsSoldLabel": "sold",
+      "lastOrdersPlaceholderTitle": "Last orders",
+      "lastOrdersPlaceholderDescription": "Coming soon: your most recent orders.",
+      "currentOrderTitle": "Current Order",
+      "addedToCart": "Added to cart",
+      "removedFromCart": "Removed from cart",
+      "cartCleared": "Cart cleared",
+      "addToCart": "Add",
+      "decreaseQuantity": "Decrease",
+      "increaseQuantity": "Increase",
+      "removeFromCart": "Remove",
+      "selectBranch": "Select branch",
+      "changeBranch": "Change branch",
+      "mainBranch": "Main",
       "createStore": "Create store",
       "changeStore": "Change store",
+      "checkoutLoading": "Creating order...",
+      "checkoutSuccess": "Order created",
+      "checkoutQueued": "Saved offline. Will sync when online.",
       "exitFullscreen": "Exit fullscreen",
       "enterFullscreen": "Fullscreen",
       "toolbar": {
@@ -1288,6 +1317,98 @@
         "discount": "Discount",
         "hold": "Hold",
         "void": "Void"
+      },
+      "checkout": {
+        "title": "Confirm sale",
+        "total": "Total",
+        "charge": "Charge",
+        "saveUnpaid": "Save without payment",
+        "confirmCharge": "Confirm charge",
+        "confirmSave": "Save order",
+        "confirm": "Confirm sale",
+        "addPayment": "Add payment",
+        "remaining": "Remaining",
+        "balanced": "Balance covered",
+        "steps": {
+          "order": { "label": "Order", "description": "Mode & customer" },
+          "payment": { "label": "Payment", "description": "Payment methods" },
+          "fulfillment": { "label": "Fulfillment", "description": "How & when" }
+        },
+        "modes": {
+          "PAID": {
+            "label": "Charge now",
+            "description": "Payment captured, stock deducted"
+          },
+          "UNPAID": {
+            "label": "Save unpaid",
+            "description": "Open order, no payment or stock"
+          },
+          "RESERVED": {
+            "label": "Reserve",
+            "description": "Stock held, optional deposit"
+          },
+          "PREORDER": {
+            "label": "Pre-order",
+            "description": "No stock yet, optional payment"
+          },
+          "QUOTE": {
+            "label": "Quote",
+            "description": "Estimate only, no stock or payment"
+          }
+        },
+        "order": {
+          "modeLabel": "Sale type",
+          "notes": "Order notes",
+          "noNotes": "None",
+          "notesPlaceholder": "Special instructions...",
+          "quoteExpiry": "Quote expiry date"
+        },
+        "customer": {
+          "title": "Customer details",
+          "anonymous": "Anonymous customer",
+          "name": "Name",
+          "namePlaceholder": "Customer name",
+          "phone": "Phone",
+          "phonePlaceholder": "+1 555 123-4567",
+          "email": "Email",
+          "emailPlaceholder": "customer@example.com"
+        },
+        "noPaymentRequired": {
+          "UNPAID": "This order is saved without payment. Payment will be recorded later.",
+          "QUOTE": "Quotes don't record payment. Proceed to configure fulfillment."
+        },
+        "fulfillment": {
+          "type": "Fulfillment type",
+          "pickup": "Store pickup",
+          "delivery": "Home delivery",
+          "scheduledFor": "Scheduled date & time",
+          "optional": "optional",
+          "pickupBranch": "Pickup branch",
+          "sameBranch": "Same branch",
+          "main": "Main",
+          "address": {
+            "title": "Delivery address",
+            "street": "Street & number",
+            "streetPlaceholder": "123 Main St",
+            "city": "City",
+            "cityPlaceholder": "New York",
+            "state": "State / Province",
+            "statePlaceholder": "NY",
+            "zipCode": "ZIP / Postal code",
+            "zipCodePlaceholder": "10001",
+            "country": "Country",
+            "countryPlaceholder": "United States",
+            "notes": "Delivery notes",
+            "notesPlaceholder": "Apartment, floor, references..."
+          }
+        }
+      },
+      "payment": {
+        "cash": "Cash",
+        "card": "Card",
+        "transfer": "Transfer",
+        "other": "Other",
+        "account": "Account"
       }
     }
   },
@@ -2327,5 +2448,44 @@
     "rowsPerPage": "Rows per page:",
     "previous": "Previous",
     "next": "Next"
+  },
+  "orders": {
+    "list": {
+      "columnOrder": "Order",
+      "columnChannel": "Channel",
+      "columnCustomer": "Customer",
+      "columnStatus": "Status",
+      "columnPayment": "Payment",
+      "columnTotal": "Total",
+      "columnDate": "Date",
+      "columnActions": "Actions",
+      "noOrders": "No orders",
+      "noOrdersDescription": "There are no orders in this store yet. Orders will appear here once created from the POS or storefront.",
+      "noResultsFiltered": "No orders matched the applied filters."
+    },
+    "cardRow": {
+      "unknownCustomer": "Unknown customer",
+      "item": "item",
+      "items": "items",
+      "moreActionsAria": "More actions",
+      "viewDetails": "View details"
+    },
+    "lifecycleStatus": {
+      "OPEN": "Open",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "QUOTE": "Quote"
+    },
+    "paymentStatus": {
+      "PAID": "Paid",
+      "UNPAID": "Unpaid",
+      "PARTIALLY_PAID": "Partial payment",
+      "PARTIALLY_REFUNDED": "Partial refund",
+      "REFUNDED": "Refunded"
+    },
+    "channel": {
+      "POS": "POS",
+      "STOREFRONT": "Storefront"
+    }
   }
 }

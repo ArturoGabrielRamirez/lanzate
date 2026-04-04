@@ -1,0 +1,225 @@
+"use client"
+
+import { CheckCircle2, X } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { startTransition, useCallback, useEffect, useMemo, useState } from 'react'
+import { toast } from 'sonner'
+
+import { Button } from '@/features/global/components/button/button'
+import {
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/features/global/components/dialog/dialog'
+import { Text } from '@/features/global/components/typography/text/text'
+import { translateMessageKey } from '@/features/global/utils/translate-message-key'
+import { createPosOrderAction, getLastSaleNumberAction } from '@/features/sales/actions'
+import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
+import { CheckoutSingleStep } from '@/features/sales/components/checkout-form/steps/checkout-single-step'
+import { enqueuePendingOrder } from '@/features/sales/data/pending-orders-queue.data'
+import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
+import type { PosCheckoutFormContentProps } from '@/features/sales/types/checkout-form.types'
+import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout-form-to-order-input'
+
+const MODES_WITHOUT_PAYMENT = ['UNPAID', 'QUOTE'] as const
+
+export function PosCheckoutFormContent({
+  cartItems,
+  storeId,
+  branchId,
+  onSuccess,
+}: PosCheckoutFormContentProps) {
+  const t = useTranslations()
+  const {
+    isSubmitting,
+    setIsSubmitting,
+    values,
+    closeDialog,
+    reset,
+  } = usePosCheckoutContext()
+
+  const { selectedStore } = useSelectedStore()
+  const [orderNumber, setOrderNumber] = useState<number | null>(null)
+  const [showDeliveryError, setShowDeliveryError] = useState(false)
+
+  useEffect(() => {
+    if (!storeId) return
+    getLastSaleNumberAction(storeId).then((result) => {
+      if (!result.hasError && result.payload != null) {
+        setOrderNumber(result.payload)
+      }
+    })
+  }, [storeId])
+
+  const today = new Date().toLocaleDateString('es', {
+    day: '2-digit', month: '2-digit', year: 'numeric',
+  })
+
+  const cartTotal = useMemo(
+    () => cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0),
+    [cartItems]
+  )
+
+  const modeRequiresPayment = !MODES_WITHOUT_PAYMENT.includes(
+    values.checkoutMode as (typeof MODES_WITHOUT_PAYMENT)[number]
+  )
+
+  const allocatedTotal = useMemo(
+    () =>
+      values.payments.reduce((sum, row) => {
+        const val = parseFloat(row.amount)
+        return sum + (isNaN(val) ? 0 : val)
+      }, 0),
+    [values.payments]
+  )
+
+  const isBalanced = Math.abs(allocatedTotal - cartTotal) < 0.01
+  const isPaymentValid =
+    !modeRequiresPayment ||
+    ['RESERVED', 'PREORDER'].includes(values.checkoutMode) ||
+    (values.payments.length > 0 && isBalanced)
+
+  const isDelivery = values.fulfillmentType === 'DELIVERY'
+  const addr = values.deliveryAddress
+  const isDeliveryValid = !isDelivery || (!!addr.street.trim() && !!addr.city.trim() && !!addr.country.trim())
+
+  const canSubmit = isPaymentValid && isDeliveryValid && !isSubmitting
+
+  const handleComplete = useCallback(async () => {
+    if (!isDeliveryValid) {
+      setShowDeliveryError(true)
+      return
+    }
+
+    const getOrCreatePosDeviceId = (): string => {
+      const key = 'lanzate.pos.deviceId'
+      const existing = typeof window !== 'undefined' ? window.localStorage.getItem(key) : null
+      if (existing) return existing
+      const created =
+        typeof crypto !== 'undefined' && 'randomUUID' in crypto
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(16).slice(2)}`
+      window.localStorage.setItem(key, created)
+      return created
+    }
+
+    const clientReferenceId =
+      typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(16).slice(2)}`
+
+    const posDeviceId = getOrCreatePosDeviceId()
+
+    const orderData = mapCheckoutFormToOrderInput({
+      formState: values,
+      cartItems,
+      storeId,
+      branchId,
+      clientReferenceId,
+      posDeviceId,
+    })
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      enqueuePendingOrder({
+        id: clientReferenceId,
+        orderData,
+        userId: 'unknown',
+        metadata: {
+          timestamp: new Date().toISOString(),
+          retryCount: 0,
+          status: 'pending',
+          error: null,
+          lastAttemptAt: null,
+          nextRetryAt: null,
+        },
+      }).catch(() => { })
+
+      toast.success(t('sales.pos.checkoutQueued'))
+      onSuccess()
+      closeDialog()
+      reset()
+      return
+    }
+
+    setIsSubmitting(true)
+
+    startTransition(async () => {
+      try {
+        const result = await createPosOrderAction(orderData)
+
+        if (result.hasError) {
+          const msg = translateMessageKey(
+            result.message,
+            t,
+            t('global.errors.unexpected'),
+            result.messageValues
+          )
+          toast.error(msg)
+          return
+        }
+
+        toast.success(t('sales.pos.checkoutSuccess'))
+        onSuccess()
+        closeDialog()
+        reset()
+      } catch {
+        toast.error(t('global.errors.unexpected'))
+      } finally {
+        setIsSubmitting(false)
+      }
+    })
+  }, [
+    values, cartItems, storeId, branchId,
+    isDeliveryValid, setIsSubmitting, closeDialog, reset, onSuccess, t,
+  ])
+
+  return (
+    <DialogContent size="lg" className="overflow-hidden p-0 gap-0">
+      <DialogHeader className="px-6 pt-5 pb-4 border-b border-border">
+        <DialogTitle >{selectedStore?.name ?? '—'}</DialogTitle>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 justify-center md:justify-start">
+          <Text size="xs">Sin dirección</Text>
+          <Text size="xs">·</Text>
+          <Text size="xs">{today}</Text>
+          <Text size="xs">·</Text>
+          <Text size="xs">
+            {orderNumber != null ? `#${String(orderNumber).padStart(4, '0')}` : '—'}
+          </Text>
+        </div>
+      </DialogHeader>
+
+      {/* Body */}
+      <CheckoutSingleStep
+        cartTotal={cartTotal}
+        storeId={storeId}
+        showDeliveryError={showDeliveryError}
+      />
+
+      {/* Footer */}
+      <DialogFooter className="p-3 pt-0 lg:pb-4 lg:px-6 max-md:grid max-md:grid-cols-2">
+        <Button
+          type="button"
+          size="lg"
+          variant="destructive"
+          onClick={closeDialog}
+          startIcon={<X />}
+        >
+          {t('global.stepNavigation.cancel') || 'Cancelar'}
+        </Button>
+
+        <Button
+          type="button"
+          size="lg"
+          onClick={handleComplete}
+          disabled={!canSubmit}
+          startIcon={<CheckCircle2 />}
+        >
+          {isSubmitting
+            ? t('sales.pos.checkoutLoading')
+            : t('sales.pos.checkout.confirm')}
+        </Button>
+      </DialogFooter>
+    </DialogContent>
+  )
+}

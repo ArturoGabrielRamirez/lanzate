@@ -10,3 +10,6 @@ export { deepMerge } from "@/features/global/utils/deep-merge";
 export { translateMessageKey } from "@/features/global/utils/translate-message-key";
 export { formatCurrency } from "@/features/global/utils/format-currency";
 export { slugify } from "@/features/global/utils/slugify";
+export { fireLog } from "@/features/global/utils/fire-log";
+export { sleep } from "@/features/global/utils/sleep";
+export { sha256 } from "@/features/global/utils/hash";

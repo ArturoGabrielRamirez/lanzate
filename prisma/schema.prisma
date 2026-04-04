@@ -58,14 +58,118 @@ enum ReviewStatus {
   REJECTED
 }
 
-enum OrderStatus {
+// Order Management V4 Enums
+
+enum OrderChannel {
+  POS
+  STOREFRONT
+}
+
+enum OrderLifecycleStatus {
+  QUOTE      // Presupuesto — sin compromiso de stock ni pago
+  OPEN
+  COMPLETED
+  CANCELLED
+}
+
+enum OrderPaymentStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+enum FulfillmentType {
+  DELIVERY
+  PICKUP
+  DIGITAL
+}
+
+enum FulfillmentStatus {
   PENDING
-  CONFIRMED
-  PROCESSING
-  SHIPPED
+  AWAITING_STOCK // Pre-venta: esperando que llegue stock
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  FAILED
+}
+
+enum DeliveryStatus {
+  AWAITING_COURIER
+  IN_TRANSIT
+  ARRIVING
   DELIVERED
+}
+
+enum PickupStatus {
+  IN_PREPARATION
+  READY_FOR_PICKUP
+  PICKED_UP
+}
+
+enum DigitalStatus {
+  PENDING
+  AVAILABLE
+  DELIVERED
+  EXPIRED
+  REVOKED
+}
+
+enum OrderPaymentMethod {
+  CASH
+  CARD
+  TRANSFER
+  MERCADOPAGO
+  OTHER
+  ACCOUNT // Cuenta corriente — cargo a cuenta del cliente
+}
+
+enum OrderPaymentProvider {
+  MERCADOPAGO
+}
+
+enum OrderPaymentTxnStatus {
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  CANCELLED
+}
+
+enum OrderRefundStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+enum StockReturnMode {
+  NONE
+  RESTOCK_ALL
+  RESTOCK_ITEMS
+}
+
+enum InventoryMovementType {
+  SALE_DEDUCT
+  CANCEL_RESTOCK
+  RETURN_RESTOCK
+  MANUAL_ADJUSTMENT
+}
+
+enum InventoryReservationStatus {
+  ACTIVE
+  RELEASED
+  CONSUMED
+}
+
+enum OrderEventType {
+  CREATED
+  STATUS_CHANGED
+  PAYMENT_UPDATED
+  FULFILLMENT_UPDATED
   CANCELLED
   REFUNDED
+  NOTE_ADDED
 }
 
 model User {
@@ -80,7 +184,7 @@ model User {
   stores              Store[]
   subscription        Subscription?
   aiUsage             AiUsage[]
-  orders              Order[]
+  orders              Order[]               @relation("order_user")
   reviews             ProductReview[]
   activityLogs        ActivityLog[]
   emailChangeRequests EmailChangeRequest[]
@@ -186,33 +290,43 @@ model Store {
   coverImage  String?  @map("cover_image")
   logoUrl     String?  @map("logo_url")
   ownerId     String   @map("owner_id")
+  // Global tax rate applied to all orders (0 = no tax). Configurable per store.
+  taxRate     Decimal  @default(0) @map("tax_rate") @db.Decimal(5, 2)
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
   // Relations
-  owner        User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  products     Product[]
-  branches     Branch[]
-  bundles      ProductBundle[]
-  orders       Order[]
-  sales        Sale[]
-  activityLogs ActivityLog[]
+  owner          User                  @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  products       Product[]
+  branches       Branch[]
+  bundles        ProductBundle[]
+  orders         Order[]
+  activityLogs   ActivityLog[]
+  paymentMethods StorePaymentMethod[]
 
   @@index([subdomain])
   @@index([ownerId])
   @@map("stores")
 }
 
-model Sale {
-  id        String   @id @default(cuid())
-  number    Int
-  storeId   String   @map("store_id")
-  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now()) @map("created_at")
+// Configurable payment methods enabled per store.
+// surchargeRate: extra percentage charged when using this method (e.g. 0.03 = 3%).
+model StorePaymentMethod {
+  id            String             @id @default(cuid())
+  storeId       String             @map("store_id")
+  method        OrderPaymentMethod
+  label         String?            // Optional display override (e.g. "Débito")
+  isEnabled     Boolean            @default(true) @map("is_enabled")
+  surchargeRate Decimal            @default(0) @map("surcharge_rate") @db.Decimal(5, 4)
+  createdAt     DateTime           @default(now()) @map("created_at")
+  updatedAt     DateTime           @updatedAt @map("updated_at")
 
-  @@unique([storeId, number])
+  // Relations
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, method])
   @@index([storeId])
-  @@map("sales")
+  @@map("store_payment_methods")
 }
 
 model Branch {
@@ -230,8 +344,12 @@ model Branch {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations
-  store     Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  inventory VariantInventory[]
+  store              Store                @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  inventory          VariantInventory[]
+  orders             Order[]
+  inventoryReserves  InventoryReservation[] @relation("inventory_reservation_branch")
+  fulfillments       OrderFulfillment[]   @relation("fulfillment_branch")
+  inventoryMovements InventoryMovement[]  @relation("inventory_movement_branch")
 
   @@index([storeId])
   @@map("branches")
@@ -330,11 +448,13 @@ model ProductVariant {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations
-  product         Product                 @relation(fields: [productId], references: [id], onDelete: Cascade)
-  attributeValues VariantAttributeValue[]
-  inventory       VariantInventory[]
-  bundleItems     BundleItem[]
-  orderItems      OrderItem[]
+  product            Product                 @relation(fields: [productId], references: [id], onDelete: Cascade)
+  attributeValues    VariantAttributeValue[]
+  inventory          VariantInventory[]
+  bundleItems        BundleItem[]
+  orderItems         OrderItem[]
+  reservations       InventoryReservation[]
+  inventoryMovements InventoryMovement[]
 
   @@index([productId])
   @@index([sku])
@@ -557,47 +677,121 @@ model PlanChangeLog {
 }
 
 model Order {
-  id      String      @id @default(cuid())
-  userId  String      @map("user_id")
-  storeId String      @map("store_id")
-  total   Decimal     @db.Decimal(10, 2)
-  status  OrderStatus @default(PENDING)
+  id       String @id @default(cuid())
+  storeId  String @map("store_id")
+  branchId String @map("branch_id")
+
+  // Channel + numeración
+  channel    OrderChannel
+  saleNumber Int          @map("sale_number")
+
+  // Offline idempotency (POS)
+  clientReferenceId String? @map("client_reference_id")
+  posDeviceId       String? @map("pos_device_id")
+
+  // Actor / cliente (guest-friendly)
+  userId          String  @map("user_id")
+  createdByUserId String? @map("created_by_user_id")
+  customerUserId  String? @map("customer_user_id")
+  storeCustomerId String? @map("store_customer_id") // FK futura a StoreCustomer (cuenta corriente)
+  customerName    String? @map("customer_name")
+  customerEmail   String? @map("customer_email")
+  customerPhone   String? @map("customer_phone")
+
+  // Estados separados
+  lifecycleStatus OrderLifecycleStatus @default(OPEN) @map("lifecycle_status")
+  paymentStatus   OrderPaymentStatus   @default(UNPAID) @map("payment_status")
+
+  // Montos snapshot (inmutables post-creación)
+  currency      String  @default("ARS")
+  subtotal      Decimal @db.Decimal(10, 2)
+  discountTotal Decimal @default(0) @map("discount_total") @db.Decimal(10, 2)
+  taxTotal      Decimal @default(0) @map("tax_total") @db.Decimal(10, 2)
+  shippingTotal Decimal @default(0) @map("shipping_total") @db.Decimal(10, 2)
+  total         Decimal @db.Decimal(10, 2)
+  paidTotal     Decimal @default(0) @map("paid_total") @db.Decimal(10, 2)
 
   // Timestamps
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  placedAt       DateTime? @map("placed_at")
+  completedAt    DateTime? @map("completed_at")
+  cancelledAt    DateTime? @map("cancelled_at")
+  quoteExpiresAt DateTime? @map("quote_expires_at") // Solo para lifecycleStatus=QUOTE
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  // Metadata
+  notes         String? @db.Text
+  internalNotes String? @map("internal_notes") @db.Text
+  metadata      Json?
 
   // Relations
-  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  store   Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  items   OrderItem[]
-  reviews ProductReview[]
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade, name: "order_user")
+  store        Store               @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  branch       Branch              @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  items        OrderItem[]
+  fulfillments OrderFulfillment[]
+  payments     OrderPayment[]
+  refunds      OrderRefund[]
+  events       OrderEvent[]
+  reservations InventoryReservation[]
+  reviews            ProductReview[]
+  cancellation       OrderCancellation?
+  inventoryMovements InventoryMovement[] @relation("inventory_movement_order")
 
+  // Constraints
+  @@unique([storeId, saleNumber])
+  @@unique([storeId, channel, clientReferenceId])
+  // Índices
+  @@index([storeId, branchId, createdAt])
+  @@index([storeId, lifecycleStatus])
+  @@index([storeId, paymentStatus])
+  @@index([clientReferenceId])
   @@index([userId])
-  @@index([storeId])
-  @@index([status])
+  @@index([storeCustomerId])
   @@map("orders")
 }
 
 model OrderItem {
-  id        String  @id @default(cuid())
-  orderId   String  @map("order_id")
+  id      String @id @default(cuid())
+  orderId String @map("order_id")
+
   productId String  @map("product_id")
   variantId String? @map("variant_id")
   quantity  Int
-  price     Decimal @db.Decimal(10, 2)
+
+  currency  String
+  unitPrice Decimal @db.Decimal(10, 2) @map("unit_price")
+  price     Decimal @db.Decimal(10, 2) // Final price after discounts
+
+  // Snapshots (inmutables)
+  productNameSnapshot String  @map("product_name_snapshot")
+  variantSkuSnapshot  String? @map("variant_sku_snapshot")
+  isDigitalSnapshot   Boolean @default(false) @map("is_digital_snapshot")
+
+  // Totales
+  lineSubtotal Decimal @db.Decimal(10, 2) @map("line_subtotal")
+  lineDiscount Decimal @default(0) @db.Decimal(10, 2) @map("line_discount")
+  lineTax      Decimal @default(0) @db.Decimal(10, 2) @map("line_tax")
+  lineTotal    Decimal @db.Decimal(10, 2) @map("line_total")
+
+  // fulfillmentId REQUIRED - always links to a fulfillment
+  fulfillmentId String @map("fulfillment_id")
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations
-  order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
-  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
-  reviews ProductReview[]
+  order       Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fulfillment OrderFulfillment @relation(fields: [fulfillmentId], references: [id], onDelete: Restrict)
+  product     Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant     ProductVariant?  @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  reservations       InventoryReservation[]
+  inventoryMovements InventoryMovement[]    @relation("inventory_movement_order_item")
+  reviews            ProductReview[]
 
   @@index([orderId])
+  @@index([fulfillmentId])
   @@index([productId])
   @@index([variantId])
   @@map("order_items")
@@ -630,4 +824,236 @@ model ProductReview {
   @@index([userId])
   @@index([status])
   @@map("product_reviews")
+}
+
+// Order Management V4 Models
+
+model OrderFulfillment {
+  id      String @id @default(cuid())
+  orderId String @map("order_id")
+
+  type   FulfillmentType
+  status FulfillmentStatus @default(PENDING)
+
+  // Sub-status específicos por tipo (validated in service layer)
+  deliveryStatus DeliveryStatus? @map("delivery_status")
+  pickupStatus   PickupStatus?   @map("pickup_status")
+  digitalStatus  DigitalStatus?  @map("digital_status")
+
+  branchId String @map("branch_id") // por default = Order.branchId
+
+  // Campos DELIVERY
+  address        Json?
+  deliveryNotes  String? @map("delivery_notes") @db.Text
+  carrier        String?
+  trackingNumber String? @map("tracking_number")
+
+  // Campos PICKUP
+  pickupNotes String? @map("pickup_notes") @db.Text
+
+  // Campos DIGITAL
+  downloadUrl   String?   @map("download_url")
+  downloadLimit Int?      @map("download_limit")
+  downloadCount Int       @default(0) @map("download_count")
+  expiresAt     DateTime? @map("expires_at")
+
+  // Timestamps
+  scheduledFor DateTime? @map("scheduled_for")
+  startedAt    DateTime? @map("started_at")
+  completedAt  DateTime? @map("completed_at")
+  cancelledAt  DateTime? @map("cancelled_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  order  Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  branch Branch      @relation(fields: [branchId], references: [id], onDelete: Cascade, name: "fulfillment_branch")
+  items  OrderItem[]
+
+  @@index([orderId])
+  @@index([type, status])
+  @@index([branchId])
+  @@map("order_fulfillments")
+}
+
+model OrderPayment {
+  id      String @id @default(cuid())
+  orderId String @map("order_id")
+
+  method   OrderPaymentMethod
+  provider OrderPaymentProvider? // cuando method=MERCADOPAGO
+
+  status   OrderPaymentTxnStatus
+  amount   Decimal @db.Decimal(10, 2)
+  currency String  @default("ARS")
+
+  paidAt   DateTime? @map("paid_at")
+  metadata Json?
+
+  // Campos MercadoPago
+  mpPaymentId         String? @unique @map("mp_payment_id")
+  mpMerchantOrderId   String? @map("mp_merchant_order_id") // NO unique (retry scenario)
+  mpPreferenceId      String? @map("mp_preference_id")
+  mpExternalReference String? @map("mp_external_reference")
+  mpStatus            String? @map("mp_status")
+  mpStatusDetail      String? @map("mp_status_detail")
+
+  // Timestamps
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  order         Order                      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  refunds       OrderRefund[]
+  webhookEvents OrderPaymentWebhookEvent[]
+
+  @@index([orderId])
+  @@index([mpMerchantOrderId])
+  @@index([mpExternalReference])
+  @@index([mpPreferenceId])
+  @@map("order_payments")
+}
+
+model OrderRefund {
+  id             String  @id @default(cuid())
+  orderId        String  @map("order_id")
+  orderPaymentId String? @map("order_payment_id")
+
+  amount   Decimal @db.Decimal(10, 2)
+  currency String  @default("ARS")
+
+  status      OrderRefundStatus @default(PENDING)
+  reason      String?           @db.Text
+  processedAt DateTime?         @map("processed_at")
+  metadata    Json?
+
+  // Timestamps
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  order              Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  payment            OrderPayment?       @relation(fields: [orderPaymentId], references: [id], onDelete: SetNull)
+  inventoryMovements InventoryMovement[] @relation("inventory_movement_order_refund")
+
+  @@index([orderId])
+  @@index([orderPaymentId])
+  @@map("order_refunds")
+}
+
+model OrderPaymentWebhookEvent {
+  id String @id @default(cuid())
+
+  provider        OrderPaymentProvider
+  providerEventId String? @map("provider_event_id")
+  topic           String?
+  type            String?
+  payload         Json
+
+  // SHA256 del body raw del webhook (idempotency)
+  payloadHash String @unique @map("payload_hash")
+
+  receivedAt      DateTime  @default(now()) @map("received_at")
+  processedAt     DateTime? @map("processed_at")
+  processingError String?   @map("processing_error") @db.Text
+
+  orderPaymentId String?       @map("order_payment_id")
+  orderPayment   OrderPayment? @relation(fields: [orderPaymentId], references: [id], onDelete: SetNull)
+
+  @@index([provider, providerEventId])
+  @@map("order_payment_webhook_events")
+}
+
+model OrderCancellation {
+  id      String @id @default(cuid())
+  orderId String @unique @map("order_id")
+
+  cancelledByUserId String?         @map("cancelled_by_user_id")
+  reasonCode        String?         @map("reason_code")
+  reasonText        String?         @map("reason_text") @db.Text
+  stockReturnMode   StockReturnMode @default(NONE) @map("stock_return_mode")
+  createdAt         DateTime        @default(now()) @map("created_at")
+
+  // Relations
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("order_cancellations")
+}
+
+model OrderEvent {
+  id      String @id @default(cuid())
+  orderId String @map("order_id")
+
+  type        OrderEventType @map("event_type")
+  from        Json?          // estado anterior (typed in TypeScript)
+  to          Json?          // estado nuevo (typed in TypeScript)
+  actorUserId String?        @map("actor_user_id")
+  message     String?        @db.Text
+  metadata    Json?
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt])
+  @@map("order_events")
+}
+
+model InventoryMovement {
+  id        String @id @default(cuid())
+  branchId  String @map("branch_id")
+  variantId String @map("variant_id")
+
+  type          InventoryMovementType
+  quantityDelta Int // negativo para SALE_DEDUCT, positivo para reposición
+
+  orderId       String? @map("order_id")
+  orderItemId   String? @map("order_item_id")
+  orderRefundId String? @map("order_refund_id")
+
+  createdByUserId String? @map("created_by_user_id")
+  createdAt       DateTime @default(now()) @map("created_at")
+  metadata        Json?
+
+  // Relations
+  variant     ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  branch      Branch         @relation(fields: [branchId], references: [id], onDelete: Cascade, name: "inventory_movement_branch")
+  order       Order?         @relation(fields: [orderId], references: [id], onDelete: SetNull, name: "inventory_movement_order")
+  orderItem   OrderItem?     @relation(fields: [orderItemId], references: [id], onDelete: SetNull, name: "inventory_movement_order_item")
+  orderRefund OrderRefund?   @relation(fields: [orderRefundId], references: [id], onDelete: SetNull, name: "inventory_movement_order_refund")
+
+  @@index([branchId, variantId, createdAt])
+  @@index([orderId])
+  @@index([orderRefundId])
+  @@map("inventory_movements")
+}
+
+model InventoryReservation {
+  id String @id @default(cuid())
+
+  orderId     String  @map("order_id")
+  orderItemId String? @map("order_item_id")
+
+  branchId  String @map("branch_id")
+  variantId String @map("variant_id")
+
+  quantity Int
+  status   InventoryReservationStatus @default(ACTIVE)
+
+  createdAt  DateTime  @default(now()) @map("created_at")
+  releasedAt DateTime? @map("released_at")
+  consumedAt DateTime? @map("consumed_at")
+
+  // Relations
+  order   Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  branch  Branch         @relation(fields: [branchId], references: [id], onDelete: Cascade, name: "inventory_reservation_branch")
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  item    OrderItem?     @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
+
+  @@unique([orderId, branchId, variantId])
+  @@index([orderId])
+  @@index([branchId, variantId, createdAt])
+  @@index([status])
+  @@map("inventory_reservations")
 }

@@ -17,16 +17,19 @@ export function BottomNavProvider({ children }: BottomNavProviderProps) {
     null
   );
   const [activePanel, setActivePanel] = useState<string | null>(null);
+  const [isHidden, setIsHidden] = useState(false);
 
   const value: BottomNavContextValue = useMemo(
     () => ({
       config: overrideConfig ?? defaultConfig,
       setDefaultConfig,
       setOverrideConfig,
+      isHidden,
+      setIsHidden,
       activePanel,
       setActivePanel,
     }),
-    [overrideConfig, defaultConfig, activePanel]
+    [overrideConfig, defaultConfig, isHidden, activePanel]
   );
 
   return (

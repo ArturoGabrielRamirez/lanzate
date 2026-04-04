@@ -1,0 +1,133 @@
+/**
+ * Order Creation Validation Schemas
+ *
+ * Yup schemas for POS order creation validation.
+ * Follows patterns from features/products/schemas/product.schema.ts
+ */
+
+import * as yup from 'yup';
+
+import { ORDER_VALIDATION_MESSAGES } from '@/features/sales/constants';
+import type { PosCheckoutMode, PosFulfillmentType } from '@/features/sales/types/order-creation.types';
+
+const CHECKOUT_MODES: PosCheckoutMode[] = ['PAID', 'UNPAID', 'RESERVED', 'PREORDER', 'QUOTE']
+const FULFILLMENT_TYPES: PosFulfillmentType[] = ['PICKUP', 'DELIVERY']
+const PAYMENT_METHODS = ['CASH', 'CARD', 'TRANSFER', 'OTHER', 'ACCOUNT'] as const
+
+export const posOrderItemSchema = yup.object({
+  variantId: yup
+    .string()
+    .nullable()
+    .matches(/^[a-zA-Z0-9_-]+$/, ORDER_VALIDATION_MESSAGES.VARIANT_ID_INVALID),
+
+  productId: yup
+    .string()
+    .required(ORDER_VALIDATION_MESSAGES.PRODUCT_ID_REQUIRED)
+    .matches(/^[a-zA-Z0-9_-]+$/, ORDER_VALIDATION_MESSAGES.PRODUCT_ID_INVALID),
+
+  quantity: yup
+    .number()
+    .required(ORDER_VALIDATION_MESSAGES.QUANTITY_REQUIRED)
+    .integer(ORDER_VALIDATION_MESSAGES.QUANTITY_INTEGER)
+    .min(1, ORDER_VALIDATION_MESSAGES.QUANTITY_MIN),
+
+  price: yup
+    .number()
+    .required(ORDER_VALIDATION_MESSAGES.PRICE_REQUIRED)
+    .min(0, ORDER_VALIDATION_MESSAGES.PRICE_MIN)
+    .max(999999.99, ORDER_VALIDATION_MESSAGES.PRICE_MAX),
+
+  customUnitPrice: yup
+    .number()
+    .min(0, ORDER_VALIDATION_MESSAGES.CUSTOM_UNIT_PRICE_MIN)
+    .optional(),
+
+  fulfillmentGroup: yup.string().optional(),
+});
+
+export const posDeliveryAddressSchema = yup.object({
+  street: yup.string().required(),
+  city: yup.string().required(),
+  state: yup.string().optional(),
+  zipCode: yup.string().optional(),
+  country: yup.string().required(),
+  notes: yup.string().optional(),
+});
+
+export const posOrderSchema = yup.object({
+  storeId: yup
+    .string()
+    .required(ORDER_VALIDATION_MESSAGES.STORE_ID_REQUIRED),
+
+  branchId: yup
+    .string()
+    .required(ORDER_VALIDATION_MESSAGES.BRANCH_ID_REQUIRED),
+
+  items: yup
+    .array()
+    .of(posOrderItemSchema)
+    .required(ORDER_VALIDATION_MESSAGES.ITEMS_REQUIRED)
+    .min(1, ORDER_VALIDATION_MESSAGES.ITEMS_MIN),
+
+  // Offline idempotency
+  clientReferenceId: yup
+    .string()
+    .uuid(ORDER_VALIDATION_MESSAGES.CLIENT_REFERENCE_ID_INVALID)
+    .optional(),
+
+  posDeviceId: yup.string().optional(),
+
+  // Customer info
+  storeCustomerId: yup.string().optional(),
+  customerName: yup.string().max(255).optional(),
+  customerEmail: yup.string().email().optional(),
+  customerPhone: yup.string().max(50).optional(),
+
+  // Checkout intent
+  checkoutMode: yup
+    .mixed<PosCheckoutMode>()
+    .oneOf(CHECKOUT_MODES, ORDER_VALIDATION_MESSAGES.CHECKOUT_MODE_INVALID)
+    .optional(),
+
+  payments: yup
+    .array()
+    .of(
+      yup.object({
+        method: yup
+          .mixed<typeof PAYMENT_METHODS[number]>()
+          .oneOf(PAYMENT_METHODS, ORDER_VALIDATION_MESSAGES.PAYMENT_METHOD_INVALID)
+          .required(),
+        amount: yup
+          .number()
+          .min(0.01, ORDER_VALIDATION_MESSAGES.PAYMENT_AMOUNT_MIN)
+          .required(),
+      })
+    )
+    .optional(),
+
+  // Fulfillment
+  fulfillmentType: yup
+    .mixed<PosFulfillmentType>()
+    .oneOf(FULFILLMENT_TYPES, ORDER_VALIDATION_MESSAGES.FULFILLMENT_TYPE_INVALID)
+    .optional(),
+
+  deliveryAddress: yup
+    .object()
+    .when('fulfillmentType', {
+      is: 'DELIVERY',
+      then: (schema) =>
+        schema
+          .concat(posDeliveryAddressSchema)
+          .required(ORDER_VALIDATION_MESSAGES.DELIVERY_ADDRESS_REQUIRED),
+      otherwise: (schema) => schema.optional(),
+    }),
+
+  scheduledFor: yup.string().nullable().optional(),
+
+  pickupBranchId: yup.string().optional(),
+
+  useMixedFulfillment: yup.boolean().optional(),
+
+  quoteExpiresAt: yup.string().nullable().optional(),
+});
+

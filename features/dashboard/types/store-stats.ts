@@ -7,6 +7,12 @@
 import type { AccountType, Store } from '@prisma/client';
 
 /**
+ * Serializable version of Store with taxRate as number (not Prisma Decimal).
+ * Use this when passing store data from Server Components to Client Components.
+ */
+export type SerializableStore = Omit<Store, 'taxRate'> & { taxRate: number };
+
+/**
  * Props for StoreStats component
  *
  * @property stores - Array of user's stores (max 2 for dashboard display)
@@ -14,7 +20,7 @@ import type { AccountType, Store } from '@prisma/client';
  * @property totalCount - Total number of stores (may be more than stores.length)
  */
 export interface StoreStatsProps {
-  stores: Store[];
+  stores: SerializableStore[];
   accountType: AccountType;
   totalCount: number;
 }
@@ -23,7 +29,7 @@ export interface StoreStatsProps {
  * Response from getUserStoresAction
  */
 export interface UserStoresData {
-  stores: Store[];
+  stores: SerializableStore[];
   accountType: AccountType;
   totalCount: number;
 }

@@ -43,7 +43,10 @@ export async function getUserStoresData(supabaseId: string, limit?: number) {
     }
 
     return {
-      stores: userData.stores,
+      stores: userData.stores.map((store) => ({
+        ...store,
+        taxRate: store.taxRate.toNumber(),
+      })),
       accountType: userData.subscription?.accountType ?? DEFAULT_ACCOUNT_TYPE,
       totalCount: userData._count.stores,
     };

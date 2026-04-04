@@ -4,22 +4,88 @@
  * Minimal store projection used throughout the POS UI.
  * Kept lightweight — only what the POS needs to display and route.
  */
+export interface PosStorePaymentMethod {
+  method: string
+  label: string | null
+  isEnabled: boolean
+  surchargeRate: number
+}
+
 export interface PosStore {
   id: string
   name: string
   subdomain: string
   logoUrl: string | null
+  taxRate: number
+  paymentMethods: PosStorePaymentMethod[]
+}
+
+export interface PosBranch {
+  id: string
+  name: string
+  isMain: boolean
 }
 
 export interface CartItem {
   id: string
+  productId: string
+  variantId: string
   name: string
   price: number
   quantity: number
   imageUrl?: string
 }
 
+export interface PosVariantResult {
+  variantId: string
+  productId: string
+  productName: string
+  sku: string
+  price: number
+  promotionalPrice: number | null
+  totalStock: number
+  imageUrl: string | null
+  variantLabel: string | null
+}
+
+export interface PosTopProduct {
+  productId: string
+  productName: string
+  imageUrl: string | null
+  totalSold: number
+}
+
+export interface ProductThumbProps {
+  imageUrl: string | null
+  name: string
+}
+
+export interface PosTopProductsProps {
+  storeId: string
+  onProductClick?: (productName: string) => void
+}
+
+export interface PosLastOrder {
+  id: string
+  saleNumber: number
+  customerName: string | null
+  total: number
+  currency: string
+  lifecycleStatus: string
+  paymentStatus: string
+  channel: string
+  itemCount: number
+  createdAt: string
+}
+
+export interface PosLastOrdersProps {
+  storeId: string
+}
+
 export type ConnectionStatus = 'connected' | 'warning' | 'disconnected'
+
+import { TERMINAL_PAYMENT_STATUSES } from '@/features/sales/constants/pos-order'
+export type TerminalPaymentStatus = typeof TERMINAL_PAYMENT_STATUSES[number]
 
 /**
  * Selected Store Context
@@ -31,4 +97,11 @@ export interface SelectedStoreContextType {
   setSelectedStore: (store: PosStore) => void
   isLoadingStore: boolean
   setIsLoadingStore: (value: boolean) => void
+}
+
+export interface SelectedBranchContextType {
+  selectedBranch: PosBranch | null
+  setSelectedBranch: (branch: PosBranch | null) => void
+  isLoadingBranch: boolean
+  setIsLoadingBranch: (value: boolean) => void
 }

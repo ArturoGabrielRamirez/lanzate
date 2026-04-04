@@ -51,6 +51,9 @@ export interface BottomNavContextValue {
   setDefaultConfig: (config: BottomNavConfig | null) => void;
   /** Set by sub-layouts (store, etc.) — overrides default while mounted */
   setOverrideConfig: (config: BottomNavConfig | null) => void;
+  /** When true, the bar is hidden regardless of config (e.g. on full-screen pages like POS) */
+  isHidden: boolean;
+  setIsHidden: (hidden: boolean) => void;
   activePanel: string | null;
   setActivePanel: (id: string | null) => void;
 }

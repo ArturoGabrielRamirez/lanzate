@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { fireLog } from '@/features/global/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { fireLog } from '@/features/global/utils/fire-log';

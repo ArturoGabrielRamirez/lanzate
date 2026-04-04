@@ -1,9 +1,10 @@
 'use client'
 
-import { Search } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef } from 'react'
 
+import { Button } from '@/features/global/components/button/button'
 import { InputField } from '@/features/global/components/form/input-field'
 import type { PosSearchBarProps } from '@/features/sales/types'
 
@@ -25,10 +26,7 @@ export function PosSearchBar({ value, onChange }: PosSearchBarProps) {
   }, [])
 
   return (
-    <div
-      ref={containerRef}
-      className="px-3 py-2 border-b border-zinc-800/60 bg-zinc-950 shrink-0"
-    >
+    <div ref={containerRef}>
       <InputField
         label={t('searchProduct')}
         hideLabel
@@ -36,9 +34,19 @@ export function PosSearchBar({ value, onChange }: PosSearchBarProps) {
         onChange={(e) => onChange((e as React.ChangeEvent<HTMLInputElement>).target.value)}
         placeholder={t('searchPlaceholder')}
         startIcon={<Search className="w-4 h-4 text-zinc-500" />}
+        tooltip={t('searchTooltip')}
+        endIcon={
+          value.length > 0 ? (
+            <Button
+              onClick={() => onChange('')}
+              aria-label="Clear search"
+              variant="destructive"
+            >
+              <X className="w-4 h-4" />
+            </Button>
+          ) : undefined
+        }
         autoFocus
-        className="bg-zinc-900 border-zinc-800"
-        inputClassName="text-zinc-100 placeholder:text-zinc-600 text-sm"
       />
     </div>
   )

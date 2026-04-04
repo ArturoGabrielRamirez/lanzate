@@ -110,9 +110,11 @@ export interface MercadopagoSubscriptionData {
 export interface MPPaymentData {
   id: string | number;
   status: string;
+  status_detail?: string;
   transaction_amount: number;
   currency_id: string;
   date_approved?: string;
+  external_reference?: string;
   payer?: {
     email?: string;
   };

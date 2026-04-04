@@ -1,0 +1,93 @@
+
+import type { PosCheckoutMode, PosFulfillmentType } from '@/features/sales/types/order-creation.types'
+import type { CartItem, PosBranch } from '@/features/sales/types/pos.types'
+
+import type { useTranslations } from 'next-intl'
+
+export type CheckoutPaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT'
+
+export interface PosCheckoutFormDialogProps {
+  cartItems: CartItem[]
+  storeId: string
+  branchId: string
+  onSuccess: () => void
+}
+
+export interface PosCheckoutFormContentProps {
+  cartItems: CartItem[]
+  storeId: string
+  branchId: string
+  onSuccess: () => void
+}
+
+export interface CheckoutPaymentStepProps {
+  cartTotal: number
+}
+
+export interface CheckoutFulfillmentStepProps {
+  storeId: string
+}
+
+export interface CheckoutPaymentRow {
+  id: string
+  method: CheckoutPaymentMethod
+  amount: string // string for controlled input binding
+}
+
+export interface CheckoutDeliveryAddress {
+  street: string
+  city: string
+  state: string
+  zipCode: string
+  country: string
+  notes: string
+}
+
+export interface PosCheckoutFormState {
+  // Step 1 — Orden
+  checkoutMode: PosCheckoutMode
+  customerName: string
+  customerEmail: string
+  customerPhone: string
+  notes: string
+  quoteExpiresAt: string // ISO date string, only relevant for QUOTE mode
+
+  // Step 2 — Pago
+  payments: CheckoutPaymentRow[]
+
+  // Step 3 — Entrega
+  fulfillmentType: PosFulfillmentType
+  scheduledFor: string // ISO datetime string, empty = immediate
+  pickupBranchId: string // empty = same branch as POS
+  deliveryAddress: CheckoutDeliveryAddress
+}
+
+export interface BalanceBarProps {
+  allocatedTotal: number
+  cartTotal: number
+  modeAllowsPartial: boolean
+  modeRequiresPayment: boolean
+  t: ReturnType<typeof useTranslations>
+}
+
+export interface CheckoutSingleStepProps {
+  cartTotal: number
+  storeId: string
+  showDeliveryError: boolean
+}
+
+export interface CheckoutContextBarProps {
+  branches: PosBranch[]
+  values: PosCheckoutFormState
+  setValues: (partial: Partial<PosCheckoutFormState>) => void
+  t: ReturnType<typeof useTranslations>
+}
+
+export interface MapCheckoutFormToOrderInputParams {
+  formState: PosCheckoutFormState
+  cartItems: CartItem[]
+  storeId: string
+  branchId: string
+  clientReferenceId: string
+  posDeviceId: string
+}

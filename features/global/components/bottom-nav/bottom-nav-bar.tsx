@@ -40,7 +40,7 @@ function SearchPanelContent() {
 
 export function BottomNavBar() {
   const isMobile = useIsMobile();
-  const { config, activePanel, setActivePanel } = useBottomNav();
+  const { config, isHidden, activePanel, setActivePanel } = useBottomNav();
   const scrollDirection = useScrollDirection();
   const [isVisible, setIsVisible] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -85,7 +85,7 @@ export function BottomNavBar() {
     };
   }, [activePanel, setActivePanel]);
 
-  if (!isMobile || !config) return null;
+  if (!isMobile || !config || isHidden) return null;
 
   const activePanelItem = config.primaryItems.find(
     (item) => item.id === activePanel

@@ -1,3 +1,9 @@
+// Use direct DB connection for tests: Transaction Mode PgBouncer (port 6543) routes
+// statements across different PostgreSQL backends, breaking interactive transactions.
+if (process.env.PRISMA_DIRECT_URL) {
+  process.env.PRISMA_DATABASE_URL = process.env.PRISMA_DIRECT_URL;
+}
+
 import { configure } from '@testing-library/react';
 import { Window } from 'happy-dom';
 

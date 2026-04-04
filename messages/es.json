@@ -1269,18 +1269,47 @@
       "item": "ítem",
       "items": "ítems",
       "subtotal": "Subtotal",
+      "tax": "IVA ({rate})",
+      "total": "Total",
       "addItemsToCheckout": "Agregar ítems para cobrar",
-      "checkout": "Cobrar",
+      "checkoutCta": "Cobrar",
       "camera": "Cámara",
       "network": "Red",
       "scanBarcode": "Escanear código de barras",
       "scanProducts": "Escanear productos",
       "searchProduct": "Buscar producto",
       "searchPlaceholder": "Buscar producto o escanear código...",
+      "searchTooltip": "Presiona / para enfocar la búsqueda",
       "emptyCartTitle": "Carrito vacío",
       "emptyCartDescription": "Escanea un código, busca un producto o tócalo para comenzar",
+      "clearSearch": "Limpiar búsqueda",
+      "searchResultsCount": "{count, plural, one {# resultado} other {# resultados}}",
+      "stockAvailable": "{count, plural, one {# unidad} other {# unidades}}",
+      "searchResultsEmpty": "No se encontraron productos",
+      "searchResultsIdleTitle": "Resultados de bÃºsqueda",
+      "searchResultsIdleDescription": "AcÃ¡ se van a ver los resultados de tu bÃºsqueda.",
+      "outOfStock": "Sin stock",
+      "topProductsPlaceholderTitle": "Productos destacados",
+      "topProductsPlaceholderDescription": "PrÃ³ximamente vas a ver los productos mÃ¡s vendidos.",
+      "topProductsSoldLabel": "vendidos",
+      "lastOrdersPlaceholderTitle": "Ãšltimas ventas",
+      "lastOrdersPlaceholderDescription": "Próximamente vas a ver las últimas ventas.",
+      "currentOrderTitle": "Orden actual",
+      "addedToCart": "Agregado al carrito",
+      "removedFromCart": "Eliminado del carrito",
+      "cartCleared": "Carrito vaciado",
+      "addToCart": "Agregar",
+      "decreaseQuantity": "Disminuir",
+      "increaseQuantity": "Aumentar",
+      "removeFromCart": "Eliminar",
+      "selectBranch": "Elegir sucursal",
+      "changeBranch": "Cambiar sucursal",
+      "mainBranch": "Principal",
       "createStore": "Crear tienda",
       "changeStore": "Cambiar tienda",
+      "checkoutLoading": "Creando venta...",
+      "checkoutSuccess": "Venta creada",
+      "checkoutQueued": "Guardada offline. Se sincronizará al conectarse.",
       "exitFullscreen": "Salir de pantalla completa",
       "enterFullscreen": "Pantalla completa",
       "toolbar": {
@@ -1288,6 +1317,98 @@
         "discount": "Descuento",
         "hold": "En espera",
         "void": "Anular"
+      },
+      "checkout": {
+        "title": "Confirmar venta",
+        "total": "Total",
+        "charge": "Cobrar",
+        "saveUnpaid": "Guardar sin cobrar",
+        "confirmCharge": "Confirmar cobro",
+        "confirmSave": "Guardar orden",
+        "confirm": "Confirmar venta",
+        "addPayment": "Agregar pago",
+        "remaining": "Restante",
+        "balanced": "Saldo cubierto",
+        "steps": {
+          "order": { "label": "Orden", "description": "Modo y cliente" },
+          "payment": { "label": "Pago", "description": "Métodos de pago" },
+          "fulfillment": { "label": "Entrega", "description": "Cómo y cuándo" }
+        },
+        "modes": {
+          "PAID": {
+            "label": "Cobrar ahora",
+            "description": "Pago capturado, stock descontado"
+          },
+          "UNPAID": {
+            "label": "Sin cobrar",
+            "description": "Orden abierta, sin pago ni stock"
+          },
+          "RESERVED": {
+            "label": "Reservar",
+            "description": "Stock reservado, seña opcional"
+          },
+          "PREORDER": {
+            "label": "Preventa",
+            "description": "Sin stock aún, pago opcional"
+          },
+          "QUOTE": {
+            "label": "Presupuesto",
+            "description": "Solo estimación, sin stock ni pago"
+          }
+        },
+        "order": {
+          "modeLabel": "Tipo de venta",
+          "notes": "Notas del pedido",
+          "noNotes": "Sin notas",
+          "notesPlaceholder": "Instrucciones especiales...",
+          "quoteExpiry": "Vencimiento del presupuesto"
+        },
+        "customer": {
+          "title": "Datos del cliente",
+          "anonymous": "Cliente anónimo",
+          "name": "Nombre",
+          "namePlaceholder": "Nombre del cliente",
+          "phone": "Teléfono",
+          "phonePlaceholder": "+54 9 11 1234-5678",
+          "email": "Email",
+          "emailPlaceholder": "cliente@ejemplo.com"
+        },
+        "noPaymentRequired": {
+          "UNPAID": "Esta orden se guarda sin cobrar. El pago se registrará más adelante.",
+          "QUOTE": "Los presupuestos no registran pago. Avanzá para configurar la entrega."
+        },
+        "fulfillment": {
+          "type": "Tipo de entrega",
+          "pickup": "Retiro en local",
+          "delivery": "Envío a domicilio",
+          "scheduledFor": "Fecha y hora programada",
+          "optional": "opcional",
+          "pickupBranch": "Sucursal de retiro",
+          "sameBranch": "Misma sucursal",
+          "main": "Principal",
+          "address": {
+            "title": "Dirección de envío",
+            "street": "Calle y número",
+            "streetPlaceholder": "Av. Corrientes 1234",
+            "city": "Ciudad",
+            "cityPlaceholder": "Buenos Aires",
+            "state": "Provincia / Estado",
+            "statePlaceholder": "Buenos Aires",
+            "zipCode": "Código postal",
+            "zipCodePlaceholder": "1043",
+            "country": "País",
+            "countryPlaceholder": "Argentina",
+            "notes": "Notas de entrega",
+            "notesPlaceholder": "Piso, departamento, referencias..."
+          }
+        }
+      },
+      "payment": {
+        "cash": "Efectivo",
+        "card": "Tarjeta",
+        "transfer": "Transferencia",
+        "other": "Otro",
+        "account": "Cuenta corriente"
       }
     }
   },
@@ -2326,5 +2447,44 @@
     "rowsPerPage": "Filas por página:",
     "previous": "Anterior",
     "next": "Siguiente"
+  },
+  "orders": {
+    "list": {
+      "columnOrder": "Orden",
+      "columnChannel": "Canal",
+      "columnCustomer": "Cliente",
+      "columnStatus": "Estado",
+      "columnPayment": "Pago",
+      "columnTotal": "Total",
+      "columnDate": "Fecha",
+      "columnActions": "Acciones",
+      "noOrders": "Sin órdenes",
+      "noOrdersDescription": "Aún no hay órdenes en esta tienda. Las órdenes aparecerán aquí cuando se creen desde el POS o la tienda.",
+      "noResultsFiltered": "No se encontraron órdenes con los filtros aplicados."
+    },
+    "cardRow": {
+      "unknownCustomer": "Cliente desconocido",
+      "item": "producto",
+      "items": "productos",
+      "moreActionsAria": "Más acciones",
+      "viewDetails": "Ver detalles"
+    },
+    "lifecycleStatus": {
+      "OPEN": "Abierta",
+      "COMPLETED": "Completada",
+      "CANCELLED": "Cancelada",
+      "QUOTE": "Cotización"
+    },
+    "paymentStatus": {
+      "PAID": "Pagada",
+      "UNPAID": "Sin pagar",
+      "PARTIALLY_PAID": "Pago parcial",
+      "PARTIALLY_REFUNDED": "Reembolso parcial",
+      "REFUNDED": "Reembolsada"
+    },
+    "channel": {
+      "POS": "POS",
+      "STOREFRONT": "Tienda"
+    }
   }
 }
