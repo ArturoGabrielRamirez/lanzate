@@ -7,7 +7,10 @@ import { useForm, FormProvider } from "react-hook-form";
 import { InputField } from "@/features/global/components/form";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { Switch } from "@/features/shadcn/components/ui/switch";
-import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
+import {
+    useCreateBranchContext,
+    useBranchFormMeta,
+} from "@/features/stores/components/create-branch-form/create-branch-provider";
 import { branchBasicInfoSchema } from "@/features/stores/schemas/branch.schema";
 import type { CreateBranchBasicInfo } from "@/features/stores/types/create-branch-form.types";
 
@@ -17,6 +20,7 @@ import type { CreateBranchBasicInfo } from "@/features/stores/types/create-branc
 export function BasicInfoStep() {
     const t = useTranslations("store.create.branch.steps.basicInfo");
     const { values, setValues, setStepValid } = useCreateBranchContext();
+    const { isMainLocked } = useBranchFormMeta();
     const { basicInfo } = values;
 
     const methods = useForm<CreateBranchBasicInfo>({
@@ -62,7 +66,9 @@ export function BasicInfoStep() {
                         <Switch
                             id="isMain"
                             checked={basicInfo.isMain}
+                            disabled={isMainLocked}
                             onCheckedChange={(checked: boolean) => {
+                                if (isMainLocked) return;
                                 setValue("isMain", checked, { shouldValidate: true });
                                 setValues({ basicInfo: { ...basicInfo, isMain: checked } });
                             }}
@@ -75,7 +81,7 @@ export function BasicInfoStep() {
                                 {t("isMainLabel")}
                             </label>
                             <p className="text-xs text-muted-foreground">
-                                {t("isMainHelper")}
+                                {isMainLocked ? t("isMainLockedHelper") : t("isMainHelper")}
                             </p>
                         </div>
                     </div>

@@ -6,7 +6,7 @@ import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/acti
 import type { DeleteMediaInput } from '@/features/global/types/media.types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatError, formatSuccess } from '@/features/global/utils/format-response'
-import { fireLog } from '@/features/global/utils'
+import { fireLog } from '@/features/global/utils/fire-log'
 import { extractEntityIdFromPath, extractFilePathFromUrl } from '@/features/global/utils/media/extract-file-path'
 import { getBucket } from '@/features/global/utils/media/storage-paths'
 import { createClient } from '@/lib/supabase/server'

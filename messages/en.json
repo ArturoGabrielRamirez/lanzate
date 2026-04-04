@@ -568,7 +568,9 @@
       },
       "mainAlreadyExists": "A main branch already exists for this store",
       "storeNotFound": "Store not found",
-      "genericError": "An error occurred. Please try again."
+      "genericError": "An error occurred. Please try again.",
+      "notFound": "Branch not found",
+      "updateFailed": "Failed to update branch"
     },
     "ai": {
       "limitReached": {
@@ -591,7 +593,9 @@
       "publicDataFetched": "Store data fetched successfully"
     },
     "branch": {
-      "created": "Branch created successfully"
+      "created": "Branch created successfully",
+      "updated": "Branch updated successfully",
+      "fetched": "Branch fetched successfully"
     },
     "ai": {
       "quotaStatus": "AI quota status loaded successfully"
@@ -772,7 +776,8 @@
             "nameLabel": "Branch name",
             "namePlaceholder": "e.g. Downtown Branch",
             "isMainLabel": "This is the main branch",
-            "isMainHelper": "Only one main branch per store is allowed."
+            "isMainHelper": "Only one main branch per store is allowed.",
+            "isMainLockedHelper": "This is the only branch and must be the main branch."
           },
           "contact": {
             "title": "Contact Information",
@@ -795,6 +800,26 @@
             "description": "Configure initial stock for your products at this branch (coming soon)",
             "stockTitle": "Stock Assignment",
             "stockDescription": "Once the branch is created, you can transfer stock from the main branch or load inventory manually."
+          },
+          "openingHours": {
+            "title": "Opening Hours",
+            "description": "Set when your branch is open for customers",
+            "open24Hours": "Open 24 hours",
+            "open24HoursHelper": "Your branch is always open",
+            "addSchedule": "Add schedule",
+            "deleteSchedule": "Remove",
+            "noSchedule": "No schedule configured",
+            "days": {
+              "mon": "Mon",
+              "tue": "Tue",
+              "wed": "Wed",
+              "thu": "Thu",
+              "fri": "Fri",
+              "sat": "Sat",
+              "sun": "Sun"
+            },
+            "openTime": "Opens",
+            "closeTime": "Closes"
           }
         },
         "stepIndicator": {
@@ -813,6 +838,10 @@
           "inventory": {
             "label": "Inventory",
             "description": "Initial stock"
+          },
+          "openingHours": {
+            "label": "Opening Hours",
+            "description": "When you're open"
           }
         }
       }
@@ -914,7 +943,8 @@
         "closed": "Closed",
         "allDays": "Every day",
         "daysRange": "{count} days · {openTime}–{closeTime}",
-        "daysOpen": "{count} days open"
+        "daysOpen": "{count} days open",
+        "open24Hours": "Open 24 hours"
       },
       "transferStock": "Transfer Stock",
       "transferStockAria": "Transfer stock from {name}",
@@ -950,6 +980,36 @@
           "goToProducts": "Go to products",
           "variantCount": "{count} variants",
           "units": "{count} units"
+        }
+      }
+    },
+    "branch": {
+      "edit": {
+        "dialog": {
+          "title": {
+            "1": "Basic information",
+            "2": "Contact",
+            "3": "Address",
+            "4": "Inventory",
+            "5": "Opening Hours"
+          },
+          "subtitle": {
+            "1": "Edit the branch name and main settings",
+            "2": "Update the branch contact details",
+            "3": "Update the address and opening hours",
+            "4": "Review the branch inventory assignment",
+            "5": "Set when your branch is open"
+          }
+        },
+        "actions": {
+          "submit": "Save changes",
+          "cancel": "Cancel",
+          "updating": "Saving...",
+          "back": "Back",
+          "next": "Next"
+        },
+        "validation": {
+          "incompleteBasicInfo": "Complete the basic information before continuing"
         }
       }
     },

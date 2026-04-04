@@ -1,0 +1,60 @@
+/**
+ * Map Branch to Form State Utility
+ *
+ * Converts a BranchForEdit database record into a CreateBranchFormState
+ * object suitable for pre-filling the edit branch multi-step form.
+ *
+ * @param branch - The branch record fetched from the database
+ * @returns A CreateBranchFormState with values pre-filled from the branch record
+ *
+ * @example
+ * const formState = mapBranchToFormState(branch);
+ * // formState.basicInfo.name === branch.name
+ * // formState.contact.phone === branch.phone
+ */
+import { CREATE_BRANCH_INITIAL_VALUES } from '@/features/stores/constants/create-branch-form';
+import type { BranchForEdit } from '@/features/stores/types/edit-branch-form.types';
+import type { CreateBranchFormState } from '@/features/stores/types/create-branch-form.types';
+import type { OpeningHours } from '@/features/stores/types/branch';
+
+export function mapBranchToFormState(branch: BranchForEdit): CreateBranchFormState {
+    let openingHours: OpeningHours = CREATE_BRANCH_INITIAL_VALUES.openingHours;
+
+    if (branch.openingHours !== null && branch.openingHours !== undefined) {
+        try {
+            const parsed =
+                typeof branch.openingHours === 'string'
+                    ? JSON.parse(branch.openingHours)
+                    : branch.openingHours;
+
+            if (parsed && typeof parsed === 'object') {
+                // New shape: has isOpen24Hours field
+                if ('isOpen24Hours' in parsed) {
+                    openingHours = parsed as OpeningHours;
+                }
+                // Old shape (has 'monday' key): migrate to initial values
+                // rather than attempting a complex conversion
+            }
+        } catch {
+            openingHours = CREATE_BRANCH_INITIAL_VALUES.openingHours;
+        }
+    }
+
+    return {
+        basicInfo: {
+            name: branch.name ?? '',
+            isMain: branch.isMain ?? false,
+        },
+        contact: {
+            phone: branch.phone ?? '',
+            email: branch.email ?? '',
+        },
+        address: {
+            address: branch.address ?? '',
+        },
+        inventory: {
+            initialStock: [],
+        },
+        openingHours,
+    };
+}

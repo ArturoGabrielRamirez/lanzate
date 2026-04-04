@@ -6,26 +6,37 @@
  */
 
 import type { Branch } from '@prisma/client';
+import type { WeekDayKey } from '@/features/stores/constants/create-branch-form';
 
 /**
- * Opening Hours structure
+ * A time slot group covering one or more days with shared open/close times.
  */
-export interface DaySchedule {
-    isOpen: boolean;
+export interface TimeSlotGroup {
+    days: WeekDayKey[];
     openTime: string; // "HH:mm"
     closeTime: string; // "HH:mm"
 }
 
-export type OpeningHours = {
-    monday: DaySchedule;
-    tuesday: DaySchedule;
-    wednesday: DaySchedule;
-    thursday: DaySchedule;
-    friday: DaySchedule;
-    saturday: DaySchedule;
-    sunday: DaySchedule;
+/**
+ * Opening Hours structure
+ */
+export interface OpeningHours {
+    isOpen24Hours: boolean;
+    schedules: TimeSlotGroup[];
+}
+
+/**
+ * Props for the ScheduleCard sub-component in OpeningHoursStep.
+ */
+export type ScheduleCardProps = {
+    slot: TimeSlotGroup;
+    index: number;
+    isLast: boolean;
+    onToggleDay: (index: number, day: WeekDayKey) => void;
+    onTimeChange: (index: number, field: 'openTime' | 'closeTime', value: string) => void;
+    onRemove: (index: number) => void;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    [key: string]: any;
+    t: (key: string, values?: any) => string;
 };
 
 /**

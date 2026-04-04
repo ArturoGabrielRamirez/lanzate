@@ -1,0 +1,71 @@
+/**
+ * Edit Branch Form Types
+ *
+ * Type definitions for the edit branch multi-step form.
+ * Follows the same pattern as edit-product-form.types.ts.
+ */
+
+import type { ReactNode } from 'react';
+
+import type { CreateBranchFormState } from '@/features/stores/types/create-branch-form.types';
+
+/**
+ * Props for the BranchEditTrigger component.
+ */
+export type BranchEditTriggerProps = {
+    branchId: string;
+    storeId: string;
+};
+
+/**
+ * Metadata passed through BranchFormMetaContext to branch form steps.
+ * Used to adapt shared step UI for edit mode without coupling to the edit provider.
+ */
+export type BranchFormMeta = {
+    isMainLocked: boolean;
+};
+
+/**
+ * Branch data returned for the edit form, including store branch count.
+ * Defined here (in types/) so client components can import it without
+ * pulling in the data layer (and transitively Prisma/pg).
+ */
+export interface BranchForEdit {
+    id: string;
+    name: string;
+    phone: string | null;
+    email: string | null;
+    address: string | null;
+    openingHours: unknown;
+    isMain: boolean;
+    storeId: string;
+    branchCount: number;
+}
+
+/**
+ * Props for the EditBranchForm entry-point component.
+ */
+export interface EditBranchFormProps {
+    branchId: string;
+    storeId: string;
+    trigger: ReactNode;
+}
+
+/**
+ * Props for the EditBranchFormContent component.
+ */
+export interface EditBranchFormContentProps {
+    branchId: string;
+    storeId: string;
+}
+
+/**
+ * Internal state for the EditBranchForm component.
+ * Tracks dialog open state, loading state, and pre-filled initial values.
+ */
+export interface EditFormState {
+    isOpen: boolean;
+    isLoading: boolean;
+    initialValues?: CreateBranchFormState;
+    isMainLocked?: boolean;
+}

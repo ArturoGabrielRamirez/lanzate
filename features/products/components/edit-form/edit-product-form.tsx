@@ -99,7 +99,7 @@ export function EditProductForm({ productId, storeId, trigger }: EditProductForm
         <EditProductProvider initialValues={state.initialValues}>
           <EditFormSync onClose={handleClose} />
           <EditToCreateBridge>
-            <EditProductFormContent productId={productId} />
+            <EditProductFormContent productId={productId} storeId={storeId} />
           </EditToCreateBridge>
         </EditProductProvider>
       ) : null}
