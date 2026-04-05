@@ -731,15 +731,18 @@
           },
           "media": {
             "title": "Imagen de Tienda",
-            "description": "Agrega el logo y la imagen de portada de tu tienda."
+            "description": "Agrega el logo y la imagen de portada de tu tienda.",
+            "hint": "Las imágenes ayudan a que los clientes reconozcan tu tienda — podés agregarlas después."
           },
           "contact": {
             "title": "Contacto",
-            "description": "Agrega los datos de contacto de tu tienda."
+            "description": "Agrega los datos de contacto de tu tienda.",
+            "hint": "Los datos de contacto ayudan a los clientes a encontrarte — podés agregarlos cuando quieras."
           },
           "settings": {
             "title": "Ajustes",
-            "description": "Configura la visibilidad y ajustes iniciales de tu tienda."
+            "description": "Configura la visibilidad y ajustes iniciales de tu tienda.",
+            "hint": "Podés cambiar la visibilidad de tu tienda en cualquier momento desde el panel."
           }
         },
         "stepIndicator": {

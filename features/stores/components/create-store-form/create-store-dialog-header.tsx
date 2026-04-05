@@ -38,7 +38,21 @@ export function CreateStoreDialogHeader() {
                     description={stepKey ? t(`${stepKey}.description`) : ""}
                 />
             ) : (
-                <DialogDescription>{stepKey ? t(`${stepKey}.description`) : ""}</DialogDescription>
+                <>
+                    <DialogDescription>{stepKey ? t(`${stepKey}.description`) : ""}</DialogDescription>
+                    {stepKey && (
+                        <Item
+                            layout="horizontal"
+                            size="sm"
+                            padding="sm"
+                            rounded="md"
+                            variant="info"
+                            icon={<Info className="h-4 w-4" />}
+                            iconVariant="info"
+                            description={t(`${stepKey}.hint`)}
+                        />
+                    )}
+                </>
             )}
         </DialogHeader>
     );

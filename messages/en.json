@@ -731,15 +731,18 @@
           },
           "media": {
             "title": "Store Images",
-            "description": "Add your store logo and cover image."
+            "description": "Add your store logo and cover image.",
+            "hint": "Images help customers recognize your store — you can add them later."
           },
           "contact": {
             "title": "Contact",
-            "description": "Add your store contact details."
+            "description": "Add your store contact details.",
+            "hint": "Contact details help customers reach you — you can add them anytime."
           },
           "settings": {
             "title": "Settings",
-            "description": "Configure your store visibility and initial settings."
+            "description": "Configure your store visibility and initial settings.",
+            "hint": "You can change your store's visibility at any time from the dashboard."
           }
         },
         "stepIndicator": {
