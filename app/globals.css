@@ -169,3 +169,10 @@
     linear-gradient(to bottom, oklch(from var(--primary) l c h / 0.1) 1px, transparent 1px);
   background-size: 40px 40px;
 }
+
+.bg-grid-pattern-2 {
+  background-image:
+    linear-gradient(to right, oklch(from var(--primary) l c h / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(from var(--primary) l c h / 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}

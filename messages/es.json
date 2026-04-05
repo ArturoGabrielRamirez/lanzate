@@ -1122,6 +1122,10 @@
       "title": "Nueva tienda",
       "subtitle": "¡Crea tu tienda en segundos!"
     },
+    "storeCard": {
+      "options": "Opciones",
+      "goToStore": "Ir a la tienda"
+    },
     "storeTabs": {
       "products": "Productos",
       "publications": "Publicaciones",

@@ -16,13 +16,9 @@ import { motion } from 'framer-motion';
 import { Store } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { Avatar } from '@/features/global/components/avatar/avatar';
-import {
-  BaseCard,
-  BaseCardContent,
-} from '@/features/global/components/base-card';
-import { Text } from '@/features/global/components/typography/text/text';
-import { Title } from '@/features/global/components/typography/title/title';
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
+import { Item } from '@/features/global/components/item/item';
+import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { CreateStoreButtonGate } from '@/features/stores/components/create-store-button-gate';
 import type { NewStoreCardProps } from '@/features/stores/types';
 
@@ -34,28 +30,36 @@ export function NewStoreCard({
   index = 0,
   animationDelay = DEFAULT_ANIMATION_DELAY,
 }: NewStoreCardProps) {
+
+  const isMobile = useIsMobile()
   const t = useTranslations('store.newStoreCard')
+
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, delay: index * animationDelay }}
     >
-      <BaseCard variant="muted" hover="default" size="sm" className="h-full min-h-30 items-center justify-center group">
-        <BaseCardContent className="flex flex-col items-center gap-2 opacity-50 group-hover:opacity-100">
-          <Avatar size="md">
-            <Store />
-          </Avatar>
-          <div>
-            <Title size="sm" className="text-center hidden md:block">{t('title')}</Title>
-            <Text size="xs" className="text-center">{t('subtitle')}</Text>
-          </div>
+      <BaseSurface className="group h-full min-h-30 flex flex-col items-center justify-center gap-3" grainy>
+        <Item
+          rounded="md"
+          layout="vertical"
+          variant="ghost"
+          icon={<Store />}
+          iconSize={isMobile ? "lg" : "2xl"}
+          iconVariant="outline"
+          size={isMobile ? "sm" : "lg"}
+          label={t('title')}
+          description={t('subtitle')}
+          className="opacity-50 group-hover:opacity-100"
+        />
+        <div className="opacity-50 group-hover:opacity-100">
           <CreateStoreButtonGate
             currentStoreCount={currentStoreCount}
             accountType={accountType}
           />
-        </BaseCardContent>
-      </BaseCard>
+        </div>
+      </BaseSurface>
     </motion.div>
   );
 }

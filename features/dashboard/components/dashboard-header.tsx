@@ -35,7 +35,7 @@ export function DashboardHeader({ userName, userEmail }: DashboardHeaderProps) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <Title size="lg">
+          <Title size="lg" className='border-b-primary/30'>
             {t('greeting', { name: displayName })}
           </Title>
         </motion.div>

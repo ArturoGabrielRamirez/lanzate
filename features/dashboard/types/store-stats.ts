@@ -4,13 +4,9 @@
  * Type definitions for the StoreStats component and related data fetching.
  */
 
-import type { AccountType, Store } from '@prisma/client';
+import type { AccountType } from '@prisma/client';
 
-/**
- * Serializable version of Store with taxRate as number (not Prisma Decimal).
- * Use this when passing store data from Server Components to Client Components.
- */
-export type SerializableStore = Omit<Store, 'taxRate'> & { taxRate: number };
+export type { SerializableStore } from '@/features/stores/types/card';
 
 /**
  * Props for StoreStats component
