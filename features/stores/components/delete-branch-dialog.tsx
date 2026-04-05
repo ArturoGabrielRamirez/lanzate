@@ -2,7 +2,7 @@
 
 import { Loader2, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/features/global/components/button/button";
@@ -15,6 +15,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/features/global/components/dialog/dialog";
+import { Input } from "@/features/shadcn/components/ui/input";
 import { deleteBranchAction } from "@/features/stores/actions/delete-branch.action";
 import { BRANCH_ERROR_MESSAGES } from "@/features/stores/constants";
 
@@ -36,6 +37,14 @@ export function DeleteBranchDialog({
     const t = useTranslations("store.branches");
     const tGlobal = useTranslations();
     const [isPending, startTransition] = useTransition();
+    const [confirmText, setConfirmText] = useState("");
+
+    const isConfirmed = confirmText === branchName;
+
+    const handleOpenChange = (nextOpen: boolean) => {
+        onOpenChange(nextOpen);
+        if (!nextOpen) setConfirmText("");
+    };
 
     const handleConfirm = () => {
         startTransition(async () => {
@@ -52,12 +61,12 @@ export function DeleteBranchDialog({
                 return;
             }
             toast.success(tGlobal("success.branch.deleted"));
-            onOpenChange(false);
+            handleOpenChange(false);
         });
     };
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogContent size="sm">
                 <DialogHeader>
                     <DialogTitle>{t("deleteBranchDialog.title")}</DialogTitle>
@@ -66,14 +75,29 @@ export function DeleteBranchDialog({
                     </DialogDescription>
                 </DialogHeader>
 
-                <p className="text-sm text-muted-foreground px-6">
-                    {t("deleteBranchDialog.warning")}
-                </p>
+                <div className="px-6 space-y-4">
+                    <p className="text-sm text-muted-foreground">
+                        {t("deleteBranchDialog.warning")}
+                    </p>
+                    <div className="space-y-2">
+                        <label htmlFor="confirm-branch-name" className="text-sm font-medium">
+                            {t("deleteBranchDialog.confirmLabel", { branchName })}
+                        </label>
+                        <Input
+                            id="confirm-branch-name"
+                            value={confirmText}
+                            onChange={(e) => setConfirmText(e.target.value)}
+                            placeholder={t("deleteBranchDialog.confirmPlaceholder")}
+                            disabled={isPending}
+                            autoComplete="off"
+                        />
+                    </div>
+                </div>
 
                 <DialogFooter className="px-6 pb-6 gap-2">
                     <Button
                         variant="outline"
-                        onClick={() => onOpenChange(false)}
+                        onClick={() => handleOpenChange(false)}
                         disabled={isPending}
                     >
                         {t("deleteBranchDialog.cancel")}
@@ -81,7 +105,7 @@ export function DeleteBranchDialog({
                     <Button
                         variant="destructive"
                         onClick={handleConfirm}
-                        disabled={isPending}
+                        disabled={isPending || !isConfirmed}
                     >
                         {isPending ? (
                             <Loader2 className="h-4 w-4 animate-spin" />

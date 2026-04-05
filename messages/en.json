@@ -980,6 +980,8 @@
         "title": "Delete branch",
         "description": "Are you sure you want to delete the branch \"{branchName}\"?",
         "warning": "This action cannot be undone. All inventory assigned to this branch will be deleted.",
+        "confirmLabel": "Type \"{branchName}\" to confirm",
+        "confirmPlaceholder": "Branch name",
         "cancel": "Cancel",
         "confirm": "Delete branch"
       },
@@ -1213,6 +1215,17 @@
       "logoUpdated": "Logo updated successfully.",
       "coverUpdated": "Cover image updated.",
       "updateError": "Failed to update image. Please try again."
+    },
+    "mediaPicker": {
+      "titleLogo": "Update your logo",
+      "titleCover": "Update your cover image",
+      "description": "Choose how you want to upload the new image.",
+      "uploadLabel": "Upload from device",
+      "uploadDescription": "Select an image from your files.",
+      "cameraLabel": "Take a photo",
+      "cameraDescription": "Use your camera to capture a new image.",
+      "cancel": "Cancel",
+      "continue": "Continue"
     }
   },
   "billing": {

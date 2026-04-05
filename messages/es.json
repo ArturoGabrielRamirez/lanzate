@@ -980,6 +980,8 @@
         "title": "Eliminar sucursal",
         "description": "¿Estás seguro que querés eliminar la sucursal \"{branchName}\"?",
         "warning": "Esta acción no se puede deshacer. Se eliminará todo el inventario asignado a esta sucursal.",
+        "confirmLabel": "Escribí \"{branchName}\" para confirmar",
+        "confirmPlaceholder": "Nombre de la sucursal",
         "cancel": "Cancelar",
         "confirm": "Eliminar sucursal"
       },
@@ -1213,6 +1215,17 @@
       "logoUpdated": "Logo actualizado correctamente.",
       "coverUpdated": "Imagen de portada actualizada.",
       "updateError": "No se pudo actualizar la imagen. Intentá de nuevo."
+    },
+    "mediaPicker": {
+      "titleLogo": "Actualizá tu logo",
+      "titleCover": "Actualizá tu imagen de portada",
+      "description": "Elegí cómo querés subir la nueva imagen.",
+      "uploadLabel": "Subir desde dispositivo",
+      "uploadDescription": "Seleccioná una imagen desde tus archivos.",
+      "cameraLabel": "Sacar una foto",
+      "cameraDescription": "Usá la cámara para capturar una nueva imagen.",
+      "cancel": "Cancelar",
+      "continue": "Continuar"
     }
   },
   "billing": {

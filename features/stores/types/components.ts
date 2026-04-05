@@ -64,6 +64,16 @@ export interface StoreHeaderVisualProps {
     subdomain?: string;
 }
 
+export type StoreMediaPickerType = 'logo' | 'cover';
+export type StoreMediaPickerMethod = 'upload' | 'camera';
+
+export interface StoreMediaPickerDialogProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    mediaType: StoreMediaPickerType;
+    onMethodSelect: (method: StoreMediaPickerMethod) => void;
+}
+
 export interface AdminPanelSectionProps {
     subdomain: string;
     productCount: number;

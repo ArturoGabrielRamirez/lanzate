@@ -208,38 +208,34 @@ function EntityBanner({
                 className={cn(
                     entityBannerShellVariants({ size, compact: isScrollCompact }),
                     bannerClassName,
-                    "overflow-hidden rounded-b-2xl"
+                    "overflow-hidden rounded-b-2xl",
+                    onEditCover && "group/cover"
                 )}
             >
-                {(coverSrc || onEditCover) ? (
-                    <div className={cn("absolute inset-0", onEditCover ? "pointer-events-auto group/cover" : "pointer-events-none")}>
-                        {coverSrc && (
-                            <>
-                                <Image
-                                    src={coverSrc}
-                                    alt={coverAlt ?? ""}
-                                    fill
-                                    className="object-cover opacity-40"
-                                    priority
-                                />
-                                <div className="absolute inset-0 bg-linear-to-t from-background/80 via-background/20 to-transparent" />
-                            </>
-                        )}
-                        {onEditCover && (
-                            <button
-                                type="button"
-                                onClick={onEditCover}
-                                className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover/cover:bg-black/30"
-                                aria-label={t("editCover")}
-                            >
-                                <span className="flex items-center gap-1.5 rounded-md bg-black/60 px-3 py-1.5 text-xs text-white opacity-0 transition-opacity group-hover/cover:opacity-100">
-                                    <Camera className="h-3.5 w-3.5" />
-                                    {t("editCover")}
-                                </span>
-                            </button>
-                        )}
+                {coverSrc ? (
+                    <div className="pointer-events-none absolute inset-0">
+                        <Image
+                            src={coverSrc}
+                            alt={coverAlt ?? ""}
+                            fill
+                            className="object-cover opacity-40"
+                            priority
+                        />
+                        <div className="absolute inset-0 bg-linear-to-t from-background/80 via-background/20 to-transparent" />
                     </div>
                 ) : null}
+
+                {onEditCover && (
+                    <button
+                        type="button"
+                        onClick={onEditCover}
+                        className="absolute top-2 right-2 z-20 flex items-center gap-1.5 rounded-md bg-black/60 px-3 py-1.5 text-xs text-white opacity-0 transition-opacity group-hover/cover:opacity-100"
+                        aria-label={t("editCover")}
+                    >
+                        <Camera className="h-3.5 w-3.5" />
+                        {t("editCover")}
+                    </button>
+                )}
 
                 <div
                     aria-hidden="true"

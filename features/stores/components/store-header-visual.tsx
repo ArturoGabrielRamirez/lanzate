@@ -15,7 +15,7 @@ import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { Store as StoreIcon } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Badge } from '@/features/global/components/badge/badge';
@@ -27,7 +27,8 @@ import { useMediaManager } from '@/features/global/hooks/media/use-media-manager
 import { MEDIA_CONFIGS } from '@/features/global/types/media.types';
 import { updateStoreMediaAction } from '@/features/stores/actions/update-store-media.action';
 import { StoreHeaderToolbar } from '@/features/stores/components/store-header-toolbar';
-import type { StoreHeaderVisualProps } from '@/features/stores/types';
+import { StoreMediaPickerDialog } from '@/features/stores/components/store-media-picker-dialog';
+import type { StoreHeaderVisualProps, StoreMediaPickerMethod, StoreMediaPickerType } from '@/features/stores/types';
 
 const LOGO_CONFIG = MEDIA_CONFIGS['store-logo'];
 const BANNER_CONFIG = MEDIA_CONFIGS['store-banner'];
@@ -66,6 +67,8 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
   // ── Inline media editing ───────────────────────────────────────────────────
   // Hooks are always called (React rules of hooks); isOwner gates only the UI.
   const [, startTransition] = useTransition();
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerType, setPickerType] = useState<StoreMediaPickerType>('logo');
 
   const logoInputRef = useRef<HTMLInputElement>(null);
   const bannerInputRef = useRef<HTMLInputElement>(null);
@@ -98,6 +101,18 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
     if (bannerManager.editorTarget) bannerManager.removeItem(bannerManager.editorTarget.id);
     bannerManager.setEditorOpen(false);
     bannerManager.addFiles([editedFile]);
+  };
+
+  const handleOpenPicker = (type: StoreMediaPickerType) => {
+    setPickerType(type);
+    setPickerOpen(true);
+  };
+
+  const handlePickerMethod = (method: StoreMediaPickerMethod) => {
+    const inputRef = pickerType === 'logo' ? logoInputRef : bannerInputRef;
+    if (method === 'upload' || method === 'camera') {
+      inputRef.current?.click();
+    }
   };
 
   // Watch for uploaded logo and persist via action
@@ -212,8 +227,8 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
         innerClassName="container mx-auto"
         className="rounded-none group"
         bannerClassName="rounded-none border-x-0 border-t-0"
-        onEditAvatar={isOwner ? () => logoInputRef.current?.click() : undefined}
-        onEditCover={isOwner ? () => bannerInputRef.current?.click() : undefined}
+        onEditAvatar={isOwner ? () => handleOpenPicker('logo') : undefined}
+        onEditCover={isOwner ? () => handleOpenPicker('cover') : undefined}
       />
 
       {/* Logo image editor dialog */}
@@ -226,6 +241,16 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
           aspectRatio={LOGO_CONFIG.aspectRatio}
           enableCrop
           enableBackgroundRemoval
+        />
+      )}
+
+      {/* Media method picker */}
+      {isOwner && (
+        <StoreMediaPickerDialog
+          open={pickerOpen}
+          onOpenChange={setPickerOpen}
+          mediaType={pickerType}
+          onMethodSelect={handlePickerMethod}
         />
       )}
 
