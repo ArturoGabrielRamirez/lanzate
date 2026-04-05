@@ -593,7 +593,8 @@
       "deleted": "Store deleted successfully",
       "found": "Store found",
       "dataLoaded": "Store data loaded successfully",
-      "publicDataFetched": "Store data fetched successfully"
+      "publicDataFetched": "Store data fetched successfully",
+      "mediaUpdated": "Store images updated."
     },
     "branch": {
       "created": "Branch created successfully",
@@ -1207,6 +1208,11 @@
         },
         "cta": "Set up"
       }
+    },
+    "media": {
+      "logoUpdated": "Logo updated successfully.",
+      "coverUpdated": "Cover image updated.",
+      "updateError": "Failed to update image. Please try again."
     }
   },
   "billing": {
@@ -2397,7 +2403,9 @@
     },
     "entityBanner": {
       "actions": "Actions",
-      "openActions": "Open actions"
+      "openActions": "Open actions",
+      "editAvatar": "Edit logo",
+      "editCover": "Edit cover"
     },
     "dialog": {
       "close": "Close"

@@ -17,6 +17,7 @@ export const STORE_SUCCESS_MESSAGES = {
   FOUND: 'success.store.found',
   DATA_LOADED: 'success.store.dataLoaded',
   PUBLIC_DATA_FETCHED: 'success.store.publicDataFetched',
+  MEDIA_UPDATED: 'success.store.mediaUpdated',
 } as const;
 
 export const BRANCH_SUCCESS_MESSAGES = {
