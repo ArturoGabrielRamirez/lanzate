@@ -727,7 +727,7 @@
         "steps": {
           "basicInfo": {
             "title": "Información Básica",
-            "description": "Ingresa el nombre y la URL de tu tienda."
+            "description": "Solo el nombre de la tienda es obligatorio — todo lo demás se puede configurar después desde tu panel."
           },
           "media": {
             "title": "Imagen de Tienda",

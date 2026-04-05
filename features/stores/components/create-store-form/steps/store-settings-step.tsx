@@ -1,6 +1,6 @@
 "use client";
 
-import { Globe, Info } from "lucide-react";
+import { Globe } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Item } from "@/features/global/components/item/item";
@@ -12,7 +12,6 @@ import { useCreateStoreContext } from "@/features/stores/components/create-store
  */
 export function StoreSettingsStep() {
     const tForm = useTranslations("store.create.form");
-    const tFields = useTranslations("store.create.form.fields");
     const { values, setValues, setStepValid } = useCreateStoreContext();
     const { settings } = values;
 
@@ -34,16 +33,6 @@ export function StoreSettingsStep() {
                 onClick={() =>
                     setValues({ settings: { ...settings, isPublic: !settings.isPublic } })
                 }
-            />
-            <Item
-                layout="horizontal"
-                size="sm"
-                padding="sm"
-                rounded="md"
-                variant="info"
-                icon={<Info className="h-4 w-4" />}
-                iconVariant="info"
-                description={tFields("branchSetupHint")}
             />
         </div>
     );

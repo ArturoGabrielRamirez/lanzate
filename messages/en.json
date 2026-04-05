@@ -727,7 +727,7 @@
         "steps": {
           "basicInfo": {
             "title": "Basic Information",
-            "description": "Enter your store name and URL."
+            "description": "Only the store name is required — everything else can be configured later from your dashboard."
           },
           "media": {
             "title": "Store Images",
