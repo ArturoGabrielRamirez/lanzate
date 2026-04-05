@@ -83,9 +83,9 @@ export function StoreMediaStep() {
 
     return (
         <div className="flex flex-col gap-4 p-4">
-            <div className="grid grid-cols-5 gap-3">
-                {/* Logo section — narrower, square ratio */}
-                <div className="col-span-2 flex flex-col gap-2">
+            <div className="grid grid-cols-2 gap-3">
+                {/* Logo section */}
+                <div className="flex flex-col gap-2">
                     <div>
                         <p className="text-sm font-medium">{tForm('media.logo.label')}</p>
                         <p className="text-xs text-muted-foreground">{tForm('media.logo.description')}</p>
@@ -109,13 +109,13 @@ export function StoreMediaStep() {
                             multiple={false}
                             maxItems={1}
                             currentCount={0}
-                            className="min-h-32 aspect-square"
+                            className="min-h-32"
                         />
                     )}
                 </div>
 
-                {/* Banner section — wider, landscape ratio */}
-                <div className="col-span-3 flex flex-col gap-2">
+                {/* Banner section */}
+                <div className="flex flex-col gap-2">
                     <div>
                         <p className="text-sm font-medium">{tForm('media.banner.label')}</p>
                         <p className="text-xs text-muted-foreground">{tForm('media.banner.description')}</p>
