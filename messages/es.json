@@ -2583,5 +2583,43 @@
       "POS": "POS",
       "STOREFRONT": "Tienda"
     }
+  },
+  "sections": {
+    "hero": {
+      "overlay": {
+        "title": "Lanza tu negocio al mundo",
+        "subtitle": "Crea tu tienda online en minutos y empieza a vender tus productos a todo el mundo."
+      }
+    },
+    "features": {
+      "titleBefore": "Todo lo que necesitas,",
+      "titleHighlight": "listo para usar",
+      "titleAfter": "",
+      "subtitle": "Inventario, pedidos, pagos y análisis — todo en un solo lugar desde el primer día.",
+      "overlay": {
+        "title": "Diseñado para cada etapa",
+        "subtitle": "Desde tu primera venta hasta la milésima, Lanzate crece contigo."
+      }
+    },
+    "about": {
+      "titleBefore": "Un equipo que",
+      "titleHighlight": "cree",
+      "titleAfter": "en tu sueño",
+      "subtitle": "Creamos Lanzate porque vimos lo difícil que es lanzar un negocio. Lo hicimos simple.",
+      "overlay": {
+        "title": "Nuestra historia",
+        "subtitle": "Fundado por emprendedores, para emprendedores."
+      }
+    },
+    "contact": {
+      "titleBefore": "Hablemos de tu",
+      "titleHighlight": "próxima",
+      "titleAfter": "gran idea",
+      "subtitle": "¿Tienes preguntas? ¿Quieres una demo? Estamos aquí y respondemos rápido.",
+      "overlay": {
+        "title": "Contáctanos",
+        "subtitle": "hola@lanzate.com — respondemos en menos de 24 horas."
+      }
+    }
   }
 }

@@ -47,7 +47,7 @@ export default async function PublicLayout({ children, params }: LocaleLayoutPro
             <div className="absolute inset-0 bg-grid-pattern" />
 
             {/* Gradient Overlay Layer - Reduces brightness for better contrast and readability */}
-            <div className="absolute inset-0 bg-linear-to-b from-transparent via-background/50 to-card" />
+            {/* <div className="absolute inset-0 bg-linear-to-b from-transparent via-background/50 to-card" /> */}
 
             {/* Header - Fixed at top with navigation and branding */}
             <LandingHeader />

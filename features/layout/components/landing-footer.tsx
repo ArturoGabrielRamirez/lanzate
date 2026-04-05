@@ -10,7 +10,7 @@ export async function LandingFooter({ locale }: { locale: string }) {
   const t = await getTranslations({ locale });
 
   return (
-    <footer className="z-10 border-t border-primary/10 bg-background/90 backdrop-blur-sm h-16 px-4">
+    <footer className="z-50 border-t border-primary/10 bg-card/30 backdrop-blur-sm h-16 px-4 w-full py-3">
       <ContainerInner className="flex flex-col items-center md:justify-between md:flex-row h-full gap-0 justify-center">
         <div className="text-center md:text-left">
           <span className="text-sm text-muted-foreground flex items-center gap-1">
