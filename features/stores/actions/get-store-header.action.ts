@@ -9,6 +9,8 @@ import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
 
 import type { Store } from '@prisma/client';
 
+type SerializedStore = Omit<Store, 'taxRate'> & { taxRate: number };
+
 /**
  * Get Store Header Server Action
  *
@@ -34,7 +36,7 @@ import type { Store } from '@prisma/client';
  * ```
  */
 export async function getStoreHeaderAction(subdomain: string) {
-  return actionWrapper<Store | null>(async () => {
+  return actionWrapper<SerializedStore | null>(async () => {
     if (!subdomain || subdomain.trim() === '') {
       throw new Error(STORE_ERROR_MESSAGES.SUBDOMAIN_REQUIRED);
     }
@@ -56,6 +58,9 @@ export async function getStoreHeaderAction(subdomain: string) {
       throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
     }
 
-    return formatSuccess(STORE_SUCCESS_MESSAGES.FOUND, store);
+    return formatSuccess(STORE_SUCCESS_MESSAGES.FOUND, {
+      ...store,
+      taxRate: store.taxRate.toNumber(),
+    });
   });
 }
