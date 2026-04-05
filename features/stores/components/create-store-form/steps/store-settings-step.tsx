@@ -1,6 +1,6 @@
 "use client";
 
-import { Globe } from "lucide-react";
+import { Globe, Info } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Item } from "@/features/global/components/item/item";
@@ -35,9 +35,16 @@ export function StoreSettingsStep() {
                     setValues({ settings: { ...settings, isPublic: !settings.isPublic } })
                 }
             />
-            <p className="text-sm text-muted-foreground px-1">
-                {tFields("branchSetupHint")}
-            </p>
+            <Item
+                layout="horizontal"
+                size="sm"
+                padding="sm"
+                rounded="md"
+                variant="info"
+                icon={<Info className="h-4 w-4" />}
+                iconVariant="info"
+                description={tFields("branchSetupHint")}
+            />
         </div>
     );
 }

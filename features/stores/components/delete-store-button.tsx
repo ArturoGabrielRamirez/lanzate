@@ -2,7 +2,7 @@
 
 import { Loader2, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
@@ -39,6 +39,7 @@ export function DeleteStoreButton({ store }: DeleteStoreButtonProps) {
   const t = useTranslations('store.delete');
   const tCommon = useTranslations();
   const router = useRouter();
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [confirmText, setConfirmText] = useState('');
@@ -75,7 +76,7 @@ export function DeleteStoreButton({ store }: DeleteStoreButtonProps) {
 
         toast.success(t('messages.success'), { id: 'delete-store' });
         setOpen(false);
-        router.push('/stores');
+        router.push(`/${locale}/stores`);
       } catch (error) {
         console.error('Error deleting store:', error);
         toast.error(t('messages.error'), { id: 'delete-store' });

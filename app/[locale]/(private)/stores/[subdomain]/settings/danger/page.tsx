@@ -1,6 +1,9 @@
 import { redirect } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { Trash2 } from 'lucide-react';
 
+import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
+import { Item } from '@/features/global/components/item/item';
 import { getStoreBySubdomainAction } from '@/features/stores/actions/get-store-by-subdomain.action';
 import { DeleteStoreButton } from '@/features/stores/components/delete-store-button';
 import type { StorefrontPageProps } from '@/features/stores/types';
@@ -30,29 +33,33 @@ export default async function StoreDangerPage({ params }: StorefrontPageProps) {
   const result = await getStoreBySubdomainAction(subdomain);
 
   if (result.hasError || !result.payload) {
-    redirect('/stores');
+    const locale = await getLocale();
+    redirect(`/${locale}/stores`);
   }
 
   const store = result.payload;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-destructive">{t('title')}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t('description')}</p>
-      </div>
-
-      <div className="rounded-lg border border-destructive/40 p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
-            <h2 className="text-base font-semibold">{t('deleteStore.title')}</h2>
-            <p className="text-sm text-muted-foreground">{t('deleteStore.description')}</p>
-          </div>
-          <div className="shrink-0">
-            <DeleteStoreButton store={store} />
-          </div>
-        </div>
-      </div>
-    </div>
+    <BaseCard variant="destructive" padding="none" rounded="md">
+      <BaseCardHeader
+        title={t('title')}
+        description={t('description')}
+        className="px-4 pt-4 pb-2"
+      />
+      <BaseCardContent className="px-2 pb-2">
+        <Item
+          layout="horizontal"
+          size="md"
+          padding="sm"
+          variant="destructive"
+          rounded="md"
+          icon={<Trash2 className="h-5 w-5" />}
+          iconVariant="destructive"
+          label={t('deleteStore.title')}
+          description={t('deleteStore.description')}
+          suffix={<DeleteStoreButton store={store} />}
+        />
+      </BaseCardContent>
+    </BaseCard>
   );
 }

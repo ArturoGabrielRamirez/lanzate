@@ -35,6 +35,9 @@ export const itemIconContainerVariants = cva(
                 destructive: "bg-destructive/10 text-destructive",
                 outline: "border border-border bg-transparent text-foreground",
                 ghost: "bg-transparent text-muted-foreground",
+                warning: "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400",
+                info: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+                success: "bg-green-500/10 text-green-600 dark:text-green-400",
             },
         },
         defaultVariants: {
