@@ -76,8 +76,8 @@ async function HeroSection({ locale }: { locale: string }) {
       content: (
         <div className='w-full md:flex flex-col gap-4 hidden '>
           <div>
-            <Title>Contactanos!</Title>
-            <Typography variant='muted'>Envianos tu mensaje o algo asi...</Typography>
+            <Title>{t('sections.contact.form.title')}</Title>
+            <Typography variant='muted'>{t('sections.contact.form.description')}</Typography>
           </div>
           <ContactForm className="w-full pr-10 pl-1" />
         </div>

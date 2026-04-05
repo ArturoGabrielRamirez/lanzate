@@ -166,6 +166,10 @@
           "google": "Google",
           "facebook": "Facebook"
         }
+      },
+      "panel": {
+        "title": "Join thousands of entrepreneurs",
+        "subtitle": "Start your online business today with Lanzate"
       }
     },
     "login": {
@@ -213,6 +217,10 @@
         "providers": {
           "google": "Google"
         }
+      },
+      "panel": {
+        "title": "Launch your business to the world",
+        "subtitle": "Create your store in minutes and start selling to everyone"
       }
     },
     "resetPassword": {
@@ -234,6 +242,10 @@
         "image": {
           "alt": "Password reset illustration"
         }
+      },
+      "panel": {
+        "title": "Recover your account",
+        "subtitle": "We'll help you get back in just a few steps"
       },
       "form": {
         "fields": {
@@ -2637,6 +2649,8 @@
           "label": "Message",
           "placeholder": "How can we help you?"
         },
+        "title": "Contact us",
+        "description": "Send us a message and we'll get back to you within 24 hours.",
         "submit": "Send message",
         "loading": "Sending...",
         "success": "Message sent! We'll get back to you soon.",

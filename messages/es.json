@@ -124,6 +124,10 @@
           "google": "Google",
           "facebook": "Facebook"
         }
+      },
+      "panel": {
+        "title": "Únete a miles de emprendedores",
+        "subtitle": "Empieza tu negocio online hoy con Lanzate"
       }
     },
     "login": {
@@ -171,6 +175,10 @@
         "providers": {
           "google": "Google"
         }
+      },
+      "panel": {
+        "title": "Lanza tu negocio al mundo",
+        "subtitle": "Crea tu tienda en minutos y empieza a vender a todo el mundo"
       }
     },
     "resetPassword": {
@@ -192,6 +200,10 @@
         "image": {
           "alt": "Ilustracion de restablecimiento de contraseña"
         }
+      },
+      "panel": {
+        "title": "Recupera tu cuenta",
+        "subtitle": "Te ayudaremos a volver en pocos pasos"
       },
       "form": {
         "fields": {
@@ -2636,6 +2648,8 @@
           "label": "Mensaje",
           "placeholder": "¿En qué podemos ayudarte?"
         },
+        "title": "Contáctanos",
+        "description": "Envianos un mensaje y te respondemos en menos de 24 horas.",
         "submit": "Enviar mensaje",
         "loading": "Enviando...",
         "success": "¡Mensaje enviado! Te responderemos pronto.",

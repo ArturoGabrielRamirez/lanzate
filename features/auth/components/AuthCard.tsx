@@ -1,14 +1,8 @@
 
 import type { AuthCardProps } from "@/features/auth/types/components";
+import { BaseCard, BaseCardContent, BaseCardFooter, BaseCardHeader } from "@/features/global/components/base-card";
 import { Title } from "@/features/global/components/typography/title/title";
 import { Typography } from "@/features/global/components/typography/typography/typography";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-} from "@/features/shadcn/components/ui/card";
-
 
 /**
  * AuthCard Component
@@ -59,15 +53,15 @@ export function AuthCard({
   className,
 }: AuthCardProps) {
   return (
-    <Card className={className}>
+    <BaseCard className={className} variant="ghost">
       {(heading || description) && (
-        <CardHeader>
-          {heading && <Title size="sm">{heading}</Title>}
-          {description && <Typography variant="muted">{description}</Typography>}
-        </CardHeader>
+        <BaseCardHeader
+          title={heading && <Title size="sm">{heading}</Title>}
+          description={description && <Typography variant="muted">{description}</Typography>}
+        />
       )}
-      <CardContent>{children}</CardContent>
-      {footer && <CardFooter className="flex flex-col gap-2">{footer}</CardFooter>}
-    </Card>
+      <BaseCardContent>{children}</BaseCardContent>
+      {footer && <BaseCardFooter className="flex flex-col gap-2" divided>{footer}</BaseCardFooter>}
+    </BaseCard>
   );
 }

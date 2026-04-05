@@ -67,7 +67,8 @@ export function PasswordResetRequestForm() {
         label={tForm("fields.email.label")}
         placeholder={tForm("fields.email.placeholder")}
         type="email"
-        startIcon={<MailIcon className="h-4 w-4" />}
+        startIcon={<MailIcon />}
+        className="bg-input"
         tooltip={tForm("fields.email.tooltip")}
         description={tForm("fields.email.description")}
         isRequired
