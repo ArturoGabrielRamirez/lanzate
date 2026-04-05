@@ -56,8 +56,8 @@ export function AuthCard({
     <BaseCard className={className} variant="ghost">
       {(heading || description) && (
         <BaseCardHeader
-          title={heading && <Title size="sm">{heading}</Title>}
-          description={description && <Typography variant="muted">{description}</Typography>}
+          title={heading && <Title size="lg" className="border-none mb-2 pb-0">{heading}</Title>}
+          description={description && <Typography variant="p" className="text-muted-foreground">{description}</Typography>}
         />
       )}
       <BaseCardContent>{children}</BaseCardContent>

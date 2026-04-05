@@ -4,7 +4,7 @@ import { AUTH_LOGIN_ROUTE } from '@/features/auth/constants';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Brand } from '@/features/global/components/brand/brand';
 import { ContainerInner } from '@/features/global/components/container';
-import { LAYOUT_HOME_ROUTE } from '@/features/layout/constants/routes';
+import { LAYOUT_ABOUT_ROUTE, LAYOUT_HOME_ROUTE } from '@/features/layout/constants/routes';
 import { Link } from '@/i18n/navigation';
 
 export async function LandingFooter({ locale }: { locale: string }) {
@@ -26,9 +26,9 @@ export async function LandingFooter({ locale }: { locale: string }) {
             <Link href={AUTH_LOGIN_ROUTE} className="text-sm text-muted-foreground transition-colors hover:text-primary">
               {t('nav.access')}
             </Link>
-            <span className="text-sm text-muted-foreground/50 cursor-not-allowed" title={t('nav.comingSoon')}>
+            <Link href={LAYOUT_ABOUT_ROUTE} className="text-sm text-muted-foreground transition-colors hover:text-primary">
               {t('nav.moreInfo')}
-            </span>
+            </Link>
           </div>
         </ContainerInner>
       </footer>

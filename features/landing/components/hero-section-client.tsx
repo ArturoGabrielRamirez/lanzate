@@ -17,8 +17,9 @@ import { Title } from '@/features/global/components/typography/title/title';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { GlowOrbs } from '@/features/landing/components/glow-orbs';
 import type { HeroSectionClientProps, SectionContent } from '@/features/landing/types/hero-section.types';
+import { LAYOUT_ABOUT_ROUTE } from '@/features/layout/constants/routes';
 
-export function HeroSectionClient({ sections, primaryCta, secondaryCta, comingSoon }: HeroSectionClientProps) {
+export function HeroSectionClient({ sections, primaryCta, secondaryCta }: HeroSectionClientProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const isThrottled = useRef(false);
@@ -229,8 +230,8 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta, comingSo
             <Button size="lg" variant="default" canGlow endIcon={<ArrowRight />}>
               <Link href={AUTH_DASHBOARD_ROUTE}>{primaryCta}</Link>
             </Button>
-            <Button size="lg" variant="outline" disabled tooltip={comingSoon}>
-              {secondaryCta}
+            <Button size="lg" variant="outline" asChild>
+              <Link href={LAYOUT_ABOUT_ROUTE}>{secondaryCta}</Link>
             </Button>
           </div>
         </div>

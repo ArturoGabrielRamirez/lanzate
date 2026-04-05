@@ -2656,5 +2656,21 @@
         "cta": "Envianos un mensaje"
       }
     }
+  },
+  "about": {
+    "page": {
+      "title": "Sobre Lanzate",
+      "description": "Conoce más sobre Lanzate y nuestra misión de empoderar emprendedores."
+    },
+    "panel": {
+      "title": "Construido para emprendedores",
+      "subtitle": "Te ayudamos a lanzar más rápido y vender con más inteligencia"
+    },
+    "content": {
+      "heading": "Nuestra Misión",
+      "paragraph1": "Lanzate nació de una creencia simple: todo emprendedor merece las herramientas para competir. Construimos una plataforma que elimina las barreras técnicas para vender en línea, para que puedas enfocarte en lo que mejor sabes hacer: crear productos increíbles y conectar con tus clientes.",
+      "paragraph2": "Hoy, miles de vendedores independientes usan Lanzate para gestionar sus tiendas, controlar su inventario y procesar ventas, todo desde un panel intuitivo. Estamos comprometidos a crecer junto a nuestra comunidad, mejorando constantemente y escuchando a quienes confían en nosotros cada día.",
+      "cta": "Comenzar"
+    }
   }
 }

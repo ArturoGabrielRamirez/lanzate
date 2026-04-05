@@ -2657,5 +2657,21 @@
         "cta": "Send us a message"
       }
     }
+  },
+  "about": {
+    "page": {
+      "title": "About Lanzate",
+      "description": "Learn more about Lanzate and our mission to empower entrepreneurs."
+    },
+    "panel": {
+      "title": "Built for entrepreneurs",
+      "subtitle": "Helping you launch faster and sell smarter"
+    },
+    "content": {
+      "heading": "Our Mission",
+      "paragraph1": "Lanzate was born from a simple belief: every entrepreneur deserves the tools to compete. We built a platform that removes the technical barriers to selling online — so you can focus on what you do best: creating great products and connecting with your customers.",
+      "paragraph2": "Today, thousands of independent sellers use Lanzate to run their stores, manage inventory, and process sales — all from a single, intuitive dashboard. We're committed to growing alongside our community, constantly improving and listening to the people who trust us with their business every day.",
+      "cta": "Get Started"
+    }
   }
 }
