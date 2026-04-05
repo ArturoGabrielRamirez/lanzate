@@ -2600,6 +2600,12 @@
       "overlay": {
         "title": "Built for every stage",
         "subtitle": "From your first sale to your thousandth, Lanzate scales with you."
+      },
+      "items": {
+        "barcode": { "title": "Barcode support", "description": "Scan products instantly with any USB or Bluetooth barcode reader." },
+        "allinone": { "title": "Across all devices", "description": "Manage your store from anywhere — phone, tablet, or desktop." },
+        "domain": { "title": "Custom subdomains", "description": "Your store lives at yourbrand.lanzate.com — ready to share from day one." },
+        "speed": { "title": "Works offline", "description": "Keep selling even without internet. Orders sync automatically when you're back online." }
       }
     },
     "about": {
@@ -2609,7 +2615,8 @@
       "subtitle": "We built Lanzate because we saw how hard launching a business could be. We made it simple.",
       "overlay": {
         "title": "Our story",
-        "subtitle": "Founded by builders, for builders."
+        "subtitle": "Founded by builders, for builders.",
+        "body": "Built by Horacio Gutierrez and Arturo Gabriel Ramirez — two developers who believed running a business should be simple, not expensive. From branded storefronts to a mobile POS that survives power outages, every feature was born from a real need. The team is completed by Felipe, their cat and Junior Vice President of Moral Support."
       }
     },
     "contact": {
@@ -2620,6 +2627,20 @@
       "overlay": {
         "title": "Get in touch",
         "subtitle": "hello@lanzate.com — we respond within 24 hours."
+      },
+      "form": {
+        "email": {
+          "label": "Email",
+          "placeholder": "your@email.com"
+        },
+        "message": {
+          "label": "Message",
+          "placeholder": "How can we help you?"
+        },
+        "submit": "Send message",
+        "loading": "Sending...",
+        "success": "Message sent! We'll get back to you soon.",
+        "cta": "Send us a message"
       }
     }
   }

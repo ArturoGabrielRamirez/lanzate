@@ -74,11 +74,11 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta, comingSo
     >
       <Container
         as="section"
-        innerClassName="flex flex-col-reverse gap-6 md:grid md:grid-cols-[auto_1fr] md:gap-12 items-end"
+        innerClassName="flex flex-col-reverse gap-6 md:grid md:grid-cols-[1fr_2fr] lg:grid-cols-[auto_1fr] md:gap-12 items-end"
         className="w-full self-stretch flex py-8 h-full"
       >
         {/* LEFT COLUMN */}
-        <div className="flex flex-1 flex-col gap-8 text-center md:text-left">
+        <div className="flex flex-1 flex-col gap-8 text-center md:text-left w-full">
           <AnimatePresence mode="wait">
             <motion.div
               key={section.id}
@@ -112,27 +112,44 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta, comingSo
             </motion.div>
           </AnimatePresence>
 
-          <BaseSurface grainy className="h-full p-6 md:p-12 bg-zinc-900/60 backdrop-blur-2xl border-white/10 relative w-full md:hidden">
+          <BaseSurface grainy className="h-full p-6 md:p-12 dark:bg-zinc-900/60 bg-zinc-900/5 backdrop-blur-2xl border-white/10 relative w-full md:hidden">
             <div className="relative h-full overflow-hidden flex flex-col justify-end">
               <AnimatePresence mode="wait">
-                <motion.figure
-                  key={`img-${section.id}`}
-                  aria-hidden="true"
-                  className="absolute bottom-0 right-0 mask-[linear-gradient(to_right,transparent,black_40%),linear-gradient(to_top,transparent,black_40%)] mask-intersect"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 0.3 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.4, ease: 'easeInOut' }}
-                >
-                  <Image src={section.image} alt="" className="drop-shadow-md" />
-                </motion.figure>
+                {(!section.content || section.imageWithContent) && (
+                  <motion.figure
+                    key={`img-${section.id}`}
+                    aria-hidden="true"
+                    className="absolute bottom-0 right-0 mask-[linear-gradient(to_right,transparent,black_40%),linear-gradient(to_top,transparent,black_40%)] mask-intersect"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 0.3 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.4, ease: 'easeInOut' }}
+                  >
+                    <Image src={section.image} alt="" className="drop-shadow-md" />
+                  </motion.figure>
+                )}
+              </AnimatePresence>
+
+              <AnimatePresence mode="wait">
+                {section.content && (
+                  <motion.div
+                    key={`content-${section.id}`}
+                    className="absolute inset-0 flex items-start justify-center"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.4, ease: 'easeInOut' }}
+                  >
+                    {section.content}
+                  </motion.div>
+                )}
               </AnimatePresence>
 
               <GlowOrbs />
             </div>
 
             {/* SECTION INDICATORS */}
-            <div className="absolute z-10 flex flex-col gap-2 top-12 right-12">
+            <div className="absolute z-10 flex flex-col gap-2 top-8 right-8 md:top-12 md:right-12">
               {sections.map((s, i) => (
                 <Badge
                   key={s.id}
@@ -179,6 +196,30 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta, comingSo
                       {section.overlay.subtitle}
                     </Typography>
                   </motion.div>
+
+                  {section.overlay.body && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -14 }}
+                      transition={{ duration: 0.25, ease: 'easeOut', delay: 0.2 }}
+                    >
+                      <Typography variant="lead" className="opacity-40 mt-2 hidden md:block">
+                        {section.overlay.body}
+                      </Typography>
+                    </motion.div>
+                  )}
+
+                  {section.overlay.action && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -14 }}
+                      transition={{ duration: 0.25, ease: 'easeOut' as const, delay: 0.25 }}
+                    >
+                      <div className="mt-3">{section.overlay.action}</div>
+                    </motion.div>
+                  )}
                 </motion.div>
               </AnimatePresence>
             </div>
@@ -195,20 +236,37 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta, comingSo
         </div>
 
         {/* RIGHT COLUMN */}
-        <BaseSurface grainy className="h-full p-6 md:p-12 dark:bg-zinc-900/60 bg-zinc-900/5 backdrop-blur-2xl border-white/10 relative w-full hidden md:block">
+        <BaseSurface grainy className="h-full p-6 md:p-12 bg-card/10 backdrop-blur-2xl relative w-full hidden md:block dark:shadow-2xl shadow-xl">
           <div className="relative h-full overflow-hidden flex flex-col justify-end">
             <AnimatePresence mode="wait">
-              <motion.figure
-                key={`img-${section.id}`}
-                aria-hidden="true"
-                className="absolute bottom-0 right-0 mask-[linear-gradient(to_right,transparent,black_40%),linear-gradient(to_top,transparent,black_40%)] mask-intersect"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.4, ease: 'easeInOut' }}
-              >
-                <Image src={section.image} alt="" className="drop-shadow-md" />
-              </motion.figure>
+              {(!section.content || section.imageWithContent) && (
+                <motion.figure
+                  key={`img-${section.id}`}
+                  aria-hidden="true"
+                  className="absolute bottom-0 right-0 mask-[linear-gradient(to_right,transparent,black_40%),linear-gradient(to_top,transparent,black_40%),linear-gradient(to_bottom,transparent,black_40%)] mask-intersect"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.4, ease: 'easeInOut' }}
+                >
+                  <Image src={section.image} alt="" className="drop-shadow-md" />
+                </motion.figure>
+              )}
+            </AnimatePresence>
+
+            <AnimatePresence mode="wait">
+              {section.content && (
+                <motion.div
+                  key={`content-${section.id}`}
+                  className="absolute inset-0 flex items-center justify-center p-4 md:p-0 md:self-start"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.4, ease: 'easeInOut' }}
+                >
+                  {section.content}
+                </motion.div>
+              )}
             </AnimatePresence>
 
             <GlowOrbs />
@@ -262,6 +320,20 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta, comingSo
                     {section.overlay.subtitle}
                   </Typography>
                 </motion.div>
+
+                {section.overlay.body && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -14 }}
+                    transition={{ duration: 0.25, ease: 'easeOut', delay: 0.2 }}
+                  >
+                    <Typography variant="muted" className="mt-2 hidden md:block">
+                      {section.overlay.body}
+                    </Typography>
+                  </motion.div>
+                )}
+
               </motion.div>
             </AnimatePresence>
           </div>

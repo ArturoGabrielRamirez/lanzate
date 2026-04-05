@@ -1,6 +1,6 @@
 "use client"
 
-import { Slot } from "@radix-ui/react-slot"
+import { Slot, Slottable } from "@radix-ui/react-slot"
 
 import {
     baseSurfaceSizeVariants,
@@ -49,7 +49,7 @@ function BaseSurface({
                     }}
                 />
             )}
-            {children}
+            {asChild ? <Slottable>{children}</Slottable> : children}
         </Comp>
     )
 }

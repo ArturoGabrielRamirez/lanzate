@@ -51,6 +51,7 @@ export const baseSurfaceSizeVariants = cva("", {
             lg: "p-6",
         },
         rounded: {
+            none: "rounded-none",
             sm: "rounded-md",
             md: "rounded-lg",
             lg: "rounded-xl",

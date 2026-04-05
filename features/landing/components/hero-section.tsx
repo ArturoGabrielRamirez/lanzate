@@ -1,16 +1,30 @@
 import { getTranslations } from 'next-intl/server';
 
-import AboutImage from '@/features/landing/assets/about-section.svg';
-import ContactImage from '@/features/landing/assets/contact-section.svg';
+import { Title } from '@/features/global/components/typography/title/title';
+import { Typography } from '@/features/global/components/typography/typography/typography';
+import ContactImage from '@/features/landing/assets/contact.svg';
 import FeaturesImage from '@/features/landing/assets/features-section.svg';
+import GoodTeam from '@/features/landing/assets/good-team.svg';
 import HeroImage from '@/features/landing/assets/hero-section.svg';
+import { ContactForm } from '@/features/landing/components/contact-form';
+import { ContactFormDrawer } from '@/features/landing/components/contact-form-drawer';
+import { FeaturesGrid } from '@/features/landing/components/features-grid';
 import { HeroSectionClient } from '@/features/landing/components/hero-section-client';
+import type { FeatureItem } from '@/features/landing/types/features-grid.types';
 import type { SectionContent } from '@/features/landing/types/hero-section.types';
 
 import type { StaticImageData } from 'next/image';
 
+
 async function HeroSection({ locale }: { locale: string }) {
   const t = await getTranslations({ locale });
+
+  const featureItems: FeatureItem[] = [
+    { id: 'barcode', title: t('sections.features.items.barcode.title'), description: t('sections.features.items.barcode.description') },
+    { id: 'allinone', title: t('sections.features.items.allinone.title'), description: t('sections.features.items.allinone.description') },
+    { id: 'domain', title: t('sections.features.items.domain.title'), description: t('sections.features.items.domain.description') },
+    { id: 'speed', title: t('sections.features.items.speed.title'), description: t('sections.features.items.speed.description') },
+  ];
 
   const sections: SectionContent[] = [
     {
@@ -32,6 +46,7 @@ async function HeroSection({ locale }: { locale: string }) {
       titleAfter: t('sections.features.titleAfter'),
       subtitle: t('sections.features.subtitle'),
       image: FeaturesImage as StaticImageData,
+      content: <FeaturesGrid items={featureItems} />,
       overlay: {
         title: t('sections.features.overlay.title'),
         subtitle: t('sections.features.overlay.subtitle'),
@@ -43,10 +58,11 @@ async function HeroSection({ locale }: { locale: string }) {
       titleHighlight: t('sections.about.titleHighlight'),
       titleAfter: t('sections.about.titleAfter'),
       subtitle: t('sections.about.subtitle'),
-      image: AboutImage as StaticImageData,
+      image: GoodTeam as StaticImageData,
       overlay: {
         title: t('sections.about.overlay.title'),
         subtitle: t('sections.about.overlay.subtitle'),
+        body: t('sections.about.overlay.body'),
       },
     },
     {
@@ -56,9 +72,20 @@ async function HeroSection({ locale }: { locale: string }) {
       titleAfter: t('sections.contact.titleAfter'),
       subtitle: t('sections.contact.subtitle'),
       image: ContactImage as StaticImageData,
+      imageWithContent: true,
+      content: (
+        <div className='w-full md:flex flex-col gap-4 hidden '>
+          <div>
+            <Title>Contactanos!</Title>
+            <Typography variant='muted'>Envianos tu mensaje o algo asi...</Typography>
+          </div>
+          <ContactForm className="w-full pr-10 pl-1" />
+        </div>
+      ),
       overlay: {
         title: t('sections.contact.overlay.title'),
         subtitle: t('sections.contact.overlay.subtitle'),
+        action: <ContactFormDrawer ctaLabel={t('sections.contact.form.cta')} drawerTitle={t('sections.contact.overlay.title')} />,
       },
     },
   ];

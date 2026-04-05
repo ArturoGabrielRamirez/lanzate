@@ -1,3 +1,4 @@
+import type React from 'react';
 import type { StaticImageData } from 'next/image';
 
 export interface SectionContent {
@@ -7,9 +8,13 @@ export interface SectionContent {
   titleAfter: string;
   subtitle: string;
   image: StaticImageData;
+  content?: React.ReactNode;
+  imageWithContent?: boolean;
   overlay: {
     title: string;
     subtitle: string;
+    body?: string;
+    action?: React.ReactNode;
   };
 }
 

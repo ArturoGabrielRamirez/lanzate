@@ -2599,6 +2599,12 @@
       "overlay": {
         "title": "Diseñado para cada etapa",
         "subtitle": "Desde tu primera venta hasta la milésima, Lanzate crece contigo."
+      },
+      "items": {
+        "barcode": { "title": "Códigos de barras", "description": "Escaneá productos al instante con cualquier lector USB o Bluetooth." },
+        "allinone": { "title": "En todos tus dispositivos", "description": "Gestioná tu tienda desde donde sea — celular, tablet o computadora." },
+        "domain": { "title": "Subdominios propios", "description": "Tu tienda vive en tumarca.lanzate.com — lista para compartir desde el día uno." },
+        "speed": { "title": "Funciona sin internet", "description": "Seguí vendiendo aunque no haya conexión. Los pedidos se sincronizan solos cuando volvés." }
       }
     },
     "about": {
@@ -2608,7 +2614,8 @@
       "subtitle": "Creamos Lanzate porque vimos lo difícil que es lanzar un negocio. Lo hicimos simple.",
       "overlay": {
         "title": "Nuestra historia",
-        "subtitle": "Fundado por emprendedores, para emprendedores."
+        "subtitle": "Fundado por emprendedores, para emprendedores.",
+        "body": "Creado por Horacio Gutierrez y Arturo Gabriel Ramirez — dos desarrolladores que creyeron que gestionar un negocio debía ser simple, no costoso. Desde tiendas con marca propia hasta un punto de venta móvil que sobrevive los cortes de luz, cada feature nació de una necesidad real. El equipo lo completa Felipe, su gato y Vicepresidente Junior de Apoyo Moral."
       }
     },
     "contact": {
@@ -2619,6 +2626,20 @@
       "overlay": {
         "title": "Contáctanos",
         "subtitle": "hola@lanzate.com — respondemos en menos de 24 horas."
+      },
+      "form": {
+        "email": {
+          "label": "Email",
+          "placeholder": "tu@email.com"
+        },
+        "message": {
+          "label": "Mensaje",
+          "placeholder": "¿En qué podemos ayudarte?"
+        },
+        "submit": "Enviar mensaje",
+        "loading": "Enviando...",
+        "success": "¡Mensaje enviado! Te responderemos pronto.",
+        "cta": "Envianos un mensaje"
       }
     }
   }
