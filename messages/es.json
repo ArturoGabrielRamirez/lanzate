@@ -692,7 +692,8 @@
           "isPublic": {
             "label": "Tienda Pública",
             "description": "Permite que los clientes vean tu catálogo inmediatamente después de creada."
-          }
+          },
+          "branchSetupHint": "Puedes configurar la direccion y horarios de tu sucursal principal mas tarde desde el panel de tu tienda."
         },
         "actions": {
           "submit": "Crear Tienda"
@@ -1184,6 +1185,25 @@
           "description": "Al eliminar una tienda, todos sus datos incluyendo productos, sucursales, pedidos y archivos multimedia serán eliminados de forma permanente."
         }
       }
+    },
+    "branchSetup": {
+      "title": "Completa la configuracion de tu sucursal",
+      "description": "Tu sucursal principal tiene informacion pendiente. Completa estos pasos para tener tu tienda lista.",
+      "items": {
+        "contact": {
+          "label": "Informacion de contacto",
+          "description": "Agrega un telefono o correo para que los clientes puedan contactarte"
+        },
+        "address": {
+          "label": "Direccion de la sucursal",
+          "description": "Establece la ubicacion de tu sucursal para que los clientes te encuentren"
+        },
+        "openingHours": {
+          "label": "Horarios de atencion",
+          "description": "Define tus horarios de atencion para que los clientes sepan cuando visitarte"
+        },
+        "cta": "Configurar"
+      }
     }
   },
   "billing": {
@@ -1362,9 +1382,18 @@
         "remaining": "Restante",
         "balanced": "Saldo cubierto",
         "steps": {
-          "order": { "label": "Orden", "description": "Modo y cliente" },
-          "payment": { "label": "Pago", "description": "Métodos de pago" },
-          "fulfillment": { "label": "Entrega", "description": "Cómo y cuándo" }
+          "order": {
+            "label": "Orden",
+            "description": "Modo y cliente"
+          },
+          "payment": {
+            "label": "Pago",
+            "description": "Métodos de pago"
+          },
+          "fulfillment": {
+            "label": "Entrega",
+            "description": "Cómo y cuándo"
+          }
         },
         "modes": {
           "PAID": {

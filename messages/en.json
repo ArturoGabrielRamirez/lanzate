@@ -692,7 +692,8 @@
           "isPublic": {
             "label": "Public Store",
             "description": "Allow customers to browse your catalog immediately after creation."
-          }
+          },
+          "branchSetupHint": "You can configure your main branch address and opening hours later from your store dashboard."
         },
         "actions": {
           "submit": "Create Store"
@@ -1184,6 +1185,25 @@
           "description": "Once you delete a store, all its data including products, branches, orders and media will be permanently removed."
         }
       }
+    },
+    "branchSetup": {
+      "title": "Complete your branch setup",
+      "description": "Your main branch is missing some information. Complete these steps to get your store ready.",
+      "items": {
+        "contact": {
+          "label": "Contact information",
+          "description": "Add a phone number or email so customers can reach you"
+        },
+        "address": {
+          "label": "Branch address",
+          "description": "Set your branch location so customers can find you"
+        },
+        "openingHours": {
+          "label": "Opening hours",
+          "description": "Define your business hours so customers know when to visit"
+        },
+        "cta": "Set up"
+      }
     }
   },
   "billing": {
@@ -1362,9 +1382,18 @@
         "remaining": "Remaining",
         "balanced": "Balance covered",
         "steps": {
-          "order": { "label": "Order", "description": "Mode & customer" },
-          "payment": { "label": "Payment", "description": "Payment methods" },
-          "fulfillment": { "label": "Fulfillment", "description": "How & when" }
+          "order": {
+            "label": "Order",
+            "description": "Mode & customer"
+          },
+          "payment": {
+            "label": "Payment",
+            "description": "Payment methods"
+          },
+          "fulfillment": {
+            "label": "Fulfillment",
+            "description": "How & when"
+          }
         },
         "modes": {
           "PAID": {

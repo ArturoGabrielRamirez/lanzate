@@ -12,6 +12,7 @@ import { useCreateStoreContext } from "@/features/stores/components/create-store
  */
 export function StoreSettingsStep() {
     const tForm = useTranslations("store.create.form");
+    const tFields = useTranslations("store.create.form.fields");
     const { values, setValues, setStepValid } = useCreateStoreContext();
     const { settings } = values;
 
@@ -34,6 +35,9 @@ export function StoreSettingsStep() {
                     setValues({ settings: { ...settings, isPublic: !settings.isPublic } })
                 }
             />
+            <p className="text-sm text-muted-foreground px-1">
+                {tFields("branchSetupHint")}
+            </p>
         </div>
     );
 }
