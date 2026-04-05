@@ -9,6 +9,14 @@
  */
 import type { AppLayoutProps } from '@/features/layout/types'
 
+// html/body live here to satisfy Next.js 15 root layout requirement.
+// lang and body classes are applied by app/[locale]/layout.tsx via suppressHydrationWarning.
 export default function RootLayout({ children }: AppLayoutProps) {
-  return children;
+  return (
+    <html suppressHydrationWarning>
+      <body suppressHydrationWarning>
+        {children}
+      </body>
+    </html>
+  );
 }
