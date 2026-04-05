@@ -1,4 +1,3 @@
-import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
@@ -12,16 +11,6 @@ import { Toaster } from '@/features/shadcn/components/ui/toaster';
 import { Locale, routing } from '@/i18n/routing';
 
 import type { Metadata, Viewport } from "next";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -68,19 +57,15 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   const messages = await getMessages({ locale });
 
   return (
-    <html lang={locale} suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-dvh relative`} suppressHydrationWarning>
-        <NuqsAdapter>
-          <ProgressBar>
-            <ThemeProvider>
-              <NextIntlClientProvider messages={messages}>
-                {children}
-                <Toaster />
-              </NextIntlClientProvider>
-            </ThemeProvider>
-          </ProgressBar>
-        </NuqsAdapter>
-      </body>
-    </html>
+    <NuqsAdapter>
+      <ProgressBar>
+        <ThemeProvider>
+          <NextIntlClientProvider messages={messages}>
+            {children}
+            <Toaster />
+          </NextIntlClientProvider>
+        </ThemeProvider>
+      </ProgressBar>
+    </NuqsAdapter>
   );
 }

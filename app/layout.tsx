@@ -7,14 +7,16 @@
  * The middleware (proxy.ts) will handle redirecting users to the
  * appropriate locale-specific route (e.g., /es or /en).
  */
+import { Geist, Geist_Mono } from "next/font/google";
 import type { AppLayoutProps } from '@/features/layout/types'
 
-// html/body live here to satisfy Next.js 15 root layout requirement.
-// lang and body classes are applied by app/[locale]/layout.tsx via suppressHydrationWarning.
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+
 export default function RootLayout({ children }: AppLayoutProps) {
   return (
     <html suppressHydrationWarning>
-      <body suppressHydrationWarning>
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-dvh relative`} suppressHydrationWarning>
         {children}
       </body>
     </html>
