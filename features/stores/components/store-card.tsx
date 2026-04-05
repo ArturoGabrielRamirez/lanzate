@@ -15,6 +15,7 @@
 import { motion } from 'framer-motion';
 import { Calendar, MoreVertical, Store } from 'lucide-react';
 import Link from 'next/link';
+import { useLocale } from 'next-intl';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import {
@@ -35,6 +36,7 @@ export function StoreCard({
   index = 0,
   animationDelay = DEFAULT_ANIMATION_DELAY,
 }: StoreCardProps) {
+  const locale = useLocale();
   return (
     <motion.article
       initial={{ opacity: 0, scale: 0.95 }}
@@ -43,7 +45,7 @@ export function StoreCard({
       className="flex"
     >
       <BaseCard size="sm" hover="default" className="grow relative justify-center md:justify-start">
-        <Link href={`/stores/${store.subdomain}`} className="absolute inset-0 z-0" aria-label={store.name} />
+        <Link href={`/${locale}/stores/${store.subdomain}`} className="absolute inset-0 z-0" aria-label={store.name} />
         <div className="absolute top-2 right-2 z-10">
           <Button size="icon" variant="outline">
             <MoreVertical className="h-4 w-4" />
