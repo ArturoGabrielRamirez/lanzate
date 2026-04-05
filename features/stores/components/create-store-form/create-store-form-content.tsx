@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { startTransition, useCallback } from "react";
 import { toast } from "sonner";
 
@@ -25,6 +25,7 @@ import { STORE_SUCCESS_MESSAGES, STORE_ERROR_MESSAGES } from "@/features/stores/
  */
 export function CreateStoreFormContent() {
     const t = useTranslations();
+    const locale = useLocale();
     const router = useRouter();
     const {
         step,
@@ -87,7 +88,7 @@ export function CreateStoreFormContent() {
                 toast.success(t(STORE_SUCCESS_MESSAGES.CREATED));
                 closeDialog();
                 reset();
-                router.push(`/stores/${result.payload?.subdomain}`);
+                router.push(`/${locale}/stores/${result.payload?.subdomain}`);
             } catch (error) {
                 console.error("Error creating store:", error);
                 toast.error(t(STORE_ERROR_MESSAGES.GENERIC_ERROR));
