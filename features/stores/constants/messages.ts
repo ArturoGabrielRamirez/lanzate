@@ -22,6 +22,7 @@ export const STORE_SUCCESS_MESSAGES = {
 export const BRANCH_SUCCESS_MESSAGES = {
   CREATED: 'success.branch.created',
   UPDATED: 'success.branch.updated',
+  DELETED: 'success.branch.deleted',
   FETCHED: 'success.branch.fetched',
   STOCK_SUMMARY_FETCHED: 'success.branch.stockSummaryFetched',
   TOP_PRODUCTS_FETCHED: 'success.branch.topProductsFetched',
@@ -50,4 +51,7 @@ export const BRANCH_ERROR_MESSAGES = {
   GENERIC_ERROR: 'errors.branch.genericError',
   NOT_FOUND: 'errors.branch.notFound',
   UPDATE_FAILED: 'errors.branch.updateFailed',
+  DELETE_FAILED: 'errors.branch.deleteFailed',
+  CANNOT_DELETE_LAST: 'errors.branch.cannotDeleteLast',
+  CANNOT_DELETE_MAIN: 'errors.branch.cannotDeleteMain',
 } as const;

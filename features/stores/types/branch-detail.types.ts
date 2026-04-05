@@ -36,6 +36,15 @@ export interface GetBranchStockSummaryInput {
     branchId: string;
 }
 
+export interface OpeningHoursDisplayProps {
+    openingHours: import('@/features/stores/types/branch').OpeningHours;
+}
+
+export interface OpeningHoursCardDisplayProps {
+    openingHours: import('@/features/stores/types/branch').Branch["openingHours"];
+    variant?: "compact" | "pills";
+}
+
 export interface BranchDetailPageProps {
     params: Promise<{ subdomain: string; branchId: string; locale: string }>;
 }

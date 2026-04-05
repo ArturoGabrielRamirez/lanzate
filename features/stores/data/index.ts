@@ -25,3 +25,4 @@ export { getBranchWithStoreData } from '@/features/stores/data/get-branch-with-s
 export { getBranchStockSummaryData } from '@/features/stores/data/get-branch-stock-summary.data';
 export { getBranchTopProductsData } from '@/features/stores/data/get-branch-top-products.data';
 export { getBranchForEditData } from '@/features/stores/data/get-branch-for-edit.data';
+export { deleteBranchData } from '@/features/stores/data/delete-branch.data';

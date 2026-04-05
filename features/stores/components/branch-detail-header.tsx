@@ -15,7 +15,7 @@ import { Title } from "@/features/global/components/typography/title/title";
 import { cn } from "@/features/shadcn/utils/cn";
 import { BranchEditTrigger } from "@/features/stores/components/branch-edit-trigger";
 import { BranchTopProducts } from "@/features/stores/components/branch-top-products";
-import { WEEK_DAY_KEYS } from "@/features/stores/constants";
+import { OpeningHoursDisplay } from "@/features/stores/components/opening-hours-display";
 import type { OpeningHours } from "@/features/stores/types/branch";
 import type { BranchDetailHeaderProps } from "@/features/stores/types/branch-detail.types";
 
@@ -31,56 +31,6 @@ export async function BranchDetailHeader({ branch, subdomain }: BranchDetailHead
     )
         ? (branch.openingHours as unknown as OpeningHours)
         : null;
-
-    const hoursSummary = (() => {
-        if (!hours) return "";
-
-        if (hours.isOpen24Hours) return t("hours.open24Hours");
-        if (!hours.schedules || hours.schedules.length === 0) return "";
-
-        return hours.schedules
-            .map((slot) => {
-                if (!slot.days || slot.days.length === 0) return null;
-
-                // Build a compact day range label using consecutive day detection
-                const sortedDays = [...slot.days].sort(
-                    (a, b) => WEEK_DAY_KEYS.indexOf(a) - WEEK_DAY_KEYS.indexOf(b)
-                );
-
-                const groups: { first: string; last: string }[] = [];
-                let current = {
-                    first: tDetail(`days.${sortedDays[0]}`).slice(0, 3),
-                    last: tDetail(`days.${sortedDays[0]}`).slice(0, 3),
-                    firstIdx: WEEK_DAY_KEYS.indexOf(sortedDays[0]),
-                    lastIdx: WEEK_DAY_KEYS.indexOf(sortedDays[0]),
-                };
-
-                for (let i = 1; i < sortedDays.length; i++) {
-                    const currIdx = WEEK_DAY_KEYS.indexOf(sortedDays[i]);
-                    if (currIdx === current.lastIdx + 1) {
-                        current.last = tDetail(`days.${sortedDays[i]}`).slice(0, 3);
-                        current.lastIdx = currIdx;
-                    } else {
-                        groups.push({ first: current.first, last: current.last });
-                        current = {
-                            first: tDetail(`days.${sortedDays[i]}`).slice(0, 3),
-                            last: tDetail(`days.${sortedDays[i]}`).slice(0, 3),
-                            firstIdx: currIdx,
-                            lastIdx: currIdx,
-                        };
-                    }
-                }
-                groups.push({ first: current.first, last: current.last });
-
-                const dayLabel = groups
-                    .map((g) => (g.first === g.last ? g.first : `${g.first} – ${g.last}`))
-                    .join(", ");
-
-                return `${dayLabel}: ${slot.openTime} – ${slot.closeTime}`;
-            })
-            .filter(Boolean)
-            .join(" · ");
-    })();
 
     return (
         <BaseCard variant="default" rounded="md">
@@ -144,13 +94,19 @@ export async function BranchDetailHeader({ branch, subdomain }: BranchDetailHead
                         <span>{branch.email ?? t("noEmail")}</span>
                         <CopyButton value={branch.email} className="opacity-0 group-hover:opacity-100 transition-opacity" aria-label="Copy email" />
                     </div>
-                    {hoursSummary && (
-                        <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                            <Clock className="size-3.5 shrink-0" />
-                            <span>{hoursSummary}</span>
-                        </div>
-                    )}
                 </div>
+
+                {hours && (
+                    <div className="flex items-start gap-1.5">
+                        <Clock className="size-3.5 shrink-0 mt-0.5 text-muted-foreground" />
+                        <div className="flex flex-col gap-0.5">
+                            <span className="text-xs font-medium text-muted-foreground">{tDetail("openingHours")}</span>
+                            <Suspense fallback={null}>
+                                <OpeningHoursDisplay openingHours={hours} />
+                            </Suspense>
+                        </div>
+                    </div>
+                )}
                 <Suspense fallback={"Loading..."}>
                     <BranchTopProducts branchId={branch.id} subdomain={subdomain} limit={10} />
                 </Suspense>

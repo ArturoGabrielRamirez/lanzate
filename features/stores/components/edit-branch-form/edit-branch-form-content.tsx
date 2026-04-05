@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 import { startTransition, useCallback } from "react";
 import { toast } from "sonner";
 
-import { DialogContent } from "@/features/global/components/dialog/dialog";
 import { Stepper, Step } from "@/features/global/components/stepper";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { updateBranchAction } from "@/features/stores/actions/update-branch.action";
@@ -100,7 +99,7 @@ export function EditBranchFormContent({ branchId, storeId }: EditBranchFormConte
     }, [closeDialog]);
 
     return (
-        <DialogContent size="lg" className="overflow-hidden flex flex-col p-0 max-h-[90vh] h-fit inset-0 max-sm:transform-none max-sm:top-0 max-sm:left-0 max-sm:translate-none sm:top-1/2 sm:left-1/2">
+        <>
             <EditBranchDialogHeader />
 
             <div className="flex-1 overflow-hidden px-2 md:px-3 xl:px-6 xl:pb-6 min-h-0">
@@ -143,6 +142,6 @@ export function EditBranchFormContent({ branchId, storeId }: EditBranchFormConte
                     </Step>
                 </Stepper>
             </div>
-        </DialogContent>
+        </>
     );
 }

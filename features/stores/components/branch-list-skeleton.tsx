@@ -52,7 +52,39 @@ export function BranchListSkeleton() {
 
                     <div className="flex flex-col gap-2">
                         {Array.from({ length: SKELETON_ROWS }).map((_, i) => (
-                            <Skeleton key={i} className="h-16 w-full rounded-xl" />
+                            <div
+                                key={i}
+                                className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3"
+                            >
+                                {/* Icon */}
+                                <Skeleton className="size-9 shrink-0 rounded-md" />
+                                {/* Name + date */}
+                                <div className="flex min-w-50 flex-1 flex-col gap-1.5">
+                                    <Skeleton className="h-3.5 w-32 rounded" />
+                                    <Skeleton className="h-2.5 w-20 rounded" />
+                                </div>
+                                {/* Address */}
+                                <div className="hidden flex-1 flex-col gap-1.5 md:flex">
+                                    <Skeleton className="h-3 w-36 rounded" />
+                                    <Skeleton className="h-2.5 w-24 rounded" />
+                                </div>
+                                {/* Contact */}
+                                <div className="hidden flex-1 flex-col gap-1.5 md:flex">
+                                    <Skeleton className="h-2.5 w-28 rounded" />
+                                    <Skeleton className="h-2.5 w-32 rounded" />
+                                </div>
+                                {/* Schedule */}
+                                <div className="hidden flex-1 flex-col gap-1.5 md:flex">
+                                    <Skeleton className="h-2.5 w-36 rounded" />
+                                    <Skeleton className="h-2.5 w-28 rounded" />
+                                </div>
+                                {/* Actions */}
+                                <div className="flex w-25 shrink-0 items-center justify-end gap-1.5">
+                                    <Skeleton className="size-8 rounded-md" />
+                                    <Skeleton className="size-8 rounded-md" />
+                                    <Skeleton className="size-8 rounded-md" />
+                                </div>
+                            </div>
                         ))}
                     </div>
                 </div>

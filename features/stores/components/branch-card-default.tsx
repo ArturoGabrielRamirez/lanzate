@@ -26,9 +26,10 @@ import {
 } from "@/features/shadcn/components/ui/dropdrawer";
 import { cn } from "@/features/shadcn/utils/cn";
 import { BranchTransferDialog } from "@/features/stores/components/branch-transfer-dialog";
+import { DeleteBranchDialog } from "@/features/stores/components/delete-branch-dialog";
 import { EditBranchForm } from "@/features/stores/components/edit-branch-form";
+import { OpeningHoursCardDisplay } from "@/features/stores/components/opening-hours-card-display";
 import type { BranchCardRowProps } from "@/features/stores/types";
-import type { Branch, OpeningHours } from "@/features/stores/types/branch";
 
 /**
  * BranchCardDefault Component
@@ -45,30 +46,10 @@ export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowP
     const t = useTranslations('store.branches');
     const locale = useLocale();
     const [transferOpen, setTransferOpen] = useState(false);
+    const [deleteOpen, setDeleteOpen] = useState(false);
     const [expanded, setExpanded] = useState(false);
 
     const detailHref = `/${locale}/stores/${subdomain}/operations/branches/${branch.id}`;
-
-    const getHoursSummary = (raw: Branch["openingHours"]): string => {
-        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return t('hours.noSchedule');
-
-        try {
-            const hours = raw as unknown as OpeningHours;
-
-            if (hours.isOpen24Hours) return t('hours.open24Hours');
-            if (!hours.schedules || hours.schedules.length === 0) return t('hours.closed');
-
-            const first = hours.schedules[0];
-            if (first?.openTime && first?.closeTime) {
-                const count = hours.schedules.reduce((acc, s) => acc + s.days.length, 0);
-                return t('hours.daysRange', { count, openTime: first.openTime, closeTime: first.closeTime });
-            }
-
-            return t('hours.noSchedule');
-        } catch {
-            return t('hours.noSchedule');
-        }
-    };
 
     return (
         <>
@@ -149,9 +130,9 @@ export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowP
                         </div>
 
                         {/* Hours */}
-                        <div className="flex items-center gap-1.5">
-                            <Calendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                            <Typography variant="muted">{getHoursSummary(branch.openingHours)}</Typography>
+                        <div className="flex items-start gap-1.5">
+                            <Calendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground mt-0.5" />
+                            <OpeningHoursCardDisplay openingHours={branch.openingHours} variant="pills" />
                         </div>
                     </div>
                 </BaseCardExpandable>
@@ -221,8 +202,7 @@ export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowP
                                     <DropDrawerGroup>
                                         <DropDrawerItem
                                             className="text-xs text-destructive focus:text-destructive"
-                                            onSelect={() => { }}
-                                            disabled
+                                            onSelect={() => setDeleteOpen(true)}
                                         >
                                             <Trash2 className="h-3.5 w-3.5 mr-2" />
                                             {t('deleteAria')}
@@ -263,7 +243,7 @@ export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowP
                                 aria-label={t('deleteAria')}
                                 tooltip={t('deleteAria')}
                                 className="border-destructive"
-                                disabled
+                                onClick={() => setDeleteOpen(true)}
                             >
                                 <Trash2 />
                             </Button>
@@ -272,13 +252,20 @@ export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowP
                 </BaseCardFooter>
             </BaseCard>
 
-            {/* Controlled transfer dialog — rendered outside DropDrawer to avoid Radix auto-close conflict */}
+            {/* Dialogs rendered outside DropDrawer to avoid Radix auto-close conflict */}
             <BranchTransferDialog
                 branchId={branch.id}
                 branchName={branch.name}
                 storeId={storeId}
                 open={transferOpen}
                 onOpenChange={setTransferOpen}
+            />
+            <DeleteBranchDialog
+                branchId={branch.id}
+                storeId={storeId}
+                branchName={branch.name}
+                open={deleteOpen}
+                onOpenChange={setDeleteOpen}
             />
         </>
     );

@@ -4,15 +4,12 @@ import { useTranslations } from "next-intl";
 import { startTransition, useCallback } from "react";
 import { toast } from "sonner";
 
-import {
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-} from "@/features/global/components/dialog/dialog";
+import { DialogContent } from "@/features/global/components/dialog/dialog";
 import { Stepper, Step } from "@/features/global/components/stepper";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { createBranchAction } from "@/features/stores/actions/create-branch.action";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
+import { CreateBranchDialogHeader } from "@/features/stores/components/create-branch-form/create-branch-dialog-header";
 import { CustomStepIndicator } from "@/features/stores/components/create-branch-form/custom-step-indicator";
 import {
     BasicInfoStep,
@@ -45,7 +42,7 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
      */
     const validateAllSteps = useCallback((): boolean => {
         // Step 1 (Basic Info) must be valid
-        if (!isStepValid[1]) {
+        if (isStepValid[1] === false) {
             toast.error(t("store.create.branch.validation.incompleteBasicInfo"));
             setStep(1);
             return false;
@@ -114,9 +111,7 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
 
     return (
         <DialogContent size="lg" className="overflow-hidden flex flex-col p-0 max-h-[90vh] h-fit inset-0 max-sm:transform-none max-sm:top-0 max-sm:left-0 max-sm:translate-none sm:top-1/2 sm:left-1/2">
-            <DialogHeader className="px-6 pt-6 pb-2">
-                <DialogTitle>{t("store.create.branch.title")}</DialogTitle>
-            </DialogHeader>
+            <CreateBranchDialogHeader />
 
             <div className="flex-1 overflow-hidden px-2 md:px-3 xl:px-6 xl:pb-6 min-h-0">
                 <Stepper
