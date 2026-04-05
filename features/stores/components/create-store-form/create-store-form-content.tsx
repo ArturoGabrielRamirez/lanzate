@@ -1,8 +1,9 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { startTransition, useCallback } from "react";
+import { startTransition, useCallback, useState } from "react";
 import { toast } from "sonner";
 
 import { DialogContent } from "@/features/global/components/dialog/dialog";
@@ -37,6 +38,8 @@ export function CreateStoreFormContent() {
         isSubmitting,
         values,
     } = useCreateStoreContext();
+
+    const [redirecting, setRedirecting] = useState(false);
 
     /**
      * Validate current step before submission or next step
@@ -86,8 +89,8 @@ export function CreateStoreFormContent() {
                 }
 
                 toast.success(t(STORE_SUCCESS_MESSAGES.CREATED));
-                closeDialog();
                 reset();
+                setRedirecting(true);
                 router.push(`/${locale}/stores/${result.payload?.subdomain}`);
             } catch (error) {
                 console.error("Error creating store:", error);
@@ -109,7 +112,14 @@ export function CreateStoreFormContent() {
         <DialogContent size="lg" className="overflow-hidden flex flex-col p-0">
             <CreateStoreDialogHeader />
 
-            <div className="flex-1 overflow-hidden px-2 md:px-3 xl:px-6 xl:pb-6 min-h-0">
+            {redirecting && (
+                <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                    <p className="text-sm text-muted-foreground">{t("store.create.form.messages.redirecting")}</p>
+                </div>
+            )}
+
+            <div className={redirecting ? "hidden" : "flex-1 overflow-hidden px-2 md:px-3 xl:px-6 xl:pb-6 min-h-0"}>
                 <Stepper
                     currentStep={step}
                     onStepChange={setStep}
