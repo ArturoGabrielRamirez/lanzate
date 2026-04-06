@@ -13,7 +13,7 @@ import { PrivateHeaderNav } from '@/features/layout/components/private-header-na
 
 export async function PrivateHeader() {
   return (
-    <header className="sticky top-0 z-50">
+    <header className="sticky top-0 z-50 bg-background/20 backdrop-blur-sm">
       <PrivateHeaderNav />
     </header>
   );

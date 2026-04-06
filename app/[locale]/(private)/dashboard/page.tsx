@@ -93,7 +93,7 @@ export default async function DashboardPage() {
             icon={<GalleryVerticalEnd />}
             iconSize='2xl'
             iconVariant='outline'
-            size="2xl"
+            size="lg"
             label={t('sectionHeader.noActivity')}
             description={t('sectionHeader.feedDescription')}
             className='opacity-50 group-hover:opacity-100'

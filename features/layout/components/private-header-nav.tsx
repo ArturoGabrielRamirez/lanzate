@@ -23,14 +23,11 @@ import { Link } from '@/i18n/navigation';
 
 export function PrivateHeaderNav() {
   return (
-    <Container as="nav" innerClassName='h-16 z-10 bg-background/20 backdrop-blur-sm flex w-full items-center justify-between container mx-auto'>
-
+    <Container as="nav" innerClassName='h-16 z-10 flex w-full items-center justify-between container mx-auto'>
       <Link href={AUTH_DASHBOARD_ROUTE}>
         <Brand />
       </Link>
-
       <DesktopNavLinks />
-
       <div className="flex items-center gap-2">
         <LanguageSwitcher />
         <ThemeToggle />

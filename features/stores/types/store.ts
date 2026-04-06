@@ -24,6 +24,14 @@ import type {
 export type Store = PrismaStore;
 
 /**
+ * Serialized Store
+ *
+ * Store with Decimal fields converted to primitives for client-safe transfer.
+ * Used when passing store data from server actions to client components.
+ */
+export type SerializedStore = Omit<PrismaStore, 'taxRate'> & { taxRate: number };
+
+/**
  * Store with Owner (User) relation
  *
  * Extended type that includes the user who owns this store

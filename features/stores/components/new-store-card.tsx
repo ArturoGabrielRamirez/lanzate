@@ -40,7 +40,7 @@ export function NewStoreCard({
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.3, delay: index * animationDelay }}
     >
-      <BaseSurface className="group h-full min-h-30 flex flex-col items-center justify-center gap-3" grainy>
+      <BaseSurface className="group h-full min-h-30 flex flex-col items-center justify-center gap-3 dark:shadow-2xl" grainy>
         <Item
           rounded="md"
           layout="vertical"

@@ -15,9 +15,8 @@
 import { FirstStoreCTA } from '@/features/stores/components/first-store-cta';
 import { NewStoreCard } from '@/features/stores/components/new-store-card';
 import { StoreCard } from '@/features/stores/components/store-card';
+import { DEFAULT_ANIMATION_DELAY } from '@/features/stores/constants/stores-grid.constants';
 import type { StoresGridProps } from '@/features/stores/types';
-
-const DEFAULT_ANIMATION_DELAY = 0.1;
 
 export function StoresGrid({
   stores,

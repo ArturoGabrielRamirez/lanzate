@@ -41,6 +41,7 @@ export type { CreateStoreButtonGateProps } from '@/features/stores/types/gate';
 
 export type {
   Store,
+  SerializedStore,
   StoreWithOwner,
   StorefrontPageProps,
   StoreTheme,
