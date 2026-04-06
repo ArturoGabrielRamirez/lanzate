@@ -982,6 +982,7 @@
         "warning": "Esta acción no se puede deshacer. Se eliminará todo el inventario asignado a esta sucursal.",
         "confirmLabel": "Escribí \"{branchName}\" para confirmar",
         "confirmPlaceholder": "Nombre de la sucursal",
+        "dangerConfirm": "Estás a punto de eliminar permanentemente \"{branchName}\". Esta acción no tiene vuelta atrás.",
         "cancel": "Cancelar",
         "confirm": "Eliminar sucursal"
       },
@@ -1208,6 +1209,12 @@
           "label": "Horarios de atencion",
           "description": "Define tus horarios de atencion para que los clientes sepan cuando visitarte"
         },
+        "images": {
+          "label": "Imagenes de la tienda",
+          "description": "Agrega un logo e imagen de portada para que tu tienda luzca profesional",
+          "logoBtn": "Logo",
+          "coverBtn": "Portada"
+        },
         "cta": "Configurar"
       }
     },
@@ -1224,6 +1231,11 @@
       "uploadDescription": "Seleccioná una imagen desde tus archivos.",
       "cameraLabel": "Sacar una foto",
       "cameraDescription": "Usá la cámara para capturar una nueva imagen.",
+      "editLabel": "Editar imagen actual",
+      "editDescription": "Abrí el editor para ajustar la imagen existente.",
+      "aiLabel": "Generar con IA",
+      "aiDescription": "Dejá que la IA cree una imagen profesional para tu tienda.",
+      "aiComingSoon": "Próximamente",
       "cancel": "Cancelar",
       "continue": "Continuar"
     }

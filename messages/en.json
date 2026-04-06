@@ -982,6 +982,7 @@
         "warning": "This action cannot be undone. All inventory assigned to this branch will be deleted.",
         "confirmLabel": "Type \"{branchName}\" to confirm",
         "confirmPlaceholder": "Branch name",
+        "dangerConfirm": "You are about to permanently delete \"{branchName}\". This action cannot be undone.",
         "cancel": "Cancel",
         "confirm": "Delete branch"
       },
@@ -1208,6 +1209,12 @@
           "label": "Opening hours",
           "description": "Define your business hours so customers know when to visit"
         },
+        "images": {
+          "label": "Store images",
+          "description": "Add a logo and cover image to make your store look professional",
+          "logoBtn": "Logo",
+          "coverBtn": "Cover"
+        },
         "cta": "Set up"
       }
     },
@@ -1224,6 +1231,11 @@
       "uploadDescription": "Select an image from your files.",
       "cameraLabel": "Take a photo",
       "cameraDescription": "Use your camera to capture a new image.",
+      "editLabel": "Edit current image",
+      "editDescription": "Open the image editor to adjust the existing image.",
+      "aiLabel": "Generate with AI",
+      "aiDescription": "Let AI create a professional image for your store.",
+      "aiComingSoon": "Coming soon",
       "cancel": "Cancel",
       "continue": "Continue"
     }

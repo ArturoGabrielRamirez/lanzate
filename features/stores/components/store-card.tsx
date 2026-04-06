@@ -14,6 +14,7 @@
 
 import { motion } from 'framer-motion';
 import { Calendar, MoreVertical, Store } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useLocale } from 'next-intl';
 
@@ -44,15 +45,36 @@ export function StoreCard({
       transition={{ duration: 0.3, delay: index * animationDelay }}
       className="flex"
     >
-      <BaseCard size="sm" hover="default" className="grow relative justify-center md:justify-start">
-        <Link href={`/${locale}/stores/${store.subdomain}`} className="absolute inset-0 z-0" aria-label={store.name} />
-        <div className="absolute top-2 right-2 z-10">
+      <BaseCard size="sm" hover="default" className="grow relative justify-center md:justify-start overflow-hidden p-0">
+        <Link href={`/${locale}/stores/${store.subdomain}`} className="absolute inset-0 z-10" aria-label={store.name} />
+
+        {/* Cover image banner — absolute + pointer-events-none so it doesn't interfere with the Link overlay */}
+        {store.coverImage ? (
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-20 overflow-hidden">
+            <Image
+              src={store.coverImage}
+              alt=""
+              fill
+              className="object-cover opacity-50"
+            />
+            <div className="absolute inset-0 bg-linear-to-b from-transparent to-background/70" />
+          </div>
+        ) : null}
+
+        <div className="absolute top-2 right-2 z-20">
           <Button size="icon" variant="outline">
             <MoreVertical className="h-4 w-4" />
           </Button>
         </div>
-        <BaseCardContent className="flex flex-col items-center gap-2 md:items-start">
-          <Avatar className='max-md:size-16!' size='sm'>
+
+        <BaseCardContent className={`flex flex-col items-center gap-2 md:items-start ${store.coverImage ? 'pt-14' : ''}`}>
+          <Avatar
+            className="max-md:size-16! ring-2 ring-background"
+            size="sm"
+            src={store.logoUrl ?? undefined}
+            alt={store.name}
+            shape="square"
+          >
             <Store className="size-8 md:size-4 text-primary" />
           </Avatar>
           <div className="text-center md:text-left">
