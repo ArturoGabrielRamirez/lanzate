@@ -405,42 +405,7 @@ function DropDrawerItem({
 }) {
   const { isMobile } = useDropDrawerContext();
 
-  // Define hooks outside of conditionals to follow React rules
-  // Check if this item is inside a group by looking at parent elements
-  const isInGroup = React.useCallback(
-    (element: HTMLElement | null): boolean => {
-      if (!element) return false;
-
-      // Check if any parent has a data-drop-drawer-group attribute
-      let parent = element.parentElement;
-      while (parent) {
-        if (parent.hasAttribute("data-drop-drawer-group")) {
-          return true;
-        }
-        parent = parent.parentElement;
-      }
-      return false;
-    },
-    []
-  );
-
-  // Create a ref to check if the item is in a group
-  const itemRef = React.useRef<HTMLElement>(null);
-  const [isInsideGroup, setIsInsideGroup] = React.useState(false);
-
-  React.useEffect(() => {
-    // Only run this effect in mobile mode
-    if (!isMobile) return;
-
-    // Use a short timeout to ensure the DOM is fully rendered
-    const timer = setTimeout(() => {
-      if (itemRef.current) {
-        setIsInsideGroup(isInGroup(itemRef.current));
-      }
-    }, 0);
-
-    return () => clearTimeout(timer);
-  }, [isInGroup, isMobile]);
+  const isInsideGroup = React.useContext(DropDrawerGroupContext);
 
   if (isMobile) {
     const handleClick = (e: React.MouseEvent<HTMLElement>) => {
@@ -449,13 +414,7 @@ function DropDrawerItem({
       if (onSelect) onSelect(e as unknown as Event);
     };
 
-    // Only wrap in DrawerClose if it's not a submenu item
-    const setItemRef = (node: HTMLElement | null) => {
-      itemRef.current = node;
-    };
-
     const sharedProps = {
-      ref: setItemRef,
       "data-slot": "drop-drawer-item",
       "data-variant": variant,
       "data-inset": inset,
@@ -649,18 +608,20 @@ function DropDrawerGroup({
 
   if (isMobile) {
     return (
-      <div
-        data-drop-drawer-group
-        data-slot="drop-drawer-group"
-        role="group"
-        className={cn(
-          "bg-accent dark:bg-accent mx-2 my-3 overflow-hidden rounded-xl",
-          className
-        )}
-        {...props}
-      >
-        {childrenWithSeparators}
-      </div>
+      <DropDrawerGroupContext.Provider value={true}>
+        <div
+          data-drop-drawer-group
+          data-slot="drop-drawer-group"
+          role="group"
+          className={cn(
+            "bg-accent dark:bg-accent mx-2 my-3 overflow-hidden rounded-xl",
+            className
+          )}
+          {...props}
+        >
+          {childrenWithSeparators}
+        </div>
+      </DropDrawerGroupContext.Provider>
     );
   }
 
@@ -677,6 +638,9 @@ function DropDrawerGroup({
     </div>
   );
 }
+
+// Context for communicating group membership to items without DOM traversal
+const DropDrawerGroupContext = React.createContext(false);
 
 // Context for managing submenu state on mobile
 interface SubmenuContextType {
@@ -809,42 +773,7 @@ function DropDrawerSubTrigger({
   const { isMobile } = useDropDrawerContext();
   const { navigateToSubmenu } = React.useContext(SubmenuContext);
 
-  // Define hooks outside of conditionals to follow React rules
-  // Check if this item is inside a group by looking at parent elements
-  const isInGroup = React.useCallback(
-    (element: HTMLElement | null): boolean => {
-      if (!element) return false;
-
-      // Check if any parent has a data-drop-drawer-group attribute
-      let parent = element.parentElement;
-      while (parent) {
-        if (parent.hasAttribute("data-drop-drawer-group")) {
-          return true;
-        }
-        parent = parent.parentElement;
-      }
-      return false;
-    },
-    []
-  );
-
-  // Create a ref to check if the item is in a group
-  const itemRef = React.useRef<HTMLDivElement>(null);
-  const [isInsideGroup, setIsInsideGroup] = React.useState(false);
-
-  React.useEffect(() => {
-    // Only run this effect in mobile mode
-    if (!isMobile) return;
-
-    // Use a short timeout to ensure the DOM is fully rendered
-    const timer = setTimeout(() => {
-      if (itemRef.current) {
-        setIsInsideGroup(isInGroup(itemRef.current));
-      }
-    }, 0);
-
-    return () => clearTimeout(timer);
-  }, [isInGroup, isMobile]);
+  const isInsideGroup = React.useContext(DropDrawerGroupContext);
 
   if (isMobile) {
     // Find the parent submenu ID
@@ -907,7 +836,6 @@ function DropDrawerSubTrigger({
     // Don't wrap in DrawerClose for submenu triggers
     return (
       <div
-        ref={itemRef}
         data-slot="drop-drawer-sub-trigger"
         data-inset={inset}
         className={cn(

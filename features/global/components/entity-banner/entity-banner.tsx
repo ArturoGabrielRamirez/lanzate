@@ -182,14 +182,25 @@ function EntityBanner({
     const avatarWithEditOverlay = onEditAvatar ? (
         <div className="relative group/avatar shrink-0">
             {resolvedAvatar}
+            {/* Desktop: full hover overlay */}
             <button
                 type="button"
                 onClick={onEditAvatar}
-                className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/0 transition-colors group-hover/avatar:bg-black/40"
+                className="hidden md:flex absolute inset-0 items-center justify-center rounded-lg bg-black/0 transition-colors group-hover/avatar:bg-black/40"
                 aria-label={t("editAvatar")}
             >
                 <Camera className="h-4 w-4 text-white opacity-0 transition-opacity group-hover/avatar:opacity-100" />
             </button>
+            {/* Mobile: tappable area + camera badge indicator at corner */}
+            <button
+                type="button"
+                onClick={onEditAvatar}
+                className="md:hidden absolute inset-0 rounded-lg"
+                aria-label={t("editAvatar")}
+            />
+            <div className="md:hidden pointer-events-none absolute -bottom-1 -right-1 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-foreground text-background shadow ring-2 ring-background">
+                <Camera className="h-2.5 w-2.5" />
+            </div>
         </div>
     ) : resolvedAvatar
 
@@ -226,15 +237,27 @@ function EntityBanner({
                 ) : null}
 
                 {onEditCover && (
-                    <button
-                        type="button"
-                        onClick={onEditCover}
-                        className="absolute top-2 right-2 z-20 flex items-center gap-1.5 rounded-md bg-black/60 px-3 py-1.5 text-xs text-white opacity-0 transition-opacity group-hover/cover:opacity-100"
-                        aria-label={t("editCover")}
-                    >
-                        <Camera className="h-3.5 w-3.5" />
-                        {t("editCover")}
-                    </button>
+                    <>
+                        {/* Mobile: circular camera button, always visible */}
+                        <button
+                            type="button"
+                            onClick={onEditCover}
+                            className="md:hidden absolute top-2 right-2 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm"
+                            aria-label={t("editCover")}
+                        >
+                            <Camera className="h-4 w-4" />
+                        </button>
+                        {/* Desktop: text pill on hover */}
+                        <button
+                            type="button"
+                            onClick={onEditCover}
+                            className="hidden md:flex absolute top-2 right-2 z-20 items-center gap-1.5 rounded-md bg-black/60 px-3 py-1.5 text-xs text-white opacity-0 transition-opacity group-hover/cover:opacity-100"
+                            aria-label={t("editCover")}
+                        >
+                            <Camera className="h-3.5 w-3.5" />
+                            {t("editCover")}
+                        </button>
+                    </>
                 )}
 
                 <div
