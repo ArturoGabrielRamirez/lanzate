@@ -4,7 +4,6 @@ import { AnimatePresence } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import * as motion from 'motion/react-client';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
 import { AUTH_DASHBOARD_ROUTE } from '@/features/auth/constants';
@@ -18,6 +17,7 @@ import { Typography } from '@/features/global/components/typography/typography/t
 import { GlowOrbs } from '@/features/landing/components/glow-orbs';
 import type { HeroSectionClientProps, SectionContent } from '@/features/landing/types/hero-section.types';
 import { LAYOUT_ABOUT_ROUTE } from '@/features/layout/constants/routes';
+import { Link } from '@/i18n/navigation';
 
 export function HeroSectionClient({ sections, primaryCta, secondaryCta }: HeroSectionClientProps) {
   const containerRef = useRef<HTMLDivElement>(null);

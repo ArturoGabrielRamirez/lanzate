@@ -23,7 +23,7 @@ import { Typography } from "@/features/global/components/typography/typography/t
  * ```tsx
  * import { AuthCard } from '@/features/auth/components/AuthCard';
  * import { LoginForm } from '@/features/auth/components/LoginForm';
- * import Link from 'next/link';
+ * import { Link } from '@/i18n/navigation';
  *
  * export function LoginPage() {
  *   return (

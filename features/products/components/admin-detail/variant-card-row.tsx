@@ -1,7 +1,6 @@
 'use client';
 
 import { ArrowRight, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useOptimistic, useState, useTransition } from 'react';
@@ -44,6 +43,7 @@ import {
 } from '@/features/shadcn/components/ui/dropdrawer';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip';
 import { cn } from '@/features/shadcn/utils/cn';
+import { Link } from '@/i18n/navigation';
 
 /**
  * VariantCardRow

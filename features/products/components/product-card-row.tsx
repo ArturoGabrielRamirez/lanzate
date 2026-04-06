@@ -4,7 +4,6 @@ import { Duplicate, FloppyDiskIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowRightLeft, ChevronDown, Edit, Edit2, Eye, MoreHorizontal, Package, Trash2 } from 'lucide-react';
 import NextImage from 'next/image';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React, { useOptimistic, useState, useTransition } from 'react';
@@ -48,6 +47,7 @@ import {
 } from '@/features/shadcn/components/ui/dropdrawer';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip';
 import { cn } from '@/features/shadcn/utils/cn';
+import { Link } from '@/i18n/navigation';
 
 /**
  * ProductCardRow Component

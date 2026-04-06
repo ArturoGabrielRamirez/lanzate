@@ -15,7 +15,6 @@
 import { motion } from 'framer-motion';
 import { ExternalLink, Calendar, MoreVertical, Store } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
@@ -38,6 +37,7 @@ import {
 } from '@/features/shadcn/components/ui/dropdrawer';
 import type { StoreCardProps } from '@/features/stores/types';
 import { formatDate, truncateText } from '@/features/stores/utils';
+import { Link } from '@/i18n/navigation';
 
 const DEFAULT_ANIMATION_DELAY = 0.1;
 
