@@ -110,7 +110,7 @@ export function CreateStoreFormContent() {
 
     return (
         <DialogContent size="lg" className="overflow-hidden flex flex-col p-0">
-            <CreateStoreDialogHeader />
+            {!redirecting && <CreateStoreDialogHeader />}
 
             {redirecting && (
                 <div className="flex flex-1 flex-col items-center justify-center gap-3 p-10 text-center">

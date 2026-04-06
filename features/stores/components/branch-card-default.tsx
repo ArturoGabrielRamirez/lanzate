@@ -63,6 +63,7 @@ export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowP
                 expandable
                 expanded={expanded}
                 onExpandedChange={setExpanded}
+                className="overflow-hidden"
             >
                 <BaseCardHeader className="flex gap-2 items-center">
                     <span className={cn(
@@ -133,6 +134,14 @@ export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowP
                         <div className="flex items-start gap-1.5">
                             <Calendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground mt-0.5" />
                             <OpeningHoursCardDisplay openingHours={branch.openingHours} variant="pills" />
+                        </div>
+
+                        {/* Creation date */}
+                        <div className="flex items-center gap-1.5">
+                            <Calendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                            <Typography variant="muted">
+                                {Intl.DateTimeFormat("ES-ar", {}).format(branch.createdAt)}
+                            </Typography>
                         </div>
                     </div>
                 </BaseCardExpandable>

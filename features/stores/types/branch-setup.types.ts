@@ -17,6 +17,9 @@ export interface MainBranchSetupStatus {
     hasAddress: boolean;
     hasOpeningHours: boolean;
     hasContact: boolean;
+    hasImages: boolean;
+    logoUrl: string | null;
+    coverImage: string | null;
 }
 
 export interface BranchSetupChecklistProps {

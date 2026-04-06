@@ -21,6 +21,9 @@ export async function getMainBranchSetupStatusData(
             address: true,
             openingHours: true,
             storeId: true,
+            store: {
+                select: { logoUrl: true, coverImage: true },
+            },
         },
     });
 
@@ -33,6 +36,7 @@ export async function getMainBranchSetupStatusData(
     const hasOpeningHours =
         openingHours !== null &&
         (openingHours.isOpen24Hours === true || openingHours.schedules.length > 0);
+    const hasImages = !!(branch.store.logoUrl && branch.store.coverImage);
 
     return {
         branchId: branch.id,
@@ -40,5 +44,8 @@ export async function getMainBranchSetupStatusData(
         hasAddress,
         hasOpeningHours,
         hasContact,
+        hasImages,
+        logoUrl: branch.store.logoUrl,
+        coverImage: branch.store.coverImage,
     };
 }

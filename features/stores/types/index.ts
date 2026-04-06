@@ -12,6 +12,7 @@ export type {
   StoreMediaPickerDialogProps,
   StoreMediaPickerType,
   StoreMediaPickerMethod,
+  EditStoreImagesButtonProps,
   AdminPanelSectionProps,
   AdminCardProps,
   StoreConfigLinkProps,

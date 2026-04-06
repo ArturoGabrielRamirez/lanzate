@@ -1,8 +1,9 @@
 "use client";
 
-import { Camera, FolderOpen } from "lucide-react";
+import { Camera, FolderOpen, Pencil, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
 import {
     DialogContent,
@@ -20,6 +21,7 @@ export function StoreMediaPickerDialog({
     open,
     onOpenChange,
     mediaType,
+    currentImageUrl,
     onMethodSelect,
 }: StoreMediaPickerDialogProps) {
     const t = useTranslations("store.mediaPicker");
@@ -33,7 +35,7 @@ export function StoreMediaPickerDialog({
     };
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle>{t(titleKey)}</DialogTitle>
@@ -64,6 +66,30 @@ export function StoreMediaPickerDialog({
                         hover="primary"
                         selected={selected === "camera"}
                         onClick={() => setSelected("camera")}
+                    />
+                    {currentImageUrl && (
+                        <Item
+                            layout="horizontal"
+                            size="md"
+                            icon={<Pencil className="size-5" />}
+                            iconVariant="primary"
+                            label={t("editLabel")}
+                            description={t("editDescription")}
+                            interactive
+                            hover="primary"
+                            selected={selected === "edit"}
+                            onClick={() => setSelected("edit")}
+                        />
+                    )}
+                    <Item
+                        layout="horizontal"
+                        size="md"
+                        icon={<Sparkles className="size-5" />}
+                        iconVariant="muted"
+                        label={t("aiLabel")}
+                        description={t("aiDescription")}
+                        suffix={<Badge variant="outline" size="sm">{t("aiComingSoon")}</Badge>}
+                        disabled
                     />
                 </div>
 
