@@ -4,6 +4,9 @@
  * Visual adapter that maps a Store record to EntityBanner props.
  * Receives store data via props (no data fetching).
  * Used by StoreHeaderBar which handles data fetching.
+ *
+ * When isOwner=true, hover overlays on the logo and cover image
+ * allow inline media editing via useMediaManager + ImageEditorDialog.
  */
 
 "use client";
@@ -12,13 +15,30 @@ import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { Store as StoreIcon } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useEffect, useRef, useState, useTransition } from 'react';
+import { toast } from 'sonner';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { EntityBanner } from '@/features/global/components/entity-banner/entity-banner';
+import { CameraDialog } from '@/features/global/components/media/camera/camera-dialog';
+import { ImageEditorDialog } from '@/features/global/components/media/editor/image-editor-dialog';
 import { Text } from '@/features/global/components/typography/text/text';
 import { Title } from '@/features/global/components/typography/title/title';
+import { useMediaManager } from '@/features/global/hooks/media/use-media-manager';
+import { MEDIA_CONFIGS } from '@/features/global/types/media.types';
+import { updateStoreMediaAction } from '@/features/stores/actions/update-store-media.action';
 import { StoreHeaderToolbar } from '@/features/stores/components/store-header-toolbar';
-import type { StoreHeaderVisualProps } from '@/features/stores/types';
+import { StoreMediaPickerDialog } from '@/features/stores/components/store-media-picker-dialog';
+import type { StoreHeaderVisualProps, StoreMediaPickerMethod, StoreMediaPickerType } from '@/features/stores/types';
+
+async function fetchAsFile(url: string, filename: string): Promise<File> {
+  const response = await fetch(url);
+  const blob = await response.blob();
+  return new File([blob], filename, { type: blob.type });
+}
+
+const LOGO_CONFIG = MEDIA_CONFIGS['store-logo'];
+const BANNER_CONFIG = MEDIA_CONFIGS['store-banner'];
 
 export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHeaderVisualProps) {
   const pathname = usePathname();
@@ -27,6 +47,7 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
   const variantIdMatch = pathname.match(/\/variants\/([^/]+)(?:\/|$)/);
   const variantId = variantIdMatch?.[1];
   const t = useTranslations('store.header');
+  const tMedia = useTranslations('store.media');
   const compactOnScrollThreshold = 48;
 
   const { scrollY } = useScroll();
@@ -50,6 +71,109 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
     .toUpperCase()
     .slice(0, 2);
 
+  // ── Inline media editing ───────────────────────────────────────────────────
+  // Hooks are always called (React rules of hooks); isOwner gates only the UI.
+  const [, startTransition] = useTransition();
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerType, setPickerType] = useState<StoreMediaPickerType>('logo');
+  const [pendingLogoEditFile, setPendingLogoEditFile] = useState<File | null>(null);
+  const [pendingBannerEditFile, setPendingBannerEditFile] = useState<File | null>(null);
+
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const bannerInputRef = useRef<HTMLInputElement>(null);
+
+  const logoManager = useMediaManager({
+    mediaConfig: LOGO_CONFIG,
+    entityId: store.id,
+    maxItems: 1,
+    enableCamera: true,
+    enableEditor: true,
+    initialItems: [],
+  });
+
+  const bannerManager = useMediaManager({
+    mediaConfig: BANNER_CONFIG,
+    entityId: store.id,
+    maxItems: 1,
+    enableCamera: true,
+    enableEditor: true,
+    initialItems: [],
+  });
+
+  const handleLogoEditorComplete = (editedFile: File) => {
+    if (logoManager.editorTarget) logoManager.removeItem(logoManager.editorTarget.id);
+    logoManager.setEditorOpen(false);
+    logoManager.addFiles([editedFile]);
+  };
+
+  const handleBannerEditorComplete = (editedFile: File) => {
+    if (bannerManager.editorTarget) bannerManager.removeItem(bannerManager.editorTarget.id);
+    bannerManager.setEditorOpen(false);
+    bannerManager.addFiles([editedFile]);
+  };
+
+  const handleOpenPicker = (type: StoreMediaPickerType) => {
+    setPickerType(type);
+    setPickerOpen(true);
+  };
+
+  const handlePickerMethod = async (method: StoreMediaPickerMethod) => {
+    const manager = pickerType === 'logo' ? logoManager : bannerManager;
+    const inputRef = pickerType === 'logo' ? logoInputRef : bannerInputRef;
+    if (method === 'upload') {
+      inputRef.current?.click();
+    } else if (method === 'camera') {
+      manager.openCamera();
+    } else if (method === 'edit') {
+      const currentUrl = pickerType === 'logo' ? store.logoUrl : store.coverImage;
+      if (!currentUrl) return;
+      try {
+        const filename = pickerType === 'logo' ? 'logo.jpg' : 'cover.jpg';
+        const file = await fetchAsFile(currentUrl, filename);
+        if (pickerType === 'logo') {
+          setPendingLogoEditFile(file);
+        } else {
+          setPendingBannerEditFile(file);
+        }
+      } catch {
+        toast.error(tMedia('updateError'));
+      }
+    }
+  };
+
+  // Watch for uploaded logo and persist via action
+  const uploadedLogo = logoManager.items.find((i) => i.status === 'uploaded');
+  useEffect(() => {
+    if (!uploadedLogo?.url) return;
+    startTransition(async () => {
+      const result = await updateStoreMediaAction(store.id, { logoUrl: uploadedLogo.url });
+      if (result.hasError) {
+        toast.error(tMedia('updateError'));
+      } else {
+        toast.success(tMedia('logoUpdated'));
+        logoManager.removeItem(uploadedLogo.id);
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uploadedLogo?.url]);
+
+  // Watch for uploaded banner and persist via action
+  const uploadedBanner = bannerManager.items.find((i) => i.status === 'uploaded');
+  useEffect(() => {
+    if (!uploadedBanner?.url) return;
+    startTransition(async () => {
+      const result = await updateStoreMediaAction(store.id, { coverImage: uploadedBanner.url });
+      if (result.hasError) {
+        toast.error(tMedia('updateError'));
+      } else {
+        toast.success(tMedia('coverUpdated'));
+        bannerManager.removeItem(uploadedBanner.id);
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uploadedBanner?.url]);
+
+  // ── Title / Description nodes ──────────────────────────────────────────────
   const titleNode = (
     <div className="flex flex-wrap items-center gap-2">
       <motion.div className="origin-left truncate" style={{ scale: titleScale, y: titleY }}>
@@ -80,6 +204,39 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
 
   return (
     <header className='sticky top-0 z-10'>
+      {/* Hidden file inputs for programmatic file selection */}
+      {isOwner && (
+        <>
+          <input
+            ref={logoInputRef}
+            type="file"
+            accept={LOGO_CONFIG.accept.join(',')}
+            className="sr-only"
+            aria-hidden="true"
+            tabIndex={-1}
+            onChange={(e) => {
+              const files = Array.from(e.target.files ?? []);
+              if (files.length > 0) logoManager.addFiles(files);
+              // Reset value so the same file can be selected again
+              e.target.value = '';
+            }}
+          />
+          <input
+            ref={bannerInputRef}
+            type="file"
+            accept={BANNER_CONFIG.accept.join(',')}
+            className="sr-only"
+            aria-hidden="true"
+            tabIndex={-1}
+            onChange={(e) => {
+              const files = Array.from(e.target.files ?? []);
+              if (files.length > 0) bannerManager.addFiles(files);
+              e.target.value = '';
+            }}
+          />
+        </>
+      )}
+
       <EntityBanner
         size="base"
         avatarPosition="inside"
@@ -96,7 +253,92 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
         innerClassName="container mx-auto"
         className="rounded-none group"
         bannerClassName="rounded-none border-x-0 border-t-0"
+        onEditAvatar={isOwner ? () => handleOpenPicker('logo') : undefined}
+        onEditCover={isOwner ? () => handleOpenPicker('cover') : undefined}
       />
+
+      {/* Logo image editor dialog */}
+      {isOwner && logoManager.editorTarget?.file && (
+        <ImageEditorDialog
+          open={logoManager.editorOpen}
+          onOpenChange={logoManager.setEditorOpen}
+          imageFile={logoManager.editorTarget.file}
+          onEditComplete={handleLogoEditorComplete}
+          aspectRatio={LOGO_CONFIG.aspectRatio}
+          enableCrop
+          enableBackgroundRemoval
+        />
+      )}
+
+      {/* Media method picker */}
+      {isOwner && (
+        <StoreMediaPickerDialog
+          open={pickerOpen}
+          onOpenChange={setPickerOpen}
+          mediaType={pickerType}
+          currentImageUrl={pickerType === 'logo' ? store.logoUrl : store.coverImage}
+          onMethodSelect={handlePickerMethod}
+        />
+      )}
+
+      {/* Camera dialogs */}
+      {isOwner && (
+        <>
+          <CameraDialog
+            open={logoManager.cameraOpen}
+            onOpenChange={logoManager.setCameraOpen}
+            onCapture={(file) => logoManager.addFiles([file])}
+            maxWidth={LOGO_CONFIG.maxWidth}
+            maxHeight={LOGO_CONFIG.maxHeight}
+            quality={LOGO_CONFIG.quality}
+          />
+          <CameraDialog
+            open={bannerManager.cameraOpen}
+            onOpenChange={bannerManager.setCameraOpen}
+            onCapture={(file) => bannerManager.addFiles([file])}
+            maxWidth={BANNER_CONFIG.maxWidth}
+            maxHeight={BANNER_CONFIG.maxHeight}
+            quality={BANNER_CONFIG.quality}
+          />
+        </>
+      )}
+
+      {/* Banner image editor dialog */}
+      {isOwner && bannerManager.editorTarget?.file && (
+        <ImageEditorDialog
+          open={bannerManager.editorOpen}
+          onOpenChange={bannerManager.setEditorOpen}
+          imageFile={bannerManager.editorTarget.file}
+          onEditComplete={handleBannerEditorComplete}
+          aspectRatio={BANNER_CONFIG.aspectRatio}
+          enableCrop
+          enableBackgroundRemoval={false}
+        />
+      )}
+
+      {/* Pending edit dialogs (edit current image flow) */}
+      {isOwner && pendingLogoEditFile && (
+        <ImageEditorDialog
+          open={!!pendingLogoEditFile}
+          onOpenChange={(open) => !open && setPendingLogoEditFile(null)}
+          imageFile={pendingLogoEditFile}
+          onEditComplete={(file) => { setPendingLogoEditFile(null); logoManager.addFiles([file]); }}
+          aspectRatio={LOGO_CONFIG.aspectRatio}
+          enableCrop
+          enableBackgroundRemoval
+        />
+      )}
+      {isOwner && pendingBannerEditFile && (
+        <ImageEditorDialog
+          open={!!pendingBannerEditFile}
+          onOpenChange={(open) => !open && setPendingBannerEditFile(null)}
+          imageFile={pendingBannerEditFile}
+          onEditComplete={(file) => { setPendingBannerEditFile(null); bannerManager.addFiles([file]); }}
+          aspectRatio={BANNER_CONFIG.aspectRatio}
+          enableCrop
+          enableBackgroundRemoval={false}
+        />
+      )}
     </header>
   );
 }

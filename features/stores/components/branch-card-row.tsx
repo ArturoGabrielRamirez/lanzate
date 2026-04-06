@@ -54,6 +54,7 @@ export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps
                 expandable
                 expanded={expanded}
                 onExpandedChange={setExpanded}
+                className="overflow-hidden"
             >
                 <BaseCardHeader
                     icon={
@@ -134,7 +135,7 @@ export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps
 
                     <Button
                         variant="outline"
-                        size="icon-sm"
+                        size="icon"
                         aria-label={t('viewDetailAria')}
                         tooltip={t('viewDetailAria')}
                         asChild

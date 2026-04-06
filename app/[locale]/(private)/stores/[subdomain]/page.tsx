@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { getStoreDetailAction } from '@/features/stores/actions/get-store-detail.action';
+import { BranchSetupChecklist } from '@/features/stores/components/branch-setup-checklist';
 import { StoreDetail } from '@/features/stores/components/store-detail';
 import type { StorefrontPageProps } from '@/features/stores/types';
 
@@ -39,7 +40,8 @@ export default async function StoreDetailPage({ params }: StorefrontPageProps) {
   const { store, products, productCount, branchCount } = result.payload;
 
   return (
-    <div className=" dark:bg-background">
+    <div className="dark:bg-background flex flex-col gap-4">
+      <BranchSetupChecklist storeId={store.id} />
       <StoreDetail
         store={store}
         products={products}

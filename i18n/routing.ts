@@ -21,6 +21,9 @@ export const routing = defineRouting({
 
   // Used when no locale matches
   defaultLocale: 'es',
+
+  // Always include locale prefix in URL (e.g. /es/dashboard, /en/dashboard)
+  localePrefix: 'always',
 });
 
 /**

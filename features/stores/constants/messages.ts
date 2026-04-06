@@ -17,6 +17,7 @@ export const STORE_SUCCESS_MESSAGES = {
   FOUND: 'success.store.found',
   DATA_LOADED: 'success.store.dataLoaded',
   PUBLIC_DATA_FETCHED: 'success.store.publicDataFetched',
+  MEDIA_UPDATED: 'success.store.mediaUpdated',
 } as const;
 
 export const BRANCH_SUCCESS_MESSAGES = {
@@ -26,6 +27,7 @@ export const BRANCH_SUCCESS_MESSAGES = {
   FETCHED: 'success.branch.fetched',
   STOCK_SUMMARY_FETCHED: 'success.branch.stockSummaryFetched',
   TOP_PRODUCTS_FETCHED: 'success.branch.topProductsFetched',
+  SETUP_STATUS_FETCHED: 'success.branch.setupStatusFetched',
 } as const;
 
 /**
@@ -54,4 +56,5 @@ export const BRANCH_ERROR_MESSAGES = {
   DELETE_FAILED: 'errors.branch.deleteFailed',
   CANNOT_DELETE_LAST: 'errors.branch.cannotDeleteLast',
   CANNOT_DELETE_MAIN: 'errors.branch.cannotDeleteMain',
+  SETUP_NOT_FOUND: 'errors.branch.setupNotFound',
 } as const;

@@ -1,7 +1,7 @@
 "use client"
 
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion"
-import { MoreHorizontal } from "lucide-react"
+import { Camera, MoreHorizontal } from "lucide-react"
 import Image from "next/image"
 import { useTranslations } from "next-intl"
 import * as React from "react"
@@ -55,6 +55,8 @@ function EntityBanner({
     coverSrc,
     coverAlt,
     innerClassName,
+    onEditAvatar,
+    onEditCover,
     ...props
 }: EntityBannerProps) {
     const t = useTranslations("global.entityBanner")
@@ -176,6 +178,32 @@ function EntityBanner({
         )
     ) : null
 
+    // Wrap avatar with edit overlay when onEditAvatar is provided
+    const avatarWithEditOverlay = onEditAvatar ? (
+        <div className="relative group/avatar shrink-0">
+            {resolvedAvatar}
+            {/* Desktop: full hover overlay */}
+            <button
+                type="button"
+                onClick={onEditAvatar}
+                className="hidden md:flex absolute inset-0 items-center justify-center rounded-lg bg-black/0 transition-colors group-hover/avatar:bg-black/40"
+                aria-label={t("editAvatar")}
+            >
+                <Camera className="h-4 w-4 text-white opacity-0 transition-opacity group-hover/avatar:opacity-100" />
+            </button>
+            {/* Mobile: tappable area + camera badge indicator at corner */}
+            <button
+                type="button"
+                onClick={onEditAvatar}
+                className="md:hidden absolute inset-0 rounded-lg"
+                aria-label={t("editAvatar")}
+            />
+            <div className="md:hidden pointer-events-none absolute -bottom-1 -right-1 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-foreground text-background shadow ring-2 ring-background">
+                <Camera className="h-2.5 w-2.5" />
+            </div>
+        </div>
+    ) : resolvedAvatar
+
     return (
         <div
             className={cn(
@@ -191,7 +219,8 @@ function EntityBanner({
                 className={cn(
                     entityBannerShellVariants({ size, compact: isScrollCompact }),
                     bannerClassName,
-                    "overflow-hidden rounded-b-2xl"
+                    "overflow-hidden rounded-b-2xl",
+                    onEditCover && "group/cover"
                 )}
             >
                 {coverSrc ? (
@@ -207,6 +236,30 @@ function EntityBanner({
                     </div>
                 ) : null}
 
+                {onEditCover && (
+                    <>
+                        {/* Mobile: circular camera button, always visible */}
+                        <button
+                            type="button"
+                            onClick={onEditCover}
+                            className="md:hidden absolute top-2 right-2 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm"
+                            aria-label={t("editCover")}
+                        >
+                            <Camera className="h-4 w-4" />
+                        </button>
+                        {/* Desktop: text pill on hover */}
+                        <button
+                            type="button"
+                            onClick={onEditCover}
+                            className="hidden md:flex absolute top-2 right-2 z-20 items-center gap-1.5 rounded-md bg-black/60 px-3 py-1.5 text-xs text-white opacity-0 transition-opacity group-hover/cover:opacity-100"
+                            aria-label={t("editCover")}
+                        >
+                            <Camera className="h-3.5 w-3.5" />
+                            {t("editCover")}
+                        </button>
+                    </>
+                )}
+
                 <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,hsl(var(--primary)/0.18),transparent_45%)]"
@@ -215,7 +268,7 @@ function EntityBanner({
                 <div className={cn("relative z-10 flex w-full items-end justify-between gap-3", innerClassName)}>
                     {isAvatarOverlap ? (
                         <div className="absolute left-0 bottom-0 z-20 hidden translate-y-1/2 md:block">
-                            {resolvedAvatar}
+                            {avatarWithEditOverlay}
                         </div>
                     ) : null}
 
@@ -225,9 +278,9 @@ function EntityBanner({
                             isAvatarOverlap && overlapOffsetClass
                         )}
                     >
-                        {hasAvatar && resolvedAvatarPosition === "inside" ? resolvedAvatar : null}
+                        {hasAvatar && resolvedAvatarPosition === "inside" ? avatarWithEditOverlay : null}
                         {hasAvatar && resolvedAvatarPosition === "overlap-bottom" ? (
-                            <div className="md:hidden">{resolvedAvatar}</div>
+                            <div className="md:hidden">{avatarWithEditOverlay}</div>
                         ) : null}
 
                         <div

@@ -17,6 +17,12 @@ export const baseSurfaceVariants = cva("relative transition-colors", {
                 "bg-destructive/10 border border-destructive/20",
             primary:
                 "bg-primary/10 border border-primary/20",
+            warning:
+                "bg-yellow-500/10 border border-yellow-500/20",
+            info:
+                "bg-blue-500/10 border border-blue-500/20",
+            success:
+                "bg-green-500/10 border border-green-500/20",
             glow:
                 "bg-card border border-primary/30 shadow-sm ring-2 ring-primary/25 shadow-[0_0_0_1px_color-mix(in_oklch,var(--color-primary)_15%,transparent),0_0_24px_4px_color-mix(in_oklch,var(--color-primary)_10%,transparent),0_4px_16px_-2px_color-mix(in_oklch,var(--color-primary)_8%,transparent)]",
         },

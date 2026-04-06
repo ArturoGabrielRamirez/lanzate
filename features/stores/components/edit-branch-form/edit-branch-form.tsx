@@ -17,6 +17,9 @@ import { BRANCH_ERROR_MESSAGES } from "@/features/stores/constants";
 import type { EditBranchFormProps, EditFormState, BranchForEdit } from "@/features/stores/types/edit-branch-form.types";
 import { mapBranchToFormState } from "@/features/stores/utils/map-branch-to-form-state";
 
+/** Total number of steps in the edit branch form. */
+const EDIT_BRANCH_TOTAL_STEPS = 5;
+
 /**
  * EditBranchForm
  *
@@ -29,9 +32,10 @@ import { mapBranchToFormState } from "@/features/stores/utils/map-branch-to-form
  *   branchId="branch-123"
  *   storeId="store-456"
  *   trigger={<Button>Edit</Button>}
+ *   initialStep={3}
  * />
  */
-export function EditBranchForm({ branchId, storeId, trigger }: EditBranchFormProps) {
+export function EditBranchForm({ branchId, storeId, trigger, initialStep }: EditBranchFormProps) {
     const t = useTranslations();
     const [state, setState] = useState<EditFormState>({
         isOpen: false,
@@ -98,13 +102,13 @@ export function EditBranchForm({ branchId, storeId, trigger }: EditBranchFormPro
             {/* Single DialogContent prevents unmount/remount flash during loading→loaded transition */}
             <DialogContent
                 size="lg"
-                className="overflow-hidden flex flex-col p-0 max-h-[90vh] h-fit inset-0 max-sm:transform-none max-sm:top-0 max-sm:left-0 max-sm:translate-none sm:top-1/2 sm:left-1/2"
+                className="overflow-hidden flex flex-col p-0 max-h-[90vh]"
             >
                 {state.isLoading ? (
                     <EditBranchLoadingContent />
                 ) : state.initialValues ? (
                     <EditBranchProvider initialValues={state.initialValues}>
-                        <EditFormSync onClose={handleClose} />
+                        <EditFormSync onClose={handleClose} initialStep={initialStep} />
                         <EditToCreateBridge isMainLocked={state.isMainLocked}>
                             <EditBranchFormContent branchId={branchId} storeId={storeId} />
                         </EditToCreateBridge>
@@ -117,14 +121,25 @@ export function EditBranchForm({ branchId, storeId, trigger }: EditBranchFormPro
 
 /**
  * Opens the provider dialog on mount and syncs its close back to the outer state.
+ * If `initialStep` is provided and valid (1-5), navigates directly to that step
+ * after the dialog opens.
+ *
  * Uses a ref to avoid triggering onClose on initial render (provider starts with isOpen=false).
  */
-function EditFormSync({ onClose }: { onClose: () => void }) {
-    const { isOpen, openDialog } = useEditBranchContext();
+function EditFormSync({ onClose, initialStep }: { onClose: () => void; initialStep?: number }) {
+    const { isOpen, openDialog, setStep } = useEditBranchContext();
     const hasOpenedRef = useRef(false);
 
     useEffect(() => {
         openDialog();
+
+        if (
+            initialStep !== undefined &&
+            initialStep >= 1 &&
+            initialStep <= EDIT_BRANCH_TOTAL_STEPS
+        ) {
+            setStep(initialStep);
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 

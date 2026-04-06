@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+import { redirect } from '@/i18n/navigation';
 
 import { AccessManagerProvider } from '@/features/access/components';
 import { ROLE_PERMISSION_MAP } from '@/features/access/constants';

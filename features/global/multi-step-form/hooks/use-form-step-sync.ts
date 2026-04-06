@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent } from "react";
+import { useEffect, useRef } from "react";
 import { useWatch } from "react-hook-form";
 
 import type { Control, FieldValues } from "react-hook-form";
@@ -78,19 +78,22 @@ export function useFormStepSync<
 ) {
   const formValues = useWatch({ control });
 
-  // Stable event functions — always read the latest callback without being deps
-  const stableOnValuesChange = useEffectEvent(onValuesChange);
-  const stableOnValidationChange = useEffectEvent(onValidationChange);
+  // Stable refs — always hold the latest callback without being effect deps
+  const onValuesChangeRef = useRef(onValuesChange);
+  onValuesChangeRef.current = onValuesChange;
+  const onValidationChangeRef = useRef(onValidationChange);
+  onValidationChangeRef.current = onValidationChange;
 
   // Sync form values to context
   useEffect(() => {
     if (formValues) {
-      stableOnValuesChange(formValues as TFieldValues);
+      onValuesChangeRef.current(formValues as TFieldValues);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formValues]);
 
   // Sync validation state
   useEffect(() => {
-    stableOnValidationChange(stepNumber, isValid);
+    onValidationChangeRef.current(stepNumber, isValid);
   }, [isValid, stepNumber]);
 }

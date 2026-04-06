@@ -593,7 +593,8 @@
       "deleted": "Tienda eliminada exitosamente",
       "found": "Tienda encontrada",
       "dataLoaded": "Datos de la tienda cargados exitosamente",
-      "publicDataFetched": "Datos de la tienda obtenidos exitosamente"
+      "publicDataFetched": "Datos de la tienda obtenidos exitosamente",
+      "mediaUpdated": "Imágenes de la tienda actualizadas."
     },
     "branch": {
       "created": "Sucursal creada exitosamente",
@@ -692,7 +693,8 @@
           "isPublic": {
             "label": "Tienda Pública",
             "description": "Permite que los clientes vean tu catálogo inmediatamente después de creada."
-          }
+          },
+          "branchSetupHint": "Puedes configurar la direccion y horarios de tu sucursal principal mas tarde desde el panel de tu tienda."
         },
         "actions": {
           "submit": "Crear Tienda"
@@ -726,19 +728,22 @@
         "steps": {
           "basicInfo": {
             "title": "Información Básica",
-            "description": "Ingresa el nombre y la URL de tu tienda."
+            "description": "Solo el nombre de la tienda es obligatorio — todo lo demás se puede configurar después desde tu panel."
           },
           "media": {
             "title": "Imagen de Tienda",
-            "description": "Agrega el logo y la imagen de portada de tu tienda."
+            "description": "Agrega el logo y la imagen de portada de tu tienda.",
+            "hint": "Las imágenes ayudan a que los clientes reconozcan tu tienda — podés agregarlas después."
           },
           "contact": {
             "title": "Contacto",
-            "description": "Agrega los datos de contacto de tu tienda."
+            "description": "Agrega los datos de contacto de tu tienda.",
+            "hint": "Los datos de contacto ayudan a los clientes a encontrarte — podés agregarlos cuando quieras."
           },
           "settings": {
             "title": "Ajustes",
-            "description": "Configura la visibilidad y ajustes iniciales de tu tienda."
+            "description": "Configura la visibilidad y ajustes iniciales de tu tienda.",
+            "hint": "Podés cambiar la visibilidad de tu tienda en cualquier momento desde el panel."
           }
         },
         "stepIndicator": {
@@ -975,6 +980,9 @@
         "title": "Eliminar sucursal",
         "description": "¿Estás seguro que querés eliminar la sucursal \"{branchName}\"?",
         "warning": "Esta acción no se puede deshacer. Se eliminará todo el inventario asignado a esta sucursal.",
+        "confirmLabel": "Escribí \"{branchName}\" para confirmar",
+        "confirmPlaceholder": "Nombre de la sucursal",
+        "dangerConfirm": "Estás a punto de eliminar permanentemente \"{branchName}\". Esta acción no tiene vuelta atrás.",
         "cancel": "Cancelar",
         "confirm": "Eliminar sucursal"
       },
@@ -1184,6 +1192,52 @@
           "description": "Al eliminar una tienda, todos sus datos incluyendo productos, sucursales, pedidos y archivos multimedia serán eliminados de forma permanente."
         }
       }
+    },
+    "branchSetup": {
+      "title": "Completa la configuracion de tu sucursal",
+      "description": "Tu sucursal principal tiene informacion pendiente. Completa estos pasos para tener tu tienda lista.",
+      "items": {
+        "contact": {
+          "label": "Informacion de contacto",
+          "description": "Agrega un telefono o correo para que los clientes puedan contactarte"
+        },
+        "address": {
+          "label": "Direccion de la sucursal",
+          "description": "Establece la ubicacion de tu sucursal para que los clientes te encuentren"
+        },
+        "openingHours": {
+          "label": "Horarios de atencion",
+          "description": "Define tus horarios de atencion para que los clientes sepan cuando visitarte"
+        },
+        "images": {
+          "label": "Imagenes de la tienda",
+          "description": "Agrega un logo e imagen de portada para que tu tienda luzca profesional",
+          "logoBtn": "Logo",
+          "coverBtn": "Portada"
+        },
+        "cta": "Configurar"
+      }
+    },
+    "media": {
+      "logoUpdated": "Logo actualizado correctamente.",
+      "coverUpdated": "Imagen de portada actualizada.",
+      "updateError": "No se pudo actualizar la imagen. Intentá de nuevo."
+    },
+    "mediaPicker": {
+      "titleLogo": "Actualizá tu logo",
+      "titleCover": "Actualizá tu imagen de portada",
+      "description": "Elegí cómo querés subir la nueva imagen.",
+      "uploadLabel": "Subir desde dispositivo",
+      "uploadDescription": "Seleccioná una imagen desde tus archivos.",
+      "cameraLabel": "Sacar una foto",
+      "cameraDescription": "Usá la cámara para capturar una nueva imagen.",
+      "editLabel": "Editar imagen actual",
+      "editDescription": "Abrí el editor para ajustar la imagen existente.",
+      "aiLabel": "Generar con IA",
+      "aiDescription": "Dejá que la IA cree una imagen profesional para tu tienda.",
+      "aiComingSoon": "Próximamente",
+      "cancel": "Cancelar",
+      "continue": "Continuar"
     }
   },
   "billing": {
@@ -1362,9 +1416,18 @@
         "remaining": "Restante",
         "balanced": "Saldo cubierto",
         "steps": {
-          "order": { "label": "Orden", "description": "Modo y cliente" },
-          "payment": { "label": "Pago", "description": "Métodos de pago" },
-          "fulfillment": { "label": "Entrega", "description": "Cómo y cuándo" }
+          "order": {
+            "label": "Orden",
+            "description": "Modo y cliente"
+          },
+          "payment": {
+            "label": "Pago",
+            "description": "Métodos de pago"
+          },
+          "fulfillment": {
+            "label": "Entrega",
+            "description": "Cómo y cuándo"
+          }
         },
         "modes": {
           "PAID": {
@@ -2364,7 +2427,9 @@
     },
     "entityBanner": {
       "actions": "Acciones",
-      "openActions": "Abrir acciones"
+      "openActions": "Abrir acciones",
+      "editAvatar": "Editar logo",
+      "editCover": "Editar portada"
     },
     "dialog": {
       "close": "Cerrar"

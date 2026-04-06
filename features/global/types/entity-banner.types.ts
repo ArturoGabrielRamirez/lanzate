@@ -34,4 +34,6 @@ export interface EntityBannerProps extends React.HTMLAttributes<HTMLDivElement> 
     innerClassName?: string
     coverSrc?: string
     coverAlt?: string
+    onEditAvatar?: () => void
+    onEditCover?: () => void
 }

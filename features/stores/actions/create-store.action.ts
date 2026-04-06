@@ -15,6 +15,8 @@ import { createStoreService } from '@/features/stores/services';
 
 import type { Store } from '@prisma/client';
 
+type SerializedStore = Omit<Store, 'taxRate'> & { taxRate: number };
+
 /**
  * Create Store Server Action
  *
@@ -35,7 +37,7 @@ import type { Store } from '@prisma/client';
  * @returns ServerResponse with created store or error
  */
 export async function createStoreAction(data: Record<string, unknown>) {
-  return actionWrapper<Store>(async () => {
+  return actionWrapper<SerializedStore>(async () => {
     const { dbUser } = await requireAuth(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
     const validatedData = await createStoreMultiStepSchema().validate(data, {
@@ -64,6 +66,9 @@ export async function createStoreAction(data: Record<string, unknown>) {
     revalidatePath(STORES_REVALIDATE_DASHBOARD_PATH);
     revalidatePath(STORES_REVALIDATE_PATH);
 
-    return formatSuccess(STORE_SUCCESS_MESSAGES.CREATED, store);
+    return formatSuccess(STORE_SUCCESS_MESSAGES.CREATED, {
+      ...store,
+      taxRate: store.taxRate.toNumber(),
+    });
   });
 }

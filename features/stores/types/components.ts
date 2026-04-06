@@ -64,6 +64,24 @@ export interface StoreHeaderVisualProps {
     subdomain?: string;
 }
 
+export type StoreMediaPickerType = 'logo' | 'cover';
+export type StoreMediaPickerMethod = 'upload' | 'camera' | 'edit';
+
+export interface StoreMediaPickerDialogProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    mediaType: StoreMediaPickerType;
+    currentImageUrl?: string | null;
+    onMethodSelect: (method: StoreMediaPickerMethod) => void;
+}
+
+export interface EditStoreImagesButtonProps {
+    storeId: string;
+    mediaType: StoreMediaPickerType;
+    currentImageUrl?: string | null;
+    trigger: React.ReactNode;
+}
+
 export interface AdminPanelSectionProps {
     subdomain: string;
     productCount: number;

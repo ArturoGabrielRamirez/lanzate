@@ -82,65 +82,67 @@ export function StoreMediaStep() {
     }
 
     return (
-        <div className="flex flex-col gap-6 p-4">
-            {/* Logo section */}
-            <div className="flex flex-col gap-2">
-                <div>
-                    <p className="text-sm font-medium">{tForm('media.logo.label')}</p>
-                    <p className="text-xs text-muted-foreground">{tForm('media.logo.description')}</p>
+        <div className="flex flex-col gap-4 p-4">
+            <div className="grid grid-cols-2 gap-3">
+                {/* Logo section */}
+                <div className="flex flex-col gap-2">
+                    <div>
+                        <p className="text-sm font-medium">{tForm('media.logo.label')}</p>
+                        <p className="text-xs text-muted-foreground">{tForm('media.logo.description')}</p>
+                    </div>
+                    {logoManager.items.length > 0 ? (
+                        <MediaGrid
+                            items={logoManager.items}
+                            onRemove={logoManager.removeItem}
+                            onEdit={handleOpenLogoEditor}
+                            onReorder={logoManager.reorder}
+                            onSetPrimary={logoManager.setPrimary}
+                            columns={1}
+                            accept={LOGO_CONFIG.accept}
+                            maxItems={1}
+                            uploadProgress={logoManager.uploadProgress}
+                        />
+                    ) : (
+                        <MediaUploadZone
+                            onFilesSelected={logoManager.addFiles}
+                            accept={LOGO_CONFIG.accept}
+                            multiple={false}
+                            maxItems={1}
+                            currentCount={0}
+                            className="min-h-32"
+                        />
+                    )}
                 </div>
-                {logoManager.items.length > 0 ? (
-                    <MediaGrid
-                        items={logoManager.items}
-                        onRemove={logoManager.removeItem}
-                        onEdit={handleOpenLogoEditor}
-                        onReorder={logoManager.reorder}
-                        onSetPrimary={logoManager.setPrimary}
-                        columns={3}
-                        accept={LOGO_CONFIG.accept}
-                        maxItems={1}
-                        uploadProgress={logoManager.uploadProgress}
-                    />
-                ) : (
-                    <MediaUploadZone
-                        onFilesSelected={logoManager.addFiles}
-                        accept={LOGO_CONFIG.accept}
-                        multiple={false}
-                        maxItems={1}
-                        currentCount={0}
-                        className="min-h-32"
-                    />
-                )}
-            </div>
 
-            {/* Banner section */}
-            <div className="flex flex-col gap-2">
-                <div>
-                    <p className="text-sm font-medium">{tForm('media.banner.label')}</p>
-                    <p className="text-xs text-muted-foreground">{tForm('media.banner.description')}</p>
+                {/* Banner section */}
+                <div className="flex flex-col gap-2">
+                    <div>
+                        <p className="text-sm font-medium">{tForm('media.banner.label')}</p>
+                        <p className="text-xs text-muted-foreground">{tForm('media.banner.description')}</p>
+                    </div>
+                    {bannerManager.items.length > 0 ? (
+                        <MediaGrid
+                            items={bannerManager.items}
+                            onRemove={bannerManager.removeItem}
+                            onEdit={handleOpenBannerEditor}
+                            onReorder={bannerManager.reorder}
+                            onSetPrimary={bannerManager.setPrimary}
+                            columns={1}
+                            accept={BANNER_CONFIG.accept}
+                            maxItems={1}
+                            uploadProgress={bannerManager.uploadProgress}
+                        />
+                    ) : (
+                        <MediaUploadZone
+                            onFilesSelected={bannerManager.addFiles}
+                            accept={BANNER_CONFIG.accept}
+                            multiple={false}
+                            maxItems={1}
+                            currentCount={0}
+                            className="min-h-32"
+                        />
+                    )}
                 </div>
-                {bannerManager.items.length > 0 ? (
-                    <MediaGrid
-                        items={bannerManager.items}
-                        onRemove={bannerManager.removeItem}
-                        onEdit={handleOpenBannerEditor}
-                        onReorder={bannerManager.reorder}
-                        onSetPrimary={bannerManager.setPrimary}
-                        columns={3}
-                        accept={BANNER_CONFIG.accept}
-                        maxItems={1}
-                        uploadProgress={bannerManager.uploadProgress}
-                    />
-                ) : (
-                    <MediaUploadZone
-                        onFilesSelected={bannerManager.addFiles}
-                        accept={BANNER_CONFIG.accept}
-                        multiple={false}
-                        maxItems={1}
-                        currentCount={0}
-                        className="min-h-32"
-                    />
-                )}
             </div>
 
             {/* Logo editor */}

@@ -170,9 +170,17 @@ export function BranchListContainer({
                                         layout
                                     >
                                         {layout === 'row' ? (
-                                            <BranchCardRow branch={branch} storeId={storeId} subdomain={subdomain} />
+                                            <BranchCardRow
+                                                branch={branch}
+                                                storeId={storeId}
+                                                subdomain={subdomain}
+                                            />
                                         ) : (
-                                            <BranchCardDefault branch={branch} storeId={storeId} subdomain={subdomain} />
+                                            <BranchCardDefault
+                                                branch={branch}
+                                                storeId={storeId}
+                                                subdomain={subdomain}
+                                            />
                                         )}
                                     </motion.div>
                                 ))}

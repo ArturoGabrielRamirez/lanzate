@@ -26,3 +26,6 @@ export { getBranchStockSummaryData } from '@/features/stores/data/get-branch-sto
 export { getBranchTopProductsData } from '@/features/stores/data/get-branch-top-products.data';
 export { getBranchForEditData } from '@/features/stores/data/get-branch-for-edit.data';
 export { deleteBranchData } from '@/features/stores/data/delete-branch.data';
+export { getMainBranchSetupStatusData } from '@/features/stores/data/get-main-branch-setup-status.data';
+export { updateStoreMediaData } from '@/features/stores/data/update-store-media.data';
+export type { UpdateStoreMediaInput } from '@/features/stores/data/update-store-media.data';

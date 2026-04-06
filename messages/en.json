@@ -593,7 +593,8 @@
       "deleted": "Store deleted successfully",
       "found": "Store found",
       "dataLoaded": "Store data loaded successfully",
-      "publicDataFetched": "Store data fetched successfully"
+      "publicDataFetched": "Store data fetched successfully",
+      "mediaUpdated": "Store images updated."
     },
     "branch": {
       "created": "Branch created successfully",
@@ -692,7 +693,8 @@
           "isPublic": {
             "label": "Public Store",
             "description": "Allow customers to browse your catalog immediately after creation."
-          }
+          },
+          "branchSetupHint": "You can configure your main branch address and opening hours later from your store dashboard."
         },
         "actions": {
           "submit": "Create Store"
@@ -726,19 +728,22 @@
         "steps": {
           "basicInfo": {
             "title": "Basic Information",
-            "description": "Enter your store name and URL."
+            "description": "Only the store name is required — everything else can be configured later from your dashboard."
           },
           "media": {
             "title": "Store Images",
-            "description": "Add your store logo and cover image."
+            "description": "Add your store logo and cover image.",
+            "hint": "Images help customers recognize your store — you can add them later."
           },
           "contact": {
             "title": "Contact",
-            "description": "Add your store contact details."
+            "description": "Add your store contact details.",
+            "hint": "Contact details help customers reach you — you can add them anytime."
           },
           "settings": {
             "title": "Settings",
-            "description": "Configure your store visibility and initial settings."
+            "description": "Configure your store visibility and initial settings.",
+            "hint": "You can change your store's visibility at any time from the dashboard."
           }
         },
         "stepIndicator": {
@@ -975,6 +980,9 @@
         "title": "Delete branch",
         "description": "Are you sure you want to delete the branch \"{branchName}\"?",
         "warning": "This action cannot be undone. All inventory assigned to this branch will be deleted.",
+        "confirmLabel": "Type \"{branchName}\" to confirm",
+        "confirmPlaceholder": "Branch name",
+        "dangerConfirm": "You are about to permanently delete \"{branchName}\". This action cannot be undone.",
         "cancel": "Cancel",
         "confirm": "Delete branch"
       },
@@ -1184,6 +1192,52 @@
           "description": "Once you delete a store, all its data including products, branches, orders and media will be permanently removed."
         }
       }
+    },
+    "branchSetup": {
+      "title": "Complete your branch setup",
+      "description": "Your main branch is missing some information. Complete these steps to get your store ready.",
+      "items": {
+        "contact": {
+          "label": "Contact information",
+          "description": "Add a phone number or email so customers can reach you"
+        },
+        "address": {
+          "label": "Branch address",
+          "description": "Set your branch location so customers can find you"
+        },
+        "openingHours": {
+          "label": "Opening hours",
+          "description": "Define your business hours so customers know when to visit"
+        },
+        "images": {
+          "label": "Store images",
+          "description": "Add a logo and cover image to make your store look professional",
+          "logoBtn": "Logo",
+          "coverBtn": "Cover"
+        },
+        "cta": "Set up"
+      }
+    },
+    "media": {
+      "logoUpdated": "Logo updated successfully.",
+      "coverUpdated": "Cover image updated.",
+      "updateError": "Failed to update image. Please try again."
+    },
+    "mediaPicker": {
+      "titleLogo": "Update your logo",
+      "titleCover": "Update your cover image",
+      "description": "Choose how you want to upload the new image.",
+      "uploadLabel": "Upload from device",
+      "uploadDescription": "Select an image from your files.",
+      "cameraLabel": "Take a photo",
+      "cameraDescription": "Use your camera to capture a new image.",
+      "editLabel": "Edit current image",
+      "editDescription": "Open the image editor to adjust the existing image.",
+      "aiLabel": "Generate with AI",
+      "aiDescription": "Let AI create a professional image for your store.",
+      "aiComingSoon": "Coming soon",
+      "cancel": "Cancel",
+      "continue": "Continue"
     }
   },
   "billing": {
@@ -1362,9 +1416,18 @@
         "remaining": "Remaining",
         "balanced": "Balance covered",
         "steps": {
-          "order": { "label": "Order", "description": "Mode & customer" },
-          "payment": { "label": "Payment", "description": "Payment methods" },
-          "fulfillment": { "label": "Fulfillment", "description": "How & when" }
+          "order": {
+            "label": "Order",
+            "description": "Mode & customer"
+          },
+          "payment": {
+            "label": "Payment",
+            "description": "Payment methods"
+          },
+          "fulfillment": {
+            "label": "Fulfillment",
+            "description": "How & when"
+          }
         },
         "modes": {
           "PAID": {
@@ -2365,7 +2428,9 @@
     },
     "entityBanner": {
       "actions": "Actions",
-      "openActions": "Open actions"
+      "openActions": "Open actions",
+      "editAvatar": "Edit logo",
+      "editCover": "Edit cover"
     },
     "dialog": {
       "close": "Close"

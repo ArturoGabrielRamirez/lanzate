@@ -49,6 +49,8 @@ export interface EditBranchFormProps {
     branchId: string;
     storeId: string;
     trigger: ReactNode;
+    /** Optional step to open the form on (1-5). Defaults to step 1. */
+    initialStep?: number;
 }
 
 /**

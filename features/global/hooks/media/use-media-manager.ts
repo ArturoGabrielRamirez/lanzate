@@ -234,6 +234,8 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
   // ─── removeItem ─────────────────────────────────────────────────────────────
   const removeItem = useCallback(
     async (itemId: string) => {
+      let urlToDelete: string | null = null
+
       setItems((prev) => {
         const item = prev.find((i) => i.id === itemId)
         if (!item) return prev
@@ -244,11 +246,10 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
           objectUrlsRef.current.delete(item.url)
         }
 
-        // Fire-and-forget delete from storage if uploaded
+        // Capture URL for deletion — cannot call server actions inside state updaters
+        // as they trigger router state updates which causes "update during render" error
         if (item.status === 'uploaded') {
-          deleteMediaAction({ url: item.url, uploadType: config.mediaConfig.uploadType }).catch(
-            (err) => console.error('useMediaManager: delete error', err)
-          )
+          urlToDelete = item.url
         }
 
         const remaining = prev.filter((i) => i.id !== itemId)
@@ -263,8 +264,19 @@ export function useMediaManager(config: MediaManagerConfig): UseMediaManagerRetu
 
         return withPositions
       })
+
+      // Fire-and-forget delete from storage — deferred outside the state updater
+      if (urlToDelete) {
+        const url = urlToDelete
+        const { uploadType } = config.mediaConfig
+        Promise.resolve().then(() => {
+          deleteMediaAction({ url, uploadType }).catch(
+            (err) => console.error('useMediaManager: delete error', err)
+          )
+        })
+      }
     },
-    [config.mediaConfig.uploadType]
+    [config.mediaConfig]
   )
 
   // ─── reorder ────────────────────────────────────────────────────────────────
