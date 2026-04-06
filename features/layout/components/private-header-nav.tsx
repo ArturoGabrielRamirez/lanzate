@@ -13,9 +13,9 @@ import { Suspense } from 'react';
 
 import { AUTH_DASHBOARD_ROUTE } from '@/features/auth/constants';
 import { Brand } from '@/features/global/components/brand/brand';
-import { Container } from '@/features/global/components/container';
 import { DesktopNavLinks } from '@/features/layout/components/desktop-nav-links';
 import { LanguageSwitcher } from '@/features/layout/components/language-switcher';
+import { PrivateHeaderNavScrollContainer } from '@/features/layout/components/private-header-nav-scroll-container';
 import { ThemeToggle } from '@/features/layout/components/theme-toggle';
 import { UserAvatarContainer } from '@/features/layout/components/user-avatar-container';
 import { UserAvatarSkeleton } from '@/features/layout/components/user-avatar-skeleton';
@@ -23,7 +23,7 @@ import { Link } from '@/i18n/navigation';
 
 export function PrivateHeaderNav() {
   return (
-    <Container as="nav" innerClassName='h-16 z-10 flex w-full items-center justify-between container mx-auto'>
+    <PrivateHeaderNavScrollContainer>
       <Link href={AUTH_DASHBOARD_ROUTE}>
         <Brand />
       </Link>
@@ -35,6 +35,6 @@ export function PrivateHeaderNav() {
           <UserAvatarContainer />
         </Suspense>
       </div>
-    </Container>
+    </PrivateHeaderNavScrollContainer>
   );
 }
