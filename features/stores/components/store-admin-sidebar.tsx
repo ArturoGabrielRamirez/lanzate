@@ -7,10 +7,12 @@ import {
   CircleHelp,
   CreditCard,
   LayoutGrid,
+  Lightbulb,
   MessageCircle,
   Palette,
   Settings2,
   Star,
+  Store,
   Trash2,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -76,7 +78,8 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
   const navContent = (
     <div className="p-3 flex flex-col gap-4">
       <SidebarSection
-        title={t('navigation')}
+        title={t('myStore')}
+        icon={<Store className="size-3.5" />}
         buttons={getFixedNavButtons(storesListHref, storeBase, segment, fixedNavLabels)}
       />
       <AnimatePresence mode="wait">
@@ -101,7 +104,7 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: 'easeOut', delay: 0.05 }}
           >
-            <SidebarSection title={t('actions')} buttons={quickActions} variant="actions" />
+            <SidebarSection title={t('actions')} buttons={quickActions} variant="actions" icon={<Lightbulb className='size-3.5'/>} />
           </motion.div>
         )}
       </AnimatePresence>

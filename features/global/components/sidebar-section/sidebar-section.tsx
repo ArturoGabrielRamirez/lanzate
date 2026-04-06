@@ -6,10 +6,9 @@ import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
 import { Item } from '@/features/global/components/item/item'
-import { Title } from '@/features/global/components/typography/title/title'
+import { Text } from '@/features/global/components/typography/text/text'
 import type { NavBtn } from '@/features/global/types/sidebar-nav.types'
 import { Link } from '@/i18n/navigation'
-
 
 const containerVariants = {
   hidden: {},
@@ -28,6 +27,7 @@ const itemVariants = {
 
 interface SidebarSectionProps {
   title: string
+  icon?: React.ReactNode
   buttons: NavBtn[]
   cols?: 2 | 3 | 4
   variant?: 'nav' | 'actions'
@@ -39,13 +39,16 @@ const colsClass: Record<number, string> = {
   4: 'grid-cols-4',
 }
 
-export function SidebarSection({ title, buttons, cols = 4, variant = 'nav' }: SidebarSectionProps) {
+export function SidebarSection({ title, icon, buttons, cols = 4, variant = 'nav' }: SidebarSectionProps) {
   const router = useRouter()
   const tNav = useTranslations('nav')
 
   return (
-    <div className="flex flex-col gap-2">
-      <Title size="sm" className="border-b border-border pb-2">{title}</Title>
+    <div className="flex flex-col gap-2 border-b border-dashed border-border/50 pb-4">
+      <div className="flex items-center gap-1.5">
+        {icon && <span className="text-muted-foreground flex items-center">{icon}</span>}
+        <Text size="xs" className="text-muted-foreground">{title}</Text>
+      </div>
       <motion.div
         className={variant === 'actions' ? 'flex flex-col gap-1.5' : `grid ${colsClass[cols]} gap-2`}
         variants={containerVariants}
@@ -85,7 +88,7 @@ export function SidebarSection({ title, buttons, cols = 4, variant = 'nav' }: Si
                 /* tooltip={btn.disabled ? tNav('comingSoon') : btn.label} */
                 /* disabled={btn.disabled} */
                 >
-                  
+
                 </Item>
               </Link>
             )}

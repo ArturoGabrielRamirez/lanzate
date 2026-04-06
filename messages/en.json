@@ -1104,6 +1104,7 @@
       }
     },
     "sidebar": {
+      "myStore": "My Store",
       "navigation": "Navigation",
       "subNavigation": "Sub-navigation",
       "actions": "Actions",

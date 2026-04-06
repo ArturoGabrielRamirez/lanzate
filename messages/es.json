@@ -1104,6 +1104,7 @@
       }
     },
     "sidebar": {
+      "myStore": "Mi tienda",
       "navigation": "Navegación",
       "subNavigation": "Sub-navegación",
       "actions": "Acciones",
