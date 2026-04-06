@@ -38,7 +38,7 @@ function ThemeToggle() {
 
   return (
     <Button
-      variant="outline"
+      variant="default"
       size="icon"
       onClick={toggleTheme}
       aria-label={switchLabel}

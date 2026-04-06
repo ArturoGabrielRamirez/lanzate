@@ -187,7 +187,7 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
           style={{ opacity: ownerBadgeOpacity, scale: ownerBadgeScale, maxWidth: ownerBadgeMaxWidth }}
         >
           <Badge variant="outline" size="sm" tooltip={t('ownerTooltip')}>
-            <Text size="xs">{t('ownerBadge')}</Text>
+            <Text size="xs" className='text-primary'>{t('ownerBadge')}</Text>
           </Badge>
         </motion.div>
       ) : null}

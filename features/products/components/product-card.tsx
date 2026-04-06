@@ -9,12 +9,12 @@
 
 import { ShoppingCart } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { Button } from "@/features/global/components/button/button";
 import type { ProductCardProps } from '@/features/products/types';
 import { cn } from '@/features/shadcn/utils/cn';
+import { Link } from '@/i18n/navigation';
 
 export function ProductCard({ product, storeSubdomain }: ProductCardProps) {
   const t = useTranslations("products");

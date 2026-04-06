@@ -65,11 +65,13 @@ export function LoginForm() {
         startIcon={<MailIcon className="h-4 w-4" />}
         tooltip={tForm("fields.email.tooltip")}
         isRequired
+        className="bg-input"
       />
       <InputField
         name="password"
         label={tForm("fields.password.label")}
         placeholder={tForm("fields.password.placeholder")}
+        className="bg-input"
         type="password"
         startIcon={<LockIcon className="h-4 w-4" />}
         tooltip={tForm("fields.password.tooltip")}

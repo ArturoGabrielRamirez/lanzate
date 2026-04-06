@@ -7,7 +7,7 @@
 
 import type { Branch } from '@/features/stores/types/branch';
 import type { RawSearchParams } from '@/features/stores/types/branch-listing.types';
-import type { ProductWithRelations, SerializedVariant } from '@/features/stores/types/store';
+import type { ProductWithRelations, SerializedStore, SerializedVariant } from '@/features/stores/types/store';
 
 import type { AccountType, ProductReview, Store } from '@prisma/client';
 import type { LucideIcon } from 'lucide-react';
@@ -58,7 +58,7 @@ export interface StoreHeaderBarProps {
 }
 
 export interface StoreHeaderVisualProps {
-    store: Store;
+    store: SerializedStore;
     isOwner?: boolean;
     productId?: string;
     subdomain?: string;
@@ -205,7 +205,7 @@ export interface StoreHeaderToolbarVariantContext {
 }
 
 export interface StoreHeaderToolbarProps {
-  store: Store;
+  store: SerializedStore;
   isOwner?: boolean;
   productId?: string;
   variantId?: string;

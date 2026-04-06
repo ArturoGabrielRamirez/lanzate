@@ -1,3 +1,4 @@
+import { GalleryVerticalEnd } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
@@ -6,9 +7,12 @@ import { DashboardHeader } from '@/features/dashboard/components/dashboard-heade
 import { SectionHeader } from '@/features/dashboard/components/section-header';
 import { StoreStatsContainer } from '@/features/dashboard/components/store-stats-container';
 import { StoreStatsSkeleton } from '@/features/dashboard/components/store-stats-skeleton';
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Container } from '@/features/global/components/container';
+import { Item } from '@/features/global/components/item/item';
 
 import type { Metadata } from 'next';
+
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('dashboard.meta');
@@ -68,41 +72,34 @@ export default async function DashboardPage() {
 
   return (
     <Container innerClassName="lg:py-8 flex flex-col gap-2 lg:gap-6">
-        {/* Dashboard Header with personalized greeting */}
-        <DashboardHeader userName={userName} userEmail={userEmail} />
+      {/* Dashboard Header with personalized greeting */}
+      <DashboardHeader userName={userName} userEmail={userEmail} />
 
-        {/* Store Statistics - Autonomous with Suspense */}
-        <section>
-          <Suspense fallback={<StoreStatsSkeleton />}>
-            <StoreStatsContainer />
-          </Suspense>
-        </section>
+      {/* Store Statistics - Autonomous with Suspense */}
+      <section>
+        <Suspense fallback={<StoreStatsSkeleton />}>
+          <StoreStatsContainer />
+        </Suspense>
+      </section>
 
-        {/* Activity Feed Section - Empty State */}
-        <section>
-          <SectionHeader title={t('sectionHeader.feedTitle')} />
-          <div className="rounded-lg border border-border bg-card p-12 text-center">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
-              <svg
-                className="h-8 w-8 text-muted-foreground"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
-                />
-              </svg>
-            </div>
-            <h3 className="mb-2 text-lg font-medium text-foreground">{t('sectionHeader.noActivity')}</h3>
-            <p className="text-sm text-muted-foreground">
-              {t('sectionHeader.feedDescription')}
-            </p>
-          </div>
-        </section>
+      {/* Activity Feed Section - Empty State */}
+      <section>
+        <SectionHeader title={t('sectionHeader.feedTitle')} />
+        <BaseSurface className='group' grainy>
+          <Item
+            rounded="md"
+            layout="vertical"
+            variant="ghost"
+            icon={<GalleryVerticalEnd />}
+            iconSize='2xl'
+            iconVariant='outline'
+            size="lg"
+            label={t('sectionHeader.noActivity')}
+            description={t('sectionHeader.feedDescription')}
+            className='opacity-50 group-hover:opacity-100'
+          />
+        </BaseSurface>
+      </section>
     </Container>
   );
 }

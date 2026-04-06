@@ -1,7 +1,6 @@
 'use client';
 
 import { ArrowRightLeft, ExternalLink, Pencil, Trash2 } from 'lucide-react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useOptimistic, useState, useTransition } from 'react';
@@ -33,6 +32,7 @@ import { EditVariantDialog } from '@/features/products/components/variant-form/e
 import { INVENTORY_STATUS_MESSAGES, PRODUCT_CARD_ROW_MESSAGES, PRODUCT_SUCCESS_MESSAGES, VARIANT_DETAIL_MESSAGES } from '@/features/products/constants';
 import type { VariantAdminDetailContentProps } from '@/features/products/types/components';
 import { getInventoryStatus } from '@/features/products/utils';
+import { Link } from '@/i18n/navigation';
 
 /**
  * VariantAdminDetailContent

@@ -143,7 +143,7 @@ export function StoreHeaderToolbar({
       {!isMobile && (
         <>
           <Button
-            variant="outline"
+            variant="default"
             size="icon"
             onClick={handleGoBack}
             aria-label={t("back")}
@@ -152,7 +152,7 @@ export function StoreHeaderToolbar({
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <Button
-            variant="outline"
+            variant="default"
             size="icon"
             onClick={handleShare}
             aria-label={t("share")}
@@ -165,7 +165,7 @@ export function StoreHeaderToolbar({
               storeId={store.id}
               trigger={
                 <Button
-                  variant="outline"
+                  variant="default"
                   size="icon"
                   aria-label={t("createProduct")}
                   tooltip={t("createProduct")}
@@ -181,7 +181,7 @@ export function StoreHeaderToolbar({
               storeId={store.id}
               trigger={
                 <Button
-                  variant="outline"
+                  variant="default"
                   size="icon"
                   aria-label={t("editProduct")}
                   tooltip={t("editProduct")}
@@ -191,10 +191,10 @@ export function StoreHeaderToolbar({
               }
             />
           )}
-          <Button variant="outline" size="icon" aria-label={t("editStore")} tooltip={t("editStore")} disabled>
+          <Button variant="default" size="icon" aria-label={t("editStore")} tooltip={t("editStore")} disabled>
             <StoreIcon className="h-4 w-4" />
           </Button>
-          <Button variant="outline" size="icon" aria-label={t("settings")} tooltip={t("settings")} disabled>
+          <Button variant="default" size="icon" aria-label={t("settings")} tooltip={t("settings")} disabled>
             <Settings className="h-4 w-4" />
           </Button>
         </>

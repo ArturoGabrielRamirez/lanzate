@@ -17,12 +17,12 @@
 
 "use client";
 
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import type { SectionHeaderProps } from '@/features/dashboard/types/store-stats';
 import { Button } from "@/features/global/components/button/button";
 import { Title } from "@/features/global/components/typography/title/title";
+import { Link } from '@/i18n/navigation';
 
 export function SectionHeader({
   title,

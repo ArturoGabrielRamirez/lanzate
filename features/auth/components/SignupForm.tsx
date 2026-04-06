@@ -62,7 +62,8 @@ export function SignupForm() {
         label={tForm("fields.email.label")}
         placeholder={tForm("fields.email.placeholder")}
         type="email"
-        startIcon={<MailIcon className="h-4 w-4" />}
+        startIcon={<MailIcon />}
+        className="bg-input"
         tooltip={tForm("fields.email.tooltip")}
         isRequired
       />
@@ -71,7 +72,8 @@ export function SignupForm() {
         label={tForm("fields.password.label")}
         placeholder={tForm("fields.password.placeholder")}
         type="password"
-        startIcon={<LockIcon className="h-4 w-4" />}
+        startIcon={<LockIcon />}
+        className="bg-input"
         tooltip={tForm("fields.password.tooltip")}
         isRequired
       />
@@ -80,7 +82,8 @@ export function SignupForm() {
         label={tForm("fields.confirmPassword.label")}
         placeholder={tForm("fields.confirmPassword.placeholder")}
         type="password"
-        startIcon={<LockIcon className="h-4 w-4" />}
+        startIcon={<LockIcon />}
+        className="bg-input"
         tooltip={tForm("fields.confirmPassword.tooltip")}
         isRequired
       />

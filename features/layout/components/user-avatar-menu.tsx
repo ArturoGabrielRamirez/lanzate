@@ -60,7 +60,6 @@ export function UserAvatarMenu({ user }: UserAvatarMenuProps) {
           src={user.image || ''}
           alt={user.name || t('avatarAlt')}
           fallback={initials}
-          status="success"
           tooltip={t('openMenuTooltip')}
           shape='square'
         />

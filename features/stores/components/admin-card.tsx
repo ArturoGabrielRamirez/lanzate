@@ -4,10 +4,10 @@
  * Card for the admin panel section showing a feature with icon, title, and subtitle.
  */
 
-import Link from 'next/link';
 
 import { cn } from '@/features/shadcn/utils/cn';
 import type { AdminCardProps } from '@/features/stores/types';
+import { Link } from '@/i18n/navigation';
 
 export function AdminCard({
   icon: Icon,

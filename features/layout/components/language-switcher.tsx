@@ -31,7 +31,7 @@ function LanguageSwitcher() {
 
   return (
     <Button
-      variant="outline"
+      variant="default"
       size="icon"
       onClick={switchLocale}
       aria-label={switchLabel}

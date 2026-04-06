@@ -68,6 +68,7 @@ export default async function PrivateLayout({ children }: PrivateLayoutProps) {
           <DefaultBottomNavRegistrar />
           <PrivateHeader />
           <MainContent>
+            <div className="absolute inset-0 bg-grid-pattern mask-radial-from-20% mask-radial-to-80%" />
             {children}
           </MainContent>
           <BottomNavBar />

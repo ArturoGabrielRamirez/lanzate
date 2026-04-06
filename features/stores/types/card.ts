@@ -7,13 +7,19 @@
 import type { AccountType, Store } from '@prisma/client';
 
 /**
+ * Serializable version of Store with taxRate as number (not Prisma Decimal).
+ * Use this when passing store data from Server Components to Client Components.
+ */
+export type SerializableStore = Omit<Store, 'taxRate'> & { taxRate: number };
+
+/**
  * Props for StoreCard component
  *
  * Individual store card with animation support.
  */
 export interface StoreCardProps {
   /** Store data to display */
-  store: Store;
+  store: SerializableStore;
   /** Index for staggered animation (optional) */
   index?: number;
   /** Delay multiplier for animation (default: 0.1) */
@@ -43,7 +49,7 @@ export interface NewStoreCardProps {
  */
 export interface StoresGridProps {
   /** Array of stores to display */
-  stores: Store[];
+  stores: SerializableStore[];
   /** User's account type */
   accountType: AccountType;
   /** Total count of stores (may differ from stores.length if paginated) */

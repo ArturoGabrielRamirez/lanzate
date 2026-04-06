@@ -11,5 +11,6 @@ export interface BaseSurfaceProps
         VariantProps<typeof baseSurfaceSizeVariants> {
     asChild?: boolean
     interactive?: boolean
+    grainy?: boolean
     ref?: React.Ref<HTMLDivElement>
 }
