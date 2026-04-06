@@ -18,5 +18,7 @@
     "lib": "@/features/shadcn/lib",
     "hooks": "@/features/shadcn/hooks"
   },
-  "registries": {}
+  "registries": {
+    "@ncdai": "https://chanhdai.com/r/{name}.json"
+  }
 }

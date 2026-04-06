@@ -1,8 +1,7 @@
 "use client";
 
-import "@ncdai/react-wheel-picker/style.css";
-
 import * as WheelPickerPrimitive from "@ncdai/react-wheel-picker";
+import "@ncdai/react-wheel-picker/style.css";
 
 import { cn } from "@/features/shadcn/utils/cn";
 

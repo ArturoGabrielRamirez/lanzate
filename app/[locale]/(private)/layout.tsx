@@ -1,5 +1,3 @@
-import { redirect } from '@/i18n/navigation';
-
 import { AccessManagerProvider } from '@/features/access/components';
 import { ROLE_PERMISSION_MAP } from '@/features/access/constants';
 import type { UserSession } from '@/features/access/types/access';
@@ -12,6 +10,7 @@ import { PrivateLayoutProps } from '@/features/layout/types';
 import { TooltipProvider } from '@/features/shadcn/components/ui/tooltip';
 import { DEFAULT_ACCOUNT_TYPE } from '@/features/subscriptions/config';
 import { getUserSubscriptionData } from '@/features/subscriptions/data';
+import { redirect } from '@/i18n/navigation';
 
 import type { Metadata } from 'next';
 
