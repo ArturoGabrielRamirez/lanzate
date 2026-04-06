@@ -4,7 +4,9 @@ import { motion } from 'framer-motion';
 import { Store } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { Card } from '@/features/shadcn/components/ui/card';
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
+import { Item } from '@/features/global/components/item/item';
+import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { CreateStoreButtonGate } from '@/features/stores/components/create-store-button-gate';
 import type { FirstStoreCTAProps } from '@/features/stores/types/components';
 
@@ -15,12 +17,10 @@ import type { FirstStoreCTAProps } from '@/features/stores/types/components';
  * Encourages first-time users to create their first store.
  *
  * Features:
- * - Store icon in circular background
- * - "Create Your First Store" heading
- * - Brief description text
+ * - Same BaseSurface/Item styling as StoreCard/NewStoreCard
+ * - Heading + description from translations
  * - CreateStoreButtonGate for store creation with limit enforcement
  * - Framer-motion entrance animation
- * - Follows same styling pattern as StoreStats cards
  *
  * @example
  * ```tsx
@@ -35,6 +35,7 @@ export function FirstStoreCTA({
   accountType,
 }: FirstStoreCTAProps) {
   const t = useTranslations('store.firstStore');
+  const isMobile = useIsMobile();
 
   return (
     <motion.div
@@ -43,21 +44,29 @@ export function FirstStoreCTA({
       transition={{ duration: 0.3 }}
       className="col-span-full"
     >
-      <Card className="border-border bg-card p-12 text-center">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-          <Store className="h-8 w-8 text-primary" />
-        </div>
-        <h3 className="mb-2 text-lg font-medium text-foreground">
-          {t('heading')}
-        </h3>
-        <p className="mb-6 text-sm text-muted-foreground">
-          {t('description')}
-        </p>
-        <CreateStoreButtonGate
-          currentStoreCount={currentStoreCount}
-          accountType={accountType}
+      <BaseSurface
+        className="group h-full w-full min-h-30 flex flex-col items-center justify-center gap-3 dark:shadow-2xl"
+        grainy
+      >
+        <Item
+          rounded="md"
+          layout="vertical"
+          variant="ghost"
+          icon={<Store />}
+          iconSize={isMobile ? 'lg' : '2xl'}
+          iconVariant="outline"
+          size={isMobile ? 'sm' : 'lg'}
+          label={t('heading')}
+          description={t('description')}
+          className="opacity-50 group-hover:opacity-100 text-center"
         />
-      </Card>
+        <div className="opacity-50 group-hover:opacity-100">
+          <CreateStoreButtonGate
+            currentStoreCount={currentStoreCount}
+            accountType={accountType}
+          />
+        </div>
+      </BaseSurface>
     </motion.div>
   );
 }
