@@ -20,6 +20,9 @@ export async function findUserStoresData(userId: string): Promise<Store[]> {
     where: {
       ownerId: userId,
     },
+    include: {
+      paymentMethods: true,
+    },
   });
 
   return stores;
