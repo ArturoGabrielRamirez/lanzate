@@ -6,8 +6,8 @@ import {
     BaseCardContent,
     BaseCardHeader,
 } from '@/features/global/components/base-card';
-import { Item } from '@/features/global/components/item/item';
 import { Button } from '@/features/global/components/button/button';
+import { Item } from '@/features/global/components/item/item';
 import { getMainBranchSetupStatusAction } from '@/features/stores/actions/get-main-branch-setup-status.action';
 import { EditBranchForm } from '@/features/stores/components/edit-branch-form';
 import { EditStoreImagesButton } from '@/features/stores/components/edit-store-images-button';

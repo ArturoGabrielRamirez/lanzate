@@ -1,17 +1,16 @@
 "use client";
 
+import { OrderPaymentMethod, SurchargeType } from "@prisma/client";
+import { Banknote, Building2, ChevronDown, Coins, CreditCard, HelpCircle, Plus, Settings2, Trash2, UserCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
-import { OrderPaymentMethod, SurchargeType } from "@prisma/client";
-import { Banknote, Building2, ChevronDown, Coins, CreditCard, Plus, Settings2, Trash2, UserCheck } from "lucide-react";
 import { SiMercadopago } from "react-icons/si";
-import type { LucideIcon } from "lucide-react";
-import type { IconType } from "react-icons";
 
+
+import { Button } from "@/features/global/components/button/button";
 import { InputField, NumberField } from "@/features/global/components/form";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
-import { Button } from "@/features/global/components/button/button";
 import {
     Collapsible,
     CollapsibleContent,
@@ -32,15 +31,18 @@ import {
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
 import type { BranchPaymentMethodConfig } from "@/features/stores/types/branch-payment-methods.types";
 
+import type { LucideIcon } from "lucide-react";
+import type { IconType } from "react-icons";
+
 type MethodMeta = { Icon: LucideIcon | IconType; className: string };
 
 const METHOD_META: Record<OrderPaymentMethod, MethodMeta> = {
-    [OrderPaymentMethod.CASH]:        { Icon: Banknote,      className: "text-emerald-500" },
-    [OrderPaymentMethod.CARD]:        { Icon: CreditCard,    className: "text-violet-500" },
-    [OrderPaymentMethod.TRANSFER]:    { Icon: Building2,     className: "text-blue-500" },
+    [OrderPaymentMethod.CASH]: { Icon: Banknote, className: "text-emerald-500" },
+    [OrderPaymentMethod.CARD]: { Icon: CreditCard, className: "text-violet-500" },
+    [OrderPaymentMethod.TRANSFER]: { Icon: Building2, className: "text-blue-500" },
     [OrderPaymentMethod.MERCADOPAGO]: { Icon: SiMercadopago, className: "text-sky-400" },
-    [OrderPaymentMethod.ACCOUNT]:     { Icon: UserCheck,     className: "text-amber-500" },
-    [OrderPaymentMethod.OTHER]:       { Icon: Coins,         className: "text-muted-foreground" },
+    [OrderPaymentMethod.ACCOUNT]: { Icon: UserCheck, className: "text-amber-500" },
+    [OrderPaymentMethod.OTHER]: { Icon: Coins, className: "text-muted-foreground" },
 };
 
 // Fixed methods shown in order (OTHER excluded — handled separately as custom)
@@ -83,7 +85,7 @@ export function PaymentMethodsStep() {
     const [addingName, setAddingName] = useState<string | null>(null);
 
     const { control } = useForm({ defaultValues: {} });
-    useFormStepSync(control, true, 6, () => {}, setStepValid);
+    useFormStepSync(control, true, 6, () => { }, setStepValid);
 
     const sync = useCallback((next: BranchPaymentMethodConfig[]) => {
         setMethods(next);
@@ -234,6 +236,7 @@ export function PaymentMethodsStep() {
                 <div className="flex gap-2">
                     <div className="flex-1">
                         <InputField
+                            label=""
                             value={addingName}
                             onChange={(e) => setAddingName(e.target.value)}
                             placeholder={t("customMethodPlaceholder")}
