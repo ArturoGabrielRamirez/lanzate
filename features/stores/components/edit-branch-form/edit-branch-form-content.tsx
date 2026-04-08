@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Stepper, Step } from "@/features/global/components/stepper";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { updateBranchAction } from "@/features/stores/actions/update-branch.action";
+import { updateBranchPaymentMethodsAction } from "@/features/stores/actions/update-branch-payment-methods.action";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
 import { CustomStepIndicator } from "@/features/stores/components/create-branch-form/custom-step-indicator";
 import {
@@ -15,6 +16,7 @@ import {
     AddressStep,
     InventoryStep,
     OpeningHoursStep,
+    PaymentMethodsStep,
 } from "@/features/stores/components/create-branch-form/steps";
 import { EditBranchDialogHeader } from "@/features/stores/components/edit-branch-form/edit-branch-dialog-header";
 import { BRANCH_ERROR_MESSAGES, BRANCH_SUCCESS_MESSAGES } from "@/features/stores/constants";
@@ -56,6 +58,7 @@ export function EditBranchFormContent({ branchId, storeId }: EditBranchFormConte
 
     /**
      * Handle form completion — maps form state to update input and calls updateBranchAction.
+     * Also persists payment methods via updateBranchPaymentMethodsAction.
      */
     const handleComplete = useCallback(async () => {
         if (!validateAllSteps()) return;
@@ -77,6 +80,15 @@ export function EditBranchFormContent({ branchId, storeId }: EditBranchFormConte
                         )
                     );
                     return;
+                }
+
+                // Persist payment methods separately
+                if (values.paymentMethods.length > 0) {
+                    await updateBranchPaymentMethodsAction({
+                        branchId,
+                        storeId,
+                        methods: values.paymentMethods,
+                    });
                 }
 
                 toast.success(t(BRANCH_SUCCESS_MESSAGES.UPDATED));
@@ -139,6 +151,9 @@ export function EditBranchFormContent({ branchId, storeId }: EditBranchFormConte
                     </Step>
                     <Step>
                         <OpeningHoursStep />
+                    </Step>
+                    <Step>
+                        <PaymentMethodsStep />
                     </Step>
                 </Stepper>
             </div>

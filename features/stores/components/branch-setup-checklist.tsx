@@ -1,4 +1,4 @@
-import { Clock, ImageIcon, MapPin, Phone } from 'lucide-react';
+import { Clock, CreditCard, ImageIcon, MapPin, Phone } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import {
@@ -20,7 +20,7 @@ import type { BranchSetupChecklistProps, ChecklistItemConfig } from '@/features/
  * store dashboard. Fetches setup status and renders a checklist with CTA
  * buttons that open EditBranchForm at the relevant step.
  *
- * Returns null when all three flags are true (setup is complete).
+ * Returns null when all flags are true (setup is complete).
  */
 export async function BranchSetupChecklist({ storeId }: BranchSetupChecklistProps) {
     const t = await getTranslations('store.branchSetup');
@@ -31,9 +31,18 @@ export async function BranchSetupChecklist({ storeId }: BranchSetupChecklistProp
         return null;
     }
 
-    const { branchId, hasContact, hasAddress, hasOpeningHours, hasImages, logoUrl, coverImage } = result.payload;
+    const {
+        branchId,
+        hasContact,
+        hasAddress,
+        hasOpeningHours,
+        hasImages,
+        hasPaymentMethods,
+        logoUrl,
+        coverImage,
+    } = result.payload;
 
-    if (hasContact && hasAddress && hasOpeningHours && hasImages) {
+    if (hasContact && hasAddress && hasOpeningHours && hasImages && hasPaymentMethods) {
         return null;
     }
 
@@ -63,6 +72,15 @@ export async function BranchSetupChecklist({ storeId }: BranchSetupChecklistProp
             label: t('items.openingHours.label'),
             description: t('items.openingHours.description'),
             step: 5,
+        });
+    }
+
+    if (!hasPaymentMethods) {
+        items.push({
+            icon: CreditCard,
+            label: t('items.paymentMethods.label'),
+            description: t('items.paymentMethods.description'),
+            step: 6,
         });
     }
 

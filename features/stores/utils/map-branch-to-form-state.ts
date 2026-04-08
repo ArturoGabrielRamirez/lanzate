@@ -56,5 +56,6 @@ export function mapBranchToFormState(branch: BranchForEdit): CreateBranchFormSta
             initialStock: [],
         },
         openingHours,
+        paymentMethods: CREATE_BRANCH_INITIAL_VALUES.paymentMethods,
     };
 }

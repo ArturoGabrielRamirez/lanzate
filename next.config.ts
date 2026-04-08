@@ -33,7 +33,7 @@ const nextConfig: NextConfig = {
   },
 
   // Transpile packages
-  transpilePackages: ["yup"],
+  transpilePackages: ["yup", "react-icons"],
 
   // Exclude WASM-based packages from server/SSR bundles (browser-only)
   serverExternalPackages: ["onnxruntime-web", "@imgly/background-removal"],

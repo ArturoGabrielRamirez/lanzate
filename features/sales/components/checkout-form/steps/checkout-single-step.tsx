@@ -31,11 +31,11 @@ import { usePosCheckoutContext } from '@/features/sales/components/checkout-form
 import {
   MODES_ALLOW_PARTIAL,
   MODES_WITHOUT_PAYMENT,
-  PAYMENT_METHODS,
 } from '@/features/sales/constants/checkout-form'
 import type { CheckoutPaymentMethod, CheckoutPaymentRow, CheckoutSingleStepProps } from '@/features/sales/types/checkout-form.types'
 import type { PosCheckoutMode } from '@/features/sales/types/order-creation.types'
 import type { PosBranch } from '@/features/sales/types/pos.types'
+import { resolveMethodLabels, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
 import {
   Collapsible,
   CollapsibleContent,
@@ -67,7 +67,7 @@ const CHECKOUT_MODE_ICONS: Record<PosCheckoutMode, React.ElementType> = {
   QUOTE: FileText,
 }
 
-export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError }: CheckoutSingleStepProps) {
+export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, branchPaymentMethods }: CheckoutSingleStepProps) {
   const tPay = useTranslations('sales.pos')
   const tCheckout = useTranslations('sales.pos.checkout')
   const { values, setValues } = usePosCheckoutContext()
@@ -136,13 +136,27 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError }: Ch
     [values.payments, setValues]
   )
 
-  const methodLabels: Record<CheckoutPaymentMethod, string> = {
+  // Resolve active payment methods — falls back to all 6 if branch is unconfigured
+  const activeMethods = useMemo(
+    () => resolvePaymentMethods(branchPaymentMethods),
+    [branchPaymentMethods]
+  )
+
+  // Build label map, preferring custom branch labels over i18n defaults
+  const defaultLabels: Record<string, string> = {
     CASH: tPay('payment.cash'),
     CARD: tPay('payment.card'),
     TRANSFER: tPay('payment.transfer'),
+    MERCADOPAGO: tPay('payment.mercadopago'),
     OTHER: tPay('payment.other'),
     ACCOUNT: tPay('payment.account'),
   }
+  const methodLabels = useMemo(
+    () => resolveMethodLabels(activeMethods, defaultLabels, branchPaymentMethods),
+    // defaultLabels reference is stable within a render — tPay changes rarely
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [activeMethods, branchPaymentMethods]
+  )
 
   const isDelivery = values.fulfillmentType === 'DELIVERY'
   const addr = values.deliveryAddress
@@ -189,7 +203,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError }: Ch
             label="Tipo de orden"
             description={tCheckout(`modes.${values.checkoutMode}.label`)}
           />
-          <PaymentItem cartTotal={cartTotal} />
+          <PaymentItem cartTotal={cartTotal} branchPaymentMethods={branchPaymentMethods} />
           <Item
             size="sm"
             variant="ghost"
@@ -290,7 +304,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError }: Ch
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {PAYMENT_METHODS.map((m) => (
+                    {activeMethods.map((m) => (
                       <SelectItem key={m} value={m}>
                         {methodLabels[m]}
                       </SelectItem>

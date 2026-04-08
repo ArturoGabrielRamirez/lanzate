@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowLeftRight, Banknote, CreditCard, HelpCircle, Layers, Plus, Trash2, UserRound } from 'lucide-react'
+import { ArrowLeftRight, Banknote, CreditCard, HelpCircle, Layers, Plus, Trash2, UserRound, Wallet } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
 import { useCallback, useMemo, useState } from 'react'
@@ -15,10 +15,10 @@ import { usePosCheckoutContext } from '@/features/sales/components/checkout-form
 import {
   MODES_ALLOW_PARTIAL,
   MODES_WITHOUT_PAYMENT,
-  PAYMENT_METHODS,
 } from '@/features/sales/constants/checkout-form'
 import type { CheckoutPaymentMethod, CheckoutPaymentRow } from '@/features/sales/types/checkout-form.types'
 import type { PaymentItemProps } from '@/features/sales/types/components'
+import { resolveMethodLabels, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
 import {
   DropDrawer,
   DropDrawerContent,
@@ -40,11 +40,12 @@ const PAYMENT_METHOD_ICONS: Record<CheckoutPaymentMethod, React.ElementType> = {
   CASH: Banknote,
   CARD: CreditCard,
   TRANSFER: ArrowLeftRight,
+  MERCADOPAGO: Wallet,
   OTHER: HelpCircle,
   ACCOUNT: UserRound,
 }
 
-export function PaymentItem({ cartTotal }: PaymentItemProps) {
+export function PaymentItem({ cartTotal, branchPaymentMethods }: PaymentItemProps) {
   const tPay = useTranslations('sales.pos')
   const { values, setValues } = usePosCheckoutContext()
   const isMobile = useIsMobile()
@@ -71,13 +72,27 @@ export function PaymentItem({ cartTotal }: PaymentItemProps) {
 
   const remaining = cartTotal - allocatedTotal
 
-  const methodLabels: Record<CheckoutPaymentMethod, string> = {
+  // Resolve active payment methods — falls back to all 6 if branch is unconfigured
+  const activeMethods = useMemo(
+    () => resolvePaymentMethods(branchPaymentMethods),
+    [branchPaymentMethods]
+  )
+
+  // Build label map, preferring custom branch labels over i18n defaults
+  const defaultLabels: Record<string, string> = {
     CASH: tPay('payment.cash'),
     CARD: tPay('payment.card'),
     TRANSFER: tPay('payment.transfer'),
+    MERCADOPAGO: tPay('payment.mercadopago'),
     OTHER: tPay('payment.other'),
     ACCOUNT: tPay('payment.account'),
   }
+  const methodLabels = useMemo(
+    () => resolveMethodLabels(activeMethods, defaultLabels, branchPaymentMethods),
+    // defaultLabels reference is stable within a render — tPay changes rarely
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [activeMethods, branchPaymentMethods]
+  )
 
   const addPaymentRow = useCallback(() => {
     setValues({
@@ -113,7 +128,7 @@ export function PaymentItem({ cartTotal }: PaymentItemProps) {
     : isMultiPago
     ? `${values.payments.length} métodos`
     : values.payments.length === 1
-    ? methodLabels[values.payments[0].method]
+    ? (methodLabels[values.payments[0].method] ?? values.payments[0].method)
     : '—'
 
   return (
@@ -143,9 +158,9 @@ export function PaymentItem({ cartTotal }: PaymentItemProps) {
               {/* Single payment mode — method list */}
               {!isMultiPago ? (
                 <DropDrawerContent>
-                  {PAYMENT_METHODS.map((method) => {
+                  {activeMethods.map((method) => {
                     const isActive = values.payments.length === 1 && values.payments[0].method === method
-                    const MethodIcon = PAYMENT_METHOD_ICONS[method]
+                    const MethodIcon = PAYMENT_METHOD_ICONS[method] ?? HelpCircle
                     return (
                       <DropDrawerItem
                         key={method}
@@ -170,7 +185,7 @@ export function PaymentItem({ cartTotal }: PaymentItemProps) {
                           interactive
                           size="md"
                           className={cn(isActive ? 'text-foreground' : 'text-muted-foreground')}
-                          label={methodLabels[method]}
+                          label={methodLabels[method] ?? method}
                         />
                       </DropDrawerItem>
                     )
@@ -223,9 +238,9 @@ export function PaymentItem({ cartTotal }: PaymentItemProps) {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            {PAYMENT_METHODS.map((m) => (
+                            {activeMethods.map((m) => (
                               <SelectItem key={m} value={m}>
-                                {methodLabels[m]}
+                                {methodLabels[m] ?? m}
                               </SelectItem>
                             ))}
                           </SelectContent>

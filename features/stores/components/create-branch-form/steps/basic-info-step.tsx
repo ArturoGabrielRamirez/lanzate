@@ -47,13 +47,6 @@ export function BasicInfoStep() {
     return (
         <FormProvider {...methods}>
             <div className="space-y-6">
-                <div className="space-y-2">
-                    <h2 className="text-xl font-semibold">{t("title")}</h2>
-                    <p className="text-sm text-muted-foreground">
-                        {t("description")}
-                    </p>
-                </div>
-
                 <div className="space-y-4">
                     <InputField
                         name="name"

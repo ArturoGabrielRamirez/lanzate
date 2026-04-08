@@ -785,14 +785,16 @@
             "2": "Contact",
             "3": "Address",
             "4": "Inventory",
-            "5": "Opening Hours"
+            "5": "Opening Hours",
+            "6": "Payment Methods"
           },
           "subtitle": {
             "1": "Give your new branch a name and type",
             "2": "Communication details for this branch (optional)",
             "3": "Enter the physical address of the branch",
             "4": "Inventory can be configured after the branch is created",
-            "5": "Set when your branch is open for customers"
+            "5": "Set when your branch is open for customers",
+            "6": "Configure the payment methods accepted at this branch"
           }
         },
         "navigation": {
@@ -862,6 +864,36 @@
             "copyTo": "Copy {time} to:",
             "noDays": "No days assigned",
             "overlap": "{day} conflicts with group {otherIndex}"
+          },
+          "paymentMethods": {
+            "title": "Payment Methods",
+            "description": "Select the payment methods this branch accepts and configure optional surcharges",
+            "methods": {
+              "CASH": "Cash",
+              "CARD": "Card",
+              "TRANSFER": "Transfer",
+              "MERCADOPAGO": "MercadoPago",
+              "OTHER": "Other",
+              "ACCOUNT": "Account"
+            },
+            "customLabel": "Custom label",
+            "customLabelPlaceholder": "e.g. Cash in dollars",
+            "customLabelHelper": "Will be shown instead of the default name at the point of sale",
+            "surchargeType": "Surcharge type",
+            "surchargeTypePercentage": "%",
+            "surchargeTypeFixed": "$",
+            "surchargeValuePercentage": "Surcharge (%)",
+            "surchargeValueFixed": "Surcharge ($)",
+            "surchargeValuePlaceholder": "0",
+            "configure": "Configure",
+            "configureTooltip": "Configure label and surcharge",
+            "addCustomMethod": "Add custom method",
+            "confirmAddCustomMethod": "Add",
+            "cancelAddCustomMethod": "Cancel",
+            "customMethodLabel": "Method name",
+            "customMethodPlaceholder": "E.g. Cryptocurrency, Check...",
+            "customMethodTooltip": "Will be displayed as the method name at the point of sale",
+            "removeCustomMethod": "Remove"
           }
         },
         "stepIndicator": {
@@ -884,6 +916,10 @@
           "openingHours": {
             "label": "Opening Hours",
             "description": "When you're open"
+          },
+          "paymentMethods": {
+            "label": "Payments",
+            "description": "Accepted methods"
           }
         }
       }
@@ -1043,14 +1079,16 @@
             "2": "Contact",
             "3": "Address",
             "4": "Inventory",
-            "5": "Opening Hours"
+            "5": "Opening Hours",
+            "6": "Payment Methods"
           },
           "subtitle": {
             "1": "Edit the branch name and main settings",
             "2": "Update the branch contact details",
             "3": "Update the address and opening hours",
             "4": "Review the branch inventory assignment",
-            "5": "Set when your branch is open"
+            "5": "Set when your branch is open",
+            "6": "Configure the payment methods accepted at this branch"
           }
         },
         "actions": {
@@ -1231,7 +1269,11 @@
           "logoBtn": "Logo",
           "coverBtn": "Cover"
         },
-        "cta": "Set up"
+        "cta": "Set up",
+        "paymentMethods": {
+          "label": "Payment methods",
+          "description": "Set up which payment methods your branch accepts"
+        }
       }
     },
     "media": {
@@ -1519,7 +1561,8 @@
         "card": "Card",
         "transfer": "Transfer",
         "other": "Other",
-        "account": "Account"
+        "account": "Account",
+        "mercadopago": "MercadoPago"
       }
     }
   },
@@ -2618,10 +2661,22 @@
         "subtitle": "From your first sale to your thousandth, Lanzate scales with you."
       },
       "items": {
-        "barcode": { "title": "Barcode support", "description": "Scan products instantly with any USB or Bluetooth barcode reader." },
-        "allinone": { "title": "Across all devices", "description": "Manage your store from anywhere — phone, tablet, or desktop." },
-        "domain": { "title": "Custom subdomains", "description": "Your store lives at yourbrand.lanzate.com — ready to share from day one." },
-        "speed": { "title": "Works offline", "description": "Keep selling even without internet. Orders sync automatically when you're back online." }
+        "barcode": {
+          "title": "Barcode support",
+          "description": "Scan products instantly with any USB or Bluetooth barcode reader."
+        },
+        "allinone": {
+          "title": "Across all devices",
+          "description": "Manage your store from anywhere — phone, tablet, or desktop."
+        },
+        "domain": {
+          "title": "Custom subdomains",
+          "description": "Your store lives at yourbrand.lanzate.com — ready to share from day one."
+        },
+        "speed": {
+          "title": "Works offline",
+          "description": "Keep selling even without internet. Orders sync automatically when you're back online."
+        }
       }
     },
     "about": {

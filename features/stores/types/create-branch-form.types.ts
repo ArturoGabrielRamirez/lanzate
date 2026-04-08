@@ -1,6 +1,6 @@
 /**
  * Create Branch Form Types
- * 
+ *
  * Type definitions for the multi-step branch creation form.
  * These types define the form state structure and context interface
  * used by the CreateBranchProvider.
@@ -8,6 +8,7 @@
 
 import type { BranchAddressInput, BranchBasicInfoInput, BranchContactInput } from '@/features/stores/schemas/branch.schema';
 import type { OpeningHours } from '@/features/stores/types/branch';
+import type { CreateBranchPaymentMethods } from '@/features/stores/types/branch-payment-methods.types';
 
 /**
  * Basic Info Step Data
@@ -44,6 +45,7 @@ export interface CreateBranchFormState {
     address: CreateBranchAddress;
     inventory: CreateBranchInventory;
     openingHours: OpeningHours;
+    paymentMethods: CreateBranchPaymentMethods;
 }
 
 /**

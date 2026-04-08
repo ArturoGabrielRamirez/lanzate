@@ -29,3 +29,6 @@ export { deleteBranchData } from '@/features/stores/data/delete-branch.data';
 export { getMainBranchSetupStatusData } from '@/features/stores/data/get-main-branch-setup-status.data';
 export { updateStoreMediaData } from '@/features/stores/data/update-store-media.data';
 export type { UpdateStoreMediaInput } from '@/features/stores/data/update-store-media.data';
+
+export { getBranchPaymentMethodsData } from '@/features/stores/data/get-branch-payment-methods.data';
+export { updateBranchPaymentMethodsData } from '@/features/stores/data/update-branch-payment-methods.data';
