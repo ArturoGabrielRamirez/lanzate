@@ -42,7 +42,7 @@ const METHOD_META: Record<OrderPaymentMethod, MethodMeta> = {
     [OrderPaymentMethod.TRANSFER]: { Icon: Building2, className: "text-blue-500" },
     [OrderPaymentMethod.MERCADOPAGO]: { Icon: SiMercadopago, className: "text-sky-400" },
     [OrderPaymentMethod.ACCOUNT]: { Icon: UserCheck, className: "text-amber-500" },
-    [OrderPaymentMethod.OTHER]: { Icon: Coins, className: "text-muted-foreground" },
+    [OrderPaymentMethod.OTHER]: { Icon: Coins, className: "text-yellow-500" },
 };
 
 // Fixed methods shown in order (OTHER excluded — handled separately as custom)

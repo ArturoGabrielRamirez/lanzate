@@ -11,15 +11,10 @@ import { MEDIA_CONFIGS } from "@/features/global/types/media.types";
 import { updateStoreMediaAction } from "@/features/stores/actions/update-store-media.action";
 import { StoreMediaPickerDialog } from "@/features/stores/components/store-media-picker-dialog";
 import type { EditStoreImagesButtonProps, StoreMediaPickerMethod } from "@/features/stores/types";
+import { fetchAsFile } from "@/features/stores/utils/fetch-as-file";
 
 const LOGO_CONFIG = MEDIA_CONFIGS["store-logo"];
 const BANNER_CONFIG = MEDIA_CONFIGS["store-banner"];
-
-async function fetchAsFile(url: string, filename: string): Promise<File> {
-    const response = await fetch(url);
-    const blob = await response.blob();
-    return new File([blob], filename, { type: blob.type });
-}
 
 export function EditStoreImagesButton({
     storeId,
