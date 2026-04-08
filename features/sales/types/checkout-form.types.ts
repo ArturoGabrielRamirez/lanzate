@@ -1,10 +1,12 @@
 
 import type { PosCheckoutMode, PosFulfillmentType } from '@/features/sales/types/order-creation.types'
 import type { CartItem, PosBranch } from '@/features/sales/types/pos.types'
+import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 
 import type { useTranslations } from 'next-intl'
 
-export type CheckoutPaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT'
+// All six payment methods from the OrderPaymentMethod enum
+export type CheckoutPaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'MERCADOPAGO' | 'OTHER' | 'ACCOUNT'
 
 export interface PosCheckoutFormDialogProps {
   cartItems: CartItem[]
@@ -22,6 +24,8 @@ export interface PosCheckoutFormContentProps {
 
 export interface CheckoutPaymentStepProps {
   cartTotal: number
+  /** Enabled payment methods for this branch. When empty, all methods are shown as fallback. */
+  branchPaymentMethods?: BranchPaymentMethodRow[]
 }
 
 export interface CheckoutFulfillmentStepProps {
@@ -74,6 +78,8 @@ export interface CheckoutSingleStepProps {
   cartTotal: number
   storeId: string
   showDeliveryError: boolean
+  /** Enabled payment methods for this branch. When empty, all methods are shown as fallback. */
+  branchPaymentMethods?: BranchPaymentMethodRow[]
 }
 
 export interface CheckoutContextBarProps {

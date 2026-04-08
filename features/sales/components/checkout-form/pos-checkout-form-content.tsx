@@ -21,6 +21,8 @@ import { enqueuePendingOrder } from '@/features/sales/data/pending-orders-queue.
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosCheckoutFormContentProps } from '@/features/sales/types/checkout-form.types'
 import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout-form-to-order-input'
+import { getBranchPaymentMethodsAction } from '@/features/stores/actions/get-branch-payment-methods.action'
+import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 
 const MODES_WITHOUT_PAYMENT = ['UNPAID', 'QUOTE'] as const
 
@@ -42,6 +44,7 @@ export function PosCheckoutFormContent({
   const { selectedStore } = useSelectedStore()
   const [orderNumber, setOrderNumber] = useState<number | null>(null)
   const [showDeliveryError, setShowDeliveryError] = useState(false)
+  const [branchPaymentMethods, setBranchPaymentMethods] = useState<BranchPaymentMethodRow[]>([])
 
   useEffect(() => {
     if (!storeId) return
@@ -51,6 +54,18 @@ export function PosCheckoutFormContent({
       }
     })
   }, [storeId])
+
+  // Fetch enabled payment methods for the current branch.
+  // An empty result means the branch is unconfigured — the checkout step
+  // will fall back to showing all six OrderPaymentMethod values.
+  useEffect(() => {
+    if (!branchId || !storeId) return
+    getBranchPaymentMethodsAction(branchId, storeId).then((result) => {
+      if (!result.hasError && result.payload) {
+        setBranchPaymentMethods(result.payload)
+      }
+    })
+  }, [branchId, storeId])
 
   const today = new Date().toLocaleDateString('es', {
     day: '2-digit', month: '2-digit', year: 'numeric',
@@ -194,6 +209,7 @@ export function PosCheckoutFormContent({
         cartTotal={cartTotal}
         storeId={storeId}
         showDeliveryError={showDeliveryError}
+        branchPaymentMethods={branchPaymentMethods}
       />
 
       {/* Footer */}

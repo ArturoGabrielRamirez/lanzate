@@ -13,17 +13,37 @@ import type {
   CheckoutPaymentRow,
   CheckoutPaymentStepProps,
 } from '@/features/sales/types/checkout-form.types'
+import { resolveMethodLabels, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Input } from '@/features/shadcn/components/ui/input'
 import { cn } from '@/features/shadcn/utils/cn'
 
-const PAYMENT_METHODS: CheckoutPaymentMethod[] = ['CASH', 'CARD', 'TRANSFER', 'OTHER', 'ACCOUNT']
-
 const MODES_WITHOUT_PAYMENT = ['UNPAID', 'QUOTE'] as const
 
-export function CheckoutPaymentStep({ cartTotal }: CheckoutPaymentStepProps) {
+export function CheckoutPaymentStep({ cartTotal, branchPaymentMethods }: CheckoutPaymentStepProps) {
   const t = useTranslations('sales.pos')
   const { values, setValues, setStepValid } = usePosCheckoutContext()
+
+  // Resolve active payment methods — falls back to all 6 if branch is unconfigured
+  const activeMethods = useMemo(
+    () => resolvePaymentMethods(branchPaymentMethods),
+    [branchPaymentMethods]
+  )
+
+  // Build label map, preferring custom branch labels over i18n defaults
+  const defaultLabels: Record<string, string> = {
+    CASH: t('payment.cash'),
+    CARD: t('payment.card'),
+    TRANSFER: t('payment.transfer'),
+    MERCADOPAGO: t('payment.mercadopago'),
+    OTHER: t('payment.other'),
+    ACCOUNT: t('payment.account'),
+  }
+  const methodLabels = useMemo(
+    () => resolveMethodLabels(activeMethods, defaultLabels, branchPaymentMethods),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [activeMethods, branchPaymentMethods]
+  )
 
   const modeRequiresPayment = !MODES_WITHOUT_PAYMENT.includes(
     values.checkoutMode as typeof MODES_WITHOUT_PAYMENT[number]
@@ -91,14 +111,6 @@ export function CheckoutPaymentStep({ cartTotal }: CheckoutPaymentStepProps) {
     [values.payments, setValues]
   )
 
-  const methodLabels: Record<CheckoutPaymentMethod, string> = {
-    CASH: t('payment.cash'),
-    CARD: t('payment.card'),
-    TRANSFER: t('payment.transfer'),
-    OTHER: t('payment.other'),
-    ACCOUNT: t('payment.account'),
-  }
-
   if (!modeRequiresPayment) {
     return (
       <div className="p-1">
@@ -131,9 +143,9 @@ export function CheckoutPaymentStep({ cartTotal }: CheckoutPaymentStepProps) {
                 updateRow(row.id, { method: e.target.value as CheckoutPaymentMethod })
               }
             >
-              {PAYMENT_METHODS.map((method) => (
+              {activeMethods.map((method) => (
                 <option key={method} value={method}>
-                  {methodLabels[method]}
+                  {methodLabels[method] ?? method}
                 </option>
               ))}
             </select>

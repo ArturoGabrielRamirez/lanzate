@@ -125,6 +125,11 @@ enum OrderPaymentMethod {
   ACCOUNT // Cuenta corriente — cargo a cuenta del cliente
 }
 
+enum SurchargeType {
+  PERCENTAGE
+  FIXED
+}
+
 enum OrderPaymentProvider {
   MERCADOPAGO
 }
@@ -302,31 +307,10 @@ model Store {
   bundles        ProductBundle[]
   orders         Order[]
   activityLogs   ActivityLog[]
-  paymentMethods StorePaymentMethod[]
 
   @@index([subdomain])
   @@index([ownerId])
   @@map("stores")
-}
-
-// Configurable payment methods enabled per store.
-// surchargeRate: extra percentage charged when using this method (e.g. 0.03 = 3%).
-model StorePaymentMethod {
-  id            String             @id @default(cuid())
-  storeId       String             @map("store_id")
-  method        OrderPaymentMethod
-  label         String?            // Optional display override (e.g. "Débito")
-  isEnabled     Boolean            @default(true) @map("is_enabled")
-  surchargeRate Decimal            @default(0) @map("surcharge_rate") @db.Decimal(5, 4)
-  createdAt     DateTime           @default(now()) @map("created_at")
-  updatedAt     DateTime           @updatedAt @map("updated_at")
-
-  // Relations
-  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
-
-  @@unique([storeId, method])
-  @@index([storeId])
-  @@map("store_payment_methods")
 }
 
 model Branch {
@@ -350,9 +334,33 @@ model Branch {
   inventoryReserves  InventoryReservation[] @relation("inventory_reservation_branch")
   fulfillments       OrderFulfillment[]   @relation("fulfillment_branch")
   inventoryMovements InventoryMovement[]  @relation("inventory_movement_branch")
+  paymentMethods     BranchPaymentMethod[]
 
   @@index([storeId])
   @@map("branches")
+}
+
+// Configurable payment methods enabled per branch.
+// surchargeValue: amount charged as surcharge (% or fixed $, depending on surchargeType).
+// customKey: null for standard methods (enforces one per type); cuid for custom OTHER entries (allows multiples).
+model BranchPaymentMethod {
+  id             String             @id @default(cuid())
+  branchId       String             @map("branch_id")
+  method         OrderPaymentMethod
+  customKey      String?            @map("custom_key") // null = standard, cuid = custom OTHER
+  label          String?            // Display name (required for custom methods)
+  isEnabled      Boolean            @default(true) @map("is_enabled")
+  surchargeType  SurchargeType      @default(PERCENTAGE) @map("surcharge_type")
+  surchargeValue Decimal            @default(0) @map("surcharge_value") @db.Decimal(10, 2)
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @updatedAt @map("updated_at")
+
+  // Relations
+  branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, method, customKey])
+  @@index([branchId])
+  @@map("branch_payment_methods")
 }
 
 model Product {

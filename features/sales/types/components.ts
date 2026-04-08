@@ -6,6 +6,7 @@
 
 import type { CheckoutMode, PosPaymentMethod } from '@/features/sales/types/order-management.types'
 import type { CartItem, PosBranch, PosStorePaymentMethod, PosVariantResult } from '@/features/sales/types/pos.types'
+import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 
 export interface PaymentRow {
   id: string
@@ -56,6 +57,8 @@ export interface PosSearchResultsProps {
 
 export interface PaymentItemProps {
   cartTotal: number
+  /** Enabled payment methods for this branch. When empty, all methods are shown as fallback. */
+  branchPaymentMethods?: BranchPaymentMethodRow[]
 }
 
 export interface BranchItemProps {

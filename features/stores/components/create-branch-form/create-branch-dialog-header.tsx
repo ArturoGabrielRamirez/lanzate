@@ -19,7 +19,7 @@ export function CreateBranchDialogHeader() {
     const { step } = useCreateBranchContext();
     const tDialog = useTranslations("store.create.branch.dialog");
 
-    const stepKey = String(step) as "1" | "2" | "3" | "4" | "5";
+    const stepKey = String(step) as "1" | "2" | "3" | "4" | "5" | "6";
 
     const configs: Record<string, { title: string; subtitle: string }> = {
         "1": { title: tDialog("title.1"), subtitle: tDialog("subtitle.1") },
@@ -27,6 +27,7 @@ export function CreateBranchDialogHeader() {
         "3": { title: tDialog("title.3"), subtitle: tDialog("subtitle.3") },
         "4": { title: tDialog("title.4"), subtitle: tDialog("subtitle.4") },
         "5": { title: tDialog("title.5"), subtitle: tDialog("subtitle.5") },
+        "6": { title: tDialog("title.6"), subtitle: tDialog("subtitle.6") },
     };
 
     const config = configs[stepKey];

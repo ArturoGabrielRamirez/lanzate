@@ -30,6 +30,11 @@ export const BRANCH_SUCCESS_MESSAGES = {
   SETUP_STATUS_FETCHED: 'success.branch.setupStatusFetched',
 } as const;
 
+export const BRANCH_PAYMENT_METHODS_SUCCESS_MESSAGES = {
+  FETCHED: 'success.branchPaymentMethods.fetched',
+  UPDATE_SUCCESS: 'success.branchPaymentMethods.updated',
+} as const;
+
 /**
  * Error Message Keys
  *
@@ -57,4 +62,8 @@ export const BRANCH_ERROR_MESSAGES = {
   CANNOT_DELETE_LAST: 'errors.branch.cannotDeleteLast',
   CANNOT_DELETE_MAIN: 'errors.branch.cannotDeleteMain',
   SETUP_NOT_FOUND: 'errors.branch.setupNotFound',
+} as const;
+
+export const BRANCH_PAYMENT_METHODS_ERROR_MESSAGES = {
+  UPDATE_FAILED: 'errors.branchPaymentMethods.updateFailed',
 } as const;

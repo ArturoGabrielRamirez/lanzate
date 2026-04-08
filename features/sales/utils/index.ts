@@ -4,3 +4,6 @@ export { createOrderEventData } from '@/features/sales/utils/create-order-event-
 export { resolveFulfillmentState } from '@/features/sales/utils/resolve-fulfillment-state';
 export { computeNextRetryAt } from '@/features/sales/utils/compute-next-retry-at';
 export { isNonRetryableError } from '@/features/sales/utils/is-non-retryable-error';
+
+// Payment method resolution for POS checkout
+export { resolvePaymentMethods, resolveMethodLabels, ALL_PAYMENT_METHODS } from '@/features/sales/utils/resolve-payment-methods';

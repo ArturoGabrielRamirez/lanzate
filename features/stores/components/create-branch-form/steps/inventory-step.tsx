@@ -34,13 +34,6 @@ export function InventoryStep() {
     return (
         <FormProvider {...methods}>
             <div className="space-y-6">
-                <div className="space-y-2">
-                    <h2 className="text-xl font-semibold">{t("title")}</h2>
-                    <p className="text-sm text-muted-foreground">
-                        {t("description")}
-                    </p>
-                </div>
-
                 <div className="flex flex-col items-center justify-center p-12 border-2 border-dashed rounded-lg bg-muted/30">
                     <Package className="w-12 h-12 text-muted-foreground mb-4 opacity-50" />
                     <div className="text-center space-y-2">

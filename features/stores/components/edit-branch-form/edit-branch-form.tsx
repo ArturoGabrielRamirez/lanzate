@@ -18,7 +18,7 @@ import type { EditBranchFormProps, EditFormState, BranchForEdit } from "@/featur
 import { mapBranchToFormState } from "@/features/stores/utils/map-branch-to-form-state";
 
 /** Total number of steps in the edit branch form. */
-const EDIT_BRANCH_TOTAL_STEPS = 5;
+const EDIT_BRANCH_TOTAL_STEPS = 6;
 
 /**
  * EditBranchForm
@@ -182,8 +182,8 @@ function EditBranchLoadingContent() {
                             <Skeleton className="w-8 h-8 md:w-10 md:h-10 rounded-full" />
                             <Skeleton className="hidden sm:block h-2.5 w-12 rounded" />
                         </div>
-                        {/* Steps 2–5: inactive, with connectors */}
-                        {[2, 3, 4, 5].map((n) => (
+                        {/* Steps 2–6: inactive, with connectors */}
+                        {[2, 3, 4, 5, 6].map((n) => (
                             <Fragment key={n}>
                                 <div className="h-0.5 flex-1 min-w-1.5 max-w-3 md:min-w-6 md:max-w-12 rounded bg-muted" />
                                 <div className="flex flex-col items-center gap-1 px-0.5 md:px-2 min-w-0">

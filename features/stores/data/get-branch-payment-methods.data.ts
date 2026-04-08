@@ -1,0 +1,35 @@
+/**
+ * Get Branch Payment Methods Data Function
+ *
+ * Pure database operation to fetch the enabled payment method configurations
+ * for a given branch. Decimal fields are serialized to number before returning.
+ */
+import { prisma } from '@/lib/prisma';
+import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types';
+
+export async function getBranchPaymentMethodsData(
+    branchId: string
+): Promise<BranchPaymentMethodRow[]> {
+    const records = await prisma.branchPaymentMethod.findMany({
+        where: { branchId, isEnabled: true },
+        select: {
+            id: true,
+            method: true,
+            customKey: true,
+            label: true,
+            isEnabled: true,
+            surchargeType: true,
+            surchargeValue: true,
+        },
+    });
+
+    return records.map((record) => ({
+        id: record.id,
+        method: record.method,
+        customKey: record.customKey,
+        label: record.label,
+        isEnabled: record.isEnabled,
+        surchargeType: record.surchargeType,
+        surchargeValue: Number(record.surchargeValue),
+    }));
+}

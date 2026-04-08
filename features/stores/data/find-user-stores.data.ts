@@ -15,17 +15,10 @@ import { prisma } from '@/lib/prisma';
 
 import type { Store } from '@prisma/client';
 
-export type StoreWithPaymentMethods = Store & {
-  paymentMethods: import('@prisma/client').StorePaymentMethod[]
-}
-
-export async function findUserStoresData(userId: string): Promise<StoreWithPaymentMethods[]> {
+export async function findUserStoresData(userId: string): Promise<Store[]> {
   const stores = await prisma.store.findMany({
     where: {
       ownerId: userId,
-    },
-    include: {
-      paymentMethods: true,
     },
   });
 

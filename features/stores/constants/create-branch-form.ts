@@ -15,8 +15,9 @@ import type { CreateBranchFormState } from '@/features/stores/types/create-branc
  * 3. Address - Physical address
  * 4. Inventory - Initial stock assignment
  * 5. Opening Hours - Schedule configuration
+ * 6. Payment Methods - Payment method toggles and surcharge rates
  */
-export const CREATE_BRANCH_TOTAL_STEPS = 5;
+export const CREATE_BRANCH_TOTAL_STEPS = 6;
 
 /**
  * Ordered list of week days used in opening hours
@@ -61,4 +62,5 @@ export const CREATE_BRANCH_INITIAL_VALUES: CreateBranchFormState = {
             },
         ],
     },
+    paymentMethods: [],
 };

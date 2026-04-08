@@ -18,6 +18,7 @@ export interface MainBranchSetupStatus {
     hasOpeningHours: boolean;
     hasContact: boolean;
     hasImages: boolean;
+    hasPaymentMethods: boolean;
     logoUrl: string | null;
     coverImage: string | null;
 }

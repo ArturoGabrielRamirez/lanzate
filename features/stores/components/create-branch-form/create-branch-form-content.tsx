@@ -17,6 +17,7 @@ import {
     AddressStep,
     InventoryStep,
     OpeningHoursStep,
+    PaymentMethodsStep,
 } from "@/features/stores/components/create-branch-form/steps";
 import { BRANCH_ERROR_MESSAGES, BRANCH_SUCCESS_MESSAGES } from "@/features/stores/constants";
 import type { CreateBranchFormContentProps } from "@/features/stores/types/create-branch-form.types";
@@ -148,6 +149,9 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
                     </Step>
                     <Step>
                         <OpeningHoursStep />
+                    </Step>
+                    <Step>
+                        <PaymentMethodsStep />
                     </Step>
                 </Stepper>
             </div>
