@@ -35,7 +35,7 @@ export function SectionHeader({
 
   return (
     <header className={`mb-1 lg:mb-2 flex items-center justify-between ${className ?? ''}`}>
-      <Title size="sm">
+      <Title size="xs" className='text-muted-foreground'>
         {title}
         {count !== undefined && ` (${count})`}
       </Title>

@@ -198,7 +198,7 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
   );
 
   return (
-    <header className='sticky top-0 z-10'>
+    <header className='absolute w-full top-0 z-10'>
       {/* Hidden file inputs for programmatic file selection */}
       {isOwner && (
         <>

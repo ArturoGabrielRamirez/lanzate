@@ -33,7 +33,7 @@ export const baseSurfaceVariants = cva("relative transition-colors", {
             muted:
                 "hover:bg-muted transition-colors",
             primary:
-                "hover:bg-primary/10 hover:border-primary/30 transition-colors",
+                "hover:bg-primary/10 hover:border-primary/30 transition-colors backdrop-blur-xs",
         },
     },
     defaultVariants: {

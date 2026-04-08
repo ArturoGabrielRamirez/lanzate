@@ -6,6 +6,7 @@
  */
 
 export { createProductService } from '@/features/products/services/create-product.service';
+export { duplicateProductService } from '@/features/products/services/duplicate-product.service';
 export { updateProductService } from '@/features/products/services/update-product.service';
 export {
   deleteProductService,
