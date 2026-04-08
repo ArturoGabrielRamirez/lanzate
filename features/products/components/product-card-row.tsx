@@ -182,19 +182,37 @@ export function ProductCardRow({
   return (
     <>
       <BaseCard
-        layout="row"
-        divided={!isMobile}
-        size="sm"
+        grainy
         rounded="md"
-        variant="default"
         hover="primary"
-        columnGap={isMobile ? 'sm' : 'none'}
-        expandable
-        expanded={expanded}
-        onExpandedChange={setExpanded}
+      /* layout="row"
+      divided={!isMobile}
+      size="sm"
+      variant="default"
+      columnGap={isMobile ? 'sm' : 'none'}
+      expandable
+      expanded={expanded}
+      onExpandedChange={setExpanded} */
       >
+        <BaseCardHeader
+          title={(
+            <Link
+              href={`/stores/${subdomain}/products/${product.id}`}
+              data-row-interactive="true"
+              className="hover:underline"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {product.name}
+            </Link>
+          )}
+          description={product.brand || t('products.cardRow.noBrand')}
+        />
+        <BaseCardFooter>
+          
+        </BaseCardFooter>
+
         {/* ── MOBILE ONLY — full-width BaseCardHeader using all slots ── */}
-        {isMobile && (
+        {/* {isMobile && (
           <BaseCardHeader
             className="w-full flex-none basis-full cursor-pointer"
             role="button"
@@ -281,12 +299,12 @@ export function ProductCardRow({
                 : <span className="text-sm text-muted-foreground">—</span>
             }
           />
-        )}
+        )} */}
 
         {/* ── DESKTOP ONLY — multi-column table row ── */}
 
         {/* Column 0: Expand toggle */}
-        {!isMobile && (
+        {/* {!isMobile && (
           <BaseCardContent className="w-10 flex-none items-center justify-center p-0! flex">
             <Button
               size="icon-sm"
@@ -302,10 +320,10 @@ export function ProductCardRow({
               <ChevronDown className="h-4 w-4" />
             </Button>
           </BaseCardContent>
-        )}
+        )} */}
 
         {/* Column 1: Product info — checkbox, image, name, brand */}
-        {!isMobile && (
+        {/* {!isMobile && (
           <BaseCardHeader
             icon={
               <div className="flex items-center gap-3">
@@ -333,10 +351,10 @@ export function ProductCardRow({
             }
             description={product.brand || t('products.cardRow.noBrand')}
           />
-        )}
+        )} */}
 
         {/* Column 2: SKU with copy button */}
-        {!isMobile && (
+        {/* {!isMobile && (
           <BaseCardContent className="items-center gap-2 flex">
             {firstVariantSku ? (
               <>
@@ -358,19 +376,19 @@ export function ProductCardRow({
               <span className="text-sm text-muted-foreground">—</span>
             )}
           </BaseCardContent>
-        )}
+        )} */}
 
         {/* Column 3: Status badge */}
-        {!isMobile && (
+        {/* {!isMobile && (
           <BaseCardContent className="items-center justify-center flex">
             <Badge variant={statusVariants[product.status]} size="sm">
               {t(PRODUCT_STATUS_MESSAGES[product.status])}
             </Badge>
           </BaseCardContent>
-        )}
+        )} */}
 
         {/* Column 4: Price display */}
-        {!isMobile && (
+        {/* {!isMobile && (
           <BaseCardContent className="flex-col flex">
             {startingPrice > 0 ? (
               <span className="text-sm font-semibold">
@@ -380,10 +398,10 @@ export function ProductCardRow({
               <span className="text-sm text-muted-foreground">—</span>
             )}
           </BaseCardContent>
-        )}
+        )} */}
 
         {/* Column 5: Stock quantity and status */}
-        {!isMobile && (
+        {/* {!isMobile && (
           <BaseCardContent className="items-center justify-center flex">
             {inventoryStatus === 'OUT_OF_STOCK' ? (
               <Badge variant="destructive" size="sm">
@@ -400,10 +418,10 @@ export function ProductCardRow({
               </>
             )}
           </BaseCardContent>
-        )}
+        )} */}
 
         {/* Column 6 (Footer): Actions */}
-        {!isMobile && (
+        {/* {!isMobile && (
           <BaseCardFooter align="end" className="w-auto flex-none gap-2 flex">
             <Button
               size="icon"
@@ -478,7 +496,7 @@ export function ProductCardRow({
               </DropDrawerContent>
             </DropDrawer>
           </BaseCardFooter>
-        )}
+        )} */}
 
         {/* ── SHARED — Expandable section (mobile + desktop) ── */}
         <BaseCardExpandable>
