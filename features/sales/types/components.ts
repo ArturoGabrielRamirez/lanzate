@@ -5,7 +5,7 @@
  */
 
 import type { CheckoutMode, PosPaymentMethod } from '@/features/sales/types/order-management.types'
-import type { CartItem, PosBranch, PosStorePaymentMethod, PosVariantResult } from '@/features/sales/types/pos.types'
+import type { CartItem, PosBranch, PosVariantResult } from '@/features/sales/types/pos.types'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 
 export interface PaymentRow {
@@ -31,7 +31,6 @@ export interface PosToolbarProps {
 export interface PosCheckoutFooterProps {
   cartItems: CartItem[]
   taxRate: number
-  paymentMethods: PosStorePaymentMethod[]
   onCheckout: () => void
   onToolbarAction: (actionId: string) => void
 }

@@ -6,8 +6,8 @@ import { toast } from "sonner";
 
 import { Stepper, Step } from "@/features/global/components/stepper";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
-import { updateBranchAction } from "@/features/stores/actions/update-branch.action";
 import { updateBranchPaymentMethodsAction } from "@/features/stores/actions/update-branch-payment-methods.action";
+import { updateBranchAction } from "@/features/stores/actions/update-branch.action";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
 import { CustomStepIndicator } from "@/features/stores/components/create-branch-form/custom-step-indicator";
 import {

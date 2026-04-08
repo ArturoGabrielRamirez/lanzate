@@ -1,27 +1,19 @@
 "use client";
 
 import { OrderPaymentMethod, SurchargeType } from "@prisma/client";
-import { Banknote, Building2, ChevronDown, Coins, CreditCard, HelpCircle, Plus, Settings2, Trash2, UserCheck } from "lucide-react";
+import { HelpCircle, Plus, Settings2, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
-import { SiMercadopago } from "react-icons/si";
-
 
 import { Button } from "@/features/global/components/button/button";
-import { InputField, NumberField } from "@/features/global/components/form";
+import { InputField } from "@/features/global/components/form";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import {
     Collapsible,
     CollapsibleContent,
     CollapsibleTrigger,
 } from "@/features/shadcn/components/ui/collapsible";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from "@/features/shadcn/components/ui/dropdown-menu";
 import { Switch } from "@/features/shadcn/components/ui/switch";
 import {
     Tooltip,
@@ -29,50 +21,10 @@ import {
     TooltipTrigger,
 } from "@/features/shadcn/components/ui/tooltip";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
+import { SurchargeField } from "@/features/stores/components/create-branch-form/surcharge-field";
+import { METHOD_META } from "@/features/stores/constants/branch-payment-methods.constants";
 import type { BranchPaymentMethodConfig } from "@/features/stores/types/branch-payment-methods.types";
-
-import type { LucideIcon } from "lucide-react";
-import type { IconType } from "react-icons";
-
-type MethodMeta = { Icon: LucideIcon | IconType; className: string };
-
-const METHOD_META: Record<OrderPaymentMethod, MethodMeta> = {
-    [OrderPaymentMethod.CASH]: { Icon: Banknote, className: "text-emerald-500" },
-    [OrderPaymentMethod.CARD]: { Icon: CreditCard, className: "text-violet-500" },
-    [OrderPaymentMethod.TRANSFER]: { Icon: Building2, className: "text-blue-500" },
-    [OrderPaymentMethod.MERCADOPAGO]: { Icon: SiMercadopago, className: "text-sky-400" },
-    [OrderPaymentMethod.ACCOUNT]: { Icon: UserCheck, className: "text-amber-500" },
-    [OrderPaymentMethod.OTHER]: { Icon: Coins, className: "text-yellow-500" },
-};
-
-// Fixed methods shown in order (OTHER excluded — handled separately as custom)
-const FIXED_METHODS: OrderPaymentMethod[] = [
-    OrderPaymentMethod.CASH,
-    OrderPaymentMethod.CARD,
-    OrderPaymentMethod.TRANSFER,
-    OrderPaymentMethod.MERCADOPAGO,
-    OrderPaymentMethod.ACCOUNT,
-];
-
-function buildInitialState(existing: BranchPaymentMethodConfig[]): BranchPaymentMethodConfig[] {
-    const fixed = FIXED_METHODS.map((method) => {
-        const found = existing.find((m) => m.method === method && !m.customKey);
-        return found ?? { method, customKey: null, isEnabled: false, label: undefined, surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0 };
-    });
-    const custom = existing.filter((m) => m.customKey);
-    return [...fixed, ...custom];
-}
-
-function newCustomMethod(label: string): BranchPaymentMethodConfig {
-    return {
-        method: OrderPaymentMethod.OTHER,
-        customKey: crypto.randomUUID(),
-        isEnabled: true,
-        label,
-        surchargeType: SurchargeType.PERCENTAGE,
-        surchargeValue: 0,
-    };
-}
+import { buildInitialState, getKey, newCustomMethod } from "@/features/stores/utils/branch-payment-methods.utils";
 
 export function PaymentMethodsStep() {
     const t = useTranslations("store.create.branch.steps.paymentMethods");
@@ -153,7 +105,6 @@ export function PaymentMethodsStep() {
                                     </div>
 
                                     <div className="flex items-center gap-1.5 shrink-0">
-                                        {/* Configure button — same for fixed and custom */}
                                         <Tooltip>
                                             <TooltipTrigger asChild>
                                                 <CollapsibleTrigger asChild>
@@ -171,7 +122,6 @@ export function PaymentMethodsStep() {
                                             <TooltipContent side="top">{t("configureTooltip")}</TooltipContent>
                                         </Tooltip>
 
-                                        {/* Trash button — only for custom methods */}
                                         {isCustom && (
                                             <Button
                                                 variant="ghost"
@@ -220,7 +170,6 @@ export function PaymentMethodsStep() {
                 })}
             </div>
 
-            {/* Add custom method — inline input on click, then confirm to create */}
             {addingName === null ? (
                 <Button
                     type="button"
@@ -269,61 +218,5 @@ export function PaymentMethodsStep() {
                 </div>
             )}
         </div>
-    );
-}
-
-/** Returns a stable key for a method config (customKey for custom, method name for fixed). */
-function getKey(config: BranchPaymentMethodConfig): string {
-    return config.customKey ?? config.method;
-}
-
-/** Reusable surcharge input: NumberField with dropdown type selector as prefix. */
-function SurchargeField({
-    isPercentage,
-    value,
-    label,
-    percentageLabel,
-    fixedLabel,
-    onTypeChange,
-    onValueChange,
-}: {
-    isPercentage: boolean;
-    value: number;
-    label: string;
-    percentageLabel: string;
-    fixedLabel: string;
-    onTypeChange: (type: SurchargeType) => void;
-    onValueChange: (val: number) => void;
-}) {
-    return (
-        <NumberField
-            label={label}
-            value={value || null}
-            controlledOnChange={(val) => onValueChange(val ?? 0)}
-            min={0}
-            max={isPercentage ? 100 : undefined}
-            step={isPercentage ? 0.1 : 1}
-            prefix={
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <button
-                            type="button"
-                            className="flex items-center gap-0.5 font-mono hover:text-foreground transition-colors"
-                        >
-                            {isPercentage ? "%" : "$"}
-                            <ChevronDown className="!size-3" />
-                        </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start">
-                        <DropdownMenuItem onSelect={() => onTypeChange(SurchargeType.PERCENTAGE)}>
-                            {percentageLabel}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => onTypeChange(SurchargeType.FIXED)}>
-                            {fixedLabel}
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            }
-        />
     );
 }

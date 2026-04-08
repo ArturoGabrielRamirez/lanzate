@@ -40,7 +40,6 @@ function PosPageContentBody() {
   const storeId = selectedStore?.id
   const branchId = selectedBranch?.id
   const taxRate = selectedStore?.taxRate ?? 0
-  const paymentMethods = selectedStore?.paymentMethods ?? []
 
   const [nextSaleNumber, setNextSaleNumber] = useState<number | null>(null)
 
@@ -224,7 +223,7 @@ function PosPageContentBody() {
                   <PosCheckoutFooter
                     cartItems={cartItems}
                     taxRate={taxRate}
-                    paymentMethods={paymentMethods}
+
                     onCheckout={handleCheckout}
                     onToolbarAction={handleToolbarAction}
                   />

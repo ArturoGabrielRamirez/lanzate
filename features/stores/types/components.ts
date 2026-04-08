@@ -9,7 +9,7 @@ import type { Branch } from '@/features/stores/types/branch';
 import type { RawSearchParams } from '@/features/stores/types/branch-listing.types';
 import type { ProductWithRelations, SerializedStore, SerializedVariant } from '@/features/stores/types/store';
 
-import type { AccountType, ProductReview, Store } from '@prisma/client';
+import type { AccountType, ProductReview, Store, SurchargeType } from '@prisma/client';
 import type { LucideIcon } from 'lucide-react';
 
 export type { SerializedVariant };
@@ -230,4 +230,14 @@ export interface ShareStoreDialogProps {
     onOpenChange: (open: boolean) => void;
     subdomain: string;
     storeName?: string;
+}
+
+export interface SurchargeFieldProps {
+    isPercentage: boolean;
+    value: number;
+    label: string;
+    percentageLabel: string;
+    fixedLabel: string;
+    onTypeChange: (type: SurchargeType) => void;
+    onValueChange: (val: number) => void;
 }

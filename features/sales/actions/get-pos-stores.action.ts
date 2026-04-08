@@ -27,20 +27,14 @@ export async function getPosStoresAction() {
     const dbUser = await getUserBySupabaseId(authUser.id)
     const stores = await findUserStoresData(dbUser.id)
 
-    // Payment methods moved from store-level to branch-level (BranchPaymentMethod).
-    // Task Group 5 will wire this up via get-branch-payment-methods action.
+    // Payment methods are branch-level (BranchPaymentMethod), fetched separately
+    // in the checkout dialog via getBranchPaymentMethodsAction when a branch is selected.
     const posStores: PosStore[] = stores.map((store) => ({
       id: store.id,
       name: store.name,
       subdomain: store.subdomain,
       logoUrl: store.logoUrl ?? null,
       taxRate: Number(store.taxRate),
-      paymentMethods: store.paymentMethods?.map((pm) => ({
-        method: pm.method,
-        label: pm.label,
-        isEnabled: pm.isEnabled,
-        surchargeRate: Number(pm.surchargeRate),
-      })),
     }))
 
     return formatSuccess(SALE_SUCCESS_MESSAGES.STORES_LOADED, posStores)

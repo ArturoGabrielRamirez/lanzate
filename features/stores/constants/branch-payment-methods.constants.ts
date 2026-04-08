@@ -1,3 +1,30 @@
+import { OrderPaymentMethod } from '@prisma/client';
+import { Banknote, Building2, Coins, CreditCard, UserCheck } from 'lucide-react';
+import { SiMercadopago } from 'react-icons/si';
+
+import type { LucideIcon } from 'lucide-react';
+import type { IconType } from 'react-icons';
+
+export type MethodMeta = { Icon: LucideIcon | IconType; className: string };
+
+export const METHOD_META: Record<OrderPaymentMethod, MethodMeta> = {
+    [OrderPaymentMethod.CASH]: { Icon: Banknote, className: 'text-emerald-500' },
+    [OrderPaymentMethod.CARD]: { Icon: CreditCard, className: 'text-violet-500' },
+    [OrderPaymentMethod.TRANSFER]: { Icon: Building2, className: 'text-blue-500' },
+    [OrderPaymentMethod.MERCADOPAGO]: { Icon: SiMercadopago, className: 'text-sky-400' },
+    [OrderPaymentMethod.ACCOUNT]: { Icon: UserCheck, className: 'text-amber-500' },
+    [OrderPaymentMethod.OTHER]: { Icon: Coins, className: 'text-yellow-500' },
+};
+
+// Fixed methods shown in order (OTHER excluded — handled separately as custom)
+export const FIXED_METHODS: OrderPaymentMethod[] = [
+    OrderPaymentMethod.CASH,
+    OrderPaymentMethod.CARD,
+    OrderPaymentMethod.TRANSFER,
+    OrderPaymentMethod.MERCADOPAGO,
+    OrderPaymentMethod.ACCOUNT,
+];
+
 export const PAYMENT_METHOD_VALIDATION_KEYS = {
     METHOD_REQUIRED: 'validation.branchPaymentMethod.method.required',
     METHOD_INVALID: 'validation.branchPaymentMethod.method.invalid',

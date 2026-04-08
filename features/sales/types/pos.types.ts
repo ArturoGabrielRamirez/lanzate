@@ -3,21 +3,14 @@
  *
  * Minimal store projection used throughout the POS UI.
  * Kept lightweight — only what the POS needs to display and route.
+ * Payment methods are branch-level and fetched separately when a branch is selected.
  */
-export interface PosStorePaymentMethod {
-  method: string
-  label: string | null
-  isEnabled: boolean
-  surchargeRate: number
-}
-
 export interface PosStore {
   id: string
   name: string
   subdomain: string
   logoUrl: string | null
   taxRate: number
-  paymentMethods: PosStorePaymentMethod[]
 }
 
 export interface PosBranch {
