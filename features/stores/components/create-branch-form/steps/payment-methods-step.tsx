@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 import { OrderPaymentMethod, SurchargeType } from "@prisma/client";
-import { Banknote, Building2, ChevronDown, CreditCard, HelpCircle, Plus, Settings2, Trash2, UserCheck } from "lucide-react";
+import { Banknote, Building2, ChevronDown, Coins, CreditCard, Plus, Settings2, Trash2, UserCheck } from "lucide-react";
 import { SiMercadopago } from "react-icons/si";
 import type { LucideIcon } from "lucide-react";
 import type { IconType } from "react-icons";
@@ -40,7 +40,7 @@ const METHOD_META: Record<OrderPaymentMethod, MethodMeta> = {
     [OrderPaymentMethod.TRANSFER]:    { Icon: Building2,     className: "text-blue-500" },
     [OrderPaymentMethod.MERCADOPAGO]: { Icon: SiMercadopago, className: "text-sky-400" },
     [OrderPaymentMethod.ACCOUNT]:     { Icon: UserCheck,     className: "text-amber-500" },
-    [OrderPaymentMethod.OTHER]:       { Icon: HelpCircle,    className: "text-muted-foreground" },
+    [OrderPaymentMethod.OTHER]:       { Icon: Coins,         className: "text-muted-foreground" },
 };
 
 // Fixed methods shown in order (OTHER excluded — handled separately as custom)
@@ -79,7 +79,7 @@ export function PaymentMethodsStep() {
     const [methods, setMethods] = useState<BranchPaymentMethodConfig[]>(
         () => buildInitialState(values.paymentMethods)
     );
-    const [openConfig, setOpenConfig] = useState<Set<string>>(new Set());
+    const [openConfig, setOpenConfig] = useState<string | null>(null);
     const [addingName, setAddingName] = useState<string | null>(null);
 
     const { control } = useForm({ defaultValues: {} });
@@ -99,15 +99,11 @@ export function PaymentMethodsStep() {
 
     const handleToggle = useCallback((key: string, checked: boolean) => {
         updateMethod(key, { isEnabled: checked });
-        if (!checked) setOpenConfig((prev) => { const s = new Set(prev); s.delete(key); return s; });
+        if (!checked) setOpenConfig((prev) => prev === key ? null : prev);
     }, [updateMethod]);
 
     const toggleConfig = useCallback((key: string) => {
-        setOpenConfig((prev) => {
-            const s = new Set(prev);
-            s.has(key) ? s.delete(key) : s.add(key);
-            return s;
-        });
+        setOpenConfig((prev) => prev === key ? null : key);
     }, []);
 
     const confirmAddCustom = useCallback(() => {
@@ -120,7 +116,7 @@ export function PaymentMethodsStep() {
 
     const removeCustom = useCallback((key: string) => {
         sync(methods.filter((m) => getKey(m) !== key));
-        setOpenConfig((prev) => { const s = new Set(prev); s.delete(key); return s; });
+        setOpenConfig((prev) => prev === key ? null : prev);
     }, [methods, sync]);
 
     return (
@@ -131,7 +127,7 @@ export function PaymentMethodsStep() {
                     const isCustom = !!config.customKey;
                     const { Icon, className } = METHOD_META[isCustom ? OrderPaymentMethod.OTHER : config.method];
                     const isPercentage = config.surchargeType === SurchargeType.PERCENTAGE;
-                    const isConfigOpen = openConfig.has(key);
+                    const isConfigOpen = openConfig === key;
                     const hasConfig = !!config.label || config.surchargeValue > 0;
 
                     return (

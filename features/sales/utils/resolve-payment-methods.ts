@@ -6,18 +6,11 @@
  * six OrderPaymentMethod values so the POS remains fully functional.
  */
 
+import { ALL_PAYMENT_METHODS } from '@/features/sales/constants/payment-methods'
 import type { CheckoutPaymentMethod } from '@/features/sales/types/checkout-form.types'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 
-/** All six OrderPaymentMethod values — used as the fallback when no branch config exists. */
-export const ALL_PAYMENT_METHODS: CheckoutPaymentMethod[] = [
-  'CASH',
-  'CARD',
-  'TRANSFER',
-  'MERCADOPAGO',
-  'OTHER',
-  'ACCOUNT',
-]
+export { ALL_PAYMENT_METHODS }
 
 /**
  * Returns the ordered list of payment method keys to display in the POS checkout.
