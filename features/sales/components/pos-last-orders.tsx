@@ -122,7 +122,7 @@ function PosLastOrderRow({ order }: { order: PosLastOrder }) {
 }
 
 function PosLastOrders({ storeId }: PosLastOrdersProps) {
-  const t = useTranslations('sales.pos')
+  const t = useTranslations('store.sales.pos')
   const { lastOrders, isPending } = usePosLastOrders(storeId || null)
 
   return (

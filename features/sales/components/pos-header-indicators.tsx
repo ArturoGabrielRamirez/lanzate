@@ -49,7 +49,7 @@ function Indicator({ icon, status, label }: IndicatorProps) {
 }
 
 export function PosHeaderIndicators() {
-  const t = useTranslations('sales.pos')
+  const t = useTranslations('store.sales.pos')
   const [networkStatus, setNetworkStatus] = useState<ConnectionStatus>('disconnected')
   const [cameraStatus, setCameraStatus] = useState<ConnectionStatus>('disconnected')
   // USB HID detection is not available without WebUSB API permissions.

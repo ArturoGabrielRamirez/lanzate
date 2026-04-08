@@ -19,7 +19,7 @@ import { cn } from '@/features/shadcn/utils/cn'
 
 export function PosSearchResults({ query, results, isPending, onAddToCart, onClearSearch }: PosSearchResultsProps) {
   const isMobile = useIsMobile()
-  const t = useTranslations('sales.pos')
+  const t = useTranslations('store.sales.pos')
   const prefersReducedMotion = useReducedMotion()
 
   const view = isPending

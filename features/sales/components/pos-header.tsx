@@ -11,7 +11,7 @@ import { PosStoreSelector } from '@/features/sales/components/pos-store-selector
 import type { PosHeaderProps } from '@/features/sales/types'
 
 export function PosHeader({ isFullscreen, onToggleFullscreen }: PosHeaderProps) {
-  const t = useTranslations('sales.pos')
+  const t = useTranslations('store.sales.pos')
   return (
     <header className="flex items-center justify-between shrink-0">
       {/* Left: Store selector + sale number */}

@@ -68,8 +68,8 @@ const CHECKOUT_MODE_ICONS: Record<PosCheckoutMode, React.ElementType> = {
 }
 
 export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, branchPaymentMethods }: CheckoutSingleStepProps) {
-  const tPay = useTranslations('sales.pos')
-  const tCheckout = useTranslations('sales.pos.checkout')
+  const tPay = useTranslations('store.sales.pos')
+  const tCheckout = useTranslations('store.sales.pos.checkout')
   const { values, setValues } = usePosCheckoutContext()
   const [branches, setBranches] = useState<PosBranch[]>([])
   const [, startBranchTransition] = useTransition()

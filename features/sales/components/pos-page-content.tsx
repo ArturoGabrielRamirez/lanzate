@@ -32,7 +32,7 @@ import type { CartItem, PosVariantResult } from '@/features/sales/types'
 function PosPageContentBody() {
   useOfflineOrderSync()
   const [cartItems, setCartItems] = useState<CartItem[]>([])
-  const t = useTranslations('sales.pos')
+  const t = useTranslations('store.sales.pos')
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen()
   const { selectedStore } = useSelectedStore()
   const { selectedBranch } = useSelectedBranch()

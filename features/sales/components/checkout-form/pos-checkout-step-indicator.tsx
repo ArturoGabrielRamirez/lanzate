@@ -10,7 +10,7 @@ import type { StepIndicatorProps } from '@/features/global/multi-step-form/types
 const CHECKOUT_STEP_ICONS = [ShoppingCart, CreditCard, Truck]
 
 export function PosCheckoutStepIndicator(props: StepIndicatorProps) {
-  const t = useTranslations('sales.pos.checkout.steps')
+  const t = useTranslations('store.sales.pos.checkout.steps')
 
   const stepConfigs: StepConfig[] = [
     { id: 1, label: t('order.label'), description: t('order.description') },

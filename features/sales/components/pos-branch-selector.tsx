@@ -28,7 +28,7 @@ function mapBranchToPosBranch(branch: {
 }
 
 export function PosBranchSelector() {
-  const t = useTranslations('sales.pos')
+  const t = useTranslations('store.sales.pos')
   const { selectedStore } = useSelectedStore()
   const { selectedBranch, setSelectedBranch, setIsLoadingBranch } = useSelectedBranch()
 

@@ -88,17 +88,17 @@ export function PosCheckoutDialog({
   }, [canConfirm, mode, paymentRows, onConfirm])
 
   const methodLabels: Record<PosPaymentMethod, string> = {
-    CASH: t('sales.pos.payment.cash'),
-    CARD: t('sales.pos.payment.card'),
-    TRANSFER: t('sales.pos.payment.transfer'),
-    OTHER: t('sales.pos.payment.other'),
+    CASH: t('store.sales.pos.payment.cash'),
+    CARD: t('store.sales.pos.payment.card'),
+    TRANSFER: t('store.sales.pos.payment.transfer'),
+    OTHER: t('store.sales.pos.payment.other'),
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{t('sales.pos.checkout.title')}</DialogTitle>
+          <DialogTitle>{t('store.sales.pos.checkout.title')}</DialogTitle>
         </DialogHeader>
 
         {/* Order summary */}
@@ -114,7 +114,7 @@ export function PosCheckoutDialog({
         </div>
 
         <div className="flex justify-between font-semibold border-t pt-2">
-          <span>{t('sales.pos.checkout.total')}</span>
+          <span>{t('store.sales.pos.checkout.total')}</span>
           <span>{formatCurrency(total)}</span>
         </div>
 
@@ -125,14 +125,14 @@ export function PosCheckoutDialog({
             onClick={() => setMode('PAID')}
             className="w-full"
           >
-            {t('sales.pos.checkout.charge')}
+            {t('store.sales.pos.checkout.charge')}
           </Button>
           <Button
             variant={mode === 'UNPAID' ? 'secondary' : 'outline'}
             onClick={() => setMode('UNPAID')}
             className="w-full"
           >
-            {t('sales.pos.checkout.saveUnpaid')}
+            {t('store.sales.pos.checkout.saveUnpaid')}
           </Button>
         </div>
 
@@ -187,12 +187,12 @@ export function PosCheckoutDialog({
                 )}
               >
                 {isBalanced
-                  ? t('sales.pos.checkout.balanced')
-                  : `${t('sales.pos.checkout.remaining')}: ${formatCurrency(remaining)}`}
+                  ? t('store.sales.pos.checkout.balanced')
+                  : `${t('store.sales.pos.checkout.remaining')}: ${formatCurrency(remaining)}`}
               </span>
               <Button variant="ghost" size="sm" onClick={addRow}>
                 <Plus className="h-3 w-3 mr-1" />
-                {t('sales.pos.checkout.addPayment')}
+                {t('store.sales.pos.checkout.addPayment')}
               </Button>
             </div>
           </div>
@@ -208,8 +208,8 @@ export function PosCheckoutDialog({
             className={mode === 'PAID' ? 'bg-green-600 hover:bg-green-700' : ''}
           >
             {mode === 'PAID'
-              ? t('sales.pos.checkout.confirmCharge')
-              : t('sales.pos.checkout.confirmSave')}
+              ? t('store.sales.pos.checkout.confirmCharge')
+              : t('store.sales.pos.checkout.confirmSave')}
           </Button>
         </DialogFooter>
       </DialogContent>

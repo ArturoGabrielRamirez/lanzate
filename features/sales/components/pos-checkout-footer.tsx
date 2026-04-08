@@ -11,7 +11,7 @@ import type { PosCheckoutFooterProps } from '@/features/sales/types'
 import { cn } from '@/features/shadcn/utils/cn'
 
 export function PosCheckoutFooter({ cartItems, taxRate, onCheckout, onToolbarAction }: PosCheckoutFooterProps) {
-  const t = useTranslations('sales.pos')
+  const t = useTranslations('store.sales.pos')
   const totalItems = cartItems.reduce((acc, item) => acc + item.quantity, 0)
   const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0)
   const taxAmount = subtotal * taxRate

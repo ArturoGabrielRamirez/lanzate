@@ -19,7 +19,7 @@ import { cn } from '@/features/shadcn/utils/cn'
 
 
 export function BranchItem({ branches }: BranchItemProps) {
-  const tCheckout = useTranslations('sales.pos.checkout')
+  const tCheckout = useTranslations('store.sales.pos.checkout')
   const { values, setValues } = usePosCheckoutContext()
   const isMobile = useIsMobile()
   const [hovered, setHovered] = useState(false)

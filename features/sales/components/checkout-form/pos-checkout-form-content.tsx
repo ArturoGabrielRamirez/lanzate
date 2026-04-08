@@ -150,7 +150,7 @@ export function PosCheckoutFormContent({
         },
       }).catch(() => { })
 
-      toast.success(t('sales.pos.checkoutQueued'))
+      toast.success(t('store.sales.pos.checkoutQueued'))
       onSuccess()
       closeDialog()
       reset()
@@ -174,7 +174,7 @@ export function PosCheckoutFormContent({
           return
         }
 
-        toast.success(t('sales.pos.checkoutSuccess'))
+        toast.success(t('store.sales.pos.checkoutSuccess'))
         onSuccess()
         closeDialog()
         reset()
@@ -232,8 +232,8 @@ export function PosCheckoutFormContent({
           startIcon={<CheckCircle2 />}
         >
           {isSubmitting
-            ? t('sales.pos.checkoutLoading')
-            : t('sales.pos.checkout.confirm')}
+            ? t('store.sales.pos.checkoutLoading')
+            : t('store.sales.pos.checkout.confirm')}
         </Button>
       </DialogFooter>
     </DialogContent>

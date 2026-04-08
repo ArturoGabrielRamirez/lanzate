@@ -32,7 +32,7 @@ import { cn } from '@/features/shadcn/utils/cn'
  * - useOptimistic: instant visual feedback when switching stores
  */
 export function PosStoreSelector() {
-  const t = useTranslations('sales.pos')
+  const t = useTranslations('store.sales.pos')
   const { selectedStore, setSelectedStore, setIsLoadingStore } = useSelectedStore()
   const [stores, setStores] = useState<PosStore[]>([])
   const [isPending, startTransition] = useTransition()

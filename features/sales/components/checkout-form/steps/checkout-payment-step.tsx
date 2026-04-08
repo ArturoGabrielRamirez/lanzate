@@ -21,7 +21,7 @@ import { cn } from '@/features/shadcn/utils/cn'
 const MODES_WITHOUT_PAYMENT = ['UNPAID', 'QUOTE'] as const
 
 export function CheckoutPaymentStep({ cartTotal, branchPaymentMethods }: CheckoutPaymentStepProps) {
-  const t = useTranslations('sales.pos')
+  const t = useTranslations('store.sales.pos')
   const { values, setValues, setStepValid } = usePosCheckoutContext()
 
   // Resolve active payment methods — falls back to all 6 if branch is unconfigured

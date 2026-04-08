@@ -23,7 +23,7 @@ const FULFILLMENT_OPTIONS: { value: PosFulfillmentType; icon: React.ElementType;
 ]
 
 export function ModalityItem() {
-  const tCheckout = useTranslations('sales.pos.checkout')
+  const tCheckout = useTranslations('store.sales.pos.checkout')
   const { values, setValues } = usePosCheckoutContext()
   const isMobile = useIsMobile()
   const [hovered, setHovered] = useState(false)

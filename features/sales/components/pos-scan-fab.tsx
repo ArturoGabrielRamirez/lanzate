@@ -9,7 +9,7 @@ import { BarcodeScannerDialog } from '@/features/global/components/media/camera/
 import type { PosScanFabProps } from '@/features/sales/types'
 
 export function PosScanFab({ onScan }: PosScanFabProps) {
-  const t = useTranslations('sales.pos')
+  const t = useTranslations('store.sales.pos')
   const [open, setOpen] = useState(false)
 
   return (

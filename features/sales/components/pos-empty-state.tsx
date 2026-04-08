@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl'
 import { Item } from '@/features/global/components/item/item'
 
 export function PosEmptyState() {
-  const t = useTranslations('sales.pos')
+  const t = useTranslations('store.sales.pos')
 
   return (
     <Item

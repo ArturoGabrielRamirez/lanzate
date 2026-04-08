@@ -15,7 +15,7 @@ const TOOLBAR_ACTIONS = [
 ] as const
 
 export function PosToolbar({ onAction }: PosToolbarProps) {
-  const t = useTranslations('sales.pos.toolbar')
+  const t = useTranslations('store.sales.pos.toolbar')
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 lg:items-center gap-2 shrink-0">
       {TOOLBAR_ACTIONS.map(({ id, icon: Icon, destructive }) => (

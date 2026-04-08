@@ -11,7 +11,7 @@ import { formatCurrency } from '@/features/global/utils/format-currency'
 import type { PosCartItemsProps } from '@/features/sales/types'
 
 export function PosCartItems({ cartItems, onIncrease, onDecrease, onRemove }: PosCartItemsProps) {
-  const t = useTranslations('sales.pos')
+  const t = useTranslations('store.sales.pos')
 
   return (
     <div className="flex flex-col gap-2 w-full">

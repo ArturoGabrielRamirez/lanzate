@@ -31,7 +31,7 @@ const MODE_ICONS: Record<PosCheckoutMode, React.ElementType> = {
 }
 
 export function CheckoutOrderStep() {
-  const t = useTranslations('sales.pos.checkout')
+  const t = useTranslations('store.sales.pos.checkout')
   const { values, setValues, setStepValid } = usePosCheckoutContext()
   const [showCustomer, setShowCustomer] = useState(
     !!(values.customerName || values.customerEmail || values.customerPhone)

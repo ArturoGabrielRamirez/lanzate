@@ -15,7 +15,7 @@ import {
 } from '@/features/shadcn/components/ui/dropdrawer'
 
 export function CustomerItem() {
-  const tCheckout = useTranslations('sales.pos.checkout')
+  const tCheckout = useTranslations('store.sales.pos.checkout')
   const { values } = usePosCheckoutContext()
   const isMobile = useIsMobile()
   const [hovered, setHovered] = useState(false)

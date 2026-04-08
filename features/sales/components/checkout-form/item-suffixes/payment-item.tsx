@@ -46,7 +46,7 @@ const PAYMENT_METHOD_ICONS: Record<CheckoutPaymentMethod, React.ElementType> = {
 }
 
 export function PaymentItem({ cartTotal, branchPaymentMethods }: PaymentItemProps) {
-  const tPay = useTranslations('sales.pos')
+  const tPay = useTranslations('store.sales.pos')
   const { values, setValues } = usePosCheckoutContext()
   const isMobile = useIsMobile()
   const [hovered, setHovered] = useState(false)

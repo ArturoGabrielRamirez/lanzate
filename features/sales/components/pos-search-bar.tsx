@@ -9,7 +9,7 @@ import { InputField } from '@/features/global/components/form/input-field'
 import type { PosSearchBarProps } from '@/features/sales/types'
 
 export function PosSearchBar({ value, onChange }: PosSearchBarProps) {
-  const t = useTranslations('sales.pos')
+  const t = useTranslations('store.sales.pos')
   const containerRef = useRef<HTMLDivElement>(null)
 
   // Press '/' anywhere (outside an input) to focus the search field

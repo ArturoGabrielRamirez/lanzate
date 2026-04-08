@@ -15,7 +15,7 @@ import {
 } from '@/features/shadcn/components/ui/dropdrawer'
 
 export function NotesItem() {
-  const tCheckout = useTranslations('sales.pos.checkout')
+  const tCheckout = useTranslations('store.sales.pos.checkout')
   const { values, setValues } = usePosCheckoutContext()
   const isMobile = useIsMobile()
   const [hovered, setHovered] = useState(false)

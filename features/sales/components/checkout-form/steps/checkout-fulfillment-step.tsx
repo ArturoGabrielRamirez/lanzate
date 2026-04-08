@@ -15,7 +15,7 @@ import { cn } from '@/features/shadcn/utils/cn'
 import { getStoreBranchesAction } from '@/features/stores/actions/get-store-branches.action'
 
 export function CheckoutFulfillmentStep({ storeId }: CheckoutFulfillmentStepProps) {
-  const t = useTranslations('sales.pos.checkout')
+  const t = useTranslations('store.sales.pos.checkout')
   const { values, setValues, setStepValid } = usePosCheckoutContext()
   const [branches, setBranches] = useState<PosBranch[]>([])
   const [, startTransition] = useTransition()

@@ -13,7 +13,7 @@ import { usePosTopProducts } from '@/features/sales/hooks/use-pos-top-products'
 import type { PosTopProduct, PosTopProductsProps } from '@/features/sales/types/pos.types'
 
 function PosTopProducts({ storeId, onProductClick }: PosTopProductsProps) {
-  const t = useTranslations('sales.pos')
+  const t = useTranslations('store.sales.pos')
   const { topProducts } = usePosTopProducts(storeId || null)
 
   const slots: (PosTopProduct | null)[] = [
