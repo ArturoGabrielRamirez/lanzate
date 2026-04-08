@@ -233,7 +233,7 @@ function EntityBanner({
                     }}
                 />
                 {coverSrc ? (
-                    <div className="pointer-events-none absolute inset-0">
+                    <div className="pointer-events-none absolute inset-0 mask-l-from-50% mask-r-from-50%">
                         <Image
                             src={coverSrc}
                             alt={coverAlt ?? ""}
@@ -241,7 +241,6 @@ function EntityBanner({
                             className="object-cover opacity-40"
                             priority
                         />
-                        <div className="absolute inset-0 bg-linear-to-t from-background/80 via-background/20 to-transparent" />
                     </div>
                 ) : null}
 

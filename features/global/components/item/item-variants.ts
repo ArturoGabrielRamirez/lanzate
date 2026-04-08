@@ -33,7 +33,7 @@ export const itemIconContainerVariants = cva(
             },
             iconVariant: {
                 default: "bg-muted text-foreground",
-                primary: "bg-primary/10 text-primary",
+                primary: "text-primary",
                 secondary: "bg-secondary text-secondary-foreground",
                 muted: "bg-muted/60 text-muted-foreground",
                 destructive: "bg-destructive/10 text-destructive",

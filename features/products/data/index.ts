@@ -36,6 +36,7 @@ export { incrementDownloadCountData } from '@/features/products/data/increment-d
 // Full product transactions
 export { createFullProductData } from '@/features/products/data/create-full-product.data';
 export { updateFullProductData } from '@/features/products/data/update-full-product.data';
+export { duplicateFullProductData } from '@/features/products/data/duplicate-full-product.data';
 
 // Product queries
 export {

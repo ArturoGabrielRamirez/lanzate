@@ -40,7 +40,7 @@ export default async function StoreDetailPage({ params }: StorefrontPageProps) {
   const { store, products, productCount, branchCount } = result.payload;
 
   return (
-    <div className="dark:bg-background flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <BranchSetupChecklist storeId={store.id} />
       <StoreDetail
         store={store}

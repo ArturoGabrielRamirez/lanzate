@@ -58,7 +58,7 @@ const GooeySidebar = React.forwardRef<HTMLDivElement, GooeySidebarProps>(
                 <GooeyFilter id={filterId} strength={gooeyStrength} grainy grainOpacity={0.15} shadow />
 
                 {/* Shadow layer — mirrors gooey shape, lives behind everything */}
-                <div
+                {/* <div
                     className={cn(
                         "absolute inset-0 -z-10 drop-shadow-lg rounded-2xl bg-transparent!",
                         isVertical ? "flex flex-row" : "flex flex-col"
@@ -70,7 +70,7 @@ const GooeySidebar = React.forwardRef<HTMLDivElement, GooeySidebarProps>(
                         ))}
                     </div>
                     <div className={cn(gooeySidebarContentVariants({ orientation }), "bg-card rounded-2xl")} />
-                </div>
+                </div> */}
 
                 {/* Gooey-filtered layer: tab indicators + content background merge together */}
                 <div

@@ -27,6 +27,7 @@ import { BaseSurface } from '@/features/global/components/base-surface/base-surf
 import { Button } from '@/features/global/components/button/button';
 import { Item } from '@/features/global/components/item/item';
 import { Text } from '@/features/global/components/typography/text/text';
+import { Title } from '@/features/global/components/typography/title/title';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import {
@@ -36,7 +37,7 @@ import {
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
 import type { StoreCardProps } from '@/features/stores/types';
-import { formatDate, truncateText } from '@/features/stores/utils';
+import { formatDate } from '@/features/stores/utils';
 import { Link } from '@/i18n/navigation';
 
 const DEFAULT_ANIMATION_DELAY = 0.1;
@@ -99,20 +100,10 @@ export function StoreCard({ store, index = 0, animationDelay = DEFAULT_ANIMATION
             className="grow justify-between dark:shadow-2xl"
             padding="none"
           >
-            {store.coverImage ? (
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-20 overflow-hidden">
-                <Image
-                  src={store.coverImage}
-                  alt=""
-                  fill
-                  className="object-cover opacity-50"
-                />
-                <div className="absolute inset-0 bg-linear-to-b from-transparent to-background/70" />
-              </div>
-            ) : null}
             <BaseCardHeader
-              title={truncateText(store.name, 20)}
-              description={truncateText(store.description, 40)}
+              title={(<Title size='sm' >{store.name}</Title>)}
+              description={store.description}
+              className='z-10'
               action={(
                 <DropDrawer>
                   <DropDrawerTrigger asChild>
@@ -125,7 +116,7 @@ export function StoreCard({ store, index = 0, animationDelay = DEFAULT_ANIMATION
               )}
               icon={(
                 <Avatar
-                  className="max-md:size-16! ring-2 ring-background"
+                  className="max-md:size-16! shadow-[2px_2px_5px_rgba(0,0,0,0.5)]"
                   size="lg"
                   src={store.logoUrl ?? undefined}
                   alt={store.name}
@@ -135,6 +126,17 @@ export function StoreCard({ store, index = 0, animationDelay = DEFAULT_ANIMATION
                 </Avatar>
               )}
             />
+            {store.coverImage ? (
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-full mask-b-from-60% mask-r-from-60% mask-l-from-60% mask-t-from-60% overflow-hidden">
+                <Image
+                  src={store.coverImage}
+                  alt=""
+                  fill
+                  className="object-cover opacity-50"
+                />
+                <div className="absolute inset-0 bg-linear-to-b from-transparent to-background/70" />
+              </div>
+            ) : null}
             <Link href={`/stores/${store.subdomain}`} className="absolute inset-0 z-0" aria-label={store.name} />
             <BaseCardFooter>
               <div className="flex items-center gap-1 text-muted-foreground">

@@ -137,7 +137,7 @@ export function getQuickActionButtons(
   const newSaleBtn: NavBtn = {
     icon: <ShoppingCart className="size-4.5" />,
     label: labels.newSale,
-    disabled: true,
+    href: '/new-sale',
   }
 
   switch (segment) {
