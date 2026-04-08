@@ -1,0 +1,81 @@
+/**
+ * Activity Log UI Constants
+ *
+ * Default values, pagination options, and human-readable action label mappings
+ * for the activity log feature.
+ */
+
+/**
+ * Default filter values for the activity log viewer.
+ * These match the nuqs param defaults used in ActivityLogContainer.
+ */
+export const ACTIVITY_LOG_DEFAULTS = {
+  LIMIT: 25,
+  ENTITY_TYPE: '',
+  DATE_FROM: '',
+  DATE_TO: '',
+} as const;
+
+/**
+ * Available options for the per-load limit selector.
+ */
+export const ACTIVITY_LOG_LIMIT_OPTIONS = [10, 25, 50] as const;
+
+/**
+ * Human-readable display labels for each ACTIVITY_ACTIONS constant.
+ * Keys must match the string values in ACTIVITY_ACTIONS exactly.
+ */
+export const ACTION_LABELS: Record<string, string> = {
+  // User
+  USER_SIGNUP: 'User signed up',
+  USER_LOGIN: 'User logged in',
+  USER_LOGOUT: 'User logged out',
+  PASSWORD_RESET_REQUEST: 'Password reset requested',
+  PASSWORD_RESET_COMPLETE: 'Password reset completed',
+  PASSWORD_CHANGE: 'Password changed',
+  PASSWORD_SETUP: 'Password set up',
+  PROFILE_UPDATE: 'Profile updated',
+  // Store
+  STORE_CREATED: 'Store created',
+  STORE_UPDATED: 'Store updated',
+  STORE_STATUS_UPDATED: 'Store status updated',
+  STORE_DELETED: 'Store deleted',
+  // Branch
+  BRANCH_CREATED: 'Branch created',
+  BRANCH_UPDATED: 'Branch updated',
+  BRANCH_DELETED: 'Branch deleted',
+  // Product
+  PRODUCT_CREATED: 'Product created',
+  PRODUCT_UPDATED: 'Product updated',
+  PRODUCT_STATUS_UPDATED: 'Product status updated',
+  PRODUCT_DELETED: 'Product deleted',
+  PRODUCT_AI_CREATED: 'Product created by AI',
+  PRODUCT_BULK_UPDATED: 'Products bulk updated',
+  // Variant
+  VARIANT_UPDATED: 'Variant updated',
+  VARIANT_DELETED: 'Variant deleted',
+  // Inventory
+  INVENTORY_UPDATED: 'Inventory updated',
+  // Bundle
+  BUNDLE_CREATED: 'Bundle created',
+  BUNDLE_UPDATED: 'Bundle updated',
+  BUNDLE_DELETED: 'Bundle deleted',
+  // Subscription
+  SUBSCRIPTION_CHECKOUT: 'Subscription checkout',
+  PLAN_CHANGED: 'Plan changed',
+  // Media
+  MEDIA_UPLOADED: 'Media uploaded',
+  MEDIA_DELETED: 'Media deleted',
+  // Email
+  EMAIL_CHANGE_REQUEST: 'Email change requested',
+  EMAIL_CHANGE_CANCELLED: 'Email change cancelled',
+  EMAIL_CHANGE_COMPLETED: 'Email change completed',
+  // Review
+  REVIEW_CREATED: 'Review created',
+  // Order
+  ORDER_CREATED: 'Order created',
+  ORDER_UPDATED: 'Order updated',
+  ORDER_COMPLETED: 'Order completed',
+  ORDER_CANCELLED: 'Order cancelled',
+  ORDER_REFUNDED: 'Order refunded',
+} as const;

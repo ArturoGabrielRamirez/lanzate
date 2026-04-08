@@ -44,7 +44,7 @@ export default async function PublicLayout({ children, params }: LocaleLayoutPro
         <>
 
             {/* Background Pattern Layer - Subtle grid pattern with primary color tint */}
-            <div className="absolute inset-0 bg-grid-pattern mask-radial-from-20% mask-radial-to-80% " />
+            <div className="absolute inset-0 bg-grid-pattern mask-radial-from-20% mask-radial-to-80% pointer-events-none" />
 
             {/* Gradient Overlay Layer - Reduces brightness for better contrast and readability */}
             {/* <div className="absolute inset-0 bg-linear-to-b from-transparent via-background/50 to-card" /> */}

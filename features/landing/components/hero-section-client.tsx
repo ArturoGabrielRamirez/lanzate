@@ -167,7 +167,7 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta }: HeroSe
               ))}
             </div>
 
-            <div className="absolute z-10 max-w-[calc(100%-3rem)] md:max-w-md flex flex-col items-start bottom-12 text-white">
+            <div className="absolute z-10 max-w-[calc(100%-3rem)] md:max-w-md flex flex-col items-start bottom-12 text-white pointer-events-none">
               <AnimatePresence mode="wait">
                 <motion.div key={`overlay-${section.id}`}>
                   <motion.div
@@ -218,7 +218,7 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta }: HeroSe
                       exit={{ opacity: 0, y: -14 }}
                       transition={{ duration: 0.25, ease: 'easeOut' as const, delay: 0.25 }}
                     >
-                      <div className="mt-3">{section.overlay.action}</div>
+                      <div className="mt-3 pointer-events-auto">{section.overlay.action}</div>
                     </motion.div>
                   )}
                 </motion.div>
@@ -291,7 +291,7 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta }: HeroSe
             ))}
           </div>
 
-          <div className="absolute z-10 max-w-[calc(100%-3rem)] md:max-w-md flex flex-col items-start bottom-12 text-white">
+          <div className="absolute z-10 max-w-[calc(100%-3rem)] md:max-w-md flex flex-col items-start bottom-12 text-white pointer-events-none">
             <AnimatePresence mode="wait">
               <motion.div key={`overlay-${section.id}`}>
                 <motion.div

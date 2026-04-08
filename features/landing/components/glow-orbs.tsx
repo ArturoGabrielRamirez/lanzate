@@ -45,7 +45,7 @@ export function GlowOrbs() {
       {orbs.map((orb, i) => (
         <motion.div
           key={i}
-          className={`absolute rounded-full ${orb.className}`}
+          className={`absolute rounded-full pointer-events-none ${orb.className}`}
           animate={orb.animate}
           transition={{ duration: orb.duration, repeat: Infinity, ease: 'easeInOut' }}
         />

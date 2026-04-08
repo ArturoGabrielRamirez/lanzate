@@ -1,3 +1,5 @@
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
 import { getMercadoPagoPayment } from '@/features/billing/utils/getMercadoPagoPayment'
 import { mapMpStatusToOrderPaymentStatus } from '@/features/billing/utils/mapMpStatusToOrderPaymentStatus'
 import { consumeOrderReservations } from '@/features/sales/data/consume-order-reservations.data'
@@ -68,6 +70,21 @@ export async function processMpOrderPaymentWebhookService(
       })
 
       await insertOrderEventData(tx, eventData)
+
+      if (newPaymentStatus === 'PAID') {
+        void (async () => {
+          try {
+            await insertActivityLog({
+              userId: orderPayment.order.userId,
+              storeId: orderPayment.order.storeId,
+              action: ACTIVITY_ACTIONS.ORDER_COMPLETED,
+              entityType: ENTITY_TYPES.ORDER,
+              entityId: orderPayment.orderId,
+              details: 'Order marked as fully paid via MercadoPago',
+            })
+          } catch {}
+        })()
+      }
     }
   })
 }

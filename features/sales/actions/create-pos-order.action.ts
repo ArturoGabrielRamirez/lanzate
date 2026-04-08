@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache'
 
 import { requireAuth } from '@/features/auth/utils'
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
@@ -133,9 +135,21 @@ export async function createPosOrderAction(
 
     const result = await createPosOrderService(dbUser.id, input)
 
+    try {
+      void insertActivityLog({
+        userId: dbUser.id,
+        storeId: input.storeId,
+        action: ACTIVITY_ACTIONS.ORDER_CREATED,
+        entityType: ENTITY_TYPES.ORDER,
+        entityId: result.orderId,
+        details: 'Order created via POS',
+      })
+    } catch (e) {
+      console.error('[createPosOrderAction] Activity log error:', e)
+    }
+
     revalidatePath('/[locale]/new-sale', 'page')
 
     return formatSuccess(ORDER_SUCCESS_MESSAGES.CREATED, result)
   })
 }
-
