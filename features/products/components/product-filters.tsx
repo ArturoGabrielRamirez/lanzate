@@ -216,11 +216,7 @@ export function ProductFilters({
                 value={localSearch}
                 inputMode="search"
                 onChange={(e) => setLocalSearch(e.currentTarget.value)}
-                className={cn(
-                  "h-9 transition-all duration-200",
-                  "has-[[data-slot=input-group-control]:focus-visible]:ring-primary/20",
-                )}
-                inputClassName="text-xs md:text-xs"
+                className="bg-card! backdrop-blur-xs"
                 startIcon={(
                   <Search
                     className={cn(
@@ -232,11 +228,12 @@ export function ProductFilters({
                 endIcon={localSearch ? (
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="destructive"
                     size="icon-sm"
                     onClick={() => setLocalSearch("")}
                     className="h-8 w-8 p-0 hover:bg-transparent"
                     aria-label={t("products.filters.searchClearAria")}
+                    tooltip="Clean search"
                   >
                     <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
                   </Button>

@@ -213,19 +213,6 @@ export function ProductListContainer({
   return (
     <div className="flex w-full flex-col gap-6 grow">
       <div className="flex flex-1 flex-col gap-4">
-        {/* <div className="flex items-center justify-end">
-          <AccessGate
-            when={!isProductLimitReached}
-            mode="disable"
-            tooltip={productLimitTooltip}
-            className="w-fit"
-          >
-            <CreateProductForm
-              storeId={_storeId}
-              trigger={<Button>{t("products.list.createButton")}</Button>}
-            />
-          </AccessGate>
-        </div> */}
 
         {/* Search and Filters UI */}
         <ProductFilters

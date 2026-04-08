@@ -1,14 +1,13 @@
 "use client"
 
 import { motion } from 'framer-motion'
-import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
 import { Item } from '@/features/global/components/item/item'
 import { Text } from '@/features/global/components/typography/text/text'
 import type { NavBtn } from '@/features/global/types/sidebar-nav.types'
-import { Link } from '@/i18n/navigation'
+import { Link, useRouter } from '@/i18n/navigation'
 
 const containerVariants = {
   hidden: {},
@@ -85,10 +84,7 @@ export function SidebarSection({ title, icon, buttons, cols = 4, variant = 'nav'
                     'aspect-square w-full gap-1 p-1 h-auto transition-opacity ' +
                     (btn.active ? '' : 'opacity-50 hover:opacity-100')
                   }
-                /* tooltip={btn.disabled ? tNav('comingSoon') : btn.label} */
-                /* disabled={btn.disabled} */
                 >
-
                 </Item>
               </Link>
             )}

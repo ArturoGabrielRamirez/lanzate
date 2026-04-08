@@ -134,11 +134,10 @@ export function getQuickActionButtons(
     onClick: callbacks?.onCreateProduct,
   }
 
-  const localePrefix = storeBase.split('/stores/')[0]
   const newSaleBtn: NavBtn = {
     icon: <ShoppingCart className="size-4.5" />,
     label: labels.newSale,
-    href: `${localePrefix}/new-sale`,
+    href: '/new-sale',
   }
 
   switch (segment) {

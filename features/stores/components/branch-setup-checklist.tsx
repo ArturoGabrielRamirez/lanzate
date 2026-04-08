@@ -1,4 +1,4 @@
-import { Clock, CreditCard, ImageIcon, MapPin, Phone } from 'lucide-react';
+import { Clock, CreditCard, Edit, ImageIcon, MapPin, Phone } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
 import {
@@ -8,6 +8,7 @@ import {
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
 import { Item } from '@/features/global/components/item/item';
+import { Typography } from '@/features/global/components/typography/typography/typography';
 import { getMainBranchSetupStatusAction } from '@/features/stores/actions/get-main-branch-setup-status.action';
 import { EditBranchForm } from '@/features/stores/components/edit-branch-form';
 import { EditStoreImagesButton } from '@/features/stores/components/edit-store-images-button';
@@ -87,13 +88,12 @@ export async function BranchSetupChecklist({ storeId }: BranchSetupChecklistProp
     const ctaLabel = t('items.cta');
 
     return (
-        <BaseCard variant="default" padding="none" rounded="md">
+        <BaseCard variant="default" padding="sm" rounded="md" grainy>
             <BaseCardHeader
                 title={t('title')}
                 description={t('description')}
-                className="px-4 pt-4 pb-2"
             />
-            <BaseCardContent className="px-2 pb-2 flex flex-col gap-2">
+            <BaseCardContent className="flex flex-col gap-2">
                 {!hasImages && (
                     <Item
                         layout="horizontal"
@@ -137,20 +137,23 @@ export async function BranchSetupChecklist({ storeId }: BranchSetupChecklistProp
                         layout="horizontal"
                         size="md"
                         padding="sm"
-                        variant="secondary"
+                        variant="info"
                         rounded="md"
                         icon={<item.icon />}
-                        iconVariant="muted"
+                        iconVariant="info"
                         label={item.label}
-                        description={item.description}
+                        description={(
+                            <Typography className='line-clamp-2' variant='muted'>{item.description}</Typography>
+                        )}
                         suffix={
                             <EditBranchForm
                                 branchId={branchId}
                                 storeId={storeId}
                                 initialStep={item.step}
                                 trigger={
-                                    <Button size="sm" variant="default">
-                                        {ctaLabel}
+                                    <Button size="lg" variant="default">
+                                        <span><Edit /></span>
+                                        <span className='hidden md:inline'>{ctaLabel}</span>
                                     </Button>
                                 }
                             />
