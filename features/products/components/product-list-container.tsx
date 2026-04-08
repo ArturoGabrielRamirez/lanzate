@@ -8,7 +8,9 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 /* import { AccessGate, useAccessManager } from "@/features/access/components"; */
+import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Button } from "@/features/global/components/button/button";
+import { Typography } from "@/features/global/components/typography/typography/typography";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { bulkUpdateProductsAction } from "@/features/products/actions";
 /* import { CreateProductForm } from "@/features/products/components/create-form"; */
@@ -276,7 +278,8 @@ export function ProductListContainer({
               className="flex flex-col gap-2"
             >
               {/* Header row with column labels */}
-              <div className="hidden md:flex items-center rounded-lg border bg-muted/40 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80 ring-1 ring-border/50">
+              <BaseSurface grainy rounded="md" variant="muted" className="hidden md:flex items-center"
+              padding="sm">
                 <div className="flex w-10 shrink-0 items-center justify-center -ml-2">
                   <input
                     type="checkbox"
@@ -295,23 +298,13 @@ export function ProductListContainer({
                     className="h-4 w-4 rounded border-border bg-background text-primary focus:ring-2 focus:ring-primary/20 focus:ring-offset-0 transition-all cursor-pointer"
                   />
                 </div>
-                <div className="flex h-8 items-center pl-10">{t("products.list.columnProduct")}</div>
-                <div className="flex flex-1 items-center justify-center">
-                  {t("products.list.columnSku")}
-                </div>
-                <div className="flex flex-1 items-center justify-center">
-                  {t("products.list.columnStatus")}
-                </div>
-                <div className="flex flex-1 items-center justify-center">
-                  {t("products.list.columnPrice")}
-                </div>
-                <div className="flex flex-1 items-center justify-center">
-                  {t("products.list.columnStock")}
-                </div>
-                <div className="flex w-[100px] items-center justify-end pr-2 text-right">
-                  {t("products.list.columnActions")}
-                </div>
-              </div>
+                <Typography variant="muted" className="grow">{t("products.list.columnProduct")}</Typography>
+                <Typography variant="muted" className="grow">{t("products.list.columnSku")}</Typography>
+                <Typography variant="muted" className="grow">{t("products.list.columnStatus")}</Typography>
+                <Typography variant="muted" className="grow">{t("products.list.columnPrice")}</Typography>
+                <Typography variant="muted" className="grow">{t("products.list.columnStock")}</Typography>
+                <Typography variant="muted" className="grow">{t("products.list.columnActions")}</Typography>
+              </BaseSurface>
               <AnimatePresence mode="popLayout" initial={false}>
                 {products.map((product) => (
                   <motion.div
