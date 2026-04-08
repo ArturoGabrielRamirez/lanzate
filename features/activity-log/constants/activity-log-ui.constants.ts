@@ -77,4 +77,5 @@ export const ACTION_LABELS: Record<string, string> = {
   ORDER_UPDATED: 'Order updated',
   ORDER_COMPLETED: 'Order completed',
   ORDER_CANCELLED: 'Order cancelled',
+  ORDER_REFUNDED: 'Order refunded',
 } as const;

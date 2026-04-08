@@ -1,5 +1,7 @@
 'use server'
 
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { createOrderRefundData } from '@/features/sales/data/create-order-refund.data'
 import { getOrderForRefundData } from '@/features/sales/data/get-order-for-refund.data'
 import { insertOrderEventData } from '@/features/sales/data/insert-order-event.data'
@@ -74,5 +76,19 @@ export async function createOrderRefundService(input: CreateOrderRefundInput) {
       refund: createdRefund,
       order: { ...order, paymentStatus: newPaymentStatus },
     }
+  }).then((result) => {
+    void (async () => {
+      try {
+        await insertActivityLog({
+          userId: actorUserId,
+          storeId: result.order.storeId,
+          action: ACTIVITY_ACTIONS.ORDER_REFUNDED,
+          entityType: ENTITY_TYPES.ORDER,
+          entityId: orderId,
+          details: `Order refunded – amount: ${amount.toFixed(2)} ${result.order.currency}`,
+        })
+      } catch {}
+    })()
+    return result
   })
 }
