@@ -1,5 +1,7 @@
 'use server'
 
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
 import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.data'
 import type { AddOrderPaymentInput, AddOrderPaymentResult } from '@/features/sales/types/order-creation.types'
 import { prisma } from '@/lib/prisma'
@@ -31,7 +33,7 @@ export async function addOrderPaymentService(
       id: orderId,
       store: { ownerId: userId },
     },
-    select: { id: true, branchId: true },
+    select: { id: true, branchId: true, storeId: true },
   })
 
   if (!order) throw new Error(`Order not found or access denied: ${orderId}`)
@@ -50,6 +52,22 @@ export async function addOrderPaymentService(
     where: { id: orderId },
     select: { paymentStatus: true },
   })
+
+  // Fire-and-forget activity log when order reaches fully-paid state
+  if (updated.paymentStatus === 'PAID') {
+    try {
+      void insertActivityLog({
+        userId,
+        storeId: order.storeId,
+        action: ACTIVITY_ACTIONS.ORDER_COMPLETED,
+        entityType: ENTITY_TYPES.ORDER,
+        entityId: orderId,
+        details: 'Order marked as fully paid',
+      })
+    } catch (e) {
+      console.error('[addOrderPaymentService] Activity log error:', e)
+    }
+  }
 
   return { orderId, paymentStatus: updated.paymentStatus }
 }

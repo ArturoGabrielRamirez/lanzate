@@ -1,6 +1,8 @@
 'use server'
 
 
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
 import { maybeCompleteOrderLifecycle } from '@/features/sales/data/maybe-complete-order-lifecycle.data'
 import { validateFulfillmentSubStatus } from '@/features/sales/services/validate-fulfillment-substatus.service'
 import type { UpdateOrderFulfillmentInput } from '@/features/sales/types'
@@ -94,7 +96,7 @@ export async function updateOrderFulfillmentService(
     include: {
       order: {
         include: {
-          store: { select: { ownerId: true } },
+          store: { select: { id: true, ownerId: true } },
         },
       },
     },
@@ -181,4 +183,20 @@ export async function updateOrderFulfillmentService(
 
     await maybeCompleteOrderLifecycle(tx, fulfillment.orderId)
   })
+
+  // Fire-and-forget activity log when fulfillment reaches terminal state
+  if (newStatus === 'COMPLETED') {
+    try {
+      void insertActivityLog({
+        userId: actorUserId,
+        storeId: fulfillment.order.store.id,
+        action: ACTIVITY_ACTIONS.ORDER_UPDATED,
+        entityType: ENTITY_TYPES.ORDER,
+        entityId: fulfillment.orderId,
+        details: `Fulfillment completed – status: ${newSubStatus}`,
+      })
+    } catch (e) {
+      console.error('[updateOrderFulfillmentService] Activity log error:', e)
+    }
+  }
 }

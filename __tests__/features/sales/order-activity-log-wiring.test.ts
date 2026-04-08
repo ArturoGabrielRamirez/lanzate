@@ -1,0 +1,195 @@
+/**
+ * Order Activity Log Wiring Tests (Task Group 1)
+ *
+ * Verifies that order service/action wiring points call insertActivityLog
+ * with the correct action and entityType constants after successful operations.
+ *
+ * All external dependencies are mocked — no real DB connections required.
+ */
+
+import { describe, it, expect, mock, beforeEach } from 'bun:test'
+import type { InsertActivityLogParams } from '@/features/global/types/activity-log.types'
+
+// ─── Mock insertActivityLog before importing anything that uses it ───────────
+
+const mockInsertActivityLog = mock(async (_params: InsertActivityLogParams) => ({}))
+
+mock.module('@/features/global/data/insert-activity-log.data', () => ({
+  insertActivityLog: mockInsertActivityLog,
+}))
+
+// ─── Mock next/cache (required by createPosOrderAction) ─────────────────────
+
+mock.module('next/cache', () => ({
+  revalidatePath: mock(() => {}),
+}))
+
+// ─── Mock requireAuth ────────────────────────────────────────────────────────
+
+mock.module('@/features/auth/utils', () => ({
+  requireAuth: mock(async () => ({
+    dbUser: { id: 'user-id-123' },
+  })),
+}))
+
+// ─── Mock posOrderSchema validation ─────────────────────────────────────────
+
+mock.module('@/features/sales/schemas/order-creation.schema', () => ({
+  posOrderSchema: { validate: mock(async () => {}) },
+}))
+
+// ─── Mock createPosOrderService ──────────────────────────────────────────────
+
+const mockCreatePosOrderService = mock(async () => ({
+  orderId: 'order-id-abc',
+  saleNumber: 1001,
+}))
+
+mock.module('@/features/sales/services/create-pos-order.service', () => ({
+  createPosOrderService: mockCreatePosOrderService,
+}))
+
+// ─── Mock cancelOrderService dependencies ────────────────────────────────────
+
+const mockFindUnique = mock(async () => ({
+  id: 'order-id-xyz',
+  storeId: 'store-id-456',
+  lifecycleStatus: 'OPEN',
+  paymentStatus: 'UNPAID',
+  items: [],
+}))
+
+// Mock prisma for cancelOrderService — transaction executes the callback inline
+mock.module('@/lib/prisma', () => ({
+  prisma: {
+    $transaction: mock(async (fn: (tx: unknown) => Promise<unknown>) =>
+      fn({
+        order: { findUnique: mockFindUnique },
+      })
+    ),
+    order: {
+      findFirst: mock(async () => ({
+        id: 'order-id-xyz',
+        branchId: 'branch-id-789',
+        storeId: 'store-id-456',
+      })),
+      findUniqueOrThrow: mock(async () => ({ paymentStatus: 'PAID' })),
+    },
+    orderFulfillment: {
+      findUnique: mock(async () => null),
+    },
+  },
+}))
+
+mock.module('@/features/sales/data/release-order-reservations.data', () => ({
+  releaseOrderReservations: mock(async () => {}),
+}))
+
+mock.module('@/features/sales/data/cancel-order-fulfillments.data', () => ({
+  cancelOrderFulfillmentsData: mock(async () => {}),
+}))
+
+mock.module('@/features/sales/data/update-order-cancelled.data', () => ({
+  updateOrderCancelledData: mock(async () => ({
+    id: 'order-id-xyz',
+    lifecycleStatus: 'CANCELLED',
+  })),
+}))
+
+mock.module('@/features/sales/data/insert-order-event.data', () => ({
+  insertOrderEventData: mock(async () => {}),
+}))
+
+mock.module('@/features/sales/utils/create-order-event-data', () => ({
+  createOrderEventData: mock(() => ({})),
+}))
+
+// ─── Tests ───────────────────────────────────────────────────────────────────
+
+describe('createPosOrderAction – activity log wiring', () => {
+  beforeEach(() => {
+    mockInsertActivityLog.mockClear()
+  })
+
+  it('should call insertActivityLog with ORDER_CREATED action and ORDER entity type after successful creation', async () => {
+    const { createPosOrderAction } = await import(
+      '@/features/sales/actions/create-pos-order.action'
+    )
+
+    await createPosOrderAction({
+      storeId: 'store-id-456',
+      branchId: 'branch-id-789',
+      items: [{ variantId: 'v1', productId: 'p1', quantity: 1, price: 100 }],
+    })
+
+    // Allow fire-and-forget promise to settle
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(mockInsertActivityLog).toHaveBeenCalledTimes(1)
+
+    expect(mockInsertActivityLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'ORDER_CREATED',
+        entityType: 'ORDER',
+        entityId: 'order-id-abc',
+        storeId: 'store-id-456',
+      })
+    )
+  })
+})
+
+describe('cancelOrderService – activity log wiring', () => {
+  beforeEach(() => {
+    mockInsertActivityLog.mockClear()
+  })
+
+  it('should call insertActivityLog with ORDER_CANCELLED action and ORDER entity type after successful cancellation', async () => {
+    const { cancelOrderService } = await import(
+      '@/features/sales/services/cancel-order.service'
+    )
+
+    await cancelOrderService({
+      orderId: 'order-id-xyz',
+      cancelledByUserId: 'user-id-123',
+      stockReturnMode: 'NONE',
+      reasonCode: 'customer_changed_mind',
+    })
+
+    // Allow fire-and-forget promise to settle
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(mockInsertActivityLog).toHaveBeenCalledTimes(1)
+
+    expect(mockInsertActivityLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'ORDER_CANCELLED',
+        entityType: 'ORDER',
+        entityId: 'order-id-xyz',
+      })
+    )
+  })
+
+  it('should NOT call insertActivityLog when order is already cancelled', async () => {
+    mockFindUnique.mockImplementationOnce(async () => ({
+      id: 'order-id-xyz',
+      storeId: 'store-id-456',
+      lifecycleStatus: 'CANCELLED',
+      paymentStatus: 'UNPAID',
+      items: [],
+    }))
+
+    const { cancelOrderService } = await import(
+      '@/features/sales/services/cancel-order.service'
+    )
+
+    await cancelOrderService({
+      orderId: 'order-id-xyz',
+      cancelledByUserId: 'user-id-123',
+      stockReturnMode: 'NONE',
+    })
+
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(mockInsertActivityLog).not.toHaveBeenCalled()
+  })
+})

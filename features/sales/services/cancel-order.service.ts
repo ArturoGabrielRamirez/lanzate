@@ -1,5 +1,7 @@
 'use server'
 
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
+import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
 import { cancelOrderFulfillmentsData } from '@/features/sales/data/cancel-order-fulfillments.data'
 import { insertOrderEventData } from '@/features/sales/data/insert-order-event.data'
 import { releaseOrderReservations } from '@/features/sales/data/release-order-reservations.data'
@@ -12,7 +14,7 @@ import { prisma } from '@/lib/prisma'
 export async function cancelOrderService(input: CancelOrderInput) {
   const { orderId, cancelledByUserId, reasonCode, reasonText, stockReturnMode, itemIds } = input
 
-  return prisma.$transaction(async (tx) => {
+  const txResult = await prisma.$transaction(async (tx) => {
     // Fetch with guards — orchestration-level read, accepted pattern in services
     const order = await tx.order.findUnique({
       where: { id: orderId },
@@ -28,7 +30,7 @@ export async function cancelOrderService(input: CancelOrderInput) {
     }
 
     if (order.lifecycleStatus === 'CANCELLED') {
-      return order
+      return { order, alreadyCancelled: true as const }
     }
 
     if (order.lifecycleStatus === 'COMPLETED') {
@@ -74,6 +76,24 @@ export async function cancelOrderService(input: CancelOrderInput) {
       })
     )
 
-    return updated
+    return { order: updated, storeId: order.storeId, alreadyCancelled: false as const }
   })
+
+  // Fire-and-forget activity log — only when the order was actually cancelled now
+  if (!txResult.alreadyCancelled) {
+    try {
+      void insertActivityLog({
+        userId: cancelledByUserId,
+        storeId: txResult.storeId,
+        action: ACTIVITY_ACTIONS.ORDER_CANCELLED,
+        entityType: ENTITY_TYPES.ORDER,
+        entityId: orderId,
+        details: `Order cancelled – reason: ${reasonCode ?? reasonText ?? 'unspecified'}`,
+      })
+    } catch (e) {
+      console.error('[cancelOrderService] Activity log error:', e)
+    }
+  }
+
+  return txResult.order
 }

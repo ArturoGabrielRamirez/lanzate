@@ -36,7 +36,7 @@
 
 17. [ ] Internationalization (i18n) — Implement multi-language support using next-intl for Spanish and English. Include language switcher and localized content management. `M`
 
-18. [ ] Activity Feed & Audit Log — Create activity tracking system to log all store actions (orders, inventory changes, employee actions) with filterable timeline view. `S`
+18. [x] Activity Feed & Audit Log — Create activity tracking system to log all store actions (orders, inventory changes, employee actions) with filterable timeline view. `S`
 
 19. [ ] Advanced Search & Filtering — Implement global search across products, orders, and customers with filters, sorting, and URL state management using nuqs. `M`
 
