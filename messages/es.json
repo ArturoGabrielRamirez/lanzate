@@ -2431,6 +2431,9 @@
         "selectOption": "Seleccionar una opción",
         "noOptions": "No hay opciones disponibles"
       },
+      "copyButton": {
+        "copied": "Copiado al portapapeles"
+      },
       "errors": {
         "validationFailed": "Falló la validación",
         "invalidData": "Los datos ingresados no son válidos",
@@ -2736,3 +2739,4 @@
       }
     }
   }
+}

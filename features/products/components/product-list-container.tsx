@@ -1,31 +1,22 @@
 "use client";
 
 import { AnimatePresence, motion, type Variants } from "framer-motion";
-import { Trash2, Archive, CheckCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
 import { useState, useTransition } from "react";
-import { toast } from "sonner";
 
-/* import { AccessGate, useAccessManager } from "@/features/access/components"; */
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Button } from "@/features/global/components/button/button";
 import { Typography } from "@/features/global/components/typography/typography/typography";
-import { translateMessageKey } from "@/features/global/utils/translate-message-key";
-import { bulkUpdateProductsAction } from "@/features/products/actions";
-/* import { CreateProductForm } from "@/features/products/components/create-form"; */
 import { ProductCardRow } from "@/features/products/components/product-card-row";
 import { ProductFilters } from "@/features/products/components/product-filters";
 import { ProductPagination } from "@/features/products/components/product-pagination";
 import { PRODUCT_DEFAULT_PAGE_SIZE, PRODUCT_DEFAULT_SORT, PRODUCT_UI_MESSAGES } from "@/features/products/constants";
 import type {
-  BulkProductOperation,
   ProductListContainerProps,
 } from "@/features/products/types";
 import { cn } from "@/features/shadcn/utils/cn";
-/* import { DEFAULT_ACCOUNT_TYPE, getProductsPerStoreLimit, hasReachedProductsPerStoreLimit } from "@/features/subscriptions/config";
 
-import type { AccountType } from "@prisma/client"; */
 
 // Animation variants
 const containerVariants: Variants = {
@@ -72,16 +63,7 @@ export function ProductListContainer({
   subdomain,
 }: ProductListContainerProps) {
   const t = useTranslations();
-  /* const { user } = useAccessManager();
 
-  const accountType = (user?.roles?.[0] ?? DEFAULT_ACCOUNT_TYPE) as AccountType;
-  const productsLimit = getProductsPerStoreLimit(accountType);
-  const isProductLimitReached = hasReachedProductsPerStoreLimit(accountType, totalAll);
-  const productLimitTooltip = isProductLimitReached
-    ? productsLimit === Infinity
-      ? t("products.list.limitTooltipUnlimited")
-      : t("products.list.limitTooltip", { limit: productsLimit })
-    : undefined; */
   // Bulk selection state
   const [selectedProducts, setSelectedProducts] = useState<Set<string>>(
     new Set(),
@@ -140,53 +122,6 @@ export function ProductListContainer({
         newSet.add(productId);
       }
       return newSet;
-    });
-  };
-
-  // Toggle select all on current page
-  const handleToggleSelectAll = () => {
-    if (selectedProducts.size === products.length && products.length > 0) {
-      setSelectedProducts(new Set());
-    } else {
-      setSelectedProducts(new Set(products.map((p) => p.id)));
-    }
-  };
-
-  // Handle bulk actions
-  const handleBulkAction = async (type: "archive" | "delete" | "activate") => {
-    if (selectedProducts.size === 0) return;
-
-    startTransition(async () => {
-      try {
-        const productIds = Array.from(selectedProducts);
-        const result = await bulkUpdateProductsAction(productIds, storeId, {
-          type,
-        } as BulkProductOperation);
-
-        if (result.hasError) {
-          toast.error(
-            translateMessageKey(
-              result.message,
-              t,
-              t("products.list.bulkError"),
-              result.messageValues
-            )
-          );
-        } else {
-          toast.success(
-            translateMessageKey(
-              result.message,
-              t,
-              t("products.list.bulkSuccess"),
-              result.messageValues
-            )
-          );
-          setSelectedProducts(new Set());
-        }
-      } catch (error) {
-        toast.error(t("products.list.unexpectedError"));
-        console.error(error);
-      }
     });
   };
 
@@ -278,32 +213,14 @@ export function ProductListContainer({
               className="flex flex-col gap-2"
             >
               {/* Header row with column labels */}
-              <BaseSurface grainy rounded="md" variant="muted" className="hidden md:flex items-center"
+              <BaseSurface grainy rounded="md" variant="muted" className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr_80px] xl:grid-cols-[2fr_1fr_1fr_1fr_1.5fr_290px] items-center"
               padding="sm">
-                <div className="flex w-10 shrink-0 items-center justify-center -ml-2">
-                  <input
-                    type="checkbox"
-                    checked={
-                      selectedProducts.size === products.length &&
-                      products.length > 0
-                    }
-                    ref={(el) => {
-                      if (el) {
-                        el.indeterminate =
-                          selectedProducts.size > 0 &&
-                          selectedProducts.size < products.length;
-                      }
-                    }}
-                    onChange={handleToggleSelectAll}
-                    className="h-4 w-4 rounded border-border bg-background text-primary focus:ring-2 focus:ring-primary/20 focus:ring-offset-0 transition-all cursor-pointer"
-                  />
-                </div>
-                <Typography variant="muted" className="grow">{t("products.list.columnProduct")}</Typography>
-                <Typography variant="muted" className="grow">{t("products.list.columnSku")}</Typography>
-                <Typography variant="muted" className="grow">{t("products.list.columnStatus")}</Typography>
-                <Typography variant="muted" className="grow">{t("products.list.columnPrice")}</Typography>
-                <Typography variant="muted" className="grow">{t("products.list.columnStock")}</Typography>
-                <Typography variant="muted" className="grow">{t("products.list.columnActions")}</Typography>
+                <Typography variant="muted" className="text-center">{t("products.list.columnProduct")}</Typography>
+                <Typography variant="muted" className="text-center border-l border-border">{t("products.list.columnPrice")}</Typography>
+                <Typography variant="muted" className="text-center border-l border-border">{t("products.list.columnStatus")}</Typography>
+                <Typography variant="muted" className="text-center border-l border-border">{t("products.list.columnStock")}</Typography>
+                <Typography variant="muted" className="text-center border-l border-border hidden xl:block">{t("products.list.columnSku")}</Typography>
+                <Typography variant="muted" className="text-center border-l border-border">{t("products.list.columnActions")}</Typography>
               </BaseSurface>
               <AnimatePresence mode="popLayout" initial={false}>
                 {products.map((product) => (
@@ -329,72 +246,6 @@ export function ProductListContainer({
           )}
         </div>
       </div>
-
-      {/* Bulk actions toolbar - shown when items are selected */}
-      {selectedProducts.size > 0 && (
-        <div className="fixed bottom-8 left-1/2 z-50 flex -translate-x-1/2 items-center gap-4 rounded-2xl border border-primary/20 bg-card/95 backdrop-blur-md px-6 py-3.5 shadow-[0_20px_50px_rgba(0,0,0,0.3)] animate-in fade-in slide-in-from-bottom-8 duration-500 ring-1 ring-white/10">
-          <div className="flex items-center gap-3 border-r pr-5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-[11px] font-heavy text-primary-foreground shadow-lg shadow-primary/20">
-              {selectedProducts.size}
-            </div>
-            <span className="text-sm font-semibold tracking-tight">
-              {t("products.list.bulkSelected")}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => handleBulkAction("activate")}
-              disabled={isPending}
-              className="h-9 gap-2 px-3 text-xs font-semibold hover:bg-emerald-500/10 hover:text-emerald-500 rounded-xl transition-all"
-            >
-              <CheckCircle className="h-4 w-4" />
-              <span className="hidden sm:inline">{t("products.list.bulkActivate")}</span>
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => handleBulkAction("archive")}
-              disabled={isPending}
-              className="h-9 gap-2 px-3 text-xs font-semibold hover:bg-amber-500/10 hover:text-amber-500 rounded-xl transition-all"
-            >
-              <Archive className="h-4 w-4" />
-              <span className="hidden sm:inline">{t("products.list.bulkArchive")}</span>
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                if (confirm(t("products.list.bulkDeleteConfirm"))) {
-                  handleBulkAction("delete");
-                }
-              }}
-              disabled={isPending}
-              className="h-9 gap-2 px-3 text-xs font-semibold hover:bg-destructive/10 hover:text-destructive rounded-xl transition-all"
-            >
-              <Trash2 className="h-4 w-4" />
-              <span className="hidden sm:inline">{t("products.list.bulkDelete")}</span>
-            </Button>
-          </div>
-
-          <div className="border-l pl-3">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setSelectedProducts(new Set())}
-              className="h-8 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg px-2.5 transition-colors"
-            >
-              {t("products.list.bulkCancel")}
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {/* Pagination Controls - anchored at the bottom */}
       <ProductPagination
         currentPage={searchParams.page}
         pageSize={searchParams.pageSize}

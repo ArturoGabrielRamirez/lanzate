@@ -202,7 +202,7 @@ export function ProductFilters({
 
   return (
     <div className={cn("flex flex-col gap-4", className)}>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex gap-3 lg:flex-row lg:items-center lg:justify-between">
         {/* Left side: Search, Active Filters, and Results Status */}
         <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
           {/* Mobile: Search + Filters Drawer button (same row) */}
@@ -326,7 +326,7 @@ export function ProductFilters({
                 className="flex gap-1.5 px-2.5 py-1 font-medium bg-primary/10 text-primary border-primary/20 animate-in fade-in zoom-in-95 duration-300 h-8"
               >
                 <Filter className="h-3 w-3" />
-                <span className="hidden sm:inline">
+                <span className="hidden sm:inline whitespace-nowrap">
                   {activeFiltersCount === 1
                     ? t("products.filters.activeFilter", { count: activeFiltersCount })
                     : t("products.filters.activeFilters", { count: activeFiltersCount })}

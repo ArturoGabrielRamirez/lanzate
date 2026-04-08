@@ -35,7 +35,12 @@ export async function getPosStoresAction() {
       subdomain: store.subdomain,
       logoUrl: store.logoUrl ?? null,
       taxRate: Number(store.taxRate),
-      paymentMethods: [],
+      paymentMethods: store.paymentMethods?.map((pm) => ({
+        method: pm.method,
+        label: pm.label,
+        isEnabled: pm.isEnabled,
+        surchargeRate: Number(pm.surchargeRate),
+      })),
     }))
 
     return formatSuccess(SALE_SUCCESS_MESSAGES.STORES_LOADED, posStores)

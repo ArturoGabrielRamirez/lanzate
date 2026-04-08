@@ -19,6 +19,7 @@ export const PRODUCT_SUCCESS_MESSAGES = {
   CREATE: 'products.success.create',
   UPDATE: 'products.success.update',
   DELETE: 'products.success.delete',
+  DUPLICATE: 'products.success.duplicate',
 
   // Bulk operations
   BULK_DELETE: 'products.success.bulkDelete',
@@ -101,6 +102,7 @@ export const PRODUCT_ERROR_MESSAGES = {
   UPDATE_FAILED: 'products.errors.updateFailed',
   DELETE_FAILED: 'products.errors.deleteFailed',
   DELETE_PERMISSION_DENIED: 'products.errors.deletePermissionDenied',
+  DUPLICATE_FAILED: 'products.errors.duplicateFailed',
 
   // Bulk operations
   BULK_NO_SELECTION: 'products.errors.bulkNoSelection',
@@ -391,6 +393,11 @@ export const PRODUCT_CARD_ROW_MESSAGES = {
   DELETE_CONFIRM_DESCRIPTION: 'products.cardRow.deleteConfirmDescription',
   DELETE_CONFIRM_CANCEL: 'products.cardRow.deleteConfirmCancel',
   DELETE_CONFIRM_ACTION: 'products.cardRow.deleteConfirmAction',
+  DUPLICATE_CONFIRM_TITLE: 'products.cardRow.duplicateConfirmTitle',
+  DUPLICATE_CONFIRM_DESCRIPTION: 'products.cardRow.duplicateConfirmDescription',
+  DUPLICATE_CONFIRM_CANCEL: 'products.cardRow.duplicateConfirmCancel',
+  DUPLICATE_CONFIRM_ACTION: 'products.cardRow.duplicateConfirmAction',
+  DUPLICATE_LOADING: 'products.cardRow.duplicateLoading',
   SIMPLE_PRODUCT: 'products.cardRow.simpleProduct',
   VIEW_VARIANT: 'products.cardRow.viewVariant',
 } as const;

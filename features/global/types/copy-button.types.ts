@@ -5,4 +5,5 @@ export interface CopyButtonProps
     value: string | null | undefined;
     copiedVariant?: ButtonProps["variant"];
     onCopy?: (success: boolean) => void;
+    toastMessage?: string;
 }

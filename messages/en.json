@@ -2432,6 +2432,9 @@
         "selectOption": "Select an option",
         "noOptions": "No options available"
       },
+      "copyButton": {
+        "copied": "Copied to clipboard"
+      },
       "errors": {
         "validationFailed": "Validation failed",
         "invalidData": "Invalid data provided",
@@ -2737,3 +2740,4 @@
       }
     }
   }
+}

@@ -1,6 +1,8 @@
 "use client";
 
 import { Check, Copy } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 
 import { Button } from "@/features/global/components/button/button";
 import { useCopyToClipboard } from "@/features/global/hooks/use-copy-to-clipboard";
@@ -12,14 +14,17 @@ export function CopyButton({
     variant = "ghost",
     copiedVariant,
     onCopy,
+    toastMessage,
     ...rest
 }: CopyButtonProps) {
+    const t = useTranslations("global.copyButton");
     const { copy, copied } = useCopyToClipboard();
 
     if (!value) return null;
 
     const handleClick = async () => {
         const success = await copy(value);
+        if (success) toast.success(toastMessage ?? t("copied"));
         onCopy?.(success);
     };
 

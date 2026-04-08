@@ -312,7 +312,7 @@ function BaseCardExpandable({
             className={cn(
                 "grid transition-[grid-template-rows] duration-500",
                 expanded ? "[grid-template-rows:1fr]" : "[grid-template-rows:0fr]",
-                isRow && "w-full basis-full",
+                isRow && "w-full basis-full col-span-full",
                 className
             )}
             {...props}
