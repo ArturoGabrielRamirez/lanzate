@@ -1,19 +1,19 @@
 'use server';
 
 import { requireAuth } from '@/features/auth/utils';
-import { ORDER_ERROR_MESSAGES, ORDER_SUCCESS_MESSAGES } from '@/features/sales/constants/messages';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { ORDER_ERROR_MESSAGES, ORDER_SUCCESS_MESSAGES } from '@/features/sales/constants/messages';
 import { getOrderDetailData } from '@/features/sales/data/get-order-detail.data';
-import type { OrderDetail } from '@/features/sales/data/get-order-detail.data';
+import { serializeOrderDetail, type SerializedOrderDetail } from '@/features/sales/utils/serialize-order-detail';
 
 export async function getOrderDetailAction(orderId: string, storeId: string) {
-  return actionWrapper<NonNullable<OrderDetail>>(async () => {
+  return actionWrapper<SerializedOrderDetail>(async () => {
     await requireAuth(ORDER_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
     const order = await getOrderDetailData(orderId, storeId);
     if (!order) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND);
 
-    return formatSuccess(ORDER_SUCCESS_MESSAGES.FETCHED, order);
+    return formatSuccess(ORDER_SUCCESS_MESSAGES.FETCHED, serializeOrderDetail(order));
   });
 }

@@ -4,9 +4,9 @@
  * Props interfaces for all order detail page components.
  */
 
-import type { OrderDetail } from '@/features/sales/data/get-order-detail.data';
+import type { SerializedOrderDetail } from '@/features/sales/utils/serialize-order-detail';
 
-export type Order = NonNullable<OrderDetail>;
+export type Order = SerializedOrderDetail;
 
 export interface OrderDetailCardSkeletonProps {
   className?: string;

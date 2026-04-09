@@ -40,12 +40,7 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
   const lifecycleVariant = lifecycleBadgeVariant(order.lifecycleStatus);
   const paymentVariant = paymentBadgeVariant(order.paymentStatus);
 
-  const total = typeof order.total === 'object' ? (order.total as { toNumber: () => number }).toNumber() : Number(order.total);
-  const subtotal = typeof order.subtotal === 'object' ? (order.subtotal as { toNumber: () => number }).toNumber() : Number(order.subtotal);
-  const discountTotal = typeof order.discountTotal === 'object' ? (order.discountTotal as { toNumber: () => number }).toNumber() : Number(order.discountTotal);
-  const taxTotal = typeof order.taxTotal === 'object' ? (order.taxTotal as { toNumber: () => number }).toNumber() : Number(order.taxTotal);
-  const shippingTotal = typeof order.shippingTotal === 'object' ? (order.shippingTotal as { toNumber: () => number }).toNumber() : Number(order.shippingTotal);
-  const paidTotal = typeof order.paidTotal === 'object' ? (order.paidTotal as { toNumber: () => number }).toNumber() : Number(order.paidTotal);
+  const { total, subtotal, discountTotal, taxTotal, shippingTotal, paidTotal } = order;
 
   const placedDate = order.placedAt ? new Date(order.placedAt).toLocaleDateString('es-AR') : null;
   const createdDate = new Date(order.createdAt).toLocaleDateString('es-AR');

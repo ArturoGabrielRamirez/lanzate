@@ -18,10 +18,7 @@ import { paymentMethodIcon, paymentStatusVariant } from '@/features/sales/utils/
 export function PaymentCardRow({ payment, currency, isMobile }: PaymentCardRowProps) {
   const t = useTranslations('orders');
 
-  const amount =
-    typeof payment.amount === 'object'
-      ? (payment.amount as { toNumber: () => number }).toNumber()
-      : Number(payment.amount);
+  const { amount } = payment;
 
   const paidDate = payment.paidAt
     ? new Date(payment.paidAt).toLocaleDateString('es-AR')
