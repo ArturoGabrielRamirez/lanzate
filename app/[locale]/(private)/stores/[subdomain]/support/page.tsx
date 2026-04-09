@@ -45,12 +45,12 @@ export default async function StoreSupportPage() {
       >
         <GlowOrbs />
 
-        {/* Illustration */}
-        <figure aria-hidden="true" className="absolute bottom-0 right-0 left-0 flex justify-center mask-intersect opacity-80">
+        {/* Illustration — anchored bottom-right, does not overlap left content */}
+        <figure aria-hidden="true" className="absolute bottom-4 right-4 mask-intersect opacity-20 pointer-events-none">
           <Image
             src={ContactImage}
             alt=""
-            className="drop-shadow-md h-auto max-h-64 w-auto object-bottom"
+            className="drop-shadow-md h-auto max-h-72 w-auto object-bottom"
             priority
           />
         </figure>
@@ -76,10 +76,20 @@ export default async function StoreSupportPage() {
               <Text size="xs" className="text-muted-foreground">También podés escribirnos a soporte@mail.lanzate.app</Text>
             </div>
           </div>
+
+          <div className="flex items-start gap-3">
+            <div className="p-2 rounded-lg bg-primary/10 shrink-0">
+              <Headset className="h-4 w-4 text-primary" />
+            </div>
+            <div>
+              <Text size="sm" className="font-semibold text-foreground">Soporte personalizado</Text>
+              <Text size="xs" className="text-muted-foreground">Te asignamos un agente para seguir tu caso.</Text>
+            </div>
+          </div>
         </div>
 
         {/* Overlay text bottom */}
-        <div className="relative z-10 mt-auto pt-48">
+        <div className="relative z-10 mt-auto pt-8">
           <Title size="lg" className="border-none mb-0 pb-0 text-primary">¿En qué podemos ayudarte?</Title>
           <Typography variant="large" className="opacity-50">
             Estamos para acompañarte en cada paso.

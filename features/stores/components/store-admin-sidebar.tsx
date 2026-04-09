@@ -16,6 +16,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import * as React from 'react'
 
 import { GooeySidebar } from '@/features/global/components/gooey-sidebar/gooey-sidebar'
 import { SidebarSection } from '@/features/global/components/sidebar-section/sidebar-section'
@@ -64,6 +65,10 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
   const segments = afterBase.replace(/^\//, '').split('/')
   const segment = segments[0] ?? ''
   const subsegment = segments[1] ?? ''
+
+  const activeTabFromRoute = segment === 'settings' ? 1 : (['support', 'docs', 'feedback'].includes(segment) ? 2 : 0)
+  const [activeTab, setActiveTab] = React.useState(activeTabFromRoute)
+  React.useEffect(() => { setActiveTab(activeTabFromRoute) }, [activeTabFromRoute])
 
   const fixedNavLabels = { back: t('back'), dashboard: t('dashboard'), products: t('products'), orders: t('orders'), operations: t('operations'), history: t('history') }
   const subNavLabels = { all: t('all'), categories: t('categories'), branches: t('branches'), employees: t('employees'), suppliers: t('suppliers'), supplierOrders: t('supplierOrders') }
@@ -151,6 +156,8 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
         orientation="horizontal"
         size="tight"
         className="h-full"
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
       />
     </div>
   )

@@ -53,7 +53,8 @@ export default async function ReplyPage({ searchParams }: ReplyPageProps) {
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr] gap-8 items-start">
+    <div className="flex justify-center">
+      <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-8 items-start">
 
       {/* Left — Reply Form */}
       <div className="flex flex-col gap-6">
@@ -107,6 +108,7 @@ export default async function ReplyPage({ searchParams }: ReplyPageProps) {
         </div>
       </BaseSurface>
 
+      </div>
     </div>
   );
 }
