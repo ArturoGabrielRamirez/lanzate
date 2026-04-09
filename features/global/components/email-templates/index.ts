@@ -1,12 +1,14 @@
 /**
  * Email Templates Index
  *
- * Exports all four branded email templates and the shared design constants.
+ * Exports all branded email templates and the shared design constants.
  */
 
 export { WelcomeEmail } from '@/features/global/components/email-templates/WelcomeEmail';
 export { PasswordResetEmail } from '@/features/global/components/email-templates/PasswordResetEmail';
 export { StoreCreatedEmail } from '@/features/global/components/email-templates/StoreCreatedEmail';
 export { FirstProductEmail } from '@/features/global/components/email-templates/FirstProductEmail';
+export { ContactNotificationEmail } from '@/features/global/components/email-templates/ContactNotificationEmail';
+export { ReplyEmail } from '@/features/global/components/email-templates/ReplyEmail';
 
 export * from '@/features/global/components/email-templates/constants';
