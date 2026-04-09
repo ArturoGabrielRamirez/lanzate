@@ -1,22 +1,13 @@
 'use server';
 
-import * as yup from 'yup';
-
 import { ReplyEmail } from '@/features/global/components/email-templates';
 import { sendEmail } from '@/features/global/services/email.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { supportReplySchema } from '@/features/landing/schemas/support-reply-form.schema';
+import type { SupportReplyInput } from '@/features/landing/schemas/support-reply-form.schema';
 
-const supportReplySchema = yup.object({
-  recipientEmail: yup.string().email().required(),
-  recipientName: yup.string().optional(),
-  category: yup.string().optional(),
-  originalMessage: yup.string().required().min(10),
-  replyMessage: yup.string().required().min(10),
-  agentName: yup.string().optional(),
-});
-
-export type SupportReplyInput = yup.InferType<typeof supportReplySchema>;
+export type { SupportReplyInput } from '@/features/landing/schemas/support-reply-form.schema';
 
 export async function sendSupportReplyAction(input: SupportReplyInput) {
   return actionWrapper(async () => {

@@ -8,7 +8,7 @@
  * Uses DropDrawer for responsive mobile/desktop experience.
  */
 
-import { Headset, LogOut, Settings, User } from 'lucide-react';
+import { Headset, LogOut, User } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
@@ -16,7 +16,7 @@ import { useTransition } from 'react';
 import { handleLogoutAction } from '@/features/auth/actions/handle-logout.action';
 import { AUTH_PROFILE_ROUTE } from '@/features/auth/constants';
 import { Avatar } from '@/features/global/components/avatar/avatar';
-import { LAYOUT_HOME_ROUTE, LAYOUT_SETTINGS_ROUTE, LAYOUT_SUPPORT_REPLY_ROUTE } from '@/features/layout/constants/routes';
+import { LAYOUT_HOME_ROUTE, LAYOUT_SUPPORT_REPLY_ROUTE } from '@/features/layout/constants/routes';
 import type { UserAvatarMenuProps } from '@/features/layout/types';
 /* import { Avatar, AvatarFallback, AvatarImage } from '@/features/shadcn/components/ui/avatar'; */
 import {
@@ -79,12 +79,6 @@ export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
             <Link href={AUTH_PROFILE_ROUTE} className="flex items-center gap-2">
               <User className="h-4 w-4" />
               {t('viewProfile')}
-            </Link>
-          </DropDrawerItem>
-          <DropDrawerItem asChild>
-            <Link href={LAYOUT_SETTINGS_ROUTE} className="flex items-center gap-2">
-              <Settings className="h-4 w-4" />
-              {t('settings')}
             </Link>
           </DropDrawerItem>
         </DropDrawerGroup>

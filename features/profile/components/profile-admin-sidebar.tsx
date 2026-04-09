@@ -23,8 +23,11 @@ import {
   Star,
   User,
 } from 'lucide-react'
-import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+
+import { usePathname } from '@/i18n/navigation'
+
+import * as React from 'react'
 
 import { GooeySidebar } from '@/features/global/components/gooey-sidebar/gooey-sidebar'
 import { SidebarSection } from '@/features/global/components/sidebar-section/sidebar-section'
@@ -81,6 +84,11 @@ export function ProfileAdminSidebar() {
       default: return ''
     }
   }
+
+  const activeTabFromRoute = segment === '' || ['billing', 'security', 'notifications'].includes(segment) ? 0
+    : ['docs', 'support', 'feedback'].includes(segment) ? 2 : 1
+  const [activeTab, setActiveTab] = React.useState(activeTabFromRoute)
+  React.useEffect(() => { setActiveTab(activeTabFromRoute) }, [activeTabFromRoute])
 
   const subNav = getSubNavButtons()
 
@@ -143,6 +151,8 @@ export function ProfileAdminSidebar() {
         orientation="horizontal"
         size="tight"
         className="h-full"
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
       />
     </div>
   )

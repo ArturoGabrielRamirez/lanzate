@@ -1,11 +1,10 @@
 'use client';
 
 import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
 import { Controller } from 'react-hook-form';
 
-import { InputField } from '@/features/global/components/form';
-import { Form } from '@/features/global/components/form';
+import { InputField, Form } from '@/features/global/components/form';
+import { CATEGORY_OPTIONS } from '@/features/global/constants/contact-categories';
 import { Field, FieldError, FieldLabel } from '@/features/shadcn/components/ui/field';
 import {
   Select,
@@ -15,28 +14,9 @@ import {
   SelectValue,
 } from '@/features/shadcn/components/ui/select';
 import { sendSupportReplyAction } from '@/features/landing/actions/send-support-reply.action';
+import { supportReplySchema } from '@/features/landing/schemas/support-reply-form.schema';
+import type { SupportReplyInput } from '@/features/landing/schemas/support-reply-form.schema';
 import type { SupportReplyFormProps } from '@/features/landing/types/support-reply-form.types';
-
-const supportReplySchema = yup.object({
-  recipientEmail: yup.string().email().required(),
-  recipientName: yup.string().optional(),
-  category: yup.string().optional(),
-  originalMessage: yup.string().required().min(10),
-  replyMessage: yup.string().required().min(10),
-  agentName: yup.string().optional(),
-});
-
-type SupportReplyFormData = yup.InferType<typeof supportReplySchema>;
-
-const CATEGORY_OPTIONS = [
-  { value: 'technical', label: 'Problema técnico' },
-  { value: 'products', label: 'Gestión de productos' },
-  { value: 'ecommerce', label: 'E-commerce y ventas' },
-  { value: 'subdomain', label: 'Subdominios y dominio' },
-  { value: 'billing', label: 'Cuenta y facturación' },
-  { value: 'integrations', label: 'Integraciones' },
-  { value: 'general', label: 'Consulta general' },
-] as const;
 
 /**
  * SupportReplyForm
@@ -47,7 +27,7 @@ const CATEGORY_OPTIONS = [
  */
 export function SupportReplyForm({ defaultValues }: SupportReplyFormProps) {
   return (
-    <Form<SupportReplyFormData>
+    <Form<SupportReplyInput>
       resolver={yupResolver(supportReplySchema)}
       formAction={sendSupportReplyAction}
       successMessage="Respuesta enviada correctamente"

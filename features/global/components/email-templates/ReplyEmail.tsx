@@ -15,27 +15,8 @@ import {
 import * as React from 'react';
 
 import { BRAND_COLOR, BG_DARK, BORDER_DARK, LANZATE_URL, ROCKET_URL } from '@/features/global/components/email-templates/constants';
+import { CATEGORY_LABELS, CATEGORY_COLORS } from '@/features/global/constants/contact-categories';
 import type { ReplyEmailProps } from '@/features/global/types/email.types';
-
-const CATEGORY_LABELS: Record<string, string> = {
-  technical: 'Problema técnico',
-  products: 'Gestión de productos',
-  ecommerce: 'E-commerce y ventas',
-  subdomain: 'Subdominios y dominio',
-  billing: 'Cuenta y facturación',
-  integrations: 'Integraciones',
-  general: 'Consulta general',
-};
-
-const CATEGORY_COLORS: Record<string, string> = {
-  technical: '#ef4444',
-  products: '#f59e0b',
-  ecommerce: '#10b981',
-  subdomain: '#3b82f6',
-  billing: '#8b5cf6',
-  integrations: '#ec4899',
-  general: '#6b7280',
-};
 
 /**
  * ReplyEmail template

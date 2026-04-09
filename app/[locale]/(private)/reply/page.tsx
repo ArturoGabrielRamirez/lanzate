@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { CheckCheck, Headset, Lightbulb, MessageSquareQuote } from 'lucide-react';
+import { Headset } from 'lucide-react';
 
 import { requireAuth } from '@/features/auth/utils';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
@@ -7,19 +7,11 @@ import { Text } from '@/features/global/components/typography/text/text';
 import { Title } from '@/features/global/components/typography/title/title';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { GlowOrbs } from '@/features/landing/components/glow-orbs';
+import { SUPPORT_REPLY_STEPS } from '@/features/landing/constants/support-reply.constants';
 import { LANZATE_AGENTS } from '@/features/layout/constants/lanzate-agents';
 import { SupportReplyForm } from '@/features/landing/components/support-reply-form';
 import type { SupportReplyInput } from '@/features/landing/actions/send-support-reply.action';
-
-interface ReplyPageProps {
-  searchParams: Promise<{ data?: string }>;
-}
-
-const STEPS = [
-  { icon: MessageSquareQuote, label: 'Revisá el mensaje original', desc: 'Entendé bien la consulta antes de responder.' },
-  { icon: CheckCheck, label: 'Redactá una respuesta clara', desc: 'Sé directo y amable. Evitá tecnicismos innecesarios.' },
-  { icon: Lightbulb, label: 'Firmá con tu nombre', desc: 'Usá "El equipo de Lanzate" o tu nombre real.' },
-];
+import type { ReplyPageProps } from '@/features/landing/types/reply-page.types';
 
 /**
  * Reply Page
@@ -88,7 +80,7 @@ export default async function ReplyPage({ searchParams }: ReplyPageProps) {
         </div>
 
         <div className="relative z-10 flex flex-col gap-5">
-          {STEPS.map(({ icon: Icon, label, desc }, i) => (
+          {SUPPORT_REPLY_STEPS.map(({ icon: Icon, label, desc }, i) => (
             <div key={i} className="flex items-start gap-3">
               <div className="flex items-center justify-center h-7 w-7 rounded-full bg-primary/10 shrink-0 mt-0.5">
                 <Icon className="h-3.5 w-3.5 text-primary" />
