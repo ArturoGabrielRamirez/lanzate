@@ -3,6 +3,7 @@
 import {
   ArrowLeft,
   ArrowRightLeft,
+  Camera,
   MoreHorizontal,
   Share2,
   Package,
@@ -59,6 +60,7 @@ export function StoreHeaderToolbar({
   productId,
   variantId,
   subdomain,
+  onEditCover,
 }: StoreHeaderToolbarProps) {
   const t = useTranslations("store.toolbar");
   const router = useRouter();
@@ -191,6 +193,17 @@ export function StoreHeaderToolbar({
               }
             />
           )}
+          {isOwner && onEditCover && (
+            <Button
+              variant="default"
+              size="icon"
+              onClick={onEditCover}
+              aria-label={t("editCover")}
+              tooltip={t("editCover")}
+            >
+              <Camera className="h-4 w-4" />
+            </Button>
+          )}
           <Button variant="default" size="icon" aria-label={t("editStore")} tooltip={t("editStore")} disabled>
             <StoreIcon className="h-4 w-4" />
           </Button>
@@ -226,6 +239,12 @@ export function StoreHeaderToolbar({
             </DropDrawerGroup>
             <DropDrawerSeparator />
             <DropDrawerGroup>
+              {isOwner && onEditCover && (
+                <DropDrawerItem onClick={onEditCover}>
+                  <Camera className="h-4 w-4 mr-2" />
+                  {t("editCover")}
+                </DropDrawerItem>
+              )}
               {isOwner && (
                 <CreateProductForm
                   storeId={store.id}

@@ -973,7 +973,8 @@
       "deleteVariantTitle": "Delete variant?",
       "deleteVariantDescription": "This action cannot be undone. The variant and all its inventory will be permanently deleted.",
       "variantDeleted": "Variant deleted successfully",
-      "transferStock": "Transfer Stock"
+      "transferStock": "Transfer Stock",
+      "editCover": "Edit cover"
     },
     "header": {
       "ownerTooltip": "You are the store owner",

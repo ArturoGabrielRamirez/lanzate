@@ -210,6 +210,7 @@ export interface StoreHeaderToolbarProps {
   productId?: string;
   variantId?: string;
   subdomain?: string;
+  onEditCover?: () => void;
 }
 
 export interface BottomNavStoreLabels {

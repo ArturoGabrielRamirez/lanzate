@@ -973,7 +973,8 @@
       "deleteVariantTitle": "¿Eliminar variante?",
       "deleteVariantDescription": "Esta acción no se puede deshacer. La variante y todo su inventario serán eliminados permanentemente.",
       "variantDeleted": "Variante eliminada correctamente",
-      "transferStock": "Transferir stock"
+      "transferStock": "Transferir stock",
+      "editCover": "Editar portada"
     },
     "header": {
       "ownerTooltip": "Sos el dueño de la tienda",

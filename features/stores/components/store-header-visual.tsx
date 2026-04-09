@@ -242,14 +242,13 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
         coverAlt={`${store.name} cover`}
         titleNode={titleNode}
         descriptionNode={descriptionNode}
-        actions={<StoreHeaderToolbar store={store} isOwner={isOwner} productId={productId} variantId={variantId} subdomain={subdomain} />}
+        actions={<StoreHeaderToolbar store={store} isOwner={isOwner} productId={productId} variantId={variantId} subdomain={subdomain} onEditCover={isOwner ? () => handleOpenPicker('cover') : undefined} />}
         autoCompactOnScroll
         compactOnScrollThreshold={compactOnScrollThreshold}
         innerClassName="container mx-auto"
         className="rounded-none group"
         bannerClassName="rounded-none border-x-0 border-t-0"
         onEditAvatar={isOwner ? () => handleOpenPicker('logo') : undefined}
-        onEditCover={isOwner ? () => handleOpenPicker('cover') : undefined}
       />
 
       {/* Logo image editor dialog */}
