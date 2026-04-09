@@ -15,7 +15,7 @@ import {
 } from '@react-email/components';
 import * as React from 'react';
 
-import { BRAND_COLOR, BG_DARK, BORDER_DARK, LANZATE_URL, ROCKET_URL } from '@/features/global/components/email-templates/constants';
+import { APP_URL, BRAND_COLOR, BG_DARK, BORDER_DARK, LANZATE_URL, ROCKET_URL } from '@/features/global/components/email-templates/constants';
 import type { ContactNotificationEmailProps } from '@/features/global/types/email.types';
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -52,7 +52,7 @@ export function ContactNotificationEmail({ name, email, category, message }: Con
   const replyData = { email, name, category, message };
   const base64Data = Buffer.from(JSON.stringify(replyData)).toString('base64');
   const base64url = base64Data.replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
-  const replyLink = `${LANZATE_URL}/en/reply?data=${base64url}`;
+  const replyLink = `${APP_URL}/en/reply?data=${base64url}`;
 
   return (
     <Html lang="es">
