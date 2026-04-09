@@ -2681,7 +2681,24 @@
         "submit": "Send message",
         "loading": "Sending...",
         "success": "Message sent! We'll get back to you soon.",
-        "cta": "Send us a message"
+        "cta": "Send us a message",
+        "name": {
+          "label": "Name",
+          "placeholder": "Your name"
+        },
+        "category": {
+          "label": "Category",
+          "placeholder": "Select a category"
+        },
+        "categoryOptions": {
+          "technical": "Technical issue",
+          "products": "Product management",
+          "ecommerce": "E-commerce and sales",
+          "subdomain": "Subdomains and domain",
+          "billing": "Account and billing",
+          "integrations": "Integrations",
+          "general": "General inquiry"
+        }
       }
     }
   },

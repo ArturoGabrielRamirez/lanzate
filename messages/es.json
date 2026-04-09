@@ -2680,7 +2680,24 @@
         "submit": "Enviar mensaje",
         "loading": "Enviando...",
         "success": "¡Mensaje enviado! Te responderemos pronto.",
-        "cta": "Envianos un mensaje"
+        "cta": "Envianos un mensaje",
+        "name": {
+          "label": "Nombre",
+          "placeholder": "Tu nombre"
+        },
+        "category": {
+          "label": "Categoría",
+          "placeholder": "Seleccionar categoría"
+        },
+        "categoryOptions": {
+          "technical": "Problema técnico",
+          "products": "Gestión de productos",
+          "ecommerce": "E-commerce y ventas",
+          "subdomain": "Subdominios y dominio",
+          "billing": "Cuenta y facturación",
+          "integrations": "Integraciones",
+          "general": "Consulta general"
+        }
       }
     }
   },
