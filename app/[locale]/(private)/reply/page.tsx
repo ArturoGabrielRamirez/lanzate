@@ -1,5 +1,10 @@
+import { notFound } from 'next/navigation';
+
+import { requireAuth } from '@/features/auth/utils';
 import { SupportReplyForm } from '@/features/landing/components/support-reply-form';
 import type { SupportReplyInput } from '@/features/landing/actions/send-support-reply.action';
+
+const LANZATE_AGENTS = ['jiamafox@gmail.com', 'horacio.estevez@gmail.com'];
 
 interface ReplyPageProps {
   searchParams: Promise<{ data?: string }>;
@@ -8,14 +13,16 @@ interface ReplyPageProps {
 /**
  * Reply Page
  *
- * Internal page for support agents to send branded reply emails to users.
+ * Internal page for Lanzate support agents to send branded reply emails to users.
+ * Restricted to the LANZATE_AGENTS whitelist — any other authenticated user gets 404.
  * Reads `searchParams.data` (a base64url-encoded JSON blob) from the
  * "Responder con template" link in the contact notification email and
  * pre-fills the SupportReplyForm with the decoded contact data.
- *
- * Protected by the existing (private) layout auth check — no extra guard needed.
  */
 export default async function ReplyPage({ searchParams }: ReplyPageProps) {
+  const { dbUser } = await requireAuth();
+  if (!LANZATE_AGENTS.includes(dbUser.email)) notFound();
+
   const { data: dataParam } = await searchParams;
 
   let defaultValues: Partial<SupportReplyInput> = {};
