@@ -3,7 +3,6 @@
 import { MoreHorizontal, ShoppingBag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { Badge } from '@/features/global/components/badge/badge';
 import {
   BaseCard,
   BaseCardContent,
@@ -11,7 +10,12 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
-import type { OrderListItem } from '@/features/sales/types/order-listing.types';
+import { formatCurrency } from '@/features/global/utils/format-currency';
+import { ChannelBadge } from '@/features/sales/components/channel-badge';
+import { LifecycleStatusBadge } from '@/features/sales/components/lifecycle-status-badge';
+import { PaymentStatusBadge } from '@/features/sales/components/payment-status-badge';
+import type { OrderCardRowProps } from '@/features/sales/types/components';
+import { formatOrderDate } from '@/features/sales/utils/format-order-date';
 import {
   DropDrawer,
   DropDrawerContent,
@@ -20,95 +24,28 @@ import {
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
 import { cn } from '@/features/shadcn/utils/cn';
+import { Link } from '@/i18n/navigation';
 
-interface OrderCardRowProps {
-  order: OrderListItem;
-}
-
-function formatCurrency(amount: number, currency: string) {
-  return new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: 2,
-  }).format(amount);
-}
-
-function formatDate(iso: string | null) {
-  if (!iso) return '—';
-  return new Intl.DateTimeFormat('es-AR', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(iso));
-}
-
-function LifecycleStatusBadge({ status }: { status: string }) {
-  const t = useTranslations('orders.lifecycleStatus');
-
-  const variants: Record<string, string> = {
-    OPEN: 'bg-blue-500/10 text-blue-600 border-blue-500/20',
-    COMPLETED: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
-    CANCELLED: 'bg-destructive/10 text-destructive border-destructive/20',
-    QUOTE: 'bg-muted text-muted-foreground border-border',
-  };
-
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold',
-        variants[status] ?? variants.QUOTE
-      )}
-    >
-      {t(status as Parameters<typeof t>[0], { defaultValue: status })}
-    </span>
-  );
-}
-
-function PaymentStatusBadge({ status }: { status: string }) {
-  const t = useTranslations('orders.paymentStatus');
-
-  const variants: Record<string, 'default' | 'destructive' | 'secondary' | 'outline'> = {
-    PAID: 'default',
-    UNPAID: 'destructive',
-    PARTIALLY_PAID: 'secondary',
-    PARTIALLY_REFUNDED: 'secondary',
-    REFUNDED: 'outline',
-  };
-
-  return (
-    <Badge variant={variants[status] ?? 'outline'} size="sm">
-      {t(status as Parameters<typeof t>[0], { defaultValue: status })}
-    </Badge>
-  );
-}
-
-function ChannelBadge({ channel }: { channel: string }) {
-  const t = useTranslations('orders.channel');
-  return (
-    <Badge variant="outline" size="sm">
-      {t(channel as Parameters<typeof t>[0], { defaultValue: channel })}
-    </Badge>
-  );
-}
-
-export function OrderCardRow({ order }: OrderCardRowProps) {
+export function OrderCardRow({ order, subdomain }: OrderCardRowProps) {
   const t = useTranslations('orders.cardRow');
-  const dateStr = formatDate(order.placedAt ?? order.createdAt);
+  const dateStr = formatOrderDate(order.placedAt ?? order.createdAt);
+  const detailHref = `/stores/${subdomain}/orders/${order.id}` as const;
 
   return (
     <BaseCard
       layout="row"
       divided
       size="sm"
+      padding="none"
       variant="default"
       hover="primary"
       columnGap="none"
+      grainy
+      rounded="md"
       className={cn(
-        'rounded-lg',
         '[&>[data-slot=base-card-content]]:border-l-0',
         '[&>[data-slot=base-card-footer]]:border-l-0',
+        'md:grid! md:grid-cols-[1.5fr_1fr_1.5fr_1fr_1fr_1fr_1fr_80px]',
         'md:[&>[data-slot=base-card-content]]:border-l',
         'md:[&>[data-slot=base-card-footer]]:border-l',
       )}
@@ -122,15 +59,19 @@ export function OrderCardRow({ order }: OrderCardRowProps) {
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <span className="block font-mono text-sm font-bold leading-tight text-foreground">
+              <Link
+                href={detailHref}
+                className="block font-mono text-sm font-bold leading-tight text-primary hover:underline"
+                onClick={(e) => e.stopPropagation()}
+              >
                 #{String(order.saleNumber).padStart(4, '0')}
-              </span>
+              </Link>
               <span className="block truncate text-xs text-muted-foreground">
                 {order.customerName ?? t('unknownCustomer')}
               </span>
             </div>
             <span className="shrink-0 text-sm font-semibold">
-              {formatCurrency(order.total, order.currency)}
+              {formatCurrency(order.total, 'es-AR', order.currency)}
             </span>
           </div>
 
@@ -144,19 +85,23 @@ export function OrderCardRow({ order }: OrderCardRowProps) {
 
       {/* Desktop: Column 1 — Sale number + icon */}
       <BaseCardHeader
-        className="hidden w-28 shrink-0 md:flex"
+        className="hidden md:flex"
         icon={
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
             <ShoppingBag className="h-4 w-4 text-muted-foreground" />
           </div>
         }
         title={
-          <span className="font-mono text-sm font-bold">
+          <Link
+            href={detailHref}
+            className="font-mono text-sm font-bold text-primary hover:underline"
+            onClick={(e) => e.stopPropagation()}
+          >
             #{String(order.saleNumber).padStart(4, '0')}
-          </span>
+          </Link>
         }
         description={
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs text-muted-foreground flex">
             {order.itemCount} {order.itemCount === 1 ? t('item') : t('items')}
           </span>
         }
@@ -190,7 +135,7 @@ export function OrderCardRow({ order }: OrderCardRowProps) {
       {/* Desktop: Column 6 — Total */}
       <BaseCardContent className="hidden flex-col justify-center md:flex">
         <span className="text-sm font-semibold">
-          {formatCurrency(order.total, order.currency)}
+          {formatCurrency(order.total, 'es-AR', order.currency)}
         </span>
       </BaseCardContent>
 

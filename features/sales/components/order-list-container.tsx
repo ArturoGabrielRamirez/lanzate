@@ -6,8 +6,11 @@ import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { useTransition } from 'react';
 
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
+import { Typography } from '@/features/global/components/typography/typography/typography';
 import { OrderCardRow } from '@/features/sales/components/order-card-row';
+import { OrderFilters } from '@/features/sales/components/order-filters';
 import type { OrderListItem } from '@/features/sales/types/order-listing.types';
 import { cn } from '@/features/shadcn/utils/cn';
 
@@ -43,7 +46,7 @@ interface OrderListContainerProps {
   subdomain: string;
 }
 
-export function OrderListContainer({ orders, total, storeId: _storeId, subdomain: _subdomain }: OrderListContainerProps) {
+export function OrderListContainer({ orders, total, storeId: _storeId, subdomain }: OrderListContainerProps) {
   const t = useTranslations('orders');
   const [isPending, startTransition] = useTransition();
 
@@ -74,8 +77,34 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
     });
   };
 
+  const handleSearchChange = (search: string) => {
+    startTransition(() => {
+      setSearchParams({ search, page: 1 });
+    });
+  };
+
+  const handleLifecycleStatusChange = (lifecycleStatus: string) => {
+    startTransition(() => {
+      setSearchParams({ lifecycleStatus, page: 1 });
+    });
+  };
+
+  const handleClearFilters = () => {
+    startTransition(() => {
+      setSearchParams({ search: '', lifecycleStatus: '', channel: '', page: 1 });
+    });
+  };
+
   return (
-    <div className="flex w-full flex-col gap-6 grow">
+    <div className="flex w-full flex-col gap-4 grow">
+      <OrderFilters
+        search={searchParams.search}
+        lifecycleStatus={searchParams.lifecycleStatus}
+        onSearchChange={handleSearchChange}
+        onLifecycleStatusChange={handleLifecycleStatusChange}
+        onClearFilters={handleClearFilters}
+        isPending={isPending}
+      />
       <div className="flex flex-1 flex-col gap-4">
         <div
           className={cn(
@@ -105,16 +134,22 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
               className="flex flex-col gap-2"
             >
               {/* Desktop column header */}
-              <div className="hidden md:flex items-center rounded-lg border bg-muted/40 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80 ring-1 ring-border/50">
-                <div className="w-28 shrink-0">{t('list.columnOrder')}</div>
-                <div className="flex flex-1 items-center justify-center">{t('list.columnChannel')}</div>
-                <div className="flex flex-1 items-center">{t('list.columnCustomer')}</div>
-                <div className="flex flex-1 items-center justify-center">{t('list.columnStatus')}</div>
-                <div className="flex flex-1 items-center justify-center">{t('list.columnPayment')}</div>
-                <div className="flex flex-1 items-center">{t('list.columnTotal')}</div>
-                <div className="flex flex-1 items-center">{t('list.columnDate')}</div>
-                <div className="flex w-[80px] items-center justify-end pr-2 text-right">{t('list.columnActions')}</div>
-              </div>
+              <BaseSurface
+                grainy
+                rounded="md"
+                variant="muted"
+                padding="sm"
+                className="hidden md:grid grid-cols-[1.5fr_1fr_1.5fr_1fr_1fr_1fr_1fr_80px] items-center"
+              >
+                <Typography variant="muted" className="text-center">{t('list.columnOrder')}</Typography>
+                <Typography variant="muted" className="text-center border-l border-border">{t('list.columnChannel')}</Typography>
+                <Typography variant="muted" className="text-center border-l border-border">{t('list.columnCustomer')}</Typography>
+                <Typography variant="muted" className="text-center border-l border-border">{t('list.columnStatus')}</Typography>
+                <Typography variant="muted" className="text-center border-l border-border">{t('list.columnPayment')}</Typography>
+                <Typography variant="muted" className="text-center border-l border-border">{t('list.columnTotal')}</Typography>
+                <Typography variant="muted" className="text-center border-l border-border">{t('list.columnDate')}</Typography>
+                <Typography variant="muted" className="text-center border-l border-border">{t('list.columnActions')}</Typography>
+              </BaseSurface>
 
               <AnimatePresence mode="popLayout" initial={false}>
                 {orders.map((order) => (
@@ -126,7 +161,7 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
                     exit="exit"
                     layout
                   >
-                    <OrderCardRow order={order} />
+                    <OrderCardRow order={order} subdomain={subdomain} />
                   </motion.div>
                 ))}
               </AnimatePresence>

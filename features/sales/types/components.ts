@@ -4,10 +4,43 @@
  * Props interfaces for POS and sales-related components.
  */
 
-import type { CheckoutMode, PosPaymentMethod } from '@/features/sales/types/order-management.types'
 import type { CheckoutPaymentMethod } from '@/features/sales/types/checkout-form.types'
+import type { OrderListItem } from '@/features/sales/types/order-listing.types'
+import type { CheckoutMode, PosPaymentMethod } from '@/features/sales/types/order-management.types'
 import type { CartItem, PosBranch, PosVariantResult } from '@/features/sales/types/pos.types'
 
+export interface ChannelBadgeProps {
+  channel: string;
+}
+
+export interface LifecycleStatusBadgeProps {
+  status: string;
+}
+
+export interface PaymentStatusBadgeProps {
+  status: string;
+}
+
+export interface OrderLifecycleStatusSelectProps {
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
+}
+
+export interface OrderFiltersProps {
+  search: string;
+  lifecycleStatus: string;
+  onSearchChange: (value: string) => void;
+  onLifecycleStatusChange: (value: string) => void;
+  onClearFilters: () => void;
+  isPending?: boolean;
+  className?: string;
+}
+
+export interface OrderCardRowProps {
+  order: OrderListItem;
+  subdomain: string;
+}
 
 export interface PaymentRow {
   id: string

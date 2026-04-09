@@ -210,7 +210,7 @@ export function ProductCardRow({
         />
 
         {!isMobile && (
-          <BaseCardContent className="grow justify-center">
+          <BaseCardContent className="flex items-center justify-center">
             <span className="text-sm font-semibold">
               {startingPrice > 0 ? `$${startingPrice.toFixed(2)}` : "—"}
             </span>
@@ -218,7 +218,7 @@ export function ProductCardRow({
         )}
 
         {!isMobile && (
-          <BaseCardContent className="grow justify-center">
+          <BaseCardContent className="flex items-center justify-center">
             <Badge variant={statusVariants[product.status]} size="sm" >
               {t(PRODUCT_STATUS_MESSAGES[product.status])}
             </Badge>
@@ -226,7 +226,7 @@ export function ProductCardRow({
         )}
 
         {!isMobile && (
-          <BaseCardContent className="grow justify-center">
+          <BaseCardContent className="flex items-center justify-center">
             {inventoryStatus === 'OUT_OF_STOCK' ? (
               <Badge variant="destructive" size="sm">
                 {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
