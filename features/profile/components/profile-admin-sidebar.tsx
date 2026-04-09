@@ -130,7 +130,7 @@ export function ProfileAdminSidebar() {
       <SidebarSection
         title={t('help')}
         buttons={[
-          { icon: <BookOpen className="size-4.5" />, label: t('docs'), href: `${profileBase}/docs` },
+          { icon: <BookOpen className="size-4.5" />, label: t('docs'), disabled: true },
           { icon: <MessageCircle className="size-4.5" />, label: t('support'), href: `${profileBase}/support` },
           { icon: <Star className="size-4.5" />, label: t('feedback'), disabled: true },
         ]}
