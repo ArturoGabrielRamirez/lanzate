@@ -2,7 +2,7 @@
  * Email Service Types
  *
  * Type definitions for the Resend-based email service and
- * all four branded email templates.
+ * all branded email templates.
  */
 
 import type { ReactElement } from 'react';
@@ -14,6 +14,7 @@ export interface SendEmailInput {
   to: string;
   subject: string;
   react: ReactElement;
+  replyTo?: string;
 }
 
 /**
@@ -44,4 +45,27 @@ export interface StoreCreatedEmailProps {
 export interface FirstProductEmailProps {
   email: string;
   productName: string;
+}
+
+/**
+ * Props for the ContactNotificationEmail template.
+ * Sent to the support team when a visitor submits the contact form.
+ */
+export interface ContactNotificationEmailProps {
+  name: string;
+  email: string;
+  category: string;
+  message: string;
+}
+
+/**
+ * Props for the ReplyEmail template.
+ * Sent to the user when a support agent replies to their inquiry.
+ */
+export interface ReplyEmailProps {
+  recipientName?: string;
+  category?: string;
+  originalMessage: string;
+  replyMessage: string;
+  agentName?: string;
 }
