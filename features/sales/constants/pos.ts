@@ -1,2 +1,2 @@
 export const POS_TOP_PRODUCTS_GRID_SIZE = 4
-export const POS_LAST_ORDERS_COUNT = 4
+export const POS_LAST_ORDERS_COUNT = 3

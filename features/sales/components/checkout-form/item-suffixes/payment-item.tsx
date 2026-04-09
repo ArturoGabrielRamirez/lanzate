@@ -18,7 +18,6 @@ import {
 } from '@/features/sales/constants/checkout-form'
 import type { CheckoutPaymentMethod, CheckoutPaymentRow } from '@/features/sales/types/checkout-form.types'
 import type { PaymentItemProps } from '@/features/sales/types/components'
-import { resolveMethodLabels, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
 import {
   DropDrawer,
   DropDrawerContent,
@@ -45,7 +44,7 @@ const PAYMENT_METHOD_ICONS: Record<CheckoutPaymentMethod, React.ElementType> = {
   ACCOUNT: UserRound,
 }
 
-export function PaymentItem({ cartTotal, branchPaymentMethods }: PaymentItemProps) {
+export function PaymentItem({ cartTotal, activeMethods, methodLabels }: PaymentItemProps) {
   const tPay = useTranslations('store.sales.pos')
   const { values, setValues } = usePosCheckoutContext()
   const isMobile = useIsMobile()
@@ -71,28 +70,6 @@ export function PaymentItem({ cartTotal, branchPaymentMethods }: PaymentItemProp
   )
 
   const remaining = cartTotal - allocatedTotal
-
-  // Resolve active payment methods — falls back to all 6 if branch is unconfigured
-  const activeMethods = useMemo(
-    () => resolvePaymentMethods(branchPaymentMethods),
-    [branchPaymentMethods]
-  )
-
-  // Build label map, preferring custom branch labels over i18n defaults
-  const defaultLabels: Record<string, string> = {
-    CASH: tPay('payment.cash'),
-    CARD: tPay('payment.card'),
-    TRANSFER: tPay('payment.transfer'),
-    MERCADOPAGO: tPay('payment.mercadopago'),
-    OTHER: tPay('payment.other'),
-    ACCOUNT: tPay('payment.account'),
-  }
-  const methodLabels = useMemo(
-    () => resolveMethodLabels(activeMethods, defaultLabels, branchPaymentMethods),
-    // defaultLabels reference is stable within a render — tPay changes rarely
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [activeMethods, branchPaymentMethods]
-  )
 
   const addPaymentRow = useCallback(() => {
     setValues({
@@ -124,9 +101,9 @@ export function PaymentItem({ cartTotal, branchPaymentMethods }: PaymentItemProp
     : PAYMENT_METHOD_ICONS[values.payments[0]?.method ?? 'CASH']
 
   const suffixLabel = !modeRequiresPayment
-    ? 'Sin cobro'
+    ? tPay('checkout.noCharge')
     : isMultiPago
-    ? `${values.payments.length} métodos`
+    ? `${values.payments.length} ${tPay('checkout.multiPayment')}`
     : values.payments.length === 1
     ? (methodLabels[values.payments[0].method] ?? values.payments[0].method)
     : '—'
@@ -203,7 +180,7 @@ export function PaymentItem({ cartTotal, branchPaymentMethods }: PaymentItemProp
                       variant="ghost"
                       size="sm"
                       className="text-muted-foreground"
-                      label="Multi-pago"
+                      label={tPay('checkout.multiPayment')}
                     />
                   </DropDrawerItem>
                 </DropDrawerContent>
@@ -261,7 +238,7 @@ export function PaymentItem({ cartTotal, branchPaymentMethods }: PaymentItemProp
                           variant="destructive"
                           size="icon-lg"
                           onClick={() => removePaymentRow(row.id)}
-                          aria-label="Eliminar pago"
+                          aria-label={tPay('checkout.removePayment')}
                         >
                           <Trash2 />
                         </Button>
@@ -294,7 +271,7 @@ export function PaymentItem({ cartTotal, branchPaymentMethods }: PaymentItemProp
                           })
                         }}
                       >
-                        Un solo método
+                        {tPay('checkout.singleMethod')}
                       </Button>
                     </div>
                   </div>

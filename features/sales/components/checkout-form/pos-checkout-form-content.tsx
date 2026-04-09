@@ -37,6 +37,7 @@ export function PosCheckoutFormContent({
     isSubmitting,
     setIsSubmitting,
     values,
+    setValues,
     closeDialog,
     reset,
   } = usePosCheckoutContext()
@@ -58,13 +59,28 @@ export function PosCheckoutFormContent({
   // Fetch enabled payment methods for the current branch.
   // An empty result means the branch is unconfigured — the checkout step
   // will fall back to showing all six OrderPaymentMethod values.
+  // After fetching, fix any payment rows that use a now-disabled method.
   useEffect(() => {
     if (!branchId || !storeId) return
     getBranchPaymentMethodsAction(branchId, storeId).then((result) => {
       if (!result.hasError && result.payload) {
-        setBranchPaymentMethods(result.payload)
+        const methods = result.payload
+        setBranchPaymentMethods(methods)
+
+        if (methods.length > 0) {
+          const enabledSet = new Set(methods.filter((m) => m.isEnabled).map((m) => m.method))
+          const firstEnabled = methods.find((m) => m.isEnabled)?.method ?? 'CASH'
+          // Fix rows with disabled methods (race condition guard)
+          setValues?.({
+            payments: values.payments.map((row) =>
+              enabledSet.has(row.method) ? row : { ...row, method: firstEnabled }
+            ),
+          })
+        }
       }
     })
+  // values.payments intentionally omitted — we only want to run this when branchId/storeId change
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [branchId, storeId])
 
   const today = new Date().toLocaleDateString('es', {

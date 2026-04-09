@@ -163,7 +163,6 @@ function Item({
                 className={rootClassName}
                 {...props}
             >
-                {grainyOverlay}
                 {content as React.ReactElement}
             </Slot>
         )
