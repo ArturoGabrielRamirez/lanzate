@@ -2612,6 +2612,11 @@
       "notifications": "Notifications"
     }
   },
+  "reply": {
+    "form": {
+      "success": "Reply sent successfully."
+    }
+  },
   "sections": {
     "hero": {
       "overlay": {
