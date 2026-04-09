@@ -4,6 +4,9 @@ import { AnimatePresence, motion, type Variants } from 'framer-motion';
 import { Package } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
+import { Title } from '@/features/global/components/typography/title/title';
+import { Typography } from '@/features/global/components/typography/typography/typography';
 import { VariantCardRow } from '@/features/products/components/admin-detail/variant-card-row';
 import { PRODUCT_CARD_ROW_MESSAGES, PRODUCT_LIST_MESSAGES } from '@/features/products/constants';
 import type { ProductAdminVariantsListProps } from '@/features/products/types/components';
@@ -40,18 +43,23 @@ export function ProductAdminVariantsList({ variants, storeId, productId, subdoma
   const t = useTranslations();
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Column header row — desktop only, mirrors ProductListContainer header */}
+    <div className="flex flex-col gap-2">
+      <Title size='sm'>Variants</Title>
+      {/* Column header row — desktop only */}
       {variants.length > 0 && (
-        <div className="hidden md:flex items-center rounded-lg border bg-muted/40 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80 ring-1 ring-border/50">
-          <div className="flex flex-1 items-center pl-1">{t(PRODUCT_LIST_MESSAGES.COLUMN_VARIANT)}</div>
-          <div className="flex flex-1 items-center justify-center">{t(PRODUCT_LIST_MESSAGES.COLUMN_SKU)}</div>
-          <div className="flex flex-1 items-center justify-center">{t(PRODUCT_LIST_MESSAGES.COLUMN_PRICE)}</div>
-          <div className="flex flex-1 items-center justify-center">{t(PRODUCT_LIST_MESSAGES.COLUMN_STOCK)}</div>
-          <div className="flex w-25 items-center justify-end pr-2 text-right">
-            {t(PRODUCT_LIST_MESSAGES.COLUMN_ACTIONS)}
-          </div>
-        </div>
+        <BaseSurface
+          grainy
+          rounded="md"
+          variant="muted"
+          padding="sm"
+          className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr_120px] items-center"
+        >
+          <Typography variant="muted" className="text-center">{t(PRODUCT_LIST_MESSAGES.COLUMN_VARIANT)}</Typography>
+          <Typography variant="muted" className="text-center border-l border-border">{t(PRODUCT_LIST_MESSAGES.COLUMN_SKU)}</Typography>
+          <Typography variant="muted" className="text-center border-l border-border">{t(PRODUCT_LIST_MESSAGES.COLUMN_PRICE)}</Typography>
+          <Typography variant="muted" className="text-center border-l border-border">{t(PRODUCT_LIST_MESSAGES.COLUMN_STOCK)}</Typography>
+          <Typography variant="muted" className="text-center border-l border-border">{t(PRODUCT_LIST_MESSAGES.COLUMN_ACTIONS)}</Typography>
+        </BaseSurface>
       )}
 
       {/* Variants list */}

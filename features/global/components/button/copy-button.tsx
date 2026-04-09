@@ -35,7 +35,7 @@ export function CopyButton({
             onClick={handleClick}
             {...rest}
         >
-            {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+            {copied ? <Check /> : <Copy />}
         </Button>
     );
 }
