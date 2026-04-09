@@ -25,9 +25,9 @@ export function ProductAdminImageGrid({ images, productName }: ProductAdminImage
 
   if (!images || images.length === 0) {
     return (
-      <div className="flex flex-col gap-2 h-36 w-full items-center justify-center rounded-lg bg-muted">
+      <div className="flex flex-col gap-2 h-36 w-full items-center justify-center rounded-lg bg-muted opacity-50 border border-dashed border-primary">
         <Package className="h-6 w-6 text-muted-foreground/50" />
-        <Typography variant='muted'>No image set</Typography>
+        <Typography variant='muted'>No image set yet</Typography>
       </div>
     );
   }

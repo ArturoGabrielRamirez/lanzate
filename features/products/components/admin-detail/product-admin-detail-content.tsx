@@ -2,11 +2,11 @@ import { Suspense } from 'react';
 
 import { ProductAdminImagesFetcher } from '@/features/products/components/admin-detail/product-admin-images-fetcher';
 import { ProductAdminInfoFetcher } from '@/features/products/components/admin-detail/product-admin-info-fetcher';
-import { ProductAdminSectionsFetcher } from '@/features/products/components/admin-detail/product-admin-sections-fetcher';
+/* import { ProductAdminSectionsFetcher } from '@/features/products/components/admin-detail/product-admin-sections-fetcher'; */
 import { ProductAdminVariantsFetcher } from '@/features/products/components/admin-detail/product-admin-variants-fetcher';
 import { ProductAdminImagesSkeleton } from '@/features/products/components/admin-detail/skeletons/product-admin-images-skeleton';
 import { ProductAdminInfoSkeleton } from '@/features/products/components/admin-detail/skeletons/product-admin-info-skeleton';
-import { ProductAdminSectionsSkeleton } from '@/features/products/components/admin-detail/skeletons/product-admin-sections-skeleton';
+/* import { ProductAdminSectionsSkeleton } from '@/features/products/components/admin-detail/skeletons/product-admin-sections-skeleton'; */
 import { ProductAdminVariantsSkeleton } from '@/features/products/components/admin-detail/skeletons/product-admin-variants-skeleton';
 import type { ProductAdminDetailContentProps } from '@/features/products/types/components';
 
@@ -25,7 +25,7 @@ export async function ProductAdminDetailContent({ productId, subdomain }: Produc
     <div className="flex flex-col gap-8">
       {/* Header: images (left on desktop) + info (right on desktop)
           On mobile: info appears first, images grid below — achieved via CSS order. */}
-      <div className="grid grid-cols-1 gap-2 md:gap-4 lg:gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:gap-6 md:grid-cols-2">
         <Suspense fallback={<ProductAdminImagesSkeleton />}>
           <ProductAdminImagesFetcher productId={productId} subdomain={subdomain} />
         </Suspense>
@@ -35,9 +35,9 @@ export async function ProductAdminDetailContent({ productId, subdomain }: Produc
       </div>
 
       {/* Detail sections: Attributes, Physical Details, SEO & Web */}
-      <Suspense fallback={<ProductAdminSectionsSkeleton />}>
+      {/* <Suspense fallback={<ProductAdminSectionsSkeleton />}>
         <ProductAdminSectionsFetcher productId={productId} subdomain={subdomain} />
-      </Suspense>
+      </Suspense> */}
 
       {/* Variants list (no tabs) */}
       <Suspense fallback={<ProductAdminVariantsSkeleton />}>
