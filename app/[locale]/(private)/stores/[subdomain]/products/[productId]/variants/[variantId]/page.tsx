@@ -5,7 +5,7 @@ import { ContainerInner } from '@/features/global/components/container';
 import { PageHeader } from '@/features/global/components/page-header/page-header';
 import type { BreadcrumbEntry } from '@/features/global/types/page-header.types';
 import { getVariantAdminDetailAction } from '@/features/products/actions/get-variant-admin-detail.action';
-import { VariantAdminDetailFetcher } from '@/features/products/components/admin-detail/variant-admin-detail-fetcher';
+import { VariantAdminDetailLayout } from '@/features/products/components/admin-detail/variant-admin-detail-layout';
 import { PRODUCT_METADATA_MESSAGES } from '@/features/products/constants';
 import type { ProductVariantAdminDetailPageProps } from '@/features/products/types/components';
 
@@ -63,7 +63,7 @@ export default async function ProductVariantAdminDetailPage({ params }: ProductV
       <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-muted" />}>
         <div className="flex flex-col">
           <PageHeader title={title} breadcrumbs={breadcrumbs} />
-          <VariantAdminDetailFetcher
+          <VariantAdminDetailLayout
             variantId={variantId}
             productId={productId}
             subdomain={subdomain}

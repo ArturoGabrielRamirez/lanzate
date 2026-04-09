@@ -461,6 +461,7 @@ export interface PricingRowProps {
 export interface ProductAdminVariantsFetcherProps {
   productId: string;
   subdomain: string;
+  excludeVariantId?: string;
 }
 
 /**
@@ -471,6 +472,7 @@ export interface ProductAdminVariantsListProps {
   storeId: string;
   productId: string;
   subdomain: string;
+  excludeVariantId?: string;
 }
 
 /**
@@ -490,6 +492,15 @@ export interface VariantCardRowProps {
  */
 export interface ProductVariantAdminDetailPageProps {
   params: Promise<{ subdomain: string; productId: string; variantId: string; locale: string }>;
+}
+
+/**
+ * Props for VariantAdminDetailLayout — main layout for the variant detail page
+ */
+export interface VariantAdminDetailLayoutProps {
+  variantId: string;
+  productId: string;
+  subdomain: string;
 }
 
 /**
