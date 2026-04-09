@@ -1,10 +1,9 @@
 import { notFound } from 'next/navigation';
 
 import { requireAuth } from '@/features/auth/utils';
+import { LANZATE_AGENTS } from '@/features/layout/constants/lanzate-agents';
 import { SupportReplyForm } from '@/features/landing/components/support-reply-form';
 import type { SupportReplyInput } from '@/features/landing/actions/send-support-reply.action';
-
-const LANZATE_AGENTS = ['jiamafox@gmail.com', 'horacio.estevez@gmail.com'];
 
 interface ReplyPageProps {
   searchParams: Promise<{ data?: string }>;

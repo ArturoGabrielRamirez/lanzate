@@ -6,6 +6,7 @@
  */
 
 import { getCurrentUserAction } from '@/features/auth/actions/get-current-user.action';
+import { LANZATE_AGENTS } from '@/features/layout/constants/lanzate-agents';
 import { UserAvatarMenu } from '@/features/layout/components/user-avatar-menu';
 import { UserAvatarSkeleton } from '@/features/layout/components/user-avatar-skeleton';
 import type { UserAvatarData } from '@/features/layout/types';
@@ -27,5 +28,10 @@ export async function UserAvatarContainer() {
     image: authUser.user_metadata?.avatar_url || null,
   };
 
-  return <UserAvatarMenu user={userData} />;
+  return (
+    <UserAvatarMenu
+      user={userData}
+      isLanzateAgent={LANZATE_AGENTS.includes(userData.email)}
+    />
+  );
 }

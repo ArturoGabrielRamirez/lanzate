@@ -8,7 +8,7 @@
  * Uses DropDrawer for responsive mobile/desktop experience.
  */
 
-import { LogOut, Settings, User } from 'lucide-react';
+import { Headset, LogOut, Settings, User } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
@@ -16,7 +16,7 @@ import { useTransition } from 'react';
 import { handleLogoutAction } from '@/features/auth/actions/handle-logout.action';
 import { AUTH_PROFILE_ROUTE } from '@/features/auth/constants';
 import { Avatar } from '@/features/global/components/avatar/avatar';
-import { LAYOUT_HOME_ROUTE, LAYOUT_SETTINGS_ROUTE } from '@/features/layout/constants/routes';
+import { LAYOUT_HOME_ROUTE, LAYOUT_SETTINGS_ROUTE, LAYOUT_SUPPORT_REPLY_ROUTE } from '@/features/layout/constants/routes';
 import type { UserAvatarMenuProps } from '@/features/layout/types';
 /* import { Avatar, AvatarFallback, AvatarImage } from '@/features/shadcn/components/ui/avatar'; */
 import {
@@ -31,7 +31,7 @@ import {
 import { Link } from '@/i18n/navigation';
 
 
-export function UserAvatarMenu({ user }: UserAvatarMenuProps) {
+export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const t = useTranslations('layout.userMenu');
@@ -87,6 +87,20 @@ export function UserAvatarMenu({ user }: UserAvatarMenuProps) {
             </Link>
           </DropDrawerItem>
         </DropDrawerGroup>
+
+        {isLanzateAgent && (
+          <>
+            <DropDrawerSeparator />
+            <DropDrawerGroup>
+              <DropDrawerItem asChild>
+                <Link href={LAYOUT_SUPPORT_REPLY_ROUTE} className="flex items-center gap-2">
+                  <Headset className="h-4 w-4" />
+                  Panel de soporte
+                </Link>
+              </DropDrawerItem>
+            </DropDrawerGroup>
+          </>
+        )}
 
         <DropDrawerSeparator />
 
