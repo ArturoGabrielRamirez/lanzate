@@ -307,7 +307,7 @@ export function VariantAdminDetailContent({ variant, productId, subdomain }: Var
             storeId={variant.product.storeId}
             onTransferComplete={() => router.refresh()}
             trigger={
-              <Button variant="outline" size="default" startIcon={<ArrowRightLeft className="h-3.5 w-3.5" />}>
+              <Button variant="default" size="default" startIcon={<ArrowRightLeft />}>
                 {t(VARIANT_DETAIL_MESSAGES.TRANSFER_BUTTON)}
               </Button>
             }
@@ -317,7 +317,7 @@ export function VariantAdminDetailContent({ variant, productId, subdomain }: Var
             storeId={variant.product.storeId}
             productId={productId}
             trigger={
-              <Button variant="outline" size="default" startIcon={<Pencil className="h-3.5 w-3.5" />}>
+              <Button variant="default" size="default" startIcon={<Pencil />}>
                 {t(VARIANT_DETAIL_MESSAGES.EDIT_BUTTON)}
               </Button>
             }
@@ -325,8 +325,9 @@ export function VariantAdminDetailContent({ variant, productId, subdomain }: Var
           <Button
             variant="destructive"
             size="default"
-            startIcon={<Trash2 className="h-3.5 w-3.5" />}
+            startIcon={<Trash2 />}
             onClick={openDeleteDialog}
+            className='border border-destructive'
           >
             {deleteLabel}
           </Button>
