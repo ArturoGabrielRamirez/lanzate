@@ -54,10 +54,12 @@ export function PosSearchResults({ query, results, isPending, onAddToCart, onCle
             <Item
               variant="default"
               layout="vertical"
+              grainy
               icon={<Search className="size-5" />}
               label={t('searchResultsIdleTitle')}
               description={t('searchResultsIdleDescription')}
               rounded="md"
+              size={"lg"}
               className="w-full opacity-50 grow h-full hover:opacity-100 transition-opacity"
             />
           ) : view === 'empty' ? (
@@ -93,7 +95,9 @@ export function PosSearchResults({ query, results, isPending, onAddToCart, onCle
                           rounded="md"
                           padding="none"
                           size="sm"
-                          className="gap-0 opacity-60 hover:opacity-100 transition-opacity cursor-pointer"
+                          grainy
+                          hover={"primary"}
+                          className="gap-0 transition-opacity cursor-pointer"
                           layout={isMobile ? 'row' : 'column'}
                           divided={isMobile}
                         >
@@ -101,19 +105,19 @@ export function PosSearchResults({ query, results, isPending, onAddToCart, onCle
                             title={variant.productName}
                             description={
                               <span className="flex flex-col gap-0.5">
-                                <span className="flex items-center gap-1.5">
+                                <span className="flex gap-1">
                                   {variant.promotionalPrice != null ? (
                                     <>
                                       <span>{formatCurrency(variant.promotionalPrice)}</span>
-                                      <span className="line-through text-muted-foreground/60">{formatCurrency(variant.price)}</span>
+                                      <span className="line-through text-destructive/50!">{formatCurrency(variant.price)}</span>
                                     </>
                                   ) : (
                                     <span>{formatCurrency(variant.price)}</span>
                                   )}
                                   <span className="text-muted-foreground/60">·</span>
-                                  <span className={isOutOfStock ? 'text-destructive' : 'text-muted-foreground'}>
-                                    {t('stockAvailable', { count: variant.totalStock })}
-                                  </span>
+                                </span>
+                                <span className={isOutOfStock ? 'text-destructive' : 'text-muted-foreground'}>
+                                  {t('stockAvailable', { count: variant.totalStock })}
                                 </span>
                                 {variant.variantLabel && (
                                   <span className="text-xs text-muted-foreground/70">{variant.variantLabel}</span>
