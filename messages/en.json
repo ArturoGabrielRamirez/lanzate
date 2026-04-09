@@ -1332,6 +1332,8 @@
         "outOfStock": "Out of stock",
         "topProductsPlaceholderTitle": "Top products",
         "topProductsPlaceholderDescription": "Coming soon: your best-selling products.",
+        "topProductsEmptySlotTooltip": "Start generating sales to see your best-selling products!",
+        "topProductsEmptySlotLabel": "Empty",
         "topProductsSoldLabel": "sold",
         "lastOrdersPlaceholderTitle": "Last orders",
         "lastOrdersPlaceholderDescription": "Coming soon: your most recent orders.",
