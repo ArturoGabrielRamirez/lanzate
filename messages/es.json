@@ -973,7 +973,8 @@
       "deleteVariantTitle": "¿Eliminar variante?",
       "deleteVariantDescription": "Esta acción no se puede deshacer. La variante y todo su inventario serán eliminados permanentemente.",
       "variantDeleted": "Variante eliminada correctamente",
-      "transferStock": "Transferir stock"
+      "transferStock": "Transferir stock",
+      "editCover": "Editar portada"
     },
     "header": {
       "ownerTooltip": "Sos el dueño de la tienda",
@@ -2611,6 +2612,11 @@
       "notifications": "Notificaciones"
     }
   },
+  "reply": {
+    "form": {
+      "success": "Respuesta enviada correctamente."
+    }
+  },
   "sections": {
     "hero": {
       "overlay": {
@@ -2680,7 +2686,24 @@
         "submit": "Enviar mensaje",
         "loading": "Enviando...",
         "success": "¡Mensaje enviado! Te responderemos pronto.",
-        "cta": "Envianos un mensaje"
+        "cta": "Envianos un mensaje",
+        "name": {
+          "label": "Nombre",
+          "placeholder": "Tu nombre"
+        },
+        "category": {
+          "label": "Categoría",
+          "placeholder": "Seleccionar categoría"
+        },
+        "categoryOptions": {
+          "technical": "Problema técnico",
+          "products": "Gestión de productos",
+          "ecommerce": "E-commerce y ventas",
+          "subdomain": "Subdominios y dominio",
+          "billing": "Cuenta y facturación",
+          "integrations": "Integraciones",
+          "general": "Consulta general"
+        }
       }
     }
   },

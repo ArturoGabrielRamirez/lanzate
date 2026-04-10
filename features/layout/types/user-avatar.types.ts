@@ -21,6 +21,7 @@ export interface UserAvatarData {
  */
 export interface UserAvatarMenuProps {
   user: UserAvatarData;
+  isLanzateAgent?: boolean;
 }
 
 /**

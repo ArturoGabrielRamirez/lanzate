@@ -198,7 +198,7 @@ function EntityBanner({
                 className="md:hidden absolute inset-0 rounded-lg"
                 aria-label={t("editAvatar")}
             />
-            <div className="md:hidden pointer-events-none absolute -bottom-1 -right-1 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-foreground text-background shadow ring-2 ring-background">
+            <div className="md:hidden pointer-events-none absolute -bottom-1 -right-1 z-10 flex h-5 w-5 items-center justify-center rounded-md bg-foreground text-background shadow ring-2 ring-background">
                 <Camera className="h-2.5 w-2.5" />
             </div>
         </div>

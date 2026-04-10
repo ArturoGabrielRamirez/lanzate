@@ -7,6 +7,7 @@ import { Button } from '@/features/global/components/button/button'
 import { Item } from '@/features/global/components/item/item'
 import { Text } from '@/features/global/components/typography/text/text'
 import type { NavBtn } from '@/features/global/types/sidebar-nav.types'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip'
 import { Link, useRouter } from '@/i18n/navigation'
 
 const containerVariants = {
@@ -67,6 +68,26 @@ export function SidebarSection({ title, icon, buttons, cols = 4, variant = 'nav'
               >
                 {btn.label}
               </Button>
+            ) : btn.disabled ? (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className="cursor-not-allowed">
+                    <Item
+                      hover="primary"
+                      layout="vertical"
+                      icon={btn.icon}
+                      label={btn.label}
+                      rounded="sm"
+                      size="sm"
+                      iconVariant="ghost"
+                      iconSize='md'
+                      variant="outline"
+                      className="aspect-square w-full gap-1 p-1 h-auto opacity-30 pointer-events-none"
+                    />
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent>{tNav('comingSoon')}</TooltipContent>
+              </Tooltip>
             ) : (
               <Link href={btn.href || ""}>
                 <Item

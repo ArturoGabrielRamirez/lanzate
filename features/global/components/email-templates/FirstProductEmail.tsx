@@ -14,7 +14,7 @@ import {
 } from '@react-email/components';
 import * as React from 'react';
 
-import { LOGO_URL, BRAND_COLOR, LANZATE_URL } from '@/features/global/components/email-templates/constants';
+import { ROCKET_URL, BRAND_COLOR, LANZATE_URL } from '@/features/global/components/email-templates/constants';
 import type { FirstProductEmailProps } from '@/features/global/types/email.types';
 
 
@@ -36,7 +36,7 @@ export function FirstProductEmail({ email, productName }: FirstProductEmailProps
             <Section className="text-center mb-8">
               <div className="flex items-center justify-center gap-3 mb-2">
                 <Img
-                  src={LOGO_URL}
+                  src={ROCKET_URL}
                   width="32"
                   height="32"
                   alt="Lanzate"
@@ -92,7 +92,7 @@ export function FirstProductEmail({ email, productName }: FirstProductEmailProps
             <Hr className="border-gray-700 my-6" />
             <Section className="text-center">
               <div className="flex items-center justify-center gap-2 mb-2">
-                <Img src={LOGO_URL} width="16" height="16" alt="" className="inline-block" />
+                <Img src={ROCKET_URL} width="16" height="16" alt="" className="inline-block" />
                 <Text className="text-xs text-gray-500 m-0 inline-block">
                   Lanzate ·{' '}
                   <Link href={LANZATE_URL} className="text-[#e56c43] no-underline font-medium">

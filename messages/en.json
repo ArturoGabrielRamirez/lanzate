@@ -973,7 +973,8 @@
       "deleteVariantTitle": "Delete variant?",
       "deleteVariantDescription": "This action cannot be undone. The variant and all its inventory will be permanently deleted.",
       "variantDeleted": "Variant deleted successfully",
-      "transferStock": "Transfer Stock"
+      "transferStock": "Transfer Stock",
+      "editCover": "Edit cover"
     },
     "header": {
       "ownerTooltip": "You are the store owner",
@@ -2612,6 +2613,11 @@
       "notifications": "Notifications"
     }
   },
+  "reply": {
+    "form": {
+      "success": "Reply sent successfully."
+    }
+  },
   "sections": {
     "hero": {
       "overlay": {
@@ -2681,7 +2687,24 @@
         "submit": "Send message",
         "loading": "Sending...",
         "success": "Message sent! We'll get back to you soon.",
-        "cta": "Send us a message"
+        "cta": "Send us a message",
+        "name": {
+          "label": "Name",
+          "placeholder": "Your name"
+        },
+        "category": {
+          "label": "Category",
+          "placeholder": "Select a category"
+        },
+        "categoryOptions": {
+          "technical": "Technical issue",
+          "products": "Product management",
+          "ecommerce": "E-commerce and sales",
+          "subdomain": "Subdomains and domain",
+          "billing": "Account and billing",
+          "integrations": "Integrations",
+          "general": "General inquiry"
+        }
       }
     }
   },
