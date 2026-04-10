@@ -14,6 +14,7 @@ import type { ActivityLogContainerProps, ActivityLogEntry } from '@/features/act
 import { Button } from '@/features/global/components/button/button';
 import { FilterButtons } from '@/features/global/components/filter-buttons/filter-buttons';
 import { ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { Input } from '@/features/shadcn/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -21,7 +22,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/features/shadcn/components/ui/select';
-import { Input } from '@/features/shadcn/components/ui/input';
 import { cn } from '@/features/shadcn/utils/cn';
 
 /** Options for the entityType FilterButtons, including an "All" option. */

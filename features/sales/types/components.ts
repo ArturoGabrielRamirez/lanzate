@@ -13,10 +13,6 @@ export interface ChannelBadgeProps {
   channel: string;
 }
 
-export interface LifecycleStatusBadgeProps {
-  status: string;
-}
-
 export interface PaymentStatusBadgeProps {
   status: string;
 }

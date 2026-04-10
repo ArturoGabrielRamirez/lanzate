@@ -16,6 +16,11 @@ import {
     itemVariants,
 } from "@/features/global/components/item/item-variants"
 import type { ItemProps } from "@/features/global/types/item.types"
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from "@/features/shadcn/components/ui/tooltip"
 import { cn } from "@/features/shadcn/utils/cn"
 
 const statusDotColors = {
@@ -50,6 +55,7 @@ function Item({
     animate,
     selected,
     grainy,
+    tooltip,
     children,
     ref,
     ...props
@@ -152,8 +158,10 @@ function Item({
         </>
     )
 
+    let renderedItem: React.ReactElement
+
     if (asChild) {
-        return (
+        renderedItem = (
             <Slot
                 ref={ref}
                 data-slot="item"
@@ -166,10 +174,8 @@ function Item({
                 {content as React.ReactElement}
             </Slot>
         )
-    }
-
-    if (animate) {
-        return (
+    } else if (animate) {
+        renderedItem = (
             <motion.div
                 ref={ref as React.Ref<HTMLDivElement>}
                 data-slot="item"
@@ -186,22 +192,33 @@ function Item({
                 {content}
             </motion.div>
         )
+    } else {
+        renderedItem = (
+            <div
+                ref={ref}
+                data-slot="item"
+                data-layout={layout}
+                data-interactive={interactive || undefined}
+                data-selected={selected || undefined}
+                className={rootClassName}
+                {...props}
+            >
+                {grainyOverlay}
+                {content}
+            </div>
+        )
     }
 
-    return (
-        <div
-            ref={ref}
-            data-slot="item"
-            data-layout={layout}
-            data-interactive={interactive || undefined}
-            data-selected={selected || undefined}
-            className={rootClassName}
-            {...props}
-        >
-            {grainyOverlay}
-            {content}
-        </div>
-    )
+    if (tooltip) {
+        return (
+            <Tooltip>
+                <TooltipTrigger asChild>{renderedItem}</TooltipTrigger>
+                <TooltipContent><p>{tooltip}</p></TooltipContent>
+            </Tooltip>
+        )
+    }
+
+    return renderedItem
 }
 
 Item.displayName = "Item"

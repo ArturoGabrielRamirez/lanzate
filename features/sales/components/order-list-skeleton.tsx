@@ -1,16 +1,16 @@
 'use client';
 
-import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { useTranslations } from 'next-intl';
+import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
+import {
+  ORDER_DEFAULT_PAGE_SIZE,
+  ORDER_DEFAULT_SORT,
+  ORDER_LIST_SKELETON_ROWS,
+} from '@/features/sales/constants';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 
-const ORDER_DEFAULT_PAGE_SIZE = 20;
-const ORDER_DEFAULT_SORT = 'createdAt-desc';
-const SKELETON_ROWS = 5;
-
-const noop = () => {};
 
 export function OrderListSkeleton() {
   const t = useTranslations('orders');
@@ -41,7 +41,7 @@ export function OrderListSkeleton() {
 
           {/* Skeleton rows */}
           <div className="flex flex-col gap-2">
-            {Array.from({ length: SKELETON_ROWS }).map((_, i) => (
+            {Array.from({ length: ORDER_LIST_SKELETON_ROWS }).map((_, i) => (
               <Skeleton key={i} className="h-16 w-full rounded-xl" />
             ))}
           </div>
@@ -54,8 +54,6 @@ export function OrderListSkeleton() {
           pageSize={searchParams.pageSize}
           totalItems={0}
           isLoading={true}
-          onPageChange={noop}
-          onPageSizeChange={noop}
         />
       </div>
     </div>

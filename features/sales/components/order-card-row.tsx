@@ -3,6 +3,7 @@
 import { MoreHorizontal, ShoppingBag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { Badge } from '@/features/global/components/badge/badge';
 import {
   BaseCard,
   BaseCardContent,
@@ -12,10 +13,10 @@ import {
 import { Button } from '@/features/global/components/button/button';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { ChannelBadge } from '@/features/sales/components/channel-badge';
-import { LifecycleStatusBadge } from '@/features/sales/components/lifecycle-status-badge';
 import { PaymentStatusBadge } from '@/features/sales/components/payment-status-badge';
 import type { OrderCardRowProps } from '@/features/sales/types/components';
 import { formatOrderDate } from '@/features/sales/utils/format-order-date';
+import { lifecycleBadgeVariant } from '@/features/sales/utils/order-status-display';
 import {
   DropDrawer,
   DropDrawerContent,
@@ -28,6 +29,7 @@ import { Link } from '@/i18n/navigation';
 
 export function OrderCardRow({ order, subdomain }: OrderCardRowProps) {
   const t = useTranslations('orders.cardRow');
+  const tOrders = useTranslations('orders');
   const dateStr = formatOrderDate(order.placedAt ?? order.createdAt);
   const detailHref = `/stores/${subdomain}/orders/${order.id}` as const;
 
@@ -76,7 +78,7 @@ export function OrderCardRow({ order, subdomain }: OrderCardRowProps) {
           </div>
 
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            <LifecycleStatusBadge status={order.lifecycleStatus} />
+            <Badge variant={lifecycleBadgeVariant(order.lifecycleStatus)} size="sm">{tOrders(`lifecycleStatus.${order.lifecycleStatus}` as Parameters<typeof tOrders>[0])}</Badge>
             <PaymentStatusBadge status={order.paymentStatus} />
             <ChannelBadge channel={order.channel} />
           </div>
@@ -124,7 +126,7 @@ export function OrderCardRow({ order, subdomain }: OrderCardRowProps) {
 
       {/* Desktop: Column 4 — Lifecycle status */}
       <BaseCardContent className="hidden items-center justify-center md:flex">
-        <LifecycleStatusBadge status={order.lifecycleStatus} />
+        <Badge variant={lifecycleBadgeVariant(order.lifecycleStatus)} size="sm">{tOrders(`lifecycleStatus.${order.lifecycleStatus}` as Parameters<typeof tOrders>[0])}</Badge>
       </BaseCardContent>
 
       {/* Desktop: Column 5 — Payment status */}

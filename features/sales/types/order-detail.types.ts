@@ -4,9 +4,38 @@
  * Props interfaces for all order detail page components.
  */
 
+
+import type { ItemProps } from '@/features/global/types/item.types';
 import type { SerializedOrderDetail } from '@/features/sales/utils/serialize-order-detail';
 
+import type { ReactNode } from 'react';
+
 export type Order = SerializedOrderDetail;
+
+export interface OrderDetailEmptyStateProps {
+  icon: ReactNode;
+  text: ReactNode;
+  className?: string;
+  paddingClassName?: string;
+}
+
+export interface OrderDetailRowShellProps {
+  icon: ReactNode;
+  title: ReactNode;
+  subtitle?: ReactNode;
+  description?: ReactNode;
+  right?: ReactNode;
+  className?: string;
+  itemProps?: Omit<ItemProps, 'icon' | 'label' | 'description' | 'suffix' | 'children'>;
+}
+
+export interface OrderDetailStackSectionProps {
+  title: ReactNode;
+  children: ReactNode;
+  className?: string;
+}
+
+
 
 export interface OrderDetailCardSkeletonProps {
   className?: string;
@@ -95,4 +124,24 @@ export interface FulfillmentCardProps {
 export interface OrderDetailFulfillmentProps {
   fulfillments: Order['fulfillments'];
   subdomain: string;
+}
+
+export interface OrderDetailTimelineFetcherProps {
+  orderId: string;
+  storeId: string;
+}
+
+export interface OrderStatusTimelineProps {
+  events: Order['events'];
+  lifecycleStatus: Order['lifecycleStatus'];
+  paymentStatus: Order['paymentStatus'];
+  channel: Order['channel'];
+  /** ISO string — converted from Date in the fetcher */
+  createdAt: string;
+  completedAt: string | null;
+  fulfillments: Array<{
+    type: string;
+    status: string;
+    completedAt: string | null;
+  }>;
 }

@@ -7,3 +7,9 @@ export { isNonRetryableError } from '@/features/sales/utils/is-non-retryable-err
 
 // Payment method resolution for POS checkout
 export { resolvePaymentMethods, resolveMethodLabels, ALL_PAYMENT_METHODS } from '@/features/sales/utils/resolve-payment-methods';
+
+// Query param parsing
+export { parseOrderQueryParams } from '@/features/sales/utils/order-params';
+
+// Order timeline utils
+export * from '@/features/sales/utils/order-timeline.utils';

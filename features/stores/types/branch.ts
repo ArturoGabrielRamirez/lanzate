@@ -5,8 +5,9 @@
  * Data layer input types are in types/data.ts.
  */
 
-import type { Branch } from '@prisma/client';
 import type { WeekDayKey } from '@/features/stores/constants/create-branch-form';
+
+import type { Branch } from '@prisma/client';
 
 /**
  * A time slot group covering one or more days with shared open/close times.

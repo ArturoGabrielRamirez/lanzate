@@ -5,9 +5,10 @@
  * Follows the same pattern as edit-product-form.types.ts.
  */
 
+import type { CreateBranchFormState } from '@/features/stores/types/create-branch-form.types';
+
 import type { ReactNode } from 'react';
 
-import type { CreateBranchFormState } from '@/features/stores/types/create-branch-form.types';
 
 /**
  * Props for the BranchEditTrigger component.

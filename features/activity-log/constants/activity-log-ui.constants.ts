@@ -79,3 +79,17 @@ export const ACTION_LABELS: Record<string, string> = {
   ORDER_CANCELLED: 'Order cancelled',
   ORDER_REFUNDED: 'Order refunded',
 } as const;
+
+/**
+ * Color classes applied to the entity-type Badge per entity type.
+ * Falls back to neutral when the entity type is not explicitly mapped.
+ */
+export const ENTITY_BADGE_CLASS: Record<string, string> = {
+  ORDER: 'bg-blue-100 text-blue-700 border-blue-200',
+  PRODUCT: 'bg-green-100 text-green-700 border-green-200',
+  BRANCH: 'bg-orange-100 text-orange-700 border-orange-200',
+  USER: 'bg-purple-100 text-purple-700 border-purple-200',
+};
+
+export const FALLBACK_BADGE_CLASS = 'bg-muted text-muted-foreground border-border';
+

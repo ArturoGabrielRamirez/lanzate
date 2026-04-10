@@ -1,5 +1,5 @@
-import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 import type { ActivityLogSkeletonProps } from '@/features/activity-log/types';
+import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 
 const DEFAULT_COUNT = 5;
 

@@ -29,22 +29,12 @@
  * ```
  */
 
-import * as yup from 'yup';
-
-import { requireAuth } from '@/features/auth/utils';
 import { getActivityLogsData } from '@/features/activity-log/data';
+import { getActivityLogsSchema } from '@/features/activity-log/schemas/get-activity-logs.schema';
 import type { GetActivityLogsInput, GetActivityLogsResult } from '@/features/activity-log/types';
+import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-
-const getActivityLogsSchema = yup.object({
-  storeId: yup.string().required('Store ID is required'),
-  entityType: yup.string().optional(),
-  dateFrom: yup.string().optional(),
-  dateTo: yup.string().optional(),
-  limit: yup.number().integer().positive().required('Limit is required'),
-  cursor: yup.string().optional(),
-});
 
 export async function getActivityLogsAction(input: GetActivityLogsInput) {
   return actionWrapper<GetActivityLogsResult>(async () => {

@@ -1,32 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
-import { WEEK_DAY_KEYS } from "@/features/stores/constants";
 import type { OpeningHoursDisplayProps } from "@/features/stores/types/branch-detail.types";
-import type { OpeningHours } from "@/features/stores/types/branch";
-import type { WeekDayKey } from "@/features/stores/constants/create-branch-form";
-
-/** Group schedules that share the exact same set of days into one row. */
-function groupByDays(schedules: OpeningHours["schedules"]) {
-    const groups: { days: WeekDayKey[]; timeSlots: { openTime: string; closeTime: string }[] }[] = [];
-    const seen = new Map<string, number>();
-
-    for (const slot of schedules) {
-        const sortedDays = [...slot.days].sort(
-            (a, b) => WEEK_DAY_KEYS.indexOf(a) - WEEK_DAY_KEYS.indexOf(b)
-        ) as WeekDayKey[];
-        const key = sortedDays.join(",");
-
-        const idx = seen.get(key);
-        if (idx !== undefined) {
-            groups[idx].timeSlots.push({ openTime: slot.openTime, closeTime: slot.closeTime });
-        } else {
-            seen.set(key, groups.length);
-            groups.push({ days: sortedDays, timeSlots: [{ openTime: slot.openTime, closeTime: slot.closeTime }] });
-        }
-    }
-
-    return groups;
-}
+import { groupByDays } from "@/features/stores/utils";
 
 export async function OpeningHoursDisplay({ openingHours }: OpeningHoursDisplayProps) {
     const t = await getTranslations("store.branches");

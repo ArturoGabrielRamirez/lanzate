@@ -8,8 +8,8 @@ import {
     BRANCH_SUCCESS_MESSAGES,
     STORE_ERROR_MESSAGES,
 } from '@/features/stores/constants/messages';
-import { getMainBranchSetupStatusData } from '@/features/stores/data/get-main-branch-setup-status.data';
 import { getOwnedStoreByIdData } from '@/features/stores/data';
+import { getMainBranchSetupStatusData } from '@/features/stores/data/get-main-branch-setup-status.data';
 import type { MainBranchSetupStatus } from '@/features/stores/types/branch-setup.types';
 
 /**

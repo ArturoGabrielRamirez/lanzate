@@ -24,6 +24,7 @@ export const getOrderDetailData = cache(async (orderId: string, storeId: string)
       },
       refunds: { orderBy: { processedAt: 'asc' } },
       user: { select: { id: true, email: true, username: true } },
+      events: { orderBy: { createdAt: 'asc' } },
     },
   });
 });

@@ -31,7 +31,7 @@ export function OrderDetailCustomer({ order }: OrderDetailCustomerProps) {
         }
       />
 
-      <BaseCardContent className="py-0 flex flex-col gap-4">
+      <BaseCardContent className="flex flex-col gap-4">
         <div className="@container">
           <div className="grid grid-cols-1 @md:grid-cols-2 gap-2">
             <Item

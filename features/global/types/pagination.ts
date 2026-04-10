@@ -3,8 +3,8 @@ export interface ListPaginationProps {
   pageSize: number;
   totalItems: number;
   isLoading?: boolean;
-  onPageChange: (page: number) => void;
-  onPageSizeChange: (pageSize: string) => void;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (pageSize: string) => void;
   isPending?: boolean;
 }
 

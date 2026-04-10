@@ -31,6 +31,7 @@ export interface ItemProps
     animate?: boolean
     selected?: boolean
     grainy?: boolean
+    tooltip?: React.ReactNode
     children?: React.ReactNode
     ref?: React.Ref<HTMLDivElement>
 }

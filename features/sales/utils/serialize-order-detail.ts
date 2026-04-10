@@ -39,6 +39,10 @@ export function serializeOrderDetail(order: RawOrder) {
       ...refund,
       amount: toNum(refund.amount),
     })),
+    events: order.events.map((event) => ({
+      ...event,
+      createdAt: event.createdAt.toISOString(),
+    })),
   };
 }
 

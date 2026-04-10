@@ -11,11 +11,12 @@ import { ListPagination } from '@/features/global/components/pagination/list-pag
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { OrderCardRow } from '@/features/sales/components/order-card-row';
 import { OrderFilters } from '@/features/sales/components/order-filters';
+import {
+  ORDER_DEFAULT_PAGE_SIZE,
+  ORDER_DEFAULT_SORT,
+} from '@/features/sales/constants';
 import type { OrderListItem } from '@/features/sales/types/order-listing.types';
 import { cn } from '@/features/shadcn/utils/cn';
-
-const ORDER_DEFAULT_PAGE_SIZE = 20;
-const ORDER_DEFAULT_SORT = 'createdAt-desc';
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },

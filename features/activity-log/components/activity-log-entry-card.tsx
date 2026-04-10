@@ -1,8 +1,10 @@
 import { formatDistanceToNow } from 'date-fns';
 
-import { Avatar } from '@/features/global/components/avatar/avatar';
 import { ACTION_LABELS } from '@/features/activity-log/constants';
+import { ENTITY_BADGE_CLASS, FALLBACK_BADGE_CLASS } from '@/features/activity-log/constants/activity-log-ui.constants';
 import type { ActivityLogEntryCardProps } from '@/features/activity-log/types';
+import { truncateId } from '@/features/activity-log/utils';
+import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Badge } from '@/features/shadcn/components/ui/badge';
 import {
   Tooltip,
@@ -12,25 +14,7 @@ import {
 } from '@/features/shadcn/components/ui/tooltip';
 import { cn } from '@/features/shadcn/utils/cn';
 
-/**
- * Color classes applied to the entity-type Badge per entity type.
- * Falls back to neutral when the entity type is not explicitly mapped.
- */
-const ENTITY_BADGE_CLASS: Record<string, string> = {
-  ORDER: 'bg-blue-100 text-blue-700 border-blue-200',
-  PRODUCT: 'bg-green-100 text-green-700 border-green-200',
-  BRANCH: 'bg-orange-100 text-orange-700 border-orange-200',
-  USER: 'bg-purple-100 text-purple-700 border-purple-200',
-};
 
-const FALLBACK_BADGE_CLASS = 'bg-muted text-muted-foreground border-border';
-
-/**
- * Truncates an id to its first 8 characters followed by an ellipsis.
- */
-function truncateId(id: string): string {
-  return id.length > 8 ? `${id.slice(0, 8)}…` : id;
-}
 
 /**
  * ActivityLogEntryCard Component

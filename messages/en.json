@@ -1929,6 +1929,30 @@
       "downloads": "Downloads",
       "address": "Address",
       "noFulfillment": "No fulfillment",
+      "timeline": {
+        "title": "Order history",
+        "pending": "Pending",
+        "events": {
+          "CREATED": "Order created",
+          "STATUS_CHANGED": "Order completed",
+          "PAYMENT_UPDATED": "Payment recorded",
+          "FULFILLMENT_UPDATED": "Fulfillment updated",
+          "CANCELLED": "Order cancelled",
+          "REFUNDED": "Refund processed",
+          "NOTE_ADDED": "Note added"
+        },
+        "steps": {
+          "PAYMENT_UPDATED": "Payment pending",
+          "FULFILLMENT_UPDATED": "Fulfillment pending",
+          "STATUS_CHANGED": "Complete order"
+        },
+        "synth": {
+          "FULFILLMENT_PICKUP": "Picked up by customer",
+          "FULFILLMENT_DELIVERY": "Delivered to customer",
+          "FULFILLMENT_DIGITAL": "Download available",
+          "STATUS_COMPLETED": "Order completed"
+        }
+      },
       "actions": {
         "cancel": "Cancel order",
         "addPayment": "Add payment"

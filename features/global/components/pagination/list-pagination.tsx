@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/features/global/components/button/button";
+import { PAGE_SIZE_OPTIONS } from "@/features/global/constants";
 import type { ListPaginationProps } from "@/features/global/types/pagination";
 import {
   Select,
@@ -13,15 +14,13 @@ import {
   SelectValue,
 } from "@/features/shadcn/components/ui/select";
 
-const PAGE_SIZE_OPTIONS = ["5", "10", "20", "50", "100"];
-
 export function ListPagination({
   currentPage,
   pageSize,
   totalItems,
   isLoading = false,
-  onPageChange,
-  onPageSizeChange,
+  onPageChange = () => { },
+  onPageSizeChange = () => { },
   isPending = false,
 }: ListPaginationProps) {
   const t = useTranslations("pagination");

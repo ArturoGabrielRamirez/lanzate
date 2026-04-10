@@ -3,25 +3,16 @@
 import { Building2, Calendar, Download, MapPin, Truck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { Badge } from '@/features/global/components/badge/badge';
-import {
-  BaseCard,
-  BaseCardContent,
-  BaseCardHeader,
-} from '@/features/global/components/base-card';
+import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
 import { Item } from '@/features/global/components/item/item';
 import { Text } from '@/features/global/components/typography/text/text';
 import type { FulfillmentCardProps } from '@/features/sales/types/order-detail.types';
-import {
-  fulfillmentStatusVariant,
-  fulfillmentTypeIcon,
-} from '@/features/sales/utils/fulfillment-display';
+import { fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display';
 import { Link } from '@/i18n/navigation';
 
 
 export function FulfillmentCard({ fulfillment, subdomain }: FulfillmentCardProps) {
   const t = useTranslations('orders');
-  const statusVariant = fulfillmentStatusVariant(fulfillment.status);
 
   const scheduledDate = fulfillment.scheduledFor
     ? new Date(fulfillment.scheduledFor).toLocaleDateString('es-AR')
@@ -34,31 +25,30 @@ export function FulfillmentCard({ fulfillment, subdomain }: FulfillmentCardProps
   } | null;
 
   return (
-    <BaseCard grainy rounded="md" size="sm" padding="none">
+    <BaseCard
+      variant="ghost"
+      padding="none"
+      rounded="md"
+      grainy
+      className="border-none!"
+    >
       <BaseCardHeader
-        title={
-          <div className="flex items-center gap-2">
-            {fulfillmentTypeIcon(fulfillment.type)}
-            <span>{t(`fulfillmentType.${fulfillment.type}`)}</span>
-          </div>
-        }
-        action={
-          <Badge variant={statusVariant} size="sm">
-            {t(`fulfillmentStatus.${fulfillment.status}`)}
-          </Badge>
-        }
+        icon={fulfillmentTypeIcon(fulfillment.type)}
+        title={t(`fulfillmentType.${fulfillment.type}`)}
+        description={scheduledDate}
       />
 
-      <BaseCardContent className="py-0 flex flex-col gap-2">
+      <BaseCardContent className="px-2 pb-2 flex flex-col gap-2">
         <div className="@container">
           <div className="grid grid-cols-1 @md:grid-cols-2 gap-2">
             {fulfillment.branch && (
               <Item
                 layout="horizontal"
                 size="sm"
-                padding="sm"
+                padding="none"
                 rounded="md"
-                variant="outline"
+                variant="ghost"
+                className="border-0"
                 icon={<Building2 className="h-4 w-4" />}
                 iconVariant="primary"
                 label={t('detail.branch')}
@@ -77,9 +67,10 @@ export function FulfillmentCard({ fulfillment, subdomain }: FulfillmentCardProps
               <Item
                 layout="horizontal"
                 size="sm"
-                padding="sm"
+                padding="none"
                 rounded="md"
-                variant="outline"
+                variant="ghost"
+                className="border-0"
                 icon={<Calendar className="h-4 w-4" />}
                 iconVariant="primary"
                 label={t('detail.scheduledFor')}
@@ -91,9 +82,10 @@ export function FulfillmentCard({ fulfillment, subdomain }: FulfillmentCardProps
               <Item
                 layout="horizontal"
                 size="sm"
-                padding="sm"
+                padding="none"
                 rounded="md"
-                variant="outline"
+                variant="ghost"
+                className="border-0"
                 icon={<Truck className="h-4 w-4" />}
                 iconVariant="primary"
                 label={t('detail.trackingNumber')}
@@ -105,9 +97,10 @@ export function FulfillmentCard({ fulfillment, subdomain }: FulfillmentCardProps
               <Item
                 layout="horizontal"
                 size="sm"
-                padding="sm"
+                padding="none"
                 rounded="md"
-                variant="outline"
+                variant="ghost"
+                className="border-0"
                 icon={<Download className="h-4 w-4" />}
                 iconVariant="primary"
                 label={t('detail.downloads')}
@@ -126,9 +119,10 @@ export function FulfillmentCard({ fulfillment, subdomain }: FulfillmentCardProps
           <Item
             layout="horizontal"
             size="sm"
-            padding="sm"
+            padding="none"
             rounded="md"
-            variant="outline"
+            variant="ghost"
+            className="border-0"
             icon={<MapPin className="h-4 w-4" />}
             iconVariant="primary"
             label={t('detail.address')}
@@ -147,10 +141,10 @@ export function FulfillmentCard({ fulfillment, subdomain }: FulfillmentCardProps
           : fulfillment.type === 'PICKUP'
             ? fulfillment.pickupNotes
             : null) && (
-          <Text size="xs" as="p" className="text-muted-foreground leading-relaxed px-1">
-            {fulfillment.type === 'DELIVERY' ? fulfillment.deliveryNotes : fulfillment.pickupNotes}
-          </Text>
-        )}
+            <Text size="xs" as="p" className="text-muted-foreground leading-relaxed px-1">
+              {fulfillment.type === 'DELIVERY' ? fulfillment.deliveryNotes : fulfillment.pickupNotes}
+            </Text>
+          )}
       </BaseCardContent>
     </BaseCard>
   );

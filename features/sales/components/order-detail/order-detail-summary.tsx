@@ -5,10 +5,15 @@ import {
   Building2,
   Calendar,
   Hash,
+  Mail,
+  MessageSquare,
   MoreHorizontal,
+  Phone,
   ReceiptText,
   ShoppingBag,
+  StickyNote,
   Tag,
+  UserRound,
   Wallet,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -22,6 +27,7 @@ import { Title } from '@/features/global/components/typography/title/title';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import type { OrderDetailSummaryProps } from '@/features/sales/types/order-detail.types';
+import { fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display';
 import { lifecycleBadgeVariant, paymentBadgeVariant } from '@/features/sales/utils/order-status-display';
 import {
   Drawer,
@@ -46,7 +52,7 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
   const createdDate = new Date(order.createdAt).toLocaleDateString('es-AR');
 
   return (
-    <BaseCard grainy rounded="md" size={isMobile ? 'sm' : 'lg'} padding="none">
+    <BaseCard grainy rounded="md" size={isMobile ? 'sm' : 'lg'} padding="none" className='h-full'>
       <BaseCardHeader
         title={
           <Title>
@@ -61,21 +67,30 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
             <Badge variant={paymentVariant} size="sm">
               {t(`paymentStatus.${order.paymentStatus}`)}
             </Badge>
+            {order.fulfillments[0] && (
+              <Badge variant="outline" size="sm">
+                <span className="flex items-center gap-1">
+                  {fulfillmentTypeIcon(order.fulfillments[0].type)}
+                  {t(`fulfillmentType.${order.fulfillments[0].type}`)}
+                </span>
+              </Badge>
+            )}
           </div>
         }
       />
 
-      <BaseCardContent className="py-0 flex flex-col gap-4">
+      <BaseCardContent className="py-0 flex flex-col gap-4 grow">
         <div className="@container">
-          <div className="grid grid-cols-1 @md:grid-cols-2 gap-2">
+          <div className="grid grid-cols-1">
             <Item
               layout="horizontal"
               hover="primary"
               size="sm"
-              padding="sm"
+              padding="none"
+              className='pr-1'
               rounded="md"
-              variant="outline"
-              icon={<Hash className="h-4 w-4" />}
+              variant="ghost"
+              icon={<Hash className='size-4'/>}
               iconVariant="primary"
               label={t('detail.saleNumber')}
               suffix={<Text size="xs" className="font-semibold font-mono">#{order.saleNumber}</Text>}
@@ -84,10 +99,11 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
               layout="horizontal"
               hover="primary"
               size="sm"
-              padding="sm"
+              padding="none"
+              className='pr-1'
               rounded="md"
-              variant="outline"
-              icon={<ShoppingBag className="h-4 w-4" />}
+              variant="ghost"
+              icon={<ShoppingBag className='size-4'/>}
               iconVariant="primary"
               label={t('detail.channel')}
               suffix={
@@ -99,9 +115,10 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
                 layout="horizontal"
                 hover="primary"
                 size="sm"
-                padding="sm"
+                padding="none"
+                className='pr-1'
                 rounded="md"
-                variant="outline"
+                variant="ghost"
                 icon={<Building2 className="h-4 w-4" />}
                 iconVariant="primary"
                 label={t('detail.branch')}
@@ -112,15 +129,106 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
               layout="horizontal"
               hover="primary"
               size="sm"
-              padding="sm"
+              padding="none"
+              className='pr-1'
               rounded="md"
-              variant="outline"
+              variant="ghost"
               icon={<Calendar className="h-4 w-4" />}
               iconVariant="primary"
               label={t('detail.date')}
               suffix={<Text size="xs" className="font-semibold font-mono">{placedDate ?? createdDate}</Text>}
             />
           </div>
+        </div>
+
+        {/* Customer info */}
+        <div className="flex flex-col gap-1">
+          <Item
+            layout="horizontal"
+            size="sm"
+            padding="none"
+            className="pr-1"
+            rounded="md"
+            variant="ghost"
+            icon={<UserRound className="h-4 w-4" />}
+            iconVariant="primary"
+            label={t('detail.customerName')}
+            suffix={
+              <Text size="xs" className={order.customerName ? 'font-semibold truncate max-w-36' : 'text-muted-foreground'}>
+                {order.customerName ?? t('cardRow.unknownCustomer')}
+              </Text>
+            }
+          />
+          {order.customerEmail && (
+            <Item
+              layout="horizontal"
+              size="sm"
+              padding="none"
+              className="pr-1"
+              rounded="md"
+              variant="ghost"
+              icon={<Mail className="h-4 w-4" />}
+              iconVariant="primary"
+              label={t('detail.customerEmail')}
+              suffix={<Text size="xs" className="font-semibold truncate max-w-36">{order.customerEmail}</Text>}
+            />
+          )}
+          {order.customerPhone && (
+            <Item
+              layout="horizontal"
+              size="sm"
+              padding="none"
+              className="pr-1"
+              rounded="md"
+              variant="ghost"
+              icon={<Phone className="h-4 w-4" />}
+              iconVariant="primary"
+              label={t('detail.customerPhone')}
+              suffix={<Text size="xs" className="font-semibold font-mono">{order.customerPhone}</Text>}
+            />
+          )}
+          {order.notes && (
+            <Item
+              layout="horizontal"
+              size="sm"
+              padding="none"
+              className="pr-1"
+              rounded="md"
+              variant="ghost"
+              icon={<MessageSquare className="h-4 w-4" />}
+              iconVariant="primary"
+              label={t('detail.notes')}
+              suffix={<Text size="xs" className="truncate max-w-36 text-muted-foreground">{order.notes}</Text>}
+            />
+          )}
+          {order.internalNotes && (
+            <Item
+              layout="horizontal"
+              size="sm"
+              padding="none"
+              className="pr-1"
+              rounded="md"
+              variant="ghost"
+              icon={<StickyNote className="h-4 w-4" />}
+              iconVariant="primary"
+              label={t('detail.internalNotes')}
+              suffix={<Text size="xs" className="truncate max-w-36 text-muted-foreground">{order.internalNotes}</Text>}
+            />
+          )}
+          {order.user && (
+            <Item
+              layout="horizontal"
+              size="sm"
+              padding="none"
+              className="pr-1"
+              rounded="md"
+              variant="ghost"
+              icon={<UserRound className="h-4 w-4" />}
+              iconVariant="muted"
+              label={t('detail.createdBy')}
+              suffix={<Text size="xs" className="text-muted-foreground truncate max-w-36">{order.user.username ?? order.user.email}</Text>}
+            />
+          )}
         </div>
 
         {/* Financial breakdown */}
@@ -130,9 +238,10 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
             <Item
               layout="horizontal"
               size="sm"
-              padding="sm"
+              padding="none"
+              className='pr-1'
               rounded="md"
-              variant="outline"
+              variant="ghost"
               icon={<ReceiptText className="h-4 w-4" />}
               iconVariant="primary"
               label={t('detail.subtotal')}
@@ -142,9 +251,10 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
               <Item
                 layout="horizontal"
                 size="sm"
-                padding="sm"
+                padding="none"
+                className='pr-1'
                 rounded="md"
-                variant="outline"
+                variant="ghost"
                 icon={<Tag className="h-4 w-4" />}
                 iconVariant="primary"
                 label={t('detail.discount')}
@@ -155,9 +265,10 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
               <Item
                 layout="horizontal"
                 size="sm"
-                padding="sm"
+                padding="none"
+                className='pr-1'
                 rounded="md"
-                variant="outline"
+                variant="ghost"
                 icon={<BadgeCheck className="h-4 w-4" />}
                 iconVariant="primary"
                 label={t('detail.tax')}
@@ -168,9 +279,10 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
               <Item
                 layout="horizontal"
                 size="sm"
-                padding="sm"
+                padding="none"
+                className='pr-1'
                 rounded="md"
-                variant="outline"
+                variant="ghost"
                 icon={<ShoppingBag className="h-4 w-4" />}
                 iconVariant="primary"
                 label={t('detail.shipping')}
@@ -180,9 +292,10 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
             <Item
               layout="horizontal"
               size="sm"
-              padding="sm"
+              padding="none"
+              className='pr-1'
               rounded="md"
-              variant="outline"
+              variant="ghost"
               icon={<Wallet className="h-4 w-4" />}
               iconVariant="primary"
               label={t('detail.total')}
@@ -196,9 +309,10 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
               <Item
                 layout="horizontal"
                 size="sm"
-                padding="sm"
+                padding="none"
+                className='pr-1'
                 rounded="md"
-                variant="outline"
+                variant="ghost"
                 icon={<Wallet className="h-4 w-4" />}
                 iconVariant="primary"
                 label={t('detail.paid')}

@@ -1929,6 +1929,30 @@
       "downloads": "Descargas",
       "address": "Dirección",
       "noFulfillment": "Sin entrega",
+      "timeline": {
+        "title": "Historial de la orden",
+        "pending": "Pendiente",
+        "events": {
+          "CREATED": "Orden creada",
+          "STATUS_CHANGED": "Orden completada",
+          "PAYMENT_UPDATED": "Pago registrado",
+          "FULFILLMENT_UPDATED": "Entrega actualizada",
+          "CANCELLED": "Orden cancelada",
+          "REFUNDED": "Reembolso procesado",
+          "NOTE_ADDED": "Nota agregada"
+        },
+        "steps": {
+          "PAYMENT_UPDATED": "Cobro pendiente",
+          "FULFILLMENT_UPDATED": "Entrega pendiente",
+          "STATUS_CHANGED": "Completar orden"
+        },
+        "synth": {
+          "FULFILLMENT_PICKUP": "Retirado por el cliente",
+          "FULFILLMENT_DELIVERY": "Entregado al cliente",
+          "FULFILLMENT_DIGITAL": "Descarga disponible",
+          "STATUS_COMPLETED": "Orden finalizada"
+        }
+      },
       "actions": {
         "cancel": "Cancelar orden",
         "addPayment": "Registrar pago"
