@@ -11,7 +11,7 @@ import { fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display'
 import { Link } from '@/i18n/navigation';
 
 
-export function FulfillmentCard({ fulfillment, subdomain }: FulfillmentCardProps) {
+export function FulfillmentCard({ fulfillment, subdomain, hideHeader }: FulfillmentCardProps) {
   const t = useTranslations('orders');
 
   const scheduledDate = fulfillment.scheduledFor
@@ -32,11 +32,13 @@ export function FulfillmentCard({ fulfillment, subdomain }: FulfillmentCardProps
       grainy
       className="border-none!"
     >
-      <BaseCardHeader
-        icon={fulfillmentTypeIcon(fulfillment.type)}
-        title={t(`fulfillmentType.${fulfillment.type}`)}
-        description={scheduledDate}
-      />
+      {!hideHeader && (
+        <BaseCardHeader
+          icon={fulfillmentTypeIcon(fulfillment.type)}
+          title={t(`fulfillmentType.${fulfillment.type}`)}
+          description={scheduledDate}
+        />
+      )}
 
       <BaseCardContent className="px-2 pb-2 flex flex-col gap-2">
         <div className="@container">
@@ -48,16 +50,18 @@ export function FulfillmentCard({ fulfillment, subdomain }: FulfillmentCardProps
                 padding="none"
                 rounded="md"
                 variant="ghost"
-                className="border-0"
+                className="border-0 col-span-full"
                 icon={<Building2 className="h-4 w-4" />}
                 iconVariant="primary"
                 label={t('detail.branch')}
                 suffix={
                   <Link
                     href={`/stores/${subdomain}/operations/branches/${fulfillment.branch.id}`}
-                    className="text-xs font-semibold hover:underline"
+                    className="hover:underline"
                   >
-                    {fulfillment.branch.name}
+                    <Text size="xs" className="font-semibold text-right">
+                      {fulfillment.branch.name}
+                    </Text>
                   </Link>
                 }
               />

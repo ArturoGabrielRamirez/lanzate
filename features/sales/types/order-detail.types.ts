@@ -119,6 +119,7 @@ export type Fulfillment = Order['fulfillments'][number];
 export interface FulfillmentCardProps {
   fulfillment: Fulfillment;
   subdomain: string;
+  hideHeader?: boolean;
 }
 
 export interface OrderDetailFulfillmentProps {

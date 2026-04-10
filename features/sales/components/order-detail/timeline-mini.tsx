@@ -1,5 +1,6 @@
 'use client';
 
+import * as motion from 'motion/react-client';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
@@ -18,12 +19,18 @@ import { cn } from '@/features/shadcn/utils/cn';
 export function TimelineMini({ allItems }: TimelineMiniProps) {
   const t = useTranslations('orders');
 
+  const lastPastIndex = allItems.reduce(
+    (acc, item, idx) => (item.kind === 'past' ? idx : acc),
+    -1,
+  );
+
   return (
     <BaseCardContent className="p-0">
-      <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+      <div className="flex items-center gap-1.5 overflow-x-auto overflow-y-hidden scrollbar-none py-2 px-1">
         {allItems.map((item, i) => {
           const isLast = i === allItems.length - 1;
           const isFuture = item.kind === 'future';
+          const isLatestPast = i === lastPastIndex;
 
           const cfg =
             item.kind === 'past'
@@ -41,18 +48,52 @@ export function TimelineMini({ allItems }: TimelineMiniProps) {
             <React.Fragment key={item.id}>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div
+                  <motion.div
                     className={cn(
                       itemIconContainerVariants({ size: 'sm', iconVariant: cfg.iconVariant }),
                       item.kind === 'future' && 'opacity-40',
                       'shrink-0',
+                      isLatestPast && 'relative z-10',
                     )}
+                    animate={
+                      isLatestPast
+                        ? {
+                          scale: [1, 1.15, 1],
+                        }
+                        : {}
+                    }
+                    transition={
+                      isLatestPast
+                        ? {
+                          duration: 2,
+                          repeat: Infinity,
+                          ease: 'easeInOut',
+                        }
+                        : {}
+                    }
                   >
+                    {isLatestPast && (
+                      <motion.div
+                        className={cn(
+                          'absolute inset-0 rounded-md -z-10',
+                          cfg.iconVariant === 'primary' ? 'bg-primary/20' : 'bg-green-500/20',
+                        )}
+                        animate={{
+                          scale: [1, 1.5, 1],
+                          opacity: [0.3, 0, 0.3],
+                        }}
+                        transition={{
+                          duration: 2,
+                          repeat: Infinity,
+                          ease: 'easeOut',
+                        }}
+                      />
+                    )}
                     {React.isValidElement(cfg.icon) &&
                       React.cloneElement(cfg.icon as React.ReactElement<{ className?: string }>, {
                         className: cn('h-3 w-3', (cfg.icon.props as { className?: string }).className),
                       })}
-                  </div>
+                  </motion.div>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" sideOffset={12}>
                   {label}

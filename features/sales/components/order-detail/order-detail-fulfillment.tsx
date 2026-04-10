@@ -13,7 +13,7 @@ import {
 import { FulfillmentCard } from '@/features/sales/components/order-detail/fulfillment-card';
 import { OrderDetailEmptyState } from '@/features/sales/components/order-detail/order-detail-empty-state';
 import type { OrderDetailFulfillmentProps } from '@/features/sales/types/order-detail.types';
-import { fulfillmentStatusVariant } from '@/features/sales/utils/fulfillment-display';
+import { fulfillmentStatusVariant, fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display';
 import { containerVariants, itemVariants } from '@/features/sales/utils/order-detail-list-animations';
 
 export function OrderDetailFulfillment({ fulfillments, subdomain }: OrderDetailFulfillmentProps) {
@@ -22,11 +22,33 @@ export function OrderDetailFulfillment({ fulfillments, subdomain }: OrderDetailF
   const mainFulfillment = fulfillments[0];
   const statusVariant = mainFulfillment ? fulfillmentStatusVariant(mainFulfillment.status) : null;
 
+  // If all fulfillments share the same type, we use that type for the card title
+  const firstType = mainFulfillment?.type;
+  const isUniformType = fulfillments.every((f) => f.type === firstType);
+
+  const sectionTitle =
+    mainFulfillment && isUniformType
+      ? t(`fulfillmentType.${mainFulfillment.type}`)
+      : t('detail.fulfillmentSection');
+
+  const sectionIcon =
+    mainFulfillment && isUniformType ? (
+      fulfillmentTypeIcon(mainFulfillment.type)
+    ) : (
+      <Package className="h-4 w-4" />
+    );
+
+  const sectionDescription =
+    fulfillments.length === 1 && mainFulfillment.scheduledFor
+      ? new Date(mainFulfillment.scheduledFor).toLocaleDateString('es-AR')
+      : null;
+
   return (
     <BaseCard rounded="md" size="sm" padding="none" grainy divided>
       <BaseCardHeader
-        icon={<Package className="h-4 w-4" />}
-        title={t('detail.fulfillmentSection')}
+        icon={sectionIcon}
+        title={sectionTitle}
+        description={sectionDescription}
         action={
           mainFulfillment && statusVariant && (
             <Badge variant={statusVariant} size="sm">
@@ -51,7 +73,11 @@ export function OrderDetailFulfillment({ fulfillments, subdomain }: OrderDetailF
             <AnimatePresence mode="popLayout" initial={false}>
               {fulfillments.map((fulfillment) => (
                 <motion.div key={fulfillment.id} variants={itemVariants} initial="hidden" animate="visible" layout>
-                  <FulfillmentCard fulfillment={fulfillment} subdomain={subdomain} />
+                  <FulfillmentCard
+                    fulfillment={fulfillment}
+                    subdomain={subdomain}
+                    hideHeader={fulfillments.length === 1}
+                  />
                 </motion.div>
               ))}
             </AnimatePresence>

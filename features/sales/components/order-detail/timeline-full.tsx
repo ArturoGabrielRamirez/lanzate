@@ -1,5 +1,6 @@
 'use client';
 
+import * as motion from 'motion/react-client';
 import { useTranslations } from 'next-intl';
 
 import { BaseCardContent } from '@/features/global/components/base-card';
@@ -17,6 +18,11 @@ export function TimelineFull({
   fulfillments,
 }: TimelineFullProps) {
   const t = useTranslations('orders');
+
+  const lastPastIndex = allItems.reduce(
+    (acc, item, idx) => (item.kind === 'past' ? idx : acc),
+    -1,
+  );
 
   return (
     <div className="grid grid-cols-[160px_1fr]">
@@ -52,11 +58,13 @@ export function TimelineFull({
       </BaseCardContent>
 
       {/* Right: horizontal timeline */}
-      <BaseCardContent className="flex flex-row items-start py-5 overflow-x-auto">
+      <BaseCardContent className="flex flex-row items-start py-5 overflow-x-auto overflow-y-hidden scrollbar-none">
         {allItems.map((item, i) => {
           const isFirst = i === 0;
           const isLast = i === allItems.length - 1;
           const isFuture = item.kind === 'future';
+          const isLatestPast = i === lastPastIndex;
+
           const connectorLeftDashed =
             isFuture || (i > 0 && allItems[i - 1].kind === 'future');
           const connectorRightDashed =
@@ -100,17 +108,51 @@ export function TimelineFull({
                         : 'bg-border/60',
                   )}
                 />
-                <div
+                <motion.div
                   className={cn(
                     itemIconContainerVariants({
                       size: 'sm',
                       iconVariant: cfg.iconVariant,
                     }),
                     'shrink-0',
+                    isLatestPast && 'relative z-10',
                   )}
+                  animate={
+                    isLatestPast
+                      ? {
+                          scale: [1, 1.15, 1],
+                        }
+                      : {}
+                  }
+                  transition={
+                    isLatestPast
+                      ? {
+                          duration: 2,
+                          repeat: Infinity,
+                          ease: 'easeInOut',
+                        }
+                      : {}
+                  }
                 >
+                  {isLatestPast && (
+                    <motion.div
+                      className={cn(
+                        'absolute inset-0 rounded-md -z-10',
+                        cfg.iconVariant === 'primary' ? 'bg-primary/20' : 'bg-green-500/20',
+                      )}
+                      animate={{
+                        scale: [1, 1.5, 1],
+                        opacity: [0.3, 0, 0.3],
+                      }}
+                      transition={{
+                        duration: 2,
+                        repeat: Infinity,
+                        ease: 'easeOut',
+                      }}
+                    />
+                  )}
                   {cfg.icon}
-                </div>
+                </motion.div>
                 <div
                   className={cn(
                     'flex-1 h-px',

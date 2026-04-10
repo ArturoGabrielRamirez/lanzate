@@ -116,14 +116,18 @@ function TimelineHeader({
     <BaseCardHeader
       icon={<History className='text-muted-foreground size-5' />}
       title={(
-        <Title size="xs" className='text-muted-foreground'>
-          {t('detail.timeline.title')}
-        </Title>
+        <div className="flex items-center gap-3">
+          <Title size="xs" className='text-muted-foreground'>
+            {t('detail.timeline.title')}
+          </Title>
+          <Badge variant={lifecycleBadgeVariant(lifecycleStatus)} size="sm">
+            {t(`lifecycleStatus.${lifecycleStatus}` as Parameters<typeof t>[0])}
+          </Badge>
+        </div>
       )}
       action={
         <TimelineHeaderActions
           allItems={allItems}
-          lifecycleStatus={lifecycleStatus}
           expandable={expandable}
         />
       }
@@ -134,19 +138,15 @@ function TimelineHeader({
 
 function TimelineHeaderActions({
   allItems,
-  lifecycleStatus,
   expandable,
 }: {
   allItems: TimelineItem[];
-  lifecycleStatus: OrderStatusTimelineProps['lifecycleStatus'];
   expandable: boolean;
 }) {
-  const t = useTranslations('orders');
   const { expanded } = useBaseCardContext();
 
   return (
     <div className="flex items-center gap-4 h-9">
-
       <AnimatePresence mode="popLayout" initial={false}>
         {!expanded && (
           <motion.div
@@ -162,10 +162,6 @@ function TimelineHeaderActions({
           </motion.div>
         )}
       </AnimatePresence>
-
-      <Badge variant={lifecycleBadgeVariant(lifecycleStatus)} size="sm">
-        {t(`lifecycleStatus.${lifecycleStatus}` as Parameters<typeof t>[0])}
-      </Badge>
 
       {expandable && <ExpandToggle />}
     </div>
