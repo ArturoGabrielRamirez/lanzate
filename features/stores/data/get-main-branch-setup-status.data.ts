@@ -5,9 +5,9 @@
  * compute boolean flags indicating which setup sections are complete.
  * Used to power the BranchSetupChecklist on the store dashboard.
  */
-import { prisma } from '@/lib/prisma';
-import type { MainBranchSetupStatus } from '@/features/stores/types/branch-setup.types';
 import type { OpeningHours } from '@/features/stores/types/branch';
+import type { MainBranchSetupStatus } from '@/features/stores/types/branch-setup.types';
+import { prisma } from '@/lib/prisma';
 
 export async function getMainBranchSetupStatusData(
     storeId: string

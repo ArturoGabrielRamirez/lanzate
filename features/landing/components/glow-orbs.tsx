@@ -1,8 +1,8 @@
 'use client';
 
+import * as motion from 'motion/react-client';
 import { useEffect, useState } from 'react';
 
-import * as motion from 'motion/react-client';
 
 const orbs = [
   {

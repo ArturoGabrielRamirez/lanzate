@@ -1932,6 +1932,8 @@
       "timeline": {
         "title": "Historial de la orden",
         "pending": "Pendiente",
+        "expand": "Expandir historial",
+        "collapse": "Contraer historial",
         "events": {
           "CREATED": "Orden creada",
           "STATUS_CHANGED": "Orden completada",

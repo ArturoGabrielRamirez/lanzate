@@ -1,4 +1,5 @@
 import type { ItemProps } from '@/features/global/types/item.types';
+import type { OrderStatusTimelineProps } from '@/features/sales/types/order-detail.types';
 
 /**
  * Valid event types for the order timeline.
@@ -45,3 +46,20 @@ export interface FutureItem {
  * Discriminated union of all possible timeline item types.
  */
 export type TimelineItem = PastItem | FutureItem;
+
+/**
+ * Props for the compact mini timeline.
+ */
+export interface TimelineMiniProps {
+  allItems: TimelineItem[];
+}
+
+/**
+ * Props for the full detailed timeline.
+ */
+export interface TimelineFullProps {
+  allItems: TimelineItem[];
+  lifecycleStatus: OrderStatusTimelineProps['lifecycleStatus'];
+  paymentStatus: OrderStatusTimelineProps['paymentStatus'];
+  fulfillments: OrderStatusTimelineProps['fulfillments'];
+}

@@ -1932,6 +1932,8 @@
       "timeline": {
         "title": "Order history",
         "pending": "Pending",
+        "expand": "Expand history",
+        "collapse": "Collapse history",
         "events": {
           "CREATED": "Order created",
           "STATUS_CHANGED": "Order completed",

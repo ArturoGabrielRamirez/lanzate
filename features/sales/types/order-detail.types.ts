@@ -144,4 +144,6 @@ export interface OrderStatusTimelineProps {
     status: string;
     completedAt: string | null;
   }>;
+  expandable?: boolean;
+  defaultExpanded?: boolean;
 }

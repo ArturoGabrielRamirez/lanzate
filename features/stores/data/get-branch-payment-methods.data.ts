@@ -4,8 +4,8 @@
  * Pure database operation to fetch the enabled payment method configurations
  * for a given branch. Decimal fields are serialized to number before returning.
  */
-import { prisma } from '@/lib/prisma';
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types';
+import { prisma } from '@/lib/prisma';
 
 export async function getBranchPaymentMethodsData(
     branchId: string

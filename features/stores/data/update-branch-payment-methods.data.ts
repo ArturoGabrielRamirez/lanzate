@@ -5,8 +5,8 @@
  * Uses a transaction to atomically process all method upserts.
  * Keyed on the (branchId, method) unique constraint.
  */
-import { prisma } from '@/lib/prisma';
 import type { BranchPaymentMethodConfig } from '@/features/stores/types/branch-payment-methods.types';
+import { prisma } from '@/lib/prisma';
 
 export async function updateBranchPaymentMethodsData(
     branchId: string,
