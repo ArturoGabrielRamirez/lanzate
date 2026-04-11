@@ -17,6 +17,8 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { toast } from 'sonner';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCard, BaseCardContent, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
@@ -26,6 +28,8 @@ import { Text } from '@/features/global/components/typography/text/text';
 import { Title } from '@/features/global/components/typography/title/title';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { formatCurrency } from '@/features/global/utils/format-currency';
+import { cancelOrderAction } from '@/features/sales/actions/cancel-order.action';
+import { AddPaymentDialog } from '@/features/sales/components/order-detail/add-payment-dialog';
 import type { OrderDetailSummaryProps } from '@/features/sales/types/order-detail.types';
 import { fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display';
 import { lifecycleBadgeVariant, paymentBadgeVariant } from '@/features/sales/utils/order-status-display';
@@ -37,11 +41,11 @@ import {
   DrawerTrigger,
 } from '@/features/shadcn/components/ui/drawer';
 
-
-
 export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetailSummaryProps) {
   const t = useTranslations('orders');
   const isMobile = useIsMobile();
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
 
   const lifecycleVariant = lifecycleBadgeVariant(order.lifecycleStatus);
   const paymentVariant = paymentBadgeVariant(order.paymentStatus);
@@ -51,8 +55,33 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
   const placedDate = order.placedAt ? new Date(order.placedAt).toLocaleDateString('es-AR') : null;
   const createdDate = new Date(order.createdAt).toLocaleDateString('es-AR');
 
+  const handleCancelOrder = async () => {
+    if (!window.confirm(t('detail.actions.cancelConfirmation'))) return;
+
+    setIsCancelling(true);
+    try {
+      const response = await cancelOrderAction({
+        orderId: order.id,
+        stockReturnMode: 'RESTOCK_ALL',
+      });
+
+      if (response.hasError) {
+        toast.error(response.message);
+      } else {
+        toast.success(t('detail.actions.cancelSuccess'));
+      }
+    } catch (error) {
+      toast.error(t('global.errors.unexpected'));
+    } finally {
+      setIsCancelling(false);
+    }
+  };
+
+  const isTerminal = order.lifecycleStatus === 'COMPLETED' || order.lifecycleStatus === 'CANCELLED';
+  const isPaid = order.paymentStatus === 'PAID';
+
   return (
-    <BaseCard grainy rounded="md" size={isMobile ? 'sm' : 'lg'} padding="none" className='h-full'>
+    <BaseCard grainy rounded="md" size={isMobile ? 'sm' : 'lg'} padding="none" className="h-full">
       <BaseCardHeader
         title={
           <Title>
@@ -87,10 +116,10 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
               hover="primary"
               size="sm"
               padding="none"
-              className='pr-1'
+              className="pr-1"
               rounded="md"
               variant="ghost"
-              icon={<Hash className='size-4'/>}
+              icon={<Hash className="size-4" />}
               iconVariant="primary"
               label={t('detail.saleNumber')}
               suffix={<Text size="xs" className="font-semibold font-mono">#{order.saleNumber}</Text>}
@@ -100,10 +129,10 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
               hover="primary"
               size="sm"
               padding="none"
-              className='pr-1'
+              className="pr-1"
               rounded="md"
               variant="ghost"
-              icon={<ShoppingBag className='size-4'/>}
+              icon={<ShoppingBag className="size-4" />}
               iconVariant="primary"
               label={t('detail.channel')}
               suffix={
@@ -116,13 +145,13 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
                 hover="primary"
                 size="sm"
                 padding="none"
-                className='pr-1'
+                className="pr-1"
                 rounded="md"
                 variant="ghost"
                 icon={<Building2 className="h-4 w-4" />}
                 iconVariant="primary"
                 label={t('detail.branch')}
-                suffix={<Text size="xs" className="font-semibold">{order.branch.name}</Text>}
+                suffix={<Text size="xs" className="font-semibold text-right">{order.branch.name}</Text>}
               />
             )}
             <Item
@@ -130,7 +159,7 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
               hover="primary"
               size="sm"
               padding="none"
-              className='pr-1'
+              className="pr-1"
               rounded="md"
               variant="ghost"
               icon={<Calendar className="h-4 w-4" />}
@@ -154,7 +183,7 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
             iconVariant="primary"
             label={t('detail.customerName')}
             suffix={
-              <Text size="xs" className={order.customerName ? 'font-semibold truncate max-w-36' : 'text-muted-foreground'}>
+              <Text size="xs" className={order.customerName ? 'font-semibold truncate max-w-36 text-right' : 'text-muted-foreground'}>
                 {order.customerName ?? t('cardRow.unknownCustomer')}
               </Text>
             }
@@ -170,7 +199,7 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
               icon={<Mail className="h-4 w-4" />}
               iconVariant="primary"
               label={t('detail.customerEmail')}
-              suffix={<Text size="xs" className="font-semibold truncate max-w-36">{order.customerEmail}</Text>}
+              suffix={<Text size="xs" className="font-semibold truncate max-w-36 text-right">{order.customerEmail}</Text>}
             />
           )}
           {order.customerPhone && (
@@ -184,7 +213,7 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
               icon={<Phone className="h-4 w-4" />}
               iconVariant="primary"
               label={t('detail.customerPhone')}
-              suffix={<Text size="xs" className="font-semibold font-mono">{order.customerPhone}</Text>}
+              suffix={<Text size="xs" className="font-semibold font-mono text-right">{order.customerPhone}</Text>}
             />
           )}
           {order.notes && (
@@ -198,7 +227,7 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
               icon={<MessageSquare className="h-4 w-4" />}
               iconVariant="primary"
               label={t('detail.notes')}
-              suffix={<Text size="xs" className="truncate max-w-36 text-muted-foreground">{order.notes}</Text>}
+              suffix={<Text size="xs" className="truncate max-w-36 text-muted-foreground text-right">{order.notes}</Text>}
             />
           )}
           {order.internalNotes && (
@@ -212,7 +241,7 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
               icon={<StickyNote className="h-4 w-4" />}
               iconVariant="primary"
               label={t('detail.internalNotes')}
-              suffix={<Text size="xs" className="truncate max-w-36 text-muted-foreground">{order.internalNotes}</Text>}
+              suffix={<Text size="xs" className="truncate max-w-36 text-muted-foreground text-right">{order.internalNotes}</Text>}
             />
           )}
           {order.user && (
@@ -226,20 +255,20 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
               icon={<UserRound className="h-4 w-4" />}
               iconVariant="muted"
               label={t('detail.createdBy')}
-              suffix={<Text size="xs" className="text-muted-foreground truncate max-w-36">{order.user.username ?? order.user.email}</Text>}
+              suffix={<Text size="xs" className="text-muted-foreground truncate max-w-36 text-right">{order.user.username ?? order.user.email}</Text>}
             />
           )}
         </div>
 
         {/* Financial breakdown */}
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1.5 pt-2 border-t border-dashed">
           <Text size="xs" className="font-semibold text-foreground">{t('detail.financials')}</Text>
           <div className="flex flex-col gap-1">
             <Item
               layout="horizontal"
               size="sm"
               padding="none"
-              className='pr-1'
+              className="pr-1"
               rounded="md"
               variant="ghost"
               icon={<ReceiptText className="h-4 w-4" />}
@@ -252,7 +281,7 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
                 layout="horizontal"
                 size="sm"
                 padding="none"
-                className='pr-1'
+                className="pr-1"
                 rounded="md"
                 variant="ghost"
                 icon={<Tag className="h-4 w-4" />}
@@ -266,7 +295,7 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
                 layout="horizontal"
                 size="sm"
                 padding="none"
-                className='pr-1'
+                className="pr-1"
                 rounded="md"
                 variant="ghost"
                 icon={<BadgeCheck className="h-4 w-4" />}
@@ -280,7 +309,7 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
                 layout="horizontal"
                 size="sm"
                 padding="none"
-                className='pr-1'
+                className="pr-1"
                 rounded="md"
                 variant="ghost"
                 icon={<ShoppingBag className="h-4 w-4" />}
@@ -293,7 +322,7 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
               layout="horizontal"
               size="sm"
               padding="none"
-              className='pr-1'
+              className="pr-1"
               rounded="md"
               variant="ghost"
               icon={<Wallet className="h-4 w-4" />}
@@ -310,7 +339,7 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
                 layout="horizontal"
                 size="sm"
                 padding="none"
-                className='pr-1'
+                className="pr-1"
                 rounded="md"
                 variant="ghost"
                 icon={<Wallet className="h-4 w-4" />}
@@ -325,39 +354,75 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
 
       <BaseCardFooter align="end">
         {/* Desktop: inline buttons */}
-        <div className="hidden md:flex gap-2">
-          <Button variant="outline" size="sm">
-            {t('detail.actions.cancel')}
-          </Button>
-          <Button variant="default" size="sm">
-            {t('detail.actions.addPayment')}
-          </Button>
-        </div>
+        {!isTerminal && (
+          <div className="hidden md:flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleCancelOrder}
+              disabled={isCancelling}
+            >
+              {t('detail.actions.cancel')}
+            </Button>
+            {!isPaid && (
+              <Button
+                variant="default"
+                size="sm"
+                onClick={() => setPaymentOpen(true)}
+              >
+                {t('detail.actions.addPayment')}
+              </Button>
+            )}
+          </div>
+        )}
 
         {/* Mobile: three-dot → drawer */}
-        <div className="md:hidden">
-          <Drawer>
-            <DrawerTrigger asChild>
-              <Button variant="outline" size="icon">
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DrawerTrigger>
-            <DrawerContent>
-              <DrawerHeader>
-                <DrawerTitle>{t('detail.title', { number: order.saleNumber })}</DrawerTitle>
-              </DrawerHeader>
-              <div className="flex flex-col gap-2 p-4">
-                <Button variant="outline" className="w-full justify-start">
-                  {t('detail.actions.cancel')}
+        {!isTerminal && (
+          <div className="md:hidden">
+            <Drawer>
+              <DrawerTrigger asChild>
+                <Button variant="outline" size="icon">
+                  <MoreHorizontal className="h-4 w-4" />
                 </Button>
-                <Button variant="default" className="w-full justify-start">
-                  {t('detail.actions.addPayment')}
-                </Button>
-              </div>
-            </DrawerContent>
-          </Drawer>
-        </div>
+              </DrawerTrigger>
+              <DrawerContent>
+                <DrawerHeader>
+                  <DrawerTitle>{t('detail.title', { number: order.saleNumber })}</DrawerTitle>
+                </DrawerHeader>
+                <div className="flex flex-col gap-2 p-4 pb-8">
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start"
+                    onClick={handleCancelOrder}
+                    disabled={isCancelling}
+                  >
+                    {t('detail.actions.cancel')}
+                  </Button>
+                  {!isPaid && (
+                    <Button
+                      variant="default"
+                      className="w-full justify-start"
+                      onClick={() => setPaymentOpen(true)}
+                    >
+                      {t('detail.actions.addPayment')}
+                    </Button>
+                  )}
+                </div>
+              </DrawerContent>
+            </Drawer>
+          </div>
+        )}
       </BaseCardFooter>
+
+      <AddPaymentDialog
+        orderId={order.id}
+        total={order.total}
+        paidTotal={order.paidTotal}
+        currency={order.currency}
+        open={paymentOpen}
+        onOpenChange={setPaymentOpen}
+      />
     </BaseCard>
   );
 }
+

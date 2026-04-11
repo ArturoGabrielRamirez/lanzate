@@ -13,7 +13,7 @@ export const addOrderPaymentSchema = yup.object({
     .required('errors.required'),
   method: yup
     .string()
-    .oneOf(['CASH', 'CARD', 'TRANSFER', 'OTHER', 'ACCOUNT'])
+    .oneOf(['CASH', 'CARD', 'TRANSFER', 'OTHER'])
     .required('errors.required'),
   notes: yup.string().optional(),
 });

@@ -1,14 +1,17 @@
 'use client';
 
-import { Building2, Calendar, Download, MapPin, Truck } from 'lucide-react';
+import { Building2, Calendar, Download, Hash, MapPin, Truck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
 import { Item } from '@/features/global/components/item/item';
 import { Text } from '@/features/global/components/typography/text/text';
+import { FulfillmentActionButtons } from '@/features/sales/components/order-detail/fulfillment-action-buttons';
 import type { FulfillmentCardProps } from '@/features/sales/types/order-detail.types';
 import { fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display';
 import { Link } from '@/i18n/navigation';
+
+
 
 
 export function FulfillmentCard({ fulfillment, subdomain, hideHeader }: FulfillmentCardProps) {
@@ -83,18 +86,34 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader }: Fulfillm
             )}
 
             {fulfillment.type === 'DELIVERY' && fulfillment.trackingNumber && (
-              <Item
-                layout="horizontal"
-                size="sm"
-                padding="none"
-                rounded="md"
-                variant="ghost"
-                className="border-0"
-                icon={<Truck className="h-4 w-4" />}
-                iconVariant="primary"
-                label={t('detail.trackingNumber')}
-                suffix={<Text size="xs" className="font-semibold font-mono">{fulfillment.trackingNumber}</Text>}
-              />
+              <>
+                {fulfillment.carrier && (
+                  <Item
+                    layout="horizontal"
+                    size="sm"
+                    padding="none"
+                    rounded="md"
+                    variant="ghost"
+                    className="border-0"
+                    icon={<Truck className="h-4 w-4" />}
+                    iconVariant="primary"
+                    label={t('detail.carrier')}
+                    suffix={<Text size="xs" className="font-semibold">{fulfillment.carrier}</Text>}
+                  />
+                )}
+                <Item
+                  layout="horizontal"
+                  size="sm"
+                  padding="none"
+                  rounded="md"
+                  variant="ghost"
+                  className="border-0"
+                  icon={<Hash className="h-4 w-4" />} // Hash because it's a number/tracking
+                  iconVariant="primary"
+                  label={t('detail.trackingNumber')}
+                  suffix={<Text size="xs" className="font-semibold font-mono">{fulfillment.trackingNumber}</Text>}
+                />
+              </>
             )}
 
             {fulfillment.type === 'DIGITAL' && fulfillment.downloadCount !== null && (
@@ -149,7 +168,22 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader }: Fulfillm
               {fulfillment.type === 'DELIVERY' ? fulfillment.deliveryNotes : fulfillment.pickupNotes}
             </Text>
           )}
+
+        {/* Action Buttons */}
+        <div className="pt-2 mt-auto border-t border-dashed">
+          <FulfillmentActionButtons 
+            orderId={fulfillment.orderId}
+            fulfillment={{
+              id: fulfillment.id,
+              type: fulfillment.type,
+              status: fulfillment.status,
+              deliveryStatus: fulfillment.deliveryStatus,
+              pickupStatus: fulfillment.pickupStatus,
+            }}
+          />
+        </div>
       </BaseCardContent>
+
     </BaseCard>
   );
 }
