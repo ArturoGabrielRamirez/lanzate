@@ -21,6 +21,7 @@ export const ORDER_SUCCESS_MESSAGES = {
   CANCELLED: 'success.order.cancelled',
   REFUNDED: 'success.order.refunded',
   FETCHED: 'success.order.fetched',
+  UPDATED: 'success.order.updated',
 } as const
 
 export const ORDER_ERROR_MESSAGES = {
