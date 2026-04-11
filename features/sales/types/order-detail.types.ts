@@ -8,6 +8,7 @@
 import type { ItemProps } from '@/features/global/types/item.types';
 import type { SerializedOrderDetail } from '@/features/sales/utils/serialize-order-detail';
 
+import type { FulfillmentStatus, DeliveryStatus, PickupStatus } from '@prisma/client';
 import type { ReactNode } from 'react';
 
 export type Order = SerializedOrderDetail;
@@ -130,6 +131,35 @@ export interface OrderDetailFulfillmentProps {
 export interface OrderDetailTimelineFetcherProps {
   orderId: string;
   storeId: string;
+}
+
+export interface AddPaymentDialogProps {
+  orderId: string;
+  total: number;
+  paidTotal: number;
+  currency: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
+}
+
+export interface DispatchDialogProps {
+  orderId: string;
+  fulfillmentId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
+}
+
+export interface FulfillmentActionButtonsProps {
+  orderId: string;
+  fulfillment: {
+    id: string;
+    type: string;
+    status: FulfillmentStatus;
+    deliveryStatus: DeliveryStatus | null;
+    pickupStatus: PickupStatus | null;
+  };
 }
 
 export interface OrderStatusTimelineProps {

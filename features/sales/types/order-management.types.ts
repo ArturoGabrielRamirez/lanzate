@@ -83,19 +83,25 @@ export interface CreateOrderRefundActionInput {
 
 export interface UpdateOrderFulfillmentInput {
   fulfillmentId: string
+  orderId: string
+  status?: import('@prisma/client').FulfillmentStatus
   deliveryStatus?: DeliveryStatus
   pickupStatus?: PickupStatus
   digitalStatus?: DigitalStatus
-  allowOverride?: boolean
+  carrier?: string
+  trackingNumber?: string
   actorUserId: string
 }
 
 export interface UpdateOrderFulfillmentActionInput {
   fulfillmentId: string
+  status?: import('@prisma/client').FulfillmentStatus
   deliveryStatus?: DeliveryStatus
   pickupStatus?: PickupStatus
   digitalStatus?: DigitalStatus
-  allowOverride?: boolean
+  carrier?: string
+  trackingNumber?: string
 }
+
 
 export type FulfillmentUpdateInput = z.infer<typeof fulfillmentUpdateSchema>

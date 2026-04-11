@@ -11,3 +11,10 @@ export {
   posOrderItemSchema,
 } from '@/features/sales/schemas/order-creation.schema';
 
+export {
+  addOrderPaymentSchema,
+  dispatchOrderSchema,
+} from '@/features/sales/schemas/order-management.schema';
+
+export { fulfillmentUpdateSchema } from '@/features/sales/schemas/fulfillment-validation.schema';
+
