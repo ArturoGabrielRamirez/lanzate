@@ -21,7 +21,9 @@ export async function updateOrderFulfillmentData(
       digitalStatus,
       carrier,
       trackingNumber,
-      completedAt: status === 'COMPLETED' ? new Date() : undefined,
+      completedAt:  status === 'COMPLETED'   ? new Date() : undefined,
+      cancelledAt:  status === 'CANCELLED'   ? new Date() : undefined,
+      startedAt:    status === 'IN_PROGRESS' ? new Date() : undefined,
     },
   });
 }
