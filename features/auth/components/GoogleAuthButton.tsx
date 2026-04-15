@@ -71,7 +71,7 @@ export function GoogleAuthButton({ locale }: { locale: string }) {
 
         // Redirect to Google OAuth page
         if (result.payload?.url) {
-          toast.success(t(AUTH_OAUTH_UI_MESSAGES.GOOGLE_REDIRECTING));
+          toast.info(t(AUTH_OAUTH_UI_MESSAGES.GOOGLE_REDIRECTING));
           window.location.href = result.payload.url;
         } else {
           toast.error(t(AUTH_OAUTH_UI_MESSAGES.NO_REDIRECT_URL));
