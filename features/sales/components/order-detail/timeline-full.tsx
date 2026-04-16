@@ -70,13 +70,16 @@ export function TimelineFull({
           const connectorRightDashed =
             !isLast && (isFuture || allItems[i + 1].kind === 'future');
 
-          const cfg =
-            item.kind === 'past'
-              ? (EVENT_CONFIG[item.type] ?? EVENT_CONFIG.STATUS_CHANGED)
-              : {
-                  icon: FUTURE_CONFIG[item.type].icon,
-                  iconVariant: 'muted' as IconVariant,
-                };
+          const baseCfg = item.kind === 'past'
+            ? (EVENT_CONFIG[item.type] ?? EVENT_CONFIG.STATUS_CHANGED)
+            : { icon: FUTURE_CONFIG[item.type].icon, iconVariant: 'muted' as IconVariant }
+
+          const cfg = {
+            ...baseCfg,
+            iconVariant: (item.kind === 'past' && item.iconVariantOverride)
+              ? item.iconVariantOverride
+              : baseCfg.iconVariant,
+          }
 
           const label =
             item.kind === 'past'
@@ -138,7 +141,11 @@ export function TimelineFull({
                     <motion.div
                       className={cn(
                         'absolute inset-0 rounded-md -z-10',
-                        cfg.iconVariant === 'primary' ? 'bg-primary/20' : 'bg-green-500/20',
+                        cfg.iconVariant === 'warning'     ? 'bg-yellow-500/20' :
+                        cfg.iconVariant === 'destructive' ? 'bg-red-500/20'    :
+                        cfg.iconVariant === 'info'        ? 'bg-blue-500/20'   :
+                        cfg.iconVariant === 'primary'     ? 'bg-primary/20'    :
+                        'bg-green-500/20',
                       )}
                       animate={{
                         scale: [1, 1.5, 1],

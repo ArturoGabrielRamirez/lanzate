@@ -8,8 +8,10 @@ import { Badge } from '@/features/global/components/badge/badge';
 import {
   BaseCard,
   BaseCardContent,
+  BaseCardFooter,
   BaseCardHeader,
 } from '@/features/global/components/base-card';
+import { FulfillmentActionButtons } from '@/features/sales/components/order-detail/fulfillment-action-buttons';
 import { FulfillmentCard } from '@/features/sales/components/order-detail/fulfillment-card';
 import { OrderDetailEmptyState } from '@/features/sales/components/order-detail/order-detail-empty-state';
 import type { OrderDetailFulfillmentProps } from '@/features/sales/types/order-detail.types';
@@ -84,6 +86,20 @@ export function OrderDetailFulfillment({ fulfillments, subdomain }: OrderDetailF
           </motion.div>
         )}
       </BaseCardContent>
+      {mainFulfillment && mainFulfillment.status !== 'COMPLETED' && (
+        <BaseCardFooter align="end">
+          <FulfillmentActionButtons
+            orderId={mainFulfillment.orderId}
+            fulfillment={{
+              id: mainFulfillment.id,
+              type: mainFulfillment.type,
+              status: mainFulfillment.status,
+              deliveryStatus: mainFulfillment.deliveryStatus,
+              pickupStatus: mainFulfillment.pickupStatus,
+            }}
+          />
+        </BaseCardFooter>
+      )}
     </BaseCard>
   );
 }

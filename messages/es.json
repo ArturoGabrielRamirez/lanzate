@@ -1734,6 +1734,7 @@
     "copyButton": {
       "copied": "Copiado al portapapeles"
     },
+    "loading": "Cargando...",
     "errors": {
       "validationFailed": "Falló la validación",
       "invalidData": "Los datos ingresados no son válidos",
@@ -1941,6 +1942,12 @@
           "PAYMENT_PARTIAL": "Pago parcial",
           "PAYMENT_METHOD_CHANGED": "Método cambiado",
           "FULFILLMENT_UPDATED": "Entrega actualizada",
+          "FULFILLMENT_IN_PREPARATION": "En preparación",
+          "FULFILLMENT_READY_FOR_PICKUP": "Listo para retirar",
+          "FULFILLMENT_PICKED_UP": "Retirado",
+          "FULFILLMENT_AWAITING_COURIER": "Esperando courier",
+          "FULFILLMENT_IN_TRANSIT": "En camino",
+          "FULFILLMENT_DELIVERED": "Entregado",
           "CANCELLED": "Orden cancelada",
           "REFUNDED": "Reembolso procesado",
           "NOTE_ADDED": "Nota agregada"
@@ -1971,7 +1978,13 @@
         "confirmDispatch": "Confirmar despacho",
         "markDelivered": "Marcar como entregado",
         "changePaymentMethod": "Cambiar método",
-        "confirmChangeMethod": "Confirmar"
+        "confirmChangeMethod": "Confirmar",
+        "fulfillmentUpdateSuccess": "Entrega actualizada",
+        "markPickedUpSuccess": "Pedido marcado como retirado",
+        "notReadySuccess": "Pedido vuelto a preparación",
+        "markReadySuccess": "Pedido listo para retirar",
+        "directPickUpSuccess": "Pedido marcado como retirado",
+        "markDeliveredSuccess": "Pedido marcado como entregado"
       },
       "addPaymentDescription": "Monto pendiente: {pending}",
       "changeMethodDescription": "Cambiando método para {amount}",

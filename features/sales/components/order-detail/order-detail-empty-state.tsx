@@ -1,5 +1,6 @@
 'use client';
 
+import { Item } from '@/features/global/components/item/item';
 import type { OrderDetailEmptyStateProps } from '@/features/sales/types/order-detail.types';
 import { cn } from '@/features/shadcn/utils/cn';
 
@@ -8,21 +9,22 @@ export function OrderDetailEmptyState({
   icon,
   text,
   className,
-  paddingClassName = 'py-12',
 }: OrderDetailEmptyStateProps) {
   return (
-    <div
+    <Item
+      layout="vertical"
+      variant="ghost"
+      padding="sm"
+      rounded="lg"
+      icon={icon}
+      label={text}
+      iconVariant="muted"
+      iconSize="md"
+      labelSize="md"
       className={cn(
-        'flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/5',
-        paddingClassName,
+        'border border-dashed border-border',
         className
       )}
-    >
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-muted/50 ring-1 ring-border shadow-sm">
-        {icon}
-      </div>
-      <p className="text-sm font-medium text-muted-foreground">{text}</p>
-    </div>
+    />
   );
 }
-

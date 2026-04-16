@@ -14,8 +14,9 @@ import {
 import { Form, NumberField, SelectField } from "@/features/global/components/form";
 import { addOrderPaymentAction } from "@/features/sales/actions/add-order-payment.action";
 import { MANUAL_PAYMENT_METHOD_VALUES } from "@/features/sales/constants/payment-methods";
-import { addOrderPaymentSchema, type AddOrderPaymentFormValues } from "@/features/sales/schemas/order-management.schema";
+import { addOrderPaymentSchema } from "@/features/sales/schemas/order-management.schema";
 import type { AddPaymentDialogProps } from "@/features/sales/types/order-detail.types";
+import type { AddOrderPaymentFormValues } from "@/features/sales/types/order-management.types";
 
 import type { Resolver } from "react-hook-form";
 
@@ -32,7 +33,7 @@ export function AddPaymentDialog({
   const pendingAmount = total - paidTotal;
 
   const paymentMethods = MANUAL_PAYMENT_METHOD_VALUES.map((method) => ({
-    label: t(`paymentMethods.${method}`),
+    label: t(`paymentMethod.${method}`),
     value: method,
   }));
 

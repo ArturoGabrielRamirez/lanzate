@@ -13,6 +13,11 @@ export async function OrderDetailPaymentsFetcher({ orderId, storeId }: OrderDeta
     <OrderDetailPaymentsList
       payments={result.payload.payments}
       currency={result.payload.currency}
+      orderId={orderId}
+      orderLifecycleStatus={result.payload.lifecycleStatus}
+      orderPaymentStatus={result.payload.paymentStatus}
+      total={result.payload.total}
+      paidTotal={result.payload.paidTotal}
     />
   );
 }

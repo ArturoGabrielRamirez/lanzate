@@ -1,4 +1,30 @@
-import type { FutureItem, IconVariant, PastItem } from '@/features/sales/types/order-timeline.types';
+import type { FutureItem, IconVariant, OrderEventType, PastItem } from '@/features/sales/types/order-timeline.types';
+
+const DEDUPLICATED_EVENT_TYPES = new Set<OrderEventType>([
+  'FULFILLMENT_UPDATED',
+  'PAYMENT_UPDATED',
+]);
+
+/**
+ * For mutable event types (fulfillment status, payment status), keeps only the
+ * latest event. All other event types are kept as-is.
+ * Assumes events are already ordered ascending by createdAt.
+ */
+export function deduplicateTimelineEvents<T extends { type: string; id: string }>(
+  events: T[],
+): T[] {
+  const latest = new Map<string, T>();
+  for (const event of events) {
+    if (DEDUPLICATED_EVENT_TYPES.has(event.type as OrderEventType)) {
+      latest.set(event.type, event); // overwrites → last one wins
+    }
+  }
+  return events.filter(
+    (e) =>
+      !DEDUPLICATED_EVENT_TYPES.has(e.type as OrderEventType) ||
+      latest.get(e.type)?.id === e.id,
+  );
+}
 
 /**
  * Returns synthetic past milestones derived from current order state.

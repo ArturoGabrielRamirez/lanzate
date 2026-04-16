@@ -29,7 +29,6 @@ import { Title } from '@/features/global/components/typography/title/title';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { cancelOrderAction } from '@/features/sales/actions/cancel-order.action';
-import { AddPaymentDialog } from '@/features/sales/components/order-detail/add-payment-dialog';
 import type { OrderDetailSummaryProps } from '@/features/sales/types/order-detail.types';
 import { fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display';
 import { lifecycleBadgeVariant, paymentBadgeVariant } from '@/features/sales/utils/order-status-display';
@@ -43,8 +42,8 @@ import {
 
 export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetailSummaryProps) {
   const t = useTranslations('orders');
+  const tGlobal = useTranslations();
   const isMobile = useIsMobile();
-  const [paymentOpen, setPaymentOpen] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
 
   const lifecycleVariant = lifecycleBadgeVariant(order.lifecycleStatus);
@@ -71,17 +70,16 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
         toast.success(t('detail.actions.cancelSuccess'));
       }
     } catch (error) {
-      toast.error(t('global.errors.unexpected'));
+      toast.error(tGlobal('global.errors.unexpected'));
     } finally {
       setIsCancelling(false);
     }
   };
 
   const isTerminal = order.lifecycleStatus === 'COMPLETED' || order.lifecycleStatus === 'CANCELLED';
-  const isPaid = order.paymentStatus === 'PAID';
 
   return (
-    <BaseCard grainy rounded="md" size={isMobile ? 'sm' : 'lg'} padding="none" className="h-full">
+    <BaseCard grainy rounded="md" size={isMobile ? 'sm' : 'lg'} padding="none" className="h-full" divided>
       <BaseCardHeader
         title={
           <Title>
@@ -357,22 +355,13 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
         {!isTerminal && (
           <div className="hidden md:flex gap-2">
             <Button
-              variant="outline"
+              variant="destructive"
               size="sm"
               onClick={handleCancelOrder}
               disabled={isCancelling}
             >
               {t('detail.actions.cancel')}
             </Button>
-            {!isPaid && (
-              <Button
-                variant="default"
-                size="sm"
-                onClick={() => setPaymentOpen(true)}
-              >
-                {t('detail.actions.addPayment')}
-              </Button>
-            )}
           </div>
         )}
 
@@ -398,30 +387,12 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
                   >
                     {t('detail.actions.cancel')}
                   </Button>
-                  {!isPaid && (
-                    <Button
-                      variant="default"
-                      className="w-full justify-start"
-                      onClick={() => setPaymentOpen(true)}
-                    >
-                      {t('detail.actions.addPayment')}
-                    </Button>
-                  )}
                 </div>
               </DrawerContent>
             </Drawer>
           </div>
         )}
       </BaseCardFooter>
-
-      <AddPaymentDialog
-        orderId={order.id}
-        total={order.total}
-        paidTotal={order.paidTotal}
-        currency={order.currency}
-        open={paymentOpen}
-        onOpenChange={setPaymentOpen}
-      />
     </BaseCard>
   );
 }

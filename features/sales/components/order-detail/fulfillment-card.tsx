@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl';
 import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
 import { Item } from '@/features/global/components/item/item';
 import { Text } from '@/features/global/components/typography/text/text';
-import { FulfillmentActionButtons } from '@/features/sales/components/order-detail/fulfillment-action-buttons';
 import type { FulfillmentCardProps } from '@/features/sales/types/order-detail.types';
 import { fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display';
 import { Link } from '@/i18n/navigation';
@@ -50,7 +49,7 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader }: Fulfillm
               <Item
                 layout="horizontal"
                 size="sm"
-                padding="none"
+                padding="sm"
                 rounded="md"
                 variant="ghost"
                 className="border-0 col-span-full"
@@ -169,19 +168,6 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader }: Fulfillm
             </Text>
           )}
 
-        {/* Action Buttons */}
-        <div className="pt-2 mt-auto border-t border-dashed">
-          <FulfillmentActionButtons 
-            orderId={fulfillment.orderId}
-            fulfillment={{
-              id: fulfillment.id,
-              type: fulfillment.type,
-              status: fulfillment.status,
-              deliveryStatus: fulfillment.deliveryStatus,
-              pickupStatus: fulfillment.pickupStatus,
-            }}
-          />
-        </div>
       </BaseCardContent>
 
     </BaseCard>

@@ -13,8 +13,9 @@ import {
 } from "@/features/global/components/dialog/dialog";
 import { Form, InputField } from "@/features/global/components/form";
 import { updateOrderFulfillmentAction } from "@/features/sales/actions/update-order-fulfillment.action";
-import { dispatchOrderSchema, type DispatchOrderFormValues } from "@/features/sales/schemas/order-management.schema";
+import { dispatchOrderSchema } from "@/features/sales/schemas/order-management.schema";
 import type { DispatchDialogProps } from "@/features/sales/types/order-detail.types";
+import type { DispatchOrderFormValues } from "@/features/sales/types/order-management.types";
 
 import type { Resolver } from "react-hook-form";
 
