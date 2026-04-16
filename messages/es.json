@@ -1938,6 +1938,8 @@
           "CREATED": "Orden creada",
           "STATUS_CHANGED": "Orden completada",
           "PAYMENT_UPDATED": "Pago registrado",
+          "PAYMENT_PARTIAL": "Pago parcial",
+          "PAYMENT_METHOD_CHANGED": "Método cambiado",
           "FULFILLMENT_UPDATED": "Entrega actualizada",
           "CANCELLED": "Orden cancelada",
           "REFUNDED": "Reembolso procesado",
@@ -1957,8 +1959,27 @@
       },
       "actions": {
         "cancel": "Cancelar orden",
-        "addPayment": "Registrar pago"
-      }
+        "cancelConfirmation": "¿Estás seguro de que querés cancelar esta orden?",
+        "cancelSuccess": "Orden cancelada",
+        "addPayment": "Registrar pago",
+        "confirmPayment": "Confirmar pago",
+        "markReady": "Listo para retirar",
+        "directPickUp": "Retirado directamente",
+        "markPickedUp": "Marcar como retirado",
+        "notReadyYet": "Aún no está listo",
+        "dispatch": "Despachar envío",
+        "confirmDispatch": "Confirmar despacho",
+        "markDelivered": "Marcar como entregado",
+        "changePaymentMethod": "Cambiar método",
+        "confirmChangeMethod": "Confirmar"
+      },
+      "addPaymentDescription": "Monto pendiente: {pending}",
+      "changeMethodDescription": "Cambiando método para {amount}",
+      "paymentAmount": "Monto",
+      "paymentMethod": "Método de pago",
+      "carrier": "Transportista",
+      "carrierPlaceholder": "Ej: Andreani, OCA...",
+      "trackingPlaceholder": "Ej: 12345678"
     },
     "paymentMethod": {
       "CASH": "Efectivo",

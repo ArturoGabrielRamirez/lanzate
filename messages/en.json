@@ -1938,6 +1938,8 @@
           "CREATED": "Order created",
           "STATUS_CHANGED": "Order completed",
           "PAYMENT_UPDATED": "Payment recorded",
+          "PAYMENT_PARTIAL": "Partial payment",
+          "PAYMENT_METHOD_CHANGED": "Method changed",
           "FULFILLMENT_UPDATED": "Fulfillment updated",
           "CANCELLED": "Order cancelled",
           "REFUNDED": "Refund processed",
@@ -1957,8 +1959,27 @@
       },
       "actions": {
         "cancel": "Cancel order",
-        "addPayment": "Add payment"
-      }
+        "cancelConfirmation": "Are you sure you want to cancel this order?",
+        "cancelSuccess": "Order cancelled",
+        "addPayment": "Add payment",
+        "confirmPayment": "Confirm payment",
+        "markReady": "Ready for pickup",
+        "directPickUp": "Direct pickup",
+        "markPickedUp": "Mark as picked up",
+        "notReadyYet": "Not ready yet",
+        "dispatch": "Dispatch shipment",
+        "confirmDispatch": "Confirm dispatch",
+        "markDelivered": "Mark as delivered",
+        "changePaymentMethod": "Change method",
+        "confirmChangeMethod": "Confirm"
+      },
+      "addPaymentDescription": "Pending amount: {pending}",
+      "changeMethodDescription": "Changing method for {amount}",
+      "paymentAmount": "Amount",
+      "paymentMethod": "Payment method",
+      "carrier": "Carrier",
+      "carrierPlaceholder": "e.g. FedEx, UPS...",
+      "trackingPlaceholder": "e.g. 12345678"
     },
     "paymentMethod": {
       "CASH": "Cash",
