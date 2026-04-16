@@ -11,6 +11,7 @@ import { StoreAdminSidebar } from '@/features/stores/components/store-admin-side
 import { StoreBottomNavRegistrar } from '@/features/stores/components/store-bottom-nav-registrar'
 import { StoreHeaderBar } from '@/features/stores/components/store-header-bar'
 import { StorePageHeader } from '@/features/stores/components/store-page-header'
+import { StoreKeyboardShortcutsProvider } from '@/features/stores/components/store-keyboard-shortcuts-provider'
 import { getOwnedStoreBySubdomainData } from '@/features/stores/data'
 
 import type { Metadata } from 'next'
@@ -73,6 +74,7 @@ export default async function StoreSubdomainLayout({
 
   return (
     <>
+      <StoreKeyboardShortcutsProvider subdomain={subdomain} />
       <StoreBottomNavRegistrar subdomain={subdomain} storeId={storeId} />
       <StoreHeaderWrapper>
         <Suspense fallback={<StoreHeaderSkeleton />}>

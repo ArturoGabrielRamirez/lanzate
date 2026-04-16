@@ -60,6 +60,7 @@ export function PosCheckoutFooter({ cartItems, taxRate, onCheckout, onToolbarAct
         disabled={isEmpty}
         onClick={onCheckout}
         startIcon={<CreditCard />}
+        shortcutKey={isEmpty ? undefined : 'C'}
         className={cn(
           'w-full min-h-10',
           !isEmpty && 'bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white border-0',

@@ -7,4 +7,6 @@ export interface NavBtn {
   onClick?: () => void
   active?: boolean
   disabled?: boolean
+  /** Keyboard shortcut key(s) shown as a corner badge when hint mode is active. */
+  shortcut?: string[]
 }

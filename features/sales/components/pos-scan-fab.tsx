@@ -8,9 +8,11 @@ import { Button } from '@/features/global/components/button/button'
 import { BarcodeScannerDialog } from '@/features/global/components/media/camera/barcode-scanner-dialog'
 import type { PosScanFabProps } from '@/features/sales/types'
 
-export function PosScanFab({ onScan }: PosScanFabProps) {
+export function PosScanFab({ onScan, open: openProp, onOpenChange }: PosScanFabProps) {
   const t = useTranslations('store.sales.pos')
-  const [open, setOpen] = useState(false)
+  const [internalOpen, setInternalOpen] = useState(false)
+  const open = openProp ?? internalOpen
+  const setOpen = onOpenChange ?? setInternalOpen
 
   return (
     <div className='sticky bottom-4 ml-auto w-fit z-10 lg:hidden'>

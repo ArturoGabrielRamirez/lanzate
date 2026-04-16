@@ -9,6 +9,8 @@ export interface GooeyTabItem {
     icon: React.ReactNode
     label?: string
     content: React.ReactNode
+    shortcutKey?: string
+    tooltip?: string
 }
 
 export interface GooeySidebarProps

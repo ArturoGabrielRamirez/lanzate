@@ -15,6 +15,7 @@ import {
     itemLabelVariants,
     itemVariants,
 } from "@/features/global/components/item/item-variants"
+import { ShortcutBadge } from "@/features/global/components/keyboard-shortcuts/shortcut-hint"
 import type { ItemProps } from "@/features/global/types/item.types"
 import { cn } from "@/features/shadcn/utils/cn"
 
@@ -49,6 +50,7 @@ function Item({
     statusDotColor = "success",
     animate,
     selected,
+    shortcutKey,
     children,
     ref,
     ...props
@@ -61,6 +63,7 @@ function Item({
         itemVariants({ layout, size }),
         interactive && "cursor-pointer select-none active:scale-[0.98]",
         selected && "border-primary ring-2 ring-primary/20 bg-primary/5",
+        shortcutKey && "relative",
         className
     )
 
@@ -169,6 +172,7 @@ function Item({
                 {...(props as Omit<HTMLMotionProps<"div">, "ref" | "animate" | "initial" | "transition">)}
             >
                 {content}
+                {shortcutKey && <ShortcutBadge letter={shortcutKey} />}
             </motion.div>
         )
     }
@@ -184,6 +188,7 @@ function Item({
             {...props}
         >
             {content}
+            {shortcutKey && <ShortcutBadge letter={shortcutKey} />}
         </div>
     )
 }

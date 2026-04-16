@@ -6,23 +6,26 @@ import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
+import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts'
 import { Item } from '@/features/global/components/item/item'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import type { PosCartItemsProps } from '@/features/sales/types'
 
-export function PosCartItems({ cartItems, onIncrease, onDecrease, onRemove }: PosCartItemsProps) {
+export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrease, onDecrease, onRemove }: PosCartItemsProps) {
   const t = useTranslations('store.sales.pos')
 
   return (
     <div className="flex flex-col gap-2 w-full">
       <AnimatePresence initial={false}>
-        {cartItems.map((item) => (
+        {cartItems.map((item, index) => (
           <motion.div
             key={item.id}
             initial={{ opacity: 0, y: -8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, x: -16, scale: 0.97 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
+            className={selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined}
+            onClick={() => onSelectIndex?.(index)}
           >
             <Item
               variant="primary"
@@ -72,6 +75,12 @@ export function PosCartItems({ cartItems, onIncrease, onDecrease, onRemove }: Po
                   >
                     <Trash2 />
                   </Button>
+                  {/* Shortcut hints: -, +, Del — only visible in always mode on desktop */}
+                  <span className="hidden lg:flex items-center gap-0.5 border-l border-border/30 pl-1.5">
+                    <InlineShortcut keys={['-']} className="ml-0" />
+                    <InlineShortcut keys={['+']} className="ml-0" />
+                    <InlineShortcut keys={['Del']} className="ml-0" />
+                  </span>
                 </div>
               }
             />

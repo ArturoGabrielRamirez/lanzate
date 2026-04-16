@@ -46,10 +46,10 @@ export function ProfileAdminSidebar() {
 
   const getMainNavButtons = (): NavBtn[] => [
     { icon: <ArrowLeft className="size-4.5" />, label: 'Dashboard', href: dashboardHref },
-    { icon: <User className="size-4.5" />, label: t('myProfile'), href: profileBase, active: segment === '' },
-    { icon: <CreditCard className="size-4.5" />, label: t('billing'), href: `${profileBase}/billing`, active: segment === 'billing' },
-    { icon: <Shield className="size-4.5" />, label: t('security'), href: `${profileBase}/security`, active: segment === 'security' },
-    { icon: <Bell className="size-4.5" />, label: t('notifications'), href: `${profileBase}/notifications`, active: segment === 'notifications' },
+    { icon: <User className="size-4.5" />, label: t('myProfile'), href: profileBase, active: segment === '', shortcut: ['1'] },
+    { icon: <CreditCard className="size-4.5" />, label: t('billing'), href: `${profileBase}/billing`, active: segment === 'billing', shortcut: ['2'] },
+    { icon: <Shield className="size-4.5" />, label: t('security'), href: `${profileBase}/security`, active: segment === 'security', shortcut: ['3'] },
+    { icon: <Bell className="size-4.5" />, label: t('notifications'), href: `${profileBase}/notifications`, active: segment === 'notifications', shortcut: ['4'] },
   ]
 
   const getSubNavButtons = (): NavBtn[] => {
@@ -131,7 +131,7 @@ export function ProfileAdminSidebar() {
         title={t('help')}
         buttons={[
           { icon: <BookOpen className="size-4.5" />, label: t('docs'), disabled: true },
-          { icon: <MessageCircle className="size-4.5" />, label: t('support'), href: `${profileBase}/support` },
+          { icon: <MessageCircle className="size-4.5" />, label: t('support'), href: `${profileBase}/support`, shortcut: ['5'] },
           { icon: <Star className="size-4.5" />, label: t('feedback'), disabled: true },
         ]}
       />

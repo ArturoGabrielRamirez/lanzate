@@ -65,6 +65,7 @@ export function SidebarSection({ title, icon, buttons, cols = 4, variant = 'nav'
                 onClick={btn.onClick ?? (btn.href ? () => router.push(btn.href!) : undefined)}
                 disabled={btn.disabled}
                 tooltip={btn.disabled ? tNav('comingSoon') : undefined}
+                shortcutKey={btn.shortcut?.[0]}
               >
                 {btn.label}
               </Button>
@@ -101,6 +102,7 @@ export function SidebarSection({ title, icon, buttons, cols = 4, variant = 'nav'
                   iconVariant={btn.active ? "primary" : 'ghost'}
                   iconSize='md'
                   variant={btn.active ? 'primary' : 'outline'}
+                  shortcutKey={btn.shortcut?.[0]}
                   className={
                     'aspect-square w-full gap-1 p-1 h-auto transition-opacity ' +
                     (btn.active ? '' : 'opacity-50 hover:opacity-100')

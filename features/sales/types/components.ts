@@ -22,6 +22,7 @@ export interface PosHeaderProps {
 export interface PosSearchBarProps {
   value: string
   onChange: (value: string) => void
+  onScan?: () => void
 }
 
 export interface PosToolbarProps {
@@ -37,10 +38,14 @@ export interface PosCheckoutFooterProps {
 
 export interface PosScanFabProps {
   onScan: (code: string) => void
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }
 
 export interface PosCartItemsProps {
   cartItems: CartItem[]
+  selectedIndex?: number | null
+  onSelectIndex?: (index: number) => void
   onIncrease: (id: string) => void
   onDecrease: (id: string) => void
   onRemove: (id: string) => void
@@ -52,6 +57,8 @@ export interface PosSearchResultsProps {
   isPending: boolean
   onAddToCart: (variant: PosVariantResult) => void
   onClearSearch: () => void
+  selectedIndex?: number | null
+  onSelectIndex?: (index: number) => void
 }
 
 export interface PaymentItemProps {
