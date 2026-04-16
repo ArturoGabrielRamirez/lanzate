@@ -1,0 +1,29 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+
+import { requireAuth } from '@/features/auth/utils'
+import { actionWrapper } from '@/features/global/utils/action-wrapper'
+import { formatSuccess } from '@/features/global/utils/format-response'
+import { ORDER_ERROR_MESSAGES, ORDER_SUCCESS_MESSAGES } from '@/features/sales/constants/messages'
+import { CHANGEABLE_PAYMENT_METHOD_VALUES } from '@/features/sales/constants/payment-methods'
+import { changeOrderPaymentMethodService } from '@/features/sales/services/change-order-payment-method.service'
+import type { ChangeOrderPaymentMethodInput } from '@/features/sales/types/order-management.types'
+
+export async function changeOrderPaymentMethodAction(input: ChangeOrderPaymentMethodInput) {
+  return actionWrapper(async () => {
+    const { dbUser } = await requireAuth(ORDER_ERROR_MESSAGES.NOT_AUTHENTICATED)
+
+    if (!input.orderId) throw new Error('Order ID is required')
+    if (!input.paymentId) throw new Error('Payment ID is required')
+    if (!input.newMethod || !(CHANGEABLE_PAYMENT_METHOD_VALUES as readonly string[]).includes(input.newMethod)) {
+      throw new Error(`Invalid payment method: ${input.newMethod}`)
+    }
+
+    const result = await changeOrderPaymentMethodService(dbUser.id, input)
+
+    revalidatePath(`/[locale]/stores/[subdomain]/orders/${input.orderId}`, 'page')
+
+    return formatSuccess(ORDER_SUCCESS_MESSAGES.UPDATED, result)
+  })
+}

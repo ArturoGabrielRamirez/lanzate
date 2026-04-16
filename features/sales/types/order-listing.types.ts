@@ -32,3 +32,10 @@ export interface PaginatedOrders {
   pageSize: number;
   totalPages: number;
 }
+
+export interface OrderListFetcherProps {
+  storeId: string;
+  subdomain: string;
+  searchParams: Record<string, string | string[] | undefined>;
+}
+

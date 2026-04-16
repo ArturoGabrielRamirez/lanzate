@@ -169,6 +169,14 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
     [activeMethods, branchPaymentMethods]
   )
 
+  // Auto-initialize first payment row when mode requires payment and list is empty
+  useEffect(() => {
+    if (!modeRequiresPayment || values.payments.length > 0) return
+    setValues({
+      payments: [{ id: nanoid(), method: activeMethods[0] ?? 'CASH', amount: cartTotal.toFixed(2) }],
+    })
+  }, [modeRequiresPayment, activeMethods, cartTotal, values.payments.length, setValues])
+
   const isDelivery = values.fulfillmentType === 'DELIVERY'
   const addr = values.deliveryAddress
 
@@ -224,7 +232,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
             label="Tipo de orden"
             description={tCheckout(`modes.${values.checkoutMode}.label`)}
           />
-          <PaymentItem cartTotal={cartTotal} branchPaymentMethods={branchPaymentMethods} />
+          <PaymentItem cartTotal={cartTotal} activeMethods={activeMethods} methodLabels={methodLabels} />
           <Item
             size="sm"
             variant="ghost"
@@ -303,7 +311,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
       {modeRequiresPayment && (
         <Collapsible open={paymentOpen} onOpenChange={setPaymentOpen}>
           <CollapsibleTrigger className="flex w-full items-center justify-between py-2 text-xs font-medium uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
-            <span>Medio de pago</span>
+            <span>{tPay('checkout.paymentSectionTitle')}</span>
             <ChevronDown className={cn('size-4 transition-transform', paymentOpen && 'rotate-180')} />
           </CollapsibleTrigger>
           <CollapsibleContent className="flex flex-col gap-3 pt-2">
@@ -351,7 +359,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
                     variant="destructive"
                     size="icon-lg"
                     onClick={() => removePaymentRow(row.id)}
-                    aria-label="Eliminar pago"
+                    aria-label={tPay('checkout.removePayment')}
                   >
                     <Trash2 />
                   </Button>

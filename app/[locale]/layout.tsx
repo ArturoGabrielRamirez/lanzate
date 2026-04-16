@@ -13,6 +13,7 @@ import { Locale, routing } from '@/i18n/routing';
 
 import type { Metadata, Viewport } from "next";
 
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -75,7 +76,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
             <ThemeProvider>
               <NextIntlClientProvider messages={messages}>
                 {children}
-                <Toaster />
+                <Toaster richColors={true} closeButton position="top-center"/>
               </NextIntlClientProvider>
             </ThemeProvider>
           </ProgressBar>

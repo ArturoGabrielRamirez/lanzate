@@ -7,4 +7,4 @@
 export { ActivityLogFetcher } from '@/features/activity-log/components/activity-log-fetcher';
 export { ActivityLogContainer } from '@/features/activity-log/components/activity-log-container';
 export { ActivityLogSkeleton } from '@/features/activity-log/components/activity-log-skeleton';
-export { ActivityLogEntryCard } from '@/features/activity-log/components/activity-log-entry-card';
+export { ActivityLogCardRow } from '@/features/activity-log/components/activity-log-entry-card';

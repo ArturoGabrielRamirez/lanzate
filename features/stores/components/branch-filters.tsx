@@ -97,7 +97,7 @@ export function BranchFilters({
                 <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
                     {/* Mobile: Search + Filters Drawer button (same row) */}
                     <div className="flex w-full items-center gap-2">
-                        <div className="flex-1 md:flex-none md:max-w-[220px]">
+                        <div className="flex-1 md:flex-none md:w-55">
                             <InputField
                                 label={t('searchLabel')}
                                 ariaLabel={t('searchLabel')}
@@ -106,10 +106,7 @@ export function BranchFilters({
                                 value={localSearch}
                                 inputMode="search"
                                 onChange={(e) => setLocalSearch(e.currentTarget.value)}
-                                className={cn(
-                                    "h-9 transition-all duration-200",
-                                    "has-[[data-slot=input-group-control]:focus-visible]:ring-primary/20",
-                                )}
+                                className="bg-card! backdrop-blur-xs"
                                 inputClassName="text-xs md:text-xs"
                                 startIcon={(
                                     <Search

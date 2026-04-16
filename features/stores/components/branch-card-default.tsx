@@ -5,16 +5,15 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { Avatar } from "@/features/global/components/avatar/avatar";
 import { Badge } from "@/features/global/components/badge/badge";
 import {
     BaseCard,
-    BaseCardContent,
     BaseCardExpandable,
     BaseCardFooter,
     BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
-import { Title } from "@/features/global/components/typography/title/title";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import {
     DropDrawer,
@@ -57,31 +56,32 @@ export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowP
                 variant="default"
                 padding="none"
                 rounded="md"
+                grainy
                 hover="muted"
                 layout="column"
                 divided
                 expandable
                 expanded={expanded}
                 onExpandedChange={setExpanded}
-                className="overflow-hidden"
+                className="overflow-hidden h-full"
             >
-                <BaseCardHeader className="flex gap-2 items-center">
-                    <span className={cn(
-                        "rounded-full p-1.5 md:p-2",
-                        branch.isMain && "bg-amber-500/30",
-                        !branch.isMain && "bg-primary/30"
-                    )}>
-                        {branch.isMain
-                            ? <Star className="size-4 md:size-5 fill-amber-500 text-amber-500" />
-                            : <Store className="size-4 md:size-5 fill-primary text-primary" />
-                        }
-                    </span>
-                    <Title size="sm">
+                <BaseCardHeader
+                    icon={
+                        <Avatar
+                            shape="square"
+                            fallback={branch.isMain
+                                ? <Star className="h-5 w-5 text-amber-500" />
+                                : <Store className="h-5 w-5 text-muted-foreground" />
+                            }
+                        />
+                    }
+                    title={
                         <Link href={detailHref} className="hover:underline underline-offset-2">
                             {branch.name}
                         </Link>
-                    </Title>
-                    {branch.isMain && (
+                    }
+                    description={branch.address || t('noAddress')}
+                    action={branch.isMain ? (
                         <Badge
                             variant="outline"
                             showDot
@@ -89,22 +89,8 @@ export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowP
                         >
                             {t('mainBadge')}
                         </Badge>
-                    )}
-                </BaseCardHeader>
-
-                <BaseCardContent className="flex flex-col gap-2">
-                    {branch.address ? (
-                        <div className="flex items-start gap-1.5 min-w-0">
-                            <MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground mt-0.5" />
-                            <Typography variant="muted">{branch.address}</Typography>
-                        </div>
-                    ) : (
-                        <div className="flex items-center gap-1.5">
-                            <MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                            <Typography variant="muted">{t('noAddress')}</Typography>
-                        </div>
-                    )}
-                </BaseCardContent>
+                    ) : undefined}
+                />
 
                 <BaseCardExpandable>
                     <div className="flex flex-col gap-2 px-4 pb-3 pt-2 border-t border-border/50">
@@ -147,31 +133,8 @@ export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowP
                 </BaseCardExpandable>
 
                 <BaseCardFooter align="end">
-                    {/* Expand toggle */}
-                    <Button
-                        variant="outline"
-                        size="icon-sm"
-                        aria-label={expanded ? t('collapseAria') : t('expandAria')}
-                        onClick={() => setExpanded(v => !v)}
-                    >
-                        <ChevronDown className={cn("h-4 w-4 transition-transform duration-300", expanded && "rotate-180")} />
-                    </Button>
-
                     {/* Actions */}
-                    <div className="flex items-center gap-1">
-                        {/* Nav button — always visible */}
-                        <Button
-                            variant="outline"
-                            size="icon-sm"
-                            aria-label={t('viewDetailAria')}
-                            tooltip={t('viewDetailAria')}
-                            asChild
-                        >
-                            <Link href={detailHref}>
-                                <ArrowUpRight className="h-4 w-4" />
-                            </Link>
-                        </Button>
-
+                    <div className="flex items-center gap-3">
                         {/* Mobile: three-dots → DropDrawer */}
                         <div className="md:hidden">
                             <DropDrawer>
@@ -222,7 +185,7 @@ export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowP
                         </div>
 
                         {/* md+: individual action buttons */}
-                        <div className="hidden md:flex items-center gap-1">
+                        <div className="hidden md:flex items-center gap-3">
                             <EditBranchForm
                                 branchId={branch.id}
                                 storeId={storeId}
@@ -257,6 +220,29 @@ export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowP
                                 <Trash2 />
                             </Button>
                         </div>
+
+                        {/* Nav button — always visible */}
+                        <Button
+                            variant="outline"
+                            size="icon-sm"
+                            aria-label={t('viewDetailAria')}
+                            tooltip={t('viewDetailAria')}
+                            asChild
+                        >
+                            <Link href={detailHref}>
+                                <ArrowUpRight className="h-4 w-4" />
+                            </Link>
+                        </Button>
+
+                        {/* Expand toggle — always rightmost */}
+                        <Button
+                            variant="outline"
+                            size="icon-sm"
+                            aria-label={expanded ? t('collapseAria') : t('expandAria')}
+                            onClick={() => setExpanded(v => !v)}
+                        >
+                            <ChevronDown className={cn("h-4 w-4 transition-transform duration-300", expanded && "rotate-180")} />
+                        </Button>
                     </div>
                 </BaseCardFooter>
             </BaseCard>

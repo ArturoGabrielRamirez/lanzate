@@ -63,6 +63,7 @@ export interface ProductThumbProps {
 
 export interface PosTopProductsProps {
   storeId: string
+  subdomain: string
   onProductClick?: (productName: string) => void
 }
 
@@ -81,6 +82,7 @@ export interface PosLastOrder {
 
 export interface PosLastOrdersProps {
   storeId: string
+  subdomain: string
 }
 
 export type ConnectionStatus = 'connected' | 'warning' | 'disconnected'

@@ -4,22 +4,16 @@
  * Props interfaces for store card components used in grids/lists.
  */
 
-import type { AccountType, Store } from '@prisma/client';
+import type { SerializedStore } from '@/features/stores/types/store';
 
-/**
- * Serializable version of Store with taxRate as number (not Prisma Decimal).
- * Use this when passing store data from Server Components to Client Components.
- */
-export type SerializableStore = Omit<Store, 'taxRate'> & { taxRate: number };
+import type { AccountType } from '@prisma/client';
 
 /**
  * Props for StoreCard component
- *
- * Individual store card with animation support.
  */
 export interface StoreCardProps {
   /** Store data to display */
-  store: SerializableStore;
+  store: SerializedStore;
   /** Index for staggered animation (optional) */
   index?: number;
   /** Delay multiplier for animation (default: 0.1) */
@@ -28,8 +22,6 @@ export interface StoreCardProps {
 
 /**
  * Props for NewStoreCard component
- *
- * Card for creating a new store, with access control.
  */
 export interface NewStoreCardProps {
   /** Current number of stores user has */
@@ -44,12 +36,10 @@ export interface NewStoreCardProps {
 
 /**
  * Props for StoresGrid component
- *
- * Grid container that composes StoreCard and NewStoreCard.
  */
 export interface StoresGridProps {
   /** Array of stores to display */
-  stores: SerializableStore[];
+  stores: SerializedStore[];
   /** User's account type */
   accountType: AccountType;
   /** Total count of stores (may differ from stores.length if paginated) */

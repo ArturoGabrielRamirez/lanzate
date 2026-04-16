@@ -9,3 +9,19 @@ export const ALL_PAYMENT_METHODS: CheckoutPaymentMethod[] = [
     'OTHER',
     'ACCOUNT',
 ]
+
+/** Manual payment methods available in the order detail (excludes MercadoPago and ACCOUNT). */
+export const MANUAL_PAYMENT_METHOD_VALUES = ['CASH', 'CARD', 'TRANSFER', 'OTHER'] as const
+
+/** Payment methods available when changing the method of an existing payment (includes ACCOUNT). */
+export const CHANGEABLE_PAYMENT_METHOD_VALUES = ['CASH', 'CARD', 'TRANSFER', 'OTHER', 'ACCOUNT'] as const
+
+/** Human-readable Spanish labels for each payment method (used in receipts/print). */
+export const PAYMENT_METHOD_LABEL: Record<string, string> = {
+  CASH: 'Efectivo',
+  CARD: 'Tarjeta',
+  TRANSFER: 'Transferencia',
+  MERCADOPAGO: 'Mercado Pago',
+  ACCOUNT: 'Cuenta corriente',
+  OTHER: 'Otro',
+}

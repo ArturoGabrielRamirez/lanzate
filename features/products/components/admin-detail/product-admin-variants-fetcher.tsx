@@ -8,7 +8,7 @@ import type { ProductAdminVariantsFetcherProps } from '@/features/products/types
  * Async server component — fetches product variants and renders the variants list.
  * Wrapped in a Suspense boundary by the parent with ProductAdminVariantsSkeleton.
  */
-export async function ProductAdminVariantsFetcher({ productId, subdomain }: ProductAdminVariantsFetcherProps) {
+export async function ProductAdminVariantsFetcher({ productId, subdomain, excludeVariantId }: ProductAdminVariantsFetcherProps) {
   const result = await getProductAdminVariantsAction(productId, subdomain);
 
   if (result.hasError || !result.payload) notFound();
@@ -19,6 +19,7 @@ export async function ProductAdminVariantsFetcher({ productId, subdomain }: Prod
       storeId={result.payload.storeId}
       productId={productId}
       subdomain={subdomain}
+      excludeVariantId={excludeVariantId}
     />
   );
 }

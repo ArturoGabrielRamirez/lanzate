@@ -1,5 +1,5 @@
-import type React from 'react';
 import type { StaticImageData } from 'next/image';
+import type React from 'react';
 
 export interface SectionContent {
   id: 'hero' | 'features' | 'about' | 'contact';

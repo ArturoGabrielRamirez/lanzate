@@ -5,6 +5,22 @@
  * to the original value (or the provided fallback).
  */
 
+/**
+ * Safely translates a key, returning a fallback string if the key is missing
+ * or throws (e.g. key not found in the message catalog).
+ */
+export function safeTranslate(
+  t: (key: string) => string,
+  key: string,
+  fallback: string,
+): string {
+  try {
+    return t(key);
+  } catch {
+    return fallback;
+  }
+}
+
 import type { MessageValues } from "@/features/global/types";
 
 export function translateMessageKey(

@@ -9,7 +9,7 @@ import type { Branch } from '@/features/stores/types/branch';
 import type { RawSearchParams } from '@/features/stores/types/branch-listing.types';
 import type { ProductWithRelations, SerializedStore, SerializedVariant } from '@/features/stores/types/store';
 
-import type { AccountType, ProductReview, Store, SurchargeType } from '@prisma/client';
+import type { AccountType, ProductReview, SurchargeType } from '@prisma/client';
 import type { LucideIcon } from 'lucide-react';
 
 export type { SerializedVariant };
@@ -33,14 +33,14 @@ export interface FirstStoreCTAProps {
 }
 
 export interface StoreDetailProps {
-    store: Store;
+    store: SerializedStore;
     products?: ProductWithRelations[];
     productCount?: number;
     branchCount?: number;
 }
 
 export interface StoresListProps {
-    stores: Store[];
+    stores: SerializedStore[];
     accountType: AccountType;
     totalCount: number;
 }
@@ -50,7 +50,7 @@ export interface StoresListSkeletonProps {
 }
 
 export interface DeleteStoreButtonProps {
-    store: Store;
+    store: SerializedStore;
 }
 
 export interface StoreHeaderBarProps {
@@ -191,17 +191,17 @@ export interface CreateStoreFormDialogProps {
 }
 
 export interface StorePageHeaderProps {
-  subdomain: string;
+    subdomain: string;
 }
 
 export interface StoreSegmentConfig {
-  title: string;
-  label: string;
+    title: string;
+    label: string;
 }
 
 export interface StoreHeaderToolbarVariantContext {
-  isLastVariant: boolean;
-  isSimpleProductVariant: boolean;
+    isLastVariant: boolean;
+    isSimpleProductVariant: boolean;
 }
 
 export interface StoreHeaderToolbarProps {
@@ -242,3 +242,15 @@ export interface SurchargeFieldProps {
     onTypeChange: (type: SurchargeType) => void;
     onValueChange: (val: number) => void;
 }
+
+export interface BranchSetupChecklistShellProps {
+    title: string;
+    description: string;
+    labels: {
+        minimize: string;
+        expand: string;
+        dismiss: string;
+    };
+    children: React.ReactNode;
+}
+

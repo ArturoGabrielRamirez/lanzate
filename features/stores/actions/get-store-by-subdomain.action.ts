@@ -4,10 +4,7 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatError, formatSuccess } from '@/features/global/utils/format-response';
 import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES } from '@/features/stores/constants';
 import { findStoreBySubdomainData } from '@/features/stores/data';
-
-import type { Store } from '@prisma/client';
-
-type SerializedStore = Omit<Store, 'taxRate'> & { taxRate: number };
+import type { SerializedStore } from '@/features/stores/types';
 
 /**
  * Get Store by Subdomain Server Action

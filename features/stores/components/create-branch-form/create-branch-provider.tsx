@@ -1,13 +1,10 @@
 "use client";
 
-import { createContext, useContext as useReactContext, type ReactNode } from "react";
-
 import { createMultiStepFormProvider } from "@/features/global/multi-step-form/factories";
 import {
     CREATE_BRANCH_TOTAL_STEPS,
     CREATE_BRANCH_INITIAL_VALUES,
 } from "@/features/stores/constants/create-branch-form";
-import type { BranchFormMeta } from "@/features/stores/types/edit-branch-form.types";
 import type { CreateBranchFormState } from "@/features/stores/types/create-branch-form.types";
 
 /**
@@ -46,26 +43,8 @@ export type {
 // Re-export context type from factory
 export type { MultiStepFormContext as CreateBranchContextType } from "@/features/global/types/multi-step-form";
 
-/**
- * BranchFormMeta — lightweight context for optional edit-mode metadata.
- *
- * Consumed by branch form steps (e.g. BasicInfoStep) to adapt UI
- * without coupling them to the edit-specific provider.
- * Default value is safe for create mode (isMainLocked = false).
- */
-const BranchFormMetaContext = createContext<BranchFormMeta>({ isMainLocked: false });
+// Re-export meta provider and hook for convenience if needed, 
+// though they are now in their own files.
+export { useBranchFormMeta } from "@/features/stores/hooks/use-branch-form-meta";
+export { BranchFormMetaProvider } from "@/features/stores/providers/branch-form-meta-provider";
 
-export function useBranchFormMeta(): BranchFormMeta {
-    return useReactContext(BranchFormMetaContext);
-}
-
-export function BranchFormMetaProvider({
-    isMainLocked,
-    children,
-}: BranchFormMeta & { children: ReactNode }) {
-    return (
-        <BranchFormMetaContext.Provider value={{ isMainLocked }}>
-            {children}
-        </BranchFormMetaContext.Provider>
-    );
-}

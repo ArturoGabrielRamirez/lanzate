@@ -7,3 +7,5 @@ export { addOrderPaymentAction } from '@/features/sales/actions/add-order-paymen
 export { updateOrderFulfillmentAction } from '@/features/sales/actions/update-order-fulfillment.action'
 export { getStoreOrdersAction } from '@/features/sales/actions/get-store-orders.action'
 export { getLastOrdersAction } from '@/features/sales/actions/get-last-orders.action'
+export { voidOrderPaymentAction } from '@/features/sales/actions/void-order-payment.action'
+export { changeOrderPaymentMethodAction } from '@/features/sales/actions/change-order-payment-method.action'

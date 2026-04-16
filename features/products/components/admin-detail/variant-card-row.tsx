@@ -1,11 +1,12 @@
 'use client';
 
-import { ArrowRight, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { ArrowRight, MoreHorizontal, Package, Pencil, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useOptimistic, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
+import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Badge } from '@/features/global/components/badge/badge';
 import {
   BaseCard,
@@ -14,6 +15,7 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { CopyButton } from '@/features/global/components/button/copy-button';
 import {
   Dialog,
   DialogContent,
@@ -22,6 +24,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { Typography } from '@/features/global/components/typography/typography/typography';
+import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { deleteProductBySubdomainAction } from '@/features/products/actions/delete-product-by-subdomain.action';
 import { deleteVariantAction } from '@/features/products/actions/delete-variant.action';
 import { EditVariantDialog } from '@/features/products/components/variant-form/edit-variant-dialog';
@@ -42,7 +46,6 @@ import {
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip';
-import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
 
 /**
@@ -58,6 +61,7 @@ import { Link } from '@/i18n/navigation';
 export function VariantCardRow({ variant, storeId, productId, subdomain, isLastVariant }: VariantCardRowProps) {
   const t = useTranslations();
   const router = useRouter();
+  const isMobile = useIsMobile();
 
   const inventoryStatus = getInventoryStatus(variant.totalStock);
 
@@ -116,102 +120,178 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
   return (
     <>
       <BaseCard
-        layout="row"
-        divided
-        size="sm"
-        variant="default"
+        grainy
+        rounded="md"
         hover="primary"
-        columnGap="none"
-        className={cn(
-          'rounded-lg',
-          '[&>[data-slot=base-card-content]]:border-l-0',
-          '[&>[data-slot=base-card-footer]]:border-l-0',
-          'md:[&>[data-slot=base-card-content]]:border-l',
-          'md:[&>[data-slot=base-card-footer]]:border-l',
-        )}
+        layout={isMobile ? 'column' : 'row'}
+        size={isMobile ? 'md' : 'sm'}
+        divided={!isMobile}
+        padding="none"
+        columnGap={isMobile ? 'sm' : 'none'}
+        className={!isMobile ? 'grid! grid-cols-[2fr_1fr_1fr_1fr_120px]' : undefined}
       >
-        {/* Column 1: Variant name (attr combination) */}
+        {/* Column 1: Variant label */}
         <BaseCardHeader
-          className='hidden'
+          className="max-md:pb-0"
           title={
-            <Link href={href} className="font-semibold text-base hover:underline">
+            <Link href={href} className="hover:underline">
               {variantLabel}
             </Link>
           }
-          description={variant.barcode ? `${t(PRODUCT_CARD_ROW_MESSAGES.BARCODE_LABEL)}: ${variant.barcode}` : undefined}
+          description={
+            variant.barcode
+              ? `${t(PRODUCT_CARD_ROW_MESSAGES.BARCODE_LABEL)}: ${variant.barcode}`
+              : variant.sku
+          }
+          action={
+            isMobile && (
+              <Typography variant="large" className="font-bold">
+                ${(variant.promotionalPrice ?? variant.price).toFixed(2)}
+              </Typography>
+            )
+          }
+          icon={
+            <Avatar
+              shape="square"
+              src=""
+              alt={variantLabel}
+              fallback={<Package className="h-5 w-5 text-muted-foreground" />}
+            >
+              <Package />
+            </Avatar>
+          }
         />
 
-        {/* Column 2: SKU */}
-        <BaseCardContent className="hidden items-center md:flex">
-          <span className="font-mono text-xs text-muted-foreground">{variant.sku}</span>
-        </BaseCardContent>
-
-        {/* Column 3: Price */}
-        <BaseCardContent className="hidden items-center md:flex">
-          {variant.promotionalPrice ? (
-            <div className="flex flex-col">
-              <span className="text-xs text-muted-foreground line-through">
-                ${variant.price.toFixed(2)}
-              </span>
-              <span className="text-lg font-bold text-primary">
-                ${variant.promotionalPrice.toFixed(2)}
-              </span>
+        {/* Column 2: SKU (desktop only) */}
+        {!isMobile && (
+          <BaseCardContent className="grow justify-center">
+            <div className="group flex items-center gap-1">
+              <span className="font-mono text-xs text-muted-foreground">{variant.sku}</span>
+              <CopyButton
+                value={variant.sku}
+                size="icon-xs"
+                variant="outline"
+                className="opacity-0 transition-opacity group-hover:opacity-100"
+              />
             </div>
-          ) : (
-            <span className="text-lg font-bold text-primary">${variant.price.toFixed(2)}</span>
-          )}
-        </BaseCardContent>
+          </BaseCardContent>
+        )}
 
-        {/* Column 4: Stock */}
-        <BaseCardContent className="hidden items-center md:flex">
-          {inventoryStatus === 'OUT_OF_STOCK' ? (
-            <Badge variant="destructive" size="md">
-              {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
-            </Badge>
-          ) : inventoryStatus === 'LOW_STOCK' ? (
-            <Badge variant="outline" size="md">
-              {t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)} ({variant.totalStock})
-            </Badge>
-          ) : (
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <span className="cursor-default">
-                    <Badge variant="secondary" size="md">
-                      {t(PRODUCT_CARD_ROW_MESSAGES.UNITS_ABBR, { count: variant.totalStock })}
-                    </Badge>
-                  </span>
-                </TooltipTrigger>
-                {variant.inventory.length > 0 && (
-                  <TooltipContent side="left">
-                    <div className="flex flex-col gap-1">
-                      {variant.inventory.map((inv) => (
-                        <div key={inv.branchName} className="flex justify-between gap-4">
-                          <span className="text-muted-foreground">{inv.branchName}</span>
-                          <span className="font-medium">{t(PRODUCT_CARD_ROW_MESSAGES.UNITS_ABBR, { count: inv.quantity })}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </TooltipContent>
-                )}
-              </Tooltip>
-            </TooltipProvider>
-          )}
-        </BaseCardContent>
+        {/* Column 3: Price (desktop only) */}
+        {!isMobile && (
+          <BaseCardContent className="grow justify-center">
+            {variant.promotionalPrice ? (
+              <div className="flex flex-col items-center">
+                <span className="text-xs text-muted-foreground line-through">
+                  ${variant.price.toFixed(2)}
+                </span>
+                <span className="text-sm font-semibold text-primary">
+                  ${variant.promotionalPrice.toFixed(2)}
+                </span>
+              </div>
+            ) : (
+              <span className="text-sm font-semibold">${variant.price.toFixed(2)}</span>
+            )}
+          </BaseCardContent>
+        )}
 
-        {/* Column 5 (Footer): Actions */}
-        <BaseCardFooter align="end" className="hidden w-auto flex-none gap-2 md:flex">
+        {/* Column 4: Stock (desktop only) */}
+        {!isMobile && (
+          <BaseCardContent className="grow justify-center">
+            {inventoryStatus === 'OUT_OF_STOCK' ? (
+              <Badge variant="destructive" size="sm">
+                {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
+              </Badge>
+            ) : inventoryStatus === 'LOW_STOCK' ? (
+              <Badge variant="outline" size="sm">
+                {t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)} ({variant.totalStock})
+              </Badge>
+            ) : (
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span className="cursor-default text-sm text-foreground underline decoration-dotted">
+                      {variant.totalStock} uds.
+                    </span>
+                  </TooltipTrigger>
+                  {variant.inventory.length > 0 && (
+                    <TooltipContent side="left">
+                      <div className="flex flex-col gap-1">
+                        {variant.inventory.map((inv) => (
+                          <div key={inv.branchName} className="flex justify-between gap-4">
+                            <span className="text-muted-foreground">{inv.branchName}</span>
+                            <span className="font-medium">{inv.quantity} uds.</span>
+                          </div>
+                        ))}
+                      </div>
+                    </TooltipContent>
+                  )}
+                </Tooltip>
+              </TooltipProvider>
+            )}
+          </BaseCardContent>
+        )}
+
+        {/* Column 5: Actions */}
+        <BaseCardFooter
+          align={isMobile ? 'end' : 'center'}
+          className="w-auto flex-none gap-2 max-md:pt-0"
+        >
+          {/* DropDrawer — hidden on xl, shown on smaller screens */}
+          <DropDrawer>
+            <DropDrawerTrigger asChild>
+              <Button
+                size="icon-xs"
+                variant="outline"
+                aria-label={t(PRODUCT_CARD_ROW_MESSAGES.MORE_ACTIONS_ARIA)}
+                className="xl:hidden"
+              >
+                <MoreHorizontal className="h-3.5 w-3.5" />
+              </Button>
+            </DropDrawerTrigger>
+            <DropDrawerContent>
+              <DropDrawerGroup>
+                <DropDrawerItem asChild>
+                  <Link href={href} className="flex items-center gap-2">
+                    <ArrowRight className="h-3.5 w-3.5" />
+                    {t(PRODUCT_CARD_ROW_MESSAGES.VIEW_VARIANT)}
+                  </Link>
+                </DropDrawerItem>
+                <EditVariantDialog
+                  variantId={variant.id}
+                  storeId={storeId}
+                  productId={productId}
+                  onSuccess={() => router.refresh()}
+                  trigger={
+                    <DropDrawerItem>
+                      <Pencil className="h-3.5 w-3.5" />
+                      {t(PRODUCT_CARD_ROW_MESSAGES.EDIT_ARIA)}
+                    </DropDrawerItem>
+                  }
+                />
+              </DropDrawerGroup>
+              <DropDrawerSeparator />
+              <DropDrawerGroup>
+                <DropDrawerItem variant="destructive" onSelect={() => setIsDeleteOpen(true)}>
+                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                  {deleteLabel}
+                </DropDrawerItem>
+              </DropDrawerGroup>
+            </DropDrawerContent>
+          </DropDrawer>
+
+          {/* Individual icon buttons — desktop xl only */}
           <Button
-            size="icon"
-            variant="outline"
             asChild
+            size="icon-xs"
+            variant="outline"
             aria-label={t(PRODUCT_CARD_ROW_MESSAGES.VIEW_VARIANT)}
+            className="hidden xl:flex"
           >
             <Link href={href}>
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </Button>
-
           <EditVariantDialog
             variantId={variant.id}
             storeId={storeId}
@@ -219,99 +299,26 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
             onSuccess={() => router.refresh()}
             trigger={
               <Button
-                size="icon"
+                size="icon-xs"
                 variant="outline"
                 aria-label={t(PRODUCT_CARD_ROW_MESSAGES.EDIT_ARIA)}
+                className="hidden xl:flex"
               >
                 <Pencil className="h-3.5 w-3.5" />
               </Button>
             }
           />
-
           <Button
-            size="icon"
+            size="icon-xs"
             variant="outline"
             aria-label={deleteLabel}
             onClick={() => setIsDeleteOpen(true)}
+            disabled={isOptimisticallyDeleting}
+            className="hidden xl:flex"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </Button>
         </BaseCardFooter>
-
-        {/* Mobile compact row */}
-        <BaseCardContent className="flex w-full flex-none basis-full items-center justify-between gap-3 md:hidden">
-          {/* Left: Variant label + SKU + stock badge */}
-          <div className="min-w-0 flex-1 flex flex-col gap-1 items-start">
-            <Link href={href} className="truncate font-semibold text-sm hover:underline block">
-              {variantLabel}
-            </Link>
-            <span className="font-mono text-[11px] text-muted-foreground truncate block">
-              {variant.sku}
-            </span>
-            {inventoryStatus === 'OUT_OF_STOCK' ? (
-              <Badge variant="destructive" size="md">
-                {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
-              </Badge>
-            ) : inventoryStatus === 'LOW_STOCK' ? (
-              <Badge variant="outline" size="md">
-                {t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)} ({variant.totalStock})
-              </Badge>
-            ) : (
-              <Badge variant="secondary" size="md">
-                {t(PRODUCT_CARD_ROW_MESSAGES.UNITS_ABBR, { count: variant.totalStock })}
-              </Badge>
-            )}
-          </div>
-          {/* Right: price + three-dots + arrow */}
-          <div className="flex shrink-0 items-center gap-1">
-            <span className="text-lg font-bold text-primary mr-1">
-              ${(variant.promotionalPrice ?? variant.price).toFixed(2)}
-            </span>
-
-            <DropDrawer>
-              <DropDrawerTrigger asChild>
-                <Button size="icon" variant="ghost" className="h-7 w-7" aria-label={t(PRODUCT_CARD_ROW_MESSAGES.MORE_ACTIONS_ARIA)}>
-                  <MoreHorizontal className="h-3.5 w-3.5" />
-                </Button>
-              </DropDrawerTrigger>
-              <DropDrawerContent>
-                <DropDrawerGroup>
-                  <DropDrawerItem asChild>
-                    <Link href={href} className="flex items-center gap-2">
-                      <ArrowRight className="h-3.5 w-3.5" />
-                      {t(PRODUCT_CARD_ROW_MESSAGES.VIEW_VARIANT)}
-                    </Link>
-                  </DropDrawerItem>
-                  <EditVariantDialog
-                    variantId={variant.id}
-                    storeId={storeId}
-                    productId={productId}
-                    onSuccess={() => router.refresh()}
-                    trigger={
-                      <DropDrawerItem>
-                        <Pencil className="h-3.5 w-3.5" />
-                        {t(PRODUCT_CARD_ROW_MESSAGES.EDIT_ARIA)}
-                      </DropDrawerItem>
-                    }
-                  />
-                </DropDrawerGroup>
-                <DropDrawerSeparator />
-                <DropDrawerGroup>
-                  <DropDrawerItem variant="destructive" onSelect={() => setIsDeleteOpen(true)}>
-                    <Trash2 className="h-3.5 w-3.5 text-destructive" />
-                    {deleteLabel}
-                  </DropDrawerItem>
-                </DropDrawerGroup>
-              </DropDrawerContent>
-            </DropDrawer>
-
-            <Button size="icon" variant="ghost" asChild className="h-7 w-7">
-              <Link href={href}>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </Button>
-          </div>
-        </BaseCardContent>
       </BaseCard>
 
       <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>

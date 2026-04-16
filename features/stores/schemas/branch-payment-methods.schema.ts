@@ -5,8 +5,8 @@
  * Used by the update-branch-payment-methods server action.
  */
 
-import * as yup from 'yup';
 import { OrderPaymentMethod, SurchargeType } from '@prisma/client';
+import * as yup from 'yup';
 
 import { PAYMENT_METHOD_VALIDATION_KEYS } from '@/features/stores/constants/branch-payment-methods.constants';
 

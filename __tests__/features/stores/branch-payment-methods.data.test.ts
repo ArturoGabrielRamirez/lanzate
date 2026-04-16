@@ -10,10 +10,10 @@
 
 import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
 
-import { prisma } from '@/lib/prisma';
 import { getBranchPaymentMethodsData } from '@/features/stores/data/get-branch-payment-methods.data';
 import { updateBranchPaymentMethodsData } from '@/features/stores/data/update-branch-payment-methods.data';
 import { updateBranchPaymentMethodsSchema } from '@/features/stores/schemas/branch-payment-methods.schema';
+import { prisma } from '@/lib/prisma';
 
 const TEST_USER_ID = 'bpm-data-user-id';
 const TEST_STORE_ID = 'bpm-data-store-id';

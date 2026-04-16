@@ -4,6 +4,7 @@
  * All component and page prop types for the products feature.
  */
 
+import type { ListLayout } from '@/features/global/types/list-layout.types';
 import type {
   BranchInfo,
   VariantWithInventory,
@@ -172,6 +173,16 @@ export interface ProductTransferButtonProps {
 }
 
 /**
+ * Props for ProductCardDefault component
+ *
+ * Card (grid mode) for displaying a product summary.
+ */
+export interface ProductCardDefaultProps {
+  product: ProductListItem;
+  subdomain: string;
+}
+
+/**
  * Props for ProductCardRow component
  *
  * Single product row using BaseCard with layout="row".
@@ -230,9 +241,11 @@ export interface ProductFiltersProps {
   search: string;
   sort: string;
   status: string;
+  layout: ListLayout;
   onSearchChange: (search: string) => void;
   onSortChange: (sort: string) => void;
   onStatusChange: (status: string) => void;
+  onLayoutChange: (layout: ListLayout) => void;
   onClearFilters: () => void;
   isPending?: boolean;
   className?: string;
@@ -461,6 +474,7 @@ export interface PricingRowProps {
 export interface ProductAdminVariantsFetcherProps {
   productId: string;
   subdomain: string;
+  excludeVariantId?: string;
 }
 
 /**
@@ -471,6 +485,7 @@ export interface ProductAdminVariantsListProps {
   storeId: string;
   productId: string;
   subdomain: string;
+  excludeVariantId?: string;
 }
 
 /**
@@ -490,6 +505,15 @@ export interface VariantCardRowProps {
  */
 export interface ProductVariantAdminDetailPageProps {
   params: Promise<{ subdomain: string; productId: string; variantId: string; locale: string }>;
+}
+
+/**
+ * Props for VariantAdminDetailLayout — main layout for the variant detail page
+ */
+export interface VariantAdminDetailLayoutProps {
+  variantId: string;
+  productId: string;
+  subdomain: string;
 }
 
 /**

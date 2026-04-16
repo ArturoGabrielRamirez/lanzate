@@ -8,6 +8,7 @@
  */
 
 import { describe, it, expect, mock, beforeEach } from 'bun:test'
+
 import type { InsertActivityLogParams } from '@/features/global/types/activity-log.types'
 
 // ─── Mock insertActivityLog before importing anything that uses it ───────────

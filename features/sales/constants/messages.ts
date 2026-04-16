@@ -20,10 +20,13 @@ export const ORDER_SUCCESS_MESSAGES = {
   CHECKOUT_CREATED: 'success.order.checkoutCreated',
   CANCELLED: 'success.order.cancelled',
   REFUNDED: 'success.order.refunded',
+  FETCHED: 'success.order.fetched',
+  UPDATED: 'success.order.updated',
 } as const
 
 export const ORDER_ERROR_MESSAGES = {
   NOT_AUTHENTICATED: 'errors.order.notAuthenticated',
+  NOT_FOUND: 'errors.order.notFound',
 } as const
 
 export const ORDER_VALIDATION_MESSAGES = {

@@ -1,6 +1,5 @@
 export const POS_TOP_PRODUCTS_GRID_SIZE = 4
-export const POS_LAST_ORDERS_COUNT = 4
-
+export const POS_LAST_ORDERS_COUNT = 3
 /**
  * Keys captured by the Keyboard Lock API when POS enters fullscreen.
  * Prevents browser shortcuts (new tab, print, refresh, etc.) from firing.

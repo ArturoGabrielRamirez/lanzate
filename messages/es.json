@@ -1,4 +1,8 @@
 {
+  "form": {
+    "successDefault": "¡Operación exitosa!",
+    "loadingDefault": "Cargando..."
+  },
   "welcome": "Bienvenido a Lanzate",
   "description": "Lo sueñas, Lanzate lo hace realidad",
   "getStarted": "Comenzar",
@@ -620,6 +624,14 @@
     "sale": {
       "storesLoaded": "Tiendas cargadas correctamente",
       "saleNumberLoaded": "Número de venta cargado correctamente"
+    },
+    "order": {
+      "created": "Orden creada exitosamente",
+      "checkoutCreated": "Checkout creado exitosamente",
+      "cancelled": "Orden cancelada exitosamente",
+      "refunded": "Reembolso realizado exitosamente",
+      "fetched": "Orden obtenida exitosamente",
+      "updated": "Orden actualizada exitosamente"
     }
   },
   "subscriptions": {
@@ -1328,13 +1340,16 @@
         "searchResultsCount": "{count, plural, one {# resultado} other {# resultados}}",
         "stockAvailable": "{count, plural, one {# unidad} other {# unidades}}",
         "searchResultsEmpty": "No se encontraron productos",
-        "searchResultsIdleTitle": "Resultados de bÃºsqueda",
-        "searchResultsIdleDescription": "AcÃ¡ se van a ver los resultados de tu bÃºsqueda.",
+        "searchResultsIdleTitle": "Resultados de búsqueda",
+        "searchResultsIdleDescription": "Acá se van a ver los resultados de tu búsqueda.",
         "outOfStock": "Sin stock",
+        "viewMore": "Ver más →",
         "topProductsPlaceholderTitle": "Productos destacados",
-        "topProductsPlaceholderDescription": "PrÃ³ximamente vas a ver los productos mÃ¡s vendidos.",
+        "topProductsPlaceholderDescription": "Próximamente vas a ver los productos más vendidos.",
+        "topProductsEmptySlotTooltip": "¡Empezá a generar ventas para ver los productos que más se mueven!",
+        "topProductsEmptySlotLabel": "Vacío",
         "topProductsSoldLabel": "vendidos",
-        "lastOrdersPlaceholderTitle": "Ãšltimas ventas",
+        "lastOrdersPlaceholderTitle": "Últimas ventas",
         "lastOrdersPlaceholderDescription": "Próximamente vas a ver las últimas ventas.",
         "currentOrderTitle": "Orden actual",
         "addedToCart": "Agregado al carrito",
@@ -1369,6 +1384,11 @@
           "confirmSave": "Guardar orden",
           "confirm": "Confirmar venta",
           "addPayment": "Agregar pago",
+          "paymentSectionTitle": "Medio de pago",
+          "removePayment": "Eliminar pago",
+          "singleMethod": "Un solo método",
+          "noCharge": "Sin cobro",
+          "multiPayment": "Multi-pago",
           "remaining": "Restante",
           "balanced": "Saldo cubierto",
           "steps": {
@@ -1722,11 +1742,13 @@
       "togglePasswordVisibility": "Mostrar u ocultar contraseña",
       "infoAriaLabel": "Información",
       "selectOption": "Seleccionar una opción",
+      "selectPlaceholder": "Seleccioná una opción",
       "noOptions": "No hay opciones disponibles"
     },
     "copyButton": {
       "copied": "Copiado al portapapeles"
     },
+    "loading": "Cargando...",
     "errors": {
       "validationFailed": "Falló la validación",
       "invalidData": "Los datos ingresados no son válidos",
@@ -1794,6 +1816,10 @@
     },
     "dialog": {
       "close": "Cerrar"
+    },
+    "actions": {
+      "cancel": "Cancelar",
+      "confirm": "Confirmar"
     }
   },
   "layout": {
@@ -1846,7 +1872,8 @@
       "item": "producto",
       "items": "productos",
       "moreActionsAria": "Más acciones",
-      "viewDetails": "Ver detalles"
+      "viewDetails": "Ver detalles",
+      "printReceipt": "Imprimir comprobante"
     },
     "lifecycleStatus": {
       "OPEN": "Abierta",
@@ -1856,7 +1883,7 @@
     },
     "paymentStatus": {
       "PAID": "Pagada",
-      "UNPAID": "Sin pagar",
+      "UNPAID": "Pendiente",
       "PARTIALLY_PAID": "Pago parcial",
       "PARTIALLY_REFUNDED": "Reembolso parcial",
       "REFUNDED": "Reembolsada"
@@ -1864,6 +1891,173 @@
     "channel": {
       "POS": "POS",
       "STOREFRONT": "Tienda"
+    },
+    "filters": {
+      "searchLabel": "Buscar órdenes",
+      "searchPlaceholder": "Nombre, número...",
+      "searchClearAria": "Limpiar búsqueda",
+      "filterButton": "Filtros",
+      "filterButtonAria": "Abrir filtros",
+      "filterTitle": "Filtros",
+      "filterCloseAria": "Cerrar filtros",
+      "filterNone": "Sin filtros activos",
+      "filterClear": "Limpiar filtros",
+      "filterClearShort": "Limpiar",
+      "filterApply": "Aplicar",
+      "activeFilter": "{count} filtro activo",
+      "activeFilters": "{count} filtros activos",
+      "filtered": "Filtrado",
+      "total": "Total",
+      "loading": "Cargando",
+      "switchToGrid": "Ver como tarjetas",
+      "switchToRow": "Ver como lista",
+      "statusLabel": "Estado",
+      "statusAll": "Todos los estados"
+    },
+    "detail": {
+      "title": "Venta #{number}",
+      "titleFallback": "Detalle de venta",
+      "saleNumber": "Venta #",
+      "channel": "Canal",
+      "branch": "Sucursal",
+      "date": "Fecha",
+      "financials": "Resumen financiero",
+      "subtotal": "Subtotal",
+      "discount": "Descuento",
+      "tax": "Impuesto",
+      "shipping": "Envío",
+      "total": "Total",
+      "paid": "Pagado",
+      "customerSection": "Cliente",
+      "customerName": "Cliente",
+      "customerEmail": "Email",
+      "customerPhone": "Teléfono",
+      "createdBy": "Atendido por",
+      "notes": "Notas del cliente",
+      "internalNotes": "Notas internas",
+      "itemsSection": "Productos",
+      "columnProduct": "Producto",
+      "columnQty": "Cant.",
+      "columnUnitPrice": "Precio unit.",
+      "columnTotal": "Total",
+      "qty": "{count} uds.",
+      "noItems": "Sin productos",
+      "paymentsSection": "Pagos",
+      "paymentVia": "vía {provider}",
+      "columnMethod": "Método",
+      "columnStatus": "Estado",
+      "columnDate": "Fecha",
+      "columnAmount": "Monto",
+      "noPayments": "Sin pagos registrados",
+      "fulfillmentSection": "Entrega",
+      "scheduledFor": "Programado para",
+      "trackingNumber": "N° seguimiento",
+      "downloads": "Descargas",
+      "address": "Dirección",
+      "noFulfillment": "Sin entrega",
+      "timeline": {
+        "title": "Historial de la orden",
+        "pending": "Pendiente",
+        "expand": "Expandir historial",
+        "collapse": "Contraer historial",
+        "events": {
+          "CREATED": "Orden creada",
+          "STATUS_CHANGED": "Orden completada",
+          "PAYMENT_UPDATED": "Pago registrado",
+          "PAYMENT_PARTIAL": "Pago parcial",
+          "PAYMENT_METHOD_CHANGED": "Método cambiado",
+          "FULFILLMENT_UPDATED": "Entrega actualizada",
+          "FULFILLMENT_IN_PREPARATION": "En preparación",
+          "FULFILLMENT_READY_FOR_PICKUP": "Listo para retirar",
+          "FULFILLMENT_PICKED_UP": "Retirado",
+          "FULFILLMENT_AWAITING_COURIER": "Esperando courier",
+          "FULFILLMENT_IN_TRANSIT": "En camino",
+          "FULFILLMENT_DELIVERED": "Entregado",
+          "CANCELLED": "Orden cancelada",
+          "REFUNDED": "Reembolso procesado",
+          "NOTE_ADDED": "Nota agregada"
+        },
+        "steps": {
+          "PAYMENT_UPDATED": "Cobro pendiente",
+          "FULFILLMENT_UPDATED": "Entrega pendiente",
+          "STATUS_CHANGED": "Completar orden"
+        },
+        "synth": {
+          "FULFILLMENT_PICKUP": "Retirado por el cliente",
+          "FULFILLMENT_DELIVERY": "Entregado al cliente",
+          "FULFILLMENT_DIGITAL": "Descarga disponible",
+          "STATUS_COMPLETED": "Orden finalizada"
+        }
+      },
+      "actions": {
+        "cancel": "Cancelar orden",
+        "cancelConfirmation": "¿Estás seguro de que querés cancelar esta orden?",
+        "cancelSuccess": "Orden cancelada",
+        "print": "Imprimir comprobante",
+        "refund": "Reembolsar",
+        "confirmRefund": "Confirmar reembolso",
+        "addPayment": "Registrar pago",
+        "confirmPayment": "Confirmar pago",
+        "markReady": "Listo para retirar",
+        "directPickUp": "Ya lo retiró",
+        "markPickedUp": "Marcar como retirado",
+        "notReadyYet": "Aún no está listo",
+        "dispatch": "Despachar envío",
+        "confirmDispatch": "Confirmar despacho",
+        "markDelivered": "Marcar como entregado",
+        "changePaymentMethod": "Cambiar método",
+        "confirmChangeMethod": "Confirmar",
+        "voidPayment": "Anular pago",
+        "voidPaymentConfirmation": "¿Estás seguro de que querés anular este pago? Esta acción no se puede deshacer.",
+        "voidPaymentSuccess": "Pago anulado",
+        "fulfillmentUpdateSuccess": "Entrega actualizada",
+        "markPickedUpSuccess": "Pedido marcado como retirado",
+        "notReadySuccess": "Pedido vuelto a preparación",
+        "markReadySuccess": "Pedido listo para retirar",
+        "directPickUpSuccess": "Pedido marcado como retirado",
+        "markDeliveredSuccess": "Pedido marcado como entregado"
+      },
+      "addPaymentDescription": "Monto pendiente: {pending}",
+      "refundDescription": "Reembolsa hasta {amount} al cliente.",
+      "refundReason": "Motivo del reembolso",
+      "refundReasonPlaceholder": "Nota opcional para el reembolso",
+      "itemsReturned": "Los artículos fueron devueltos al inventario",
+      "itemsReturnedDescription": "Restaurar el stock completo cuando los artículos son devueltos",
+      "changeMethodDescription": "Cambiando método para {amount}",
+      "dispatchDescription": "Ingresa el transportista y el número de seguimiento para este envío",
+      "paymentAmount": "Monto",
+      "paymentMethod": "Método de pago",
+      "carrier": "Transportista",
+      "carrierPlaceholder": "Ej: Andreani, OCA...",
+      "trackingPlaceholder": "Ej: 12345678"
+    },
+    "paymentMethod": {
+      "CASH": "Efectivo",
+      "CARD": "Tarjeta",
+      "TRANSFER": "Transferencia",
+      "MERCADOPAGO": "MercadoPago",
+      "OTHER": "Otro",
+      "ACCOUNT": "Cuenta"
+    },
+    "paymentTxnStatus": {
+      "PENDING": "Pendiente",
+      "AUTHORIZED": "Autorizado",
+      "CAPTURED": "Capturado",
+      "FAILED": "Fallido",
+      "CANCELLED": "Cancelado"
+    },
+    "fulfillmentType": {
+      "DELIVERY": "Envío",
+      "PICKUP": "Retiro en tienda",
+      "DIGITAL": "Digital"
+    },
+    "fulfillmentStatus": {
+      "PENDING": "Pendiente",
+      "AWAITING_STOCK": "Esperando stock",
+      "IN_PROGRESS": "En progreso",
+      "COMPLETED": "Completado",
+      "CANCELLED": "Cancelado",
+      "FAILED": "Fallido"
     }
   },
   "products": {
@@ -2452,7 +2646,9 @@
       "filterClearShort": "Limpiar",
       "filtered": "Filtrado",
       "total": "Total",
-      "loading": "Cargando"
+      "loading": "Cargando",
+      "switchToGrid": "Ver como tarjetas",
+      "switchToRow": "Ver como lista"
     },
     "table": {
       "columns": {

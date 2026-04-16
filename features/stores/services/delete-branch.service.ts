@@ -1,6 +1,6 @@
 import { BRANCH_ERROR_MESSAGES, STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
-import { deleteBranchData } from '@/features/stores/data/delete-branch.data';
 import { getOwnedStoreByIdData, getStoreBranchesData } from '@/features/stores/data';
+import { deleteBranchData } from '@/features/stores/data/delete-branch.data';
 
 /**
  * Delete Branch Service

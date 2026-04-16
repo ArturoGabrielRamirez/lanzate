@@ -1,17 +1,16 @@
 "use client";
 
-import type { ReactNode } from "react";
 
 import { createMultiStepFormProvider } from "@/features/global/multi-step-form/factories";
-import {
-    CreateBranchContext,
-    BranchFormMetaProvider,
-} from "@/features/stores/components/create-branch-form/create-branch-provider";
+import { CreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
 import {
     CREATE_BRANCH_TOTAL_STEPS,
     CREATE_BRANCH_INITIAL_VALUES,
 } from "@/features/stores/constants/create-branch-form";
+import { BranchFormMetaProvider } from "@/features/stores/providers/branch-form-meta-provider";
 import type { CreateBranchFormState } from "@/features/stores/types/create-branch-form.types";
+
+import type { ReactNode } from "react";
 
 /**
  * Edit branch form provider — separate factory instance from CreateBranch.

@@ -1,6 +1,6 @@
+import { Trash2 } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Trash2 } from 'lucide-react';
 
 import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
 import { Item } from '@/features/global/components/item/item';

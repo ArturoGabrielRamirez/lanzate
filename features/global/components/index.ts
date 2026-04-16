@@ -1,0 +1,1 @@
+export * from "@/features/global/components/avatar/avatar"

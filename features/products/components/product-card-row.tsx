@@ -2,7 +2,7 @@
 
 import { Duplicate, FloppyDiskIcon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowRightLeft, ChevronDown, Edit2, Eye, MoreHorizontal, Package, Trash2 } from 'lucide-react';
+import { ArrowRightLeft, ArrowUpRight, ChevronDown, Edit2, MoreHorizontal, Package, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useOptimistic, useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -177,7 +177,7 @@ export function ProductCardRow({
         columnGap={isMobile ? 'sm' : 'none'}
         expanded={expanded}
         onExpandedChange={setExpanded}
-        className={!isMobile ? "!grid grid-cols-[2fr_1fr_1fr_1fr_80px] xl:grid-cols-[2fr_1fr_1fr_1fr_1.5fr_290px]" : undefined}
+        className={!isMobile ? "grid! grid-cols-[2fr_1fr_1fr_1fr_80px] xl:grid-cols-[2fr_1fr_1fr_1fr_1.5fr_290px]" : undefined}
       >
         <BaseCardHeader
           className='max-md:pb-0'
@@ -203,14 +203,12 @@ export function ProductCardRow({
               src={product.images?.[0] ? product.images.find(img => img.isPrimary)?.url || product.images[0].url : ""}
               alt={product.name}
               fallback={<Package className="h-5 w-5 text-muted-foreground" />}
-            >
-              <Package />
-            </Avatar>
+            />
           )}
         />
 
         {!isMobile && (
-          <BaseCardContent className="grow justify-center">
+          <BaseCardContent className="flex items-center justify-center">
             <span className="text-sm font-semibold">
               {startingPrice > 0 ? `$${startingPrice.toFixed(2)}` : "—"}
             </span>
@@ -218,7 +216,7 @@ export function ProductCardRow({
         )}
 
         {!isMobile && (
-          <BaseCardContent className="grow justify-center">
+          <BaseCardContent className="flex items-center justify-center">
             <Badge variant={statusVariants[product.status]} size="sm" >
               {t(PRODUCT_STATUS_MESSAGES[product.status])}
             </Badge>
@@ -226,9 +224,9 @@ export function ProductCardRow({
         )}
 
         {!isMobile && (
-          <BaseCardContent className="grow justify-center">
+          <BaseCardContent className="flex items-center justify-center">
             {inventoryStatus === 'OUT_OF_STOCK' ? (
-              <Badge variant="destructive" size="sm">
+              <Badge variant="danger" size="sm">
                 {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
               </Badge>
             ) : (
@@ -295,7 +293,7 @@ export function ProductCardRow({
                 />
                 <DropDrawerItem onClick={handleView}>
                   <div className='flex items-center gap-1'>
-                    <Eye />
+                    <ArrowUpRight />
                     {t('products.cardRow.viewDetails')}
                   </div>
                 </DropDrawerItem>
@@ -351,22 +349,6 @@ export function ProductCardRow({
               )}
             />
             <Button
-              asChild
-              size="icon-xs"
-              variant="outline"
-              data-row-interactive="true"
-              tooltip={t('products.cardRow.viewDetails')}
-              aria-label={t('products.cardRow.viewDetails')}
-              className='hidden xl:flex'
-            >
-              <Link
-                href={`/stores/${subdomain}/products/${product.id}`}
-                onClick={(event) => event.stopPropagation()}
-              >
-                <Eye />
-              </Link>
-            </Button>
-            <Button
               size="icon-xs"
               variant="outline"
               data-row-interactive="true"
@@ -400,6 +382,22 @@ export function ProductCardRow({
               className='hidden xl:flex'
             >
               <Trash2 />
+            </Button>
+            <Button
+              asChild
+              size="icon-xs"
+              variant="outline"
+              data-row-interactive="true"
+              tooltip={t('products.cardRow.viewDetails')}
+              aria-label={t('products.cardRow.viewDetails')}
+              className='hidden xl:flex'
+            >
+              <Link
+                href={`/stores/${subdomain}/products/${product.id}`}
+                onClick={(event) => event.stopPropagation()}
+              >
+                <ArrowUpRight />
+              </Link>
             </Button>
           </>
           <Button
@@ -490,7 +488,7 @@ export function ProductCardRow({
 
                         <div className="flex shrink-0 items-center gap-3">
                           {variant.totalStock === 0 ? (
-                            <Badge variant="destructive" size="sm">{t('products.cardRow.outOfStock')}</Badge>
+                            <Badge variant="danger" size="sm">{t('products.cardRow.outOfStock')}</Badge>
                           ) : (
                             <TooltipProvider>
                               <Tooltip>

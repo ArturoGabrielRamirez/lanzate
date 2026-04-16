@@ -13,9 +13,9 @@
  * // formState.contact.phone === branch.phone
  */
 import { CREATE_BRANCH_INITIAL_VALUES } from '@/features/stores/constants/create-branch-form';
-import type { BranchForEdit } from '@/features/stores/types/edit-branch-form.types';
-import type { CreateBranchFormState } from '@/features/stores/types/create-branch-form.types';
 import type { OpeningHours } from '@/features/stores/types/branch';
+import type { CreateBranchFormState } from '@/features/stores/types/create-branch-form.types';
+import type { BranchForEdit } from '@/features/stores/types/edit-branch-form.types';
 
 export function mapBranchToFormState(branch: BranchForEdit): CreateBranchFormState {
     let openingHours: OpeningHours = CREATE_BRANCH_INITIAL_VALUES.openingHours;

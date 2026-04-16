@@ -44,6 +44,7 @@ function PosPageContentBody() {
   const { selectedBranch } = useSelectedBranch()
   const { isOpen: isCheckoutOpen, openDialog, setValues } = usePosCheckoutContext()
   const storeId = selectedStore?.id
+  const subdomain = selectedStore?.subdomain ?? ''
   const branchId = selectedBranch?.id
   const taxRate = selectedStore?.taxRate ?? 0
 
@@ -64,7 +65,7 @@ function PosPageContentBody() {
     fetchNextSaleNumber()
   }, [fetchNextSaleNumber])
 
-  const { query, setQuery, results, isPending } = usePosProductSearch(storeId ?? null)
+  const { query, setQuery, results, isPending } = usePosProductSearch(storeId ?? null, branchId ?? null)
 
   useEffect(() => {
     setSelectedSearchIndex(null)
@@ -112,7 +113,10 @@ function PosPageContentBody() {
     if (!storeId || !branchId) return
     if (cartItems.length === 0) return
     const cartTotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
-    setValues({ payments: [{ id: nanoid(), method: 'CASH', amount: cartTotal.toFixed(2) }] })
+    setValues({
+      pickupBranchId: branchId,
+      payments: [{ id: nanoid(), method: 'CASH', amount: cartTotal.toFixed(2) }],
+    })
     openDialog()
   }, [cartItems, branchId, storeId, setValues, openDialog])
 
@@ -305,8 +309,8 @@ function PosPageContentBody() {
               </div>
 
               <div className="grid grid-cols-2 gap-4 shrink-0">
-                <PosTopProducts storeId={storeId ?? ''} onProductClick={setQuery} />
-                <PosLastOrders storeId={storeId ?? ''} />
+                <PosTopProducts storeId={storeId ?? ''} subdomain={subdomain} onProductClick={setQuery} />
+                <PosLastOrders storeId={storeId ?? ''} subdomain={subdomain} />
               </div>
             </div>
 
@@ -327,7 +331,7 @@ function PosPageContentBody() {
                 </div>
               )}
               <div className="flex-1 min-h-0 flex">
-                <BaseSurface className="flex-1 overflow-y-auto min-h-0 flex flex-col gap-2" rounded="md">
+                <BaseSurface className="flex-1 overflow-y-auto min-h-0 flex flex-col gap-2" rounded="md" grainy>
                   <div className="flex items-center gap-2">
                     <ShoppingCart className='text-muted-foreground' />
                     <Title size='xs' className='text-muted-foreground'>{t('currentOrderTitle')}</Title>

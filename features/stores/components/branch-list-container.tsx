@@ -8,7 +8,9 @@ import { useEffect, useState, useTransition } from "react";
 
 /* import { AccessGate, useAccessManager } from "@/features/access/components";
 import { Button } from "@/features/global/components/button/button"; */
+import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { ListPagination } from "@/features/global/components/pagination/list-pagination";
+import { Typography } from "@/features/global/components/typography/typography/typography";
 import { cn } from "@/features/shadcn/utils/cn";
 import { BranchCardDefault } from "@/features/stores/components/branch-card-default";
 import { BranchCardRow } from "@/features/stores/components/branch-card-row";
@@ -77,7 +79,7 @@ export function BranchListContainer({
             search: parseAsString.withDefault(""),
             sort: parseAsString.withDefault("createdAt-desc"),
             page: parseAsInteger.withDefault(1),
-            pageSize: parseAsInteger.withDefault(10),
+            pageSize: parseAsInteger.withDefault(5),
         },
         { shallow: false },
     );
@@ -149,43 +151,60 @@ export function BranchListContainer({
                             </p>
                         </div>
                     ) : (
-                        <motion.div
-                            variants={containerVariants}
-                            initial="hidden"
-                            animate="visible"
-                            className={cn(
-                                layout === 'row'
-                                    ? "flex flex-col gap-2"
-                                    : "flex flex-col gap-3 md:grid md:grid-cols-2 lg:grid-cols-3",
+                        <>
+                            {layout === 'row' && (
+                                <BaseSurface
+                                    grainy
+                                    rounded="md"
+                                    variant="muted"
+                                    padding="sm"
+                                    className="hidden md:grid grid-cols-[2fr_1.5fr_1fr_1.5fr_160px] items-center"
+                                >
+                                    <Typography variant="muted">{t('colBranch')}</Typography>
+                                    <Typography variant="muted" className="border-l border-border text-center">{t('colAddress')}</Typography>
+                                    <Typography variant="muted" className="border-l border-border text-center">{t('colContact')}</Typography>
+                                    <Typography variant="muted" className="border-l border-border text-center">{t('colSchedule')}</Typography>
+                                    <Typography variant="muted" className="border-l border-border text-center">{t('colActions')}</Typography>
+                                </BaseSurface>
                             )}
-                        >
-                            <AnimatePresence mode="popLayout" initial={false}>
-                                {branches.map((branch) => (
-                                    <motion.div
-                                        key={branch.id}
-                                        variants={itemVariants}
-                                        initial="hidden"
-                                        animate="visible"
-                                        exit="exit"
-                                        layout
-                                    >
-                                        {layout === 'row' ? (
-                                            <BranchCardRow
-                                                branch={branch}
-                                                storeId={storeId}
-                                                subdomain={subdomain}
-                                            />
-                                        ) : (
-                                            <BranchCardDefault
-                                                branch={branch}
-                                                storeId={storeId}
-                                                subdomain={subdomain}
-                                            />
-                                        )}
-                                    </motion.div>
-                                ))}
-                            </AnimatePresence>
-                        </motion.div>
+                            <motion.div
+                                variants={containerVariants}
+                                initial="hidden"
+                                animate="visible"
+                                className={cn(
+                                    layout === 'row'
+                                        ? "flex flex-col gap-2"
+                                        : "flex flex-col gap-3 md:grid md:grid-cols-2 lg:grid-cols-3",
+                                )}
+                            >
+                                <AnimatePresence mode="popLayout" initial={false}>
+                                    {branches.map((branch) => (
+                                        <motion.div
+                                            key={branch.id}
+                                            variants={itemVariants}
+                                            initial="hidden"
+                                            animate="visible"
+                                            exit="exit"
+                                            layout
+                                        >
+                                            {layout === 'row' ? (
+                                                <BranchCardRow
+                                                    branch={branch}
+                                                    storeId={storeId}
+                                                    subdomain={subdomain}
+                                                />
+                                            ) : (
+                                                <BranchCardDefault
+                                                    branch={branch}
+                                                    storeId={storeId}
+                                                    subdomain={subdomain}
+                                                />
+                                            )}
+                                        </motion.div>
+                                    ))}
+                                </AnimatePresence>
+                            </motion.div>
+                        </>
                     )}
                 </div>
             </div>

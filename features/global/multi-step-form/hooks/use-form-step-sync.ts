@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useWatch } from "react-hook-form";
 
 import type { Control, FieldValues } from "react-hook-form";
@@ -80,16 +80,20 @@ export function useFormStepSync<
 
   // Stable refs — always hold the latest callback without being effect deps
   const onValuesChangeRef = useRef(onValuesChange);
-  onValuesChangeRef.current = onValuesChange;
   const onValidationChangeRef = useRef(onValidationChange);
-  onValidationChangeRef.current = onValidationChange;
+
+  // Update refs on every render — moved to useLayoutEffect to fix React 19 render-phase error
+  useLayoutEffect(() => {
+    onValuesChangeRef.current = onValuesChange;
+    onValidationChangeRef.current = onValidationChange;
+  });
 
   // Sync form values to context
   useEffect(() => {
     if (formValues) {
       onValuesChangeRef.current(formValues as TFieldValues);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [formValues]);
 
   // Sync validation state

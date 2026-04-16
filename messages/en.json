@@ -1331,8 +1331,11 @@
         "searchResultsIdleTitle": "Search results",
         "searchResultsIdleDescription": "Your search results will appear here.",
         "outOfStock": "Out of stock",
+        "viewMore": "See more →",
         "topProductsPlaceholderTitle": "Top products",
         "topProductsPlaceholderDescription": "Coming soon: your best-selling products.",
+        "topProductsEmptySlotTooltip": "Start generating sales to see your best-selling products!",
+        "topProductsEmptySlotLabel": "Empty",
         "topProductsSoldLabel": "sold",
         "lastOrdersPlaceholderTitle": "Last orders",
         "lastOrdersPlaceholderDescription": "Coming soon: your most recent orders.",
@@ -1369,6 +1372,11 @@
           "confirmSave": "Save order",
           "confirm": "Confirm sale",
           "addPayment": "Add payment",
+          "paymentSectionTitle": "Payment method",
+          "removePayment": "Remove payment",
+          "singleMethod": "Single method",
+          "noCharge": "No charge",
+          "multiPayment": "Multi-payment",
           "remaining": "Remaining",
           "balanced": "Balance covered",
           "steps": {
@@ -1722,6 +1730,7 @@
       "togglePasswordVisibility": "Toggle password visibility",
       "infoAriaLabel": "Info",
       "selectOption": "Select an option",
+      "selectPlaceholder": "Select an option",
       "noOptions": "No options available"
     },
     "copyButton": {
@@ -1794,6 +1803,10 @@
     },
     "dialog": {
       "close": "Close"
+    },
+    "actions": {
+      "cancel": "Cancel",
+      "confirm": "Confirm"
     }
   },
   "layout": {
@@ -1846,7 +1859,8 @@
       "item": "item",
       "items": "items",
       "moreActionsAria": "More actions",
-      "viewDetails": "View details"
+      "viewDetails": "View details",
+      "printReceipt": "Print receipt"
     },
     "lifecycleStatus": {
       "OPEN": "Open",
@@ -1856,7 +1870,7 @@
     },
     "paymentStatus": {
       "PAID": "Paid",
-      "UNPAID": "Unpaid",
+      "UNPAID": "Pending",
       "PARTIALLY_PAID": "Partial payment",
       "PARTIALLY_REFUNDED": "Partial refund",
       "REFUNDED": "Refunded"
@@ -1864,6 +1878,160 @@
     "channel": {
       "POS": "POS",
       "STOREFRONT": "Storefront"
+    },
+    "filters": {
+      "searchLabel": "Search orders",
+      "searchPlaceholder": "Name, number...",
+      "searchClearAria": "Clear search",
+      "filterButton": "Filters",
+      "filterButtonAria": "Open filters",
+      "filterTitle": "Filters",
+      "filterCloseAria": "Close filters",
+      "filterNone": "No active filters",
+      "filterClear": "Clear filters",
+      "filterClearShort": "Clear",
+      "filterApply": "Apply",
+      "activeFilter": "{count} active filter",
+      "activeFilters": "{count} active filters",
+      "filtered": "Filtered",
+      "total": "Total",
+      "loading": "Loading",
+      "switchToGrid": "Switch to card view",
+      "switchToRow": "Switch to list view",
+      "statusLabel": "Status",
+      "statusAll": "All statuses"
+    },
+    "detail": {
+      "title": "Sale #{number}",
+      "titleFallback": "Sale detail",
+      "saleNumber": "Sale #",
+      "channel": "Channel",
+      "branch": "Branch",
+      "date": "Date",
+      "financials": "Financial summary",
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "tax": "Tax",
+      "shipping": "Shipping",
+      "total": "Total",
+      "paid": "Paid",
+      "customerSection": "Customer",
+      "customerName": "Customer",
+      "customerEmail": "Email",
+      "customerPhone": "Phone",
+      "createdBy": "Served by",
+      "notes": "Customer notes",
+      "internalNotes": "Internal notes",
+      "itemsSection": "Items",
+      "columnProduct": "Product",
+      "columnQty": "Qty",
+      "columnUnitPrice": "Unit price",
+      "columnTotal": "Total",
+      "qty": "{count} units",
+      "noItems": "No items",
+      "paymentsSection": "Payments",
+      "columnMethod": "Method",
+      "columnStatus": "Status",
+      "columnDate": "Date",
+      "columnAmount": "Amount",
+      "noPayments": "No payments recorded",
+      "fulfillmentSection": "Fulfillment",
+      "scheduledFor": "Scheduled for",
+      "trackingNumber": "Tracking #",
+      "downloads": "Downloads",
+      "address": "Address",
+      "noFulfillment": "No fulfillment",
+      "timeline": {
+        "title": "Order history",
+        "pending": "Pending",
+        "expand": "Expand history",
+        "collapse": "Collapse history",
+        "events": {
+          "CREATED": "Order created",
+          "STATUS_CHANGED": "Order completed",
+          "PAYMENT_UPDATED": "Payment recorded",
+          "PAYMENT_PARTIAL": "Partial payment",
+          "PAYMENT_METHOD_CHANGED": "Method changed",
+          "FULFILLMENT_UPDATED": "Fulfillment updated",
+          "CANCELLED": "Order cancelled",
+          "REFUNDED": "Refund processed",
+          "NOTE_ADDED": "Note added"
+        },
+        "steps": {
+          "PAYMENT_UPDATED": "Payment pending",
+          "FULFILLMENT_UPDATED": "Fulfillment pending",
+          "STATUS_CHANGED": "Complete order"
+        },
+        "synth": {
+          "FULFILLMENT_PICKUP": "Picked up by customer",
+          "FULFILLMENT_DELIVERY": "Delivered to customer",
+          "FULFILLMENT_DIGITAL": "Download available",
+          "STATUS_COMPLETED": "Order completed"
+        }
+      },
+      "actions": {
+        "cancel": "Cancel order",
+        "cancelConfirmation": "Are you sure you want to cancel this order?",
+        "cancelSuccess": "Order cancelled",
+        "print": "Print receipt",
+        "refund": "Refund",
+        "confirmRefund": "Confirm refund",
+        "addPayment": "Add payment",
+        "confirmPayment": "Confirm payment",
+        "markReady": "Ready for pickup",
+        "directPickUp": "Already picked up",
+        "markPickedUp": "Mark as picked up",
+        "notReadyYet": "Not ready yet",
+        "dispatch": "Dispatch shipment",
+        "confirmDispatch": "Confirm dispatch",
+        "markDelivered": "Mark as delivered",
+        "changePaymentMethod": "Change method",
+        "confirmChangeMethod": "Confirm",
+        "voidPayment": "Void payment",
+        "voidPaymentConfirmation": "Are you sure you want to void this payment? This action cannot be undone.",
+        "voidPaymentSuccess": "Payment voided"
+      },
+      "addPaymentDescription": "Pending amount: {pending}",
+      "refundDescription": "Refund up to {amount} back to the customer.",
+      "refundReason": "Refund reason",
+      "refundReasonPlaceholder": "Optional note for the refund",
+      "itemsReturned": "Items were returned to inventory",
+      "itemsReturnedDescription": "Restore full stock when items are returned",
+      "changeMethodDescription": "Changing method for {amount}",
+      "dispatchDescription": "Enter the carrier and tracking number for this shipment",
+      "paymentAmount": "Amount",
+      "paymentMethod": "Payment method",
+      "carrier": "Carrier",
+      "carrierPlaceholder": "e.g. FedEx, UPS...",
+      "trackingPlaceholder": "e.g. 12345678"
+    },
+    "paymentMethod": {
+      "CASH": "Cash",
+      "CARD": "Card",
+      "TRANSFER": "Transfer",
+      "MERCADOPAGO": "MercadoPago",
+      "OTHER": "Other",
+      "ACCOUNT": "Account"
+    },
+    "paymentTxnStatus": {
+      "PENDING": "Pending",
+      "AUTHORIZED": "Authorized",
+      "CAPTURED": "Captured",
+      "FAILED": "Failed",
+      "CANCELLED": "Cancelled"
+    },
+    "fulfillmentType": {
+      "DELIVERY": "Delivery",
+      "PICKUP": "Pickup",
+      "DIGITAL": "Digital"
+    },
+    "fulfillmentStatus": {
+      "PENDING": "Pending",
+      "AWAITING_STOCK": "Awaiting stock",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "FAILED": "Failed"
     }
   },
   "products": {
@@ -2453,7 +2621,9 @@
       "filterClearShort": "Clear",
       "filtered": "Filtered",
       "total": "Total",
-      "loading": "Loading"
+      "loading": "Loading",
+      "switchToGrid": "Switch to card view",
+      "switchToRow": "Switch to list view"
     },
     "table": {
       "columns": {

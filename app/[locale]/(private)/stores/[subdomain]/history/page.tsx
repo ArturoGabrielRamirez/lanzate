@@ -2,11 +2,11 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
-import { requireAuth } from '@/features/auth/utils';
 import {
   ActivityLogFetcher,
   ActivityLogSkeleton,
 } from '@/features/activity-log/components';
+import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
 import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
 

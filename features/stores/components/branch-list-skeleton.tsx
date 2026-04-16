@@ -1,8 +1,8 @@
 "use client";
 
-import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 import { BranchFilters } from '@/features/stores/components/branch-filters';
 
@@ -16,12 +16,11 @@ const SKELETON_ROWS = 5;
  * to avoid layout shift on load.
  */
 export function BranchListSkeleton() {
-    const t = useTranslations('store.branchSkeleton')
     const [searchParams] = useQueryStates({
         search: parseAsString.withDefault(''),
         sort: parseAsString.withDefault('createdAt-desc'),
         page: parseAsInteger.withDefault(1),
-        pageSize: parseAsInteger.withDefault(10),
+        pageSize: parseAsInteger.withDefault(5),
     });
 
     const noop = () => {};
@@ -41,48 +40,68 @@ export function BranchListSkeleton() {
                 />
 
                 <div className="flex w-full flex-col gap-1.5">
-                    {/* Column header row */}
-                    <div className="flex items-center rounded-lg border bg-muted/40 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80 ring-1 ring-border/50">
-                        <div className="flex h-8 min-w-50 flex-1 items-center">{t('branchColumn')}</div>
-                        <div className="flex flex-1 items-center">{t('addressColumn')}</div>
-                        <div className="flex flex-1 items-center">{t('contactColumn')}</div>
-                        <div className="flex flex-1 items-center">{t('scheduleColumn')}</div>
-                        <div className="flex w-25 items-center justify-end pr-2 text-right">{t('actionsColumn')}</div>
-                    </div>
+                    {/* Column header row — matches grid-cols-[2fr_1.5fr_1fr_1.5fr_160px] */}
+                    <BaseSurface
+                        grainy
+                        rounded="md"
+                        variant="muted"
+                        padding="sm"
+                        className="hidden md:grid grid-cols-[2fr_1.5fr_1fr_1.5fr_160px] items-center"
+                    >
+                        <Skeleton className="h-3 w-16 rounded" />
+                        <Skeleton className="h-3 w-16 rounded mx-auto" />
+                        <Skeleton className="h-3 w-14 rounded mx-auto" />
+                        <Skeleton className="h-3 w-14 rounded mx-auto" />
+                        <Skeleton className="h-3 w-12 rounded mx-auto" />
+                    </BaseSurface>
 
                     <div className="flex flex-col gap-2">
                         {Array.from({ length: SKELETON_ROWS }).map((_, i) => (
                             <div
                                 key={i}
-                                className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3"
+                                className="rounded-md border bg-card"
                             >
-                                {/* Icon */}
-                                <Skeleton className="size-9 shrink-0 rounded-md" />
-                                {/* Name + date */}
-                                <div className="flex min-w-50 flex-1 flex-col gap-1.5">
-                                    <Skeleton className="h-3.5 w-32 rounded" />
-                                    <Skeleton className="h-2.5 w-20 rounded" />
-                                </div>
-                                {/* Address */}
-                                <div className="hidden flex-1 flex-col gap-1.5 md:flex">
-                                    <Skeleton className="h-3 w-36 rounded" />
-                                    <Skeleton className="h-2.5 w-24 rounded" />
-                                </div>
-                                {/* Contact */}
-                                <div className="hidden flex-1 flex-col gap-1.5 md:flex">
-                                    <Skeleton className="h-2.5 w-28 rounded" />
-                                    <Skeleton className="h-2.5 w-32 rounded" />
-                                </div>
-                                {/* Schedule */}
-                                <div className="hidden flex-1 flex-col gap-1.5 md:flex">
-                                    <Skeleton className="h-2.5 w-36 rounded" />
-                                    <Skeleton className="h-2.5 w-28 rounded" />
-                                </div>
-                                {/* Actions */}
-                                <div className="flex w-25 shrink-0 items-center justify-end gap-1.5">
+                                {/* Mobile skeleton */}
+                                <div className="flex items-center gap-3 px-3 py-2.5 md:hidden">
+                                    <Skeleton className="size-8 shrink-0 rounded-md" />
+                                    <div className="flex flex-1 flex-col gap-1.5">
+                                        <Skeleton className="h-3.5 w-32 rounded" />
+                                        <Skeleton className="h-2.5 w-20 rounded" />
+                                    </div>
                                     <Skeleton className="size-8 rounded-md" />
-                                    <Skeleton className="size-8 rounded-md" />
-                                    <Skeleton className="size-8 rounded-md" />
+                                </div>
+
+                                {/* Desktop skeleton — matches grid */}
+                                <div className="hidden md:grid grid-cols-[2fr_1.5fr_1fr_1.5fr_160px] items-center px-3 py-2.5">
+                                    {/* Branch name */}
+                                    <div className="flex items-center gap-3">
+                                        <Skeleton className="size-8 shrink-0 rounded-md" />
+                                        <div className="flex flex-col gap-1.5">
+                                            <Skeleton className="h-3.5 w-28 rounded" />
+                                            <Skeleton className="h-2.5 w-16 rounded" />
+                                        </div>
+                                    </div>
+                                    {/* Address */}
+                                    <div className="flex flex-col gap-1.5 px-3">
+                                        <Skeleton className="h-3 w-36 rounded" />
+                                    </div>
+                                    {/* Contact */}
+                                    <div className="flex flex-col gap-1.5 px-3">
+                                        <Skeleton className="h-2.5 w-24 rounded" />
+                                        <Skeleton className="h-2.5 w-28 rounded" />
+                                    </div>
+                                    {/* Hours */}
+                                    <div className="flex flex-col gap-1.5 px-3">
+                                        <Skeleton className="h-2.5 w-32 rounded" />
+                                        <Skeleton className="h-2.5 w-20 rounded" />
+                                    </div>
+                                    {/* Actions */}
+                                    <div className="flex items-center justify-center gap-1.5">
+                                        <Skeleton className="size-7 rounded-md" />
+                                        <Skeleton className="size-7 rounded-md" />
+                                        <Skeleton className="size-7 rounded-md" />
+                                        <Skeleton className="size-7 rounded-md" />
+                                    </div>
                                 </div>
                             </div>
                         ))}

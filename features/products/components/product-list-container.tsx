@@ -8,6 +8,8 @@ import { useState, useTransition } from "react";
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Button } from "@/features/global/components/button/button";
 import { Typography } from "@/features/global/components/typography/typography/typography";
+import { useListLayout } from "@/features/global/hooks/use-list-layout";
+import { ProductCardDefault } from "@/features/products/components/product-card-default";
 import { ProductCardRow } from "@/features/products/components/product-card-row";
 import { ProductFilters } from "@/features/products/components/product-filters";
 import { ProductPagination } from "@/features/products/components/product-pagination";
@@ -69,6 +71,7 @@ export function ProductListContainer({
     new Set(),
   );
   const [isPending, startTransition] = useTransition();
+  const { layout, setLayout } = useListLayout();
 
   // nuqs search params state management
   const [searchParams, setSearchParams] = useQueryStates(
@@ -156,9 +159,11 @@ export function ProductListContainer({
           search={searchParams.search}
           sort={searchParams.sort}
           status={searchParams.status}
+          layout={layout}
           onSearchChange={handleSearchChange}
           onSortChange={handleSortChange}
           onStatusChange={handleStatusChange}
+          onLayoutChange={setLayout}
           onClearFilters={handleClearFilters}
           isPending={isPending}
         />
@@ -210,18 +215,29 @@ export function ProductListContainer({
               variants={containerVariants}
               initial="hidden"
               animate="visible"
-              className="flex flex-col gap-2"
+              className={cn(
+                layout === "row"
+                  ? "flex flex-col gap-2"
+                  : "grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3",
+              )}
             >
               {/* Header row with column labels */}
-              <BaseSurface grainy rounded="md" variant="muted" className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr_80px] xl:grid-cols-[2fr_1fr_1fr_1fr_1.5fr_290px] items-center"
-              padding="sm">
-                <Typography variant="muted" className="text-center">{t("products.list.columnProduct")}</Typography>
-                <Typography variant="muted" className="text-center border-l border-border">{t("products.list.columnPrice")}</Typography>
-                <Typography variant="muted" className="text-center border-l border-border">{t("products.list.columnStatus")}</Typography>
-                <Typography variant="muted" className="text-center border-l border-border">{t("products.list.columnStock")}</Typography>
-                <Typography variant="muted" className="text-center border-l border-border hidden xl:block">{t("products.list.columnSku")}</Typography>
-                <Typography variant="muted" className="text-center border-l border-border">{t("products.list.columnActions")}</Typography>
-              </BaseSurface>
+              {layout === "row" && (
+                <BaseSurface
+                  grainy
+                  rounded="md"
+                  variant="muted"
+                  className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr_80px] xl:grid-cols-[2fr_1fr_1fr_1fr_1.5fr_290px] items-center"
+                  padding="sm"
+                >
+                  <Typography variant="muted" className="text-center">{t("products.list.columnProduct")}</Typography>
+                  <Typography variant="muted" className="text-center border-l border-border">{t("products.list.columnPrice")}</Typography>
+                  <Typography variant="muted" className="text-center border-l border-border">{t("products.list.columnStatus")}</Typography>
+                  <Typography variant="muted" className="text-center border-l border-border">{t("products.list.columnStock")}</Typography>
+                  <Typography variant="muted" className="text-center border-l border-border hidden xl:block">{t("products.list.columnSku")}</Typography>
+                  <Typography variant="muted" className="text-center border-l border-border">{t("products.list.columnActions")}</Typography>
+                </BaseSurface>
+              )}
               <AnimatePresence mode="popLayout" initial={false}>
                 {products.map((product) => (
                   <motion.div
@@ -232,13 +248,17 @@ export function ProductListContainer({
                     exit="exit"
                     layout
                   >
-                    <ProductCardRow
-                      product={product}
-                      isSelected={selectedProducts.has(product.id)}
-                      onToggleSelect={handleToggleSelect}
-                      subdomain={subdomain}
-                      storeId={storeId}
-                    />
+                    {layout === "row" ? (
+                      <ProductCardRow
+                        product={product}
+                        isSelected={selectedProducts.has(product.id)}
+                        onToggleSelect={handleToggleSelect}
+                        subdomain={subdomain}
+                        storeId={storeId}
+                      />
+                    ) : (
+                      <ProductCardDefault product={product} subdomain={subdomain} />
+                    )}
                   </motion.div>
                 ))}
               </AnimatePresence>

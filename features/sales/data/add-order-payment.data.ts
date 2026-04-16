@@ -1,6 +1,8 @@
 import { Prisma } from '@prisma/client'
 
 import { TERMINAL_PAYMENT_STATUSES } from '@/features/sales/constants/pos-order'
+import { consumeOrderReservations } from '@/features/sales/data/consume-order-reservations.data'
+import { listOrderReservations } from '@/features/sales/data/list-order-reservations.data'
 import { maybeCompleteOrderLifecycle } from '@/features/sales/data/maybe-complete-order-lifecycle.data'
 import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate-order-payment-status.data'
 import type { AddOrderPaymentDataInput } from '@/features/sales/types/order-creation.types'
@@ -18,7 +20,7 @@ const { Decimal } = Prisma
  * Sorts variantIds alphabetically before locking to prevent deadlocks.
  */
 export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Promise<void> {
-  const { tx, orderId, branchId, payments, createdByUserId, skipInventoryDeduction = false } = input
+  const { tx, orderId, branchId, payments, createdByUserId, skipInventoryDeduction = false, skipEvent = false } = input
 
   const order = await tx.order.findUnique({
     where: { id: orderId },
@@ -60,70 +62,80 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
 
   // If payment status became terminal, deduct inventory (skip for pre-orders)
   if (!skipInventoryDeduction && TERMINAL_PAYMENT_STATUSES.includes(newPaymentStatus as typeof TERMINAL_PAYMENT_STATUSES[number])) {
-    // Aggregate quantities by variantId
-    const quantitiesByVariant = new Map<string, number>()
-    for (const item of order.items) {
-      if (!item.variantId) continue
-      quantitiesByVariant.set(
-        item.variantId,
-        (quantitiesByVariant.get(item.variantId) ?? 0) + item.quantity
-      )
-    }
+    // 1. Check for reservations first. If found, consuming them handles the inventory deduction.
+    const activeReservations = await listOrderReservations(tx, orderId, 'ACTIVE')
 
-    // Sort alphabetically to prevent deadlocks on concurrent transactions
-    const sortedVariantIds = Array.from(quantitiesByVariant.keys()).sort()
-
-    for (const variantId of sortedVariantIds) {
-      const quantity = quantitiesByVariant.get(variantId)!
-
-      const variant = await tx.productVariant.findUnique({
-        where: { id: variantId },
-        select: { product: { select: { trackInventory: true } } },
-      })
-
-      if (!variant?.product.trackInventory) continue
-
-      // Pessimistic lock before reading inventory
-      await tx.$executeRaw(
-        Prisma.sql`SELECT 1 FROM variant_inventory WHERE variant_id = ${variantId} AND branch_id = ${branchId} FOR UPDATE`
-      )
-
-      const inventory = await tx.variantInventory.findUnique({
-        where: { variantId_branchId: { variantId, branchId } },
-        select: { quantity: true },
-      })
-
-      const available = inventory?.quantity ?? 0
-      if (available < quantity) {
-        throw new Error(
-          `Insufficient stock for variant ${variantId} at branch ${branchId}. Available: ${available}, Requested: ${quantity}`
+    if (activeReservations.length > 0) {
+      await consumeOrderReservations(tx, orderId)
+    } else {
+      // 2. Manual deduction for orders without reservations (standard sales)
+      // Aggregate quantities by variantId
+      const quantitiesByVariant = new Map<string, number>()
+      for (const item of order.items) {
+        if (!item.variantId) continue
+        quantitiesByVariant.set(
+          item.variantId,
+          (quantitiesByVariant.get(item.variantId) ?? 0) + item.quantity
         )
       }
 
-      await tx.variantInventory.update({
-        where: { variantId_branchId: { variantId, branchId } },
-        data: { quantity: { decrement: quantity } },
-      })
+      // Sort alphabetically to prevent deadlocks on concurrent transactions
+      const sortedVariantIds = Array.from(quantitiesByVariant.keys()).sort()
 
-      await tx.inventoryMovement.create({
-        data: {
-          variantId,
-          branchId,
-          type: 'SALE_DEDUCT',
-          quantityDelta: -quantity,
-          orderId,
-          createdByUserId,
-        },
-      })
+      for (const variantId of sortedVariantIds) {
+        const quantity = quantitiesByVariant.get(variantId)!
+
+        const variant = await tx.productVariant.findUnique({
+          where: { id: variantId },
+          select: { product: { select: { trackInventory: true } } },
+        })
+
+        if (!variant?.product.trackInventory) continue
+
+        // Pessimistic lock before reading inventory
+        await tx.$executeRaw(
+          Prisma.sql`SELECT 1 FROM variant_inventory WHERE variant_id = ${variantId} AND branch_id = ${branchId} FOR UPDATE`
+        )
+
+        const inventory = await tx.variantInventory.findUnique({
+          where: { variantId_branchId: { variantId, branchId } },
+          select: { quantity: true },
+        })
+
+        const available = inventory?.quantity ?? 0
+        if (available < quantity) {
+          throw new Error(
+            `Insufficient stock for variant ${variantId} at branch ${branchId}. Available: ${available}, Requested: ${quantity}`
+          )
+        }
+
+        await tx.variantInventory.update({
+          where: { variantId_branchId: { variantId, branchId } },
+          data: { quantity: { decrement: quantity } },
+        })
+
+        await tx.inventoryMovement.create({
+          data: {
+            variantId,
+            branchId,
+            type: 'SALE_DEDUCT',
+            quantityDelta: -quantity,
+            orderId,
+            createdByUserId,
+          },
+        })
+      }
     }
   }
 
   await maybeCompleteOrderLifecycle(tx, orderId)
 
-  const eventData = createOrderEventData(orderId, createdByUserId, {
-    eventType: 'PAYMENT_UPDATED',
-    from: { paymentStatus: previousPaymentStatus, paidTotal: 0 },
-    to: { paymentStatus: newPaymentStatus, paidTotal: 0 },
-  })
-  await tx.orderEvent.create({ data: eventData })
+  if (!skipEvent) {
+    const eventData = createOrderEventData(orderId, createdByUserId, {
+      eventType: 'PAYMENT_UPDATED',
+      from: { paymentStatus: previousPaymentStatus, paidTotal: 0 },
+      to: { paymentStatus: newPaymentStatus, paidTotal: 0 },
+    })
+    await tx.orderEvent.create({ data: eventData })
+  }
 }

@@ -31,7 +31,6 @@ export type {
 } from '@/features/stores/types/components';
 
 export type {
-  SerializableStore,
   StoreCardProps,
   NewStoreCardProps,
   StoresGridProps,

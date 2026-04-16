@@ -1,0 +1,231 @@
+/**
+ * Order Detail Component Types
+ *
+ * Props interfaces for all order detail page components.
+ */
+
+
+import type { ItemProps } from '@/features/global/types/item.types';
+import type { SerializedOrderDetail } from '@/features/sales/utils/serialize-order-detail';
+
+import type { FulfillmentStatus, DeliveryStatus, PickupStatus } from '@prisma/client';
+import type { ReactNode } from 'react';
+
+export type Order = SerializedOrderDetail;
+
+export interface OrderDetailEmptyStateProps {
+  icon: ReactNode;
+  text: ReactNode;
+  className?: string;
+}
+
+export interface OrderDetailRowShellProps {
+  icon: ReactNode;
+  title: ReactNode;
+  subtitle?: ReactNode;
+  description?: ReactNode;
+  right?: ReactNode;
+  className?: string;
+  itemProps?: Omit<ItemProps, 'icon' | 'label' | 'description' | 'suffix' | 'children'>;
+}
+
+export interface OrderDetailStackSectionProps {
+  title: ReactNode;
+  children: ReactNode;
+  className?: string;
+}
+
+
+
+export interface OrderDetailCardSkeletonProps {
+  className?: string;
+}
+
+export interface OrderDetailPageProps {
+  params: Promise<{ subdomain: string; orderId: string; locale: string }>
+}
+
+export interface OrderPrintPageProps {
+  params: Promise<{ subdomain: string; orderId: string; locale: string }>
+}
+
+export interface OrderDetailContentProps {
+  orderId: string;
+  storeId: string;
+  subdomain: string;
+}
+
+export interface OrderDetailSummaryFetcherProps {
+  orderId: string;
+  storeId: string;
+  subdomain: string;
+}
+
+export interface OrderDetailSummaryProps {
+  order: Order;
+  subdomain: string;
+}
+
+export interface OrderDetailCustomerFetcherProps {
+  orderId: string;
+  storeId: string;
+  subdomain: string;
+}
+
+export interface OrderDetailCustomerProps {
+  order: Order;
+}
+
+export interface OrderDetailItemsFetcherProps {
+  orderId: string;
+  storeId: string;
+  subdomain: string;
+}
+
+export interface OrderDetailItemsListProps {
+  items: Order['items'];
+  currency: string;
+  subdomain: string;
+}
+
+export interface OrderItemCardRowProps {
+  item: Order['items'][number];
+  currency: string;
+  subdomain: string;
+}
+
+export interface OrderDetailPaymentsFetcherProps {
+  orderId: string;
+  storeId: string;
+}
+
+export type Payment = Order['payments'][number];
+
+export interface PaymentCardRowProps {
+  payment: Payment;
+  currency: string;
+  isMobile: boolean;
+  orderId: string;
+  orderLifecycleStatus: string;
+}
+
+export interface OrderDetailPaymentsListProps {
+  payments: Order['payments'];
+  currency: string;
+  orderId: string;
+  orderLifecycleStatus: string;
+  orderPaymentStatus: string;
+  total: number;
+  paidTotal: number;
+}
+
+export interface ChangePaymentMethodDialogProps {
+  orderId: string;
+  payment: Payment;
+  currency: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export interface RefundOrderDialogProps {
+  orderId: string;
+  currency: string;
+  refundableAmount: number;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
+}
+
+export interface OrderDetailFulfillmentFetcherProps {
+  orderId: string;
+  storeId: string;
+  subdomain: string;
+}
+
+export type Fulfillment = Order['fulfillments'][number];
+
+export interface FulfillmentCardProps {
+  fulfillment: Fulfillment;
+  subdomain: string;
+  hideHeader?: boolean;
+}
+
+export interface OrderDetailFulfillmentProps {
+  fulfillments: Order['fulfillments'];
+  subdomain: string;
+}
+
+export interface OrderDetailTimelineFetcherProps {
+  orderId: string;
+  storeId: string;
+}
+
+export interface AddPaymentDialogProps {
+  orderId: string;
+  total: number;
+  paidTotal: number;
+  currency: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
+}
+
+export interface DispatchDialogProps {
+  orderId: string;
+  fulfillmentId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
+}
+
+export interface FulfillmentActionButtonsProps {
+  orderId: string;
+  fulfillment: {
+    id: string;
+    type: string;
+    status: FulfillmentStatus;
+    deliveryStatus: DeliveryStatus | null;
+    pickupStatus: PickupStatus | null;
+  };
+}
+
+export interface OrderStatusTimelineProps {
+  events: Order['events'];
+  lifecycleStatus: Order['lifecycleStatus'];
+  paymentStatus: Order['paymentStatus'];
+  channel: Order['channel'];
+  /** ISO string — converted from Date in the fetcher */
+  createdAt: string;
+  completedAt: string | null;
+  fulfillments: Array<{
+    type: string;
+    status: string;
+    completedAt: string | null;
+  }>;
+  expandable?: boolean;
+  defaultExpanded?: boolean;
+}
+
+// ── Print types ──────────────────────────────────────────────────────────────
+
+export interface OrderReceiptStore {
+  name: string;
+  logoUrl: string | null;
+  description: string | null;
+}
+
+export interface OrderReceiptProps {
+  order: SerializedOrderDetail;
+  store: OrderReceiptStore;
+}
+
+export interface PrintPageShellProps {
+  children: React.ReactNode;
+  orderNumber: number;
+}
+
+export interface TotalRowProps {
+  label: string;
+  value: string;
+  className?: string;
+}

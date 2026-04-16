@@ -6,7 +6,6 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES } from '@/features/stores/constants';
 import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
-
 import type { SerializedStore } from '@/features/stores/types';
 
 /**

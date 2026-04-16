@@ -12,8 +12,8 @@
 
 import { describe, it, expect } from 'bun:test';
 
-import { detectOverlaps } from '@/features/stores/utils/opening-hours.utils';
 import type { TimeSlotGroup } from '@/features/stores/types/branch';
+import { detectOverlaps } from '@/features/stores/utils/opening-hours.utils';
 
 // ---------------------------------------------------------------------------
 // Group 2 — detectOverlaps

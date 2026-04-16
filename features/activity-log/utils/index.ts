@@ -5,3 +5,4 @@
  */
 
 export { parseActivityLogParams } from '@/features/activity-log/utils/params';
+export * from '@/features/activity-log/utils/display';

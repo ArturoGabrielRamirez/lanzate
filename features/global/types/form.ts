@@ -141,3 +141,28 @@ export type LoadingSubmitButtonProps = {
   disabled?: boolean;
   className?: string;
 };
+
+export type SelectFieldOption = {
+  label: string;
+  value: string;
+};
+
+export type SelectFieldProps = {
+  name: string;
+  label: string;
+  placeholder?: string;
+  options: SelectFieldOption[];
+  description?: string | React.ReactNode;
+  isRequired?: boolean;
+  disabled?: boolean;
+  hideLabel?: boolean;
+  className?: string;
+  onChange?: (value: string) => void;
+};
+
+export type SwitchFieldProps = {
+  name: string;
+  label?: string;
+  description?: string;
+  disabled?: boolean;
+};
