@@ -20,7 +20,7 @@ const { Decimal } = Prisma
  * Sorts variantIds alphabetically before locking to prevent deadlocks.
  */
 export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Promise<void> {
-  const { tx, orderId, branchId, payments, createdByUserId, skipInventoryDeduction = false } = input
+  const { tx, orderId, branchId, payments, createdByUserId, skipInventoryDeduction = false, skipEvent = false } = input
 
   const order = await tx.order.findUnique({
     where: { id: orderId },
@@ -130,10 +130,12 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
 
   await maybeCompleteOrderLifecycle(tx, orderId)
 
-  const eventData = createOrderEventData(orderId, createdByUserId, {
-    eventType: 'PAYMENT_UPDATED',
-    from: { paymentStatus: previousPaymentStatus, paidTotal: 0 },
-    to: { paymentStatus: newPaymentStatus, paidTotal: 0 },
-  })
-  await tx.orderEvent.create({ data: eventData })
+  if (!skipEvent) {
+    const eventData = createOrderEventData(orderId, createdByUserId, {
+      eventType: 'PAYMENT_UPDATED',
+      from: { paymentStatus: previousPaymentStatus, paidTotal: 0 },
+      to: { paymentStatus: newPaymentStatus, paidTotal: 0 },
+    })
+    await tx.orderEvent.create({ data: eventData })
+  }
 }
