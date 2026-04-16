@@ -11,6 +11,7 @@ interface BarcodeScannerViewProps {
   onScan: (code: string) => void
   onClose: () => void
   continuous?: boolean
+  onError?: () => void
 }
 
 /**
@@ -22,7 +23,7 @@ interface BarcodeScannerViewProps {
  * - Detected barcode badge (continuous mode)
  * - Auto-close on first scan (single mode)
  */
-export function BarcodeScannerView({ onScan, onClose, continuous = false }: BarcodeScannerViewProps) {
+export function BarcodeScannerView({ onScan, onClose, continuous = false, onError }: BarcodeScannerViewProps) {
   const t = useTranslations('media.barcodeScanner')
   const scanner = useBarcodeScanner(
     (code) => {
@@ -38,6 +39,12 @@ export function BarcodeScannerView({ onScan, onClose, continuous = false }: Barc
     return () => scanner.stopScan()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Close the dialog automatically when camera is not found
+  useEffect(() => {
+    if (scanner.error) onError?.()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scanner.error])
 
   return (
     <div className="flex flex-col gap-4">
