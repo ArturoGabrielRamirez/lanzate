@@ -1,12 +1,13 @@
 import { Prisma } from '@prisma/client'
-import { z } from 'zod'
 import * as yup from 'yup'
+import { z } from 'zod'
 
 import { fulfillmentUpdateSchema } from '@/features/sales/schemas/fulfillment-validation.schema'
 import {
   addOrderPaymentSchema,
   changeOrderPaymentMethodSchema,
   dispatchOrderSchema,
+  refundOrderSchema,
 } from '@/features/sales/schemas/order-management.schema'
 
 import type { DeliveryStatus, DigitalStatus, PickupStatus } from '@prisma/client'
@@ -136,5 +137,6 @@ export interface ChangeOrderPaymentMethodResult {
 // ─── Form value types (inferred from schemas) ─────────────────────────────────
 
 export type AddOrderPaymentFormValues = yup.InferType<typeof addOrderPaymentSchema>
+export type RefundOrderFormValues = yup.InferType<typeof refundOrderSchema>
 export type DispatchOrderFormValues = yup.InferType<typeof dispatchOrderSchema>
 export type ChangeOrderPaymentMethodFormValues = yup.InferType<typeof changeOrderPaymentMethodSchema>

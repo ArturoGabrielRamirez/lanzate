@@ -1982,6 +1982,8 @@
         "cancel": "Cancelar orden",
         "cancelConfirmation": "¿Estás seguro de que querés cancelar esta orden?",
         "cancelSuccess": "Orden cancelada",
+        "refund": "Reembolsar",
+        "confirmRefund": "Confirmar reembolso",
         "addPayment": "Registrar pago",
         "confirmPayment": "Confirmar pago",
         "markReady": "Listo para retirar",
@@ -2001,6 +2003,9 @@
         "markDeliveredSuccess": "Pedido marcado como entregado"
       },
       "addPaymentDescription": "Monto pendiente: {pending}",
+      "refundDescription": "Reembolsa hasta {amount} al cliente.",
+      "refundReason": "Motivo del reembolso",
+      "refundReasonPlaceholder": "Nota opcional para el reembolso",
       "changeMethodDescription": "Cambiando método para {amount}",
       "dispatchDescription": "Ingresa el transportista y el número de seguimiento para este envío",
       "paymentAmount": "Monto",

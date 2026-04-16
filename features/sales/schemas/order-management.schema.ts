@@ -21,6 +21,20 @@ export const addOrderPaymentSchema = yup.object({
 });
 
 /**
+ * Refund Order Schema
+ *
+ * Used to record a partial or full refund for an order.
+ */
+export const refundOrderSchema = yup.object({
+  amount: yup
+    .number()
+    .transform((value) => (isNaN(value) ? undefined : value))
+    .positive('errors.positiveAmount')
+    .required('errors.required'),
+  reason: yup.string().optional(),
+});
+
+/**
  * Dispatch Order Schema
  *
  * Used for DELIVERY orders to record tracking information.

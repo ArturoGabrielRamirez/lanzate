@@ -1962,6 +1962,8 @@
         "cancel": "Cancel order",
         "cancelConfirmation": "Are you sure you want to cancel this order?",
         "cancelSuccess": "Order cancelled",
+        "refund": "Refund",
+        "confirmRefund": "Confirm refund",
         "addPayment": "Add payment",
         "confirmPayment": "Confirm payment",
         "markReady": "Ready for pickup",
@@ -1975,6 +1977,9 @@
         "confirmChangeMethod": "Confirm"
       },
       "addPaymentDescription": "Pending amount: {pending}",
+      "refundDescription": "Refund up to {amount} back to the customer.",
+      "refundReason": "Refund reason",
+      "refundReasonPlaceholder": "Optional note for the refund",
       "changeMethodDescription": "Changing method for {amount}",
       "dispatchDescription": "Enter the carrier and tracking number for this shipment",
       "paymentAmount": "Amount",

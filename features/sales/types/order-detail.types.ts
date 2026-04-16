@@ -123,6 +123,15 @@ export interface ChangePaymentMethodDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+export interface RefundOrderDialogProps {
+  orderId: string;
+  currency: string;
+  refundableAmount: number;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSuccess?: () => void;
+}
+
 export interface OrderDetailFulfillmentFetcherProps {
   orderId: string;
   storeId: string;

@@ -16,6 +16,7 @@ import {
   UserRound,
   Wallet,
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -29,6 +30,7 @@ import { Title } from '@/features/global/components/typography/title/title';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { cancelOrderAction } from '@/features/sales/actions/cancel-order.action';
+import { RefundOrderDialog } from '@/features/sales/components/order-detail/refund-order-dialog';
 import type { OrderDetailSummaryProps } from '@/features/sales/types/order-detail.types';
 import { fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display';
 import { lifecycleBadgeVariant, paymentBadgeVariant } from '@/features/sales/utils/order-status-display';
@@ -43,13 +45,19 @@ import {
 export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetailSummaryProps) {
   const t = useTranslations('orders');
   const tGlobal = useTranslations();
+  const router = useRouter();
   const isMobile = useIsMobile();
   const [isCancelling, setIsCancelling] = useState(false);
+  const [isRefundOpen, setIsRefundOpen] = useState(false);
 
   const lifecycleVariant = lifecycleBadgeVariant(order.lifecycleStatus);
   const paymentVariant = paymentBadgeVariant(order.paymentStatus);
 
   const { total, subtotal, discountTotal, taxTotal, shippingTotal, paidTotal } = order;
+
+  const refundedTotal = order.refunds.reduce((sum, refund) => sum + refund.amount, 0);
+  const refundableAmount = Math.max(0, paidTotal - refundedTotal);
+  const canRefund = order.lifecycleStatus !== 'CANCELLED' && refundableAmount > 0;
 
   const placedDate = order.placedAt ? new Date(order.placedAt).toLocaleDateString('es-AR') : null;
   const createdDate = new Date(order.createdAt).toLocaleDateString('es-AR');
@@ -68,6 +76,7 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
         toast.error(response.message);
       } else {
         toast.success(t('detail.actions.cancelSuccess'));
+        router.refresh();
       }
     } catch (error) {
       toast.error(tGlobal('global.errors.unexpected'));
@@ -352,8 +361,17 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
 
       <BaseCardFooter align="end">
         {/* Desktop: inline buttons */}
-        {!isTerminal && (
-          <div className="hidden md:flex gap-2">
+        <div className="hidden md:flex gap-2">
+          {canRefund && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setIsRefundOpen(true)}
+            >
+              {t('detail.actions.refund')}
+            </Button>
+          )}
+          {!isTerminal && (
             <Button
               variant="destructive"
               size="sm"
@@ -362,23 +380,32 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
             >
               {t('detail.actions.cancel')}
             </Button>
-          </div>
-        )}
+          )}
+        </div>
 
         {/* Mobile: three-dot → drawer */}
-        {!isTerminal && (
-          <div className="md:hidden">
-            <Drawer>
-              <DrawerTrigger asChild>
-                <Button variant="outline" size="icon">
-                  <MoreHorizontal className="h-4 w-4" />
-                </Button>
-              </DrawerTrigger>
-              <DrawerContent>
-                <DrawerHeader>
-                  <DrawerTitle>{t('detail.title', { number: order.saleNumber })}</DrawerTitle>
-                </DrawerHeader>
-                <div className="flex flex-col gap-2 p-4 pb-8">
+        <div className="md:hidden">
+          <Drawer>
+            <DrawerTrigger asChild>
+              <Button variant="outline" size="icon">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DrawerTrigger>
+            <DrawerContent>
+              <DrawerHeader>
+                <DrawerTitle>{t('detail.title', { number: order.saleNumber })}</DrawerTitle>
+              </DrawerHeader>
+              <div className="flex flex-col gap-2 p-4 pb-8">
+                {canRefund && (
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start"
+                    onClick={() => setIsRefundOpen(true)}
+                  >
+                    {t('detail.actions.refund')}
+                  </Button>
+                )}
+                {!isTerminal && (
                   <Button
                     variant="outline"
                     className="w-full justify-start"
@@ -387,12 +414,19 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
                   >
                     {t('detail.actions.cancel')}
                   </Button>
-                </div>
-              </DrawerContent>
-            </Drawer>
-          </div>
-        )}
+                )}
+              </div>
+            </DrawerContent>
+          </Drawer>
+        </div>
       </BaseCardFooter>
+      <RefundOrderDialog
+        orderId={order.id}
+        currency={order.currency}
+        refundableAmount={refundableAmount}
+        open={isRefundOpen}
+        onOpenChange={setIsRefundOpen}
+      />
     </BaseCard>
   );
 }
