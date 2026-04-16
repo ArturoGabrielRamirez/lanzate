@@ -32,7 +32,14 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
   const canAddPayment = !isTerminal && !isPaid;
 
   return (
-    <BaseCard rounded="md" size="sm" padding="none" grainy divided>
+    <BaseCard
+      rounded="md"
+      size="sm"
+      padding="none"
+      grainy
+      divided
+      className={canAddPayment ? 'bg-linear-to-br from-blue-950/40 via-blue-950/10 to-transparent' : undefined}
+    >
       <BaseCardHeader
         icon={<Receipt className="h-4 w-4" />}
         title={t('detail.paymentsSection')}

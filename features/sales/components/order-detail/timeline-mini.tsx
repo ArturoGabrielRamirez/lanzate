@@ -23,6 +23,7 @@ export function TimelineMini({ allItems }: TimelineMiniProps) {
     (acc, item, idx) => (item.kind === 'past' ? idx : acc),
     -1,
   );
+  const firstFutureIndex = allItems.findIndex((item) => item.kind === 'future');
 
   return (
     <BaseCardContent className="p-0">
@@ -31,10 +32,12 @@ export function TimelineMini({ allItems }: TimelineMiniProps) {
           const isLast = i === allItems.length - 1;
           const isFuture = item.kind === 'future';
           const isLatestPast = i === lastPastIndex;
+          const isNextStep = isFuture && allItems[i - 1]?.kind === 'past';
+          const shouldPulse = firstFutureIndex !== -1 ? isNextStep : isLatestPast;
 
           const baseCfg = item.kind === 'past'
             ? (EVENT_CONFIG[item.type] ?? EVENT_CONFIG.STATUS_CHANGED)
-            : { icon: FUTURE_CONFIG[item.type].icon, iconVariant: 'muted' as IconVariant }
+            : { icon: FUTURE_CONFIG[item.type].icon, iconVariant: (isNextStep ? 'info' : 'muted') as IconVariant }
 
           const cfg = {
             ...baseCfg,
@@ -54,19 +57,19 @@ export function TimelineMini({ allItems }: TimelineMiniProps) {
                   <motion.div
                     className={cn(
                       itemIconContainerVariants({ size: 'sm', iconVariant: cfg.iconVariant }),
-                      item.kind === 'future' && 'opacity-40',
+                      isFuture && (isNextStep ? 'opacity-70' : 'opacity-30'),
                       'shrink-0',
-                      isLatestPast && 'relative z-10',
+                      shouldPulse && 'relative z-10',
                     )}
                     animate={
-                      isLatestPast
+                      shouldPulse
                         ? {
                           scale: [1, 1.15, 1],
                         }
                         : {}
                     }
                     transition={
-                      isLatestPast
+                      shouldPulse
                         ? {
                           duration: 2,
                           repeat: Infinity,
@@ -75,7 +78,7 @@ export function TimelineMini({ allItems }: TimelineMiniProps) {
                         : {}
                     }
                   >
-                    {isLatestPast && (
+                    {shouldPulse && (
                       <motion.div
                         className={cn(
                           'absolute inset-0 rounded-md -z-10',

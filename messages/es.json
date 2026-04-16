@@ -1,4 +1,8 @@
 {
+  "form": {
+    "successDefault": "¡Operación exitosa!",
+    "loadingDefault": "Cargando..."
+  },
   "welcome": "Bienvenido a Lanzate",
   "description": "Lo sueñas, Lanzate lo hace realidad",
   "getStarted": "Comenzar",
@@ -620,6 +624,14 @@
     "sale": {
       "storesLoaded": "Tiendas cargadas correctamente",
       "saleNumberLoaded": "Número de venta cargado correctamente"
+    },
+    "order": {
+      "created": "Orden creada exitosamente",
+      "checkoutCreated": "Checkout creado exitosamente",
+      "cancelled": "Orden cancelada exitosamente",
+      "refunded": "Reembolso realizado exitosamente",
+      "fetched": "Orden obtenida exitosamente",
+      "updated": "Orden actualizada exitosamente"
     }
   },
   "subscriptions": {
@@ -1729,6 +1741,7 @@
       "togglePasswordVisibility": "Mostrar u ocultar contraseña",
       "infoAriaLabel": "Información",
       "selectOption": "Seleccionar una opción",
+      "selectPlaceholder": "Seleccioná una opción",
       "noOptions": "No hay opciones disponibles"
     },
     "copyButton": {
@@ -1919,6 +1932,7 @@
       "qty": "{count} uds.",
       "noItems": "Sin productos",
       "paymentsSection": "Pagos",
+      "paymentVia": "vía {provider}",
       "columnMethod": "Método",
       "columnStatus": "Estado",
       "columnDate": "Fecha",
@@ -1988,6 +2002,7 @@
       },
       "addPaymentDescription": "Monto pendiente: {pending}",
       "changeMethodDescription": "Cambiando método para {amount}",
+      "dispatchDescription": "Ingresa el transportista y el número de seguimiento para este envío",
       "paymentAmount": "Monto",
       "paymentMethod": "Método de pago",
       "carrier": "Transportista",

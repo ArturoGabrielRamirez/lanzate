@@ -1729,6 +1729,7 @@
       "togglePasswordVisibility": "Toggle password visibility",
       "infoAriaLabel": "Info",
       "selectOption": "Select an option",
+      "selectPlaceholder": "Select an option",
       "noOptions": "No options available"
     },
     "copyButton": {
@@ -1975,6 +1976,7 @@
       },
       "addPaymentDescription": "Pending amount: {pending}",
       "changeMethodDescription": "Changing method for {amount}",
+      "dispatchDescription": "Enter the carrier and tracking number for this shipment",
       "paymentAmount": "Amount",
       "paymentMethod": "Payment method",
       "carrier": "Carrier",

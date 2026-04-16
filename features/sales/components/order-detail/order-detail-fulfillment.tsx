@@ -24,6 +24,11 @@ export function OrderDetailFulfillment({ fulfillments, subdomain }: OrderDetailF
   const mainFulfillment = fulfillments[0];
   const statusVariant = mainFulfillment ? fulfillmentStatusVariant(mainFulfillment.status) : null;
 
+  const isFulfillmentActive =
+    !!mainFulfillment &&
+    mainFulfillment.status !== 'COMPLETED' &&
+    mainFulfillment.status !== 'CANCELLED';
+
   // If all fulfillments share the same type, we use that type for the card title
   const firstType = mainFulfillment?.type;
   const isUniformType = fulfillments.every((f) => f.type === firstType);
@@ -46,7 +51,14 @@ export function OrderDetailFulfillment({ fulfillments, subdomain }: OrderDetailF
       : null;
 
   return (
-    <BaseCard rounded="md" size="sm" padding="none" grainy divided>
+    <BaseCard
+      rounded="md"
+      size="sm"
+      padding="none"
+      grainy
+      divided
+      className={isFulfillmentActive ? 'bg-linear-to-br from-blue-950/40 via-blue-950/10 to-transparent' : undefined}
+    >
       <BaseCardHeader
         icon={sectionIcon}
         title={sectionTitle}
