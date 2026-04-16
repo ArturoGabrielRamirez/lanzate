@@ -1,20 +1,21 @@
 "use client";
 
-import { RefreshCw } from 'lucide-react';
+import { AnimatePresence, motion, type Variants } from 'framer-motion';
+import { ClockIcon, Filter, Search, X } from 'lucide-react';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
-import { useState, useTransition } from 'react';
+import { useEffect, useOptimistic, useState, useTransition } from 'react';
 
-import { getActivityLogsAction } from '@/features/activity-log/actions';
-import { ActivityLogEntryCard } from '@/features/activity-log/components/activity-log-entry-card';
-import {
-  ACTIVITY_LOG_DEFAULTS,
-  ACTIVITY_LOG_LIMIT_OPTIONS,
-} from '@/features/activity-log/constants';
+import { ActivityLogCardRow } from '@/features/activity-log/components/activity-log-entry-card';
+import { ACTIVITY_LOG_DEFAULTS } from '@/features/activity-log/constants';
 import type { ActivityLogContainerProps, ActivityLogEntry } from '@/features/activity-log/types';
+import { Badge } from '@/features/global/components/badge/badge';
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Button } from '@/features/global/components/button/button';
-import { FilterButtons } from '@/features/global/components/filter-buttons/filter-buttons';
+import { InputField } from '@/features/global/components/form';
+import { ListPagination } from '@/features/global/components/pagination/list-pagination';
+import { Typography } from '@/features/global/components/typography/typography/typography';
+import { DEBOUNCE_SEARCH } from '@/features/global/constants';
 import { ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { Input } from '@/features/shadcn/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -24,9 +25,32 @@ import {
 } from '@/features/shadcn/components/ui/select';
 import { cn } from '@/features/shadcn/utils/cn';
 
-/** Options for the entityType FilterButtons, including an "All" option. */
+const containerVariants: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.05 },
+  },
+};
+
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: 10 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] },
+  },
+  exit: {
+    opacity: 0,
+    y: -10,
+    transition: { duration: 0.2, ease: 'easeIn' },
+  },
+};
+
+const ALL_ENTITY_TYPES_VALUE = '__all__';
+
 const ENTITY_TYPE_OPTIONS = [
-  { label: 'All', value: '' },
+  { label: 'All types', value: ALL_ENTITY_TYPES_VALUE },
   ...Object.values(ENTITY_TYPES).map((type) => ({
     label: type.charAt(0) + type.slice(1).toLowerCase(),
     value: type,
@@ -36,222 +60,318 @@ const ENTITY_TYPE_OPTIONS = [
 /**
  * ActivityLogContainer Component
  *
- * Client component that owns the filter UI, load-more pagination, and
- * manual refresh logic for the activity log viewer. Communicates filter
- * state via URL (nuqs) and appends results to local state on "Load More".
+ * Client component that owns filter UI, grid table layout, and pagination
+ * for the activity log viewer. Follows the same pattern as OrderListContainer:
+ * nuqs URL state, ListPagination, BaseSurface column headers, Framer Motion stagger.
  */
 export function ActivityLogContainer({
   initialEntries,
-  initialNextCursor,
-  storeId,
+  initialTotal,
+  storeId: _storeId,
+  subdomain: _subdomain,
 }: ActivityLogContainerProps) {
   const [isPending, startTransition] = useTransition();
 
-  const [params, setParams] = useQueryStates(
+  const [searchParams, setSearchParams] = useQueryStates(
     {
+      search: parseAsString.withDefault(ACTIVITY_LOG_DEFAULTS.SEARCH),
       entityType: parseAsString.withDefault(ACTIVITY_LOG_DEFAULTS.ENTITY_TYPE),
       dateFrom: parseAsString.withDefault(ACTIVITY_LOG_DEFAULTS.DATE_FROM),
       dateTo: parseAsString.withDefault(ACTIVITY_LOG_DEFAULTS.DATE_TO),
-      limit: parseAsInteger.withDefault(ACTIVITY_LOG_DEFAULTS.LIMIT),
+      page: parseAsInteger.withDefault(ACTIVITY_LOG_DEFAULTS.PAGE),
+      pageSize: parseAsInteger.withDefault(ACTIVITY_LOG_DEFAULTS.PAGE_SIZE),
     },
-    { shallow: true },
+    { shallow: false },
   );
 
-  const [entries, setEntries] = useState<ActivityLogEntry[]>(initialEntries);
-  const [cursor, setCursor] = useState<string | null>(initialNextCursor);
+  // Local search state for debounce (same pattern as OrderFilters)
+  const [localSearch, setLocalSearch] = useState(searchParams.search);
+  const [optimisticEntityType, setOptimisticEntityType] = useOptimistic(searchParams.entityType);
 
-  const { entityType, dateFrom, dateTo, limit } = params;
+  useEffect(() => {
+    setLocalSearch(searchParams.search);
+  }, [searchParams.search]);
 
-  const hasActiveFilters = entityType !== '' || dateFrom !== '' || dateTo !== '';
-
-  /** Re-fetches from the beginning, replacing the current list. */
-  function refetch(overrides?: { entityType?: string; dateFrom?: string; dateTo?: string; limit?: number }) {
-    const effectiveEntityType = overrides?.entityType ?? entityType;
-    const effectiveDateFrom = overrides?.dateFrom ?? dateFrom;
-    const effectiveDateTo = overrides?.dateTo ?? dateTo;
-    const effectiveLimit = overrides?.limit ?? limit;
-
-    startTransition(async () => {
-      const result = await getActivityLogsAction({
-        storeId,
-        entityType: effectiveEntityType || undefined,
-        dateFrom: effectiveDateFrom || undefined,
-        dateTo: effectiveDateTo || undefined,
-        limit: effectiveLimit,
-      });
-
-      if (!result.hasError && result.payload) {
-        setEntries(result.payload.entries);
-        setCursor(result.payload.nextCursor);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (localSearch !== searchParams.search) {
+        startTransition(() => {
+          setSearchParams({ search: localSearch, page: 1 });
+        });
       }
-    });
-  }
+    }, DEBOUNCE_SEARCH);
 
-  const handleEntityTypeChange = (value: string | string[]) => {
-    const next = typeof value === 'string' ? value : '';
-    setEntries([]);
-    setCursor(null);
-    setParams({ entityType: next });
-    refetch({ entityType: next });
+    return () => clearTimeout(timer);
+  }, [localSearch, searchParams.search, setSearchParams]);
+
+  const handleEntityTypeChange = (value: string) => {
+    const next = value === ALL_ENTITY_TYPES_VALUE ? '' : value;
+    startTransition(() => {
+      setOptimisticEntityType(next);
+      setSearchParams({ entityType: next, page: 1 });
+    });
   };
 
   const handleDateFromChange = (value: string) => {
-    setEntries([]);
-    setCursor(null);
-    setParams({ dateFrom: value });
-    refetch({ dateFrom: value });
-  };
-
-  const handleDateToChange = (value: string) => {
-    setEntries([]);
-    setCursor(null);
-    setParams({ dateTo: value });
-    refetch({ dateTo: value });
-  };
-
-  const handleClearFilters = () => {
-    setEntries([]);
-    setCursor(null);
-    setParams({ entityType: '', dateFrom: '', dateTo: '' });
-    refetch({ entityType: '', dateFrom: '', dateTo: '' });
-  };
-
-  const handleRefresh = () => {
-    setEntries([]);
-    setCursor(null);
-    refetch();
-  };
-
-  const handleLimitChange = (value: string) => {
-    const next = parseInt(value, 10);
-    setEntries([]);
-    setCursor(null);
-    setParams({ limit: next });
-    refetch({ limit: next });
-  };
-
-  const handleLoadMore = () => {
-    if (!cursor) return;
-
-    startTransition(async () => {
-      const result = await getActivityLogsAction({
-        storeId,
-        entityType: entityType || undefined,
-        dateFrom: dateFrom || undefined,
-        dateTo: dateTo || undefined,
-        limit,
-        cursor,
-      });
-
-      if (!result.hasError && result.payload) {
-        setEntries((prev) => [...prev, ...result.payload!.entries]);
-        setCursor(result.payload.nextCursor);
-      }
+    startTransition(() => {
+      setSearchParams({ dateFrom: value, page: 1 });
     });
   };
 
+  const handleDateToChange = (value: string) => {
+    startTransition(() => {
+      setSearchParams({ dateTo: value, page: 1 });
+    });
+  };
+
+  const handleClearFilters = () => {
+    setLocalSearch('');
+    startTransition(() => {
+      setOptimisticEntityType('');
+      setSearchParams({
+        search: '',
+        entityType: '',
+        dateFrom: '',
+        dateTo: '',
+        page: 1,
+      });
+    });
+  };
+
+  const handlePageChange = (newPage: number) => {
+    const totalPages = Math.ceil(initialTotal / searchParams.pageSize);
+    if (newPage < 1 || newPage > totalPages) return;
+    startTransition(() => {
+      setSearchParams({ page: newPage });
+    });
+  };
+
+  const handlePageSizeChange = (newSize: string) => {
+    startTransition(() => {
+      setSearchParams({ pageSize: parseInt(newSize, 10), page: 1 });
+    });
+  };
+
+  const activeFiltersCount = [
+    localSearch !== '',
+    searchParams.entityType !== '',
+    searchParams.dateFrom !== '',
+    searchParams.dateTo !== '',
+  ].filter(Boolean).length;
+
+  const hasActiveFilters = activeFiltersCount > 0;
+
+  // Cast to ActivityLogEntry[] — initial data comes typed from the fetcher
+  const entries = initialEntries as ActivityLogEntry[];
+
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex w-full flex-col gap-4 grow">
       {/* Filter bar */}
-      <div className="flex flex-wrap items-center gap-3">
-        <FilterButtons
-          options={ENTITY_TYPE_OPTIONS}
-          paramName="entityType"
-          value={entityType}
-          mode="single"
-          onChange={handleEntityTypeChange}
-        />
+      <div className="flex flex-col gap-4">
+        <div className="flex gap-3 lg:flex-row lg:items-center lg:justify-between">
+          {/* Left: Search + active filter feedback */}
+          <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
+            <div className="flex w-full items-center gap-2">
+              <div className="flex-1 md:flex-none md:max-w-55">
+                <InputField
+                  label="Search activity"
+                  ariaLabel="Search activity"
+                  hideLabel
+                  placeholder="Search activity..."
+                  value={localSearch}
+                  inputMode="search"
+                  onChange={(e) => setLocalSearch(e.currentTarget.value)}
+                  className="bg-card! backdrop-blur-xs"
+                  startIcon={
+                    <Search
+                      className={cn(
+                        'h-4 w-4 text-muted-foreground transition-colors',
+                        isPending && 'text-primary animate-pulse',
+                      )}
+                    />
+                  }
+                  endIcon={
+                    localSearch ? (
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="icon-sm"
+                        onClick={() => setLocalSearch('')}
+                        className="h-8 w-8 p-0 hover:bg-transparent"
+                        aria-label="Clear search"
+                      >
+                        <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              </div>
+            </div>
 
-        <Input
-          type="date"
-          value={dateFrom}
-          onChange={(e) => handleDateFromChange(e.target.value)}
-          className="w-40"
-          aria-label="Date from"
-        />
+            {/* Desktop: active filter badge + status indicator */}
+            <div className="hidden md:flex items-center gap-2">
+              {hasActiveFilters && (
+                <Badge
+                  variant="secondary"
+                  className="flex gap-1.5 px-2.5 py-1 font-medium bg-primary/10 text-primary border-primary/20 animate-in fade-in zoom-in-95 duration-300 h-8"
+                >
+                  <Filter className="h-3 w-3" />
+                  <span className="hidden sm:inline whitespace-nowrap">
+                    {activeFiltersCount === 1
+                      ? `${activeFiltersCount} filter`
+                      : `${activeFiltersCount} filters`}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleClearFilters}
+                    className="h-auto px-1 py-0.5 ml-1 hover:bg-primary/20 rounded text-xs"
+                    aria-label="Clear all filters"
+                  >
+                    <X className="h-3 w-3 mr-1" />
+                    Clear
+                  </Button>
+                </Badge>
+              )}
 
-        <Input
-          type="date"
-          value={dateTo}
-          onChange={(e) => handleDateToChange(e.target.value)}
-          className="w-40"
-          aria-label="Date to"
-        />
+              <div className="flex items-center gap-2 px-1">
+                {hasActiveFilters && !isPending && (
+                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/10 border border-primary/20 h-6">
+                    <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
+                      Filtered
+                    </span>
+                  </div>
+                )}
 
-        {hasActiveFilters && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleClearFilters}
-            disabled={isPending}
-          >
-            Clear filters
-          </Button>
-        )}
+                {!hasActiveFilters && !isPending && (
+                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-muted/20 border border-muted/30 h-6">
+                    <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-tighter">
+                      Total
+                    </span>
+                  </div>
+                )}
 
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleRefresh}
-          disabled={isPending}
-          aria-label="Refresh activity log"
-          className="ml-auto"
-        >
-          <RefreshCw
-            className={cn('h-4 w-4', isPending && 'animate-spin opacity-60')}
-          />
-        </Button>
-      </div>
-
-      {/* Entries list */}
-      <div
-        className={cn(
-          'flex flex-col gap-2 transition-opacity duration-200',
-          isPending && 'pointer-events-none opacity-60',
-        )}
-      >
-        {entries.length === 0 && !isPending ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/5 py-16">
-            <p className="text-sm text-muted-foreground">No activity entries found.</p>
+                {isPending && (
+                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 animate-in fade-in duration-300 h-6">
+                    <div className="h-1 w-1 rounded-full bg-primary animate-bounce" />
+                    <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
+                      Loading
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
-        ) : (
-          entries.map((entry) => (
-            <ActivityLogEntryCard key={entry.id} entry={entry} />
-          ))
-        )}
+
+          {/* Right: EntityType + date selectors (desktop) */}
+          <div className="hidden md:flex items-center gap-2">
+            <Select
+              value={optimisticEntityType === '' ? ALL_ENTITY_TYPES_VALUE : optimisticEntityType}
+              onValueChange={handleEntityTypeChange}
+              disabled={isPending}
+            >
+              <SelectTrigger className="h-9 text-[11px] w-36">
+                <SelectValue placeholder="All types" />
+              </SelectTrigger>
+              <SelectContent>
+                {ENTITY_TYPE_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <input
+              type="date"
+              value={searchParams.dateFrom}
+              onChange={(e) => handleDateFromChange(e.target.value)}
+              disabled={isPending}
+              aria-label="Date from"
+              className="h-9 rounded-md border border-input bg-card px-3 text-[11px] text-foreground disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+
+            <input
+              type="date"
+              value={searchParams.dateTo}
+              onChange={(e) => handleDateToChange(e.target.value)}
+              disabled={isPending}
+              aria-label="Date to"
+              className="h-9 rounded-md border border-input bg-card px-3 text-[11px] text-foreground disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+        </div>
       </div>
 
-      {/* Load More section */}
-      <div className="flex items-center gap-3 pt-2">
-        <Select
-          value={String(limit)}
-          onValueChange={handleLimitChange}
+      {/* Table */}
+      <div className="flex flex-1 flex-col gap-4">
+        <div
+          className={cn(
+            'flex w-full flex-col gap-1.5 transition-opacity duration-200',
+            isPending && 'opacity-60 pointer-events-none',
+          )}
         >
-          <SelectTrigger className="w-24" size="sm" aria-label="Items per load">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {ACTIVITY_LOG_LIMIT_OPTIONS.map((opt) => (
-              <SelectItem key={opt} value={String(opt)}>
-                {opt}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          {entries.length === 0 ? (
+            <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/5 py-24">
+              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50 ring-1 ring-border shadow-sm">
+                <ClockIcon className="h-8 w-8 text-muted-foreground" />
+              </div>
+              <h3 className="mb-2 text-xl font-semibold tracking-tight">No activity found</h3>
+              <p className="max-w-[400px] text-center text-sm text-muted-foreground leading-relaxed">
+                {hasActiveFilters
+                  ? 'No entries match your current filters.'
+                  : 'Activity for this store will appear here.'}
+              </p>
+            </div>
+          ) : (
+            <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              animate="visible"
+              className="flex flex-col gap-2"
+            >
+              {/* Desktop column header */}
+              <BaseSurface
+                grainy
+                rounded="md"
+                variant="muted"
+                padding="sm"
+                className="hidden md:grid grid-cols-[2fr_1.5fr_1fr_1fr_1fr] items-center"
+              >
+                <Typography variant="muted">User / Action</Typography>
+                <Typography variant="muted" className="border-l border-border text-center">Type</Typography>
+                <Typography variant="muted" className="border-l border-border text-center">Entity</Typography>
+                <Typography variant="muted" className="border-l border-border">Details</Typography>
+                <Typography variant="muted" className="border-l border-border text-center">Date</Typography>
+              </BaseSurface>
 
-        {cursor !== null ? (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleLoadMore}
-            disabled={isPending}
-          >
-            Load More
-          </Button>
-        ) : (
-          <p className="text-xs text-muted-foreground">No more entries</p>
-        )}
+              <AnimatePresence mode="popLayout" initial={false}>
+                {entries.map((entry) => (
+                  <motion.div
+                    key={entry.id}
+                    variants={itemVariants}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                    layout
+                  >
+                    <ActivityLogCardRow entry={entry} />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </motion.div>
+          )}
+        </div>
       </div>
+
+      <ListPagination
+        currentPage={searchParams.page}
+        pageSize={searchParams.pageSize}
+        totalItems={initialTotal}
+        onPageChange={handlePageChange}
+        onPageSizeChange={handlePageSizeChange}
+        isPending={isPending}
+      />
     </div>
   );
 }

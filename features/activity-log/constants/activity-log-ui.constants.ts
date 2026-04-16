@@ -6,20 +6,17 @@
  */
 
 /**
- * Default filter values for the activity log viewer.
+ * Default filter and pagination values for the activity log viewer.
  * These match the nuqs param defaults used in ActivityLogContainer.
  */
 export const ACTIVITY_LOG_DEFAULTS = {
-  LIMIT: 25,
+  SEARCH: '',
   ENTITY_TYPE: '',
   DATE_FROM: '',
   DATE_TO: '',
+  PAGE: 1,
+  PAGE_SIZE: 20,
 } as const;
-
-/**
- * Available options for the per-load limit selector.
- */
-export const ACTIVITY_LOG_LIMIT_OPTIONS = [10, 25, 50] as const;
 
 /**
  * Human-readable display labels for each ACTIVITY_ACTIONS constant.

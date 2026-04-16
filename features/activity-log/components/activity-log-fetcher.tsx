@@ -18,14 +18,17 @@ export async function ActivityLogFetcher({
   subdomain,
   searchParams,
 }: ActivityLogFetcherProps) {
-  const { entityType, dateFrom, dateTo, limit } = parseActivityLogParams(searchParams);
+  const { search, entityType, dateFrom, dateTo, page, pageSize } =
+    parseActivityLogParams(searchParams);
 
   const result = await getActivityLogsAction({
     storeId,
+    search: search || undefined,
     entityType: entityType || undefined,
     dateFrom: dateFrom || undefined,
     dateTo: dateTo || undefined,
-    limit,
+    page,
+    pageSize,
   });
 
   if (result.hasError || !result.payload) {
@@ -43,7 +46,7 @@ export async function ActivityLogFetcher({
   return (
     <ActivityLogContainer
       initialEntries={result.payload.entries}
-      initialNextCursor={result.payload.nextCursor}
+      initialTotal={result.payload.total}
       storeId={storeId}
       subdomain={subdomain}
     />
