@@ -32,20 +32,21 @@ export interface ActivityLogEntry extends ActivityLog {
  */
 export interface GetActivityLogsInput {
   storeId: string;
+  search?: string;
   entityType?: string;
   dateFrom?: string;
   dateTo?: string;
-  limit: number;
-  cursor?: string;
+  page: number;
+  pageSize: number;
 }
 
 /**
  * Result returned by getActivityLogsData.
- * nextCursor is null when there are no more pages.
+ * total is the count of all matching entries (ignoring pagination).
  */
 export interface GetActivityLogsResult {
   entries: ActivityLogEntry[];
-  nextCursor: string | null;
+  total: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -56,10 +57,12 @@ export interface GetActivityLogsResult {
  * Shape returned by parseActivityLogParams after safe-parsing URL search params.
  */
 export interface ParsedActivityLogParams {
+  search: string;
   entityType: string;
   dateFrom: string;
   dateTo: string;
-  limit: number;
+  page: number;
+  pageSize: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -87,14 +90,14 @@ export interface ActivityLogFetcherProps {
  */
 export interface ActivityLogContainerProps {
   initialEntries: ActivityLogEntry[];
-  initialNextCursor: string | null;
+  initialTotal: number;
   storeId: string;
   subdomain: string;
 }
 
 /**
- * Props for ActivityLogEntryCard (presentational component).
- * Displays a single activity log entry row.
+ * Props for ActivityLogCardRow (presentational component).
+ * Displays a single activity log entry as a grid row.
  */
 export interface ActivityLogEntryCardProps {
   entry: ActivityLogEntry;

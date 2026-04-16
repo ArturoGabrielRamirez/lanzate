@@ -1,8 +1,6 @@
-import {
-  ACTIVITY_LOG_DEFAULTS,
-  ACTIVITY_LOG_LIMIT_OPTIONS,
-} from '@/features/activity-log/constants';
+import { ACTIVITY_LOG_DEFAULTS } from '@/features/activity-log/constants';
 import type { ParsedActivityLogParams } from '@/features/activity-log/types';
+import { PAGE_SIZE_OPTIONS } from '@/features/global/constants';
 
 /**
  * Parses search parameters for the activity log viewer page.
@@ -13,6 +11,11 @@ import type { ParsedActivityLogParams } from '@/features/activity-log/types';
 export function parseActivityLogParams(
   searchParams: Record<string, string | string[] | undefined>,
 ): ParsedActivityLogParams {
+  const search =
+    typeof searchParams.search === 'string'
+      ? searchParams.search
+      : ACTIVITY_LOG_DEFAULTS.SEARCH;
+
   const entityType =
     typeof searchParams.entityType === 'string'
       ? searchParams.entityType
@@ -28,19 +31,29 @@ export function parseActivityLogParams(
       ? searchParams.dateTo
       : ACTIVITY_LOG_DEFAULTS.DATE_TO;
 
-  const limitParam =
-    typeof searchParams.limit === 'string'
-      ? parseInt(searchParams.limit, 10)
-      : ACTIVITY_LOG_DEFAULTS.LIMIT;
+  const pageParam =
+    typeof searchParams.page === 'string'
+      ? parseInt(searchParams.page, 10)
+      : ACTIVITY_LOG_DEFAULTS.PAGE;
 
-  const limit = (ACTIVITY_LOG_LIMIT_OPTIONS as readonly number[]).includes(limitParam)
-    ? limitParam
-    : ACTIVITY_LOG_DEFAULTS.LIMIT;
+  const page =
+    !isNaN(pageParam) && pageParam > 0 ? pageParam : ACTIVITY_LOG_DEFAULTS.PAGE;
+
+  const pageSizeParam =
+    typeof searchParams.pageSize === 'string'
+      ? parseInt(searchParams.pageSize, 10)
+      : ACTIVITY_LOG_DEFAULTS.PAGE_SIZE;
+
+  const pageSize = (PAGE_SIZE_OPTIONS as readonly string[]).includes(String(pageSizeParam))
+    ? pageSizeParam
+    : ACTIVITY_LOG_DEFAULTS.PAGE_SIZE;
 
   return {
+    search,
     entityType,
     dateFrom,
     dateTo,
-    limit,
+    page,
+    pageSize,
   };
 }

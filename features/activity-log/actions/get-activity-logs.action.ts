@@ -4,7 +4,7 @@
  * Get Activity Logs Server Action
  *
  * Fetches paginated activity logs for a store with optional filtering
- * and cursor-based load-more pagination.
+ * and offset-based pagination.
  *
  * Flow:
  * 1. requireAuth → verify authenticated session
@@ -12,19 +12,20 @@
  * 3. Delegate to getActivityLogsData
  * 4. Return formatted success response
  *
- * @param input - storeId, optional filters, pagination params
+ * @param input - storeId, optional filters, page, pageSize
  * @returns ServerResponse with GetActivityLogsResult or error
  *
  * @example
  * ```tsx
  * const result = await getActivityLogsAction({
  *   storeId: 'store-id',
- *   limit: 25,
+ *   page: 1,
+ *   pageSize: 20,
  *   entityType: 'ORDER',
  * });
  * if (!result.hasError && result.payload) {
  *   console.log('Entries:', result.payload.entries);
- *   console.log('Next cursor:', result.payload.nextCursor);
+ *   console.log('Total:', result.payload.total);
  * }
  * ```
  */
