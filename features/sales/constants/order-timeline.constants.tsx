@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   CheckCircle2,
   Clock,
   CreditCard,
@@ -23,6 +24,7 @@ export const EVENT_CONFIG: Record<OrderEventType, { icon: ReactNode; iconVariant
   CREATED: { icon: <ShoppingBag className="h-4 w-4" />, iconVariant: 'success' },
   STATUS_CHANGED: { icon: <CheckCircle2 className="h-4 w-4" />, iconVariant: 'success' },
   PAYMENT_UPDATED: { icon: <CreditCard className="h-4 w-4" />, iconVariant: 'success' },
+  PAYMENT_METHOD_CHANGED: { icon: <ArrowLeftRight className="h-4 w-4" />, iconVariant: 'info' },
   FULFILLMENT_UPDATED: { icon: <Truck className="h-4 w-4" />, iconVariant: 'info' },
   FULFILLMENT_PICKUP_DONE: { icon: <PackageCheck className="h-4 w-4" />, iconVariant: 'success' },
   FULFILLMENT_DELIVERY_DONE: { icon: <PackageCheck className="h-4 w-4" />, iconVariant: 'success' },

@@ -1,5 +1,7 @@
 import * as yup from 'yup';
 
+import { CHANGEABLE_PAYMENT_METHOD_VALUES, MANUAL_PAYMENT_METHOD_VALUES } from '@/features/sales/constants/payment-methods';
+
 /**
  * Add Order Payment Schema
  * 
@@ -13,16 +15,14 @@ export const addOrderPaymentSchema = yup.object({
     .required('errors.required'),
   method: yup
     .string()
-    .oneOf(['CASH', 'CARD', 'TRANSFER', 'OTHER'])
+    .oneOf([...MANUAL_PAYMENT_METHOD_VALUES])
     .required('errors.required'),
   notes: yup.string().optional(),
 });
 
-export type AddOrderPaymentFormValues = yup.InferType<typeof addOrderPaymentSchema>;
-
 /**
  * Dispatch Order Schema
- * 
+ *
  * Used for DELIVERY orders to record tracking information.
  */
 export const dispatchOrderSchema = yup.object({
@@ -31,4 +31,14 @@ export const dispatchOrderSchema = yup.object({
   notes: yup.string().optional(),
 });
 
-export type DispatchOrderFormValues = yup.InferType<typeof dispatchOrderSchema>;
+/**
+ * Change Order Payment Method Schema
+ *
+ * Used in the change-payment-method dialog to select the new method.
+ */
+export const changeOrderPaymentMethodSchema = yup.object({
+  method: yup
+    .string()
+    .oneOf([...CHANGEABLE_PAYMENT_METHOD_VALUES])
+    .required('errors.required'),
+});

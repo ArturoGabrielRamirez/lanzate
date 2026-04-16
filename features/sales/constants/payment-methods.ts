@@ -12,4 +12,6 @@ export const ALL_PAYMENT_METHODS: CheckoutPaymentMethod[] = [
 
 /** Manual payment methods available in the order detail (excludes MercadoPago and ACCOUNT). */
 export const MANUAL_PAYMENT_METHOD_VALUES = ['CASH', 'CARD', 'TRANSFER', 'OTHER'] as const
-export type ManualPaymentMethod = typeof MANUAL_PAYMENT_METHOD_VALUES[number]
+
+/** Payment methods available when changing the method of an existing payment (includes ACCOUNT). */
+export const CHANGEABLE_PAYMENT_METHOD_VALUES = ['CASH', 'CARD', 'TRANSFER', 'OTHER', 'ACCOUNT'] as const

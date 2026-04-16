@@ -1,4 +1,4 @@
-import type { FutureItem, PastItem } from '@/features/sales/types/order-timeline.types';
+import type { FutureItem, IconVariant, PastItem } from '@/features/sales/types/order-timeline.types';
 
 /**
  * Returns synthetic past milestones derived from current order state.
@@ -61,7 +61,11 @@ export function getFutureSteps(
 
   const steps: FutureItem[] = [];
 
-  if (!seenTypes.has('PAYMENT_UPDATED') && paymentStatus === 'UNPAID') {
+  const paymentPending =
+    (paymentStatus === 'UNPAID' && !seenTypes.has('PAYMENT_UPDATED')) ||
+    paymentStatus === 'PARTIALLY_PAID'
+
+  if (paymentPending) {
     steps.push({ kind: 'future', id: '__future_payment__', type: 'PAYMENT_UPDATED' });
   }
 
@@ -86,4 +90,37 @@ export function formatEventDate(iso: string): string {
     hour: '2-digit',
     minute: '2-digit',
   });
+}
+
+/**
+ * Resolves the icon variant for a PAYMENT_UPDATED timeline event based on
+ * the current payment status and the status recorded in the event payload.
+ */
+export function resolvePaymentUpdatedIconVariant(
+  currentPaymentStatus: string,
+  processedPaymentStatus?: string | null,
+): IconVariant | undefined {
+  if (currentPaymentStatus === 'PAID') {
+    return 'success';
+  }
+
+  if (processedPaymentStatus === 'PARTIALLY_PAID') {
+    return 'warning';
+  }
+
+  return undefined;
+}
+
+/**
+ * Resolves the icon variant for a FULFILLMENT_UPDATED timeline event based on
+ * the fulfillment status recorded in the event payload.
+ */
+export function resolveFulfillmentUpdatedIconVariant(
+  processedFulfillmentStatus?: string | null,
+): IconVariant | undefined {
+  if (processedFulfillmentStatus === 'COMPLETED') {
+    return 'success';
+  }
+
+  return undefined;
 }
