@@ -46,6 +46,13 @@ export interface OrderCardDefaultProps {
   subdomain: string;
 }
 
+export interface OrderListContainerProps {
+  orders: OrderListItem[];
+  total: number;
+  storeId: string;
+  subdomain: string;
+}
+
 export interface PaymentRow {
   id: string
   method: PosPaymentMethod

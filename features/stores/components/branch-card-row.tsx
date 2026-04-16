@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { Avatar } from "@/features/global/components/avatar/avatar";
 import {
     BaseCard,
     BaseCardContent,
@@ -55,6 +56,7 @@ export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps
                 rounded="md"
                 hover="primary"
                 layout="row"
+                size="sm"
                 divided
                 grainy
                 expandable
@@ -71,15 +73,17 @@ export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps
                 {/* Col 1: Branch icon + name + date */}
                 <BaseCardHeader
                     icon={
-                        <span className={cn(
-                            "rounded-md p-1.5 aspect-square flex items-center justify-center shrink-0",
-                            branch.isMain ? "bg-amber-500/20" : "bg-primary/20"
-                        )}>
-                            {branch.isMain
-                                ? <Star className="h-4 w-4 text-amber-500" />
-                                : <Store className="h-4 w-4 text-primary" />
-                            }
-                        </span>
+                        <Avatar shape="square" alt={branch.name}>
+                            <div className={cn(
+                                "flex h-full w-full items-center justify-center",
+                                branch.isMain ? "bg-amber-500/20" : "bg-primary/20"
+                            )}>
+                                {branch.isMain
+                                    ? <Star className="h-4 w-4 text-amber-500" />
+                                    : <Store className="h-4 w-4 text-primary" />
+                                }
+                            </div>
+                        </Avatar>
                     }
                     title={
                         <Link href={detailHref} className="hover:underline underline-offset-2 text-sm font-medium">
@@ -136,32 +140,6 @@ export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps
 
                 {/* Col 5: Actions */}
                 <BaseCardFooter align="center" className="gap-1.5">
-                    {/* Mobile: expand chevron */}
-                    <Button
-                        className="md:hidden"
-                        size="icon-sm"
-                        variant="outline"
-                        aria-label={expanded ? t('collapseAria') : t('expandAria')}
-                        onClick={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
-                    >
-                        <ChevronDown className={cn("h-4 w-4 transition-transform duration-300", expanded && "rotate-180")} />
-                    </Button>
-
-                    {/* View detail — always visible */}
-                    <Button
-                        variant="outline"
-                        size="icon"
-                        aria-label={t('viewDetailAria')}
-                        tooltip={t('viewDetailAria')}
-                        asChild
-                        data-row-interactive="true"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <Link href={detailHref}>
-                            <ArrowUpRight className="h-4 w-4" />
-                        </Link>
-                    </Button>
-
                     {/* Mobile: DropDrawer for edit/transfer/delete */}
                     <DropDrawer>
                         <DropDrawerTrigger asChild>
@@ -249,6 +227,32 @@ export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps
                             <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                     </div>
+
+                    {/* View detail — always visible */}
+                    <Button
+                        variant="outline"
+                        size="icon-xs"
+                        aria-label={t('viewDetailAria')}
+                        tooltip={t('viewDetailAria')}
+                        asChild
+                        data-row-interactive="true"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <Link href={detailHref}>
+                            <ArrowUpRight />
+                        </Link>
+                    </Button>
+
+                    {/* Mobile: expand chevron — always rightmost */}
+                    <Button
+                        className="md:hidden"
+                        size="icon-sm"
+                        variant="outline"
+                        aria-label={expanded ? t('collapseAria') : t('expandAria')}
+                        onClick={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
+                    >
+                        <ChevronDown className={cn("h-4 w-4 transition-transform duration-300", expanded && "rotate-180")} />
+                    </Button>
                 </BaseCardFooter>
 
                 {/* Mobile expandable — address, contact, hours */}

@@ -9,13 +9,15 @@ import { useTransition } from 'react';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
 import { Typography } from '@/features/global/components/typography/typography/typography';
+import { useListLayout } from '@/features/global/hooks/use-list-layout';
+import { OrderCardDefault } from '@/features/sales/components/order-card-default';
 import { OrderCardRow } from '@/features/sales/components/order-card-row';
 import { OrderFilters } from '@/features/sales/components/order-filters';
 import {
   ORDER_DEFAULT_PAGE_SIZE,
   ORDER_DEFAULT_SORT,
 } from '@/features/sales/constants';
-import type { OrderListItem } from '@/features/sales/types/order-listing.types';
+import type { OrderListContainerProps } from '@/features/sales/types/components';
 import { cn } from '@/features/shadcn/utils/cn';
 
 const containerVariants: Variants = {
@@ -40,16 +42,11 @@ const itemVariants: Variants = {
   },
 };
 
-interface OrderListContainerProps {
-  orders: OrderListItem[];
-  total: number;
-  storeId: string;
-  subdomain: string;
-}
 
 export function OrderListContainer({ orders, total, storeId: _storeId, subdomain }: OrderListContainerProps) {
   const t = useTranslations('orders');
   const [isPending, startTransition] = useTransition();
+  const { layout, setLayout } = useListLayout();
 
   const [searchParams, setSearchParams] = useQueryStates(
     {
@@ -101,8 +98,10 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
       <OrderFilters
         search={searchParams.search}
         lifecycleStatus={searchParams.lifecycleStatus}
+        layout={layout}
         onSearchChange={handleSearchChange}
         onLifecycleStatusChange={handleLifecycleStatusChange}
+        onLayoutChange={setLayout}
         onClearFilters={handleClearFilters}
         isPending={isPending}
       />
@@ -132,25 +131,31 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
               variants={containerVariants}
               initial="hidden"
               animate="visible"
-              className="flex flex-col gap-2"
+              className={cn(
+                layout === 'row'
+                  ? 'flex flex-col gap-2'
+                  : 'grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3',
+              )}
             >
               {/* Desktop column header */}
-              <BaseSurface
-                grainy
-                rounded="md"
-                variant="muted"
-                padding="sm"
-                className="hidden md:grid grid-cols-[1.5fr_1fr_1.5fr_1fr_1fr_1fr_1fr_80px] items-center"
-              >
-                <Typography variant="muted" className="text-center">{t('list.columnOrder')}</Typography>
-                <Typography variant="muted" className="text-center border-l border-border">{t('list.columnChannel')}</Typography>
-                <Typography variant="muted" className="text-center border-l border-border">{t('list.columnCustomer')}</Typography>
-                <Typography variant="muted" className="text-center border-l border-border">{t('list.columnStatus')}</Typography>
-                <Typography variant="muted" className="text-center border-l border-border">{t('list.columnPayment')}</Typography>
-                <Typography variant="muted" className="text-center border-l border-border">{t('list.columnTotal')}</Typography>
-                <Typography variant="muted" className="text-center border-l border-border">{t('list.columnDate')}</Typography>
-                <Typography variant="muted" className="text-center border-l border-border">{t('list.columnActions')}</Typography>
-              </BaseSurface>
+              {layout === 'row' && (
+                <BaseSurface
+                  grainy
+                  rounded="md"
+                  variant="muted"
+                  padding="sm"
+                  className="hidden md:grid grid-cols-[1.5fr_1fr_1.5fr_1fr_1fr_1fr_1fr_80px] items-center"
+                >
+                  <Typography variant="muted" className="text-center">{t('list.columnOrder')}</Typography>
+                  <Typography variant="muted" className="text-center border-l border-border">{t('list.columnChannel')}</Typography>
+                  <Typography variant="muted" className="text-center border-l border-border">{t('list.columnCustomer')}</Typography>
+                  <Typography variant="muted" className="text-center border-l border-border">{t('list.columnStatus')}</Typography>
+                  <Typography variant="muted" className="text-center border-l border-border">{t('list.columnPayment')}</Typography>
+                  <Typography variant="muted" className="text-center border-l border-border">{t('list.columnTotal')}</Typography>
+                  <Typography variant="muted" className="text-center border-l border-border">{t('list.columnDate')}</Typography>
+                  <Typography variant="muted" className="text-center border-l border-border">{t('list.columnActions')}</Typography>
+                </BaseSurface>
+              )}
 
               <AnimatePresence mode="popLayout" initial={false}>
                 {orders.map((order) => (
@@ -162,7 +167,11 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
                     exit="exit"
                     layout
                   >
-                    <OrderCardRow order={order} subdomain={subdomain} />
+                    {layout === 'row' ? (
+                      <OrderCardRow order={order} subdomain={subdomain} />
+                    ) : (
+                      <OrderCardDefault order={order} subdomain={subdomain} />
+                    )}
                   </motion.div>
                 ))}
               </AnimatePresence>

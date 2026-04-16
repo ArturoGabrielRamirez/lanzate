@@ -173,6 +173,16 @@ export interface ProductTransferButtonProps {
 }
 
 /**
+ * Props for ProductCardDefault component
+ *
+ * Card (grid mode) for displaying a product summary.
+ */
+export interface ProductCardDefaultProps {
+  product: ProductListItem;
+  subdomain: string;
+}
+
+/**
  * Props for ProductCardRow component
  *
  * Single product row using BaseCard with layout="row".

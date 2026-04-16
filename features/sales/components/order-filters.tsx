@@ -7,6 +7,7 @@ import { useEffect, useOptimistic, useState, useTransition } from 'react';
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
 import { InputField } from '@/features/global/components/form';
+import { ListLayoutToggle } from '@/features/global/components/list-layout-toggle/list-layout-toggle';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
 import { OrderLifecycleStatusSelect } from '@/features/sales/components/order-lifecycle-status-select';
 import type { OrderFiltersProps } from '@/features/sales/types/components';
@@ -24,8 +25,10 @@ import { cn } from '@/features/shadcn/utils/cn';
 export function OrderFilters({
   search,
   lifecycleStatus,
+  layout,
   onSearchChange,
   onLifecycleStatusChange,
+  onLayoutChange,
   onClearFilters,
   isPending: parentIsPending,
   className = '',
@@ -73,7 +76,7 @@ export function OrderFilters({
         {/* Left side: Search + active filters feedback */}
         <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
           <div className="flex w-full items-center gap-2">
-            <div className="flex-1 md:flex-none md:max-w-55">
+            <div className="flex-1 md:flex-none md:w-55">
               <InputField
                 label={t('orders.filters.searchLabel')}
                 ariaLabel={t('orders.filters.searchLabel')}
@@ -107,6 +110,13 @@ export function OrderFilters({
                 }
               />
             </div>
+
+            <ListLayoutToggle
+              layout={layout}
+              onLayoutChange={onLayoutChange}
+              switchToGridLabel={t('orders.filters.switchToGrid')}
+              switchToRowLabel={t('orders.filters.switchToRow')}
+            />
 
             {/* Mobile: Filters Drawer button */}
             <div className="md:hidden">

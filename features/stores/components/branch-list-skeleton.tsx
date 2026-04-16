@@ -20,7 +20,7 @@ export function BranchListSkeleton() {
         search: parseAsString.withDefault(''),
         sort: parseAsString.withDefault('createdAt-desc'),
         page: parseAsInteger.withDefault(1),
-        pageSize: parseAsInteger.withDefault(10),
+        pageSize: parseAsInteger.withDefault(5),
     });
 
     const noop = () => {};

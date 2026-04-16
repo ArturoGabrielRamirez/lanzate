@@ -7,6 +7,7 @@ import { useState, useEffect, useTransition, useOptimistic } from "react";
 import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
 import { InputField } from "@/features/global/components/form";
+import { ListLayoutToggle } from "@/features/global/components/list-layout-toggle/list-layout-toggle";
 import { DEBOUNCE_SEARCH } from "@/features/global/constants";
 import { getProductSortOptions, PRODUCT_STATUS_MESSAGES } from "@/features/products/constants";
 import type {
@@ -139,9 +140,11 @@ export function ProductFilters({
   search,
   sort,
   status,
+  layout,
   onSearchChange,
   onSortChange,
   onStatusChange,
+  onLayoutChange,
   onClearFilters,
   isPending: parentIsPending,
   className = "",
@@ -207,7 +210,7 @@ export function ProductFilters({
         <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
           {/* Mobile: Search + Filters Drawer button (same row) */}
           <div className="flex w-full items-center gap-2">
-            <div className="flex-1 md:flex-none md:max-w-55">
+            <div className="flex-1 md:flex-none md:w-55">
               <InputField
                 label={t("products.filters.searchLabel")}
                 ariaLabel={t("products.filters.searchLabel")}
@@ -240,6 +243,13 @@ export function ProductFilters({
                 ) : undefined}
               />
             </div>
+
+            <ListLayoutToggle
+              layout={layout}
+              onLayoutChange={onLayoutChange}
+              switchToGridLabel={t("products.filters.switchToGrid")}
+              switchToRowLabel={t("products.filters.switchToRow")}
+            />
 
             <div className="md:hidden">
               <Drawer open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>

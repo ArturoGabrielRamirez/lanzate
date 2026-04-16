@@ -1,8 +1,9 @@
 'use client';
 
-import { MoreHorizontal, ShoppingBag } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { ArrowUpRight, Printer, ShoppingBag } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 
+import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Badge } from '@/features/global/components/badge/badge';
 import {
   BaseCard,
@@ -17,21 +18,16 @@ import { PaymentStatusBadge } from '@/features/sales/components/payment-status-b
 import type { OrderCardRowProps } from '@/features/sales/types/components';
 import { formatOrderDate } from '@/features/sales/utils/format-order-date';
 import { lifecycleBadgeVariant } from '@/features/sales/utils/order-status-display';
-import {
-  DropDrawer,
-  DropDrawerContent,
-  DropDrawerGroup,
-  DropDrawerItem,
-  DropDrawerTrigger,
-} from '@/features/shadcn/components/ui/dropdrawer';
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
 
 export function OrderCardRow({ order, subdomain }: OrderCardRowProps) {
   const t = useTranslations('orders.cardRow');
   const tOrders = useTranslations('orders');
+  const locale = useLocale();
   const dateStr = formatOrderDate(order.placedAt ?? order.createdAt);
   const detailHref = `/stores/${subdomain}/orders/${order.id}` as const;
+  const printHref = `/${locale}/stores/${subdomain}/orders/${order.id}/print`;
 
   return (
     <BaseCard
@@ -45,25 +41,23 @@ export function OrderCardRow({ order, subdomain }: OrderCardRowProps) {
       grainy
       rounded="md"
       className={cn(
-        '[&>[data-slot=base-card-content]]:border-l-0',
-        '[&>[data-slot=base-card-footer]]:border-l-0',
+        '*:data-[slot=base-card-content]:border-l-0',
+        '*:data-[slot=base-card-footer]:border-l-0',
         'md:grid! md:grid-cols-[1.5fr_1fr_1.5fr_1fr_1fr_1fr_1fr_80px]',
-        'md:[&>[data-slot=base-card-content]]:border-l',
-        'md:[&>[data-slot=base-card-footer]]:border-l',
+        'md:*:data-[slot=base-card-content]:border-l',
+        'md:*:data-[slot=base-card-footer]:border-l',
       )}
     >
       {/* Mobile layout */}
       <BaseCardContent className="flex w-full flex-none basis-full items-center gap-3 md:hidden">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-          <ShoppingBag className="h-4 w-4 text-muted-foreground" />
-        </div>
+        <Avatar shape="square" alt="Order" fallback={<ShoppingBag className="h-5 w-5 text-muted-foreground" />} />
 
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <Link
                 href={detailHref}
-                className="block font-mono text-sm font-bold leading-tight text-primary hover:underline"
+                className="block font-mono text-sm font-bold leading-tight hover:underline"
                 onClick={(e) => e.stopPropagation()}
               >
                 #{String(order.saleNumber).padStart(4, '0')}
@@ -88,15 +82,11 @@ export function OrderCardRow({ order, subdomain }: OrderCardRowProps) {
       {/* Desktop: Column 1 — Sale number + icon */}
       <BaseCardHeader
         className="hidden md:flex"
-        icon={
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted">
-            <ShoppingBag className="h-4 w-4 text-muted-foreground" />
-          </div>
-        }
+        icon={<Avatar shape="square" alt="Order" fallback={<ShoppingBag className="h-5 w-5 text-muted-foreground" />} />}
         title={
           <Link
             href={detailHref}
-            className="font-mono text-sm font-bold text-primary hover:underline"
+            className="font-mono text-sm font-bold hover:underline"
             onClick={(e) => e.stopPropagation()}
           >
             #{String(order.saleNumber).padStart(4, '0')}
@@ -147,25 +137,33 @@ export function OrderCardRow({ order, subdomain }: OrderCardRowProps) {
       </BaseCardContent>
 
       {/* Desktop: Actions footer */}
-      <BaseCardFooter align="end" className="hidden w-auto flex-none gap-2 md:flex">
-        <DropDrawer>
-          <DropDrawerTrigger asChild>
-            <Button
-              data-row-interactive="true"
-              size="icon"
-              variant="outline"
-              aria-label={t('moreActionsAria')}
-              onClick={(event) => event.stopPropagation()}
-            >
-              <MoreHorizontal className="h-3.5 w-3.5" />
-            </Button>
-          </DropDrawerTrigger>
-          <DropDrawerContent>
-            <DropDrawerGroup>
-              <DropDrawerItem>{t('viewDetails')}</DropDrawerItem>
-            </DropDrawerGroup>
-          </DropDrawerContent>
-        </DropDrawer>
+      <BaseCardFooter align="center" className="hidden w-auto flex-none gap-2 md:flex">
+        <Button
+          data-row-interactive="true"
+          size="icon-xs"
+          variant="outline"
+          aria-label={t('printReceipt')}
+          tooltip={t('printReceipt')}
+          onClick={(event) => event.stopPropagation()}
+          asChild
+        >
+          <a href={printHref} target="_blank" rel="noopener noreferrer">
+            <Printer />
+          </a>
+        </Button>
+        <Button
+          data-row-interactive="true"
+          size="icon-xs"
+          variant="outline"
+          aria-label={t('viewDetails')}
+          tooltip={t('viewDetails')}
+          onClick={(event) => event.stopPropagation()}
+          asChild
+        >
+          <Link href={detailHref}>
+            <ArrowUpRight />
+          </Link>
+        </Button>
       </BaseCardFooter>
     </BaseCard>
   );

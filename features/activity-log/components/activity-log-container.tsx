@@ -5,17 +5,19 @@ import { ClockIcon, Filter, Search, X } from 'lucide-react';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { useEffect, useOptimistic, useState, useTransition } from 'react';
 
-import { ActivityLogCardRow } from '@/features/activity-log/components/activity-log-entry-card';
+import { ActivityLogCardDefault, ActivityLogCardRow } from '@/features/activity-log/components/activity-log-entry-card';
 import { ACTIVITY_LOG_DEFAULTS } from '@/features/activity-log/constants';
 import type { ActivityLogContainerProps, ActivityLogEntry } from '@/features/activity-log/types';
 import { Badge } from '@/features/global/components/badge/badge';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Button } from '@/features/global/components/button/button';
 import { InputField } from '@/features/global/components/form';
+import { ListLayoutToggle } from '@/features/global/components/list-layout-toggle/list-layout-toggle';
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
 import { ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { useListLayout } from '@/features/global/hooks/use-list-layout';
 import {
   Select,
   SelectContent,
@@ -68,9 +70,10 @@ export function ActivityLogContainer({
   initialEntries,
   initialTotal,
   storeId: _storeId,
-  subdomain: _subdomain,
+  subdomain,
 }: ActivityLogContainerProps) {
   const [isPending, startTransition] = useTransition();
+  const { layout, setLayout } = useListLayout();
 
   const [searchParams, setSearchParams] = useQueryStates(
     {
@@ -172,7 +175,7 @@ export function ActivityLogContainer({
           {/* Left: Search + active filter feedback */}
           <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
             <div className="flex w-full items-center gap-2">
-              <div className="flex-1 md:flex-none md:max-w-55">
+              <div className="flex-1 md:flex-none md:w-55">
                 <InputField
                   label="Search activity"
                   ariaLabel="Search activity"
@@ -206,6 +209,12 @@ export function ActivityLogContainer({
                   }
                 />
               </div>
+              <ListLayoutToggle
+                layout={layout}
+                onLayoutChange={setLayout}
+                switchToGridLabel="Switch to card view"
+                switchToRowLabel="Switch to list view"
+              />
             </div>
 
             {/* Desktop: active filter badge + status indicator */}
@@ -270,7 +279,7 @@ export function ActivityLogContainer({
               onValueChange={handleEntityTypeChange}
               disabled={isPending}
             >
-              <SelectTrigger className="h-9 text-[11px] w-36">
+              <SelectTrigger className="h-9 text-[11px] w-36 border-primary text-primary">
                 <SelectValue placeholder="All types" />
               </SelectTrigger>
               <SelectContent>
@@ -288,7 +297,7 @@ export function ActivityLogContainer({
               onChange={(e) => handleDateFromChange(e.target.value)}
               disabled={isPending}
               aria-label="Date from"
-              className="h-9 rounded-md border border-input bg-card px-3 text-[11px] text-foreground disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
+              className="h-9 rounded-md border border-primary bg-card px-3 text-[11px] text-primary disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
             />
 
             <input
@@ -297,7 +306,7 @@ export function ActivityLogContainer({
               onChange={(e) => handleDateToChange(e.target.value)}
               disabled={isPending}
               aria-label="Date to"
-              className="h-9 rounded-md border border-input bg-card px-3 text-[11px] text-foreground disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
+              className="h-9 rounded-md border border-primary bg-card px-3 text-[11px] text-primary disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
         </div>
@@ -328,22 +337,29 @@ export function ActivityLogContainer({
               variants={containerVariants}
               initial="hidden"
               animate="visible"
-              className="flex flex-col gap-2"
+              className={cn(
+                layout === 'row'
+                  ? 'flex flex-col gap-2'
+                  : 'grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3',
+              )}
             >
               {/* Desktop column header */}
-              <BaseSurface
-                grainy
-                rounded="md"
-                variant="muted"
-                padding="sm"
-                className="hidden md:grid grid-cols-[2fr_1.5fr_1fr_1fr_1fr] items-center"
-              >
-                <Typography variant="muted">User / Action</Typography>
-                <Typography variant="muted" className="border-l border-border text-center">Type</Typography>
-                <Typography variant="muted" className="border-l border-border text-center">Entity</Typography>
-                <Typography variant="muted" className="border-l border-border">Details</Typography>
-                <Typography variant="muted" className="border-l border-border text-center">Date</Typography>
-              </BaseSurface>
+              {layout === 'row' && (
+                <BaseSurface
+                  grainy
+                  rounded="md"
+                  variant="muted"
+                  padding="sm"
+                  className="hidden md:grid grid-cols-[2fr_1.5fr_1fr_1fr_1fr_60px] items-center"
+                >
+                  <Typography variant="muted">User / Action</Typography>
+                  <Typography variant="muted" className="border-l border-border text-center">Type</Typography>
+                  <Typography variant="muted" className="border-l border-border text-center">Entity</Typography>
+                  <Typography variant="muted" className="border-l border-border">Details</Typography>
+                  <Typography variant="muted" className="border-l border-border text-center">Date</Typography>
+                  <span className="border-l border-border" />
+                </BaseSurface>
+              )}
 
               <AnimatePresence mode="popLayout" initial={false}>
                 {entries.map((entry) => (
@@ -355,7 +371,11 @@ export function ActivityLogContainer({
                     exit="exit"
                     layout
                   >
-                    <ActivityLogCardRow entry={entry} />
+                    {layout === 'row' ? (
+                      <ActivityLogCardRow entry={entry} subdomain={subdomain} />
+                    ) : (
+                      <ActivityLogCardDefault entry={entry} subdomain={subdomain} />
+                    )}
                   </motion.div>
                 ))}
               </AnimatePresence>
