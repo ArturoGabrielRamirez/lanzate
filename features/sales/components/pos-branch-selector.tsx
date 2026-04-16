@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useOptimistic, useState, useTransition } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
+import { ShortcutBadge } from '@/features/global/components/keyboard-shortcuts'
 import { Typography } from '@/features/global/components/typography/typography/typography'
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
@@ -36,6 +37,7 @@ export function PosBranchSelector() {
   const [isPending, startTransition] = useTransition()
   const [optimisticSelected, setOptimisticSelected] =
     useOptimistic<PosBranch | null>(selectedBranch)
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
     if (!selectedStore?.id) {
@@ -65,6 +67,12 @@ export function PosBranchSelector() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedStore?.id])
 
+  useEffect(() => {
+    const handler = () => setOpen(true)
+    document.addEventListener('shortcuts:pos:openBranch', handler)
+    return () => document.removeEventListener('shortcuts:pos:openBranch', handler)
+  }, [])
+
   if (!selectedStore?.id) {
     return null
   }
@@ -81,16 +89,19 @@ export function PosBranchSelector() {
   const displayBranch = optimisticSelected ?? selectedBranch
 
   return (
-    <DropDrawer>
-      <DropDrawerTrigger asChild>
-        <Button size="lg" className="px-2">
-          <MapPin />
-          <span className="hidden sm:block max-w-30 truncate">
-            {displayBranch?.name ?? t('selectBranch')}
-          </span>
-          <ChevronDown className="hidden sm:block shrink-0" />
-        </Button>
-      </DropDrawerTrigger>
+    <DropDrawer open={open} onOpenChange={setOpen}>
+      <div className="relative">
+        <DropDrawerTrigger asChild>
+          <Button size="lg" className="px-2">
+            <MapPin />
+            <span className="hidden sm:block max-w-30 truncate">
+              {displayBranch?.name ?? t('selectBranch')}
+            </span>
+            <ChevronDown className="hidden sm:block shrink-0" />
+          </Button>
+        </DropDrawerTrigger>
+        <ShortcutBadge letter="W" />
+      </div>
 
       <DropDrawerContent>
         <DropDrawerLabel>

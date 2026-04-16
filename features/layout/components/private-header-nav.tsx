@@ -2,17 +2,14 @@
  * Private Header Navigation (Server Component)
  *
  * Main navigation bar for authenticated users.
- * Composes client components for interactive elements:
- * - DesktopNavLinks: Navigation with active state
- * - LanguageSwitcher: Language selection
- * - ThemeToggle: Theme switching
- * - UserAvatarContainer: User menu with Suspense
+ * Composes client components for interactive elements.
  */
 
 import { Suspense } from 'react';
 
 import { AUTH_DASHBOARD_ROUTE } from '@/features/auth/constants';
 import { Brand } from '@/features/global/components/brand/brand';
+import { ShortcutsToggle, WithShortcut } from '@/features/global/components/keyboard-shortcuts';
 import { DesktopNavLinks } from '@/features/layout/components/desktop-nav-links';
 import { LanguageSwitcher } from '@/features/layout/components/language-switcher';
 import { PrivateHeaderNavScrollContainer } from '@/features/layout/components/private-header-nav-scroll-container';
@@ -29,8 +26,13 @@ export function PrivateHeaderNav() {
       </Link>
       <DesktopNavLinks />
       <div className="flex items-center gap-2">
-        <LanguageSwitcher />
-        <ThemeToggle />
+        <WithShortcut letter="I">
+          <LanguageSwitcher />
+        </WithShortcut>
+        <WithShortcut letter="E">
+          <ThemeToggle />
+        </WithShortcut>
+        <ShortcutsToggle className="hidden lg:flex" />
         <Suspense fallback={<UserAvatarSkeleton />}>
           <UserAvatarContainer />
         </Suspense>

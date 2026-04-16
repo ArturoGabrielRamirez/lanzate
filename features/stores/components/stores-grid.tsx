@@ -16,6 +16,8 @@ import { FirstStoreCTA } from '@/features/stores/components/first-store-cta';
 import { NewStoreCard } from '@/features/stores/components/new-store-card';
 import { StoreCard } from '@/features/stores/components/store-card';
 import { DEFAULT_ANIMATION_DELAY } from '@/features/stores/constants/stores-grid.constants';
+import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts';
+import { useRouter } from '@/i18n/navigation';
 import type { StoresGridProps } from '@/features/stores/types';
 
 export function StoresGrid({
@@ -26,6 +28,18 @@ export function StoresGrid({
   showNewStoreCard = true,
 }: StoresGridProps) {
   const hasStores = stores.length > 0;
+  const router = useRouter();
+
+  // Keyboard navigation shortcuts for the first 5 stores (Dashboard)
+  useKeyboardShortcuts({
+    isInDashboard: true,
+    onSelectStore: (index) => {
+      const targetStore = stores[index - 1]; // 1-index back to 0-index
+      if (targetStore) {
+        router.push(`/stores/${targetStore.subdomain}`);
+      }
+    }
+  });
 
   return (
     <div className="grid gap-4 grid-cols-2 lg:grid-cols-3">

@@ -1,3 +1,11 @@
+/** Augmented Navigator type for the Keyboard Lock API (Chrome/Edge only). */
+export type NavWithKeyboard = Navigator & {
+  keyboard?: {
+    lock(keyCodes?: string[]): Promise<void>
+    unlock(): void
+  }
+}
+
 /**
  * POS Store
  *

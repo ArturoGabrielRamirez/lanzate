@@ -1,0 +1,54 @@
+'use client'
+
+import { useRouter, usePathname } from '@/i18n/navigation'
+
+import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
+import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
+import { PROFILE_LEADING_SLASH_REGEX } from '@/features/profile/constants'
+
+/**
+ * ProfileKeyboardShortcutsProvider
+ *
+ * Client wrapper that registers profile-specific shortcuts for navigation.
+ */
+export function ProfileKeyboardShortcutsProvider() {
+  const router = useRouter()
+  const pathname = usePathname()
+
+  const profileBase = pathname.split('/profile')[0] + '/profile'
+  const afterBase = pathname.split('/profile')[1] ?? ''
+  const segment = afterBase.replace(PROFILE_LEADING_SLASH_REGEX, '').split('/')[0] ?? ''
+
+  let activeTab = '1'
+  if (segment === 'billing') activeTab = '2'
+  if (segment === 'security') activeTab = '3'
+  if (segment === 'notifications') activeTab = '4'
+  if (segment === 'support') activeTab = '5'
+
+  const { hintMode } = useKeyboardShortcutsStore()
+
+  useKeyboardShortcuts({
+    isInProfile: true,
+    disabled: hintMode === 'disabled',
+    activeProfileTab: activeTab,
+    onTabChange: (num) => {
+      const paths: Record<number, string> = {
+        1: '',
+        2: '/billing',
+        3: '/security',
+        4: '/notifications',
+        5: '/support'
+      }
+      router.push(`${profileBase}${paths[num]}`)
+    },
+    // specific actions E, A, B, M, P trigger edit / avatar / etc.
+    // For now, they fire events that we can capture inside profile pages
+    onEdit: () => document.dispatchEvent(new CustomEvent('shortcuts:profile:edit')),
+    onAvatar: () => document.dispatchEvent(new CustomEvent('shortcuts:profile:avatar')),
+    onBanner: () => document.dispatchEvent(new CustomEvent('shortcuts:profile:banner')),
+    onEmail: () => document.dispatchEvent(new CustomEvent('shortcuts:profile:email')),
+    onPassword: () => document.dispatchEvent(new CustomEvent('shortcuts:profile:password')),
+  })
+
+  return null
+}

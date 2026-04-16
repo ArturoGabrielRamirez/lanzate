@@ -1,0 +1,436 @@
+'use client'
+
+import { useHotkeys } from 'react-hotkeys-hook'
+
+import type { UseKeyboardShortcutsConfig } from '@/features/global/types/keyboard-shortcuts.types'
+
+/**
+ * useKeyboardShortcuts
+ *
+ * Registers context-specific keyboard shortcuts for POS, profile, and store pages.
+ * Call this hook inside the relevant page/layout client component, passing the
+ * appropriate context flags and callbacks.
+ *
+ * Rules:
+ * - comingSoon shortcuts are intentionally NOT registered.
+ * - All single-letter shortcuts use enableOnFormTags: false.
+ * - Alt+B uses enableOnFormTags: true so it works even from inside form inputs.
+ * - All shortcuts are suppressed when `disabled` is true.
+ */
+export function useKeyboardShortcuts({
+  // Context flags
+  isInDashboard = false,
+  onSelectStore,
+
+  isInPos = false,
+  isInProfile = false,
+  isInStore = false,
+
+  // Shared state
+  hasCartItems = false,
+  hasSearchResults = false,
+  activeProfileTab = '1',
+  disabled = false,
+
+  // POS callbacks
+  onCheckout,
+  onScan,
+  onVoidCart,
+  onFocusSearch,
+  onClearSearch,
+  onQuantityChange,
+  onAddSelectedSearchResult,
+  onCartNavUp,
+  onCartNavDown,
+  onRemoveSelected,
+  onSearchNavLeft,
+  onSearchNavRight,
+  onSearchNavUp,
+  onSearchNavDown,
+  onExitGridNav,
+  hasGridSelection = false,
+  onOpenStoreSelector,
+  onOpenBranchSelector,
+
+  // Profile callbacks
+  onTabChange,
+  onEdit,
+  onAvatar,
+  onBanner,
+  onEmail,
+  onPassword,
+
+  // Store callbacks
+  onSectionChange,
+}: UseKeyboardShortcutsConfig = {}) {
+  // ============================================================
+  // POS — prevent browser quick-find triggered by /
+  // ============================================================
+  useHotkeys(
+    '/',
+    (e) => {
+      if (disabled || !isInPos) return
+      e.preventDefault()
+    },
+    { enableOnFormTags: false }
+  )
+
+  // ============================================================
+  // POS — Alt+B: focus product search bar (works even from inside form inputs)
+  // ============================================================
+  useHotkeys(
+    'alt+b',
+    (e) => {
+      if (disabled || !isInPos) return
+      e.preventDefault()
+      onFocusSearch?.()
+    },
+    { enableOnFormTags: true }
+  )
+
+  // ============================================================
+  // POS — single-letter shortcuts (not fired in form inputs)
+  // ============================================================
+
+  // C — checkout/cobrar (requires cart items)
+  useHotkeys(
+    'c',
+    (e) => {
+      if (disabled || !isInPos || !hasCartItems) return
+      e.preventDefault()
+      onCheckout?.()
+    },
+    { enableOnFormTags: false }
+  )
+
+  // S — open camera scanner
+  useHotkeys(
+    's',
+    (e) => {
+      if (disabled || !isInPos) return
+      e.preventDefault()
+      onScan?.()
+    },
+    { enableOnFormTags: false }
+  )
+
+  // X — void/clear cart (requires cart items)
+  useHotkeys(
+    'x',
+    (e) => {
+      if (disabled || !isInPos || !hasCartItems) return
+      e.preventDefault()
+      onVoidCart?.()
+    },
+    { enableOnFormTags: false }
+  )
+
+  // Esc — two-step: exit grid nav (keep query) first, then clear search
+  useHotkeys(
+    'escape',
+    (e) => {
+      if (disabled || !isInPos) return
+      e.preventDefault()
+      if (hasGridSelection) onExitGridNav?.()
+      else onClearSearch?.()
+    },
+    { enableOnFormTags: true }
+  )
+
+  // + / = — increase quantity (requires cart items)
+  useHotkeys(
+    'plus,equal',
+    (e) => {
+      if (disabled || !isInPos || !hasCartItems) return
+      e.preventDefault()
+      onQuantityChange?.('up')
+    },
+    { enableOnFormTags: false }
+  )
+
+  // - — decrease quantity (requires cart items)
+  useHotkeys(
+    'minus',
+    (e) => {
+      if (disabled || !isInPos || !hasCartItems) return
+      e.preventDefault()
+      onQuantityChange?.('down')
+    },
+    { enableOnFormTags: false }
+  )
+
+  // Enter — add selected (or first) search result to cart
+  useHotkeys(
+    'enter',
+    (e) => {
+      if (disabled || !isInPos || !hasSearchResults) return
+      e.preventDefault()
+      onAddSelectedSearchResult?.()
+    },
+    { enableOnFormTags: true }
+  )
+
+  // ArrowUp — grid row up when searching, cart nav up otherwise
+  // enableOnFormTags: true so it works from the search input (↑ doesn't move cursor in text inputs)
+  useHotkeys(
+    'arrowup',
+    (e) => {
+      if (disabled || !isInPos) return
+      e.preventDefault()
+      if (hasSearchResults) onSearchNavUp?.()
+      else onCartNavUp?.()
+    },
+    { enableOnFormTags: true }
+  )
+
+  // ArrowDown — grid row down when searching, cart nav down otherwise
+  useHotkeys(
+    'arrowdown',
+    (e) => {
+      if (disabled || !isInPos) return
+      e.preventDefault()
+      if (hasSearchResults) onSearchNavDown?.()
+      else onCartNavDown?.()
+    },
+    { enableOnFormTags: true }
+  )
+
+  // ArrowLeft — previous search result
+  // enableOnFormTags: false because by the time the user navigates left/right,
+  // the search input is already blurred (first ↓ press triggers blur).
+  useHotkeys(
+    'arrowleft',
+    (e) => {
+      if (disabled || !isInPos || !hasSearchResults) return
+      e.preventDefault()
+      onSearchNavLeft?.()
+    },
+    { enableOnFormTags: false }
+  )
+
+  // ArrowRight — next search result
+  useHotkeys(
+    'arrowright',
+    (e) => {
+      if (disabled || !isInPos || !hasSearchResults) return
+      e.preventDefault()
+      onSearchNavRight?.()
+    },
+    { enableOnFormTags: false }
+  )
+
+  // Delete — remove selected cart item
+  useHotkeys(
+    'delete',
+    (e) => {
+      if (disabled || !isInPos || !hasCartItems) return
+      e.preventDefault()
+      onRemoveSelected?.()
+    },
+    { enableOnFormTags: false }
+  )
+
+  // B — focus search bar for USB barcode scanner input
+  useHotkeys(
+    'b',
+    (e) => {
+      if (disabled || !isInPos) return
+      e.preventDefault()
+      onFocusSearch?.()
+    },
+    { enableOnFormTags: false }
+  )
+
+  // Q — open store selector.
+  // enableOnFormTags: true so react-hotkeys-hook fires even when search is focused,
+  // but we bail out without preventDefault when the POS search input is the target
+  // so the user can still type 'q' in the search bar normally.
+  useHotkeys(
+    'q',
+    (e) => {
+      if (disabled || !isInPos) return
+      const searchInput = document.querySelector<HTMLInputElement>('[data-pos-search-container] input')
+      if (document.activeElement === searchInput) return
+      e.preventDefault()
+      onOpenStoreSelector?.()
+    },
+    { enableOnFormTags: true }
+  )
+
+  // W — open branch selector. Same search-input exclusion as Q above.
+  useHotkeys(
+    'w',
+    (e) => {
+      if (disabled || !isInPos) return
+      const searchInput = document.querySelector<HTMLInputElement>('[data-pos-search-container] input')
+      if (document.activeElement === searchInput) return
+      e.preventDefault()
+      onOpenBranchSelector?.()
+    },
+    { enableOnFormTags: true }
+  )
+
+  // NOTE: V, P are comingSoon — intentionally NOT registered.
+
+  // ============================================================
+  // Profile — number keys 1-5 for tab navigation
+  // ============================================================
+  useHotkeys(
+    '1',
+    (e) => {
+      if (disabled || !isInProfile) return
+      e.preventDefault()
+      onTabChange?.(1)
+    },
+    { enableOnFormTags: false }
+  )
+
+  useHotkeys(
+    '2',
+    (e) => {
+      if (disabled || !isInProfile) return
+      e.preventDefault()
+      onTabChange?.(2)
+    },
+    { enableOnFormTags: false }
+  )
+
+  useHotkeys(
+    '3',
+    (e) => {
+      if (disabled || !isInProfile) return
+      e.preventDefault()
+      onTabChange?.(3)
+    },
+    { enableOnFormTags: false }
+  )
+
+  useHotkeys(
+    '4',
+    (e) => {
+      if (disabled || !isInProfile) return
+      e.preventDefault()
+      onTabChange?.(4)
+    },
+    { enableOnFormTags: false }
+  )
+
+  useHotkeys(
+    '5',
+    (e) => {
+      if (disabled || !isInProfile) return
+      e.preventDefault()
+      onTabChange?.(5)
+    },
+    { enableOnFormTags: false }
+  )
+
+  // E — edit profile (tab 1 only)
+  useHotkeys(
+    'e',
+    (e) => {
+      if (disabled || !isInProfile || activeProfileTab !== '1') return
+      e.preventDefault()
+      onEdit?.()
+    },
+    { enableOnFormTags: false }
+  )
+
+  // A — change avatar (tab 1 only)
+  useHotkeys(
+    'a',
+    (e) => {
+      if (disabled || !isInProfile || activeProfileTab !== '1') return
+      e.preventDefault()
+      onAvatar?.()
+    },
+    { enableOnFormTags: false }
+  )
+
+  // B — change banner (tab 1 only)
+  useHotkeys(
+    'b',
+    (e) => {
+      if (disabled || !isInProfile || activeProfileTab !== '1') return
+      e.preventDefault()
+      onBanner?.()
+    },
+    { enableOnFormTags: false }
+  )
+
+  // M — change email (tab 3: security)
+  useHotkeys(
+    'm',
+    (e) => {
+      if (disabled || !isInProfile || activeProfileTab !== '3') return
+      e.preventDefault()
+      onEmail?.()
+    },
+    { enableOnFormTags: false }
+  )
+
+  // P — change password (tab 3: security)
+  useHotkeys(
+    'p',
+    (e) => {
+      if (disabled || !isInProfile || activeProfileTab !== '3') return
+      e.preventDefault()
+      onPassword?.()
+    },
+    { enableOnFormTags: false }
+  )
+
+  // ============================================================
+  // Dashboard & Store — number keys 1-6
+  // ============================================================
+  useHotkeys(
+    '1',
+    (e) => {
+      if (disabled) return
+      e.preventDefault()
+      if (isInDashboard) onSelectStore?.(1)
+      if (isInStore) onSectionChange?.(1)
+    },
+    { enableOnFormTags: false }
+  )
+  useHotkeys(
+    '2',
+    (e) => {
+      if (disabled) return
+      e.preventDefault()
+      if (isInDashboard) onSelectStore?.(2)
+      if (isInStore) onSectionChange?.(2)
+    },
+    { enableOnFormTags: false }
+  )
+  useHotkeys(
+    '3',
+    (e) => {
+      if (disabled) return
+      e.preventDefault()
+      if (isInDashboard) onSelectStore?.(3)
+      if (isInStore) onSectionChange?.(3)
+    },
+    { enableOnFormTags: false }
+  )
+  useHotkeys(
+    '4',
+    (e) => {
+      if (disabled) return
+      e.preventDefault()
+      if (isInDashboard) onSelectStore?.(4)
+      if (isInStore) onSectionChange?.(4)
+    },
+    { enableOnFormTags: false }
+  )
+  useHotkeys(
+    '5',
+    (e) => {
+      if (disabled) return
+      e.preventDefault()
+      if (isInDashboard) onSelectStore?.(5)
+      if (isInStore) onSectionChange?.(5)
+    },
+    { enableOnFormTags: false }
+  )
+}

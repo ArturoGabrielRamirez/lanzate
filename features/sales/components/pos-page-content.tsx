@@ -8,7 +8,9 @@ import { toast } from 'sonner'
 
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface'
 import { Container } from '@/features/global/components/container'
+import { ShortcutsStatusBar } from '@/features/global/components/keyboard-shortcuts'
 import { Title } from '@/features/global/components/typography/title/title'
+import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 import { getLastSaleNumberAction } from '@/features/sales/actions/get-last-sale-number.action'
 import { PosCheckoutFormDialog } from '@/features/sales/components/checkout-form/pos-checkout-form-dialog'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
@@ -22,6 +24,8 @@ import { PosScanFab } from '@/features/sales/components/pos-scan-fab'
 import { PosSearchBar } from '@/features/sales/components/pos-search-bar'
 import { PosSearchResults } from '@/features/sales/components/pos-search-results'
 import { PosTopProducts } from '@/features/sales/components/pos-top-products'
+import { useRouter } from '@/i18n/navigation'
+import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import { useFullscreen } from '@/features/sales/hooks/use-fullscreen'
 import { useOfflineOrderSync } from '@/features/sales/hooks/use-offline-order-sync'
 import { usePosProductSearch } from '@/features/sales/hooks/use-pos-product-search'
@@ -31,17 +35,22 @@ import type { CartItem, PosVariantResult } from '@/features/sales/types'
 
 function PosPageContentBody() {
   useOfflineOrderSync()
+  const router = useRouter()
+  const { hintMode } = useKeyboardShortcutsStore()
   const [cartItems, setCartItems] = useState<CartItem[]>([])
   const t = useTranslations('store.sales.pos')
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen()
   const { selectedStore } = useSelectedStore()
   const { selectedBranch } = useSelectedBranch()
-  const { openDialog, setValues } = usePosCheckoutContext()
+  const { isOpen: isCheckoutOpen, openDialog, setValues } = usePosCheckoutContext()
   const storeId = selectedStore?.id
   const branchId = selectedBranch?.id
   const taxRate = selectedStore?.taxRate ?? 0
 
   const [nextSaleNumber, setNextSaleNumber] = useState<number | null>(null)
+  const [scanOpen, setScanOpen] = useState(false)
+  const [selectedCartItemIndex, setSelectedCartItemIndex] = useState<number | null>(null)
+  const [selectedSearchIndex, setSelectedSearchIndex] = useState<number | null>(null)
 
   const fetchNextSaleNumber = useCallback(async () => {
     if (!storeId) return
@@ -56,6 +65,19 @@ function PosPageContentBody() {
   }, [fetchNextSaleNumber])
 
   const { query, setQuery, results, isPending } = usePosProductSearch(storeId ?? null)
+
+  useEffect(() => {
+    setSelectedSearchIndex(null)
+  }, [query])
+
+  // Blur the search input when the user enters grid-navigation mode (first ↓ press).
+  // This lets ←/→ work freely without conflicting with cursor movement in the input.
+  useEffect(() => {
+    if (selectedSearchIndex !== null) {
+      const input = document.querySelector<HTMLInputElement>('[data-pos-search-container] input')
+      input?.blur()
+    }
+  }, [selectedSearchIndex])
 
   const variantResults: PosVariantResult[] = results.flatMap((product) =>
     product.variants.map((variant) => ({
@@ -93,6 +115,111 @@ function PosPageContentBody() {
     setValues({ payments: [{ id: nanoid(), method: 'CASH', amount: cartTotal.toFixed(2) }] })
     openDialog()
   }, [cartItems, branchId, storeId, setValues, openDialog])
+
+  useKeyboardShortcuts({
+    isInPos: true,
+    disabled: isCheckoutOpen || hintMode === 'disabled',
+    hasGridSelection: selectedSearchIndex !== null,
+    hasCartItems: cartItems.length > 0,
+    hasSearchResults: variantResults.length > 0,
+    onCheckout: handleCheckout,
+    onScan: () => setScanOpen(true),
+    onVoidCart: () => handleToolbarAction('void'),
+    onFocusSearch: () => {
+      const input = document.querySelector<HTMLInputElement>('[data-pos-search-container] input')
+      input?.focus()
+    },
+    onExitGridNav: () => {
+      setSelectedSearchIndex(null)
+      setTimeout(() => {
+        document.querySelector<HTMLInputElement>('[data-pos-search-container] input')?.focus()
+      }, 0)
+    },
+    onClearSearch: () => {
+      setQuery('')
+      setSelectedCartItemIndex(null)
+      setSelectedSearchIndex(null)
+      document.querySelector<HTMLInputElement>('[data-pos-search-container] input')?.blur()
+    },
+    onQuantityChange: (direction) => {
+      // Use selected item if any, otherwise fall back to last item
+      const index = selectedCartItemIndex ?? cartItems.length - 1
+      const item = cartItems[index]
+      if (!item) return
+      if (direction === 'up') handleIncrease(item.id)
+      else handleDecrease(item.id)
+    },
+    onAddSelectedSearchResult: () => {
+      const index = selectedSearchIndex ?? 0
+      const result = variantResults[index]
+      if (!result) return
+      if (result.totalStock <= 0) {
+        toast.error(t('outOfStock'), { description: result.productName })
+        return
+      }
+      handleAddToCart(result)
+      setQuery('')
+      setSelectedSearchIndex(null)
+    },
+    onSearchNavLeft: () => {
+      setSelectedSearchIndex((prev) => {
+        if (!variantResults.length) return null
+        if (prev === null) return 0
+        return Math.max(0, prev - 1)
+      })
+    },
+    onSearchNavRight: () => {
+      setSelectedSearchIndex((prev) => {
+        if (!variantResults.length) return null
+        if (prev === null) return 0
+        return Math.min(variantResults.length - 1, prev + 1)
+      })
+    },
+    onSearchNavUp: () => {
+      setSelectedSearchIndex((prev) => {
+        if (!variantResults.length) return null
+        const grid = document.querySelector<HTMLElement>('[data-pos-results-grid]')
+        const cols = grid ? window.getComputedStyle(grid).gridTemplateColumns.split(' ').length : 4
+        if (prev === null) return variantResults.length - 1
+        return Math.max(0, prev - cols)
+      })
+    },
+    onSearchNavDown: () => {
+      setSelectedSearchIndex((prev) => {
+        if (!variantResults.length) return null
+        const grid = document.querySelector<HTMLElement>('[data-pos-results-grid]')
+        const cols = grid ? window.getComputedStyle(grid).gridTemplateColumns.split(' ').length : 4
+        if (prev === null) return 0
+        return Math.min(variantResults.length - 1, prev + cols)
+      })
+    },
+    onCartNavUp: () => {
+      setSelectedCartItemIndex((prev) => {
+        if (cartItems.length === 0) return null
+        if (prev === null) return cartItems.length - 1
+        return Math.max(0, prev - 1)
+      })
+    },
+    onCartNavDown: () => {
+      setSelectedCartItemIndex((prev) => {
+        if (cartItems.length === 0) return null
+        if (prev === null) return 0
+        return Math.min(cartItems.length - 1, prev + 1)
+      })
+    },
+    onRemoveSelected: () => {
+      const index = selectedCartItemIndex ?? cartItems.length - 1
+      const item = cartItems[index]
+      if (!item) return
+      handleRemove(item.id)
+      setSelectedCartItemIndex((prev) => {
+        if (prev === null) return null
+        return prev > 0 ? prev - 1 : cartItems.length > 1 ? 0 : null
+      })
+    },
+    onOpenStoreSelector: () => document.dispatchEvent(new CustomEvent('shortcuts:pos:openStore')),
+    onOpenBranchSelector: () => document.dispatchEvent(new CustomEvent('shortcuts:pos:openBranch')),
+  })
 
   const handleIncrease = useCallback((id: string) => {
     setCartItems((prev) =>
@@ -160,7 +287,7 @@ function PosPageContentBody() {
             isFullscreen={isFullscreen}
             onToggleFullscreen={toggleFullscreen}
           />
-          <PosSearchBar value={query} onChange={setQuery} />
+          <PosSearchBar value={query} onChange={setQuery} onScan={() => setScanOpen(true)} />
           {/* Search results panel — visible only when there is an active query */}
           <div className="grid grid-cols-1 gap-4 flex-1 min-h-0 lg:grid-cols-[minmax(0,1fr)_420px]">
             {/* Left column: search results + placeholders (desktop only) */}
@@ -172,6 +299,8 @@ function PosPageContentBody() {
                   isPending={isPending}
                   onAddToCart={handleAddToCart}
                   onClearSearch={() => setQuery('')}
+                  selectedIndex={selectedSearchIndex}
+                  onSelectIndex={setSelectedSearchIndex}
                 />
               </div>
 
@@ -192,6 +321,8 @@ function PosPageContentBody() {
                     isPending={isPending}
                     onAddToCart={handleAddToCart}
                     onClearSearch={() => setQuery('')}
+                    selectedIndex={selectedSearchIndex}
+                    onSelectIndex={setSelectedSearchIndex}
                   />
                 </div>
               )}
@@ -212,6 +343,8 @@ function PosPageContentBody() {
                     ) : (
                       <PosCartItems
                         cartItems={cartItems}
+                        selectedIndex={selectedCartItemIndex}
+                        onSelectIndex={setSelectedCartItemIndex}
                         onIncrease={handleIncrease}
                         onDecrease={handleDecrease}
                         onRemove={handleRemove}
@@ -219,7 +352,7 @@ function PosPageContentBody() {
                     )}
                   </div>
                   {/* FAB anchored to bottom-right of the cart area */}
-                  <PosScanFab onScan={handleScan} />
+                  <PosScanFab onScan={handleScan} open={scanOpen} onOpenChange={setScanOpen} />
                   <PosCheckoutFooter
                     cartItems={cartItems}
                     taxRate={taxRate}
@@ -236,6 +369,13 @@ function PosPageContentBody() {
         </div>
       </Container>
 
+      <ShortcutsStatusBar
+        hasCartItems={cartItems.length > 0}
+        hasSearchResults={variantResults.length > 0}
+        hasActiveSearch={query.length > 0}
+        isCheckoutOpen={isCheckoutOpen}
+      />
+
       <PosCheckoutFormDialog
         cartItems={cartItems}
         storeId={storeId ?? ''}
@@ -243,6 +383,7 @@ function PosPageContentBody() {
         onSuccess={() => {
           setCartItems([])
           fetchNextSaleNumber()
+          router.refresh()
         }}
       />
     </div>

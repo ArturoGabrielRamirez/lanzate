@@ -66,6 +66,7 @@ export function BarcodeScannerDialog({
             <BarcodeScannerView
               onScan={onScan}
               onClose={() => onOpenChange(false)}
+              onError={() => onOpenChange(false)}
               continuous={continuous}
             />
           )}

@@ -27,8 +27,9 @@ export function PosToolbar({ onAction }: PosToolbarProps) {
           size="lg"
           onClick={() => onAction(id)}
           startIcon={<Icon />}
+          shortcutKey={id === 'void' ? 'X' : undefined}
           className={cn(
-            'shrink-0 text-xs',
+            'w-full shrink-0 text-xs',
             destructive
               ? 'hover:text-red-400 hover:bg-red-500/10'
               : 'hover:text-zinc-200',

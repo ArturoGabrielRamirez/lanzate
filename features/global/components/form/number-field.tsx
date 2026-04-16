@@ -83,6 +83,7 @@ export function NumberField({
   step = 1,
   allowDecimals = true,
   onChange,
+  onFocus,
   translateError,
 }: NumberFieldProps) {
   const context = useFormContext();
@@ -152,6 +153,7 @@ export function NumberField({
             ref={inputRef}
             placeholder={placeholder}
             autoFocus={autoFocus}
+            onFocus={onFocus}
             className={cn(
               "w-full grow bg-input px-3 py-2 tabular-nums text-foreground focus:outline-none",
               prefix ? "text-left" : "text-center"

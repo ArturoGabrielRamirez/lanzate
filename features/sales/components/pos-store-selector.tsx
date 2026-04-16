@@ -7,6 +7,7 @@ import { useEffect, useOptimistic, useState, useTransition } from 'react'
 
 import { Avatar } from '@/features/global/components/avatar/avatar'
 import { Button } from '@/features/global/components/button/button'
+import { ShortcutBadge } from '@/features/global/components/keyboard-shortcuts'
 import { Typography } from '@/features/global/components/typography/typography/typography'
 import { getPosStoresAction } from '@/features/sales/actions'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
@@ -37,6 +38,7 @@ export function PosStoreSelector() {
   const [stores, setStores] = useState<PosStore[]>([])
   const [isPending, startTransition] = useTransition()
   const [optimisticSelected, setOptimisticSelected] = useOptimistic<PosStore | null>(selectedStore)
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
     startTransition(async () => {
@@ -53,6 +55,12 @@ export function PosStoreSelector() {
       setIsLoadingStore(false)
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
+    const handler = () => setOpen(true)
+    document.addEventListener('shortcuts:pos:openStore', handler)
+    return () => document.removeEventListener('shortcuts:pos:openStore', handler)
   }, [])
 
   const handleStoreChange = (store: PosStore) => {
@@ -89,23 +97,26 @@ export function PosStoreSelector() {
   const displayStore = optimisticSelected ?? selectedStore
 
   return (
-    <DropDrawer>
-      <DropDrawerTrigger asChild>
-        <Button size="lg" className='px-1.5'>
-          <Avatar
-            shape="square"
-            fallback={displayStore?.name.charAt(0) ?? '?'}
-            src={displayStore?.logoUrl ?? undefined}
-            alt={displayStore?.name ?? ''}
-            className='size-6! min-w-[initial] min-h-[initial] rounded-none'
-            tooltip={displayStore?.name ?? ''}
-          />
-          <span className="hidden sm:block max-w-30 truncate">
-            {displayStore?.name}
-          </span>
-          <ChevronDown className="hidden sm:block shrink-0" />
-        </Button>
-      </DropDrawerTrigger>
+    <DropDrawer open={open} onOpenChange={setOpen}>
+      <div className="relative">
+        <DropDrawerTrigger asChild>
+          <Button size="lg" className='px-1.5'>
+            <Avatar
+              shape="square"
+              fallback={displayStore?.name.charAt(0) ?? '?'}
+              src={displayStore?.logoUrl ?? undefined}
+              alt={displayStore?.name ?? ''}
+              className='size-6! min-w-[initial] min-h-[initial] rounded-none'
+              tooltip={displayStore?.name ?? ''}
+            />
+            <span className="hidden sm:block max-w-30 truncate">
+              {displayStore?.name}
+            </span>
+            <ChevronDown className="hidden sm:block shrink-0" />
+          </Button>
+        </DropDrawerTrigger>
+        <ShortcutBadge letter="Q" />
+      </div>
 
       <DropDrawerContent>
         <DropDrawerLabel asChild>

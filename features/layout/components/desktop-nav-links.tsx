@@ -28,10 +28,10 @@ export function DesktopNavLinks({ className }: DesktopNavLinksProps) {
   };
 
   const navLinks = [
-    { href: AUTH_DASHBOARD_ROUTE, label: t('dashboard'), key: 'dashboard' },
-    { href: LAYOUT_NEW_SALE_ROUTE, label: t('newSale'), key: 'new-sale' },
-    { href: DASHBOARD_STORES_ROUTE, label: t('stores'), key: 'stores' },
-    { href: AUTH_PROFILE_ROUTE, label: t('profile'), key: 'profile' },
+    { href: AUTH_DASHBOARD_ROUTE, label: t('dashboard'), key: 'dashboard', letter: 'D' },
+    { href: LAYOUT_NEW_SALE_ROUTE, label: t('newSale'), key: 'new-sale', letter: 'N' },
+    { href: DASHBOARD_STORES_ROUTE, label: t('stores'), key: 'stores', letter: 'T' },
+    { href: AUTH_PROFILE_ROUTE, label: t('profile'), key: 'profile', letter: 'P' },
   ];
 
   return (
@@ -41,6 +41,7 @@ export function DesktopNavLinks({ className }: DesktopNavLinksProps) {
           key={link.key}
           variant="link"
           asChild
+          shortcutKey={link.letter}
           className={
             isActive(link.href)
               ? 'text-primary'

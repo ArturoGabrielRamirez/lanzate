@@ -3,7 +3,7 @@ import { Loader2 } from "lucide-react"
 import * as motion from "motion/react-client"
 import * as React from "react"
 
-
+import { ShortcutBadge } from "@/features/global/components/keyboard-shortcuts/shortcut-hint"
 import { ButtonProps } from "@/features/global/types/button.types"
 import { buttonVariants } from "@/features/shadcn/components/ui/button"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip"
@@ -21,6 +21,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         tooltip,
         noTooltip,
         canGlow,
+        shortcutKey,
         children,
 
         asChild: _asChild,
@@ -84,22 +85,31 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             </motion.button>
         )
 
-        if (tooltip && !noTooltip) {
+        const rendered = tooltip && !noTooltip ? (
+            <TooltipProvider>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        {button}
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>{tooltip}</p>
+                    </TooltipContent>
+                </Tooltip>
+            </TooltipProvider>
+        ) : button
+
+        if (shortcutKey) {
+            // Propagate w-full to the wrapper so full-width buttons keep their layout
+            const isFullWidth = className?.split(/\s+/).includes('w-full')
             return (
-                <TooltipProvider>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            {button}
-                        </TooltipTrigger>
-                        <TooltipContent>
-                            <p>{tooltip}</p>
-                        </TooltipContent>
-                    </Tooltip>
-                </TooltipProvider>
+                <div className={cn('relative', isFullWidth ? 'flex w-full' : 'inline-flex')}>
+                    {rendered}
+                    <ShortcutBadge letter={shortcutKey} />
+                </div>
             )
         }
 
-        return button
+        return rendered
     }
 )
 Button.displayName = "Button"
