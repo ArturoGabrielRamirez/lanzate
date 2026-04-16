@@ -1,6 +1,6 @@
 {
   "name": "lanzate-test",
-  "version": "0.25.3",
+  "version": "0.28.0",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
@@ -81,7 +81,8 @@
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.5.0",
     "vaul": "^1.1.2",
-    "yup": "^1.7.1"
+    "yup": "^1.7.1",
+    "zustand": "^5.0.12"
   },
   "devDependencies": {
     "@chromatic-com/storybook": "^5.0.1",

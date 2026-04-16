@@ -128,6 +128,8 @@ const GooeySidebar = React.forwardRef<HTMLDivElement, GooeySidebarProps>(
                                 key={index}
                                 type="button"
                                 onClick={() => handleTabChange(index)}
+                                shortcutKey={tab.shortcutKey}
+                                tooltip={tab.tooltip}
                                 className={cn(
                                     gooeySidebarTabVariants({ size, orientation }),
                                     activeTab === index

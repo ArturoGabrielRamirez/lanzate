@@ -13,4 +13,6 @@ export interface ButtonProps
     tooltip?: string
     noTooltip?: boolean
     canGlow?: boolean
+    /** Single letter to display as a ShortcutBadge at the button's corner (inline mode only). */
+    shortcutKey?: string
 }

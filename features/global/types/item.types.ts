@@ -34,4 +34,6 @@ export interface ItemProps
     tooltip?: React.ReactNode
     children?: React.ReactNode
     ref?: React.Ref<HTMLDivElement>
+    /** Single letter to display as a ShortcutBadge at the item's corner (inline mode only). */
+    shortcutKey?: string
 }

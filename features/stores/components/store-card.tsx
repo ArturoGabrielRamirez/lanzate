@@ -18,6 +18,7 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
+import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts';
 import {
   BaseCard,
   BaseCardFooter,
@@ -101,7 +102,12 @@ export function StoreCard({ store, index = 0, animationDelay = DEFAULT_ANIMATION
             padding="none"
           >
             <BaseCardHeader
-              title={(<Title size='sm' >{store.name}</Title>)}
+              title={(
+                <div className="flex flex-wrap items-center">
+                  <Title size='sm'>{store.name}</Title>
+                  {index < 5 && <InlineShortcut keys={[String(index + 1)]} className="relative z-10 hidden lg:inline-flex" />}
+                </div>
+              )}
               description={store.description}
               className='z-10'
               action={(

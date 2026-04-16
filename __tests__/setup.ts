@@ -25,6 +25,7 @@ Object.assign(global, {
   Text: window.Text,
   DocumentFragment: window.DocumentFragment,
   MutationObserver: window.MutationObserver,
+  KeyboardEvent: window.KeyboardEvent,
   getComputedStyle: window.getComputedStyle.bind(window),
 });
 

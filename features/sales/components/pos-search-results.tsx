@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl'
 import { Badge } from '@/features/global/components/badge/badge'
 import { BaseCard, BaseCardContent, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card'
 import { Button } from '@/features/global/components/button/button'
+import { InlineShortcut, ShortcutHint } from '@/features/global/components/keyboard-shortcuts'
 import { Item } from '@/features/global/components/item/item'
 import { Title } from '@/features/global/components/typography/title/title'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
@@ -17,7 +18,7 @@ import { PosSearchResultSkeleton } from '@/features/sales/components/pos-search-
 import type { PosSearchResultsProps } from '@/features/sales/types'
 import { cn } from '@/features/shadcn/utils/cn'
 
-export function PosSearchResults({ query, results, isPending, onAddToCart, onClearSearch }: PosSearchResultsProps) {
+export function PosSearchResults({ query, results, isPending, onAddToCart, onClearSearch, selectedIndex, onSelectIndex }: PosSearchResultsProps) {
   const isMobile = useIsMobile()
   const t = useTranslations('store.sales.pos')
   const prefersReducedMotion = useReducedMotion()
@@ -74,13 +75,20 @@ export function PosSearchResults({ query, results, isPending, onAddToCart, onCle
           ) : (
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <Title size="xs" className='text-muted-foreground'>{t('searchResultsCount', { count: results.length })}</Title>
-                <Button variant="link" size="sm" onClick={onClearSearch}>{t('clearSearch')}</Button>
+                <div className="flex items-center gap-2">
+                  <Title size="xs" className='text-muted-foreground'>{t('searchResultsCount', { count: results.length })}</Title>
+                  <ShortcutHint keys={['↑', '↓', '←', '→']} label="Navegar" variant="outline" size="sm" />
+                </div>
+                <Button variant="link" size="sm" onClick={onClearSearch}>
+                  {t('clearSearch')}
+                  <InlineShortcut keys={['Esc']} />
+                </Button>
               </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              <div data-pos-results-grid className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                 <AnimatePresence initial={false}>
-                  {results.map((variant) => {
+                  {results.map((variant, index) => {
                     const isOutOfStock = variant.totalStock <= 0
+                    const isSelected = selectedIndex === index
 
                     return (
                       <motion.div
@@ -90,6 +98,8 @@ export function PosSearchResults({ query, results, isPending, onAddToCart, onCle
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -8, scale: 0.98 }}
                         transition={itemTransition}
+                        className={isSelected ? 'ring-2 ring-primary rounded-md' : undefined}
+                        onClick={() => onSelectIndex?.(index)}
                       >
                         <BaseCard
                           rounded="md"
@@ -162,6 +172,11 @@ export function PosSearchResults({ query, results, isPending, onAddToCart, onCle
                                 onAddToCart(variant)
                               }}
                               aria-label={isOutOfStock ? t('outOfStock') : t('addToCart')}
+                              shortcutKey={
+                                !isMobile && !isOutOfStock && index === (selectedIndex ?? 0)
+                                  ? '↵'
+                                  : undefined
+                              }
                             >
                               <Plus className="size-3.5" />
                               {!isMobile && t('addToCart')}

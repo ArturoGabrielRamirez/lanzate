@@ -1,14 +1,15 @@
 'use client'
 
-import { Search, X } from 'lucide-react'
+import { ScanLine, Search, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef } from 'react'
 
 import { Button } from '@/features/global/components/button/button'
 import { InputField } from '@/features/global/components/form/input-field'
+import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts'
 import type { PosSearchBarProps } from '@/features/sales/types'
 
-export function PosSearchBar({ value, onChange }: PosSearchBarProps) {
+export function PosSearchBar({ value, onChange, onScan }: PosSearchBarProps) {
   const t = useTranslations('store.sales.pos')
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -26,7 +27,7 @@ export function PosSearchBar({ value, onChange }: PosSearchBarProps) {
   }, [])
 
   return (
-    <div ref={containerRef}>
+    <div className="flex gap-2 items-center" ref={containerRef} data-pos-search-container>
       <InputField
         label={t('searchProduct')}
         hideLabel
@@ -44,10 +45,25 @@ export function PosSearchBar({ value, onChange }: PosSearchBarProps) {
             >
               <X className="w-4 h-4" />
             </Button>
-          ) : undefined
+          ) : (
+            <InlineShortcut keys={['B']} className="ml-0 mr-1 pointer-events-none" />
+          )
         }
-        autoFocus
+        className="flex-1"
       />
+      {onScan && (
+        <Button
+          variant="secondary"
+          size="default"
+          onClick={onScan}
+          tooltip={t('scanProducts')}
+          aria-label={t('scanBarcode')}
+          className="hidden lg:flex shrink-0"
+        >
+          <ScanLine className="w-4 h-4" />
+          <InlineShortcut keys={['S']} />
+        </Button>
+      )}
     </div>
   )
 }

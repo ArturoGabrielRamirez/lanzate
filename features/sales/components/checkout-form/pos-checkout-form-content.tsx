@@ -3,6 +3,7 @@
 import { CheckCircle2, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { startTransition, useCallback, useEffect, useMemo, useState } from 'react'
+import { useHotkeys } from 'react-hotkeys-hook'
 import { toast } from 'sonner'
 
 import { Button } from '@/features/global/components/button/button'
@@ -204,6 +205,28 @@ export function PosCheckoutFormContent({
     values, cartItems, storeId, branchId,
     isDeliveryValid, setIsSubmitting, closeDialog, reset, onSuccess, t,
   ])
+
+  // Enter — confirm checkout, but not when an interactive element has focus.
+  // Select triggers are <button>s — Enter on them opens the dropdown, not the checkout.
+  const CHECKOUT_MODES_ORDER = ['PAID', 'UNPAID', 'RESERVED', 'PREORDER', 'QUOTE'] as const
+  useHotkeys(
+    'enter',
+    (e) => {
+      const tag = (e.target as HTMLElement).tagName
+      if (['INPUT', 'TEXTAREA', 'BUTTON', 'SELECT'].includes(tag)) return
+      if (canSubmit) handleComplete()
+    },
+    { enableOnFormTags: true },
+    [canSubmit, handleComplete]
+  )
+
+  // Alt+1-5 — switch checkout mode (PAID / UNPAID / RESERVED / PREORDER / QUOTE)
+  // Using Alt instead of Ctrl to avoid conflicting with browser tab-switching (Ctrl+1-5)
+  useHotkeys('alt+1', (e) => { e.preventDefault(); setValues({ checkoutMode: CHECKOUT_MODES_ORDER[0] }) }, { enableOnFormTags: true })
+  useHotkeys('alt+2', (e) => { e.preventDefault(); setValues({ checkoutMode: CHECKOUT_MODES_ORDER[1] }) }, { enableOnFormTags: true })
+  useHotkeys('alt+3', (e) => { e.preventDefault(); setValues({ checkoutMode: CHECKOUT_MODES_ORDER[2] }) }, { enableOnFormTags: true })
+  useHotkeys('alt+4', (e) => { e.preventDefault(); setValues({ checkoutMode: CHECKOUT_MODES_ORDER[3] }) }, { enableOnFormTags: true })
+  useHotkeys('alt+5', (e) => { e.preventDefault(); setValues({ checkoutMode: CHECKOUT_MODES_ORDER[4] }) }, { enableOnFormTags: true })
 
   return (
     <DialogContent size="lg" className="overflow-hidden p-0 gap-0">

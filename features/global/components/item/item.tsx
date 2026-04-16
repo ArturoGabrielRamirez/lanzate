@@ -15,6 +15,7 @@ import {
     itemLabelVariants,
     itemVariants,
 } from "@/features/global/components/item/item-variants"
+import { ShortcutBadge } from "@/features/global/components/keyboard-shortcuts/shortcut-hint"
 import type { ItemProps } from "@/features/global/types/item.types"
 import {
     Tooltip,
@@ -56,6 +57,7 @@ function Item({
     selected,
     grainy,
     tooltip,
+    shortcutKey,
     children,
     ref,
     ...props
@@ -69,6 +71,7 @@ function Item({
         interactive && "cursor-pointer select-none active:scale-[0.98]",
         selected && "border-primary ring-2 ring-primary/20 bg-primary/5",
         grainy && "overflow-hidden",
+        shortcutKey && "relative",
         className
     )
 
@@ -190,6 +193,7 @@ function Item({
             >
                 {grainyOverlay}
                 {content}
+                {shortcutKey && <ShortcutBadge letter={shortcutKey} />}
             </motion.div>
         )
     } else {
@@ -218,7 +222,20 @@ function Item({
         )
     }
 
-    return renderedItem
+    return (
+        <div
+            ref={ref}
+            data-slot="item"
+            data-layout={layout}
+            data-interactive={interactive || undefined}
+            data-selected={selected || undefined}
+            className={rootClassName}
+            {...props}
+        >
+            {content}
+            {shortcutKey && <ShortcutBadge letter={shortcutKey} />}
+        </div>
+    )
 }
 
 Item.displayName = "Item"

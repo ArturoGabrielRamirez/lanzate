@@ -13,8 +13,9 @@ import {
 } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
-import { useCallback, useEffect, useMemo, useTransition } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useTransition } from 'react'
 import { useState } from 'react'
+import { useHotkeys } from 'react-hotkeys-hook'
 
 import { Button } from '@/features/global/components/button/button'
 import { InputField, NumberField } from '@/features/global/components/form'
@@ -117,13 +118,23 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
           : 'text-destructive'
 
   const addPaymentRow = useCallback(() => {
+    const newId = nanoid()
+    justAddedRowIdRef.current = newId
     setValues({
       payments: [
         ...values.payments,
-        { id: nanoid(), method: 'CASH', amount: Math.max(0, remaining).toFixed(2) },
+        { id: newId, method: 'CASH', amount: Math.max(0, remaining).toFixed(2) },
       ],
     })
   }, [values.payments, remaining, setValues])
+
+  // Alt+Enter — add a new payment row (only when payment section is visible)
+  useHotkeys(
+    'alt+enter',
+    (e) => { e.preventDefault(); addPaymentRow() },
+    { enableOnFormTags: true, enabled: modeRequiresPayment },
+    [addPaymentRow, modeRequiresPayment]
+  )
 
   const removePaymentRow = useCallback(
     (id: string) => setValues({ payments: values.payments.filter((r) => r.id !== id) }),
@@ -178,6 +189,16 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
 
   const [paymentOpen, setPaymentOpen] = useState(true)
   const [addressOpen, setAddressOpen] = useState(true)
+  const justAddedRowIdRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    const id = justAddedRowIdRef.current
+    if (!id) return
+    justAddedRowIdRef.current = null
+    const el = document.querySelector<HTMLInputElement>(`[data-payment-row="${id}"] input`)
+    el?.focus()
+    el?.select()
+  }, [values.payments.length])
 
   return (
     <div className="p-3 md:px-6 md:py-6 overflow-y-auto max-h-[62vh] flex flex-col gap-2">
@@ -297,6 +318,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
             {values.payments.map((row) => (
               <div
                 key={row.id}
+                data-payment-row={row.id}
                 className={cn(
                   'grid items-center gap-2',
                   values.payments.length > 1 ? 'grid-cols-[1fr_1fr_auto] md:grid-cols-[1fr_auto_auto]' : 'grid-cols-2 md:grid-cols-2'
@@ -329,6 +351,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
                   hideLabel
                   label=""
                   className="rounded-md bg-input"
+                  onFocus={(e) => e.target.select()}
                 />
                 {values.payments.length > 1 && (
                   <Button

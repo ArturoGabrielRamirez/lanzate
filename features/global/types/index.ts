@@ -90,3 +90,18 @@ export type { InsertActivityLogParams } from "@/features/global/types/activity-l
 
 // Prisma types
 export type { PrismaTransactionClient } from "@/features/global/types/prisma.types";
+
+// Keyboard shortcuts types
+export type {
+  HintMode,
+  ShortcutCategory,
+  ShortcutDefinition,
+  KeyboardShortcutsStore,
+  ShortcutHintProps,
+  InlineShortcutProps,
+  ShortcutsStatusBarProps,
+  ShortcutsToggleProps,
+  KeyboardShortcutsHelpProps,
+  UseGlobalShortcutsConfig,
+  UseKeyboardShortcutsConfig,
+} from "@/features/global/types/keyboard-shortcuts.types";

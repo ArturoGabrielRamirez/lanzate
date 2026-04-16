@@ -16,6 +16,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import * as React from 'react'
 
 import { GooeySidebar } from '@/features/global/components/gooey-sidebar/gooey-sidebar'
 import { SidebarSection } from '@/features/global/components/sidebar-section/sidebar-section'
@@ -64,6 +65,10 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
   const segments = afterBase.replace(/^\//, '').split('/')
   const segment = segments[0] ?? ''
   const subsegment = segments[1] ?? ''
+
+  const activeTabFromRoute = segment === 'settings' ? 1 : (['support', 'docs', 'feedback'].includes(segment) ? 2 : 0)
+  const [activeTab, setActiveTab] = React.useState(activeTabFromRoute)
+  React.useEffect(() => { setActiveTab(activeTabFromRoute) }, [activeTabFromRoute])
 
   const fixedNavLabels = { back: t('back'), dashboard: t('dashboard'), products: t('products'), orders: t('orders'), operations: t('operations'), history: t('history') }
   const subNavLabels = { all: t('all'), categories: t('categories'), branches: t('branches'), employees: t('employees'), suppliers: t('suppliers'), supplierOrders: t('supplierOrders') }
@@ -116,10 +121,10 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
       <SidebarSection
         title={t('settings')}
         buttons={[
-          { icon: <Palette className="size-4.5" />, label: t('appearance'), href: `${storeBase}/settings/appearance` },
-          { icon: <CreditCard className="size-4.5" />, label: t('payments'), href: `${storeBase}/settings/payments` },
-          { icon: <Bell className="size-4.5" />, label: t('alerts'), href: `${storeBase}/settings/alerts` },
-          { icon: <Trash2 className="size-4.5" />, label: t('danger'), href: `${storeBase}/settings/danger` },
+          { icon: <Palette className="size-4.5" />, label: t('appearance'), disabled: true },
+          { icon: <CreditCard className="size-4.5" />, label: t('payments'), disabled: true },
+          { icon: <Bell className="size-4.5" />, label: t('alerts'), disabled: true },
+          { icon: <Trash2 className="size-4.5" />, label: t('danger'), href: `${storeBase}/settings/danger`, shortcut: ['1'] },
         ]}
       />
     </div>
@@ -130,8 +135,8 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
       <SidebarSection
         title={t('help')}
         buttons={[
-          { icon: <BookOpen className="size-4.5" />, label: t('docs'), href: `${storeBase}/docs` },
-          { icon: <MessageCircle className="size-4.5" />, label: t('support'), href: `${storeBase}/support` },
+          { icon: <BookOpen className="size-4.5" />, label: t('docs'), disabled: true },
+          { icon: <MessageCircle className="size-4.5" />, label: t('support'), href: `${storeBase}/support`, shortcut: ['1'] },
           { icon: <Star className="size-4.5" />, label: t('feedback'), disabled: true },
         ]}
       />
@@ -139,9 +144,9 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
   )
 
   const tabs = [
-    { icon: <LayoutGrid className="h-5 w-5" />, content: navContent },
-    { icon: <Settings2 className="h-5 w-5" />, content: configContent },
-    { icon: <CircleHelp className="h-5 w-5" />, content: helpContent },
+    { icon: <LayoutGrid className="h-5 w-5" />, content: navContent, shortcutKey: 'M' },
+    { icon: <Settings2 className="h-5 w-5" />, content: configContent, shortcutKey: 'J' },
+    { icon: <CircleHelp className="h-5 w-5" />, content: helpContent, shortcutKey: 'R' },
   ]
 
   return (
@@ -151,6 +156,8 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
         orientation="horizontal"
         size="tight"
         className="h-full"
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
       />
     </div>
   )

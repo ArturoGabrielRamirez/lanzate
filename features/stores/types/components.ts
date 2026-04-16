@@ -205,11 +205,12 @@ export interface StoreHeaderToolbarVariantContext {
 }
 
 export interface StoreHeaderToolbarProps {
-    store: SerializedStore;
-    isOwner?: boolean;
-    productId?: string;
-    variantId?: string;
-    subdomain?: string;
+  store: SerializedStore;
+  isOwner?: boolean;
+  productId?: string;
+  variantId?: string;
+  subdomain?: string;
+  onEditCover?: () => void;
 }
 
 export interface BottomNavStoreLabels {

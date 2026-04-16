@@ -985,7 +985,8 @@
       "deleteVariantTitle": "¿Eliminar variante?",
       "deleteVariantDescription": "Esta acción no se puede deshacer. La variante y todo su inventario serán eliminados permanentemente.",
       "variantDeleted": "Variante eliminada correctamente",
-      "transferStock": "Transferir stock"
+      "transferStock": "Transferir stock",
+      "editCover": "Editar portada"
     },
     "header": {
       "ownerTooltip": "Sos el dueño de la tienda",
@@ -1765,6 +1766,9 @@
       "operationFailed": "Falló la operación en la base de datos"
     },
     "media": {
+      "logoUpdated": "Logo actualizado correctamente.",
+      "coverUpdated": "Imagen de portada actualizada.",
+      "updateError": "No se pudo actualizar la imagen. Intentá de nuevo.",
       "missingParams": "Faltan parámetros requeridos.",
       "invalidUploadType": "Tipo de upload inválido: {uploadType}",
       "uploadFailed": "Error al subir el archivo: {details}",
@@ -2807,6 +2811,11 @@
       "notifications": "Notificaciones"
     }
   },
+  "reply": {
+    "form": {
+      "success": "Respuesta enviada correctamente."
+    }
+  },
   "sections": {
     "hero": {
       "overlay": {
@@ -2876,7 +2885,24 @@
         "submit": "Enviar mensaje",
         "loading": "Enviando...",
         "success": "¡Mensaje enviado! Te responderemos pronto.",
-        "cta": "Envianos un mensaje"
+        "cta": "Envianos un mensaje",
+        "name": {
+          "label": "Nombre",
+          "placeholder": "Tu nombre"
+        },
+        "category": {
+          "label": "Categoría",
+          "placeholder": "Seleccionar categoría"
+        },
+        "categoryOptions": {
+          "technical": "Problema técnico",
+          "products": "Gestión de productos",
+          "ecommerce": "E-commerce y ventas",
+          "subdomain": "Subdominios y dominio",
+          "billing": "Cuenta y facturación",
+          "integrations": "Integraciones",
+          "general": "Consulta general"
+        }
       }
     }
   },
@@ -2958,7 +2984,8 @@
     },
     "camera": {
       "dialogTitle": "Tomar foto",
-      "permissionError": "No se pudo acceder a la cámara. Verificá los permisos del navegador."
+      "permissionError": "No se pudo acceder a la cámara. Verificá los permisos del navegador.",
+      "deviceNotFoundError": "No se encontró ninguna cámara en este dispositivo."
     },
     "uploadZone": {
       "aria": "Zona de carga de imágenes",
@@ -3051,5 +3078,88 @@
     "rowsPerPage": "Filas por página:",
     "previous": "Anterior",
     "next": "Siguiente"
+  },
+  "shortcuts": {
+    "categories": {
+      "global": "Siempre activo",
+      "pos": "Solo en Nueva Venta",
+      "profile": "Solo en Perfil",
+      "store": "Solo en Tienda",
+      "dashboard": "Solo en Dashboard"
+    },
+    "global": {
+      "search": "Búsqueda rápida",
+      "newSale": "Nueva Venta",
+      "dashboard": "Dashboard",
+      "stores": "Tiendas",
+      "profile": "Perfil",
+      "help": "Mostrar atajos",
+      "toggle": "Modo de atajos",
+      "language": "Cambiar idioma",
+      "theme": "Cambiar tema visual"
+    },
+    "dashboard": {
+      "selectStore": "Abrir Tiendas 1-5"
+    },
+    "pos": {
+      "checkout": "Cobrar",
+      "scanner": "Abrir escáner",
+      "void": "Anular carrito",
+      "focusSearch": "Buscar producto",
+      "clearSearch": "Limpiar búsqueda",
+      "quantityUp": "Aumentar cantidad",
+      "quantityDown": "Disminuir cantidad",
+      "addSelectedResult": "Agregar resultado seleccionado al carrito",
+      "searchNavLeft": "Resultado anterior",
+      "searchNavRight": "Resultado siguiente",
+      "searchNavUp": "Fila anterior en resultados",
+      "searchNavDown": "Fila siguiente en resultados",
+      "cartNavUp": "Seleccionar item anterior en carrito",
+      "cartNavDown": "Seleccionar item siguiente en carrito",
+      "removeSelected": "Eliminar item seleccionado",
+      "confirmCheckout": "Confirmar cobro",
+      "switchMode": "Cambiar tipo de orden",
+      "addPaymentRow": "Agregar medio de pago",
+      "change": "Dar vuelto",
+      "print": "Imprimir ticket",
+      "usbScanner": "Lector USB",
+      "storeSelector": "Cambiar tienda",
+      "branchSelector": "Cambiar sucursal"
+    },
+    "profile": {
+      "tab1": "Pestaña Perfil",
+      "tab2": "Pestaña Facturación",
+      "tab3": "Pestaña Seguridad",
+      "tab4": "Pestaña Notificaciones",
+      "tab5": "Pestaña Ayuda",
+      "edit": "Editar perfil",
+      "avatar": "Cambiar avatar",
+      "banner": "Cambiar banner",
+      "email": "Cambiar email",
+      "password": "Cambiar contraseña"
+    },
+    "store": {
+      "back": "Volver a tiendas",
+      "dashboard": "Dashboard",
+      "products": "Productos",
+      "orders": "Pedidos",
+      "operations": "Operaciones",
+      "history": "Historial",
+      "tabNav": "Tab: Mi Tienda (M)",
+      "tabSettings": "Tab: Ajustes (J)",
+      "tabHelp": "Tab: Recursos",
+      "danger": "Zona de peligro",
+      "support": "Soporte"
+    },
+    "hintModes": {
+      "bar": "Barra de atajos",
+      "inline": "Atajos en pantalla",
+      "disabled": "Atajos desactivados"
+    },
+    "reactivate": "para reactivar",
+    "help": {
+      "title": "Atajos de Teclado",
+      "inputWarning": "Los atajos de una sola letra se desactivan automáticamente cuando estás escribiendo en un campo de texto para no interferir con tu escritura. Presiona Esc para salir del campo."
+    }
   }
 }

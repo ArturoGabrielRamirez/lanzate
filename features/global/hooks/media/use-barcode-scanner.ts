@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 
 import {
   BARCODE_DEBOUNCE_MS,
@@ -182,8 +183,11 @@ export function useBarcodeScanner(
         await startZxingScan(video, deviceId)
       }
     } catch (err) {
-      console.error('useBarcodeScanner: startScan error', err)
-      setError(t('permissionError'))
+      const name = err instanceof DOMException ? err.name : ''
+      const isDeviceNotFound = name === 'NotFoundError' || name === 'DevicesNotFoundError'
+      const msg = isDeviceNotFound ? t('deviceNotFoundError') : t('permissionError')
+      setError(msg)
+      toast.error(msg)
     }
   }, [isNativeSupported, startNativeScan, startZxingScan, t])
 

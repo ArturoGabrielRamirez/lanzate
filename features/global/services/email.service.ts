@@ -23,7 +23,7 @@ export { EMAIL_FROM };
  * Resend is initialized lazily inside the function to avoid module-load errors
  * in test environments where RESEND_API_KEY is not set.
  *
- * @param input - Recipient, subject line, and a rendered React email component
+ * @param input - Recipient, subject line, optional replyTo, and a rendered React email component
  * @returns The Resend API response data
  * @throws When Resend returns an error response
  *
@@ -36,13 +36,14 @@ export { EMAIL_FROM };
  * });
  * ```
  */
-export async function sendEmail({ to, subject, react }: SendEmailInput) {
+export async function sendEmail({ to, subject, react, replyTo }: SendEmailInput) {
   const resend = new Resend(process.env.RESEND_API_KEY);
   const { data, error } = await resend.emails.send({
     from: EMAIL_FROM,
     to,
     subject,
     react,
+    ...(replyTo ? { reply_to: replyTo } : {}),
   });
 
   if (error) {

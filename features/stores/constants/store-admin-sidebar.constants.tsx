@@ -31,36 +31,42 @@ export function getFixedNavButtons(
       icon: <ArrowLeft className="size-5" />,
       label: labels.back,
       href: storesListHref,
+      shortcut: ['0'],
     },
     {
       icon: <LayoutDashboard className="size-5" />,
       label: labels.dashboard,
       href: storeBase,
       active: segment === '',
+      shortcut: ['1'],
     },
     {
       icon: <Package className="size-5" />,
       label: labels.products,
       href: `${storeBase}/products`,
       active: segment === 'products',
+      shortcut: ['2'],
     },
     {
       icon: <ClipboardList className="size-5" />,
       label: labels.orders,
       href: `${storeBase}/orders`,
       active: segment === 'orders',
+      shortcut: ['3'],
     },
     {
       icon: <Boxes className="size-5" />,
       label: labels.operations,
       href: `${storeBase}/operations/branches`,
       active: segment === 'operations',
+      shortcut: ['4'],
     },
     {
       icon: <History className="size-5" />,
       label: labels.history,
       href: `${storeBase}/history`,
       active: segment === 'history',
+      shortcut: ['5'],
     },
   ]
 }
