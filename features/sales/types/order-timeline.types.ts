@@ -9,6 +9,7 @@ export type OrderEventType =
   | 'CREATED'
   | 'STATUS_CHANGED'
   | 'PAYMENT_UPDATED'
+  | 'PAYMENT_METHOD_CHANGED'
   | 'FULFILLMENT_UPDATED'
   | 'FULFILLMENT_PICKUP_DONE'
   | 'FULFILLMENT_DELIVERY_DONE'
@@ -31,6 +32,8 @@ export interface PastItem {
   type: OrderEventType;
   labelKey: string; // translation key suffix under orders.*
   createdAt: string;
+  /** When set, overrides the iconVariant from EVENT_CONFIG for this specific item. */
+  iconVariantOverride?: IconVariant;
 }
 
 /**

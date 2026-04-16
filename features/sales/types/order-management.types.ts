@@ -1,7 +1,13 @@
 import { Prisma } from '@prisma/client'
 import { z } from 'zod'
+import * as yup from 'yup'
 
 import { fulfillmentUpdateSchema } from '@/features/sales/schemas/fulfillment-validation.schema'
+import {
+  addOrderPaymentSchema,
+  changeOrderPaymentMethodSchema,
+  dispatchOrderSchema,
+} from '@/features/sales/schemas/order-management.schema'
 
 import type { DeliveryStatus, DigitalStatus, PickupStatus } from '@prisma/client'
 
@@ -105,3 +111,30 @@ export interface UpdateOrderFulfillmentActionInput {
 
 
 export type FulfillmentUpdateInput = z.infer<typeof fulfillmentUpdateSchema>
+
+// ─── Payment management ───────────────────────────────────────────────────────
+
+export type ManualPaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'
+export type ChangeablePaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT'
+
+export interface VoidOrderPaymentInput {
+  orderId: string
+  paymentId: string
+}
+
+export interface ChangeOrderPaymentMethodInput {
+  orderId: string
+  paymentId: string
+  newMethod: ChangeablePaymentMethod
+}
+
+export interface ChangeOrderPaymentMethodResult {
+  orderId: string
+  paymentStatus: string
+}
+
+// ─── Form value types (inferred from schemas) ─────────────────────────────────
+
+export type AddOrderPaymentFormValues = yup.InferType<typeof addOrderPaymentSchema>
+export type DispatchOrderFormValues = yup.InferType<typeof dispatchOrderSchema>
+export type ChangeOrderPaymentMethodFormValues = yup.InferType<typeof changeOrderPaymentMethodSchema>

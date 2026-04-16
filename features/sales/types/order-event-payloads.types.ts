@@ -115,4 +115,9 @@ export type ExtendedOrderEventPayload =
       eventType: 'FULFILLMENT_UPDATED';
       from: FulfillmentUpdatedState;
       to: FulfillmentUpdatedState;
+    }
+  | {
+      eventType: 'PAYMENT_METHOD_CHANGED';
+      from: { method: string; paymentStatus: OrderPaymentStatus; paidTotal: number };
+      to: { method: string; paymentStatus: OrderPaymentStatus; paidTotal: number };
     };

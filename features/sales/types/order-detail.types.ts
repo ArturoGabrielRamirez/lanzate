@@ -17,7 +17,6 @@ export interface OrderDetailEmptyStateProps {
   icon: ReactNode;
   text: ReactNode;
   className?: string;
-  paddingClassName?: string;
 }
 
 export interface OrderDetailRowShellProps {
@@ -102,11 +101,26 @@ export interface PaymentCardRowProps {
   payment: Payment;
   currency: string;
   isMobile: boolean;
+  orderId: string;
+  orderLifecycleStatus: string;
 }
 
 export interface OrderDetailPaymentsListProps {
   payments: Order['payments'];
   currency: string;
+  orderId: string;
+  orderLifecycleStatus: string;
+  orderPaymentStatus: string;
+  total: number;
+  paidTotal: number;
+}
+
+export interface ChangePaymentMethodDialogProps {
+  orderId: string;
+  payment: Payment;
+  currency: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
 export interface OrderDetailFulfillmentFetcherProps {

@@ -234,6 +234,11 @@ export interface AddOrderPaymentDataInput {
    * Use for PREORDER orders where stock does not yet exist.
    */
   skipInventoryDeduction?: boolean
+  /**
+   * When true, suppresses the internal PAYMENT_UPDATED OrderEvent creation.
+   * Use when the caller (e.g. changeOrderPaymentMethod) will create its own event.
+   */
+  skipEvent?: boolean
 }
 
 export type FulfillmentState = {
@@ -294,3 +299,19 @@ export interface CreateOrderFulfillmentsDataInput {
 
 export type PosOrderItemSchemaType = yup.InferType<typeof posOrderItemSchema>
 export type PosOrderSchemaType = yup.InferType<typeof posOrderSchema>
+
+// ─── Void order payment ───────────────────────────────────────────────────────
+
+export interface VoidOrderPaymentDataInput {
+  tx: PrismaTransactionClient
+  orderId: string
+  paymentId: string
+  actorUserId: string
+}
+
+export interface VoidOrderPaymentDataResult {
+  previousPaymentStatus: string
+  newPaymentStatus: string
+  amount: number
+  method: string
+}
