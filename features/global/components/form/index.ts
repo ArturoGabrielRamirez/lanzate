@@ -10,4 +10,5 @@ export { Form } from "@/features/global/components/form/form";
 export { LoadingSubmitButton } from "@/features/global/components/form/loading-submit-button";
 export { NumberField } from "@/features/global/components/form/number-field";
 export { SelectField } from "@/features/global/components/form/select-field";
+export { SwitchField } from "@/features/global/components/form/switch-field";
 

@@ -25,6 +25,7 @@ export function fulfillmentStatusVariant(status: string): BadgeVariant {
   switch (status) {
     case 'COMPLETED':      return 'success';
     case 'IN_PROGRESS':    return 'info';
+    case 'PENDING':        return 'info';
     case 'AWAITING_STOCK': return 'warning';
     case 'CANCELLED':
     case 'FAILED':         return 'danger';

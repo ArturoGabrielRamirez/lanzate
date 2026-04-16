@@ -117,7 +117,7 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
 
       <BaseCardContent className="py-0 flex flex-col gap-4 grow">
         <div className="@container">
-          <div className="grid grid-cols-1">
+          <div className="grid grid-cols-1 pt-2">
             <Item
               layout="horizontal"
               hover="primary"

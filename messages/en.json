@@ -1799,6 +1799,10 @@
     },
     "dialog": {
       "close": "Close"
+    },
+    "actions": {
+      "cancel": "Cancel",
+      "confirm": "Confirm"
     }
   },
   "layout": {
@@ -1974,12 +1978,17 @@
         "confirmDispatch": "Confirm dispatch",
         "markDelivered": "Mark as delivered",
         "changePaymentMethod": "Change method",
-        "confirmChangeMethod": "Confirm"
+        "confirmChangeMethod": "Confirm",
+        "voidPayment": "Void payment",
+        "voidPaymentConfirmation": "Are you sure you want to void this payment? This action cannot be undone.",
+        "voidPaymentSuccess": "Payment voided"
       },
       "addPaymentDescription": "Pending amount: {pending}",
       "refundDescription": "Refund up to {amount} back to the customer.",
       "refundReason": "Refund reason",
       "refundReasonPlaceholder": "Optional note for the refund",
+      "itemsReturned": "Items were returned to inventory",
+      "itemsReturnedDescription": "Restore full stock when items are returned",
       "changeMethodDescription": "Changing method for {amount}",
       "dispatchDescription": "Enter the carrier and tracking number for this shipment",
       "paymentAmount": "Amount",

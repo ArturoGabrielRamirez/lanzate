@@ -2,20 +2,15 @@ import { Building2, Download, Package, Truck } from 'lucide-react';
 
 export function fulfillmentStatusVariant(
   status: string
-): 'default' | 'secondary' | 'outline' | 'destructive' {
+): 'success' | 'info' | 'warning' | 'danger' | 'muted' {
   switch (status) {
-    case 'COMPLETED':
-      return 'default';
-    case 'IN_PROGRESS':
-      return 'secondary';
-    case 'PENDING':
-    case 'AWAITING_STOCK':
-      return 'outline';
+    case 'COMPLETED':      return 'success';
+    case 'IN_PROGRESS':    return 'info';
+    case 'PENDING':        return 'info';
+    case 'AWAITING_STOCK': return 'warning';
     case 'CANCELLED':
-    case 'FAILED':
-      return 'destructive';
-    default:
-      return 'outline';
+    case 'FAILED':         return 'danger';
+    default:               return 'muted';
   }
 }
 

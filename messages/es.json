@@ -1812,6 +1812,10 @@
     },
     "dialog": {
       "close": "Cerrar"
+    },
+    "actions": {
+      "cancel": "Cancelar",
+      "confirm": "Confirmar"
     }
   },
   "layout": {
@@ -1995,6 +1999,9 @@
         "markDelivered": "Marcar como entregado",
         "changePaymentMethod": "Cambiar método",
         "confirmChangeMethod": "Confirmar",
+        "voidPayment": "Anular pago",
+        "voidPaymentConfirmation": "¿Estás seguro de que querés anular este pago? Esta acción no se puede deshacer.",
+        "voidPaymentSuccess": "Pago anulado",
         "fulfillmentUpdateSuccess": "Entrega actualizada",
         "markPickedUpSuccess": "Pedido marcado como retirado",
         "notReadySuccess": "Pedido vuelto a preparación",
@@ -2006,6 +2013,8 @@
       "refundDescription": "Reembolsa hasta {amount} al cliente.",
       "refundReason": "Motivo del reembolso",
       "refundReasonPlaceholder": "Nota opcional para el reembolso",
+      "itemsReturned": "Los artículos fueron devueltos al inventario",
+      "itemsReturnedDescription": "Restaurar el stock completo cuando los artículos son devueltos",
       "changeMethodDescription": "Cambiando método para {amount}",
       "dispatchDescription": "Ingresa el transportista y el número de seguimiento para este envío",
       "paymentAmount": "Monto",

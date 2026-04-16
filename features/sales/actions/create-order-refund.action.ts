@@ -22,7 +22,8 @@ export async function createOrderRefundAction(
       reason: input.reason,
       actorUserId: dbUser.id,
       orderPaymentId: input.orderPaymentId,
-      stockReturnMode: input.stockReturnMode,
+      // Use provided stockReturnMode or default to 'NONE' if not specified
+      stockReturnMode: input.stockReturnMode ?? 'NONE',
       itemIds: input.itemIds,
     })
 

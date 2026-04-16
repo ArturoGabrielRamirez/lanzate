@@ -27,13 +27,12 @@ export function TimelineMini({ allItems }: TimelineMiniProps) {
 
   return (
     <BaseCardContent className="p-0">
-      <div className="flex items-center gap-1.5 overflow-x-auto overflow-y-hidden scrollbar-none py-2 px-1">
+      <div className="flex items-center gap-1.5 overflow-hidden py-2 px-1">
         {allItems.map((item, i) => {
           const isLast = i === allItems.length - 1;
           const isFuture = item.kind === 'future';
           const isLatestPast = i === lastPastIndex;
           const isNextStep = isFuture && allItems[i - 1]?.kind === 'past';
-          const shouldPulse = firstFutureIndex !== -1 ? isNextStep : isLatestPast;
 
           const baseCfg = item.kind === 'past'
             ? (EVENT_CONFIG[item.type] ?? EVENT_CONFIG.STATUS_CHANGED)
@@ -45,6 +44,9 @@ export function TimelineMini({ allItems }: TimelineMiniProps) {
               ? item.iconVariantOverride
               : baseCfg.iconVariant,
           }
+
+          const isPastInfo = item.kind === 'past' && cfg.iconVariant === 'info';
+          const shouldPulse = isPastInfo || (firstFutureIndex !== -1 ? isNextStep : isLatestPast);
 
           const label = item.kind === 'past'
             ? t(item.labelKey as Parameters<typeof t>[0])

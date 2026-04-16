@@ -24,6 +24,7 @@ export const addOrderPaymentSchema = yup.object({
  * Refund Order Schema
  *
  * Used to record a partial or full refund for an order.
+ * If itemsReturned is true, the items will be restocked.
  */
 export const refundOrderSchema = yup.object({
   amount: yup
@@ -32,6 +33,7 @@ export const refundOrderSchema = yup.object({
     .positive('errors.positiveAmount')
     .required('errors.required'),
   reason: yup.string().optional(),
+  itemsReturned: yup.boolean().default(false),
 });
 
 /**

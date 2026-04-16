@@ -157,3 +157,10 @@ export type SelectFieldProps = {
   className?: string;
   onChange?: (value: string) => void;
 };
+
+export type SwitchFieldProps = {
+  name: string;
+  label?: string;
+  description?: string;
+  disabled?: boolean;
+};

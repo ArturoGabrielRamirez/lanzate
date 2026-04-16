@@ -18,14 +18,11 @@ import { OrderDetailEmptyState } from '@/features/sales/components/order-detail/
 import { PaymentCardRow } from '@/features/sales/components/order-detail/payment-card-row';
 import type { OrderDetailPaymentsListProps } from '@/features/sales/types/order-detail.types';
 import { containerVariants, itemVariants } from '@/features/sales/utils/order-detail-list-animations';
-import { paymentStatusVariant } from '@/features/sales/utils/payment-display';
+import { paymentBadgeVariant } from '@/features/sales/utils/order-status-display';
 
 export function OrderDetailPaymentsList({ payments, currency, orderId, orderLifecycleStatus, orderPaymentStatus, total, paidTotal }: OrderDetailPaymentsListProps) {
   const t = useTranslations('orders');
   const [paymentOpen, setPaymentOpen] = useState(false);
-
-  const mainPayment = payments[0];
-  const statusVariant = mainPayment ? paymentStatusVariant(mainPayment.status) : null;
 
   const isTerminal = orderLifecycleStatus === 'COMPLETED' || orderLifecycleStatus === 'CANCELLED';
   const isPaid = orderPaymentStatus === 'PAID';
@@ -38,15 +35,15 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
       padding="none"
       grainy
       divided
-      className={canAddPayment ? 'bg-linear-to-br from-blue-950/40 via-blue-950/10 to-transparent' : undefined}
+      className={canAddPayment ? 'bg-linear-to-br from-blue-200/60 via-blue-100/30 to-transparent dark:from-blue-950/40 dark:via-blue-950/10' : undefined}
     >
       <BaseCardHeader
         icon={<Receipt className="h-4 w-4" />}
         title={t('detail.paymentsSection')}
         action={
-          mainPayment && statusVariant ? (
-            <Badge variant={statusVariant} size="sm">
-              {t(`paymentTxnStatus.${mainPayment.status}`)}
+          orderPaymentStatus ? (
+            <Badge variant={paymentBadgeVariant(orderPaymentStatus)} size="sm">
+              {t(`paymentStatus.${orderPaymentStatus}`)}
             </Badge>
           ) : null
         }

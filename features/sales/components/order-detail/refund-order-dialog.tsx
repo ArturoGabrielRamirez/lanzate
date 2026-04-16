@@ -12,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
-import { Form, InputField, NumberField } from "@/features/global/components/form";
+import { Form, InputField, NumberField, SwitchField } from "@/features/global/components/form";
 import { createOrderRefundAction } from "@/features/sales/actions/create-order-refund.action";
 import { refundOrderSchema } from "@/features/sales/schemas/order-management.schema";
 import type { RefundOrderDialogProps } from "@/features/sales/types/order-detail.types";
@@ -56,6 +56,7 @@ export function RefundOrderDialog({
               orderId,
               amount: data.amount,
               reason: data.reason,
+              stockReturnMode: data.itemsReturned ? 'RESTOCK_ALL' : 'NONE',
             });
           }}
           onSuccess={() => {
@@ -67,6 +68,7 @@ export function RefundOrderDialog({
           defaultValues={{
             amount: refundableAmount,
             reason: '',
+            itemsReturned: false,
           }}
         >
           <div className="space-y-4 py-4">
@@ -83,6 +85,11 @@ export function RefundOrderDialog({
               placeholder={t("detail.refundReasonPlaceholder")}
               as="textarea"
               rows={4}
+            />
+            <SwitchField
+              name="itemsReturned"
+              label={t("detail.itemsReturned")}
+              description={t("detail.itemsReturnedDescription")}
             />
           </div>
         </Form>

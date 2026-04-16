@@ -178,7 +178,7 @@ function TimelineHeaderActions({
   const { expanded } = useBaseCardContext();
 
   return (
-    <div className="flex items-center gap-4 h-9">
+    <div className="flex items-center gap-4 h-9 overflow-hidden">
       <AnimatePresence mode="popLayout" initial={false}>
         {!expanded && (
           <motion.div

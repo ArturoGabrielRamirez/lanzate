@@ -17,18 +17,18 @@ export function paymentMethodIcon(method: string) {
 
 export function paymentStatusVariant(
   status: string
-): 'default' | 'secondary' | 'outline' | 'destructive' {
+): 'success' | 'info' | 'warning' | 'danger' | 'muted' {
   switch (status) {
     case 'CAPTURED':
-      return 'default';
+      return 'success';
     case 'AUTHORIZED':
-      return 'secondary';
+      return 'warning';
     case 'PENDING':
-      return 'outline';
+      return 'info';
     case 'FAILED':
     case 'CANCELLED':
-      return 'destructive';
+      return 'danger';
     default:
-      return 'outline';
+      return 'muted';
   }
 }
