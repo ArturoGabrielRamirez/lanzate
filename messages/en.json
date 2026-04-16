@@ -1744,6 +1744,9 @@
       "operationFailed": "Database operation failed"
     },
     "media": {
+      "logoUpdated": "Logo updated successfully.",
+      "coverUpdated": "Cover image updated.",
+      "updateError": "Could not update the image. Please try again.",
       "missingParams": "Missing required parameters.",
       "invalidUploadType": "Invalid upload type: {uploadType}",
       "uploadFailed": "Failed to upload file: {details}",
@@ -2786,7 +2789,8 @@
     },
     "camera": {
       "dialogTitle": "Take photo",
-      "permissionError": "Could not access the camera. Check your browser permissions."
+      "permissionError": "Could not access the camera. Check your browser permissions.",
+      "deviceNotFoundError": "No camera was found on this device."
     },
     "uploadZone": {
       "aria": "Image upload area",
@@ -2879,5 +2883,88 @@
     "rowsPerPage": "Rows per page:",
     "previous": "Previous",
     "next": "Next"
+  },
+  "shortcuts": {
+    "categories": {
+      "global": "Always Active",
+      "pos": "Only in New Sale",
+      "profile": "Only in Profile",
+      "store": "Only in Store",
+      "dashboard": "Only in Dashboard"
+    },
+    "global": {
+      "search": "Quick Search",
+      "newSale": "New Sale",
+      "dashboard": "Dashboard",
+      "stores": "Stores",
+      "profile": "Profile",
+      "help": "Show Shortcuts",
+      "toggle": "Shortcut Mode",
+      "language": "Switch Language",
+      "theme": "Toggle Theme"
+    },
+    "dashboard": {
+      "selectStore": "Open Stores 1-5"
+    },
+    "pos": {
+      "checkout": "Checkout",
+      "scanner": "Open Scanner",
+      "void": "Void Cart",
+      "focusSearch": "Focus Search",
+      "clearSearch": "Clear Search",
+      "quantityUp": "Increase Quantity",
+      "quantityDown": "Decrease Quantity",
+      "addSelectedResult": "Add Selected Search Result to Cart",
+      "searchNavLeft": "Previous Search Result",
+      "searchNavRight": "Next Search Result",
+      "searchNavUp": "Previous Row in Results",
+      "searchNavDown": "Next Row in Results",
+      "cartNavUp": "Select Previous Cart Item",
+      "cartNavDown": "Select Next Cart Item",
+      "removeSelected": "Remove Selected Item",
+      "confirmCheckout": "Confirm Checkout",
+      "switchMode": "Switch Order Type",
+      "addPaymentRow": "Add Payment Method",
+      "change": "Give Change",
+      "print": "Print Receipt",
+      "usbScanner": "USB Scanner",
+      "storeSelector": "Change Store",
+      "branchSelector": "Change Branch"
+    },
+    "profile": {
+      "tab1": "Profile Tab",
+      "tab2": "Billing Tab",
+      "tab3": "Security Tab",
+      "tab4": "Notifications Tab",
+      "tab5": "Help Tab",
+      "edit": "Edit Profile",
+      "avatar": "Change Avatar",
+      "banner": "Change Banner",
+      "email": "Change Email",
+      "password": "Change Password"
+    },
+    "store": {
+      "back": "Back to stores",
+      "dashboard": "Dashboard",
+      "products": "Products",
+      "orders": "Orders",
+      "operations": "Operations",
+      "history": "History",
+      "tabNav": "Tab: My Store (M)",
+      "tabSettings": "Tab: Settings (J)",
+      "tabHelp": "Tab: Resources",
+      "danger": "Danger zone",
+      "support": "Support"
+    },
+    "hintModes": {
+      "bar": "Shortcut Bar",
+      "inline": "Inline Shortcuts",
+      "disabled": "Shortcuts Disabled"
+    },
+    "reactivate": "to reactivate",
+    "help": {
+      "title": "Keyboard Shortcuts",
+      "inputWarning": "Single-letter shortcuts are automatically disabled while typing in text inputs. Press Esc to exit the field."
+    }
   }
 }
