@@ -15,7 +15,7 @@ export const ACTIVITY_LOG_DEFAULTS = {
   DATE_FROM: '',
   DATE_TO: '',
   PAGE: 1,
-  PAGE_SIZE: 20,
+  PAGE_SIZE: 5,
 } as const;
 
 /**
