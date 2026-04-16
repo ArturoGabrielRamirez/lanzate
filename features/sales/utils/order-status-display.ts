@@ -13,7 +13,7 @@ export function lifecycleBadgeVariant(status: string): BadgeVariant {
 export function paymentBadgeVariant(status: string): BadgeVariant {
   switch (status) {
     case 'PAID':               return 'success';
-    case 'UNPAID':             return 'danger';
+    case 'UNPAID':             return 'info';
     case 'PARTIALLY_PAID':
     case 'PARTIALLY_REFUNDED': return 'warning';
     case 'REFUNDED':           return 'muted';

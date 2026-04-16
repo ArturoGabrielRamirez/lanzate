@@ -1878,7 +1878,7 @@
     },
     "paymentStatus": {
       "PAID": "Pagada",
-      "UNPAID": "Sin pagar",
+      "UNPAID": "Pendiente",
       "PARTIALLY_PAID": "Pago parcial",
       "PARTIALLY_REFUNDED": "Reembolso parcial",
       "REFUNDED": "Reembolsada"
@@ -1986,12 +1986,13 @@
         "cancel": "Cancelar orden",
         "cancelConfirmation": "¿Estás seguro de que querés cancelar esta orden?",
         "cancelSuccess": "Orden cancelada",
+        "print": "Imprimir comprobante",
         "refund": "Reembolsar",
         "confirmRefund": "Confirmar reembolso",
         "addPayment": "Registrar pago",
         "confirmPayment": "Confirmar pago",
         "markReady": "Listo para retirar",
-        "directPickUp": "Retirado directamente",
+        "directPickUp": "Ya lo retiró",
         "markPickedUp": "Marcar como retirado",
         "notReadyYet": "Aún no está listo",
         "dispatch": "Despachar envío",

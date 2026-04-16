@@ -45,6 +45,10 @@ export interface OrderDetailPageProps {
   params: Promise<{ subdomain: string; orderId: string; locale: string }>
 }
 
+export interface OrderPrintPageProps {
+  params: Promise<{ subdomain: string; orderId: string; locale: string }>
+}
+
 export interface OrderDetailContentProps {
   orderId: string;
   storeId: string;
@@ -200,4 +204,28 @@ export interface OrderStatusTimelineProps {
   }>;
   expandable?: boolean;
   defaultExpanded?: boolean;
+}
+
+// ── Print types ──────────────────────────────────────────────────────────────
+
+export interface OrderReceiptStore {
+  name: string;
+  logoUrl: string | null;
+  description: string | null;
+}
+
+export interface OrderReceiptProps {
+  order: SerializedOrderDetail;
+  store: OrderReceiptStore;
+}
+
+export interface PrintPageShellProps {
+  children: React.ReactNode;
+  orderNumber: number;
+}
+
+export interface TotalRowProps {
+  label: string;
+  value: string;
+  className?: string;
 }

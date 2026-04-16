@@ -1865,7 +1865,7 @@
     },
     "paymentStatus": {
       "PAID": "Paid",
-      "UNPAID": "Unpaid",
+      "UNPAID": "Pending",
       "PARTIALLY_PAID": "Partial payment",
       "PARTIALLY_REFUNDED": "Partial refund",
       "REFUNDED": "Refunded"
@@ -1966,12 +1966,13 @@
         "cancel": "Cancel order",
         "cancelConfirmation": "Are you sure you want to cancel this order?",
         "cancelSuccess": "Order cancelled",
+        "print": "Print receipt",
         "refund": "Refund",
         "confirmRefund": "Confirm refund",
         "addPayment": "Add payment",
         "confirmPayment": "Confirm payment",
         "markReady": "Ready for pickup",
-        "directPickUp": "Direct pickup",
+        "directPickUp": "Already picked up",
         "markPickedUp": "Mark as picked up",
         "notReadyYet": "Not ready yet",
         "dispatch": "Dispatch shipment",

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, PackageCheck, Truck } from "lucide-react";
+import { CheckCircle2, PackageCheck, RotateCcw, Truck, UserCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -64,17 +64,17 @@ export function FulfillmentActionButtons({
         <div className="flex flex-wrap gap-2">
           <Button
             size="sm"
+            startIcon={<CheckCircle2 className="h-4 w-4" />}
             onClick={() => handleUpdate('markPickedUp', { status: "COMPLETED", pickupStatus: "PICKED_UP" }, 'detail.actions.markPickedUpSuccess')}
             isLoading={isActionPending('markPickedUp')}
             disabled={isPending}
-            className="gap-2"
           >
-            <CheckCircle2 className="h-4 w-4" />
             {t("detail.actions.markPickedUp")}
           </Button>
           <Button
             variant="outline"
             size="sm"
+            startIcon={<RotateCcw className="h-4 w-4" />}
             onClick={() => handleUpdate('notReady', { status: "IN_PROGRESS", pickupStatus: "IN_PREPARATION" }, 'detail.actions.notReadySuccess')}
             isLoading={isActionPending('notReady')}
             disabled={isPending}
@@ -90,17 +90,17 @@ export function FulfillmentActionButtons({
         <div className="flex flex-wrap gap-2">
           <Button
             size="sm"
+            startIcon={<PackageCheck className="h-4 w-4" />}
             onClick={() => handleUpdate('markReady', { status: "IN_PROGRESS", pickupStatus: "READY_FOR_PICKUP" }, 'detail.actions.markReadySuccess')}
             isLoading={isActionPending('markReady')}
             disabled={isPending}
-            className="gap-2"
           >
-            <PackageCheck className="h-4 w-4" />
             {t("detail.actions.markReady")}
           </Button>
           <Button
             variant="outline"
             size="sm"
+            startIcon={<UserCheck className="h-4 w-4" />}
             onClick={() => handleUpdate('directPickUp', { status: "COMPLETED", pickupStatus: "PICKED_UP" }, 'detail.actions.directPickUpSuccess')}
             isLoading={isActionPending('directPickUp')}
             disabled={isPending}

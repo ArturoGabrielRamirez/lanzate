@@ -9,6 +9,7 @@ import {
   MessageSquare,
   MoreHorizontal,
   Phone,
+  Printer,
   ReceiptText,
   ShoppingBag,
   StickyNote,
@@ -16,7 +17,7 @@ import {
   UserRound,
   Wallet,
 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -46,9 +47,14 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
   const t = useTranslations('orders');
   const tGlobal = useTranslations();
   const router = useRouter();
+  const pathname = usePathname();
   const isMobile = useIsMobile();
   const [isCancelling, setIsCancelling] = useState(false);
   const [isRefundOpen, setIsRefundOpen] = useState(false);
+
+  // Build print URL: replace /orders/[id] suffix with /orders/[id]/print
+  // keeping the locale prefix intact from the current pathname
+  const printUrl = `${pathname.replace(/\/$/, '')}/print`;
 
   const lifecycleVariant = lifecycleBadgeVariant(order.lifecycleStatus);
   const paymentVariant = paymentBadgeVariant(order.paymentStatus);
@@ -362,6 +368,16 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
       <BaseCardFooter align="end">
         {/* Desktop: inline buttons */}
         <div className="hidden md:flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            asChild
+          >
+            <a href={printUrl} target="_blank" rel="noopener noreferrer" className='flex items-center gap-2'>
+              <Printer className="size-3.5 mr-1.5" />
+              {t('detail.actions.print')}
+            </a>
+          </Button>
           {canRefund && (
             <Button
               variant="secondary"
@@ -396,6 +412,16 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
                 <DrawerTitle>{t('detail.title', { number: order.saleNumber })}</DrawerTitle>
               </DrawerHeader>
               <div className="flex flex-col gap-2 p-4 pb-8">
+                <Button
+                  variant="outline"
+                  className="w-full justify-start"
+                  asChild
+                >
+                  <a href={printUrl} target="_blank" rel="noopener noreferrer">
+                    <Printer className="size-4 mr-2" />
+                    {t('detail.actions.print')}
+                  </a>
+                </Button>
                 {canRefund && (
                   <Button
                     variant="outline"
