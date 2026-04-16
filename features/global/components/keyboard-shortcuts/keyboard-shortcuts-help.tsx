@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation'
 import { useRef } from 'react'
 import { useTranslations } from 'next-intl'
 
-import { KEYBOARD_SHORTCUTS } from '@/features/global/constants/keyboard-shortcuts'
+import { CATEGORY_LABEL, KEYBOARD_SHORTCUTS } from '@/features/global/constants/keyboard-shortcuts'
 import type { KeyboardShortcutsHelpProps, ShortcutCategory, ShortcutDefinition } from '@/features/global/types/keyboard-shortcuts.types'
 import { Badge } from '@/features/shadcn/components/ui/badge'
 import {
@@ -13,14 +13,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/shadcn/components/ui/dialog'
-
-const CATEGORY_LABEL: Record<ShortcutCategory, string> = {
-  global: 'Siempre activo',
-  dashboard: 'Solo en Dashboard',
-  pos: 'Solo en Nueva Venta',
-  profile: 'Solo en Perfil',
-  store: 'Solo en Tienda',
-}
 
 /**
  * KeyboardShortcutsHelp

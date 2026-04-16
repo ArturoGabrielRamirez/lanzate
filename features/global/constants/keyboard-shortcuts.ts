@@ -1,4 +1,88 @@
-import type { ShortcutDefinition } from '@/features/global/types/keyboard-shortcuts.types'
+import type { ShortcutCategory, ShortcutDefinition, ShortcutEntry } from '@/features/global/types/keyboard-shortcuts.types'
+
+/**
+ * Human-readable label for each shortcut category, shown in the help modal.
+ */
+export const CATEGORY_LABEL: Record<ShortcutCategory, string> = {
+  global: 'Siempre activo',
+  dashboard: 'Solo en Dashboard',
+  pos: 'Solo en Nueva Venta',
+  profile: 'Solo en Perfil',
+  store: 'Solo en Tienda',
+}
+
+// ============================================================
+// Status bar hint groups
+// Each array defines the hints shown in ShortcutsStatusBar for a given page state.
+// ============================================================
+
+const H_HINT: ShortcutEntry = { keys: ['H'], label: 'Ayuda' }
+
+export const checkoutShortcuts: ShortcutEntry[] = [
+  { keys: ['Enter'], label: 'Confirmar' },
+  { keys: ['Alt', '1-5'], label: 'Tipo de orden' },
+  { keys: ['Alt', 'Enter'], label: 'Agregar pago' },
+  { keys: ['Esc'], label: 'Cancelar' },
+  H_HINT,
+]
+
+export const searchShortcuts: ShortcutEntry[] = [
+  { keys: ['↓'], label: 'Navegar' },
+  { keys: ['Enter'], label: 'Agregar' },
+  { keys: ['Esc'], label: 'Volver' },
+  { keys: ['B'], label: 'Buscar' },
+  H_HINT,
+]
+
+export const typingShortcuts: ShortcutEntry[] = [
+  { keys: ['Esc'], label: 'Cancelar búsqueda' },
+  { keys: ['Enter'], label: 'Agregar' },
+  H_HINT,
+]
+
+export const cartShortcuts: ShortcutEntry[] = [
+  { keys: ['C'], label: 'Cobrar' },
+  { keys: ['+'], label: 'Cant. +' },
+  { keys: ['-'], label: 'Cant. -' },
+  { keys: ['↑', '↓'], label: 'Navegar' },
+  { keys: ['Del'], label: 'Eliminar' },
+  { keys: ['X'], label: 'Anular' },
+  H_HINT,
+]
+
+export const idleShortcuts: ShortcutEntry[] = [
+  { keys: ['B'], label: 'Buscar' },
+  { keys: ['S'], label: 'Cámara' },
+  H_HINT,
+]
+
+export const dashboardShortcuts: ShortcutEntry[] = [
+  { keys: ['1-5'], label: 'Abrir tienda' },
+  { keys: ['Alt', 'N'], label: 'Nueva venta' },
+  H_HINT,
+]
+
+export const storeNavShortcuts: ShortcutEntry[] = [
+  { keys: ['0'], label: 'Volver' },
+  { keys: ['1-5'], label: 'Navegar' },
+  { keys: ['J'], label: 'Ajustes' },
+  { keys: ['R'], label: 'Recursos' },
+  H_HINT,
+]
+
+export const storeSettingsShortcuts: ShortcutEntry[] = [
+  { keys: ['0'], label: 'Volver' },
+  { keys: ['M'], label: 'Mi Tienda' },
+  { keys: ['1'], label: 'Peligro' },
+  H_HINT,
+]
+
+export const storeHelpShortcuts: ShortcutEntry[] = [
+  { keys: ['0'], label: 'Volver' },
+  { keys: ['M'], label: 'Mi Tienda' },
+  { keys: ['1'], label: 'Soporte' },
+  H_HINT,
+]
 
 /**
  * Central registry of all keyboard shortcut definitions.

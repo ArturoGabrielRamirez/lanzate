@@ -1,87 +1,19 @@
 'use client'
 
+import {
+  cartShortcuts,
+  checkoutShortcuts,
+  dashboardShortcuts,
+  idleShortcuts,
+  searchShortcuts,
+  storeHelpShortcuts,
+  storeNavShortcuts,
+  storeSettingsShortcuts,
+  typingShortcuts,
+} from '@/features/global/constants/keyboard-shortcuts'
 import { ShortcutHint } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
-import type { ShortcutsStatusBarProps } from '@/features/global/types/keyboard-shortcuts.types'
-
-type ShortcutEntry = { keys: string[]; label: string }
-
-// H is always pinned at the end as the help anchor
-const H_HINT: ShortcutEntry = { keys: ['H'], label: 'Ayuda' }
-
-// Checkout dialog open
-const checkoutShortcuts: ShortcutEntry[] = [
-  { keys: ['Enter'], label: 'Confirmar' },
-  { keys: ['Alt', '1-5'], label: 'Tipo de orden' },
-  { keys: ['Alt', 'Enter'], label: 'Agregar pago' },
-  { keys: ['Esc'], label: 'Cancelar' },
-  H_HINT,
-]
-
-// Search results visible
-const searchShortcuts: ShortcutEntry[] = [
-  { keys: ['↓'], label: 'Navegar' },
-  { keys: ['Enter'], label: 'Agregar' },
-  { keys: ['Esc'], label: 'Volver' },
-  { keys: ['B'], label: 'Buscar' },
-  H_HINT,
-]
-
-// User is typing but results haven't appeared yet (loading or empty)
-const typingShortcuts: ShortcutEntry[] = [
-  { keys: ['Esc'], label: 'Cancelar búsqueda' },
-  { keys: ['Enter'], label: 'Agregar' },
-  H_HINT,
-]
-
-// Cart has items, no active search
-const cartShortcuts: ShortcutEntry[] = [
-  { keys: ['C'], label: 'Cobrar' },
-  { keys: ['+'], label: 'Cant. +' },
-  { keys: ['-'], label: 'Cant. -' },
-  { keys: ['↑', '↓'], label: 'Navegar' },
-  { keys: ['Del'], label: 'Eliminar' },
-  { keys: ['X'], label: 'Anular' },
-  H_HINT,
-]
-
-// Empty state
-const idleShortcuts: ShortcutEntry[] = [
-  { keys: ['B'], label: 'Buscar' },
-  { keys: ['S'], label: 'Cámara' },
-  H_HINT,
-]
-
-const dashboardShortcuts: ShortcutEntry[] = [
-  { keys: ['1-5'], label: 'Abrir tienda' },
-  { keys: ['Alt', 'N'], label: 'Nueva venta' },
-  H_HINT,
-]
-
-// Store — tab 0: main navigation
-const storeNavShortcuts: ShortcutEntry[] = [
-  { keys: ['0'], label: 'Volver' },
-  { keys: ['1-5'], label: 'Navegar' },
-  { keys: ['J'], label: 'Ajustes' },
-  { keys: ['R'], label: 'Recursos' },
-  H_HINT,
-]
-
-// Store — tab 1: settings
-const storeSettingsShortcuts: ShortcutEntry[] = [
-  { keys: ['0'], label: 'Volver' },
-  { keys: ['M'], label: 'Mi Tienda' },
-  { keys: ['1'], label: 'Peligro' },
-  H_HINT,
-]
-
-// Store — tab 2: help/resources
-const storeHelpShortcuts: ShortcutEntry[] = [
-  { keys: ['0'], label: 'Volver' },
-  { keys: ['M'], label: 'Mi Tienda' },
-  { keys: ['1'], label: 'Soporte' },
-  H_HINT,
-]
+import type { ShortcutEntry, ShortcutsStatusBarProps } from '@/features/global/types/keyboard-shortcuts.types'
 
 /**
  * ShortcutsStatusBar

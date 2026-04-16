@@ -2,6 +2,8 @@
 // Keyboard Shortcuts — Types
 // ============================================================
 
+import type { ReactNode } from 'react'
+
 /**
  * Controls shortcut hint visibility and whether shortcuts are active.
  * - 'bar'     : shortcuts active, shown only in the floating contextual bar
@@ -67,6 +69,15 @@ export interface ShortcutBadgeProps {
   letter: string
   className?: string
 }
+
+export interface WithShortcutProps {
+  letter: string
+  children: ReactNode
+  className?: string
+}
+
+/** A single hint entry shown in the ShortcutsStatusBar. */
+export type ShortcutEntry = { keys: string[]; label: string }
 
 export interface ShortcutsStatusBarProps {
   hasCartItems?: boolean

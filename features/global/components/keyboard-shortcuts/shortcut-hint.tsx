@@ -1,11 +1,9 @@
 'use client'
 
-import type { ReactNode } from 'react'
-
 import { cn } from '@/features/shadcn/utils/cn'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import { Badge } from '@/features/shadcn/components/ui/badge'
-import type { ShortcutHintProps, InlineShortcutProps, ShortcutBadgeProps } from '@/features/global/types/keyboard-shortcuts.types'
+import type { ShortcutHintProps, InlineShortcutProps, ShortcutBadgeProps, WithShortcutProps } from '@/features/global/types/keyboard-shortcuts.types'
 
 /**
  * ShortcutHint
@@ -111,15 +109,7 @@ function ShortcutBadge({ letter, className }: ShortcutBadgeProps) {
  *
  * Parent must NOT already be `relative` — this component adds it.
  */
-function WithShortcut({
-  letter,
-  children,
-  className,
-}: {
-  letter: string
-  children: ReactNode
-  className?: string
-}) {
+function WithShortcut({ letter, children, className }: WithShortcutProps) {
   return (
     <div className={cn('relative', className)}>
       {children}
