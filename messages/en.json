@@ -1855,7 +1855,8 @@
       "item": "item",
       "items": "items",
       "moreActionsAria": "More actions",
-      "viewDetails": "View details"
+      "viewDetails": "View details",
+      "printReceipt": "Print receipt"
     },
     "lifecycleStatus": {
       "OPEN": "Open",
@@ -1891,6 +1892,8 @@
       "filtered": "Filtered",
       "total": "Total",
       "loading": "Loading",
+      "switchToGrid": "Switch to card view",
+      "switchToRow": "Switch to list view",
       "statusLabel": "Status",
       "statusAll": "All statuses"
     },
@@ -2614,7 +2617,9 @@
       "filterClearShort": "Clear",
       "filtered": "Filtered",
       "total": "Total",
-      "loading": "Loading"
+      "loading": "Loading",
+      "switchToGrid": "Switch to card view",
+      "switchToRow": "Switch to list view"
     },
     "table": {
       "columns": {

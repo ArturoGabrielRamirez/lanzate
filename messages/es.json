@@ -1868,7 +1868,8 @@
       "item": "producto",
       "items": "productos",
       "moreActionsAria": "Más acciones",
-      "viewDetails": "Ver detalles"
+      "viewDetails": "Ver detalles",
+      "printReceipt": "Imprimir comprobante"
     },
     "lifecycleStatus": {
       "OPEN": "Abierta",
@@ -1904,6 +1905,8 @@
       "filtered": "Filtrado",
       "total": "Total",
       "loading": "Cargando",
+      "switchToGrid": "Ver como tarjetas",
+      "switchToRow": "Ver como lista",
       "statusLabel": "Estado",
       "statusAll": "Todos los estados"
     },
@@ -2639,7 +2642,9 @@
       "filterClearShort": "Limpiar",
       "filtered": "Filtrado",
       "total": "Total",
-      "loading": "Cargando"
+      "loading": "Cargando",
+      "switchToGrid": "Ver como tarjetas",
+      "switchToRow": "Ver como lista"
     },
     "table": {
       "columns": {

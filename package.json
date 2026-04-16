@@ -3,7 +3,7 @@
   "version": "0.25.3",
   "private": true,
   "scripts": {
-    "dev": "rm -rf .next && next dev --turbopack",
+    "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
     "i18n:check": "bun run scripts/i18n-check.ts",

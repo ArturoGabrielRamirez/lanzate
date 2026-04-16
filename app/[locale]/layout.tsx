@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
+import "@/app/globals.css";
 import { ProgressBar } from "@/features/global/components/progress-bar/progress-bar";
 import { ThemeProvider } from '@/features/layout/components/theme-provider';
 import type { LocaleLayoutPropsWithParams, LocaleMetadataProps } from "@/features/layout/types";
@@ -12,7 +13,6 @@ import { Locale, routing } from '@/i18n/routing';
 
 import type { Metadata, Viewport } from "next";
 
-import "@/app/globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

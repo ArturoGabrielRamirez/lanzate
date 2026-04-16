@@ -8,7 +8,9 @@ import { useEffect, useState, useTransition } from "react";
 
 /* import { AccessGate, useAccessManager } from "@/features/access/components";
 import { Button } from "@/features/global/components/button/button"; */
+import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { ListPagination } from "@/features/global/components/pagination/list-pagination";
+import { Typography } from "@/features/global/components/typography/typography/typography";
 import { cn } from "@/features/shadcn/utils/cn";
 import { BranchCardDefault } from "@/features/stores/components/branch-card-default";
 import { BranchCardRow } from "@/features/stores/components/branch-card-row";
@@ -149,6 +151,22 @@ export function BranchListContainer({
                             </p>
                         </div>
                     ) : (
+                        <>
+                        {layout === 'row' && (
+                            <BaseSurface
+                                grainy
+                                rounded="md"
+                                variant="muted"
+                                padding="sm"
+                                className="hidden md:grid grid-cols-[2fr_1.5fr_1fr_1.5fr_160px] items-center"
+                            >
+                                <Typography variant="muted">{t('colBranch')}</Typography>
+                                <Typography variant="muted" className="border-l border-border text-center">{t('colAddress')}</Typography>
+                                <Typography variant="muted" className="border-l border-border text-center">{t('colContact')}</Typography>
+                                <Typography variant="muted" className="border-l border-border text-center">{t('colSchedule')}</Typography>
+                                <Typography variant="muted" className="border-l border-border text-center">{t('colActions')}</Typography>
+                            </BaseSurface>
+                        )}
                         <motion.div
                             variants={containerVariants}
                             initial="hidden"
@@ -186,6 +204,7 @@ export function BranchListContainer({
                                 ))}
                             </AnimatePresence>
                         </motion.div>
+                        </>
                     )}
                 </div>
             </div>
