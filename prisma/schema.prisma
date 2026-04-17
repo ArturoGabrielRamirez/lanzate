@@ -302,12 +302,14 @@ model Store {
   updatedAt   DateTime @updatedAt @map("updated_at")
 
   // Relations
-  owner          User                  @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  products       Product[]
-  branches       Branch[]
-  bundles        ProductBundle[]
-  orders         Order[]
-  activityLogs   ActivityLog[]
+  owner            User                  @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  products         Product[]
+  branches         Branch[]
+  bundles          ProductBundle[]
+  orders           Order[]
+  activityLogs     ActivityLog[]
+  themes           StoreTheme[]
+  checkoutSettings StoreCheckoutSettings?
 
   @@index([subdomain])
   @@index([ownerId])
@@ -321,8 +323,11 @@ model Branch {
   email        String?
   address      String?
   openingHours Json?   @map("opening_hours")
-  isMain       Boolean @default(false) @map("is_main")
-  storeId      String  @map("store_id")
+  isMain           Boolean  @default(false) @map("is_main")
+  supportsDelivery Boolean  @default(false) @map("supports_delivery")
+  supportsPickup   Boolean  @default(true)  @map("supports_pickup")
+  deliveryFlatRate Decimal? @map("delivery_flat_rate") @db.Decimal(10, 2)
+  storeId          String   @map("store_id")
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
@@ -352,9 +357,10 @@ model BranchPaymentMethod {
   label          String?            // Display name (required for custom methods)
   isEnabled      Boolean            @default(true) @map("is_enabled")
   surchargeType  SurchargeType      @default(PERCENTAGE) @map("surcharge_type")
-  surchargeValue Decimal            @default(0) @map("surcharge_value") @db.Decimal(10, 2)
-  createdAt      DateTime           @default(now()) @map("created_at")
-  updatedAt      DateTime           @updatedAt @map("updated_at")
+  surchargeValue   Decimal            @default(0) @map("surcharge_value") @db.Decimal(10, 2)
+  showInStorefront Boolean            @default(true) @map("show_in_storefront")
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
 
   // Relations
   branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
@@ -362,6 +368,47 @@ model BranchPaymentMethod {
   @@unique([branchId, method, customKey])
   @@index([branchId])
   @@map("branch_payment_methods")
+}
+
+model StoreTheme {
+  id              String   @id @default(cuid())
+  storeId         String   @map("store_id")
+  name            String   @default("Tema sin nombre")
+  isActive        Boolean  @default(false) @map("is_active")
+  primaryColor    String   @default("#6366f1") @map("primary_color")
+  backgroundColor String   @default("#ffffff") @map("background_color")
+  textColor       String   @default("#111827") @map("text_color")
+  borderRadius    String   @default("md") @map("border_radius")
+  fontFamily      String   @default("sans") @map("font_family")
+  headerLayout    String   @default("left") @map("header_layout")
+  showHeaderLogo  Boolean  @default(true) @map("show_header_logo")
+  showFooter      Boolean  @default(true) @map("show_footer")
+  homeSections    Json?    @map("home_sections")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId])
+  @@index([storeId, isActive])
+  @@map("store_themes")
+}
+
+model StoreCheckoutSettings {
+  id                      String   @id @default(cuid())
+  storeId                 String   @unique @map("store_id")
+  payLaterEnabled         Boolean  @default(true) @map("pay_later_enabled")
+  fiadoEnabled            Boolean  @default(false) @map("fiado_enabled")
+  multiplePaymentsEnabled Boolean  @default(false) @map("multiple_payments_enabled")
+  shippingFlatRate        Decimal? @map("shipping_flat_rate") @db.Decimal(10, 2)
+  shippingFreeAbove       Decimal? @map("shipping_free_above") @db.Decimal(10, 2)
+  minimumOrderAmount      Decimal? @map("minimum_order_amount") @db.Decimal(10, 2)
+  createdAt               DateTime @default(now()) @map("created_at")
+  updatedAt               DateTime @updatedAt @map("updated_at")
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@map("store_checkout_settings")
 }
 
 model Product {
