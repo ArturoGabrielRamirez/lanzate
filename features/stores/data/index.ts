@@ -32,3 +32,11 @@ export type { UpdateStoreMediaInput } from '@/features/stores/data/update-store-
 
 export { getBranchPaymentMethodsData } from '@/features/stores/data/get-branch-payment-methods.data';
 export { updateBranchPaymentMethodsData } from '@/features/stores/data/update-branch-payment-methods.data';
+
+export { getStoreThemesData } from '@/features/stores/data/get-store-themes.data';
+export { createStoreThemeData } from '@/features/stores/data/create-store-theme.data';
+export type { CreateStoreThemeInput } from '@/features/stores/data/create-store-theme.data';
+export { updateStoreThemeData } from '@/features/stores/data/update-store-theme.data';
+export type { UpdateStoreThemeInput } from '@/features/stores/data/update-store-theme.data';
+export { activateStoreThemeData } from '@/features/stores/data/activate-store-theme.data';
+export { deleteStoreThemeData } from '@/features/stores/data/delete-store-theme.data';
