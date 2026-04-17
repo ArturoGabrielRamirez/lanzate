@@ -8,7 +8,6 @@ import { toast } from 'sonner'
 
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface'
 import { Container } from '@/features/global/components/container'
-import { ShortcutsStatusBar } from '@/features/global/components/keyboard-shortcuts'
 import { Title } from '@/features/global/components/typography/title/title'
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 import { getLastSaleNumberAction } from '@/features/sales/actions/get-last-sale-number.action'
@@ -26,6 +25,7 @@ import { PosSearchResults } from '@/features/sales/components/pos-search-results
 import { PosTopProducts } from '@/features/sales/components/pos-top-products'
 import { useRouter } from '@/i18n/navigation'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
+import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
 import { useFullscreen } from '@/features/sales/hooks/use-fullscreen'
 import { useOfflineOrderSync } from '@/features/sales/hooks/use-offline-order-sync'
 import { usePosProductSearch } from '@/features/sales/hooks/use-pos-product-search'
@@ -37,6 +37,13 @@ function PosPageContentBody() {
   useOfflineOrderSync()
   const router = useRouter()
   const { hintMode } = useKeyboardShortcutsStore()
+  const {
+    setHasCartItems,
+    setHasSearchResults,
+    setIsCheckoutOpen,
+    setHasActiveSearch,
+    resetPosUi,
+  } = usePosUiStore()
   const [cartItems, setCartItems] = useState<CartItem[]>([])
   const t = useTranslations('store.sales.pos')
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen()
@@ -95,6 +102,14 @@ function PosPageContentBody() {
           : null,
     }))
   )
+
+  // Sync transient POS state to Zustand so GlobalShortcutsStatusBar
+  // can read it without prop drilling. Reset on unmount.
+  useEffect(() => { setHasCartItems(cartItems.length > 0) }, [cartItems, setHasCartItems])
+  useEffect(() => { setHasSearchResults(variantResults.length > 0) }, [variantResults, setHasSearchResults])
+  useEffect(() => { setIsCheckoutOpen(isCheckoutOpen) }, [isCheckoutOpen, setIsCheckoutOpen])
+  useEffect(() => { setHasActiveSearch(query.length > 0) }, [query, setHasActiveSearch])
+  useEffect(() => () => { resetPosUi() }, [resetPosUi])
 
   const handleScan = useCallback((code: string) => {
     // Placeholder: future product lookup by barcode
@@ -368,13 +383,6 @@ function PosPageContentBody() {
 
         </div>
       </Container>
-
-      <ShortcutsStatusBar
-        hasCartItems={cartItems.length > 0}
-        hasSearchResults={variantResults.length > 0}
-        hasActiveSearch={query.length > 0}
-        isCheckoutOpen={isCheckoutOpen}
-      />
 
       <PosCheckoutFormDialog
         cartItems={cartItems}
