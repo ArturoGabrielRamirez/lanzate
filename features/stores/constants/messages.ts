@@ -67,3 +67,20 @@ export const BRANCH_ERROR_MESSAGES = {
 export const BRANCH_PAYMENT_METHODS_ERROR_MESSAGES = {
   UPDATE_FAILED: 'errors.branchPaymentMethods.updateFailed',
 } as const;
+
+export const STORE_THEME_SUCCESS_MESSAGES = {
+  CREATED: 'success.storeTheme.created',
+  UPDATED: 'success.storeTheme.updated',
+  ACTIVATED: 'success.storeTheme.activated',
+  DELETED: 'success.storeTheme.deleted',
+  FETCHED: 'success.storeTheme.fetched',
+} as const;
+
+export const STORE_THEME_ERROR_MESSAGES = {
+  NOT_FOUND: 'errors.storeTheme.notFound',
+  CANNOT_DELETE_ACTIVE: 'errors.storeTheme.cannotDeleteActive',
+  CREATE_FAILED: 'errors.storeTheme.createFailed',
+  UPDATE_FAILED: 'errors.storeTheme.updateFailed',
+  ACTIVATE_FAILED: 'errors.storeTheme.activateFailed',
+  DELETE_FAILED: 'errors.storeTheme.deleteFailed',
+} as const;

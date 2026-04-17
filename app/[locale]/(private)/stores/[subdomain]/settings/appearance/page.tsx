@@ -1,20 +1,31 @@
-import { getTranslations } from 'next-intl/server'
+import { redirect } from 'next/navigation';
+import { getLocale } from 'next-intl/server';
 
-import { StoreComingSoon } from "@/features/stores/components/store-coming-soon"
+import { getStoreThemesAction } from '@/features/stores/actions/get-store-themes.action';
+import { StoreThemesManager } from '@/features/stores/components/settings/appearance/store-themes-manager';
+import type { StorefrontPageProps } from '@/features/stores/types';
 
-import type { Metadata } from 'next'
+import type { Metadata } from 'next';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const tTitle = await getTranslations('store.sidebar')
-  const t = await getTranslations('profile.comingSoon')
+export const metadata: Metadata = {
+    title: 'Apariencia',
+    description: 'Personalizá el aspecto visual de tu storefront',
+};
 
-  return {
-    title: tTitle('appearance'),
-    description: t('description'),
-  }
-}
+export default async function StoreAppearancePage({ params }: StorefrontPageProps) {
+    const { subdomain } = await params;
 
-export default async function StoreAppearancePage() {
-  const t = await getTranslations('store.sidebar')
-  return <StoreComingSoon title={t('appearance')} />
+    const result = await getStoreThemesAction(subdomain);
+
+    if (result.hasError || !result.payload) {
+        const locale = await getLocale();
+        redirect(`/${locale}/stores`);
+    }
+
+    return (
+        <StoreThemesManager
+            subdomain={subdomain}
+            initialThemes={result.payload}
+        />
+    );
 }
