@@ -121,7 +121,7 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
       <SidebarSection
         title={t('settings')}
         buttons={[
-          { icon: <Palette className="size-4.5" />, label: t('appearance'), disabled: true },
+          { icon: <Palette className="size-4.5" />, label: t('appearance'), href: `${storeBase}/settings/appearance`, active: subsegment === 'appearance', shortcut: ['1'] },
           { icon: <CreditCard className="size-4.5" />, label: t('payments'), disabled: true },
           { icon: <Bell className="size-4.5" />, label: t('alerts'), disabled: true },
           { icon: <Trash2 className="size-4.5" />, label: t('danger'), href: `${storeBase}/settings/danger`, shortcut: ['1'] },
