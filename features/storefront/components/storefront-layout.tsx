@@ -10,6 +10,10 @@
  * data layer changes — this component stays the same.
  */
 
+import {
+    THEME_BORDER_RADIUS_MAP,
+    THEME_FONT_FAMILY_MAP,
+} from '@/features/storefront/constants/theme-css-maps.constants';
 import type { StorefrontLayoutProps } from '@/features/storefront/types/storefront.types';
 
 export function StorefrontLayout({
@@ -17,19 +21,6 @@ export function StorefrontLayout({
     theme,
     children,
 }: StorefrontLayoutProps) {
-    const borderRadiusMap = {
-        none: '0px',
-        sm: '4px',
-        md: '8px',
-        lg: '12px',
-        full: '9999px',
-    } as const;
-
-    const fontFamilyMap = {
-        sans: 'ui-sans-serif, system-ui, sans-serif',
-        serif: 'ui-serif, Georgia, serif',
-        mono: 'ui-monospace, SFMono-Regular, monospace',
-    } as const;
 
     return (
         <div
@@ -38,8 +29,8 @@ export function StorefrontLayout({
                     '--sf-primary': theme.primaryColor,
                     '--sf-bg': theme.backgroundColor,
                     '--sf-text': theme.textColor,
-                    '--sf-radius': borderRadiusMap[theme.borderRadius],
-                    '--sf-font': fontFamilyMap[theme.fontFamily],
+                    '--sf-radius': THEME_BORDER_RADIUS_MAP[theme.borderRadius],
+                    '--sf-font': THEME_FONT_FAMILY_MAP[theme.fontFamily],
                     fontFamily: 'var(--sf-font)',
                     color: 'var(--sf-text)',
                     backgroundColor: 'var(--sf-bg)',

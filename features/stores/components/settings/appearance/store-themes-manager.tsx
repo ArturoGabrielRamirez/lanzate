@@ -16,7 +16,12 @@ import type { StoreThemesManagerProps } from "@/features/stores/types/store-them
 
 import type { Prisma, StoreTheme } from "@prisma/client";
 
-export function StoreThemesManager({ subdomain, initialThemes }: StoreThemesManagerProps) {
+export function StoreThemesManager({
+    subdomain,
+    initialThemes,
+    onHoverTheme,
+    onActivateTheme,
+}: StoreThemesManagerProps) {
     const [themes, setThemes] = useState<StoreTheme[]>(initialThemes);
     const [editorOpen, setEditorOpen] = useState(false);
     const [editingTheme, setEditingTheme] = useState<StoreTheme | null>(null);
@@ -53,6 +58,7 @@ export function StoreThemesManager({ subdomain, initialThemes }: StoreThemesMana
                 return;
             }
             setThemes((prev) => prev.map((t) => ({ ...t, isActive: t.id === theme.id })));
+            onActivateTheme?.(theme);
             toast.success("Tema activado en el storefront");
         });
     };
@@ -120,16 +126,21 @@ export function StoreThemesManager({ subdomain, initialThemes }: StoreThemesMana
                     ) : (
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                             {themes.map((theme) => (
-                                <StoreThemeCard
+                                <div
                                     key={theme.id}
-                                    theme={theme}
-                                    isActivating={activatingId === theme.id}
-                                    isDeleting={deletingId === theme.id}
-                                    onEdit={handleEdit}
-                                    onActivate={handleActivate}
-                                    onDuplicate={handleDuplicate}
-                                    onDelete={handleDelete}
-                                />
+                                    onMouseEnter={() => onHoverTheme?.(theme)}
+                                    onMouseLeave={() => onHoverTheme?.(null)}
+                                >
+                                    <StoreThemeCard
+                                        theme={theme}
+                                        isActivating={activatingId === theme.id}
+                                        isDeleting={deletingId === theme.id}
+                                        onEdit={handleEdit}
+                                        onActivate={handleActivate}
+                                        onDuplicate={handleDuplicate}
+                                        onDelete={handleDelete}
+                                    />
+                                </div>
                             ))}
                         </div>
                     )}

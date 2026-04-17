@@ -1,3 +1,5 @@
+import type { StoreTheme as StorefrontTheme } from '@/features/stores/types/store';
+
 import type { Prisma, StoreTheme } from '@prisma/client';
 
 // ─── Data layer ──────────────────────────────────────────────────────────────
@@ -46,6 +48,17 @@ export interface StoreThemeEditorDialogProps {
 export interface StoreThemesManagerProps {
     subdomain: string;
     initialThemes: StoreTheme[];
+    onHoverTheme?: (theme: StoreTheme | null) => void;
+    onActivateTheme?: (theme: StoreTheme) => void;
+}
+
+export interface AppearancePageContentProps {
+    subdomain: string;
+    storeName: string;
+    logoUrl?: string | null;
+    storeDescription?: string | null;
+    initialThemes: StoreTheme[];
+    initialActiveTheme: StorefrontTheme;
 }
 
 export interface ThemeCardProps {
