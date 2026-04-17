@@ -84,6 +84,36 @@ export const storeHelpShortcuts: ShortcutEntry[] = [
   H_HINT,
 ]
 
+// Profile — tab 1: main profile
+export const profileMainShortcuts: ShortcutEntry[] = [
+  { keys: ['1-5'], label: 'Navegar' },
+  { keys: ['E'], label: 'Editar' },
+  { keys: ['A'], label: 'Avatar' },
+  { keys: ['B'], label: 'Portada' },
+  H_HINT,
+]
+
+// Profile — tab 3: security
+export const profileSecurityShortcuts: ShortcutEntry[] = [
+  { keys: ['1-5'], label: 'Navegar' },
+  { keys: ['M'], label: 'Email' },
+  { keys: ['P'], label: 'Contraseña' },
+  H_HINT,
+]
+
+// Profile — all other tabs (billing, notifications, support)
+export const profileDefaultShortcuts: ShortcutEntry[] = [
+  { keys: ['1-5'], label: 'Navegar' },
+  H_HINT,
+]
+
+// Stores list page
+export const storesListShortcuts: ShortcutEntry[] = [
+  { keys: ['1-5'], label: 'Abrir tienda' },
+  { keys: ['N'], label: 'Nueva tienda' },
+  H_HINT,
+]
+
 /**
  * Central registry of all keyboard shortcut definitions.
  *

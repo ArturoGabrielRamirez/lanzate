@@ -79,17 +79,6 @@ export interface WithShortcutProps {
 /** A single hint entry shown in the ShortcutsStatusBar. */
 export type ShortcutEntry = { keys: string[]; label: string }
 
-export interface ShortcutsStatusBarProps {
-  hasCartItems?: boolean
-  hasSearchResults?: boolean
-  isCheckoutOpen?: boolean
-  isDashboard?: boolean
-  hasActiveSearch?: boolean
-  isStore?: boolean
-  /** 0 = nav, 1 = settings, 2 = help */
-  storeActiveTab?: 0 | 1 | 2
-}
-
 export interface ShortcutsToggleProps {
   /** Extra className forwarded to the wrapper div. */
   className?: string

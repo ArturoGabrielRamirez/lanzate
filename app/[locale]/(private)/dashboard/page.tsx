@@ -10,8 +10,6 @@ import { StoreStatsSkeleton } from '@/features/dashboard/components/store-stats-
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Container } from '@/features/global/components/container';
 import { Item } from '@/features/global/components/item/item';
-import { ShortcutsStatusBar } from '@/features/global/components/keyboard-shortcuts';
-
 import type { Metadata } from 'next';
 
 
@@ -102,7 +100,6 @@ export default async function DashboardPage() {
         </BaseSurface>
       </section>
 
-      <ShortcutsStatusBar isDashboard />
     </Container>
   );
 }

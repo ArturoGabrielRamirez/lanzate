@@ -5,7 +5,6 @@ import { useHotkeys } from 'react-hotkeys-hook'
 import { useRouter as useBProgressRouter } from '@bprogress/next/app'
 import { useRouter as useIntlRouter, usePathname } from '@/i18n/navigation'
 
-import { ShortcutsStatusBar } from '@/features/global/components/keyboard-shortcuts'
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 
@@ -85,10 +84,5 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
     router.push(`${storeBase}/support`)
   }, { enableOnFormTags: false })
 
-  return (
-    <ShortcutsStatusBar
-      isStore
-      storeActiveTab={activeTab as 0 | 1 | 2}
-    />
-  )
+  return null
 }

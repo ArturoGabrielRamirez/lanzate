@@ -7,7 +7,7 @@ import { requireAuth } from '@/features/auth/utils';
 import { BottomNavBar } from '@/features/global/components/bottom-nav';
 import { MainContent } from '@/features/global/components/layout/main-content';
 import { BottomNavProvider } from '@/features/global/providers/bottom-nav-provider';
-import { KeyboardShortcutsProvider } from '@/features/global/components/keyboard-shortcuts';
+import { KeyboardShortcutsProvider, GlobalShortcutsStatusBar } from '@/features/global/components/keyboard-shortcuts';
 import { DefaultBottomNavRegistrar, PrivateHeader } from '@/features/layout/components';
 import type { AppLayoutPropsWithParams, LocaleParams } from '@/features/layout/types';
 import { TooltipProvider } from '@/features/shadcn/components/ui/tooltip';
@@ -67,6 +67,7 @@ export default async function PrivateLayout({
           </MainContent>
           <BottomNavBar />
           <KeyboardShortcutsProvider />
+          <GlobalShortcutsStatusBar />
         </BottomNavProvider>
       </TooltipProvider>
     </AccessManagerProvider>
