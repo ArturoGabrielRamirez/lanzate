@@ -91,22 +91,20 @@ export function StoreThemeCard({
                     <Copy className="size-3" />
                     Duplicar
                 </Button>
-                {!theme.isActive && (
-                    <Button
-                        size="sm"
-                        variant="ghost"
-                        className="h-7 text-xs px-2 gap-1 text-destructive hover:text-destructive hover:bg-destructive/10"
-                        disabled={isDeleting}
-                        onClick={() => onDelete(theme)}
-                    >
-                        {isDeleting ? (
-                            <Loader className="size-3 animate-spin" />
-                        ) : (
-                            <Trash2 className="size-3" />
-                        )}
-                        Eliminar
-                    </Button>
-                )}
+                <Button
+                    size="sm"
+                    variant="destructive"
+                    className="h-7 text-xs px-2 gap-1"
+                    disabled={isDeleting}
+                    onClick={() => onDelete(theme)}
+                >
+                    {isDeleting ? (
+                        <Loader className="size-3 animate-spin" />
+                    ) : (
+                        <Trash2 className="size-3" />
+                    )}
+                    Eliminar
+                </Button>
             </BaseCardContent>
         </BaseCard>
     );

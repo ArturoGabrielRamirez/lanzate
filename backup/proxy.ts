@@ -26,7 +26,7 @@ const middlewares: MiddlewareConfig = {
   ],
 };
 
-export const middleware = createNEMO(middlewares)
+export const proxy = createNEMO(middlewares)
 
 export const config = {
   matcher: [

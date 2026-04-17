@@ -81,10 +81,6 @@ export function StoreThemesManager({ subdomain, initialThemes }: StoreThemesMana
     };
 
     const handleDelete = (theme: StoreTheme) => {
-        if (theme.isActive) {
-            toast.error("No podés eliminar el tema activo");
-            return;
-        }
         setDeletingId(theme.id);
         startTransition(async () => {
             const result = await deleteStoreThemeAction(subdomain, theme.id);
@@ -93,7 +89,13 @@ export function StoreThemesManager({ subdomain, initialThemes }: StoreThemesMana
                 toast.error("Error al eliminar el tema");
                 return;
             }
-            setThemes((prev) => prev.filter((t) => t.id !== theme.id));
+            setThemes((prev) => {
+                const remaining = prev.filter((t) => t.id !== theme.id);
+                if (theme.isActive && remaining.length > 0) {
+                    return remaining.map((t, i) => ({ ...t, isActive: i === 0 }));
+                }
+                return remaining;
+            });
             toast.success("Tema eliminado");
         });
     };

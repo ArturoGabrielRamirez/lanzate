@@ -7,10 +7,10 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import {
     STORE_ERROR_MESSAGES,
-    STORE_THEME_ERROR_MESSAGES,
     STORE_THEME_SUCCESS_MESSAGES,
 } from '@/features/stores/constants';
 import {
+    activateStoreThemeData,
     deleteStoreThemeData,
     getOwnedStoreBySubdomainData,
     getStoreThemesData,
@@ -27,11 +27,12 @@ export async function deleteStoreThemeAction(subdomain: string, themeId: string)
         const ownedTheme = themes.find((t) => t.id === themeId);
         if (!ownedTheme) throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
 
-        if (ownedTheme.isActive) {
-            throw new Error(STORE_THEME_ERROR_MESSAGES.CANNOT_DELETE_ACTIVE);
-        }
-
         await deleteStoreThemeData(themeId);
+
+        if (ownedTheme.isActive) {
+            const next = themes.find((t) => t.id !== themeId);
+            if (next) await activateStoreThemeData(next.id, store.id);
+        }
 
         revalidatePath(`/stores/${subdomain}/settings/appearance`);
 
