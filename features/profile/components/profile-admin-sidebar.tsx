@@ -93,7 +93,8 @@ export function ProfileAdminSidebar() {
   const [activeTab, setActiveTab] = React.useState(activeTabFromRoute)
   React.useEffect(() => { setActiveTab(activeTabFromRoute) }, [activeTabFromRoute])
 
-  // C — preferences tab, R — help/resources tab
+  // M — navigation tab, C — preferences tab, R — help/resources tab
+  useHotkeys('m', () => { if (hintMode !== 'disabled') setActiveTab(0) }, { enableOnFormTags: false })
   useHotkeys('c', () => { if (hintMode !== 'disabled') setActiveTab(1) }, { enableOnFormTags: false })
   useHotkeys('r', () => { if (hintMode !== 'disabled') setActiveTab(2) }, { enableOnFormTags: false })
 
@@ -138,7 +139,7 @@ export function ProfileAdminSidebar() {
         title={t('help')}
         buttons={[
           { icon: <BookOpen className="size-4.5" />, label: t('docs'), disabled: true },
-          { icon: <MessageCircle className="size-4.5" />, label: t('support'), href: `${profileBase}/support`, shortcut: ['5'] },
+          { icon: <MessageCircle className="size-4.5" />, label: t('support'), href: `${profileBase}/support`, shortcut: ['1'] },
           { icon: <Star className="size-4.5" />, label: t('feedback'), disabled: true },
         ]}
       />
@@ -146,7 +147,7 @@ export function ProfileAdminSidebar() {
   )
 
   const tabs = [
-    { icon: <LayoutGrid className="h-5 w-5" />, content: navContent },
+    { icon: <LayoutGrid className="h-5 w-5" />, content: navContent, shortcutKey: 'M', tooltip: 'Navegación (M)' },
     { icon: <Settings2 className="h-5 w-5" />, content: preferencesContent, shortcutKey: 'C', tooltip: 'Configuración (C)' },
     { icon: <CircleHelp className="h-5 w-5" />, content: helpContent, shortcutKey: 'R', tooltip: 'Recursos (R)' },
   ]

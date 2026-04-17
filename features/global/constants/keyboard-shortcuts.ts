@@ -94,12 +94,14 @@ export const profileMainShortcuts: ShortcutEntry[] = [
   H_HINT,
 ]
 
-// Profile — tab 3: security
+// Profile — tab 3: security (M = email here, overrides nav-tab meaning)
 export const profileSecurityShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
   { keys: ['1-5'], label: 'Navegar' },
   { keys: ['M'], label: 'Email' },
   { keys: ['P'], label: 'Contraseña' },
+  { keys: ['C'], label: 'Config.' },
+  { keys: ['R'], label: 'Recursos' },
   H_HINT,
 ]
 
@@ -107,6 +109,7 @@ export const profileSecurityShortcuts: ShortcutEntry[] = [
 export const profileDefaultShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
   { keys: ['1-5'], label: 'Navegar' },
+  { keys: ['M'], label: 'Nav.' },
   { keys: ['C'], label: 'Config.' },
   { keys: ['R'], label: 'Recursos' },
   H_HINT,
