@@ -1,6 +1,9 @@
 'use client'
 
-import { useRouter, usePathname } from '@/i18n/navigation'
+import { useHotkeys } from 'react-hotkeys-hook'
+
+import { useRouter as useBProgressRouter } from '@bprogress/next/app'
+import { useRouter as useIntlRouter, usePathname } from '@/i18n/navigation'
 
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
@@ -12,7 +15,8 @@ import { PROFILE_LEADING_SLASH_REGEX } from '@/features/profile/constants'
  * Client wrapper that registers profile-specific shortcuts for navigation.
  */
 export function ProfileKeyboardShortcutsProvider() {
-  const router = useRouter()
+  const intlRouter = useIntlRouter()
+  const router = useBProgressRouter({ customRouter: () => intlRouter })
   const pathname = usePathname()
 
   const profileBase = pathname.split('/profile')[0] + '/profile'
@@ -26,10 +30,20 @@ export function ProfileKeyboardShortcutsProvider() {
   if (segment === 'support') activeTab = '5'
 
   const { hintMode } = useKeyboardShortcutsStore()
+  const disabled = hintMode === 'disabled'
+
+  const dashboardHref = pathname.split('/profile')[0] + '/dashboard'
+
+  // 0 — back to dashboard
+  useHotkeys('0', (e) => {
+    if (disabled) return
+    e.preventDefault()
+    router.push(dashboardHref)
+  }, { enableOnFormTags: false })
 
   useKeyboardShortcuts({
     isInProfile: true,
-    disabled: hintMode === 'disabled',
+    disabled,
     activeProfileTab: activeTab,
     onTabChange: (num) => {
       const paths: Record<number, string> = {
@@ -46,8 +60,8 @@ export function ProfileKeyboardShortcutsProvider() {
     onEdit: () => document.dispatchEvent(new CustomEvent('shortcuts:profile:edit')),
     onAvatar: () => document.dispatchEvent(new CustomEvent('shortcuts:profile:avatar')),
     onBanner: () => document.dispatchEvent(new CustomEvent('shortcuts:profile:banner')),
-    onEmail: () => document.dispatchEvent(new CustomEvent('shortcuts:profile:email')),
-    onPassword: () => document.dispatchEvent(new CustomEvent('shortcuts:profile:password')),
+    onEmail: () => router.push(`${profileBase}/security/email`),
+    onPassword: () => router.push(`${profileBase}/security/password`),
   })
 
   return null

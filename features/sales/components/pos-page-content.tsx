@@ -103,12 +103,18 @@ function PosPageContentBody() {
     }))
   )
 
+  // Derive stable booleans — using array refs as deps causes infinite loops
+  // because flatMap / map create new references on every render.
+  const hasCartItemsBool = cartItems.length > 0
+  const hasSearchResultsBool = variantResults.length > 0
+  const hasActiveSearchBool = query.length > 0
+
   // Sync transient POS state to Zustand so GlobalShortcutsStatusBar
   // can read it without prop drilling. Reset on unmount.
-  useEffect(() => { setHasCartItems(cartItems.length > 0) }, [cartItems, setHasCartItems])
-  useEffect(() => { setHasSearchResults(variantResults.length > 0) }, [variantResults, setHasSearchResults])
+  useEffect(() => { setHasCartItems(hasCartItemsBool) }, [hasCartItemsBool, setHasCartItems])
+  useEffect(() => { setHasSearchResults(hasSearchResultsBool) }, [hasSearchResultsBool, setHasSearchResults])
   useEffect(() => { setIsCheckoutOpen(isCheckoutOpen) }, [isCheckoutOpen, setIsCheckoutOpen])
-  useEffect(() => { setHasActiveSearch(query.length > 0) }, [query, setHasActiveSearch])
+  useEffect(() => { setHasActiveSearch(hasActiveSearchBool) }, [hasActiveSearchBool, setHasActiveSearch])
   useEffect(() => () => { resetPosUi() }, [resetPosUi])
 
   const handleScan = useCallback((code: string) => {

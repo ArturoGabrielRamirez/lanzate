@@ -28,15 +28,18 @@ import { useTranslations } from 'next-intl'
 import { usePathname } from '@/i18n/navigation'
 
 import * as React from 'react'
+import { useHotkeys } from 'react-hotkeys-hook'
 
 import { GooeySidebar } from '@/features/global/components/gooey-sidebar/gooey-sidebar'
 import { SidebarSection } from '@/features/global/components/sidebar-section/sidebar-section'
+import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import { PROFILE_LEADING_SLASH_REGEX } from '@/features/profile/constants'
 import type { NavBtn } from '@/features/profile/types'
 
 export function ProfileAdminSidebar() {
   const pathname = usePathname()
   const t = useTranslations('profile.sidebar')
+  const { hintMode } = useKeyboardShortcutsStore()
 
   const profileBase = pathname.split('/profile')[0] + '/profile'
   const dashboardHref = pathname.split('/profile')[0] + '/dashboard'
@@ -45,7 +48,7 @@ export function ProfileAdminSidebar() {
   const subSegment = afterBase.replace(PROFILE_LEADING_SLASH_REGEX, '').split('/')[1] ?? ''
 
   const getMainNavButtons = (): NavBtn[] => [
-    { icon: <ArrowLeft className="size-4.5" />, label: 'Dashboard', href: dashboardHref },
+    { icon: <ArrowLeft className="size-4.5" />, label: 'Dashboard', href: dashboardHref, shortcut: ['0'] },
     { icon: <User className="size-4.5" />, label: t('myProfile'), href: profileBase, active: segment === '', shortcut: ['1'] },
     { icon: <CreditCard className="size-4.5" />, label: t('billing'), href: `${profileBase}/billing`, active: segment === 'billing', shortcut: ['2'] },
     { icon: <Shield className="size-4.5" />, label: t('security'), href: `${profileBase}/security`, active: segment === 'security', shortcut: ['3'] },
@@ -89,6 +92,10 @@ export function ProfileAdminSidebar() {
     : ['docs', 'support', 'feedback'].includes(segment) ? 2 : 1
   const [activeTab, setActiveTab] = React.useState(activeTabFromRoute)
   React.useEffect(() => { setActiveTab(activeTabFromRoute) }, [activeTabFromRoute])
+
+  // C — preferences tab, R — help/resources tab
+  useHotkeys('c', () => { if (hintMode !== 'disabled') setActiveTab(1) }, { enableOnFormTags: false })
+  useHotkeys('r', () => { if (hintMode !== 'disabled') setActiveTab(2) }, { enableOnFormTags: false })
 
   const subNav = getSubNavButtons()
 
@@ -140,8 +147,8 @@ export function ProfileAdminSidebar() {
 
   const tabs = [
     { icon: <LayoutGrid className="h-5 w-5" />, content: navContent },
-    { icon: <Settings2 className="h-5 w-5" />, content: preferencesContent },
-    { icon: <CircleHelp className="h-5 w-5" />, content: helpContent },
+    { icon: <Settings2 className="h-5 w-5" />, content: preferencesContent, shortcutKey: 'C', tooltip: 'Configuración (C)' },
+    { icon: <CircleHelp className="h-5 w-5" />, content: helpContent, shortcutKey: 'R', tooltip: 'Recursos (R)' },
   ]
 
   return (

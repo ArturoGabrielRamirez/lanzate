@@ -51,48 +51,50 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
     { enableOnFormTags: true }
   )
 
-  // Alt+N — navigate to new sale
+  // N — navigate to new sale. Skip on stores list (/stores exactly) where N opens new-store dialog.
   useHotkeys(
-    'alt+n',
+    'n',
     (e) => {
       if (disabled) return
+      if (/\/stores\/?$/.test(rawPathname)) return
       e.preventDefault()
       router.push('/new-sale')
     },
-    { enableOnFormTags: true }
+    { enableOnFormTags: false }
   )
 
-  // Alt+D — navigate to dashboard
+  // D — navigate to dashboard
   useHotkeys(
-    'alt+d',
+    'd',
     (e) => {
       if (disabled) return
       e.preventDefault()
       router.push('/dashboard')
     },
-    { enableOnFormTags: true }
+    { enableOnFormTags: false }
   )
 
-  // Alt+T — navigate to stores
+  // T — navigate to stores
   useHotkeys(
-    'alt+t',
+    't',
     (e) => {
       if (disabled) return
       e.preventDefault()
       router.push('/stores')
     },
-    { enableOnFormTags: true }
+    { enableOnFormTags: false }
   )
 
-  // Alt+P — navigate to profile
+  // P — navigate to profile. Skip on profile page to avoid conflict with P = password shortcut.
   useHotkeys(
-    'alt+p',
+    'p',
     (e) => {
       if (disabled) return
+      if (rawPathname.includes('/profile')) return
       e.preventDefault()
       router.push('/profile')
     },
-    { enableOnFormTags: true }
+    { enableOnFormTags: false }
   )
 
   // I — toggle language (Idioma). Not fired in form inputs.

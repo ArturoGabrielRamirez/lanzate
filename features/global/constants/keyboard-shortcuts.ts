@@ -58,7 +58,7 @@ export const idleShortcuts: ShortcutEntry[] = [
 
 export const dashboardShortcuts: ShortcutEntry[] = [
   { keys: ['1-5'], label: 'Abrir tienda' },
-  { keys: ['Alt', 'N'], label: 'Nueva venta' },
+  { keys: ['N'], label: 'Nueva venta' },
   H_HINT,
 ]
 
@@ -86,15 +86,17 @@ export const storeHelpShortcuts: ShortcutEntry[] = [
 
 // Profile — tab 1: main profile
 export const profileMainShortcuts: ShortcutEntry[] = [
+  { keys: ['0'], label: 'Volver' },
   { keys: ['1-5'], label: 'Navegar' },
   { keys: ['E'], label: 'Editar' },
-  { keys: ['A'], label: 'Avatar' },
-  { keys: ['B'], label: 'Portada' },
+  { keys: ['C'], label: 'Config.' },
+  { keys: ['R'], label: 'Recursos' },
   H_HINT,
 ]
 
 // Profile — tab 3: security
 export const profileSecurityShortcuts: ShortcutEntry[] = [
+  { keys: ['0'], label: 'Volver' },
   { keys: ['1-5'], label: 'Navegar' },
   { keys: ['M'], label: 'Email' },
   { keys: ['P'], label: 'Contraseña' },
@@ -103,7 +105,10 @@ export const profileSecurityShortcuts: ShortcutEntry[] = [
 
 // Profile — all other tabs (billing, notifications, support)
 export const profileDefaultShortcuts: ShortcutEntry[] = [
+  { keys: ['0'], label: 'Volver' },
   { keys: ['1-5'], label: 'Navegar' },
+  { keys: ['C'], label: 'Config.' },
+  { keys: ['R'], label: 'Recursos' },
   H_HINT,
 ]
 
@@ -132,22 +137,22 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     category: 'global',
   },
   {
-    keyCombo: 'Alt+N',
+    keyCombo: 'N',
     descriptionKey: 'shortcuts.global.newSale',
     category: 'global',
   },
   {
-    keyCombo: 'Alt+D',
+    keyCombo: 'D',
     descriptionKey: 'shortcuts.global.dashboard',
     category: 'global',
   },
   {
-    keyCombo: 'Alt+T',
+    keyCombo: 'T',
     descriptionKey: 'shortcuts.global.stores',
     category: 'global',
   },
   {
-    keyCombo: 'Alt+P',
+    keyCombo: 'P',
     descriptionKey: 'shortcuts.global.profile',
     category: 'global',
   },
