@@ -1069,6 +1069,16 @@
           "goToProducts": "Go to products",
           "variantCount": "{count} variants",
           "units": "{count} units"
+        },
+        "paymentMethods": {
+          "sectionTitle": "Payment Methods",
+          "configureCta": "Configure",
+          "emptyState": "No payment methods configured",
+          "save": "Save changes",
+          "saving": "Saving...",
+          "cancel": "Cancel",
+          "saveSuccess": "Payment methods saved",
+          "saveError": "Error saving payment methods"
         }
       }
     },
@@ -1164,7 +1174,10 @@
     },
     "storeCard": {
       "options": "Options",
-      "goToStore": "Go to store"
+      "goToStore": "Go to store",
+      "goToStorefront": "Go to storefront",
+      "goToSales": "Go to sales",
+      "goToProducts": "Go to products"
     },
     "storeTabs": {
       "products": "Products",
@@ -1220,7 +1233,9 @@
       "history": "History",
       "productDetail": "Product detail",
       "variantDetail": "Variant detail",
-      "variantTitle": "Variant: {sku}"
+      "variantTitle": "Variant: {sku}",
+      "branchDetail": "Branch Detail",
+      "branches": "Branches"
     },
     "branchFetcher": {
       "loadError": "Error loading branches. Please try again."
@@ -1240,6 +1255,32 @@
       "loadingInventory": "Loading..."
     },
     "settings": {
+      "payments": {
+        "globalSettings": {
+          "title": "Payment settings",
+          "save": "Save",
+          "saveComingSoon": "Coming soon",
+          "multiplePayments": {
+            "label": "Multiple payments",
+            "description": "Allow covering an order by combining different payment methods"
+          },
+          "perBranchMethods": {
+            "label": "Per-branch payment methods",
+            "description": "Each branch can configure its own set of payment methods"
+          },
+          "payLater": {
+            "label": "Orders without payment",
+            "description": "Allow placing delivery or pickup orders without immediate payment"
+          }
+        },
+        "branchMethods": {
+          "title": "Payment methods by branch",
+          "configure": "Configure",
+          "methodCount": "{count} methods",
+          "noMethods": "No methods configured",
+          "mainBranch": "Main"
+        }
+      },
       "danger": {
         "title": "Danger zone",
         "description": "These actions are irreversible. Please proceed with caution.",
@@ -1343,6 +1384,11 @@
         "addedToCart": "Added to cart",
         "removedFromCart": "Removed from cart",
         "cartCleared": "Cart cleared",
+        "storeChangeTitle": "Switch store?",
+        "storeChangeDescription": "The cart has {count} {count, plural, one {item} other {items}}. Switching stores will clear the cart.",
+        "storeChangeConfirm": "Switch store and clear cart",
+        "outOfStockBadge": "Out of stock",
+        "branchStockWarning": "Some items have no stock at this branch",
         "addToCart": "Add",
         "decreaseQuantity": "Decrease",
         "increaseQuantity": "Increase",
@@ -1373,6 +1419,7 @@
           "confirm": "Confirm sale",
           "addPayment": "Add payment",
           "paymentSectionTitle": "Payment method",
+          "noPaymentMethodsConfigured": "No payment methods configured",
           "removePayment": "Remove payment",
           "singleMethod": "Single method",
           "noCharge": "No charge",

@@ -6,6 +6,7 @@
  */
 
 import type { OrderPaymentMethod, SurchargeType } from '@prisma/client';
+import type { ReactNode } from 'react';
 
 /**
  * A single payment method config as used in forms and action inputs.
@@ -48,3 +49,39 @@ export interface UpdateBranchPaymentMethodsInput {
  * Array of method configs representing the current configuration.
  */
 export type CreateBranchPaymentMethods = BranchPaymentMethodConfig[];
+
+export interface BranchPaymentMethodsSectionProps {
+    branchId: string;
+    storeId: string;
+}
+
+export interface BranchWithPaymentMethods {
+    id: string;
+    name: string;
+    isMain: boolean;
+    paymentMethods: BranchPaymentMethodRow[];
+}
+
+export interface PaymentMethodBadgeProps {
+    method: BranchPaymentMethodRow;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    tMethods: any;
+}
+
+export interface BridgeContentProps {
+    branchId: string;
+    storeId: string;
+    onClose: () => void;
+}
+
+export interface EditBranchPaymentMethodsDialogProps {
+    branchId: string;
+    storeId: string;
+    trigger: ReactNode;
+}
+
+export interface DialogState {
+    isOpen: boolean;
+    isLoading: boolean;
+    initialMethods: BranchPaymentMethodRow[] | null;
+}

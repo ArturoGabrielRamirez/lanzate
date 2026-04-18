@@ -1081,6 +1081,16 @@
           "goToProducts": "Ir a productos",
           "variantCount": "{count} variantes",
           "units": "{count} uds"
+        },
+        "paymentMethods": {
+          "sectionTitle": "Medios de pago",
+          "configureCta": "Configurar",
+          "emptyState": "No hay medios de pago configurados",
+          "save": "Guardar cambios",
+          "saving": "Guardando...",
+          "cancel": "Cancelar",
+          "saveSuccess": "Medios de pago guardados",
+          "saveError": "Error al guardar los medios de pago"
         }
       }
     },
@@ -1176,7 +1186,10 @@
     },
     "storeCard": {
       "options": "Opciones",
-      "goToStore": "Ir a la tienda"
+      "goToStore": "Ir a la tienda",
+      "goToStorefront": "Ir al storefront",
+      "goToSales": "Ir a ventas",
+      "goToProducts": "Ir a productos"
     },
     "storeTabs": {
       "products": "Productos",
@@ -1232,7 +1245,9 @@
       "history": "Historial",
       "productDetail": "Detalle de producto",
       "variantDetail": "Detalle de variante",
-      "variantTitle": "Variante: {sku}"
+      "variantTitle": "Variante: {sku}",
+      "branchDetail": "Detalle de sucursal",
+      "branches": "Sucursales"
     },
     "branchFetcher": {
       "loadError": "Error al cargar las sucursales. Por favor intenta nuevamente."
@@ -1252,6 +1267,32 @@
       "loadingInventory": "Cargando..."
     },
     "settings": {
+      "payments": {
+        "globalSettings": {
+          "title": "Configuración de pagos",
+          "save": "Guardar",
+          "saveComingSoon": "Próximamente",
+          "multiplePayments": {
+            "label": "Múltiples pagos",
+            "description": "Permite cubrir una orden combinando distintos medios de pago"
+          },
+          "perBranchMethods": {
+            "label": "Medios de pago por sucursal",
+            "description": "Cada sucursal puede configurar sus propios medios de pago"
+          },
+          "payLater": {
+            "label": "Envíos/retiros sin pago",
+            "description": "Permite completar pedidos de entrega o retiro sin requerir pago inmediato"
+          }
+        },
+        "branchMethods": {
+          "title": "Medios de pago por sucursal",
+          "configure": "Configurar",
+          "methodCount": "{count} métodos",
+          "noMethods": "Sin métodos configurados",
+          "mainBranch": "Principal"
+        }
+      },
       "danger": {
         "title": "Zona de peligro",
         "description": "Estas acciones son irreversibles. Por favor, procede con precaución.",
@@ -1355,6 +1396,11 @@
         "addedToCart": "Agregado al carrito",
         "removedFromCart": "Eliminado del carrito",
         "cartCleared": "Carrito vaciado",
+        "storeChangeTitle": "¿Cambiar de tienda?",
+        "storeChangeDescription": "El carrito tiene {count} {count, plural, one {producto} other {productos}}. Al cambiar de tienda se vaciará.",
+        "storeChangeConfirm": "Cambiar tienda y vaciar carrito",
+        "outOfStockBadge": "Sin stock",
+        "branchStockWarning": "Algunos productos no tienen stock en esta sucursal",
         "addToCart": "Agregar",
         "decreaseQuantity": "Disminuir",
         "increaseQuantity": "Aumentar",
@@ -1385,6 +1431,7 @@
           "confirm": "Confirmar venta",
           "addPayment": "Agregar pago",
           "paymentSectionTitle": "Medio de pago",
+          "noPaymentMethodsConfigured": "Sin medios de pago configurados",
           "removePayment": "Eliminar pago",
           "singleMethod": "Un solo método",
           "noCharge": "Sin cobro",

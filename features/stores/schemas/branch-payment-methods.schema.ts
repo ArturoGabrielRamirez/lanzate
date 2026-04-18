@@ -18,6 +18,11 @@ export const branchPaymentMethodConfigSchema = yup.object({
         .string()
         .oneOf(ORDER_PAYMENT_METHOD_VALUES, PAYMENT_METHOD_VALIDATION_KEYS.METHOD_INVALID)
         .required(PAYMENT_METHOD_VALIDATION_KEYS.METHOD_REQUIRED),
+    customKey: yup
+        .string()
+        .nullable()
+        .optional()
+        .default(null),
     isEnabled: yup
         .boolean()
         .required(PAYMENT_METHOD_VALIDATION_KEYS.IS_ENABLED_REQUIRED),

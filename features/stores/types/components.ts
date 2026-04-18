@@ -7,6 +7,7 @@
 
 import type { Branch } from '@/features/stores/types/branch';
 import type { RawSearchParams } from '@/features/stores/types/branch-listing.types';
+import type { BranchWithPaymentMethods } from '@/features/stores/types/branch-payment-methods.types';
 import type { ProductWithRelations, SerializedStore, SerializedVariant } from '@/features/stores/types/store';
 
 import type { AccountType, ProductReview, SurchargeType } from '@prisma/client';
@@ -252,5 +253,20 @@ export interface BranchSetupChecklistShellProps {
         dismiss: string;
     };
     children: React.ReactNode;
+}
+
+export interface StoreAdminSidebarProps {
+    subdomain: string;
+    storeId?: string;
+}
+
+export interface PaymentsPageContentProps {
+    storeId: string;
+    branches: BranchWithPaymentMethods[];
+}
+
+export interface BranchPaymentCardProps {
+    branch: BranchWithPaymentMethods;
+    storeId: string;
 }
 
