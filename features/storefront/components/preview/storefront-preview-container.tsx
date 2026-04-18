@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import { STOREFRONT_BASE_DOMAIN } from '@/features/global/constants/app.constants';
 import {
     PREVIEW_DESKTOP_WIDTH,
     PREVIEW_INNER_HEIGHT,
@@ -47,7 +48,7 @@ export function StorefrontPreviewContainer({
                         <div className="size-2.5 rounded-full bg-green-400" />
                     </div>
                     <div className="min-w-0 flex-1 truncate rounded-md bg-background px-3 py-1 font-mono text-xs text-muted-foreground">
-                        {subdomain}.lanzate.app
+                        {subdomain}.{STOREFRONT_BASE_DOMAIN}
                     </div>
                 </div>
 
