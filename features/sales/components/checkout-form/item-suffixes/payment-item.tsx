@@ -102,6 +102,8 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels }: PaymentI
 
   const suffixLabel = !modeRequiresPayment
     ? tPay('checkout.noCharge')
+    : activeMethods.length === 0
+    ? tPay('checkout.noPaymentMethodsConfigured')
     : isMultiPago
     ? `${values.payments.length} ${tPay('checkout.multiPayment')}`
     : values.payments.length === 1
@@ -121,12 +123,12 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels }: PaymentI
       layout="horizontal"
       label="Pago"
       description={suffixLabel}
-      interactive={isMobile}
-      onClick={isMobile ? () => setOpen(true) : undefined}
+      interactive={isMobile && activeMethods.length > 0}
+      onClick={isMobile && activeMethods.length > 0 ? () => setOpen(true) : undefined}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       suffix={
-        (hovered || open || isMobile) ? (
+        (hovered || open || isMobile) && activeMethods.length > 0 ? (
           <DropDrawer open={open} onOpenChange={setOpen}>
             <DropDrawerTrigger asChild>
               <SummaryEditButton />
@@ -168,7 +170,8 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels }: PaymentI
                     )
                   })}
                   <DropDrawerSeparator />
-                  <DropDrawerItem
+                  {activeMethods.length > 0 && (
+                    <DropDrawerItem
                     onSelect={() => {
                       addPaymentRow()
                     }}
@@ -182,7 +185,7 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels }: PaymentI
                       className="text-muted-foreground"
                       label={tPay('checkout.multiPayment')}
                     />
-                  </DropDrawerItem>
+                  </DropDrawerItem>)}
                 </DropDrawerContent>
               ) : (
                 /* Multi-pago mode — rows with amounts */

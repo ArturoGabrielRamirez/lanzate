@@ -46,7 +46,7 @@ export function PosCheckoutFormContent({
   const { selectedStore } = useSelectedStore()
   const [orderNumber, setOrderNumber] = useState<number | null>(null)
   const [showDeliveryError, setShowDeliveryError] = useState(false)
-  const [branchPaymentMethods, setBranchPaymentMethods] = useState<BranchPaymentMethodRow[]>([])
+  const [branchPaymentMethods, setBranchPaymentMethods] = useState<BranchPaymentMethodRow[] | null>(null)
 
   useEffect(() => {
     if (!storeId) return
@@ -116,7 +116,12 @@ export function PosCheckoutFormContent({
   const addr = values.deliveryAddress
   const isDeliveryValid = !isDelivery || (!!addr.street.trim() && !!addr.city.trim() && !!addr.country.trim())
 
+  const hasNoPaymentMethods = branchPaymentMethods !== null && branchPaymentMethods.length === 0
+  const hasOutOfStockItems = cartItems.some((i) => i.outOfStock === true)
+  const stockBlocksSubmit = hasOutOfStockItems && ['PAID', 'RESERVED'].includes(values.checkoutMode)
   const canSubmit = isPaymentValid && isDeliveryValid && !isSubmitting
+    && !(modeRequiresPayment && hasNoPaymentMethods)
+    && !stockBlocksSubmit
 
   const handleComplete = useCallback(async () => {
     if (!isDeliveryValid) {

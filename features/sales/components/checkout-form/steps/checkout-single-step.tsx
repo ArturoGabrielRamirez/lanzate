@@ -171,9 +171,9 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
 
   // Auto-initialize first payment row when mode requires payment and list is empty
   useEffect(() => {
-    if (!modeRequiresPayment || values.payments.length > 0) return
+    if (!modeRequiresPayment || values.payments.length > 0 || activeMethods.length === 0) return
     setValues({
-      payments: [{ id: nanoid(), method: activeMethods[0] ?? 'CASH', amount: cartTotal.toFixed(2) }],
+      payments: [{ id: nanoid(), method: activeMethods[0], amount: cartTotal.toFixed(2) }],
     })
   }, [modeRequiresPayment, activeMethods, cartTotal, values.payments.length, setValues])
 
@@ -315,65 +315,80 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
             <ChevronDown className={cn('size-4 transition-transform', paymentOpen && 'rotate-180')} />
           </CollapsibleTrigger>
           <CollapsibleContent className="flex flex-col gap-3 pt-2">
-            {values.payments.map((row) => (
-              <div
-                key={row.id}
-                data-payment-row={row.id}
-                className={cn(
-                  'grid items-center gap-2',
-                  values.payments.length > 1 ? 'grid-cols-[1fr_1fr_auto] md:grid-cols-[1fr_auto_auto]' : 'grid-cols-2 md:grid-cols-2'
-                )}
-              >
-                <Select
-                  value={row.method}
-                  onValueChange={(value) =>
-                    updatePaymentRow(row.id, { method: value as CheckoutPaymentMethod })
-                  }
-                >
-                  <SelectTrigger size="default" className="w-full rounded-md bg-input">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {activeMethods.map((m) => (
-                      <SelectItem key={m} value={m}>
-                        {methodLabels[m]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <NumberField
-                  value={parseFloat(row.amount) || null}
-                  controlledOnChange={(val) =>
-                    updatePaymentRow(row.id, { amount: (val ?? 0).toFixed(2) })
-                  }
-                  min={0}
-                  step={1}
-                  hideLabel
-                  label=""
-                  className="rounded-md bg-input"
-                  onFocus={(e) => e.target.select()}
-                />
-                {values.payments.length > 1 && (
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="icon-lg"
-                    onClick={() => removePaymentRow(row.id)}
-                    aria-label={tPay('checkout.removePayment')}
+            {activeMethods.length === 0 ? (
+              <Select disabled>
+                <SelectTrigger size="default" className="w-full rounded-md bg-input opacity-60">
+                  <SelectValue placeholder={tPay('checkout.noPaymentMethodsConfigured')} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__" disabled>
+                    {tPay('checkout.noPaymentMethodsConfigured')}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            ) : (
+              <>
+                {values.payments.map((row) => (
+                  <div
+                    key={row.id}
+                    data-payment-row={row.id}
+                    className={cn(
+                      'grid items-center gap-2',
+                      values.payments.length > 1 ? 'grid-cols-[1fr_1fr_auto] md:grid-cols-[1fr_auto_auto]' : 'grid-cols-2 md:grid-cols-2'
+                    )}
                   >
-                    <Trash2 />
-                  </Button>
-                )}
-              </div>
-            ))}
-            <Button
-              type="button"
-              onClick={addPaymentRow}
-              startIcon={<Plus />}
-              variant="outline"
-            >
-              {tPay('checkout.addPayment')}
-            </Button>
+                    <Select
+                      value={row.method}
+                      onValueChange={(value) =>
+                        updatePaymentRow(row.id, { method: value as CheckoutPaymentMethod })
+                      }
+                    >
+                      <SelectTrigger size="default" className="w-full rounded-md bg-input">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {activeMethods.map((m) => (
+                          <SelectItem key={m} value={m}>
+                            {methodLabels[m]}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <NumberField
+                      value={parseFloat(row.amount) || null}
+                      controlledOnChange={(val) =>
+                        updatePaymentRow(row.id, { amount: (val ?? 0).toFixed(2) })
+                      }
+                      min={0}
+                      step={1}
+                      hideLabel
+                      label=""
+                      className="rounded-md bg-input"
+                      onFocus={(e) => e.target.select()}
+                    />
+                    {values.payments.length > 1 && (
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="icon-lg"
+                        onClick={() => removePaymentRow(row.id)}
+                        aria-label={tPay('checkout.removePayment')}
+                      >
+                        <Trash2 />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+                <Button
+                  type="button"
+                  onClick={addPaymentRow}
+                  startIcon={<Plus />}
+                  variant="outline"
+                >
+                  {tPay('checkout.addPayment')}
+                </Button>
+              </>
+            )}
           </CollapsibleContent>
         </Collapsible>
       )}
