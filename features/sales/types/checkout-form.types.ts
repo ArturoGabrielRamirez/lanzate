@@ -78,8 +78,8 @@ export interface CheckoutSingleStepProps {
   cartTotal: number
   storeId: string
   showDeliveryError: boolean
-  /** Enabled payment methods for this branch. When empty, all methods are shown as fallback. */
-  branchPaymentMethods?: BranchPaymentMethodRow[]
+  /** null = loading; [] = no methods configured (blocks checkout); [...] = configured methods. */
+  branchPaymentMethods?: BranchPaymentMethodRow[] | null
 }
 
 export interface CheckoutContextBarProps {

@@ -70,7 +70,7 @@ function Item({
         itemVariants({ layout, size }),
         interactive && "cursor-pointer select-none active:scale-[0.98]",
         selected && "border-primary ring-2 ring-primary/20 bg-primary/5",
-        grainy && "overflow-hidden",
+        grainy && "overflow-hidden relative",
         shortcutKey && "relative",
         className
     )
