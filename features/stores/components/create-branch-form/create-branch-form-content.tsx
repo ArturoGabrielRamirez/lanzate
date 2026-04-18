@@ -8,6 +8,7 @@ import { DialogContent } from "@/features/global/components/dialog/dialog";
 import { Stepper, Step } from "@/features/global/components/stepper";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { createBranchAction } from "@/features/stores/actions/create-branch.action";
+import { updateBranchPaymentMethodsAction } from "@/features/stores/actions/update-branch-payment-methods.action";
 import { CreateBranchDialogHeader } from "@/features/stores/components/create-branch-form/create-branch-dialog-header";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
 import { CustomStepIndicator } from "@/features/stores/components/create-branch-form/custom-step-indicator";
@@ -89,6 +90,15 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
                         )
                     );
                     return;
+                }
+
+                if (values.paymentMethods.some((m) => m.isEnabled) && result.payload) {
+                    const branchId = (result.payload as { id: string }).id;
+                    try {
+                        await updateBranchPaymentMethodsAction({ branchId, storeId, methods: values.paymentMethods });
+                    } catch (err) {
+                        console.error("Error saving payment methods:", err);
+                    }
                 }
 
                 toast.success(t(BRANCH_SUCCESS_MESSAGES.CREATED));

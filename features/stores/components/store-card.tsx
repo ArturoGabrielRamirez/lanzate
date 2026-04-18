@@ -13,12 +13,11 @@
  */
 
 import { motion } from 'framer-motion';
-import { ExternalLink, Calendar, MoreVertical, Store } from 'lucide-react';
+import { ExternalLink, Calendar, MoreVertical, Store, ShoppingCart, Package } from 'lucide-react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
-import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts';
 import {
   BaseCard,
   BaseCardFooter,
@@ -27,6 +26,7 @@ import {
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Button } from '@/features/global/components/button/button';
 import { Item } from '@/features/global/components/item/item';
+import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts';
 import { Text } from '@/features/global/components/typography/text/text';
 import { Title } from '@/features/global/components/typography/title/title';
 import { Typography } from '@/features/global/components/typography/typography/typography';
@@ -51,8 +51,18 @@ export function StoreCard({ store, index = 0, animationDelay = DEFAULT_ANIMATION
   const storeMenuContent = (
     <DropDrawerContent>
       <DropDrawerItem asChild icon={<ExternalLink className="h-4 w-4" />}>
-        <Link href={`/stores/${store.subdomain}`}>
-          {t('goToStore')}
+        <Link href={`/s/${store.subdomain}`}>
+          {t('goToStorefront')}
+        </Link>
+      </DropDrawerItem>
+      <DropDrawerItem asChild icon={<ShoppingCart className="h-4 w-4" />}>
+        <Link href={`/stores/${store.subdomain}/orders`}>
+          {t('goToSales')}
+        </Link>
+      </DropDrawerItem>
+      <DropDrawerItem asChild icon={<Package className="h-4 w-4" />}>
+        <Link href={`/stores/${store.subdomain}/products`}>
+          {t('goToProducts')}
         </Link>
       </DropDrawerItem>
     </DropDrawerContent>
@@ -67,19 +77,38 @@ export function StoreCard({ store, index = 0, animationDelay = DEFAULT_ANIMATION
     >
       {isMobile ? (
         <DropDrawer>
-          <BaseSurface className="group h-full min-h-30 flex flex-col items-center justify-center gap-3 w-full relative" grainy interactive>
+          <BaseSurface className="group h-full min-h-30 flex flex-col items-center justify-center gap-3 w-full relative overflow-hidden" grainy interactive>
+            {store.coverImage ? (
+              <div className="pointer-events-none absolute inset-0">
+                <Image
+                  src={store.coverImage}
+                  alt=""
+                  fill
+                  className="object-cover opacity-50"
+                />
+                <div className="absolute inset-0 bg-linear-to-b from-transparent to-background/70" />
+              </div>
+            ) : null}
             <Item
               rounded="md"
               layout="vertical"
               variant="ghost"
-              icon={<Store />}
-              iconSize="lg"
-              iconVariant="primary"
+              icon={(
+                <Avatar
+                  size="lg"
+                  src={store.logoUrl ?? undefined}
+                  alt={store.name}
+                  shape="square"
+                  className="shadow-[2px_2px_5px_rgba(0,0,0,0.5)]"
+                >
+                  <Store className="size-8 text-primary" />
+                </Avatar>
+              )}
               size="sm"
               label={store.name}
               description={store.description ? (
                 <Typography variant='muted'>{store.description}</Typography>
-              ) : "No description available"}
+              ) : undefined}
             />
             <div className='flex gap-2 relative z-10'>
               <DropDrawerTrigger asChild>
@@ -111,14 +140,23 @@ export function StoreCard({ store, index = 0, animationDelay = DEFAULT_ANIMATION
               description={store.description}
               className='z-10'
               action={(
-                <DropDrawer>
-                  <DropDrawerTrigger asChild>
-                    <Button size="icon" variant="default" className='hidden md:flex relative z-10'>
-                      <MoreVertical className="h-4 w-4" />
-                    </Button>
-                  </DropDrawerTrigger>
-                  {storeMenuContent}
-                </DropDrawer>
+                <div className="hidden md:flex gap-1 relative z-10">
+                  <Button size="icon" variant="ghost" asChild tooltip={t('goToStorefront')}>
+                    <Link href={`/s/${store.subdomain}`} aria-label={t('goToStorefront')}>
+                      <ExternalLink className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                  <Button size="icon" variant="ghost" asChild tooltip={t('goToSales')}>
+                    <Link href={`/stores/${store.subdomain}/orders`} aria-label={t('goToSales')}>
+                      <ShoppingCart className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                  <Button size="icon" variant="ghost" asChild tooltip={t('goToProducts')}>
+                    <Link href={`/stores/${store.subdomain}/products`} aria-label={t('goToProducts')}>
+                      <Package className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                </div>
               )}
               icon={(
                 <Avatar
@@ -149,14 +187,6 @@ export function StoreCard({ store, index = 0, animationDelay = DEFAULT_ANIMATION
                 <Calendar className="size-3 text-primary" />
                 <Text size="xs">{formatDate(store.createdAt)}</Text>
               </div>
-              <DropDrawer>
-                <DropDrawerTrigger asChild>
-                  <Button size="icon" variant="default" className='md:hidden relative z-10'>
-                    <MoreVertical className="h-4 w-4" />
-                  </Button>
-                </DropDrawerTrigger>
-                {storeMenuContent}
-              </DropDrawer>
             </BaseCardFooter>
           </BaseCard>
         </BaseSurface>

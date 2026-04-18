@@ -33,7 +33,7 @@ export async function BranchDetailHeader({ branch, subdomain }: BranchDetailHead
         : null;
 
     return (
-        <BaseCard variant="default" rounded="md">
+        <BaseCard variant="default" rounded="md" grainy>
             <BaseCardHeader
                 title={(
                     <div className="flex items-center gap-2">

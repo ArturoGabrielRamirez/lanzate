@@ -84,11 +84,22 @@ export function EditBranchFormContent({ branchId, storeId }: EditBranchFormConte
 
                 // Persist payment methods separately
                 if (values.paymentMethods.length > 0) {
-                    await updateBranchPaymentMethodsAction({
+                    const pmResult = await updateBranchPaymentMethodsAction({
                         branchId,
                         storeId,
                         methods: values.paymentMethods,
                     });
+                    if (pmResult.hasError) {
+                        toast.error(
+                            translateMessageKey(
+                                pmResult.message,
+                                t,
+                                t(BRANCH_ERROR_MESSAGES.UPDATE_FAILED),
+                                pmResult.messageValues
+                            )
+                        );
+                        return;
+                    }
                 }
 
                 toast.success(t(BRANCH_SUCCESS_MESSAGES.UPDATED));

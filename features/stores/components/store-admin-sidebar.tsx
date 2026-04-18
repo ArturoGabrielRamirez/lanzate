@@ -30,12 +30,8 @@ import {
   getQuickActionButtons,
   getSubNavButtons,
 } from '@/features/stores/constants/store-admin-sidebar.constants'
+import type { StoreAdminSidebarProps } from '@/features/stores/types/components'
 import { usePathname } from '@/i18n/navigation'
-
-interface StoreAdminSidebarProps {
-  subdomain: string
-  storeId?: string
-}
 
 export function StoreAdminSidebar({ subdomain, storeId }: StoreAdminSidebarProps) {
   return (
@@ -122,7 +118,7 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
         title={t('settings')}
         buttons={[
           { icon: <Palette className="size-4.5" />, label: t('appearance'), href: `${storeBase}/settings/appearance`, active: subsegment === 'appearance', shortcut: ['1'] },
-          { icon: <CreditCard className="size-4.5" />, label: t('payments'), disabled: true },
+          { icon: <CreditCard className="size-4.5" />, label: t('payments'), href: `${storeBase}/settings/payments`, active: subsegment === 'payments', shortcut: ['2'] },
           { icon: <Bell className="size-4.5" />, label: t('alerts'), disabled: true },
           { icon: <Trash2 className="size-4.5" />, label: t('danger'), href: `${storeBase}/settings/danger`, shortcut: ['1'] },
         ]}

@@ -22,9 +22,10 @@ export function StorePageHeader({ subdomain }: StorePageHeaderProps) {
   const isProductDetail = segment === "products" && !!segments[1]
   const isVariantDetail = isProductDetail && segments[2] === "variants" && !!segments[3]
   const isOrderDetail = segment === "orders" && !!segments[1]
+  const isBranchDetail = segment === "operations" && segments[1] === "branches" && !!segments[2]
 
   // Hide header on detail pages that render their own PageHeader
-  if (isProductDetail || isVariantDetail || isOrderDetail) {
+  if (isProductDetail || isVariantDetail || isOrderDetail || isBranchDetail) {
     return null
   }
 

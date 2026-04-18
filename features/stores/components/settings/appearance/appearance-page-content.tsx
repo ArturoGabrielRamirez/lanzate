@@ -4,7 +4,8 @@ import { Monitor, Smartphone } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 
 
-import { cn } from '@/features/shadcn/utils/cn';
+import { Button } from '@/features/global/components/button/button';
+import { STOREFRONT_BASE_DOMAIN } from '@/features/global/constants/app.constants';
 import {
     StorefrontPreviewContainer,
     type ViewportMode,
@@ -57,34 +58,33 @@ export function AppearancePageContent({
                 {/* Toolbar */}
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-0.5 rounded-lg border bg-card p-1">
-                        <button
+                        <Button
+                            size="xs"
+                            variant={mode === 'desktop' ? 'default' : 'ghost'}
+                            className={mode !== 'desktop' ? 'text-muted-foreground' : undefined}
                             onClick={() => setMode('desktop')}
-                            className={cn(
-                                'flex items-center gap-1.5 rounded px-2 py-1 text-xs transition-colors',
-                                mode === 'desktop'
-                                    ? 'bg-primary text-primary-foreground'
-                                    : 'text-muted-foreground hover:text-foreground',
-                            )}
+                            startIcon={<Monitor className="size-3" />}
                         >
-                            <Monitor className="size-3" />
                             Escritorio
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                            size="xs"
+                            variant={mode === 'mobile' ? 'default' : 'ghost'}
+                            className={mode !== 'mobile' ? 'text-muted-foreground' : undefined}
                             onClick={() => setMode('mobile')}
-                            className={cn(
-                                'flex items-center gap-1.5 rounded px-2 py-1 text-xs transition-colors',
-                                mode === 'mobile'
-                                    ? 'bg-primary text-primary-foreground'
-                                    : 'text-muted-foreground hover:text-foreground',
-                            )}
+                            startIcon={<Smartphone className="size-3" />}
                         >
-                            <Smartphone className="size-3" />
                             Móvil
-                        </button>
+                        </Button>
                     </div>
-                    <span className="truncate font-mono text-xs text-muted-foreground">
-                        {subdomain}.lanzate.app
-                    </span>
+                    <Button
+                        variant="link"
+                        size="xs"
+                        className="font-mono text-muted-foreground"
+                        onClick={() => window.open(`http://${subdomain}.${STOREFRONT_BASE_DOMAIN}`, '_blank', 'noopener,noreferrer')}
+                    >
+                        {subdomain}.{STOREFRONT_BASE_DOMAIN}
+                    </Button>
                 </div>
 
                 {/* Theme manager card */}
