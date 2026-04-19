@@ -124,7 +124,8 @@ function Item({
                 <div
                     data-slot="item-content"
                     className={cn(
-                        "flex min-w-0 flex-1 flex-col w-full",
+                        "flex min-w-0 flex-col w-full",
+                        layout === "horizontal" && "flex-1",
                         layout === "vertical" && "items-center"
                     )}
                 >
@@ -222,20 +223,7 @@ function Item({
         )
     }
 
-    return (
-        <div
-            ref={ref}
-            data-slot="item"
-            data-layout={layout}
-            data-interactive={interactive || undefined}
-            data-selected={selected || undefined}
-            className={rootClassName}
-            {...props}
-        >
-            {content}
-            {shortcutKey && <ShortcutBadge letter={shortcutKey} />}
-        </div>
-    )
+    return renderedItem
 }
 
 Item.displayName = "Item"
