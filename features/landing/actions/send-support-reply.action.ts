@@ -7,8 +7,6 @@ import { formatSuccess } from '@/features/global/utils/format-response';
 import { supportReplySchema } from '@/features/landing/schemas/support-reply-form.schema';
 import type { SupportReplyInput } from '@/features/landing/schemas/support-reply-form.schema';
 
-export type { SupportReplyInput } from '@/features/landing/schemas/support-reply-form.schema';
-
 export async function sendSupportReplyAction(input: SupportReplyInput) {
   return actionWrapper(async () => {
     const {

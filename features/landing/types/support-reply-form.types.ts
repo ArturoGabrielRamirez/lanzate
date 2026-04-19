@@ -1,4 +1,4 @@
-import type { SupportReplyInput } from '@/features/landing/actions/send-support-reply.action';
+import type { SupportReplyInput } from '@/features/landing/schemas/support-reply-form.schema';
 
 /**
  * Props for the SupportReplyForm component.
