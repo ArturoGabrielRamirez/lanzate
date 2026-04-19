@@ -400,6 +400,7 @@ model StoreCheckoutSettings {
   payLaterEnabled         Boolean  @default(true) @map("pay_later_enabled")
   fiadoEnabled            Boolean  @default(false) @map("fiado_enabled")
   multiplePaymentsEnabled Boolean  @default(false) @map("multiple_payments_enabled")
+  perBranchPaymentMethods Boolean  @default(true) @map("per_branch_payment_methods")
   shippingFlatRate        Decimal? @map("shipping_flat_rate") @db.Decimal(10, 2)
   shippingFreeAbove       Decimal? @map("shipping_free_above") @db.Decimal(10, 2)
   minimumOrderAmount      Decimal? @map("minimum_order_amount") @db.Decimal(10, 2)
