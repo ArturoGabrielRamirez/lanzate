@@ -58,7 +58,7 @@ import {
 import { cn } from '@/features/shadcn/utils/cn'
 import { getStoreBranchesAction } from '@/features/stores/actions/get-store-branches.action'
 
-const CHECKOUT_MODES: PosCheckoutMode[] = ['PAID', 'UNPAID', 'RESERVED', 'PREORDER', 'QUOTE']
+const ALL_CHECKOUT_MODES: PosCheckoutMode[] = ['PAID', 'UNPAID', 'RESERVED', 'PREORDER', 'QUOTE']
 
 const CHECKOUT_MODE_ICONS: Record<PosCheckoutMode, React.ElementType> = {
   PAID: CheckCircle2,
@@ -68,12 +68,20 @@ const CHECKOUT_MODE_ICONS: Record<PosCheckoutMode, React.ElementType> = {
   QUOTE: FileText,
 }
 
-export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, branchPaymentMethods }: CheckoutSingleStepProps) {
+export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, branchPaymentMethods, checkoutSettings }: CheckoutSingleStepProps) {
   const tPay = useTranslations('store.sales.pos')
   const tCheckout = useTranslations('store.sales.pos.checkout')
   const { values, setValues } = usePosCheckoutContext()
   const [branches, setBranches] = useState<PosBranch[]>([])
   const [, startBranchTransition] = useTransition()
+
+  // payLaterEnabled: DB default = true → optimistic while loading (show UNPAID)
+  const payLaterEnabled = checkoutSettings?.payLaterEnabled !== false
+  // multiplePaymentsEnabled: DB default = false → pessimistic while loading (hide button)
+  const multiplePaymentsEnabled = checkoutSettings?.multiplePaymentsEnabled === true
+  const availableModes = payLaterEnabled
+    ? ALL_CHECKOUT_MODES
+    : ALL_CHECKOUT_MODES.filter((m) => m !== 'UNPAID')
 
   useEffect(() => {
     if (!storeId) return
@@ -128,12 +136,12 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
     })
   }, [values.payments, remaining, setValues])
 
-  // Alt+Enter — add a new payment row (only when payment section is visible)
+  // Alt+Enter — add a new payment row (only when payment section is visible and multiple payments are enabled)
   useHotkeys(
     'alt+enter',
     (e) => { e.preventDefault(); addPaymentRow() },
-    { enableOnFormTags: true, enabled: modeRequiresPayment },
-    [addPaymentRow, modeRequiresPayment]
+    { enableOnFormTags: true, enabled: modeRequiresPayment && multiplePaymentsEnabled },
+    [addPaymentRow, modeRequiresPayment, multiplePaymentsEnabled]
   )
 
   const removePaymentRow = useCallback(
@@ -232,7 +240,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
             label="Tipo de orden"
             description={tCheckout(`modes.${values.checkoutMode}.label`)}
           />
-          <PaymentItem cartTotal={cartTotal} activeMethods={activeMethods} methodLabels={methodLabels} />
+          <PaymentItem cartTotal={cartTotal} activeMethods={activeMethods} methodLabels={methodLabels} multiplePaymentsEnabled={multiplePaymentsEnabled} isLoadingMethods={branchPaymentMethods === null} />
           <Item
             size="sm"
             variant="ghost"
@@ -274,7 +282,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
               </Button>
             </DropDrawerTrigger>
             <DropDrawerContent>
-              {CHECKOUT_MODES.map((mode) => {
+              {availableModes.map((mode) => {
                 const Icon = CHECKOUT_MODE_ICONS[mode]
                 const isActive = values.checkoutMode === mode
                 return (
@@ -379,14 +387,16 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
                     )}
                   </div>
                 ))}
-                <Button
-                  type="button"
-                  onClick={addPaymentRow}
-                  startIcon={<Plus />}
-                  variant="outline"
-                >
-                  {tPay('checkout.addPayment')}
-                </Button>
+                {multiplePaymentsEnabled && (
+                  <Button
+                    type="button"
+                    onClick={addPaymentRow}
+                    startIcon={<Plus />}
+                    variant="outline"
+                  >
+                    {tPay('checkout.addPayment')}
+                  </Button>
+                )}
               </>
             )}
           </CollapsibleContent>

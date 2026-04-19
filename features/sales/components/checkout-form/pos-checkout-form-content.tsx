@@ -18,14 +18,16 @@ import { translateMessageKey } from '@/features/global/utils/translate-message-k
 import { createPosOrderAction, getLastSaleNumberAction } from '@/features/sales/actions'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { CheckoutSingleStep } from '@/features/sales/components/checkout-form/steps/checkout-single-step'
+import { MODES_WITHOUT_PAYMENT } from '@/features/sales/constants/pos'
 import { enqueuePendingOrder } from '@/features/sales/data/pending-orders-queue.data'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosCheckoutFormContentProps } from '@/features/sales/types/checkout-form.types'
 import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout-form-to-order-input'
 import { getBranchPaymentMethodsAction } from '@/features/stores/actions/get-branch-payment-methods.action'
+import { getMainBranchPaymentMethodsAction } from '@/features/stores/actions/get-main-branch-payment-methods.action'
+import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
-
-const MODES_WITHOUT_PAYMENT = ['UNPAID', 'QUOTE'] as const
+import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
 
 export function PosCheckoutFormContent({
   cartItems,
@@ -47,6 +49,7 @@ export function PosCheckoutFormContent({
   const [orderNumber, setOrderNumber] = useState<number | null>(null)
   const [showDeliveryError, setShowDeliveryError] = useState(false)
   const [branchPaymentMethods, setBranchPaymentMethods] = useState<BranchPaymentMethodRow[] | null>(null)
+  const [checkoutSettings, setCheckoutSettings] = useState<CheckoutSettingsRow | null>(null)
 
   useEffect(() => {
     if (!storeId) return
@@ -57,15 +60,33 @@ export function PosCheckoutFormContent({
     })
   }, [storeId])
 
-  // Fetch enabled payment methods for the current branch.
-  // An empty result means the branch is unconfigured — the checkout step
-  // will fall back to showing all six OrderPaymentMethod values.
-  // After fetching, fix any payment rows that use a now-disabled method.
+  // Fetch checkout settings + branch payment methods in parallel.
+  // If perBranchPaymentMethods is disabled, use the main branch's methods instead.
+  // After resolving methods, fix any payment rows that use a now-disabled method.
   useEffect(() => {
     if (!branchId || !storeId) return
-    getBranchPaymentMethodsAction(branchId, storeId).then((result) => {
-      if (!result.hasError && result.payload) {
-        const methods = result.payload
+
+    Promise.all([
+      getBranchPaymentMethodsAction(branchId, storeId),
+      getStoreCheckoutSettingsAction(storeId),
+    ]).then(async ([branchMethodsResult, settingsResult]) => {
+      const settings = !settingsResult.hasError && settingsResult.payload
+        ? settingsResult.payload
+        : null
+      setCheckoutSettings(settings)
+
+      let methods: BranchPaymentMethodRow[] | null = null
+
+      if (settings && !settings.perBranchPaymentMethods) {
+        const mainResult = await getMainBranchPaymentMethodsAction(storeId)
+        if (!mainResult.hasError && mainResult.payload) {
+          methods = mainResult.payload
+        }
+      } else if (!branchMethodsResult.hasError && branchMethodsResult.payload) {
+        methods = branchMethodsResult.payload
+      }
+
+      if (methods !== null) {
         setBranchPaymentMethods(methods)
 
         if (methods.length > 0) {
@@ -225,10 +246,11 @@ export function PosCheckoutFormContent({
     [canSubmit, handleComplete]
   )
 
-  // Alt+1-5 — switch checkout mode (PAID / UNPAID / RESERVED / PREORDER / QUOTE)
-  // Using Alt instead of Ctrl to avoid conflicting with browser tab-switching (Ctrl+1-5)
+  const payLaterEnabled = checkoutSettings?.payLaterEnabled !== false
+
+  // Alt+1-5 — switch checkout mode. Alt+2 (UNPAID) is blocked when payLaterEnabled is false.
   useHotkeys('alt+1', (e) => { e.preventDefault(); setValues({ checkoutMode: CHECKOUT_MODES_ORDER[0] }) }, { enableOnFormTags: true })
-  useHotkeys('alt+2', (e) => { e.preventDefault(); setValues({ checkoutMode: CHECKOUT_MODES_ORDER[1] }) }, { enableOnFormTags: true })
+  useHotkeys('alt+2', (e) => { e.preventDefault(); if (payLaterEnabled) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[1] }) }, { enableOnFormTags: true })
   useHotkeys('alt+3', (e) => { e.preventDefault(); setValues({ checkoutMode: CHECKOUT_MODES_ORDER[2] }) }, { enableOnFormTags: true })
   useHotkeys('alt+4', (e) => { e.preventDefault(); setValues({ checkoutMode: CHECKOUT_MODES_ORDER[3] }) }, { enableOnFormTags: true })
   useHotkeys('alt+5', (e) => { e.preventDefault(); setValues({ checkoutMode: CHECKOUT_MODES_ORDER[4] }) }, { enableOnFormTags: true })
@@ -254,6 +276,7 @@ export function PosCheckoutFormContent({
         storeId={storeId}
         showDeliveryError={showDeliveryError}
         branchPaymentMethods={branchPaymentMethods}
+        checkoutSettings={checkoutSettings}
       />
 
       {/* Footer */}
