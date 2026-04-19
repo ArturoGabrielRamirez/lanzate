@@ -3,16 +3,13 @@
 import { AnimatePresence, motion, type Variants } from 'framer-motion';
 import { ShoppingBag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
+import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from 'nuqs';
 import { useTransition } from 'react';
 
-import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
-import { Typography } from '@/features/global/components/typography/typography/typography';
-import { useListLayout } from '@/features/global/hooks/use-list-layout';
 import { OrderCardDefault } from '@/features/sales/components/order-card-default';
 import { OrderCardRow } from '@/features/sales/components/order-card-row';
-import { OrderFilters } from '@/features/sales/components/order-filters';
+import { OrderListColumnHeader } from '@/features/sales/components/order-list-column-header';
 import {
   ORDER_DEFAULT_PAGE_SIZE,
   ORDER_DEFAULT_SORT,
@@ -42,11 +39,9 @@ const itemVariants: Variants = {
   },
 };
 
-
 export function OrderListContainer({ orders, total, storeId: _storeId, subdomain }: OrderListContainerProps) {
   const t = useTranslations('orders');
   const [isPending, startTransition] = useTransition();
-  const { layout, setLayout } = useListLayout();
 
   const [searchParams, setSearchParams] = useQueryStates(
     {
@@ -57,8 +52,11 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
       page: parseAsInteger.withDefault(1),
       pageSize: parseAsInteger.withDefault(ORDER_DEFAULT_PAGE_SIZE),
     },
-    { shallow: false }
+    { shallow: false },
   );
+
+  // Layout is written by OrderFilters (shallow), we only read here
+  const [layout] = useQueryState('layout', parseAsString.withDefault('row'));
 
   const totalPages = Math.ceil(total / searchParams.pageSize);
 
@@ -75,58 +73,31 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
     });
   };
 
-  const handleSearchChange = (search: string) => {
-    startTransition(() => {
-      setSearchParams({ search, page: 1 });
-    });
-  };
-
-  const handleLifecycleStatusChange = (lifecycleStatus: string) => {
-    startTransition(() => {
-      setSearchParams({ lifecycleStatus, page: 1 });
-    });
-  };
-
-  const handleClearFilters = () => {
-    startTransition(() => {
-      setSearchParams({ search: '', lifecycleStatus: '', channel: '', page: 1 });
-    });
-  };
-
   return (
     <div className="flex w-full flex-col gap-4 grow">
-      <OrderFilters
-        search={searchParams.search}
-        lifecycleStatus={searchParams.lifecycleStatus}
-        layout={layout}
-        onSearchChange={handleSearchChange}
-        onLifecycleStatusChange={handleLifecycleStatusChange}
-        onLayoutChange={setLayout}
-        onClearFilters={handleClearFilters}
-        isPending={isPending}
-      />
-      <div className="flex flex-1 flex-col gap-4">
-        <div
-          className={cn(
-            'flex w-full flex-col gap-1.5 transition-opacity duration-200',
-            isPending && 'opacity-60 pointer-events-none',
-          )}
-        >
-          {orders.length === 0 ? (
-            <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/5 py-24">
-              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50 ring-1 ring-border shadow-sm">
-                <ShoppingBag className="h-8 w-8 text-muted-foreground" />
-              </div>
-              <h3 className="mb-2 text-xl font-semibold tracking-tight">
-                {t('list.noOrders')}
-              </h3>
-              <p className="max-w-[400px] text-center text-sm text-muted-foreground leading-relaxed">
-                {searchParams.search || searchParams.lifecycleStatus || searchParams.channel
-                  ? t('list.noResultsFiltered')
-                  : t('list.noOrdersDescription')}
-              </p>
+      <div
+        className={cn(
+          'flex flex-1 flex-col gap-1.5 transition-opacity duration-200',
+          isPending && 'opacity-60 pointer-events-none',
+        )}
+      >
+        {orders.length === 0 ? (
+          <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/5 py-24">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50 ring-1 ring-border shadow-sm">
+              <ShoppingBag className="h-8 w-8 text-muted-foreground" />
             </div>
-          ) : (
+            <h3 className="mb-2 text-xl font-semibold tracking-tight">
+              {t('list.noOrders')}
+            </h3>
+            <p className="max-w-100 text-center text-sm text-muted-foreground leading-relaxed">
+              {searchParams.search || searchParams.lifecycleStatus || searchParams.channel
+                ? t('list.noResultsFiltered')
+                : t('list.noOrdersDescription')}
+            </p>
+          </div>
+        ) : (
+          <>
+            {layout === 'row' && <OrderListColumnHeader />}
             <motion.div
               variants={containerVariants}
               initial="hidden"
@@ -137,26 +108,6 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
                   : 'grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3',
               )}
             >
-              {/* Desktop column header */}
-              {layout === 'row' && (
-                <BaseSurface
-                  grainy
-                  rounded="md"
-                  variant="muted"
-                  padding="sm"
-                  className="hidden md:grid grid-cols-[1.5fr_1fr_1.5fr_1fr_1fr_1fr_1fr_80px] items-center"
-                >
-                  <Typography variant="muted" className="text-center">{t('list.columnOrder')}</Typography>
-                  <Typography variant="muted" className="text-center border-l border-border">{t('list.columnChannel')}</Typography>
-                  <Typography variant="muted" className="text-center border-l border-border">{t('list.columnCustomer')}</Typography>
-                  <Typography variant="muted" className="text-center border-l border-border">{t('list.columnStatus')}</Typography>
-                  <Typography variant="muted" className="text-center border-l border-border">{t('list.columnPayment')}</Typography>
-                  <Typography variant="muted" className="text-center border-l border-border">{t('list.columnTotal')}</Typography>
-                  <Typography variant="muted" className="text-center border-l border-border">{t('list.columnDate')}</Typography>
-                  <Typography variant="muted" className="text-center border-l border-border">{t('list.columnActions')}</Typography>
-                </BaseSurface>
-              )}
-
               <AnimatePresence mode="popLayout" initial={false}>
                 {orders.map((order) => (
                   <motion.div
@@ -176,8 +127,8 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
                 ))}
               </AnimatePresence>
             </motion.div>
-          )}
-        </div>
+          </>
+        )}
       </div>
 
       <ListPagination
