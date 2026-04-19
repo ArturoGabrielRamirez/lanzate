@@ -112,3 +112,8 @@ export interface ActivityLogEntryCardDefaultProps {
 export interface ActivityLogFiltersProps {
   className?: string;
 }
+
+export interface HistoryPageProps {
+  params: Promise<{ subdomain: string; locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}

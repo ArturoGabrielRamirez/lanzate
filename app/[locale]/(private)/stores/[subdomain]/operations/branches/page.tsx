@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
+import { BranchFilters } from '@/features/stores/components/branch-filters';
 import { BranchListFetcher } from '@/features/stores/components/branch-list-fetcher';
 import { BranchListSkeleton } from '@/features/stores/components/branch-list-skeleton';
 import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
@@ -40,7 +41,8 @@ export default async function BranchesPage({
     }
 
     return (
-        <ContainerInner className='grow flex flex-col'>
+        <ContainerInner className='grow flex flex-col gap-4'>
+            <BranchFilters />
             <Suspense fallback={<BranchListSkeleton />}>
                 <BranchListFetcher
                     storeId={store.id}

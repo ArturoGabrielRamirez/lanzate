@@ -37,6 +37,11 @@ export interface OrderCardDefaultProps {
   subdomain: string;
 }
 
+export interface OrdersPageProps {
+  params: Promise<{ subdomain: string; locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
 export interface OrderListContainerProps {
   orders: OrderListItem[];
   total: number;

@@ -43,7 +43,7 @@ export default async function BranchDetailPage({ params }: BranchDetailPageProps
     ];
 
     return (
-        <ContainerInner className='flex flex-col gap-4'>
+        <ContainerInner className='flex flex-col'>
             <PageHeader
                 title={branch.name}
                 breadcrumbs={breadcrumbs}
@@ -51,17 +51,19 @@ export default async function BranchDetailPage({ params }: BranchDetailPageProps
                 titleClassName="text-muted-foreground"
             />
 
-            <div className='grid md:grid-cols-[1fr_auto] gap-4'>
-                <BranchDetailHeader branch={branch} subdomain={subdomain} />
+            <div className='flex flex-col gap-4'>
+                <div className='grid md:grid-cols-[1fr_auto] gap-4'>
+                    <BranchDetailHeader branch={branch} subdomain={subdomain} />
+
+                    <Suspense fallback={null}>
+                        <BranchStockSummary branchId={branch.id} subdomain={subdomain} />
+                    </Suspense>
+                </div>
 
                 <Suspense fallback={null}>
-                    <BranchStockSummary branchId={branch.id} subdomain={subdomain} />
+                    <BranchPaymentMethodsSection branchId={branch.id} storeId={store.id} />
                 </Suspense>
             </div>
-
-            <Suspense fallback={null}>
-                <BranchPaymentMethodsSection branchId={branch.id} storeId={store.id} />
-            </Suspense>
         </ContainerInner>
     );
 }

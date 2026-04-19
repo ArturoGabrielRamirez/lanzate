@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
+import { ProductFilters } from '@/features/products/components/product-filters';
 import { ProductListFetcher } from '@/features/products/components/product-list-fetcher';
 import { ProductListSkeleton } from '@/features/products/components/product-list-skeleton';
 import type { ProductListPageProps } from '@/features/products/types';
@@ -48,7 +49,8 @@ export default async function ProductListPage({
   }
 
   return (
-    <ContainerInner className='grow flex flex-col'>
+    <ContainerInner className='grow flex flex-col gap-4'>
+      <ProductFilters />
       <Suspense fallback={<ProductListSkeleton />}>
         <ProductListFetcher
           storeId={store.id}
