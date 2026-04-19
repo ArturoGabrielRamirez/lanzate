@@ -7,4 +7,5 @@
 export {
   ACTIVITY_LOG_DEFAULTS,
   ACTION_LABELS,
+  ACTIVITY_LOG_SKELETON_ROWS,
 } from '@/features/activity-log/constants/activity-log-ui.constants';

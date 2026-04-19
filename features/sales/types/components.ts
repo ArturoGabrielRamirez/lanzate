@@ -4,7 +4,6 @@
  * Props interfaces for POS and sales-related components.
  */
 
-import type { ListLayout } from '@/features/global/types/list-layout.types'
 import type { CheckoutPaymentMethod } from '@/features/sales/types/checkout-form.types'
 import type { OrderListItem } from '@/features/sales/types/order-listing.types'
 import type { CheckoutMode, PosPaymentMethod } from '@/features/sales/types/order-management.types'
@@ -25,14 +24,6 @@ export interface OrderLifecycleStatusSelectProps {
 }
 
 export interface OrderFiltersProps {
-  search: string;
-  lifecycleStatus: string;
-  layout: ListLayout;
-  onSearchChange: (value: string) => void;
-  onLifecycleStatusChange: (value: string) => void;
-  onLayoutChange: (layout: ListLayout) => void;
-  onClearFilters: () => void;
-  isPending?: boolean;
   className?: string;
 }
 

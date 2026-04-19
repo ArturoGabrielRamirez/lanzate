@@ -4,7 +4,6 @@
  * All component and page prop types for the products feature.
  */
 
-import type { ListLayout } from '@/features/global/types/list-layout.types';
 import type {
   BranchInfo,
   VariantWithInventory,
@@ -234,20 +233,8 @@ export interface ProductGridProps {
 
 /**
  * Props for ProductFilters component
- *
- * Component for filtering products in the listing page
  */
 export interface ProductFiltersProps {
-  search: string;
-  sort: string;
-  status: string;
-  layout: ListLayout;
-  onSearchChange: (search: string) => void;
-  onSortChange: (sort: string) => void;
-  onStatusChange: (status: string) => void;
-  onLayoutChange: (layout: ListLayout) => void;
-  onClearFilters: () => void;
-  isPending?: boolean;
   className?: string;
 }
 
@@ -257,6 +244,12 @@ export interface ProductFiltersProps {
  * Dropdown for sorting products
  */
 export interface ProductSortSelectProps {
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
+}
+
+export interface ProductStatusSelectProps {
   value: string;
   onChange: (value: string) => void;
   className?: string;

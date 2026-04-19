@@ -49,5 +49,6 @@ export {
 export {
   PRODUCT_DEFAULT_PAGE,
   PRODUCT_DEFAULT_PAGE_SIZE,
+  PRODUCT_LIST_SKELETON_ROWS,
   PRODUCT_PAGE_SIZE_OPTIONS,
 } from '@/features/products/constants/product-pagination.constants';

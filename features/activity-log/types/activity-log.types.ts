@@ -6,8 +6,6 @@
  * types for fetching, and prop types for all UI components.
  */
 
-import type { ListLayout } from '@/features/global/types/list-layout.types';
-
 import type { ActivityLog } from '@prisma/client';
 
 // ---------------------------------------------------------------------------
@@ -111,15 +109,6 @@ export interface ActivityLogEntryCardDefaultProps {
   subdomain: string;
 }
 
-export interface ActivityLogLayoutToggleProps {
-  layout: ListLayout;
-  onLayoutChange: (layout: ListLayout) => void;
-}
-
-/**
- * Props for ActivityLogSkeleton (loading placeholder component).
- * Optionally accepts a count to control how many skeleton rows are shown.
- */
-export interface ActivityLogSkeletonProps {
-  count?: number;
+export interface ActivityLogFiltersProps {
+  className?: string;
 }

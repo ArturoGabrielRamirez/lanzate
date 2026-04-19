@@ -90,3 +90,5 @@ export const ENTITY_BADGE_CLASS: Record<string, string> = {
 
 export const FALLBACK_BADGE_CLASS = 'bg-muted text-muted-foreground border-border';
 
+export const ACTIVITY_LOG_SKELETON_ROWS = 5;
+

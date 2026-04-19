@@ -146,14 +146,6 @@ export interface BranchListFetcherProps {
 }
 
 export interface BranchFiltersProps {
-    search: string;
-    sort: string;
-    isPending: boolean;
-    layout: 'row' | 'grid';
-    onSearchChange: (value: string) => void;
-    onSortChange: (value: string) => void;
-    onClearFilters: () => void;
-    onLayoutChange: (layout: 'row' | 'grid') => void;
     className?: string;
 }
 
