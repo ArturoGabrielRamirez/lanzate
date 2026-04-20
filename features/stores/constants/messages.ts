@@ -84,3 +84,13 @@ export const STORE_THEME_ERROR_MESSAGES = {
   ACTIVATE_FAILED: 'errors.storeTheme.activateFailed',
   DELETE_FAILED: 'errors.storeTheme.deleteFailed',
 } as const;
+
+export const CHECKOUT_SETTINGS_SUCCESS_MESSAGES = {
+  FETCHED: 'success.checkoutSettings.fetched',
+  UPDATED: 'success.checkoutSettings.updated',
+} as const;
+
+export const CHECKOUT_SETTINGS_ERROR_MESSAGES = {
+  NOT_FOUND: 'errors.checkoutSettings.notFound',
+  UPDATE_FAILED: 'errors.checkoutSettings.updateFailed',
+} as const;
