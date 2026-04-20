@@ -35,6 +35,7 @@ const { sendSupportReplyAction } = await import(
 const { EMAIL_SUPPORT } = await import('@/features/global/constants/email.constants');
 const { LANZATE_URL } = await import('@/features/global/components/email-templates/constants');
 import { render } from '@react-email/render';
+
 import { ContactNotificationEmail } from '@/features/global/components/email-templates/ContactNotificationEmail';
 
 // ---------------------------------------------------------------------------

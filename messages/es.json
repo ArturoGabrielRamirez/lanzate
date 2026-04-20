@@ -1604,6 +1604,7 @@
         "storeChangeConfirm": "Cambiar tienda y vaciar carrito",
         "outOfStockBadge": "Sin stock",
         "branchStockWarning": "Algunos productos no tienen stock en esta sucursal",
+        "minimumOrderWarning": "Monto mínimo de orden: {amount}",
         "addToCart": "Agregar",
         "decreaseQuantity": "Disminuir",
         "increaseQuantity": "Aumentar",

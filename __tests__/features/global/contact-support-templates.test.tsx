@@ -7,12 +7,12 @@
  * Uses @react-email/render (async) to avoid renderToStaticMarkup Suspense issues.
  */
 
-import { describe, it, expect } from 'bun:test';
 import { render } from '@react-email/render';
+import { describe, it, expect } from 'bun:test';
 
+import { LANZATE_URL } from '@/features/global/components/email-templates/constants';
 import { ContactNotificationEmail } from '@/features/global/components/email-templates/ContactNotificationEmail';
 import { ReplyEmail } from '@/features/global/components/email-templates/ReplyEmail';
-import { LANZATE_URL } from '@/features/global/components/email-templates/constants';
 
 describe('ContactNotificationEmail template', () => {
   const defaultProps = {

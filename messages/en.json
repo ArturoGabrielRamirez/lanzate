@@ -1592,6 +1592,7 @@
         "storeChangeConfirm": "Switch store and clear cart",
         "outOfStockBadge": "Out of stock",
         "branchStockWarning": "Some items have no stock at this branch",
+        "minimumOrderWarning": "Minimum order is {amount}",
         "addToCart": "Add",
         "decreaseQuantity": "Decrease",
         "increaseQuantity": "Increase",

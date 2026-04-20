@@ -8,6 +8,7 @@
 import { renderHook, act, render, screen } from '@testing-library/react'
 import { describe, it, expect, mock, beforeEach } from 'bun:test'
 import { NextIntlClientProvider } from 'next-intl'
+
 import { ShortcutsStatusBar } from '@/features/global/components/keyboard-shortcuts/shortcuts-status-bar'
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
