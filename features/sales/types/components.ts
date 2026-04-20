@@ -76,6 +76,7 @@ export interface PosCheckoutFooterProps {
   fulfillmentType: 'PICKUP' | 'DELIVERY'
   shippingCost: number
   shippingFlatRate: number | null
+  minimumOrderAmount?: number | null
   onFulfillmentToggle: () => void
   onCheckout: () => void
   onToolbarAction: (actionId: string) => void

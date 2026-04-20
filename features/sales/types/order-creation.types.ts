@@ -190,6 +190,9 @@ export interface PosOrderInput {
   /** Shipping cost to add to the order total — 0 for PICKUP or when free shipping threshold is met */
   shippingTotal?: number;
 
+  /** Store tax rate as a percentage (0–100). Applied on top of subtotal before shipping. */
+  taxRate?: number;
+
   /**
    * Order notes — free-text instructions from the cashier
    * Maps to Order.notes

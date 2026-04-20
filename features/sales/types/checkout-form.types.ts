@@ -13,6 +13,7 @@ export interface PosCheckoutFormDialogProps {
   cartItems: CartItem[]
   storeId: string
   branchId: string
+  taxRate: number
   onSuccess: () => void
 }
 
@@ -20,6 +21,7 @@ export interface PosCheckoutFormContentProps {
   cartItems: CartItem[]
   storeId: string
   branchId: string
+  taxRate: number
   onSuccess: () => void
 }
 
@@ -70,6 +72,7 @@ export interface PosCheckoutFormState {
 export interface BalanceBarProps {
   allocatedTotal: number
   cartTotal: number
+  taxTotal?: number
   shippingTotal?: number
   modeAllowsPartial: boolean
   modeRequiresPayment: boolean
@@ -78,6 +81,7 @@ export interface BalanceBarProps {
 
 export interface CheckoutSingleStepProps {
   cartTotal: number
+  taxTotal: number
   shippingTotal: number
   storeId: string
   showDeliveryError: boolean
@@ -101,4 +105,5 @@ export interface MapCheckoutFormToOrderInputParams {
   clientReferenceId: string
   posDeviceId: string
   shippingTotal: number
+  taxRate: number
 }
