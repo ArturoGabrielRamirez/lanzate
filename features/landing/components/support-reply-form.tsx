@@ -1,10 +1,14 @@
 'use client';
 
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Controller } from 'react-hook-form';
+import { Controller, Resolver } from 'react-hook-form';
 
 import { InputField, Form } from '@/features/global/components/form';
 import { CATEGORY_OPTIONS } from '@/features/global/constants/contact-categories';
+import { sendSupportReplyAction } from '@/features/landing/actions/send-support-reply.action';
+import { supportReplySchema } from '@/features/landing/schemas/support-reply-form.schema';
+import type { SupportReplyInput } from '@/features/landing/schemas/support-reply-form.schema';
+import type { SupportReplyFormProps } from '@/features/landing/types/support-reply-form.types';
 import { Field, FieldError, FieldLabel } from '@/features/shadcn/components/ui/field';
 import {
   Select,
@@ -13,10 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/features/shadcn/components/ui/select';
-import { sendSupportReplyAction } from '@/features/landing/actions/send-support-reply.action';
-import { supportReplySchema } from '@/features/landing/schemas/support-reply-form.schema';
-import type { SupportReplyInput } from '@/features/landing/schemas/support-reply-form.schema';
-import type { SupportReplyFormProps } from '@/features/landing/types/support-reply-form.types';
 
 /**
  * SupportReplyForm
@@ -28,7 +28,7 @@ import type { SupportReplyFormProps } from '@/features/landing/types/support-rep
 export function SupportReplyForm({ defaultValues }: SupportReplyFormProps) {
   return (
     <Form<SupportReplyInput>
-      resolver={yupResolver(supportReplySchema)}
+      resolver={yupResolver(supportReplySchema) as Resolver<SupportReplyInput>}
       formAction={sendSupportReplyAction}
       successMessage="Respuesta enviada correctamente"
       loadingMessage="Enviando respuesta..."
