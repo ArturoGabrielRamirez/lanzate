@@ -1,0 +1,26 @@
+/**
+ * Get User POS Stores Service
+ *
+ * Business logic layer for fetching stores tailored for POS display.
+ * Handles mapping from database Store records to PosStore type.
+ *
+ * @param userId - The ID of the user who owns the stores
+ * @returns Array of PosStore items configured for POS
+ */
+import type { PosStore } from '@/features/sales/types/pos.types'
+import { findUserPosStoresData } from '@/features/stores/data/find-user-pos-stores.data'
+
+export async function getUserPosStoresService(userId: string): Promise<PosStore[]> {
+  const stores = await findUserPosStoresData(userId)
+
+  const posStores: PosStore[] = stores.map((store) => ({
+    id: store.id,
+    name: store.name,
+    subdomain: store.subdomain,
+    logoUrl: store.logoUrl ?? null,
+    taxRate: Number(store.taxRate),
+    defaultFulfillmentType: (store.posSettings?.defaultFulfillmentType ?? 'PICKUP') as PosStore['defaultFulfillmentType'],
+  }))
+
+  return posStores
+}

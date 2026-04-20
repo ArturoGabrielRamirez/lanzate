@@ -3,6 +3,7 @@
 import { Prisma } from '@prisma/client'
 
 import type { PrismaTransactionClient } from '@/features/global/types'
+import { ORDER_ERROR_MESSAGES, ORDER_VALIDATION_MESSAGES } from '@/features/sales/constants/messages'
 import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.data'
 import { createOrderFulfillmentsData } from '@/features/sales/data/create-order-fulfillments.data'
 import { createOrderItemsData } from '@/features/sales/data/create-order-items.data'
@@ -72,13 +73,35 @@ export async function createPosOrderTransaction(
   userId: string,
   orderInput: PosOrderInput
 ): Promise<PosOrderResult> {
-  const { storeId, branchId, items, checkoutMode = 'PAID', payments } = orderInput
+  const { storeId, branchId, items, checkoutMode = 'PAID', payments, fulfillmentType = 'PICKUP' } = orderInput
 
   // Generate sale number OUTSIDE transaction (avoids holding a lock)
   const saleNumber = await getLastSaleNumberData(storeId)
 
   const order = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
     await tx.$executeRaw`SET LOCAL lock_timeout = '10s'`
+
+    const branch = await tx.branch.findUnique({
+      where: { id: branchId },
+      select: {
+        id: true,
+        storeId: true,
+        supportsDelivery: true,
+        supportsPickup: true,
+      },
+    })
+
+    if (!branch || branch.storeId !== storeId) {
+      throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
+    }
+
+    if (fulfillmentType === 'DELIVERY' && !branch.supportsDelivery) {
+      throw new Error(ORDER_VALIDATION_MESSAGES.FULFILLMENT_TYPE_INVALID)
+    }
+
+    if (fulfillmentType === 'PICKUP' && !branch.supportsPickup) {
+      throw new Error(ORDER_VALIDATION_MESSAGES.FULFILLMENT_TYPE_INVALID)
+    }
 
     // 1. Fetch prices from DB for all items that have a variantId
     const variantIds = items
@@ -91,7 +114,10 @@ export async function createPosOrderTransaction(
 
     // 2. Calculate totals (DB prices for variants, customUnitPrice for custom items)
     const subtotal = calculateOrderTotal(items, pricesMap)
-    const total = new Prisma.Decimal(subtotal).add(orderInput.shippingTotal ?? 0)
+    const taxAmount = orderInput.taxRate
+      ? subtotal.mul(new Prisma.Decimal(orderInput.taxRate).div(100))
+      : new Prisma.Decimal(0)
+    const total = subtotal.add(taxAmount).add(orderInput.shippingTotal ?? 0)
 
     // 3. Create the Order record
     const createdOrder = await createOrderData({ tx, userId, orderInput, saleNumber, subtotal, total })
