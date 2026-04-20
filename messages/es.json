@@ -852,6 +852,22 @@
             "stockTitle": "Asignación de Stock",
             "stockDescription": "Una vez creada la sucursal, podrás transferir stock desde la sucursal principal o cargar inventario manualmente."
           },
+          "fulfillment": {
+            "title": "Delivery y Retiro",
+            "description": "Configurá cómo los clientes pueden recibir sus pedidos desde esta sucursal",
+            "delivery": {
+              "label": "Soporta delivery",
+              "description": "Esta sucursal puede enviar pedidos a domicilio"
+            },
+            "pickup": {
+              "label": "Soporta retiro en sucursal",
+              "description": "Los clientes pueden retirar sus pedidos en esta sucursal"
+            },
+            "deliveryRate": {
+              "label": "Tarifa de delivery",
+              "description": "Costo de delivery específico de esta sucursal (vacío = usa tarifa global)"
+            }
+          },
           "openingHours": {
             "title": "Horarios de Atención",
             "description": "Configurá cuándo está abierta tu sucursal para los clientes",
@@ -1135,6 +1151,7 @@
       "general": "General",
       "appearance": "Apariencia",
       "payments": "Pagos",
+      "pos": "Caja / POS",
       "alerts": "Alertas",
       "danger": "Peligro",
       "help": "Ayuda & Recursos",
@@ -1268,6 +1285,8 @@
     },
     "settings": {
       "payments": {
+        "title": "Pagos",
+        "description": "Configurá los medios de pago y el checkout de tu tienda",
         "globalSettings": {
           "title": "Configuración de pagos",
           "save": "Guardar",
@@ -1283,6 +1302,27 @@
           "payLater": {
             "label": "Envíos/retiros sin pago",
             "description": "Permite completar pedidos de entrega o retiro sin requerir pago inmediato"
+          },
+          "fiado": {
+            "label": "Fiado / crédito informal",
+            "description": "Permite registrar ventas que el cliente pagará en una fecha posterior"
+          },
+          "saveError": "Error al guardar la configuración de pagos",
+          "saveSuccess": "Configuración de pagos guardada",
+          "orderLimits": {
+            "title": "Límites y envíos"
+          },
+          "minimumOrder": {
+            "label": "Monto mínimo de orden",
+            "description": "Monto mínimo requerido para completar una orden (vacío = sin límite)"
+          },
+          "shippingFlat": {
+            "label": "Tarifa de envío fija",
+            "description": "Costo de envío estándar aplicado a todas las órdenes con delivery"
+          },
+          "shippingFreeAbove": {
+            "label": "Envío gratis desde",
+            "description": "Las órdenes que superen este monto no pagan envío (vacío = sin umbral)"
           }
         },
         "branchMethods": {
@@ -1291,6 +1331,158 @@
           "methodCount": "{count} métodos",
           "noMethods": "Sin métodos configurados",
           "mainBranch": "Principal"
+        },
+        "taxRate": {
+          "title": "Impuestos",
+          "description": "Tasa impositiva aplicada al total de cada orden",
+          "save": "Guardar",
+          "saveError": "Error al guardar la tasa impositiva",
+          "saveSuccess": "Tasa impositiva actualizada",
+          "invalidValue": "El valor debe estar entre 0 y 100",
+          "field": {
+            "label": "IVA / alícuota impositiva",
+            "description": "Porcentaje de impuesto aplicado sobre el subtotal de la orden"
+          }
+        }
+      },
+      "pos": {
+        "title": "Caja / POS",
+        "description": "Configurá el comportamiento del checkout, permisos y opciones de visualización para tu punto de venta",
+        "save": "Guardar cambios",
+        "saveError": "Error al guardar la configuración de caja",
+        "saveSuccess": "Configuración de caja actualizada",
+        "checkout": {
+          "title": "Comportamiento de cobro",
+          "defaultMode": {
+            "label": "Modo de checkout por defecto",
+            "description": "Estado inicial que se asigna a cada orden al crearla desde el POS"
+          },
+          "modes": {
+            "PAID": "Cobrado",
+            "UNPAID": "Sin cobrar",
+            "RESERVED": "Señado",
+            "PREORDER": "Preorden",
+            "QUOTE": "Presupuesto"
+          },
+          "defaultFulfillment": {
+            "label": "Entrega por defecto",
+            "description": "Tipo de entrega preseleccionado al abrir una nueva venta"
+          },
+          "fulfillmentTypes": {
+            "PICKUP": "Retiro en tienda",
+            "DELIVERY": "Envío a domicilio"
+          },
+          "depositPercent": {
+            "label": "Seña por defecto",
+            "description": "Porcentaje del total que se cobra como seña en órdenes reservadas"
+          },
+          "quoteExpiration": {
+            "label": "Expiración de presupuesto",
+            "description": "Días antes de que un presupuesto expire automáticamente",
+            "unit": "días"
+          }
+        },
+        "permissions": {
+          "title": "Permisos del cajero",
+          "customerRequirement": {
+            "label": "Cliente en la orden",
+            "description": "Define si el cajero debe o puede asociar un cliente a cada venta"
+          },
+          "customerRequirements": {
+            "NONE": "No mostrar",
+            "OPTIONAL": "Opcional",
+            "REQUIRED": "Obligatorio"
+          },
+          "priceOverride": {
+            "label": "Modificar precio",
+            "description": "Permite al cajero cambiar el precio de un producto en la orden"
+          },
+          "customProducts": {
+            "label": "Productos personalizados",
+            "description": "Permite agregar ítems ad-hoc sin variante registrada en el catálogo"
+          },
+          "cashierDiscounts": {
+            "label": "Descuentos manuales",
+            "description": "Permite al cajero aplicar descuentos sobre el total de la orden"
+          },
+          "maxDiscount": {
+            "label": "Descuento máximo",
+            "description": "Porcentaje máximo que un cajero puede descontar en una orden"
+          }
+        },
+        "display": {
+          "title": "Visualización en caja",
+          "showCost": {
+            "label": "Mostrar costo del producto",
+            "description": "El cajero puede ver el costo de cada producto para calcular el margen"
+          },
+          "roundTotals": {
+            "label": "Redondear totales",
+            "description": "Redondea el total de la orden al peso más cercano"
+          },
+          "orderNotes": {
+            "label": "Notas de la orden",
+            "description": "Solicita al cajero que ingrese notas al crear una nueva orden"
+          }
+        }
+      },
+      "alerts": {
+        "save": "Guardar cambios",
+        "saveError": "Error al guardar la configuración de alertas",
+        "saveSuccess": "Configuración de alertas actualizada",
+        "master": {
+          "label": "Alertas activas",
+          "description": "Habilita o deshabilita todas las notificaciones por email de esta tienda"
+        },
+        "emailField": {
+          "label": "Email de notificación",
+          "placeholder": "email@tienda.com"
+        },
+        "newOrder": {
+          "title": "Nueva orden",
+          "toggle": "Notificar al recibir una orden",
+          "toggleDesc": "Recibí un email cada vez que se crea una nueva orden"
+        },
+        "orderCancelled": {
+          "title": "Orden cancelada",
+          "toggle": "Notificar al cancelar una orden",
+          "toggleDesc": "Recibí un email cada vez que se cancela una orden"
+        },
+        "lowStock": {
+          "title": "Stock bajo",
+          "toggle": "Notificar cuando el stock es bajo",
+          "toggleDesc": "Recibí un email cuando un producto llega al umbral mínimo de stock",
+          "threshold": {
+            "label": "Umbral global de stock bajo",
+            "description": "Cantidad mínima antes de notificar (vacío = usar umbral por variante)"
+          }
+        },
+        "dailySummary": {
+          "title": "Resumen diario",
+          "toggle": "Enviar resumen del día",
+          "toggleDesc": "Recibí un resumen diario de órdenes, ventas e inventario",
+          "hour": {
+            "label": "Hora de envío",
+            "description": "Hora del día en que se envía el resumen (en tu zona horaria)"
+          }
+        },
+        "weeklyReport": {
+          "title": "Reporte semanal",
+          "toggle": "Enviar reporte semanal",
+          "toggleDesc": "Recibí un reporte semanal con el desempeño de tu tienda",
+          "day": {
+            "label": "Día de envío",
+            "description": "Día de la semana en que se envía el reporte"
+          },
+          "days": {
+            "0": "Domingo",
+            "1": "Lunes",
+            "2": "Martes",
+            "3": "Miércoles",
+            "4": "Jueves",
+            "5": "Viernes",
+            "6": "Sábado"
+          }
         }
       },
       "danger": {
@@ -2065,6 +2257,7 @@
         "markDeliveredSuccess": "Pedido marcado como entregado"
       },
       "addPaymentDescription": "Monto pendiente: {pending}",
+      "lockedAmountHint": "Monto bloqueado — los pagos múltiples están desactivados en esta tienda.",
       "refundDescription": "Reembolsa hasta {amount} al cliente.",
       "refundReason": "Motivo del reembolso",
       "refundReasonPlaceholder": "Nota opcional para el reembolso",

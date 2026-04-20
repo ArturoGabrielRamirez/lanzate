@@ -840,6 +840,22 @@
             "stockTitle": "Stock Assignment",
             "stockDescription": "Once the branch is created, you can transfer stock from the main branch or load inventory manually."
           },
+          "fulfillment": {
+            "title": "Delivery & Pickup",
+            "description": "Configure how customers can receive their orders from this branch",
+            "delivery": {
+              "label": "Supports delivery",
+              "description": "This branch can ship orders to customers' addresses"
+            },
+            "pickup": {
+              "label": "Supports in-store pickup",
+              "description": "Customers can pick up their orders at this branch"
+            },
+            "deliveryRate": {
+              "label": "Delivery rate",
+              "description": "Branch-specific delivery cost (empty = uses global rate)"
+            }
+          },
           "openingHours": {
             "title": "Opening Hours",
             "description": "Set when your branch is open for customers",
@@ -1123,6 +1139,7 @@
       "general": "General",
       "appearance": "Appearance",
       "payments": "Payments",
+      "pos": "POS / Register",
       "alerts": "Alerts",
       "danger": "Danger",
       "help": "Help & Resources",
@@ -1256,6 +1273,8 @@
     },
     "settings": {
       "payments": {
+        "title": "Payments",
+        "description": "Configure payment methods and checkout settings for your store",
         "globalSettings": {
           "title": "Payment settings",
           "save": "Save",
@@ -1271,6 +1290,27 @@
           "payLater": {
             "label": "Orders without payment",
             "description": "Allow placing delivery or pickup orders without immediate payment"
+          },
+          "fiado": {
+            "label": "Fiado / informal credit",
+            "description": "Allow recording sales that the customer will pay at a later date"
+          },
+          "saveError": "Error saving payment settings",
+          "saveSuccess": "Payment settings saved",
+          "orderLimits": {
+            "title": "Limits & shipping"
+          },
+          "minimumOrder": {
+            "label": "Minimum order amount",
+            "description": "Minimum amount required to place an order (empty = no limit)"
+          },
+          "shippingFlat": {
+            "label": "Flat shipping rate",
+            "description": "Standard shipping cost applied to all delivery orders"
+          },
+          "shippingFreeAbove": {
+            "label": "Free shipping above",
+            "description": "Orders above this amount get free shipping (empty = no threshold)"
           }
         },
         "branchMethods": {
@@ -1279,6 +1319,158 @@
           "methodCount": "{count} methods",
           "noMethods": "No methods configured",
           "mainBranch": "Main"
+        },
+        "taxRate": {
+          "title": "Taxes",
+          "description": "Tax rate applied to the total of each order",
+          "save": "Save",
+          "saveError": "Error saving tax rate",
+          "saveSuccess": "Tax rate updated",
+          "invalidValue": "Value must be between 0 and 100",
+          "field": {
+            "label": "VAT / tax rate",
+            "description": "Tax percentage applied to the order subtotal"
+          }
+        }
+      },
+      "pos": {
+        "title": "POS / Register",
+        "description": "Configure checkout behavior, permissions and display options for your point of sale",
+        "save": "Save changes",
+        "saveError": "Failed to save POS settings",
+        "saveSuccess": "POS settings updated",
+        "checkout": {
+          "title": "Checkout behavior",
+          "defaultMode": {
+            "label": "Default checkout mode",
+            "description": "Initial status assigned to each order when created from the POS"
+          },
+          "modes": {
+            "PAID": "Paid",
+            "UNPAID": "Unpaid",
+            "RESERVED": "Reserved (deposit)",
+            "PREORDER": "Pre-order",
+            "QUOTE": "Quote"
+          },
+          "defaultFulfillment": {
+            "label": "Default fulfillment",
+            "description": "Fulfillment type pre-selected when opening a new sale"
+          },
+          "fulfillmentTypes": {
+            "PICKUP": "In-store pickup",
+            "DELIVERY": "Home delivery"
+          },
+          "depositPercent": {
+            "label": "Default deposit",
+            "description": "Percentage of the total collected as a deposit on reserved orders"
+          },
+          "quoteExpiration": {
+            "label": "Quote expiration",
+            "description": "Days before a quote expires automatically",
+            "unit": "days"
+          }
+        },
+        "permissions": {
+          "title": "Cashier permissions",
+          "customerRequirement": {
+            "label": "Customer on order",
+            "description": "Whether the cashier must or can associate a customer to each sale"
+          },
+          "customerRequirements": {
+            "NONE": "Never shown",
+            "OPTIONAL": "Optional",
+            "REQUIRED": "Required"
+          },
+          "priceOverride": {
+            "label": "Override price",
+            "description": "Allows the cashier to change the price of a product in the order"
+          },
+          "customProducts": {
+            "label": "Custom products",
+            "description": "Allows adding ad-hoc items without a registered variant in the catalog"
+          },
+          "cashierDiscounts": {
+            "label": "Manual discounts",
+            "description": "Allows the cashier to apply discounts to the order total"
+          },
+          "maxDiscount": {
+            "label": "Maximum discount",
+            "description": "Maximum percentage a cashier can discount on an order"
+          }
+        },
+        "display": {
+          "title": "Register display",
+          "showCost": {
+            "label": "Show product cost",
+            "description": "Cashier can see the cost of each product to calculate margin"
+          },
+          "roundTotals": {
+            "label": "Round totals",
+            "description": "Round the order total to the nearest whole number"
+          },
+          "orderNotes": {
+            "label": "Order notes",
+            "description": "Prompt the cashier to enter notes when creating a new order"
+          }
+        }
+      },
+      "alerts": {
+        "save": "Save changes",
+        "saveError": "Failed to save alert settings",
+        "saveSuccess": "Alert settings updated",
+        "master": {
+          "label": "Alerts enabled",
+          "description": "Enable or disable all email notifications for this store"
+        },
+        "emailField": {
+          "label": "Notification email",
+          "placeholder": "email@store.com"
+        },
+        "newOrder": {
+          "title": "New order",
+          "toggle": "Notify on new order",
+          "toggleDesc": "Receive an email every time a new order is created"
+        },
+        "orderCancelled": {
+          "title": "Order cancelled",
+          "toggle": "Notify on cancelled order",
+          "toggleDesc": "Receive an email every time an order is cancelled"
+        },
+        "lowStock": {
+          "title": "Low stock",
+          "toggle": "Notify on low stock",
+          "toggleDesc": "Receive an email when a product reaches the minimum stock threshold",
+          "threshold": {
+            "label": "Global low stock threshold",
+            "description": "Minimum quantity before notifying (empty = use per-variant threshold)"
+          }
+        },
+        "dailySummary": {
+          "title": "Daily summary",
+          "toggle": "Send daily summary",
+          "toggleDesc": "Receive a daily summary of orders, sales and inventory",
+          "hour": {
+            "label": "Send hour",
+            "description": "Hour of the day to send the summary (in your timezone)"
+          }
+        },
+        "weeklyReport": {
+          "title": "Weekly report",
+          "toggle": "Send weekly report",
+          "toggleDesc": "Receive a weekly report with your store's performance",
+          "day": {
+            "label": "Send day",
+            "description": "Day of the week to send the report"
+          },
+          "days": {
+            "0": "Sunday",
+            "1": "Monday",
+            "2": "Tuesday",
+            "3": "Wednesday",
+            "4": "Thursday",
+            "5": "Friday",
+            "6": "Saturday"
+          }
         }
       },
       "danger": {
@@ -2000,6 +2192,7 @@
           "PAYMENT_PARTIAL": "Partial payment",
           "PAYMENT_METHOD_CHANGED": "Method changed",
           "FULFILLMENT_UPDATED": "Fulfillment updated",
+          "FULFILLMENT_READY_FOR_PICKUP": "Ready for pickup",
           "CANCELLED": "Order cancelled",
           "REFUNDED": "Refund processed",
           "NOTE_ADDED": "Note added"
@@ -2039,6 +2232,7 @@
         "voidPaymentSuccess": "Payment voided"
       },
       "addPaymentDescription": "Pending amount: {pending}",
+      "lockedAmountHint": "Amount locked — multiple payments are disabled for this store.",
       "refundDescription": "Refund up to {amount} back to the customer.",
       "refundReason": "Refund reason",
       "refundReasonPlaceholder": "Optional note for the refund",
@@ -3183,5 +3377,9 @@
       "title": "Keyboard Shortcuts",
       "inputWarning": "Single-letter shortcuts are automatically disabled while typing in text inputs. Press Esc to exit the field."
     }
+  },
+  "form": {
+    "successDefault": "Operation successful!",
+    "loadingDefault": "Loading..."
   }
 }
