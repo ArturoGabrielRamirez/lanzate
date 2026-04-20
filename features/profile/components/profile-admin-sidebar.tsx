@@ -24,15 +24,13 @@ import {
   User,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-
-import { usePathname } from '@/i18n/navigation'
-
 import * as React from 'react'
 
 import { GooeySidebar } from '@/features/global/components/gooey-sidebar/gooey-sidebar'
 import { SidebarSection } from '@/features/global/components/sidebar-section/sidebar-section'
 import { PROFILE_LEADING_SLASH_REGEX } from '@/features/profile/constants'
 import type { NavBtn } from '@/features/profile/types'
+import { usePathname } from '@/i18n/navigation'
 
 export function ProfileAdminSidebar() {
   const pathname = usePathname()
