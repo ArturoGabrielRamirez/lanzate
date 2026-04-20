@@ -1,48 +1,107 @@
 "use client";
 
-import { Package } from "lucide-react";
+import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslations } from "next-intl";
 import { useForm, FormProvider } from "react-hook-form";
 
+import { Text } from "@/features/global/components/typography/text/text";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
+import { Input } from "@/features/shadcn/components/ui/input";
+import { Switch } from "@/features/shadcn/components/ui/switch";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
-import type { CreateBranchInventory } from "@/features/stores/types/create-branch-form.types";
+import { branchFulfillmentSchema } from "@/features/stores/schemas/branch.schema";
+import type { BranchFulfillmentInput } from "@/features/stores/schemas/branch.schema";
 
 /**
- * InventoryStep - Step 4 of branch creation
+ * InventoryStep (repurposed as Fulfillment Step) - Step 4 of branch creation/editing
+ *
+ * Configures delivery and pickup support for the branch.
  */
 export function InventoryStep() {
-    const t = useTranslations("store.create.branch.steps.inventory");
+    const t = useTranslations("store.create.branch.steps.fulfillment");
     const { values, setValues, setStepValid } = useCreateBranchContext();
-    const { inventory } = values;
 
-    const methods = useForm<CreateBranchInventory>({
-        defaultValues: inventory,
+    const methods = useForm<BranchFulfillmentInput>({
+        resolver: yupResolver(branchFulfillmentSchema),
+        defaultValues: values.fulfillment,
+        mode: "onChange",
     });
 
-    const { control } = methods;
+    const { watch, setValue, control, formState: { isValid } } = methods;
 
-    // Sync form values and validation to context - Always valid (placeholder step)
     useFormStepSync(
         control,
-        true, // Always valid for now as it's a placeholder
+        isValid,
         4,
-        (data) => setValues({ inventory: data }),
+        (data) => setValues({ fulfillment: data }),
         setStepValid
     );
 
+    const supportsDelivery = watch("supportsDelivery");
+    const supportsPickup = watch("supportsPickup");
+    const deliveryFlatRate = watch("deliveryFlatRate");
+
+    const toggles = [
+        {
+            key: "supportsDelivery",
+            label: t("delivery.label"),
+            description: t("delivery.description"),
+            checked: supportsDelivery ?? true,
+            onChange: (val: boolean) => setValue("supportsDelivery", val, { shouldValidate: true }),
+        },
+        {
+            key: "supportsPickup",
+            label: t("pickup.label"),
+            description: t("pickup.description"),
+            checked: supportsPickup ?? true,
+            onChange: (val: boolean) => setValue("supportsPickup", val, { shouldValidate: true }),
+        },
+    ];
+
     return (
         <FormProvider {...methods}>
-            <div className="space-y-6">
-                <div className="flex flex-col items-center justify-center p-12 border-2 border-dashed rounded-lg bg-muted/30">
-                    <Package className="w-12 h-12 text-muted-foreground mb-4 opacity-50" />
-                    <div className="text-center space-y-2">
-                        <p className="text-sm font-medium">{t("stockTitle")}</p>
-                        <p className="text-x text-muted-foreground max-w-xs mx-auto">
-                            {t("stockDescription")}
-                        </p>
+            <div className="space-y-4">
+                {toggles.map((toggle, i) => (
+                    <div key={toggle.key}>
+                        {i > 0 && <div className="border-t" />}
+                        <div className="flex items-center justify-between gap-4 py-2">
+                            <div className="space-y-0.5">
+                                <Text size="sm" className="font-medium">{toggle.label}</Text>
+                                <Text size="xs" className="text-muted-foreground">{toggle.description}</Text>
+                            </div>
+                            <Switch
+                                checked={toggle.checked}
+                                onCheckedChange={toggle.onChange}
+                            />
+                        </div>
                     </div>
-                </div>
+                ))}
+
+                {supportsDelivery && (
+                    <div className="border-t pt-4">
+                        <div className="flex items-center justify-between gap-4">
+                            <div className="space-y-0.5">
+                                <Text size="sm" className="font-medium">{t("deliveryRate.label")}</Text>
+                                <Text size="xs" className="text-muted-foreground">{t("deliveryRate.description")}</Text>
+                            </div>
+                            <Input
+                                type="number"
+                                min={0}
+                                step={0.01}
+                                className="w-28 text-right"
+                                value={deliveryFlatRate ?? ""}
+                                onChange={(e) =>
+                                    setValue(
+                                        "deliveryFlatRate",
+                                        e.target.value === "" ? null : parseFloat(e.target.value),
+                                        { shouldValidate: true }
+                                    )
+                                }
+                                placeholder="—"
+                            />
+                        </div>
+                    </div>
+                )}
             </div>
         </FormProvider>
     );

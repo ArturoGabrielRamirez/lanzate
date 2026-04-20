@@ -5,14 +5,18 @@ import { useTranslations } from 'next-intl';
 import { Title } from '@/features/global/components/typography/title/title';
 import { BranchPaymentCard } from '@/features/stores/components/settings/payments/branch-payment-card';
 import { PaymentSettingsToggles } from '@/features/stores/components/settings/payments/payment-settings-toggles';
+import { TaxRateCard } from '@/features/stores/components/settings/payments/tax-rate-card';
 import type { PaymentsPageContentProps } from '@/features/stores/types/components';
 
-export function PaymentsPageContent({ storeId, branches }: PaymentsPageContentProps) {
+export function PaymentsPageContent({ storeId, subdomain, branches, checkoutSettings, taxRate }: PaymentsPageContentProps) {
     const t = useTranslations('store.settings.payments.branchMethods');
 
     return (
-        <div className="flex flex-col gap-6 p-4 md:p-6 max-w-3xl">
-            <PaymentSettingsToggles />
+        <div className="grid lg:grid-cols-2 gap-6">
+            <div className="flex flex-col gap-6">
+                <PaymentSettingsToggles storeId={storeId} checkoutSettings={checkoutSettings} />
+                <TaxRateCard storeId={storeId} initialTaxRate={taxRate} />
+            </div>
 
             <div className="flex flex-col gap-3">
                 <div className="flex items-center gap-2">
@@ -27,6 +31,7 @@ export function PaymentsPageContent({ storeId, branches }: PaymentsPageContentPr
                         key={branch.id}
                         branch={branch}
                         storeId={storeId}
+                        subdomain={subdomain}
                     />
                 ))}
             </div>
