@@ -1566,6 +1566,11 @@
         "total": "Total",
         "addItemsToCheckout": "Agregar ítems para cobrar",
         "checkoutCta": "Cobrar",
+        "fulfillment": {
+          "pickup": "Retiro",
+          "delivery": "Envío",
+          "freeShipping": "Gratis"
+        },
         "camera": "Cámara",
         "network": "Red",
         "scanBarcode": "Escanear código de barras",

@@ -33,6 +33,9 @@ import { usePosProductSearch } from '@/features/sales/hooks/use-pos-product-sear
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { CartItem, PosStore, PosVariantResult } from '@/features/sales/types'
+import { calculateShippingCost } from '@/features/sales/utils/calculate-shipping-cost'
+import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
+import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
 import { useRouter } from '@/i18n/navigation'
 
 function PosPageContentBody() {
@@ -53,6 +56,8 @@ function PosPageContentBody() {
 
   const [nextSaleNumber, setNextSaleNumber] = useState<number | null>(null)
   const [scanOpen, setScanOpen] = useState(false)
+  const [checkoutSettings, setCheckoutSettings] = useState<CheckoutSettingsRow | null>(null)
+  const [fulfillmentType, setFulfillmentType] = useState<'PICKUP' | 'DELIVERY'>('PICKUP')
   const [selectedCartItemIndex, setSelectedCartItemIndex] = useState<number | null>(null)
   const [selectedSearchIndex, setSelectedSearchIndex] = useState<number | null>(null)
 
@@ -67,6 +72,13 @@ function PosPageContentBody() {
   useEffect(() => {
     fetchNextSaleNumber()
   }, [fetchNextSaleNumber])
+
+  useEffect(() => {
+    if (!storeId) return
+    getStoreCheckoutSettingsAction(storeId).then((result) => {
+      if (!result.hasError && result.payload) setCheckoutSettings(result.payload)
+    })
+  }, [storeId])
 
   // Intercept store changes dispatched by PosStoreSelector.
   // If cart is empty, apply immediately. If not, show confirmation dialog.
@@ -147,13 +159,16 @@ function PosPageContentBody() {
   const handleCheckout = useCallback(() => {
     if (!storeId || !branchId) return
     if (cartItems.length === 0) return
-    const cartTotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
+    const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
+    const shipping = calculateShippingCost(subtotal, fulfillmentType, checkoutSettings?.shippingFlatRate, checkoutSettings?.shippingFreeAbove)
+    const total = subtotal + shipping
     setValues({
       pickupBranchId: branchId,
-      payments: [{ id: nanoid(), method: 'CASH', amount: cartTotal.toFixed(2) }],
+      fulfillmentType,
+      payments: [{ id: nanoid(), method: 'CASH', amount: total.toFixed(2) }],
     })
     openDialog()
-  }, [cartItems, branchId, storeId, setValues, openDialog])
+  }, [cartItems, branchId, storeId, fulfillmentType, checkoutSettings, setValues, openDialog])
 
   useKeyboardShortcuts({
     isInPos: true,
@@ -395,7 +410,15 @@ function PosPageContentBody() {
                   <PosCheckoutFooter
                     cartItems={cartItems}
                     taxRate={taxRate}
-
+                    fulfillmentType={fulfillmentType}
+                    shippingCost={calculateShippingCost(
+                      cartItems.reduce((s, i) => s + i.price * i.quantity, 0),
+                      fulfillmentType,
+                      checkoutSettings?.shippingFlatRate,
+                      checkoutSettings?.shippingFreeAbove,
+                    )}
+                    shippingFlatRate={checkoutSettings?.shippingFlatRate ?? null}
+                    onFulfillmentToggle={() => setFulfillmentType((p) => p === 'PICKUP' ? 'DELIVERY' : 'PICKUP')}
                     onCheckout={handleCheckout}
                     onToolbarAction={handleToolbarAction}
                   />

@@ -73,6 +73,10 @@ export interface PosToolbarProps {
 export interface PosCheckoutFooterProps {
   cartItems: CartItem[]
   taxRate: number
+  fulfillmentType: 'PICKUP' | 'DELIVERY'
+  shippingCost: number
+  shippingFlatRate: number | null
+  onFulfillmentToggle: () => void
   onCheckout: () => void
   onToolbarAction: (actionId: string) => void
 }

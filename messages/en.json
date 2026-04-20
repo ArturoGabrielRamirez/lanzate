@@ -1554,6 +1554,11 @@
         "total": "Total",
         "addItemsToCheckout": "Add items to checkout",
         "checkoutCta": "Checkout",
+        "fulfillment": {
+          "pickup": "Pickup",
+          "delivery": "Delivery",
+          "freeShipping": "Free"
+        },
         "camera": "Camera",
         "network": "Network",
         "scanBarcode": "Scan barcode",
