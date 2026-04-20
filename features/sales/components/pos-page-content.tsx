@@ -34,6 +34,7 @@ import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { CartItem, PosStore, PosVariantResult } from '@/features/sales/types'
 import { calculateShippingCost } from '@/features/sales/utils/calculate-shipping-cost'
+import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
 import { useRouter } from '@/i18n/navigation'
@@ -60,6 +61,12 @@ function PosPageContentBody() {
   const [fulfillmentType, setFulfillmentType] = useState<'PICKUP' | 'DELIVERY'>('PICKUP')
   const [selectedCartItemIndex, setSelectedCartItemIndex] = useState<number | null>(null)
   const [selectedSearchIndex, setSelectedSearchIndex] = useState<number | null>(null)
+  const fulfillmentOptions = resolveBranchFulfillmentOptions(
+    selectedBranch,
+    selectedStore?.defaultFulfillmentType,
+    fulfillmentType
+  )
+  const effectiveFulfillmentType = fulfillmentOptions.resolvedFulfillmentType
 
   const fetchNextSaleNumber = useCallback(async () => {
     if (!storeId) return
@@ -160,15 +167,20 @@ function PosPageContentBody() {
     if (!storeId || !branchId) return
     if (cartItems.length === 0) return
     const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
-    const shipping = calculateShippingCost(subtotal, fulfillmentType, checkoutSettings?.shippingFlatRate, checkoutSettings?.shippingFreeAbove)
+    const shipping = calculateShippingCost(
+      subtotal,
+      effectiveFulfillmentType,
+      checkoutSettings?.shippingFlatRate,
+      checkoutSettings?.shippingFreeAbove
+    )
     const total = subtotal + shipping
     setValues({
-      pickupBranchId: branchId,
-      fulfillmentType,
+      pickupBranchId: effectiveFulfillmentType === 'PICKUP' ? branchId : '',
+      fulfillmentType: effectiveFulfillmentType,
       payments: [{ id: nanoid(), method: 'CASH', amount: total.toFixed(2) }],
     })
     openDialog()
-  }, [cartItems, branchId, storeId, fulfillmentType, checkoutSettings, setValues, openDialog])
+  }, [cartItems, branchId, storeId, effectiveFulfillmentType, checkoutSettings, setValues, openDialog])
 
   useKeyboardShortcuts({
     isInPos: true,
@@ -410,14 +422,15 @@ function PosPageContentBody() {
                   <PosCheckoutFooter
                     cartItems={cartItems}
                     taxRate={taxRate}
-                    fulfillmentType={fulfillmentType}
+                    fulfillmentType={effectiveFulfillmentType}
                     shippingCost={calculateShippingCost(
                       cartItems.reduce((s, i) => s + i.price * i.quantity, 0),
-                      fulfillmentType,
+                      effectiveFulfillmentType,
                       checkoutSettings?.shippingFlatRate,
                       checkoutSettings?.shippingFreeAbove,
                     )}
                     shippingFlatRate={checkoutSettings?.shippingFlatRate ?? null}
+                    minimumOrderAmount={checkoutSettings?.minimumOrderAmount ?? null}
                     onFulfillmentToggle={() => setFulfillmentType((p) => p === 'PICKUP' ? 'DELIVERY' : 'PICKUP')}
                     onCheckout={handleCheckout}
                     onToolbarAction={handleToolbarAction}
@@ -442,6 +455,7 @@ function PosPageContentBody() {
         cartItems={cartItems}
         storeId={storeId ?? ''}
         branchId={branchId ?? ''}
+        taxRate={taxRate}
         onSuccess={() => {
           setCartItems([])
           fetchNextSaleNumber()

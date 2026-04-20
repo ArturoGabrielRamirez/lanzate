@@ -14,16 +14,19 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
 import { Text } from '@/features/global/components/typography/text/text'
+import { formatCurrency } from '@/features/global/utils/format-currency'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { createPosOrderAction, getLastSaleNumberAction } from '@/features/sales/actions'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { CheckoutSingleStep } from '@/features/sales/components/checkout-form/steps/checkout-single-step'
 import { MODES_WITHOUT_PAYMENT } from '@/features/sales/constants/pos'
 import { enqueuePendingOrder } from '@/features/sales/data/pending-orders-queue.data'
+import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosCheckoutFormContentProps } from '@/features/sales/types/checkout-form.types'
 import { calculateShippingCost } from '@/features/sales/utils/calculate-shipping-cost'
 import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout-form-to-order-input'
+import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { getBranchPaymentMethodsAction } from '@/features/stores/actions/get-branch-payment-methods.action'
 import { getMainBranchPaymentMethodsAction } from '@/features/stores/actions/get-main-branch-payment-methods.action'
 import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
@@ -34,6 +37,7 @@ export function PosCheckoutFormContent({
   cartItems,
   storeId,
   branchId,
+  taxRate,
   onSuccess,
 }: PosCheckoutFormContentProps) {
   const t = useTranslations()
@@ -47,10 +51,17 @@ export function PosCheckoutFormContent({
   } = usePosCheckoutContext()
 
   const { selectedStore } = useSelectedStore()
+  const { selectedBranch } = useSelectedBranch()
   const [orderNumber, setOrderNumber] = useState<number | null>(null)
   const [showDeliveryError, setShowDeliveryError] = useState(false)
   const [branchPaymentMethods, setBranchPaymentMethods] = useState<BranchPaymentMethodRow[] | null>(null)
   const [checkoutSettings, setCheckoutSettings] = useState<CheckoutSettingsRow | null>(null)
+  const fulfillmentOptions = resolveBranchFulfillmentOptions(
+    selectedBranch,
+    selectedStore?.defaultFulfillmentType,
+    values.fulfillmentType
+  )
+  const effectiveFulfillmentType = fulfillmentOptions.resolvedFulfillmentType
 
   useEffect(() => {
     if (!storeId) return
@@ -116,8 +127,13 @@ export function PosCheckoutFormContent({
   )
 
   const shippingCost = useMemo(
-    () => calculateShippingCost(cartTotal, values.fulfillmentType, checkoutSettings?.shippingFlatRate, checkoutSettings?.shippingFreeAbove),
-    [cartTotal, values.fulfillmentType, checkoutSettings?.shippingFlatRate, checkoutSettings?.shippingFreeAbove]
+    () => calculateShippingCost(cartTotal, effectiveFulfillmentType, checkoutSettings?.shippingFlatRate, checkoutSettings?.shippingFreeAbove),
+    [cartTotal, effectiveFulfillmentType, checkoutSettings?.shippingFlatRate, checkoutSettings?.shippingFreeAbove]
+  )
+
+  const taxTotal = useMemo(
+    () => Math.round(cartTotal * (taxRate / 100) * 100) / 100,
+    [cartTotal, taxRate]
   )
 
   const modeRequiresPayment = !MODES_WITHOUT_PAYMENT.includes(
@@ -133,22 +149,27 @@ export function PosCheckoutFormContent({
     [values.payments]
   )
 
-  const isBalanced = Math.abs(allocatedTotal - cartTotal) < 0.01
+  const isBalanced = Math.abs(allocatedTotal - (cartTotal + shippingCost)) < 0.01
   const isPaymentValid =
     !modeRequiresPayment ||
     ['RESERVED', 'PREORDER'].includes(values.checkoutMode) ||
     (values.payments.length > 0 && isBalanced)
 
-  const isDelivery = values.fulfillmentType === 'DELIVERY'
+  const isDelivery = effectiveFulfillmentType === 'DELIVERY'
   const addr = values.deliveryAddress
   const isDeliveryValid = !isDelivery || (!!addr.street.trim() && !!addr.city.trim() && !!addr.country.trim())
 
   const hasNoPaymentMethods = branchPaymentMethods !== null && branchPaymentMethods.length === 0
+  const hasNoFulfillmentSupport = fulfillmentOptions.isBlocked
   const hasOutOfStockItems = cartItems.some((i) => i.outOfStock === true)
   const stockBlocksSubmit = hasOutOfStockItems && ['PAID', 'RESERVED'].includes(values.checkoutMode)
+  const orderTotal = cartTotal + shippingCost
+  const belowMinimum = checkoutSettings?.minimumOrderAmount != null && orderTotal < checkoutSettings.minimumOrderAmount
   const canSubmit = isPaymentValid && isDeliveryValid && !isSubmitting
     && !(modeRequiresPayment && hasNoPaymentMethods)
     && !stockBlocksSubmit
+    && !hasNoFulfillmentSupport
+    && !belowMinimum
 
   const handleComplete = useCallback(async () => {
     if (!isDeliveryValid) {
@@ -174,15 +195,24 @@ export function PosCheckoutFormContent({
         : `${Date.now()}-${Math.random().toString(16).slice(2)}`
 
     const posDeviceId = getOrCreatePosDeviceId()
+    const resolvedFormState = {
+      ...values,
+      fulfillmentType: effectiveFulfillmentType,
+      pickupBranchId: effectiveFulfillmentType === 'PICKUP' ? values.pickupBranchId : '',
+      deliveryAddress: effectiveFulfillmentType === 'DELIVERY'
+        ? values.deliveryAddress
+        : { street: '', city: '', state: '', zipCode: '', country: '', notes: '' },
+    }
 
     const orderData = mapCheckoutFormToOrderInput({
-      formState: values,
+      formState: resolvedFormState,
       cartItems,
       storeId,
       branchId,
       clientReferenceId,
       posDeviceId,
       shippingTotal: shippingCost,
+      taxRate,
     })
 
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -236,7 +266,7 @@ export function PosCheckoutFormContent({
     })
   }, [
     values, cartItems, storeId, branchId,
-    isDeliveryValid, setIsSubmitting, closeDialog, reset, onSuccess, t,
+    isDeliveryValid, setIsSubmitting, closeDialog, reset, onSuccess, t, shippingCost, effectiveFulfillmentType,
   ])
 
   // Enter — confirm checkout, but not when an interactive element has focus.
@@ -280,6 +310,7 @@ export function PosCheckoutFormContent({
       {/* Body */}
       <CheckoutSingleStep
         cartTotal={cartTotal}
+        taxTotal={taxTotal}
         shippingTotal={shippingCost}
         storeId={storeId}
         showDeliveryError={showDeliveryError}
@@ -288,28 +319,35 @@ export function PosCheckoutFormContent({
       />
 
       {/* Footer */}
-      <DialogFooter className="p-3 pt-0 lg:pb-4 lg:px-6 max-md:grid max-md:grid-cols-2">
-        <Button
-          type="button"
-          size="lg"
-          variant="destructive"
-          onClick={closeDialog}
-          startIcon={<X />}
-        >
-          {t('global.stepNavigation.cancel') || 'Cancelar'}
-        </Button>
+      <DialogFooter className="p-3 pt-0 lg:pb-4 lg:px-6 flex-col gap-2">
+        {belowMinimum && (
+          <p className="text-xs text-amber-600 dark:text-amber-400 w-full text-center">
+            {t('store.sales.pos.minimumOrderWarning', { amount: formatCurrency(checkoutSettings!.minimumOrderAmount!) })}
+          </p>
+        )}
+        <div className="grid grid-cols-2 gap-2 max-md:grid-cols-2 w-full">
+          <Button
+            type="button"
+            size="lg"
+            variant="destructive"
+            onClick={closeDialog}
+            startIcon={<X />}
+          >
+            {t('global.stepNavigation.cancel') || 'Cancelar'}
+          </Button>
 
-        <Button
-          type="button"
-          size="lg"
-          onClick={handleComplete}
-          disabled={!canSubmit}
-          startIcon={<CheckCircle2 />}
-        >
-          {isSubmitting
-            ? t('store.sales.pos.checkoutLoading')
-            : t('store.sales.pos.checkout.confirm')}
-        </Button>
+          <Button
+            type="button"
+            size="lg"
+            onClick={handleComplete}
+            disabled={!canSubmit}
+            startIcon={<CheckCircle2 />}
+          >
+            {isSubmitting
+              ? t('store.sales.pos.checkoutLoading')
+              : t('store.sales.pos.checkout.confirm')}
+          </Button>
+        </div>
       </DialogFooter>
     </DialogContent>
   )

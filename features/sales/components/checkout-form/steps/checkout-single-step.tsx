@@ -75,7 +75,15 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
     startBranchTransition(async () => {
       const result = await getStoreBranchesAction(storeId)
       if (!result.hasError && result.payload) {
-        setBranches(result.payload.map((b) => ({ id: b.id, name: b.name, isMain: b.isMain })))
+        setBranches(
+          result.payload.map((b) => ({
+            id: b.id,
+            name: b.name,
+            isMain: b.isMain,
+            supportsDelivery: b.supportsDelivery,
+            supportsPickup: b.supportsPickup,
+          }))
+        )
       }
     })
   }, [storeId])
@@ -97,10 +105,11 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
     [values.payments]
   )
 
-  const remaining = cartTotal - allocatedTotal
+  const orderTotal = cartTotal + (shippingTotal ?? 0)
+  const remaining = orderTotal - allocatedTotal
 
-  const isBalanced = Math.abs(allocatedTotal - cartTotal) < 0.01
-  const isOver = allocatedTotal > cartTotal + 0.01
+  const isBalanced = Math.abs(allocatedTotal - orderTotal) < 0.01
+  const isOver = allocatedTotal > orderTotal + 0.01
 
   const totalColor = !modeRequiresPayment
     ? 'text-primary'
@@ -168,7 +177,7 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
   useEffect(() => {
     if (!modeRequiresPayment || values.payments.length > 0 || activeMethods.length === 0) return
     setValues({
-      payments: [{ id: nanoid(), method: activeMethods[0], amount: cartTotal.toFixed(2) }],
+      payments: [{ id: nanoid(), method: activeMethods[0], amount: orderTotal.toFixed(2) }],
     })
   }, [modeRequiresPayment, activeMethods, cartTotal, values.payments.length, setValues])
 
@@ -179,7 +188,7 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
     (field: keyof typeof values.deliveryAddress, value: string) => {
       setValues({ deliveryAddress: { ...values.deliveryAddress, [field]: value } })
     },
-    [values.deliveryAddress, setValues]
+    [values, setValues]
   )
 
   const [paymentOpen, setPaymentOpen] = useState(true)
@@ -241,7 +250,7 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
             label="Total"
             suffix={
               <Typography className={cn('font-semibold text-sm', totalColor)}>
-                ${cartTotal.toFixed(2)}
+                ${orderTotal.toFixed(2)}
               </Typography>
             }
           />
@@ -254,7 +263,7 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
           <div className='flex items-end justify-center md:justify-start'>
             <Typography variant="muted" className="mb-0.5 text-base">$</Typography>
             <Typography variant="h1" as="p" className={cn('leading-none', totalColor)}>
-              {cartTotal.toFixed(2)}
+              {orderTotal.toFixed(2)}
             </Typography>
           </div>
           <DropDrawer>
