@@ -1,5 +1,5 @@
-import { notFound } from 'next/navigation';
 import { Headset } from 'lucide-react';
+import { notFound } from 'next/navigation';
 
 import { requireAuth } from '@/features/auth/utils';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
@@ -7,11 +7,11 @@ import { Text } from '@/features/global/components/typography/text/text';
 import { Title } from '@/features/global/components/typography/title/title';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { GlowOrbs } from '@/features/landing/components/glow-orbs';
-import { SUPPORT_REPLY_STEPS } from '@/features/landing/constants/support-reply.constants';
-import { LANZATE_AGENTS } from '@/features/layout/constants/lanzate-agents';
 import { SupportReplyForm } from '@/features/landing/components/support-reply-form';
-import type { SupportReplyInput } from '@/features/landing/actions/send-support-reply.action';
+import { SUPPORT_REPLY_STEPS } from '@/features/landing/constants/support-reply.constants';
+import type { SupportReplyInput } from '@/features/landing/schemas/support-reply-form.schema';
 import type { ReplyPageProps } from '@/features/landing/types/reply-page.types';
+import { LANZATE_AGENTS } from '@/features/layout/constants/lanzate-agents';
 
 /**
  * Reply Page

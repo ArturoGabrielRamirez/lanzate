@@ -1,20 +1,41 @@
-import { getTranslations } from 'next-intl/server'
+import { redirect } from 'next/navigation';
+import { getLocale } from 'next-intl/server';
 
-import { StoreComingSoon } from "@/features/stores/components/store-coming-soon"
+import { getStoreAlertSettingsAction } from '@/features/stores/actions/get-store-alert-settings.action';
+import { getStoreHeaderAction } from '@/features/stores/actions/get-store-header.action';
+import { AlertSettingsContent } from '@/features/stores/components/settings/alerts/alert-settings-content';
+import type { StorefrontPageProps } from '@/features/stores/types';
 
-import type { Metadata } from 'next'
+import type { Metadata } from 'next';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const tTitle = await getTranslations('store.sidebar')
-  const t = await getTranslations('profile.comingSoon')
+export const metadata: Metadata = {
+    title: 'Alertas',
+    description: 'Configurá las notificaciones y alertas de tu tienda',
+};
 
-  return {
-    title: tTitle('alerts'),
-    description: t('description'),
-  }
-}
+export default async function StoreAlertsPage({ params }: StorefrontPageProps) {
+    const { subdomain } = await params;
 
-export default async function StoreAlertsPage() {
-  const t = await getTranslations('store.sidebar')
-  return <StoreComingSoon title={t('alerts')} />
+    const storeResult = await getStoreHeaderAction(subdomain);
+
+    if (storeResult.hasError || !storeResult.payload) {
+        const locale = await getLocale();
+        redirect(`/${locale}/stores`);
+    }
+
+    const storeId = storeResult.payload.id;
+
+    const settingsResult = await getStoreAlertSettingsAction(storeId);
+
+    if (settingsResult.hasError || !settingsResult.payload) {
+        const locale = await getLocale();
+        redirect(`/${locale}/stores`);
+    }
+
+    return (
+        <AlertSettingsContent
+            storeId={storeId}
+            settings={settingsResult.payload}
+        />
+    );
 }
