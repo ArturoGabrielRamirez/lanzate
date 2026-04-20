@@ -86,7 +86,7 @@ export function StoreCard({ store, index = 0, animationDelay = DEFAULT_ANIMATION
                   fill
                   className="object-cover opacity-50"
                 />
-                <div className="absolute inset-0 bg-linear-to-b from-transparent to-background/70" />
+                <div className="absolute inset-0 bg-linear-to-b from-transparent to-background" />
               </div>
             ) : null}
             <Item
@@ -141,17 +141,17 @@ export function StoreCard({ store, index = 0, animationDelay = DEFAULT_ANIMATION
               className='z-10'
               action={(
                 <div className="hidden md:flex gap-1 relative z-10">
-                  <Button size="icon" variant="ghost" asChild tooltip={t('goToStorefront')}>
+                  <Button size="icon-xs" variant="outline" asChild tooltip={t('goToStorefront')}>
                     <Link href={`/s/${store.subdomain}`} aria-label={t('goToStorefront')}>
                       <ExternalLink className="h-4 w-4" />
                     </Link>
                   </Button>
-                  <Button size="icon" variant="ghost" asChild tooltip={t('goToSales')}>
+                  <Button size="icon-xs" variant="outline" asChild tooltip={t('goToSales')}>
                     <Link href={`/stores/${store.subdomain}/orders`} aria-label={t('goToSales')}>
                       <ShoppingCart className="h-4 w-4" />
                     </Link>
                   </Button>
-                  <Button size="icon" variant="ghost" asChild tooltip={t('goToProducts')}>
+                  <Button size="icon-xs" variant="outline" asChild tooltip={t('goToProducts')}>
                     <Link href={`/stores/${store.subdomain}/products`} aria-label={t('goToProducts')}>
                       <Package className="h-4 w-4" />
                     </Link>
@@ -178,7 +178,7 @@ export function StoreCard({ store, index = 0, animationDelay = DEFAULT_ANIMATION
                   fill
                   className="object-cover opacity-50"
                 />
-                <div className="absolute inset-0 bg-linear-to-b from-transparent to-background/70" />
+                <div className="absolute inset-0 bg-linear-to-b from-transparent to-background/90" />
               </div>
             ) : null}
             <Link href={`/stores/${store.subdomain}`} className="absolute inset-0 z-0" aria-label={store.name} />

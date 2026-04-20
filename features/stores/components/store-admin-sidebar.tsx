@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   Lightbulb,
   MessageCircle,
+  MonitorSmartphone,
   Palette,
   Settings2,
   Star,
@@ -119,8 +120,9 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
         buttons={[
           { icon: <Palette className="size-4.5" />, label: t('appearance'), href: `${storeBase}/settings/appearance`, active: subsegment === 'appearance', shortcut: ['1'] },
           { icon: <CreditCard className="size-4.5" />, label: t('payments'), href: `${storeBase}/settings/payments`, active: subsegment === 'payments', shortcut: ['2'] },
-          { icon: <Bell className="size-4.5" />, label: t('alerts'), disabled: true },
-          { icon: <Trash2 className="size-4.5" />, label: t('danger'), href: `${storeBase}/settings/danger`, shortcut: ['1'] },
+          { icon: <MonitorSmartphone className="size-4.5" />, label: t('pos'), href: `${storeBase}/settings/pos`, active: subsegment === 'pos', shortcut: ['3'] },
+          { icon: <Bell className="size-4.5" />, label: t('alerts'), href: `${storeBase}/settings/alerts`, active: subsegment === 'alerts', shortcut: ['4'] },
+          { icon: <Trash2 className="size-4.5" />, label: t('danger'), href: `${storeBase}/settings/danger`, shortcut: ['5'] },
         ]}
       />
     </div>
