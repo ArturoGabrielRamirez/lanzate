@@ -106,6 +106,8 @@ export interface PaymentItemProps {
   cartTotal: number
   activeMethods: CheckoutPaymentMethod[]
   methodLabels: Record<string, string>
+  multiplePaymentsEnabled: boolean
+  isLoadingMethods: boolean
 }
 
 export interface BranchItemProps {

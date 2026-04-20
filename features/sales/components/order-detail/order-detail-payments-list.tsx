@@ -20,13 +20,17 @@ import type { OrderDetailPaymentsListProps } from '@/features/sales/types/order-
 import { containerVariants, itemVariants } from '@/features/sales/utils/order-detail-list-animations';
 import { paymentBadgeVariant } from '@/features/sales/utils/order-status-display';
 
-export function OrderDetailPaymentsList({ payments, currency, orderId, orderLifecycleStatus, orderPaymentStatus, total, paidTotal }: OrderDetailPaymentsListProps) {
+export function OrderDetailPaymentsList({ payments, currency, orderId, orderLifecycleStatus, orderPaymentStatus, total, paidTotal, checkoutSettings, branchPaymentMethods }: OrderDetailPaymentsListProps) {
   const t = useTranslations('orders');
   const [paymentOpen, setPaymentOpen] = useState(false);
 
   const isTerminal = orderLifecycleStatus === 'COMPLETED' || orderLifecycleStatus === 'CANCELLED';
   const isPaid = orderPaymentStatus === 'PAID';
-  const canAddPayment = !isTerminal && !isPaid;
+  const capturedCount = payments.filter((p) => p.status === 'CAPTURED').length;
+  const multiplePaymentsEnabled = checkoutSettings?.multiplePaymentsEnabled === true;
+  const isPartiallyPaid = orderPaymentStatus === 'PARTIALLY_PAID';
+  const isRecoveryMode = !multiplePaymentsEnabled && capturedCount > 0 && isPartiallyPaid;
+  const canAddPayment = !isTerminal && !isPaid && (multiplePaymentsEnabled || capturedCount === 0 || isRecoveryMode);
 
   return (
     <BaseCard
@@ -56,6 +60,8 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
         currency={currency}
         open={paymentOpen}
         onOpenChange={setPaymentOpen}
+        branchPaymentMethods={branchPaymentMethods}
+        lockAmount={isRecoveryMode}
       />
       <BaseCardContent className="flex flex-col gap-2">
         {payments.length === 0 ? (
@@ -78,6 +84,7 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
                     currency={currency}
                     orderId={orderId}
                     orderLifecycleStatus={orderLifecycleStatus}
+                    branchPaymentMethods={branchPaymentMethods}
                   />
                 </motion.div>
               ))}

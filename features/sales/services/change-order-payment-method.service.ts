@@ -51,8 +51,8 @@ export async function changeOrderPaymentMethodService(
     })
 
     if (!orderRecord) throw new Error(`Order not found: ${orderId}`)
-    if (orderRecord.lifecycleStatus === 'CANCELLED' || orderRecord.lifecycleStatus === 'COMPLETED') {
-      throw new Error(`Cannot change payment method on a ${orderRecord.lifecycleStatus} order`)
+    if (orderRecord.lifecycleStatus === 'CANCELLED') {
+      throw new Error(`Cannot change payment method on a CANCELLED order`)
     }
 
     const previousPaymentStatus = orderRecord.paymentStatus

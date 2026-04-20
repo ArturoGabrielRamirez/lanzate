@@ -227,7 +227,7 @@ export interface AddOrderPaymentDataInput {
   tx: PrismaTransactionClient
   orderId: string
   branchId: string
-  payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT'; amount: number }>
+  payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO' | 'DEPOSIT' | 'CHEQUE'; amount: number }>
   createdByUserId: string
   /**
    * When true, skips inventory deduction even if payment status becomes terminal.

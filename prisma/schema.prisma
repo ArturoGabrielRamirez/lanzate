@@ -302,7 +302,7 @@ model Store {
   updatedAt   DateTime @updatedAt @map("updated_at")
 
   // Relations
-  owner            User                  @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner            User                   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   products         Product[]
   branches         Branch[]
   bundles          ProductBundle[]
@@ -310,6 +310,8 @@ model Store {
   activityLogs     ActivityLog[]
   themes           StoreTheme[]
   checkoutSettings StoreCheckoutSettings?
+  posSettings      StorePosSettings?
+  alertSettings    StoreAlertSettings?
 
   @@index([subdomain])
   @@index([ownerId])
@@ -404,12 +406,94 @@ model StoreCheckoutSettings {
   shippingFlatRate        Decimal? @map("shipping_flat_rate") @db.Decimal(10, 2)
   shippingFreeAbove       Decimal? @map("shipping_free_above") @db.Decimal(10, 2)
   minimumOrderAmount      Decimal? @map("minimum_order_amount") @db.Decimal(10, 2)
+  maximumOrderAmount      Decimal? @map("maximum_order_amount") @db.Decimal(10, 2)
+  allowGuestCheckout      Boolean  @default(true) @map("allow_guest_checkout")
+  // PICKUP | DELIVERY
+  defaultFulfillmentType  String   @default("PICKUP") @map("default_fulfillment_type")
   createdAt               DateTime @default(now()) @map("created_at")
   updatedAt               DateTime @updatedAt @map("updated_at")
 
   store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
   @@map("store_checkout_settings")
+}
+
+model StorePosSettings {
+  id        String @id @default(cuid())
+  storeId   String @unique @map("store_id")
+
+  // Checkout behavior
+  // PosCheckoutMode: PAID | UNPAID | RESERVED | PREORDER | QUOTE
+  defaultCheckoutMode        String  @default("PAID") @map("default_checkout_mode")
+  // For RESERVED mode: default deposit percentage
+  depositDefaultPercent      Decimal @default(30) @db.Decimal(5, 2) @map("deposit_default_percent")
+  // For QUOTE mode: default expiration in days
+  quoteDefaultExpirationDays Int     @default(7) @map("quote_default_expiration_days")
+  // PICKUP | DELIVERY
+  defaultFulfillmentType     String  @default("PICKUP") @map("default_fulfillment_type")
+
+  // Customer requirement: NONE | OPTIONAL | REQUIRED
+  customerRequirement String @default("OPTIONAL") @map("customer_requirement")
+
+  // Cashier permissions
+  allowPriceOverride     Boolean @default(false) @map("allow_price_override")
+  allowCustomProducts    Boolean @default(true) @map("allow_custom_products")
+  allowCashierDiscounts  Boolean @default(true) @map("allow_cashier_discounts")
+  maxDiscountPercent     Decimal @default(100) @db.Decimal(5, 2) @map("max_discount_percent")
+
+  // Display preferences
+  showProductCost  Boolean @default(false) @map("show_product_cost")
+  roundTotals      Boolean @default(false) @map("round_totals")
+  askForOrderNotes Boolean @default(false) @map("ask_for_order_notes")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@map("store_pos_settings")
+}
+
+model StoreAlertSettings {
+  id      String @id @default(cuid())
+  storeId String @unique @map("store_id")
+
+  // Master toggle
+  alertsEnabled Boolean @default(true) @map("alerts_enabled")
+
+  // New order alerts
+  newOrderEmailEnabled Boolean @default(true) @map("new_order_email_enabled")
+  // null = use store owner email
+  newOrderEmail        String? @map("new_order_email")
+
+  // Low stock alerts
+  lowStockEmailEnabled     Boolean @default(false) @map("low_stock_email_enabled")
+  lowStockEmail            String? @map("low_stock_email")
+  // null = use per-variant threshold
+  lowStockThresholdOverride Int?   @map("low_stock_threshold_override")
+
+  // Daily summary
+  dailySummaryEnabled Boolean @default(false) @map("daily_summary_enabled")
+  dailySummaryEmail   String? @map("daily_summary_email")
+  // Hour of day (0-23) to send the summary
+  dailySummaryHour    Int     @default(8) @map("daily_summary_hour")
+
+  // Weekly report
+  weeklyReportEnabled Boolean @default(false) @map("weekly_report_enabled")
+  weeklyReportEmail   String? @map("weekly_report_email")
+  // Day of week: 0=Sunday, 1=Monday, ..., 6=Saturday
+  weeklyReportDay     Int     @default(1) @map("weekly_report_day")
+
+  // Order cancelled alerts
+  orderCancelledEnabled Boolean @default(false) @map("order_cancelled_enabled")
+  orderCancelledEmail   String? @map("order_cancelled_email")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@map("store_alert_settings")
 }
 
 model Product {

@@ -8,8 +8,6 @@ import { ORDER_ERROR_MESSAGES, ORDER_SUCCESS_MESSAGES } from '@/features/sales/c
 import { cancelOrderService } from '@/features/sales/services/cancel-order.service'
 import type { CancelOrderActionInput } from '@/features/sales/types/order-creation.types'
 
-export type { CancelOrderActionInput }
-
 export async function cancelOrderAction(
   input: CancelOrderActionInput
 ): Promise<ServerResponse<{ orderId: string }>> {

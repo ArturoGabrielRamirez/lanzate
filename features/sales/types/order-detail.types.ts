@@ -7,6 +7,8 @@
 
 import type { ItemProps } from '@/features/global/types/item.types';
 import type { SerializedOrderDetail } from '@/features/sales/utils/serialize-order-detail';
+import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types';
+import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types';
 
 import type { FulfillmentStatus, DeliveryStatus, PickupStatus } from '@prisma/client';
 import type { ReactNode } from 'react';
@@ -107,6 +109,7 @@ export interface PaymentCardRowProps {
   isMobile: boolean;
   orderId: string;
   orderLifecycleStatus: string;
+  branchPaymentMethods?: BranchPaymentMethodRow[];
 }
 
 export interface OrderDetailPaymentsListProps {
@@ -117,6 +120,8 @@ export interface OrderDetailPaymentsListProps {
   orderPaymentStatus: string;
   total: number;
   paidTotal: number;
+  checkoutSettings?: CheckoutSettingsRow | null;
+  branchPaymentMethods?: BranchPaymentMethodRow[];
 }
 
 export interface ChangePaymentMethodDialogProps {
@@ -125,6 +130,7 @@ export interface ChangePaymentMethodDialogProps {
   currency: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  branchPaymentMethods?: BranchPaymentMethodRow[];
 }
 
 export interface RefundOrderDialogProps {
@@ -168,6 +174,8 @@ export interface AddPaymentDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
+  branchPaymentMethods?: BranchPaymentMethodRow[];
+  lockAmount?: boolean;
 }
 
 export interface DispatchDialogProps {
