@@ -8,6 +8,8 @@
 import type { Branch } from '@/features/stores/types/branch';
 import type { RawSearchParams } from '@/features/stores/types/branch-listing.types';
 import type { BranchWithPaymentMethods } from '@/features/stores/types/branch-payment-methods.types';
+import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types';
+import type { PosCheckoutSettingsRow, PosPermissionsSettingsRow, PosDisplaySettingsRow } from '@/features/stores/types/pos-settings.types';
 import type { ProductWithRelations, SerializedStore, SerializedVariant } from '@/features/stores/types/store';
 
 import type { AccountType, ProductReview, SurchargeType } from '@prisma/client';
@@ -254,11 +256,79 @@ export interface StoreAdminSidebarProps {
 
 export interface PaymentsPageContentProps {
     storeId: string;
+    subdomain: string;
     branches: BranchWithPaymentMethods[];
+    checkoutSettings: CheckoutSettingsRow;
+    taxRate: number;
+}
+
+export interface PaymentSettingsTogglesProps {
+    storeId: string;
+    checkoutSettings: CheckoutSettingsRow;
 }
 
 export interface BranchPaymentCardProps {
     branch: BranchWithPaymentMethods;
     storeId: string;
+    subdomain: string;
+}
+
+export interface PosCheckoutCardProps {
+    storeId: string;
+    settings: PosCheckoutSettingsRow;
+}
+
+export interface PosPermissionsCardProps {
+    storeId: string;
+    settings: PosPermissionsSettingsRow;
+}
+
+export interface PosDisplayCardProps {
+    storeId: string;
+    settings: PosDisplaySettingsRow;
+}
+
+export interface TaxRateCardProps {
+    storeId: string;
+    initialTaxRate: number;
+}
+
+export interface AlertSettingsContentProps {
+    storeId: string;
+    settings: import('@/features/stores/types/alert-settings.types').AlertSettingsRow;
+}
+
+export interface AlertCardProps {
+    icon: React.ReactNode;
+    title: string;
+    enabled: boolean;
+    isPending: boolean;
+    toggleLabel: string;
+    toggleDesc: string;
+    toggleChecked: boolean;
+    onToggle: (v: boolean) => void;
+    masterDisabled: boolean;
+    children?: React.ReactNode;
+}
+
+export interface EmailFieldProps {
+    label: string;
+    placeholder: string;
+    value: string;
+    onChange: (v: string) => void;
+    disabled: boolean;
+}
+
+export interface LimitToggleRowProps {
+    label: string;
+    description: string;
+    enabled: boolean;
+    value: number | null;
+    onEnabledChange: (v: boolean) => void;
+    onValueChange: (v: number | null) => void;
+    isPending: boolean;
+    tooltip?: string;
+    min?: number;
+    step?: number;
 }
 

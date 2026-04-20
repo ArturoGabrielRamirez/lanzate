@@ -42,6 +42,9 @@ export interface BranchForEdit {
     isMain: boolean;
     storeId: string;
     branchCount: number;
+    supportsDelivery: boolean;
+    supportsPickup: boolean;
+    deliveryFlatRate: number | null;
     paymentMethods: BranchPaymentMethodRow[];
 }
 

@@ -43,9 +43,21 @@ export const branchAddressSchema = yup.object({
         .default(null),
 });
 
+export const branchFulfillmentSchema = yup.object({
+    supportsDelivery: yup.boolean().default(true),
+    supportsPickup: yup.boolean().default(true),
+    deliveryFlatRate: yup
+        .number()
+        .min(0)
+        .nullable()
+        .transform((value, original) => (original === '' || original === null ? null : value))
+        .default(null),
+});
+
 /**
  * Inferred Types
  */
 export type BranchBasicInfoInput = yup.InferType<typeof branchBasicInfoSchema>;
 export type BranchContactInput = yup.InferType<typeof branchContactSchema>;
 export type BranchAddressInput = yup.InferType<typeof branchAddressSchema>;
+export type BranchFulfillmentInput = yup.InferType<typeof branchFulfillmentSchema>;
