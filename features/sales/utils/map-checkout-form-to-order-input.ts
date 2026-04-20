@@ -8,6 +8,7 @@ export function mapCheckoutFormToOrderInput({
   branchId,
   clientReferenceId,
   posDeviceId,
+  shippingTotal,
 }: MapCheckoutFormToOrderInputParams): PosOrderInput {
   const {
     checkoutMode,
@@ -81,6 +82,10 @@ export function mapCheckoutFormToOrderInput({
   // Quote expiry
   if (checkoutMode === 'QUOTE' && quoteExpiresAt) {
     orderInput.quoteExpiresAt = new Date(quoteExpiresAt).toISOString()
+  }
+
+  if (shippingTotal > 0) {
+    orderInput.shippingTotal = shippingTotal
   }
 
   return orderInput

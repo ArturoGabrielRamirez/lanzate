@@ -187,6 +187,9 @@ export interface PosOrderInput {
    */
   quoteExpiresAt?: string;
 
+  /** Shipping cost to add to the order total — 0 for PICKUP or when free shipping threshold is met */
+  shippingTotal?: number;
+
   /**
    * Order notes — free-text instructions from the cashier
    * Maps to Order.notes

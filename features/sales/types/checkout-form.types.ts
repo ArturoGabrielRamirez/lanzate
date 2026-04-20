@@ -70,6 +70,7 @@ export interface PosCheckoutFormState {
 export interface BalanceBarProps {
   allocatedTotal: number
   cartTotal: number
+  shippingTotal?: number
   modeAllowsPartial: boolean
   modeRequiresPayment: boolean
   t: ReturnType<typeof useTranslations>
@@ -77,6 +78,7 @@ export interface BalanceBarProps {
 
 export interface CheckoutSingleStepProps {
   cartTotal: number
+  shippingTotal: number
   storeId: string
   showDeliveryError: boolean
   /** null = loading; [] = no methods configured (blocks checkout); [...] = configured methods. */
@@ -98,4 +100,5 @@ export interface MapCheckoutFormToOrderInputParams {
   branchId: string
   clientReferenceId: string
   posDeviceId: string
+  shippingTotal: number
 }

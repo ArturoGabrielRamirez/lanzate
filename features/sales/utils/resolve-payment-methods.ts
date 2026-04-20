@@ -12,13 +12,23 @@ export { ALL_PAYMENT_METHODS }
  * - `[...rows]` = fetched, returns only enabled methods in order.
  */
 export function resolvePaymentMethods(
-  branchPaymentMethods?: BranchPaymentMethodRow[] | null
+  branchPaymentMethods?: BranchPaymentMethodRow[] | null,
+  fiadoEnabled?: boolean | null
 ): CheckoutPaymentMethod[] {
-  if (branchPaymentMethods == null) return ALL_PAYMENT_METHODS
-  if (branchPaymentMethods.length === 0) return []
-  return branchPaymentMethods
-    .filter((m) => m.isEnabled)
-    .map((m) => m.method as CheckoutPaymentMethod)
+  let methods: CheckoutPaymentMethod[]
+  if (branchPaymentMethods == null) {
+    methods = ALL_PAYMENT_METHODS
+  } else if (branchPaymentMethods.length === 0) {
+    return []
+  } else {
+    methods = branchPaymentMethods
+      .filter((m) => m.isEnabled)
+      .map((m) => m.method as CheckoutPaymentMethod)
+  }
+  if (!fiadoEnabled) {
+    methods = methods.filter((m) => m !== 'ACCOUNT')
+  }
+  return methods
 }
 
 /**

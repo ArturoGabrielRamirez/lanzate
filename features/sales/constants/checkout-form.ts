@@ -1,6 +1,9 @@
 import type { PosCheckoutFormState } from '@/features/sales/types/checkout-form.types'
+import type { PosCheckoutMode } from '@/features/sales/types/order-creation.types'
 
 export const CHECKOUT_TOTAL_STEPS = 1
+
+export const ALL_CHECKOUT_MODES: PosCheckoutMode[] = ['PAID', 'UNPAID', 'RESERVED', 'PREORDER', 'QUOTE']
 
 export const MODES_WITHOUT_PAYMENT = ['UNPAID', 'QUOTE'] as const
 export const MODES_ALLOW_PARTIAL = ['RESERVED', 'PREORDER'] as const

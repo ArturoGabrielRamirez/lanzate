@@ -91,7 +91,7 @@ export async function createPosOrderTransaction(
 
     // 2. Calculate totals (DB prices for variants, customUnitPrice for custom items)
     const subtotal = calculateOrderTotal(items, pricesMap)
-    const total = subtotal // Simplified — tax/shipping/discount logic added later
+    const total = new Prisma.Decimal(subtotal).add(orderInput.shippingTotal ?? 0)
 
     // 3. Create the Order record
     const createdOrder = await createOrderData({ tx, userId, orderInput, saleNumber, subtotal, total })
