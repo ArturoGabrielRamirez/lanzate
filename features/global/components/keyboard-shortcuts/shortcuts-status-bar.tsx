@@ -1,5 +1,6 @@
 'use client'
 
+import { ShortcutHint } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import {
   cartShortcuts,
   checkoutShortcuts,
@@ -11,7 +12,6 @@ import {
   storeSettingsShortcuts,
   typingShortcuts,
 } from '@/features/global/constants/keyboard-shortcuts'
-import { ShortcutHint } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import type { ShortcutEntry, ShortcutsStatusBarProps } from '@/features/global/types/keyboard-shortcuts.types'
 

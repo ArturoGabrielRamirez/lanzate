@@ -1,8 +1,8 @@
 'use client'
 
 import { usePathname } from 'next/navigation'
-import { useRef } from 'react'
 import { useTranslations } from 'next-intl'
+import { useRef } from 'react'
 
 import { CATEGORY_LABEL, KEYBOARD_SHORTCUTS } from '@/features/global/constants/keyboard-shortcuts'
 import type { KeyboardShortcutsHelpProps, ShortcutCategory, ShortcutDefinition } from '@/features/global/types/keyboard-shortcuts.types'
