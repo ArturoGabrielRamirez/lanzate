@@ -1287,14 +1287,22 @@
       "payments": {
         "title": "Pagos",
         "description": "Configurá los medios de pago y el checkout de tu tienda",
-        "globalSettings": {
-          "title": "Configuración de pagos",
-          "save": "Guardar",
-          "saveComingSoon": "Próximamente",
-          "multiplePayments": {
-            "label": "Múltiples pagos",
-            "description": "Permite cubrir una orden combinando distintos medios de pago"
-          },
+          "globalSettings": {
+            "title": "Configuración de pagos",
+            "save": "Guardar",
+            "saveComingSoon": "Próximamente",
+            "shipping": {
+              "title": "Configuración de envío"
+            },
+            "minimumOrder": {
+              "title": "Configuración de mínimos",
+              "label": "Monto mínimo de orden",
+              "description": "Monto mínimo requerido para completar una orden (vacío = sin límite)"
+            },
+            "multiplePayments": {
+              "label": "Múltiples pagos",
+              "description": "Permite cubrir una orden combinando distintos medios de pago"
+            },
           "perBranchMethods": {
             "label": "Medios de pago por sucursal",
             "description": "Cada sucursal puede configurar sus propios medios de pago"
@@ -1312,14 +1320,10 @@
           "orderLimits": {
             "title": "Límites y envíos"
           },
-          "minimumOrder": {
-            "label": "Monto mínimo de orden",
-            "description": "Monto mínimo requerido para completar una orden (vacío = sin límite)"
-          },
-          "shippingFlat": {
-            "label": "Tarifa de envío fija",
-            "description": "Costo de envío estándar aplicado a todas las órdenes con delivery"
-          },
+            "shippingFlat": {
+              "label": "Tarifa de envío fija",
+              "description": "Costo de envío estándar aplicado a todas las órdenes con delivery"
+            },
           "shippingFreeAbove": {
             "label": "Envío gratis desde",
             "description": "Las órdenes que superen este monto no pagan envío (vacío = sin umbral)"
@@ -1427,6 +1431,8 @@
         }
       },
       "alerts": {
+        "title": "Alertas",
+        "description": "Configurá las notificaciones por email para órdenes, stock y resúmenes",
         "save": "Guardar cambios",
         "saveError": "Error al guardar la configuración de alertas",
         "saveSuccess": "Configuración de alertas actualizada",

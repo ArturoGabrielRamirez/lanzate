@@ -1275,14 +1275,22 @@
       "payments": {
         "title": "Payments",
         "description": "Configure payment methods and checkout settings for your store",
-        "globalSettings": {
-          "title": "Payment settings",
-          "save": "Save",
-          "saveComingSoon": "Coming soon",
-          "multiplePayments": {
-            "label": "Multiple payments",
-            "description": "Allow covering an order by combining different payment methods"
-          },
+          "globalSettings": {
+            "title": "Payment settings",
+            "save": "Save",
+            "saveComingSoon": "Coming soon",
+            "shipping": {
+              "title": "Shipping settings"
+            },
+            "minimumOrder": {
+              "title": "Minimum order settings",
+              "label": "Minimum order amount",
+              "description": "Minimum amount required to place an order (empty = no limit)"
+            },
+            "multiplePayments": {
+              "label": "Multiple payments",
+              "description": "Allow covering an order by combining different payment methods"
+            },
           "perBranchMethods": {
             "label": "Per-branch payment methods",
             "description": "Each branch can configure its own set of payment methods"
@@ -1300,14 +1308,10 @@
           "orderLimits": {
             "title": "Limits & shipping"
           },
-          "minimumOrder": {
-            "label": "Minimum order amount",
-            "description": "Minimum amount required to place an order (empty = no limit)"
-          },
-          "shippingFlat": {
-            "label": "Flat shipping rate",
-            "description": "Standard shipping cost applied to all delivery orders"
-          },
+            "shippingFlat": {
+              "label": "Flat shipping rate",
+              "description": "Standard shipping cost applied to all delivery orders"
+            },
           "shippingFreeAbove": {
             "label": "Free shipping above",
             "description": "Orders above this amount get free shipping (empty = no threshold)"
@@ -1415,6 +1419,8 @@
         }
       },
       "alerts": {
+        "title": "Alerts",
+        "description": "Configure email notifications for orders, stock and summaries",
         "save": "Save changes",
         "saveError": "Failed to save alert settings",
         "saveSuccess": "Alert settings updated",
