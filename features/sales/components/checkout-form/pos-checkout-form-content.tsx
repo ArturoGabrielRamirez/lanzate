@@ -22,6 +22,7 @@ import { MODES_WITHOUT_PAYMENT } from '@/features/sales/constants/pos'
 import { enqueuePendingOrder } from '@/features/sales/data/pending-orders-queue.data'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosCheckoutFormContentProps } from '@/features/sales/types/checkout-form.types'
+import { calculateShippingCost } from '@/features/sales/utils/calculate-shipping-cost'
 import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout-form-to-order-input'
 import { getBranchPaymentMethodsAction } from '@/features/stores/actions/get-branch-payment-methods.action'
 import { getMainBranchPaymentMethodsAction } from '@/features/stores/actions/get-main-branch-payment-methods.action'
@@ -114,6 +115,11 @@ export function PosCheckoutFormContent({
     [cartItems]
   )
 
+  const shippingCost = useMemo(
+    () => calculateShippingCost(cartTotal, values.fulfillmentType, checkoutSettings?.shippingFlatRate, checkoutSettings?.shippingFreeAbove),
+    [cartTotal, values.fulfillmentType, checkoutSettings?.shippingFlatRate, checkoutSettings?.shippingFreeAbove]
+  )
+
   const modeRequiresPayment = !MODES_WITHOUT_PAYMENT.includes(
     values.checkoutMode as (typeof MODES_WITHOUT_PAYMENT)[number]
   )
@@ -176,6 +182,7 @@ export function PosCheckoutFormContent({
       branchId,
       clientReferenceId,
       posDeviceId,
+      shippingTotal: shippingCost,
     })
 
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -273,6 +280,7 @@ export function PosCheckoutFormContent({
       {/* Body */}
       <CheckoutSingleStep
         cartTotal={cartTotal}
+        shippingTotal={shippingCost}
         storeId={storeId}
         showDeliveryError={showDeliveryError}
         branchPaymentMethods={branchPaymentMethods}

@@ -1,13 +1,8 @@
 "use client"
 
 import {
-  BookMarked,
-  CalendarDays,
-  CheckCircle2,
   ChevronDown,
-  Clock,
   DollarSign,
-  FileText,
   Plus,
   Trash2,
 } from 'lucide-react'
@@ -30,11 +25,12 @@ import { NotesItem } from '@/features/sales/components/checkout-form/item-suffix
 import { PaymentItem } from '@/features/sales/components/checkout-form/item-suffixes/payment-item'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import {
+  ALL_CHECKOUT_MODES,
   MODES_ALLOW_PARTIAL,
   MODES_WITHOUT_PAYMENT,
 } from '@/features/sales/constants/checkout-form'
+import { CHECKOUT_MODE_ICONS } from '@/features/sales/constants/checkout-mode-icons.constants'
 import type { CheckoutPaymentMethod, CheckoutPaymentRow, CheckoutSingleStepProps } from '@/features/sales/types/checkout-form.types'
-import type { PosCheckoutMode } from '@/features/sales/types/order-creation.types'
 import type { PosBranch } from '@/features/sales/types/pos.types'
 import { resolveMethodLabels, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
 import {
@@ -58,17 +54,8 @@ import {
 import { cn } from '@/features/shadcn/utils/cn'
 import { getStoreBranchesAction } from '@/features/stores/actions/get-store-branches.action'
 
-const ALL_CHECKOUT_MODES: PosCheckoutMode[] = ['PAID', 'UNPAID', 'RESERVED', 'PREORDER', 'QUOTE']
 
-const CHECKOUT_MODE_ICONS: Record<PosCheckoutMode, React.ElementType> = {
-  PAID: CheckCircle2,
-  UNPAID: Clock,
-  RESERVED: BookMarked,
-  PREORDER: CalendarDays,
-  QUOTE: FileText,
-}
-
-export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, branchPaymentMethods, checkoutSettings }: CheckoutSingleStepProps) {
+export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeliveryError, branchPaymentMethods, checkoutSettings }: CheckoutSingleStepProps) {
   const tPay = useTranslations('store.sales.pos')
   const tCheckout = useTranslations('store.sales.pos.checkout')
   const { values, setValues } = usePosCheckoutContext()
@@ -157,8 +144,8 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
 
   // Resolve active payment methods — falls back to all 6 if branch is unconfigured
   const activeMethods = useMemo(
-    () => resolvePaymentMethods(branchPaymentMethods),
-    [branchPaymentMethods]
+    () => resolvePaymentMethods(branchPaymentMethods, checkoutSettings?.fiadoEnabled),
+    [branchPaymentMethods, checkoutSettings?.fiadoEnabled]
   )
 
   // Build label map, preferring custom branch labels over i18n defaults
@@ -310,6 +297,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
         <BalanceBar
           allocatedTotal={allocatedTotal}
           cartTotal={cartTotal}
+          shippingTotal={shippingTotal}
           modeAllowsPartial={modeAllowsPartial}
           modeRequiresPayment={modeRequiresPayment}
           t={tPay}

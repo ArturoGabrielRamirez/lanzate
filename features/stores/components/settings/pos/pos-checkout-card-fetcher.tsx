@@ -3,7 +3,10 @@ import { PosCheckoutCard } from '@/features/stores/components/settings/pos/pos-c
 import type { PosCardFetcherProps } from '@/features/stores/types/pos-settings.types';
 
 export async function PosCheckoutCardFetcher({ storeId }: PosCardFetcherProps) {
+    
     const result = await getStorePosCheckoutSettingsAction(storeId);
+    
     if (result.hasError || !result.payload) return null;
+
     return <PosCheckoutCard storeId={storeId} settings={result.payload} />;
 }
