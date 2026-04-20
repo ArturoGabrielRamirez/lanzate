@@ -79,6 +79,9 @@ export async function createStoreService(
         name: newStore.name,
         storeId: newStore.id,
         isMain: true,
+        supportsDelivery: true,
+        supportsPickup: true,
+        deliveryFlatRate: null,
       },
       tx
     );

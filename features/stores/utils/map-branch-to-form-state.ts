@@ -53,8 +53,10 @@ export function mapBranchToFormState(branch: BranchForEdit): CreateBranchFormSta
         address: {
             address: branch.address ?? '',
         },
-        inventory: {
-            initialStock: [],
+        fulfillment: {
+            supportsDelivery: branch.supportsDelivery ?? true,
+            supportsPickup: branch.supportsPickup ?? true,
+            deliveryFlatRate: branch.deliveryFlatRate ?? null,
         },
         openingHours,
         paymentMethods: buildInitialState(

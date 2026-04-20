@@ -24,5 +24,8 @@ export function mapBranchFormStateToUpdateInput(
         email: values.contact.email || null,
         address: values.address.address || null,
         openingHours: values.openingHours,
+        supportsDelivery: values.fulfillment.supportsDelivery,
+        supportsPickup: values.fulfillment.supportsPickup,
+        deliveryFlatRate: values.fulfillment.deliveryFlatRate,
     };
 }
