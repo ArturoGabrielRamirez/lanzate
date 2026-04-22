@@ -1671,6 +1671,7 @@
             "notes": "Order notes",
             "noNotes": "None",
             "notesPlaceholder": "Special instructions...",
+            "notesRequired": "Order notes are required",
             "quoteExpiry": "Quote expiry date"
           },
           "customer": {

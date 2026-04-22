@@ -47,6 +47,7 @@ function Item({
     icon,
     label,
     description,
+    meta,
     suffix,
     iconVariant = "default",
     iconSize,
@@ -57,12 +58,13 @@ function Item({
     selected,
     grainy,
     tooltip,
+    meta,
     shortcutKey,
     children,
     ref,
     ...props
 }: ItemProps) {
-    const isEmpty = !children && !icon && !label && !description && !suffix
+    const isEmpty = !children && !icon && !label && !description && !meta && !suffix
 
     const rootClassName = cn(
         baseSurfaceVariants({ variant, hover }),
@@ -146,6 +148,17 @@ function Item({
                             )}
                         >
                             {description}
+                        </span>
+                    )}
+                    {meta && (
+                        <span
+                            data-slot="item-meta"
+                            className={cn(
+                                itemDescriptionVariants({ size }),
+                                "mt-0.5 text-emerald-500"
+                            )}
+                        >
+                            {meta}
                         </span>
                     )}
                 </div>

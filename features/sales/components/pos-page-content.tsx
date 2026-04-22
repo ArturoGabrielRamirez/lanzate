@@ -142,6 +142,7 @@ function PosPageContentBody() {
       productName: product.name,
       sku: variant.sku,
       price: variant.price,
+      cost: 0,
       promotionalPrice: variant.promotionalPrice ?? null,
       totalStock: variant.totalStock,
       imageUrl: product.images[0]?.url ?? null,
@@ -334,6 +335,7 @@ function PosPageContentBody() {
           variantId: variant.variantId,
           name: displayName,
           price: variant.price,
+          cost: variant.cost,
           quantity: 1,
           imageUrl: variant.imageUrl ?? undefined,
         },
@@ -416,6 +418,7 @@ function PosPageContentBody() {
                         onIncrease={handleIncrease}
                         onDecrease={handleDecrease}
                         onRemove={handleRemove}
+                        showProductCost={selectedStore?.showProductCost}
                       />
                     )}
                   </div>

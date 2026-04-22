@@ -22,6 +22,7 @@ export interface ItemProps
     icon?: React.ReactNode
     label?: React.ReactNode
     description?: React.ReactNode
+    meta?: React.ReactNode
     suffix?: React.ReactNode
     iconVariant?: ItemIconVariant
     iconSize?: ItemSize

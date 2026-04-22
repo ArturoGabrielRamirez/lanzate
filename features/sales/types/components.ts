@@ -95,6 +95,7 @@ export interface PosCartItemsProps {
   onIncrease: (id: string) => void
   onDecrease: (id: string) => void
   onRemove: (id: string) => void
+  showProductCost?: boolean
 }
 
 export interface PosSearchResultsProps {

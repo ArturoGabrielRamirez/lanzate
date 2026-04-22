@@ -1683,6 +1683,7 @@
             "notes": "Notas del pedido",
             "noNotes": "Sin notas",
             "notesPlaceholder": "Instrucciones especiales...",
+            "notesRequired": "Las notas del pedido son obligatorias",
             "quoteExpiry": "Vencimiento del presupuesto"
           },
           "customer": {

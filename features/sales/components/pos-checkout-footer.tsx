@@ -11,6 +11,7 @@ import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosCheckoutFooterProps } from '@/features/sales/types'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
+import { calculateRoundedTotal } from '@/features/sales/utils/calculate-rounded-total'
 import { cn } from '@/features/shadcn/utils/cn'
 
 export function PosCheckoutFooter({
@@ -29,8 +30,8 @@ export function PosCheckoutFooter({
   const { selectedStore } = useSelectedStore()
   const totalItems = cartItems.reduce((acc, item) => acc + item.quantity, 0)
   const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0)
-  const taxAmount = subtotal * (taxRate / 100)
-  const total = subtotal + taxAmount + shippingCost
+  const taxAmount = calculateRoundedTotal(subtotal * (taxRate / 100), selectedStore?.roundTotals ?? false)
+  const total = calculateRoundedTotal(subtotal + taxAmount + shippingCost, selectedStore?.roundTotals ?? false)
   const hasTax = taxRate > 0
   const isEmpty = cartItems.length === 0
   const belowMinimum = !isEmpty && minimumOrderAmount != null && total < minimumOrderAmount

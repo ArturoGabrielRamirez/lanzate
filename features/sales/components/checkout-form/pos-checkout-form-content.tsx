@@ -27,6 +27,7 @@ import type { PosCheckoutFormContentProps } from '@/features/sales/types/checkou
 import { calculateShippingCost } from '@/features/sales/utils/calculate-shipping-cost'
 import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout-form-to-order-input'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
+import { calculateRoundedTotal } from '@/features/sales/utils/calculate-rounded-total'
 import { getBranchPaymentMethodsAction } from '@/features/stores/actions/get-branch-payment-methods.action'
 import { getMainBranchPaymentMethodsAction } from '@/features/stores/actions/get-main-branch-payment-methods.action'
 import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
@@ -132,8 +133,8 @@ export function PosCheckoutFormContent({
   )
 
   const taxTotal = useMemo(
-    () => Math.round(cartTotal * (taxRate / 100) * 100) / 100,
-    [cartTotal, taxRate]
+    () => calculateRoundedTotal(cartTotal * (taxRate / 100), selectedStore?.roundTotals ?? false),
+    [cartTotal, taxRate, selectedStore?.roundTotals]
   )
 
   const modeRequiresPayment = !MODES_WITHOUT_PAYMENT.includes(
@@ -163,7 +164,7 @@ export function PosCheckoutFormContent({
   const hasNoFulfillmentSupport = fulfillmentOptions.isBlocked
   const hasOutOfStockItems = cartItems.some((i) => i.outOfStock === true)
   const stockBlocksSubmit = hasOutOfStockItems && ['PAID', 'RESERVED'].includes(values.checkoutMode)
-  const orderTotal = cartTotal + shippingCost
+  const orderTotal = calculateRoundedTotal(cartTotal + shippingCost, selectedStore?.roundTotals ?? false)
   const belowMinimum = checkoutSettings?.minimumOrderAmount != null && orderTotal < checkoutSettings.minimumOrderAmount
   const canSubmit = isPaymentValid && isDeliveryValid && !isSubmitting
     && !(modeRequiresPayment && hasNoPaymentMethods)

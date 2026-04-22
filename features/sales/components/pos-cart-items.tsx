@@ -1,6 +1,6 @@
 'use client'
 
-import { Minus, Package, Plus, Trash2 } from 'lucide-react'
+import { Minus, Package, Plus, TrendingUp, Trash2 } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
@@ -12,7 +12,7 @@ import { formatCurrency } from '@/features/global/utils/format-currency'
 import type { PosCartItemsProps } from '@/features/sales/types'
 import { cn } from '@/features/shadcn/utils/cn'
 
-export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrease, onDecrease, onRemove }: PosCartItemsProps) {
+export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrease, onDecrease, onRemove, showProductCost }: PosCartItemsProps) {
   const t = useTranslations('store.sales.pos')
 
   return (
@@ -51,6 +51,16 @@ export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrea
                 item.outOfStock
                   ? t('outOfStockBadge')
                   : formatCurrency(item.price * item.quantity)
+              }
+              meta={
+                showProductCost && item.cost > 0 ? (
+                  <div className="flex items-center gap-1 text-emerald-500">
+                    <TrendingUp className="size-3" />
+                    <span className="text-xs">
+                      {formatCurrency((item.price - item.cost) * item.quantity)}
+                    </span>
+                  </div>
+                ) : undefined
               }
               suffix={
                 <div className="flex items-center gap-1">

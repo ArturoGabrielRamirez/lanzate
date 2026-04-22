@@ -26,6 +26,9 @@ export interface PosStore {
   defaultCheckoutMode: PosCheckoutMode
   depositDefaultPercent: number
   quoteDefaultExpirationDays: number
+  showProductCost: boolean
+  roundTotals: boolean
+  askForOrderNotes: boolean
 }
 
 export interface PosBranch {
@@ -42,6 +45,7 @@ export interface CartItem {
   variantId: string
   name: string
   price: number
+  cost: number
   quantity: number
   imageUrl?: string
   outOfStock?: boolean
@@ -53,6 +57,7 @@ export interface PosVariantResult {
   productName: string
   sku: string
   price: number
+  cost: number
   promotionalPrice: number | null
   totalStock: number
   imageUrl: string | null

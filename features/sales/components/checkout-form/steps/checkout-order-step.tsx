@@ -25,8 +25,11 @@ export function CheckoutOrderStep() {
     !!(values.customerName || values.customerEmail || values.customerPhone),
   );
 
-  // Step 1 is always valid — all fields are optional
-  useStepValidation(true, 1, setStepValid);
+  // Step 1 validation: notes are required if askForOrderNotes is enabled
+  const isNotesRequired = selectedStore?.askForOrderNotes ?? false
+  const isNotesFilled = values.notes.trim().length > 0
+  const isStepValid = !isNotesRequired || isNotesFilled
+  useStepValidation(isStepValid, 1, setStepValid);
 
   const handleModeChange = useCallback(
     (mode: PosCheckoutMode) => {
@@ -174,17 +177,25 @@ export function CheckoutOrderStep() {
 
       {/* Order notes */}
       <div className="space-y-1.5">
-        <Label htmlFor="orderNotes" className="text-sm">
-          {t("order.notes")}
-        </Label>
+        <div className="flex items-center gap-1.5">
+          <Label htmlFor="orderNotes" className="text-sm">
+            {t("order.notes")}
+          </Label>
+          {isNotesRequired && (
+            <span className="text-xs text-destructive">*</span>
+          )}
+        </div>
         <Textarea
           id="orderNotes"
           rows={2}
           placeholder={t("order.notesPlaceholder")}
           value={values.notes}
           onChange={(e) => setValues({ notes: e.target.value })}
-          className="resize-none text-sm"
+          className={cn("resize-none text-sm", isNotesRequired && !isNotesFilled && "border-destructive border-2")}
         />
+        {isNotesRequired && !isNotesFilled && (
+          <p className="text-xs text-destructive">{t("order.notesRequired")}</p>
+        )}
       </div>
     </div>
   );

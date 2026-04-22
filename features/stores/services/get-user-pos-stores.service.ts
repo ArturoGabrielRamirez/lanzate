@@ -30,6 +30,9 @@ export async function getUserPosStoresService(
     ),
     quoteDefaultExpirationDays:
       store.posSettings?.quoteDefaultExpirationDays ?? 7,
+    showProductCost: store.posSettings?.showProductCost ?? false,
+    roundTotals: store.posSettings?.roundTotals ?? false,
+    askForOrderNotes: store.posSettings?.askForOrderNotes ?? false,
   }));
 
   return posStores;
