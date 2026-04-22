@@ -23,6 +23,9 @@ export async function findUserPosStoresData(userId: string) {
       posSettings: {
         select: {
           defaultFulfillmentType: true,
+          defaultCheckoutMode: true,
+          depositDefaultPercent: true,
+          quoteDefaultExpirationDays: true,
         },
       },
     },

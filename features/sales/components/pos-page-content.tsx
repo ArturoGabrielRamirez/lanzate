@@ -33,6 +33,7 @@ import { usePosProductSearch } from '@/features/sales/hooks/use-pos-product-sear
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { CartItem, PosStore, PosVariantResult } from '@/features/sales/types'
+import type { PosCheckoutFormState } from '@/features/sales/types/checkout-form.types'
 import { calculateShippingCost } from '@/features/sales/utils/calculate-shipping-cost'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
@@ -175,12 +176,13 @@ function PosPageContentBody() {
     )
     const total = subtotal + shipping
     setValues({
+      checkoutMode: (selectedStore?.defaultCheckoutMode as PosCheckoutFormState['checkoutMode']) || 'PAID',
       pickupBranchId: effectiveFulfillmentType === 'PICKUP' ? branchId : '',
       fulfillmentType: effectiveFulfillmentType,
       payments: [{ id: nanoid(), method: 'CASH', amount: total.toFixed(2) }],
     })
     openDialog()
-  }, [cartItems, branchId, storeId, effectiveFulfillmentType, checkoutSettings, setValues, openDialog])
+  }, [cartItems, branchId, storeId, selectedStore, effectiveFulfillmentType, checkoutSettings, setValues, openDialog])
 
   useKeyboardShortcuts({
     isInPos: true,

@@ -1,5 +1,5 @@
 import { TERMINAL_PAYMENT_STATUSES } from '@/features/sales/constants/pos-order'
-import type { PosFulfillmentType } from '@/features/sales/types/order-creation.types'
+import type { PosCheckoutMode, PosFulfillmentType } from '@/features/sales/types/order-creation.types'
 
 /** Augmented Navigator type for the Keyboard Lock API (Chrome/Edge only). */
 export type NavWithKeyboard = Navigator & {
@@ -23,6 +23,9 @@ export interface PosStore {
   logoUrl: string | null
   taxRate: number
   defaultFulfillmentType: PosFulfillmentType
+  defaultCheckoutMode: PosCheckoutMode
+  depositDefaultPercent: number
+  quoteDefaultExpirationDays: number
 }
 
 export interface PosBranch {

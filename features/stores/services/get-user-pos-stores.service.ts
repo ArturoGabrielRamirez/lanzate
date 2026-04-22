@@ -7,11 +7,13 @@
  * @param userId - The ID of the user who owns the stores
  * @returns Array of PosStore items configured for POS
  */
-import type { PosStore } from '@/features/sales/types/pos.types'
-import { findUserPosStoresData } from '@/features/stores/data/find-user-pos-stores.data'
+import type { PosStore } from "@/features/sales/types/pos.types";
+import { findUserPosStoresData } from "@/features/stores/data/find-user-pos-stores.data";
 
-export async function getUserPosStoresService(userId: string): Promise<PosStore[]> {
-  const stores = await findUserPosStoresData(userId)
+export async function getUserPosStoresService(
+  userId: string,
+): Promise<PosStore[]> {
+  const stores = await findUserPosStoresData(userId);
 
   const posStores: PosStore[] = stores.map((store) => ({
     id: store.id,
@@ -19,8 +21,16 @@ export async function getUserPosStoresService(userId: string): Promise<PosStore[
     subdomain: store.subdomain,
     logoUrl: store.logoUrl ?? null,
     taxRate: Number(store.taxRate),
-    defaultFulfillmentType: (store.posSettings?.defaultFulfillmentType ?? 'PICKUP') as PosStore['defaultFulfillmentType'],
-  }))
+    defaultFulfillmentType: (store.posSettings?.defaultFulfillmentType ??
+      "PICKUP") as PosStore["defaultFulfillmentType"],
+    defaultCheckoutMode: (store.posSettings?.defaultCheckoutMode ??
+      "PAID") as PosStore["defaultCheckoutMode"],
+    depositDefaultPercent: Number(
+      store.posSettings?.depositDefaultPercent ?? 30,
+    ),
+    quoteDefaultExpirationDays:
+      store.posSettings?.quoteDefaultExpirationDays ?? 7,
+  }));
 
-  return posStores
+  return posStores;
 }
