@@ -117,6 +117,7 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
     <div className="p-3 flex flex-col gap-4">
       <SidebarSection
         title={t('settings')}
+        icon={<Settings2 className="size-3.5" />}
         buttons={[
           { icon: <Palette className="size-4.5" />, label: t('appearance'), href: `${storeBase}/settings/appearance`, active: subsegment === 'appearance', shortcut: ['1'] },
           { icon: <CreditCard className="size-4.5" />, label: t('payments'), href: `${storeBase}/settings/payments`, active: subsegment === 'payments', shortcut: ['2'] },
@@ -132,6 +133,7 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
     <div className="p-3 flex flex-col gap-4">
       <SidebarSection
         title={t('help')}
+        icon={<CircleHelp className="size-3.5" />}
         buttons={[
           { icon: <BookOpen className="size-4.5" />, label: t('docs'), disabled: true },
           { icon: <MessageCircle className="size-4.5" />, label: t('support'), href: `${storeBase}/support`, shortcut: ['1'] },

@@ -1425,6 +1425,7 @@
         "save": "Save changes",
         "saveError": "Failed to save alert settings",
         "saveSuccess": "Alert settings updated",
+        "comingSoon": "Coming soon",
         "master": {
           "label": "Alerts enabled",
           "description": "Enable or disable all email notifications for this store"

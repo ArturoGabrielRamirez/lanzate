@@ -3,6 +3,7 @@
 import { Bell, BellOff, Package, ShoppingCart, TrendingDown, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
+
 import { toast } from 'sonner';
 
 import {
@@ -44,7 +45,14 @@ export function AlertSettingsContent({ storeId, settings }: AlertSettingsContent
     }
 
     return (
-        <div className="grid lg:grid-cols-2 gap-6">
+        <div className="relative">
+            <div className="absolute inset-0 z-10 flex items-start justify-center pt-10 pointer-events-none">
+                <div className="flex items-center gap-2 rounded-full bg-muted/90 border border-border px-4 py-1.5 shadow-sm backdrop-blur-sm">
+                    <Bell className="size-3.5 text-muted-foreground" />
+                    <Text size="xs" className="text-muted-foreground font-medium">{t('comingSoon')}</Text>
+                </div>
+            </div>
+            <div className="grid lg:grid-cols-2 gap-6 opacity-40 pointer-events-none select-none">
             <div className="lg:col-span-2">
                 <BaseCard variant="default" rounded="md" grainy>
                     <BaseCardContent className="flex items-center justify-between gap-4">
@@ -231,6 +239,7 @@ export function AlertSettingsContent({ storeId, settings }: AlertSettingsContent
                     </Button>
                 </div>
             )}
+            </div>
         </div>
     );
 }

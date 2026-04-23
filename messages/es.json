@@ -1443,6 +1443,7 @@
         "save": "Guardar cambios",
         "saveError": "Error al guardar la configuración de alertas",
         "saveSuccess": "Configuración de alertas actualizada",
+        "comingSoon": "Próximamente",
         "master": {
           "label": "Alertas activas",
           "description": "Habilita o deshabilita todas las notificaciones por email de esta tienda"
