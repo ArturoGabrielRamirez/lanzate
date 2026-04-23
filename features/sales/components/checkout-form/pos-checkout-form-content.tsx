@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
+import { Item } from '@/features/global/components/item/item'
 import { Text } from '@/features/global/components/typography/text/text'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
@@ -166,11 +167,14 @@ export function PosCheckoutFormContent({
   const stockBlocksSubmit = hasOutOfStockItems && ['PAID', 'RESERVED'].includes(values.checkoutMode)
   const orderTotal = calculateRoundedTotal(cartTotal + shippingCost, selectedStore?.roundTotals ?? false)
   const belowMinimum = checkoutSettings?.minimumOrderAmount != null && orderTotal < checkoutSettings.minimumOrderAmount
+  const isNotesRequired = selectedStore?.askForOrderNotes ?? false
+  const isNotesFilled = values.notes.trim().length > 0
   const canSubmit = isPaymentValid && isDeliveryValid && !isSubmitting
     && !(modeRequiresPayment && hasNoPaymentMethods)
     && !stockBlocksSubmit
     && !hasNoFulfillmentSupport
     && !belowMinimum
+    && (!isNotesRequired || isNotesFilled)
 
   const handleComplete = useCallback(async () => {
     if (!isDeliveryValid) {
@@ -317,6 +321,7 @@ export function PosCheckoutFormContent({
         showDeliveryError={showDeliveryError}
         branchPaymentMethods={branchPaymentMethods}
         checkoutSettings={checkoutSettings}
+        selectedStore={selectedStore}
       />
 
       {/* Footer */}
@@ -325,6 +330,17 @@ export function PosCheckoutFormContent({
           <p className="text-xs text-amber-600 dark:text-amber-400 w-full text-center">
             {t('store.sales.pos.minimumOrderWarning', { amount: formatCurrency(checkoutSettings!.minimumOrderAmount!) })}
           </p>
+        )}
+        {isNotesRequired && !isNotesFilled && (
+          <Item
+            size="sm"
+            variant="ghost"
+            className="py-1 px-1.5 text-destructive"
+            hover="none"
+            padding="sm"
+            rounded="md"
+            label={t('store.sales.pos.checkout.order.notesRequired')}
+          />
         )}
         <div className="grid grid-cols-2 gap-2 max-md:grid-cols-2 w-full">
           <Button

@@ -1694,7 +1694,8 @@
             "phone": "Teléfono",
             "phonePlaceholder": "+54 9 11 1234-5678",
             "email": "Email",
-            "emailPlaceholder": "cliente@ejemplo.com"
+            "emailPlaceholder": "cliente@ejemplo.com",
+            "required": "El cliente es obligatorio para esta orden"
           },
           "noPaymentRequired": {
             "UNPAID": "Esta orden se guarda sin cobrar. El pago se registrará más adelante.",

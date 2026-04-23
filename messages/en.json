@@ -1682,7 +1682,8 @@
             "phone": "Phone",
             "phonePlaceholder": "+1 555 123-4567",
             "email": "Email",
-            "emailPlaceholder": "customer@example.com"
+            "emailPlaceholder": "customer@example.com",
+            "required": "Customer is required for this order"
           },
           "noPaymentRequired": {
             "UNPAID": "This order is saved without payment. Payment will be recorded later.",

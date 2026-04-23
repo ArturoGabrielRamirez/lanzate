@@ -1,6 +1,8 @@
 import { TERMINAL_PAYMENT_STATUSES } from '@/features/sales/constants/pos-order'
 import type { PosCheckoutMode, PosFulfillmentType } from '@/features/sales/types/order-creation.types'
 
+export type PosCustomerRequirement = 'NONE' | 'OPTIONAL' | 'REQUIRED'
+
 /** Augmented Navigator type for the Keyboard Lock API (Chrome/Edge only). */
 export type NavWithKeyboard = Navigator & {
   keyboard?: {
@@ -29,6 +31,7 @@ export interface PosStore {
   showProductCost: boolean
   roundTotals: boolean
   askForOrderNotes: boolean
+  customerRequirement: PosCustomerRequirement
 }
 
 export interface PosBranch {

@@ -21,14 +21,18 @@ export function CheckoutOrderStep() {
   const t = useTranslations("store.sales.pos.checkout");
   const { values, setValues, setStepValid } = usePosCheckoutContext();
   const { selectedStore } = useSelectedStore();
-  const [showCustomer, setShowCustomer] = useState(
-    !!(values.customerName || values.customerEmail || values.customerPhone),
-  );
+  const showCustomerSection = selectedStore?.customerRequirement !== 'NONE'
+  const isCustomerRequired = selectedStore?.customerRequirement === 'REQUIRED'
+
+  const hasCustomerData = !!(values.customerName || values.customerEmail || values.customerPhone)
+  const [showCustomer, setShowCustomer] = useState(hasCustomerData)
 
   // Step 1 validation: notes are required if askForOrderNotes is enabled
+  // Customer is required if customerRequirement is REQUIRED
   const isNotesRequired = selectedStore?.askForOrderNotes ?? false
   const isNotesFilled = values.notes.trim().length > 0
-  const isStepValid = !isNotesRequired || isNotesFilled
+  const isCustomerFilled = hasCustomerData
+  const isStepValid = (!isNotesRequired || isNotesFilled) && (!isCustomerRequired || isCustomerFilled)
   useStepValidation(isStepValid, 1, setStepValid);
 
   const handleModeChange = useCallback(
@@ -117,63 +121,68 @@ export function CheckoutOrderStep() {
       )}
 
       {/* Customer section (collapsible) */}
-      <div className="space-y-2">
-        <button
-          type="button"
-          onClick={() => setShowCustomer((v) => !v)}
-          className="flex w-full items-center justify-between rounded-md py-1 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <span>{t("customer.title")}</span>
-          {showCustomer ? (
-            <ChevronUp className="h-4 w-4" />
-          ) : (
-            <ChevronDown className="h-4 w-4" />
-          )}
-        </button>
+      {showCustomerSection && (
+        <div className="space-y-2">
+          <button
+            type="button"
+            onClick={() => setShowCustomer((v) => !v)}
+            className="flex w-full items-center justify-between rounded-md py-1 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <span>{t("customer.title")}</span>
+            {showCustomer ? (
+              <ChevronUp className="h-4 w-4" />
+            ) : (
+              <ChevronDown className="h-4 w-4" />
+            )}
+          </button>
 
-        {showCustomer && (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="customerName" className="text-sm">
-                {t("customer.name")}
-              </Label>
-              <Input
-                id="customerName"
-                placeholder={t("customer.namePlaceholder")}
-                value={values.customerName}
-                onChange={(e) => setValues({ customerName: e.target.value })}
-                className="text-sm"
-              />
+          {showCustomer && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="customerName" className="text-sm">
+                  {t("customer.name")}
+                </Label>
+                <Input
+                  id="customerName"
+                  placeholder={t("customer.namePlaceholder")}
+                  value={values.customerName}
+                  onChange={(e) => setValues({ customerName: e.target.value })}
+                  className="text-sm"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="customerPhone" className="text-sm">
+                  {t("customer.phone")}
+                </Label>
+                <Input
+                  id="customerPhone"
+                  type="tel"
+                  placeholder={t("customer.phonePlaceholder")}
+                  value={values.customerPhone}
+                  onChange={(e) => setValues({ customerPhone: e.target.value })}
+                  className="text-sm"
+                />
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="customerEmail" className="text-sm">
+                  {t("customer.email")}
+                </Label>
+                <Input
+                  id="customerEmail"
+                  type="email"
+                  placeholder={t("customer.emailPlaceholder")}
+                  value={values.customerEmail}
+                  onChange={(e) => setValues({ customerEmail: e.target.value })}
+                  className="text-sm"
+                />
+              </div>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="customerPhone" className="text-sm">
-                {t("customer.phone")}
-              </Label>
-              <Input
-                id="customerPhone"
-                type="tel"
-                placeholder={t("customer.phonePlaceholder")}
-                value={values.customerPhone}
-                onChange={(e) => setValues({ customerPhone: e.target.value })}
-                className="text-sm"
-              />
-            </div>
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="customerEmail" className="text-sm">
-                {t("customer.email")}
-              </Label>
-              <Input
-                id="customerEmail"
-                type="email"
-                placeholder={t("customer.emailPlaceholder")}
-                value={values.customerEmail}
-                onChange={(e) => setValues({ customerEmail: e.target.value })}
-                className="text-sm"
-              />
-            </div>
-          </div>
-        )}
-      </div>
+          )}
+          {isCustomerRequired && !isCustomerFilled && (
+            <p className="text-xs text-destructive">{t("customer.required")}</p>
+          )}
+        </div>
+      )}
 
       {/* Order notes */}
       <div className="space-y-1.5">

@@ -33,6 +33,7 @@ export async function getUserPosStoresService(
     showProductCost: store.posSettings?.showProductCost ?? false,
     roundTotals: store.posSettings?.roundTotals ?? false,
     askForOrderNotes: store.posSettings?.askForOrderNotes ?? false,
+    customerRequirement: (store.posSettings?.customerRequirement ?? "OPTIONAL") as PosStore["customerRequirement"],
   }));
 
   return posStores;

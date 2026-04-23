@@ -1,6 +1,6 @@
 
 import type { PosCheckoutMode, PosFulfillmentType } from '@/features/sales/types/order-creation.types'
-import type { CartItem, PosBranch } from '@/features/sales/types/pos.types'
+import type { CartItem, PosBranch, PosStore } from '@/features/sales/types/pos.types'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
 
@@ -88,6 +88,7 @@ export interface CheckoutSingleStepProps {
   /** null = loading; [] = no methods configured (blocks checkout); [...] = configured methods. */
   branchPaymentMethods?: BranchPaymentMethodRow[] | null
   checkoutSettings?: CheckoutSettingsRow | null
+  selectedStore?: PosStore
 }
 
 export interface CheckoutContextBarProps {

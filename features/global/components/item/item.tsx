@@ -47,7 +47,6 @@ function Item({
     icon,
     label,
     description,
-    meta,
     suffix,
     iconVariant = "default",
     iconSize,

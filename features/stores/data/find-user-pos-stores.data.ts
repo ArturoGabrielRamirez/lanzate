@@ -29,6 +29,7 @@ export async function findUserPosStoresData(userId: string) {
           showProductCost: true,
           roundTotals: true,
           askForOrderNotes: true,
+          customerRequirement: true,
         },
       },
     },
