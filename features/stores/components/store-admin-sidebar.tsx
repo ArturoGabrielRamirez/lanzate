@@ -12,6 +12,7 @@ import {
   MonitorSmartphone,
   Palette,
   Settings2,
+  SlidersHorizontal,
   Star,
   Store,
   Trash2,
@@ -119,11 +120,12 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
         title={t('settings')}
         icon={<Settings2 className="size-3.5" />}
         buttons={[
-          { icon: <Palette className="size-4.5" />, label: t('appearance'), href: `${storeBase}/settings/appearance`, active: subsegment === 'appearance', shortcut: ['1'] },
+          { icon: <SlidersHorizontal className="size-4.5" />, label: t('general'), href: `${storeBase}/settings/general`, active: subsegment === 'general', shortcut: ['1'] },
           { icon: <CreditCard className="size-4.5" />, label: t('payments'), href: `${storeBase}/settings/payments`, active: subsegment === 'payments', shortcut: ['2'] },
           { icon: <MonitorSmartphone className="size-4.5" />, label: t('pos'), href: `${storeBase}/settings/pos`, active: subsegment === 'pos', shortcut: ['3'] },
           { icon: <Bell className="size-4.5" />, label: t('alerts'), href: `${storeBase}/settings/alerts`, active: subsegment === 'alerts', shortcut: ['4'] },
-          { icon: <Trash2 className="size-4.5" />, label: t('danger'), href: `${storeBase}/settings/danger`, shortcut: ['5'] },
+          { icon: <Palette className="size-4.5" />, label: t('appearance'), href: `${storeBase}/settings/appearance`, active: subsegment === 'appearance', shortcut: ['5'] },
+          { icon: <Trash2 className="size-4.5" />, label: t('danger'), href: `${storeBase}/settings/danger`, shortcut: ['6'] },
         ]}
       />
     </div>

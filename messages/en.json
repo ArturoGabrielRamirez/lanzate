@@ -1273,6 +1273,10 @@
       "loadingInventory": "Loading..."
     },
     "settings": {
+      "general": {
+        "title": "General settings",
+        "description": "General store settings will be available here soon"
+      },
       "payments": {
         "title": "Payments",
         "description": "Configure payment methods and checkout settings for your store",
@@ -1377,6 +1381,7 @@
         },
         "permissions": {
           "title": "Cashier permissions",
+          "comingSoon": "Coming soon",
           "customerRequirement": {
             "label": "Customer on order",
             "description": "Whether the cashier must or can associate a customer to each sale"
@@ -1416,6 +1421,11 @@
           "orderNotes": {
             "label": "Order notes",
             "description": "Prompt the cashier to enter notes when creating a new order"
+          },
+          "orderNotesRequirements": {
+            "NONE": "Never shown",
+            "OPTIONAL": "Optional",
+            "REQUIRED": "Required"
           }
         }
       },

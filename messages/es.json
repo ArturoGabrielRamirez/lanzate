@@ -1285,6 +1285,10 @@
       "loadingInventory": "Cargando..."
     },
     "settings": {
+      "general": {
+        "title": "Configuración general",
+        "description": "Próximamente podrás configurar los ajustes generales de tu tienda desde acá"
+      },
       "payments": {
         "title": "Pagos",
         "description": "Configurá los medios de pago y el checkout de tu tienda",
