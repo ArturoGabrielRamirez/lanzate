@@ -13,7 +13,7 @@
  */
 
 import { motion } from 'framer-motion';
-import { ExternalLink, Calendar, MoreVertical, Store, ShoppingCart, Package } from 'lucide-react';
+import { ExternalLink, Calendar, MoreVertical, Store, ShoppingCart, Package, Settings } from 'lucide-react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 
@@ -63,6 +63,11 @@ export function StoreCard({ store, index = 0, animationDelay = DEFAULT_ANIMATION
       <DropDrawerItem asChild icon={<Package className="h-4 w-4" />}>
         <Link href={`/stores/${store.subdomain}/products`}>
           {t('goToProducts')}
+        </Link>
+      </DropDrawerItem>
+      <DropDrawerItem asChild icon={<Settings className="h-4 w-4" />}>
+        <Link href={`/stores/${store.subdomain}/settings/payments`}>
+          {t('goToSettings')}
         </Link>
       </DropDrawerItem>
     </DropDrawerContent>
@@ -154,6 +159,11 @@ export function StoreCard({ store, index = 0, animationDelay = DEFAULT_ANIMATION
                   <Button size="icon-xs" variant="outline" asChild tooltip={t('goToProducts')}>
                     <Link href={`/stores/${store.subdomain}/products`} aria-label={t('goToProducts')}>
                       <Package className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                  <Button size="icon-xs" variant="outline" asChild tooltip={t('goToSettings')}>
+                    <Link href={`/stores/${store.subdomain}/settings/payments`} aria-label={t('goToSettings')}>
+                      <Settings className="h-4 w-4" />
                     </Link>
                   </Button>
                 </div>

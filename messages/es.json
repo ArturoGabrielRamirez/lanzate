@@ -1206,7 +1206,8 @@
       "goToStore": "Ir a la tienda",
       "goToStorefront": "Ir al storefront",
       "goToSales": "Ir a ventas",
-      "goToProducts": "Ir a productos"
+      "goToProducts": "Ir a productos",
+      "goToSettings": "Ir a configuración"
     },
     "storeTabs": {
       "products": "Productos",

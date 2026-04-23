@@ -1194,7 +1194,8 @@
       "goToStore": "Go to store",
       "goToStorefront": "Go to storefront",
       "goToSales": "Go to sales",
-      "goToProducts": "Go to products"
+      "goToProducts": "Go to products",
+      "goToSettings": "Go to settings"
     },
     "storeTabs": {
       "products": "Products",
