@@ -20,7 +20,7 @@ export async function getPosSettingsData(storeId: string): Promise<PosSettingsRo
             maxDiscountPercent: true,
             showProductCost: true,
             roundTotals: true,
-            askForOrderNotes: true,
+            notesRequirement: true,
         },
     });
 

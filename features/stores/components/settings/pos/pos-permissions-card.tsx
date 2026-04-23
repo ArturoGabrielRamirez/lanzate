@@ -12,7 +12,6 @@ import {
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
 import { Text } from '@/features/global/components/typography/text/text';
-import { Input } from '@/features/shadcn/components/ui/input';
 import {
     Select,
     SelectContent,
@@ -31,20 +30,11 @@ export function PosPermissionsCard({ storeId, settings }: PosPermissionsCardProp
     const [isPending, startTransition] = useTransition();
     const [form, setForm] = useState<PosPermissionsFormState>({
         customerRequirement: settings.customerRequirement,
-        allowPriceOverride: settings.allowPriceOverride,
-        allowCustomProducts: settings.allowCustomProducts,
-        allowCashierDiscounts: settings.allowCashierDiscounts,
-        maxDiscountPercent: settings.maxDiscountPercent,
     });
 
-    const isDirty =
-        form.customerRequirement !== settings.customerRequirement ||
-        form.allowPriceOverride !== settings.allowPriceOverride ||
-        form.allowCustomProducts !== settings.allowCustomProducts ||
-        form.allowCashierDiscounts !== settings.allowCashierDiscounts ||
-        form.maxDiscountPercent !== settings.maxDiscountPercent;
+    const isDirty = form.customerRequirement !== settings.customerRequirement;
 
-    function set<K extends keyof PosPermissionsFormState>(key: K, value: PosPermissionsFormState[K]) {
+    function set(key: keyof PosPermissionsFormState, value: string) {
         setForm((prev) => ({ ...prev, [key]: value }));
     }
 
@@ -93,48 +83,32 @@ export function PosPermissionsCard({ storeId, settings }: PosPermissionsCardProp
                     </Select>
                 </div>
 
-                {([
-                    { key: 'allowPriceOverride', label: t('permissions.priceOverride.label'), desc: t('permissions.priceOverride.description') },
-                    { key: 'allowCustomProducts', label: t('permissions.customProducts.label'), desc: t('permissions.customProducts.description') },
-                    { key: 'allowCashierDiscounts', label: t('permissions.cashierDiscounts.label'), desc: t('permissions.cashierDiscounts.description') },
-                ] as const).map((item) => (
-                    <div key={item.key}>
-                        <div className="border-t my-3" />
-                        <div className="flex items-center justify-between gap-4">
-                            <div className="space-y-0.5">
-                                <Text size="sm" className="font-medium">{item.label}</Text>
-                                <Text size="xs" className="text-muted-foreground">{item.desc}</Text>
-                            </div>
-                            <Switch
-                                checked={form[item.key]}
-                                onCheckedChange={(v) => set(item.key, v)}
-                                disabled={isPending}
-                            />
-                        </div>
+                <div className="border-t my-3" />
+                <div className="flex items-center justify-between gap-4 opacity-50">
+                    <div className="space-y-0.5">
+                        <Text size="sm" className="font-medium">{t('permissions.priceOverride.label')}</Text>
+                        <Text size="xs" className="text-muted-foreground">{t('permissions.comingSoon')}</Text>
                     </div>
-                ))}
+                    <Switch disabled />
+                </div>
 
-                {form.allowCashierDiscounts && (
-                    <div className="border-t pt-3 flex items-center justify-between gap-4">
-                        <div className="space-y-0.5">
-                            <Text size="sm" className="font-medium">{t('permissions.maxDiscount.label')}</Text>
-                            <Text size="xs" className="text-muted-foreground">{t('permissions.maxDiscount.description')}</Text>
-                        </div>
-                        <div className="relative">
-                            <Input
-                                type="number"
-                                min={0}
-                                max={100}
-                                step={1}
-                                className="w-24 text-right pr-7"
-                                value={form.maxDiscountPercent}
-                                onChange={(e) => set('maxDiscountPercent', parseFloat(e.target.value) || 0)}
-                                disabled={isPending}
-                            />
-                            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground text-sm pointer-events-none">%</span>
-                        </div>
+                <div className="border-t my-3" />
+                <div className="flex items-center justify-between gap-4 opacity-50">
+                    <div className="space-y-0.5">
+                        <Text size="sm" className="font-medium">{t('permissions.customProducts.label')}</Text>
+                        <Text size="xs" className="text-muted-foreground">{t('permissions.comingSoon')}</Text>
                     </div>
-                )}
+                    <Switch disabled />
+                </div>
+
+                <div className="border-t my-3" />
+                <div className="flex items-center justify-between gap-4 opacity-50">
+                    <div className="space-y-0.5">
+                        <Text size="sm" className="font-medium">{t('permissions.cashierDiscounts.label')}</Text>
+                        <Text size="xs" className="text-muted-foreground">{t('permissions.comingSoon')}</Text>
+                    </div>
+                    <Switch disabled />
+                </div>
 
                 {isDirty && (
                     <div className="flex justify-end pt-2 border-t mt-3">

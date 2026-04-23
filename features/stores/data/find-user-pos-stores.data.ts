@@ -28,7 +28,7 @@ export async function findUserPosStoresData(userId: string) {
           quoteDefaultExpirationDays: true,
           showProductCost: true,
           roundTotals: true,
-          askForOrderNotes: true,
+          notesRequirement: true,
           customerRequirement: true,
         },
       },

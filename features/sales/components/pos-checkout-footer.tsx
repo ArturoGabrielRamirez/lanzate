@@ -10,8 +10,8 @@ import { PosToolbar } from '@/features/sales/components/pos-toolbar'
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosCheckoutFooterProps } from '@/features/sales/types'
-import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { calculateRoundedTotal } from '@/features/sales/utils/calculate-rounded-total'
+import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { cn } from '@/features/shadcn/utils/cn'
 
 export function PosCheckoutFooter({

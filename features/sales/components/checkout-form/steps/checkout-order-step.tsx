@@ -27,9 +27,9 @@ export function CheckoutOrderStep() {
   const hasCustomerData = !!(values.customerName || values.customerEmail || values.customerPhone)
   const [showCustomer, setShowCustomer] = useState(hasCustomerData)
 
-  // Step 1 validation: notes are required if askForOrderNotes is enabled
+  // Step 1 validation: notes are required if notesRequirement is REQUIRED
   // Customer is required if customerRequirement is REQUIRED
-  const isNotesRequired = selectedStore?.askForOrderNotes ?? false
+  const isNotesRequired = selectedStore?.notesRequirement === 'REQUIRED'
   const isNotesFilled = values.notes.trim().length > 0
   const isCustomerFilled = hasCustomerData
   const isStepValid = (!isNotesRequired || isNotesFilled) && (!isCustomerRequired || isCustomerFilled)

@@ -1388,6 +1388,7 @@
         },
         "permissions": {
           "title": "Permisos del cajero",
+          "comingSoon": "Próximamente",
           "customerRequirement": {
             "label": "Cliente en la orden",
             "description": "Define si el cajero debe o puede asociar un cliente a cada venta"
@@ -1427,6 +1428,11 @@
           "orderNotes": {
             "label": "Notas de la orden",
             "description": "Solicita al cajero que ingrese notas al crear una nueva orden"
+          },
+          "orderNotesRequirements": {
+            "NONE": "No mostrar",
+            "OPTIONAL": "Opcional",
+            "REQUIRED": "Obligatorio"
           }
         }
       },

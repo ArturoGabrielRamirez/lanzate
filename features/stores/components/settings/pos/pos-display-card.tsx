@@ -12,9 +12,16 @@ import {
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
 import { Text } from '@/features/global/components/typography/text/text';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/features/shadcn/components/ui/select';
 import { Switch } from '@/features/shadcn/components/ui/switch';
 import { updateStorePosDisplaySettingsAction } from '@/features/stores/actions/update-store-pos-display-settings.action';
-import { POS_DISPLAY_ITEMS } from '@/features/stores/constants/pos-settings.constants';
+import { POS_DISPLAY_ITEMS, POS_NOTES_REQUIREMENTS } from '@/features/stores/constants/pos-settings.constants';
 import type { PosDisplayCardProps } from '@/features/stores/types/components';
 import type { PosDisplayFormState } from '@/features/stores/types/pos-settings.types';
 
@@ -24,13 +31,13 @@ export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
     const [form, setForm] = useState<PosDisplayFormState>({
         showProductCost: settings.showProductCost,
         roundTotals: settings.roundTotals,
-        askForOrderNotes: settings.askForOrderNotes,
+        notesRequirement: settings.notesRequirement,
     });
 
     const isDirty =
         form.showProductCost !== settings.showProductCost ||
         form.roundTotals !== settings.roundTotals ||
-        form.askForOrderNotes !== settings.askForOrderNotes;
+        form.notesRequirement !== settings.notesRequirement;
 
     function set<K extends keyof PosDisplayFormState>(key: K, value: PosDisplayFormState[K]) {
         setForm((prev) => ({ ...prev, [key]: value }));
@@ -74,6 +81,30 @@ export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
                         </div>
                     </div>
                 ))}
+
+                <div className="border-t my-3" />
+                <div className="flex items-center justify-between gap-4">
+                    <div className="space-y-0.5">
+                        <Text size="sm" className="font-medium">{t('display.orderNotes.label')}</Text>
+                        <Text size="xs" className="text-muted-foreground">{t('display.orderNotes.description')}</Text>
+                    </div>
+                    <Select
+                        value={form.notesRequirement}
+                        onValueChange={(v) => set('notesRequirement', v)}
+                        disabled={isPending}
+                    >
+                        <SelectTrigger className="w-36">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {POS_NOTES_REQUIREMENTS.map((req) => (
+                                <SelectItem key={req} value={req}>
+                                    {t(`display.orderNotesRequirements.${req}`)}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
 
                 {isDirty && (
                     <div className="flex justify-end pt-2 border-t mt-3">

@@ -4,10 +4,6 @@ import { prisma } from '@/lib/prisma';
 export async function updatePosPermissionsSettingsData(input: UpdatePosPermissionsSettingsInput): Promise<PosPermissionsSettingsRow> {
     const data = {
         customerRequirement: input.customerRequirement,
-        allowPriceOverride: input.allowPriceOverride,
-        allowCustomProducts: input.allowCustomProducts,
-        allowCashierDiscounts: input.allowCashierDiscounts,
-        maxDiscountPercent: input.maxDiscountPercent,
     };
 
     const settings = await prisma.storePosSettings.upsert({
@@ -18,15 +14,8 @@ export async function updatePosPermissionsSettingsData(input: UpdatePosPermissio
             id: true,
             storeId: true,
             customerRequirement: true,
-            allowPriceOverride: true,
-            allowCustomProducts: true,
-            allowCashierDiscounts: true,
-            maxDiscountPercent: true,
         },
     });
 
-    return {
-        ...settings,
-        maxDiscountPercent: settings.maxDiscountPercent.toNumber(),
-    };
+    return settings;
 }

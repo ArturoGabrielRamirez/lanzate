@@ -444,7 +444,8 @@ model StorePosSettings {
   // Display preferences
   showProductCost  Boolean @default(false) @map("show_product_cost")
   roundTotals      Boolean @default(false) @map("round_totals")
-  askForOrderNotes Boolean @default(false) @map("ask_for_order_notes")
+  // Notes requirement: NONE | OPTIONAL | REQUIRED
+  notesRequirement String @default("OPTIONAL") @map("notes_requirement")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")

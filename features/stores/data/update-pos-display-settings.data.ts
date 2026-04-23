@@ -5,7 +5,7 @@ export async function updatePosDisplaySettingsData(input: UpdatePosDisplaySettin
     const data = {
         showProductCost: input.showProductCost,
         roundTotals: input.roundTotals,
-        askForOrderNotes: input.askForOrderNotes,
+        notesRequirement: input.notesRequirement,
     };
 
     const settings = await prisma.storePosSettings.upsert({
@@ -17,7 +17,7 @@ export async function updatePosDisplaySettingsData(input: UpdatePosDisplaySettin
             storeId: true,
             showProductCost: true,
             roundTotals: true,
-            askForOrderNotes: true,
+            notesRequirement: true,
         },
     });
 

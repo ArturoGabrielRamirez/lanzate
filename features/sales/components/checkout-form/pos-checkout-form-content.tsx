@@ -25,10 +25,10 @@ import { enqueuePendingOrder } from '@/features/sales/data/pending-orders-queue.
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosCheckoutFormContentProps } from '@/features/sales/types/checkout-form.types'
+import { calculateRoundedTotal } from '@/features/sales/utils/calculate-rounded-total'
 import { calculateShippingCost } from '@/features/sales/utils/calculate-shipping-cost'
 import { mapCheckoutFormToOrderInput } from '@/features/sales/utils/map-checkout-form-to-order-input'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
-import { calculateRoundedTotal } from '@/features/sales/utils/calculate-rounded-total'
 import { getBranchPaymentMethodsAction } from '@/features/stores/actions/get-branch-payment-methods.action'
 import { getMainBranchPaymentMethodsAction } from '@/features/stores/actions/get-main-branch-payment-methods.action'
 import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
@@ -167,14 +167,17 @@ export function PosCheckoutFormContent({
   const stockBlocksSubmit = hasOutOfStockItems && ['PAID', 'RESERVED'].includes(values.checkoutMode)
   const orderTotal = calculateRoundedTotal(cartTotal + shippingCost, selectedStore?.roundTotals ?? false)
   const belowMinimum = checkoutSettings?.minimumOrderAmount != null && orderTotal < checkoutSettings.minimumOrderAmount
-  const isNotesRequired = selectedStore?.askForOrderNotes ?? false
+  const isNotesRequired = selectedStore?.notesRequirement === 'REQUIRED'
   const isNotesFilled = values.notes.trim().length > 0
+  const isCustomerRequired = selectedStore?.customerRequirement === 'REQUIRED'
+  const hasCustomerData = !!(values.customerName || values.customerPhone || values.customerEmail)
   const canSubmit = isPaymentValid && isDeliveryValid && !isSubmitting
     && !(modeRequiresPayment && hasNoPaymentMethods)
     && !stockBlocksSubmit
     && !hasNoFulfillmentSupport
     && !belowMinimum
     && (!isNotesRequired || isNotesFilled)
+    && (!isCustomerRequired || hasCustomerData)
 
   const handleComplete = useCallback(async () => {
     if (!isDeliveryValid) {

@@ -17,7 +17,7 @@ export async function upsertPosSettingsData(input: UpdatePosSettingsInput): Prom
             maxDiscountPercent: input.maxDiscountPercent,
             showProductCost: input.showProductCost,
             roundTotals: input.roundTotals,
-            askForOrderNotes: input.askForOrderNotes,
+            notesRequirement: input.notesRequirement,
         },
         update: {
             defaultCheckoutMode: input.defaultCheckoutMode,
@@ -31,7 +31,7 @@ export async function upsertPosSettingsData(input: UpdatePosSettingsInput): Prom
             maxDiscountPercent: input.maxDiscountPercent,
             showProductCost: input.showProductCost,
             roundTotals: input.roundTotals,
-            askForOrderNotes: input.askForOrderNotes,
+            notesRequirement: input.notesRequirement,
         },
         select: {
             id: true,
@@ -47,7 +47,7 @@ export async function upsertPosSettingsData(input: UpdatePosSettingsInput): Prom
             maxDiscountPercent: true,
             showProductCost: true,
             roundTotals: true,
-            askForOrderNotes: true,
+            notesRequirement: true,
         },
     });
 
