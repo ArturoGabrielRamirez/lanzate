@@ -1253,7 +1253,14 @@
       "variantDetail": "Variant detail",
       "variantTitle": "Variant: {sku}",
       "branchDetail": "Branch Detail",
-      "branches": "Branches"
+      "branches": "Branches",
+      "settings": "Settings",
+      "settingsGeneral": "General settings",
+      "settingsPayments": "Payments",
+      "settingsPos": "POS / Register",
+      "settingsAlerts": "Alerts",
+      "settingsAppearance": "Appearance",
+      "settingsDanger": "Danger zone"
     },
     "branchFetcher": {
       "loadError": "Error loading branches. Please try again."
@@ -1275,7 +1282,17 @@
     "settings": {
       "general": {
         "title": "General settings",
-        "description": "General store settings will be available here soon"
+        "description": "Manage your store availability and storefront access",
+        "saveSuccess": "Settings saved",
+        "saveError": "Failed to save settings",
+        "isEnabled": {
+          "label": "Store enabled",
+          "description": "When disabled, the store is inactive and inaccessible"
+        },
+        "storefrontEnabled": {
+          "label": "Storefront enabled",
+          "description": "When disabled, the public storefront is hidden from customers"
+        }
       },
       "payments": {
         "title": "Payments",

@@ -13,3 +13,16 @@ export function getStoreSegmentConfig(
     history: { title: t("history"), label: t("history") },
   };
 }
+
+export function getSettingsSubsectionConfig(
+  t: (key: string) => string
+): Record<string, StoreSegmentConfig> {
+  return {
+    general:    { title: t("settingsGeneral"),    label: t("settingsGeneral") },
+    payments:   { title: t("settingsPayments"),   label: t("settingsPayments") },
+    pos:        { title: t("settingsPos"),        label: t("settingsPos") },
+    alerts:     { title: t("settingsAlerts"),     label: t("settingsAlerts") },
+    appearance: { title: t("settingsAppearance"), label: t("settingsAppearance") },
+    danger:     { title: t("settingsDanger"),     label: t("settingsDanger") },
+  };
+}

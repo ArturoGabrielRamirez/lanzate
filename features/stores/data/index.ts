@@ -30,6 +30,10 @@ export { getMainBranchSetupStatusData } from '@/features/stores/data/get-main-br
 export { updateStoreMediaData } from '@/features/stores/data/update-store-media.data';
 export type { UpdateStoreMediaInput } from '@/features/stores/data/update-store-media.data';
 
+export { getStoreGeneralSettingsData } from '@/features/stores/data/get-store-general-settings.data';
+export { updateStoreGeneralSettingsData } from '@/features/stores/data/update-store-general-settings.data';
+export type { UpdateGeneralSettingsData } from '@/features/stores/data/update-store-general-settings.data';
+
 export { getBranchPaymentMethodsData } from '@/features/stores/data/get-branch-payment-methods.data';
 export { updateBranchPaymentMethodsData } from '@/features/stores/data/update-branch-payment-methods.data';
 

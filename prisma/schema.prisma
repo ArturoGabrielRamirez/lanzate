@@ -295,11 +295,13 @@ model Store {
   subdomain   String   @unique
   coverImage  String?  @map("cover_image")
   logoUrl     String?  @map("logo_url")
-  ownerId     String   @map("owner_id")
+  ownerId           String   @map("owner_id")
   // Global tax rate applied to all orders (0 = no tax). Configurable per store.
-  taxRate     Decimal  @default(0) @map("tax_rate") @db.Decimal(5, 2)
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  taxRate           Decimal  @default(0) @map("tax_rate") @db.Decimal(5, 2)
+  isEnabled         Boolean  @default(true) @map("is_enabled")
+  storefrontEnabled Boolean  @default(true) @map("storefront_enabled")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
 
   // Relations
   owner            User                   @relation(fields: [ownerId], references: [id], onDelete: Cascade)

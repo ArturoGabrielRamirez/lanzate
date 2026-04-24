@@ -1,11 +1,18 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+
+import { Title } from '@/features/global/components/typography/title/title';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 
 export function PaymentsBranchesSkeleton() {
+    const t = useTranslations('store.settings.payments.branchMethods');
+
     return (
         <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
-                <Skeleton className="h-4 w-40" />
-                <Skeleton className="h-5 w-10 rounded-full" />
+                <Title size="xs">{t('title')}</Title>
+                <Skeleton className="h-5 w-6 rounded-full" />
             </div>
 
             {Array.from({ length: 3 }).map((_, index) => (

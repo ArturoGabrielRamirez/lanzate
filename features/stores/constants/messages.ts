@@ -18,6 +18,7 @@ export const STORE_SUCCESS_MESSAGES = {
   DATA_LOADED: 'success.store.dataLoaded',
   PUBLIC_DATA_FETCHED: 'success.store.publicDataFetched',
   MEDIA_UPDATED: 'success.store.mediaUpdated',
+  GENERAL_SETTINGS_UPDATED: 'success.store.generalSettingsUpdated',
 } as const;
 
 export const BRANCH_SUCCESS_MESSAGES = {
@@ -48,6 +49,7 @@ export const STORE_ERROR_MESSAGES = {
   LIMIT_REACHED_FREE: 'errors.store.limitReached.free',
   LIMIT_REACHED_PRO: 'errors.store.limitReached.pro',
   GENERIC_ERROR: 'errors.store.genericError',
+  GENERAL_SETTINGS_UPDATE_FAILED: 'errors.store.generalSettingsUpdateFailed',
 } as const;
 
 export const BRANCH_ERROR_MESSAGES = {

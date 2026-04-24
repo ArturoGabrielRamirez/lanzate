@@ -1265,7 +1265,14 @@
       "variantDetail": "Detalle de variante",
       "variantTitle": "Variante: {sku}",
       "branchDetail": "Detalle de sucursal",
-      "branches": "Sucursales"
+      "branches": "Sucursales",
+      "settings": "Configuración",
+      "settingsGeneral": "Configuración general",
+      "settingsPayments": "Pagos",
+      "settingsPos": "Caja / POS",
+      "settingsAlerts": "Alertas",
+      "settingsAppearance": "Apariencia",
+      "settingsDanger": "Zona de peligro"
     },
     "branchFetcher": {
       "loadError": "Error al cargar las sucursales. Por favor intenta nuevamente."
@@ -1287,7 +1294,17 @@
     "settings": {
       "general": {
         "title": "Configuración general",
-        "description": "Próximamente podrás configurar los ajustes generales de tu tienda desde acá"
+        "description": "Administrá la disponibilidad de tu tienda y el acceso al storefront",
+        "saveSuccess": "Configuración guardada",
+        "saveError": "Error al guardar la configuración",
+        "isEnabled": {
+          "label": "Tienda habilitada",
+          "description": "Si está deshabilitada, la tienda estará inactiva e inaccesible"
+        },
+        "storefrontEnabled": {
+          "label": "Storefront habilitado",
+          "description": "Si está deshabilitado, el storefront público estará oculto para los clientes"
+        }
       },
       "payments": {
         "title": "Pagos",
