@@ -12,5 +12,7 @@ export async function GeneralSettingsFetcher({ storeId }: { storeId: string }) {
     redirect(`/${locale}/stores`);
   }
 
-  return <GeneralSettingsContent storeId={storeId} initialSettings={settings} />;
+  return (
+    <GeneralSettingsContent storeId={storeId} initialSettings={settings} />
+  );
 }

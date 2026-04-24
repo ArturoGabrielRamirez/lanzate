@@ -1292,6 +1292,10 @@
       "loadingInventory": "Cargando..."
     },
     "settings": {
+      "appearance": {
+        "title": "Apariencia",
+        "description": "Personalizá el tema visual de tu storefront"
+      },
       "general": {
         "title": "Configuración general",
         "description": "Administrá la disponibilidad de tu tienda y el acceso al storefront",
@@ -1311,10 +1315,12 @@
         "description": "Configurá los medios de pago y el checkout de tu tienda",
           "globalSettings": {
             "title": "Configuración de pagos",
+            "description": "Configurá las opciones de pago disponibles para tus clientes al finalizar la compra",
             "save": "Guardar",
             "saveComingSoon": "Próximamente",
             "shipping": {
-              "title": "Configuración de envío"
+              "title": "Configuración de envío",
+              "description": "Configurá tarifas fijas y umbrales de envío gratis para entregas"
             },
             "minimumOrder": {
               "title": "Configuración de mínimos",
@@ -1340,7 +1346,8 @@
           "saveError": "Error al guardar la configuración de pagos",
           "saveSuccess": "Configuración de pagos guardada",
           "orderLimits": {
-            "title": "Límites y envíos"
+            "title": "Límites y envíos",
+            "description": "Configurá montos mínimos de pedido y tasas de impuesto aplicadas al pago"
           },
             "shippingFlat": {
               "label": "Tarifa de envío fija",
@@ -1379,6 +1386,7 @@
         "saveSuccess": "Configuración de caja actualizada",
         "checkout": {
           "title": "Comportamiento de cobro",
+          "description": "Configurá los modos y el comportamiento predeterminado al abrir una nueva venta",
           "defaultMode": {
             "label": "Modo de checkout por defecto",
             "description": "Estado inicial que se asigna a cada orden al crearla desde el POS"
@@ -1410,6 +1418,7 @@
         },
         "permissions": {
           "title": "Permisos del cajero",
+          "description": "Controlá qué acciones pueden realizar los cajeros durante una venta",
           "comingSoon": "Próximamente",
           "customerRequirement": {
             "label": "Cliente en la orden",
@@ -1439,6 +1448,7 @@
         },
         "display": {
           "title": "Visualización en caja",
+          "description": "Personalizá qué información se muestra en la pantalla de caja",
           "showCost": {
             "label": "Mostrar costo del producto",
             "description": "El cajero puede ver el costo de cada producto para calcular el margen"

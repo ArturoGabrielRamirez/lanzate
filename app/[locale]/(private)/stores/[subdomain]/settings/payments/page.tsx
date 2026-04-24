@@ -3,8 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { getStoreHeaderAction } from '@/features/stores/actions/get-store-header.action';
-import { PaymentsBranchesSection } from '@/features/stores/components/settings/payments/payments-branches-section';
-import { PaymentsBranchesSkeleton } from '@/features/stores/components/settings/payments/payments-branches-skeleton';
+import { PaymentsAccordionProvider } from '@/features/stores/providers/payments-accordion-provider';
 import { PaymentsMinimumsTaxesSection } from '@/features/stores/components/settings/payments/payments-minimums-taxes-section';
 import { PaymentsMinimumsTaxesSkeleton } from '@/features/stores/components/settings/payments/payments-minimums-taxes-skeleton';
 import { PaymentsPaymentSettingsSection } from '@/features/stores/components/settings/payments/payments-payment-settings-section';
@@ -33,10 +32,10 @@ export default async function StorePaymentsPage({ params }: StorefrontPageProps)
     const storeId = storeResult.payload.id;
 
     return (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <PaymentsAccordionProvider>
             <div className="flex flex-col gap-6">
                 <Suspense fallback={<PaymentsPaymentSettingsSkeleton />}>
-                    <PaymentsPaymentSettingsSection storeId={storeId} />
+                    <PaymentsPaymentSettingsSection storeId={storeId} subdomain={subdomain} />
                 </Suspense>
                 <Suspense fallback={<PaymentsShippingSettingsSkeleton />}>
                     <PaymentsShippingSettingsSection storeId={storeId} />
@@ -45,9 +44,6 @@ export default async function StorePaymentsPage({ params }: StorefrontPageProps)
                     <PaymentsMinimumsTaxesSection storeId={storeId} />
                 </Suspense>
             </div>
-            <Suspense fallback={<PaymentsBranchesSkeleton />}>
-                <PaymentsBranchesSection storeId={storeId} subdomain={subdomain} />
-            </Suspense>
-        </div>
+        </PaymentsAccordionProvider>
     );
 }

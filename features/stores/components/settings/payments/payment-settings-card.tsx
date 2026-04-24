@@ -1,127 +1,134 @@
-'use client';
+"use client";
 
-import { Settings2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
-import { toast } from 'sonner';
+import { Building2, ChevronDown, Clock, Handshake, Layers, Settings2 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
 
 import {
-    BaseCard,
-    BaseCardContent,
-    BaseCardHeader,
-} from '@/features/global/components/base-card';
-import { Button } from '@/features/global/components/button/button';
-import { Text } from '@/features/global/components/typography/text/text';
-import { Switch } from '@/features/shadcn/components/ui/switch';
-import { updateStorePaymentCheckoutSettingsAction } from '@/features/stores/actions/update-store-payment-checkout-settings.action';
-import type { PaymentSettingsCardProps } from '@/features/stores/types/components';
+  BaseCard,
+  BaseCardContent,
+  BaseCardExpandable,
+  BaseCardHeader,
+} from "@/features/global/components/base-card";
+import { Button } from "@/features/global/components/button/button";
+import { Item } from "@/features/global/components/item/item";
+import { Switch } from "@/features/shadcn/components/ui/switch";
+import { updateStorePaymentCheckoutSettingsAction } from "@/features/stores/actions/update-store-payment-checkout-settings.action";
+import { BranchPaymentCard } from "@/features/stores/components/settings/payments/branch-payment-card";
+import { usePaymentsAccordionSection } from "@/features/stores/hooks/use-payments-accordion-section";
+import type { PaymentSettingsCardProps } from "@/features/stores/types/components";
+import { cn } from "@/features/shadcn/utils/cn";
 
-export function PaymentSettingsCard({ storeId, checkoutSettings }: PaymentSettingsCardProps) {
-    const t = useTranslations('store.settings.payments.globalSettings');
-    const [isPending, startTransition] = useTransition();
+export function PaymentSettingsCard({
+  storeId,
+  subdomain,
+  checkoutSettings,
+  branches,
+}: PaymentSettingsCardProps) {
+  const t = useTranslations("store.settings.payments.globalSettings");
+  const tBranch = useTranslations("store.settings.payments.branchMethods");
+  const [isPending, startTransition] = useTransition();
+  const { isExpanded, toggle } = usePaymentsAccordionSection("payment");
 
-    const [multiplePayments, setMultiplePayments] = useState(checkoutSettings.multiplePaymentsEnabled);
-    const [perBranchMethods, setPerBranchMethods] = useState(checkoutSettings.perBranchPaymentMethods);
-    const [payLater, setPayLater] = useState(checkoutSettings.payLaterEnabled);
-    const [fiado, setFiado] = useState(checkoutSettings.fiadoEnabled);
+  const [multiplePayments, setMultiplePayments] = useState(checkoutSettings.multiplePaymentsEnabled);
+  const [perBranchMethods, setPerBranchMethods] = useState(checkoutSettings.perBranchPaymentMethods);
+  const [payLater, setPayLater] = useState(checkoutSettings.payLaterEnabled);
+  const [fiado, setFiado] = useState(checkoutSettings.fiadoEnabled);
 
-    const isDirty =
-        multiplePayments !== checkoutSettings.multiplePaymentsEnabled ||
-        perBranchMethods !== checkoutSettings.perBranchPaymentMethods ||
-        payLater !== checkoutSettings.payLaterEnabled ||
-        fiado !== checkoutSettings.fiadoEnabled;
+  const isDirty =
+    multiplePayments !== checkoutSettings.multiplePaymentsEnabled ||
+    perBranchMethods !== checkoutSettings.perBranchPaymentMethods ||
+    payLater !== checkoutSettings.payLaterEnabled ||
+    fiado !== checkoutSettings.fiadoEnabled;
 
-    function handleSave() {
-        startTransition(async () => {
-            const result = await updateStorePaymentCheckoutSettingsAction({
-                storeId,
-                multiplePaymentsEnabled: multiplePayments,
-                perBranchPaymentMethods: perBranchMethods,
-                payLaterEnabled: payLater,
-                fiadoEnabled: fiado,
-            });
+  function handleSave() {
+    startTransition(async () => {
+      const result = await updateStorePaymentCheckoutSettingsAction({
+        storeId,
+        multiplePaymentsEnabled: multiplePayments,
+        perBranchPaymentMethods: perBranchMethods,
+        payLaterEnabled: payLater,
+        fiadoEnabled: fiado,
+      });
+      if (result.hasError) toast.error(t("saveError"));
+      else toast.success(t("saveSuccess"));
+    });
+  }
 
-            if (result.hasError) {
-                toast.error(t('saveError'));
-            } else {
-                toast.success(t('saveSuccess'));
-            }
-        });
-    }
+  return (
+    <BaseCard variant="default" rounded="md" grainy expandable expanded={isExpanded}>
+      <BaseCardHeader
+        title={t("title")}
+        description={t("description")}
+        icon={<Settings2 />}
+        action={
+          <div className="flex items-center gap-2">
+            {isDirty && (
+              <Button size="sm" onClick={handleSave} isLoading={isPending}>
+                {t("save")}
+              </Button>
+            )}
+            <button
+              onClick={toggle}
+              className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            >
+              <ChevronDown className={cn("size-4 transition-transform duration-300", isExpanded && "rotate-180")} />
+            </button>
+          </div>
+        }
+      />
+      <BaseCardExpandable className="border-t border-border">
+        <BaseCardContent className="flex flex-col gap-3">
+          <Item
+            variant="ghost" rounded="md" padding="md" size="sm" grainy
+            icon={<Layers />} iconVariant="primary"
+            label={t("multiplePayments.label")}
+            description={t("multiplePayments.description")}
+            suffix={<Switch checked={multiplePayments} onCheckedChange={setMultiplePayments} disabled={isPending} />}
+          />
+          <Item
+            variant="ghost" rounded="md" padding="md" size="sm" grainy
+            icon={<Building2 />} iconVariant="primary"
+            label={t("perBranchMethods.label")}
+            description={t("perBranchMethods.description")}
+            suffix={<Switch checked={perBranchMethods} onCheckedChange={setPerBranchMethods} disabled={isPending} />}
+          />
+          <Item
+            variant="ghost" rounded="md" padding="md" size="sm" grainy
+            icon={<Clock />} iconVariant="primary"
+            label={t("payLater.label")}
+            description={t("payLater.description")}
+            suffix={<Switch checked={payLater} onCheckedChange={setPayLater} disabled={isPending} />}
+          />
+          <Item
+            variant="ghost" rounded="md" padding="md" size="sm" grainy
+            icon={<Handshake />} iconVariant="primary"
+            label={t("fiado.label")}
+            description={t("fiado.description")}
+            suffix={<Switch checked={fiado} onCheckedChange={setFiado} disabled={isPending} />}
+          />
+        </BaseCardContent>
 
-    return (
-        <BaseCard variant="default" rounded="md" grainy>
-            <BaseCardHeader
-                title={t('title')}
-                icon={
-                    <span className="rounded-full p-1.5 md:p-2 block bg-primary/30">
-                        <Settings2 className="size-4 md:size-5 text-primary" />
-                    </span>
-                }
-            />
-            <BaseCardContent className="pt-0 flex flex-col gap-1">
-                <div className="flex items-center justify-between gap-4">
-                    <div className="space-y-0.5">
-                        <Text size="sm" className="font-medium">{t('multiplePayments.label')}</Text>
-                        <Text size="xs" className="text-muted-foreground">{t('multiplePayments.description')}</Text>
-                    </div>
-                    <Switch
-                        checked={multiplePayments}
-                        onCheckedChange={setMultiplePayments}
-                        disabled={isPending}
-                    />
-                </div>
-
-                <div className="border-t my-3" />
-
-                <div className="flex items-center justify-between gap-4">
-                    <div className="space-y-0.5">
-                        <Text size="sm" className="font-medium">{t('perBranchMethods.label')}</Text>
-                        <Text size="xs" className="text-muted-foreground">{t('perBranchMethods.description')}</Text>
-                    </div>
-                    <Switch
-                        checked={perBranchMethods}
-                        onCheckedChange={setPerBranchMethods}
-                        disabled={isPending}
-                    />
-                </div>
-
-                <div className="border-t my-3" />
-
-                <div className="flex items-center justify-between gap-4">
-                    <div className="space-y-0.5">
-                        <Text size="sm" className="font-medium">{t('payLater.label')}</Text>
-                        <Text size="xs" className="text-muted-foreground">{t('payLater.description')}</Text>
-                    </div>
-                    <Switch
-                        checked={payLater}
-                        onCheckedChange={setPayLater}
-                        disabled={isPending}
-                    />
-                </div>
-
-                <div className="border-t my-3" />
-
-                <div className="flex items-center justify-between gap-4">
-                    <div className="space-y-0.5">
-                        <Text size="sm" className="font-medium">{t('fiado.label')}</Text>
-                        <Text size="xs" className="text-muted-foreground">{t('fiado.description')}</Text>
-                    </div>
-                    <Switch
-                        checked={fiado}
-                        onCheckedChange={setFiado}
-                        disabled={isPending}
-                    />
-                </div>
-
-                {isDirty && (
-                    <div className="flex justify-end pt-4 border-t mt-3">
-                        <Button size="sm" onClick={handleSave} isLoading={isPending}>
-                            {t('save')}
-                        </Button>
-                    </div>
-                )}
-            </BaseCardContent>
-        </BaseCard>
-    );
+        {perBranchMethods && branches.length > 0 && (
+          <div className="flex flex-col gap-3 border-t border-border px-5 pb-5 pt-4">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-semibold">{tBranch("title")}</span>
+              <span className="text-xs text-muted-foreground bg-muted rounded-full px-2 py-0.5">
+                {branches.length}
+              </span>
+            </div>
+            {branches.map((branch) => (
+              <BranchPaymentCard
+                key={branch.id}
+                branch={branch}
+                storeId={storeId}
+                subdomain={subdomain}
+              />
+            ))}
+          </div>
+        )}
+      </BaseCardExpandable>
+    </BaseCard>
+  );
 }

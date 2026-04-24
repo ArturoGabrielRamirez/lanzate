@@ -5,12 +5,12 @@ import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { Avatar } from "@/features/global/components/avatar/avatar";
 import {
   BaseCard,
-  BaseCardFooter,
+  BaseCardContent,
   BaseCardHeader,
 } from "@/features/global/components/base-card";
+import { Item } from "@/features/global/components/item/item";
 import { Switch } from "@/features/shadcn/components/ui/switch";
 import { updateStoreGeneralSettingsAction } from "@/features/stores/actions/update-store-general-settings.action";
 import type {
@@ -49,42 +49,50 @@ export function GeneralSettingsContent({
 
   return (
     <div className="flex flex-col gap-4">
-      <BaseCard variant="default" rounded="md" grainy layout="row">
+      <BaseCard divided rounded="md" grainy>
         <BaseCardHeader
-          icon={
-            <Avatar shape="square" size="md">
-              <Store />
-            </Avatar>
-          }
-          title={t("isEnabled.label")}
-          description={t("isEnabled.description")}
+          title="Store Access"
+          description="Here you can manage your store and storefront access."
+          icon={<Store />}
         />
-        <BaseCardFooter align="center">
-          <Switch
-            checked={settings.isEnabled}
-            onCheckedChange={(v) => handleToggle("isEnabled", v)}
-            disabled={isPending}
+        <BaseCardContent className="gap-3 flex flex-col">
+          <Item
+            variant="ghost"
+            rounded="md"
+            padding="md"
+            size="sm"
+            grainy
+            icon={<Store />}
+            iconVariant="primary"
+            label={t("isEnabled.label")}
+            description={t("isEnabled.description")}
+            suffix={
+              <Switch
+                checked={settings.isEnabled}
+                onCheckedChange={(v) => handleToggle("isEnabled", v)}
+                disabled={isPending}
+              />
+            }
           />
-        </BaseCardFooter>
-      </BaseCard>
-
-      <BaseCard variant="default" rounded="md" grainy layout="row">
-        <BaseCardHeader
-          icon={
-            <Avatar shape="square" size="md">
-              <Globe />
-            </Avatar>
-          }
-          title={t("storefrontEnabled.label")}
-          description={t("storefrontEnabled.description")}
-        />
-        <BaseCardFooter align="center">
-          <Switch
-            checked={settings.storefrontEnabled}
-            onCheckedChange={(v) => handleToggle("storefrontEnabled", v)}
-            disabled={isPending}
+          <Item
+            variant="ghost"
+            rounded="md"
+            padding="md"
+            size="sm"
+            grainy
+            icon={<Globe />}
+            iconVariant="primary"
+            label={t("storefrontEnabled.label")}
+            description={t("storefrontEnabled.description")}
+            suffix={
+              <Switch
+                checked={settings.storefrontEnabled}
+                onCheckedChange={(v) => handleToggle("storefrontEnabled", v)}
+                disabled={isPending}
+              />
+            }
           />
-        </BaseCardFooter>
+        </BaseCardContent>
       </BaseCard>
     </div>
   );

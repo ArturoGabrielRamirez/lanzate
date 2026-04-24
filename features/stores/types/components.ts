@@ -256,7 +256,9 @@ export interface StoreAdminSidebarProps {
 
 export interface PaymentSettingsCardProps {
     storeId: string;
+    subdomain: string;
     checkoutSettings: CheckoutSettingsRow;
+    branches: BranchWithPaymentMethods[];
 }
 
 export interface ShippingSettingsCardProps {
@@ -293,6 +295,12 @@ export interface PosDisplayCardProps {
 export interface TaxRateCardProps {
     storeId: string;
     initialTaxRate: number;
+}
+
+export interface MinimumsTaxesCardProps {
+    storeId: string;
+    checkoutSettings: MinimumOrderCardProps['checkoutSettings'];
+    initialTaxRate: TaxRateCardProps['initialTaxRate'];
 }
 
 export interface AlertSettingsContentProps {
@@ -336,6 +344,7 @@ export interface LimitToggleRowProps {
 
 export interface PaymentsPaymentSettingsSectionProps {
     storeId: string;
+    subdomain: string;
 }
 
 export interface PaymentsShippingSettingsSectionProps {
@@ -349,5 +358,9 @@ export interface PaymentsMinimumsTaxesSectionProps {
 export interface PaymentsBranchesSectionProps {
     storeId: string;
     subdomain: string;
+}
+
+export interface PosSectionProps {
+    storeId: string;
 }
 

@@ -1280,6 +1280,10 @@
       "loadingInventory": "Loading..."
     },
     "settings": {
+      "appearance": {
+        "title": "Appearance",
+        "description": "Customize the visual theme of your storefront"
+      },
       "general": {
         "title": "General settings",
         "description": "Manage your store availability and storefront access",
@@ -1299,10 +1303,12 @@
         "description": "Configure payment methods and checkout settings for your store",
           "globalSettings": {
             "title": "Payment settings",
+            "description": "Configure payment options available to customers at checkout",
             "save": "Save",
             "saveComingSoon": "Coming soon",
             "shipping": {
-              "title": "Shipping settings"
+              "title": "Shipping settings",
+              "description": "Set flat rates and free shipping thresholds for delivery orders"
             },
             "minimumOrder": {
               "title": "Minimum order settings",
@@ -1328,7 +1334,8 @@
           "saveError": "Error saving payment settings",
           "saveSuccess": "Payment settings saved",
           "orderLimits": {
-            "title": "Limits & shipping"
+            "title": "Limits & shipping",
+            "description": "Set minimum order amounts and tax rates applied at checkout"
           },
             "shippingFlat": {
               "label": "Flat shipping rate",
@@ -1367,6 +1374,7 @@
         "saveSuccess": "POS settings updated",
         "checkout": {
           "title": "Checkout behavior",
+          "description": "Set default modes and behavior when opening a new sale",
           "defaultMode": {
             "label": "Default checkout mode",
             "description": "Initial status assigned to each order when created from the POS"
@@ -1398,6 +1406,7 @@
         },
         "permissions": {
           "title": "Cashier permissions",
+          "description": "Control what actions cashiers can perform during a sale",
           "comingSoon": "Coming soon",
           "customerRequirement": {
             "label": "Customer on order",
@@ -1427,6 +1436,7 @@
         },
         "display": {
           "title": "Register display",
+          "description": "Customize what information is shown on the register screen",
           "showCost": {
             "label": "Show product cost",
             "description": "Cashier can see the cost of each product to calculate margin"

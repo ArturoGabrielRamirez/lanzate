@@ -3,19 +3,18 @@
 import { Bell, BellOff, Package, ShoppingCart, TrendingDown, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
-
 import { toast } from 'sonner';
 
 import {
     BaseCard,
     BaseCardContent,
+    BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
-import { Text } from '@/features/global/components/typography/text/text';
+import { Item } from '@/features/global/components/item/item';
 import { Input } from '@/features/shadcn/components/ui/input';
 import { Switch } from '@/features/shadcn/components/ui/switch';
 import { updateStoreAlertSettingsAction } from '@/features/stores/actions/update-store-alert-settings.action';
-import { AlertCard } from '@/features/stores/components/settings/alerts/alert-card';
 import { EmailField } from '@/features/stores/components/settings/alerts/email-field';
 import { ALERT_DAYS_OF_WEEK, ALERT_HOURS_OF_DAY } from '@/features/stores/constants/alert-settings.constants';
 import type { AlertFormState } from '@/features/stores/types/alert-settings.types';
@@ -45,201 +44,188 @@ export function AlertSettingsContent({ storeId, settings }: AlertSettingsContent
     }
 
     return (
-        <div className="relative">
-            <div className="absolute inset-0 z-10 flex items-start justify-center pt-10 pointer-events-none">
-                <div className="flex items-center gap-2 rounded-full bg-muted/90 border border-border px-4 py-1.5 shadow-sm backdrop-blur-sm">
-                    <Bell className="size-3.5 text-muted-foreground" />
-                    <Text size="xs" className="text-muted-foreground font-medium">{t('comingSoon')}</Text>
-                </div>
-            </div>
-            <div className="grid lg:grid-cols-2 gap-6 opacity-40 pointer-events-none select-none">
-            <div className="lg:col-span-2">
-                <BaseCard variant="default" rounded="md" grainy>
-                    <BaseCardContent className="flex items-center justify-between gap-4">
-                        <div className="flex items-center gap-3">
-                            <span className="rounded-full p-1.5 md:p-2 block bg-primary/30">
-                                {form.alertsEnabled
-                                    ? <Bell className="size-4 md:size-5 text-primary" />
-                                    : <BellOff className="size-4 md:size-5 text-primary" />
-                                }
-                            </span>
-                            <div className="space-y-0.5">
-                                <Text size="sm" className="font-medium">{t('master.label')}</Text>
-                                <Text size="xs" className="text-muted-foreground">{t('master.description')}</Text>
-                            </div>
-                        </div>
-                        <Switch
-                            checked={form.alertsEnabled}
-                            onCheckedChange={(v) => set('alertsEnabled', v)}
-                            disabled={isPending}
-                        />
-                    </BaseCardContent>
-                </BaseCard>
-            </div>
-
-            <AlertCard
-                icon={<ShoppingCart className="size-4 md:size-5 text-primary" />}
-                title={t('newOrder.title')}
-                enabled={form.alertsEnabled && form.newOrderEmailEnabled}
-                isPending={isPending}
-                toggleLabel={t('newOrder.toggle')}
-                toggleDesc={t('newOrder.toggleDesc')}
-                toggleChecked={form.newOrderEmailEnabled}
-                onToggle={(v) => set('newOrderEmailEnabled', v)}
-                masterDisabled={!form.alertsEnabled}
-            >
-                <EmailField
-                    label={t('emailField.label')}
-                    placeholder={t('emailField.placeholder')}
-                    value={toEmailValue(form.newOrderEmail)}
-                    onChange={(v) => set('newOrderEmail', parseEmail(v))}
-                    disabled={isPending || !form.alertsEnabled || !form.newOrderEmailEnabled}
-                />
-            </AlertCard>
-
-            <AlertCard
-                icon={<X className="size-4 md:size-5 text-primary" />}
-                title={t('orderCancelled.title')}
-                enabled={form.alertsEnabled && form.orderCancelledEnabled}
-                isPending={isPending}
-                toggleLabel={t('orderCancelled.toggle')}
-                toggleDesc={t('orderCancelled.toggleDesc')}
-                toggleChecked={form.orderCancelledEnabled}
-                onToggle={(v) => set('orderCancelledEnabled', v)}
-                masterDisabled={!form.alertsEnabled}
-            >
-                <EmailField
-                    label={t('emailField.label')}
-                    placeholder={t('emailField.placeholder')}
-                    value={toEmailValue(form.orderCancelledEmail)}
-                    onChange={(v) => set('orderCancelledEmail', parseEmail(v))}
-                    disabled={isPending || !form.alertsEnabled || !form.orderCancelledEnabled}
-                />
-            </AlertCard>
-
-            <AlertCard
-                icon={<TrendingDown className="size-4 md:size-5 text-primary" />}
-                title={t('lowStock.title')}
-                enabled={form.alertsEnabled && form.lowStockEmailEnabled}
-                isPending={isPending}
-                toggleLabel={t('lowStock.toggle')}
-                toggleDesc={t('lowStock.toggleDesc')}
-                toggleChecked={form.lowStockEmailEnabled}
-                onToggle={(v) => set('lowStockEmailEnabled', v)}
-                masterDisabled={!form.alertsEnabled}
-            >
-                <EmailField
-                    label={t('emailField.label')}
-                    placeholder={t('emailField.placeholder')}
-                    value={toEmailValue(form.lowStockEmail)}
-                    onChange={(v) => set('lowStockEmail', parseEmail(v))}
-                    disabled={isPending || !form.alertsEnabled || !form.lowStockEmailEnabled}
-                />
-                <div className="flex items-center justify-between gap-4">
-                    <div className="space-y-0.5">
-                        <Text size="sm" className="font-medium">{t('lowStock.threshold.label')}</Text>
-                        <Text size="xs" className="text-muted-foreground">{t('lowStock.threshold.description')}</Text>
-                    </div>
-                    <Input
-                        type="number"
-                        min={1}
-                        step={1}
-                        className="w-24 text-right"
-                        value={form.lowStockThresholdOverride ?? ''}
-                        placeholder="—"
-                        onChange={(e) => {
-                            const v = parseInt(e.target.value);
-                            set('lowStockThresholdOverride', isNaN(v) ? null : v);
-                        }}
-                        disabled={isPending || !form.alertsEnabled || !form.lowStockEmailEnabled}
+        <BaseCard variant="default" rounded="md" grainy divided>
+            <BaseCardHeader
+                title={t('title')}
+                description={t('description')}
+                icon={<Bell />}
+                action={
+                    isDirty ? (
+                        <Button size="sm" onClick={handleSave} isLoading={isPending}>
+                            {t('save')}
+                        </Button>
+                    ) : undefined
+                }
+            />
+            <BaseCardContent className="flex flex-col gap-3">
+                    <Item
+                        variant="warning" rounded="md" padding="md" size="sm" grainy
+                        icon={<Bell />} iconVariant="warning"
+                        label={t('comingSoon')}
                     />
-                </div>
-            </AlertCard>
-
-            <AlertCard
-                icon={<Package className="size-4 md:size-5 text-primary" />}
-                title={t('dailySummary.title')}
-                enabled={form.alertsEnabled && form.dailySummaryEnabled}
-                isPending={isPending}
-                toggleLabel={t('dailySummary.toggle')}
-                toggleDesc={t('dailySummary.toggleDesc')}
-                toggleChecked={form.dailySummaryEnabled}
-                onToggle={(v) => set('dailySummaryEnabled', v)}
-                masterDisabled={!form.alertsEnabled}
-            >
-                <EmailField
-                    label={t('emailField.label')}
-                    placeholder={t('emailField.placeholder')}
-                    value={toEmailValue(form.dailySummaryEmail)}
-                    onChange={(v) => set('dailySummaryEmail', parseEmail(v))}
-                    disabled={isPending || !form.alertsEnabled || !form.dailySummaryEnabled}
-                />
-                <div className="flex items-center justify-between gap-4">
-                    <div className="space-y-0.5">
-                        <Text size="sm" className="font-medium">{t('dailySummary.hour.label')}</Text>
-                        <Text size="xs" className="text-muted-foreground">{t('dailySummary.hour.description')}</Text>
+                    <Item
+                        variant="ghost" rounded="md" padding="md" size="sm" grainy
+                        icon={form.alertsEnabled ? <Bell /> : <BellOff />} iconVariant="primary"
+                        label={t('master.label')}
+                        description={t('master.description')}
+                        suffix={<Switch checked={form.alertsEnabled} onCheckedChange={(v) => set('alertsEnabled', v)} disabled />}
+                    />
+                    <div className="flex flex-col gap-2">
+                        <Item
+                            variant="ghost" rounded="md" padding="md" size="sm" grainy
+                            icon={<ShoppingCart />} iconVariant="primary"
+                            label={t('newOrder.title')}
+                            description={t('newOrder.toggleDesc')}
+                            suffix={<Switch checked={form.newOrderEmailEnabled} onCheckedChange={(v) => set('newOrderEmailEnabled', v)} disabled />}
+                        />
+                        {form.newOrderEmailEnabled && form.alertsEnabled && (
+                            <div className="px-3 pb-1 flex flex-col gap-3">
+                                <EmailField
+                                    label={t('emailField.label')}
+                                    placeholder={t('emailField.placeholder')}
+                                    value={toEmailValue(form.newOrderEmail)}
+                                    onChange={(v) => set('newOrderEmail', parseEmail(v))}
+                                    disabled={isPending}
+                                />
+                            </div>
+                        )}
                     </div>
-                    <select
-                        className="w-28 border rounded-md px-3 py-1.5 text-sm bg-background disabled:opacity-50"
-                        value={form.dailySummaryHour}
-                        onChange={(e) => set('dailySummaryHour', parseInt(e.target.value))}
-                        disabled={isPending || !form.alertsEnabled || !form.dailySummaryEnabled}
-                    >
-                        {ALERT_HOURS_OF_DAY.map((h) => (
-                            <option key={h} value={h}>
-                                {String(h).padStart(2, '0')}:00
-                            </option>
-                        ))}
-                    </select>
-                </div>
-            </AlertCard>
-
-            <AlertCard
-                icon={<Bell className="size-4 md:size-5 text-primary" />}
-                title={t('weeklyReport.title')}
-                enabled={form.alertsEnabled && form.weeklyReportEnabled}
-                isPending={isPending}
-                toggleLabel={t('weeklyReport.toggle')}
-                toggleDesc={t('weeklyReport.toggleDesc')}
-                toggleChecked={form.weeklyReportEnabled}
-                onToggle={(v) => set('weeklyReportEnabled', v)}
-                masterDisabled={!form.alertsEnabled}
-            >
-                <EmailField
-                    label={t('emailField.label')}
-                    placeholder={t('emailField.placeholder')}
-                    value={toEmailValue(form.weeklyReportEmail)}
-                    onChange={(v) => set('weeklyReportEmail', parseEmail(v))}
-                    disabled={isPending || !form.alertsEnabled || !form.weeklyReportEnabled}
-                />
-                <div className="flex items-center justify-between gap-4">
-                    <div className="space-y-0.5">
-                        <Text size="sm" className="font-medium">{t('weeklyReport.day.label')}</Text>
-                        <Text size="xs" className="text-muted-foreground">{t('weeklyReport.day.description')}</Text>
+                    <div className="flex flex-col gap-2">
+                        <Item
+                            variant="ghost" rounded="md" padding="md" size="sm" grainy
+                            icon={<X />} iconVariant="primary"
+                            label={t('orderCancelled.title')}
+                            description={t('orderCancelled.toggleDesc')}
+                            suffix={<Switch checked={form.orderCancelledEnabled} onCheckedChange={(v) => set('orderCancelledEnabled', v)} disabled />}
+                        />
+                        {form.orderCancelledEnabled && form.alertsEnabled && (
+                            <div className="px-3 pb-1 flex flex-col gap-3">
+                                <EmailField
+                                    label={t('emailField.label')}
+                                    placeholder={t('emailField.placeholder')}
+                                    value={toEmailValue(form.orderCancelledEmail)}
+                                    onChange={(v) => set('orderCancelledEmail', parseEmail(v))}
+                                    disabled={isPending}
+                                />
+                            </div>
+                        )}
                     </div>
-                    <select
-                        className="w-28 border rounded-md px-3 py-1.5 text-sm bg-background disabled:opacity-50"
-                        value={form.weeklyReportDay}
-                        onChange={(e) => set('weeklyReportDay', parseInt(e.target.value))}
-                        disabled={isPending || !form.alertsEnabled || !form.weeklyReportEnabled}
-                    >
-                        {ALERT_DAYS_OF_WEEK.map((d) => (
-                            <option key={d} value={d}>
-                                {t(`weeklyReport.days.${d}`)}
-                            </option>
-                        ))}
-                    </select>
-                </div>
-            </AlertCard>
-
-            {isDirty && (
-                <div className="lg:col-span-2 flex justify-end">
-                    <Button onClick={handleSave} isLoading={isPending}>
-                        {t('save')}
-                    </Button>
-                </div>
-            )}
-            </div>
-        </div>
+                    <div className="flex flex-col gap-2">
+                        <Item
+                            variant="ghost" rounded="md" padding="md" size="sm" grainy
+                            icon={<TrendingDown />} iconVariant="primary"
+                            label={t('lowStock.title')}
+                            description={t('lowStock.toggleDesc')}
+                            suffix={<Switch checked={form.lowStockEmailEnabled} onCheckedChange={(v) => set('lowStockEmailEnabled', v)} disabled />}
+                        />
+                        {form.lowStockEmailEnabled && form.alertsEnabled && (
+                            <div className="px-3 pb-1 flex flex-col gap-3">
+                                <EmailField
+                                    label={t('emailField.label')}
+                                    placeholder={t('emailField.placeholder')}
+                                    value={toEmailValue(form.lowStockEmail)}
+                                    onChange={(v) => set('lowStockEmail', parseEmail(v))}
+                                    disabled={isPending}
+                                />
+                                <div className="flex items-center justify-between gap-4">
+                                    <div className="space-y-0.5">
+                                        <p className="text-sm font-medium">{t('lowStock.threshold.label')}</p>
+                                        <p className="text-xs text-muted-foreground">{t('lowStock.threshold.description')}</p>
+                                    </div>
+                                    <Input
+                                        type="number"
+                                        min={1}
+                                        step={1}
+                                        className="w-24 text-right"
+                                        value={form.lowStockThresholdOverride ?? ''}
+                                        placeholder="—"
+                                        onChange={(e) => {
+                                            const v = parseInt(e.target.value);
+                                            set('lowStockThresholdOverride', isNaN(v) ? null : v);
+                                        }}
+                                        disabled={isPending}
+                                    />
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                    <div className="flex flex-col gap-2">
+                        <Item
+                            variant="ghost" rounded="md" padding="md" size="sm" grainy
+                            icon={<Package />} iconVariant="primary"
+                            label={t('dailySummary.title')}
+                            description={t('dailySummary.toggleDesc')}
+                            suffix={<Switch checked={form.dailySummaryEnabled} onCheckedChange={(v) => set('dailySummaryEnabled', v)} disabled />}
+                        />
+                        {form.dailySummaryEnabled && form.alertsEnabled && (
+                            <div className="px-3 pb-1 flex flex-col gap-3">
+                                <EmailField
+                                    label={t('emailField.label')}
+                                    placeholder={t('emailField.placeholder')}
+                                    value={toEmailValue(form.dailySummaryEmail)}
+                                    onChange={(v) => set('dailySummaryEmail', parseEmail(v))}
+                                    disabled={isPending}
+                                />
+                                <div className="flex items-center justify-between gap-4">
+                                    <div className="space-y-0.5">
+                                        <p className="text-sm font-medium">{t('dailySummary.hour.label')}</p>
+                                        <p className="text-xs text-muted-foreground">{t('dailySummary.hour.description')}</p>
+                                    </div>
+                                    <select
+                                        className="w-28 border rounded-md px-3 py-1.5 text-sm bg-background disabled:opacity-50"
+                                        value={form.dailySummaryHour}
+                                        onChange={(e) => set('dailySummaryHour', parseInt(e.target.value))}
+                                        disabled={isPending}
+                                    >
+                                        {ALERT_HOURS_OF_DAY.map((h) => (
+                                            <option key={h} value={h}>
+                                                {String(h).padStart(2, '0')}:00
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                    <div className="flex flex-col gap-2">
+                        <Item
+                            variant="ghost" rounded="md" padding="md" size="sm" grainy
+                            icon={<Bell />} iconVariant="primary"
+                            label={t('weeklyReport.title')}
+                            description={t('weeklyReport.toggleDesc')}
+                            suffix={<Switch checked={form.weeklyReportEnabled} onCheckedChange={(v) => set('weeklyReportEnabled', v)} disabled />}
+                        />
+                        {form.weeklyReportEnabled && form.alertsEnabled && (
+                            <div className="px-3 pb-1 flex flex-col gap-3">
+                                <EmailField
+                                    label={t('emailField.label')}
+                                    placeholder={t('emailField.placeholder')}
+                                    value={toEmailValue(form.weeklyReportEmail)}
+                                    onChange={(v) => set('weeklyReportEmail', parseEmail(v))}
+                                    disabled={isPending}
+                                />
+                                <div className="flex items-center justify-between gap-4">
+                                    <div className="space-y-0.5">
+                                        <p className="text-sm font-medium">{t('weeklyReport.day.label')}</p>
+                                        <p className="text-xs text-muted-foreground">{t('weeklyReport.day.description')}</p>
+                                    </div>
+                                    <select
+                                        className="w-28 border rounded-md px-3 py-1.5 text-sm bg-background disabled:opacity-50"
+                                        value={form.weeklyReportDay}
+                                        onChange={(e) => set('weeklyReportDay', parseInt(e.target.value))}
+                                        disabled={isPending}
+                                    >
+                                        {ALERT_DAYS_OF_WEEK.map((d) => (
+                                            <option key={d} value={d}>
+                                                {t(`weeklyReport.days.${d}`)}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </BaseCardContent>
+        </BaseCard>
     );
 }

@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react';
+import { ShieldAlert, Trash2 } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 
@@ -40,20 +40,20 @@ export default async function StoreDangerPage({ params }: StorefrontPageProps) {
   const store = result.payload;
 
   return (
-    <BaseCard variant="destructive" padding="none" rounded="md">
+    <BaseCard variant="destructive" rounded="md" grainy divided>
       <BaseCardHeader
         title={t('title')}
         description={t('description')}
-        className="px-4 pt-4 pb-2"
+        icon={<ShieldAlert />}
       />
-      <BaseCardContent className="px-2 pb-2">
+      <BaseCardContent className="flex flex-col gap-3">
         <Item
-          layout="horizontal"
-          size="md"
-          padding="sm"
           variant="destructive"
           rounded="md"
-          icon={<Trash2 className="h-5 w-5" />}
+          padding="md"
+          size="sm"
+          grainy
+          icon={<Trash2 />}
           iconVariant="destructive"
           label={t('deleteStore.title')}
           description={t('deleteStore.description')}
