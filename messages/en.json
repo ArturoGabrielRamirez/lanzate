@@ -1260,7 +1260,12 @@
       "settingsPos": "POS / Register",
       "settingsAlerts": "Alerts",
       "settingsAppearance": "Appearance",
-      "settingsDanger": "Danger zone"
+      "settingsDanger": "Danger zone",
+      "categories": "Categories",
+      "branches": "Branches",
+      "employees": "Employees",
+      "suppliers": "Suppliers",
+      "purchaseOrders": "Purchase Orders"
     },
     "branchFetcher": {
       "loadError": "Error loading branches. Please try again."

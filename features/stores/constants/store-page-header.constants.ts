@@ -14,6 +14,17 @@ export function getStoreSegmentConfig(
   };
 }
 
+export function getOperationsSubsectionConfig(
+  t: (key: string) => string
+): Record<string, StoreSegmentConfig> {
+  return {
+    branches:        { title: t("branches"),      label: t("branches") },
+    employees:       { title: t("employees"),     label: t("employees") },
+    suppliers:       { title: t("suppliers"),     label: t("suppliers") },
+    "purchase-orders": { title: t("purchaseOrders"), label: t("purchaseOrders") },
+  };
+}
+
 export function getSettingsSubsectionConfig(
   t: (key: string) => string
 ): Record<string, StoreSegmentConfig> {

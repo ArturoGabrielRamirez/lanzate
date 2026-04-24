@@ -14,7 +14,7 @@ export const baseSurfaceVariants = cva("relative transition-colors", {
             ghost:
                 "bg-primary/5 border border-transparent shadow-none dark:bg-transparent",
             destructive:
-                "bg-destructive/10 border border-destructive/20",
+                "bg-destructive/15 border border-destructive/30 backdrop-blur-sm",
             primary:
                 "bg-primary/10 border border-primary/20",
             warning:

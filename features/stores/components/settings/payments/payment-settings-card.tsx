@@ -1,6 +1,13 @@
 "use client";
 
-import { Building2, ChevronDown, Clock, Handshake, Layers, Settings2 } from "lucide-react";
+import {
+  Building2,
+  ChevronDown,
+  Clock,
+  Handshake,
+  Layers,
+  Settings2,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -14,11 +21,11 @@ import {
 import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
 import { Switch } from "@/features/shadcn/components/ui/switch";
+import { cn } from "@/features/shadcn/utils/cn";
 import { updateStorePaymentCheckoutSettingsAction } from "@/features/stores/actions/update-store-payment-checkout-settings.action";
 import { BranchPaymentCard } from "@/features/stores/components/settings/payments/branch-payment-card";
 import { usePaymentsAccordionSection } from "@/features/stores/hooks/use-payments-accordion-section";
 import type { PaymentSettingsCardProps } from "@/features/stores/types/components";
-import { cn } from "@/features/shadcn/utils/cn";
 
 export function PaymentSettingsCard({
   storeId,
@@ -31,8 +38,12 @@ export function PaymentSettingsCard({
   const [isPending, startTransition] = useTransition();
   const { isExpanded, toggle } = usePaymentsAccordionSection("payment");
 
-  const [multiplePayments, setMultiplePayments] = useState(checkoutSettings.multiplePaymentsEnabled);
-  const [perBranchMethods, setPerBranchMethods] = useState(checkoutSettings.perBranchPaymentMethods);
+  const [multiplePayments, setMultiplePayments] = useState(
+    checkoutSettings.multiplePaymentsEnabled,
+  );
+  const [perBranchMethods, setPerBranchMethods] = useState(
+    checkoutSettings.perBranchPaymentMethods,
+  );
   const [payLater, setPayLater] = useState(checkoutSettings.payLaterEnabled);
   const [fiado, setFiado] = useState(checkoutSettings.fiadoEnabled);
 
@@ -57,7 +68,13 @@ export function PaymentSettingsCard({
   }
 
   return (
-    <BaseCard variant="default" rounded="md" grainy expandable expanded={isExpanded}>
+    <BaseCard
+      variant="default"
+      rounded="md"
+      grainy
+      expandable
+      expanded={isExpanded}
+    >
       <BaseCardHeader
         title={t("title")}
         description={t("description")}
@@ -73,7 +90,12 @@ export function PaymentSettingsCard({
               onClick={toggle}
               className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
             >
-              <ChevronDown className={cn("size-4 transition-transform duration-300", isExpanded && "rotate-180")} />
+              <ChevronDown
+                className={cn(
+                  "size-4 transition-transform duration-300",
+                  isExpanded && "rotate-180",
+                )}
+              />
             </button>
           </div>
         }
@@ -81,32 +103,76 @@ export function PaymentSettingsCard({
       <BaseCardExpandable className="border-t border-border">
         <BaseCardContent className="flex flex-col gap-3">
           <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
-            icon={<Layers />} iconVariant="primary"
+            variant="ghost"
+            rounded="md"
+            padding="md"
+            size="sm"
+            grainy
+            icon={<Layers />}
+            iconVariant="primary"
             label={t("multiplePayments.label")}
             description={t("multiplePayments.description")}
-            suffix={<Switch checked={multiplePayments} onCheckedChange={setMultiplePayments} disabled={isPending} />}
+            suffix={
+              <Switch
+                checked={multiplePayments}
+                onCheckedChange={setMultiplePayments}
+                disabled={isPending}
+              />
+            }
           />
           <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
-            icon={<Building2 />} iconVariant="primary"
-            label={t("perBranchMethods.label")}
-            description={t("perBranchMethods.description")}
-            suffix={<Switch checked={perBranchMethods} onCheckedChange={setPerBranchMethods} disabled={isPending} />}
-          />
-          <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
-            icon={<Clock />} iconVariant="primary"
+            variant="ghost"
+            rounded="md"
+            padding="md"
+            size="sm"
+            grainy
+            icon={<Clock />}
+            iconVariant="primary"
             label={t("payLater.label")}
             description={t("payLater.description")}
-            suffix={<Switch checked={payLater} onCheckedChange={setPayLater} disabled={isPending} />}
+            suffix={
+              <Switch
+                checked={payLater}
+                onCheckedChange={setPayLater}
+                disabled={isPending}
+              />
+            }
           />
           <Item
-            variant="ghost" rounded="md" padding="md" size="sm" grainy
-            icon={<Handshake />} iconVariant="primary"
+            variant="ghost"
+            rounded="md"
+            padding="md"
+            size="sm"
+            grainy
+            icon={<Handshake />}
+            iconVariant="primary"
             label={t("fiado.label")}
             description={t("fiado.description")}
-            suffix={<Switch checked={fiado} onCheckedChange={setFiado} disabled={isPending} />}
+            suffix={
+              <Switch
+                checked={fiado}
+                onCheckedChange={setFiado}
+                disabled={isPending}
+              />
+            }
+          />
+          <Item
+            variant="ghost"
+            rounded="md"
+            padding="md"
+            size="sm"
+            grainy
+            icon={<Building2 />}
+            iconVariant="primary"
+            label={t("perBranchMethods.label")}
+            description={t("perBranchMethods.description")}
+            suffix={
+              <Switch
+                checked={perBranchMethods}
+                onCheckedChange={setPerBranchMethods}
+                disabled={isPending}
+              />
+            }
           />
         </BaseCardContent>
 
@@ -118,14 +184,16 @@ export function PaymentSettingsCard({
                 {branches.length}
               </span>
             </div>
-            {branches.map((branch) => (
-              <BranchPaymentCard
-                key={branch.id}
-                branch={branch}
-                storeId={storeId}
-                subdomain={subdomain}
-              />
-            ))}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {branches.map((branch) => (
+                <BranchPaymentCard
+                  key={branch.id}
+                  branch={branch}
+                  storeId={storeId}
+                  subdomain={subdomain}
+                />
+              ))}
+            </div>
           </div>
         )}
       </BaseCardExpandable>

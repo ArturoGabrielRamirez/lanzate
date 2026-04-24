@@ -1272,7 +1272,12 @@
       "settingsPos": "Caja / POS",
       "settingsAlerts": "Alertas",
       "settingsAppearance": "Apariencia",
-      "settingsDanger": "Zona de peligro"
+      "settingsDanger": "Zona de peligro",
+      "categories": "Categorías",
+      "branches": "Sucursales",
+      "employees": "Empleados",
+      "suppliers": "Proveedores",
+      "purchaseOrders": "Órdenes de compra"
     },
     "branchFetcher": {
       "loadError": "Error al cargar las sucursales. Por favor intenta nuevamente."
