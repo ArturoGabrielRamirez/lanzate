@@ -44,8 +44,9 @@ import {
   DropDrawerSeparator,
 } from "@/features/shadcn/components/ui/dropdrawer";
 import { ShareStoreDialog } from "@/features/stores/components/share-store-dialog";
+import { getStoreSettingsPath } from "@/features/stores/constants/routes";
 import type { StoreHeaderToolbarProps, StoreHeaderToolbarVariantContext } from "@/features/stores/types/components";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 
 /**
  * StoreHeaderToolbar - Toolbar with actions for the store header
@@ -207,8 +208,10 @@ export function StoreHeaderToolbar({
           <Button variant="default" size="icon" aria-label={t("editStore")} tooltip={t("editStore")} disabled>
             <StoreIcon className="h-4 w-4" />
           </Button>
-          <Button variant="default" size="icon" aria-label={t("settings")} tooltip={t("settings")} disabled>
-            <Settings className="h-4 w-4" />
+          <Button variant="default" size="icon" aria-label={t("settings")} tooltip={t("settings")} asChild>
+            <Link href={getStoreSettingsPath(subdomain)}>
+              <Settings className="h-4 w-4" />
+            </Link>
           </Button>
         </>
       )}
@@ -260,9 +263,10 @@ export function StoreHeaderToolbar({
                 <StoreIcon className="h-4 w-4 mr-2" />
                 {t("editStore")}
               </DropDrawerItem>
-              <DropDrawerItem disabled>
-                <Settings className="h-4 w-4 mr-2" />
-                {t("settings")}
+              <DropDrawerItem asChild icon={<Settings className="h-4 w-4" />}>
+                <Link href={getStoreSettingsPath(subdomain)}>
+                  {t("settings")}
+                </Link>
               </DropDrawerItem>
             </DropDrawerGroup>
 

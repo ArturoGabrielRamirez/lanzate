@@ -37,6 +37,7 @@ import {
   DropDrawerItem,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
+import { getStoreSettingsPath } from '@/features/stores/constants/routes';
 import type { StoreCardProps } from '@/features/stores/types';
 import { formatDate } from '@/features/stores/utils';
 import { Link } from '@/i18n/navigation';
@@ -66,7 +67,7 @@ export function StoreCard({ store, index = 0, animationDelay = DEFAULT_ANIMATION
         </Link>
       </DropDrawerItem>
       <DropDrawerItem asChild icon={<Settings className="h-4 w-4" />}>
-        <Link href={`/stores/${store.subdomain}/settings/payments`}>
+        <Link href={getStoreSettingsPath(store.subdomain)}>
           {t('goToSettings')}
         </Link>
       </DropDrawerItem>
@@ -162,7 +163,7 @@ export function StoreCard({ store, index = 0, animationDelay = DEFAULT_ANIMATION
                     </Link>
                   </Button>
                   <Button size="icon-xs" variant="outline" asChild tooltip={t('goToSettings')}>
-                    <Link href={`/stores/${store.subdomain}/settings/payments`} aria-label={t('goToSettings')}>
+                    <Link href={getStoreSettingsPath(store.subdomain)} aria-label={t('goToSettings')}>
                       <Settings className="h-4 w-4" />
                     </Link>
                   </Button>

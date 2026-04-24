@@ -32,6 +32,7 @@ import {
   getQuickActionButtons,
   getSubNavButtons,
 } from '@/features/stores/constants/store-admin-sidebar.constants'
+import { STORE_SETTINGS_SECTIONS } from '@/features/stores/constants/routes'
 import type { StoreAdminSidebarProps } from '@/features/stores/types/components'
 import { usePathname } from '@/i18n/navigation'
 
@@ -120,12 +121,12 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
         title={t('settings')}
         icon={<Settings2 className="size-3.5" />}
         buttons={[
-          { icon: <SlidersHorizontal className="size-4.5" />, label: t('general'), href: `${storeBase}/settings/general`, active: subsegment === 'general', shortcut: ['1'] },
-          { icon: <CreditCard className="size-4.5" />, label: t('payments'), href: `${storeBase}/settings/payments`, active: subsegment === 'payments', shortcut: ['2'] },
-          { icon: <MonitorSmartphone className="size-4.5" />, label: t('pos'), href: `${storeBase}/settings/pos`, active: subsegment === 'pos', shortcut: ['3'] },
-          { icon: <Bell className="size-4.5" />, label: t('alerts'), href: `${storeBase}/settings/alerts`, active: subsegment === 'alerts', shortcut: ['4'] },
-          { icon: <Palette className="size-4.5" />, label: t('appearance'), href: `${storeBase}/settings/appearance`, active: subsegment === 'appearance', shortcut: ['5'] },
-          { icon: <Trash2 className="size-4.5" />, label: t('danger'), href: `${storeBase}/settings/danger`, shortcut: ['6'] },
+          { icon: <SlidersHorizontal className="size-4.5" />, label: t('general'), href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`, active: subsegment === STORE_SETTINGS_SECTIONS.GENERAL, shortcut: ['1'] },
+          { icon: <CreditCard className="size-4.5" />, label: t('payments'), href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.PAYMENTS}`, active: subsegment === STORE_SETTINGS_SECTIONS.PAYMENTS, shortcut: ['2'] },
+          { icon: <MonitorSmartphone className="size-4.5" />, label: t('pos'), href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.POS}`, active: subsegment === STORE_SETTINGS_SECTIONS.POS, shortcut: ['3'] },
+          { icon: <Bell className="size-4.5" />, label: t('alerts'), href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.ALERTS}`, active: subsegment === STORE_SETTINGS_SECTIONS.ALERTS, shortcut: ['4'] },
+          { icon: <Palette className="size-4.5" />, label: t('appearance'), href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.APPEARANCE}`, active: subsegment === STORE_SETTINGS_SECTIONS.APPEARANCE, shortcut: ['5'] },
+          { icon: <Trash2 className="size-4.5" />, label: t('danger'), href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.DANGER}`, shortcut: ['6'] },
         ]}
       />
     </div>
