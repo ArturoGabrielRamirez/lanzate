@@ -82,7 +82,7 @@ export function PosPermissionsCard({ storeId, settings }: PosPermissionsCardProp
                 onValueChange={(v) => setForm((prev) => ({ ...prev, customerRequirement: v }))}
                 disabled={isPending}
               >
-                <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {POS_CUSTOMER_REQUIREMENTS.map((req) => (
                     <SelectItem key={req} value={req}>

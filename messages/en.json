@@ -1338,6 +1338,8 @@
           },
           "saveError": "Error saving payment settings",
           "saveSuccess": "Payment settings saved",
+          "cancel": "Cancel",
+          "edit": "Edit",
           "orderLimits": {
             "title": "Limits & shipping",
             "description": "Set minimum order amounts and tax rates applied at checkout"

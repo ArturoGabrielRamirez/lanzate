@@ -12,8 +12,8 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { NumberField } from "@/features/global/components/form/number-field";
 import { Item } from "@/features/global/components/item/item";
-import { Input } from "@/features/shadcn/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -93,7 +93,7 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
                 onValueChange={(v) => set("defaultCheckoutMode", v)}
                 disabled={isPending}
               >
-                <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {POS_CHECKOUT_MODES.map((mode) => (
                     <SelectItem key={mode} value={mode}>
@@ -115,7 +115,7 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
                 onValueChange={(v) => set("defaultFulfillmentType", v)}
                 disabled={isPending}
               >
-                <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {POS_FULFILLMENT_TYPES.map((type) => (
                     <SelectItem key={type} value={type}>
@@ -132,18 +132,15 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
             label={t("checkout.depositPercent.label")}
             description={t("checkout.depositPercent.description")}
             suffix={
-              <div className="relative">
-                <Input
-                  type="number"
-                  min={0}
-                  max={100}
-                  step={1}
-                  className="w-24 text-right pr-7"
+              <div className="w-44">
+                <NumberField
+                  label={t("checkout.depositPercent.label")} hideLabel
                   value={form.depositDefaultPercent}
-                  onChange={(e) => set("depositDefaultPercent", parseFloat(e.target.value) || 0)}
+                  controlledOnChange={(v) => set("depositDefaultPercent", v ?? 0)}
+                  suffix="%"
+                  min={0} max={100} step={1}
                   disabled={isPending}
                 />
-                <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground text-sm pointer-events-none">%</span>
               </div>
             }
           />
@@ -153,17 +150,15 @@ export function PosCheckoutCard({ storeId, settings }: PosCheckoutCardProps) {
             label={t("checkout.quoteExpiration.label")}
             description={t("checkout.quoteExpiration.description")}
             suffix={
-              <div className="flex items-center gap-1.5">
-                <Input
-                  type="number"
-                  min={1}
-                  step={1}
-                  className="w-20 text-right"
+              <div className="w-44">
+                <NumberField
+                  label={t("checkout.quoteExpiration.label")} hideLabel
                   value={form.quoteDefaultExpirationDays}
-                  onChange={(e) => set("quoteDefaultExpirationDays", parseInt(e.target.value) || 7)}
+                  controlledOnChange={(v) => set("quoteDefaultExpirationDays", v ?? 7)}
+                  suffix={t("checkout.quoteExpiration.unit")}
+                  min={1} step={1}
                   disabled={isPending}
                 />
-                <span className="text-xs text-muted-foreground whitespace-nowrap">{t("checkout.quoteExpiration.unit")}</span>
               </div>
             }
           />

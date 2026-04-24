@@ -117,7 +117,7 @@ export function PosDisplayCard({ storeId, settings }: PosDisplayCardProps) {
                 onValueChange={(v) => set("notesRequirement", v)}
                 disabled={isPending}
               >
-                <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {POS_NOTES_REQUIREMENTS.map((req) => (
                     <SelectItem key={req} value={req}>

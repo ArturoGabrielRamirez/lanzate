@@ -45,7 +45,12 @@ export interface StoreThemeEditorDialogProps {
     onSuccess: (theme: StoreTheme) => void;
 }
 
+export interface StoreThemesManagerHandle {
+    openNew: () => void;
+}
+
 export interface StoreThemesManagerProps {
+    ref?: React.Ref<StoreThemesManagerHandle>;
     subdomain: string;
     initialThemes: StoreTheme[];
     onHoverTheme?: (theme: StoreTheme | null) => void;

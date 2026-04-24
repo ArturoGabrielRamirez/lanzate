@@ -1350,6 +1350,8 @@
           },
           "saveError": "Error al guardar la configuración de pagos",
           "saveSuccess": "Configuración de pagos guardada",
+          "cancel": "Cancelar",
+          "edit": "Editar",
           "orderLimits": {
             "title": "Límites y envíos",
             "description": "Configurá montos mínimos de pedido y tasas de impuesto aplicadas al pago"

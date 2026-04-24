@@ -1,6 +1,6 @@
 'use client';
 
-import { Monitor, Paintbrush, Smartphone } from 'lucide-react';
+import { Monitor, Paintbrush, Plus, Smartphone } from 'lucide-react';
 import { useCallback, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
@@ -13,7 +13,7 @@ import {
 } from '@/features/storefront/components/preview/storefront-preview-container';
 import { StorefrontPreviewContent } from '@/features/storefront/components/preview/storefront-preview-content';
 import { StoreThemesManager } from '@/features/stores/components/settings/appearance/store-themes-manager';
-import type { AppearancePageContentProps } from '@/features/stores/types/store-theme.types';
+import type { AppearancePageContentProps, StoreThemesManagerHandle } from '@/features/stores/types/store-theme.types';
 import { mapPrismaThemeToStoreTheme } from '@/features/stores/utils/map-prisma-theme-to-store-theme';
 
 import type { StoreTheme as PrismaStoreTheme } from '@prisma/client';
@@ -30,6 +30,7 @@ export function AppearancePageContent({
     const [mode, setMode] = useState<ViewportMode>('desktop');
     const pinnedThemeRef = useRef(initialActiveTheme);
     const [previewTheme, setPreviewTheme] = useState(initialActiveTheme);
+    const themesManagerRef = useRef<StoreThemesManagerHandle>(null);
 
     const handleHoverTheme = useCallback((theme: PrismaStoreTheme | null) => {
         setPreviewTheme(theme ? mapPrismaThemeToStoreTheme(theme) : pinnedThemeRef.current);
@@ -47,21 +48,20 @@ export function AppearancePageContent({
                 title={t('title')}
                 description={t('description')}
                 icon={<Paintbrush />}
+                action={
+                    <Button
+                        size="sm"
+                        variant="outline"
+                        startIcon={<Plus className="size-3.5" />}
+                        onClick={() => themesManagerRef.current?.openNew()}
+                    >
+                        Nuevo tema
+                    </Button>
+                }
             />
             <BaseCardContent>
                 <div className="grid gap-8 lg:grid-cols-2">
-                    <div>
-                        <StorefrontPreviewContainer subdomain={subdomain} mode={mode}>
-                            <StorefrontPreviewContent
-                                storeName={storeName}
-                                logoUrl={logoUrl}
-                                storeDescription={storeDescription}
-                                theme={previewTheme}
-                            />
-                        </StorefrontPreviewContainer>
-                    </div>
-
-                    <div className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-3">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-0.5 rounded-lg border bg-card p-1">
                                 <Button
@@ -92,14 +92,25 @@ export function AppearancePageContent({
                                 {subdomain}.{STOREFRONT_BASE_DOMAIN}
                             </Button>
                         </div>
-
-                        <StoreThemesManager
-                            subdomain={subdomain}
-                            initialThemes={initialThemes}
-                            onHoverTheme={handleHoverTheme}
-                            onActivateTheme={handleActivateTheme}
-                        />
+                        <div className={mode === 'mobile' ? 'max-w-xs mx-auto w-full' : undefined}>
+                            <StorefrontPreviewContainer subdomain={subdomain} mode={mode}>
+                                <StorefrontPreviewContent
+                                    storeName={storeName}
+                                    logoUrl={logoUrl}
+                                    storeDescription={storeDescription}
+                                    theme={previewTheme}
+                                />
+                            </StorefrontPreviewContainer>
+                        </div>
                     </div>
+
+                    <StoreThemesManager
+                        ref={themesManagerRef}
+                        subdomain={subdomain}
+                        initialThemes={initialThemes}
+                        onHoverTheme={handleHoverTheme}
+                        onActivateTheme={handleActivateTheme}
+                    />
                 </div>
             </BaseCardContent>
         </BaseCard>
