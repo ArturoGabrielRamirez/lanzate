@@ -57,12 +57,13 @@ function Item({
     selected,
     grainy,
     tooltip,
+    meta,
     shortcutKey,
     children,
     ref,
     ...props
 }: ItemProps) {
-    const isEmpty = !children && !icon && !label && !description && !suffix
+    const isEmpty = !children && !icon && !label && !description && !meta && !suffix
 
     const rootClassName = cn(
         baseSurfaceVariants({ variant, hover }),
@@ -70,7 +71,7 @@ function Item({
         itemVariants({ layout, size }),
         interactive && "cursor-pointer select-none active:scale-[0.98]",
         selected && "border-primary ring-2 ring-primary/20 bg-primary/5",
-        grainy && "overflow-hidden",
+        grainy && "overflow-hidden relative",
         shortcutKey && "relative",
         className
     )
@@ -124,7 +125,8 @@ function Item({
                 <div
                     data-slot="item-content"
                     className={cn(
-                        "flex min-w-0 flex-1 flex-col w-full",
+                        "flex min-w-0 flex-col w-full",
+                        layout === "horizontal" && "flex-1",
                         layout === "vertical" && "items-center"
                     )}
                 >
@@ -145,6 +147,17 @@ function Item({
                             )}
                         >
                             {description}
+                        </span>
+                    )}
+                    {meta && (
+                        <span
+                            data-slot="item-meta"
+                            className={cn(
+                                itemDescriptionVariants({ size }),
+                                "mt-0.5 text-emerald-500"
+                            )}
+                        >
+                            {meta}
                         </span>
                     )}
                 </div>
@@ -222,20 +235,7 @@ function Item({
         )
     }
 
-    return (
-        <div
-            ref={ref}
-            data-slot="item"
-            data-layout={layout}
-            data-interactive={interactive || undefined}
-            data-selected={selected || undefined}
-            className={rootClassName}
-            {...props}
-        >
-            {content}
-            {shortcutKey && <ShortcutBadge letter={shortcutKey} />}
-        </div>
-    )
+    return renderedItem
 }
 
 Item.displayName = "Item"

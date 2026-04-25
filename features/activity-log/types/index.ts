@@ -13,5 +13,6 @@ export type {
   ActivityLogFetcherProps,
   ActivityLogContainerProps,
   ActivityLogEntryCardProps,
-  ActivityLogSkeletonProps,
+  ActivityLogFiltersProps,
+  HistoryPageProps,
 } from '@/features/activity-log/types/activity-log.types';

@@ -2,6 +2,7 @@
 
 import { ChevronDown, Filter, LayoutGrid, LayoutList, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from "nuqs";
 import { useEffect, useOptimistic, useState, useTransition } from "react";
 
 import { Badge } from "@/features/global/components/badge/badge";
@@ -25,84 +26,95 @@ import {
 } from "@/features/shadcn/components/ui/dropdown-menu";
 import { cn } from "@/features/shadcn/utils/cn";
 import { BRANCH_DEFAULT_SORT, getBranchSortOptions } from "@/features/stores/constants";
-import type { BranchFiltersProps } from "@/features/stores/types/components";
 
-/**
- * BranchFilters Component
- *
- * Search input (with 400ms debounce) + sort dropdown for the branch list.
- * No status filter — branches don't have a status concept.
- */
-export function BranchFilters({
-    search,
-    sort,
-    isPending,
-    layout,
-    onSearchChange,
-    onSortChange,
-    onClearFilters,
-    onLayoutChange,
-    className = "",
-}: BranchFiltersProps) {
-    const t = useTranslations('store.branchFilters');
-    const tSort = useTranslations('store.branchSort');
+export function BranchFilters({ className = "" }: { className?: string }) {
+    const t = useTranslations("store.branchFilters");
+    const tSort = useTranslations("store.branchSort");
     const sortOptions = getBranchSortOptions(tSort);
 
-    const [localSearch, setLocalSearch] = useState(search);
-    const [isSortPending, startSortTransition] = useTransition();
-    const [optimisticSort, setOptimisticSort] = useOptimistic(sort);
+    const [isPending, startTransition] = useTransition();
     const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 
-    const isAnyPending = isPending || isSortPending;
+    // Filter params — shallow: false triggers server re-fetch
+    const [params, setParams] = useQueryStates(
+        {
+            search: parseAsString.withDefault(""),
+            sort: parseAsString.withDefault(BRANCH_DEFAULT_SORT),
+            page: parseAsInteger.withDefault(1),
+        },
+        { shallow: false },
+    );
 
-    // Sync local search when external prop changes (e.g. clear filters)
+    // Layout — shallow: true (no server navigation, pure UI preference)
+    const [layout, setLayoutParam] = useQueryState(
+        "layout",
+        parseAsString.withDefault("row"),
+    );
+
+    const [localSearch, setLocalSearch] = useState(params.search);
+    const [optimisticSort, setOptimisticSort] = useOptimistic(params.sort);
+
+    // Default to grid on mobile on first mount
     useEffect(() => {
-        setLocalSearch(search);
-    }, [search]);
+        if (window.innerWidth < 768) {
+            void setLayoutParam("grid");
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
-    // Debounced search
+    // Sync local search with URL (browser back/forward)
+    useEffect(() => {
+        setLocalSearch(params.search);
+    }, [params.search]);
+
+    // Debounced search write
     useEffect(() => {
         const timer = setTimeout(() => {
-            if (localSearch !== search) {
-                onSearchChange(localSearch);
+            if (localSearch !== params.search) {
+                startTransition(() => {
+                    void setParams({ search: localSearch, page: 1 });
+                });
             }
         }, DEBOUNCE_SEARCH);
         return () => clearTimeout(timer);
-    }, [localSearch, search, onSearchChange]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [localSearch]);
 
     const handleSortChange = (newSort: string) => {
-        startSortTransition(() => {
+        startTransition(() => {
             setOptimisticSort(newSort);
-            onSortChange(newSort);
+            void setParams({ sort: newSort, page: 1 });
         });
     };
 
+    const handleClearFilters = () => {
+        startTransition(() => {
+            void setParams({ search: "", sort: BRANCH_DEFAULT_SORT, page: 1 });
+        });
+        setLocalSearch("");
+        setIsMobileFiltersOpen(false);
+    };
+
     const activeFiltersCount = [
-        search !== "",
-        sort !== BRANCH_DEFAULT_SORT,
+        params.search !== "",
+        params.sort !== BRANCH_DEFAULT_SORT,
     ].filter(Boolean).length;
 
     const hasActiveFilters = activeFiltersCount > 0;
     const currentSortOption = sortOptions.find((o) => o.value === optimisticSort);
-
-    const handleClearFilters = () => {
-        onClearFilters();
-        setIsMobileFiltersOpen(false);
-    };
 
     return (
         <div className={cn("flex flex-col gap-4", className)}>
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 {/* Left: search + filter status */}
                 <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
-                    {/* Mobile: Search + Filters Drawer button (same row) */}
                     <div className="flex w-full items-center gap-2">
                         <div className="flex-1 md:flex-none md:w-55">
                             <InputField
-                                label={t('searchLabel')}
-                                ariaLabel={t('searchLabel')}
+                                label={t("searchLabel")}
+                                ariaLabel={t("searchLabel")}
                                 hideLabel
-                                placeholder={t('searchPlaceholder')}
+                                placeholder={t("searchPlaceholder")}
                                 value={localSearch}
                                 inputMode="search"
                                 onChange={(e) => setLocalSearch(e.currentTarget.value)}
@@ -112,7 +124,7 @@ export function BranchFilters({
                                     <Search
                                         className={cn(
                                             "h-4 w-4 text-muted-foreground transition-colors",
-                                            isAnyPending && "text-primary animate-pulse",
+                                            isPending && "text-primary animate-pulse",
                                         )}
                                     />
                                 )}
@@ -123,7 +135,7 @@ export function BranchFilters({
                                         size="icon-sm"
                                         onClick={() => setLocalSearch("")}
                                         className="h-8 w-8 p-0 hover:bg-transparent"
-                                        aria-label={t('clearSearch')}
+                                        aria-label={t("clearSearch")}
                                     >
                                         <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
                                     </Button>
@@ -135,10 +147,10 @@ export function BranchFilters({
                             variant="outline"
                             size="sm"
                             className="h-9 w-9 shrink-0 p-0"
-                            aria-label={layout === 'row' ? t('switchToGrid') : t('switchToRow')}
-                            onClick={() => onLayoutChange(layout === 'row' ? 'grid' : 'row')}
+                            aria-label={layout === "row" ? t("switchToGrid") : t("switchToRow")}
+                            onClick={() => void setLayoutParam(layout === "row" ? "grid" : "row")}
                         >
-                            {layout === 'row' ? (
+                            {layout === "row" ? (
                                 <LayoutList className="h-4 w-4" />
                             ) : (
                                 <LayoutGrid className="h-4 w-4" />
@@ -152,10 +164,10 @@ export function BranchFilters({
                                         variant="outline"
                                         size="sm"
                                         className="relative h-9 gap-2 px-3"
-                                        aria-label={t('openFilters')}
+                                        aria-label={t("openFilters")}
                                     >
                                         <Filter className="h-4 w-4" />
-                                        <span className="text-xs font-medium">{t('filter')}</span>
+                                        <span className="text-xs font-medium">{t("filter")}</span>
                                         {hasActiveFilters ? (
                                             <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
                                                 {activeFiltersCount}
@@ -167,34 +179,29 @@ export function BranchFilters({
                                 <DrawerContent className="pb-4">
                                     <DrawerHeader>
                                         <div className="flex items-center justify-between gap-3">
-                                            <DrawerTitle>{t('filtersTitle')}</DrawerTitle>
+                                            <DrawerTitle>{t("filtersTitle")}</DrawerTitle>
                                             <DrawerClose asChild>
-                                                <Button variant="ghost" size="icon-sm" aria-label={t('closeFilters')}>
+                                                <Button variant="ghost" size="icon-sm" aria-label={t("closeFilters")}>
                                                     <X className="h-4 w-4" />
                                                 </Button>
                                             </DrawerClose>
                                         </div>
                                         <div className="text-xs text-muted-foreground">
                                             {hasActiveFilters
-                                                ? t('activeFilterCount', { count: activeFiltersCount })
-                                                : t('noFilters')}
+                                                ? t("activeFilterCount", { count: activeFiltersCount })
+                                                : t("noFilters")}
                                         </div>
                                     </DrawerHeader>
 
                                     <div className="flex flex-col gap-3 px-4">
                                         <div className="flex flex-col gap-1.5">
                                             <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
-                                                {t('sortSection')}
+                                                {t("sortSection")}
                                             </div>
                                             <DropdownMenu>
                                                 <DropdownMenuTrigger asChild>
-                                                    <Button
-                                                        variant="outline"
-                                                        className="h-9 text-[11px] w-full justify-between"
-                                                    >
-                                                        <span className="truncate">
-                                                            {currentSortOption?.label ?? t('sortBy')}
-                                                        </span>
+                                                    <Button variant="outline" className="h-9 text-[11px] w-full justify-between">
+                                                        <span className="truncate">{currentSortOption?.label ?? t("sortBy")}</span>
                                                         <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
                                                     </Button>
                                                 </DropdownMenuTrigger>
@@ -203,11 +210,7 @@ export function BranchFilters({
                                                         <DropdownMenuItem
                                                             key={option.value}
                                                             onClick={() => handleSortChange(option.value)}
-                                                            className={
-                                                                optimisticSort === option.value
-                                                                    ? "bg-accent text-accent-foreground"
-                                                                    : ""
-                                                            }
+                                                            className={optimisticSort === option.value ? "bg-accent text-accent-foreground" : ""}
                                                         >
                                                             {option.label}
                                                         </DropdownMenuItem>
@@ -218,15 +221,11 @@ export function BranchFilters({
                                     </div>
 
                                     <DrawerFooter className="px-4">
-                                        <Button
-                                            variant="outline"
-                                            onClick={handleClearFilters}
-                                            disabled={!hasActiveFilters || isAnyPending}
-                                        >
-                                            {t('clearFilters')}
+                                        <Button variant="outline" onClick={handleClearFilters} disabled={!hasActiveFilters || isPending}>
+                                            {t("clearFilters")}
                                         </Button>
                                         <DrawerClose asChild>
-                                            <Button disabled={isAnyPending}>{t('done')}</Button>
+                                            <Button disabled={isPending}>{t("done")}</Button>
                                         </DrawerClose>
                                     </DrawerFooter>
                                 </DrawerContent>
@@ -241,44 +240,36 @@ export function BranchFilters({
                                 className="flex gap-1.5 px-2.5 py-1 font-medium bg-primary/10 text-primary border-primary/20 animate-in fade-in zoom-in-95 duration-300 h-8"
                             >
                                 <Filter className="h-3 w-3" />
-                                <span className="hidden sm:inline">
-                                    {t('activeFilterCount', { count: activeFiltersCount })}
-                                </span>
+                                <span className="hidden sm:inline">{t("activeFilterCount", { count: activeFiltersCount })}</span>
                                 <span className="sm:hidden">{activeFiltersCount}</span>
                                 <Button
                                     variant="ghost"
                                     size="sm"
                                     onClick={handleClearFilters}
                                     className="h-auto px-1 py-0.5 ml-1 hover:bg-primary/20 rounded text-xs"
-                                    aria-label={t('clearFilters')}
+                                    aria-label={t("clearFilters")}
                                 >
                                     <X className="h-3 w-3 mr-1" />
-                                    {t('clear')}
+                                    {t("clear")}
                                 </Button>
                             </Badge>
                         )}
 
                         <div className="flex items-center gap-2 px-1">
-                            {hasActiveFilters && !isAnyPending && (
+                            {hasActiveFilters && !isPending && (
                                 <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/10 border border-primary/20 h-6">
-                                    <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
-                                        {t('badgeFiltered')}
-                                    </span>
+                                    <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">{t("badgeFiltered")}</span>
                                 </div>
                             )}
-                            {!hasActiveFilters && !isAnyPending && (
+                            {!hasActiveFilters && !isPending && (
                                 <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-muted/20 border border-muted/30 h-6">
-                                    <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-tighter">
-                                        {t('badgeTotal')}
-                                    </span>
+                                    <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-tighter">{t("badgeTotal")}</span>
                                 </div>
                             )}
-                            {isAnyPending && (
+                            {isPending && (
                                 <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 animate-in fade-in duration-300 h-6">
                                     <div className="h-1 w-1 rounded-full bg-primary animate-bounce" />
-                                    <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
-                                        {t('badgeLoading')}
-                                    </span>
+                                    <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">{t("badgeLoading")}</span>
                                 </div>
                             )}
                         </div>
@@ -289,13 +280,8 @@ export function BranchFilters({
                 <div className="hidden md:flex flex-wrap items-center gap-2">
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button
-                                variant="outline"
-                                className="h-9 text-[11px] w-[150px] justify-between"
-                            >
-                                <span className="truncate">
-                                    {currentSortOption?.label ?? t('sortBy')}
-                                </span>
+                            <Button variant="outline" className="h-9 text-[11px] w-37.5 justify-between">
+                                <span className="truncate">{currentSortOption?.label ?? t("sortBy")}</span>
                                 <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
                             </Button>
                         </DropdownMenuTrigger>
@@ -304,11 +290,7 @@ export function BranchFilters({
                                 <DropdownMenuItem
                                     key={option.value}
                                     onClick={() => handleSortChange(option.value)}
-                                    className={
-                                        optimisticSort === option.value
-                                            ? "bg-accent text-accent-foreground"
-                                            : ""
-                                    }
+                                    className={optimisticSort === option.value ? "bg-accent text-accent-foreground" : ""}
                                 >
                                     {option.label}
                                 </DropdownMenuItem>

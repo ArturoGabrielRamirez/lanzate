@@ -4,8 +4,10 @@ import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
+import { OrderFilters } from '@/features/sales/components/order-filters';
 import { OrderListFetcher } from '@/features/sales/components/order-list-fetcher';
 import { OrderListSkeleton } from '@/features/sales/components/order-list-skeleton';
+import type { OrdersPageProps } from '@/features/sales/types/components';
 import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
 
 import type { Metadata } from 'next';
@@ -18,11 +20,6 @@ export async function generateMetadata(): Promise<Metadata> {
     title: tTitle('orders'),
     description: tDesc('orders'),
   };
-}
-
-interface OrdersPageProps {
-  params: Promise<{ subdomain: string; locale: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export default async function OrdersPage({ params, searchParams }: OrdersPageProps) {
@@ -38,7 +35,8 @@ export default async function OrdersPage({ params, searchParams }: OrdersPagePro
   }
 
   return (
-    <ContainerInner className="grow flex flex-col">
+    <ContainerInner className="grow flex flex-col gap-4">
+      <OrderFilters />
       <Suspense fallback={<OrderListSkeleton />}>
         <OrderListFetcher
           storeId={store.id}

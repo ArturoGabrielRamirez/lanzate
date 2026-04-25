@@ -17,3 +17,5 @@ export const KEYBOARD_LOCK_KEYS = [
   'F5',
   'F11',
 ]
+
+export const MODES_WITHOUT_PAYMENT = ['UNPAID', 'QUOTE'] as const

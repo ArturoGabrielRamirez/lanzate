@@ -126,6 +126,13 @@ export async function addOrderPaymentData(input: AddOrderPaymentDataInput): Prom
         })
       }
     }
+
+    // Stock is now confirmed — advance any AWAITING_STOCK fulfillments to PENDING
+    // so the store can proceed with preparation/dispatch.
+    await tx.orderFulfillment.updateMany({
+      where: { orderId, status: 'AWAITING_STOCK' },
+      data: { status: 'PENDING' },
+    })
   }
 
   await maybeCompleteOrderLifecycle(tx, orderId)

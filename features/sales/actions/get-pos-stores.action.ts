@@ -6,7 +6,7 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
 import { SALE_ERROR_MESSAGES, SALE_SUCCESS_MESSAGES } from '@/features/sales/constants'
 import type { PosStore } from '@/features/sales/types/pos.types'
-import { findUserStoresData } from '@/features/stores/data'
+import { getUserPosStoresService } from '@/features/stores/services'
 
 /**
  * Get POS Stores Action
@@ -25,17 +25,10 @@ export async function getPosStoresAction() {
     }
 
     const dbUser = await getUserBySupabaseId(authUser.id)
-    const stores = await findUserStoresData(dbUser.id)
 
     // Payment methods are branch-level (BranchPaymentMethod), fetched separately
     // in the checkout dialog via getBranchPaymentMethodsAction when a branch is selected.
-    const posStores: PosStore[] = stores.map((store) => ({
-      id: store.id,
-      name: store.name,
-      subdomain: store.subdomain,
-      logoUrl: store.logoUrl ?? null,
-      taxRate: Number(store.taxRate),
-    }))
+    const posStores = await getUserPosStoresService(dbUser.id)
 
     return formatSuccess(SALE_SUCCESS_MESSAGES.STORES_LOADED, posStores)
   })

@@ -131,3 +131,34 @@ export interface FeaturedProductsSectionProps {
     storeSubdomain: string;
     settings: FeaturedProductsSettings;
 }
+
+export type ViewportMode = 'desktop' | 'mobile';
+
+export interface PreviewHeaderProps {
+    storeName: string;
+    logoUrl?: string | null;
+    theme: StoreTheme;
+}
+
+export interface PreviewHeroProps {
+    storeName: string;
+    description?: string | null;
+    theme: StoreTheme;
+}
+
+export interface PreviewFooterProps {
+    storeName: string;
+}
+
+export interface StorefrontPreviewContainerProps {
+    children: React.ReactNode;
+    subdomain: string;
+    mode: ViewportMode;
+}
+
+export interface StorefrontPreviewContentProps {
+    storeName: string;
+    logoUrl?: string | null;
+    storeDescription?: string | null;
+    theme: StoreTheme;
+}

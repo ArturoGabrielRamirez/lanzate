@@ -8,6 +8,7 @@ import { Item } from '@/features/global/components/item/item'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { SummaryEditButton } from '@/features/sales/components/checkout-form/item-suffixes/summary-edit-button'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
+import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import {
   DropDrawer,
   DropDrawerContent,
@@ -17,9 +18,14 @@ import {
 export function NotesItem() {
   const tCheckout = useTranslations('store.sales.pos.checkout')
   const { values, setValues } = usePosCheckoutContext()
+  const { selectedStore } = useSelectedStore()
   const isMobile = useIsMobile()
   const [hovered, setHovered] = useState(false)
   const [open, setOpen] = useState(false)
+
+  if (selectedStore?.notesRequirement === 'NONE') {
+    return null
+  }
 
   const hasNotes = values.notes.trim().length > 0
   const displayNotes = hasNotes

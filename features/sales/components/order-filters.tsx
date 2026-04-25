@@ -2,6 +2,7 @@
 
 import { Filter, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from 'nuqs';
 import { useEffect, useOptimistic, useState, useTransition } from 'react';
 
 import { Badge } from '@/features/global/components/badge/badge';
@@ -9,8 +10,9 @@ import { Button } from '@/features/global/components/button/button';
 import { InputField } from '@/features/global/components/form';
 import { ListLayoutToggle } from '@/features/global/components/list-layout-toggle/list-layout-toggle';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
+import type { ListLayout } from '@/features/global/types/list-layout.types';
 import { OrderLifecycleStatusSelect } from '@/features/sales/components/order-lifecycle-status-select';
-import type { OrderFiltersProps } from '@/features/sales/types/components';
+import { ORDER_DEFAULT_SORT } from '@/features/sales/constants';
 import {
   Drawer,
   DrawerClose,
@@ -22,53 +24,79 @@ import {
 } from '@/features/shadcn/components/ui/drawer';
 import { cn } from '@/features/shadcn/utils/cn';
 
-export function OrderFilters({
-  search,
-  lifecycleStatus,
-  layout,
-  onSearchChange,
-  onLifecycleStatusChange,
-  onLayoutChange,
-  onClearFilters,
-  isPending: parentIsPending,
-  className = '',
-}: OrderFiltersProps) {
+export function OrderFilters({ className = '' }: { className?: string }) {
   const t = useTranslations();
-  const [localSearch, setLocalSearch] = useState(search);
   const [isPending, startTransition] = useTransition();
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
-  const [optimisticStatus, setOptimisticStatus] = useOptimistic(lifecycleStatus);
 
+  // Filter params — shallow: false triggers server re-fetch
+  const [params, setParams] = useQueryStates(
+    {
+      search: parseAsString.withDefault(''),
+      lifecycleStatus: parseAsString.withDefault(''),
+      channel: parseAsString.withDefault(''),
+      sort: parseAsString.withDefault(ORDER_DEFAULT_SORT),
+      page: parseAsInteger.withDefault(1),
+    },
+    { shallow: false },
+  );
+
+  // Layout — shallow: true (no server navigation, pure UI preference)
+  const [layout, setLayoutParam] = useQueryState(
+    'layout',
+    parseAsString.withDefault('row'),
+  );
+
+  const [localSearch, setLocalSearch] = useState(params.search);
+  const [optimisticStatus, setOptimisticStatus] = useOptimistic(params.lifecycleStatus);
+
+  // Default to grid on mobile on first mount
   useEffect(() => {
-    setLocalSearch(search);
-  }, [search]);
+    if (window.innerWidth < 768) {
+      void setLayoutParam('grid');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
+  // Sync local search with URL (browser back/forward)
+  useEffect(() => {
+    setLocalSearch(params.search);
+  }, [params.search]);
+
+  // Debounced search write
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (localSearch !== search) {
+      if (localSearch !== params.search) {
         startTransition(() => {
-          onSearchChange(localSearch);
+          void setParams({ search: localSearch, page: 1 });
         });
       }
     }, DEBOUNCE_SEARCH);
-
     return () => clearTimeout(timer);
-  }, [localSearch, search, onSearchChange]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [localSearch]);
 
   const handleStatusChange = (newStatus: string) => {
     startTransition(() => {
       setOptimisticStatus(newStatus);
-      onLifecycleStatusChange(newStatus);
+      void setParams({ lifecycleStatus: newStatus, page: 1 });
     });
   };
 
-  const activeFiltersCount = [search !== '', lifecycleStatus !== ''].filter(Boolean).length;
-  const hasActiveFilters = activeFiltersCount > 0;
-
   const handleClearFilters = () => {
-    onClearFilters();
+    startTransition(() => {
+      void setParams({ search: '', lifecycleStatus: '', channel: '', sort: ORDER_DEFAULT_SORT, page: 1 });
+    });
+    setLocalSearch('');
     setIsMobileFiltersOpen(false);
   };
+
+  const handleLayoutChange = (newLayout: ListLayout) => {
+    void setLayoutParam(newLayout);
+  };
+
+  const activeFiltersCount = [params.search !== '', params.lifecycleStatus !== ''].filter(Boolean).length;
+  const hasActiveFilters = activeFiltersCount > 0;
 
   return (
     <div className={cn('flex flex-col gap-4', className)}>
@@ -90,7 +118,7 @@ export function OrderFilters({
                   <Search
                     className={cn(
                       'h-4 w-4 text-muted-foreground transition-colors',
-                      (isPending || parentIsPending) && 'text-primary animate-pulse',
+                      isPending && 'text-primary animate-pulse',
                     )}
                   />
                 }
@@ -112,8 +140,8 @@ export function OrderFilters({
             </div>
 
             <ListLayoutToggle
-              layout={layout}
-              onLayoutChange={onLayoutChange}
+              layout={layout as ListLayout}
+              onLayoutChange={handleLayoutChange}
               switchToGridLabel={t('orders.filters.switchToGrid')}
               switchToRowLabel={t('orders.filters.switchToRow')}
             />
@@ -171,17 +199,11 @@ export function OrderFilters({
                   </div>
 
                   <DrawerFooter className="px-4">
-                    <Button
-                      variant="outline"
-                      onClick={handleClearFilters}
-                      disabled={!hasActiveFilters || isPending || parentIsPending}
-                    >
+                    <Button variant="outline" onClick={handleClearFilters} disabled={!hasActiveFilters || isPending}>
                       {t('orders.filters.filterClear')}
                     </Button>
                     <DrawerClose asChild>
-                      <Button disabled={isPending || parentIsPending}>
-                        {t('orders.filters.filterApply')}
-                      </Button>
+                      <Button disabled={isPending}>{t('orders.filters.filterApply')}</Button>
                     </DrawerClose>
                   </DrawerFooter>
                 </DrawerContent>
@@ -217,7 +239,7 @@ export function OrderFilters({
             )}
 
             <div className="flex items-center gap-2 px-1">
-              {hasActiveFilters && !(isPending || parentIsPending) && (
+              {hasActiveFilters && !isPending && (
                 <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/10 border border-primary/20 h-6">
                   <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
                     {t('orders.filters.filtered')}
@@ -225,7 +247,7 @@ export function OrderFilters({
                 </div>
               )}
 
-              {!hasActiveFilters && !(isPending || parentIsPending) && (
+              {!hasActiveFilters && !isPending && (
                 <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-muted/20 border border-muted/30 h-6">
                   <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-tighter">
                     {t('orders.filters.total')}
@@ -233,7 +255,7 @@ export function OrderFilters({
                 </div>
               )}
 
-              {(isPending || parentIsPending) && (
+              {isPending && (
                 <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 animate-in fade-in duration-300 h-6">
                   <div className="h-1 w-1 rounded-full bg-primary animate-bounce" />
                   <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">

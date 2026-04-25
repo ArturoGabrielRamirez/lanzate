@@ -27,7 +27,7 @@ export function PosSearchBar({ value, onChange, onScan }: PosSearchBarProps) {
   }, [])
 
   return (
-    <div className="flex gap-2 items-center" ref={containerRef} data-pos-search-container>
+    <div ref={containerRef} data-pos-search-container>
       <InputField
         label={t('searchProduct')}
         hideLabel
@@ -37,33 +37,32 @@ export function PosSearchBar({ value, onChange, onScan }: PosSearchBarProps) {
         startIcon={<Search className="w-4 h-4 text-zinc-500" />}
         tooltip={t('searchTooltip')}
         endIcon={
-          value.length > 0 ? (
-            <Button
-              onClick={() => onChange('')}
-              aria-label="Clear search"
-              variant="destructive"
-            >
-              <X className="w-4 h-4" />
-            </Button>
-          ) : (
-            <InlineShortcut keys={['B']} className="ml-0 mr-1 pointer-events-none" />
-          )
+          <div className="flex items-center gap-1 pr-1">
+            {onScan && (
+              <Button
+                variant="outline"
+                onClick={onScan}
+                tooltip={t('scanProducts')}
+                aria-label={t('scanBarcode')}
+              >
+                <ScanLine />
+                <InlineShortcut keys={['S']} />
+              </Button>
+            )}
+            {value.length > 0 ? (
+              <Button
+                onClick={() => onChange('')}
+                aria-label="Clear search"
+                variant="destructive"
+              >
+                <X />
+              </Button>
+            ) : (
+              <InlineShortcut keys={['B']} className="ml-0 pointer-events-none" />
+            )}
+          </div>
         }
-        className="flex-1"
       />
-      {onScan && (
-        <Button
-          variant="secondary"
-          size="default"
-          onClick={onScan}
-          tooltip={t('scanProducts')}
-          aria-label={t('scanBarcode')}
-          className="hidden lg:flex shrink-0"
-        >
-          <ScanLine className="w-4 h-4" />
-          <InlineShortcut keys={['S']} />
-        </Button>
-      )}
     </div>
   )
 }

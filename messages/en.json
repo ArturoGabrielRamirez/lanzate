@@ -840,6 +840,22 @@
             "stockTitle": "Stock Assignment",
             "stockDescription": "Once the branch is created, you can transfer stock from the main branch or load inventory manually."
           },
+          "fulfillment": {
+            "title": "Delivery & Pickup",
+            "description": "Configure how customers can receive their orders from this branch",
+            "delivery": {
+              "label": "Supports delivery",
+              "description": "This branch can ship orders to customers' addresses"
+            },
+            "pickup": {
+              "label": "Supports in-store pickup",
+              "description": "Customers can pick up their orders at this branch"
+            },
+            "deliveryRate": {
+              "label": "Delivery rate",
+              "description": "Branch-specific delivery cost (empty = uses global rate)"
+            }
+          },
           "openingHours": {
             "title": "Opening Hours",
             "description": "Set when your branch is open for customers",
@@ -1069,6 +1085,16 @@
           "goToProducts": "Go to products",
           "variantCount": "{count} variants",
           "units": "{count} units"
+        },
+        "paymentMethods": {
+          "sectionTitle": "Payment Methods",
+          "configureCta": "Configure",
+          "emptyState": "No payment methods configured",
+          "save": "Save changes",
+          "saving": "Saving...",
+          "cancel": "Cancel",
+          "saveSuccess": "Payment methods saved",
+          "saveError": "Error saving payment methods"
         }
       }
     },
@@ -1113,6 +1139,7 @@
       "general": "General",
       "appearance": "Appearance",
       "payments": "Payments",
+      "pos": "POS / Register",
       "alerts": "Alerts",
       "danger": "Danger",
       "help": "Help & Resources",
@@ -1164,7 +1191,11 @@
     },
     "storeCard": {
       "options": "Options",
-      "goToStore": "Go to store"
+      "goToStore": "Go to store",
+      "goToStorefront": "Go to storefront",
+      "goToSales": "Go to sales",
+      "goToProducts": "Go to products",
+      "goToSettings": "Go to settings"
     },
     "storeTabs": {
       "products": "Products",
@@ -1220,7 +1251,21 @@
       "history": "History",
       "productDetail": "Product detail",
       "variantDetail": "Variant detail",
-      "variantTitle": "Variant: {sku}"
+      "variantTitle": "Variant: {sku}",
+      "branchDetail": "Branch Detail",
+      "branches": "Branches",
+      "settings": "Settings",
+      "settingsGeneral": "General settings",
+      "settingsPayments": "Payments",
+      "settingsPos": "POS / Register",
+      "settingsAlerts": "Alerts",
+      "settingsAppearance": "Appearance",
+      "settingsDanger": "Danger zone",
+      "categories": "Categories",
+      "branches": "Branches",
+      "employees": "Employees",
+      "suppliers": "Suppliers",
+      "purchaseOrders": "Purchase Orders"
     },
     "branchFetcher": {
       "loadError": "Error loading branches. Please try again."
@@ -1240,6 +1285,246 @@
       "loadingInventory": "Loading..."
     },
     "settings": {
+      "appearance": {
+        "title": "Appearance",
+        "description": "Customize the visual theme of your storefront"
+      },
+      "general": {
+        "title": "General settings",
+        "description": "Manage your store availability and storefront access",
+        "saveSuccess": "Settings saved",
+        "saveError": "Failed to save settings",
+        "isEnabled": {
+          "label": "Store enabled",
+          "description": "When disabled, the store is inactive and inaccessible"
+        },
+        "storefrontEnabled": {
+          "label": "Storefront enabled",
+          "description": "When disabled, the public storefront is hidden from customers"
+        }
+      },
+      "payments": {
+        "title": "Payments",
+        "description": "Configure payment methods and checkout settings for your store",
+          "globalSettings": {
+            "title": "Payment settings",
+            "description": "Configure payment options available to customers at checkout",
+            "save": "Save",
+            "saveComingSoon": "Coming soon",
+            "shipping": {
+              "title": "Shipping settings",
+              "description": "Set flat rates and free shipping thresholds for delivery orders"
+            },
+            "minimumOrder": {
+              "title": "Minimum order settings",
+              "label": "Minimum order amount",
+              "description": "Minimum amount required to place an order (empty = no limit)"
+            },
+            "multiplePayments": {
+              "label": "Multiple payments",
+              "description": "Allow covering an order by combining different payment methods"
+            },
+          "perBranchMethods": {
+            "label": "Per-branch payment methods",
+            "description": "Each branch can configure its own set of payment methods"
+          },
+          "payLater": {
+            "label": "Orders without payment",
+            "description": "Allow placing delivery or pickup orders without immediate payment"
+          },
+          "fiado": {
+            "label": "Fiado / informal credit",
+            "description": "Allow recording sales that the customer will pay at a later date"
+          },
+          "saveError": "Error saving payment settings",
+          "saveSuccess": "Payment settings saved",
+          "cancel": "Cancel",
+          "edit": "Edit",
+          "orderLimits": {
+            "title": "Limits & shipping",
+            "description": "Set minimum order amounts and tax rates applied at checkout"
+          },
+            "shippingFlat": {
+              "label": "Flat shipping rate",
+              "description": "Standard shipping cost applied to all delivery orders"
+            },
+          "shippingFreeAbove": {
+            "label": "Free shipping above",
+            "description": "Orders above this amount get free shipping (empty = no threshold)"
+          }
+        },
+        "branchMethods": {
+          "title": "Payment methods by branch",
+          "configure": "Configure",
+          "methodCount": "{count} methods",
+          "noMethods": "No methods configured",
+          "mainBranch": "Main"
+        },
+        "taxRate": {
+          "title": "Taxes",
+          "description": "Tax rate applied to the total of each order",
+          "save": "Save",
+          "saveError": "Error saving tax rate",
+          "saveSuccess": "Tax rate updated",
+          "invalidValue": "Value must be between 0 and 100",
+          "field": {
+            "label": "VAT / tax rate",
+            "description": "Tax percentage applied to the order subtotal"
+          }
+        }
+      },
+      "pos": {
+        "title": "POS / Register",
+        "description": "Configure checkout behavior, permissions and display options for your point of sale",
+        "save": "Save changes",
+        "saveError": "Failed to save POS settings",
+        "saveSuccess": "POS settings updated",
+        "checkout": {
+          "title": "Checkout behavior",
+          "description": "Set default modes and behavior when opening a new sale",
+          "defaultMode": {
+            "label": "Default checkout mode",
+            "description": "Initial status assigned to each order when created from the POS"
+          },
+          "modes": {
+            "PAID": "Paid",
+            "UNPAID": "Unpaid",
+            "RESERVED": "Reserved (deposit)",
+            "PREORDER": "Pre-order",
+            "QUOTE": "Quote"
+          },
+          "defaultFulfillment": {
+            "label": "Default fulfillment",
+            "description": "Fulfillment type pre-selected when opening a new sale"
+          },
+          "fulfillmentTypes": {
+            "PICKUP": "In-store pickup",
+            "DELIVERY": "Home delivery"
+          },
+          "depositPercent": {
+            "label": "Default deposit",
+            "description": "Percentage of the total collected as a deposit on reserved orders"
+          },
+          "quoteExpiration": {
+            "label": "Quote expiration",
+            "description": "Days before a quote expires automatically",
+            "unit": "days"
+          }
+        },
+        "permissions": {
+          "title": "Cashier permissions",
+          "description": "Control what actions cashiers can perform during a sale",
+          "comingSoon": "Coming soon",
+          "customerRequirement": {
+            "label": "Customer on order",
+            "description": "Whether the cashier must or can associate a customer to each sale"
+          },
+          "customerRequirements": {
+            "NONE": "Never shown",
+            "OPTIONAL": "Optional",
+            "REQUIRED": "Required"
+          },
+          "priceOverride": {
+            "label": "Override price",
+            "description": "Allows the cashier to change the price of a product in the order"
+          },
+          "customProducts": {
+            "label": "Custom products",
+            "description": "Allows adding ad-hoc items without a registered variant in the catalog"
+          },
+          "cashierDiscounts": {
+            "label": "Manual discounts",
+            "description": "Allows the cashier to apply discounts to the order total"
+          },
+          "maxDiscount": {
+            "label": "Maximum discount",
+            "description": "Maximum percentage a cashier can discount on an order"
+          }
+        },
+        "display": {
+          "title": "Register display",
+          "description": "Customize what information is shown on the register screen",
+          "showCost": {
+            "label": "Show product cost",
+            "description": "Cashier can see the cost of each product to calculate margin"
+          },
+          "roundTotals": {
+            "label": "Round totals",
+            "description": "Round the order total to the nearest whole number"
+          },
+          "orderNotes": {
+            "label": "Order notes",
+            "description": "Prompt the cashier to enter notes when creating a new order"
+          },
+          "orderNotesRequirements": {
+            "NONE": "Never shown",
+            "OPTIONAL": "Optional",
+            "REQUIRED": "Required"
+          }
+        }
+      },
+      "alerts": {
+        "title": "Alerts",
+        "description": "Configure email notifications for orders, stock and summaries",
+        "save": "Save changes",
+        "saveError": "Failed to save alert settings",
+        "saveSuccess": "Alert settings updated",
+        "comingSoon": "Coming soon",
+        "master": {
+          "label": "Alerts enabled",
+          "description": "Enable or disable all email notifications for this store"
+        },
+        "emailField": {
+          "label": "Notification email",
+          "placeholder": "email@store.com"
+        },
+        "newOrder": {
+          "title": "New order",
+          "toggle": "Notify on new order",
+          "toggleDesc": "Receive an email every time a new order is created"
+        },
+        "orderCancelled": {
+          "title": "Order cancelled",
+          "toggle": "Notify on cancelled order",
+          "toggleDesc": "Receive an email every time an order is cancelled"
+        },
+        "lowStock": {
+          "title": "Low stock",
+          "toggle": "Notify on low stock",
+          "toggleDesc": "Receive an email when a product reaches the minimum stock threshold",
+          "threshold": {
+            "label": "Global low stock threshold",
+            "description": "Minimum quantity before notifying (empty = use per-variant threshold)"
+          }
+        },
+        "dailySummary": {
+          "title": "Daily summary",
+          "toggle": "Send daily summary",
+          "toggleDesc": "Receive a daily summary of orders, sales and inventory",
+          "hour": {
+            "label": "Send hour",
+            "description": "Hour of the day to send the summary (in your timezone)"
+          }
+        },
+        "weeklyReport": {
+          "title": "Weekly report",
+          "toggle": "Send weekly report",
+          "toggleDesc": "Receive a weekly report with your store's performance",
+          "day": {
+            "label": "Send day",
+            "description": "Day of the week to send the report"
+          },
+          "days": {
+            "0": "Sunday",
+            "1": "Monday",
+            "2": "Tuesday",
+            "3": "Wednesday",
+            "4": "Thursday",
+            "5": "Friday",
+            "6": "Saturday"
+          }
+        }
+      },
       "danger": {
         "title": "Danger zone",
         "description": "These actions are irreversible. Please proceed with caution.",
@@ -1315,6 +1600,11 @@
         "total": "Total",
         "addItemsToCheckout": "Add items to checkout",
         "checkoutCta": "Checkout",
+        "fulfillment": {
+          "pickup": "Pickup",
+          "delivery": "Delivery",
+          "freeShipping": "Free"
+        },
         "camera": "Camera",
         "network": "Network",
         "scanBarcode": "Scan barcode",
@@ -1343,6 +1633,12 @@
         "addedToCart": "Added to cart",
         "removedFromCart": "Removed from cart",
         "cartCleared": "Cart cleared",
+        "storeChangeTitle": "Switch store?",
+        "storeChangeDescription": "The cart has {count} {count, plural, one {item} other {items}}. Switching stores will clear the cart.",
+        "storeChangeConfirm": "Switch store and clear cart",
+        "outOfStockBadge": "Out of stock",
+        "branchStockWarning": "Some items have no stock at this branch",
+        "minimumOrderWarning": "Minimum order is {amount}",
         "addToCart": "Add",
         "decreaseQuantity": "Decrease",
         "increaseQuantity": "Increase",
@@ -1373,6 +1669,7 @@
           "confirm": "Confirm sale",
           "addPayment": "Add payment",
           "paymentSectionTitle": "Payment method",
+          "noPaymentMethodsConfigured": "No payment methods configured",
           "removePayment": "Remove payment",
           "singleMethod": "Single method",
           "noCharge": "No charge",
@@ -1420,6 +1717,7 @@
             "notes": "Order notes",
             "noNotes": "None",
             "notesPlaceholder": "Special instructions...",
+            "notesRequired": "Order notes are required",
             "quoteExpiry": "Quote expiry date"
           },
           "customer": {
@@ -1430,7 +1728,8 @@
             "phone": "Phone",
             "phonePlaceholder": "+1 555 123-4567",
             "email": "Email",
-            "emailPlaceholder": "customer@example.com"
+            "emailPlaceholder": "customer@example.com",
+            "required": "Customer is required for this order"
           },
           "noPaymentRequired": {
             "UNPAID": "This order is saved without payment. Payment will be recorded later.",
@@ -1953,6 +2252,7 @@
           "PAYMENT_PARTIAL": "Partial payment",
           "PAYMENT_METHOD_CHANGED": "Method changed",
           "FULFILLMENT_UPDATED": "Fulfillment updated",
+          "FULFILLMENT_READY_FOR_PICKUP": "Ready for pickup",
           "CANCELLED": "Order cancelled",
           "REFUNDED": "Refund processed",
           "NOTE_ADDED": "Note added"
@@ -1992,6 +2292,7 @@
         "voidPaymentSuccess": "Payment voided"
       },
       "addPaymentDescription": "Pending amount: {pending}",
+      "lockedAmountHint": "Amount locked — multiple payments are disabled for this store.",
       "refundDescription": "Refund up to {amount} back to the customer.",
       "refundReason": "Refund reason",
       "refundReasonPlaceholder": "Optional note for the refund",
@@ -3136,5 +3437,9 @@
       "title": "Keyboard Shortcuts",
       "inputWarning": "Single-letter shortcuts are automatically disabled while typing in text inputs. Press Esc to exit the field."
     }
+  },
+  "form": {
+    "successDefault": "Operation successful!",
+    "loadingDefault": "Loading..."
   }
 }

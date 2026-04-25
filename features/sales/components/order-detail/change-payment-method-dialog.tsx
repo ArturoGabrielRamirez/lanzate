@@ -18,6 +18,7 @@ import { CHANGEABLE_PAYMENT_METHOD_VALUES } from "@/features/sales/constants/pay
 import { changeOrderPaymentMethodSchema } from "@/features/sales/schemas/order-management.schema";
 import type { ChangePaymentMethodDialogProps } from "@/features/sales/types/order-detail.types";
 import type { ChangeOrderPaymentMethodFormValues } from "@/features/sales/types/order-management.types";
+import type { BranchPaymentMethodRow } from "@/features/stores/types/branch-payment-methods.types";
 
 import type { Resolver } from "react-hook-form";
 
@@ -27,13 +28,22 @@ export function ChangePaymentMethodDialog({
   currency,
   open,
   onOpenChange,
+  branchPaymentMethods,
 }: ChangePaymentMethodDialogProps) {
   const t = useTranslations("orders");
 
-  const methodOptions = CHANGEABLE_PAYMENT_METHOD_VALUES.map((method) => ({
-    label: t(`paymentMethod.${method}`),
-    value: method,
-  }));
+  const methodOptions =
+    branchPaymentMethods && branchPaymentMethods.length > 0
+      ? branchPaymentMethods
+          .filter((m) => m.isEnabled && (CHANGEABLE_PAYMENT_METHOD_VALUES as readonly string[]).includes(m.method))
+          .map((m: BranchPaymentMethodRow) => ({
+            label: m.label ?? t(`paymentMethod.${m.method}`),
+            value: m.method,
+          }))
+      : CHANGEABLE_PAYMENT_METHOD_VALUES.map((method) => ({
+          label: t(`paymentMethod.${method}`),
+          value: method,
+        }));
 
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>

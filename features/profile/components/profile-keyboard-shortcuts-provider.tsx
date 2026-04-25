@@ -1,10 +1,10 @@
 'use client'
 
-import { useRouter, usePathname } from '@/i18n/navigation'
 
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import { PROFILE_LEADING_SLASH_REGEX } from '@/features/profile/constants'
+import { useRouter, usePathname } from '@/i18n/navigation'
 
 /**
  * ProfileKeyboardShortcutsProvider

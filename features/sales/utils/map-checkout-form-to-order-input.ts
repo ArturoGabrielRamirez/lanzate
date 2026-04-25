@@ -8,6 +8,8 @@ export function mapCheckoutFormToOrderInput({
   branchId,
   clientReferenceId,
   posDeviceId,
+  shippingTotal,
+  taxRate,
 }: MapCheckoutFormToOrderInputParams): PosOrderInput {
   const {
     checkoutMode,
@@ -63,7 +65,7 @@ export function mapCheckoutFormToOrderInput({
     orderInput.scheduledFor = new Date(scheduledFor).toISOString()
   }
 
-  if (pickupBranchId) {
+  if (fulfillmentType === 'PICKUP' && pickupBranchId) {
     orderInput.pickupBranchId = pickupBranchId
   }
 
@@ -81,6 +83,14 @@ export function mapCheckoutFormToOrderInput({
   // Quote expiry
   if (checkoutMode === 'QUOTE' && quoteExpiresAt) {
     orderInput.quoteExpiresAt = new Date(quoteExpiresAt).toISOString()
+  }
+
+  if (shippingTotal > 0) {
+    orderInput.shippingTotal = shippingTotal
+  }
+
+  if (taxRate > 0) {
+    orderInput.taxRate = taxRate
   }
 
   return orderInput

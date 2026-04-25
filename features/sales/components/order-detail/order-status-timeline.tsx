@@ -38,7 +38,7 @@ export function OrderStatusTimeline({
   const seenTypes = new Set(dedupedEvents.map((e) => e.type));
 
   const realPast = dedupedEvents.length > 0
-    ? dedupedEvents.map((e) => {
+    ? dedupedEvents.filter((e) => e.type !== 'PAYMENT_METHOD_CHANGED').map((e) => {
       const toData = e.to as { paymentStatus?: string; fulfillmentStatus?: string; subStatus?: string | null } | null
 
       let iconVariantOverride: IconVariant | undefined

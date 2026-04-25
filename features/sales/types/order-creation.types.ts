@@ -187,6 +187,12 @@ export interface PosOrderInput {
    */
   quoteExpiresAt?: string;
 
+  /** Shipping cost to add to the order total — 0 for PICKUP or when free shipping threshold is met */
+  shippingTotal?: number;
+
+  /** Store tax rate as a percentage (0–100). Applied on top of subtotal before shipping. */
+  taxRate?: number;
+
   /**
    * Order notes — free-text instructions from the cashier
    * Maps to Order.notes
@@ -227,7 +233,7 @@ export interface AddOrderPaymentDataInput {
   tx: PrismaTransactionClient
   orderId: string
   branchId: string
-  payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT'; amount: number }>
+  payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO' | 'DEPOSIT' | 'CHEQUE'; amount: number }>
   createdByUserId: string
   /**
    * When true, skips inventory deduction even if payment status becomes terminal.

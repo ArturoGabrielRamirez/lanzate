@@ -4,7 +4,6 @@
  * Props interfaces for POS and sales-related components.
  */
 
-import type { ListLayout } from '@/features/global/types/list-layout.types'
 import type { CheckoutPaymentMethod } from '@/features/sales/types/checkout-form.types'
 import type { OrderListItem } from '@/features/sales/types/order-listing.types'
 import type { CheckoutMode, PosPaymentMethod } from '@/features/sales/types/order-management.types'
@@ -25,14 +24,6 @@ export interface OrderLifecycleStatusSelectProps {
 }
 
 export interface OrderFiltersProps {
-  search: string;
-  lifecycleStatus: string;
-  layout: ListLayout;
-  onSearchChange: (value: string) => void;
-  onLifecycleStatusChange: (value: string) => void;
-  onLayoutChange: (layout: ListLayout) => void;
-  onClearFilters: () => void;
-  isPending?: boolean;
   className?: string;
 }
 
@@ -44,6 +35,11 @@ export interface OrderCardRowProps {
 export interface OrderCardDefaultProps {
   order: OrderListItem;
   subdomain: string;
+}
+
+export interface OrdersPageProps {
+  params: Promise<{ subdomain: string; locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export interface OrderListContainerProps {
@@ -77,6 +73,11 @@ export interface PosToolbarProps {
 export interface PosCheckoutFooterProps {
   cartItems: CartItem[]
   taxRate: number
+  fulfillmentType: 'PICKUP' | 'DELIVERY'
+  shippingCost: number
+  shippingFlatRate: number | null
+  minimumOrderAmount?: number | null
+  onFulfillmentToggle: () => void
   onCheckout: () => void
   onToolbarAction: (actionId: string) => void
 }
@@ -94,6 +95,7 @@ export interface PosCartItemsProps {
   onIncrease: (id: string) => void
   onDecrease: (id: string) => void
   onRemove: (id: string) => void
+  showProductCost?: boolean
 }
 
 export interface PosSearchResultsProps {
@@ -110,6 +112,8 @@ export interface PaymentItemProps {
   cartTotal: number
   activeMethods: CheckoutPaymentMethod[]
   methodLabels: Record<string, string>
+  multiplePaymentsEnabled: boolean
+  isLoadingMethods: boolean
 }
 
 export interface BranchItemProps {

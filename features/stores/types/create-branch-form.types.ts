@@ -6,7 +6,7 @@
  * used by the CreateBranchProvider.
  */
 
-import type { BranchAddressInput, BranchBasicInfoInput, BranchContactInput } from '@/features/stores/schemas/branch.schema';
+import type { BranchAddressInput, BranchBasicInfoInput, BranchContactInput, BranchFulfillmentInput } from '@/features/stores/schemas/branch.schema';
 import type { OpeningHours } from '@/features/stores/types/branch';
 import type { CreateBranchPaymentMethods } from '@/features/stores/types/branch-payment-methods.types';
 
@@ -26,10 +26,14 @@ export type CreateBranchContact = BranchContactInput;
 export type CreateBranchAddress = BranchAddressInput;
 
 /**
+ * Fulfillment Step Data (delivery & pickup configuration)
+ */
+export type CreateBranchFulfillment = BranchFulfillmentInput;
+
+/**
  * Inventory Step Data (Optional/Placeholder for initial stock)
  */
 export interface CreateBranchInventory {
-    // We can add space for initial inventory assignments here if needed
     initialStock: Array<{
         variantId: string;
         quantity: number;
@@ -43,7 +47,7 @@ export interface CreateBranchFormState {
     basicInfo: CreateBranchBasicInfo;
     contact: CreateBranchContact;
     address: CreateBranchAddress;
-    inventory: CreateBranchInventory;
+    fulfillment: CreateBranchFulfillment;
     openingHours: OpeningHours;
     paymentMethods: CreateBranchPaymentMethods;
 }

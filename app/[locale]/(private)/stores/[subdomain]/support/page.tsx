@@ -1,14 +1,14 @@
+import { Clock, Headset, Mail } from 'lucide-react'
 import Image from 'next/image'
 import { getTranslations } from 'next-intl/server'
-import { Clock, Headset, Mail } from 'lucide-react'
 
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface'
 import { Text } from '@/features/global/components/typography/text/text'
 import { Title } from '@/features/global/components/typography/title/title'
 import { Typography } from '@/features/global/components/typography/typography/typography'
-import { GlowOrbs } from '@/features/landing/components/glow-orbs'
 import ContactImage from '@/features/landing/assets/contact-section.svg'
 import { ContactForm } from '@/features/landing/components/contact-form'
+import { GlowOrbs } from '@/features/landing/components/glow-orbs'
 
 import type { Metadata } from 'next'
 

@@ -28,14 +28,24 @@ export function AddPaymentDialog({
   open,
   onOpenChange,
   onSuccess,
+  branchPaymentMethods,
+  lockAmount = false,
 }: AddPaymentDialogProps) {
   const t = useTranslations("orders");
   const pendingAmount = total - paidTotal;
 
-  const paymentMethods = MANUAL_PAYMENT_METHOD_VALUES.map((method) => ({
-    label: t(`paymentMethod.${method}`),
-    value: method,
-  }));
+  const paymentMethods =
+    branchPaymentMethods && branchPaymentMethods.length > 0
+      ? branchPaymentMethods
+          .filter((m) => m.isEnabled)
+          .map((m) => ({
+            label: m.label ?? t(`paymentMethod.${m.method}`),
+            value: m.method,
+          }))
+      : MANUAL_PAYMENT_METHOD_VALUES.map((method) => ({
+          label: t(`paymentMethod.${method}`),
+          value: method,
+        }));
 
   return (
     <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
@@ -76,7 +86,9 @@ export function AddPaymentDialog({
               label={t("detail.paymentAmount")}
               placeholder="0.00"
               isRequired
-              autoFocus
+              autoFocus={!lockAmount}
+              disabled={lockAmount}
+              description={lockAmount ? t("detail.lockedAmountHint") : undefined}
             />
             <SelectField
               name="method"

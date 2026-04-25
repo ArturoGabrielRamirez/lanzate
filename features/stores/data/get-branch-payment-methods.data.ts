@@ -8,10 +8,11 @@ import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-paym
 import { prisma } from '@/lib/prisma';
 
 export async function getBranchPaymentMethodsData(
-    branchId: string
+    branchId: string,
+    enabledOnly = true
 ): Promise<BranchPaymentMethodRow[]> {
     const records = await prisma.branchPaymentMethod.findMany({
-        where: { branchId, isEnabled: true },
+        where: enabledOnly ? { branchId, isEnabled: true } : { branchId },
         select: {
             id: true,
             method: true,

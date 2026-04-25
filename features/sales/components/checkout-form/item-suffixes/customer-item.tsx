@@ -1,6 +1,6 @@
 "use client"
 
-import { Search, User } from 'lucide-react'
+import { User } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
@@ -8,6 +8,7 @@ import { Item } from '@/features/global/components/item/item'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { SummaryEditButton } from '@/features/sales/components/checkout-form/item-suffixes/summary-edit-button'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
+import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import {
   DropDrawer,
   DropDrawerContent,
@@ -16,10 +17,15 @@ import {
 
 export function CustomerItem() {
   const tCheckout = useTranslations('store.sales.pos.checkout')
-  const { values } = usePosCheckoutContext()
+  const { values, setValues } = usePosCheckoutContext()
+  const { selectedStore } = useSelectedStore()
   const isMobile = useIsMobile()
   const [hovered, setHovered] = useState(false)
   const [open, setOpen] = useState(false)
+
+  if (selectedStore?.customerRequirement === 'NONE') {
+    return null
+  }
 
   const displayName =
     values.customerName.trim() || values.customerPhone.trim() || tCheckout('customer.anonymous')
@@ -48,20 +54,13 @@ export function CustomerItem() {
               <SummaryEditButton />
             </DropDrawerTrigger>
             <DropDrawerContent>
-              <div className="flex flex-col gap-3">
-                <div className="relative flex items-center">
-                  <Search size={14} className="absolute left-2.5 text-muted-foreground pointer-events-none" />
-                  <input
-                    type="text"
-                    placeholder="Buscar cliente..."
-                    className="w-full rounded-md border border-input bg-transparent pl-8 pr-3 py-2 text-sm placeholder:text-muted-foreground outline-none focus:border-ring focus:ring-1 focus:ring-ring"
-                    readOnly
-                  />
-                </div>
-                <p className="text-center text-xs text-muted-foreground py-4">
-                  Búsqueda de clientes próximamente
-                </p>
-              </div>
+              <input
+                type="text"
+                value={values.customerName}
+                onChange={(e) => setValues({ customerName: e.target.value })}
+                placeholder={tCheckout('customer.namePlaceholder')}
+                className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm placeholder:text-muted-foreground outline-none focus:border-ring focus:ring-1 focus:ring-ring"
+              />
             </DropDrawerContent>
           </DropDrawer>
         ) : null

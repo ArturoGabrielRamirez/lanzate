@@ -6,9 +6,9 @@
  */
 
 import { getCurrentUserAction } from '@/features/auth/actions/get-current-user.action';
-import { LANZATE_AGENTS } from '@/features/layout/constants/lanzate-agents';
 import { UserAvatarMenu } from '@/features/layout/components/user-avatar-menu';
 import { UserAvatarSkeleton } from '@/features/layout/components/user-avatar-skeleton';
+import { LANZATE_AGENTS } from '@/features/layout/constants/lanzate-agents';
 import type { UserAvatarData } from '@/features/layout/types';
 
 export async function UserAvatarContainer() {

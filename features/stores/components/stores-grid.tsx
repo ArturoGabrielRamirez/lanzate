@@ -12,13 +12,13 @@
  * ```
  */
 
+import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts';
 import { FirstStoreCTA } from '@/features/stores/components/first-store-cta';
 import { NewStoreCard } from '@/features/stores/components/new-store-card';
 import { StoreCard } from '@/features/stores/components/store-card';
 import { DEFAULT_ANIMATION_DELAY } from '@/features/stores/constants/stores-grid.constants';
-import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts';
-import { useRouter } from '@/i18n/navigation';
 import type { StoresGridProps } from '@/features/stores/types';
+import { useRouter } from '@/i18n/navigation';
 
 export function StoresGrid({
   stores,

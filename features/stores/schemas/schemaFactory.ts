@@ -95,6 +95,9 @@ export const createBranchSchema = () =>
       .default(null),
     openingHours: yup.mixed().optional(),
     isMain: yup.boolean().default(false),
+    supportsDelivery: yup.boolean().optional().default(true),
+    supportsPickup: yup.boolean().optional().default(true),
+    deliveryFlatRate: yup.number().min(0).nullable().optional().default(null),
   });
 
 export type CreateBranchInput = yup.InferType<ReturnType<typeof createBranchSchema>>;

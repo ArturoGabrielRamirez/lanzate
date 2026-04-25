@@ -1,3 +1,9 @@
+import { TERMINAL_PAYMENT_STATUSES } from '@/features/sales/constants/pos-order'
+import type { PosCheckoutMode, PosFulfillmentType } from '@/features/sales/types/order-creation.types'
+
+export type PosCustomerRequirement = 'NONE' | 'OPTIONAL' | 'REQUIRED'
+export type PosNotesRequirement = 'NONE' | 'OPTIONAL' | 'REQUIRED'
+
 /** Augmented Navigator type for the Keyboard Lock API (Chrome/Edge only). */
 export type NavWithKeyboard = Navigator & {
   keyboard?: {
@@ -10,7 +16,7 @@ export type NavWithKeyboard = Navigator & {
  * POS Store
  *
  * Minimal store projection used throughout the POS UI.
- * Kept lightweight — only what the POS needs to display and route.
+ * Kept lightweight - only what the POS needs to display and route.
  * Payment methods are branch-level and fetched separately when a branch is selected.
  */
 export interface PosStore {
@@ -19,12 +25,22 @@ export interface PosStore {
   subdomain: string
   logoUrl: string | null
   taxRate: number
+  defaultFulfillmentType: PosFulfillmentType
+  defaultCheckoutMode: PosCheckoutMode
+  depositDefaultPercent: number
+  quoteDefaultExpirationDays: number
+  showProductCost: boolean
+  roundTotals: boolean
+  notesRequirement: PosNotesRequirement
+  customerRequirement: PosCustomerRequirement
 }
 
 export interface PosBranch {
   id: string
   name: string
   isMain: boolean
+  supportsDelivery: boolean
+  supportsPickup: boolean
 }
 
 export interface CartItem {
@@ -33,8 +49,10 @@ export interface CartItem {
   variantId: string
   name: string
   price: number
+  cost: number
   quantity: number
   imageUrl?: string
+  outOfStock?: boolean
 }
 
 export interface PosVariantResult {
@@ -43,6 +61,7 @@ export interface PosVariantResult {
   productName: string
   sku: string
   price: number
+  cost: number
   promotionalPrice: number | null
   totalStock: number
   imageUrl: string | null
@@ -86,8 +105,6 @@ export interface PosLastOrdersProps {
 }
 
 export type ConnectionStatus = 'connected' | 'warning' | 'disconnected'
-
-import { TERMINAL_PAYMENT_STATUSES } from '@/features/sales/constants/pos-order'
 export type TerminalPaymentStatus = typeof TERMINAL_PAYMENT_STATUSES[number]
 
 /**

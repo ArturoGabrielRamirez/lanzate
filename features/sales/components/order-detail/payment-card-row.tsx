@@ -21,6 +21,7 @@ export function PaymentCardRow({
   currency,
   orderId,
   orderLifecycleStatus,
+  branchPaymentMethods,
 }: Omit<PaymentCardRowProps, 'isMobile'>) {
   const t = useTranslations('orders');
   const tGlobal = useTranslations();
@@ -35,7 +36,7 @@ export function PaymentCardRow({
   const canChange =
     payment.status === 'CAPTURED' &&
     payment.method !== 'MERCADOPAGO' &&
-    !['CANCELLED', 'COMPLETED'].includes(orderLifecycleStatus);
+    orderLifecycleStatus !== 'CANCELLED';
 
   const canVoid =
     payment.status === 'CAPTURED' &&
@@ -151,6 +152,7 @@ export function PaymentCardRow({
           currency={currency}
           open={changeOpen}
           onOpenChange={setChangeOpen}
+          branchPaymentMethods={branchPaymentMethods}
         />
       )}
     </>

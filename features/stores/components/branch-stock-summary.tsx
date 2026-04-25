@@ -52,6 +52,7 @@ export async function BranchStockSummary({ branchId, subdomain }: BranchStockSum
                     <Item
                         key={stat.key}
                         padding="md"
+                        grainy
                         layout="vertical"
                         size="md"
                         rounded="md"

@@ -30,5 +30,17 @@ export { getMainBranchSetupStatusData } from '@/features/stores/data/get-main-br
 export { updateStoreMediaData } from '@/features/stores/data/update-store-media.data';
 export type { UpdateStoreMediaInput } from '@/features/stores/data/update-store-media.data';
 
+export { getStoreGeneralSettingsData } from '@/features/stores/data/get-store-general-settings.data';
+export { updateStoreGeneralSettingsData } from '@/features/stores/data/update-store-general-settings.data';
+export type { UpdateGeneralSettingsData } from '@/features/stores/data/update-store-general-settings.data';
+
 export { getBranchPaymentMethodsData } from '@/features/stores/data/get-branch-payment-methods.data';
 export { updateBranchPaymentMethodsData } from '@/features/stores/data/update-branch-payment-methods.data';
+
+export { getStoreThemesData } from '@/features/stores/data/get-store-themes.data';
+export { createStoreThemeData } from '@/features/stores/data/create-store-theme.data';
+export type { CreateStoreThemeInput } from '@/features/stores/data/create-store-theme.data';
+export { updateStoreThemeData } from '@/features/stores/data/update-store-theme.data';
+export type { UpdateStoreThemeInput } from '@/features/stores/data/update-store-theme.data';
+export { activateStoreThemeData } from '@/features/stores/data/activate-store-theme.data';
+export { deleteStoreThemeData } from '@/features/stores/data/delete-store-theme.data';

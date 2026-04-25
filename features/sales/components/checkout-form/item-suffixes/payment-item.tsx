@@ -44,7 +44,7 @@ const PAYMENT_METHOD_ICONS: Record<CheckoutPaymentMethod, React.ElementType> = {
   ACCOUNT: UserRound,
 }
 
-export function PaymentItem({ cartTotal, activeMethods, methodLabels }: PaymentItemProps) {
+export function PaymentItem({ cartTotal, activeMethods, methodLabels, multiplePaymentsEnabled, isLoadingMethods }: PaymentItemProps) {
   const tPay = useTranslations('store.sales.pos')
   const { values, setValues } = usePosCheckoutContext()
   const isMobile = useIsMobile()
@@ -102,6 +102,8 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels }: PaymentI
 
   const suffixLabel = !modeRequiresPayment
     ? tPay('checkout.noCharge')
+    : activeMethods.length === 0
+    ? tPay('checkout.noPaymentMethodsConfigured')
     : isMultiPago
     ? `${values.payments.length} ${tPay('checkout.multiPayment')}`
     : values.payments.length === 1
@@ -121,12 +123,12 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels }: PaymentI
       layout="horizontal"
       label="Pago"
       description={suffixLabel}
-      interactive={isMobile}
-      onClick={isMobile ? () => setOpen(true) : undefined}
+      interactive={isMobile && activeMethods.length > 0}
+      onClick={isMobile && activeMethods.length > 0 ? () => setOpen(true) : undefined}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       suffix={
-        (hovered || open || isMobile) ? (
+        (hovered || open || isMobile) && activeMethods.length > 0 ? (
           <DropDrawer open={open} onOpenChange={setOpen}>
             <DropDrawerTrigger asChild>
               <SummaryEditButton />
@@ -135,7 +137,17 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels }: PaymentI
               {/* Single payment mode — method list */}
               {!isMultiPago ? (
                 <DropDrawerContent>
-                  {activeMethods.map((method) => {
+                  {isLoadingMethods ? (
+                    <Item
+                      icon={<HelpCircle size={14} />}
+                      iconVariant="ghost"
+                      hover="none"
+                      variant="ghost"
+                      size="md"
+                      className="text-muted-foreground animate-pulse"
+                      label="Cargando..."
+                    />
+                  ) : activeMethods.map((method) => {
                     const isActive = values.payments.length === 1 && values.payments[0].method === method
                     const MethodIcon = PAYMENT_METHOD_ICONS[method] ?? HelpCircle
                     return (
@@ -167,22 +179,21 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels }: PaymentI
                       </DropDrawerItem>
                     )
                   })}
-                  <DropDrawerSeparator />
-                  <DropDrawerItem
-                    onSelect={() => {
-                      addPaymentRow()
-                    }}
-                    asChild
-                  >
-                    <Item
-                      icon={<Plus size={14} />}
-                      hover="primary"
-                      variant="ghost"
-                      size="sm"
-                      className="text-muted-foreground"
-                      label={tPay('checkout.multiPayment')}
-                    />
-                  </DropDrawerItem>
+                  {multiplePaymentsEnabled && !isLoadingMethods && activeMethods.length > 0 && (
+                    <>
+                      <DropDrawerSeparator />
+                      <DropDrawerItem onSelect={() => { addPaymentRow() }} asChild>
+                        <Item
+                          icon={<Plus size={14} />}
+                          hover="primary"
+                          variant="ghost"
+                          size="sm"
+                          className="text-muted-foreground"
+                          label={tPay('checkout.multiPayment')}
+                        />
+                      </DropDrawerItem>
+                    </>
+                  )}
                 </DropDrawerContent>
               ) : (
                 /* Multi-pago mode — rows with amounts */
@@ -245,16 +256,18 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels }: PaymentI
                       </div>
                     ))}
                     <div className="flex gap-2">
-                      <Button
-                        type="button"
-                        onClick={addPaymentRow}
-                        startIcon={<Plus />}
-                        variant="outline"
-                        size="sm"
-                        className="flex-1"
-                      >
-                        {tPay('checkout.addPayment')}
-                      </Button>
+                      {multiplePaymentsEnabled && (
+                        <Button
+                          type="button"
+                          onClick={addPaymentRow}
+                          startIcon={<Plus />}
+                          variant="outline"
+                          size="sm"
+                          className="flex-1"
+                        >
+                          {tPay('checkout.addPayment')}
+                        </Button>
+                      )}
                       <Button
                         type="button"
                         variant="ghost"
