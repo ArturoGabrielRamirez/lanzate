@@ -59,6 +59,7 @@ export async function getProductsData(
       { description: { contains: filters.search, mode: 'insensitive' } },
       { slug: { contains: filters.search, mode: 'insensitive' } },
       { variants: { some: { sku: { contains: filters.search, mode: 'insensitive' } } } },
+    { variants: { some: { barcode: { contains: filters.search, mode: 'insensitive' } } } },
     ];
   }
 

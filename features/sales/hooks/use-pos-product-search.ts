@@ -25,6 +25,7 @@ export function usePosProductSearch(storeId: string | null) {
         const result = await getProductsAction({
           storeId,
           search: query.trim(),
+          status: 'ACTIVE',
           page: 1,
           pageSize: 20,
         })
