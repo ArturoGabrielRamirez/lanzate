@@ -2,43 +2,70 @@
 
 import { cn } from '@/features/shadcn/utils/cn'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
-import { Badge } from '@/features/shadcn/components/ui/badge'
 import type { ShortcutHintProps, InlineShortcutProps, ShortcutBadgeProps, WithShortcutProps } from '@/features/global/types/keyboard-shortcuts.types'
+
+// ─── Shared kbd chip ──────────────────────────────────────────────────────────
+
+function KbdChip({ keyLabel, size = 'sm', outline = false }: { keyLabel: string; size?: 'sm' | 'md'; outline?: boolean }) {
+  return (
+    <kbd
+      className={cn(
+        'inline-flex items-center justify-center rounded font-mono font-semibold leading-none select-none',
+        size === 'sm' ? 'text-[11px] h-5 px-1.5' : 'text-xs h-6 px-2',
+        outline
+          ? 'border border-border/70 bg-transparent text-foreground'
+          : 'border border-border/50 bg-muted text-foreground'
+      )}
+    >
+      {keyLabel}
+    </kbd>
+  )
+}
+
+// ─── KeyCombo: renders one or more keys joined by "+" or "/" ─────────────────
+
+function KeyCombo({ keys, size = 'sm', outline = false, separator = '+' }: { keys: string[]; size?: 'sm' | 'md'; outline?: boolean; separator?: '+' | '/' }) {
+  return (
+    <>
+      {keys.map((key, index) => (
+        <span key={index} className="inline-flex items-center">
+          {index > 0 && (
+            <span className="mx-0.5 text-muted-foreground/50 text-[10px]">{separator}</span>
+          )}
+          <KbdChip keyLabel={key} size={size} outline={outline} />
+        </span>
+      ))}
+    </>
+  )
+}
 
 /**
  * ShortcutHint
  *
- * Renders a Badge containing `kbd` elements for all keys in the combo.
+ * Renders a plain-text label followed by `<kbd>` chips for the key combo.
  * Visible only in 'inline' mode (each shortcut shown next to its action).
  * Hidden in 'bar' mode (bar handles discovery) and 'disabled' mode.
  *
- * The `force` prop bypasses mode checks — used for the re-enable corner indicator.
+ * The `force` prop bypasses mode checks — used for contextual and corner hints.
  * Hidden on mobile via `hidden lg:inline-flex`.
  */
-function ShortcutHint({ keys, label, variant = 'secondary', size = 'sm', className, force = false }: ShortcutHintProps) {
+function ShortcutHint({ keys, label, variant = 'secondary', size = 'sm', className, force = false, separator = '+' }: ShortcutHintProps) {
   const { hintMode } = useKeyboardShortcutsStore()
 
   if (!force && hintMode !== 'inline') return null
 
   return (
-    <Badge
-      variant={variant}
+    <span
       className={cn(
-        'hidden lg:inline-flex items-center gap-1 font-mono select-none',
-        size === 'sm' ? 'text-xs' : 'text-sm',
+        'hidden lg:inline-flex items-center gap-1.5 select-none',
         className
       )}
     >
-      {label && <span className="mr-1 text-muted-foreground">{label}</span>}
-      {keys.map((key, index) => (
-        <span key={index} className="inline-flex items-center">
-          {index > 0 && <span className="mx-0.5 text-muted-foreground">+</span>}
-          <kbd className="px-1.5 py-0.5 bg-background/50 rounded text-xs font-semibold border border-border/50">
-            {key}
-          </kbd>
-        </span>
-      ))}
-    </Badge>
+      {label && (
+        <span className="text-xs text-muted-foreground">{label}</span>
+      )}
+      <KeyCombo keys={keys} size={size} outline={variant === 'outline'} separator={separator} />
+    </span>
   )
 }
 
@@ -54,20 +81,8 @@ function InlineShortcut({ keys, className }: InlineShortcutProps) {
   if (hintMode !== 'inline') return null
 
   return (
-    <span
-      className={cn(
-        'hidden lg:inline-flex items-center gap-0.5 ml-2',
-        className
-      )}
-    >
-      {keys.map((key, index) => (
-        <span key={index} className="inline-flex items-center">
-          {index > 0 && <span className="mx-0.5 text-muted-foreground">+</span>}
-          <kbd className="px-1.5 py-0.5 text-xs font-semibold bg-muted/50 text-muted-foreground border border-border/50 rounded">
-            {key}
-          </kbd>
-        </span>
-      ))}
+    <span className={cn('hidden lg:inline-flex items-center gap-0.5 ml-2', className)}>
+      <KeyCombo keys={keys} />
     </span>
   )
 }
@@ -87,8 +102,8 @@ function ShortcutBadge({ letter, className }: ShortcutBadgeProps) {
     <span
       className={cn(
         'hidden lg:flex absolute items-center justify-center',
-        'min-w-[14px] h-[14px] px-0.5',
-        'text-[9px] font-bold font-mono leading-none',
+        'min-w-[16px] h-[16px] px-1',
+        'text-[10px] font-bold font-mono leading-none',
         'bg-background/90 text-foreground border border-border/60 rounded-sm shadow-sm',
         'pointer-events-none select-none z-10',
         '-bottom-1 -right-1',
