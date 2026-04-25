@@ -1331,6 +1331,7 @@
         "searchResultsIdleTitle": "Resultados de bÃºsqueda",
         "searchResultsIdleDescription": "AcÃ¡ se van a ver los resultados de tu bÃºsqueda.",
         "outOfStock": "Sin stock",
+        "barcodeNotFound": "Código de barras no encontrado",
         "topProductsPlaceholderTitle": "Productos destacados",
         "topProductsPlaceholderDescription": "PrÃ³ximamente vas a ver los productos mÃ¡s vendidos.",
         "topProductsSoldLabel": "vendidos",
@@ -1369,8 +1370,10 @@
           "confirmSave": "Guardar orden",
           "confirm": "Confirmar venta",
           "addPayment": "Agregar pago",
+          "paymentAmount": "Monto",
           "remaining": "Restante",
           "balanced": "Saldo cubierto",
+          "change": "Vuelto",
           "steps": {
             "order": {
               "label": "Orden",
@@ -1450,7 +1453,9 @@
               "country": "País",
               "countryPlaceholder": "Argentina",
               "notes": "Notas de entrega",
-              "notesPlaceholder": "Piso, departamento, referencias..."
+              "notesPlaceholder": "Piso, departamento, referencias...",
+              "empty": "Sin dirección",
+              "required": "Calle, ciudad y país son obligatorios"
             }
           }
         },
@@ -2924,9 +2929,18 @@
       "confirmCheckout": "Confirmar cobro",
       "switchMode": "Cambiar tipo de orden",
       "addPaymentRow": "Agregar medio de pago",
+      "removePaymentRow": "Quitar último pago",
+      "openModeSelector": "Abrir selector de tipo de orden",
+      "checkoutModality": "Editar modalidad",
+      "checkoutBranch": "Editar sucursal",
+      "checkoutDate": "Editar fecha",
+      "checkoutCustomer": "Editar cliente",
+      "checkoutNotes": "Editar notas",
+      "checkoutPayment": "Editar método de pago",
       "change": "Dar vuelto",
       "print": "Imprimir ticket",
       "usbScanner": "Lector USB",
+      "fullscreen": "Pantalla completa",
       "storeSelector": "Cambiar tienda",
       "branchSelector": "Cambiar sucursal"
     },
@@ -2953,7 +2967,20 @@
       "tabSettings": "Tab: Ajustes (J)",
       "tabHelp": "Tab: Recursos",
       "danger": "Zona de peligro",
-      "support": "Soporte"
+      "support": "Soporte",
+      "productsAll": "Todos los productos",
+      "productsCategories": "Categorías de productos",
+      "createProduct": "Crear producto",
+      "createCategory": "Crear categoría",
+      "operationsBranches": "Sucursales",
+      "operationsEmployees": "Empleados",
+      "operationsSuppliers": "Proveedores",
+      "operationsPurchaseOrders": "Órdenes de compra",
+      "addBranch": "Agregar sucursal",
+      "addEmployee": "Agregar empleado",
+      "addSupplier": "Agregar proveedor",
+      "newSupplierOrder": "Nueva orden de proveedor",
+      "exportHistory": "Exportar historial"
     },
     "hintModes": {
       "bar": "Barra de atajos",

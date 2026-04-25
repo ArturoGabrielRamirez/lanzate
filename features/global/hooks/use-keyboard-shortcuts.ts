@@ -51,6 +51,7 @@ export function useKeyboardShortcuts({
   hasGridSelection = false,
   onOpenStoreSelector,
   onOpenBranchSelector,
+  onToggleFullscreen,
 
   // Profile callbacks
   onTabChange,
@@ -93,6 +94,9 @@ export function useKeyboardShortcuts({
   // ============================================================
 
   // C — checkout/cobrar (requires cart items)
+  // enabled:false (not just an early return) so react-hotkeys-hook fully deregisters
+  // this handler when the checkout dialog is open, allowing the dialog's own C shortcut
+  // (payment amount focus) to fire without being shadowed by this registration.
   useHotkeys(
     'c',
     (e) => {
@@ -100,7 +104,7 @@ export function useKeyboardShortcuts({
       e.preventDefault()
       onCheckout?.()
     },
-    { enableOnFormTags: false }
+    { enableOnFormTags: false, enabled: !disabled && isInPos && !!hasCartItems }
   )
 
   // S — open camera scanner
@@ -270,6 +274,17 @@ export function useKeyboardShortcuts({
     { enableOnFormTags: true }
   )
 
+  // F — toggle fullscreen
+  useHotkeys(
+    'f',
+    (e) => {
+      if (disabled || !isInPos) return
+      e.preventDefault()
+      onToggleFullscreen?.()
+    },
+    { enableOnFormTags: false }
+  )
+
   // NOTE: V, P are comingSoon — intentionally NOT registered.
 
   // ============================================================
@@ -358,9 +373,9 @@ export function useKeyboardShortcuts({
     { enableOnFormTags: false }
   )
 
-  // M — change email (tab 3: security)
+  // O — change email (tab 3: security) — correo ends in O
   useHotkeys(
-    'm',
+    'o',
     (e) => {
       if (disabled || !isInProfile || activeProfileTab !== '3') return
       e.preventDefault()
@@ -369,9 +384,9 @@ export function useKeyboardShortcuts({
     { enableOnFormTags: false }
   )
 
-  // P — change password (tab 3: security)
+  // K — change password (tab 3: security) — K for "klave" (key)
   useHotkeys(
-    'p',
+    'k',
     (e) => {
       if (disabled || !isInProfile || activeProfileTab !== '3') return
       e.preventDefault()

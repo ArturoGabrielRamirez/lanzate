@@ -56,6 +56,8 @@ export interface ShortcutHintProps {
   className?: string
   /** Override hintMode visibility — renders even when mode is 'disabled'. */
   force?: boolean
+  /** How multiple keys are joined. Defaults to '+' (key combo). Use '/' for alternatives. */
+  separator?: '+' | '/'
 }
 
 export interface InlineShortcutProps {
@@ -76,8 +78,13 @@ export interface WithShortcutProps {
   className?: string
 }
 
-/** A single hint entry shown in the ShortcutsStatusBar. */
-export type ShortcutEntry = { keys: string[]; label: string }
+/**
+ * A single hint entry shown in the ShortcutsStatusBar.
+ * `separator` controls how multiple keys are joined:
+ *   '+' (default) — key combo (e.g. Ctrl+K)
+ *   '/' — alternatives (e.g. L / B / F)
+ */
+export type ShortcutEntry = { keys: string[]; label: string; separator?: '+' | '/' }
 
 export interface ShortcutsToggleProps {
   /** Extra className forwarded to the wrapper div. */
@@ -138,6 +145,7 @@ export interface UseKeyboardShortcutsConfig {
   hasGridSelection?: boolean
   onOpenStoreSelector?: () => void
   onOpenBranchSelector?: () => void
+  onToggleFullscreen?: () => void
 
   // ---- Profile callbacks ----
   onTabChange?: (tab: number) => void

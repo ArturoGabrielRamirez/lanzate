@@ -9,17 +9,9 @@ import { useTheme } from 'next-themes'
 import { usePathname } from 'next/navigation'
 
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
+import { modalDepth } from '@/features/global/stores/modal-depth'
 import type { UseGlobalShortcutsConfig } from '@/features/global/types/keyboard-shortcuts.types'
 
-/**
- * useGlobalShortcuts
- *
- * Registers layout-level keyboard shortcuts that are active across all private routes.
- * Must be called from a client component (KeyboardShortcutsProvider) placed inside
- * the private layout server component.
- *
- * Returns the help modal open state so the caller can render KeyboardShortcutsHelp.
- */
 export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfig = {}) {
   const intlRouter = useIntlRouter()
   // Wrap intl router with bprogress so keyboard shortcut navigation
@@ -34,6 +26,7 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     'a',
     (e) => {
+      if (modalDepth.get() > 0) return
       if (rawPathname.includes('/profile')) return
       e.preventDefault()
       toggleHintMode()
@@ -45,7 +38,7 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     'mod+k',
     (e) => {
-      if (disabled) return
+      if (disabled || modalDepth.get() > 0) return
       e.preventDefault()
     },
     { enableOnFormTags: true }
@@ -55,7 +48,7 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     'n',
     (e) => {
-      if (disabled) return
+      if (disabled || modalDepth.get() > 0) return
       if (/\/stores\/?$/.test(rawPathname)) return
       e.preventDefault()
       router.push('/new-sale')
@@ -67,7 +60,7 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     'd',
     (e) => {
-      if (disabled) return
+      if (disabled || modalDepth.get() > 0) return
       e.preventDefault()
       router.push('/dashboard')
     },
@@ -78,7 +71,7 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     't',
     (e) => {
-      if (disabled) return
+      if (disabled || modalDepth.get() > 0) return
       e.preventDefault()
       router.push('/stores')
     },
@@ -89,7 +82,7 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     'p',
     (e) => {
-      if (disabled) return
+      if (disabled || modalDepth.get() > 0) return
       if (rawPathname.includes('/profile')) return
       e.preventDefault()
       router.push('/profile')
@@ -101,6 +94,7 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     'i',
     (e) => {
+      if (modalDepth.get() > 0) return
       e.preventDefault()
       const segments = rawPathname.split('/')
       segments[1] = segments[1] === 'es' ? 'en' : 'es'
@@ -114,6 +108,7 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     'e',
     (e) => {
+      if (modalDepth.get() > 0) return
       if (rawPathname.includes('/profile')) return
       e.preventDefault()
       setTheme(theme === 'dark' ? 'light' : 'dark')
@@ -125,7 +120,7 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     'h',
     (e) => {
-      if (disabled) return
+      if (disabled || modalDepth.get() > 0) return
       e.preventDefault()
       setHelpOpen((prev) => !prev)
     },

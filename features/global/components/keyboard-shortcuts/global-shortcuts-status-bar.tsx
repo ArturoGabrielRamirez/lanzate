@@ -13,6 +13,9 @@ import {
   searchShortcuts,
   storeHelpShortcuts,
   storeNavShortcuts,
+  storeOperationsShortcuts,
+  storeOrdersShortcuts,
+  storeProductsShortcuts,
   storeSettingsShortcuts,
   storesListShortcuts,
   typingShortcuts,
@@ -43,7 +46,10 @@ function GlobalShortcutsStatusBar() {
     return (
       <div className="fixed bottom-4 right-4 z-[300] hidden lg:flex">
         <div className="bg-background/70 border border-border/40 shadow-sm rounded-full px-3 py-1.5 flex items-center gap-2 backdrop-blur-md">
-          <ShortcutHint keys={['A']} label="Atajos off ·" variant="outline" size="sm" force />
+          <span className="text-[11px] text-muted-foreground/60">Atajos off</span>
+          <span className="border-l border-border/40 pl-2">
+            <ShortcutHint keys={['A']} variant="outline" size="sm" force />
+          </span>
         </div>
       </div>
     )
@@ -52,9 +58,9 @@ function GlobalShortcutsStatusBar() {
   if (hintMode === 'inline') {
     return (
       <div className="fixed bottom-4 right-4 z-[300] hidden lg:flex">
-        <div className="bg-background/70 border border-border/40 shadow-sm rounded-full px-3 py-1.5 flex items-center gap-2 backdrop-blur-md">
-          <span className="text-xs text-muted-foreground">Atajos visibles</span>
-          <span className="border-l border-border/40 pl-2">
+        <div className="bg-background/70 border border-border/40 shadow-sm rounded-full px-3 py-1.5 flex items-center gap-2.5 backdrop-blur-md">
+          <span className="text-[11px] text-muted-foreground/60">Atajos visibles</span>
+          <span className="border-l border-border/40 pl-2.5">
             <ShortcutHint keys={['H']} label="Ayuda" variant="outline" size="sm" force />
           </span>
         </div>
@@ -73,19 +79,24 @@ function GlobalShortcutsStatusBar() {
 
   return (
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[300] hidden lg:flex">
-      <div className="bg-background/60 border border-border/30 shadow-md rounded-full px-4 py-2 flex items-center gap-3 backdrop-blur-md">
-        <span className="text-xs text-muted-foreground/70 shrink-0 border-r border-border/30 pr-3">
-          Atajos:
+      <div className="bg-background/70 border border-border/40 shadow-md rounded-full px-4 py-2 flex items-center gap-0 backdrop-blur-md">
+        <span className="text-[11px] font-medium text-muted-foreground/60 shrink-0 pr-3 mr-3 border-r border-border/40 uppercase tracking-wide">
+          Atajos
         </span>
         {activeShortcuts.map((shortcut, index) => (
-          <ShortcutHint
-            key={index}
-            keys={shortcut.keys}
-            label={shortcut.label}
-            variant="outline"
-            size="sm"
-            force
-          />
+          <span key={index} className="inline-flex items-center">
+            {index > 0 && (
+              <span className="mx-2.5 text-border/60 text-xs select-none">·</span>
+            )}
+            <ShortcutHint
+              keys={shortcut.keys}
+              label={shortcut.label}
+              separator={shortcut.separator}
+              variant="outline"
+              size="sm"
+              force
+            />
+          </span>
         ))}
       </div>
     </div>
@@ -130,6 +141,9 @@ function resolveShortcuts(pathname: string, pos: PosState): ShortcutEntry[] | nu
     const segment = afterSubdomain.replace(/^\//, '').split('/')[0] ?? ''
     if (segment === 'settings') return storeSettingsShortcuts
     if (['support', 'docs', 'feedback'].includes(segment)) return storeHelpShortcuts
+    if (segment === 'products') return storeProductsShortcuts
+    if (segment === 'operations') return storeOperationsShortcuts
+    if (segment === 'orders') return storeOrdersShortcuts
     return storeNavShortcuts
   }
 

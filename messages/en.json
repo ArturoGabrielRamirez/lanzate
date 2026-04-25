@@ -1331,6 +1331,7 @@
         "searchResultsIdleTitle": "Search results",
         "searchResultsIdleDescription": "Your search results will appear here.",
         "outOfStock": "Out of stock",
+        "barcodeNotFound": "Barcode not found",
         "topProductsPlaceholderTitle": "Top products",
         "topProductsPlaceholderDescription": "Coming soon: your best-selling products.",
         "topProductsSoldLabel": "sold",
@@ -1369,8 +1370,10 @@
           "confirmSave": "Save order",
           "confirm": "Confirm sale",
           "addPayment": "Add payment",
+          "paymentAmount": "Amount",
           "remaining": "Remaining",
           "balanced": "Balance covered",
+          "change": "Change",
           "steps": {
             "order": {
               "label": "Order",
@@ -1450,7 +1453,9 @@
               "country": "Country",
               "countryPlaceholder": "United States",
               "notes": "Delivery notes",
-              "notesPlaceholder": "Apartment, floor, references..."
+              "notesPlaceholder": "Apartment, floor, references...",
+              "empty": "No address",
+              "required": "Street, city and country are required"
             }
           }
         },
@@ -2925,9 +2930,18 @@
       "confirmCheckout": "Confirm Checkout",
       "switchMode": "Switch Order Type",
       "addPaymentRow": "Add Payment Method",
+      "removePaymentRow": "Remove Last Payment",
+      "openModeSelector": "Open Order Type Selector",
+      "checkoutModality": "Edit Modality",
+      "checkoutBranch": "Edit Branch",
+      "checkoutDate": "Edit Date",
+      "checkoutCustomer": "Edit Customer",
+      "checkoutNotes": "Edit Notes",
+      "checkoutPayment": "Edit Payment Method",
       "change": "Give Change",
       "print": "Print Receipt",
       "usbScanner": "USB Scanner",
+      "fullscreen": "Toggle Fullscreen",
       "storeSelector": "Change Store",
       "branchSelector": "Change Branch"
     },
@@ -2954,7 +2968,20 @@
       "tabSettings": "Tab: Settings (J)",
       "tabHelp": "Tab: Resources",
       "danger": "Danger zone",
-      "support": "Support"
+      "support": "Support",
+      "productsAll": "All Products",
+      "productsCategories": "Product Categories",
+      "createProduct": "Create Product",
+      "createCategory": "Create Category",
+      "operationsBranches": "Branches",
+      "operationsEmployees": "Employees",
+      "operationsSuppliers": "Suppliers",
+      "operationsPurchaseOrders": "Purchase Orders",
+      "addBranch": "Add Branch",
+      "addEmployee": "Add Employee",
+      "addSupplier": "Add Supplier",
+      "newSupplierOrder": "New Supplier Order",
+      "exportHistory": "Export History"
     },
     "hintModes": {
       "bar": "Shortcut Bar",

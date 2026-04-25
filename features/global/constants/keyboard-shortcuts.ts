@@ -20,8 +20,10 @@ const H_HINT: ShortcutEntry = { keys: ['H'], label: 'Ayuda' }
 
 export const checkoutShortcuts: ShortcutEntry[] = [
   { keys: ['Enter'], label: 'Confirmar' },
-  { keys: ['Alt', '1-5'], label: 'Tipo de orden' },
-  { keys: ['Alt', 'Enter'], label: 'Agregar pago' },
+  { keys: ['M'], label: 'Tipo orden' },
+  { keys: ['+'], label: 'Agregar pago' },
+  { keys: ['-'], label: 'Quitar pago' },
+  { keys: ['L', 'B', 'F', 'C', 'N', 'P', 'U'], label: 'Campo', separator: '/' },
   { keys: ['Esc'], label: 'Cancelar' },
   H_HINT,
 ]
@@ -47,12 +49,14 @@ export const cartShortcuts: ShortcutEntry[] = [
   { keys: ['↑', '↓'], label: 'Navegar' },
   { keys: ['Del'], label: 'Eliminar' },
   { keys: ['X'], label: 'Anular' },
+  { keys: ['F'], label: 'Pantalla' },
   H_HINT,
 ]
 
 export const idleShortcuts: ShortcutEntry[] = [
   { keys: ['B'], label: 'Buscar' },
   { keys: ['S'], label: 'Cámara' },
+  { keys: ['F'], label: 'Pantalla completa' },
   H_HINT,
 ]
 
@@ -65,8 +69,35 @@ export const dashboardShortcuts: ShortcutEntry[] = [
 export const storeNavShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
   { keys: ['1-5'], label: 'Navegar' },
-  { keys: ['J'], label: 'Ajustes' },
-  { keys: ['R'], label: 'Recursos' },
+  { keys: ['C'], label: 'Crear prod.' },
+  { keys: ['N'], label: 'Venta' },
+  H_HINT,
+]
+
+export const storeProductsShortcuts: ShortcutEntry[] = [
+  { keys: ['0'], label: 'Volver' },
+  { keys: ['1-5'], label: 'Navegar' },
+  { keys: ['F'], label: 'Todos' },
+  { keys: ['G'], label: 'Categorías' },
+  { keys: ['C'], label: 'Crear' },
+  H_HINT,
+]
+
+export const storeOrdersShortcuts: ShortcutEntry[] = [
+  { keys: ['0'], label: 'Volver' },
+  { keys: ['1-5'], label: 'Navegar' },
+  { keys: ['N'], label: 'Nueva venta' },
+  H_HINT,
+]
+
+export const storeOperationsShortcuts: ShortcutEntry[] = [
+  { keys: ['0'], label: 'Volver' },
+  { keys: ['1-5'], label: 'Navegar' },
+  { keys: ['S'], label: 'Sucursales' },
+  { keys: ['L'], label: 'Empleados' },
+  { keys: ['V'], label: 'Proveedores' },
+  { keys: ['U'], label: 'Órdenes' },
+  { keys: ['B'], label: 'Agregar' },
   H_HINT,
 ]
 
@@ -94,12 +125,12 @@ export const profileMainShortcuts: ShortcutEntry[] = [
   H_HINT,
 ]
 
-// Profile — tab 3: security (M = email here, overrides nav-tab meaning)
+// Profile — tab 3: security (O = email, K = password)
 export const profileSecurityShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
   { keys: ['1-5'], label: 'Navegar' },
-  { keys: ['M'], label: 'Email' },
-  { keys: ['P'], label: 'Contraseña' },
+  { keys: ['O'], label: 'Email' },
+  { keys: ['K'], label: 'Contraseña' },
   { keys: ['C'], label: 'Config.' },
   { keys: ['R'], label: 'Recursos' },
   H_HINT,
@@ -286,14 +317,62 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     conditionText: 'En formulario de cobro',
   },
   {
-    keyCombo: 'Alt+1-5',
+    keyCombo: 'M',
+    descriptionKey: 'shortcuts.pos.openModeSelector',
+    category: 'pos',
+    conditionText: 'En formulario de cobro',
+  },
+  {
+    keyCombo: '1-5',
     descriptionKey: 'shortcuts.pos.switchMode',
     category: 'pos',
     conditionText: 'En formulario de cobro',
   },
   {
-    keyCombo: 'Alt+Enter',
+    keyCombo: '+',
     descriptionKey: 'shortcuts.pos.addPaymentRow',
+    category: 'pos',
+    conditionText: 'En formulario de cobro',
+  },
+  {
+    keyCombo: '-',
+    descriptionKey: 'shortcuts.pos.removePaymentRow',
+    category: 'pos',
+    conditionText: 'En formulario de cobro',
+  },
+  {
+    keyCombo: 'L',
+    descriptionKey: 'shortcuts.pos.checkoutModality',
+    category: 'pos',
+    conditionText: 'En formulario de cobro',
+  },
+  {
+    keyCombo: 'B',
+    descriptionKey: 'shortcuts.pos.checkoutBranch',
+    category: 'pos',
+    conditionText: 'En formulario de cobro',
+  },
+  {
+    keyCombo: 'F',
+    descriptionKey: 'shortcuts.pos.checkoutDate',
+    category: 'pos',
+    conditionText: 'En formulario de cobro',
+  },
+  {
+    keyCombo: 'C',
+    descriptionKey: 'shortcuts.pos.checkoutCustomer',
+    category: 'pos',
+    conditionText: 'En formulario de cobro',
+  },
+  {
+    keyCombo: 'N',
+    descriptionKey: 'shortcuts.pos.checkoutNotes',
+    category: 'pos',
+    conditionText: 'En formulario de cobro',
+  },
+  {
+    keyCombo: 'P',
+    descriptionKey: 'shortcuts.pos.checkoutPayment',
     category: 'pos',
     conditionText: 'En formulario de cobro',
   },
@@ -313,6 +392,11 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
   {
     keyCombo: 'B',
     descriptionKey: 'shortcuts.pos.usbScanner',
+    category: 'pos',
+  },
+  {
+    keyCombo: 'F',
+    descriptionKey: 'shortcuts.pos.fullscreen',
     category: 'pos',
   },
   {
@@ -373,13 +457,13 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     conditionText: 'Tab: Perfil',
   },
   {
-    keyCombo: 'M',
+    keyCombo: 'O',
     descriptionKey: 'shortcuts.profile.email',
     category: 'profile',
     conditionText: 'Tab: Seguridad',
   },
   {
-    keyCombo: 'P',
+    keyCombo: 'K',
     descriptionKey: 'shortcuts.profile.password',
     category: 'profile',
     conditionText: 'Tab: Seguridad',
@@ -453,5 +537,97 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     descriptionKey: 'shortcuts.store.support',
     category: 'store',
     conditionText: 'Tab: Recursos',
+  },
+  // ============================================================
+  // Store — Products sub-navigation (active when in /products)
+  // ============================================================
+  {
+    keyCombo: 'F',
+    descriptionKey: 'shortcuts.store.productsAll',
+    category: 'store',
+    conditionText: 'Sección: Productos',
+  },
+  {
+    keyCombo: 'G',
+    descriptionKey: 'shortcuts.store.productsCategories',
+    category: 'store',
+    conditionText: 'Sección: Productos',
+  },
+  {
+    keyCombo: 'C',
+    descriptionKey: 'shortcuts.store.createProduct',
+    category: 'store',
+    conditionText: 'Dashboard / Productos',
+  },
+  {
+    keyCombo: 'X',
+    descriptionKey: 'shortcuts.store.createCategory',
+    category: 'store',
+    conditionText: 'Sección: Productos',
+    comingSoon: true,
+  },
+  // ============================================================
+  // Store — Operations sub-navigation (active when in /operations)
+  // ============================================================
+  {
+    keyCombo: 'S',
+    descriptionKey: 'shortcuts.store.operationsBranches',
+    category: 'store',
+    conditionText: 'Sección: Operaciones',
+  },
+  {
+    keyCombo: 'L',
+    descriptionKey: 'shortcuts.store.operationsEmployees',
+    category: 'store',
+    conditionText: 'Sección: Operaciones',
+  },
+  {
+    keyCombo: 'V',
+    descriptionKey: 'shortcuts.store.operationsSuppliers',
+    category: 'store',
+    conditionText: 'Sección: Operaciones',
+  },
+  {
+    keyCombo: 'U',
+    descriptionKey: 'shortcuts.store.operationsPurchaseOrders',
+    category: 'store',
+    conditionText: 'Sección: Operaciones',
+  },
+  {
+    keyCombo: 'B',
+    descriptionKey: 'shortcuts.store.addBranch',
+    category: 'store',
+    conditionText: 'Sección: Operaciones',
+  },
+  {
+    keyCombo: 'K',
+    descriptionKey: 'shortcuts.store.addEmployee',
+    category: 'store',
+    conditionText: 'Sección: Operaciones',
+    comingSoon: true,
+  },
+  {
+    keyCombo: 'O',
+    descriptionKey: 'shortcuts.store.addSupplier',
+    category: 'store',
+    conditionText: 'Sección: Operaciones',
+    comingSoon: true,
+  },
+  {
+    keyCombo: 'Q',
+    descriptionKey: 'shortcuts.store.newSupplierOrder',
+    category: 'store',
+    conditionText: 'Sección: Operaciones',
+    comingSoon: true,
+  },
+  // ============================================================
+  // Store — History
+  // ============================================================
+  {
+    keyCombo: 'W',
+    descriptionKey: 'shortcuts.store.exportHistory',
+    category: 'store',
+    conditionText: 'Sección: Historial',
+    comingSoon: true,
   },
 ]
