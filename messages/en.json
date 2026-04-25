@@ -1193,9 +1193,14 @@
       "options": "Options",
       "goToStore": "Go to store",
       "goToStorefront": "Go to storefront",
-      "goToSales": "Go to sales",
-      "goToProducts": "Go to products",
-      "goToSettings": "Go to settings"
+      "goToProducts": "Products",
+      "goToCategories": "Categories",
+      "goToSales": "Orders",
+      "goToBranches": "Branches",
+      "goToSuppliers": "Suppliers",
+      "goToSupplierOrders": "Supplier orders",
+      "goToSettings": "Settings",
+      "goToHistory": "History"
     },
     "storeTabs": {
       "products": "Products",
@@ -2114,6 +2119,11 @@
       "avatarAlt": "User avatar",
       "viewProfile": "View Profile",
       "settings": "Settings",
+      "dashboard": "Dashboard",
+      "newSale": "New Sale",
+      "stores": "Stores",
+      "profile": "Profile",
+      "supportPanel": "Support Panel",
       "loggingOut": "Logging out...",
       "openMenuTooltip": "Click to see more options",
       "logout": "Log Out"

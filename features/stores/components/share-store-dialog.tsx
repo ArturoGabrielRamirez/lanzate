@@ -11,15 +11,10 @@ import {
   DialogHeader,
   DialogTitle,
   DialogDescription,
-} from "@/features/shadcn/components/ui/dialog";
+} from "@/features/global/components/dialog/dialog";
 import { Input } from "@/features/shadcn/components/ui/input";
 import type { ShareStoreDialogProps } from "@/features/stores/types/components";
 
-/**
- * ShareStoreDialog - Dialog for sharing store URL
- *
- * Shows the public store URL and provides copy-to-clipboard functionality.
- */
 export function ShareStoreDialog({
   open,
   onOpenChange,
@@ -30,7 +25,7 @@ export function ShareStoreDialog({
   const storeUrl = `https://${subdomain}.lanzate.app`;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog responsive="drawer-mobile" open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -38,13 +33,10 @@ export function ShareStoreDialog({
             {t("title")}
           </DialogTitle>
           <DialogDescription>
-            {storeName
-              ? t("descriptionWithName", { storeName })
-              : t("description")}
+            {storeName ? t("descriptionWithName", { storeName }) : t("description")}
           </DialogDescription>
         </DialogHeader>
-
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 px-4 pb-6">
           <Input
             value={storeUrl}
             readOnly

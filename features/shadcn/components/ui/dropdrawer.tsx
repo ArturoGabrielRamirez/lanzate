@@ -420,7 +420,8 @@ function DropDrawerItem({
       "data-inset": inset,
       "data-disabled": disabled,
       className: cn(
-        "flex cursor-pointer items-center justify-between px-4 py-4",
+        "flex cursor-pointer items-center px-4 py-4",
+        !asChild && "justify-between",
         // Only apply margin, background and rounded corners if not in a group
         !isInsideGroup && "bg-accent dark:bg-accent mx-2 my-1.5 rounded-md",
         // For items in a group, don't add background but add more padding

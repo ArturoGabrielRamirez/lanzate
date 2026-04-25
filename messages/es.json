@@ -1205,9 +1205,14 @@
       "options": "Opciones",
       "goToStore": "Ir a la tienda",
       "goToStorefront": "Ir al storefront",
-      "goToSales": "Ir a ventas",
-      "goToProducts": "Ir a productos",
-      "goToSettings": "Ir a configuración"
+      "goToProducts": "Productos",
+      "goToCategories": "Categorías",
+      "goToSales": "Órdenes",
+      "goToBranches": "Sucursales",
+      "goToSuppliers": "Suppliers",
+      "goToSupplierOrders": "Órdenes de suppliers",
+      "goToSettings": "Configuración",
+      "goToHistory": "Historial"
     },
     "storeTabs": {
       "products": "Productos",
@@ -2127,6 +2132,11 @@
       "avatarAlt": "Avatar de usuario",
       "viewProfile": "Ver Perfil",
       "settings": "Configuración",
+      "dashboard": "Dashboard",
+      "newSale": "Nueva Venta",
+      "stores": "Tiendas",
+      "profile": "Perfil",
+      "supportPanel": "Panel de soporte",
       "loggingOut": "Cerrando sesión...",
       "openMenuTooltip": "Hacé clic para ver más opciones",
       "logout": "Cerrar Sesión"

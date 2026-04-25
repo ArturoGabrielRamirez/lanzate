@@ -32,7 +32,9 @@ export function PrivateHeaderNav() {
         <WithShortcut letter="E">
           <ThemeToggle />
         </WithShortcut>
-        <ShortcutsToggle className="hidden lg:flex" />
+        <div className="hidden lg:flex">
+          <ShortcutsToggle />
+        </div>
         <Suspense fallback={<UserAvatarSkeleton />}>
           <UserAvatarContainer />
         </Suspense>

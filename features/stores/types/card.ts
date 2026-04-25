@@ -48,4 +48,6 @@ export interface StoresGridProps {
   animationDelay?: number;
   /** Whether to show the "new store" card (default: true) */
   showNewStoreCard?: boolean;
+  /** Max cards to show on mobile (to avoid multi-row layout) */
+  mobileLimit?: number;
 }

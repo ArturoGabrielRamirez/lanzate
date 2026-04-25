@@ -11,46 +11,63 @@
 
 "use client";
 
-import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
-import { Store as StoreIcon } from 'lucide-react';
-import { usePathname } from 'next/navigation';
-import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, useTransition } from 'react';
-import { toast } from 'sonner';
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { Store as StoreIcon } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { toast } from "sonner";
 
-import { Badge } from '@/features/global/components/badge/badge';
-import { EntityBanner } from '@/features/global/components/entity-banner/entity-banner';
-import { CameraDialog } from '@/features/global/components/media/camera/camera-dialog';
-import { ImageEditorDialog } from '@/features/global/components/media/editor/image-editor-dialog';
-import { Text } from '@/features/global/components/typography/text/text';
-import { Title } from '@/features/global/components/typography/title/title';
-import { useMediaManager } from '@/features/global/hooks/media/use-media-manager';
-import { MEDIA_CONFIGS } from '@/features/global/types/media.types';
-import { updateStoreMediaAction } from '@/features/stores/actions/update-store-media.action';
-import { StoreHeaderToolbar } from '@/features/stores/components/store-header-toolbar';
-import { StoreMediaPickerDialog } from '@/features/stores/components/store-media-picker-dialog';
-import type { StoreHeaderVisualProps, StoreMediaPickerMethod, StoreMediaPickerType } from '@/features/stores/types';
-import { fetchAsFile } from '@/features/stores/utils/fetch-as-file';
+import { Badge } from "@/features/global/components/badge/badge";
+import { EntityBanner } from "@/features/global/components/entity-banner/entity-banner";
+import { CameraDialog } from "@/features/global/components/media/camera/camera-dialog";
+import { ImageEditorDialog } from "@/features/global/components/media/editor/image-editor-dialog";
+import { Text } from "@/features/global/components/typography/text/text";
+import { Title } from "@/features/global/components/typography/title/title";
+import { useMediaManager } from "@/features/global/hooks/media/use-media-manager";
+import { MEDIA_CONFIGS } from "@/features/global/types/media.types";
+import { updateStoreMediaAction } from "@/features/stores/actions/update-store-media.action";
+import { StoreHeaderToolbar } from "@/features/stores/components/store-header-toolbar";
+import { StoreMediaPickerDialog } from "@/features/stores/components/store-media-picker-dialog";
+import type {
+  StoreHeaderVisualProps,
+  StoreMediaPickerMethod,
+  StoreMediaPickerType,
+} from "@/features/stores/types";
+import { fetchAsFile } from "@/features/stores/utils/fetch-as-file";
 
-const LOGO_CONFIG = MEDIA_CONFIGS['store-logo'];
-const BANNER_CONFIG = MEDIA_CONFIGS['store-banner'];
+const LOGO_CONFIG = MEDIA_CONFIGS["store-logo"];
+const BANNER_CONFIG = MEDIA_CONFIGS["store-banner"];
 
-export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHeaderVisualProps) {
+export function StoreHeaderVisual({
+  store,
+  isOwner = true,
+  subdomain,
+}: StoreHeaderVisualProps) {
   const pathname = usePathname();
   const productIdMatch = pathname.match(/\/products\/([^/]+)(?:\/|$)/);
   const productId = productIdMatch?.[1];
   const variantIdMatch = pathname.match(/\/variants\/([^/]+)(?:\/|$)/);
   const variantId = variantIdMatch?.[1];
-  const t = useTranslations('store.header');
-  const tMedia = useTranslations('store.media');
+  const t = useTranslations("store.header");
+  const tMedia = useTranslations("store.media");
   const compactOnScrollThreshold = 48;
 
   const { scrollY } = useScroll();
-  const rawProgress = useTransform(scrollY, [0, compactOnScrollThreshold], [0, 1], { clamp: true });
-  const progress = useSpring(rawProgress, { stiffness: 600, damping: 15, mass: 0.5 });
+  const rawProgress = useTransform(
+    scrollY,
+    [0, compactOnScrollThreshold],
+    [0, 1],
+    { clamp: true },
+  );
+  const progress = useSpring(rawProgress, {
+    stiffness: 600,
+    damping: 15,
+    mass: 0.5,
+  });
 
-  const titleScale = useTransform(progress, [0, 1], [1, 0.80]);
-  const titleY = useTransform(progress, [0, 1], [0, -4]);
+  const titleScale = useTransform(progress, [0, 1], [1, 0.85]);
+  const titleY = useTransform(progress, [0, 1], [0, 5]);
 
   const ownerBadgeOpacity = useTransform(progress, [0, 0.55, 1], [1, 1, 0]);
   const ownerBadgeScale = useTransform(progress, [0, 1], [1, 0.85]);
@@ -60,9 +77,9 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
   const descriptionMaxHeight = useTransform(progress, [0, 1], [24, 0]);
 
   const initials = store.name
-    .split(' ')
+    .split(" ")
     .map((word) => word[0])
-    .join('')
+    .join("")
     .toUpperCase()
     .slice(0, 2);
 
@@ -70,9 +87,12 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
   // Hooks are always called (React rules of hooks); isOwner gates only the UI.
   const [, startTransition] = useTransition();
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [pickerType, setPickerType] = useState<StoreMediaPickerType>('logo');
-  const [pendingLogoEditFile, setPendingLogoEditFile] = useState<File | null>(null);
-  const [pendingBannerEditFile, setPendingBannerEditFile] = useState<File | null>(null);
+  const [pickerType, setPickerType] = useState<StoreMediaPickerType>("logo");
+  const [pendingLogoEditFile, setPendingLogoEditFile] = useState<File | null>(
+    null,
+  );
+  const [pendingBannerEditFile, setPendingBannerEditFile] =
+    useState<File | null>(null);
 
   const logoInputRef = useRef<HTMLInputElement>(null);
   const bannerInputRef = useRef<HTMLInputElement>(null);
@@ -96,13 +116,15 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
   });
 
   const handleLogoEditorComplete = (editedFile: File) => {
-    if (logoManager.editorTarget) logoManager.removeItem(logoManager.editorTarget.id);
+    if (logoManager.editorTarget)
+      logoManager.removeItem(logoManager.editorTarget.id);
     logoManager.setEditorOpen(false);
     logoManager.addFiles([editedFile]);
   };
 
   const handleBannerEditorComplete = (editedFile: File) => {
-    if (bannerManager.editorTarget) bannerManager.removeItem(bannerManager.editorTarget.id);
+    if (bannerManager.editorTarget)
+      bannerManager.removeItem(bannerManager.editorTarget.id);
     bannerManager.setEditorOpen(false);
     bannerManager.addFiles([editedFile]);
   };
@@ -113,39 +135,42 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
   };
 
   const handlePickerMethod = async (method: StoreMediaPickerMethod) => {
-    const manager = pickerType === 'logo' ? logoManager : bannerManager;
-    const inputRef = pickerType === 'logo' ? logoInputRef : bannerInputRef;
-    if (method === 'upload') {
+    const manager = pickerType === "logo" ? logoManager : bannerManager;
+    const inputRef = pickerType === "logo" ? logoInputRef : bannerInputRef;
+    if (method === "upload") {
       inputRef.current?.click();
-    } else if (method === 'camera') {
+    } else if (method === "camera") {
       manager.openCamera();
-    } else if (method === 'edit') {
-      const currentUrl = pickerType === 'logo' ? store.logoUrl : store.coverImage;
+    } else if (method === "edit") {
+      const currentUrl =
+        pickerType === "logo" ? store.logoUrl : store.coverImage;
       if (!currentUrl) return;
       try {
-        const filename = pickerType === 'logo' ? 'logo.jpg' : 'cover.jpg';
+        const filename = pickerType === "logo" ? "logo.jpg" : "cover.jpg";
         const file = await fetchAsFile(currentUrl, filename);
-        if (pickerType === 'logo') {
+        if (pickerType === "logo") {
           setPendingLogoEditFile(file);
         } else {
           setPendingBannerEditFile(file);
         }
       } catch {
-        toast.error(tMedia('updateError'));
+        toast.error(tMedia("updateError"));
       }
     }
   };
 
   // Watch for uploaded logo and persist via action
-  const uploadedLogo = logoManager.items.find((i) => i.status === 'uploaded');
+  const uploadedLogo = logoManager.items.find((i) => i.status === "uploaded");
   useEffect(() => {
     if (!uploadedLogo?.url) return;
     startTransition(async () => {
-      const result = await updateStoreMediaAction(store.id, { logoUrl: uploadedLogo.url });
+      const result = await updateStoreMediaAction(store.id, {
+        logoUrl: uploadedLogo.url,
+      });
       if (result.hasError) {
-        toast.error(tMedia('updateError'));
+        toast.error(tMedia("updateError"));
       } else {
-        toast.success(tMedia('logoUpdated'));
+        toast.success(tMedia("logoUpdated"));
         logoManager.removeItem(uploadedLogo.id);
       }
     });
@@ -153,15 +178,19 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
   }, [uploadedLogo?.url]);
 
   // Watch for uploaded banner and persist via action
-  const uploadedBanner = bannerManager.items.find((i) => i.status === 'uploaded');
+  const uploadedBanner = bannerManager.items.find(
+    (i) => i.status === "uploaded",
+  );
   useEffect(() => {
     if (!uploadedBanner?.url) return;
     startTransition(async () => {
-      const result = await updateStoreMediaAction(store.id, { coverImage: uploadedBanner.url });
+      const result = await updateStoreMediaAction(store.id, {
+        coverImage: uploadedBanner.url,
+      });
       if (result.hasError) {
-        toast.error(tMedia('updateError'));
+        toast.error(tMedia("updateError"));
       } else {
-        toast.success(tMedia('coverUpdated'));
+        toast.success(tMedia("coverUpdated"));
         bannerManager.removeItem(uploadedBanner.id);
       }
     });
@@ -170,19 +199,31 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
 
   // ── Title / Description nodes ──────────────────────────────────────────────
   const titleNode = (
-    <div className="flex flex-wrap items-center gap-2">
-      <motion.div className="origin-left truncate" style={{ scale: titleScale, y: titleY }}>
-        <Title size="lg" className="border-none leading-tight pb-0 truncate">
+    <div className="flex flex-wrap items-end gap-2">
+      <motion.div
+        className="origin-left truncate"
+        style={{ scale: titleScale, y: titleY }}
+      >
+        <Title
+          size="lg"
+          className="border-none leading-tight pb-0 truncate mb-0"
+        >
           {store.name}
         </Title>
       </motion.div>
       {isOwner ? (
         <motion.div
           className="overflow-hidden"
-          style={{ opacity: ownerBadgeOpacity, scale: ownerBadgeScale, maxWidth: ownerBadgeMaxWidth }}
+          style={{
+            opacity: ownerBadgeOpacity,
+            scale: ownerBadgeScale,
+            maxWidth: ownerBadgeMaxWidth,
+          }}
         >
-          <Badge variant="outline" size="sm" tooltip={t('ownerTooltip')}>
-            <Text size="xs" className='text-primary'>{t('ownerBadge')}</Text>
+          <Badge variant="outline" size="sm" tooltip={t("ownerTooltip")}>
+            <Text size="xs" className="text-primary">
+              {t("ownerBadge")}
+            </Text>
           </Badge>
         </motion.div>
       ) : null}
@@ -190,22 +231,31 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
   );
 
   const descriptionNode = (
-    <motion.div style={{ opacity: descriptionOpacity, maxHeight: descriptionMaxHeight, overflow: 'hidden' }}>
-      <Text size="xs" className="truncate leading-snug text-muted-foreground/90">
-        {store.description ?? t('noDescription')}
+    <motion.div
+      style={{
+        opacity: descriptionOpacity,
+        maxHeight: descriptionMaxHeight,
+        overflow: "hidden",
+      }}
+    >
+      <Text
+        size="xs"
+        className="truncate leading-snug text-muted-foreground/90"
+      >
+        {store.description ?? t("noDescription")}
       </Text>
     </motion.div>
   );
 
   return (
-    <header className='absolute w-full top-0 z-10'>
+    <header className="sticky top-0 z-10">
       {/* Hidden file inputs for programmatic file selection */}
       {isOwner && (
         <>
           <input
             ref={logoInputRef}
             type="file"
-            accept={LOGO_CONFIG.accept.join(',')}
+            accept={LOGO_CONFIG.accept.join(",")}
             className="sr-only"
             aria-hidden="true"
             tabIndex={-1}
@@ -213,20 +263,20 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
               const files = Array.from(e.target.files ?? []);
               if (files.length > 0) logoManager.addFiles(files);
               // Reset value so the same file can be selected again
-              e.target.value = '';
+              e.target.value = "";
             }}
           />
           <input
             ref={bannerInputRef}
             type="file"
-            accept={BANNER_CONFIG.accept.join(',')}
+            accept={BANNER_CONFIG.accept.join(",")}
             className="sr-only"
             aria-hidden="true"
             tabIndex={-1}
             onChange={(e) => {
               const files = Array.from(e.target.files ?? []);
               if (files.length > 0) bannerManager.addFiles(files);
-              e.target.value = '';
+              e.target.value = "";
             }}
           />
         </>
@@ -242,13 +292,22 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
         coverAlt={`${store.name} cover`}
         titleNode={titleNode}
         descriptionNode={descriptionNode}
-        actions={<StoreHeaderToolbar store={store} isOwner={isOwner} productId={productId} variantId={variantId} subdomain={subdomain} onEditCover={isOwner ? () => handleOpenPicker('cover') : undefined} />}
+        actions={
+          <StoreHeaderToolbar
+            store={store}
+            isOwner={isOwner}
+            productId={productId}
+            variantId={variantId}
+            subdomain={subdomain}
+            onEditCover={isOwner ? () => handleOpenPicker("cover") : undefined}
+          />
+        }
         autoCompactOnScroll
         compactOnScrollThreshold={compactOnScrollThreshold}
         innerClassName="container mx-auto"
         className="rounded-none group"
         bannerClassName="rounded-none border-x-0 border-t-0"
-        onEditAvatar={isOwner ? () => handleOpenPicker('logo') : undefined}
+        onEditAvatar={isOwner ? () => handleOpenPicker("logo") : undefined}
       />
 
       {/* Logo image editor dialog */}
@@ -270,7 +329,9 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
           open={pickerOpen}
           onOpenChange={setPickerOpen}
           mediaType={pickerType}
-          currentImageUrl={pickerType === 'logo' ? store.logoUrl : store.coverImage}
+          currentImageUrl={
+            pickerType === "logo" ? store.logoUrl : store.coverImage
+          }
           onMethodSelect={handlePickerMethod}
         />
       )}
@@ -316,7 +377,10 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
           open={!!pendingLogoEditFile}
           onOpenChange={(open) => !open && setPendingLogoEditFile(null)}
           imageFile={pendingLogoEditFile}
-          onEditComplete={(file) => { setPendingLogoEditFile(null); logoManager.addFiles([file]); }}
+          onEditComplete={(file) => {
+            setPendingLogoEditFile(null);
+            logoManager.addFiles([file]);
+          }}
           aspectRatio={LOGO_CONFIG.aspectRatio}
           enableCrop
           enableBackgroundRemoval
@@ -327,7 +391,10 @@ export function StoreHeaderVisual({ store, isOwner = true, subdomain }: StoreHea
           open={!!pendingBannerEditFile}
           onOpenChange={(open) => !open && setPendingBannerEditFile(null)}
           imageFile={pendingBannerEditFile}
-          onEditComplete={(file) => { setPendingBannerEditFile(null); bannerManager.addFiles([file]); }}
+          onEditComplete={(file) => {
+            setPendingBannerEditFile(null);
+            bannerManager.addFiles([file]);
+          }}
           aspectRatio={BANNER_CONFIG.aspectRatio}
           enableCrop
           enableBackgroundRemoval={false}
