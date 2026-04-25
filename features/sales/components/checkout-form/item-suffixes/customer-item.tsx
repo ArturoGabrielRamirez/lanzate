@@ -2,8 +2,10 @@
 
 import { Search, User } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { useHotkeys } from 'react-hotkeys-hook'
 
+import { ShortcutHint } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { Item } from '@/features/global/components/item/item'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { SummaryEditButton } from '@/features/sales/components/checkout-form/item-suffixes/summary-edit-button'
@@ -20,6 +22,9 @@ export function CustomerItem() {
   const isMobile = useIsMobile()
   const [hovered, setHovered] = useState(false)
   const [open, setOpen] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  useHotkeys('u', (e) => { e.preventDefault(); setOpen(true) }, { enableOnFormTags: false })
 
   const displayName =
     values.customerName.trim() || values.customerPhone.trim() || tCheckout('customer.anonymous')
@@ -47,11 +52,15 @@ export function CustomerItem() {
             <DropDrawerTrigger asChild>
               <SummaryEditButton />
             </DropDrawerTrigger>
-            <DropDrawerContent>
+            <DropDrawerContent
+              onOpenAutoFocus={(e) => { e.preventDefault(); inputRef.current?.focus() }}
+              onCloseAutoFocus={(e) => e.preventDefault()}
+            >
               <div className="flex flex-col gap-3">
                 <div className="relative flex items-center">
                   <Search size={14} className="absolute left-2.5 text-muted-foreground pointer-events-none" />
                   <input
+                    ref={inputRef}
                     type="text"
                     placeholder="Buscar cliente..."
                     className="w-full rounded-md border border-input bg-transparent pl-8 pr-3 py-2 text-sm placeholder:text-muted-foreground outline-none focus:border-ring focus:ring-1 focus:ring-ring"
@@ -64,7 +73,9 @@ export function CustomerItem() {
               </div>
             </DropDrawerContent>
           </DropDrawer>
-        ) : null
+        ) : (
+          <ShortcutHint keys={['U']} size="sm" />
+        )
       }
     />
   )

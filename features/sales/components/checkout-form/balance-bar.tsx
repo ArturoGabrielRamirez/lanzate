@@ -14,7 +14,7 @@ export function BalanceBar({ allocatedTotal, cartTotal, modeAllowsPartial, modeR
   const remaining = cartTotal - allocatedTotal
 
   const segmentColor = isOver
-    ? 'bg-destructive'
+    ? 'bg-amber-500 dark:bg-amber-400'
     : isBalanced
       ? 'bg-emerald-500 dark:bg-emerald-400'
       : modeAllowsPartial
@@ -22,7 +22,7 @@ export function BalanceBar({ allocatedTotal, cartTotal, modeAllowsPartial, modeR
         : 'bg-foreground'
 
   const statusColor = isOver
-    ? 'text-destructive'
+    ? 'text-amber-600 dark:text-amber-400'
     : isBalanced
       ? 'text-emerald-600 dark:text-emerald-400'
       : modeAllowsPartial
@@ -33,7 +33,7 @@ export function BalanceBar({ allocatedTotal, cartTotal, modeAllowsPartial, modeR
   if (isBalanced) {
     statusText = t('checkout.balanced')
   } else if (isOver) {
-    statusText = `+${formatCurrency(Math.abs(remaining))}`
+    statusText = `${t('checkout.change')}: ${formatCurrency(Math.abs(remaining))}`
   } else {
     statusText = `${t('checkout.remaining')}: ${formatCurrency(remaining)}`
   }

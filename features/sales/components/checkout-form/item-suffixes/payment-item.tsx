@@ -4,9 +4,11 @@ import { ArrowLeftRight, Banknote, CreditCard, HelpCircle, Layers, Plus, Trash2,
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
 import { useCallback, useMemo, useState } from 'react'
+import { useHotkeys } from 'react-hotkeys-hook'
 
 import { Button } from '@/features/global/components/button/button'
 import { NumberField } from '@/features/global/components/form'
+import { ShortcutHint } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { Item } from '@/features/global/components/item/item'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { BalanceBar } from '@/features/sales/components/checkout-form/balance-bar'
@@ -51,6 +53,8 @@ export function PaymentItem({ cartTotal, branchPaymentMethods }: PaymentItemProp
   const isMobile = useIsMobile()
   const [hovered, setHovered] = useState(false)
   const [open, setOpen] = useState(false)
+
+  useHotkeys('p', (e) => { e.preventDefault(); setOpen(true) }, { enableOnFormTags: false })
 
   const modeRequiresPayment = !MODES_WITHOUT_PAYMENT.includes(
     values.checkoutMode as (typeof MODES_WITHOUT_PAYMENT)[number]
@@ -157,7 +161,7 @@ export function PaymentItem({ cartTotal, branchPaymentMethods }: PaymentItemProp
 
               {/* Single payment mode — method list */}
               {!isMultiPago ? (
-                <DropDrawerContent>
+                <DropDrawerContent onCloseAutoFocus={(e) => e.preventDefault()}>
                   {activeMethods.map((method) => {
                     const isActive = values.payments.length === 1 && values.payments[0].method === method
                     const MethodIcon = PAYMENT_METHOD_ICONS[method] ?? HelpCircle
@@ -210,6 +214,7 @@ export function PaymentItem({ cartTotal, branchPaymentMethods }: PaymentItemProp
               ) : (
                 /* Multi-pago mode — rows with amounts */
                 <DropDrawerContent
+                  onCloseAutoFocus={(e) => e.preventDefault()}
                   onInteractOutside={(e) => {
                     // Allow interacting with inputs inside without closing
                     const target = e.target as HTMLElement
@@ -301,7 +306,9 @@ export function PaymentItem({ cartTotal, branchPaymentMethods }: PaymentItemProp
                 </DropDrawerContent>
               )}
           </DropDrawer>
-        ) : null
+        ) : (
+          <ShortcutHint keys={['P']} size="sm" />
+        )
       }
     />
   )
