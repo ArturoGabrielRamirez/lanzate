@@ -64,8 +64,8 @@ export function ProfileAdminSidebar() {
         ]
       case 'security':
         return [
-          { icon: <KeyRound className="size-4.5" />, label: t('password'), href: `${profileBase}/security/password`, active: subSegment === 'password' },
-          { icon: <Mail className="size-4.5" />, label: t('email'), href: `${profileBase}/security/email`, active: subSegment === 'email' },
+          { icon: <KeyRound className="size-4.5" />, label: t('password'), href: `${profileBase}/security/password`, active: subSegment === 'password', shortcut: ['K'] },
+          { icon: <Mail className="size-4.5" />, label: t('email'), href: `${profileBase}/security/email`, active: subSegment === 'email', shortcut: ['O'] },
           { icon: <Smartphone className="size-4.5" />, label: '2FA', disabled: true },
           { icon: <Activity className="size-4.5" />, label: t('sessions'), disabled: true },
         ]

@@ -74,6 +74,18 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
   const subNavLabels = { all: t('all'), categories: t('categories'), branches: t('branches'), employees: t('employees'), suppliers: t('suppliers'), supplierOrders: t('supplierOrders') }
   const actionLabels = { createProduct: t('createProduct'), newSale: t('newSale'), createCategory: t('createCategory'), addBranch: t('addBranch'), addEmployee: t('addEmployee'), addSupplier: t('addSupplier'), newSupplierOrder: t('newSupplierOrder'), exportHistory: t('exportHistory') }
 
+  // Listen for keyboard shortcut events dispatched by StoreKeyboardShortcutsProvider
+  React.useEffect(() => {
+    const onCreateProduct = () => openProductDialog()
+    const onCreateBranch = () => openBranchDialog()
+    document.addEventListener('store:action:createProduct', onCreateProduct)
+    document.addEventListener('store:action:createBranch', onCreateBranch)
+    return () => {
+      document.removeEventListener('store:action:createProduct', onCreateProduct)
+      document.removeEventListener('store:action:createBranch', onCreateBranch)
+    }
+  }, [openProductDialog, openBranchDialog])
+
   const subNav = getSubNavButtons(storeBase, segment, subsegment, subNavLabels)
   const quickActions = getQuickActionButtons(storeBase, segment, {
     onCreateProduct: openProductDialog,
