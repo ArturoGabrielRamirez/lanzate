@@ -1,3 +1,5 @@
+import type { Dispatch, SetStateAction } from 'react'
+
 import { TERMINAL_PAYMENT_STATUSES } from '@/features/sales/constants/pos-order'
 import type { PosCheckoutMode, PosFulfillmentType } from '@/features/sales/types/order-creation.types'
 
@@ -117,6 +119,13 @@ export interface SelectedStoreContextType {
   setSelectedStore: (store: PosStore) => void
   isLoadingStore: boolean
   setIsLoadingStore: (value: boolean) => void
+}
+
+export interface UsePosBarcodeHandlerParams {
+  storeId: string | undefined
+  isCheckoutOpen: boolean
+  setCartItems: Dispatch<SetStateAction<CartItem[]>>
+  setQuery: (query: string) => void
 }
 
 export interface SelectedBranchContextType {

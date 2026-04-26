@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowLeftRight, Banknote, CreditCard, HelpCircle, Layers, Plus, Trash2, UserRound, Wallet } from 'lucide-react'
+import { HelpCircle, Layers, Plus, Trash2 } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
 import { useCallback, useMemo, useState } from 'react'
@@ -17,7 +17,8 @@ import { usePosCheckoutContext } from '@/features/sales/components/checkout-form
 import {
   MODES_ALLOW_PARTIAL,
   MODES_WITHOUT_PAYMENT,
-} from '@/features/sales/constants/checkout-form'
+  PAYMENT_METHOD_ICONS,
+} from '@/features/sales/constants'
 import type { CheckoutPaymentMethod, CheckoutPaymentRow } from '@/features/sales/types/checkout-form.types'
 import type { PaymentItemProps } from '@/features/sales/types/components'
 import {
@@ -36,15 +37,6 @@ import {
 } from '@/features/shadcn/components/ui/select'
 import { cn } from '@/features/shadcn/utils/cn'
 
-
-const PAYMENT_METHOD_ICONS: Record<CheckoutPaymentMethod, React.ElementType> = {
-  CASH: Banknote,
-  CARD: CreditCard,
-  TRANSFER: ArrowLeftRight,
-  MERCADOPAGO: Wallet,
-  OTHER: HelpCircle,
-  ACCOUNT: UserRound,
-}
 
 export function PaymentItem({ cartTotal, activeMethods, methodLabels, multiplePaymentsEnabled, isLoadingMethods }: PaymentItemProps) {
   const tPay = useTranslations('store.sales.pos')

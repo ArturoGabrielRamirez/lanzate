@@ -25,6 +25,11 @@ export interface PosCheckoutFormContentProps {
   onSuccess: (result?: PosOrderResult) => void
 }
 
+export interface CheckoutSuccessOverlayProps {
+  result: PosOrderResult
+  onClose: () => void
+}
+
 export interface CheckoutConfirmViewProps {
   cartTotal: number
   cartItems: CartItem[]

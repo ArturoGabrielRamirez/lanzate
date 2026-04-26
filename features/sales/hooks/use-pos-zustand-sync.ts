@@ -3,13 +3,7 @@
 import { useEffect } from 'react'
 
 import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
-
-interface UsePosSZustandSyncParams {
-  hasCartItems: boolean
-  hasSearchResults: boolean
-  hasActiveSearch: boolean
-  isCheckoutOpen: boolean
-}
+import type { UsePosSZustandSyncParams } from '@/features/sales/types'
 
 export function usePosZustandSync({
   hasCartItems,

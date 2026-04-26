@@ -7,14 +7,7 @@ import { toast } from 'sonner'
 
 import { getVariantByBarcodeAction } from '@/features/products/actions/get-variant-by-barcode.action'
 import { usePhysicalBarcodeScanner } from '@/features/sales/hooks/use-physical-barcode-scanner'
-import type { CartItem } from '@/features/sales/types'
-
-interface UsePosBarcodeHandlerParams {
-  storeId: string | undefined
-  isCheckoutOpen: boolean
-  setCartItems: React.Dispatch<React.SetStateAction<CartItem[]>>
-  setQuery: (query: string) => void
-}
+import type { UsePosBarcodeHandlerParams } from '@/features/sales/types'
 
 export function usePosBarcodeHandler({
   storeId,

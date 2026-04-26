@@ -1,20 +1,13 @@
 "use client"
 
 import {
-  ArrowLeftRight,
-  Banknote,
-  BookMarked,
-  CalendarDays,
   CheckCircle2,
-  Clock,
-  CreditCard,
   FileText,
   HelpCircle,
   Layers,
   Package,
   Truck,
   UserRound,
-  Wallet,
   X,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -28,35 +21,9 @@ import {
 } from '@/features/global/components/dialog/dialog'
 import { Item } from '@/features/global/components/item/item'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
-import type { CheckoutConfirmViewProps, CheckoutPaymentMethod } from '@/features/sales/types/checkout-form.types'
-import type { PosCheckoutMode } from '@/features/sales/types/order-creation.types'
+import { CHECKOUT_MODE_ICONS, PAYMENT_METHOD_ICONS, PAYMENT_METHOD_LABEL } from '@/features/sales/constants'
+import type { CheckoutConfirmViewProps } from '@/features/sales/types/checkout-form.types'
 import { formatScheduledFor } from '@/features/sales/utils/scheduled-date'
-
-const PAYMENT_METHOD_ICONS: Record<CheckoutPaymentMethod, React.ElementType> = {
-  CASH: Banknote,
-  CARD: CreditCard,
-  TRANSFER: ArrowLeftRight,
-  MERCADOPAGO: Wallet,
-  OTHER: HelpCircle,
-  ACCOUNT: UserRound,
-}
-
-const PAYMENT_METHOD_LABELS: Record<CheckoutPaymentMethod, string> = {
-  CASH: 'Efectivo',
-  CARD: 'Tarjeta',
-  TRANSFER: 'Transferencia',
-  MERCADOPAGO: 'MercadoPago',
-  OTHER: 'Otro',
-  ACCOUNT: 'Cuenta corriente',
-}
-
-const CHECKOUT_MODE_ICONS: Record<PosCheckoutMode, React.ElementType> = {
-  PAID: CheckCircle2,
-  UNPAID: Clock,
-  RESERVED: BookMarked,
-  PREORDER: CalendarDays,
-  QUOTE: FileText,
-}
 
 export function CheckoutConfirmView({
   cartTotal,
@@ -85,9 +52,9 @@ export function CheckoutConfirmView({
 
   const paymentLabel = isMultiPago
     ? values.payments
-        .map((p) => `${PAYMENT_METHOD_LABELS[p.method] ?? p.method} $${parseFloat(p.amount).toFixed(2)}`)
+        .map((p) => `${PAYMENT_METHOD_LABEL[p.method] ?? p.method} $${parseFloat(p.amount).toFixed(2)}`)
         .join(' · ')
-    : `${PAYMENT_METHOD_LABELS[values.payments[0]?.method ?? 'CASH']} · $${parseFloat(values.payments[0]?.amount ?? '0').toFixed(2)}`
+    : `${PAYMENT_METHOD_LABEL[values.payments[0]?.method ?? 'CASH']} · $${parseFloat(values.payments[0]?.amount ?? '0').toFixed(2)}`
 
   const fulfillmentLabel = values.scheduledFor
     ? formatScheduledFor(values.scheduledFor)

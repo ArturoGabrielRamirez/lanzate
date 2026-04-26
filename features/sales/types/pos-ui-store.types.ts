@@ -1,3 +1,10 @@
+export interface UsePosSZustandSyncParams {
+  hasCartItems: boolean
+  hasSearchResults: boolean
+  hasActiveSearch: boolean
+  isCheckoutOpen: boolean
+}
+
 export interface PosUiStore {
   hasCartItems: boolean
   hasSearchResults: boolean

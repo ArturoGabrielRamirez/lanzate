@@ -4,14 +4,9 @@ import { CheckCircle2 } from 'lucide-react'
 import { useEffect } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
-import type { PosOrderResult } from '@/features/sales/types/order-creation.types'
+import type { CheckoutSuccessOverlayProps } from '@/features/sales/types/checkout-form.types'
 
 const AUTO_DISMISS_MS = 2000
-
-interface CheckoutSuccessOverlayProps {
-  result: PosOrderResult
-  onClose: () => void
-}
 
 export function CheckoutSuccessOverlay({ result, onClose }: CheckoutSuccessOverlayProps) {
   useEffect(() => {
