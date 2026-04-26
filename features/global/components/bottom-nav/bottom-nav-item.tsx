@@ -4,6 +4,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { motion } from "motion/react";
 import { usePathname } from "next/navigation";
 
+import { useBottomNav } from "@/features/global/hooks/use-bottom-nav";
 import type { BottomNavItemProps } from "@/features/global/types/bottom-nav.types";
 import { cn } from "@/features/shadcn/utils/cn";
 import { Link } from "@/i18n/navigation";
@@ -14,6 +15,7 @@ export function BottomNavItem({
   onPanelToggle,
 }: BottomNavItemProps) {
   const pathname = usePathname();
+  const { setActivePanel } = useBottomNav();
 
   const isActive =
     item.active !== undefined
@@ -73,7 +75,7 @@ export function BottomNavItem({
   }
 
   if (item.href) {
-    return <Link href={item.href} className="flex-1 h-full flex">{content}</Link>;
+    return <Link href={item.href} onClick={() => setActivePanel(null)} className="flex-1 h-full flex">{content}</Link>;
   }
 
   return <div className="flex-1 h-full flex">{content}</div>;

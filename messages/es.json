@@ -1191,11 +1191,15 @@
       "products": "Productos",
       "orders": "Órdenes",
       "operations": "Operaciones",
-      "createProduct": "Crear producto",
       "categories": "Categorías",
       "branches": "Sucursales",
-      "employees": "Empleados",
-      "suppliers": "Proveedores"
+      "suppliers": "Proveedores",
+      "supplierOrders": "Órdenes de proveedor",
+      "settings": "Configuración",
+      "history": "Historial",
+      "generalSettings": "General",
+      "paymentSettings": "Pagos",
+      "posSettings": "POS"
     },
     "newStoreCard": {
       "title": "Nueva tienda",

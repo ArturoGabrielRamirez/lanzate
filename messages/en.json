@@ -1179,11 +1179,15 @@
       "products": "Products",
       "orders": "Orders",
       "operations": "Operations",
-      "createProduct": "Create product",
       "categories": "Categories",
       "branches": "Branches",
-      "employees": "Employees",
-      "suppliers": "Suppliers"
+      "suppliers": "Suppliers",
+      "supplierOrders": "Supplier orders",
+      "settings": "Settings",
+      "history": "History",
+      "generalSettings": "General",
+      "paymentSettings": "Payments",
+      "posSettings": "POS"
     },
     "newStoreCard": {
       "title": "New store",
