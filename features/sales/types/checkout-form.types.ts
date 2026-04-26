@@ -1,5 +1,5 @@
 
-import type { PosCheckoutMode, PosFulfillmentType } from '@/features/sales/types/order-creation.types'
+import type { PosCheckoutMode, PosFulfillmentType, PosOrderResult } from '@/features/sales/types/order-creation.types'
 import type { CartItem, PosBranch, PosStore } from '@/features/sales/types/pos.types'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
@@ -14,7 +14,7 @@ export interface PosCheckoutFormDialogProps {
   storeId: string
   branchId: string
   taxRate: number
-  onSuccess: () => void
+  onSuccess: (result?: PosOrderResult) => void
 }
 
 export interface PosCheckoutFormContentProps {
@@ -22,7 +22,20 @@ export interface PosCheckoutFormContentProps {
   storeId: string
   branchId: string
   taxRate: number
-  onSuccess: () => void
+  onSuccess: (result?: PosOrderResult) => void
+}
+
+export interface CheckoutSuccessOverlayProps {
+  result: PosOrderResult
+  onClose: () => void
+}
+
+export interface CheckoutConfirmViewProps {
+  cartTotal: number
+  cartItems: CartItem[]
+  isSubmitting: boolean
+  onConfirm: () => void
+  onBack: () => void
 }
 
 export interface CheckoutPaymentStepProps {

@@ -22,7 +22,7 @@ export function PosScanFab({ onScan, open: openProp, onOpenChange }: PosScanFabP
         rounded
         className='size-18'
         canGlow
-        tooltip='Scan bardoce'
+        tooltip={t('scanBarcode')}
       >
         <ScanLine className="size-7" />
       </Button>

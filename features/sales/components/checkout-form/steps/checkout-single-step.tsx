@@ -6,6 +6,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react'
+
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useRef, useTransition } from 'react'
@@ -13,10 +14,12 @@ import { useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
 import { Button } from '@/features/global/components/button/button'
+import { InlineShortcut, ShortcutHint, WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { InputField, NumberField } from '@/features/global/components/form'
 import { Item } from '@/features/global/components/item/item'
 import { Typography } from '@/features/global/components/typography/typography/typography'
 import { BalanceBar } from '@/features/sales/components/checkout-form/balance-bar'
+import { AddressItem } from '@/features/sales/components/checkout-form/item-suffixes/address-item'
 import { BranchItem } from '@/features/sales/components/checkout-form/item-suffixes/branch-item'
 import { CustomerItem } from '@/features/sales/components/checkout-form/item-suffixes/customer-item'
 import { DateItem } from '@/features/sales/components/checkout-form/item-suffixes/date-item'
@@ -30,14 +33,11 @@ import {
   MODES_WITHOUT_PAYMENT,
 } from '@/features/sales/constants/checkout-form'
 import { CHECKOUT_MODE_ICONS } from '@/features/sales/constants/checkout-mode-icons.constants'
+import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
+import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
 import type { CheckoutPaymentMethod, CheckoutPaymentRow, CheckoutSingleStepProps } from '@/features/sales/types/checkout-form.types'
 import type { PosBranch } from '@/features/sales/types/pos.types'
 import { resolveMethodLabels, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/features/shadcn/components/ui/collapsible'
 import {
   DropDrawer,
   DropDrawerContent,
@@ -51,6 +51,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/features/shadcn/components/ui/select'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/features/shadcn/components/ui/collapsible'
 import { cn } from '@/features/shadcn/utils/cn'
 import { getStoreBranchesAction } from '@/features/stores/actions/get-store-branches.action'
 
@@ -114,7 +115,7 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
   const totalColor = !modeRequiresPayment
     ? 'text-primary'
     : isOver
-      ? 'text-destructive'
+      ? 'text-amber-600 dark:text-amber-400'
       : isBalanced
         ? 'text-emerald-600 dark:text-emerald-400'
         : modeAllowsPartial
@@ -151,13 +152,184 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
     [values.payments, setValues]
   )
 
+  // M — open the mode selector dropdown via controlled open state
+  const [modeOpen, setModeOpen] = useState(false)
+  useHotkeys('m', (e) => { e.preventDefault(); setModeOpen(true) }, { enableOnFormTags: false })
+
+  // + / = — add a new payment row
+  useHotkeys(
+    'plus,equal',
+    (e) => { e.preventDefault(); addPaymentRow() },
+    { enableOnFormTags: false, enabled: modeRequiresPayment },
+    [addPaymentRow, modeRequiresPayment]
+  )
+
+  // - — remove the last payment row (only when more than one exists)
+  useHotkeys(
+    'minus',
+    (e) => {
+      if (values.payments.length <= 1) return
+      e.preventDefault()
+      removePaymentRow(values.payments[values.payments.length - 1].id)
+    },
+    { enableOnFormTags: false, enabled: modeRequiresPayment },
+    [values.payments, removePaymentRow, modeRequiresPayment]
+  )
+
+  // ─── Payment row navigator ────────────────────────────────────────────────
+  // Single-level keyboard navigation for the payment rows section:
+  //
+  // R        → focus the amount (spinbutton) of the first row directly
+  // ↑ / ↓   → move to the previous / next row's amount (no-op if only one row)
+  // ←        → go to the method selector (Select trigger) of the same row
+  // →        → go to the amount (spinbutton) of the same row
+  // Enter    → on spinbutton: confirm checkout (handled by global hotkey in parent)
+  //            on Select trigger: open dropdown (native Radix behavior)
+  // Esc      → blur — exit the section entirely
+  // ─────────────────────────────────────────────────────────────────────────
+
+  // focusedRowId — any DOM focus inside a row container (drives orange border).
+  // focusedAmountRowId — specifically the amount spinbutton (drives paymentCellFocus).
+  const [focusedRowId, setFocusedRowId] = useState<string | null>(null)
+  const [focusedAmountRowId, setFocusedAmountRowId] = useState<string | null>(null)
+
+  useEffect(() => {
+    paymentCellFocus.set(focusedAmountRowId !== null)
+  }, [focusedAmountRowId])
+
+  // Keep paymentNavActive in sync — blocks dialog close when any payment field is active.
+  useEffect(() => {
+    paymentNavActive.set(focusedRowId !== null)
+  }, [focusedRowId])
+
+  // Field-level key handler — document capture so e.stopPropagation() prevents
+  // React Aria's element-level handlers from also seeing the event.
+  //
+  // Spinbutton (amount):
+  //   ↑ → prev row's amount (or no-op if first row)
+  //   ↓ → next row's amount (or no-op if last row)
+  //   ← → method selector of same row
+  //   Enter / Esc → blur (exit section)
+  //
+  // Select trigger (method):
+  //   → → amount of same row
+  //   ↑ → prev row's amount (or no-op if first row, prevents Radix opening dropdown)
+  //   ↓ → next row's amount (or no-op if last row, prevents Radix opening dropdown)
+  //   Esc → blur (exit section)
+  //   Enter / Space → not intercepted; Radix opens dropdown natively
+  useEffect(() => {
+    const focusAmount = (rowId: string) => {
+      // React Aria renders the input with role="spinbutton"; fallback to any visible input in case
+      // the attribute differs across React Aria versions. Radix Select renders a hidden input too,
+      // so we exclude [type="hidden"].
+      const input =
+        document.querySelector<HTMLInputElement>(`[data-payment-row="${rowId}"] [role="spinbutton"]`) ??
+        document.querySelector<HTMLInputElement>(`[data-payment-row="${rowId}"] input:not([type="hidden"])`)
+      if (!input) return
+      // rAF ensures focus is applied AFTER Radix's FocusScope has settled its own redirect,
+      // which can run synchronously on the same keydown event.
+      requestAnimationFrame(() => { input.focus(); input.select() })
+    }
+
+    const handler = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement
+
+      // C — jump to the amount of the first payment row (global within the checkout dialog)
+      // Uses native capture instead of useHotkeys to avoid shadowing by the POS-level C handler.
+      // No stopPropagation: the POS-level C is disabled via `enabled: false` when checkout is open.
+      if (e.key === 'c' || e.key === 'C') {
+        const isFormTag = ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
+        const isInsideDropdown = !!target.closest('[data-slot="drop-drawer-content"], [data-radix-popper-content-wrapper]')
+        const alreadyInRow = !!target.closest('[data-payment-row]')
+        if (!isFormTag && !isInsideDropdown && !alreadyInRow && modeRequiresPayment && values.payments.length > 0) {
+          e.preventDefault()
+          focusAmount(values.payments[0].id)
+          return
+        }
+      }
+
+      const rowEl = target.closest<HTMLElement>('[data-payment-row]')
+      if (!rowEl) return
+
+      const rowId = rowEl.getAttribute('data-payment-row')!
+      const rowIdx = values.payments.findIndex(r => r.id === rowId)
+      // React Aria may not set role="spinbutton"; detect amount input by being an INPUT inside [data-payment-row]
+      const isSpinbutton =
+        target.getAttribute('role') === 'spinbutton' ||
+        target.tagName === 'INPUT'
+      const isSelectTrigger = target.getAttribute('data-slot') === 'select-trigger'
+
+      if (!isSpinbutton && !isSelectTrigger) return
+
+      if (isSpinbutton) {
+        switch (e.key) {
+          case 'ArrowUp':
+            e.preventDefault()
+            e.stopPropagation()
+            if (rowIdx > 0) focusAmount(values.payments[rowIdx - 1].id)
+            return
+
+          case 'ArrowDown':
+            e.preventDefault()
+            e.stopPropagation()
+            if (rowIdx < values.payments.length - 1) focusAmount(values.payments[rowIdx + 1].id)
+            return
+
+          case 'ArrowLeft':
+            e.preventDefault()
+            e.stopPropagation()
+            rowEl.querySelector<HTMLElement>('[data-slot="select-trigger"]')?.focus()
+            return
+
+          case 'Enter':
+          case 'Escape':
+            e.preventDefault()
+            e.stopPropagation()
+            target.blur()
+            return
+        }
+        return
+      }
+
+      if (isSelectTrigger) {
+        switch (e.key) {
+          case 'ArrowRight':
+            e.preventDefault()
+            e.stopPropagation()
+            focusAmount(rowId)
+            return
+
+          case 'ArrowUp':
+            e.preventDefault()
+            e.stopPropagation()
+            if (rowIdx > 0) focusAmount(values.payments[rowIdx - 1].id)
+            return
+
+          case 'ArrowDown':
+            e.preventDefault()
+            e.stopPropagation()
+            if (rowIdx < values.payments.length - 1) focusAmount(values.payments[rowIdx + 1].id)
+            return
+
+          case 'Escape':
+            e.preventDefault()
+            e.stopPropagation()
+            target.blur()
+            return
+        }
+      }
+    }
+
+    document.addEventListener('keydown', handler, { capture: true })
+    return () => document.removeEventListener('keydown', handler, { capture: true })
+  }, [values.payments, modeRequiresPayment])
+
   // Resolve active payment methods — falls back to all 6 if branch is unconfigured
   const activeMethods = useMemo(
     () => resolvePaymentMethods(branchPaymentMethods, checkoutSettings?.fiadoEnabled),
     [branchPaymentMethods, checkoutSettings?.fiadoEnabled]
   )
 
-  // Build label map, preferring custom branch labels over i18n defaults
   const defaultLabels: Record<string, string> = {
     CASH: tPay('payment.cash'),
     CARD: tPay('payment.card'),
@@ -168,7 +340,6 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
   }
   const methodLabels = useMemo(
     () => resolveMethodLabels(activeMethods, defaultLabels, branchPaymentMethods),
-    // defaultLabels reference is stable within a render — tPay changes rarely
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [activeMethods, branchPaymentMethods]
   )
@@ -182,24 +353,19 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
   }, [modeRequiresPayment, activeMethods, cartTotal, values.payments.length, setValues])
 
   const isDelivery = values.fulfillmentType === 'DELIVERY'
-  const addr = values.deliveryAddress
-
-  const handleAddrChange = useCallback(
-    (field: keyof typeof values.deliveryAddress, value: string) => {
-      setValues({ deliveryAddress: { ...values.deliveryAddress, [field]: value } })
-    },
-    [values, setValues]
-  )
 
   const [paymentOpen, setPaymentOpen] = useState(true)
-  const [addressOpen, setAddressOpen] = useState(true)
+
   const justAddedRowIdRef = useRef<string | null>(null)
 
+  // Focus the amount input of a newly added payment row
   useEffect(() => {
     const id = justAddedRowIdRef.current
     if (!id) return
     justAddedRowIdRef.current = null
-    const el = document.querySelector<HTMLInputElement>(`[data-payment-row="${id}"] input`)
+    const el =
+      document.querySelector<HTMLInputElement>(`[data-payment-row="${id}"] [role="spinbutton"]`) ??
+      document.querySelector<HTMLInputElement>(`[data-payment-row="${id}"] input:not([type="hidden"])`)
     el?.focus()
     el?.select()
   }, [values.payments.length])
@@ -215,12 +381,12 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
           <BranchItem branches={branches} />
           <DateItem />
           <CustomerItem />
+          {isDelivery && <AddressItem showDeliveryError={showDeliveryError} />}
         </div>
 
-        {/* Divider */}
         <div className="h-full grow w-0.5 bg-border hidden md:block" />
 
-        {/* Right col: Notas · Tipo de orden (disabled) · Pago · Total (disabled) */}
+        {/* Right col: Notas · Tipo de orden · Pago · Total */}
         <div>
           <NotesItem />
           <Item
@@ -266,42 +432,45 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
               {orderTotal.toFixed(2)}
             </Typography>
           </div>
-          <DropDrawer>
-            <DropDrawerTrigger asChild>
-              <Button
-                startIcon={<CurrentModeIcon />}
-                endIcon={<ChevronDown />}
-                variant="outline"
-                size="sm"
-              >
-                {tCheckout(`modes.${values.checkoutMode}.label`)}
-              </Button>
-            </DropDrawerTrigger>
-            <DropDrawerContent>
-              {availableModes.map((mode) => {
-                const Icon = CHECKOUT_MODE_ICONS[mode]
-                const isActive = values.checkoutMode === mode
-                return (
-                  <DropDrawerItem
-                    key={mode}
-                    onSelect={() => setValues({ checkoutMode: mode })}
-                    asChild
-                  >
-                    <Item
-                      icon={<Icon />}
-                      hover="primary"
-                      showStatusDot={isActive}
-                      variant={isActive ? 'primary' : 'ghost'}
-                      size="sm"
-                      className={cn(isActive ? 'text-foreground' : 'text-muted-foreground')}
-                      label={tCheckout(`modes.${mode}.label`)}
-                      description={tCheckout(`modes.${mode}.description`)}
-                    />
-                  </DropDrawerItem>
-                )
-              })}
-            </DropDrawerContent>
-          </DropDrawer>
+          <WithShortcut letter="M">
+            <DropDrawer open={modeOpen} onOpenChange={setModeOpen}>
+              <DropDrawerTrigger asChild>
+                <Button
+                  startIcon={<CurrentModeIcon />}
+                  endIcon={<ChevronDown />}
+                  variant="outline"
+                  size="sm"
+                >
+                  {tCheckout(`modes.${values.checkoutMode}.label`)}
+                </Button>
+              </DropDrawerTrigger>
+              <DropDrawerContent>
+                {availableModes.map((mode, index) => {
+                  const Icon = CHECKOUT_MODE_ICONS[mode]
+                  const isActive = values.checkoutMode === mode
+                  return (
+                    <DropDrawerItem
+                      key={mode}
+                      onSelect={() => setValues({ checkoutMode: mode })}
+                      asChild
+                    >
+                      <Item
+                        icon={<Icon />}
+                        hover="primary"
+                        showStatusDot={isActive}
+                        variant={isActive ? 'primary' : 'ghost'}
+                        size="sm"
+                        className={cn(isActive ? 'text-foreground' : 'text-muted-foreground')}
+                        label={tCheckout(`modes.${mode}.label`)}
+                        description={tCheckout(`modes.${mode}.description`)}
+                        suffix={<InlineShortcut keys={[`Alt+${index + 1}`]} />}
+                      />
+                    </DropDrawerItem>
+                  )
+                })}
+              </DropDrawerContent>
+            </DropDrawer>
+          </WithShortcut>
         </div>
         <BalanceBar
           allocatedTotal={allocatedTotal}
@@ -317,7 +486,10 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
         <Collapsible open={paymentOpen} onOpenChange={setPaymentOpen}>
           <CollapsibleTrigger className="flex w-full items-center justify-between py-2 text-xs font-medium uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
             <span>{tPay('checkout.paymentSectionTitle')}</span>
-            <ChevronDown className={cn('size-4 transition-transform', paymentOpen && 'rotate-180')} />
+            <div className="flex items-center gap-2">
+              <InlineShortcut keys={['C']} />
+              <ChevronDown className={cn('size-4 transition-transform', paymentOpen && 'rotate-180')} />
+            </div>
           </CollapsibleTrigger>
           <CollapsibleContent className="flex flex-col gap-3 pt-2">
             {activeMethods.length === 0 ? (
@@ -333,13 +505,23 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
               </Select>
             ) : (
               <>
-                {values.payments.map((row) => (
+                {values.payments.map((row, idx) => {
+                  const isLastRow = idx === values.payments.length - 1
+                  const isHighlighted = focusedRowId === row.id
+                  return (
                   <div
                     key={row.id}
                     data-payment-row={row.id}
+                    onFocusCapture={() => setFocusedRowId(row.id)}
+                    onBlurCapture={(e) => {
+                      if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                        setFocusedRowId(null)
+                      }
+                    }}
                     className={cn(
-                      'grid items-center gap-2',
-                      values.payments.length > 1 ? 'grid-cols-[1fr_1fr_auto] md:grid-cols-[1fr_auto_auto]' : 'grid-cols-2 md:grid-cols-2'
+                      'grid items-center gap-2 rounded-xl border-2 p-1.5 transition-colors',
+                      values.payments.length > 1 ? 'grid-cols-[1fr_1fr_auto] md:grid-cols-[1fr_auto_auto]' : 'grid-cols-2',
+                      isHighlighted ? 'border-primary' : 'border-border/50'
                     )}
                   >
                     <Select
@@ -348,7 +530,7 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
                         updatePaymentRow(row.id, { method: value as CheckoutPaymentMethod })
                       }
                     >
-                      <SelectTrigger size="default" className="w-full rounded-md bg-input">
+                      <SelectTrigger size="default" className="w-full rounded-lg bg-background">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -367,9 +549,13 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
                       min={0}
                       step={1}
                       hideLabel
-                      label=""
-                      className="rounded-md bg-input"
-                      onFocus={(e) => e.target.select()}
+                      label={tPay('checkout.paymentAmount')}
+                      className="rounded-lg bg-background"
+                      onFocus={(e) => {
+                        e.target.select()
+                        setFocusedAmountRowId(row.id)
+                      }}
+                      onBlur={() => setFocusedAmountRowId(null)}
                     />
                     {values.payments.length > 1 && (
                       <Button
@@ -378,87 +564,52 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
                         size="icon-lg"
                         onClick={() => removePaymentRow(row.id)}
                         aria-label={tPay('checkout.removePayment')}
+                        shortcutKey={isLastRow ? '-' : undefined}
                       >
                         <Trash2 />
                       </Button>
                     )}
                   </div>
-                ))}
-                {multiplePaymentsEnabled && (
-                  <Button
-                    type="button"
-                    onClick={addPaymentRow}
-                    startIcon={<Plus />}
-                    variant="outline"
-                  >
-                    {tPay('checkout.addPayment')}
-                  </Button>
-                )}
+                  )
+                })}
+
+                <div className="flex items-center justify-between min-h-[28px]">
+                  <div className="flex items-center gap-2">
+                    {focusedAmountRowId && (
+                      <>
+                        {values.payments.length > 1 && (
+                          <ShortcutHint keys={['↑', '↓']} label="fila" />
+                        )}
+                        <ShortcutHint keys={['←']} label="método" />
+                        <ShortcutHint keys={['↵', 'Esc']} label="salir" separator="/" force />
+                      </>
+                    )}
+                    {focusedRowId && !focusedAmountRowId && (
+                      <>
+                        {values.payments.length > 1 && (
+                          <ShortcutHint keys={['↑', '↓']} label="fila" />
+                        )}
+                        <ShortcutHint keys={['→']} label="monto" />
+                        <ShortcutHint keys={['Esc']} label="salir" />
+                      </>
+                    )}
+                  </div>
+                  {multiplePaymentsEnabled && (
+                    <Button
+                      type="button"
+                      onClick={addPaymentRow}
+                      startIcon={<Plus />}
+                      variant="outline"
+                      size="sm"
+                      className="ml-auto"
+                    >
+                      {tPay('checkout.addPayment')}
+                      <InlineShortcut keys={['+']} />
+                    </Button>
+                  )}
+                </div>
               </>
             )}
-          </CollapsibleContent>
-        </Collapsible>
-      )}
-
-      {isDelivery && (
-        <Collapsible open={addressOpen} onOpenChange={setAddressOpen}>
-          <CollapsibleTrigger className="flex w-full items-center justify-between py-2 text-xs font-medium uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
-            <span>{tCheckout('fulfillment.address.title')}</span>
-            <ChevronDown className={cn('size-4 transition-transform', addressOpen && 'rotate-180')} />
-          </CollapsibleTrigger>
-          <CollapsibleContent className="flex flex-col gap-3 pt-2">
-
-            <InputField
-              label={tCheckout('fulfillment.address.street')}
-              placeholder={tCheckout('fulfillment.address.streetPlaceholder')}
-              value={addr.street}
-              onChange={(e) => handleAddrChange('street', e.target.value)}
-              isRequired
-            />
-
-            <div className="grid grid-cols-2 gap-3">
-              <InputField
-                label={tCheckout('fulfillment.address.city')}
-                placeholder={tCheckout('fulfillment.address.cityPlaceholder')}
-                value={addr.city}
-                onChange={(e) => handleAddrChange('city', e.target.value)}
-                isRequired
-              />
-              <InputField
-                label={tCheckout('fulfillment.address.state')}
-                placeholder={tCheckout('fulfillment.address.statePlaceholder')}
-                value={addr.state}
-                onChange={(e) => handleAddrChange('state', e.target.value)}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <InputField
-                label={tCheckout('fulfillment.address.zipCode')}
-                placeholder={tCheckout('fulfillment.address.zipCodePlaceholder')}
-                value={addr.zipCode}
-                onChange={(e) => handleAddrChange('zipCode', e.target.value)}
-              />
-              <InputField
-                label={tCheckout('fulfillment.address.country')}
-                placeholder={tCheckout('fulfillment.address.countryPlaceholder')}
-                value={addr.country}
-                onChange={(e) => handleAddrChange('country', e.target.value)}
-                isRequired
-              />
-            </div>
-
-            <InputField
-              label={tCheckout('fulfillment.address.notes')}
-              placeholder={tCheckout('fulfillment.address.notesPlaceholder')}
-              value={addr.notes}
-              onChange={(e) => handleAddrChange('notes', e.target.value)}
-            />
-
-            {showDeliveryError && (!addr.street.trim() || !addr.city.trim() || !addr.country.trim()) && (
-              <p className="text-xs text-destructive">{tCheckout('fulfillment.address.required')}</p>
-            )}
-
           </CollapsibleContent>
         </Collapsible>
       )}

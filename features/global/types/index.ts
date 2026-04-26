@@ -99,7 +99,6 @@ export type {
   KeyboardShortcutsStore,
   ShortcutHintProps,
   InlineShortcutProps,
-  ShortcutsStatusBarProps,
   ShortcutsToggleProps,
   KeyboardShortcutsHelpProps,
   UseGlobalShortcutsConfig,

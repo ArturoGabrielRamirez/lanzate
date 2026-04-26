@@ -99,10 +99,10 @@ export async function BranchSetupChecklist({ storeId }: BranchSetupChecklistProp
                     layout="horizontal"
                     size="md"
                     padding="sm"
-                    variant="secondary"
+                    variant="info"
                     rounded="md"
                     icon={<ImageIcon />}
-                    iconVariant="muted"
+                    iconVariant="info"
                     label={t('items.images.label')}
                     description={t('items.images.description')}
                     suffix={

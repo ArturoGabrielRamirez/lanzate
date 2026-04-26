@@ -12,13 +12,14 @@
  * ```
  */
 
+import { useRouter as useBProgressRouter } from '@bprogress/next/app'
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts';
 import { FirstStoreCTA } from '@/features/stores/components/first-store-cta';
 import { NewStoreCard } from '@/features/stores/components/new-store-card';
 import { StoreCard } from '@/features/stores/components/store-card';
 import { DEFAULT_ANIMATION_DELAY } from '@/features/stores/constants/stores-grid.constants';
 import type { StoresGridProps } from '@/features/stores/types';
-import { useRouter } from '@/i18n/navigation';
+import { useRouter as useIntlRouter } from '@/i18n/navigation';
 
 export function StoresGrid({
   stores,
@@ -28,7 +29,8 @@ export function StoresGrid({
   showNewStoreCard = true,
 }: StoresGridProps) {
   const hasStores = stores.length > 0;
-  const router = useRouter();
+  const intlRouter = useIntlRouter()
+  const router = useBProgressRouter({ customRouter: () => intlRouter })
 
   // Keyboard navigation shortcuts for the first 5 stores (Dashboard)
   useKeyboardShortcuts({

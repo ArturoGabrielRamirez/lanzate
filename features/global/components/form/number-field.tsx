@@ -84,6 +84,8 @@ export function NumberField({
   allowDecimals = true,
   onChange,
   onFocus,
+  onBlur,
+  onKeyDown,
   translateError,
 }: NumberFieldProps) {
   const context = useFormContext();
@@ -108,6 +110,7 @@ export function NumberField({
         onChange?.(normalized);
       }}
       onBlur={onBlurValue}
+      onKeyDown={onKeyDown}
       minValue={min}
       maxValue={max}
       step={step}
@@ -119,14 +122,12 @@ export function NumberField({
       }
       className="w-full"
     >
-      {!hideLabel && (
-        <Label className="mb-2 block text-sm font-medium text-foreground">
-          {label}
-          {isRequired && (
-            <span className="ml-0.5 text-red-500">*</span>
-          )}
-        </Label>
-      )}
+      <Label className={cn("mb-2 block text-sm font-medium text-foreground", hideLabel && "sr-only")}>
+        {label}
+        {isRequired && (
+          <span className="ml-0.5 text-red-500">*</span>
+        )}
+      </Label>
       <div className="flex w-full items-center gap-1.5">
         <Group
           className={cn(
@@ -154,6 +155,7 @@ export function NumberField({
             placeholder={placeholder}
             autoFocus={autoFocus}
             onFocus={onFocus}
+            onBlur={onBlur}
             className={cn(
               "w-full grow bg-input px-3 py-2 tabular-nums text-foreground focus:outline-none",
               prefix ? "text-left" : "text-center"

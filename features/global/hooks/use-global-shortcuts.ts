@@ -8,18 +8,10 @@ import { useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
+import { modalDepth } from '@/features/global/stores/modal-depth'
 import type { UseGlobalShortcutsConfig } from '@/features/global/types/keyboard-shortcuts.types'
 import { useRouter as useIntlRouter } from '@/i18n/navigation'
 
-/**
- * useGlobalShortcuts
- *
- * Registers layout-level keyboard shortcuts that are active across all private routes.
- * Must be called from a client component (KeyboardShortcutsProvider) placed inside
- * the private layout server component.
- *
- * Returns the help modal open state so the caller can render KeyboardShortcutsHelp.
- */
 export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfig = {}) {
   const intlRouter = useIntlRouter()
   // Wrap intl router with bprogress so keyboard shortcut navigation
@@ -34,6 +26,7 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     'a',
     (e) => {
+      if (modalDepth.get() > 0) return
       if (rawPathname.includes('/profile')) return
       e.preventDefault()
       toggleHintMode()
@@ -45,60 +38,63 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     'mod+k',
     (e) => {
-      if (disabled) return
+      if (disabled || modalDepth.get() > 0) return
       e.preventDefault()
     },
     { enableOnFormTags: true }
   )
 
-  // Alt+N — navigate to new sale
+  // N — navigate to new sale. Skip on stores list (/stores exactly) where N opens new-store dialog.
   useHotkeys(
-    'alt+n',
+    'n',
     (e) => {
-      if (disabled) return
+      if (disabled || modalDepth.get() > 0) return
+      if (/\/stores\/?$/.test(rawPathname)) return
       e.preventDefault()
       router.push('/new-sale')
     },
-    { enableOnFormTags: true }
+    { enableOnFormTags: false }
   )
 
-  // Alt+D — navigate to dashboard
+  // D — navigate to dashboard
   useHotkeys(
-    'alt+d',
+    'd',
     (e) => {
-      if (disabled) return
+      if (disabled || modalDepth.get() > 0) return
       e.preventDefault()
       router.push('/dashboard')
     },
-    { enableOnFormTags: true }
+    { enableOnFormTags: false }
   )
 
-  // Alt+T — navigate to stores
+  // T — navigate to stores
   useHotkeys(
-    'alt+t',
+    't',
     (e) => {
-      if (disabled) return
+      if (disabled || modalDepth.get() > 0) return
       e.preventDefault()
       router.push('/stores')
     },
-    { enableOnFormTags: true }
+    { enableOnFormTags: false }
   )
 
-  // Alt+P — navigate to profile
+  // P — navigate to profile. Skip on profile page to avoid conflict with P = password shortcut.
   useHotkeys(
-    'alt+p',
+    'p',
     (e) => {
-      if (disabled) return
+      if (disabled || modalDepth.get() > 0) return
+      if (rawPathname.includes('/profile')) return
       e.preventDefault()
       router.push('/profile')
     },
-    { enableOnFormTags: true }
+    { enableOnFormTags: false }
   )
 
   // I — toggle language (Idioma). Not fired in form inputs.
   useHotkeys(
     'i',
     (e) => {
+      if (modalDepth.get() > 0) return
       e.preventDefault()
       const segments = rawPathname.split('/')
       segments[1] = segments[1] === 'es' ? 'en' : 'es'
@@ -112,6 +108,7 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     'e',
     (e) => {
+      if (modalDepth.get() > 0) return
       if (rawPathname.includes('/profile')) return
       e.preventDefault()
       setTheme(theme === 'dark' ? 'light' : 'dark')
@@ -123,7 +120,7 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     'h',
     (e) => {
-      if (disabled) return
+      if (disabled || modalDepth.get() > 0) return
       e.preventDefault()
       setHelpOpen((prev) => !prev)
     },

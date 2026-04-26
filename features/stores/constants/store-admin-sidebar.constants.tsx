@@ -100,12 +100,14 @@ export function getSubNavButtons(
           label: labels.all,
           href: `${storeBase}/products`,
           active: subsegment === '',
+          shortcut: ['F'],
         },
         {
           icon: <Tags className="size-4.5" />,
           label: labels.categories,
           href: `${storeBase}/products/categories`,
           active: subsegment === 'categories',
+          shortcut: ['G'],
         },
       ]
     case 'operations':
@@ -115,24 +117,28 @@ export function getSubNavButtons(
           label: labels.branches,
           href: `${storeBase}/operations/branches`,
           active: subsegment === 'branches',
+          shortcut: ['S'],
         },
         {
           icon: <Users className="size-4.5" />,
           label: labels.employees,
           href: `${storeBase}/operations/employees`,
           active: subsegment === 'employees',
+          shortcut: ['L'],
         },
         {
           icon: <Truck className="size-4.5" />,
           label: labels.suppliers,
           href: `${storeBase}/operations/suppliers`,
           active: subsegment === 'suppliers',
+          shortcut: ['V'],
         },
         {
           icon: <ClipboardList className="size-4.5" />,
           label: labels.supplierOrders,
           href: `${storeBase}/operations/purchase-orders`,
           active: subsegment === 'purchase-orders',
+          shortcut: ['U'],
         },
       ]
     case 'settings':
@@ -162,12 +168,14 @@ export function getQuickActionButtons(
     icon: <PackagePlus className="size-4.5" />,
     label: labels.createProduct,
     onClick: callbacks?.onCreateProduct,
+    shortcut: ['C'],
   }
 
   const newSaleBtn: NavBtn = {
     icon: <ShoppingCart className="size-4.5" />,
     label: labels.newSale,
     href: '/new-sale',
+    shortcut: ['N'],
   }
 
   switch (segment) {
@@ -191,6 +199,7 @@ export function getQuickActionButtons(
           label: labels.addBranch,
           href: callbacks?.onCreateBranch ? undefined : `${storeBase}/operations/branches/new`,
           onClick: callbacks?.onCreateBranch,
+          shortcut: ['B'],
         },
         {
           icon: <UserPlus className="size-4.5" />,

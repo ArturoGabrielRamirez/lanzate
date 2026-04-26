@@ -96,6 +96,10 @@ export type NumberFieldProps = {
   onChange?: (value: number | null) => void;
   /** Called when the inner input receives focus. Useful for select-all on focus. */
   onFocus?: React.FocusEventHandler<HTMLInputElement>;
+  /** Called when the inner input loses focus. */
+  onBlur?: React.FocusEventHandler<HTMLInputElement>;
+  /** Called on keydown inside the input. */
+  onKeyDown?: (e: React.KeyboardEvent<Element>) => void;
   /** Optional function to translate validation error message keys (e.g. pass `t` from useTranslations). */
   translateError?: (key: string) => string;
 };

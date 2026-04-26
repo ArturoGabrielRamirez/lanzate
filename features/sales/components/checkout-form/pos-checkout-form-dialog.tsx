@@ -1,11 +1,13 @@
 "use client"
 
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 
 import { Dialog } from '@/features/global/components/dialog/dialog'
+import { CheckoutSuccessOverlay } from '@/features/sales/components/checkout-success-overlay'
 import { PosCheckoutFormContent } from '@/features/sales/components/checkout-form/pos-checkout-form-content'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import type { PosCheckoutFormDialogProps } from '@/features/sales/types/checkout-form.types'
+import type { PosOrderResult } from '@/features/sales/types/order-creation.types'
 
 export function PosCheckoutFormDialog({
   cartItems,
@@ -15,6 +17,7 @@ export function PosCheckoutFormDialog({
   onSuccess,
 }: PosCheckoutFormDialogProps) {
   const { isOpen, openDialog, closeDialog, reset } = usePosCheckoutContext()
+  const [successData, setSuccessData] = useState<PosOrderResult | null>(null)
 
   const handleOpenChange = useCallback(
     (open: boolean) => {
@@ -28,17 +31,34 @@ export function PosCheckoutFormDialog({
     [openDialog, closeDialog, reset]
   )
 
+  const handleSuccess = useCallback(
+    (result?: PosOrderResult) => {
+      if (result) setSuccessData(result)
+      onSuccess(result)
+    },
+    [onSuccess]
+  )
+
   return (
-    <Dialog open={isOpen} onOpenChange={handleOpenChange} responsive="drawer-mobile">
-      {isOpen && (
-        <PosCheckoutFormContent
-          cartItems={cartItems}
-          storeId={storeId}
-          branchId={branchId}
-          taxRate={taxRate}
-          onSuccess={onSuccess}
+    <>
+      <Dialog open={isOpen} onOpenChange={handleOpenChange} responsive="drawer-mobile">
+        {isOpen && (
+          <PosCheckoutFormContent
+            cartItems={cartItems}
+            storeId={storeId}
+            branchId={branchId}
+            taxRate={taxRate}
+            onSuccess={handleSuccess}
+          />
+        )}
+      </Dialog>
+
+      {successData && (
+        <CheckoutSuccessOverlay
+          result={successData}
+          onClose={() => setSuccessData(null)}
         />
       )}
-    </Dialog>
+    </>
   )
 }

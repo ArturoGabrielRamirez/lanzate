@@ -1,12 +1,14 @@
 "use client"
 
-import { ArrowLeftRight, Banknote, CreditCard, HelpCircle, Layers, Plus, Trash2, UserRound, Wallet } from 'lucide-react'
+import { HelpCircle, Layers, Plus, Trash2 } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
 import { useCallback, useMemo, useState } from 'react'
+import { useHotkeys } from 'react-hotkeys-hook'
 
 import { Button } from '@/features/global/components/button/button'
 import { NumberField } from '@/features/global/components/form'
+import { ShortcutHint } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { Item } from '@/features/global/components/item/item'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { BalanceBar } from '@/features/sales/components/checkout-form/balance-bar'
@@ -15,7 +17,8 @@ import { usePosCheckoutContext } from '@/features/sales/components/checkout-form
 import {
   MODES_ALLOW_PARTIAL,
   MODES_WITHOUT_PAYMENT,
-} from '@/features/sales/constants/checkout-form'
+  PAYMENT_METHOD_ICONS,
+} from '@/features/sales/constants'
 import type { CheckoutPaymentMethod, CheckoutPaymentRow } from '@/features/sales/types/checkout-form.types'
 import type { PaymentItemProps } from '@/features/sales/types/components'
 import {
@@ -35,21 +38,14 @@ import {
 import { cn } from '@/features/shadcn/utils/cn'
 
 
-const PAYMENT_METHOD_ICONS: Record<CheckoutPaymentMethod, React.ElementType> = {
-  CASH: Banknote,
-  CARD: CreditCard,
-  TRANSFER: ArrowLeftRight,
-  MERCADOPAGO: Wallet,
-  OTHER: HelpCircle,
-  ACCOUNT: UserRound,
-}
-
 export function PaymentItem({ cartTotal, activeMethods, methodLabels, multiplePaymentsEnabled, isLoadingMethods }: PaymentItemProps) {
   const tPay = useTranslations('store.sales.pos')
   const { values, setValues } = usePosCheckoutContext()
   const isMobile = useIsMobile()
   const [hovered, setHovered] = useState(false)
   const [open, setOpen] = useState(false)
+
+  useHotkeys('p', (e) => { e.preventDefault(); setOpen(true) }, { enableOnFormTags: false })
 
   const modeRequiresPayment = !MODES_WITHOUT_PAYMENT.includes(
     values.checkoutMode as (typeof MODES_WITHOUT_PAYMENT)[number]
@@ -136,7 +132,7 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels, multiplePa
 
               {/* Single payment mode — method list */}
               {!isMultiPago ? (
-                <DropDrawerContent>
+                <DropDrawerContent onCloseAutoFocus={(e) => e.preventDefault()}>
                   {isLoadingMethods ? (
                     <Item
                       icon={<HelpCircle size={14} />}
@@ -198,6 +194,7 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels, multiplePa
               ) : (
                 /* Multi-pago mode — rows with amounts */
                 <DropDrawerContent
+                  onCloseAutoFocus={(e) => e.preventDefault()}
                   onInteractOutside={(e) => {
                     // Allow interacting with inputs inside without closing
                     const target = e.target as HTMLElement
@@ -291,7 +288,9 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels, multiplePa
                 </DropDrawerContent>
               )}
           </DropDrawer>
-        ) : null
+        ) : (
+          <ShortcutHint keys={['P']} size="sm" />
+        )
       }
     />
   )

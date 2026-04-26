@@ -63,6 +63,19 @@ export async function updateFullProductData(
 
         // 3. Replace variants if provided
         if (input.variants) {
+            // Get storeId to find main branch for initialStock (mirrors create flow)
+            const productRecord = await tx.product.findUnique({
+                where: { id: productId },
+                select: { storeId: true },
+            });
+
+            // Preserve existing inventory before deleting variants so stock is not lost
+            const existingVariants = await tx.productVariant.findMany({
+                where: { productId },
+                select: { sku: true, inventory: { select: { branchId: true, quantity: true, lowStockThreshold: true } } },
+            });
+            const savedInventory = new Map(existingVariants.map((v) => [v.sku, v.inventory]));
+
             // Delete existing variants (cascades to inventory and attribute values)
             await tx.productVariant.deleteMany({
                 where: { productId },
@@ -76,6 +89,7 @@ export async function updateFullProductData(
                         price: variant.price,
                         promotionalPrice: variant.promotionalPrice,
                         cost: variant.cost,
+                        barcode: variant.barcode,
                         productId,
                     },
                 });
@@ -90,18 +104,48 @@ export async function updateFullProductData(
                     });
                 }
 
-                // Create inventory entries
-                if (input.inventory) {
-                    const variantInventory = input.inventory.filter(
-                        (inv) => inv.variantSku === variant.sku
-                    );
-                    for (const inv of variantInventory) {
+                // Inventory priority (mirrors create flow):
+                // 1. Explicit per-branch inventory from input
+                // 2. User-provided initialStock → main branch (user explicitly changed stock field)
+                // 3. Restore previously saved inventory (user did not touch stock field)
+                const explicitInventory = input.inventory?.filter((inv) => inv.variantSku === variant.sku) ?? []
+                const prev = savedInventory.get(variant.sku) ?? []
+
+                if (explicitInventory.length > 0) {
+                    for (const inv of explicitInventory) {
                         await tx.variantInventory.create({
                             data: {
                                 variantId: createdVariant.id,
                                 branchId: inv.branchId,
                                 quantity: inv.quantity,
                                 lowStockThreshold: inv.lowStockThreshold ?? 10,
+                            },
+                        });
+                    }
+                } else if (variant.initialStock != null && productRecord?.storeId) {
+                    // User entered a stock value in the form — use main branch (same as create)
+                    const mainBranch = await tx.branch.findFirst({
+                        where: { storeId: productRecord.storeId, isMain: true },
+                    });
+                    if (mainBranch) {
+                        await tx.variantInventory.create({
+                            data: {
+                                variantId: createdVariant.id,
+                                branchId: mainBranch.id,
+                                quantity: variant.initialStock,
+                                lowStockThreshold: 10,
+                            },
+                        });
+                    }
+                } else {
+                    // User did not touch stock — restore all previous inventory records
+                    for (const inv of prev) {
+                        await tx.variantInventory.create({
+                            data: {
+                                variantId: createdVariant.id,
+                                branchId: inv.branchId,
+                                quantity: inv.quantity,
+                                lowStockThreshold: inv.lowStockThreshold,
                             },
                         });
                     }
