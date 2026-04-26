@@ -49,8 +49,10 @@ export const CREATE_BRANCH_INITIAL_VALUES: CreateBranchFormState = {
     address: {
         address: "",
     },
-    inventory: {
-        initialStock: [],
+    fulfillment: {
+        supportsDelivery: true,
+        supportsPickup: true,
+        deliveryFlatRate: null,
     },
     openingHours: {
         isOpen24Hours: false,

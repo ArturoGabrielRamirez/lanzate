@@ -5,8 +5,8 @@
  * Used by the update-branch-payment-methods server action.
  */
 
-import * as yup from 'yup';
 import { OrderPaymentMethod, SurchargeType } from '@prisma/client';
+import * as yup from 'yup';
 
 import { PAYMENT_METHOD_VALIDATION_KEYS } from '@/features/stores/constants/branch-payment-methods.constants';
 
@@ -18,6 +18,11 @@ export const branchPaymentMethodConfigSchema = yup.object({
         .string()
         .oneOf(ORDER_PAYMENT_METHOD_VALUES, PAYMENT_METHOD_VALIDATION_KEYS.METHOD_INVALID)
         .required(PAYMENT_METHOD_VALIDATION_KEYS.METHOD_REQUIRED),
+    customKey: yup
+        .string()
+        .nullable()
+        .optional()
+        .default(null),
     isEnabled: yup
         .boolean()
         .required(PAYMENT_METHOD_VALIDATION_KEYS.IS_ENABLED_REQUIRED),

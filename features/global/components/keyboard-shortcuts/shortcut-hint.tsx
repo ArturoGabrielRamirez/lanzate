@@ -1,8 +1,9 @@
 'use client'
 
-import { cn } from '@/features/shadcn/utils/cn'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import type { ShortcutHintProps, InlineShortcutProps, ShortcutBadgeProps, WithShortcutProps } from '@/features/global/types/keyboard-shortcuts.types'
+import { Badge } from '@/features/shadcn/components/ui/badge'
+import { cn } from '@/features/shadcn/utils/cn'
 
 // ─── Shared kbd chip ──────────────────────────────────────────────────────────
 

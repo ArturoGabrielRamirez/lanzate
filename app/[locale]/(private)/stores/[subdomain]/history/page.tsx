@@ -2,11 +2,13 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
-import { requireAuth } from '@/features/auth/utils';
 import {
   ActivityLogFetcher,
   ActivityLogSkeleton,
 } from '@/features/activity-log/components';
+import { ActivityLogFilters } from '@/features/activity-log/components/activity-log-filters';
+import type { HistoryPageProps } from '@/features/activity-log/types';
+import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
 import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
 
@@ -20,11 +22,6 @@ export async function generateMetadata(): Promise<Metadata> {
     title: tTitle('history'),
     description: t('description'),
   };
-}
-
-interface HistoryPageProps {
-  params: Promise<{ subdomain: string; locale: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 /**
@@ -50,7 +47,8 @@ export default async function HistoryPage({ params, searchParams }: HistoryPageP
   }
 
   return (
-    <ContainerInner className="grow flex flex-col">
+    <ContainerInner className="grow flex flex-col gap-4">
+      <ActivityLogFilters />
       <Suspense fallback={<ActivityLogSkeleton />}>
         <ActivityLogFetcher
           storeId={store.id}

@@ -54,6 +54,7 @@ export function usePosCart() {
         variantId: variant.variantId,
         name: displayName,
         price: variant.price,
+        cost: variant.cost,
         quantity: 1,
         imageUrl: variant.imageUrl ?? undefined,
       }]

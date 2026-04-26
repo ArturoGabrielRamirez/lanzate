@@ -8,9 +8,11 @@ import { toast } from 'sonner'
 
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface'
 import { Container } from '@/features/global/components/container'
+import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
 import { Title } from '@/features/global/components/typography/title/title'
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
+import { getVariantsStockAction } from '@/features/sales/actions/get-variants-stock.action'
 import { PosCheckoutFormDialog } from '@/features/sales/components/checkout-form/pos-checkout-form-dialog'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { PosCartItems } from '@/features/sales/components/pos-cart-items'
@@ -32,7 +34,12 @@ import { usePosSaleNumber } from '@/features/sales/hooks/use-pos-sale-number'
 import { usePosZustandSync } from '@/features/sales/hooks/use-pos-zustand-sync'
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
-import type { PosVariantResult } from '@/features/sales/types'
+import type { PosStore, PosVariantResult } from '@/features/sales/types'
+import type { PosCheckoutFormState } from '@/features/sales/types/checkout-form.types'
+import { calculateShippingCost } from '@/features/sales/utils/calculate-shipping-cost'
+import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
+import { getStoreCheckoutSettingsAction } from '@/features/stores/actions/get-store-checkout-settings.action'
+import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
 import { useRouter } from '@/i18n/navigation'
 
 function PosPageContentBody() {
@@ -42,19 +49,29 @@ function PosPageContentBody() {
   const { hintMode } = useKeyboardShortcutsStore()
   const t = useTranslations('store.sales.pos')
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen()
-  const { selectedStore } = useSelectedStore()
+  const { selectedStore, setSelectedStore } = useSelectedStore()
   const { selectedBranch } = useSelectedBranch()
   const { isOpen: isCheckoutOpen, openDialog, setValues } = usePosCheckoutContext()
   const storeId = selectedStore?.id
+  const subdomain = selectedStore?.subdomain ?? ''
   const branchId = selectedBranch?.id
   const taxRate = selectedStore?.taxRate ?? 0
+  const [pendingStoreChange, setPendingStoreChange] = useState<PosStore | null>(null)
 
   const [scanOpen, setScanOpen] = useState(false)
+  const [checkoutSettings, setCheckoutSettings] = useState<CheckoutSettingsRow | null>(null)
+  const [fulfillmentType, setFulfillmentType] = useState<'PICKUP' | 'DELIVERY'>('PICKUP')
   const [selectedCartItemIndex, setSelectedCartItemIndex] = useState<number | null>(null)
   const [selectedSearchIndex, setSelectedSearchIndex] = useState<number | null>(null)
+  const fulfillmentOptions = resolveBranchFulfillmentOptions(
+    selectedBranch,
+    selectedStore?.defaultFulfillmentType,
+    fulfillmentType
+  )
+  const effectiveFulfillmentType = fulfillmentOptions.resolvedFulfillmentType
 
   const { nextSaleNumber, refresh: fetchNextSaleNumber } = usePosSaleNumber(storeId)
-  const { query, setQuery, results, isPending } = usePosProductSearch(storeId ?? null)
+  const { query, setQuery, results, isPending } = usePosProductSearch(storeId ?? null, branchId ?? null)
   const { cartItems, setCartItems, handleIncrease, handleDecrease, handleRemove, handleAddToCart } = usePosCart()
   const { isScanning, handleScan, scanInputRef } = usePosBarcodeHandler({
     storeId,
@@ -62,6 +79,45 @@ function PosPageContentBody() {
     setCartItems,
     setQuery,
   })
+
+  useEffect(() => {
+    if (!storeId) return
+    getStoreCheckoutSettingsAction(storeId).then((result) => {
+      if (!result.hasError && result.payload) setCheckoutSettings(result.payload)
+    })
+  }, [storeId])
+
+  // Intercept store changes dispatched by PosStoreSelector.
+  // If cart is empty, apply immediately. If not, show confirmation dialog.
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const store = (e as CustomEvent<PosStore>).detail
+      if (cartItems.length === 0) {
+        setSelectedStore(store)
+      } else {
+        setPendingStoreChange(store)
+      }
+    }
+    document.addEventListener('pos:requestStoreChange', handler)
+    return () => document.removeEventListener('pos:requestStoreChange', handler)
+  }, [cartItems.length, setSelectedStore])
+
+  // When the branch changes, recheck stock for existing cart items.
+  // Items not found in the new branch's inventory are flagged as outOfStock.
+  useEffect(() => {
+    if (!branchId || !storeId || cartItems.length === 0) return
+    const variantIds = cartItems.map((i) => i.variantId)
+    getVariantsStockAction(variantIds, branchId, storeId).then((result) => {
+      if (result.hasError || !result.payload) return
+      const stockMap = result.payload
+      const anyOutOfStock = variantIds.some((id) => (stockMap[id] ?? 0) === 0)
+      setCartItems((prev) =>
+        prev.map((item) => ({ ...item, outOfStock: (stockMap[item.variantId] ?? 0) === 0 }))
+      )
+      if (anyOutOfStock) toast.warning(t('branchStockWarning'))
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [branchId])
 
   useEffect(() => { setSelectedSearchIndex(null) }, [query])
 
@@ -79,6 +135,7 @@ function PosPageContentBody() {
       productName: product.name,
       sku: variant.sku,
       price: variant.price,
+      cost: 0,
       promotionalPrice: variant.promotionalPrice ?? null,
       totalStock: variant.totalStock,
       imageUrl: product.images[0]?.url ?? null,
@@ -106,10 +163,22 @@ function PosPageContentBody() {
   const handleCheckout = useCallback(() => {
     if (!storeId || !branchId) return
     if (cartItems.length === 0) return
-    const cartTotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
-    setValues({ payments: [{ id: nanoid(), method: 'CASH', amount: cartTotal.toFixed(2) }] })
+    const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
+    const shipping = calculateShippingCost(
+      subtotal,
+      effectiveFulfillmentType,
+      checkoutSettings?.shippingFlatRate,
+      checkoutSettings?.shippingFreeAbove
+    )
+    const total = subtotal + shipping
+    setValues({
+      checkoutMode: (selectedStore?.defaultCheckoutMode as PosCheckoutFormState['checkoutMode']) || 'PAID',
+      pickupBranchId: effectiveFulfillmentType === 'PICKUP' ? branchId : '',
+      fulfillmentType: effectiveFulfillmentType,
+      payments: [{ id: nanoid(), method: 'CASH', amount: total.toFixed(2) }],
+    })
     openDialog()
-  }, [cartItems, branchId, storeId, setValues, openDialog])
+  }, [cartItems, branchId, storeId, selectedStore, effectiveFulfillmentType, checkoutSettings, setValues, openDialog])
 
   useKeyboardShortcuts({
     isInPos: true,
@@ -243,8 +312,8 @@ function PosPageContentBody() {
                 />
               </div>
               <div className="grid grid-cols-2 gap-4 shrink-0">
-                <PosTopProducts storeId={storeId ?? ''} onProductClick={setQuery} />
-                <PosLastOrders storeId={storeId ?? ''} />
+                <PosTopProducts storeId={storeId ?? ''} subdomain={subdomain} onProductClick={setQuery} />
+                <PosLastOrders storeId={storeId ?? ''} subdomain={subdomain} />
               </div>
             </div>
 
@@ -263,7 +332,7 @@ function PosPageContentBody() {
                 </div>
               )}
               <div className="flex-1 min-h-0 flex">
-                <BaseSurface className="flex-1 overflow-y-auto min-h-0 flex flex-col gap-2" rounded="md">
+                <BaseSurface className="flex-1 overflow-y-auto min-h-0 flex flex-col gap-2" rounded="md" grainy>
                   <div className="flex items-center gap-2">
                     <ShoppingCart className='text-muted-foreground' />
                     <Title size='xs' className='text-muted-foreground'>{t('currentOrderTitle')}</Title>
@@ -285,6 +354,7 @@ function PosPageContentBody() {
                         onIncrease={handleIncrease}
                         onDecrease={handleDecrease}
                         onRemove={handleRemove}
+                        showProductCost={selectedStore?.showProductCost}
                       />
                     )}
                   </div>
@@ -292,6 +362,16 @@ function PosPageContentBody() {
                   <PosCheckoutFooter
                     cartItems={cartItems}
                     taxRate={taxRate}
+                    fulfillmentType={effectiveFulfillmentType}
+                    shippingCost={calculateShippingCost(
+                      cartItems.reduce((s, i) => s + i.price * i.quantity, 0),
+                      effectiveFulfillmentType,
+                      checkoutSettings?.shippingFlatRate,
+                      checkoutSettings?.shippingFreeAbove,
+                    )}
+                    shippingFlatRate={checkoutSettings?.shippingFlatRate ?? null}
+                    minimumOrderAmount={checkoutSettings?.minimumOrderAmount ?? null}
+                    onFulfillmentToggle={() => setFulfillmentType((p) => p === 'PICKUP' ? 'DELIVERY' : 'PICKUP')}
                     onCheckout={handleCheckout}
                     onToolbarAction={handleToolbarAction}
                   />
@@ -306,10 +386,25 @@ function PosPageContentBody() {
         cartItems={cartItems}
         storeId={storeId ?? ''}
         branchId={branchId ?? ''}
+        taxRate={taxRate}
         onSuccess={() => {
           setCartItems([])
           fetchNextSaleNumber()
           router.refresh()
+        }}
+      />
+
+      <ConfirmDialog
+        open={pendingStoreChange !== null}
+        onOpenChange={(open) => { if (!open) setPendingStoreChange(null) }}
+        title={t('storeChangeTitle')}
+        description={t('storeChangeDescription', { count: cartItems.length })}
+        confirmLabel={t('storeChangeConfirm')}
+        variant="destructive"
+        onConfirm={() => {
+          if (pendingStoreChange) setSelectedStore(pendingStoreChange)
+          setCartItems([])
+          setPendingStoreChange(null)
         }}
       />
     </div>

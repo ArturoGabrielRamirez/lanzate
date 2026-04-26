@@ -7,6 +7,7 @@ export interface FixedNavLabels {
   orders: string
   operations: string
   history: string
+  settings: string
 }
 
 export interface SubNavLabels {
@@ -16,6 +17,12 @@ export interface SubNavLabels {
   employees: string
   suppliers: string
   supplierOrders: string
+  general: string
+  payments: string
+  pos: string
+  alerts: string
+  appearance: string
+  danger: string
 }
 
 export interface QuickActionLabels {

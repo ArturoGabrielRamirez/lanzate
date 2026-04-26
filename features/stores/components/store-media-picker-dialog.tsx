@@ -2,6 +2,7 @@
 
 import { Camera, FolderOpen, Pencil, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
@@ -12,10 +13,9 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/features/global/components/dialog/dialog";
+import { Dialog } from "@/features/global/components/dialog/dialog";
 import { Item } from "@/features/global/components/item/item";
 import type { StoreMediaPickerDialogProps, StoreMediaPickerMethod } from "@/features/stores/types";
-import { Dialog } from "@/features/global/components/dialog/dialog";
-import { useState } from "react";
 
 export function StoreMediaPickerDialog({
     open,
@@ -89,7 +89,6 @@ export function StoreMediaPickerDialog({
                         label={t("aiLabel")}
                         description={t("aiDescription")}
                         suffix={<Badge variant="outline" size="sm">{t("aiComingSoon")}</Badge>}
-                        disabled
                     />
                 </div>
 

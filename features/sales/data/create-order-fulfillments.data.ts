@@ -31,7 +31,8 @@ export async function createOrderFulfillmentsData(
     items,
   } = orderInput
 
-  const fulfillmentBranchId = pickupBranchId ?? branchId
+  const fulfillmentBranchId =
+    fulfillmentType === 'PICKUP' && pickupBranchId ? pickupBranchId : branchId
   const { status, pickupStatus, deliveryStatus } = resolveFulfillmentState(
     checkoutMode,
     fulfillmentType,

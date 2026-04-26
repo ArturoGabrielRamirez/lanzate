@@ -4,9 +4,50 @@
  * Props interfaces for POS and sales-related components.
  */
 
+import type { CheckoutPaymentMethod } from '@/features/sales/types/checkout-form.types'
+import type { OrderListItem } from '@/features/sales/types/order-listing.types'
 import type { CheckoutMode, PosPaymentMethod } from '@/features/sales/types/order-management.types'
 import type { CartItem, PosBranch, PosVariantResult } from '@/features/sales/types/pos.types'
-import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
+
+export interface ChannelBadgeProps {
+  channel: string;
+}
+
+export interface PaymentStatusBadgeProps {
+  status: string;
+}
+
+export interface OrderLifecycleStatusSelectProps {
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
+}
+
+export interface OrderFiltersProps {
+  className?: string;
+}
+
+export interface OrderCardRowProps {
+  order: OrderListItem;
+  subdomain: string;
+}
+
+export interface OrderCardDefaultProps {
+  order: OrderListItem;
+  subdomain: string;
+}
+
+export interface OrdersPageProps {
+  params: Promise<{ subdomain: string; locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export interface OrderListContainerProps {
+  orders: OrderListItem[];
+  total: number;
+  storeId: string;
+  subdomain: string;
+}
 
 export interface PaymentRow {
   id: string
@@ -32,6 +73,11 @@ export interface PosToolbarProps {
 export interface PosCheckoutFooterProps {
   cartItems: CartItem[]
   taxRate: number
+  fulfillmentType: 'PICKUP' | 'DELIVERY'
+  shippingCost: number
+  shippingFlatRate: number | null
+  minimumOrderAmount?: number | null
+  onFulfillmentToggle: () => void
   onCheckout: () => void
   onToolbarAction: (actionId: string) => void
 }
@@ -49,6 +95,7 @@ export interface PosCartItemsProps {
   onIncrease: (id: string) => void
   onDecrease: (id: string) => void
   onRemove: (id: string) => void
+  showProductCost?: boolean
 }
 
 export interface PosSearchResultsProps {
@@ -63,8 +110,10 @@ export interface PosSearchResultsProps {
 
 export interface PaymentItemProps {
   cartTotal: number
-  /** Enabled payment methods for this branch. When empty, all methods are shown as fallback. */
-  branchPaymentMethods?: BranchPaymentMethodRow[]
+  activeMethods: CheckoutPaymentMethod[]
+  methodLabels: Record<string, string>
+  multiplePaymentsEnabled: boolean
+  isLoadingMethods: boolean
 }
 
 export interface BranchItemProps {

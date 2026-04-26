@@ -96,6 +96,7 @@ export function usePosBarcodeHandler({
               variantId: variant.variantId,
               name: displayName,
               price: variant.price,
+              cost: variant.cost ?? 0,
               quantity: 1,
               imageUrl: variant.imageUrl ?? undefined,
             }]

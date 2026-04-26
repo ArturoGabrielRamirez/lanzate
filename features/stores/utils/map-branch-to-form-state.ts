@@ -13,9 +13,10 @@
  * // formState.contact.phone === branch.phone
  */
 import { CREATE_BRANCH_INITIAL_VALUES } from '@/features/stores/constants/create-branch-form';
-import type { BranchForEdit } from '@/features/stores/types/edit-branch-form.types';
-import type { CreateBranchFormState } from '@/features/stores/types/create-branch-form.types';
 import type { OpeningHours } from '@/features/stores/types/branch';
+import type { CreateBranchFormState } from '@/features/stores/types/create-branch-form.types';
+import type { BranchForEdit } from '@/features/stores/types/edit-branch-form.types';
+import { buildInitialState } from '@/features/stores/utils/branch-payment-methods.utils';
 
 export function mapBranchToFormState(branch: BranchForEdit): CreateBranchFormState {
     let openingHours: OpeningHours = CREATE_BRANCH_INITIAL_VALUES.openingHours;
@@ -52,10 +53,21 @@ export function mapBranchToFormState(branch: BranchForEdit): CreateBranchFormSta
         address: {
             address: branch.address ?? '',
         },
-        inventory: {
-            initialStock: [],
+        fulfillment: {
+            supportsDelivery: branch.supportsDelivery ?? true,
+            supportsPickup: branch.supportsPickup ?? true,
+            deliveryFlatRate: branch.deliveryFlatRate ?? null,
         },
         openingHours,
-        paymentMethods: CREATE_BRANCH_INITIAL_VALUES.paymentMethods,
+        paymentMethods: buildInitialState(
+            branch.paymentMethods.map((pm) => ({
+                method: pm.method,
+                customKey: pm.customKey,
+                isEnabled: pm.isEnabled,
+                label: pm.label ?? undefined,
+                surchargeType: pm.surchargeType,
+                surchargeValue: pm.surchargeValue,
+            }))
+        ),
     };
 }

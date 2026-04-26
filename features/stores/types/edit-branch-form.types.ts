@@ -5,9 +5,11 @@
  * Follows the same pattern as edit-product-form.types.ts.
  */
 
+import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types';
+import type { CreateBranchFormState } from '@/features/stores/types/create-branch-form.types';
+
 import type { ReactNode } from 'react';
 
-import type { CreateBranchFormState } from '@/features/stores/types/create-branch-form.types';
 
 /**
  * Props for the BranchEditTrigger component.
@@ -40,6 +42,10 @@ export interface BranchForEdit {
     isMain: boolean;
     storeId: string;
     branchCount: number;
+    supportsDelivery: boolean;
+    supportsPickup: boolean;
+    deliveryFlatRate: number | null;
+    paymentMethods: BranchPaymentMethodRow[];
 }
 
 /**

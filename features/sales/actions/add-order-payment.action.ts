@@ -1,15 +1,14 @@
 'use server'
 
+import { revalidatePath } from 'next/cache'
+
 import { requireAuth } from '@/features/auth/utils'
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
 import { ORDER_ERROR_MESSAGES, ORDER_SUCCESS_MESSAGES } from '@/features/sales/constants/messages'
 import { addOrderPaymentService } from '@/features/sales/services/add-order-payment.service'
-import type { AddOrderPaymentResult } from '@/features/sales/services/add-order-payment.service'
-import type { AddOrderPaymentActionInput } from '@/features/sales/types/order-creation.types'
-
-export type { AddOrderPaymentActionInput }
+import type { AddOrderPaymentActionInput, AddOrderPaymentResult } from '@/features/sales/types/order-creation.types'
 
 export async function addOrderPaymentAction(
   input: AddOrderPaymentActionInput
@@ -26,6 +25,7 @@ export async function addOrderPaymentAction(
     }
 
     const result = await addOrderPaymentService(dbUser.id, input)
+    revalidatePath(`/[locale]/stores/[subdomain]/orders/${input.orderId}`, 'page')
     return formatSuccess(ORDER_SUCCESS_MESSAGES.CREATED, result)
   })
 }

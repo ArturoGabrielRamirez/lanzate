@@ -1,0 +1,157 @@
+"use client";
+
+import { CheckCircle2, PackageCheck, RotateCcw, Truck, UserCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+
+import { Button } from "@/features/global/components/button/button";
+import { safeTranslate, translateMessageKey } from "@/features/global/utils/translate-message-key";
+import { updateOrderFulfillmentAction } from "@/features/sales/actions/update-order-fulfillment.action";
+import { DispatchDialog } from "@/features/sales/components/order-detail/dispatch-dialog";
+import type { FulfillmentActionButtonsProps } from "@/features/sales/types/order-detail.types";
+import type { UpdateOrderFulfillmentActionInput } from "@/features/sales/types/order-management.types";
+
+/**
+ * Fulfillment Action Buttons (Smart Logic)
+ *
+ * Determines the next best action for a fulfillment based on its current type and status.
+ */
+export function FulfillmentActionButtons({
+  orderId,
+  fulfillment,
+}: FulfillmentActionButtonsProps) {
+  const t = useTranslations("orders");
+  const tGlobal = useTranslations();
+  const [isPending, startTransition] = useTransition();
+  const [pendingAction, setPendingAction] = useState<string | null>(null);
+  const [dispatchOpen, setDispatchOpen] = useState(false);
+
+  const unexpectedError = safeTranslate(tGlobal, 'global.errors.unexpected', 'Ocurrió un error inesperado');
+
+  const handleUpdate = (
+    actionId: string,
+    update: Omit<UpdateOrderFulfillmentActionInput, 'fulfillmentId'>,
+    successKey: string,
+  ) => {
+    setPendingAction(actionId);
+    const toastId = toast.loading(safeTranslate(tGlobal, 'global.loading', 'Cargando...'));
+    startTransition(async () => {
+      try {
+        const result = await updateOrderFulfillmentAction(orderId, {
+          fulfillmentId: fulfillment.id,
+          ...update,
+        });
+        if (result.hasError) {
+          toast.error(translateMessageKey(result.message, tGlobal, unexpectedError), { id: toastId });
+        } else {
+          toast.success(t(successKey as Parameters<typeof t>[0]), { id: toastId });
+        }
+      } catch {
+        toast.error(unexpectedError, { id: toastId });
+      } finally {
+        setPendingAction(null);
+      }
+    });
+  };
+
+  const isActionPending = (actionId: string) => isPending && pendingAction === actionId;
+
+  // 1. PICKUP Flow
+  if (fulfillment.type === "PICKUP") {
+    if (fulfillment.pickupStatus === "READY_FOR_PICKUP") {
+      return (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            startIcon={<CheckCircle2 className="h-4 w-4" />}
+            onClick={() => handleUpdate('markPickedUp', { status: "COMPLETED", pickupStatus: "PICKED_UP" }, 'detail.actions.markPickedUpSuccess')}
+            isLoading={isActionPending('markPickedUp')}
+            disabled={isPending}
+          >
+            {t("detail.actions.markPickedUp")}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            startIcon={<RotateCcw className="h-4 w-4" />}
+            onClick={() => handleUpdate('notReady', { status: "IN_PROGRESS", pickupStatus: "IN_PREPARATION" }, 'detail.actions.notReadySuccess')}
+            isLoading={isActionPending('notReady')}
+            disabled={isPending}
+          >
+            {t("detail.actions.notReadyYet")}
+          </Button>
+        </div>
+      );
+    }
+
+    if (fulfillment.status === "PENDING" || fulfillment.status === "IN_PROGRESS") {
+      return (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            startIcon={<PackageCheck className="h-4 w-4" />}
+            onClick={() => handleUpdate('markReady', { status: "IN_PROGRESS", pickupStatus: "READY_FOR_PICKUP" }, 'detail.actions.markReadySuccess')}
+            isLoading={isActionPending('markReady')}
+            disabled={isPending}
+          >
+            {t("detail.actions.markReady")}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            startIcon={<UserCheck className="h-4 w-4" />}
+            onClick={() => handleUpdate('directPickUp', { status: "COMPLETED", pickupStatus: "PICKED_UP" }, 'detail.actions.directPickUpSuccess')}
+            isLoading={isActionPending('directPickUp')}
+            disabled={isPending}
+          >
+            {t("detail.actions.directPickUp")}
+          </Button>
+        </div>
+      );
+    }
+  }
+
+  // 2. DELIVERY Flow
+  if (fulfillment.type === "DELIVERY") {
+    if (fulfillment.status === "PENDING" || fulfillment.status === "AWAITING_STOCK") {
+      return (
+        <>
+          <Button
+            size="sm"
+            onClick={() => setDispatchOpen(true)}
+            disabled={isPending}
+            className="gap-2"
+          >
+            <Truck className="h-4 w-4" />
+            {t("detail.actions.dispatch")}
+          </Button>
+          <DispatchDialog
+            orderId={orderId}
+            fulfillmentId={fulfillment.id}
+            open={dispatchOpen}
+            onOpenChange={setDispatchOpen}
+          />
+        </>
+      );
+    }
+
+    if (fulfillment.deliveryStatus === "IN_TRANSIT") {
+      return (
+        <Button
+          size="sm"
+          onClick={() => handleUpdate('markDelivered', { status: "COMPLETED", deliveryStatus: "DELIVERED" }, 'detail.actions.markDeliveredSuccess')}
+          isLoading={isActionPending('markDelivered')}
+          disabled={isPending}
+          className="gap-2"
+        >
+          <CheckCircle2 className="h-4 w-4" />
+          {t("detail.actions.markDelivered")}
+        </Button>
+      );
+    }
+  }
+
+  // Fallback / Completed
+  return null;
+}

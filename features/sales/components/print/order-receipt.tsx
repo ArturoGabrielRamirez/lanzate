@@ -1,0 +1,220 @@
+import Image from 'next/image';
+
+import { TotalRow } from '@/features/sales/components/print/total-row';
+import { PAYMENT_METHOD_LABEL } from '@/features/sales/constants/payment-methods';
+import type { OrderReceiptProps } from '@/features/sales/types/order-detail.types';
+import { fmtReceiptAmount as fmt } from '@/features/sales/utils/receipt-format';
+
+export function OrderReceipt({ order, store }: OrderReceiptProps) {
+  const placedDate = order.placedAt
+    ? new Date(order.placedAt).toLocaleString('es-AR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : new Date(order.createdAt).toLocaleString('es-AR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+
+  const totalQty = order.items.reduce((sum, item) => sum + item.quantity, 0);
+
+  const capturedPayments = order.payments.filter(
+    (p) => p.status === 'CAPTURED' || p.status === 'AUTHORIZED',
+  );
+
+  return (
+    <div className="receipt-root font-sans text-[13px] text-black bg-white max-w-200 mx-auto p-8 print:p-0 print:max-w-none">
+
+      {/* ── HEADER ─────────────────────────────────────────── */}
+      <div className="flex items-start justify-between gap-4 pb-5 border-b border-black/20">
+        <div className="flex items-center gap-3">
+          {store.logoUrl && (
+            <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded">
+              <Image
+                src={store.logoUrl}
+                alt={store.name}
+                fill
+                className="object-contain"
+                sizes="48px"
+              />
+            </div>
+          )}
+          <div>
+            <h1 className="text-xl font-bold leading-tight">{store.name}</h1>
+            {store.description && (
+              <p className="text-[11px] text-black/50 mt-0.5">{store.description}</p>
+            )}
+            {order.branch && (
+              <p className="text-[11px] text-black/50">{order.branch.name}</p>
+            )}
+          </div>
+        </div>
+
+        <div className="text-right shrink-0">
+          <p className="text-[11px] uppercase tracking-wider text-black/40 font-medium">
+            Comprobante de Venta
+          </p>
+          <p className="text-2xl font-bold font-mono mt-0.5">#{order.saleNumber}</p>
+          <p className="text-[11px] text-black/50 mt-1">{placedDate}</p>
+        </div>
+      </div>
+
+      {/* ── CUSTOMER ───────────────────────────────────────── */}
+      {(order.customerName || order.customerEmail || order.customerPhone) && (
+        <div className="py-4 border-b border-black/10">
+          <p className="text-[10px] uppercase tracking-wider text-black/40 font-semibold mb-1">
+            Cliente
+          </p>
+          <div className="flex flex-wrap gap-x-6 gap-y-0.5">
+            {order.customerName && (
+              <span className="font-medium">{order.customerName}</span>
+            )}
+            {order.customerEmail && (
+              <span className="text-black/60">{order.customerEmail}</span>
+            )}
+            {order.customerPhone && (
+              <span className="text-black/60">{order.customerPhone}</span>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ── ITEMS TABLE ────────────────────────────────────── */}
+      <div className="py-4">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="border-b border-black/20">
+              <th className="pb-2 font-semibold text-[11px] uppercase tracking-wider text-black/40">
+                Producto
+              </th>
+              <th className="pb-2 font-semibold text-[11px] uppercase tracking-wider text-black/40 text-right w-12">
+                Cant.
+              </th>
+              <th className="pb-2 font-semibold text-[11px] uppercase tracking-wider text-black/40 text-right w-28">
+                P. Unit.
+              </th>
+              <th className="pb-2 font-semibold text-[11px] uppercase tracking-wider text-black/40 text-right w-28">
+                Total
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {order.items.map((item) => (
+              <tr key={item.id} className="border-b border-black/5">
+                <td className="py-2.5 pr-2">
+                  <span className="font-medium">{item.productNameSnapshot}</span>
+                  {item.variantSkuSnapshot && (
+                    <span className="ml-1.5 text-black/40 text-[11px]">
+                      — {item.variantSkuSnapshot}
+                    </span>
+                  )}
+                </td>
+                <td className="py-2.5 text-right font-mono">{item.quantity}</td>
+                <td className="py-2.5 text-right font-mono">
+                  {fmt(item.unitPrice, order.currency)}
+                </td>
+                <td className="py-2.5 text-right font-mono font-medium">
+                  {fmt(item.lineTotal, order.currency)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colSpan={3} className="pt-2 text-right text-black/40 text-[11px] pr-2">
+                {totalQty} {totalQty === 1 ? 'artículo' : 'artículos'}
+              </td>
+              <td />
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      {/* ── TOTALS ─────────────────────────────────────────── */}
+      <div className="flex justify-end pb-5 border-b border-black/20">
+        <div className="w-56 flex flex-col gap-1.5">
+          <TotalRow label="Subtotal" value={fmt(order.subtotal, order.currency)} />
+          {order.discountTotal > 0 && (
+            <TotalRow
+              label="Descuento"
+              value={`- ${fmt(order.discountTotal, order.currency)}`}
+              className="text-red-600"
+            />
+          )}
+          {order.taxTotal > 0 && (
+            <TotalRow label="Impuestos" value={fmt(order.taxTotal, order.currency)} />
+          )}
+          {order.shippingTotal > 0 && (
+            <TotalRow label="Envío" value={fmt(order.shippingTotal, order.currency)} />
+          )}
+          <div className="flex justify-between items-center pt-1.5 mt-1 border-t border-black/20">
+            <span className="font-bold text-[15px]">TOTAL</span>
+            <span className="font-bold font-mono text-[15px]">
+              {fmt(order.total, order.currency)}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* ── PAYMENTS ───────────────────────────────────────── */}
+      {capturedPayments.length > 0 && (
+        <div className="py-4 border-b border-black/10">
+          <p className="text-[10px] uppercase tracking-wider text-black/40 font-semibold mb-2">
+            Pagado con
+          </p>
+          <div className="flex flex-col gap-1">
+            {capturedPayments.map((payment) => (
+              <div key={payment.id} className="flex justify-between text-[12px]">
+                <span className="text-black/70">
+                  {PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}
+                </span>
+                <span className="font-mono font-medium">
+                  {fmt(payment.amount, order.currency)}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {/* Change / Vuelto */}
+          {(() => {
+            const cashPayments = capturedPayments.filter((p) => p.method === 'CASH');
+            const cashTotal = cashPayments.reduce((s, p) => s + p.amount, 0);
+            const change = cashTotal - order.total;
+            if (change > 0.005) {
+              return (
+                <div className="flex justify-between text-[12px] mt-2 pt-2 border-t border-dashed border-black/15">
+                  <span className="text-black/50">Vuelto</span>
+                  <span className="font-mono font-medium text-black/70">
+                    {fmt(change, order.currency)}
+                  </span>
+                </div>
+              );
+            }
+            return null;
+          })()}
+        </div>
+      )}
+
+      {/* ── NOTES ──────────────────────────────────────────── */}
+      {order.notes && (
+        <div className="py-3 border-b border-black/10">
+          <p className="text-[10px] uppercase tracking-wider text-black/40 font-semibold mb-1">
+            Nota
+          </p>
+          <p className="text-[12px] text-black/70">{order.notes}</p>
+        </div>
+      )}
+
+      {/* ── FOOTER ─────────────────────────────────────────── */}
+      <div className="pt-5 text-center text-[11px] text-black/30">
+        <p>¡Gracias por tu compra!</p>
+      </div>
+    </div>
+  );
+}

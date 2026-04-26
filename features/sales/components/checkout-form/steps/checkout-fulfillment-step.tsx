@@ -7,8 +7,11 @@ import { useState } from 'react'
 
 import { useStepValidation } from '@/features/global/multi-step-form/hooks'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
+import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
+import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { CheckoutFulfillmentStepProps } from '@/features/sales/types/checkout-form.types'
 import type { PosBranch } from '@/features/sales/types/pos.types'
+import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import { Input } from '@/features/shadcn/components/ui/input'
 import { Label } from '@/features/shadcn/components/ui/label'
 import { cn } from '@/features/shadcn/utils/cn'
@@ -17,6 +20,8 @@ import { getStoreBranchesAction } from '@/features/stores/actions/get-store-bran
 export function CheckoutFulfillmentStep({ storeId }: CheckoutFulfillmentStepProps) {
   const t = useTranslations('store.sales.pos.checkout')
   const { values, setValues, setStepValid } = usePosCheckoutContext()
+  const { selectedBranch } = useSelectedBranch()
+  const { selectedStore } = useSelectedStore()
   const [branches, setBranches] = useState<PosBranch[]>([])
   const [, startTransition] = useTransition()
 
@@ -25,12 +30,25 @@ export function CheckoutFulfillmentStep({ storeId }: CheckoutFulfillmentStepProp
     startTransition(async () => {
       const result = await getStoreBranchesAction(storeId)
       if (!result.hasError && result.payload) {
-        setBranches(result.payload.map((b) => ({ id: b.id, name: b.name, isMain: b.isMain })))
+        setBranches(
+          result.payload.map((b) => ({
+            id: b.id,
+            name: b.name,
+            isMain: b.isMain,
+            supportsDelivery: b.supportsDelivery,
+            supportsPickup: b.supportsPickup,
+          }))
+        )
       }
     })
   }, [storeId])
 
-  const isDelivery = values.fulfillmentType === 'DELIVERY'
+  const fulfillmentOptions = resolveBranchFulfillmentOptions(
+    selectedBranch,
+    selectedStore?.defaultFulfillmentType,
+    values.fulfillmentType
+  )
+  const isDelivery = fulfillmentOptions.resolvedFulfillmentType === 'DELIVERY'
   const addr = values.deliveryAddress
 
   const isStepValid = useMemo(() => {
@@ -61,7 +79,11 @@ export function CheckoutFulfillmentStep({ storeId }: CheckoutFulfillmentStepProp
         </Label>
         <div className="grid grid-cols-2 gap-2">
           {(['PICKUP', 'DELIVERY'] as const).map((type) => {
-            const isActive = values.fulfillmentType === type
+            if (!fulfillmentOptions.allowedModes.includes(type)) {
+              return null
+            }
+
+            const isActive = fulfillmentOptions.resolvedFulfillmentType === type
             const Icon = type === 'PICKUP' ? Package : Truck
             return (
               <button

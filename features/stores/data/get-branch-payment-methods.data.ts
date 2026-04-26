@@ -4,14 +4,15 @@
  * Pure database operation to fetch the enabled payment method configurations
  * for a given branch. Decimal fields are serialized to number before returning.
  */
-import { prisma } from '@/lib/prisma';
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types';
+import { prisma } from '@/lib/prisma';
 
 export async function getBranchPaymentMethodsData(
-    branchId: string
+    branchId: string,
+    enabledOnly = true
 ): Promise<BranchPaymentMethodRow[]> {
     const records = await prisma.branchPaymentMethod.findMany({
-        where: { branchId, isEnabled: true },
+        where: enabledOnly ? { branchId, isEnabled: true } : { branchId },
         select: {
             id: true,
             method: true,

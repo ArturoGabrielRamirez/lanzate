@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl"
 
 import { PageHeader } from "@/features/global/components/page-header/page-header"
 import type { BreadcrumbEntry } from "@/features/global/types/page-header.types"
-import { getStoreSegmentConfig } from "@/features/stores/constants/store-page-header.constants"
+import { getOperationsSubsectionConfig, getSettingsSubsectionConfig, getStoreSegmentConfig } from "@/features/stores/constants/store-page-header.constants"
 import type { StorePageHeaderProps } from "@/features/stores/types/components"
 
 export function StorePageHeader({ subdomain }: StorePageHeaderProps) {
@@ -19,11 +19,18 @@ export function StorePageHeader({ subdomain }: StorePageHeaderProps) {
   const segments = afterBase.replace(/^\//, "").split("/")
 
   const segment = segments[0] ?? ""
-  const isProductDetail = segment === "products" && !!segments[1]
+  const PRODUCT_SUB_PAGES = ["categories"]
+  const OPERATIONS_SUB_PAGES = ["branches", "employees", "suppliers", "purchase-orders"]
+  const isProductSubPage = segment === "products" && PRODUCT_SUB_PAGES.includes(segments[1] ?? "")
+  const isProductDetail = segment === "products" && !!segments[1] && !isProductSubPage
   const isVariantDetail = isProductDetail && segments[2] === "variants" && !!segments[3]
+  const isOrderDetail = segment === "orders" && !!segments[1]
+  const isOperationsSubPage = segment === "operations" && OPERATIONS_SUB_PAGES.includes(segments[1] ?? "")
+  const isBranchDetail = segment === "operations" && segments[1] === "branches" && !!segments[2]
+  const isSettings = segment === "settings"
 
-  // Hide header on product/variant detail pages
-  if (isProductDetail || isVariantDetail) {
+  // Hide header on detail pages that render their own PageHeader
+  if (isProductDetail || isVariantDetail || isOrderDetail || isBranchDetail) {
     return null
   }
 
@@ -52,6 +59,43 @@ export function StorePageHeader({ subdomain }: StorePageHeaderProps) {
       { label: subdomain, href: storeBase },
       { label: config.label, href: `${storeBase}/products` },
       { label: t("productDetail") },
+    ]
+  } else if (isProductSubPage) {
+    const subsegment = segments[1] ?? ""
+    const subPageLabel = subsegment === "categories" ? t("categories") : subsegment
+    title = subPageLabel
+    breadcrumbs = [
+      { label: tLayout('stores'), href: storesListHref },
+      { label: subdomain, href: storeBase },
+      { label: config.label, href: `${storeBase}/products` },
+      { label: subPageLabel },
+    ]
+  } else if (isOperationsSubPage) {
+    const subsegment = segments[1] ?? ""
+    const operationsConfig = getOperationsSubsectionConfig(t)
+    const subsection = operationsConfig[subsegment] ?? {
+      title: subsegment,
+      label: subsegment,
+    }
+    title = subsection.title
+    breadcrumbs = [
+      { label: tLayout('stores'), href: storesListHref },
+      { label: subdomain, href: storeBase },
+      { label: config.label, href: `${storeBase}/operations` },
+      { label: subsection.label },
+    ]
+  } else if (isSettings) {
+    const subsegment = segments[1] ?? ""
+    const subsectionConfig = getSettingsSubsectionConfig(t)
+    const subsection = subsectionConfig[subsegment] ?? {
+      title: t("settings"),
+      label: t("settings"),
+    }
+    title = subsection.title
+    breadcrumbs = [
+      { label: tLayout("stores"), href: storesListHref },
+      { label: subdomain, href: storeBase },
+      { label: subsection.label },
     ]
   } else if (segment === "") {
     title = config.title

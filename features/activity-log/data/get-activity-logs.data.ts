@@ -2,15 +2,17 @@
  * Get Activity Logs Data Function
  *
  * Queries the ActivityLog table for a given store with optional filters
- * and cursor-based pagination. Returns entries with user relation included.
+ * and offset-based pagination. Returns entries with user relation included
+ * plus the total count of matching entries for pagination controls.
  *
- * @param input - storeId, optional filters (entityType, dateFrom, dateTo), pagination params
- * @returns Paginated activity log entries with a nextCursor for load-more
+ * @param input - storeId, optional filters (search, entityType, dateFrom, dateTo), page, pageSize
+ * @returns Paginated activity log entries with total count
  *
  * @example
  * const result = await getActivityLogsData({
  *   storeId: 'store-123',
- *   limit: 25,
+ *   page: 1,
+ *   pageSize: 20,
  *   entityType: 'ORDER',
  *   dateFrom: '2024-01-01',
  *   dateTo: '2024-01-31',
@@ -25,10 +27,19 @@ import type { Prisma } from '@prisma/client';
 export async function getActivityLogsData(
   input: GetActivityLogsInput
 ): Promise<GetActivityLogsResult> {
-  const { storeId, entityType, dateFrom, dateTo, limit, cursor } = input;
+  const { storeId, search, entityType, dateFrom, dateTo, page, pageSize } = input;
 
   // Build where clause — always scoped to the store
   const where: Prisma.ActivityLogWhereInput = { storeId };
+
+  // Apply text search across action label and details
+  if (search && search.length > 0) {
+    where.OR = [
+      { action: { contains: search, mode: 'insensitive' } },
+      { details: { contains: search, mode: 'insensitive' } },
+      { entityId: { contains: search, mode: 'insensitive' } },
+    ];
+  }
 
   // Apply entityType filter when a non-empty string is provided
   if (entityType && entityType.length > 0) {
@@ -46,33 +57,28 @@ export async function getActivityLogsData(
     }
   }
 
-  // Fetch limit + 1 items to detect whether a next page exists
-  const items = await prisma.activityLog.findMany({
-    where,
-    orderBy: { createdAt: 'desc' },
-    take: limit + 1,
-    skip: cursor ? 1 : 0,
-    cursor: cursor ? { id: cursor } : undefined,
-    include: {
-      user: {
-        select: {
-          email: true,
-          username: true,
+  const skip = (page - 1) * pageSize;
+
+  const [items, total] = await Promise.all([
+    prisma.activityLog.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      skip,
+      take: pageSize,
+      include: {
+        user: {
+          select: {
+            email: true,
+            username: true,
+          },
         },
       },
-    },
-  });
-
-  // Determine next cursor: if we got more items than the limit, there is a next page
-  let nextCursor: string | null = null;
-
-  if (items.length > limit) {
-    items.pop();
-    nextCursor = items[items.length - 1].id;
-  }
+    }),
+    prisma.activityLog.count({ where }),
+  ]);
 
   return {
     entries: items,
-    nextCursor,
+    total,
   };
 }

@@ -13,20 +13,22 @@
 
 "use client";
 
-import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Package, X, ZoomIn } from 'lucide-react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useState, useCallback } from 'react';
 
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
+import { Text } from '@/features/global/components/typography/text/text';
 import type { ProductImageGalleryProps } from '@/features/products/types/components';
 
 /**
  * Product image gallery with main display and thumbnails
  */
-export function ProductImageGallery({ 
-  images, 
-  productName, 
-  className = "" 
+export function ProductImageGallery({
+  images,
+  productName,
+  className = ""
 }: ProductImageGalleryProps) {
   const t = useTranslations('products.ui.imageGallery');
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
@@ -35,13 +37,13 @@ export function ProductImageGallery({
   const selectedImage = images[selectedImageIndex];
 
   const handlePrevious = useCallback(() => {
-    setSelectedImageIndex((prev) => 
+    setSelectedImageIndex((prev) =>
       prev === 0 ? images.length - 1 : prev - 1
     );
   }, [images.length]);
 
   const handleNext = useCallback(() => {
-    setSelectedImageIndex((prev) => 
+    setSelectedImageIndex((prev) =>
       prev === images.length - 1 ? 0 : prev + 1
     );
   }, [images.length]);
@@ -72,20 +74,17 @@ export function ProductImageGallery({
 
   if (!images || images.length === 0) {
     return (
-      <div className={`aspect-square w-full overflow-hidden rounded-lg bg-muted ${className}`}>
-        <div className="flex h-full items-center justify-center">
-          <span className="text-4xl text-muted-foreground/50">
-            {productName.charAt(0).toUpperCase()}
-          </span>
-        </div>
-      </div>
+      <BaseSurface variant={"muted"} rounded={"md"} className='flex flex-col gap-2 justify-center items-center h-full opacity-50 border-dashed! border! border-primary!'>
+        <Package className="h-6 w-6 text-muted-foreground/50" />
+        <Text size='xs' className="text-muted-foreground">No image set yet</Text>
+      </BaseSurface>
     );
   }
 
   return (
     <div className={className} onKeyDown={handleKeyDown}>
       {/* Main Image Display */}
-      <div 
+      <div
         className="relative aspect-square w-full overflow-hidden rounded-lg bg-muted cursor-zoom-in"
         onClick={handleMainImageClick}
         role="button"
@@ -146,11 +145,10 @@ export function ProductImageGallery({
           {images.map((image, index) => (
             <button
               key={image.id}
-              className={`relative h-16 w-16 flex-shrink-0 overflow-hidden rounded border-2 transition-all duration-200 ${
-                selectedImageIndex === index
-                  ? 'border-primary ring-2 ring-primary/20'
-                  : 'border-transparent hover:border-muted-foreground/20'
-              }`}
+              className={`relative h-16 w-16 flex-shrink-0 overflow-hidden rounded border-2 transition-all duration-200 ${selectedImageIndex === index
+                ? 'border-primary ring-2 ring-primary/20'
+                : 'border-transparent hover:border-muted-foreground/20'
+                }`}
               onClick={() => handleThumbnailClick(index)}
               aria-label={t('thumbnailAria', { index: index + 1, name: productName })}
               aria-current={selectedImageIndex === index}
@@ -169,7 +167,7 @@ export function ProductImageGallery({
 
       {/* Zoom Modal */}
       {isZoomed && selectedImage && (
-        <div 
+        <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
           onClick={handleZoomClose}
           role="dialog"

@@ -1,16 +1,16 @@
 'use client'
 
-import { useState } from 'react'
 
 import { useRouter as useBProgressRouter } from '@bprogress/next/app'
-import { useRouter as useIntlRouter } from '@/i18n/navigation'
-import { useHotkeys } from 'react-hotkeys-hook'
-import { useTheme } from 'next-themes'
 import { usePathname } from 'next/navigation'
+import { useTheme } from 'next-themes'
+import { useState } from 'react'
+import { useHotkeys } from 'react-hotkeys-hook'
 
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import { modalDepth } from '@/features/global/stores/modal-depth'
 import type { UseGlobalShortcutsConfig } from '@/features/global/types/keyboard-shortcuts.types'
+import { useRouter as useIntlRouter } from '@/i18n/navigation'
 
 export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfig = {}) {
   const intlRouter = useIntlRouter()

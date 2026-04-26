@@ -22,15 +22,15 @@
 
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'bun:test';
 
-import { prisma } from '@/lib/prisma';
-import { getMainBranchSetupStatusData } from '@/features/stores/data/get-main-branch-setup-status.data';
-import { updateBranchPaymentMethodsSchema } from '@/features/stores/schemas/branch-payment-methods.schema';
 import {
     ALL_PAYMENT_METHODS,
     resolveMethodLabels,
     resolvePaymentMethods,
 } from '@/features/sales/utils/resolve-payment-methods';
+import { getMainBranchSetupStatusData } from '@/features/stores/data/get-main-branch-setup-status.data';
+import { updateBranchPaymentMethodsSchema } from '@/features/stores/schemas/branch-payment-methods.schema';
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types';
+import { prisma } from '@/lib/prisma';
 
 // ---------------------------------------------------------------------------
 // Test fixtures

@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo } from 'react'
 import { useStepValidation } from '@/features/global/multi-step-form/hooks'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
+import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type {
   CheckoutPaymentMethod,
   CheckoutPaymentRow,
@@ -23,6 +24,7 @@ const MODES_WITHOUT_PAYMENT = ['UNPAID', 'QUOTE'] as const
 export function CheckoutPaymentStep({ cartTotal, branchPaymentMethods }: CheckoutPaymentStepProps) {
   const t = useTranslations('store.sales.pos')
   const { values, setValues, setStepValid } = usePosCheckoutContext()
+  const { selectedStore } = useSelectedStore()
 
   // Resolve active payment methods — falls back to all 6 if branch is unconfigured
   const activeMethods = useMemo(
@@ -52,8 +54,13 @@ export function CheckoutPaymentStep({ cartTotal, branchPaymentMethods }: Checkou
   // Initialize payment rows when step mounts with empty payments
   useEffect(() => {
     if (modeRequiresPayment && values.payments.length === 0 && cartTotal > 0) {
+      const isReserved = values.checkoutMode === 'RESERVED'
+      const depositPercent = selectedStore?.depositDefaultPercent ?? 30
+      const initialAmount = isReserved
+        ? (cartTotal * (depositPercent / 100)).toFixed(2)
+        : cartTotal.toFixed(2)
       setValues({
-        payments: [{ id: nanoid(), method: 'CASH', amount: cartTotal.toFixed(2) }],
+        payments: [{ id: nanoid(), method: 'CASH', amount: initialAmount }],
       })
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps

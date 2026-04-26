@@ -1,0 +1,1 @@
+export const STOREFRONT_BASE_DOMAIN = 'localhost:3000';

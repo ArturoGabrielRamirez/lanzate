@@ -17,9 +17,8 @@ import { toast } from "sonner";
 import { LoadingSubmitButton } from "@/features/global/components/form/loading-submit-button";
 import type { ServerResponse } from "@/features/global/types/action-wrapper.types";
 import { FormProps } from "@/features/global/types/form";
-import { translateMessageKey } from "@/features/global/utils/translate-message-key";
+import { safeTranslate, translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { cn } from "@/features/shadcn/utils/cn";
-
 /**
  * Global Form Wrapper Component
  *
@@ -78,9 +77,9 @@ export function Form<T extends FieldValues>({
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
   const t = useTranslations();
-  const displaySuccess = successMessage ?? t('form.successDefault')
-  const displayLoading = loadingMessage ?? t('form.loadingDefault')
-  const unexpectedError = t('global.errors.unexpected')
+  const displaySuccess = successMessage ?? safeTranslate(t, 'form.successDefault', '¡Operación exitosa!');
+  const displayLoading = loadingMessage ?? safeTranslate(t, 'form.loadingDefault', 'Cargando...');
+  const unexpectedError = safeTranslate(t, 'global.errors.unexpected', 'Ocurrió un error inesperado');
 
   // Internal form — only used when no external methods are provided
   const config: UseFormProps<T> = {

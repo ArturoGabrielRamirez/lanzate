@@ -139,8 +139,9 @@ export async function BranchSetupChecklist({ storeId }: BranchSetupChecklistProp
                     padding="sm"
                     variant="info"
                     rounded="md"
-                    icon={<item.icon />}
+                    icon={<item.icon size={18}/>}
                     iconVariant="info"
+                    iconSize="md"
                     label={item.label}
                     description={(
                         <Typography className='line-clamp-2' variant='muted'>{item.description}</Typography>

@@ -1,6 +1,6 @@
 "use client"
 
-import { Package, Truck } from 'lucide-react'
+import { Package } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
@@ -10,7 +10,10 @@ import { Item } from '@/features/global/components/item/item'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { SummaryEditButton } from '@/features/sales/components/checkout-form/item-suffixes/summary-edit-button'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
-import type { PosFulfillmentType } from '@/features/sales/types/order-creation.types'
+import { FULFILLMENT_MODALITY_OPTIONS } from '@/features/sales/constants'
+import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
+import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
+import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
 import {
   DropDrawer,
   DropDrawerContent,
@@ -19,21 +22,23 @@ import {
 } from '@/features/shadcn/components/ui/dropdrawer'
 import { cn } from '@/features/shadcn/utils/cn'
 
-const FULFILLMENT_OPTIONS: { value: PosFulfillmentType; icon: React.ElementType; labelKey: string }[] = [
-  { value: 'PICKUP', icon: Package, labelKey: 'fulfillment.pickup' },
-  { value: 'DELIVERY', icon: Truck, labelKey: 'fulfillment.delivery' },
-]
-
 export function ModalityItem() {
   const tCheckout = useTranslations('store.sales.pos.checkout')
   const { values, setValues } = usePosCheckoutContext()
+  const { selectedBranch } = useSelectedBranch()
+  const { selectedStore } = useSelectedStore()
   const isMobile = useIsMobile()
   const [hovered, setHovered] = useState(false)
   const [open, setOpen] = useState(false)
 
   useHotkeys('l', (e) => { e.preventDefault(); setOpen(true) }, { enableOnFormTags: false })
 
-  const current = FULFILLMENT_OPTIONS.find((o) => o.value === values.fulfillmentType)
+  const fulfillmentOptions = resolveBranchFulfillmentOptions(
+    selectedBranch,
+    selectedStore?.defaultFulfillmentType,
+    values.fulfillmentType
+  )
+  const current = FULFILLMENT_MODALITY_OPTIONS.find((o) => o.value === fulfillmentOptions.resolvedFulfillmentType)
   const CurrentIcon = current?.icon ?? Package
 
   return (
@@ -59,7 +64,6 @@ export function ModalityItem() {
             <DropDrawerTrigger asChild>
               <SummaryEditButton />
             </DropDrawerTrigger>
-
             <DropDrawerContent
               onOpenAutoFocus={(e) => {
                 e.preventDefault()
@@ -70,8 +74,10 @@ export function ModalityItem() {
               }}
               onCloseAutoFocus={(e) => e.preventDefault()}
             >
-              {FULFILLMENT_OPTIONS.map(({ value, icon: Icon, labelKey }) => {
-                const isActive = values.fulfillmentType === value
+              {FULFILLMENT_MODALITY_OPTIONS
+                .filter(({ value }) => fulfillmentOptions.allowedModes.includes(value))
+                .map(({ value, icon: Icon, labelKey }) => {
+                  const isActive = fulfillmentOptions.resolvedFulfillmentType === value
                 return (
                   <DropDrawerItem
                     key={value}

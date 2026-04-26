@@ -187,6 +187,12 @@ export interface PosOrderInput {
    */
   quoteExpiresAt?: string;
 
+  /** Shipping cost to add to the order total — 0 for PICKUP or when free shipping threshold is met */
+  shippingTotal?: number;
+
+  /** Store tax rate as a percentage (0–100). Applied on top of subtotal before shipping. */
+  taxRate?: number;
+
   /**
    * Order notes — free-text instructions from the cashier
    * Maps to Order.notes
@@ -227,13 +233,18 @@ export interface AddOrderPaymentDataInput {
   tx: PrismaTransactionClient
   orderId: string
   branchId: string
-  payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT'; amount: number }>
+  payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO' | 'DEPOSIT' | 'CHEQUE'; amount: number }>
   createdByUserId: string
   /**
    * When true, skips inventory deduction even if payment status becomes terminal.
    * Use for PREORDER orders where stock does not yet exist.
    */
   skipInventoryDeduction?: boolean
+  /**
+   * When true, suppresses the internal PAYMENT_UPDATED OrderEvent creation.
+   * Use when the caller (e.g. changeOrderPaymentMethod) will create its own event.
+   */
+  skipEvent?: boolean
 }
 
 export type FulfillmentState = {
@@ -294,3 +305,19 @@ export interface CreateOrderFulfillmentsDataInput {
 
 export type PosOrderItemSchemaType = yup.InferType<typeof posOrderItemSchema>
 export type PosOrderSchemaType = yup.InferType<typeof posOrderSchema>
+
+// ─── Void order payment ───────────────────────────────────────────────────────
+
+export interface VoidOrderPaymentDataInput {
+  tx: PrismaTransactionClient
+  orderId: string
+  paymentId: string
+  actorUserId: string
+}
+
+export interface VoidOrderPaymentDataResult {
+  previousPaymentStatus: string
+  newPaymentStatus: string
+  amount: number
+  method: string
+}

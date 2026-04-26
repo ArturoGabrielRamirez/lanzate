@@ -1,4 +1,8 @@
 {
+  "form": {
+    "successDefault": "¡Operación exitosa!",
+    "loadingDefault": "Cargando..."
+  },
   "welcome": "Bienvenido a Lanzate",
   "description": "Lo sueñas, Lanzate lo hace realidad",
   "getStarted": "Comenzar",
@@ -620,6 +624,14 @@
     "sale": {
       "storesLoaded": "Tiendas cargadas correctamente",
       "saleNumberLoaded": "Número de venta cargado correctamente"
+    },
+    "order": {
+      "created": "Orden creada exitosamente",
+      "checkoutCreated": "Checkout creado exitosamente",
+      "cancelled": "Orden cancelada exitosamente",
+      "refunded": "Reembolso realizado exitosamente",
+      "fetched": "Orden obtenida exitosamente",
+      "updated": "Orden actualizada exitosamente"
     }
   },
   "subscriptions": {
@@ -839,6 +851,22 @@
             "description": "Configura el stock inicial para tus productos en esta sucursal (próximamente)",
             "stockTitle": "Asignación de Stock",
             "stockDescription": "Una vez creada la sucursal, podrás transferir stock desde la sucursal principal o cargar inventario manualmente."
+          },
+          "fulfillment": {
+            "title": "Delivery y Retiro",
+            "description": "Configurá cómo los clientes pueden recibir sus pedidos desde esta sucursal",
+            "delivery": {
+              "label": "Soporta delivery",
+              "description": "Esta sucursal puede enviar pedidos a domicilio"
+            },
+            "pickup": {
+              "label": "Soporta retiro en sucursal",
+              "description": "Los clientes pueden retirar sus pedidos en esta sucursal"
+            },
+            "deliveryRate": {
+              "label": "Tarifa de delivery",
+              "description": "Costo de delivery específico de esta sucursal (vacío = usa tarifa global)"
+            }
           },
           "openingHours": {
             "title": "Horarios de Atención",
@@ -1069,6 +1097,16 @@
           "goToProducts": "Ir a productos",
           "variantCount": "{count} variantes",
           "units": "{count} uds"
+        },
+        "paymentMethods": {
+          "sectionTitle": "Medios de pago",
+          "configureCta": "Configurar",
+          "emptyState": "No hay medios de pago configurados",
+          "save": "Guardar cambios",
+          "saving": "Guardando...",
+          "cancel": "Cancelar",
+          "saveSuccess": "Medios de pago guardados",
+          "saveError": "Error al guardar los medios de pago"
         }
       }
     },
@@ -1113,6 +1151,7 @@
       "general": "General",
       "appearance": "Apariencia",
       "payments": "Pagos",
+      "pos": "Caja / POS",
       "alerts": "Alertas",
       "danger": "Peligro",
       "help": "Ayuda & Recursos",
@@ -1164,7 +1203,11 @@
     },
     "storeCard": {
       "options": "Opciones",
-      "goToStore": "Ir a la tienda"
+      "goToStore": "Ir a la tienda",
+      "goToStorefront": "Ir al storefront",
+      "goToSales": "Ir a ventas",
+      "goToProducts": "Ir a productos",
+      "goToSettings": "Ir a configuración"
     },
     "storeTabs": {
       "products": "Productos",
@@ -1220,7 +1263,21 @@
       "history": "Historial",
       "productDetail": "Detalle de producto",
       "variantDetail": "Detalle de variante",
-      "variantTitle": "Variante: {sku}"
+      "variantTitle": "Variante: {sku}",
+      "branchDetail": "Detalle de sucursal",
+      "branches": "Sucursales",
+      "settings": "Configuración",
+      "settingsGeneral": "Configuración general",
+      "settingsPayments": "Pagos",
+      "settingsPos": "Caja / POS",
+      "settingsAlerts": "Alertas",
+      "settingsAppearance": "Apariencia",
+      "settingsDanger": "Zona de peligro",
+      "categories": "Categorías",
+      "branches": "Sucursales",
+      "employees": "Empleados",
+      "suppliers": "Proveedores",
+      "purchaseOrders": "Órdenes de compra"
     },
     "branchFetcher": {
       "loadError": "Error al cargar las sucursales. Por favor intenta nuevamente."
@@ -1240,6 +1297,246 @@
       "loadingInventory": "Cargando..."
     },
     "settings": {
+      "appearance": {
+        "title": "Apariencia",
+        "description": "Personalizá el tema visual de tu storefront"
+      },
+      "general": {
+        "title": "Configuración general",
+        "description": "Administrá la disponibilidad de tu tienda y el acceso al storefront",
+        "saveSuccess": "Configuración guardada",
+        "saveError": "Error al guardar la configuración",
+        "isEnabled": {
+          "label": "Tienda habilitada",
+          "description": "Si está deshabilitada, la tienda estará inactiva e inaccesible"
+        },
+        "storefrontEnabled": {
+          "label": "Storefront habilitado",
+          "description": "Si está deshabilitado, el storefront público estará oculto para los clientes"
+        }
+      },
+      "payments": {
+        "title": "Pagos",
+        "description": "Configurá los medios de pago y el checkout de tu tienda",
+          "globalSettings": {
+            "title": "Configuración de pagos",
+            "description": "Configurá las opciones de pago disponibles para tus clientes al finalizar la compra",
+            "save": "Guardar",
+            "saveComingSoon": "Próximamente",
+            "shipping": {
+              "title": "Configuración de envío",
+              "description": "Configurá tarifas fijas y umbrales de envío gratis para entregas"
+            },
+            "minimumOrder": {
+              "title": "Configuración de mínimos",
+              "label": "Monto mínimo de orden",
+              "description": "Monto mínimo requerido para completar una orden (vacío = sin límite)"
+            },
+            "multiplePayments": {
+              "label": "Múltiples pagos",
+              "description": "Permite cubrir una orden combinando distintos medios de pago"
+            },
+          "perBranchMethods": {
+            "label": "Medios de pago por sucursal",
+            "description": "Cada sucursal puede configurar sus propios medios de pago"
+          },
+          "payLater": {
+            "label": "Envíos/retiros sin pago",
+            "description": "Permite completar pedidos de entrega o retiro sin requerir pago inmediato"
+          },
+          "fiado": {
+            "label": "Fiado / crédito informal",
+            "description": "Permite registrar ventas que el cliente pagará en una fecha posterior"
+          },
+          "saveError": "Error al guardar la configuración de pagos",
+          "saveSuccess": "Configuración de pagos guardada",
+          "cancel": "Cancelar",
+          "edit": "Editar",
+          "orderLimits": {
+            "title": "Límites y envíos",
+            "description": "Configurá montos mínimos de pedido y tasas de impuesto aplicadas al pago"
+          },
+            "shippingFlat": {
+              "label": "Tarifa de envío fija",
+              "description": "Costo de envío estándar aplicado a todas las órdenes con delivery"
+            },
+          "shippingFreeAbove": {
+            "label": "Envío gratis desde",
+            "description": "Las órdenes que superen este monto no pagan envío (vacío = sin umbral)"
+          }
+        },
+        "branchMethods": {
+          "title": "Medios de pago por sucursal",
+          "configure": "Configurar",
+          "methodCount": "{count} métodos",
+          "noMethods": "Sin métodos configurados",
+          "mainBranch": "Principal"
+        },
+        "taxRate": {
+          "title": "Impuestos",
+          "description": "Tasa impositiva aplicada al total de cada orden",
+          "save": "Guardar",
+          "saveError": "Error al guardar la tasa impositiva",
+          "saveSuccess": "Tasa impositiva actualizada",
+          "invalidValue": "El valor debe estar entre 0 y 100",
+          "field": {
+            "label": "IVA / alícuota impositiva",
+            "description": "Porcentaje de impuesto aplicado sobre el subtotal de la orden"
+          }
+        }
+      },
+      "pos": {
+        "title": "Caja / POS",
+        "description": "Configurá el comportamiento del checkout, permisos y opciones de visualización para tu punto de venta",
+        "save": "Guardar cambios",
+        "saveError": "Error al guardar la configuración de caja",
+        "saveSuccess": "Configuración de caja actualizada",
+        "checkout": {
+          "title": "Comportamiento de cobro",
+          "description": "Configurá los modos y el comportamiento predeterminado al abrir una nueva venta",
+          "defaultMode": {
+            "label": "Modo de checkout por defecto",
+            "description": "Estado inicial que se asigna a cada orden al crearla desde el POS"
+          },
+          "modes": {
+            "PAID": "Cobrado",
+            "UNPAID": "Sin cobrar",
+            "RESERVED": "Señado",
+            "PREORDER": "Preorden",
+            "QUOTE": "Presupuesto"
+          },
+          "defaultFulfillment": {
+            "label": "Entrega por defecto",
+            "description": "Tipo de entrega preseleccionado al abrir una nueva venta"
+          },
+          "fulfillmentTypes": {
+            "PICKUP": "Retiro en tienda",
+            "DELIVERY": "Envío a domicilio"
+          },
+          "depositPercent": {
+            "label": "Seña por defecto",
+            "description": "Porcentaje del total que se cobra como seña en órdenes reservadas"
+          },
+          "quoteExpiration": {
+            "label": "Expiración de presupuesto",
+            "description": "Días antes de que un presupuesto expire automáticamente",
+            "unit": "días"
+          }
+        },
+        "permissions": {
+          "title": "Permisos del cajero",
+          "description": "Controlá qué acciones pueden realizar los cajeros durante una venta",
+          "comingSoon": "Próximamente",
+          "customerRequirement": {
+            "label": "Cliente en la orden",
+            "description": "Define si el cajero debe o puede asociar un cliente a cada venta"
+          },
+          "customerRequirements": {
+            "NONE": "No mostrar",
+            "OPTIONAL": "Opcional",
+            "REQUIRED": "Obligatorio"
+          },
+          "priceOverride": {
+            "label": "Modificar precio",
+            "description": "Permite al cajero cambiar el precio de un producto en la orden"
+          },
+          "customProducts": {
+            "label": "Productos personalizados",
+            "description": "Permite agregar ítems ad-hoc sin variante registrada en el catálogo"
+          },
+          "cashierDiscounts": {
+            "label": "Descuentos manuales",
+            "description": "Permite al cajero aplicar descuentos sobre el total de la orden"
+          },
+          "maxDiscount": {
+            "label": "Descuento máximo",
+            "description": "Porcentaje máximo que un cajero puede descontar en una orden"
+          }
+        },
+        "display": {
+          "title": "Visualización en caja",
+          "description": "Personalizá qué información se muestra en la pantalla de caja",
+          "showCost": {
+            "label": "Mostrar costo del producto",
+            "description": "El cajero puede ver el costo de cada producto para calcular el margen"
+          },
+          "roundTotals": {
+            "label": "Redondear totales",
+            "description": "Redondea el total de la orden al peso más cercano"
+          },
+          "orderNotes": {
+            "label": "Notas de la orden",
+            "description": "Solicita al cajero que ingrese notas al crear una nueva orden"
+          },
+          "orderNotesRequirements": {
+            "NONE": "No mostrar",
+            "OPTIONAL": "Opcional",
+            "REQUIRED": "Obligatorio"
+          }
+        }
+      },
+      "alerts": {
+        "title": "Alertas",
+        "description": "Configurá las notificaciones por email para órdenes, stock y resúmenes",
+        "save": "Guardar cambios",
+        "saveError": "Error al guardar la configuración de alertas",
+        "saveSuccess": "Configuración de alertas actualizada",
+        "comingSoon": "Próximamente",
+        "master": {
+          "label": "Alertas activas",
+          "description": "Habilita o deshabilita todas las notificaciones por email de esta tienda"
+        },
+        "emailField": {
+          "label": "Email de notificación",
+          "placeholder": "email@tienda.com"
+        },
+        "newOrder": {
+          "title": "Nueva orden",
+          "toggle": "Notificar al recibir una orden",
+          "toggleDesc": "Recibí un email cada vez que se crea una nueva orden"
+        },
+        "orderCancelled": {
+          "title": "Orden cancelada",
+          "toggle": "Notificar al cancelar una orden",
+          "toggleDesc": "Recibí un email cada vez que se cancela una orden"
+        },
+        "lowStock": {
+          "title": "Stock bajo",
+          "toggle": "Notificar cuando el stock es bajo",
+          "toggleDesc": "Recibí un email cuando un producto llega al umbral mínimo de stock",
+          "threshold": {
+            "label": "Umbral global de stock bajo",
+            "description": "Cantidad mínima antes de notificar (vacío = usar umbral por variante)"
+          }
+        },
+        "dailySummary": {
+          "title": "Resumen diario",
+          "toggle": "Enviar resumen del día",
+          "toggleDesc": "Recibí un resumen diario de órdenes, ventas e inventario",
+          "hour": {
+            "label": "Hora de envío",
+            "description": "Hora del día en que se envía el resumen (en tu zona horaria)"
+          }
+        },
+        "weeklyReport": {
+          "title": "Reporte semanal",
+          "toggle": "Enviar reporte semanal",
+          "toggleDesc": "Recibí un reporte semanal con el desempeño de tu tienda",
+          "day": {
+            "label": "Día de envío",
+            "description": "Día de la semana en que se envía el reporte"
+          },
+          "days": {
+            "0": "Domingo",
+            "1": "Lunes",
+            "2": "Martes",
+            "3": "Miércoles",
+            "4": "Jueves",
+            "5": "Viernes",
+            "6": "Sábado"
+          }
+        }
+      },
       "danger": {
         "title": "Zona de peligro",
         "description": "Estas acciones son irreversibles. Por favor, procede con precaución.",
@@ -1315,6 +1612,11 @@
         "total": "Total",
         "addItemsToCheckout": "Agregar ítems para cobrar",
         "checkoutCta": "Cobrar",
+        "fulfillment": {
+          "pickup": "Retiro",
+          "delivery": "Envío",
+          "freeShipping": "Gratis"
+        },
         "camera": "Cámara",
         "network": "Red",
         "scanBarcode": "Escanear código de barras",
@@ -1328,19 +1630,28 @@
         "searchResultsCount": "{count, plural, one {# resultado} other {# resultados}}",
         "stockAvailable": "{count, plural, one {# unidad} other {# unidades}}",
         "searchResultsEmpty": "No se encontraron productos",
-        "searchResultsIdleTitle": "Resultados de bÃºsqueda",
-        "searchResultsIdleDescription": "AcÃ¡ se van a ver los resultados de tu bÃºsqueda.",
+        "searchResultsIdleTitle": "Resultados de búsqueda",
+        "searchResultsIdleDescription": "Acá se van a ver los resultados de tu búsqueda.",
         "outOfStock": "Sin stock",
         "barcodeNotFound": "Código de barras no encontrado",
+        "viewMore": "Ver más →",
         "topProductsPlaceholderTitle": "Productos destacados",
-        "topProductsPlaceholderDescription": "PrÃ³ximamente vas a ver los productos mÃ¡s vendidos.",
+        "topProductsPlaceholderDescription": "Próximamente vas a ver los productos más vendidos.",
+        "topProductsEmptySlotTooltip": "¡Empezá a generar ventas para ver los productos que más se mueven!",
+        "topProductsEmptySlotLabel": "Vacío",
         "topProductsSoldLabel": "vendidos",
-        "lastOrdersPlaceholderTitle": "Ãšltimas ventas",
+        "lastOrdersPlaceholderTitle": "Últimas ventas",
         "lastOrdersPlaceholderDescription": "Próximamente vas a ver las últimas ventas.",
         "currentOrderTitle": "Orden actual",
         "addedToCart": "Agregado al carrito",
         "removedFromCart": "Eliminado del carrito",
         "cartCleared": "Carrito vaciado",
+        "storeChangeTitle": "¿Cambiar de tienda?",
+        "storeChangeDescription": "El carrito tiene {count} {count, plural, one {producto} other {productos}}. Al cambiar de tienda se vaciará.",
+        "storeChangeConfirm": "Cambiar tienda y vaciar carrito",
+        "outOfStockBadge": "Sin stock",
+        "branchStockWarning": "Algunos productos no tienen stock en esta sucursal",
+        "minimumOrderWarning": "Monto mínimo de orden: {amount}",
         "addToCart": "Agregar",
         "decreaseQuantity": "Disminuir",
         "increaseQuantity": "Aumentar",
@@ -1371,6 +1682,12 @@
           "confirm": "Confirmar venta",
           "addPayment": "Agregar pago",
           "paymentAmount": "Monto",
+          "paymentSectionTitle": "Medio de pago",
+          "noPaymentMethodsConfigured": "Sin medios de pago configurados",
+          "removePayment": "Eliminar pago",
+          "singleMethod": "Un solo método",
+          "noCharge": "Sin cobro",
+          "multiPayment": "Multi-pago",
           "remaining": "Restante",
           "balanced": "Saldo cubierto",
           "change": "Vuelto",
@@ -1415,6 +1732,7 @@
             "notes": "Notas del pedido",
             "noNotes": "Sin notas",
             "notesPlaceholder": "Instrucciones especiales...",
+            "notesRequired": "Las notas del pedido son obligatorias",
             "quoteExpiry": "Vencimiento del presupuesto"
           },
           "customer": {
@@ -1425,7 +1743,8 @@
             "phone": "Teléfono",
             "phonePlaceholder": "+54 9 11 1234-5678",
             "email": "Email",
-            "emailPlaceholder": "cliente@ejemplo.com"
+            "emailPlaceholder": "cliente@ejemplo.com",
+            "required": "El cliente es obligatorio para esta orden"
           },
           "noPaymentRequired": {
             "UNPAID": "Esta orden se guarda sin cobrar. El pago se registrará más adelante.",
@@ -1727,11 +2046,13 @@
       "togglePasswordVisibility": "Mostrar u ocultar contraseña",
       "infoAriaLabel": "Información",
       "selectOption": "Seleccionar una opción",
+      "selectPlaceholder": "Seleccioná una opción",
       "noOptions": "No hay opciones disponibles"
     },
     "copyButton": {
       "copied": "Copiado al portapapeles"
     },
+    "loading": "Cargando...",
     "errors": {
       "validationFailed": "Falló la validación",
       "invalidData": "Los datos ingresados no son válidos",
@@ -1799,6 +2120,10 @@
     },
     "dialog": {
       "close": "Cerrar"
+    },
+    "actions": {
+      "cancel": "Cancelar",
+      "confirm": "Confirmar"
     }
   },
   "layout": {
@@ -1851,7 +2176,8 @@
       "item": "producto",
       "items": "productos",
       "moreActionsAria": "Más acciones",
-      "viewDetails": "Ver detalles"
+      "viewDetails": "Ver detalles",
+      "printReceipt": "Imprimir comprobante"
     },
     "lifecycleStatus": {
       "OPEN": "Abierta",
@@ -1861,7 +2187,7 @@
     },
     "paymentStatus": {
       "PAID": "Pagada",
-      "UNPAID": "Sin pagar",
+      "UNPAID": "Pendiente",
       "PARTIALLY_PAID": "Pago parcial",
       "PARTIALLY_REFUNDED": "Reembolso parcial",
       "REFUNDED": "Reembolsada"
@@ -1869,6 +2195,174 @@
     "channel": {
       "POS": "POS",
       "STOREFRONT": "Tienda"
+    },
+    "filters": {
+      "searchLabel": "Buscar órdenes",
+      "searchPlaceholder": "Nombre, número...",
+      "searchClearAria": "Limpiar búsqueda",
+      "filterButton": "Filtros",
+      "filterButtonAria": "Abrir filtros",
+      "filterTitle": "Filtros",
+      "filterCloseAria": "Cerrar filtros",
+      "filterNone": "Sin filtros activos",
+      "filterClear": "Limpiar filtros",
+      "filterClearShort": "Limpiar",
+      "filterApply": "Aplicar",
+      "activeFilter": "{count} filtro activo",
+      "activeFilters": "{count} filtros activos",
+      "filtered": "Filtrado",
+      "total": "Total",
+      "loading": "Cargando",
+      "switchToGrid": "Ver como tarjetas",
+      "switchToRow": "Ver como lista",
+      "statusLabel": "Estado",
+      "statusAll": "Todos los estados"
+    },
+    "detail": {
+      "title": "Venta #{number}",
+      "titleFallback": "Detalle de venta",
+      "saleNumber": "Venta #",
+      "channel": "Canal",
+      "branch": "Sucursal",
+      "date": "Fecha",
+      "financials": "Resumen financiero",
+      "subtotal": "Subtotal",
+      "discount": "Descuento",
+      "tax": "Impuesto",
+      "shipping": "Envío",
+      "total": "Total",
+      "paid": "Pagado",
+      "customerSection": "Cliente",
+      "customerName": "Cliente",
+      "customerEmail": "Email",
+      "customerPhone": "Teléfono",
+      "createdBy": "Atendido por",
+      "notes": "Notas del cliente",
+      "internalNotes": "Notas internas",
+      "itemsSection": "Productos",
+      "columnProduct": "Producto",
+      "columnQty": "Cant.",
+      "columnUnitPrice": "Precio unit.",
+      "columnTotal": "Total",
+      "qty": "{count} uds.",
+      "noItems": "Sin productos",
+      "paymentsSection": "Pagos",
+      "paymentVia": "vía {provider}",
+      "columnMethod": "Método",
+      "columnStatus": "Estado",
+      "columnDate": "Fecha",
+      "columnAmount": "Monto",
+      "noPayments": "Sin pagos registrados",
+      "fulfillmentSection": "Entrega",
+      "scheduledFor": "Programado para",
+      "trackingNumber": "N° seguimiento",
+      "downloads": "Descargas",
+      "address": "Dirección",
+      "noFulfillment": "Sin entrega",
+      "timeline": {
+        "title": "Historial de la orden",
+        "pending": "Pendiente",
+        "expand": "Expandir historial",
+        "collapse": "Contraer historial",
+        "events": {
+          "CREATED": "Orden creada",
+          "STATUS_CHANGED": "Orden completada",
+          "PAYMENT_UPDATED": "Pago registrado",
+          "PAYMENT_PARTIAL": "Pago parcial",
+          "PAYMENT_METHOD_CHANGED": "Método cambiado",
+          "FULFILLMENT_UPDATED": "Entrega actualizada",
+          "FULFILLMENT_IN_PREPARATION": "En preparación",
+          "FULFILLMENT_READY_FOR_PICKUP": "Listo para retirar",
+          "FULFILLMENT_PICKED_UP": "Retirado",
+          "FULFILLMENT_AWAITING_COURIER": "Esperando courier",
+          "FULFILLMENT_IN_TRANSIT": "En camino",
+          "FULFILLMENT_DELIVERED": "Entregado",
+          "CANCELLED": "Orden cancelada",
+          "REFUNDED": "Reembolso procesado",
+          "NOTE_ADDED": "Nota agregada"
+        },
+        "steps": {
+          "PAYMENT_UPDATED": "Cobro pendiente",
+          "FULFILLMENT_UPDATED": "Entrega pendiente",
+          "STATUS_CHANGED": "Completar orden"
+        },
+        "synth": {
+          "FULFILLMENT_PICKUP": "Retirado por el cliente",
+          "FULFILLMENT_DELIVERY": "Entregado al cliente",
+          "FULFILLMENT_DIGITAL": "Descarga disponible",
+          "STATUS_COMPLETED": "Orden finalizada"
+        }
+      },
+      "actions": {
+        "cancel": "Cancelar orden",
+        "cancelConfirmation": "¿Estás seguro de que querés cancelar esta orden?",
+        "cancelSuccess": "Orden cancelada",
+        "print": "Imprimir comprobante",
+        "refund": "Reembolsar",
+        "confirmRefund": "Confirmar reembolso",
+        "addPayment": "Registrar pago",
+        "confirmPayment": "Confirmar pago",
+        "markReady": "Listo para retirar",
+        "directPickUp": "Ya lo retiró",
+        "markPickedUp": "Marcar como retirado",
+        "notReadyYet": "Aún no está listo",
+        "dispatch": "Despachar envío",
+        "confirmDispatch": "Confirmar despacho",
+        "markDelivered": "Marcar como entregado",
+        "changePaymentMethod": "Cambiar método",
+        "confirmChangeMethod": "Confirmar",
+        "voidPayment": "Anular pago",
+        "voidPaymentConfirmation": "¿Estás seguro de que querés anular este pago? Esta acción no se puede deshacer.",
+        "voidPaymentSuccess": "Pago anulado",
+        "fulfillmentUpdateSuccess": "Entrega actualizada",
+        "markPickedUpSuccess": "Pedido marcado como retirado",
+        "notReadySuccess": "Pedido vuelto a preparación",
+        "markReadySuccess": "Pedido listo para retirar",
+        "directPickUpSuccess": "Pedido marcado como retirado",
+        "markDeliveredSuccess": "Pedido marcado como entregado"
+      },
+      "addPaymentDescription": "Monto pendiente: {pending}",
+      "lockedAmountHint": "Monto bloqueado — los pagos múltiples están desactivados en esta tienda.",
+      "refundDescription": "Reembolsa hasta {amount} al cliente.",
+      "refundReason": "Motivo del reembolso",
+      "refundReasonPlaceholder": "Nota opcional para el reembolso",
+      "itemsReturned": "Los artículos fueron devueltos al inventario",
+      "itemsReturnedDescription": "Restaurar el stock completo cuando los artículos son devueltos",
+      "changeMethodDescription": "Cambiando método para {amount}",
+      "dispatchDescription": "Ingresa el transportista y el número de seguimiento para este envío",
+      "paymentAmount": "Monto",
+      "paymentMethod": "Método de pago",
+      "carrier": "Transportista",
+      "carrierPlaceholder": "Ej: Andreani, OCA...",
+      "trackingPlaceholder": "Ej: 12345678"
+    },
+    "paymentMethod": {
+      "CASH": "Efectivo",
+      "CARD": "Tarjeta",
+      "TRANSFER": "Transferencia",
+      "MERCADOPAGO": "MercadoPago",
+      "OTHER": "Otro",
+      "ACCOUNT": "Cuenta"
+    },
+    "paymentTxnStatus": {
+      "PENDING": "Pendiente",
+      "AUTHORIZED": "Autorizado",
+      "CAPTURED": "Capturado",
+      "FAILED": "Fallido",
+      "CANCELLED": "Cancelado"
+    },
+    "fulfillmentType": {
+      "DELIVERY": "Envío",
+      "PICKUP": "Retiro en tienda",
+      "DIGITAL": "Digital"
+    },
+    "fulfillmentStatus": {
+      "PENDING": "Pendiente",
+      "AWAITING_STOCK": "Esperando stock",
+      "IN_PROGRESS": "En progreso",
+      "COMPLETED": "Completado",
+      "CANCELLED": "Cancelado",
+      "FAILED": "Fallido"
     }
   },
   "products": {
@@ -2457,7 +2951,9 @@
       "filterClearShort": "Limpiar",
       "filtered": "Filtrado",
       "total": "Total",
-      "loading": "Cargando"
+      "loading": "Cargando",
+      "switchToGrid": "Ver como tarjetas",
+      "switchToRow": "Ver como lista"
     },
     "table": {
       "columns": {

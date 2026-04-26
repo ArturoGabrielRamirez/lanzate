@@ -17,6 +17,11 @@ import {
 } from "@/features/global/components/item/item-variants"
 import { ShortcutBadge } from "@/features/global/components/keyboard-shortcuts/shortcut-hint"
 import type { ItemProps } from "@/features/global/types/item.types"
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from "@/features/shadcn/components/ui/tooltip"
 import { cn } from "@/features/shadcn/utils/cn"
 
 const statusDotColors = {
@@ -50,12 +55,15 @@ function Item({
     statusDotColor = "success",
     animate,
     selected,
+    grainy,
+    tooltip,
+    meta,
     shortcutKey,
     children,
     ref,
     ...props
 }: ItemProps) {
-    const isEmpty = !children && !icon && !label && !description && !suffix
+    const isEmpty = !children && !icon && !label && !description && !meta && !suffix
 
     const rootClassName = cn(
         baseSurfaceVariants({ variant, hover }),
@@ -63,8 +71,21 @@ function Item({
         itemVariants({ layout, size }),
         interactive && "cursor-pointer select-none active:scale-[0.98]",
         selected && "border-primary ring-2 ring-primary/20 bg-primary/5",
+        grainy && "overflow-hidden relative",
         shortcutKey && "relative",
         className
+    )
+
+    const grainyOverlay = grainy && (
+        <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 rounded-[inherit] opacity-[0.65] mix-blend-overlay dark:opacity-[0.12] dark:mix-blend-normal"
+            style={{
+                backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E")`,
+                backgroundRepeat: 'repeat',
+                backgroundSize: '200px 200px',
+            }}
+        />
     )
 
     const content = isEmpty ? (
@@ -104,7 +125,8 @@ function Item({
                 <div
                     data-slot="item-content"
                     className={cn(
-                        "flex min-w-0 flex-1 flex-col w-full",
+                        "flex min-w-0 flex-col w-full",
+                        layout === "horizontal" && "flex-1",
                         layout === "vertical" && "items-center"
                     )}
                 >
@@ -127,6 +149,17 @@ function Item({
                             {description}
                         </span>
                     )}
+                    {meta && (
+                        <span
+                            data-slot="item-meta"
+                            className={cn(
+                                itemDescriptionVariants({ size }),
+                                "mt-0.5 text-emerald-500"
+                            )}
+                        >
+                            {meta}
+                        </span>
+                    )}
                 </div>
             )}
 
@@ -141,8 +174,10 @@ function Item({
         </>
     )
 
+    let renderedItem: React.ReactElement
+
     if (asChild) {
-        return (
+        renderedItem = (
             <Slot
                 ref={ref}
                 data-slot="item"
@@ -155,10 +190,8 @@ function Item({
                 {content as React.ReactElement}
             </Slot>
         )
-    }
-
-    if (animate) {
-        return (
+    } else if (animate) {
+        renderedItem = (
             <motion.div
                 ref={ref as React.Ref<HTMLDivElement>}
                 data-slot="item"
@@ -171,26 +204,38 @@ function Item({
                 className={rootClassName}
                 {...(props as Omit<HTMLMotionProps<"div">, "ref" | "animate" | "initial" | "transition">)}
             >
+                {grainyOverlay}
                 {content}
                 {shortcutKey && <ShortcutBadge letter={shortcutKey} />}
             </motion.div>
         )
+    } else {
+        renderedItem = (
+            <div
+                ref={ref}
+                data-slot="item"
+                data-layout={layout}
+                data-interactive={interactive || undefined}
+                data-selected={selected || undefined}
+                className={rootClassName}
+                {...props}
+            >
+                {grainyOverlay}
+                {content}
+            </div>
+        )
     }
 
-    return (
-        <div
-            ref={ref}
-            data-slot="item"
-            data-layout={layout}
-            data-interactive={interactive || undefined}
-            data-selected={selected || undefined}
-            className={rootClassName}
-            {...props}
-        >
-            {content}
-            {shortcutKey && <ShortcutBadge letter={shortcutKey} />}
-        </div>
-    )
+    if (tooltip) {
+        return (
+            <Tooltip>
+                <TooltipTrigger asChild>{renderedItem}</TooltipTrigger>
+                <TooltipContent><p>{tooltip}</p></TooltipContent>
+            </Tooltip>
+        )
+    }
+
+    return renderedItem
 }
 
 Item.displayName = "Item"

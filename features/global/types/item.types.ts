@@ -22,6 +22,7 @@ export interface ItemProps
     icon?: React.ReactNode
     label?: React.ReactNode
     description?: React.ReactNode
+    meta?: React.ReactNode
     suffix?: React.ReactNode
     iconVariant?: ItemIconVariant
     iconSize?: ItemSize
@@ -30,6 +31,8 @@ export interface ItemProps
     statusDotColor?: ItemStatusDotColor
     animate?: boolean
     selected?: boolean
+    grainy?: boolean
+    tooltip?: React.ReactNode
     children?: React.ReactNode
     ref?: React.Ref<HTMLDivElement>
     /** Single letter to display as a ShortcutBadge at the item's corner (inline mode only). */

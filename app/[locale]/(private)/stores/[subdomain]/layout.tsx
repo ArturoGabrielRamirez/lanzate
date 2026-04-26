@@ -10,8 +10,8 @@ import { StoreHeaderSkeleton } from '@/features/stores/components'
 import { StoreAdminSidebar } from '@/features/stores/components/store-admin-sidebar'
 import { StoreBottomNavRegistrar } from '@/features/stores/components/store-bottom-nav-registrar'
 import { StoreHeaderBar } from '@/features/stores/components/store-header-bar'
-import { StorePageHeader } from '@/features/stores/components/store-page-header'
 import { StoreKeyboardShortcutsProvider } from '@/features/stores/components/store-keyboard-shortcuts-provider'
+import { StorePageHeader } from '@/features/stores/components/store-page-header'
 import { getOwnedStoreBySubdomainData } from '@/features/stores/data'
 
 import type { Metadata } from 'next'
@@ -81,7 +81,7 @@ export default async function StoreSubdomainLayout({
           {subdomain && <StoreHeaderBar subdomain={subdomain} />}
         </Suspense>
       </StoreHeaderWrapper>
-      <Container as="section" innerClassName="min-h-0 flex-1 gap-4 py-2 lg:py-6 grid grid-cols-1 lg:grid-cols-[4fr_8fr] xl:grid-cols-[3fr_8fr] 2xl:grid-cols-[2fr_8fr]" className='grow flex pt-28'>
+      <Container as="section" innerClassName="min-h-0 flex-1 gap-4 lg:gap-6 py-2 lg:py-6 grid grid-cols-1 lg:grid-cols-[4fr_8fr] xl:grid-cols-[3fr_8fr] 2xl:grid-cols-[2fr_8fr]" className='grow flex pt-28'>
         <StoreAdminSidebar subdomain={subdomain} storeId={storeId} />
         <div className="min-w-0 flex-1 flex flex-col">
           <StorePageHeader subdomain={subdomain} />

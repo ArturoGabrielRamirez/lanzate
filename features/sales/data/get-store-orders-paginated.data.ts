@@ -1,9 +1,8 @@
-import { prisma } from '@/lib/prisma';
+import { ORDER_DEFAULT_PAGE_SIZE } from '@/features/sales/constants';
 import type { GetOrdersFilters, PaginatedOrders } from '@/features/sales/types/order-listing.types';
+import { prisma } from '@/lib/prisma';
 
 import type { Prisma } from '@prisma/client';
-
-const ORDER_DEFAULT_PAGE_SIZE = 20;
 
 export async function getStoreOrdersPaginatedData(
   filters: GetOrdersFilters

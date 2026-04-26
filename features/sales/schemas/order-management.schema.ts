@@ -1,0 +1,60 @@
+import * as yup from 'yup';
+
+import { CHANGEABLE_PAYMENT_METHOD_VALUES, MANUAL_PAYMENT_METHOD_VALUES } from '@/features/sales/constants/payment-methods';
+
+/**
+ * Add Order Payment Schema
+ * 
+ * Used in the order detail page to record manual payments.
+ */
+export const addOrderPaymentSchema = yup.object({
+  amount: yup
+    .number()
+    .transform((value) => (isNaN(value) ? undefined : value))
+    .positive('errors.positiveAmount')
+    .required('errors.required'),
+  method: yup
+    .string()
+    .oneOf([...MANUAL_PAYMENT_METHOD_VALUES])
+    .required('errors.required'),
+  notes: yup.string().optional(),
+});
+
+/**
+ * Refund Order Schema
+ *
+ * Used to record a partial or full refund for an order.
+ * If itemsReturned is true, the items will be restocked.
+ */
+export const refundOrderSchema = yup.object({
+  amount: yup
+    .number()
+    .transform((value) => (isNaN(value) ? undefined : value))
+    .positive('errors.positiveAmount')
+    .required('errors.required'),
+  reason: yup.string().optional(),
+  itemsReturned: yup.boolean().default(false),
+});
+
+/**
+ * Dispatch Order Schema
+ *
+ * Used for DELIVERY orders to record tracking information.
+ */
+export const dispatchOrderSchema = yup.object({
+  carrier: yup.string().required('errors.required'),
+  trackingNumber: yup.string().required('errors.required'),
+  notes: yup.string().optional(),
+});
+
+/**
+ * Change Order Payment Method Schema
+ *
+ * Used in the change-payment-method dialog to select the new method.
+ */
+export const changeOrderPaymentMethodSchema = yup.object({
+  method: yup
+    .string()
+    .oneOf([...CHANGEABLE_PAYMENT_METHOD_VALUES])
+    .required('errors.required'),
+});

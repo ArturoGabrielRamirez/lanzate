@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { getProductsAction } from '@/features/products/actions/get-products.action'
 import type { ProductListItem } from '@/features/products/types/product.types'
 
-export function usePosProductSearch(storeId: string | null) {
+export function usePosProductSearch(storeId: string | null, branchId: string | null) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<ProductListItem[]>([])
   const [isPending, startTransition] = useTransition()
@@ -24,6 +24,7 @@ export function usePosProductSearch(storeId: string | null) {
       startTransition(async () => {
         const result = await getProductsAction({
           storeId,
+          branchId: branchId ?? undefined,
           search: query.trim(),
           status: 'ACTIVE',
           page: 1,
@@ -41,7 +42,7 @@ export function usePosProductSearch(storeId: string | null) {
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current)
     }
-  }, [query, storeId])
+  }, [query, storeId, branchId])
 
   return { query, setQuery, results, isPending }
 }

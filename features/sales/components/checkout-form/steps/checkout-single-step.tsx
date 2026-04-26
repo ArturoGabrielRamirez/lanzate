@@ -1,13 +1,8 @@
 "use client"
 
 import {
-  BookMarked,
-  CalendarDays,
-  CheckCircle2,
   ChevronDown,
-  Clock,
   DollarSign,
-  FileText,
   Plus,
   Trash2,
 } from 'lucide-react'
@@ -33,13 +28,14 @@ import { NotesItem } from '@/features/sales/components/checkout-form/item-suffix
 import { PaymentItem } from '@/features/sales/components/checkout-form/item-suffixes/payment-item'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import {
+  ALL_CHECKOUT_MODES,
   MODES_ALLOW_PARTIAL,
   MODES_WITHOUT_PAYMENT,
 } from '@/features/sales/constants/checkout-form'
+import { CHECKOUT_MODE_ICONS } from '@/features/sales/constants/checkout-mode-icons.constants'
 import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
 import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
 import type { CheckoutPaymentMethod, CheckoutPaymentRow, CheckoutSingleStepProps } from '@/features/sales/types/checkout-form.types'
-import type { PosCheckoutMode } from '@/features/sales/types/order-creation.types'
 import type { PosBranch } from '@/features/sales/types/pos.types'
 import { resolveMethodLabels, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
 import {
@@ -55,32 +51,40 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/features/shadcn/components/ui/select'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/features/shadcn/components/ui/collapsible'
 import { cn } from '@/features/shadcn/utils/cn'
 import { getStoreBranchesAction } from '@/features/stores/actions/get-store-branches.action'
 
-const CHECKOUT_MODES: PosCheckoutMode[] = ['PAID', 'UNPAID', 'RESERVED', 'PREORDER', 'QUOTE']
 
-const CHECKOUT_MODE_ICONS: Record<PosCheckoutMode, React.ElementType> = {
-  PAID: CheckCircle2,
-  UNPAID: Clock,
-  RESERVED: BookMarked,
-  PREORDER: CalendarDays,
-  QUOTE: FileText,
-}
-
-export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, branchPaymentMethods }: CheckoutSingleStepProps) {
+export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeliveryError, branchPaymentMethods, checkoutSettings }: CheckoutSingleStepProps) {
   const tPay = useTranslations('store.sales.pos')
   const tCheckout = useTranslations('store.sales.pos.checkout')
   const { values, setValues } = usePosCheckoutContext()
   const [branches, setBranches] = useState<PosBranch[]>([])
   const [, startBranchTransition] = useTransition()
 
+  // payLaterEnabled: DB default = true → optimistic while loading (show UNPAID)
+  const payLaterEnabled = checkoutSettings?.payLaterEnabled !== false
+  // multiplePaymentsEnabled: DB default = false → pessimistic while loading (hide button)
+  const multiplePaymentsEnabled = checkoutSettings?.multiplePaymentsEnabled === true
+  const availableModes = payLaterEnabled
+    ? ALL_CHECKOUT_MODES
+    : ALL_CHECKOUT_MODES.filter((m) => m !== 'UNPAID')
+
   useEffect(() => {
     if (!storeId) return
     startBranchTransition(async () => {
       const result = await getStoreBranchesAction(storeId)
       if (!result.hasError && result.payload) {
-        setBranches(result.payload.map((b) => ({ id: b.id, name: b.name, isMain: b.isMain })))
+        setBranches(
+          result.payload.map((b) => ({
+            id: b.id,
+            name: b.name,
+            isMain: b.isMain,
+            supportsDelivery: b.supportsDelivery,
+            supportsPickup: b.supportsPickup,
+          }))
+        )
       }
     })
   }, [storeId])
@@ -102,10 +106,11 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
     [values.payments]
   )
 
-  const remaining = cartTotal - allocatedTotal
+  const orderTotal = cartTotal + (shippingTotal ?? 0)
+  const remaining = orderTotal - allocatedTotal
 
-  const isBalanced = Math.abs(allocatedTotal - cartTotal) < 0.01
-  const isOver = allocatedTotal > cartTotal + 0.01
+  const isBalanced = Math.abs(allocatedTotal - orderTotal) < 0.01
+  const isOver = allocatedTotal > orderTotal + 0.01
 
   const totalColor = !modeRequiresPayment
     ? 'text-primary'
@@ -127,6 +132,14 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
       ],
     })
   }, [values.payments, remaining, setValues])
+
+  // Alt+Enter — add a new payment row (only when payment section is visible and multiple payments are enabled)
+  useHotkeys(
+    'alt+enter',
+    (e) => { e.preventDefault(); addPaymentRow() },
+    { enableOnFormTags: true, enabled: modeRequiresPayment && multiplePaymentsEnabled },
+    [addPaymentRow, modeRequiresPayment, multiplePaymentsEnabled]
+  )
 
   const removePaymentRow = useCallback(
     (id: string) => setValues({ payments: values.payments.filter((r) => r.id !== id) }),
@@ -313,8 +326,8 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
 
   // Resolve active payment methods — falls back to all 6 if branch is unconfigured
   const activeMethods = useMemo(
-    () => resolvePaymentMethods(branchPaymentMethods),
-    [branchPaymentMethods]
+    () => resolvePaymentMethods(branchPaymentMethods, checkoutSettings?.fiadoEnabled),
+    [branchPaymentMethods, checkoutSettings?.fiadoEnabled]
   )
 
   const defaultLabels: Record<string, string> = {
@@ -331,7 +344,17 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
     [activeMethods, branchPaymentMethods]
   )
 
+  // Auto-initialize first payment row when mode requires payment and list is empty
+  useEffect(() => {
+    if (!modeRequiresPayment || values.payments.length > 0 || activeMethods.length === 0) return
+    setValues({
+      payments: [{ id: nanoid(), method: activeMethods[0], amount: orderTotal.toFixed(2) }],
+    })
+  }, [modeRequiresPayment, activeMethods, cartTotal, values.payments.length, setValues])
+
   const isDelivery = values.fulfillmentType === 'DELIVERY'
+
+  const [paymentOpen, setPaymentOpen] = useState(true)
 
   const justAddedRowIdRef = useRef<string | null>(null)
 
@@ -379,7 +402,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
             label="Tipo de orden"
             description={tCheckout(`modes.${values.checkoutMode}.label`)}
           />
-          <PaymentItem cartTotal={cartTotal} branchPaymentMethods={branchPaymentMethods} />
+          <PaymentItem cartTotal={cartTotal} activeMethods={activeMethods} methodLabels={methodLabels} multiplePaymentsEnabled={multiplePaymentsEnabled} isLoadingMethods={branchPaymentMethods === null} />
           <Item
             size="sm"
             variant="ghost"
@@ -393,7 +416,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
             label="Total"
             suffix={
               <Typography className={cn('font-semibold text-sm', totalColor)}>
-                ${cartTotal.toFixed(2)}
+                ${orderTotal.toFixed(2)}
               </Typography>
             }
           />
@@ -406,7 +429,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
           <div className='flex items-end justify-center md:justify-start'>
             <Typography variant="muted" className="mb-0.5 text-base">$</Typography>
             <Typography variant="h1" as="p" className={cn('leading-none', totalColor)}>
-              {cartTotal.toFixed(2)}
+              {orderTotal.toFixed(2)}
             </Typography>
           </div>
           <WithShortcut letter="M">
@@ -422,7 +445,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
                 </Button>
               </DropDrawerTrigger>
               <DropDrawerContent>
-                {CHECKOUT_MODES.map((mode, index) => {
+                {availableModes.map((mode, index) => {
                   const Icon = CHECKOUT_MODE_ICONS[mode]
                   const isActive = values.checkoutMode === mode
                   return (
@@ -440,7 +463,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
                         className={cn(isActive ? 'text-foreground' : 'text-muted-foreground')}
                         label={tCheckout(`modes.${mode}.label`)}
                         description={tCheckout(`modes.${mode}.description`)}
-                        suffix={<InlineShortcut keys={[String(index + 1)]} />}
+                        suffix={<InlineShortcut keys={[`Alt+${index + 1}`]} />}
                       />
                     </DropDrawerItem>
                   )
@@ -452,6 +475,7 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
         <BalanceBar
           allocatedTotal={allocatedTotal}
           cartTotal={cartTotal}
+          shippingTotal={shippingTotal}
           modeAllowsPartial={modeAllowsPartial}
           modeRequiresPayment={modeRequiresPayment}
           t={tPay}
@@ -459,35 +483,47 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
       </div>
 
       {modeRequiresPayment && (
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-              Medio de pago
-            </p>
-            <InlineShortcut keys={['C']} />
-          </div>
-
-          {values.payments.map((row, idx) => {
-            const isLastRow = idx === values.payments.length - 1
-            const isHighlighted = focusedRowId === row.id
-            return (
-              <div key={row.id} className="flex items-center gap-2">
-                {/* Outer container */}
-                <div
-                  data-payment-row={row.id}
-                  onFocusCapture={() => setFocusedRowId(row.id)}
-                  onBlurCapture={(e) => {
-                    if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-                      setFocusedRowId(null)
-                    }
-                  }}
-                  className={cn(
-                    'flex flex-1 items-center gap-1.5 rounded-xl border-2 p-1.5 transition-colors',
-                    isHighlighted ? 'border-primary' : 'border-border/50'
-                  )}
-                >
-                  {/* Method sub-container — wrapping div gives it flex-1 */}
-                  <div className="flex-1 min-w-0">
+        <Collapsible open={paymentOpen} onOpenChange={setPaymentOpen}>
+          <CollapsibleTrigger className="flex w-full items-center justify-between py-2 text-xs font-medium uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
+            <span>{tPay('checkout.paymentSectionTitle')}</span>
+            <div className="flex items-center gap-2">
+              <InlineShortcut keys={['C']} />
+              <ChevronDown className={cn('size-4 transition-transform', paymentOpen && 'rotate-180')} />
+            </div>
+          </CollapsibleTrigger>
+          <CollapsibleContent className="flex flex-col gap-3 pt-2">
+            {activeMethods.length === 0 ? (
+              <Select disabled>
+                <SelectTrigger size="default" className="w-full rounded-md bg-input opacity-60">
+                  <SelectValue placeholder={tPay('checkout.noPaymentMethodsConfigured')} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__" disabled>
+                    {tPay('checkout.noPaymentMethodsConfigured')}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            ) : (
+              <>
+                {values.payments.map((row, idx) => {
+                  const isLastRow = idx === values.payments.length - 1
+                  const isHighlighted = focusedRowId === row.id
+                  return (
+                  <div
+                    key={row.id}
+                    data-payment-row={row.id}
+                    onFocusCapture={() => setFocusedRowId(row.id)}
+                    onBlurCapture={(e) => {
+                      if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                        setFocusedRowId(null)
+                      }
+                    }}
+                    className={cn(
+                      'grid items-center gap-2 rounded-xl border-2 p-1.5 transition-colors',
+                      values.payments.length > 1 ? 'grid-cols-[1fr_1fr_auto] md:grid-cols-[1fr_auto_auto]' : 'grid-cols-2',
+                      isHighlighted ? 'border-primary' : 'border-border/50'
+                    )}
+                  >
                     <Select
                       value={row.method}
                       onValueChange={(value) =>
@@ -505,10 +541,6 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
                         ))}
                       </SelectContent>
                     </Select>
-                  </div>
-
-                  {/* Amount sub-container — fixed width so NumberField's w-full fills it */}
-                  <div className="w-40 shrink-0">
                     <NumberField
                       value={parseFloat(row.amount) || null}
                       controlledOnChange={(val) =>
@@ -525,61 +557,61 @@ export function CheckoutSingleStep({ cartTotal, storeId, showDeliveryError, bran
                       }}
                       onBlur={() => setFocusedAmountRowId(null)}
                     />
+                    {values.payments.length > 1 && (
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="icon-lg"
+                        onClick={() => removePaymentRow(row.id)}
+                        aria-label={tPay('checkout.removePayment')}
+                        shortcutKey={isLastRow ? '-' : undefined}
+                      >
+                        <Trash2 />
+                      </Button>
+                    )}
                   </div>
+                  )
+                })}
+
+                <div className="flex items-center justify-between min-h-[28px]">
+                  <div className="flex items-center gap-2">
+                    {focusedAmountRowId && (
+                      <>
+                        {values.payments.length > 1 && (
+                          <ShortcutHint keys={['↑', '↓']} label="fila" />
+                        )}
+                        <ShortcutHint keys={['←']} label="método" />
+                        <ShortcutHint keys={['↵', 'Esc']} label="salir" separator="/" force />
+                      </>
+                    )}
+                    {focusedRowId && !focusedAmountRowId && (
+                      <>
+                        {values.payments.length > 1 && (
+                          <ShortcutHint keys={['↑', '↓']} label="fila" />
+                        )}
+                        <ShortcutHint keys={['→']} label="monto" />
+                        <ShortcutHint keys={['Esc']} label="salir" />
+                      </>
+                    )}
+                  </div>
+                  {multiplePaymentsEnabled && (
+                    <Button
+                      type="button"
+                      onClick={addPaymentRow}
+                      startIcon={<Plus />}
+                      variant="outline"
+                      size="sm"
+                      className="ml-auto"
+                    >
+                      {tPay('checkout.addPayment')}
+                      <InlineShortcut keys={['+']} />
+                    </Button>
+                  )}
                 </div>
-
-                {values.payments.length > 1 && (
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="icon-lg"
-                    onClick={() => removePaymentRow(row.id)}
-                    aria-label="Eliminar pago"
-                    shortcutKey={isLastRow ? '-' : undefined}
-                  >
-                    <Trash2 />
-                  </Button>
-                )}
-              </div>
-            )
-          })}
-
-          <div className="flex items-center justify-between min-h-[28px]">
-            <div className="flex items-center gap-2">
-              {focusedAmountRowId && (
-                // Amount spinbutton focused
-                <>
-                  {values.payments.length > 1 && (
-                    <ShortcutHint keys={['↑', '↓']} label="fila" />
-                  )}
-                  <ShortcutHint keys={['←']} label="método" />
-                  <ShortcutHint keys={['↵', 'Esc']} label="salir" separator="/" force />
-                </>
-              )}
-              {focusedRowId && !focusedAmountRowId && (
-                // Method selector focused
-                <>
-                  {values.payments.length > 1 && (
-                    <ShortcutHint keys={['↑', '↓']} label="fila" />
-                  )}
-                  <ShortcutHint keys={['→']} label="monto" />
-                  <ShortcutHint keys={['Esc']} label="salir" />
-                </>
-              )}
-            </div>
-            <Button
-              type="button"
-              onClick={addPaymentRow}
-              startIcon={<Plus />}
-              variant="outline"
-              size="sm"
-              className="ml-auto"
-            >
-              {tPay('checkout.addPayment')}
-              <InlineShortcut keys={['+']} />
-            </Button>
-          </div>
-        </div>
+              </>
+            )}
+          </CollapsibleContent>
+        </Collapsible>
       )}
 
     </div>

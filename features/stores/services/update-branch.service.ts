@@ -17,10 +17,10 @@
  *   name: 'Updated Branch Name',
  * }, 'user-789');
  */
-import type { Branch } from '@/features/stores/types/branch';
-import type { UpdateBranchDataInput } from '@/features/stores/types/data';
 import { STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { getOwnedStoreByIdData, updateBranchData } from '@/features/stores/data';
+import type { Branch } from '@/features/stores/types/branch';
+import type { UpdateBranchDataInput } from '@/features/stores/types/data';
 
 export async function updateBranchService(
     branchId: string,

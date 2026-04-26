@@ -18,6 +18,7 @@ export const STORE_SUCCESS_MESSAGES = {
   DATA_LOADED: 'success.store.dataLoaded',
   PUBLIC_DATA_FETCHED: 'success.store.publicDataFetched',
   MEDIA_UPDATED: 'success.store.mediaUpdated',
+  GENERAL_SETTINGS_UPDATED: 'success.store.generalSettingsUpdated',
 } as const;
 
 export const BRANCH_SUCCESS_MESSAGES = {
@@ -48,6 +49,7 @@ export const STORE_ERROR_MESSAGES = {
   LIMIT_REACHED_FREE: 'errors.store.limitReached.free',
   LIMIT_REACHED_PRO: 'errors.store.limitReached.pro',
   GENERIC_ERROR: 'errors.store.genericError',
+  GENERAL_SETTINGS_UPDATE_FAILED: 'errors.store.generalSettingsUpdateFailed',
 } as const;
 
 export const BRANCH_ERROR_MESSAGES = {
@@ -66,4 +68,31 @@ export const BRANCH_ERROR_MESSAGES = {
 
 export const BRANCH_PAYMENT_METHODS_ERROR_MESSAGES = {
   UPDATE_FAILED: 'errors.branchPaymentMethods.updateFailed',
+} as const;
+
+export const STORE_THEME_SUCCESS_MESSAGES = {
+  CREATED: 'success.storeTheme.created',
+  UPDATED: 'success.storeTheme.updated',
+  ACTIVATED: 'success.storeTheme.activated',
+  DELETED: 'success.storeTheme.deleted',
+  FETCHED: 'success.storeTheme.fetched',
+} as const;
+
+export const STORE_THEME_ERROR_MESSAGES = {
+  NOT_FOUND: 'errors.storeTheme.notFound',
+  CANNOT_DELETE_ACTIVE: 'errors.storeTheme.cannotDeleteActive',
+  CREATE_FAILED: 'errors.storeTheme.createFailed',
+  UPDATE_FAILED: 'errors.storeTheme.updateFailed',
+  ACTIVATE_FAILED: 'errors.storeTheme.activateFailed',
+  DELETE_FAILED: 'errors.storeTheme.deleteFailed',
+} as const;
+
+export const CHECKOUT_SETTINGS_SUCCESS_MESSAGES = {
+  FETCHED: 'success.checkoutSettings.fetched',
+  UPDATED: 'success.checkoutSettings.updated',
+} as const;
+
+export const CHECKOUT_SETTINGS_ERROR_MESSAGES = {
+  NOT_FOUND: 'errors.checkoutSettings.notFound',
+  UPDATE_FAILED: 'errors.checkoutSettings.updateFailed',
 } as const;

@@ -3,14 +3,15 @@
 import { ReceiptText } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 
-import { BaseSurface } from '@/features/global/components/base-surface/base-surface'
 import { Badge } from '@/features/global/components/badge/badge'
+import { BaseSurface } from '@/features/global/components/base-surface/base-surface'
 import { Title } from '@/features/global/components/typography/title/title'
 import { POS_LAST_ORDERS_COUNT } from '@/features/sales/constants/pos'
 import { usePosLastOrders } from '@/features/sales/hooks/use-pos-last-orders'
 import type { PosLastOrder, PosLastOrdersProps } from '@/features/sales/types/pos.types'
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton'
 import { cn } from '@/features/shadcn/utils/cn'
+import { Link } from '@/i18n/navigation'
 
 function formatCurrency(amount: number, currency: string): string {
   return new Intl.NumberFormat('es-AR', {
@@ -85,15 +86,18 @@ function OrderRowSkeleton() {
   )
 }
 
-function PosLastOrderRow({ order }: { order: PosLastOrder }) {
+function PosLastOrderRow({ order, subdomain }: { order: PosLastOrder; subdomain: string }) {
   const locale = useLocale()
   const tRow = useTranslations('orders.cardRow')
 
   return (
     <div className="flex items-center gap-2 py-2.5 border-b border-border/40 last:border-0">
-      <span className="font-mono text-xs font-bold text-foreground shrink-0 w-9">
+      <Link
+        href={`/stores/${subdomain}/orders/${order.id}`}
+        className="font-mono text-xs font-bold text-primary hover:text-primary/80 transition-colors shrink-0 w-9"
+      >
         #{String(order.saleNumber).padStart(4, '0')}
-      </span>
+      </Link>
 
       <div className="flex flex-col min-w-0 flex-1">
         <span className="truncate text-xs text-foreground leading-tight">
@@ -121,17 +125,25 @@ function PosLastOrderRow({ order }: { order: PosLastOrder }) {
   )
 }
 
-function PosLastOrders({ storeId }: PosLastOrdersProps) {
+function PosLastOrders({ storeId, subdomain }: PosLastOrdersProps) {
   const t = useTranslations('store.sales.pos')
   const { lastOrders, isPending } = usePosLastOrders(storeId || null)
 
   return (
-    <BaseSurface padding="md" rounded="lg" className="flex flex-col gap-3 w-full">
-      <div className="flex items-center gap-2">
-        <ReceiptText size={16} className="text-muted-foreground shrink-0" />
-        <Title size="xs" className="text-muted-foreground">
-          {t('lastOrdersPlaceholderTitle')}
-        </Title>
+    <BaseSurface padding="md" rounded="lg" className="flex flex-col gap-3 w-full" grainy>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <ReceiptText size={16} className="text-muted-foreground shrink-0" />
+          <Title size="xs" className="text-muted-foreground">
+            {t('lastOrdersPlaceholderTitle')}
+          </Title>
+        </div>
+        <Link
+          href={`/stores/${subdomain}/orders`}
+          className="text-xs text-primary hover:text-primary/80 transition-colors shrink-0"
+        >
+          {t('viewMore')}
+        </Link>
       </div>
 
       {isPending ? (
@@ -149,7 +161,7 @@ function PosLastOrders({ storeId }: PosLastOrdersProps) {
       ) : (
         <div className="flex flex-col">
           {lastOrders.map((order) => (
-            <PosLastOrderRow key={order.id} order={order} />
+            <PosLastOrderRow key={order.id} order={order} subdomain={subdomain} />
           ))}
         </div>
       )}

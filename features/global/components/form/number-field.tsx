@@ -162,7 +162,7 @@ export function NumberField({
             )}
           />
           {suffix && (
-            <span className="flex select-none items-center pr-2 text-sm text-muted-foreground [&>svg]:size-4">
+            <span className="flex select-none items-center self-stretch bg-input pr-2 text-sm text-muted-foreground [&>svg]:size-4">
               {suffix}
             </span>
           )}

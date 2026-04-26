@@ -13,6 +13,7 @@ import type {
   ProductImage,
   ProductVariant,
   Store as PrismaStore,
+  StoreTheme as PrismaStoreTheme,
   User,
 } from '@prisma/client';
 
@@ -132,6 +133,13 @@ export interface StoreDetailPageData {
     productCount: number;
     branchCount: number;
 }
+
+/**
+ * Prisma StoreTheme model re-export for admin use.
+ * The existing `StoreTheme` interface above is the storefront "applied theme" view
+ * (CSS var injection). This is the DB row shape used by admin CRUD operations.
+ */
+export type { PrismaStoreTheme };
 
 // Re-exported for use in component prop types
 export type { AccountType };

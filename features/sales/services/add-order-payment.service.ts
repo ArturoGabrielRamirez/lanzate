@@ -6,7 +6,6 @@ import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.dat
 import type { AddOrderPaymentInput, AddOrderPaymentResult } from '@/features/sales/types/order-creation.types'
 import { prisma } from '@/lib/prisma'
 
-export type { AddOrderPaymentInput, AddOrderPaymentResult }
 
 /**
  * Add Order Payment Service

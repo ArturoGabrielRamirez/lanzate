@@ -20,7 +20,6 @@ import {
 } from '@/features/sales/constants/checkout-form'
 import type { CheckoutPaymentMethod, CheckoutPaymentRow } from '@/features/sales/types/checkout-form.types'
 import type { PaymentItemProps } from '@/features/sales/types/components'
-import { resolveMethodLabels, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
 import {
   DropDrawer,
   DropDrawerContent,
@@ -47,7 +46,7 @@ const PAYMENT_METHOD_ICONS: Record<CheckoutPaymentMethod, React.ElementType> = {
   ACCOUNT: UserRound,
 }
 
-export function PaymentItem({ cartTotal, branchPaymentMethods }: PaymentItemProps) {
+export function PaymentItem({ cartTotal, activeMethods, methodLabels, multiplePaymentsEnabled, isLoadingMethods }: PaymentItemProps) {
   const tPay = useTranslations('store.sales.pos')
   const { values, setValues } = usePosCheckoutContext()
   const isMobile = useIsMobile()
@@ -75,28 +74,6 @@ export function PaymentItem({ cartTotal, branchPaymentMethods }: PaymentItemProp
   )
 
   const remaining = cartTotal - allocatedTotal
-
-  // Resolve active payment methods — falls back to all 6 if branch is unconfigured
-  const activeMethods = useMemo(
-    () => resolvePaymentMethods(branchPaymentMethods),
-    [branchPaymentMethods]
-  )
-
-  // Build label map, preferring custom branch labels over i18n defaults
-  const defaultLabels: Record<string, string> = {
-    CASH: tPay('payment.cash'),
-    CARD: tPay('payment.card'),
-    TRANSFER: tPay('payment.transfer'),
-    MERCADOPAGO: tPay('payment.mercadopago'),
-    OTHER: tPay('payment.other'),
-    ACCOUNT: tPay('payment.account'),
-  }
-  const methodLabels = useMemo(
-    () => resolveMethodLabels(activeMethods, defaultLabels, branchPaymentMethods),
-    // defaultLabels reference is stable within a render — tPay changes rarely
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [activeMethods, branchPaymentMethods]
-  )
 
   const addPaymentRow = useCallback(() => {
     setValues({
@@ -128,9 +105,11 @@ export function PaymentItem({ cartTotal, branchPaymentMethods }: PaymentItemProp
     : PAYMENT_METHOD_ICONS[values.payments[0]?.method ?? 'CASH']
 
   const suffixLabel = !modeRequiresPayment
-    ? 'Sin cobro'
+    ? tPay('checkout.noCharge')
+    : activeMethods.length === 0
+    ? tPay('checkout.noPaymentMethodsConfigured')
     : isMultiPago
-    ? `${values.payments.length} métodos`
+    ? `${values.payments.length} ${tPay('checkout.multiPayment')}`
     : values.payments.length === 1
     ? (methodLabels[values.payments[0].method] ?? values.payments[0].method)
     : '—'
@@ -148,12 +127,12 @@ export function PaymentItem({ cartTotal, branchPaymentMethods }: PaymentItemProp
       layout="horizontal"
       label="Pago"
       description={suffixLabel}
-      interactive={isMobile}
-      onClick={isMobile ? () => setOpen(true) : undefined}
+      interactive={isMobile && activeMethods.length > 0}
+      onClick={isMobile && activeMethods.length > 0 ? () => setOpen(true) : undefined}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       suffix={
-        (hovered || open || isMobile) ? (
+        (hovered || open || isMobile) && activeMethods.length > 0 ? (
           <DropDrawer open={open} onOpenChange={setOpen}>
             <DropDrawerTrigger asChild>
               <SummaryEditButton />
@@ -162,7 +141,17 @@ export function PaymentItem({ cartTotal, branchPaymentMethods }: PaymentItemProp
               {/* Single payment mode — method list */}
               {!isMultiPago ? (
                 <DropDrawerContent onCloseAutoFocus={(e) => e.preventDefault()}>
-                  {activeMethods.map((method) => {
+                  {isLoadingMethods ? (
+                    <Item
+                      icon={<HelpCircle size={14} />}
+                      iconVariant="ghost"
+                      hover="none"
+                      variant="ghost"
+                      size="md"
+                      className="text-muted-foreground animate-pulse"
+                      label="Cargando..."
+                    />
+                  ) : activeMethods.map((method) => {
                     const isActive = values.payments.length === 1 && values.payments[0].method === method
                     const MethodIcon = PAYMENT_METHOD_ICONS[method] ?? HelpCircle
                     return (
@@ -194,22 +183,21 @@ export function PaymentItem({ cartTotal, branchPaymentMethods }: PaymentItemProp
                       </DropDrawerItem>
                     )
                   })}
-                  <DropDrawerSeparator />
-                  <DropDrawerItem
-                    onSelect={() => {
-                      addPaymentRow()
-                    }}
-                    asChild
-                  >
-                    <Item
-                      icon={<Plus size={14} />}
-                      hover="primary"
-                      variant="ghost"
-                      size="sm"
-                      className="text-muted-foreground"
-                      label="Multi-pago"
-                    />
-                  </DropDrawerItem>
+                  {multiplePaymentsEnabled && !isLoadingMethods && activeMethods.length > 0 && (
+                    <>
+                      <DropDrawerSeparator />
+                      <DropDrawerItem onSelect={() => { addPaymentRow() }} asChild>
+                        <Item
+                          icon={<Plus size={14} />}
+                          hover="primary"
+                          variant="ghost"
+                          size="sm"
+                          className="text-muted-foreground"
+                          label={tPay('checkout.multiPayment')}
+                        />
+                      </DropDrawerItem>
+                    </>
+                  )}
                 </DropDrawerContent>
               ) : (
                 /* Multi-pago mode — rows with amounts */
@@ -266,23 +254,25 @@ export function PaymentItem({ cartTotal, branchPaymentMethods }: PaymentItemProp
                           variant="destructive"
                           size="icon-lg"
                           onClick={() => removePaymentRow(row.id)}
-                          aria-label="Eliminar pago"
+                          aria-label={tPay('checkout.removePayment')}
                         >
                           <Trash2 />
                         </Button>
                       </div>
                     ))}
                     <div className="flex gap-2">
-                      <Button
-                        type="button"
-                        onClick={addPaymentRow}
-                        startIcon={<Plus />}
-                        variant="outline"
-                        size="sm"
-                        className="flex-1"
-                      >
-                        {tPay('checkout.addPayment')}
-                      </Button>
+                      {multiplePaymentsEnabled && (
+                        <Button
+                          type="button"
+                          onClick={addPaymentRow}
+                          startIcon={<Plus />}
+                          variant="outline"
+                          size="sm"
+                          className="flex-1"
+                        >
+                          {tPay('checkout.addPayment')}
+                        </Button>
+                      )}
                       <Button
                         type="button"
                         variant="ghost"
@@ -299,7 +289,7 @@ export function PaymentItem({ cartTotal, branchPaymentMethods }: PaymentItemProp
                           })
                         }}
                       >
-                        Un solo método
+                        {tPay('checkout.singleMethod')}
                       </Button>
                     </div>
                   </div>

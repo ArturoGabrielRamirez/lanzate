@@ -24,9 +24,6 @@ import {
   User,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-
-import { usePathname } from '@/i18n/navigation'
-
 import * as React from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
@@ -35,6 +32,7 @@ import { SidebarSection } from '@/features/global/components/sidebar-section/sid
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import { PROFILE_LEADING_SLASH_REGEX } from '@/features/profile/constants'
 import type { NavBtn } from '@/features/profile/types'
+import { usePathname } from '@/i18n/navigation'
 
 export function ProfileAdminSidebar() {
   const pathname = usePathname()

@@ -8,8 +8,8 @@ import {
   BRANCH_SUCCESS_MESSAGES,
   STORE_ERROR_MESSAGES,
 } from '@/features/stores/constants/messages';
-import { getBranchForEditData } from '@/features/stores/data/get-branch-for-edit.data';
 import { getOwnedStoreByIdData } from '@/features/stores/data';
+import { getBranchForEditData } from '@/features/stores/data/get-branch-for-edit.data';
 import type { BranchForEdit } from '@/features/stores/types/edit-branch-form.types';
 
 /**

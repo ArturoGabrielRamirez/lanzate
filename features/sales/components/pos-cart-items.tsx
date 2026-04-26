@@ -1,6 +1,6 @@
 'use client'
 
-import { Minus, Package, Plus, Trash2 } from 'lucide-react'
+import { Minus, Package, Plus, TrendingUp, Trash2 } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
@@ -9,8 +9,9 @@ import { Button } from '@/features/global/components/button/button'
 import { Item } from '@/features/global/components/item/item'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import type { PosCartItemsProps } from '@/features/sales/types'
+import { cn } from '@/features/shadcn/utils/cn'
 
-export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrease, onDecrease, onRemove }: PosCartItemsProps) {
+export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrease, onDecrease, onRemove, showProductCost }: PosCartItemsProps) {
   const t = useTranslations('store.sales.pos')
   // Shortcuts target the selected item or fall back to the last item
   const activeIndex = selectedIndex ?? cartItems.length - 1
@@ -27,11 +28,14 @@ export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrea
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, x: -16, scale: 0.97 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
-              className={selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined}
+              className={cn(
+                selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined,
+                item.outOfStock ? 'opacity-60' : undefined,
+              )}
               onClick={() => onSelectIndex?.(index)}
             >
               <Item
-                variant="primary"
+                variant={item.outOfStock ? 'destructive' : 'primary'}
                 hover="default"
                 interactive
                 icon={
@@ -46,7 +50,21 @@ export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrea
                   )
                 }
                 label={item.name}
-                description={formatCurrency(item.price * item.quantity)}
+                description={
+                  item.outOfStock
+                    ? t('outOfStockBadge')
+                    : formatCurrency(item.price * item.quantity)
+                }
+                meta={
+                  showProductCost && item.cost > 0 ? (
+                    <div className="flex items-center gap-1 text-emerald-500">
+                      <TrendingUp className="size-3" />
+                      <span className="text-xs">
+                        {formatCurrency((item.price - item.cost) * item.quantity)}
+                      </span>
+                    </div>
+                  ) : undefined
+                }
                 suffix={
                   <div className="flex items-center gap-1">
                     <Button
@@ -55,6 +73,7 @@ export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrea
                       tooltip={t('decreaseQuantity')}
                       onClick={(e) => { e.stopPropagation(); onDecrease(item.id) }}
                       aria-label={t('decreaseQuantity')}
+                      disabled={item.outOfStock}
                       shortcutKey={isActive ? '-' : undefined}
                     >
                       <Minus />
@@ -66,6 +85,7 @@ export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrea
                       tooltip={t('increaseQuantity')}
                       onClick={(e) => { e.stopPropagation(); onIncrease(item.id) }}
                       aria-label={t('increaseQuantity')}
+                      disabled={item.outOfStock}
                       shortcutKey={isActive ? '+' : undefined}
                     >
                       <Plus />

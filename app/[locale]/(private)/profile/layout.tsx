@@ -3,8 +3,8 @@ import { Suspense } from 'react'
 import { Container } from '@/features/global/components/container'
 import type { PrivateLayoutProps } from '@/features/layout/types'
 import { ProfileHeaderBar, ProfileHeaderSkeleton, ProfileAdminSidebar, ProfileBottomNavRegistrar } from '@/features/profile/components'
-import { ProfilePageHeader } from '@/features/profile/components/profile-page-header'
 import { ProfileKeyboardShortcutsProvider } from '@/features/profile/components/profile-keyboard-shortcuts-provider'
+import { ProfilePageHeader } from '@/features/profile/components/profile-page-header'
 
 /**
  * Profile Layout

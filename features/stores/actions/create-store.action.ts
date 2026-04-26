@@ -12,10 +12,7 @@ import { formatSuccess } from '@/features/global/utils/format-response';
 import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES, STORES_REVALIDATE_DASHBOARD_PATH, STORES_REVALIDATE_PATH } from '@/features/stores/constants';
 import { createStoreMultiStepSchema } from '@/features/stores/schemas/schemaFactory';
 import { createStoreService } from '@/features/stores/services';
-
-import type { Store } from '@prisma/client';
-
-type SerializedStore = Omit<Store, 'taxRate'> & { taxRate: number };
+import type { SerializedStore } from '@/features/stores/types';
 
 /**
  * Create Store Server Action

@@ -1,7 +1,14 @@
 import { Prisma } from '@prisma/client'
+import * as yup from 'yup'
 import { z } from 'zod'
 
 import { fulfillmentUpdateSchema } from '@/features/sales/schemas/fulfillment-validation.schema'
+import {
+  addOrderPaymentSchema,
+  changeOrderPaymentMethodSchema,
+  dispatchOrderSchema,
+  refundOrderSchema,
+} from '@/features/sales/schemas/order-management.schema'
 
 import type { DeliveryStatus, DigitalStatus, PickupStatus } from '@prisma/client'
 
@@ -83,19 +90,53 @@ export interface CreateOrderRefundActionInput {
 
 export interface UpdateOrderFulfillmentInput {
   fulfillmentId: string
+  orderId: string
+  status?: import('@prisma/client').FulfillmentStatus
   deliveryStatus?: DeliveryStatus
   pickupStatus?: PickupStatus
   digitalStatus?: DigitalStatus
-  allowOverride?: boolean
+  carrier?: string
+  trackingNumber?: string
   actorUserId: string
 }
 
 export interface UpdateOrderFulfillmentActionInput {
   fulfillmentId: string
+  status?: import('@prisma/client').FulfillmentStatus
   deliveryStatus?: DeliveryStatus
   pickupStatus?: PickupStatus
   digitalStatus?: DigitalStatus
-  allowOverride?: boolean
+  carrier?: string
+  trackingNumber?: string
 }
 
+
 export type FulfillmentUpdateInput = z.infer<typeof fulfillmentUpdateSchema>
+
+// ─── Payment management ───────────────────────────────────────────────────────
+
+export type ManualPaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'
+export type ChangeablePaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO' | 'DEPOSIT' | 'CHEQUE'
+
+export interface VoidOrderPaymentInput {
+  orderId: string
+  paymentId: string
+}
+
+export interface ChangeOrderPaymentMethodInput {
+  orderId: string
+  paymentId: string
+  newMethod: ChangeablePaymentMethod
+}
+
+export interface ChangeOrderPaymentMethodResult {
+  orderId: string
+  paymentStatus: string
+}
+
+// ─── Form value types (inferred from schemas) ─────────────────────────────────
+
+export type AddOrderPaymentFormValues = yup.InferType<typeof addOrderPaymentSchema>
+export type RefundOrderFormValues = yup.InferType<typeof refundOrderSchema>
+export type DispatchOrderFormValues = yup.InferType<typeof dispatchOrderSchema>
+export type ChangeOrderPaymentMethodFormValues = yup.InferType<typeof changeOrderPaymentMethodSchema>

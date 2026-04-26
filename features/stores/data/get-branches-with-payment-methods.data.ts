@@ -1,0 +1,43 @@
+import type { BranchWithPaymentMethods } from '@/features/stores/types/branch-payment-methods.types';
+import { prisma } from '@/lib/prisma';
+
+export async function getBranchesWithPaymentMethodsData(
+    storeId: string
+): Promise<BranchWithPaymentMethods[]> {
+    const branches = await prisma.branch.findMany({
+        where: { storeId },
+        orderBy: [{ isMain: 'desc' }, { createdAt: 'asc' }],
+        select: {
+            id: true,
+            name: true,
+            isMain: true,
+            paymentMethods: {
+                where: { isEnabled: true },
+                select: {
+                    id: true,
+                    method: true,
+                    customKey: true,
+                    label: true,
+                    isEnabled: true,
+                    surchargeType: true,
+                    surchargeValue: true,
+                },
+            },
+        },
+    });
+
+    return branches.map((branch) => ({
+        id: branch.id,
+        name: branch.name,
+        isMain: branch.isMain,
+        paymentMethods: branch.paymentMethods.map((pm) => ({
+            id: pm.id,
+            method: pm.method,
+            customKey: pm.customKey,
+            label: pm.label,
+            isEnabled: pm.isEnabled,
+            surchargeType: pm.surchargeType,
+            surchargeValue: Number(pm.surchargeValue),
+        })),
+    }));
+}

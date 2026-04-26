@@ -172,6 +172,16 @@ export interface ProductTransferButtonProps {
 }
 
 /**
+ * Props for ProductCardDefault component
+ *
+ * Card (grid mode) for displaying a product summary.
+ */
+export interface ProductCardDefaultProps {
+  product: ProductListItem;
+  subdomain: string;
+}
+
+/**
  * Props for ProductCardRow component
  *
  * Single product row using BaseCard with layout="row".
@@ -223,18 +233,8 @@ export interface ProductGridProps {
 
 /**
  * Props for ProductFilters component
- *
- * Component for filtering products in the listing page
  */
 export interface ProductFiltersProps {
-  search: string;
-  sort: string;
-  status: string;
-  onSearchChange: (search: string) => void;
-  onSortChange: (sort: string) => void;
-  onStatusChange: (status: string) => void;
-  onClearFilters: () => void;
-  isPending?: boolean;
   className?: string;
 }
 
@@ -244,6 +244,12 @@ export interface ProductFiltersProps {
  * Dropdown for sorting products
  */
 export interface ProductSortSelectProps {
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
+}
+
+export interface ProductStatusSelectProps {
   value: string;
   onChange: (value: string) => void;
   className?: string;
@@ -461,6 +467,7 @@ export interface PricingRowProps {
 export interface ProductAdminVariantsFetcherProps {
   productId: string;
   subdomain: string;
+  excludeVariantId?: string;
 }
 
 /**
@@ -471,6 +478,7 @@ export interface ProductAdminVariantsListProps {
   storeId: string;
   productId: string;
   subdomain: string;
+  excludeVariantId?: string;
 }
 
 /**
@@ -490,6 +498,15 @@ export interface VariantCardRowProps {
  */
 export interface ProductVariantAdminDetailPageProps {
   params: Promise<{ subdomain: string; productId: string; variantId: string; locale: string }>;
+}
+
+/**
+ * Props for VariantAdminDetailLayout — main layout for the variant detail page
+ */
+export interface VariantAdminDetailLayoutProps {
+  variantId: string;
+  productId: string;
+  subdomain: string;
 }
 
 /**

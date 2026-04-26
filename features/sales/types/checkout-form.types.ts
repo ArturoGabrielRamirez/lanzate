@@ -1,7 +1,8 @@
 
 import type { PosCheckoutMode, PosFulfillmentType, PosOrderResult } from '@/features/sales/types/order-creation.types'
-import type { CartItem, PosBranch } from '@/features/sales/types/pos.types'
+import type { CartItem, PosBranch, PosStore } from '@/features/sales/types/pos.types'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
+import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
 
 import type { useTranslations } from 'next-intl'
 
@@ -12,6 +13,7 @@ export interface PosCheckoutFormDialogProps {
   cartItems: CartItem[]
   storeId: string
   branchId: string
+  taxRate: number
   onSuccess: (result?: PosOrderResult) => void
 }
 
@@ -19,6 +21,7 @@ export interface PosCheckoutFormContentProps {
   cartItems: CartItem[]
   storeId: string
   branchId: string
+  taxRate: number
   onSuccess: (result?: PosOrderResult) => void
 }
 
@@ -77,6 +80,8 @@ export interface PosCheckoutFormState {
 export interface BalanceBarProps {
   allocatedTotal: number
   cartTotal: number
+  taxTotal?: number
+  shippingTotal?: number
   modeAllowsPartial: boolean
   modeRequiresPayment: boolean
   t: ReturnType<typeof useTranslations>
@@ -84,10 +89,14 @@ export interface BalanceBarProps {
 
 export interface CheckoutSingleStepProps {
   cartTotal: number
+  taxTotal: number
+  shippingTotal: number
   storeId: string
   showDeliveryError: boolean
-  /** Enabled payment methods for this branch. When empty, all methods are shown as fallback. */
-  branchPaymentMethods?: BranchPaymentMethodRow[]
+  /** null = loading; [] = no methods configured (blocks checkout); [...] = configured methods. */
+  branchPaymentMethods?: BranchPaymentMethodRow[] | null
+  checkoutSettings?: CheckoutSettingsRow | null
+  selectedStore?: PosStore
 }
 
 export interface CheckoutContextBarProps {
@@ -104,4 +113,6 @@ export interface MapCheckoutFormToOrderInputParams {
   branchId: string
   clientReferenceId: string
   posDeviceId: string
+  shippingTotal: number
+  taxRate: number
 }

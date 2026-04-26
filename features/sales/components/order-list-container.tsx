@@ -3,16 +3,19 @@
 import { AnimatePresence, motion, type Variants } from 'framer-motion';
 import { ShoppingBag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
+import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from 'nuqs';
 import { useTransition } from 'react';
 
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
+import { OrderCardDefault } from '@/features/sales/components/order-card-default';
 import { OrderCardRow } from '@/features/sales/components/order-card-row';
-import type { OrderListItem } from '@/features/sales/types/order-listing.types';
+import { OrderListColumnHeader } from '@/features/sales/components/order-list-column-header';
+import {
+  ORDER_DEFAULT_PAGE_SIZE,
+  ORDER_DEFAULT_SORT,
+} from '@/features/sales/constants';
+import type { OrderListContainerProps } from '@/features/sales/types/components';
 import { cn } from '@/features/shadcn/utils/cn';
-
-const ORDER_DEFAULT_PAGE_SIZE = 20;
-const ORDER_DEFAULT_SORT = 'createdAt-desc';
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -36,14 +39,7 @@ const itemVariants: Variants = {
   },
 };
 
-interface OrderListContainerProps {
-  orders: OrderListItem[];
-  total: number;
-  storeId: string;
-  subdomain: string;
-}
-
-export function OrderListContainer({ orders, total, storeId: _storeId, subdomain: _subdomain }: OrderListContainerProps) {
+export function OrderListContainer({ orders, total, storeId: _storeId, subdomain }: OrderListContainerProps) {
   const t = useTranslations('orders');
   const [isPending, startTransition] = useTransition();
 
@@ -56,8 +52,11 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
       page: parseAsInteger.withDefault(1),
       pageSize: parseAsInteger.withDefault(ORDER_DEFAULT_PAGE_SIZE),
     },
-    { shallow: false }
+    { shallow: false },
   );
+
+  // Layout is written by OrderFilters (shallow), we only read here
+  const [layout] = useQueryState('layout', parseAsString.withDefault('row'));
 
   const totalPages = Math.ceil(total / searchParams.pageSize);
 
@@ -75,47 +74,40 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
   };
 
   return (
-    <div className="flex w-full flex-col gap-6 grow">
-      <div className="flex flex-1 flex-col gap-4">
-        <div
-          className={cn(
-            'flex w-full flex-col gap-1.5 transition-opacity duration-200',
-            isPending && 'opacity-60 pointer-events-none',
-          )}
-        >
-          {orders.length === 0 ? (
-            <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/5 py-24">
-              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50 ring-1 ring-border shadow-sm">
-                <ShoppingBag className="h-8 w-8 text-muted-foreground" />
-              </div>
-              <h3 className="mb-2 text-xl font-semibold tracking-tight">
-                {t('list.noOrders')}
-              </h3>
-              <p className="max-w-[400px] text-center text-sm text-muted-foreground leading-relaxed">
-                {searchParams.search || searchParams.lifecycleStatus || searchParams.channel
-                  ? t('list.noResultsFiltered')
-                  : t('list.noOrdersDescription')}
-              </p>
+    <div className="flex w-full flex-col gap-4 grow">
+      <div
+        className={cn(
+          'flex flex-1 flex-col gap-1.5 transition-opacity duration-200',
+          isPending && 'opacity-60 pointer-events-none',
+        )}
+      >
+        {orders.length === 0 ? (
+          <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/5 py-24">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50 ring-1 ring-border shadow-sm">
+              <ShoppingBag className="h-8 w-8 text-muted-foreground" />
             </div>
-          ) : (
+            <h3 className="mb-2 text-xl font-semibold tracking-tight">
+              {t('list.noOrders')}
+            </h3>
+            <p className="max-w-100 text-center text-sm text-muted-foreground leading-relaxed">
+              {searchParams.search || searchParams.lifecycleStatus || searchParams.channel
+                ? t('list.noResultsFiltered')
+                : t('list.noOrdersDescription')}
+            </p>
+          </div>
+        ) : (
+          <>
+            {layout === 'row' && <OrderListColumnHeader />}
             <motion.div
               variants={containerVariants}
               initial="hidden"
               animate="visible"
-              className="flex flex-col gap-2"
+              className={cn(
+                layout === 'row'
+                  ? 'flex flex-col gap-2'
+                  : 'grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3',
+              )}
             >
-              {/* Desktop column header */}
-              <div className="hidden md:flex items-center rounded-lg border bg-muted/40 px-4 py-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80 ring-1 ring-border/50">
-                <div className="w-28 shrink-0">{t('list.columnOrder')}</div>
-                <div className="flex flex-1 items-center justify-center">{t('list.columnChannel')}</div>
-                <div className="flex flex-1 items-center">{t('list.columnCustomer')}</div>
-                <div className="flex flex-1 items-center justify-center">{t('list.columnStatus')}</div>
-                <div className="flex flex-1 items-center justify-center">{t('list.columnPayment')}</div>
-                <div className="flex flex-1 items-center">{t('list.columnTotal')}</div>
-                <div className="flex flex-1 items-center">{t('list.columnDate')}</div>
-                <div className="flex w-[80px] items-center justify-end pr-2 text-right">{t('list.columnActions')}</div>
-              </div>
-
               <AnimatePresence mode="popLayout" initial={false}>
                 {orders.map((order) => (
                   <motion.div
@@ -126,13 +118,17 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
                     exit="exit"
                     layout
                   >
-                    <OrderCardRow order={order} />
+                    {layout === 'row' ? (
+                      <OrderCardRow order={order} subdomain={subdomain} />
+                    ) : (
+                      <OrderCardDefault order={order} subdomain={subdomain} />
+                    )}
                   </motion.div>
                 ))}
               </AnimatePresence>
             </motion.div>
-          )}
-        </div>
+          </>
+        )}
       </div>
 
       <ListPagination

@@ -37,7 +37,7 @@ export function PosStoreSelector() {
   const { selectedStore, setSelectedStore, setIsLoadingStore } = useSelectedStore()
   const [stores, setStores] = useState<PosStore[]>([])
   const [isPending, startTransition] = useTransition()
-  const [optimisticSelected, setOptimisticSelected] = useOptimistic<PosStore | null>(selectedStore)
+  const [optimisticSelected] = useOptimistic<PosStore | null>(selectedStore)
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -64,10 +64,8 @@ export function PosStoreSelector() {
   }, [])
 
   const handleStoreChange = (store: PosStore) => {
-    startTransition(() => {
-      setOptimisticSelected(store)
-      setSelectedStore(store)
-    })
+    document.dispatchEvent(new CustomEvent('pos:requestStoreChange', { detail: store }))
+    setOpen(false)
   }
 
   if (isPending && stores.length === 0) {

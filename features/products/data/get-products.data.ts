@@ -95,6 +95,7 @@ export async function getProductsData(
         variants: {
           include: {
             inventory: {
+              where: filters.branchId ? { branchId: filters.branchId } : undefined,
               include: {
                 branch: {
                   select: { name: true },

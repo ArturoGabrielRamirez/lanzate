@@ -7,9 +7,12 @@
 
 import type { Branch } from '@/features/stores/types/branch';
 import type { RawSearchParams } from '@/features/stores/types/branch-listing.types';
+import type { BranchWithPaymentMethods } from '@/features/stores/types/branch-payment-methods.types';
+import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types';
+import type { PosCheckoutSettingsRow, PosPermissionsSettingsRow, PosDisplaySettingsRow } from '@/features/stores/types/pos-settings.types';
 import type { ProductWithRelations, SerializedStore, SerializedVariant } from '@/features/stores/types/store';
 
-import type { AccountType, ProductReview, Store, SurchargeType } from '@prisma/client';
+import type { AccountType, ProductReview, SurchargeType } from '@prisma/client';
 import type { LucideIcon } from 'lucide-react';
 
 export type { SerializedVariant };
@@ -33,14 +36,14 @@ export interface FirstStoreCTAProps {
 }
 
 export interface StoreDetailProps {
-    store: Store;
+    store: SerializedStore;
     products?: ProductWithRelations[];
     productCount?: number;
     branchCount?: number;
 }
 
 export interface StoresListProps {
-    stores: Store[];
+    stores: SerializedStore[];
     accountType: AccountType;
     totalCount: number;
 }
@@ -50,7 +53,7 @@ export interface StoresListSkeletonProps {
 }
 
 export interface DeleteStoreButtonProps {
-    store: Store;
+    store: SerializedStore;
 }
 
 export interface StoreHeaderBarProps {
@@ -145,14 +148,6 @@ export interface BranchListFetcherProps {
 }
 
 export interface BranchFiltersProps {
-    search: string;
-    sort: string;
-    isPending: boolean;
-    layout: 'row' | 'grid';
-    onSearchChange: (value: string) => void;
-    onSortChange: (value: string) => void;
-    onClearFilters: () => void;
-    onLayoutChange: (layout: 'row' | 'grid') => void;
     className?: string;
 }
 
@@ -191,17 +186,17 @@ export interface CreateStoreFormDialogProps {
 }
 
 export interface StorePageHeaderProps {
-  subdomain: string;
+    subdomain: string;
 }
 
 export interface StoreSegmentConfig {
-  title: string;
-  label: string;
+    title: string;
+    label: string;
 }
 
 export interface StoreHeaderToolbarVariantContext {
-  isLastVariant: boolean;
-  isSimpleProductVariant: boolean;
+    isLastVariant: boolean;
+    isSimpleProductVariant: boolean;
 }
 
 export interface StoreHeaderToolbarProps {
@@ -242,3 +237,130 @@ export interface SurchargeFieldProps {
     onTypeChange: (type: SurchargeType) => void;
     onValueChange: (val: number) => void;
 }
+
+export interface BranchSetupChecklistShellProps {
+    title: string;
+    description: string;
+    labels: {
+        minimize: string;
+        expand: string;
+        dismiss: string;
+    };
+    children: React.ReactNode;
+}
+
+export interface StoreAdminSidebarProps {
+    subdomain: string;
+    storeId?: string;
+}
+
+export interface PaymentSettingsCardProps {
+    storeId: string;
+    subdomain: string;
+    checkoutSettings: CheckoutSettingsRow;
+    branches: BranchWithPaymentMethods[];
+}
+
+export interface ShippingSettingsCardProps {
+    storeId: string;
+    checkoutSettings: CheckoutSettingsRow;
+}
+
+export interface MinimumOrderCardProps {
+    storeId: string;
+    checkoutSettings: CheckoutSettingsRow;
+}
+
+export interface BranchPaymentCardProps {
+    branch: BranchWithPaymentMethods;
+    storeId: string;
+    subdomain: string;
+}
+
+export interface PosCheckoutCardProps {
+    storeId: string;
+    settings: PosCheckoutSettingsRow;
+}
+
+export interface PosPermissionsCardProps {
+    storeId: string;
+    settings: PosPermissionsSettingsRow;
+}
+
+export interface PosDisplayCardProps {
+    storeId: string;
+    settings: PosDisplaySettingsRow;
+}
+
+export interface TaxRateCardProps {
+    storeId: string;
+    initialTaxRate: number;
+}
+
+export interface MinimumsTaxesCardProps {
+    storeId: string;
+    checkoutSettings: MinimumOrderCardProps['checkoutSettings'];
+    initialTaxRate: TaxRateCardProps['initialTaxRate'];
+}
+
+export interface AlertSettingsContentProps {
+    storeId: string;
+    settings: import('@/features/stores/types/alert-settings.types').AlertSettingsRow;
+}
+
+export interface AlertCardProps {
+    icon: React.ReactNode;
+    title: string;
+    enabled: boolean;
+    isPending: boolean;
+    toggleLabel: string;
+    toggleDesc: string;
+    toggleChecked: boolean;
+    onToggle: (v: boolean) => void;
+    masterDisabled: boolean;
+    children?: React.ReactNode;
+}
+
+export interface EmailFieldProps {
+    label: string;
+    placeholder: string;
+    value: string;
+    onChange: (v: string) => void;
+    disabled: boolean;
+}
+
+export interface LimitToggleRowProps {
+    label: string;
+    description: string;
+    enabled: boolean;
+    value: number | null;
+    onEnabledChange: (v: boolean) => void;
+    onValueChange: (v: number | null) => void;
+    isPending: boolean;
+    tooltip?: string;
+    min?: number;
+    step?: number;
+}
+
+export interface PaymentsPaymentSettingsSectionProps {
+    storeId: string;
+    subdomain: string;
+}
+
+export interface PaymentsShippingSettingsSectionProps {
+    storeId: string;
+}
+
+export interface PaymentsMinimumsTaxesSectionProps {
+    storeId: string;
+}
+
+export interface PaymentsBranchesSectionProps {
+    storeId: string;
+    subdomain: string;
+}
+
+export interface PosSectionProps {
+    storeId: string;
+}
+

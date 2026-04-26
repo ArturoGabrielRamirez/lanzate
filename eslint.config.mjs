@@ -78,7 +78,10 @@ const eslintConfig = defineConfig([
       "react-hooks/set-state-in-effect": "off",
     }
   },
-  ...storybook.configs["flat/recommended"]
+  ...storybook.configs["flat/recommended"],
+  {
+    ignores: ["node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts"]
+  }
 ]);
 
 export default eslintConfig;

@@ -10,6 +10,7 @@ import { Typography } from '@/features/global/components/typography/typography/t
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type { PosBranch } from '@/features/sales/types/pos.types'
+import { mapBranchToPosBranch } from '@/features/sales/utils/map-branch-to-pos-branch'
 import {
   DropDrawer,
   DropDrawerContent,
@@ -19,14 +20,6 @@ import {
 } from '@/features/shadcn/components/ui/dropdrawer'
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton'
 import { getStoreBranchesAction } from '@/features/stores/actions/get-store-branches.action'
-
-function mapBranchToPosBranch(branch: {
-  id: string
-  name: string
-  isMain: boolean
-}): PosBranch {
-  return { id: branch.id, name: branch.name, isMain: branch.isMain }
-}
 
 export function PosBranchSelector() {
   const t = useTranslations('store.sales.pos')
