@@ -116,7 +116,7 @@ export type FulfillmentUpdateInput = z.infer<typeof fulfillmentUpdateSchema>
 // ─── Payment management ───────────────────────────────────────────────────────
 
 export type ManualPaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'
-export type ChangeablePaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO' | 'DEPOSIT' | 'CHEQUE'
+export type ChangeablePaymentMethod = 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT' | 'MERCADOPAGO'
 
 export interface VoidOrderPaymentInput {
   orderId: string
