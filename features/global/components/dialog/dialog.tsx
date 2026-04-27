@@ -100,6 +100,16 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
 
         // fullscreen-mobile on mobile → full-screen Radix Dialog
         if (responsive === "fullscreen-mobile" && isMobile) {
+            // Destructure Radix-specific event handlers — not valid on a plain div element
+            const {
+                onOpenAutoFocus,
+                onCloseAutoFocus,
+                onEscapeKeyDown,
+                onPointerDownOutside,
+                onInteractOutside,
+                forceMount,
+                ...divProps
+            } = props
             return (
                 <ShadcnDialogPortal>
                     <ShadcnDialogOverlay className="backdrop-blur-2xl" />
@@ -112,7 +122,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
                             "animate-in fade-in-0 slide-in-from-bottom-4 duration-200",
                             className
                         )}
-                        {...props}
+                        {...divProps}
                     >
                         {showClose && (
                             <ShadcnDialogClose className="absolute right-4 top-4 z-10 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">

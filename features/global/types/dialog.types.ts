@@ -1,3 +1,4 @@
+import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { VariantProps } from "class-variance-authority"
 
 import { dialogContentVariants } from "@/features/global/components/dialog/dialog-variants"
@@ -12,7 +13,7 @@ export interface DialogProps {
 }
 
 export interface DialogContentProps
-    extends React.HTMLAttributes<HTMLDivElement>,
+    extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>,
     VariantProps<typeof dialogContentVariants> {
     showClose?: boolean
 }
