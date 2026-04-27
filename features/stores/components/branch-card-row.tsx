@@ -162,6 +162,12 @@ export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps
                             </DropDrawerLabel>
                             <DropDrawerSeparator />
                             <DropDrawerGroup>
+                                <DropDrawerItem asChild>
+                                    <Link href={detailHref}>
+                                        <ArrowUpRight className="h-4 w-4 mr-2" />
+                                        {t('viewDetailAria')}
+                                    </Link>
+                                </DropDrawerItem>
                                 <EditBranchForm
                                     branchId={branch.id}
                                     storeId={storeId}
@@ -172,9 +178,6 @@ export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps
                                         </DropDrawerItem>
                                     }
                                 />
-                            </DropDrawerGroup>
-                            <DropDrawerSeparator />
-                            <DropDrawerGroup>
                                 <DropDrawerItem onSelect={() => setTransferOpen(true)}>
                                     <ArrowRightLeft className="h-4 w-4 mr-2" />
                                     {t('transferStock')}

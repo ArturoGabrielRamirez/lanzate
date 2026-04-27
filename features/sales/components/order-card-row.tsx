@@ -25,17 +25,21 @@ import {
   DropDrawerContent,
   DropDrawerGroup,
   DropDrawerItem,
+  DropDrawerLabel,
+  DropDrawerSeparator,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
 import { cn } from '@/features/shadcn/utils/cn';
-import { Link } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 
 export function OrderCardRow({ order, subdomain }: OrderCardRowProps) {
   const t = useTranslations('orders.cardRow');
   const tOrders = useTranslations('orders');
   const locale = useLocale();
+  const router = useRouter();
   const [expanded, setExpanded] = useState(false);
   const dateStr = formatOrderDate(order.placedAt ?? order.createdAt);
+  const handleView = () => router.push(`/stores/${subdomain}/orders/${order.id}`);
   const detailHref = `/stores/${subdomain}/orders/${order.id}` as const;
   const printHref = `/${locale}/stores/${subdomain}/orders/${order.id}/print`;
 
@@ -122,7 +126,16 @@ export function OrderCardRow({ order, subdomain }: OrderCardRowProps) {
             </Button>
           </DropDrawerTrigger>
           <DropDrawerContent>
+            <DropDrawerLabel className="flex flex-col">
+              <span className="font-semibold text-foreground">#{String(order.saleNumber).padStart(4, '0')}</span>
+              <span className="text-xs text-muted-foreground">{order.customerName ?? t('unknownCustomer')}</span>
+            </DropDrawerLabel>
+            <DropDrawerSeparator />
             <DropDrawerGroup>
+              <DropDrawerItem onClick={handleView}>
+                <ArrowUpRight className="h-4 w-4 mr-2" />
+                {t('viewDetails')}
+              </DropDrawerItem>
               <DropDrawerItem onSelect={() => window.open(printHref, '_blank')}>
                 <Printer className="h-4 w-4 mr-2" />
                 {t('printReceipt')}
