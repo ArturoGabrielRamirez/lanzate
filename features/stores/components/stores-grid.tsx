@@ -12,7 +12,7 @@
  * ```
  */
 
-import { useRouter as useBProgressRouter } from '@bprogress/next/app'
+import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts';
 import { FirstStoreCTA } from '@/features/stores/components/first-store-cta';
 import { NewStoreCard } from '@/features/stores/components/new-store-card';
@@ -27,10 +27,20 @@ export function StoresGrid({
   totalCount,
   animationDelay = DEFAULT_ANIMATION_DELAY,
   showNewStoreCard = true,
+  mobileLimit,
 }: StoresGridProps) {
   const hasStores = stores.length > 0;
-  const intlRouter = useIntlRouter()
-  const router = useBProgressRouter({ customRouter: () => intlRouter })
+  const isMobile = useIsMobile();
+  const router = useRouter();
+
+  const visibleStores = (isMobile && mobileLimit)
+    ? stores.slice(0, mobileLimit)
+    : stores;
+  const showNewCard = showNewStoreCard && (
+    (isMobile && mobileLimit)
+      ? visibleStores.length < mobileLimit
+      : true
+  );
 
   // Keyboard navigation shortcuts for the first 5 stores (Dashboard)
   useKeyboardShortcuts({
@@ -46,7 +56,7 @@ export function StoresGrid({
   return (
     <div className="grid gap-4 grid-cols-2 lg:grid-cols-3">
       {/* Store Cards */}
-      {stores.map((store, index) => (
+      {visibleStores.map((store, index) => (
         <StoreCard
           key={store.id}
           store={store}
@@ -56,7 +66,7 @@ export function StoresGrid({
       ))}
 
       {/* New Store Card - Only show if user has existing stores */}
-      {hasStores && showNewStoreCard && (
+      {hasStores && showNewCard && (
         <NewStoreCard
           currentStoreCount={totalCount}
           accountType={accountType}

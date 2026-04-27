@@ -18,11 +18,14 @@ import { useScrollDirection } from "@/features/global/hooks/use-scroll-direction
 const SEARCH_PANEL_ID = "search";
 
 function SearchPanelContent() {
-  const t = useTranslations('layout.bottomNavSearch')
+  const t = useTranslations("layout.bottomNavSearch");
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => inputRef.current?.focus(), SEARCH_INPUT_FOCUS_DELAY_MS);
+    const timer = setTimeout(
+      () => inputRef.current?.focus(),
+      SEARCH_INPUT_FOCUS_DELAY_MS,
+    );
     return () => clearTimeout(timer);
   }, []);
 
@@ -31,7 +34,7 @@ function SearchPanelContent() {
       <input
         ref={inputRef}
         type="text"
-        placeholder={t('placeholder')}
+        placeholder={t("placeholder")}
         className="w-full border-0 outline-none bg-transparent text-sm focus-visible:ring-0 focus-visible:ring-offset-0 text-foreground placeholder:text-muted-foreground"
       />
     </div>
@@ -88,12 +91,14 @@ export function BottomNavBar() {
   if (!isMobile || !config || isHidden) return null;
 
   const activePanelItem = config.primaryItems.find(
-    (item) => item.id === activePanel
+    (item) => item.id === activePanel,
   );
   const panelContent =
-    activePanel === SEARCH_PANEL_ID
-      ? <SearchPanelContent />
-      : (activePanelItem?.panel?.content ?? null);
+    activePanel === SEARCH_PANEL_ID ? (
+      <SearchPanelContent />
+    ) : (
+      (activePanelItem?.panel?.content ?? null)
+    );
 
   const handlePanelToggle = (id: string) => {
     setActivePanel(activePanel === id ? null : id);
@@ -110,7 +115,10 @@ export function BottomNavBar() {
       <BottomNavPanel activePanel={activePanel} content={panelContent} />
 
       {/* Toolbar pill */}
-      <motion.div layout className="flex items-center bg-card/55 backdrop-blur-xl border border-border rounded-[18px] p-1 mb-3 w-full max-w-sm h-14">
+      <motion.div
+        layout
+        className="flex items-center bg-card/55 backdrop-blur-xl border border-border rounded-[18px] p-1 mb-3 w-full max-w-sm h-14 dark:shadow-[0px_30px_20px_40px_rgba(0,0,0,0.7)] shadow-[0px_30px_20px_40px_rgba(0,0,0,0.3)]"
+      >
         {config.primaryItems.map((item) => (
           <BottomNavItem
             key={item.id}
@@ -128,9 +136,10 @@ export function BottomNavBar() {
           <motion.div
             className="aspect-square h-full flex items-center justify-center rounded-2xl mx-auto transition-colors"
             animate={{
-              backgroundColor: activePanel === SEARCH_PANEL_ID
-                ? "hsl(var(--accent))"
-                : "transparent",
+              backgroundColor:
+                activePanel === SEARCH_PANEL_ID
+                  ? "hsl(var(--accent))"
+                  : "transparent",
             }}
           >
             <HugeiconsIcon

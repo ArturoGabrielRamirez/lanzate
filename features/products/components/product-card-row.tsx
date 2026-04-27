@@ -1,6 +1,6 @@
 'use client';
 
-import { Duplicate, FloppyDiskIcon } from '@hugeicons/core-free-icons';
+import { Duplicate } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowRightLeft, ArrowUpRight, ChevronDown, Edit2, MoreHorizontal, Package, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -27,8 +27,6 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
 import { Item } from '@/features/global/components/item/item';
-import { Typography } from '@/features/global/components/typography/typography/typography';
-import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { deleteProductAction } from '@/features/products/actions/delete-product.action';
 import { duplicateProductAction } from '@/features/products/actions/duplicate-product.action';
 import { EditProductForm } from '@/features/products/components/edit-form/edit-product-form';
@@ -47,6 +45,7 @@ import {
   DropDrawerContent,
   DropDrawerGroup,
   DropDrawerItem,
+  DropDrawerLabel,
   DropDrawerSeparator,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
@@ -54,23 +53,6 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/feat
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link, useRouter } from '@/i18n/navigation';
 
-/**
- * ProductCardRow Component
- *
- * Single product row using BaseCard with layout="row".
- * Displays product information in a table-like row format with:
- * - Checkbox for bulk selection
- * - Product image and name
- * - SKU with copy-to-clipboard
- * - Status badge
- * - Price display (with promotional pricing)
- * - Stock quantity and inventory status
- * - Action buttons (edit, more options)
- *
- * Follows the TableRows pattern from stories/base-card.stories.tsx.
- * Uses useIsMobile() to drive different BaseCard props and slot usage
- * between mobile (< 1024px) and desktop layouts.
- */
 export function ProductCardRow({
   product,
   storeId,
@@ -86,13 +68,6 @@ export function ProductCardRow({
   const [isDuplicateOpen, setIsDuplicateOpen] = useState(false);
   const [isPendingDuplicate, startDuplicateTransition] = useTransition();
   const [isOptimisticallyDuplicating, setOptimisticDuplicating] = useOptimistic(false);
-
-  // isMobile is false on SSR/first render — desktop renders first, mobile layout appears after hydration
-  const isMobile = useIsMobile();
-
-  const toggleExpanded = React.useCallback(() => {
-    setExpanded((prev) => !prev);
-  }, []);
 
   const statusVariants = {
     ACTIVE: 'default',
@@ -146,10 +121,6 @@ export function ProductCardRow({
     });
   };
 
-  const handleArchive = () => {
-    console.log('Archive product:', product.id);
-  };
-
   const handleDelete = () => {
     startDeleteTransition(async () => {
       setOptimisticDeleting(true);
@@ -170,33 +141,42 @@ export function ProductCardRow({
         rounded="md"
         hover="primary"
         expandable
-        layout={isMobile ? "column" : "row"}
-        size={isMobile ? "md" : "sm"}
-        divided={!isMobile}
+        layout="row"
+        size="sm"
+        divided
         padding="none"
-        columnGap={isMobile ? 'sm' : 'none'}
+        columnGap="none"
         expanded={expanded}
         onExpandedChange={setExpanded}
-        className={!isMobile ? "grid! grid-cols-[2fr_1fr_1fr_1fr_80px] xl:grid-cols-[2fr_1fr_1fr_1fr_1.5fr_290px]" : undefined}
+        className={cn(
+          '*:data-[slot=base-card-content]:border-l-0',
+          'md:grid! md:grid-cols-[2fr_1fr_1fr_120px]',
+          'xl:grid-cols-[2fr_1fr_1fr_1.5fr_240px]',
+          'md:*:data-[slot=base-card-content]:border-l',
+        )}
       >
+        {/* Col 1: Product image + name + brand + price */}
         <BaseCardHeader
-          className='max-md:pb-0'
           title={(
             <Link
               href={`/stores/${subdomain}/products/${product.id}`}
               data-row-interactive="true"
-              className="hover:underline"
+              className="hover:underline underline-offset-2"
               onClick={(e) => e.stopPropagation()}
             >
               {product.name}
             </Link>
           )}
-          description={product.brand || t('products.cardRow.noBrand')}
-          action={isMobile && (
-            <Typography variant='large' className='font-bold'>
-              ${startingPrice.toFixed(2)}
-            </Typography>
-          )}
+          description={
+            <span className="text-xs text-muted-foreground line-clamp-1">
+              {product.brand || t('products.cardRow.noBrand')}
+            </span>
+          }
+          action={
+            <span className="shrink-0 text-sm font-semibold whitespace-nowrap">
+              {startingPrice > 0 ? `$${startingPrice.toFixed(2)}` : '—'}
+            </span>
+          }
           icon={(
             <Avatar
               shape='square'
@@ -207,141 +187,122 @@ export function ProductCardRow({
           )}
         />
 
-        {!isMobile && (
-          <BaseCardContent className="flex items-center justify-center">
-            <span className="text-sm font-semibold">
-              {startingPrice > 0 ? `$${startingPrice.toFixed(2)}` : "—"}
-            </span>
-          </BaseCardContent>
-        )}
+        {/* Desktop: Col 2 — Status */}
+        <BaseCardContent className="hidden items-center justify-center md:flex">
+          <Badge variant={statusVariants[product.status]} size="sm">
+            {t(PRODUCT_STATUS_MESSAGES[product.status])}
+          </Badge>
+        </BaseCardContent>
 
-        {!isMobile && (
-          <BaseCardContent className="flex items-center justify-center">
-            <Badge variant={statusVariants[product.status]} size="sm" >
-              {t(PRODUCT_STATUS_MESSAGES[product.status])}
+        {/* Desktop: Col 3 — Stock */}
+        <BaseCardContent className="hidden items-center justify-center md:flex">
+          {inventoryStatus === 'OUT_OF_STOCK' ? (
+            <Badge variant="danger" size="sm">
+              {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
             </Badge>
-          </BaseCardContent>
-        )}
+          ) : (
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-foreground">{totalStock} uds.</span>
+              {inventoryStatus === 'LOW_STOCK' && (
+                <Badge variant={inventoryBadgeVariants.LOW_STOCK} size="sm">
+                  {t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)}
+                </Badge>
+              )}
+            </div>
+          )}
+        </BaseCardContent>
 
-        {!isMobile && (
-          <BaseCardContent className="flex items-center justify-center">
-            {inventoryStatus === 'OUT_OF_STOCK' ? (
-              <Badge variant="danger" size="sm">
-                {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
-              </Badge>
-            ) : (
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-foreground">{totalStock} uds.</span>
-                {inventoryStatus === 'LOW_STOCK' && (
-                  <Badge variant={inventoryBadgeVariants.LOW_STOCK} size="sm">
-                    {t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)}
-                  </Badge>
-                )}
-              </div>
-            )}
-          </BaseCardContent>
-        )}
+        {/* Desktop xl: Col 4 — SKU */}
+        <BaseCardContent className="items-center gap-2 justify-center hidden xl:flex">
+          <Item
+            variant="ghost"
+            padding="sm"
+            label={firstVariantSku ?? "—"}
+            description={firstVariantSku ? t('products.cardRow.moreVariants', { count: product.variants.length - 1 }) : undefined}
+            suffix={firstVariantSku ? (
+              <CopyButton
+                value={firstVariantSku}
+                size="icon-sm"
+                variant="default"
+                data-row-interactive="true"
+                onMouseDown={(event) => event.stopPropagation()}
+                aria-label={t('products.cardRow.copySkuAria')}
+              />
+            ) : undefined}
+          />
+        </BaseCardContent>
 
-        {!isMobile && (
-          <BaseCardContent className="items-center gap-2 justify-center hidden xl:flex">
-            <Item
-              variant="ghost"
-              padding="sm"
-              label={firstVariantSku ?? "—"}
-              description={firstVariantSku ? t('products.cardRow.moreVariants', { count: product.variants.length - 1 }) : undefined}
-              suffix={firstVariantSku ? (
-                <CopyButton
-                  value={firstVariantSku}
-                  size="icon-sm"
-                  variant="default"
-                  data-row-interactive="true"
-                  onMouseDown={(event) => event.stopPropagation()}
-                  aria-label={t('products.cardRow.copySkuAria')}
-                />
-              ) : undefined}
-            />
-          </BaseCardContent>
-        )}
-
-        <BaseCardFooter align={isMobile ? "end" : "center"} className="w-auto flex-none lg:gap-2 xl:flex lg:grid md:grid-cols-3 max-md:pt-0 gap-2">
+        {/* Actions footer */}
+        <BaseCardFooter align="center" className="gap-1.5">
+          {/* Mobile/mid: DropDrawer (hasta xl) */}
           <DropDrawer>
             <DropDrawerTrigger asChild>
               <Button
                 data-row-interactive="true"
-                size="icon-xs"
+                size="icon-sm"
                 variant="outline"
                 aria-label={t('products.cardRow.moreActionsAria')}
                 onClick={(event) => event.stopPropagation()}
-                className='xl:hidden'
+                className="xl:hidden"
               >
-                <MoreHorizontal className="h-3.5 w-3.5" />
+                <MoreHorizontal className="h-4 w-4" />
               </Button>
             </DropDrawerTrigger>
             <DropDrawerContent>
+              <DropDrawerLabel className="flex flex-col">
+                <span className="font-semibold text-foreground">{product.name}</span>
+                <span className="text-xs text-muted-foreground">{product.brand || t('products.cardRow.noBrand')}</span>
+              </DropDrawerLabel>
+              <DropDrawerSeparator />
               <DropDrawerGroup>
+                <DropDrawerItem onClick={handleView}>
+                  <ArrowUpRight className="h-4 w-4 mr-2" />
+                  {t('products.cardRow.viewDetails')}
+                </DropDrawerItem>
                 <EditProductForm
                   productId={product.id}
                   storeId={storeId}
                   trigger={(
                     <DropDrawerItem>
-                      <div className='flex items-center gap-1'>
-                        <Edit2 />
-                        {t('products.cardRow.edit')}
-                      </div>
+                      <Edit2 className="h-4 w-4 mr-2" />
+                      {t('products.cardRow.edit')}
                     </DropDrawerItem>
                   )}
                 />
-                <DropDrawerItem onClick={handleView}>
-                  <div className='flex items-center gap-1'>
-                    <ArrowUpRight />
-                    {t('products.cardRow.viewDetails')}
-                  </div>
-                </DropDrawerItem>
                 <DropDrawerItem onClick={() => setIsDuplicateOpen(true)}>
-                  <div className='flex items-center gap-1'>
-                    <HugeiconsIcon icon={Duplicate} />
-                    {t('products.cardRow.duplicate')}
-                  </div>
+                  <HugeiconsIcon icon={Duplicate} className="h-4 w-4 mr-2" />
+                  {t('products.cardRow.duplicate')}
                 </DropDrawerItem>
               </DropDrawerGroup>
               <DropDrawerSeparator />
               <DropDrawerGroup>
                 <DropDrawerItem onSelect={() => setTransferOpen(true)}>
-                  <div className='flex items-center gap-1'>
-                    <ArrowRightLeft />
-                    {t('products.cardRow.transferStock')}
-                  </div>
+                  <ArrowRightLeft className="h-4 w-4 mr-2" />
+                  {t('products.cardRow.transferStock')}
                 </DropDrawerItem>
               </DropDrawerGroup>
               <DropDrawerSeparator />
               <DropDrawerGroup>
-                <DropDrawerItem onClick={handleArchive}>
-                  <div className='flex items-center gap-1'>
-                    <HugeiconsIcon icon={FloppyDiskIcon} />
-                    {t('products.cardRow.archive')}
-                  </div>
-                </DropDrawerItem>
                 <DropDrawerItem variant="destructive" onSelect={() => setIsDeleteOpen(true)}>
-                  <div className='flex items-center gap-1'>
-                    <Trash2 className='text-destructive' />
-                    {t('products.cardRow.delete')}
-                  </div>
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  {t('products.cardRow.delete')}
                 </DropDrawerItem>
               </DropDrawerGroup>
             </DropDrawerContent>
           </DropDrawer>
-          <>
+
+          {/* Desktop xl: botones individuales */}
+          <div className="hidden xl:flex items-center gap-1.5">
             <EditProductForm
               productId={product.id}
               storeId={storeId}
               trigger={(
                 <Button
-                  size="icon-xs"
+                  size="icon-sm"
                   variant="outline"
                   data-row-interactive="true"
                   tooltip={t('products.cardRow.edit')}
                   aria-label={t('products.cardRow.editAria')}
-                  className='hidden xl:flex'
                   onClick={(event) => event.stopPropagation()}
                 >
                   <Edit2 />
@@ -349,74 +310,91 @@ export function ProductCardRow({
               )}
             />
             <Button
-              size="icon-xs"
+              size="icon-sm"
               variant="outline"
               data-row-interactive="true"
               tooltip={t('products.cardRow.duplicate')}
               onClick={(event) => { event.stopPropagation(); setIsDuplicateOpen(true); }}
               aria-label={t('products.cardRow.duplicate')}
-              className='hidden xl:flex'
               isLoading={isPendingDuplicate || isOptimisticallyDuplicating}
               disabled={isPendingDuplicate || isOptimisticallyDuplicating}
             >
               <HugeiconsIcon icon={Duplicate} />
             </Button>
             <Button
-              size="icon-xs"
+              size="icon-sm"
               variant="outline"
               data-row-interactive="true"
               tooltip={t('products.cardRow.transferStock')}
               onClick={(event) => { event.stopPropagation(); setTransferOpen(true); }}
               aria-label={t('products.cardRow.transferStock')}
-              className='hidden xl:flex'
             >
               <ArrowRightLeft />
             </Button>
             <Button
-              size="icon-xs"
+              size="icon-sm"
               variant="outline"
               data-row-interactive="true"
               tooltip={t('products.cardRow.delete')}
               onClick={(event) => { event.stopPropagation(); setIsDeleteOpen(true); }}
               aria-label={t('products.cardRow.delete')}
-              className='hidden xl:flex'
             >
               <Trash2 />
             </Button>
-            <Button
-              asChild
-              size="icon-xs"
-              variant="outline"
-              data-row-interactive="true"
-              tooltip={t('products.cardRow.viewDetails')}
-              aria-label={t('products.cardRow.viewDetails')}
-              className='hidden xl:flex'
+          </div>
+
+          {/* Siempre visible: View Detail */}
+          <Button
+            asChild
+            size="icon-sm"
+            variant="outline"
+            data-row-interactive="true"
+            tooltip={t('products.cardRow.viewDetails')}
+            aria-label={t('products.cardRow.viewDetails')}
+          >
+            <Link
+              href={`/stores/${subdomain}/products/${product.id}`}
+              onClick={(event) => event.stopPropagation()}
             >
-              <Link
-                href={`/stores/${subdomain}/products/${product.id}`}
-                onClick={(event) => event.stopPropagation()}
-              >
-                <ArrowUpRight />
-              </Link>
-            </Button>
-          </>
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </Button>
+
+          {/* Siempre visible: Expand (útil en desktop también para ver variantes) */}
           <Button
             variant="outline"
-            size="icon-xs"
+            size="icon-sm"
             data-row-interactive="true"
-            onClick={(event) => {
-              event.stopPropagation();
-              toggleExpanded();
-            }}
-            className={cn('transition-transform duration-200', expanded && 'rotate-180')}
+            onClick={(event) => { event.stopPropagation(); setExpanded(v => !v); }}
             aria-label={expanded ? t('products.cardRow.collapseAria') : t('products.cardRow.expandAria')}
           >
-            <ChevronDown className="h-4 w-4" />
+            <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", expanded && "rotate-180")} />
           </Button>
         </BaseCardFooter>
 
         <BaseCardExpandable>
           <div className="bg-muted/30 px-4 py-4">
+            {/* Status + Stock — solo visible en mobile (columnas ocultas en md+) */}
+            <div className="flex flex-wrap items-center gap-2 mb-3 md:hidden">
+              <Badge variant={statusVariants[product.status]} size="sm">
+                {t(PRODUCT_STATUS_MESSAGES[product.status])}
+              </Badge>
+              {inventoryStatus === 'OUT_OF_STOCK' ? (
+                <Badge variant="danger" size="sm">
+                  {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
+                </Badge>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-foreground">{totalStock} uds.</span>
+                  {inventoryStatus === 'LOW_STOCK' && (
+                    <Badge variant={inventoryBadgeVariants.LOW_STOCK} size="sm">
+                      {t(INVENTORY_STATUS_MESSAGES.LOW_STOCK)}
+                    </Badge>
+                  )}
+                </div>
+              )}
+            </div>
+
             {isSimpleProduct ? (
               <div className="flex flex-col gap-3">
                 <div className="flex items-center gap-2">

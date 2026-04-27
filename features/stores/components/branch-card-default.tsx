@@ -20,6 +20,7 @@ import {
     DropDrawerContent,
     DropDrawerGroup,
     DropDrawerItem,
+    DropDrawerLabel,
     DropDrawerSeparator,
     DropDrawerTrigger,
 } from "@/features/shadcn/components/ui/dropdrawer";
@@ -147,14 +148,19 @@ export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowP
                                         <MoreHorizontal className="h-4 w-4" />
                                     </Button>
                                 </DropDrawerTrigger>
-                                <DropDrawerContent align="end">
+                                <DropDrawerContent>
+                                    <DropDrawerLabel className="flex flex-col">
+                                        <span className="font-semibold text-foreground">{branch.name}</span>
+                                        <span className="text-xs text-muted-foreground">{branch.address ?? branch.email ?? ''}</span>
+                                    </DropDrawerLabel>
+                                    <DropDrawerSeparator />
                                     <DropDrawerGroup>
                                         <EditBranchForm
                                             branchId={branch.id}
                                             storeId={storeId}
                                             trigger={
-                                                <DropDrawerItem className="text-xs" onSelect={() => { }}>
-                                                    <Edit className="h-3.5 w-3.5 mr-2" />
+                                                <DropDrawerItem onSelect={() => {}}>
+                                                    <Edit className="h-4 w-4 mr-2" />
                                                     {t('editAria')}
                                                 </DropDrawerItem>
                                             }
@@ -162,21 +168,15 @@ export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowP
                                     </DropDrawerGroup>
                                     <DropDrawerSeparator />
                                     <DropDrawerGroup>
-                                        <DropDrawerItem
-                                            className="text-xs"
-                                            onSelect={() => setTransferOpen(true)}
-                                        >
-                                            <ArrowRightLeft className="h-3.5 w-3.5 mr-2" />
+                                        <DropDrawerItem onSelect={() => setTransferOpen(true)}>
+                                            <ArrowRightLeft className="h-4 w-4 mr-2" />
                                             {t('transferStock')}
                                         </DropDrawerItem>
                                     </DropDrawerGroup>
                                     <DropDrawerSeparator />
                                     <DropDrawerGroup>
-                                        <DropDrawerItem
-                                            className="text-xs text-destructive focus:text-destructive"
-                                            onSelect={() => setDeleteOpen(true)}
-                                        >
-                                            <Trash2 className="h-3.5 w-3.5 mr-2" />
+                                        <DropDrawerItem variant="destructive" onSelect={() => setDeleteOpen(true)}>
+                                            <Trash2 className="h-4 w-4 mr-2" />
                                             {t('deleteAria')}
                                         </DropDrawerItem>
                                     </DropDrawerGroup>

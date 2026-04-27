@@ -36,6 +36,7 @@ export function StoreStats({ stores, accountType, totalCount }: StoreStatsProps)
         stores={stores}
         accountType={accountType}
         totalCount={totalCount}
+        mobileLimit={2}
       />
     </>
   );

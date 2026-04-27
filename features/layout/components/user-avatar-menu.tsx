@@ -8,17 +8,29 @@
  * Uses DropDrawer for responsive mobile/desktop experience.
  */
 
-import { Headset, LogOut, User } from 'lucide-react';
+import {
+  Home01Icon,
+  HeadsetIcon,
+  LogoutSquare01Icon,
+  SaleTag01Icon,
+  Store01Icon,
+  UserEdit01Icon,
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 
 import { handleLogoutAction } from '@/features/auth/actions/handle-logout.action';
-import { AUTH_PROFILE_ROUTE } from '@/features/auth/constants';
+import { AUTH_DASHBOARD_ROUTE, AUTH_PROFILE_ROUTE } from '@/features/auth/constants';
+import { DASHBOARD_STORES_ROUTE } from '@/features/dashboard/constants';
 import { Avatar } from '@/features/global/components/avatar/avatar';
-import { LAYOUT_HOME_ROUTE, LAYOUT_SUPPORT_REPLY_ROUTE } from '@/features/layout/constants/routes';
+import {
+  LAYOUT_HOME_ROUTE,
+  LAYOUT_NEW_SALE_ROUTE,
+  LAYOUT_SUPPORT_REPLY_ROUTE,
+} from '@/features/layout/constants/routes';
 import type { UserAvatarMenuProps } from '@/features/layout/types';
-/* import { Avatar, AvatarFallback, AvatarImage } from '@/features/shadcn/components/ui/avatar'; */
 import {
   DropDrawer,
   DropDrawerContent,
@@ -76,20 +88,39 @@ export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
 
         <DropDrawerGroup>
           <DropDrawerItem asChild>
+            <Link href={AUTH_DASHBOARD_ROUTE} className="flex items-center gap-2">
+              <HugeiconsIcon icon={Home01Icon} className="h-4 w-4" />
+              {t('dashboard')}
+            </Link>
+          </DropDrawerItem>
+          <DropDrawerItem asChild>
+            <Link href={LAYOUT_NEW_SALE_ROUTE} className="flex items-center gap-2">
+              <HugeiconsIcon icon={SaleTag01Icon} className="h-4 w-4" />
+              {t('newSale')}
+            </Link>
+          </DropDrawerItem>
+          <DropDrawerItem asChild>
+            <Link href={DASHBOARD_STORES_ROUTE} className="flex items-center gap-2">
+              <HugeiconsIcon icon={Store01Icon} className="h-4 w-4" />
+              {t('stores')}
+            </Link>
+          </DropDrawerItem>
+          <DropDrawerItem asChild>
             <Link href={AUTH_PROFILE_ROUTE} className="flex items-center gap-2">
-              <User className="h-4 w-4" />
-              {t('viewProfile')}
+              <HugeiconsIcon icon={UserEdit01Icon} className="h-4 w-4" />
+              {t('profile')}
             </Link>
           </DropDrawerItem>
         </DropDrawerGroup>
 
         <DropDrawerSeparator />
+
         <DropDrawerGroup>
           {isLanzateAgent ? (
             <DropDrawerItem asChild>
               <Link href={LAYOUT_SUPPORT_REPLY_ROUTE} className="flex items-center gap-2">
-                <Headset className="h-4 w-4" />
-                Panel de soporte
+                <HugeiconsIcon icon={HeadsetIcon} className="h-4 w-4" />
+                {t('supportPanel')}
               </Link>
             </DropDrawerItem>
           ) : (
@@ -97,29 +128,26 @@ export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
               <TooltipTrigger asChild>
                 <div>
                   <DropDrawerItem disabled className="flex items-center gap-2 w-full">
-                    <Headset className="h-4 w-4" />
-                    Panel de soporte
+                    <HugeiconsIcon icon={HeadsetIcon} className="h-4 w-4" />
+                    {t('supportPanel')}
                   </DropDrawerItem>
                 </div>
               </TooltipTrigger>
               <TooltipContent>Próximamente</TooltipContent>
             </Tooltip>
           )}
+          <DropDrawerItem
+            variant="destructive"
+            onClick={handleLogout}
+            disabled={isPending}
+            asChild
+          >
+            <div className="flex items-center gap-2">
+              <HugeiconsIcon icon={LogoutSquare01Icon} className="h-4 w-4" />
+              {isPending ? t('loggingOut') : t('logout')}
+            </div>
+          </DropDrawerItem>
         </DropDrawerGroup>
-
-        <DropDrawerSeparator />
-
-        <DropDrawerItem
-          variant="destructive"
-          onClick={handleLogout}
-          disabled={isPending}
-          asChild
-        >
-          <div className="flex items-center gap-2">
-            <LogOut className="h-4 w-4" />
-            {isPending ? t('loggingOut') : t('logout')}
-          </div>
-        </DropDrawerItem>
       </DropDrawerContent>
     </DropDrawer>
   );

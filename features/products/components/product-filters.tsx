@@ -2,7 +2,12 @@
 
 import { Search, X, Filter } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from "nuqs";
+import {
+  parseAsInteger,
+  parseAsString,
+  useQueryState,
+  useQueryStates,
+} from "nuqs";
 import { useState, useEffect, useTransition, useOptimistic } from "react";
 
 import { Badge } from "@/features/global/components/badge/badge";
@@ -93,7 +98,12 @@ export function ProductFilters({ className = "" }: { className?: string }) {
 
   const handleClearFilters = () => {
     startTransition(() => {
-      void setParams({ search: "", status: "", sort: PRODUCT_DEFAULT_SORT, page: 1 });
+      void setParams({
+        search: "",
+        status: "",
+        sort: PRODUCT_DEFAULT_SORT,
+        page: 1,
+      });
     });
     setLocalSearch("");
     setIsMobileFiltersOpen(false);
@@ -126,27 +136,30 @@ export function ProductFilters({ className = "" }: { className?: string }) {
                 inputMode="search"
                 onChange={(e) => setLocalSearch(e.currentTarget.value)}
                 className="bg-card! backdrop-blur-xs"
-                startIcon={(
+                inputClassName="text-xs md:text-xs"
+                startIcon={
                   <Search
                     className={cn(
                       "h-4 w-4 text-muted-foreground transition-colors",
                       isPending && "text-primary animate-pulse",
                     )}
                   />
-                )}
-                endIcon={localSearch ? (
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="icon-sm"
-                    onClick={() => setLocalSearch("")}
-                    className="h-8 w-8 p-0 hover:bg-transparent"
-                    aria-label={t("products.filters.searchClearAria")}
-                    tooltip="Clean search"
-                  >
-                    <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
-                  </Button>
-                ) : undefined}
+                }
+                endIcon={
+                  localSearch ? (
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="icon-sm"
+                      onClick={() => setLocalSearch("")}
+                      className="h-8 w-8 p-0 hover:bg-transparent"
+                      aria-label={t("products.filters.searchClearAria")}
+                      tooltip="Clean search"
+                    >
+                      <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
+                    </Button>
+                  ) : undefined
+                }
               />
             </div>
 
@@ -158,7 +171,10 @@ export function ProductFilters({ className = "" }: { className?: string }) {
             />
 
             <div className="md:hidden">
-              <Drawer open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>
+              <Drawer
+                open={isMobileFiltersOpen}
+                onOpenChange={setIsMobileFiltersOpen}
+              >
                 <DrawerTrigger asChild>
                   <Button
                     variant="outline"
@@ -167,7 +183,9 @@ export function ProductFilters({ className = "" }: { className?: string }) {
                     aria-label={t("products.filters.filterButtonAria")}
                   >
                     <Filter className="h-4 w-4" />
-                    <span className="text-xs font-medium">{t("products.filters.filterButton")}</span>
+                    <span className="text-xs font-medium">
+                      {t("products.filters.filterButton")}
+                    </span>
                     {hasActiveFilters ? (
                       <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
                         {activeFiltersCount}
@@ -177,22 +195,23 @@ export function ProductFilters({ className = "" }: { className?: string }) {
                 </DrawerTrigger>
 
                 <DrawerContent className="pb-4">
-                  <DrawerHeader>
-                    <div className="flex items-center justify-between gap-3">
-                      <DrawerTitle>{t("products.filters.filterTitle")}</DrawerTitle>
-                      <DrawerClose asChild>
-                        <Button variant="ghost" size="icon-sm" aria-label={t("products.filters.filterCloseAria")}>
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </DrawerClose>
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      {hasActiveFilters
-                        ? (activeFiltersCount === 1
-                          ? t("products.filters.activeFilter", { count: activeFiltersCount })
-                          : t("products.filters.activeFilters", { count: activeFiltersCount }))
-                        : t("products.filters.filterNone")}
-                    </div>
+                  <DrawerHeader className="p-0">
+                    <DrawerTitle className="flex flex-col px-4 py-2 text-sm font-medium text-muted-foreground">
+                      <span className="font-semibold text-foreground">
+                        {t("products.filters.filterTitle")}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {hasActiveFilters
+                          ? activeFiltersCount === 1
+                            ? t("products.filters.activeFilter", {
+                                count: activeFiltersCount,
+                              })
+                            : t("products.filters.activeFilters", {
+                                count: activeFiltersCount,
+                              })
+                          : t("products.filters.filterNone")}
+                      </span>
+                    </DrawerTitle>
                   </DrawerHeader>
 
                   <div className="flex flex-col gap-3 px-4">
@@ -200,22 +219,36 @@ export function ProductFilters({ className = "" }: { className?: string }) {
                       <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
                         {t("products.filters.statusLabel")}
                       </div>
-                      <ProductStatusSelect value={optimisticStatus} onChange={handleStatusChange} className="h-9 text-[11px] w-full" />
+                      <ProductStatusSelect
+                        value={optimisticStatus}
+                        onChange={handleStatusChange}
+                        className="h-9 text-[11px] w-full"
+                      />
                     </div>
                     <div className="flex flex-col gap-1.5">
                       <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
                         {t("products.filters.sortLabel")}
                       </div>
-                      <ProductSortSelect value={optimisticSort} onChange={handleSortChange} className="h-9 text-[11px] w-full" />
+                      <ProductSortSelect
+                        value={optimisticSort}
+                        onChange={handleSortChange}
+                        className="h-9 text-[11px] w-full"
+                      />
                     </div>
                   </div>
 
                   <DrawerFooter className="px-4">
-                    <Button variant="outline" onClick={handleClearFilters} disabled={!hasActiveFilters || isPending}>
+                    <Button
+                      variant="outline"
+                      onClick={handleClearFilters}
+                      disabled={!hasActiveFilters || isPending}
+                    >
                       {t("products.filters.filterClear")}
                     </Button>
                     <DrawerClose asChild>
-                      <Button disabled={isPending}>{t("products.filters.filterApply")}</Button>
+                      <Button disabled={isPending}>
+                        {t("products.filters.filterApply")}
+                      </Button>
                     </DrawerClose>
                   </DrawerFooter>
                 </DrawerContent>
@@ -232,8 +265,12 @@ export function ProductFilters({ className = "" }: { className?: string }) {
                 <Filter className="h-3 w-3" />
                 <span className="hidden sm:inline whitespace-nowrap">
                   {activeFiltersCount === 1
-                    ? t("products.filters.activeFilter", { count: activeFiltersCount })
-                    : t("products.filters.activeFilters", { count: activeFiltersCount })}
+                    ? t("products.filters.activeFilter", {
+                        count: activeFiltersCount,
+                      })
+                    : t("products.filters.activeFilters", {
+                        count: activeFiltersCount,
+                      })}
                 </span>
                 <span className="sm:hidden">{activeFiltersCount}</span>
                 <Button
@@ -279,8 +316,16 @@ export function ProductFilters({ className = "" }: { className?: string }) {
         </div>
 
         <div className="hidden md:flex flex-wrap items-center gap-2">
-          <ProductStatusSelect value={optimisticStatus} onChange={handleStatusChange} className="h-9 text-[11px] w-35" />
-          <ProductSortSelect value={optimisticSort} onChange={handleSortChange} className="h-9 text-[11px] w-37.5" />
+          <ProductStatusSelect
+            value={optimisticStatus}
+            onChange={handleStatusChange}
+            className="h-9 text-[11px] w-35"
+          />
+          <ProductSortSelect
+            value={optimisticSort}
+            onChange={handleSortChange}
+            className="h-9 text-[11px] w-37.5"
+          />
         </div>
       </div>
     </div>

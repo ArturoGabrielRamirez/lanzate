@@ -18,6 +18,12 @@ export const ACTIVITY_LOG_DEFAULTS = {
   PAGE_SIZE: 5,
 } as const;
 
+export const ENTITY_ROUTES: Record<string, (subdomain: string, entityId: string) => string> = {
+  ORDER: (subdomain, entityId) => `/stores/${subdomain}/orders/${entityId}`,
+  PRODUCT: (subdomain, entityId) => `/stores/${subdomain}/products/${entityId}`,
+  BRANCH: (subdomain, entityId) => `/stores/${subdomain}/operations/branches/${entityId}`,
+};
+
 /**
  * Human-readable display labels for each ACTIVITY_ACTIONS constant.
  * Keys must match the string values in ACTIVITY_ACTIONS exactly.

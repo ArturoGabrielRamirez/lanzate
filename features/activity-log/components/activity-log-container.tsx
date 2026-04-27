@@ -1,16 +1,25 @@
 "use client";
 
-import { AnimatePresence, motion, type Variants } from 'framer-motion';
-import { ClockIcon } from 'lucide-react';
-import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from 'nuqs';
-import { useTransition } from 'react';
+import { AnimatePresence, motion, type Variants } from "framer-motion";
+import { ClockIcon } from "lucide-react";
+import {
+  parseAsInteger,
+  parseAsString,
+  useQueryState,
+  useQueryStates,
+} from "nuqs";
+import { useTransition } from "react";
 
-import { ActivityLogColumnHeader } from '@/features/activity-log/components/activity-log-column-header';
-import { ActivityLogCardDefault, ActivityLogCardRow } from '@/features/activity-log/components/activity-log-entry-card';
-import { ACTIVITY_LOG_DEFAULTS } from '@/features/activity-log/constants';
-import type { ActivityLogContainerProps, ActivityLogEntry } from '@/features/activity-log/types';
-import { ListPagination } from '@/features/global/components/pagination/list-pagination';
-import { cn } from '@/features/shadcn/utils/cn';
+import { ActivityLogCardDefault } from "@/features/activity-log/components/activity-log-card-default";
+import { ActivityLogCardRow } from "@/features/activity-log/components/activity-log-card-row";
+import { ActivityLogColumnHeader } from "@/features/activity-log/components/activity-log-column-header";
+import { ACTIVITY_LOG_DEFAULTS } from "@/features/activity-log/constants";
+import type {
+  ActivityLogContainerProps,
+  ActivityLogEntry,
+} from "@/features/activity-log/types";
+import { ListPagination } from "@/features/global/components/pagination/list-pagination";
+import { cn } from "@/features/shadcn/utils/cn";
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -30,7 +39,7 @@ const itemVariants: Variants = {
   exit: {
     opacity: 0,
     y: -10,
-    transition: { duration: 0.2, ease: 'easeIn' },
+    transition: { duration: 0.2, ease: "easeIn" },
   },
 };
 
@@ -41,7 +50,7 @@ export function ActivityLogContainer({
   subdomain,
 }: ActivityLogContainerProps) {
   const [isPending, startTransition] = useTransition();
-  const [layout] = useQueryState('layout', parseAsString.withDefault('row'));
+  const [layout] = useQueryState("layout", parseAsString.withDefault("row"));
 
   const [searchParams, setSearchParams] = useQueryStates(
     {
@@ -71,8 +80,8 @@ export function ActivityLogContainer({
     <div className="flex w-full flex-col gap-6 grow">
       <div
         className={cn(
-          'flex flex-1 flex-col gap-1.5 transition-opacity duration-200',
-          isPending && 'opacity-60 pointer-events-none',
+          "flex flex-1 flex-col gap-1.5 transition-opacity duration-200",
+          isPending && "opacity-60 pointer-events-none",
         )}
       >
         {entries.length === 0 ? (
@@ -80,22 +89,24 @@ export function ActivityLogContainer({
             <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50 ring-1 ring-border shadow-sm">
               <ClockIcon className="h-8 w-8 text-muted-foreground" />
             </div>
-            <h3 className="mb-2 text-xl font-semibold tracking-tight">No activity found</h3>
+            <h3 className="mb-2 text-xl font-semibold tracking-tight">
+              No activity found
+            </h3>
             <p className="max-w-100 text-center text-sm text-muted-foreground leading-relaxed">
               Activity for this store will appear here.
             </p>
           </div>
         ) : (
           <>
-            {layout === 'row' && <ActivityLogColumnHeader />}
+            {layout === "row" && <ActivityLogColumnHeader />}
             <motion.div
               variants={containerVariants}
               initial="hidden"
               animate="visible"
               className={cn(
-                layout === 'row'
-                  ? 'flex flex-col gap-2'
-                  : 'grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3',
+                layout === "row"
+                  ? "flex flex-col gap-2"
+                  : "grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3",
               )}
             >
               <AnimatePresence mode="popLayout" initial={false}>
@@ -108,10 +119,13 @@ export function ActivityLogContainer({
                     exit="exit"
                     layout
                   >
-                    {layout === 'row' ? (
+                    {layout === "row" ? (
                       <ActivityLogCardRow entry={entry} subdomain={subdomain} />
                     ) : (
-                      <ActivityLogCardDefault entry={entry} subdomain={subdomain} />
+                      <ActivityLogCardDefault
+                        entry={entry}
+                        subdomain={subdomain}
+                      />
                     )}
                   </motion.div>
                 ))}

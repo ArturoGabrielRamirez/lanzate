@@ -1179,11 +1179,15 @@
       "products": "Products",
       "orders": "Orders",
       "operations": "Operations",
-      "createProduct": "Create product",
       "categories": "Categories",
       "branches": "Branches",
-      "employees": "Employees",
-      "suppliers": "Suppliers"
+      "suppliers": "Suppliers",
+      "supplierOrders": "Supplier orders",
+      "settings": "Settings",
+      "history": "History",
+      "generalSettings": "General",
+      "paymentSettings": "Payments",
+      "posSettings": "POS"
     },
     "newStoreCard": {
       "title": "New store",
@@ -1193,9 +1197,14 @@
       "options": "Options",
       "goToStore": "Go to store",
       "goToStorefront": "Go to storefront",
-      "goToSales": "Go to sales",
-      "goToProducts": "Go to products",
-      "goToSettings": "Go to settings"
+      "goToProducts": "Products",
+      "goToCategories": "Categories",
+      "goToSales": "Orders",
+      "goToBranches": "Branches",
+      "goToSuppliers": "Suppliers",
+      "goToSupplierOrders": "Supplier orders",
+      "goToSettings": "Settings",
+      "goToHistory": "History"
     },
     "storeTabs": {
       "products": "Products",
@@ -1262,7 +1271,6 @@
       "settingsAppearance": "Appearance",
       "settingsDanger": "Danger zone",
       "categories": "Categories",
-      "branches": "Branches",
       "employees": "Employees",
       "suppliers": "Suppliers",
       "purchaseOrders": "Purchase Orders"
@@ -1306,24 +1314,24 @@
       "payments": {
         "title": "Payments",
         "description": "Configure payment methods and checkout settings for your store",
-          "globalSettings": {
-            "title": "Payment settings",
-            "description": "Configure payment options available to customers at checkout",
-            "save": "Save",
-            "saveComingSoon": "Coming soon",
-            "shipping": {
-              "title": "Shipping settings",
-              "description": "Set flat rates and free shipping thresholds for delivery orders"
-            },
-            "minimumOrder": {
-              "title": "Minimum order settings",
-              "label": "Minimum order amount",
-              "description": "Minimum amount required to place an order (empty = no limit)"
-            },
-            "multiplePayments": {
-              "label": "Multiple payments",
-              "description": "Allow covering an order by combining different payment methods"
-            },
+        "globalSettings": {
+          "title": "Payment settings",
+          "description": "Configure payment options available to customers at checkout",
+          "save": "Save",
+          "saveComingSoon": "Coming soon",
+          "shipping": {
+            "title": "Shipping settings",
+            "description": "Set flat rates and free shipping thresholds for delivery orders"
+          },
+          "minimumOrder": {
+            "title": "Minimum order settings",
+            "label": "Minimum order amount",
+            "description": "Minimum amount required to place an order (empty = no limit)"
+          },
+          "multiplePayments": {
+            "label": "Multiple payments",
+            "description": "Allow covering an order by combining different payment methods"
+          },
           "perBranchMethods": {
             "label": "Per-branch payment methods",
             "description": "Each branch can configure its own set of payment methods"
@@ -1344,10 +1352,10 @@
             "title": "Limits & shipping",
             "description": "Set minimum order amounts and tax rates applied at checkout"
           },
-            "shippingFlat": {
-              "label": "Flat shipping rate",
-              "description": "Standard shipping cost applied to all delivery orders"
-            },
+          "shippingFlat": {
+            "label": "Flat shipping rate",
+            "description": "Standard shipping cost applied to all delivery orders"
+          },
           "shippingFreeAbove": {
             "label": "Free shipping above",
             "description": "Orders above this amount get free shipping (empty = no threshold)"
@@ -2119,6 +2127,11 @@
       "avatarAlt": "User avatar",
       "viewProfile": "View Profile",
       "settings": "Settings",
+      "dashboard": "Dashboard",
+      "newSale": "New Sale",
+      "stores": "Stores",
+      "profile": "Profile",
+      "supportPanel": "Support Panel",
       "loggingOut": "Logging out...",
       "openMenuTooltip": "Click to see more options",
       "logout": "Log Out"
@@ -2164,7 +2177,9 @@
       "items": "items",
       "moreActionsAria": "More actions",
       "viewDetails": "View details",
-      "printReceipt": "Print receipt"
+      "printReceipt": "Print receipt",
+      "expandAria": "Expand order details",
+      "collapseAria": "Collapse order details"
     },
     "lifecycleStatus": {
       "OPEN": "Open",

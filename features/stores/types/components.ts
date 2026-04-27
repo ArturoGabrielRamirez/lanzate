@@ -117,7 +117,21 @@ export interface StoreTabsProps {
 
 export interface ProductsActionsPanelProps {
     storeBase: string;
-    storeId?: string;
+    labels: Pick<BottomNavStoreLabels, "products" | "categories">;
+}
+
+export interface OperationsActionsPanelProps {
+    storeBase: string;
+    labels: Pick<BottomNavStoreLabels, "branches" | "suppliers" | "supplierOrders">;
+}
+
+export interface SettingsActionsPanelProps {
+    storeBase: string;
+    labels: Pick<BottomNavStoreLabels, "history" | "generalSettings" | "paymentSettings" | "posSettings">;
+}
+
+export interface BuildStoreNavConfigOptions {
+    labels: BottomNavStoreLabels;
 }
 
 export interface StoreBottomNavRegistrarProps {
@@ -214,11 +228,15 @@ export interface BottomNavStoreLabels {
     products: string;
     orders: string;
     operations: string;
-    createProduct: string;
     categories: string;
     branches: string;
-    employees: string;
     suppliers: string;
+    supplierOrders: string;
+    settings: string;
+    history: string;
+    generalSettings: string;
+    paymentSettings: string;
+    posSettings: string;
 }
 
 export interface ShareStoreDialogProps {

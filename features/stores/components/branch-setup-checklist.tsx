@@ -1,14 +1,24 @@
-import { Clock, CreditCard, Edit, ImageIcon, MapPin, Phone } from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
+import {
+  Clock,
+  CreditCard,
+  Edit,
+  ImageIcon,
+  MapPin,
+  Phone,
+} from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
-import { Button } from '@/features/global/components/button/button';
-import { Item } from '@/features/global/components/item/item';
-import { Typography } from '@/features/global/components/typography/typography/typography';
-import { getMainBranchSetupStatusAction } from '@/features/stores/actions/get-main-branch-setup-status.action';
-import { BranchSetupChecklistShell } from '@/features/stores/components/branch-setup-checklist-shell';
-import { EditBranchForm } from '@/features/stores/components/edit-branch-form';
-import { EditStoreImagesButton } from '@/features/stores/components/edit-store-images-button';
-import type { BranchSetupChecklistProps, ChecklistItemConfig } from '@/features/stores/types/branch-setup.types';
+import { Button } from "@/features/global/components/button/button";
+import { Item } from "@/features/global/components/item/item";
+import { Typography } from "@/features/global/components/typography/typography/typography";
+import { getMainBranchSetupStatusAction } from "@/features/stores/actions/get-main-branch-setup-status.action";
+import { BranchSetupChecklistShell } from "@/features/stores/components/branch-setup-checklist-shell";
+import { EditBranchForm } from "@/features/stores/components/edit-branch-form";
+import { EditStoreImagesButton } from "@/features/stores/components/edit-store-images-button";
+import type {
+  BranchSetupChecklistProps,
+  ChecklistItemConfig,
+} from "@/features/stores/types/branch-setup.types";
 
 /**
  * BranchSetupChecklist
@@ -20,147 +30,168 @@ import type { BranchSetupChecklistProps, ChecklistItemConfig } from '@/features/
  * Returns null when all flags are true (setup is complete) or when the user
  * has dismissed the card (handled client-side via localStorage).
  */
-export async function BranchSetupChecklist({ storeId }: BranchSetupChecklistProps) {
-    const t = await getTranslations('store.branchSetup');
+export async function BranchSetupChecklist({
+  storeId,
+}: BranchSetupChecklistProps) {
+  const t = await getTranslations("store.branchSetup");
 
-    const result = await getMainBranchSetupStatusAction(storeId);
+  const result = await getMainBranchSetupStatusAction(storeId);
 
-    if (result.hasError || !result.payload) {
-        return null;
-    }
+  if (result.hasError || !result.payload) {
+    return null;
+  }
 
-    const {
-        branchId,
-        hasContact,
-        hasAddress,
-        hasOpeningHours,
-        hasImages,
-        hasPaymentMethods,
-        logoUrl,
-        coverImage,
-    } = result.payload;
+  const {
+    branchId,
+    hasContact,
+    hasAddress,
+    hasOpeningHours,
+    hasImages,
+    hasPaymentMethods,
+    logoUrl,
+    coverImage,
+  } = result.payload;
 
-    if (hasContact && hasAddress && hasOpeningHours && hasImages && hasPaymentMethods) {
-        return null;
-    }
+  if (
+    hasContact &&
+    hasAddress &&
+    hasOpeningHours &&
+    hasImages &&
+    hasPaymentMethods
+  ) {
+    return null;
+  }
 
-    const items: ChecklistItemConfig[] = [];
+  const items: ChecklistItemConfig[] = [];
 
-    if (!hasContact) {
-        items.push({
-            icon: Phone,
-            label: t('items.contact.label'),
-            description: t('items.contact.description'),
-            step: 2,
-        });
-    }
+  if (!hasContact) {
+    items.push({
+      icon: Phone,
+      label: t("items.contact.label"),
+      description: t("items.contact.description"),
+      step: 2,
+    });
+  }
 
-    if (!hasAddress) {
-        items.push({
-            icon: MapPin,
-            label: t('items.address.label'),
-            description: t('items.address.description'),
-            step: 3,
-        });
-    }
+  if (!hasAddress) {
+    items.push({
+      icon: MapPin,
+      label: t("items.address.label"),
+      description: t("items.address.description"),
+      step: 3,
+    });
+  }
 
-    if (!hasOpeningHours) {
-        items.push({
-            icon: Clock,
-            label: t('items.openingHours.label'),
-            description: t('items.openingHours.description'),
-            step: 5,
-        });
-    }
+  if (!hasOpeningHours) {
+    items.push({
+      icon: Clock,
+      label: t("items.openingHours.label"),
+      description: t("items.openingHours.description"),
+      step: 5,
+    });
+  }
 
-    if (!hasPaymentMethods) {
-        items.push({
-            icon: CreditCard,
-            label: t('items.paymentMethods.label'),
-            description: t('items.paymentMethods.description'),
-            step: 6,
-        });
-    }
+  if (!hasPaymentMethods) {
+    items.push({
+      icon: CreditCard,
+      label: t("items.paymentMethods.label"),
+      description: t("items.paymentMethods.description"),
+      step: 6,
+    });
+  }
 
-    const ctaLabel = t('items.cta');
+  const ctaLabel = t("items.cta");
 
-    return (
-        <BranchSetupChecklistShell
-            title={t('title')}
-            description={t('description')}
-            labels={{
-                minimize: t('minimize'),
-                expand: t('expand'),
-                dismiss: t('dismiss'),
-            }}
-        >
-            {!hasImages && (
-                <Item
-                    layout="horizontal"
-                    size="md"
-                    padding="sm"
-                    variant="info"
-                    rounded="md"
-                    icon={<ImageIcon />}
-                    iconVariant="info"
-                    label={t('items.images.label')}
-                    description={t('items.images.description')}
-                    suffix={
-                        <div className="flex flex-col gap-1 sm:flex-row sm:gap-2">
-                            <EditStoreImagesButton
-                                storeId={storeId}
-                                mediaType="logo"
-                                currentImageUrl={logoUrl}
-                                trigger={
-                                    <Button size="sm" variant="outline">
-                                        {t('items.images.logoBtn')}
-                                    </Button>
-                                }
-                            />
-                            <EditStoreImagesButton
-                                storeId={storeId}
-                                mediaType="cover"
-                                currentImageUrl={coverImage}
-                                trigger={
-                                    <Button size="sm" variant="default">
-                                        {t('items.images.coverBtn')}
-                                    </Button>
-                                }
-                            />
-                        </div>
-                    }
-                />
-            )}
-            {items.map((item) => (
-                <Item
-                    key={item.step}
-                    layout="horizontal"
-                    size="md"
-                    padding="sm"
-                    variant="info"
-                    rounded="md"
-                    icon={<item.icon size={18}/>}
-                    iconVariant="info"
-                    iconSize="md"
-                    label={item.label}
-                    description={(
-                        <Typography className='line-clamp-2' variant='muted'>{item.description}</Typography>
-                    )}
-                    suffix={
-                        <EditBranchForm
-                            branchId={branchId}
-                            storeId={storeId}
-                            initialStep={item.step}
-                            trigger={
-                                <Button size="lg" variant="default">
-                                    <span><Edit /></span>
-                                    <span className='hidden md:inline'>{ctaLabel}</span>
-                                </Button>
-                            }
-                        />
-                    }
-                />
-            ))}
-        </BranchSetupChecklistShell>
-    );
+  return (
+    <BranchSetupChecklistShell
+      title={t("title")}
+      description={t("description")}
+      labels={{
+        minimize: t("minimize"),
+        expand: t("expand"),
+        dismiss: t("dismiss"),
+      }}
+    >
+      {!hasImages && (
+        <Item
+          layout="horizontal"
+          size="md"
+          padding="sm"
+          variant="info"
+          rounded="md"
+          icon={<ImageIcon />}
+          iconVariant="info"
+          iconSize="xl"
+          label={t("items.images.label")}
+          description={
+            <Typography className="line-clamp-2" variant="muted">
+              {t("items.images.description")}
+            </Typography>
+          }
+          suffix={
+            <div className="flex flex-col gap-1 sm:flex-row sm:gap-2">
+              <EditStoreImagesButton
+                storeId={storeId}
+                mediaType="logo"
+                currentImageUrl={logoUrl}
+                trigger={
+                  <Button size="lg" variant="outline">
+                    <ImageIcon />
+                    <span className="hidden md:inline">
+                      {t("items.images.logoBtn")}
+                    </span>
+                  </Button>
+                }
+              />
+              <EditStoreImagesButton
+                storeId={storeId}
+                mediaType="cover"
+                currentImageUrl={coverImage}
+                trigger={
+                  <Button size="lg" variant="default">
+                    <Edit />
+                    <span className="hidden md:inline">
+                      {t("items.images.coverBtn")}
+                    </span>
+                  </Button>
+                }
+              />
+            </div>
+          }
+        />
+      )}
+      {items.map((item) => (
+        <Item
+          key={item.step}
+          layout="horizontal"
+          size="md"
+          padding="sm"
+          variant="info"
+          rounded="md"
+          icon={<item.icon />}
+          iconVariant="info"
+          iconSize="xl"
+          label={item.label}
+          description={
+            <Typography className="line-clamp-2" variant="muted">
+              {item.description}
+            </Typography>
+          }
+          suffix={
+            <EditBranchForm
+              branchId={branchId}
+              storeId={storeId}
+              initialStep={item.step}
+              trigger={
+                <Button variant="default">
+                  <Edit />
+                  <span className="hidden md:inline">{ctaLabel}</span>
+                </Button>
+              }
+            />
+          }
+        />
+      ))}
+    </BranchSetupChecklistShell>
+  );
 }
