@@ -128,7 +128,7 @@ export type ProductWithRelations = Product & {
  * Complete data for the store detail page
  */
 export interface StoreDetailPageData {
-    store: Store;
+    store: SerializedStore;
     products: ProductWithRelations[];
     productCount: number;
     branchCount: number;

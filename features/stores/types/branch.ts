@@ -85,3 +85,8 @@ export type ScheduleCardProps = {
  * Re-export Prisma type for convenience
  */
 export type { Branch };
+
+/**
+ * Branch with Decimal fields converted to primitives for client-safe transfer.
+ */
+export type SerializedBranch = Omit<Branch, 'deliveryFlatRate'> & { deliveryFlatRate: number | null };

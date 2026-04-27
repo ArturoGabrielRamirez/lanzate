@@ -1,11 +1,3 @@
-import {
-  BookMarked,
-  CalendarDays,
-  CheckCircle2,
-  Clock,
-  FileText,
-} from "lucide-react";
-
 import type { PosCheckoutFormState } from "@/features/sales/types/checkout-form.types";
 import type { PosCheckoutMode } from "@/features/sales/types/order-creation.types";
 
@@ -18,14 +10,6 @@ export const ALL_CHECKOUT_MODES: PosCheckoutMode[] = [
   "PREORDER",
   "QUOTE",
 ];
-
-export const CHECKOUT_MODE_ICONS: Record<PosCheckoutMode, React.ElementType> = {
-  PAID: CheckCircle2,
-  UNPAID: Clock,
-  RESERVED: BookMarked,
-  PREORDER: CalendarDays,
-  QUOTE: FileText,
-};
 
 export const MODES_WITHOUT_PAYMENT = ["UNPAID", "QUOTE"] as const;
 export const MODES_ALLOW_PARTIAL = ["RESERVED", "PREORDER"] as const;

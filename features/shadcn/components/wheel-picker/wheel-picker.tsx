@@ -1,7 +1,7 @@
 import * as WheelPickerPrimitive from "@ncdai/react-wheel-picker"
 import "@ncdai/react-wheel-picker/style.css"
 
-import { cn } from "@/features/shadcn/utils"
+import { cn } from "@/features/shadcn/utils/cn"
 
 import type { ComponentProps } from "react"
 

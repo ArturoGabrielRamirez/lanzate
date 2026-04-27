@@ -61,9 +61,10 @@ export function StoreHeaderToolbar({
   isOwner = true,
   productId,
   variantId,
-  subdomain,
+  subdomain: subdomainProp,
   onEditCover,
 }: StoreHeaderToolbarProps) {
+  const subdomain = subdomainProp ?? store.subdomain;
   const t = useTranslations("store.toolbar");
   const router = useRouter();
   const isMobile = useIsMobile();

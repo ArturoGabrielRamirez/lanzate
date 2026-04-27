@@ -5,7 +5,7 @@
  */
 
 
-import type { Branch } from '@/features/stores/types/branch';
+import type { SerializedBranch } from '@/features/stores/types/branch';
 import type { RawSearchParams } from '@/features/stores/types/branch-listing.types';
 import type { BranchWithPaymentMethods } from '@/features/stores/types/branch-payment-methods.types';
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types';
@@ -149,7 +149,7 @@ export interface ReviewCardProps {
 }
 
 export interface BranchListContainerProps {
-    branches: Branch[];
+    branches: SerializedBranch[];
     total: number;
     storeId: string;
     subdomain: string;
@@ -166,7 +166,7 @@ export interface BranchFiltersProps {
 }
 
 export interface BranchCardRowProps {
-    branch: Branch;
+    branch: SerializedBranch;
     storeId: string;
     subdomain: string;
 }
