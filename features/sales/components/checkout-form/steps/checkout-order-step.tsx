@@ -6,10 +6,8 @@ import { useCallback, useState } from "react";
 
 import { useStepValidation } from "@/features/global/multi-step-form/hooks";
 import { usePosCheckoutContext } from "@/features/sales/components/checkout-form/pos-checkout-provider";
-import {
-  ALL_CHECKOUT_MODES,
-  CHECKOUT_MODE_ICONS,
-} from "@/features/sales/constants/checkout-form";
+import { ALL_CHECKOUT_MODES } from "@/features/sales/constants/checkout-form";
+import { CHECKOUT_MODE_ICONS } from "@/features/sales/constants/checkout-mode-icons.constants";
 import { useSelectedStore } from "@/features/sales/hooks/use-selected-store";
 import type { PosCheckoutMode } from "@/features/sales/types/order-creation.types";
 import { Input } from "@/features/shadcn/components/ui/input";
