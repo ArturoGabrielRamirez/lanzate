@@ -9,7 +9,10 @@
 import { Prisma } from "@prisma/client";
 import { ValidationError } from "yup";
 
-import { GLOBAL_ERROR_MESSAGES, GLOBAL_PRISMA_MESSAGES } from "@/features/global/constants";
+import {
+  GLOBAL_ERROR_MESSAGES,
+  GLOBAL_PRISMA_MESSAGES,
+} from "@/features/global/constants";
 import { ActionFunction, ServerResponse } from "@/features/global/types";
 import { formatError } from "@/features/global/utils/format-response";
 
@@ -41,7 +44,7 @@ import { formatError } from "@/features/global/utils/format-response";
  * ```
  */
 export async function actionWrapper<T = unknown>(
-  action: ActionFunction<T>
+  action: ActionFunction<T>,
 ): Promise<ServerResponse<T>> {
   try {
     return await action();
@@ -52,12 +55,11 @@ export async function actionWrapper<T = unknown>(
       throw error;
     }
 
-    // Log error for debugging
-    console.error("🚀 ~ actionWrapper ~ error:", error);
-
     // Handle Yup validation errors
     if (error instanceof ValidationError) {
-      return formatError(error.errors[0] || GLOBAL_ERROR_MESSAGES.VALIDATION_FAILED);
+      return formatError(
+        error.errors[0] || GLOBAL_ERROR_MESSAGES.VALIDATION_FAILED,
+      );
     }
 
     // Handle Prisma database errors
@@ -106,15 +108,19 @@ function isRedirectError(error: unknown): boolean {
  *
  * @internal
  */
-function normalizePrismaError(
-  error: Prisma.PrismaClientKnownRequestError
-): { key: string; values?: Record<string, string | number | Date> } {
+function normalizePrismaError(error: Prisma.PrismaClientKnownRequestError): {
+  key: string;
+  values?: Record<string, string | number | Date>;
+} {
   switch (error.code) {
     case "P2002": {
       // Unique constraint violation
       const target = error.meta?.target as string[] | undefined;
       const field = target?.[0] || "field";
-      return { key: GLOBAL_PRISMA_MESSAGES.UNIQUE_CONSTRAINT, values: { field } };
+      return {
+        key: GLOBAL_PRISMA_MESSAGES.UNIQUE_CONSTRAINT,
+        values: { field },
+      };
     }
     case "P2025":
       // Record not found
