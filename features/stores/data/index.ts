@@ -32,7 +32,7 @@ export type { UpdateStoreMediaInput } from '@/features/stores/data/update-store-
 
 export { getStoreGeneralSettingsData } from '@/features/stores/data/get-store-general-settings.data';
 export { updateStoreGeneralSettingsData } from '@/features/stores/data/update-store-general-settings.data';
-export type { UpdateGeneralSettingsData } from '@/features/stores/data/update-store-general-settings.data';
+export type { UpdateGeneralSettingsData } from '@/features/stores/types/general-settings.types';
 
 export { getBranchPaymentMethodsData } from '@/features/stores/data/get-branch-payment-methods.data';
 export { updateBranchPaymentMethodsData } from '@/features/stores/data/update-branch-payment-methods.data';
