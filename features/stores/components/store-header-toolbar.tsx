@@ -39,6 +39,7 @@ import {
   DropDrawer,
   DropDrawerContent,
   DropDrawerItem,
+  DropDrawerLabel,
   DropDrawerTrigger,
   DropDrawerGroup,
   DropDrawerSeparator,
@@ -230,6 +231,11 @@ export function StoreHeaderToolbar({
             </Button>
           </DropDrawerTrigger>
           <DropDrawerContent>
+            <DropDrawerLabel className="flex flex-col">
+              <span className="font-semibold text-foreground">{store.name}</span>
+              <span className="text-xs text-muted-foreground">{store.subdomain}</span>
+            </DropDrawerLabel>
+            <DropDrawerSeparator />
             <DropDrawerGroup>
               <DropDrawerItem onClick={handleGoBack}>
                 <ArrowLeft className="h-4 w-4 mr-2" />
@@ -259,12 +265,9 @@ export function StoreHeaderToolbar({
                   }
                 />
               )}
-              <DropDrawerItem disabled>
-                <StoreIcon className="h-4 w-4 mr-2" />
-                {t("editStore")}
-              </DropDrawerItem>
-              <DropDrawerItem asChild icon={<Settings className="h-4 w-4" />}>
-                <Link href={getStoreSettingsPath(subdomain)}>
+              <DropDrawerItem asChild>
+                <Link href={getStoreSettingsPath(subdomain)} className="flex items-center">
+                  <Settings className="h-4 w-4 mr-2" />
                   {t("settings")}
                 </Link>
               </DropDrawerItem>

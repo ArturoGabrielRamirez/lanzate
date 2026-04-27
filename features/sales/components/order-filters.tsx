@@ -114,6 +114,7 @@ export function OrderFilters({ className = '' }: { className?: string }) {
                 inputMode="search"
                 onChange={(e) => setLocalSearch(e.currentTarget.value)}
                 className="bg-card! backdrop-blur-xs"
+                inputClassName="text-xs md:text-xs"
                 startIcon={
                   <Search
                     className={cn(
@@ -167,22 +168,19 @@ export function OrderFilters({ className = '' }: { className?: string }) {
                 </DrawerTrigger>
 
                 <DrawerContent className="pb-4">
-                  <DrawerHeader>
-                    <div className="flex items-center justify-between gap-3">
-                      <DrawerTitle>{t('orders.filters.filterTitle')}</DrawerTitle>
-                      <DrawerClose asChild>
-                        <Button variant="ghost" size="icon-sm" aria-label={t('orders.filters.filterCloseAria')}>
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </DrawerClose>
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      {hasActiveFilters
-                        ? activeFiltersCount === 1
-                          ? t('orders.filters.activeFilter', { count: activeFiltersCount })
-                          : t('orders.filters.activeFilters', { count: activeFiltersCount })
-                        : t('orders.filters.filterNone')}
-                    </div>
+                  <DrawerHeader className="p-0">
+                    <DrawerTitle className="flex flex-col px-4 py-2 text-sm font-medium text-muted-foreground">
+                      <span className="font-semibold text-foreground">
+                        {t('orders.filters.filterTitle')}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {hasActiveFilters
+                          ? activeFiltersCount === 1
+                            ? t('orders.filters.activeFilter', { count: activeFiltersCount })
+                            : t('orders.filters.activeFilters', { count: activeFiltersCount })
+                          : t('orders.filters.filterNone')}
+                      </span>
+                    </DrawerTitle>
                   </DrawerHeader>
 
                   <div className="flex flex-col gap-3 px-4">

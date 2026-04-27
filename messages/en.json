@@ -1271,7 +1271,6 @@
       "settingsAppearance": "Appearance",
       "settingsDanger": "Danger zone",
       "categories": "Categories",
-      "branches": "Branches",
       "employees": "Employees",
       "suppliers": "Suppliers",
       "purchaseOrders": "Purchase Orders"
@@ -1315,24 +1314,24 @@
       "payments": {
         "title": "Payments",
         "description": "Configure payment methods and checkout settings for your store",
-          "globalSettings": {
-            "title": "Payment settings",
-            "description": "Configure payment options available to customers at checkout",
-            "save": "Save",
-            "saveComingSoon": "Coming soon",
-            "shipping": {
-              "title": "Shipping settings",
-              "description": "Set flat rates and free shipping thresholds for delivery orders"
-            },
-            "minimumOrder": {
-              "title": "Minimum order settings",
-              "label": "Minimum order amount",
-              "description": "Minimum amount required to place an order (empty = no limit)"
-            },
-            "multiplePayments": {
-              "label": "Multiple payments",
-              "description": "Allow covering an order by combining different payment methods"
-            },
+        "globalSettings": {
+          "title": "Payment settings",
+          "description": "Configure payment options available to customers at checkout",
+          "save": "Save",
+          "saveComingSoon": "Coming soon",
+          "shipping": {
+            "title": "Shipping settings",
+            "description": "Set flat rates and free shipping thresholds for delivery orders"
+          },
+          "minimumOrder": {
+            "title": "Minimum order settings",
+            "label": "Minimum order amount",
+            "description": "Minimum amount required to place an order (empty = no limit)"
+          },
+          "multiplePayments": {
+            "label": "Multiple payments",
+            "description": "Allow covering an order by combining different payment methods"
+          },
           "perBranchMethods": {
             "label": "Per-branch payment methods",
             "description": "Each branch can configure its own set of payment methods"
@@ -1353,10 +1352,10 @@
             "title": "Limits & shipping",
             "description": "Set minimum order amounts and tax rates applied at checkout"
           },
-            "shippingFlat": {
-              "label": "Flat shipping rate",
-              "description": "Standard shipping cost applied to all delivery orders"
-            },
+          "shippingFlat": {
+            "label": "Flat shipping rate",
+            "description": "Standard shipping cost applied to all delivery orders"
+          },
           "shippingFreeAbove": {
             "label": "Free shipping above",
             "description": "Orders above this amount get free shipping (empty = no threshold)"
@@ -2173,7 +2172,9 @@
       "items": "items",
       "moreActionsAria": "More actions",
       "viewDetails": "View details",
-      "printReceipt": "Print receipt"
+      "printReceipt": "Print receipt",
+      "expandAria": "Expand order details",
+      "collapseAria": "Collapse order details"
     },
     "lifecycleStatus": {
       "OPEN": "Open",

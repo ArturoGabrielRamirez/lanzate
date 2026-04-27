@@ -8,7 +8,7 @@ export function ActivityLogColumnHeader() {
       rounded="md"
       variant="muted"
       padding="sm"
-      className="hidden md:grid grid-cols-[2fr_1.5fr_1fr_1fr_1fr_60px] items-center"
+      className="hidden md:grid grid-cols-[2fr_1.5fr_1fr_1fr_1fr_80px] items-center"
     >
       <Typography variant="muted">User / Action</Typography>
       <Typography variant="muted" className="border-l border-border text-center">Type</Typography>

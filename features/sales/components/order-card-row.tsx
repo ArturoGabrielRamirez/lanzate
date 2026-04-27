@@ -1,13 +1,15 @@
 'use client';
 
-import { ArrowUpRight, Printer, ShoppingBag } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, MoreHorizontal, Printer, ShoppingBag } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useState } from 'react';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Badge } from '@/features/global/components/badge/badge';
 import {
   BaseCard,
   BaseCardContent,
+  BaseCardExpandable,
   BaseCardFooter,
   BaseCardHeader,
 } from '@/features/global/components/base-card';
@@ -18,6 +20,13 @@ import { PaymentStatusBadge } from '@/features/sales/components/payment-status-b
 import type { OrderCardRowProps } from '@/features/sales/types/components';
 import { formatOrderDate } from '@/features/sales/utils/format-order-date';
 import { lifecycleBadgeVariant } from '@/features/sales/utils/order-status-display';
+import {
+  DropDrawer,
+  DropDrawerContent,
+  DropDrawerGroup,
+  DropDrawerItem,
+  DropDrawerTrigger,
+} from '@/features/shadcn/components/ui/dropdrawer';
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
 
@@ -25,6 +34,7 @@ export function OrderCardRow({ order, subdomain }: OrderCardRowProps) {
   const t = useTranslations('orders.cardRow');
   const tOrders = useTranslations('orders');
   const locale = useLocale();
+  const [expanded, setExpanded] = useState(false);
   const dateStr = formatOrderDate(order.placedAt ?? order.createdAt);
   const detailHref = `/stores/${subdomain}/orders/${order.id}` as const;
   const printHref = `/${locale}/stores/${subdomain}/orders/${order.id}/print`;
@@ -40,110 +50,95 @@ export function OrderCardRow({ order, subdomain }: OrderCardRowProps) {
       columnGap="none"
       grainy
       rounded="md"
+      expandable
+      expanded={expanded}
+      onExpandedChange={setExpanded}
       className={cn(
         '*:data-[slot=base-card-content]:border-l-0',
-        '*:data-[slot=base-card-footer]:border-l-0',
-        'md:grid! md:grid-cols-[1.5fr_1fr_1.5fr_1fr_1fr_1fr_1fr_80px]',
+        'md:grid! md:grid-cols-[2fr_1fr_1fr_1fr_1fr_80px]',
         'md:*:data-[slot=base-card-content]:border-l',
-        'md:*:data-[slot=base-card-footer]:border-l',
       )}
     >
-      {/* Mobile layout */}
-      <BaseCardContent className="flex w-full flex-none basis-full items-center gap-3 md:hidden">
-        <Avatar shape="square" alt="Order" fallback={<ShoppingBag className="h-5 w-5 text-muted-foreground" />} />
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <Link
-                href={detailHref}
-                className="block font-mono text-sm font-bold leading-tight hover:underline"
-                onClick={(e) => e.stopPropagation()}
-              >
-                #{String(order.saleNumber).padStart(4, '0')}
-              </Link>
-              <span className="block truncate text-xs text-muted-foreground">
-                {order.customerName ?? t('unknownCustomer')}
-              </span>
-            </div>
-            <span className="shrink-0 text-sm font-semibold">
-              {formatCurrency(order.total, 'es-AR', order.currency)}
-            </span>
-          </div>
-
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-            <Badge variant={lifecycleBadgeVariant(order.lifecycleStatus)} size="sm">{tOrders(`lifecycleStatus.${order.lifecycleStatus}` as Parameters<typeof tOrders>[0])}</Badge>
-            <PaymentStatusBadge status={order.paymentStatus} />
-            <ChannelBadge channel={order.channel} />
-          </div>
-        </div>
-      </BaseCardContent>
-
-      {/* Desktop: Column 1 — Sale number + icon */}
+      {/* Col 1: Order icon + number + customer */}
       <BaseCardHeader
-        className="hidden md:flex"
         icon={<Avatar shape="square" alt="Order" fallback={<ShoppingBag className="h-5 w-5 text-muted-foreground" />} />}
         title={
           <Link
             href={detailHref}
-            className="font-mono text-sm font-bold hover:underline"
+            className="font-mono text-sm font-bold hover:underline underline-offset-2"
             onClick={(e) => e.stopPropagation()}
           >
             #{String(order.saleNumber).padStart(4, '0')}
           </Link>
         }
         description={
-          <span className="text-xs text-muted-foreground flex">
-            {order.itemCount} {order.itemCount === 1 ? t('item') : t('items')}
+          <span className="text-xs text-muted-foreground line-clamp-1">
+            {order.customerName ?? t('unknownCustomer')}
+          </span>
+        }
+        action={
+          <span className="shrink-0 text-sm font-semibold whitespace-nowrap">
+            {formatCurrency(order.total, 'es-AR', order.currency)}
           </span>
         }
       />
 
-      {/* Desktop: Column 2 — Channel */}
+      {/* Desktop: Col 2 — Channel */}
       <BaseCardContent className="hidden items-center justify-center md:flex">
         <ChannelBadge channel={order.channel} />
       </BaseCardContent>
 
-      {/* Desktop: Column 3 — Customer */}
-      <BaseCardContent className="hidden flex-col justify-center md:flex">
-        <span className="truncate text-sm text-foreground">
-          {order.customerName ?? <span className="text-muted-foreground">—</span>}
-        </span>
-        {order.branchName && (
-          <span className="truncate text-xs text-muted-foreground">{order.branchName}</span>
-        )}
-      </BaseCardContent>
-
-      {/* Desktop: Column 4 — Lifecycle status */}
+      {/* Desktop: Col 3 — Lifecycle status */}
       <BaseCardContent className="hidden items-center justify-center md:flex">
-        <Badge variant={lifecycleBadgeVariant(order.lifecycleStatus)} size="sm">{tOrders(`lifecycleStatus.${order.lifecycleStatus}` as Parameters<typeof tOrders>[0])}</Badge>
+        <Badge variant={lifecycleBadgeVariant(order.lifecycleStatus)} size="sm">
+          {tOrders(`lifecycleStatus.${order.lifecycleStatus}` as Parameters<typeof tOrders>[0])}
+        </Badge>
       </BaseCardContent>
 
-      {/* Desktop: Column 5 — Payment status */}
+      {/* Desktop: Col 4 — Payment status */}
       <BaseCardContent className="hidden items-center justify-center md:flex">
         <PaymentStatusBadge status={order.paymentStatus} />
       </BaseCardContent>
 
-      {/* Desktop: Column 6 — Total */}
-      <BaseCardContent className="hidden flex-col justify-center md:flex">
-        <span className="text-sm font-semibold">
-          {formatCurrency(order.total, 'es-AR', order.currency)}
-        </span>
-      </BaseCardContent>
-
-      {/* Desktop: Column 7 — Date */}
+      {/* Desktop: Col 5 — Date */}
       <BaseCardContent className="hidden flex-col justify-center md:flex">
         <span className="text-xs text-muted-foreground">{dateStr}</span>
       </BaseCardContent>
 
-      {/* Desktop: Actions footer */}
-      <BaseCardFooter align="center" className="hidden w-auto flex-none gap-2 md:flex">
+      {/* Actions footer */}
+      <BaseCardFooter align="center" className="gap-1.5">
+        {/* Mobile: DropDrawer */}
+        <DropDrawer>
+          <DropDrawerTrigger asChild>
+            <Button
+              variant="outline"
+              size="icon-sm"
+              aria-label={t('moreActionsAria')}
+              className="md:hidden"
+              data-row-interactive="true"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <MoreHorizontal />
+            </Button>
+          </DropDrawerTrigger>
+          <DropDrawerContent>
+            <DropDrawerGroup>
+              <DropDrawerItem onSelect={() => window.open(printHref, '_blank')}>
+                <Printer className="h-4 w-4 mr-2" />
+                {t('printReceipt')}
+              </DropDrawerItem>
+            </DropDrawerGroup>
+          </DropDrawerContent>
+        </DropDrawer>
+
+        {/* Desktop: Print button */}
         <Button
           data-row-interactive="true"
-          size="icon-xs"
+          size="icon-sm"
           variant="outline"
           aria-label={t('printReceipt')}
           tooltip={t('printReceipt')}
+          className="hidden md:inline-flex"
           onClick={(event) => event.stopPropagation()}
           asChild
         >
@@ -151,9 +146,11 @@ export function OrderCardRow({ order, subdomain }: OrderCardRowProps) {
             <Printer />
           </a>
         </Button>
+
+        {/* View detail — always visible */}
         <Button
           data-row-interactive="true"
-          size="icon-xs"
+          size="icon-sm"
           variant="outline"
           aria-label={t('viewDetails')}
           tooltip={t('viewDetails')}
@@ -161,10 +158,40 @@ export function OrderCardRow({ order, subdomain }: OrderCardRowProps) {
           asChild
         >
           <Link href={detailHref}>
-            <ArrowUpRight />
+            <ArrowUpRight className="h-4 w-4" />
           </Link>
         </Button>
+
+        {/* Mobile: expand chevron */}
+        <Button
+          variant="outline"
+          size="icon-sm"
+          aria-label={expanded ? t('collapseAria') : t('expandAria')}
+          className="md:hidden"
+          data-row-interactive="true"
+          onClick={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
+        >
+          <ChevronDown className={cn("h-4 w-4 transition-transform duration-300", expanded && "rotate-180")} />
+        </Button>
       </BaseCardFooter>
+
+      {/* Mobile expandable — badges + date + meta */}
+      <BaseCardExpandable>
+        <div className="flex flex-col gap-2 px-4 pb-3 pt-2 border-t border-border/50">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge variant={lifecycleBadgeVariant(order.lifecycleStatus)} size="sm">
+              {tOrders(`lifecycleStatus.${order.lifecycleStatus}` as Parameters<typeof tOrders>[0])}
+            </Badge>
+            <PaymentStatusBadge status={order.paymentStatus} />
+            <ChannelBadge channel={order.channel} />
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+            <span>{dateStr}</span>
+            <span>{order.itemCount} {order.itemCount === 1 ? t('item') : t('items')}</span>
+            {order.branchName && <span>{order.branchName}</span>}
+          </div>
+        </div>
+      </BaseCardExpandable>
     </BaseCard>
   );
 }

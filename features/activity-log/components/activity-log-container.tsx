@@ -6,7 +6,8 @@ import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from 'nu
 import { useTransition } from 'react';
 
 import { ActivityLogColumnHeader } from '@/features/activity-log/components/activity-log-column-header';
-import { ActivityLogCardDefault, ActivityLogCardRow } from '@/features/activity-log/components/activity-log-entry-card';
+import { ActivityLogCardDefault } from '@/features/activity-log/components/activity-log-card-default';
+import { ActivityLogCardRow } from '@/features/activity-log/components/activity-log-card-row';
 import { ACTIVITY_LOG_DEFAULTS } from '@/features/activity-log/constants';
 import type { ActivityLogContainerProps, ActivityLogEntry } from '@/features/activity-log/types';
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';

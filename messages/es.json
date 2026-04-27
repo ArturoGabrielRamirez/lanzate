@@ -1283,7 +1283,6 @@
       "settingsAppearance": "Apariencia",
       "settingsDanger": "Zona de peligro",
       "categories": "Categorías",
-      "branches": "Sucursales",
       "employees": "Empleados",
       "suppliers": "Proveedores",
       "purchaseOrders": "Órdenes de compra"
@@ -1327,24 +1326,24 @@
       "payments": {
         "title": "Pagos",
         "description": "Configurá los medios de pago y el checkout de tu tienda",
-          "globalSettings": {
-            "title": "Configuración de pagos",
-            "description": "Configurá las opciones de pago disponibles para tus clientes al finalizar la compra",
-            "save": "Guardar",
-            "saveComingSoon": "Próximamente",
-            "shipping": {
-              "title": "Configuración de envío",
-              "description": "Configurá tarifas fijas y umbrales de envío gratis para entregas"
-            },
-            "minimumOrder": {
-              "title": "Configuración de mínimos",
-              "label": "Monto mínimo de orden",
-              "description": "Monto mínimo requerido para completar una orden (vacío = sin límite)"
-            },
-            "multiplePayments": {
-              "label": "Múltiples pagos",
-              "description": "Permite cubrir una orden combinando distintos medios de pago"
-            },
+        "globalSettings": {
+          "title": "Configuración de pagos",
+          "description": "Configurá las opciones de pago disponibles para tus clientes al finalizar la compra",
+          "save": "Guardar",
+          "saveComingSoon": "Próximamente",
+          "shipping": {
+            "title": "Configuración de envío",
+            "description": "Configurá tarifas fijas y umbrales de envío gratis para entregas"
+          },
+          "minimumOrder": {
+            "title": "Configuración de mínimos",
+            "label": "Monto mínimo de orden",
+            "description": "Monto mínimo requerido para completar una orden (vacío = sin límite)"
+          },
+          "multiplePayments": {
+            "label": "Múltiples pagos",
+            "description": "Permite cubrir una orden combinando distintos medios de pago"
+          },
           "perBranchMethods": {
             "label": "Medios de pago por sucursal",
             "description": "Cada sucursal puede configurar sus propios medios de pago"
@@ -1365,10 +1364,10 @@
             "title": "Límites y envíos",
             "description": "Configurá montos mínimos de pedido y tasas de impuesto aplicadas al pago"
           },
-            "shippingFlat": {
-              "label": "Tarifa de envío fija",
-              "description": "Costo de envío estándar aplicado a todas las órdenes con delivery"
-            },
+          "shippingFlat": {
+            "label": "Tarifa de envío fija",
+            "description": "Costo de envío estándar aplicado a todas las órdenes con delivery"
+          },
           "shippingFreeAbove": {
             "label": "Envío gratis desde",
             "description": "Las órdenes que superen este monto no pagan envío (vacío = sin umbral)"
@@ -2186,7 +2185,9 @@
       "items": "productos",
       "moreActionsAria": "Más acciones",
       "viewDetails": "Ver detalles",
-      "printReceipt": "Imprimir comprobante"
+      "printReceipt": "Imprimir comprobante",
+      "expandAria": "Expandir detalles del pedido",
+      "collapseAria": "Contraer detalles del pedido"
     },
     "lifecycleStatus": {
       "OPEN": "Abierta",
