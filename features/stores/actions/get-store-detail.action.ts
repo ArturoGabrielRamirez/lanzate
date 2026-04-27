@@ -71,7 +71,7 @@ export async function getStoreDetailAction(subdomain: string) {
     ]);
 
     return formatSuccess(STORE_SUCCESS_MESSAGES.DATA_LOADED, {
-      store,
+      store: { ...store, taxRate: store.taxRate.toNumber() },
       products,
       productCount,
       branchCount,
