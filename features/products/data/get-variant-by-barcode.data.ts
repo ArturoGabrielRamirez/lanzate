@@ -13,6 +13,7 @@ export async function getVariantByBarcodeData(barcode: string, storeId: string) 
       sku: true,
       price: true,
       promotionalPrice: true,
+      cost: true,
       product: {
         select: {
           id: true,
