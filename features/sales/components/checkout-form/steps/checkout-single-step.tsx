@@ -133,14 +133,6 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
     })
   }, [values.payments, remaining, setValues])
 
-  // Alt+Enter — add a new payment row (only when payment section is visible and multiple payments are enabled)
-  useHotkeys(
-    'alt+enter',
-    (e) => { e.preventDefault(); addPaymentRow() },
-    { enableOnFormTags: true, enabled: modeRequiresPayment && multiplePaymentsEnabled },
-    [addPaymentRow, modeRequiresPayment, multiplePaymentsEnabled]
-  )
-
   const removePaymentRow = useCallback(
     (id: string) => setValues({ payments: values.payments.filter((r) => r.id !== id) }),
     [values.payments, setValues]

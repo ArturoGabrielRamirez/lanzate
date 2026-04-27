@@ -143,12 +143,12 @@ export function getSubNavButtons(
       ]
     case 'settings':
       return [
-        { icon: <SlidersHorizontal className="size-4.5" />, label: labels.general,    href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`,    active: subsegment === STORE_SETTINGS_SECTIONS.GENERAL },
-        { icon: <CreditCard className="size-4.5" />,        label: labels.payments,   href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.PAYMENTS}`,   active: subsegment === STORE_SETTINGS_SECTIONS.PAYMENTS },
-        { icon: <MonitorSmartphone className="size-4.5" />, label: labels.pos,        href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.POS}`,        active: subsegment === STORE_SETTINGS_SECTIONS.POS },
-        { icon: <Bell className="size-4.5" />,              label: labels.alerts,     href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.ALERTS}`,     active: subsegment === STORE_SETTINGS_SECTIONS.ALERTS },
-        { icon: <Palette className="size-4.5" />,           label: labels.appearance, href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.APPEARANCE}`, active: subsegment === STORE_SETTINGS_SECTIONS.APPEARANCE },
-        { icon: <Trash2 className="size-4.5" />,            label: labels.danger,     href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.DANGER}`,     active: subsegment === STORE_SETTINGS_SECTIONS.DANGER },
+        { icon: <SlidersHorizontal className="size-4.5" />, label: labels.general,    href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`,    active: subsegment === STORE_SETTINGS_SECTIONS.GENERAL,    shortcut: ['1'] },
+        { icon: <CreditCard className="size-4.5" />,        label: labels.payments,   href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.PAYMENTS}`,   active: subsegment === STORE_SETTINGS_SECTIONS.PAYMENTS,   shortcut: ['2'] },
+        { icon: <MonitorSmartphone className="size-4.5" />, label: labels.pos,        href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.POS}`,        active: subsegment === STORE_SETTINGS_SECTIONS.POS,        shortcut: ['3'] },
+        { icon: <Bell className="size-4.5" />,              label: labels.alerts,     href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.ALERTS}`,     active: subsegment === STORE_SETTINGS_SECTIONS.ALERTS,     shortcut: ['4'] },
+        { icon: <Palette className="size-4.5" />,           label: labels.appearance, href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.APPEARANCE}`, active: subsegment === STORE_SETTINGS_SECTIONS.APPEARANCE, shortcut: ['5'] },
+        { icon: <Trash2 className="size-4.5" />,            label: labels.danger,     href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.DANGER}`,     active: subsegment === STORE_SETTINGS_SECTIONS.DANGER,     shortcut: ['6'] },
       ]
     default:
       return []

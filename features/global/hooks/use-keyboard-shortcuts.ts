@@ -448,4 +448,13 @@ export function useKeyboardShortcuts({
     },
     { enableOnFormTags: false }
   )
+  useHotkeys(
+    '6',
+    (e) => {
+      if (disabled) return
+      e.preventDefault()
+      if (isInStore) onSectionChange?.(6)
+    },
+    { enableOnFormTags: false }
+  )
 }
