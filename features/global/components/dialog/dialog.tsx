@@ -100,16 +100,9 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
 
         // fullscreen-mobile on mobile → full-screen Radix Dialog
         if (responsive === "fullscreen-mobile" && isMobile) {
-            // Destructure Radix-specific event handlers — not valid on a plain div element
-            const {
-                onOpenAutoFocus,
-                onCloseAutoFocus,
-                onEscapeKeyDown,
-                onPointerDownOutside,
-                onInteractOutside,
-                forceMount,
-                ...divProps
-            } = props
+            // Strip Radix-specific handlers before spreading onto a plain div.
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            const { onOpenAutoFocus, onCloseAutoFocus, onEscapeKeyDown, onPointerDownOutside, onInteractOutside, forceMount, ...divProps } = props
             return (
                 <ShadcnDialogPortal>
                     <ShadcnDialogOverlay className="backdrop-blur-2xl" />
