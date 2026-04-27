@@ -3470,6 +3470,8 @@
       "addSupplier": "Add Supplier",
       "newSupplierOrder": "New Supplier Order",
       "exportHistory": "Export History",
+      "productFormSubmit": "Save product",
+      "branchFormSubmit": "Save branch",
       "orderDetailBack": "Back to orders",
       "orderDetailCopy": "Copy order reference"
     },

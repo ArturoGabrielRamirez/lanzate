@@ -3494,6 +3494,8 @@
       "addSupplier": "Agregar proveedor",
       "newSupplierOrder": "Nueva orden de proveedor",
       "exportHistory": "Exportar historial",
+      "productFormSubmit": "Guardar producto",
+      "branchFormSubmit": "Guardar sucursal",
       "orderDetailBack": "Volver a pedidos",
       "orderDetailCopy": "Copiar referencia del pedido"
     },
