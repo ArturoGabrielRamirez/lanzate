@@ -36,7 +36,7 @@ export function OrderDetailItemsList({ items, currency, subdomain }: OrderDetail
           <OrderDetailEmptyState
             icon={<ShoppingCart className="h-6 w-6 text-muted-foreground" />}
             text={t('detail.noItems')}
-            paddingClassName="py-16"
+            className="py-16"
           />
         ) : (
           <motion.div
