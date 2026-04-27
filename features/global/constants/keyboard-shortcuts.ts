@@ -116,8 +116,8 @@ export const storeOperationsShortcuts: ShortcutEntry[] = [
 
 export const storeSettingsShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
+  { keys: ['1-6'], label: 'Sección' },
   { keys: ['M'], label: 'Mi Tienda' },
-  { keys: ['1'], label: 'Peligro' },
   H_HINT,
 ]
 
@@ -474,12 +474,14 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     descriptionKey: 'shortcuts.profile.avatar',
     category: 'profile',
     conditionText: 'Tab: Perfil',
+    comingSoon: true,
   },
   {
     keyCombo: 'B',
     descriptionKey: 'shortcuts.profile.banner',
     category: 'profile',
     conditionText: 'Tab: Perfil',
+    comingSoon: true,
   },
   {
     keyCombo: 'O',
@@ -549,10 +551,10 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     descriptionKey: 'shortcuts.store.tabHelp',
     category: 'store',
   },
-  // Tab 1 — settings
+  // Tab 1 — settings (1-6 navigate the six settings sections)
   {
-    keyCombo: '1',
-    descriptionKey: 'shortcuts.store.danger',
+    keyCombo: '1-6',
+    descriptionKey: 'shortcuts.store.settingsNav',
     category: 'store',
     conditionText: 'Tab: Configuración',
   },
