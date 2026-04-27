@@ -26,6 +26,7 @@ export function usePosProductSearch(storeId: string | null, branchId: string | n
           storeId,
           branchId: branchId ?? undefined,
           search: query.trim(),
+          status: 'ACTIVE',
           page: 1,
           pageSize: 20,
         })

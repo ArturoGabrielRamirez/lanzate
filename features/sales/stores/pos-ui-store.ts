@@ -1,0 +1,29 @@
+'use client'
+
+import { create } from 'zustand'
+
+import type { PosUiStore } from '@/features/sales/types/pos-ui-store.types'
+
+/**
+ * POS UI Store — ephemeral (not persisted).
+ *
+ * Tracks transient UI state so GlobalShortcutsStatusBar can read it
+ * without prop drilling. Synced by PosPageContentBody via useEffect.
+ * resetPosUi() is called on POS unmount to clear stale state.
+ */
+export const usePosUiStore = create<PosUiStore>()((set) => ({
+  hasCartItems: false,
+  hasSearchResults: false,
+  isCheckoutOpen: false,
+  hasActiveSearch: false,
+  setHasCartItems: (v) => set({ hasCartItems: v }),
+  setHasSearchResults: (v) => set({ hasSearchResults: v }),
+  setIsCheckoutOpen: (v) => set({ isCheckoutOpen: v }),
+  setHasActiveSearch: (v) => set({ hasActiveSearch: v }),
+  resetPosUi: () => set({
+    hasCartItems: false,
+    hasSearchResults: false,
+    isCheckoutOpen: false,
+    hasActiveSearch: false,
+  }),
+}))

@@ -5,7 +5,7 @@ import { ROLE_PERMISSION_MAP } from '@/features/access/constants';
 import type { UserSession } from '@/features/access/types/access';
 import { requireAuth } from '@/features/auth/utils';
 import { BottomNavBar } from '@/features/global/components/bottom-nav';
-import { KeyboardShortcutsProvider } from '@/features/global/components/keyboard-shortcuts';
+import { GlobalShortcutsStatusBar, KeyboardShortcutsProvider } from '@/features/global/components/keyboard-shortcuts';
 import { MainContent } from '@/features/global/components/layout/main-content';
 import { BottomNavProvider } from '@/features/global/providers/bottom-nav-provider';
 import { DefaultBottomNavRegistrar, PrivateHeader } from '@/features/layout/components';
@@ -67,6 +67,7 @@ export default async function PrivateLayout({
           </MainContent>
           <BottomNavBar />
           <KeyboardShortcutsProvider />
+          <GlobalShortcutsStatusBar />
         </BottomNavProvider>
       </TooltipProvider>
     </AccessManagerProvider>

@@ -2,8 +2,10 @@
 
 import { User } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { useHotkeys } from 'react-hotkeys-hook'
 
+import { ShortcutHint } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { Item } from '@/features/global/components/item/item'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { SummaryEditButton } from '@/features/sales/components/checkout-form/item-suffixes/summary-edit-button'
@@ -22,6 +24,9 @@ export function CustomerItem() {
   const isMobile = useIsMobile()
   const [hovered, setHovered] = useState(false)
   const [open, setOpen] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  useHotkeys('u', (e) => { e.preventDefault(); setOpen(true) }, { enableOnFormTags: false })
 
   if (selectedStore?.customerRequirement === 'NONE') {
     return null
@@ -53,8 +58,12 @@ export function CustomerItem() {
             <DropDrawerTrigger asChild>
               <SummaryEditButton />
             </DropDrawerTrigger>
-            <DropDrawerContent>
+            <DropDrawerContent
+              onOpenAutoFocus={(e) => { e.preventDefault(); inputRef.current?.focus() }}
+              onCloseAutoFocus={(e) => e.preventDefault()}
+            >
               <input
+                ref={inputRef}
                 type="text"
                 value={values.customerName}
                 onChange={(e) => setValues({ customerName: e.target.value })}
@@ -63,7 +72,9 @@ export function CustomerItem() {
               />
             </DropDrawerContent>
           </DropDrawer>
-        ) : null
+        ) : (
+          <ShortcutHint keys={['U']} size="sm" />
+        )
       }
     />
   )

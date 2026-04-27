@@ -1,6 +1,6 @@
 'use client'
 
-import { ShoppingCart } from 'lucide-react'
+import { Loader2, ShoppingCart } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useState } from 'react'
@@ -9,11 +9,9 @@ import { toast } from 'sonner'
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface'
 import { Container } from '@/features/global/components/container'
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
-import { ShortcutsStatusBar } from '@/features/global/components/keyboard-shortcuts'
 import { Title } from '@/features/global/components/typography/title/title'
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
-import { getLastSaleNumberAction } from '@/features/sales/actions/get-last-sale-number.action'
 import { getVariantsStockAction } from '@/features/sales/actions/get-variants-stock.action'
 import { PosCheckoutFormDialog } from '@/features/sales/components/checkout-form/pos-checkout-form-dialog'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
@@ -29,10 +27,14 @@ import { PosSearchResults } from '@/features/sales/components/pos-search-results
 import { PosTopProducts } from '@/features/sales/components/pos-top-products'
 import { useFullscreen } from '@/features/sales/hooks/use-fullscreen'
 import { useOfflineOrderSync } from '@/features/sales/hooks/use-offline-order-sync'
+import { usePosBarcodeHandler } from '@/features/sales/hooks/use-pos-barcode-handler'
+import { usePosCart } from '@/features/sales/hooks/use-pos-cart'
 import { usePosProductSearch } from '@/features/sales/hooks/use-pos-product-search'
+import { usePosSaleNumber } from '@/features/sales/hooks/use-pos-sale-number'
+import { usePosZustandSync } from '@/features/sales/hooks/use-pos-zustand-sync'
 import { useSelectedBranch } from '@/features/sales/hooks/use-selected-branch'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
-import type { CartItem, PosStore, PosVariantResult } from '@/features/sales/types'
+import type { PosStore, PosVariantResult } from '@/features/sales/types'
 import type { PosCheckoutFormState } from '@/features/sales/types/checkout-form.types'
 import { calculateShippingCost } from '@/features/sales/utils/calculate-shipping-cost'
 import { resolveBranchFulfillmentOptions } from '@/features/sales/utils/resolve-branch-fulfillment-options'
@@ -42,9 +44,9 @@ import { useRouter } from '@/i18n/navigation'
 
 function PosPageContentBody() {
   useOfflineOrderSync()
+
   const router = useRouter()
   const { hintMode } = useKeyboardShortcutsStore()
-  const [cartItems, setCartItems] = useState<CartItem[]>([])
   const t = useTranslations('store.sales.pos')
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen()
   const { selectedStore, setSelectedStore } = useSelectedStore()
@@ -56,7 +58,6 @@ function PosPageContentBody() {
   const taxRate = selectedStore?.taxRate ?? 0
   const [pendingStoreChange, setPendingStoreChange] = useState<PosStore | null>(null)
 
-  const [nextSaleNumber, setNextSaleNumber] = useState<number | null>(null)
   const [scanOpen, setScanOpen] = useState(false)
   const [checkoutSettings, setCheckoutSettings] = useState<CheckoutSettingsRow | null>(null)
   const [fulfillmentType, setFulfillmentType] = useState<'PICKUP' | 'DELIVERY'>('PICKUP')
@@ -69,17 +70,15 @@ function PosPageContentBody() {
   )
   const effectiveFulfillmentType = fulfillmentOptions.resolvedFulfillmentType
 
-  const fetchNextSaleNumber = useCallback(async () => {
-    if (!storeId) return
-    const result = await getLastSaleNumberAction(storeId)
-    if (!result.hasError && result.payload != null) {
-      setNextSaleNumber(result.payload)
-    }
-  }, [storeId])
-
-  useEffect(() => {
-    fetchNextSaleNumber()
-  }, [fetchNextSaleNumber])
+  const { nextSaleNumber, refresh: fetchNextSaleNumber } = usePosSaleNumber(storeId)
+  const { query, setQuery, results, isPending } = usePosProductSearch(storeId ?? null, branchId ?? null)
+  const { cartItems, setCartItems, handleIncrease, handleDecrease, handleRemove, handleAddToCart } = usePosCart()
+  const { isScanning, handleScan, scanInputRef } = usePosBarcodeHandler({
+    storeId,
+    isCheckoutOpen,
+    setCartItems,
+    setQuery,
+  })
 
   useEffect(() => {
     if (!storeId) return
@@ -120,18 +119,12 @@ function PosPageContentBody() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [branchId])
 
-  const { query, setQuery, results, isPending } = usePosProductSearch(storeId ?? null, branchId ?? null)
+  useEffect(() => { setSelectedSearchIndex(null) }, [query])
 
-  useEffect(() => {
-    setSelectedSearchIndex(null)
-  }, [query])
-
-  // Blur the search input when the user enters grid-navigation mode (first ↓ press).
-  // This lets ←/→ work freely without conflicting with cursor movement in the input.
+  // Blur the search input when entering grid-navigation mode so ←/→ work freely
   useEffect(() => {
     if (selectedSearchIndex !== null) {
-      const input = document.querySelector<HTMLInputElement>('[data-pos-search-container] input')
-      input?.blur()
+      document.querySelector<HTMLInputElement>('[data-pos-search-container] input')?.blur()
     }
   }, [selectedSearchIndex])
 
@@ -153,17 +146,19 @@ function PosPageContentBody() {
     }))
   )
 
-  const handleScan = useCallback((code: string) => {
-    // Placeholder: future product lookup by barcode
-    console.log('Scanned barcode:', code)
-  }, [])
+  usePosZustandSync({
+    hasCartItems: cartItems.length > 0,
+    hasSearchResults: variantResults.length > 0,
+    hasActiveSearch: query.length > 0,
+    isCheckoutOpen,
+  })
 
   const handleToolbarAction = useCallback((actionId: string) => {
     if (actionId === 'void') {
       setCartItems([])
       toast(t('cartCleared'))
     }
-  }, [t])
+  }, [t, setCartItems])
 
   const handleCheckout = useCallback(() => {
     if (!storeId || !branchId) return
@@ -195,8 +190,7 @@ function PosPageContentBody() {
     onScan: () => setScanOpen(true),
     onVoidCart: () => handleToolbarAction('void'),
     onFocusSearch: () => {
-      const input = document.querySelector<HTMLInputElement>('[data-pos-search-container] input')
-      input?.focus()
+      document.querySelector<HTMLInputElement>('[data-pos-search-container] input')?.focus()
     },
     onExitGridNav: () => {
       setSelectedSearchIndex(null)
@@ -211,7 +205,6 @@ function PosPageContentBody() {
       document.querySelector<HTMLInputElement>('[data-pos-search-container] input')?.blur()
     },
     onQuantityChange: (direction) => {
-      // Use selected item if any, otherwise fall back to last item
       const index = selectedCartItemIndex ?? cartItems.length - 1
       const item = cartItems[index]
       if (!item) return
@@ -288,68 +281,15 @@ function PosPageContentBody() {
     },
     onOpenStoreSelector: () => document.dispatchEvent(new CustomEvent('shortcuts:pos:openStore')),
     onOpenBranchSelector: () => document.dispatchEvent(new CustomEvent('shortcuts:pos:openBranch')),
+    onToggleFullscreen: toggleFullscreen,
   })
 
-  const handleIncrease = useCallback((id: string) => {
-    setCartItems((prev) =>
-      prev.map((item) => item.id === id ? { ...item, quantity: item.quantity + 1 } : item)
-    )
-  }, [])
-
-  const handleDecrease = useCallback((id: string) => {
-    const item = cartItems.find((i) => i.id === id)
-    setCartItems((prev) =>
-      prev
-        .map((i) => i.id === id ? { ...i, quantity: i.quantity - 1 } : i)
-        .filter((i) => i.quantity > 0)
-    )
-    if (item && item.quantity === 1) {
-      toast(t('removedFromCart'), { description: item.name })
-    }
-  }, [cartItems, t])
-
-  const handleRemove = useCallback((id: string) => {
-    const item = cartItems.find((i) => i.id === id)
-    setCartItems((prev) => prev.filter((i) => i.id !== id))
-    if (item) toast(t('removedFromCart'), { description: item.name })
-  }, [cartItems, t])
-
-  const handleAddToCart = useCallback((variant: PosVariantResult) => {
-    if (variant.totalStock <= 0) return
-
-    setCartItems((prev) => {
-      const existing = prev.find((item) => item.id === variant.variantId)
-      if (existing) {
-        return prev.map((item) =>
-          item.id === variant.variantId ? { ...item, quantity: item.quantity + 1, outOfStock: false } : item
-        )
-      }
-      const displayName = variant.variantLabel
-        ? `${variant.productName} · ${variant.variantLabel}`
-        : variant.productName
-      return [
-        ...prev,
-        {
-          id: variant.variantId,
-          productId: variant.productId,
-          variantId: variant.variantId,
-          name: displayName,
-          price: variant.price,
-          cost: variant.cost,
-          quantity: 1,
-          imageUrl: variant.imageUrl ?? undefined,
-        },
-      ]
-    })
-    toast.success(t('addedToCart'), { description: variant.productName })
-  }, [t])
-
   return (
-    // Force dark mode for the POS regardless of user's theme preference.
-    // Portal-based components (dialogs, drawers) inherit from the document root.
-    // When fullscreen, the wrapper covers the entire viewport (including the sticky header)
-    // via a fixed overlay with z-index higher than the header's z-50.
-    <div className={isFullscreen ? 'fixed inset-0 z-200 bg-background flex flex-col pt-4' : 'contents'}>
+    <div
+      className={isFullscreen ? 'fixed inset-0 z-200 bg-background flex flex-col pt-4' : 'contents'}
+    >
+      {/* Holds page focus so OS-level scanner keystrokes reach the DOM, not browser chrome */}
+      <input ref={scanInputRef} readOnly tabIndex={-1} className="sr-only" data-scan-input />
       <PosHideBottomNav />
       <Container className='grow flex pb-4' innerClassName='grow flex flex-col'>
         <div className='flex flex-col gap-4 grow min-h-0'>
@@ -358,9 +298,7 @@ function PosPageContentBody() {
             onToggleFullscreen={toggleFullscreen}
           />
           <PosSearchBar value={query} onChange={setQuery} onScan={() => setScanOpen(true)} />
-          {/* Search results panel — visible only when there is an active query */}
           <div className="grid grid-cols-1 gap-4 flex-1 min-h-0 lg:grid-cols-[minmax(0,1fr)_420px]">
-            {/* Left column: search results + placeholders (desktop only) */}
             <div className="hidden lg:flex flex-col gap-4 min-h-0">
               <div className="flex-1 min-h-0 overflow-y-auto">
                 <PosSearchResults
@@ -373,16 +311,13 @@ function PosPageContentBody() {
                   onSelectIndex={setSelectedSearchIndex}
                 />
               </div>
-
               <div className="grid grid-cols-2 gap-4 shrink-0">
                 <PosTopProducts storeId={storeId ?? ''} subdomain={subdomain} onProductClick={setQuery} />
                 <PosLastOrders storeId={storeId ?? ''} subdomain={subdomain} />
               </div>
             </div>
 
-            {/* Right column: cart (sticky on desktop) */}
             <div className="relative flex flex-col gap-4 min-h-0 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-8rem)]">
-              {/* Mobile: search results float over the cart when there is an active query */}
               {query.length > 0 && (
                 <div className="absolute inset-0 z-10 overflow-y-auto rounded-md bg-background/85 backdrop-blur-md lg:hidden">
                   <PosSearchResults
@@ -406,6 +341,7 @@ function PosPageContentBody() {
                         #{String(nextSaleNumber).padStart(4, '0')}
                       </span>
                     )}
+                    {isScanning && <Loader2 className="ml-auto h-4 w-4 animate-spin text-muted-foreground" />}
                   </div>
                   <div className='grow'>
                     {cartItems.length === 0 ? (
@@ -422,7 +358,6 @@ function PosPageContentBody() {
                       />
                     )}
                   </div>
-                  {/* FAB anchored to bottom-right of the cart area */}
                   <PosScanFab onScan={handleScan} open={scanOpen} onOpenChange={setScanOpen} />
                   <PosCheckoutFooter
                     cartItems={cartItems}
@@ -442,19 +377,10 @@ function PosPageContentBody() {
                   />
                 </BaseSurface>
               </div>
-
             </div>
           </div>
-
         </div>
       </Container>
-
-      <ShortcutsStatusBar
-        hasCartItems={cartItems.length > 0}
-        hasSearchResults={variantResults.length > 0}
-        hasActiveSearch={query.length > 0}
-        isCheckoutOpen={isCheckoutOpen}
-      />
 
       <PosCheckoutFormDialog
         cartItems={cartItems}

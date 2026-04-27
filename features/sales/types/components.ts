@@ -120,6 +120,10 @@ export interface BranchItemProps {
   branches: PosBranch[]
 }
 
+export interface AddressItemProps {
+  showDeliveryError: boolean
+}
+
 export interface PosCheckoutDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void

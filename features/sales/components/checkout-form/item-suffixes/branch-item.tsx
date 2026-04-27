@@ -3,7 +3,9 @@
 import { Building2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
+import { useHotkeys } from 'react-hotkeys-hook'
 
+import { ShortcutHint } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { Item } from '@/features/global/components/item/item'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { SummaryEditButton } from '@/features/sales/components/checkout-form/item-suffixes/summary-edit-button'
@@ -24,6 +26,8 @@ export function BranchItem({ branches }: BranchItemProps) {
   const isMobile = useIsMobile()
   const [hovered, setHovered] = useState(false)
   const [open, setOpen] = useState(false)
+
+  useHotkeys('b', (e) => { e.preventDefault(); setOpen(true) }, { enableOnFormTags: false })
 
   const selectedBranch =
     branches.find((b) => b.id === values.pickupBranchId) ??
@@ -52,7 +56,16 @@ export function BranchItem({ branches }: BranchItemProps) {
             <DropDrawerTrigger asChild>
               <SummaryEditButton />
             </DropDrawerTrigger>
-            <DropDrawerContent>
+            <DropDrawerContent
+              onOpenAutoFocus={(e) => {
+                e.preventDefault()
+                requestAnimationFrame(() => {
+                  const first = document.querySelector<HTMLElement>('[data-slot="drop-drawer-content"] [data-slot="drop-drawer-item"]')
+                  first?.focus()
+                })
+              }}
+              onCloseAutoFocus={(e) => e.preventDefault()}
+            >
               {branches.map((branch) => {
                 const isActive =
                   values.pickupBranchId === branch.id ||
@@ -82,7 +95,9 @@ export function BranchItem({ branches }: BranchItemProps) {
               })}
             </DropDrawerContent>
           </DropDrawer>
-        ) : null
+        ) : (
+          <ShortcutHint keys={['B']} size="sm" />
+        )
       }
     />
   )

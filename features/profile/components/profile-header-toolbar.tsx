@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import {
   ArrowLeft,
   MoreHorizontal,
@@ -32,6 +33,14 @@ export function ProfileHeaderToolbar({ email }: ProfileHeaderToolbarProps) {
   const router = useRouter();
   const isMobile = useIsMobile();
   const t = useTranslations('profile.toolbar');
+  const editTriggerRef = useRef<HTMLButtonElement>(null);
+
+  // E shortcut — open edit profile dialog via button ref click
+  useEffect(() => {
+    const handler = () => editTriggerRef.current?.click()
+    document.addEventListener('shortcuts:profile:edit', handler)
+    return () => document.removeEventListener('shortcuts:profile:edit', handler)
+  }, [])
 
   const handleGoBack = () => {
     router.back();
@@ -54,7 +63,7 @@ export function ProfileHeaderToolbar({ email }: ProfileHeaderToolbarProps) {
           <EditProfileDialog
             email={email}
             trigger={
-              <Button variant="outline" size="icon" aria-label={t('editProfile')} tooltip={t('editProfile')}>
+              <Button ref={editTriggerRef} variant="outline" size="icon" aria-label={t('editProfile')} tooltip={t('editProfile')} shortcutKey="E">
                 <User className="h-4 w-4" />
               </Button>
             }

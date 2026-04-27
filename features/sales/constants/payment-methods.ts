@@ -1,4 +1,17 @@
+import type { ElementType } from 'react'
+
+import { ArrowLeftRight, Banknote, CreditCard, HelpCircle, UserRound, Wallet } from 'lucide-react'
+
 import type { CheckoutPaymentMethod } from '@/features/sales/types/checkout-form.types'
+
+export const PAYMENT_METHOD_ICONS: Record<CheckoutPaymentMethod, ElementType> = {
+  CASH: Banknote,
+  CARD: CreditCard,
+  TRANSFER: ArrowLeftRight,
+  MERCADOPAGO: Wallet,
+  OTHER: HelpCircle,
+  ACCOUNT: UserRound,
+}
 
 /** All six OrderPaymentMethod values — used as the fallback when no branch config exists. */
 export const ALL_PAYMENT_METHODS: CheckoutPaymentMethod[] = [

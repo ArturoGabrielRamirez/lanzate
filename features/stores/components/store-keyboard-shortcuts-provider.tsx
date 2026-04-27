@@ -4,7 +4,6 @@
 import { useRouter as useBProgressRouter } from '@bprogress/next/app'
 import { useHotkeys } from 'react-hotkeys-hook'
 
-import { ShortcutsStatusBar } from '@/features/global/components/keyboard-shortcuts'
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import { useRouter as useIntlRouter, usePathname } from '@/i18n/navigation'
@@ -30,7 +29,8 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
 
   const storeBase = pathname.split(`/stores/${subdomain}`)[0] + `/stores/${subdomain}`
   const afterBase = pathname.split(`/stores/${subdomain}`)[1] ?? ''
-  const segment = afterBase.replace(/^\//, '').split('/')[0] ?? ''
+  const segments = afterBase.replace(/^\//, '').split('/')
+  const segment = segments[0] ?? ''
 
   // Mirror the active-tab logic from StoreAdminSidebar
   const activeTab = segment === 'settings' ? 1
@@ -85,10 +85,73 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
     router.push(`${storeBase}/support`)
   }, { enableOnFormTags: false })
 
-  return (
-    <ShortcutsStatusBar
-      isStore
-      storeActiveTab={activeTab as 0 | 1 | 2}
-    />
-  )
+  // ============================================================
+  // Products sub-navigation (active when in /products segment)
+  // ============================================================
+
+  // F — all products (Todos)
+  useHotkeys('f', (e) => {
+    if (disabled || segment !== 'products') return
+    e.preventDefault()
+    router.push(`${storeBase}/products`)
+  }, { enableOnFormTags: false })
+
+  // G — categories (Cate[G]orías)
+  useHotkeys('g', (e) => {
+    if (disabled || segment !== 'products') return
+    e.preventDefault()
+    router.push(`${storeBase}/products/categories`)
+  }, { enableOnFormTags: false })
+
+  // ============================================================
+  // Operations sub-navigation (active when in /operations segment)
+  // ============================================================
+
+  // S — branches ([S]ucursales)
+  useHotkeys('s', (e) => {
+    if (disabled || segment !== 'operations') return
+    e.preventDefault()
+    router.push(`${storeBase}/operations/branches`)
+  }, { enableOnFormTags: false })
+
+  // L — employees (emp[L]eados)
+  useHotkeys('l', (e) => {
+    if (disabled || segment !== 'operations') return
+    e.preventDefault()
+    router.push(`${storeBase}/operations/employees`)
+  }, { enableOnFormTags: false })
+
+  // V — suppliers (pro[V]eedor)
+  useHotkeys('v', (e) => {
+    if (disabled || segment !== 'operations') return
+    e.preventDefault()
+    router.push(`${storeBase}/operations/suppliers`)
+  }, { enableOnFormTags: false })
+
+  // U — purchase orders (active when in /operations segment)
+  useHotkeys('u', (e) => {
+    if (disabled || segment !== 'operations') return
+    e.preventDefault()
+    router.push(`${storeBase}/operations/purchase-orders`)
+  }, { enableOnFormTags: false })
+
+  // ============================================================
+  // Quick actions via custom events (picked up by StoreAdminSidebar)
+  // ============================================================
+
+  // C — create product (Dashboard and Products segments)
+  useHotkeys('c', (e) => {
+    if (disabled || (segment !== '' && segment !== 'products')) return
+    e.preventDefault()
+    document.dispatchEvent(new CustomEvent('store:action:createProduct'))
+  }, { enableOnFormTags: false })
+
+  // B — add branch (Operations segment)
+  useHotkeys('b', (e) => {
+    if (disabled || segment !== 'operations') return
+    e.preventDefault()
+    document.dispatchEvent(new CustomEvent('store:action:createBranch'))
+  }, { enableOnFormTags: false })
+
+  return null
 }

@@ -3,7 +3,9 @@
 import { Package } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
+import { useHotkeys } from 'react-hotkeys-hook'
 
+import { ShortcutHint } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { Item } from '@/features/global/components/item/item'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { SummaryEditButton } from '@/features/sales/components/checkout-form/item-suffixes/summary-edit-button'
@@ -28,6 +30,8 @@ export function ModalityItem() {
   const isMobile = useIsMobile()
   const [hovered, setHovered] = useState(false)
   const [open, setOpen] = useState(false)
+
+  useHotkeys('l', (e) => { e.preventDefault(); setOpen(true) }, { enableOnFormTags: false })
 
   const fulfillmentOptions = resolveBranchFulfillmentOptions(
     selectedBranch,
@@ -60,7 +64,16 @@ export function ModalityItem() {
             <DropDrawerTrigger asChild>
               <SummaryEditButton />
             </DropDrawerTrigger>
-            <DropDrawerContent>
+            <DropDrawerContent
+              onOpenAutoFocus={(e) => {
+                e.preventDefault()
+                requestAnimationFrame(() => {
+                  const first = document.querySelector<HTMLElement>('[data-slot="drop-drawer-content"] [data-slot="drop-drawer-item"]')
+                  first?.focus()
+                })
+              }}
+              onCloseAutoFocus={(e) => e.preventDefault()}
+            >
               {FULFILLMENT_MODALITY_OPTIONS
                 .filter(({ value }) => fulfillmentOptions.allowedModes.includes(value))
                 .map(({ value, icon: Icon, labelKey }) => {
@@ -90,7 +103,9 @@ export function ModalityItem() {
               })}
             </DropDrawerContent>
           </DropDrawer>
-        ) : null
+        ) : (
+          <ShortcutHint keys={['L']} size="sm" />
+        )
       }
     />
   )
