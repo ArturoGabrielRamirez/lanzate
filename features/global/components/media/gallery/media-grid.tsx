@@ -33,11 +33,13 @@ export function MediaGrid({
   uploadProgress = {},
 }: MediaGridExtendedProps) {
   const colClass =
-    columns === 2
-      ? 'grid-cols-2'
-      : columns === 4
-        ? 'grid-cols-2 sm:grid-cols-4'
-        : 'grid-cols-2 sm:grid-cols-3'
+    columns === 1
+      ? 'grid-cols-1'
+      : columns === 2
+        ? 'grid-cols-2'
+        : columns === 4
+          ? 'grid-cols-2 sm:grid-cols-4'
+          : 'grid-cols-2 sm:grid-cols-3'
 
   const isAtLimit = maxItems !== undefined && items.length >= maxItems
 

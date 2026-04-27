@@ -401,7 +401,7 @@ export interface MediaGridProps {
   onEdit?: (id: string) => void
   onReorder?: (fromIndex: number, toIndex: number) => void
   onSetPrimary?: (id: string) => void
-  columns?: 2 | 3 | 4
+  columns?: 1 | 2 | 3 | 4
   disabled?: boolean
 }
 
