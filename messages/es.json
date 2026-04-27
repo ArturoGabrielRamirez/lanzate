@@ -3493,7 +3493,9 @@
       "addEmployee": "Agregar empleado",
       "addSupplier": "Agregar proveedor",
       "newSupplierOrder": "Nueva orden de proveedor",
-      "exportHistory": "Exportar historial"
+      "exportHistory": "Exportar historial",
+      "orderDetailBack": "Volver a pedidos",
+      "orderDetailCopy": "Copiar referencia del pedido"
     },
     "hintModes": {
       "bar": "Barra de atajos",

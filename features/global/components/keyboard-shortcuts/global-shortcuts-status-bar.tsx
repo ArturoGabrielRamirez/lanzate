@@ -7,6 +7,7 @@ import {
   checkoutShortcuts,
   dashboardShortcuts,
   idleShortcuts,
+  orderDetailShortcuts,
   profileDefaultShortcuts,
   profileMainShortcuts,
   profileSecurityShortcuts,
@@ -143,7 +144,10 @@ function resolveShortcuts(pathname: string, pos: PosState): ShortcutEntry[] | nu
     if (['support', 'docs', 'feedback'].includes(segment)) return storeHelpShortcuts
     if (segment === 'products') return storeProductsShortcuts
     if (segment === 'operations') return storeOperationsShortcuts
-    if (segment === 'orders') return storeOrdersShortcuts
+    if (segment === 'orders') {
+      const subsegment = afterSubdomain.replace(/^\//, '').split('/')[1] ?? ''
+      return subsegment ? orderDetailShortcuts : storeOrdersShortcuts
+    }
     return storeNavShortcuts
   }
 

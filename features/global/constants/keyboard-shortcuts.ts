@@ -97,6 +97,12 @@ export const storeOrdersShortcuts: ShortcutEntry[] = [
   H_HINT,
 ]
 
+export const orderDetailShortcuts: ShortcutEntry[] = [
+  { keys: ['Esc'], label: 'Volver a pedidos' },
+  { keys: ['C'], label: 'Copiar referencia' },
+  H_HINT,
+]
+
 export const storeOperationsShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
   { keys: ['1-5'], label: 'Navegar' },
@@ -648,5 +654,18 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     category: 'store',
     conditionText: 'Sección: Historial',
     comingSoon: true,
+  },
+  // Order detail shortcuts
+  {
+    keyCombo: 'Esc',
+    descriptionKey: 'shortcuts.store.orderDetailBack',
+    category: 'store',
+    conditionText: 'Detalle de pedido',
+  },
+  {
+    keyCombo: 'C',
+    descriptionKey: 'shortcuts.store.orderDetailCopy',
+    category: 'store',
+    conditionText: 'Detalle de pedido',
   },
 ]

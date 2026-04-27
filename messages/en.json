@@ -3469,7 +3469,9 @@
       "addEmployee": "Add Employee",
       "addSupplier": "Add Supplier",
       "newSupplierOrder": "New Supplier Order",
-      "exportHistory": "Export History"
+      "exportHistory": "Export History",
+      "orderDetailBack": "Back to orders",
+      "orderDetailCopy": "Copy order reference"
     },
     "hintModes": {
       "bar": "Shortcut Bar",
