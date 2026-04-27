@@ -20,16 +20,18 @@ const H_HINT: ShortcutEntry = { keys: ['H'], label: 'Ayuda' }
 
 export const checkoutShortcuts: ShortcutEntry[] = [
   { keys: ['Enter'], label: 'Confirmar' },
+  { keys: ['1-5'], label: 'Modo' },
   { keys: ['M'], label: 'Tipo orden' },
   { keys: ['+'], label: 'Agregar pago' },
   { keys: ['-'], label: 'Quitar pago' },
-  { keys: ['L', 'B', 'F', 'C', 'N', 'P', 'U'], label: 'Campo', separator: '/' },
+  { keys: ['↑', '↓', '←', '→'], label: 'Nav. pagos' },
+  { keys: ['L', 'B', 'F', 'C', 'N', 'P', 'U', 'D'], label: 'Campo', separator: '/' },
   { keys: ['Esc'], label: 'Cancelar' },
   H_HINT,
 ]
 
 export const searchShortcuts: ShortcutEntry[] = [
-  { keys: ['↓'], label: 'Navegar' },
+  { keys: ['↑', '↓', '←', '→'], label: 'Navegar' },
   { keys: ['Enter'], label: 'Agregar' },
   { keys: ['Esc'], label: 'Volver' },
   { keys: ['B'], label: 'Buscar' },
@@ -49,6 +51,9 @@ export const cartShortcuts: ShortcutEntry[] = [
   { keys: ['↑', '↓'], label: 'Navegar' },
   { keys: ['Del'], label: 'Eliminar' },
   { keys: ['X'], label: 'Anular' },
+  { keys: ['B'], label: 'Buscar' },
+  { keys: ['Q'], label: 'Tienda' },
+  { keys: ['W'], label: 'Sucursal' },
   { keys: ['F'], label: 'Pantalla' },
   H_HINT,
 ]
@@ -56,6 +61,8 @@ export const cartShortcuts: ShortcutEntry[] = [
 export const idleShortcuts: ShortcutEntry[] = [
   { keys: ['B'], label: 'Buscar' },
   { keys: ['S'], label: 'Cámara' },
+  { keys: ['Q'], label: 'Tienda' },
+  { keys: ['W'], label: 'Sucursal' },
   { keys: ['F'], label: 'Pantalla completa' },
   H_HINT,
 ]
@@ -360,7 +367,19 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
   },
   {
     keyCombo: 'C',
+    descriptionKey: 'shortcuts.pos.checkoutPaymentFocus',
+    category: 'pos',
+    conditionText: 'En formulario de cobro',
+  },
+  {
+    keyCombo: 'U',
     descriptionKey: 'shortcuts.pos.checkoutCustomer',
+    category: 'pos',
+    conditionText: 'En formulario de cobro',
+  },
+  {
+    keyCombo: 'D',
+    descriptionKey: 'shortcuts.pos.checkoutAddress',
     category: 'pos',
     conditionText: 'En formulario de cobro',
   },
