@@ -3,3 +3,4 @@ export { ShortcutsToggle } from '@/features/global/components/keyboard-shortcuts
 export { KeyboardShortcutsHelp } from '@/features/global/components/keyboard-shortcuts/keyboard-shortcuts-help'
 export { KeyboardShortcutsProvider } from '@/features/global/components/keyboard-shortcuts/keyboard-shortcuts-provider'
 export { GlobalShortcutsStatusBar } from '@/features/global/components/keyboard-shortcuts/global-shortcuts-status-bar'
+export { ShortcutsHeaderBar } from '@/features/global/components/keyboard-shortcuts/shortcuts-header-bar'
