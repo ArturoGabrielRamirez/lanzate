@@ -22,22 +22,21 @@ import { Link } from '@/i18n/navigation';
 export function PrivateHeaderNav() {
   return (
     <PrivateHeaderNavScrollContainer>
-      {/* Brand — left anchor, same as original */}
+      {/* Brand — left anchor */}
       <Link href={AUTH_DASHBOARD_ROUTE}>
         <Brand />
       </Link>
 
-      {/* Center: nav links + contextual shortcuts side by side, centered as a group */}
-      <div className="flex-1 flex items-center justify-center px-4 min-w-0">
-        <DesktopNavLinks />
-        <div className="hidden lg:flex items-center min-w-0 overflow-hidden">
-          <span className="mx-3 h-4 w-px bg-border/40 shrink-0" />
-          <ShortcutsHeaderBar />
-        </div>
-      </div>
+      {/* Nav links — separate justify-between child, stays in natural centered position */}
+      <DesktopNavLinks />
 
-      {/* Right: shortcuts toggle (leftmost, adjacent to bar) + toggles + avatar */}
-      <div className="flex items-center gap-2 shrink-0">
+      {/* Right group: shortcuts bar (desktop) → toggle → toggles → avatar */}
+      <div className="flex items-center gap-2">
+        {/* Shortcuts bar + separator, desktop only, sits left of toggle */}
+        <div className="hidden lg:flex items-center gap-2 min-w-0 overflow-hidden">
+          <ShortcutsHeaderBar />
+          <span className="h-4 w-px bg-border/40 shrink-0" />
+        </div>
         <div className="hidden lg:flex">
           <ShortcutsToggle />
         </div>
