@@ -104,12 +104,11 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
     { enableOnFormTags: false }
   )
 
-  // E — toggle theme (Esquema visual). Not fired in form inputs. Skipped on profile page (E = edit there).
+  // Y — toggle theme (Esquema visual). Not fired in form inputs.
   useHotkeys(
-    'e',
+    'y',
     (e) => {
       if (modalDepth.get() > 0) return
-      if (rawPathname.includes('/profile')) return
       e.preventDefault()
       setTheme(theme === 'dark' ? 'light' : 'dark')
     },
