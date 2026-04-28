@@ -200,8 +200,7 @@ export function useKeyboardShortcuts({
   )
 
   // ArrowLeft — previous search result
-  // enableOnFormTags: false because by the time the user navigates left/right,
-  // the search input is already blurred (first ↓ press triggers blur).
+  // enableOnFormTags: true so it works from the search input (preventDefault stops cursor movement)
   useHotkeys(
     'arrowleft',
     (e) => {
@@ -209,7 +208,7 @@ export function useKeyboardShortcuts({
       e.preventDefault()
       onSearchNavLeft?.()
     },
-    { enableOnFormTags: false }
+    { enableOnFormTags: true }
   )
 
   // ArrowRight — next search result
@@ -220,7 +219,7 @@ export function useKeyboardShortcuts({
       e.preventDefault()
       onSearchNavRight?.()
     },
-    { enableOnFormTags: false }
+    { enableOnFormTags: true }
   )
 
   // Delete — remove selected cart item
