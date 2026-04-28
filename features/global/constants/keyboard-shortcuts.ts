@@ -129,6 +129,15 @@ export const storeHelpShortcuts: ShortcutEntry[] = [
   H_HINT,
 ]
 
+// Profile — tab 2: billing sub-nav
+export const profileBillingShortcuts: ShortcutEntry[] = [
+  { keys: ['0'], label: 'Volver' },
+  { keys: ['1-5'], label: 'Navegar' },
+  { keys: ['S'], label: 'Mi plan' },
+  { keys: ['F'], label: 'Historial' },
+  H_HINT,
+]
+
 // Profile — tab 1: main profile
 export const profileMainShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
@@ -496,6 +505,18 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     descriptionKey: 'shortcuts.profile.password',
     category: 'profile',
     conditionText: 'Tab: Seguridad',
+  },
+  {
+    keyCombo: 'S',
+    descriptionKey: 'shortcuts.profile.billingPlan',
+    category: 'profile',
+    conditionText: 'Tab: Facturación',
+  },
+  {
+    keyCombo: 'F',
+    descriptionKey: 'shortcuts.profile.billingHistory',
+    category: 'profile',
+    conditionText: 'Tab: Facturación',
   },
 
   // ============================================================

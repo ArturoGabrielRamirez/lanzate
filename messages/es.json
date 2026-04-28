@@ -3467,7 +3467,9 @@
       "avatar": "Cambiar avatar",
       "banner": "Cambiar banner",
       "email": "Cambiar email",
-      "password": "Cambiar contraseña"
+      "password": "Cambiar contraseña",
+      "billingPlan": "Mi plan",
+      "billingHistory": "Historial de pagos"
     },
     "store": {
       "back": "Volver a tiendas",

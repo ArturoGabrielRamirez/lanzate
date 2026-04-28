@@ -8,6 +8,7 @@ import {
   dashboardShortcuts,
   idleShortcuts,
   orderDetailShortcuts,
+  profileBillingShortcuts,
   profileDefaultShortcuts,
   profileMainShortcuts,
   profileSecurityShortcuts,
@@ -131,6 +132,7 @@ function resolveShortcuts(pathname: string, pos: PosState): ShortcutEntry[] | nu
     const afterProfile = pathname.split('/profile')[1] ?? ''
     const segment = afterProfile.replace(/^\//, '').split('/')[0] ?? ''
     if (segment === 'security') return profileSecurityShortcuts
+    if (segment === 'billing') return profileBillingShortcuts
     if (segment === '' || !segment) return profileMainShortcuts
     return profileDefaultShortcuts
   }

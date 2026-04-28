@@ -3443,7 +3443,9 @@
       "avatar": "Change Avatar",
       "banner": "Change Banner",
       "email": "Change Email",
-      "password": "Change Password"
+      "password": "Change Password",
+      "billingPlan": "My Plan",
+      "billingHistory": "Payment History"
     },
     "store": {
       "back": "Back to stores",
