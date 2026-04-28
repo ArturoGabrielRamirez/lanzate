@@ -340,11 +340,11 @@ export function useKeyboardShortcuts({
     { enableOnFormTags: false }
   )
 
-  // E — edit profile (tab 1 only)
+  // E — edit profile (any profile section)
   useHotkeys(
     'e',
     (e) => {
-      if (disabled || !isInProfile || activeProfileTab !== '1') return
+      if (disabled || !isInProfile) return
       e.preventDefault()
       onEdit?.()
     },

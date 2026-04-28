@@ -133,6 +133,7 @@ export const storeHelpShortcuts: ShortcutEntry[] = [
 export const profileBillingShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
   { keys: ['1-5'], label: 'Navegar' },
+  { keys: ['E'], label: 'Editar' },
   { keys: ['S'], label: 'Mi plan' },
   { keys: ['F'], label: 'Historial' },
   H_HINT,
@@ -152,6 +153,7 @@ export const profileMainShortcuts: ShortcutEntry[] = [
 export const profileSecurityShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
   { keys: ['1-5'], label: 'Navegar' },
+  { keys: ['E'], label: 'Editar' },
   { keys: ['O'], label: 'Email' },
   { keys: ['K'], label: 'Contraseña' },
   { keys: ['C'], label: 'Config.' },
@@ -159,10 +161,11 @@ export const profileSecurityShortcuts: ShortcutEntry[] = [
   H_HINT,
 ]
 
-// Profile — all other tabs (billing, notifications, support)
+// Profile — all other tabs (notifications, support)
 export const profileDefaultShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
   { keys: ['1-5'], label: 'Navegar' },
+  { keys: ['E'], label: 'Editar' },
   { keys: ['M'], label: 'Nav.' },
   { keys: ['C'], label: 'Config.' },
   { keys: ['R'], label: 'Recursos' },
@@ -230,7 +233,7 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     category: 'global',
   },
   {
-    keyCombo: 'Y',
+    keyCombo: 'W',
     descriptionKey: 'shortcuts.global.theme',
     category: 'global',
   },
@@ -478,7 +481,6 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     keyCombo: 'E',
     descriptionKey: 'shortcuts.profile.edit',
     category: 'profile',
-    conditionText: 'Tab: Perfil',
   },
   {
     keyCombo: 'A',
