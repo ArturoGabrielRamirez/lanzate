@@ -22,17 +22,18 @@ import { Link } from '@/i18n/navigation';
 export function PrivateHeaderNav() {
   return (
     <PrivateHeaderNavScrollContainer>
-      {/* Brand — left anchor */}
-      <Link href={AUTH_DASHBOARD_ROUTE}>
-        <Brand />
-      </Link>
+      {/* Grid cell 1 — Brand, left-aligned */}
+      <div className="flex items-center">
+        <Link href={AUTH_DASHBOARD_ROUTE}>
+          <Brand />
+        </Link>
+      </div>
 
-      {/* Nav links — separate justify-between child, stays in natural centered position */}
+      {/* Grid cell 2 — Nav links, always truly centered regardless of side widths */}
       <DesktopNavLinks />
 
-      {/* Right group: shortcuts bar (desktop) → toggle → toggles → avatar */}
-      <div className="flex items-center gap-2">
-        {/* Shortcuts bar + separator, desktop only, sits left of toggle */}
+      {/* Grid cell 3 — shortcuts bar + controls, right-aligned */}
+      <div className="flex items-center gap-2 justify-end min-w-0">
         <div className="hidden lg:flex items-center gap-2 min-w-0 overflow-hidden">
           <ShortcutsHeaderBar />
           <span className="h-4 w-px bg-border/40 shrink-0" />

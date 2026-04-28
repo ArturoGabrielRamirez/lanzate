@@ -68,7 +68,6 @@ function ShortcutsHeaderBar() {
           )}
           <ShortcutHint
             keys={shortcut.keys}
-            label={shortcut.label}
             separator={shortcut.separator}
             variant="outline"
             size="sm"
