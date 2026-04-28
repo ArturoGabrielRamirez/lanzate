@@ -104,9 +104,9 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
     { enableOnFormTags: false }
   )
 
-  // W — toggle theme (aspecto visual). Not fired in form inputs.
+  // Y — toggle theme (aspecto visual). Not fired in form inputs.
   useHotkeys(
-    'w',
+    'y',
     (e) => {
       if (modalDepth.get() > 0) return
       e.preventDefault()

@@ -233,7 +233,7 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     category: 'global',
   },
   {
-    keyCombo: 'W',
+    keyCombo: 'Y',
     descriptionKey: 'shortcuts.global.theme',
     category: 'global',
   },

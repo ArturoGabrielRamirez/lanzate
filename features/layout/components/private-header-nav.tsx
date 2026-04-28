@@ -44,7 +44,7 @@ export function PrivateHeaderNav() {
         <WithShortcut letter="I">
           <LanguageSwitcher />
         </WithShortcut>
-        <WithShortcut letter="W">
+        <WithShortcut letter="Y">
           <ThemeToggle />
         </WithShortcut>
         <Suspense fallback={<UserAvatarSkeleton />}>
