@@ -29,7 +29,7 @@ export function PrivateHeaderNav() {
         <WithShortcut letter="I">
           <LanguageSwitcher />
         </WithShortcut>
-        <WithShortcut letter="E">
+        <WithShortcut letter="W">
           <ThemeToggle />
         </WithShortcut>
         <div className="hidden lg:flex">
