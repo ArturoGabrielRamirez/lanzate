@@ -90,18 +90,20 @@ function ShortcutsHeaderBar() {
   if (!activeShortcuts) return null
 
   return (
-    <div className="flex items-center gap-0 overflow-hidden min-w-0">
+    <div className="flex items-center gap-0">
       {activeShortcuts.map((shortcut, index) => (
-        <span key={index} className="inline-flex items-center gap-1 shrink-0">
+        <span key={index} className="inline-flex items-center shrink-0">
           {index > 0 && (
-            <span className="mx-1.5 text-border/40 text-[10px] select-none">·</span>
+            <span className="mx-2 text-border/35 text-[10px] select-none self-center">·</span>
           )}
-          <MutedKeyGroup keys={shortcut.keys} separator={shortcut.separator ?? '+'} />
-          {shortcut.label && (
-            <span className="text-[10px] text-muted-foreground/40 select-none whitespace-nowrap">
-              {shortcut.label}
-            </span>
-          )}
+          <span className="inline-flex flex-col items-center gap-0.5">
+            <MutedKeyGroup keys={shortcut.keys} separator={shortcut.separator ?? '+'} />
+            {shortcut.label && (
+              <span className="text-[9px] text-muted-foreground/35 select-none whitespace-nowrap leading-none">
+                {shortcut.label}
+              </span>
+            )}
+          </span>
         </span>
       ))}
     </div>
