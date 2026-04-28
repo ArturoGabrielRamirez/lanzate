@@ -212,7 +212,8 @@ function PosPageContentBody() {
       else handleDecrease(item.id)
     },
     onAddSelectedSearchResult: () => {
-      const index = selectedSearchIndex ?? 0
+      const firstInStockIndex = variantResults.findIndex((r) => r.totalStock > 0)
+      const index = selectedSearchIndex ?? (firstInStockIndex >= 0 ? firstInStockIndex : 0)
       const result = variantResults[index]
       if (!result) return
       if (result.totalStock <= 0) {
