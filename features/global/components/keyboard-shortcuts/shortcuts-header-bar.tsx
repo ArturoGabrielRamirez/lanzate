@@ -22,10 +22,36 @@ import {
   storesListShortcuts,
   typingShortcuts,
 } from '@/features/global/constants/keyboard-shortcuts'
-import { ShortcutHint } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
 import type { ShortcutEntry } from '@/features/global/types/keyboard-shortcuts.types'
+
+// ─── Muted key chip — lower visual weight than KbdChip, blends into header ───
+
+function MutedKey({ label }: { label: string }) {
+  return (
+    <kbd className="inline-flex items-center justify-center rounded font-mono text-[10px] h-4 px-1 border border-border/30 bg-transparent text-muted-foreground/50 select-none leading-none">
+      {label}
+    </kbd>
+  )
+}
+
+function MutedKeyGroup({ keys, separator = '+' }: { keys: string[]; separator?: string }) {
+  return (
+    <span className="inline-flex items-center">
+      {keys.map((key, i) => (
+        <span key={i} className="inline-flex items-center">
+          {i > 0 && (
+            <span className="mx-0.5 text-muted-foreground/30 text-[9px] select-none">{separator}</span>
+          )}
+          <MutedKey label={key} />
+        </span>
+      ))}
+    </span>
+  )
+}
+
+// ─── Component ────────────────────────────────────────────────────────────────
 
 function ShortcutsHeaderBar() {
   const { hintMode } = useKeyboardShortcutsStore()
@@ -34,18 +60,22 @@ function ShortcutsHeaderBar() {
 
   if (hintMode === 'disabled') {
     return (
-      <div className="flex items-center gap-2">
-        <span className="text-[11px] text-muted-foreground/50 select-none whitespace-nowrap">Atajos off</span>
-        <ShortcutHint keys={['A']} variant="outline" size="sm" force />
+      <div className="flex items-center gap-1.5">
+        <span className="text-[10px] text-muted-foreground/35 select-none whitespace-nowrap tracking-wide">
+          Atajos off
+        </span>
+        <MutedKeyGroup keys={['A']} />
       </div>
     )
   }
 
   if (hintMode === 'inline') {
     return (
-      <div className="flex items-center gap-2">
-        <span className="text-[11px] text-muted-foreground/50 select-none whitespace-nowrap">Atajos visibles</span>
-        <ShortcutHint keys={['H']} label="Ayuda" variant="outline" size="sm" force />
+      <div className="flex items-center gap-1.5">
+        <span className="text-[10px] text-muted-foreground/35 select-none whitespace-nowrap">
+          Atajos visibles
+        </span>
+        <MutedKeyGroup keys={['H']} />
       </div>
     )
   }
@@ -64,15 +94,9 @@ function ShortcutsHeaderBar() {
       {activeShortcuts.map((shortcut, index) => (
         <span key={index} className="inline-flex items-center shrink-0">
           {index > 0 && (
-            <span className="mx-2 text-border/60 text-xs select-none">·</span>
+            <span className="mx-2 text-border/40 text-[10px] select-none">·</span>
           )}
-          <ShortcutHint
-            keys={shortcut.keys}
-            separator={shortcut.separator}
-            variant="outline"
-            size="sm"
-            force
-          />
+          <MutedKeyGroup keys={shortcut.keys} separator={shortcut.separator ?? '+'} />
         </span>
       ))}
     </div>
