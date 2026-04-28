@@ -49,7 +49,7 @@ export const cartShortcuts: ShortcutEntry[] = [
   { keys: ['+'], label: 'Cant. +' },
   { keys: ['-'], label: 'Cant. -' },
   { keys: ['↑', '↓'], label: 'Navegar' },
-  { keys: ['Del'], label: 'Eliminar' },
+  { keys: ['Supr'], label: 'Eliminar' },
   { keys: ['X'], label: 'Anular' },
   { keys: ['B'], label: 'Buscar' },
   { keys: ['Q'], label: 'Tienda' },

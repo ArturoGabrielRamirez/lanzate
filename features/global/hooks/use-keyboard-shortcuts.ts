@@ -142,25 +142,33 @@ export function useKeyboardShortcuts({
   )
 
   // + / = — increase quantity (requires cart items)
+  // enableOnFormTags: true so it fires from the hidden scan input;
+  // bail early if the actual search input is active to allow normal text editing.
   useHotkeys(
     'plus,equal',
     (e) => {
       if (disabled || !isInPos || !hasCartItems) return
+      const searchInput = document.querySelector<HTMLInputElement>('[data-pos-search-container] input')
+      if (document.activeElement === searchInput) return
       e.preventDefault()
       onQuantityChange?.('up')
     },
-    { enableOnFormTags: false }
+    { enableOnFormTags: true }
   )
 
   // - — decrease quantity (requires cart items)
+  // enableOnFormTags: true so it fires even when the hidden scan input holds focus;
+  // bail early if the actual search input is active to allow normal text editing.
   useHotkeys(
     'minus',
     (e) => {
       if (disabled || !isInPos || !hasCartItems) return
+      const searchInput = document.querySelector<HTMLInputElement>('[data-pos-search-container] input')
+      if (document.activeElement === searchInput) return
       e.preventDefault()
       onQuantityChange?.('down')
     },
-    { enableOnFormTags: false }
+    { enableOnFormTags: true }
   )
 
   // Enter — add selected (or first) search result to cart
@@ -222,15 +230,19 @@ export function useKeyboardShortcuts({
     { enableOnFormTags: true }
   )
 
-  // Delete — remove selected cart item
+  // Delete/Supr — remove selected cart item
+  // enableOnFormTags: true so it fires from the hidden scan input;
+  // bail early if the actual search input is active (Delete should edit text there).
   useHotkeys(
     'delete',
     (e) => {
       if (disabled || !isInPos || !hasCartItems) return
+      const searchInput = document.querySelector<HTMLInputElement>('[data-pos-search-container] input')
+      if (document.activeElement === searchInput) return
       e.preventDefault()
       onRemoveSelected?.()
     },
-    { enableOnFormTags: false }
+    { enableOnFormTags: true }
   )
 
   // B — focus search bar for USB barcode scanner input
