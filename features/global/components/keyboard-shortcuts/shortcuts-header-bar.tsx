@@ -99,7 +99,7 @@ function ShortcutsHeaderBar() {
           <span className="inline-flex flex-col items-center gap-0.5">
             <MutedKeyGroup keys={shortcut.keys} separator={shortcut.separator ?? '+'} />
             {shortcut.label && (
-              <span className="text-[9px] text-muted-foreground/35 select-none whitespace-nowrap leading-none">
+              <span className="text-[9px] text-muted-foreground/35 select-none leading-none max-w-[5rem] overflow-hidden text-ellipsis whitespace-nowrap">
                 {shortcut.label}
               </span>
             )}

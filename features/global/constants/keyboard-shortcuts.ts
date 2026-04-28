@@ -39,7 +39,7 @@ export const searchShortcuts: ShortcutEntry[] = [
 ]
 
 export const typingShortcuts: ShortcutEntry[] = [
-  { keys: ['Esc'], label: 'Cancelar búsqueda' },
+  { keys: ['Esc'], label: 'Cancelar' },
   { keys: ['Enter'], label: 'Agregar' },
   H_HINT,
 ]
@@ -63,7 +63,7 @@ export const idleShortcuts: ShortcutEntry[] = [
   { keys: ['S'], label: 'Cámara' },
   { keys: ['Q'], label: 'Tienda' },
   { keys: ['W'], label: 'Sucursal' },
-  { keys: ['F'], label: 'Pantalla completa' },
+  { keys: ['F'], label: 'Pantalla' },
   H_HINT,
 ]
 
