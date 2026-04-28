@@ -116,7 +116,8 @@ export const storeOperationsShortcuts: ShortcutEntry[] = [
 
 export const storeSettingsShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
-  { keys: ['1-6'], label: 'Sección' },
+  { keys: ['1-5'], label: 'Navegar' },
+  { keys: ['G', 'C', 'O', 'Q', 'V', 'Z'], label: 'Sección', separator: '/' },
   { keys: ['M'], label: 'Mi Tienda' },
   H_HINT,
 ]
@@ -182,6 +183,7 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     keyCombo: 'Ctrl+K',
     descriptionKey: 'shortcuts.global.search',
     category: 'global',
+    comingSoon: true,
   },
   {
     keyCombo: 'N',
@@ -551,10 +553,40 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     descriptionKey: 'shortcuts.store.tabHelp',
     category: 'store',
   },
-  // Tab 1 — settings (1-6 navigate the six settings sections)
+  // Tab 1 — settings (letter keys navigate the six sections)
   {
-    keyCombo: '1-6',
-    descriptionKey: 'shortcuts.store.settingsNav',
+    keyCombo: 'G',
+    descriptionKey: 'shortcuts.store.settingsGeneral',
+    category: 'store',
+    conditionText: 'Tab: Configuración',
+  },
+  {
+    keyCombo: 'C',
+    descriptionKey: 'shortcuts.store.settingsPayments',
+    category: 'store',
+    conditionText: 'Tab: Configuración',
+  },
+  {
+    keyCombo: 'O',
+    descriptionKey: 'shortcuts.store.settingsPos',
+    category: 'store',
+    conditionText: 'Tab: Configuración',
+  },
+  {
+    keyCombo: 'Q',
+    descriptionKey: 'shortcuts.store.settingsAlerts',
+    category: 'store',
+    conditionText: 'Tab: Configuración',
+  },
+  {
+    keyCombo: 'V',
+    descriptionKey: 'shortcuts.store.settingsAppearance',
+    category: 'store',
+    conditionText: 'Tab: Configuración',
+  },
+  {
+    keyCombo: 'Z',
+    descriptionKey: 'shortcuts.store.settingsDanger',
     category: 'store',
     conditionText: 'Tab: Configuración',
   },

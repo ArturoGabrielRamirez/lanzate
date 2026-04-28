@@ -41,21 +41,69 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
   const { hintMode } = useKeyboardShortcutsStore()
   const disabled = hintMode === 'disabled'
 
-  // Numbers 1–5: navigate within the active tab
+  // Numbers 1–6: always navigate the main-level sections regardless of active tab.
+  // Settings sub-sections use letter keys below so the numeric hierarchy is preserved
+  // from any sidebar tab.
   useKeyboardShortcuts({
     isInStore: true,
     disabled,
     onSectionChange: (num) => {
       const s = STORE_SETTINGS_SECTIONS
+      const mainRoutes: Record<number, string> = {
+        1: '', 2: '/products', 3: '/orders', 4: '/operations/branches', 5: '/history', 6: `/settings/${s.GENERAL}`,
+      }
       const routes: Record<number, Record<number, string>> = {
-        0: { 1: '', 2: '/products', 3: '/orders', 4: '/operations/branches', 5: '/history', 6: `/settings/${s.GENERAL}` },
-        1: { 1: `/settings/${s.GENERAL}`, 2: `/settings/${s.PAYMENTS}`, 3: `/settings/${s.POS}`, 4: `/settings/${s.ALERTS}`, 5: `/settings/${s.APPEARANCE}`, 6: `/settings/${s.DANGER}` },
+        0: mainRoutes,
+        1: mainRoutes,
         2: { 1: '/support' },
       }
       const path = routes[activeTab]?.[num]
       if (path !== undefined) router.push(`${storeBase}${path}`)
     },
   })
+
+  // ============================================================
+  // Settings sub-nav — letter keys (Tab J only, activeTab === 1)
+  // Letters avoid conflicts with the numeric main-nav hierarchy.
+  // G=General  C=Cobros(Pagos)  O=POS  Q=Alertas  V=apariencia(Visual)  Z=Zona de peligro
+  // ============================================================
+  const s = STORE_SETTINGS_SECTIONS
+
+  useHotkeys('g', (e) => {
+    if (disabled || activeTab !== 1) return
+    e.preventDefault()
+    router.push(`${storeBase}/settings/${s.GENERAL}`)
+  }, { enableOnFormTags: false })
+
+  useHotkeys('c', (e) => {
+    if (disabled || activeTab !== 1) return
+    e.preventDefault()
+    router.push(`${storeBase}/settings/${s.PAYMENTS}`)
+  }, { enableOnFormTags: false })
+
+  useHotkeys('o', (e) => {
+    if (disabled || activeTab !== 1) return
+    e.preventDefault()
+    router.push(`${storeBase}/settings/${s.POS}`)
+  }, { enableOnFormTags: false })
+
+  useHotkeys('q', (e) => {
+    if (disabled || activeTab !== 1) return
+    e.preventDefault()
+    router.push(`${storeBase}/settings/${s.ALERTS}`)
+  }, { enableOnFormTags: false })
+
+  useHotkeys('v', (e) => {
+    if (disabled || activeTab !== 1) return
+    e.preventDefault()
+    router.push(`${storeBase}/settings/${s.APPEARANCE}`)
+  }, { enableOnFormTags: false })
+
+  useHotkeys('z', (e) => {
+    if (disabled || activeTab !== 1) return
+    e.preventDefault()
+    router.push(`${storeBase}/settings/${s.DANGER}`)
+  }, { enableOnFormTags: false })
 
   const storesListHref = pathname.split(`/stores/${subdomain}`)[0] + '/stores'
 
