@@ -32,13 +32,15 @@ export function PrivateHeaderNav() {
       {/* Grid cell 2 — Nav links: 1fr, shrinks left when right group needs more room */}
       <DesktopNavLinks className="justify-center min-w-0" />
 
-      {/* Grid cell 3 — shortcuts bar (auto width, grows freely) + controls */}
+      {/* Grid cell 3 — right-aligned; shortcuts bar can clip, controls are always visible */}
       <div className="flex items-center gap-2 justify-end">
-        <div className="hidden lg:flex items-center gap-2">
+        {/* Shortcuts bar: clippable section — min-w-0 + overflow-hidden contain it within 1fr */}
+        <div className="hidden lg:flex items-center gap-2 min-w-0 overflow-hidden shrink">
           <ShortcutsHeaderBar />
           <span className="h-4 w-px bg-border/40 shrink-0" />
         </div>
-        <div className="hidden lg:flex">
+        {/* Fixed controls: shrink-0 so they're never clipped */}
+        <div className="hidden lg:flex shrink-0">
           <ShortcutsToggle />
         </div>
         <WithShortcut letter="I">
