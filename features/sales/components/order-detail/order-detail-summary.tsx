@@ -59,6 +59,12 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
     return () => document.removeEventListener('order-detail:refund', handler)
   }, [])
 
+  useEffect(() => {
+    const handler = () => window.open(printUrl, '_blank', 'noopener,noreferrer')
+    document.addEventListener('order-detail:print', handler)
+    return () => document.removeEventListener('order-detail:print', handler)
+  }, [printUrl])
+
   // Build print URL: replace /orders/[id] suffix with /orders/[id]/print
   // keeping the locale prefix intact from the current pathname
   const printUrl = `${pathname.replace(/\/$/, '')}/print`;
@@ -383,6 +389,7 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
             <a href={printUrl} target="_blank" rel="noopener noreferrer" className='flex items-center gap-2'>
               <Printer className="size-3.5 mr-1.5" />
               {t('detail.actions.print')}
+              <InlineShortcut keys={['Ctrl', 'P']} />
             </a>
           </Button>
           {canRefund && (

@@ -244,4 +244,5 @@ export interface OrderDetailKeyboardShortcutsProviderProps {
   onOpenAddPayment?: () => void;
   onOpenDispatch?: () => void;
   onOpenRefund?: () => void;
+  onOpenPrint?: () => void;
 }

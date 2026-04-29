@@ -6,6 +6,7 @@ import { useHotkeys } from 'react-hotkeys-hook'
 
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
+import { modalDepth } from '@/features/global/stores/modal-depth'
 import { STORE_SETTINGS_SECTIONS } from '@/features/stores/constants/routes'
 import { useRouter as useIntlRouter, usePathname } from '@/i18n/navigation'
 
@@ -203,6 +204,14 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
     e.preventDefault()
     document.dispatchEvent(new CustomEvent('store:action:createBranch'))
   }, { enableOnFormTags: false })
+
+  // Ctrl+S — save current settings card (settings tab only, no modal open)
+  useHotkeys('ctrl+s', (e) => {
+    if (disabled || activeTab !== 1 || modalDepth.get() > 0) return
+    e.preventDefault()
+    const btn = document.querySelector<HTMLElement>('[data-settings-save]:not([disabled])')
+    btn?.click()
+  }, { enableOnFormTags: true })
 
   return null
 }

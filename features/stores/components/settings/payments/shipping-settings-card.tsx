@@ -194,7 +194,7 @@ export function ShippingSettingsCard({
                 <Button variant="destructive" size="sm" startIcon={<X className="size-3.5" />} onClick={handleFlatCancel} disabled={isFlatPending}>
                   <span className="hidden lg:inline">{t("cancel")}</span>
                 </Button>
-                <Button size="sm" startIcon={<Check className="size-3.5" />} onClick={handleFlatSave} isLoading={isFlatPending}>
+                <Button size="sm" startIcon={<Check className="size-3.5" />} onClick={handleFlatSave} isLoading={isFlatPending} data-settings-save>
                   <span className="hidden lg:inline">{t("save")}</span>
                 </Button>
               </div>
@@ -250,7 +250,7 @@ export function ShippingSettingsCard({
                 <Button variant="destructive" size="sm" startIcon={<X className="size-3.5" />} onClick={handleFreeAboveCancel} disabled={isFreeAbovePending}>
                   <span className="hidden lg:inline">{t("cancel")}</span>
                 </Button>
-                <Button size="sm" startIcon={<Check className="size-3.5" />} onClick={handleFreeAboveSave} isLoading={isFreeAbovePending}>
+                <Button size="sm" startIcon={<Check className="size-3.5" />} onClick={handleFreeAboveSave} isLoading={isFreeAbovePending} data-settings-save>
                   <span className="hidden lg:inline">{t("save")}</span>
                 </Button>
               </div>

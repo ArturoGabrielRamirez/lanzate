@@ -56,7 +56,7 @@ export function PosPermissionsCard({ storeId, settings }: PosPermissionsCardProp
         action={
           <div className="flex items-center gap-2">
             {isDirty && (
-              <Button size="sm" onClick={handleSave} isLoading={isPending}>
+              <Button size="sm" onClick={handleSave} isLoading={isPending} data-settings-save>
                 {t("save")}
               </Button>
             )}

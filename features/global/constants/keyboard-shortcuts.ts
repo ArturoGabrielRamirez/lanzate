@@ -101,6 +101,7 @@ export const orderDetailShortcuts: ShortcutEntry[] = [
   { keys: ['P'], label: 'Pago' },
   { keys: ['E'], label: 'Enviar' },
   { keys: ['R'], label: 'Reembolso' },
+  { keys: ['Ctrl', 'P'], label: 'Imprimir', separator: '+' },
   { keys: ['Esc'], label: 'Volver a pedidos' },
   { keys: ['C'], label: 'Copiar referencia' },
   H_HINT,
@@ -121,6 +122,7 @@ export const storeSettingsShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
   { keys: ['1-5'], label: 'Navegar' },
   { keys: ['G', 'C', 'O', 'Q', 'V', 'Z'], label: 'Sección', separator: '/' },
+  { keys: ['Ctrl', 'S'], label: 'Guardar', separator: '+' },
   { keys: ['M'], label: 'Mi Tienda' },
   H_HINT,
 ]
@@ -640,6 +642,12 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     category: 'store',
     conditionText: 'Tab: Configuración',
   },
+  {
+    keyCombo: 'Ctrl+S',
+    descriptionKey: 'shortcuts.store.settingsSave',
+    category: 'store',
+    conditionText: 'Tab: Configuración',
+  },
   // Tab 2 — help
   {
     keyCombo: '1',
@@ -755,6 +763,14 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
   // Audit: P=pago ✓, E=enviar ✓, R=reembolso ✓ — strong Spanish mnemonics, no conflicts within
   // order detail context. Global P (perfil) and store R (recursos) are skipped on order detail
   // pages via path guards in use-global-shortcuts.ts and store-keyboard-shortcuts-provider.tsx.
+  // Print: P is taken by "pago", so Ctrl+P is used for "imprimir". This intentionally
+  // overrides the browser native print dialog — we open the /print route in a new tab instead.
+  {
+    keyCombo: 'Ctrl+P',
+    descriptionKey: 'shortcuts.store.orderDetailPrint',
+    category: 'store',
+    conditionText: 'Detalle de pedido',
+  },
   {
     keyCombo: 'P',
     descriptionKey: 'shortcuts.store.orderDetailAddPayment',

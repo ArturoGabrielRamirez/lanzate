@@ -1,7 +1,7 @@
 /**
- * Task Group 4 — Order Detail Action Dialog Shortcuts (4 tests)
+ * Task Group 4 + 8.5 — Order Detail Action Dialog Shortcuts (5 tests)
  *
- * Verifies that P/E/R call their callbacks under the correct guards
+ * Verifies that P/E/R/Ctrl+P call their callbacks under the correct guards
  * (modalDepth === 0 and hintMode !== 'disabled').
  */
 
@@ -77,5 +77,14 @@ describe('OrderDetailKeyboardShortcutsProvider — P/E/R action shortcuts', () =
     expect(onOpenAddPayment).not.toHaveBeenCalled()
     expect(onOpenDispatch).not.toHaveBeenCalled()
     expect(onOpenRefund).not.toHaveBeenCalled()
+  })
+
+  it('Ctrl+P calls onOpenPrint when modalDepth === 0 and hintMode !== disabled', () => {
+    const onOpenPrint = mock()
+    renderHook(() =>
+      OrderDetailKeyboardShortcutsProvider({ ...defaultProps, onOpenPrint })
+    )
+    fireKey('ctrl+p')
+    expect(onOpenPrint).toHaveBeenCalledTimes(1)
   })
 })
