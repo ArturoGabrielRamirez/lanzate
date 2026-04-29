@@ -124,7 +124,7 @@ export function CheckoutOrderStep() {
           <button
             type="button"
             onClick={() => setShowCustomer((v) => !v)}
-            className="flex w-full items-center justify-between rounded-md py-1 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+            className="flex w-full items-center justify-between rounded-md py-1 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
           >
             <span>{t("customer.title")}</span>
             {showCustomer ? (
