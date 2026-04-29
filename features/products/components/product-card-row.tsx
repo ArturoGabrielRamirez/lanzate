@@ -301,6 +301,7 @@ export function ProductCardRow({
                   size="icon-sm"
                   variant="outline"
                   data-row-interactive="true"
+                  data-keyboard-edit="true"
                   tooltip={t('products.cardRow.edit')}
                   aria-label={t('products.cardRow.editAria')}
                   onClick={(event) => event.stopPropagation()}
@@ -335,6 +336,7 @@ export function ProductCardRow({
               size="icon-sm"
               variant="outline"
               data-row-interactive="true"
+              data-keyboard-delete="true"
               tooltip={t('products.cardRow.delete')}
               onClick={(event) => { event.stopPropagation(); setIsDeleteOpen(true); }}
               aria-label={t('products.cardRow.delete')}

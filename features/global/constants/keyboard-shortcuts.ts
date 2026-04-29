@@ -182,6 +182,30 @@ export const storesListShortcuts: ShortcutEntry[] = [
   H_HINT,
 ]
 
+export const productListShortcuts: ShortcutEntry[] = [
+  { keys: ['↑', '↓'], label: 'Navegar', separator: '/' },
+  { keys: ['E'], label: 'Editar' },
+  { keys: ['Supr'], label: 'Eliminar' },
+  { keys: ['C'], label: 'Crear' },
+  { keys: [',', '.'], label: 'Páginas', separator: '/' },
+  H_HINT,
+]
+
+export const orderListShortcuts: ShortcutEntry[] = [
+  { keys: ['↑', '↓'], label: 'Navegar', separator: '/' },
+  { keys: ['Enter'], label: 'Ver detalle' },
+  { keys: [',', '.'], label: 'Páginas', separator: '/' },
+  H_HINT,
+]
+
+export const operationsSubListShortcuts: ShortcutEntry[] = [
+  { keys: ['↑', '↓'], label: 'Navegar', separator: '/' },
+  { keys: ['E'], label: 'Editar' },
+  { keys: ['B'], label: 'Agregar' },
+  { keys: [',', '.'], label: 'Páginas', separator: '/' },
+  H_HINT,
+]
+
 /**
  * Central registry of all keyboard shortcut definitions.
  *

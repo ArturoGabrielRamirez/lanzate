@@ -205,6 +205,7 @@ export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps
                                     aria-label={t('editAria')}
                                     tooltip={t('editAria')}
                                     data-row-interactive="true"
+                                    data-keyboard-edit="true"
                                     onClick={(e) => e.stopPropagation()}
                                 >
                                     <Edit className="h-3.5 w-3.5" />

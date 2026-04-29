@@ -4,8 +4,12 @@ import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { GitBranch } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from "nuqs";
-import { useTransition } from "react";
+import React, { useTransition } from "react";
+import { useHotkeys } from "react-hotkeys-hook";
 
+import { useListKeyboardNav } from "@/features/global/hooks/use-list-keyboard-nav";
+import { modalDepth } from "@/features/global/stores/modal-depth";
+import { useKeyboardShortcutsStore } from "@/features/global/stores/keyboard-shortcuts-store";
 import { ListPagination } from "@/features/global/components/pagination/list-pagination";
 import { cn } from "@/features/shadcn/utils/cn";
 import { BranchCardDefault } from "@/features/stores/components/branch-card-default";
@@ -44,6 +48,10 @@ export function BranchListContainer({
 }: BranchListContainerProps) {
     const [isPending, startTransition] = useTransition();
     const t = useTranslations("store.branches");
+    const { hintMode } = useKeyboardShortcutsStore();
+    const disabled = hintMode === 'disabled';
+
+    const { selectedIndex, selectedRowRef } = useListKeyboardNav({ items: branches, disabled });
 
     const [searchParams, setSearchParams] = useQueryStates(
         {
@@ -71,6 +79,26 @@ export function BranchListContainer({
             setSearchParams({ pageSize: parseInt(newSize, 10), page: 1 });
         });
     };
+
+    const totalPages = Math.ceil(total / searchParams.pageSize);
+
+    // In-row edit shortcut
+    useHotkeys('e', () => {
+        if (disabled || selectedIndex === null || modalDepth.get() > 0) return;
+        const btn = selectedRowRef.current?.querySelector('[data-keyboard-edit]') as HTMLElement | null;
+        btn?.click();
+    }, { enableOnFormTags: false });
+
+    // Pagination shortcuts
+    useHotkeys(',', () => {
+        if (disabled || modalDepth.get() > 0 || totalPages <= 1) return;
+        handlePageChange(searchParams.page - 1);
+    }, { enableOnFormTags: false });
+
+    useHotkeys('.', () => {
+        if (disabled || modalDepth.get() > 0 || totalPages <= 1) return;
+        handlePageChange(searchParams.page + 1);
+    }, { enableOnFormTags: false });
 
     return (
         <div className="flex w-full flex-col gap-6 grow">
@@ -106,14 +134,16 @@ export function BranchListContainer({
                             )}
                         >
                             <AnimatePresence mode="popLayout" initial={false}>
-                                {branches.map((branch) => (
+                                {branches.map((branch, index) => (
                                     <motion.div
                                         key={branch.id}
+                                        ref={selectedIndex === index ? (selectedRowRef as React.RefObject<HTMLDivElement>) : undefined}
                                         variants={itemVariants}
                                         initial="hidden"
                                         animate="visible"
                                         exit="exit"
                                         layout
+                                        className={cn(selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined)}
                                     >
                                         {layout === "row" ? (
                                             <BranchCardRow branch={branch} storeId={storeId} subdomain={subdomain} />
