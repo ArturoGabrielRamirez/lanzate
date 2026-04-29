@@ -98,6 +98,9 @@ export const storeOrdersShortcuts: ShortcutEntry[] = [
 ]
 
 export const orderDetailShortcuts: ShortcutEntry[] = [
+  { keys: ['P'], label: 'Pago' },
+  { keys: ['E'], label: 'Enviar' },
+  { keys: ['R'], label: 'Reembolso' },
   { keys: ['Esc'], label: 'Volver a pedidos' },
   { keys: ['C'], label: 'Copiar referencia' },
   H_HINT,
@@ -729,6 +732,27 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     comingSoon: true,
   },
   // Order detail shortcuts
+  // Audit: P=pago ✓, E=enviar ✓, R=reembolso ✓ — strong Spanish mnemonics, no conflicts within
+  // order detail context. Global P (perfil) and store R (recursos) are skipped on order detail
+  // pages via path guards in use-global-shortcuts.ts and store-keyboard-shortcuts-provider.tsx.
+  {
+    keyCombo: 'P',
+    descriptionKey: 'shortcuts.store.orderDetailAddPayment',
+    category: 'store',
+    conditionText: 'Detalle de pedido',
+  },
+  {
+    keyCombo: 'E',
+    descriptionKey: 'shortcuts.store.orderDetailDispatch',
+    category: 'store',
+    conditionText: 'Detalle de pedido',
+  },
+  {
+    keyCombo: 'R',
+    descriptionKey: 'shortcuts.store.orderDetailRefund',
+    category: 'store',
+    conditionText: 'Detalle de pedido',
+  },
   {
     keyCombo: 'Esc',
     descriptionKey: 'shortcuts.store.orderDetailBack',

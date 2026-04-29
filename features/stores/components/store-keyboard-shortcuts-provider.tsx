@@ -128,9 +128,10 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
     router.push(`${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`)
   }, { enableOnFormTags: false })
 
-  // R — switch to help/resources tab (Recursos)
+  // R — switch to help/resources tab (Recursos).
+  // Skipped on order detail pages where R = refund (reembolso).
   useHotkeys('r', (e) => {
-    if (disabled) return
+    if (disabled || (segment === 'orders' && segments.length > 1)) return
     e.preventDefault()
     router.push(`${storeBase}/support`)
   }, { enableOnFormTags: false })

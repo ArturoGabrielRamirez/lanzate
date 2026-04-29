@@ -78,12 +78,14 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
     { enableOnFormTags: false }
   )
 
-  // P — navigate to profile. Skip on profile page to avoid conflict with P = password shortcut.
+  // P — navigate to profile.
+  // Skipped on profile page (P = password there) and order detail page (P = add payment there).
   useHotkeys(
     'p',
     (e) => {
       if (disabled || modalDepth.get() > 0) return
       if (rawPathname.includes('/profile')) return
+      if (/\/orders\/[^/]+/.test(rawPathname)) return
       e.preventDefault()
       router.push('/profile')
     },
