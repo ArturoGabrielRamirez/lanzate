@@ -514,14 +514,12 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     descriptionKey: 'shortcuts.profile.avatar',
     category: 'profile',
     conditionText: 'Tab: Perfil',
-    comingSoon: true,
   },
   {
     keyCombo: 'B',
     descriptionKey: 'shortcuts.profile.banner',
     category: 'profile',
     conditionText: 'Tab: Perfil',
-    comingSoon: true,
   },
   {
     keyCombo: 'O',

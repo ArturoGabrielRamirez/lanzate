@@ -3,7 +3,10 @@ import {
   checkoutShortcuts,
   dashboardShortcuts,
   idleShortcuts,
+  operationsSubListShortcuts,
   orderDetailShortcuts,
+  orderListShortcuts,
+  productListShortcuts,
   profileBillingShortcuts,
   profileDefaultShortcuts,
   profileMainShortcuts,
@@ -12,8 +15,6 @@ import {
   storeHelpShortcuts,
   storeNavShortcuts,
   storeOperationsShortcuts,
-  storeOrdersShortcuts,
-  storeProductsShortcuts,
   storeSettingsShortcuts,
   storesListShortcuts,
   typingShortcuts,
@@ -46,11 +47,14 @@ function resolveShortcuts(pathname: string, pos: PosState): ShortcutEntry[] | nu
     const segment = afterSubdomain.replace(/^\//, '').split('/')[0] ?? ''
     if (segment === 'settings') return storeSettingsShortcuts
     if (['support', 'docs', 'feedback'].includes(segment)) return storeHelpShortcuts
-    if (segment === 'products') return storeProductsShortcuts
-    if (segment === 'operations') return storeOperationsShortcuts
+    if (segment === 'products') return productListShortcuts
+    if (segment === 'operations') {
+      const subsegment = afterSubdomain.replace(/^\//, '').split('/')[1] ?? ''
+      return subsegment ? operationsSubListShortcuts : storeOperationsShortcuts
+    }
     if (segment === 'orders') {
       const subsegment = afterSubdomain.replace(/^\//, '').split('/')[1] ?? ''
-      return subsegment ? orderDetailShortcuts : storeOrdersShortcuts
+      return subsegment ? orderDetailShortcuts : orderListShortcuts
     }
     return storeNavShortcuts
   }
