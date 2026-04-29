@@ -8,6 +8,7 @@ import * as React from "react"
 import { dialogContentVariants } from "@/features/global/components/dialog/dialog-variants"
 import { DialogContext } from "@/features/global/contexts/dialog-context"
 import { useDialogContext } from "@/features/global/hooks/use-dialog-context"
+import { useModalShortcutBlock } from "@/features/global/hooks/use-modal-shortcut-block"
 import { useIsMobile } from "@/features/global/hooks/use-mobile"
 import type {
     DialogCloseProps,
@@ -83,6 +84,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
     ({ className, size, showClose = true, children, ...props }, ref) => {
         const { responsive, isMobile } = useDialogContext()
         const t = useTranslations("global.dialog")
+        useModalShortcutBlock()
 
         // drawer-mobile on mobile → Vaul Drawer
         if (responsive === "drawer-mobile" && isMobile) {

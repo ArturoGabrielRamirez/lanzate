@@ -15,7 +15,6 @@ import {
 } from '@/features/global/components/dialog/dialog'
 import { Item } from '@/features/global/components/item/item'
 import { Text } from '@/features/global/components/typography/text/text'
-import { useModalShortcutBlock } from '@/features/global/hooks/use-modal-shortcut-block'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
@@ -55,8 +54,6 @@ export function PosCheckoutFormContent({
     closeDialog,
     reset,
   } = usePosCheckoutContext()
-
-  useModalShortcutBlock()
 
   const { selectedStore } = useSelectedStore()
   const { selectedBranch } = useSelectedBranch()
