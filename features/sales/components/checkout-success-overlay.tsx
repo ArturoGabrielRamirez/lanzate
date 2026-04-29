@@ -1,26 +1,43 @@
 "use client"
 
 import { CheckCircle2 } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
+import { useModalShortcutBlock } from '@/features/global/hooks/use-modal-shortcut-block'
 import type { CheckoutSuccessOverlayProps } from '@/features/sales/types/checkout-form.types'
 
 const AUTO_DISMISS_MS = 2000
+const HEADING_ID = 'checkout-success-title'
 
 export function CheckoutSuccessOverlay({ result, onClose }: CheckoutSuccessOverlayProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useModalShortcutBlock()
+
+  useEffect(() => {
+    containerRef.current?.focus()
+  }, [])
+
   useEffect(() => {
     const timer = setTimeout(onClose, AUTO_DISMISS_MS)
     return () => clearTimeout(timer)
   }, [onClose])
 
-  useHotkeys('*', onClose, { enableOnFormTags: true, enabled: true })
+  useHotkeys('enter', onClose, { enableOnFormTags: true })
+  useHotkeys('space', onClose, { enableOnFormTags: true })
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm"
+      ref={containerRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={HEADING_ID}
+      tabIndex={-1}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm outline-none"
       onClick={onClose}
     >
+      <div aria-live="assertive" className="sr-only">Venta procesada</div>
       <div className="flex flex-col items-center gap-5 rounded-2xl bg-card border border-border shadow-2xl px-14 py-12 select-none">
         <CheckCircle2
           className="text-emerald-500"
@@ -28,7 +45,7 @@ export function CheckoutSuccessOverlay({ result, onClose }: CheckoutSuccessOverl
           strokeWidth={1.5}
         />
         <div className="flex flex-col items-center gap-1.5">
-          <p className="text-xl font-semibold text-foreground tracking-tight">
+          <p id={HEADING_ID} className="text-xl font-semibold text-foreground tracking-tight">
             Venta procesada
           </p>
           <p className="text-sm text-muted-foreground font-mono">
