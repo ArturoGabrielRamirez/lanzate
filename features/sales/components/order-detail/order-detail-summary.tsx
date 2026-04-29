@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Badge } from '@/features/global/components/badge/badge';
@@ -51,6 +51,12 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
   const isMobile = useIsMobile();
   const [isCancelling, setIsCancelling] = useState(false);
   const [isRefundOpen, setIsRefundOpen] = useState(false);
+
+  useEffect(() => {
+    const handler = () => setIsRefundOpen(true)
+    document.addEventListener('order-detail:refund', handler)
+    return () => document.removeEventListener('order-detail:refund', handler)
+  }, [])
 
   // Build print URL: replace /orders/[id] suffix with /orders/[id]/print
   // keeping the locale prefix intact from the current pathname

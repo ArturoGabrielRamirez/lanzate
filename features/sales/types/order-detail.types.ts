@@ -241,4 +241,7 @@ export interface TotalRowProps {
 export interface OrderDetailKeyboardShortcutsProviderProps {
   ordersHref: string;
   orderReference: string;
+  onOpenAddPayment?: () => void;
+  onOpenDispatch?: () => void;
+  onOpenRefund?: () => void;
 }
