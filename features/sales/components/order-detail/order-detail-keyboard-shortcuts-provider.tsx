@@ -3,12 +3,8 @@
 import { useHotkeys } from 'react-hotkeys-hook'
 
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
+import type { OrderDetailKeyboardShortcutsProviderProps } from '@/features/sales/types/order-detail.types'
 import { useRouter } from '@/i18n/navigation'
-
-interface OrderDetailKeyboardShortcutsProviderProps {
-  ordersHref: string
-  orderReference: string
-}
 
 export function OrderDetailKeyboardShortcutsProvider({
   ordersHref,
