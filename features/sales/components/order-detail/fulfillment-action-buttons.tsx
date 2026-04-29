@@ -6,6 +6,7 @@ import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/features/global/components/button/button";
+import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
 import { safeTranslate, translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { updateOrderFulfillmentAction } from "@/features/sales/actions/update-order-fulfillment.action";
 import { DispatchDialog } from "@/features/sales/components/order-detail/dispatch-dialog";
@@ -131,6 +132,7 @@ export function FulfillmentActionButtons({
           >
             <Truck className="h-4 w-4" />
             {t("detail.actions.dispatch")}
+            <InlineShortcut keys={['E']} />
           </Button>
           <DispatchDialog
             orderId={orderId}

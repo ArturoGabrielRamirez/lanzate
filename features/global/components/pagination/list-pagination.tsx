@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/features/global/components/button/button";
+import { WithShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
 import { PAGE_SIZE_OPTIONS } from "@/features/global/constants";
 import type { ListPaginationProps } from "@/features/global/types/pagination";
 import {
@@ -123,16 +124,18 @@ export function ListPagination({
       </div>
 
       <div className="flex items-center gap-2 w-full justify-between">
-        <Button
-          variant="outline"
-          size="icon-lg"
-          onClick={() => onPageChange(currentPage - 1)}
-          disabled={!hasPrevPage || isPending}
-          className="gap-1"
-          aria-label={t("previous")}
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </Button>
+        <WithShortcut letter=",">
+          <Button
+            variant="outline"
+            size="icon-lg"
+            onClick={() => onPageChange(currentPage - 1)}
+            disabled={!hasPrevPage || isPending}
+            className="gap-1"
+            aria-label={t("previous")}
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+        </WithShortcut>
 
         <div className="flex items-center gap-1">
           {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
@@ -159,16 +162,18 @@ export function ListPagination({
           })}
         </div>
 
-        <Button
-          variant="outline"
-          size="icon-lg"
-          onClick={() => onPageChange(currentPage + 1)}
-          disabled={!hasNextPage || isPending}
-          className="gap-1"
-          aria-label={t("next")}
-        >
-          <ChevronRight className="h-4 w-4" />
-        </Button>
+        <WithShortcut letter=".">
+          <Button
+            variant="outline"
+            size="icon-lg"
+            onClick={() => onPageChange(currentPage + 1)}
+            disabled={!hasNextPage || isPending}
+            className="gap-1"
+            aria-label={t("next")}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+        </WithShortcut>
       </div>
     </div>
   );

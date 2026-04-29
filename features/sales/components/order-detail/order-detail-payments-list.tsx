@@ -13,6 +13,7 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { AddPaymentDialog } from '@/features/sales/components/order-detail/add-payment-dialog';
 import { OrderDetailEmptyState } from '@/features/sales/components/order-detail/order-detail-empty-state';
 import { PaymentCardRow } from '@/features/sales/components/order-detail/payment-card-row';
@@ -102,8 +103,8 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
       {canAddPayment && (
         <BaseCardFooter align='end'>
           <Button size="sm" variant="default" onClick={() => setPaymentOpen(true)} className="gap-1.5" startIcon={<Plus />}>
-            
             {t('detail.actions.addPayment')}
+            <InlineShortcut keys={['P']} />
           </Button>
         </BaseCardFooter>
       )}

@@ -18,6 +18,7 @@ import {
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
 import { CopyButton } from '@/features/global/components/button/copy-button';
+import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import {
   Dialog,
   DialogContent,
@@ -297,17 +298,19 @@ export function ProductCardRow({
               productId={product.id}
               storeId={storeId}
               trigger={(
-                <Button
-                  size="icon-sm"
-                  variant="outline"
-                  data-row-interactive="true"
-                  data-keyboard-edit="true"
-                  tooltip={t('products.cardRow.edit')}
-                  aria-label={t('products.cardRow.editAria')}
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  <Edit2 />
-                </Button>
+                <WithShortcut letter="E">
+                  <Button
+                    size="icon-sm"
+                    variant="outline"
+                    data-row-interactive="true"
+                    data-keyboard-edit="true"
+                    tooltip={t('products.cardRow.edit')}
+                    aria-label={t('products.cardRow.editAria')}
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    <Edit2 />
+                  </Button>
+                </WithShortcut>
               )}
             />
             <Button
@@ -332,17 +335,19 @@ export function ProductCardRow({
             >
               <ArrowRightLeft />
             </Button>
-            <Button
-              size="icon-sm"
-              variant="outline"
-              data-row-interactive="true"
-              data-keyboard-delete="true"
-              tooltip={t('products.cardRow.delete')}
-              onClick={(event) => { event.stopPropagation(); setIsDeleteOpen(true); }}
-              aria-label={t('products.cardRow.delete')}
-            >
-              <Trash2 />
-            </Button>
+            <WithShortcut letter="⌫">
+              <Button
+                size="icon-sm"
+                variant="outline"
+                data-row-interactive="true"
+                data-keyboard-delete="true"
+                tooltip={t('products.cardRow.delete')}
+                onClick={(event) => { event.stopPropagation(); setIsDeleteOpen(true); }}
+                aria-label={t('products.cardRow.delete')}
+              >
+                <Trash2 />
+              </Button>
+            </WithShortcut>
           </div>
 
           {/* Siempre visible: View Detail */}

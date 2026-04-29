@@ -25,6 +25,7 @@ import { toast } from 'sonner';
 import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCard, BaseCardContent, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { Item } from '@/features/global/components/item/item';
 import { Text } from '@/features/global/components/typography/text/text';
 import { Title } from '@/features/global/components/typography/title/title';
@@ -391,6 +392,7 @@ export function OrderDetailSummary({ order, subdomain: _subdomain }: OrderDetail
               onClick={() => setIsRefundOpen(true)}
             >
               {t('detail.actions.refund')}
+              <InlineShortcut keys={['R']} />
             </Button>
           )}
           {!isTerminal && (
