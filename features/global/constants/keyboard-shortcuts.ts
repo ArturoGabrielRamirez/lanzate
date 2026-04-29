@@ -147,6 +147,8 @@ export const profileMainShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
   { keys: ['1-5'], label: 'Navegar' },
   { keys: ['E'], label: 'Editar' },
+  { keys: ['A'], label: 'Avatar' },
+  { keys: ['B'], label: 'Banner' },
   { keys: ['C'], label: 'Config.' },
   { keys: ['R'], label: 'Recursos' },
   H_HINT,
