@@ -97,7 +97,7 @@ export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrea
                       onClick={(e) => { e.stopPropagation(); onRemove(item.id) }}
                       aria-label={t('removeFromCart')}
                       className="border-destructive"
-                      shortcutKey={isActive ? 'Del' : undefined}
+                      shortcutKey={isActive ? 'Supr' : undefined}
                     >
                       <Trash2 />
                     </Button>

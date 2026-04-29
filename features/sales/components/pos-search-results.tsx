@@ -86,9 +86,13 @@ export function PosSearchResults({ query, results, isPending, onAddToCart, onCle
               </div>
               <div data-pos-results-grid className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                 <AnimatePresence initial={false}>
-                  {results.map((variant, index) => {
+                  {(() => {
+                    // When no explicit selection, auto-highlight the first in-stock card so the ↵ badge and ring stay in sync
+                    const autoHighlightIndex = selectedIndex === null ? results.findIndex((r) => r.totalStock > 0) : -1
+                    return results.map((variant, index) => {
                     const isOutOfStock = variant.totalStock <= 0
                     const isSelected = selectedIndex === index
+                    const isAutoHighlighted = index === autoHighlightIndex
 
                     return (
                       <motion.div
@@ -98,7 +102,7 @@ export function PosSearchResults({ query, results, isPending, onAddToCart, onCle
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -8, scale: 0.98 }}
                         transition={itemTransition}
-                        className={isSelected ? 'ring-2 ring-primary rounded-md' : undefined}
+                        className={(isSelected || isAutoHighlighted) ? 'ring-2 ring-primary rounded-md' : undefined}
                         onClick={() => onSelectIndex?.(index)}
                       >
                         <BaseCard
@@ -173,7 +177,7 @@ export function PosSearchResults({ query, results, isPending, onAddToCart, onCle
                               }}
                               aria-label={isOutOfStock ? t('outOfStock') : t('addToCart')}
                               shortcutKey={
-                                !isMobile && !isOutOfStock && index === (selectedIndex ?? 0)
+                                !isMobile && !isOutOfStock && (isSelected || isAutoHighlighted)
                                   ? '↵'
                                   : undefined
                               }
@@ -185,7 +189,8 @@ export function PosSearchResults({ query, results, isPending, onAddToCart, onCle
                         </BaseCard>
                       </motion.div>
                     )
-                  })}
+                  })
+                  })()}
                 </AnimatePresence>
               </div>
             </div>

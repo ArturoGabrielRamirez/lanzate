@@ -237,3 +237,8 @@ export interface TotalRowProps {
   value: string;
   className?: string;
 }
+
+export interface OrderDetailKeyboardShortcutsProviderProps {
+  ordersHref: string;
+  orderReference: string;
+}

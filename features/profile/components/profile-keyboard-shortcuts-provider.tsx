@@ -41,6 +41,20 @@ export function ProfileKeyboardShortcutsProvider() {
     router.push(dashboardHref)
   }, { enableOnFormTags: false })
 
+  // Billing sub-nav (only on /profile/billing segment)
+  // S = Suscripción (Mi Plan), F = Facturas (Historial de pagos)
+  useHotkeys('s', (e) => {
+    if (disabled || segment !== 'billing') return
+    e.preventDefault()
+    router.push(`${profileBase}/billing/my-plan`)
+  }, { enableOnFormTags: false })
+
+  useHotkeys('f', (e) => {
+    if (disabled || segment !== 'billing') return
+    e.preventDefault()
+    router.push(`${profileBase}/billing`)
+  }, { enableOnFormTags: false })
+
   useKeyboardShortcuts({
     isInProfile: true,
     disabled,

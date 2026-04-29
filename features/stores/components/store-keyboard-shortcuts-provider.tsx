@@ -6,6 +6,7 @@ import { useHotkeys } from 'react-hotkeys-hook'
 
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
+import { STORE_SETTINGS_SECTIONS } from '@/features/stores/constants/routes'
 import { useRouter as useIntlRouter, usePathname } from '@/i18n/navigation'
 
 /**
@@ -13,12 +14,12 @@ import { useRouter as useIntlRouter, usePathname } from '@/i18n/navigation'
  *
  * Client wrapper that registers store-specific shortcuts for navigation.
  *
- * Numbers 1–5 are context-aware: they navigate within the currently active sidebar tab.
- *   Tab 0 (nav):      1=Dashboard, 2=Products, 3=Orders, 4=Operations, 5=History
- *   Tab 1 (settings): 1=Danger
+ * Numbers 1–6 are context-aware: they navigate within the currently active sidebar tab.
+ *   Tab 0 (nav):      1=Dashboard, 2=Products, 3=Orders, 4=Operations, 5=History, 6=Settings
+ *   Tab 1 (settings): 1=General, 2=Payments, 3=POS, 4=Alerts, 5=Appearance, 6=Danger
  *   Tab 2 (help):     1=Support
  *
- * C / R switch to the settings / help tab respectively.
+ * M / J / R switch to the nav / settings / help tab respectively.
  */
 export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: string }) {
   const intlRouter = useIntlRouter()
@@ -40,20 +41,69 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
   const { hintMode } = useKeyboardShortcutsStore()
   const disabled = hintMode === 'disabled'
 
-  // Numbers 1–5: navigate within the active tab
+  // Numbers 1–6: always navigate the main-level sections regardless of active tab.
+  // Settings sub-sections use letter keys below so the numeric hierarchy is preserved
+  // from any sidebar tab.
   useKeyboardShortcuts({
     isInStore: true,
     disabled,
     onSectionChange: (num) => {
+      const s = STORE_SETTINGS_SECTIONS
+      const mainRoutes: Record<number, string> = {
+        1: '', 2: '/products', 3: '/orders', 4: '/operations/branches', 5: '/history', 6: `/settings/${s.GENERAL}`,
+      }
       const routes: Record<number, Record<number, string>> = {
-        0: { 1: '', 2: '/products', 3: '/orders', 4: '/operations', 5: '/history' },
-        1: { 1: '/settings/danger' },
+        0: mainRoutes,
+        1: mainRoutes,
         2: { 1: '/support' },
       }
       const path = routes[activeTab]?.[num]
       if (path !== undefined) router.push(`${storeBase}${path}`)
     },
   })
+
+  // ============================================================
+  // Settings sub-nav — letter keys (Tab J only, activeTab === 1)
+  // Letters avoid conflicts with the numeric main-nav hierarchy.
+  // G=General  C=Cobros(Pagos)  O=POS  Q=Alertas  V=apariencia(Visual)  Z=Zona de peligro
+  // ============================================================
+  const s = STORE_SETTINGS_SECTIONS
+
+  useHotkeys('g', (e) => {
+    if (disabled || activeTab !== 1) return
+    e.preventDefault()
+    router.push(`${storeBase}/settings/${s.GENERAL}`)
+  }, { enableOnFormTags: false })
+
+  useHotkeys('c', (e) => {
+    if (disabled || activeTab !== 1) return
+    e.preventDefault()
+    router.push(`${storeBase}/settings/${s.PAYMENTS}`)
+  }, { enableOnFormTags: false })
+
+  useHotkeys('o', (e) => {
+    if (disabled || activeTab !== 1) return
+    e.preventDefault()
+    router.push(`${storeBase}/settings/${s.POS}`)
+  }, { enableOnFormTags: false })
+
+  useHotkeys('q', (e) => {
+    if (disabled || activeTab !== 1) return
+    e.preventDefault()
+    router.push(`${storeBase}/settings/${s.ALERTS}`)
+  }, { enableOnFormTags: false })
+
+  useHotkeys('v', (e) => {
+    if (disabled || activeTab !== 1) return
+    e.preventDefault()
+    router.push(`${storeBase}/settings/${s.APPEARANCE}`)
+  }, { enableOnFormTags: false })
+
+  useHotkeys('z', (e) => {
+    if (disabled || activeTab !== 1) return
+    e.preventDefault()
+    router.push(`${storeBase}/settings/${s.DANGER}`)
+  }, { enableOnFormTags: false })
 
   const storesListHref = pathname.split(`/stores/${subdomain}`)[0] + '/stores'
 
@@ -71,11 +121,11 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
     router.push(storeBase)
   }, { enableOnFormTags: false })
 
-  // J — switch to settings tab (aJustes)
+  // J — switch to settings tab (aJustes) → lands on General
   useHotkeys('j', (e) => {
     if (disabled) return
     e.preventDefault()
-    router.push(`${storeBase}/settings/danger`)
+    router.push(`${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`)
   }, { enableOnFormTags: false })
 
   // R — switch to help/resources tab (Recursos)

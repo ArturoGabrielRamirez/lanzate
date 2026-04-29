@@ -57,8 +57,8 @@ export function ProfileAdminSidebar() {
     switch (segment) {
       case 'billing':
         return [
-          { icon: <Package className="size-4.5" />, label: t('myPlan'), href: `${profileBase}/billing/my-plan`, active: subSegment === 'my-plan' },
-          { icon: <CreditCard className="size-4.5" />, label: t('paymentHistory'), href: `${profileBase}/billing`, active: subSegment === '' },
+          { icon: <Package className="size-4.5" />, label: t('myPlan'), href: `${profileBase}/billing/my-plan`, active: subSegment === 'my-plan', shortcut: ['S'] },
+          { icon: <CreditCard className="size-4.5" />, label: t('paymentHistory'), href: `${profileBase}/billing`, active: subSegment === '', shortcut: ['F'] },
         ]
       case 'security':
         return [
