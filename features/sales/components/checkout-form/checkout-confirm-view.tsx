@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
 import { Item } from '@/features/global/components/item/item'
+import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { CHECKOUT_MODE_ICONS, PAYMENT_METHOD_ICONS, PAYMENT_METHOD_LABEL } from '@/features/sales/constants'
 import type { CheckoutConfirmViewProps } from '@/features/sales/types/checkout-form.types'
@@ -152,9 +153,9 @@ export function CheckoutConfirmView({
           variant="outline"
           onClick={onBack}
           startIcon={<X />}
-          shortcutKey="Esc"
         >
           Editar
+          <InlineShortcut keys={['Esc']} />
         </Button>
         <Button
           type="button"
@@ -162,9 +163,9 @@ export function CheckoutConfirmView({
           onClick={onConfirm}
           disabled={isSubmitting}
           startIcon={<CheckCircle2 />}
-          shortcutKey="↵"
         >
           {isSubmitting ? 'Procesando...' : 'Confirmar venta'}
+          <InlineShortcut keys={['↵']} />
         </Button>
       </DialogFooter>
     </>

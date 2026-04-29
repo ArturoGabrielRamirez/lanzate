@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/global/components/button/button'
 import { ShortcutsToggle } from '@/features/global/components/keyboard-shortcuts'
+import { ShortcutsHeaderBar } from '@/features/global/components/keyboard-shortcuts/shortcuts-header-bar'
 import { PosBranchSelector } from '@/features/sales/components/pos-branch-selector'
 import { PosHeaderIndicators } from '@/features/sales/components/pos-header-indicators'
 import { PosSaleNumber } from '@/features/sales/components/pos-sale-number'
@@ -24,8 +25,16 @@ export function PosHeader({ isFullscreen, onToggleFullscreen }: PosHeaderProps) 
       <div className="flex items-center gap-3 shrink-0">
         <PosHeaderIndicators />
         <div className="w-px h-4 bg-zinc-800" aria-hidden />
-        {/* ShortcutsToggle is in the top nav on normal view; fullscreen hides the nav so we show it here */}
-        {isFullscreen && <ShortcutsToggle />}
+        {/* ShortcutsToggle + bar are in the top nav on normal view; fullscreen hides it so we replicate both here */}
+        {isFullscreen && (
+          <>
+            <div className="flex items-center gap-2 min-w-0 overflow-hidden shrink">
+              <ShortcutsHeaderBar />
+              <span className="h-4 w-px bg-zinc-800 shrink-0" />
+            </div>
+            <ShortcutsToggle />
+          </>
+        )}
         <Button
           variant="ghost"
           size="icon-sm"

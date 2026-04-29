@@ -12,6 +12,23 @@ import { modalDepth } from '@/features/global/stores/modal-depth'
 import type { UseGlobalShortcutsConfig } from '@/features/global/types/keyboard-shortcuts.types'
 import { useRouter as useIntlRouter } from '@/i18n/navigation'
 
+// Returns true when the user is actively typing in an editable text input.
+// ReadOnly inputs (like the POS hidden barcode scan input) are excluded so they don't
+// silently swallow global keyboard shortcuts while holding focus in the background.
+function isTypingInInput(): boolean {
+  const el = document.activeElement
+  if (!el) return false
+  const tag = el.tagName.toLowerCase()
+  if (tag === 'textarea') return !(el as HTMLTextAreaElement).readOnly
+  if (tag === 'input') {
+    const input = el as HTMLInputElement
+    if (input.readOnly) return false
+    const textTypes = ['text', 'email', 'password', 'search', 'tel', 'url', 'number', '']
+    return textTypes.includes(input.type)
+  }
+  return false
+}
+
 export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfig = {}) {
   const intlRouter = useIntlRouter()
   // Wrap intl router with bprogress so keyboard shortcut navigation
@@ -22,16 +39,18 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   const [helpOpen, setHelpOpen] = useState(false)
   const { toggleHintMode } = useKeyboardShortcutsStore()
 
-  // A — cycle shortcut mode. Not fired in form inputs. Skipped on profile page (A = avatar there).
+  // A — cycle shortcut mode. Skipped on profile page (A = avatar there).
+  // enableOnFormTags: true so it fires from the POS readOnly scan input;
+  // isTypingInInput() bails when the user is actually editing a real text field.
   useHotkeys(
     'a',
     (e) => {
-      if (modalDepth.get() > 0) return
+      if (isTypingInInput() || modalDepth.get() > 0) return
       if (rawPathname.includes('/profile')) return
       e.preventDefault()
       toggleHintMode()
     },
-    { enableOnFormTags: false }
+    { enableOnFormTags: true }
   )
 
   // Ctrl+K — global search (handled by cmdk); register here only to prevent default
@@ -48,34 +67,34 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     'n',
     (e) => {
-      if (disabled || modalDepth.get() > 0) return
+      if (isTypingInInput() || disabled || modalDepth.get() > 0) return
       if (/\/stores\/?$/.test(rawPathname)) return
       e.preventDefault()
       router.push('/new-sale')
     },
-    { enableOnFormTags: false }
+    { enableOnFormTags: true }
   )
 
   // D — navigate to dashboard
   useHotkeys(
     'd',
     (e) => {
-      if (disabled || modalDepth.get() > 0) return
+      if (isTypingInInput() || disabled || modalDepth.get() > 0) return
       e.preventDefault()
       router.push('/dashboard')
     },
-    { enableOnFormTags: false }
+    { enableOnFormTags: true }
   )
 
   // T — navigate to stores
   useHotkeys(
     't',
     (e) => {
-      if (disabled || modalDepth.get() > 0) return
+      if (isTypingInInput() || disabled || modalDepth.get() > 0) return
       e.preventDefault()
       router.push('/stores')
     },
-    { enableOnFormTags: false }
+    { enableOnFormTags: true }
   )
 
   // P — navigate to profile.
@@ -83,49 +102,49 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     'p',
     (e) => {
-      if (disabled || modalDepth.get() > 0) return
+      if (isTypingInInput() || disabled || modalDepth.get() > 0) return
       if (rawPathname.includes('/profile')) return
       if (/\/orders\/[^/]+/.test(rawPathname)) return
       e.preventDefault()
       router.push('/profile')
     },
-    { enableOnFormTags: false }
+    { enableOnFormTags: true }
   )
 
-  // I — toggle language (Idioma). Not fired in form inputs.
+  // I — toggle language (Idioma).
   useHotkeys(
     'i',
     (e) => {
-      if (modalDepth.get() > 0) return
+      if (isTypingInInput() || modalDepth.get() > 0) return
       e.preventDefault()
       const segments = rawPathname.split('/')
       segments[1] = segments[1] === 'es' ? 'en' : 'es'
       // Use native window.location to avoid i18n router doubling the prefix
       window.location.href = segments.join('/')
     },
-    { enableOnFormTags: false }
+    { enableOnFormTags: true }
   )
 
-  // Y — toggle theme (aspecto visual). Not fired in form inputs.
+  // Y — toggle theme (aspecto visual).
   useHotkeys(
     'y',
     (e) => {
-      if (modalDepth.get() > 0) return
+      if (isTypingInInput() || modalDepth.get() > 0) return
       e.preventDefault()
       setTheme(theme === 'dark' ? 'light' : 'dark')
     },
-    { enableOnFormTags: false }
+    { enableOnFormTags: true }
   )
 
-  // H — toggle help modal (single letter: disabled in form inputs)
+  // H — toggle help modal
   useHotkeys(
     'h',
     (e) => {
-      if (disabled || modalDepth.get() > 0) return
+      if (isTypingInInput() || disabled || modalDepth.get() > 0) return
       e.preventDefault()
       setHelpOpen((prev) => !prev)
     },
-    { enableOnFormTags: false }
+    { enableOnFormTags: true }
   )
 
   // Esc — blur active input to re-enable single letter shortcuts
