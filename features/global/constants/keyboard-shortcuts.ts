@@ -715,21 +715,17 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     conditionText: 'Sección: Historial',
     comingSoon: true,
   },
-  // Product form — coming soon (complex multi-step form)
   {
     keyCombo: 'Enter',
     descriptionKey: 'shortcuts.store.productFormSubmit',
     category: 'store',
     conditionText: 'Formulario de producto',
-    comingSoon: true,
   },
-  // Branch forms — coming soon (multi-step Stepper)
   {
     keyCombo: 'Enter',
     descriptionKey: 'shortcuts.store.branchFormSubmit',
     category: 'store',
     conditionText: 'Formulario de sucursal',
-    comingSoon: true,
   },
   // Order detail shortcuts
   // Audit: P=pago ✓, E=enviar ✓, R=reembolso ✓ — strong Spanish mnemonics, no conflicts within
