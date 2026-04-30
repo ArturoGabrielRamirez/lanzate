@@ -5,13 +5,13 @@
  * Used for public product pages in the storefront.
  */
 
-import type { ProductWithAllRelations } from '@/features/products/types/product.types';
+import type { ProductWithAllRelations } from "@/features/products/types/product.types";
 
 import type {
   AttributeType,
   ProductStatus,
   ProductVariant,
-} from '@prisma/client';
+} from "@prisma/client";
 
 export type AdminProductVariantInfo = {
   id: string;
@@ -102,7 +102,11 @@ export type AdminProductVariant = {
   promotionalPrice: number | null;
   cost: number | null;
   totalStock: number;
-  inventory: { branchName: string; quantity: number }[];
+  inventory: {
+    branchName: string;
+    quantity: number;
+    lowStockThreshold: number;
+  }[];
   attributeValues: {
     attribute: { name: string; type: AttributeType };
     value: string;
@@ -110,10 +114,16 @@ export type AdminProductVariant = {
 };
 
 /**
- * Full product with admin-enriched variants (inventory + attribute labels).
+ * Full product with admin-enriched variants (inventory + attribute labels)
+ * plus derived stats computed at the data layer.
  */
-export type AdminProductDetail = Omit<ProductWithAllRelations, 'variants'> & {
+export type AdminProductDetail = Omit<ProductWithAllRelations, "variants"> & {
   variants: AdminProductVariant[];
+  totalStock: number;
+  branchCount: number;
+  lowStockVariantCount: number;
+  outOfStockVariantCount: number;
+  priceRange: { min: number; max: number };
 };
 
 /**
@@ -145,4 +155,5 @@ export type AdminVariantDetail = {
     name: string;
     storeId: string;
   };
+  storeTaxRate: number;
 };
