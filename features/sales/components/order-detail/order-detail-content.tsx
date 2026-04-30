@@ -17,25 +17,22 @@ export function OrderDetailContent({ orderId, storeId, subdomain }: OrderDetailC
         <OrderDetailTimelineFetcher orderId={orderId} storeId={storeId} />
       </Suspense>
       <div className="grid grid-cols-1 @4xl:grid-cols-2 gap-4 @3xl:gap-6 items-start">
-
         <Suspense fallback={<OrderDetailCardSkeleton className="h-80" />}>
           <OrderDetailSummaryFetcher orderId={orderId} storeId={storeId} subdomain={subdomain} />
         </Suspense>
         <div className="flex flex-col gap-4 @3xl:gap-6 w-full">
-          {/* Rest: full-width sections */}
           <Suspense fallback={<OrderDetailSectionSkeleton />}>
             <OrderDetailPaymentsFetcher orderId={orderId} storeId={storeId} />
           </Suspense>
-
           <Suspense fallback={<OrderDetailSectionSkeleton />}>
             <OrderDetailFulfillmentFetcher orderId={orderId} storeId={storeId} subdomain={subdomain} />
           </Suspense>
-
-          <Suspense fallback={<OrderDetailSectionSkeleton />}>
-            <OrderDetailItemsFetcher orderId={orderId} storeId={storeId} subdomain={subdomain} />
-          </Suspense>
         </div>
       </div>
+      {/* Items: full-width below the grid */}
+      <Suspense fallback={<OrderDetailSectionSkeleton />}>
+        <OrderDetailItemsFetcher orderId={orderId} storeId={storeId} subdomain={subdomain} />
+      </Suspense>
     </div>
   );
 }
