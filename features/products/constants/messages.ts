@@ -462,6 +462,7 @@ export const PRODUCT_DETAIL_MESSAGES = {
   SEO_TITLE: 'products.detail.seoTitle',
   SEO_DESCRIPTION: 'products.detail.seoDescription',
   COPY_SLUG_ARIA: 'products.detail.copySlugAria',
+  NOT_CONFIGURED: 'products.detail.notConfigured',
 } as const;
 
 /**
