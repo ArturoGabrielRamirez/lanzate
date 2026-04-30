@@ -75,6 +75,7 @@ export type {
 } from "@/features/global/types/multi-step-form";
 
 export type { BreadcrumbEntry, PageHeaderProps } from "@/features/global/types/page-header.types";
+export type { StockBarProps } from "@/features/global/types/stock-bar.types";
 
 // Email service types
 export type {

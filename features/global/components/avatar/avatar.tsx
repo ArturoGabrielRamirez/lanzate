@@ -3,7 +3,7 @@
 import Image from "next/image"
 import * as React from "react"
 
-import { avatarVariants } from "@/features/global/components/avatar/avatar-variants"
+import { avatarContentVariants, avatarVariants } from "@/features/global/components/avatar/avatar-variants"
 import { Badge } from "@/features/global/components/badge/badge"
 import { AvatarProps } from "@/features/global/types/avatar.types"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip"
@@ -11,7 +11,7 @@ import { cn } from "@/features/shadcn/utils/cn"
 
 
 const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
-    ({ className, src, alt, fallback, children, size = "md", shape = "circle", status = "none", statusColor, tooltip, badge, ...props }, ref) => {
+    ({ className, src, alt, fallback, children, size = "md", shape = "circle", variant = "default", status = "none", statusColor, tooltip, badge, ...props }, ref) => {
         const [hasError, setHasError] = React.useState(false)
 
         const avatarContent = (
@@ -34,10 +34,7 @@ const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
                 )}
 
                 {/* Main Avatar Content */}
-                <div className={cn(
-                    "relative z-20 flex h-full w-full items-center justify-center overflow-hidden bg-background",
-                    shape === "circle" ? "rounded-full" : "rounded-lg"
-                )}>
+                <div className={cn(avatarContentVariants({ variant, shape }))}>
                     {src && !hasError ? (
                         <Image
                             src={src}
@@ -47,9 +44,7 @@ const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
                             onError={() => setHasError(true)}
                         />
                     ) : (
-                        <div className="flex h-full w-full items-center justify-center text-muted-foreground font-medium uppercase select-none">
-                            {children ?? fallback ?? alt?.charAt(0) ?? "?"}
-                        </div>
+                        (children ?? fallback ?? alt?.charAt(0) ?? "?")
                     )}
                 </div>
 
