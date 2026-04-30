@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import { Package, X } from 'lucide-react';
-import Image from 'next/image';
-import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { Package, X } from "lucide-react";
+import Image from "next/image";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
 
-import { Typography } from '@/features/global/components/typography/typography/typography';
-import type { ProductAdminImageGridProps } from '@/features/products/types/components';
-import { cn } from '@/features/shadcn/utils/cn';
+import { Typography } from "@/features/global/components/typography/typography/typography";
+import type { ProductAdminImageGridProps } from "@/features/products/types/components";
+import { cn } from "@/features/shadcn/utils/cn";
 
 /**
  * ProductAdminImageGrid
@@ -16,18 +16,23 @@ import { cn } from '@/features/shadcn/utils/cn';
  * If there are multiple images, shows a 4-column thumbnail strip below.
  * Clicking the hero image or any thumbnail opens a zoom modal.
  */
-export function ProductAdminImageGrid({ images, productName }: ProductAdminImageGridProps) {
-  const t = useTranslations('products.ui.imageGallery');
+export function ProductAdminImageGrid({
+  images,
+  productName,
+}: ProductAdminImageGridProps) {
+  const t = useTranslations("products.ui.imageGallery");
 
   const primaryIndex = images.findIndex((img) => img.isPrimary);
-  const [selectedIndex, setSelectedIndex] = useState(primaryIndex >= 0 ? primaryIndex : 0);
+  const [selectedIndex, setSelectedIndex] = useState(
+    primaryIndex >= 0 ? primaryIndex : 0,
+  );
   const [isZoomed, setIsZoomed] = useState(false);
 
   if (!images || images.length === 0) {
     return (
       <div className="flex flex-col gap-2 h-36 w-full items-center justify-center rounded-lg bg-muted opacity-50 border border-dashed border-primary">
         <Package className="h-6 w-6 text-muted-foreground/50" />
-        <Typography variant='muted'>No image set yet</Typography>
+        <Typography variant="muted">No image set yet</Typography>
       </div>
     );
   }
@@ -39,12 +44,14 @@ export function ProductAdminImageGrid({ images, productName }: ProductAdminImage
 
   return (
     <>
-      <div className={cn("grid", showThumbnails && "grid-cols-[5fr_1fr] gap-3")}>
+      <div
+        className={cn("grid", showThumbnails && "grid-cols-[5fr_1fr] gap-3")}
+      >
         {/* Hero image */}
         <button
           className="relative w-full aspect-video overflow-hidden rounded-xl bg-muted"
           onClick={() => setIsZoomed(true)}
-          aria-label={t('expandedImageAria', { name: productName })}
+          aria-label={t("expandedImageAria", { name: productName })}
         >
           <Image
             src={selectedImage.url}
@@ -66,10 +73,16 @@ export function ProductAdminImageGrid({ images, productName }: ProductAdminImage
               return (
                 <button
                   key={image.id}
-                  className={`relative aspect-square overflow-hidden rounded-md bg-muted transition-all ${isSelected ? 'ring-2 ring-primary ring-offset-1' : 'opacity-30 hover:opacity-100'
-                    }`}
+                  className={`relative aspect-square overflow-hidden rounded-md bg-muted transition-all ${
+                    isSelected
+                      ? "ring-2 ring-primary ring-offset-1"
+                      : "opacity-30 hover:opacity-100"
+                  }`}
                   onClick={() => setSelectedIndex(index)}
-                  aria-label={t('thumbnailAria', { index: index + 1, name: productName })}
+                  aria-label={t("thumbnailAria", {
+                    index: index + 1,
+                    name: productName,
+                  })}
                 >
                   <Image
                     src={image.url}
@@ -80,7 +93,9 @@ export function ProductAdminImageGrid({ images, productName }: ProductAdminImage
                   />
                   {isLastAndHasMore && (
                     <div className="absolute inset-0 flex items-center justify-center bg-black/60">
-                      <span className="text-sm font-semibold text-white">+{remaining}</span>
+                      <span className="text-sm font-semibold text-white">
+                        +{remaining}
+                      </span>
                     </div>
                   )}
                 </button>
@@ -97,7 +112,7 @@ export function ProductAdminImageGrid({ images, productName }: ProductAdminImage
           onClick={() => setIsZoomed(false)}
           role="dialog"
           aria-modal="true"
-          aria-label={t('expandedAria')}
+          aria-label={t("expandedAria")}
         >
           <div className="relative max-h-[90vh] max-w-[90vw]">
             <Image
@@ -111,7 +126,7 @@ export function ProductAdminImageGrid({ images, productName }: ProductAdminImage
             <button
               className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm transition hover:bg-black/70"
               onClick={() => setIsZoomed(false)}
-              aria-label={t('closeExpandedAria')}
+              aria-label={t("closeExpandedAria")}
             >
               <X className="h-4 w-4" />
             </button>

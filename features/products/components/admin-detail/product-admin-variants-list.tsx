@@ -49,7 +49,7 @@ export function ProductAdminVariantsList({ variants, storeId, productId, subdoma
 
   return (
     <div className="flex flex-col gap-2">
-      <Title size='sm'>Variants</Title>
+      <Title size='sm'>Variants ({displayedVariants.length})</Title>
       {/* Column header row — desktop only */}
       {displayedVariants.length > 0 && (
         <BaseSurface
