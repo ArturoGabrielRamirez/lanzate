@@ -94,6 +94,7 @@ export interface OrderItemCardRowProps {
   item: Order['items'][number];
   currency: string;
   subdomain: string;
+  gridCols: string;
 }
 
 export interface OrderDetailPaymentsFetcherProps {
