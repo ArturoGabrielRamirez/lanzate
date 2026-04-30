@@ -1,5 +1,6 @@
 "use server"
 
+import { LOW_STOCK_DEFAULT_THRESHOLD } from "@/features/products/constants";
 import type { TransferInventoryDataInput } from "@/features/products/types/inventory.types";
 import { prisma } from "@/lib/prisma";
 
@@ -46,7 +47,7 @@ export async function transferInventoryData(input: TransferInventoryDataInput) {
         variantId,
         branchId: destinationBranchId,
         quantity,
-        lowStockThreshold: 10, // Default threshold
+        lowStockThreshold: LOW_STOCK_DEFAULT_THRESHOLD,
       },
     });
 

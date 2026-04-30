@@ -10,11 +10,14 @@
  * belongs to the store making the request.
  */
 
+import { cache } from 'react';
+
+import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
 import type { AdminProductDetail, AdminProductVariant } from '@/features/products/types/product-detail.types';
 import type { ProductWithAllRelations } from '@/features/products/types/product.types';
 import { prisma } from '@/lib/prisma';
 
-export async function getProductAdminDetailData(
+export const getProductAdminDetailData = cache(async function getProductAdminDetailDataImpl(
   productId: string,
   storeId: string
 ): Promise<AdminProductDetail | null> {
@@ -76,6 +79,7 @@ export async function getProductAdminDetailData(
     inventory: v.inventory.map((inv) => ({
       branchName: inv.branch.name,
       quantity: inv.quantity,
+      lowStockThreshold: inv.lowStockThreshold,
     })),
     attributeValues: v.attributeValues.map((av) => ({
       attribute: {
@@ -86,8 +90,34 @@ export async function getProductAdminDetailData(
     })),
   }));
 
+  // Derived product-level stats
+  const totalStock = adminVariants.reduce((sum, v) => sum + v.totalStock, 0);
+  const allBranches = new Set(adminVariants.flatMap((v) => v.inventory.map((i) => i.branchName)));
+  const branchCount = allBranches.size;
+  const prices = adminVariants.map((v) => v.price);
+  const priceRange = prices.length > 0
+    ? { min: Math.min(...prices), max: Math.max(...prices) }
+    : { min: 0, max: 0 };
+  let lowStockVariantCount = 0;
+  let outOfStockVariantCount = 0;
+  for (const v of adminVariants) {
+    if (v.totalStock === 0) {
+      outOfStockVariantCount++;
+    } else {
+      const threshold = v.inventory.length > 0
+        ? Math.min(...v.inventory.map((i) => i.lowStockThreshold))
+        : LOW_STOCK_DEFAULT_THRESHOLD;
+      if (v.totalStock <= threshold) lowStockVariantCount++;
+    }
+  }
+
   return {
     ...(product as unknown as ProductWithAllRelations),
     variants: adminVariants,
+    totalStock,
+    branchCount,
+    lowStockVariantCount,
+    outOfStockVariantCount,
+    priceRange,
   };
-}
+});

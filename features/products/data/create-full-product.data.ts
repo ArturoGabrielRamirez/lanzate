@@ -1,3 +1,4 @@
+import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
 import type { CreateFullProductInput, ProductWithAllRelations } from '@/features/products/types/product.types';
 import { prisma } from '@/lib/prisma';
 
@@ -87,7 +88,7 @@ export async function createFullProductData(
                                 variantId: createdVariant.id,
                                 branchId: mainBranch.id,
                                 quantity: variant.initialStock,
-                                lowStockThreshold: 10,
+                                lowStockThreshold: LOW_STOCK_DEFAULT_THRESHOLD,
                             },
                         });
                     }
@@ -104,7 +105,7 @@ export async function createFullProductData(
                                 variantId: createdVariant.id,
                                 branchId: inv.branchId,
                                 quantity: inv.quantity,
-                                lowStockThreshold: inv.lowStockThreshold ?? 10,
+                                lowStockThreshold: inv.lowStockThreshold ?? LOW_STOCK_DEFAULT_THRESHOLD,
                             },
                         });
                     }

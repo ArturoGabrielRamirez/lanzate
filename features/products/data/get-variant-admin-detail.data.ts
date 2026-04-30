@@ -1,5 +1,5 @@
-import type { AdminVariantDetail } from '@/features/products/types/product-detail.types';
-import { prisma } from '@/lib/prisma';
+import type { AdminVariantDetail } from "@/features/products/types/product-detail.types";
+import { prisma } from "@/lib/prisma";
 
 export async function getVariantAdminDetailData(
   variantId: string,
@@ -9,7 +9,13 @@ export async function getVariantAdminDetailData(
     where: { id: variantId, product: { storeId } },
     include: {
       product: {
-        select: { id: true, name: true, storeId: true, _count: { select: { variants: true } } },
+        select: {
+          id: true,
+          name: true,
+          storeId: true,
+          store: { select: { taxRate: true } },
+          _count: { select: { variants: true } },
+        },
       },
       attributeValues: {
         include: {
@@ -26,7 +32,7 @@ export async function getVariantAdminDetailData(
             select: { name: true, isMain: true },
           },
         },
-        orderBy: { branch: { isMain: 'desc' } },
+        orderBy: { branch: { isMain: "desc" } },
       },
     },
   });
@@ -61,5 +67,6 @@ export async function getVariantAdminDetailData(
       name: variant.product.name,
       storeId: variant.product.storeId,
     },
+    storeTaxRate: variant.product.store.taxRate.toNumber(),
   };
 }
