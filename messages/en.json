@@ -2243,6 +2243,7 @@
       "internalNotes": "Internal notes",
       "itemsSection": "Items",
       "columnProduct": "Product",
+      "columnSku": "SKU",
       "columnQty": "Qty",
       "columnUnitPrice": "Unit price",
       "columnTotal": "Total",
@@ -2896,7 +2897,8 @@
       "urlSlug": "URL Slug",
       "seoTitle": "SEO Title",
       "seoDescription": "SEO Description",
-      "copySlugAria": "Copy slug"
+      "copySlugAria": "Copy slug",
+      "notConfigured": "Not configured"
     },
     "variantDetail": {
       "stockByBranchTitle": "Stock by branch",

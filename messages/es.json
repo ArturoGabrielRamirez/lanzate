@@ -2256,6 +2256,7 @@
       "internalNotes": "Notas internas",
       "itemsSection": "Productos",
       "columnProduct": "Producto",
+      "columnSku": "SKU",
       "columnQty": "Cant.",
       "columnUnitPrice": "Precio unit.",
       "columnTotal": "Total",
@@ -2920,7 +2921,8 @@
       "urlSlug": "URL Slug",
       "seoTitle": "Título SEO",
       "seoDescription": "Descripción SEO",
-      "copySlugAria": "Copiar slug"
+      "copySlugAria": "Copiar slug",
+      "notConfigured": "No configurado"
     },
     "variantDetail": {
       "stockByBranchTitle": "Stock por sucursal",
