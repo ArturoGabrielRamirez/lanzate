@@ -1,12 +1,12 @@
 "use client";
 
 import { AnimatePresence } from "framer-motion";
-import { ChevronDown, History } from "lucide-react";
+import { History } from "lucide-react";
 import * as motion from "motion/react-client";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import { BaseCardHeader } from "@/features/global/components/base-card";
-import { Button } from "@/features/global/components/button/button";
+import { TimelineExpandToggle } from "@/features/global/components/timeline";
 import { Title } from "@/features/global/components/typography/title/title";
 import { useBaseCardContext } from "@/features/global/hooks/use-base-card-context";
 import { ProductTimelineMini } from "@/features/products/components/admin-detail/product-timeline-mini";
@@ -18,7 +18,7 @@ export function ProductTimelineHeader({
   statusLabel,
   statusBadgeVariant,
 }: ProductTimelineHeaderProps) {
-  const { expanded, onToggleExpand } = useBaseCardContext();
+  const { expanded } = useBaseCardContext();
 
   return (
     <BaseCardHeader
@@ -50,19 +50,10 @@ export function ProductTimelineHeader({
               </motion.div>
             )}
           </AnimatePresence>
-          <Button
-            variant="outline"
-            size="icon-xs"
-            onClick={onToggleExpand}
-            aria-label={expanded ? "Colapsar timeline" : "Expandir timeline"}
-          >
-            <ChevronDown
-              className={cn(
-                "h-3.5 w-3.5 transition-transform duration-300",
-                expanded && "rotate-180",
-              )}
-            />
-          </Button>
+          <TimelineExpandToggle
+            ariaLabel="Expandir timeline"
+            ariaLabelExpanded="Colapsar timeline"
+          />
         </div>
       }
       className={cn(expanded && "border-b border-border/50")}

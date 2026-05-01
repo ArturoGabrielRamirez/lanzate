@@ -1,17 +1,16 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Clock, ReceiptText } from "lucide-react";
+import { Clock, ReceiptText } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState, useTransition } from "react";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import {
-  BaseCard,
   BaseCardExpandable,
   BaseCardHeader,
 } from "@/features/global/components/base-card";
-import { Button } from "@/features/global/components/button/button";
+import { TimelineCard, TimelineExpandToggle } from "@/features/global/components/timeline";
 import { Title } from "@/features/global/components/typography/title/title";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import { formatTime } from "@/features/global/utils/format-time";
@@ -82,12 +81,8 @@ export function BranchTodayActivityTimeline({
   );
 
   return (
-    <BaseCard
-      rounded="md"
-      padding="sm"
-      size="sm"
-      grainy
-      expandable
+    <TimelineCard
+      divided={false}
       expanded={expanded}
       onExpandedChange={setExpanded}
       className="overflow-hidden"
@@ -115,19 +110,10 @@ export function BranchTodayActivityTimeline({
               progress={progress}
               onHourClick={() => setExpanded(true)}
             />
-            <Button
-              variant="outline"
-              size="icon-sm"
-              aria-label={expanded ? t("collapse") : t("expand")}
-              onClick={() => setExpanded((value) => !value)}
-            >
-              <ChevronDown
-                className={cn(
-                  "size-4 transition-transform",
-                  expanded && "rotate-180",
-                )}
-              />
-            </Button>
+            <TimelineExpandToggle
+              ariaLabel={t("expand")}
+              ariaLabelExpanded={t("collapse")}
+            />
           </div>
         }
       />
@@ -176,6 +162,6 @@ export function BranchTodayActivityTimeline({
           )}
         </div>
       </BaseCardExpandable>
-    </BaseCard>
+    </TimelineCard>
   );
 }
