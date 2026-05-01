@@ -14,7 +14,7 @@ export async function BranchTopProductsCard({ branchId, subdomain, limit }: Bran
   const t = await getTranslations('store.branches.detail.topProducts');
 
   return (
-    <BaseCard rounded="md" padding="none" grainy divided className="h-full">
+    <BaseCard rounded="md" size="sm" padding="none" grainy divided className="h-full">
       <BaseCardHeader
         icon={<Star className="size-4 text-muted-foreground" />}
         title={t('sectionTitle')}

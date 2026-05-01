@@ -10,7 +10,7 @@ import type { ProductInventoryCardProps } from "@/features/products/types/compon
 
 export function ProductInventoryCard({ product }: ProductInventoryCardProps) {
   return (
-    <BaseCard rounded="md" padding="none" grainy divided>
+    <BaseCard rounded="md" size="sm" padding="none" grainy divided>
       <BaseCardHeader
         icon={<Package className="h-4 w-4" />}
         title="Inventario"

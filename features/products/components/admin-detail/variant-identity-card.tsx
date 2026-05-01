@@ -135,7 +135,7 @@ export function VariantIdentityCard({
       grainy
       divided
       rounded="md"
-      size={isMobile ? "sm" : "lg"}
+      size="sm"
       padding="none"
     >
       {/* ── Header: SKU + "Variante de X" + units ─────────────────────── */}

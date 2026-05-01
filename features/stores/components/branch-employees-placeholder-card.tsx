@@ -12,7 +12,7 @@ export async function BranchEmployeesPlaceholderCard() {
   const t = await getTranslations('store.branches.detail.employees');
 
   return (
-    <BaseCard rounded="md" padding="none" grainy divided className="h-full">
+    <BaseCard rounded="md" size="sm" padding="none" grainy divided className="h-full">
       <BaseCardHeader
         icon={<Users className="size-4 text-muted-foreground" />}
         title={t('sectionTitle')}

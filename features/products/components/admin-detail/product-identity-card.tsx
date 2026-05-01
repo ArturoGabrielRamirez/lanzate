@@ -66,7 +66,7 @@ export function ProductIdentityCard({
   }
 
   return (
-    <BaseCard rounded="md" padding="none" grainy divided>
+    <BaseCard rounded="md" size="sm" padding="none" grainy divided>
       <BaseCardHeader
         className="gap-y-0"
         title={product.name}

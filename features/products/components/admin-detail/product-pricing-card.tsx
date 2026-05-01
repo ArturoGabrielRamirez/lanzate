@@ -23,7 +23,7 @@ export function ProductPricingCard({
   const chartData = salesStats?.days ?? buildPlaceholderDays();
 
   return (
-    <BaseCard rounded="md" padding="none" grainy divided>
+    <BaseCard rounded="md" size="sm" padding="none" grainy divided>
       <BaseCardHeader
         icon={<DollarSign className="h-4 w-4" />}
         title="Precios"

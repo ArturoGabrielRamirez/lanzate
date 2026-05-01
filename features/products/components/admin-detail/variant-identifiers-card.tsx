@@ -28,7 +28,7 @@ export function VariantIdentifiersCard({
   variant,
 }: VariantIdentifiersCardProps) {
   return (
-    <BaseCard grainy divided rounded="md" padding="none">
+    <BaseCard grainy divided rounded="md" size="sm" padding="none">
       <BaseCardHeader
         icon={<Hash className="h-4 w-4" />}
         title="Identificadores"

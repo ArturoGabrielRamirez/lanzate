@@ -32,7 +32,7 @@ export async function BranchPaymentMethodsSection({
   );
 
   return (
-    <BaseCard rounded="md" padding="none" grainy divided>
+    <BaseCard rounded="md" size="sm" padding="none" grainy divided>
       <BaseCardHeader
         icon={<CreditCard className="size-4 text-muted-foreground" />}
         title={t("sectionTitle")}

@@ -53,6 +53,7 @@ export function OrderDetailFulfillment({ fulfillments, subdomain }: OrderDetailF
   return (
     <BaseCard
       rounded="md"
+      size="sm"
       padding="none"
       grainy
       divided
