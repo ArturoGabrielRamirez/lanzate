@@ -16,11 +16,11 @@ export function OrderDetailContent({ orderId, storeId, subdomain }: OrderDetailC
       <Suspense fallback={<OrderDetailCardSkeleton className="h-80" />}>
         <OrderDetailTimelineFetcher orderId={orderId} storeId={storeId} />
       </Suspense>
-      <div className="grid grid-cols-1 @4xl:grid-cols-2 gap-4 @3xl:gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_1.4fr] gap-4 xl:gap-6 items-start">
         <Suspense fallback={<OrderDetailCardSkeleton className="h-80" />}>
           <OrderDetailSummaryFetcher orderId={orderId} storeId={storeId} subdomain={subdomain} />
         </Suspense>
-        <div className="flex flex-col gap-4 @3xl:gap-6 w-full">
+        <div className="flex flex-col gap-4 xl:gap-6 min-w-0">
           <Suspense fallback={<OrderDetailSectionSkeleton />}>
             <OrderDetailPaymentsFetcher orderId={orderId} storeId={storeId} />
           </Suspense>

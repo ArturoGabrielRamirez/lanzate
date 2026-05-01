@@ -26,10 +26,10 @@ export function BranchDetailContent({
         />
       </Suspense>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.1fr_1.4fr]">
+      <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_1.4fr] gap-4 xl:gap-6 items-start">
         <BranchLocationCard branch={branch} subdomain={subdomain} />
 
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex flex-col gap-4 xl:gap-6 min-w-0">
           <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}>
             <BranchInventoryKpisCard
               branchId={branch.id}

@@ -35,7 +35,7 @@ export async function VariantAdminDetailLayout({
       </Suspense>
 
       {/* Main grid: product images (left) + variant info cards (right) */}
-      <div className="grid grid-cols-1 gap-4 lg:gap-6 xl:grid-cols-[1.1fr_1.4fr]">
+      <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_1.4fr] gap-4 xl:gap-6 items-start">
         {/* Left: product images */}
         <Suspense fallback={<ProductAdminImagesSkeleton />}>
           <ProductAdminImagesFetcher
