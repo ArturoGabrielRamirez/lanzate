@@ -32,7 +32,7 @@ export function ProductHeroCard({ product, subdomain }: ProductHeroCardProps) {
     <DetailHeroCard>
       <BaseCardContent className="flex flex-col gap-3 p-0">
         {/* Desktop gallery */}
-        <div className="hidden md:block overflow-hidden rounded-lg">
+        <div className="hidden md:flex h-80 overflow-hidden rounded-lg">
           <ProductImageGallery
             images={product.images}
             productName={product.name}
@@ -40,7 +40,7 @@ export function ProductHeroCard({ product, subdomain }: ProductHeroCardProps) {
         </div>
 
         {/* Mobile grid */}
-        <div className="md:hidden">
+        <div className="md:hidden h-64 overflow-hidden">
           <ProductAdminImageGrid
             images={product.images}
             productName={product.name}

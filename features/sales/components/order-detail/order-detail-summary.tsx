@@ -4,16 +4,19 @@ import {
   BadgeCheck,
   Building2,
   Calendar,
+  Download,
   Hash,
   Mail,
   MessageSquare,
   MoreHorizontal,
+  Package,
   Phone,
   Printer,
   ReceiptText,
   ShoppingBag,
   StickyNote,
   Tag,
+  Truck,
   UserRound,
   Wallet,
 } from "lucide-react";
@@ -107,9 +110,38 @@ export function OrderDetailSummary({
 
   return (
     <DetailHeroCard divided size={isMobile ? "sm" : "lg"} className="h-full">
-      <BaseCardContent className="py-0 flex flex-col gap-4 grow">
-        <div className="@container">
-          <div className="grid grid-cols-1 pt-2">
+      <BaseCardContent className="p-0 flex flex-col grow">
+        {/* Fulfillment visual */}
+        {(() => {
+          const type = order.fulfillments[0]?.type;
+          const icon =
+            type === "DELIVERY" ? <Truck className="size-8 text-primary" /> :
+            type === "PICKUP"   ? <Building2 className="size-8 text-primary" /> :
+            type === "DIGITAL"  ? <Download className="size-8 text-primary" /> :
+                                  <Package className="size-8 text-primary" />;
+          const label =
+            type
+              ? t(`fulfillmentType.${type}`) +
+                (type === "PICKUP" && order.branch ? ` · ${order.branch.name}` : "")
+              : t("detail.channel") + ` · ${t(`channel.${order.channel}`)}`;
+          return (
+            <div className="relative h-64 bg-muted/30 md:h-80">
+              <div className="relative h-full w-full bg-[size:32px_32px] bg-[linear-gradient(to_right,rgba(0,0,0,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.07)_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,rgba(255,255,255,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.07)_1px,transparent_1px)]">
+                <div className="absolute left-1/2 top-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary/15 ring-8 ring-primary/10">
+                  {icon}
+                </div>
+                <div className="absolute inset-x-4 bottom-4 rounded-md border border-border bg-background/90 p-3 text-sm text-muted-foreground shadow-sm backdrop-blur">
+                  {label}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* Meta + financials */}
+        <div className="flex flex-col gap-4 p-3 grow">
+          <div className="@container">
+            <div className="grid grid-cols-1">
             <DetailItem
               iconVariant="primary"
               hover="primary"
@@ -160,11 +192,11 @@ export function OrderDetailSummary({
                 </Text>
               }
             />
+            </div>
           </div>
-        </div>
 
-        {/* Customer info */}
-        <div className="flex flex-col gap-1">
+          {/* Customer info */}
+          <div className="flex flex-col gap-1">
           <DetailItem
             iconVariant="primary"
             hover="primary"
@@ -265,10 +297,10 @@ export function OrderDetailSummary({
               }
             />
           )}
-        </div>
+          </div>
 
-        {/* Financial breakdown */}
-        <div className="flex flex-col gap-1.5 pt-2 border-t border-dashed">
+          {/* Financial breakdown */}
+          <div className="flex flex-col gap-1.5 pt-2 border-t border-dashed">
           <Text size="xs" className="font-semibold text-foreground">
             {t("detail.financials")}
           </Text>
@@ -354,8 +386,65 @@ export function OrderDetailSummary({
               />
             )}
           </div>
+          </div>
         </div>
       </BaseCardContent>
+
+      <BaseCardFooter align="end">
+        {/* Desktop: inline buttons */}
+        <div className="hidden md:flex gap-2">
+          <Button variant="outline" size="sm" asChild>
+            <a href={printUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
+              <Printer className="size-3.5 mr-1.5" />
+              {t("detail.actions.print")}
+            </a>
+          </Button>
+          {canRefund && (
+            <Button variant="secondary" size="sm" onClick={() => setIsRefundOpen(true)}>
+              {t("detail.actions.refund")}
+            </Button>
+          )}
+          {!isTerminal && (
+            <Button variant="destructive" size="sm" onClick={handleCancelOrder} disabled={isCancelling}>
+              {t("detail.actions.cancel")}
+            </Button>
+          )}
+        </div>
+
+        {/* Mobile: three-dot → drawer */}
+        <div className="md:hidden">
+          <Drawer>
+            <DrawerTrigger asChild>
+              <Button variant="outline" size="icon">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DrawerTrigger>
+            <DrawerContent>
+              <DrawerHeader>
+                <DrawerTitle>{t("detail.title", { number: order.saleNumber })}</DrawerTitle>
+              </DrawerHeader>
+              <div className="flex flex-col gap-2 p-4 pb-8">
+                <Button variant="outline" className="w-full justify-start" asChild>
+                  <a href={printUrl} target="_blank" rel="noopener noreferrer">
+                    <Printer className="size-4 mr-2" />
+                    {t("detail.actions.print")}
+                  </a>
+                </Button>
+                {canRefund && (
+                  <Button variant="outline" className="w-full justify-start" onClick={() => setIsRefundOpen(true)}>
+                    {t("detail.actions.refund")}
+                  </Button>
+                )}
+                {!isTerminal && (
+                  <Button variant="outline" className="w-full justify-start" onClick={handleCancelOrder} disabled={isCancelling}>
+                    {t("detail.actions.cancel")}
+                  </Button>
+                )}
+              </div>
+            </DrawerContent>
+          </Drawer>
+        </div>
+      </BaseCardFooter>
 
       <RefundOrderDialog
         orderId={order.id}
