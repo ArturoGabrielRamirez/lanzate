@@ -11,7 +11,7 @@ import type { OrderDetailContentProps } from '@/features/sales/types/order-detai
 
 export function OrderDetailContent({ orderId, storeId, subdomain }: OrderDetailContentProps) {
   return (
-    <div className="flex flex-col gap-6 @container">
+    <div className="flex flex-col gap-5 @container">
       {/* Top: 2-col — timeline (left) + summary (right) */}
       <Suspense fallback={<OrderDetailCardSkeleton className="h-80" />}>
         <OrderDetailTimelineFetcher orderId={orderId} storeId={storeId} />
