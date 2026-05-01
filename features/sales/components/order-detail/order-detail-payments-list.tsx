@@ -35,7 +35,6 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
   return (
     <BaseCard
       rounded="md"
-      size="sm"
       padding="none"
       grainy
       divided
