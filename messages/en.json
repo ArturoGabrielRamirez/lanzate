@@ -1072,6 +1072,7 @@
         },
         "stockSummary": {
           "sectionTitle": "Branch Stock",
+          "live": "live",
           "totalUnits": "Total units",
           "distinctProducts": "Products with stock",
           "lowStockItems": "Low stock",
@@ -1095,6 +1096,41 @@
           "cancel": "Cancel",
           "saveSuccess": "Payment methods saved",
           "saveError": "Error saving payment methods"
+        },
+        "todayActivity": {
+          "title": "Today's activity",
+          "live": "live",
+          "refreshing": "refreshing",
+          "expand": "Expand activity",
+          "collapse": "Collapse activity",
+          "expandedTitle": "Orders by hour",
+          "orders": "{count} orders",
+          "items": "{count, plural, one {# item} other {# items}}",
+          "unknownCustomer": "Unknown customer",
+          "hourLabel": "{hour}:00",
+          "empty": "No orders have been received in this branch today.",
+          "ordersFetched": "Branch orders loaded"
+        },
+        "location": {
+          "sectionTitle": "Location",
+          "mapTitle": "{branch} map",
+          "noAddressOverlay": "No store address has been configured.",
+          "copyAddress": "Copy address",
+          "copyPhone": "Copy phone",
+          "copyEmail": "Copy email",
+          "addressLabel": "Address",
+          "phoneLabel": "Phone",
+          "emailLabel": "Email"
+        },
+        "employees": {
+          "sectionTitle": "Employees",
+          "placeholderName": "Employees not configured",
+          "placeholderDescription": "Staff management is not implemented yet."
+        },
+        "history": {
+          "sectionTitle": "Branch history",
+          "count": "{count} events",
+          "empty": "Activity for this branch will appear here."
         }
       }
     },

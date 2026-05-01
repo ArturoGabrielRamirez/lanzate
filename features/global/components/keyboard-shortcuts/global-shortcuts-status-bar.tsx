@@ -1,7 +1,7 @@
 'use client'
 
-import { usePathname } from '@/i18n/navigation'
 
+import { ShortcutHint } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import {
   cartShortcuts,
   checkoutShortcuts,
@@ -20,10 +20,10 @@ import {
   storesListShortcuts,
   typingShortcuts,
 } from '@/features/global/constants/keyboard-shortcuts'
-import { ShortcutHint } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
-import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
 import type { ShortcutEntry } from '@/features/global/types/keyboard-shortcuts.types'
+import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
+import { usePathname } from '@/i18n/navigation'
 
 /**
  * GlobalShortcutsStatusBar

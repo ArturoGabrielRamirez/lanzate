@@ -180,6 +180,7 @@ export interface BranchTopProductsProps {
     branchId: string;
     subdomain: string;
     limit?: number;
+    showHeader?: boolean;
 }
 
 export interface BranchTransferDialogProps {

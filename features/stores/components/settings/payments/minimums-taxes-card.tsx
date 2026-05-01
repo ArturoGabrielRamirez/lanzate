@@ -14,12 +14,12 @@ import {
 import { Button } from "@/features/global/components/button/button";
 import { NumberField } from "@/features/global/components/form/number-field";
 import { Item } from "@/features/global/components/item/item";
+import { formatCurrency } from "@/features/global/utils/format-currency";
 import { Switch } from "@/features/shadcn/components/ui/switch";
 import { cn } from "@/features/shadcn/utils/cn";
 import { updateStoreMinimumOrderCheckoutSettingsAction } from "@/features/stores/actions/update-store-minimum-order-checkout-settings.action";
 import { updateStoreTaxRateAction } from "@/features/stores/actions/update-store-tax-rate.action";
 import { usePaymentsAccordionSection } from "@/features/stores/hooks/use-payments-accordion-section";
-import { formatCurrency } from "@/features/global/utils/format-currency";
 import type { MinimumsTaxesCardProps } from "@/features/stores/types/components";
 
 export function MinimumsTaxesCard({ storeId, checkoutSettings, initialTaxRate }: MinimumsTaxesCardProps) {

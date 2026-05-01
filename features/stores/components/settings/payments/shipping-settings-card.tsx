@@ -14,10 +14,10 @@ import {
 import { Button } from "@/features/global/components/button/button";
 import { NumberField } from "@/features/global/components/form/number-field";
 import { Item } from "@/features/global/components/item/item";
+import { formatCurrency } from "@/features/global/utils/format-currency";
 import { Switch } from "@/features/shadcn/components/ui/switch";
 import { cn } from "@/features/shadcn/utils/cn";
 import { updateStoreShippingCheckoutSettingsAction } from "@/features/stores/actions/update-store-shipping-checkout-settings.action";
-import { formatCurrency } from "@/features/global/utils/format-currency";
 import { usePaymentsAccordionSection } from "@/features/stores/hooks/use-payments-accordion-section";
 import type { ShippingSettingsCardProps } from "@/features/stores/types/components";
 

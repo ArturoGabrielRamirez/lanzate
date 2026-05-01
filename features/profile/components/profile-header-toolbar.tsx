@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import {
   ArrowLeft,
   MoreHorizontal,
@@ -8,6 +7,7 @@ import {
   User,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
 
 import { EditProfileDialog } from "@/features/auth/components/edit-profile-dialog";
 import { Button } from "@/features/global/components/button/button";

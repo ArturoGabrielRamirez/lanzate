@@ -1,8 +1,7 @@
 'use client'
 
-import { useCallback, useState } from 'react'
-
 import { useTranslations } from 'next-intl'
+import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 
 import type { CartItem, PosVariantResult } from '@/features/sales/types'

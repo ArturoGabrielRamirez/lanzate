@@ -6,10 +6,9 @@ import {
   useState,
   useTransition,
 } from "react";
-
-import { Title } from "@/features/global/components/typography/title/title";
 import { toast } from "sonner";
 
+import { Title } from "@/features/global/components/typography/title/title";
 import { activateStoreThemeAction } from "@/features/stores/actions/activate-store-theme.action";
 import { createStoreThemeAction } from "@/features/stores/actions/create-store-theme.action";
 import { deleteStoreThemeAction } from "@/features/stores/actions/delete-store-theme.action";

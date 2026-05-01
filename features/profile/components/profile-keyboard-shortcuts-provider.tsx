@@ -1,13 +1,13 @@
 'use client'
 
-import { useHotkeys } from 'react-hotkeys-hook'
 
 import { useRouter as useBProgressRouter } from '@bprogress/next/app'
-import { useRouter as useIntlRouter, usePathname } from '@/i18n/navigation'
+import { useHotkeys } from 'react-hotkeys-hook'
 
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import { PROFILE_LEADING_SLASH_REGEX } from '@/features/profile/constants'
+import { useRouter as useIntlRouter, usePathname } from '@/i18n/navigation'
 
 /**
  * ProfileKeyboardShortcutsProvider

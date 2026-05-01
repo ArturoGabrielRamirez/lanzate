@@ -1084,6 +1084,7 @@
         },
         "stockSummary": {
           "sectionTitle": "Stock en sucursal",
+          "live": "live",
           "totalUnits": "Total de unidades",
           "distinctProducts": "Productos con stock",
           "lowStockItems": "Stock bajo",
@@ -1107,6 +1108,41 @@
           "cancel": "Cancelar",
           "saveSuccess": "Medios de pago guardados",
           "saveError": "Error al guardar los medios de pago"
+        },
+        "todayActivity": {
+          "title": "Actividad de hoy",
+          "live": "live",
+          "refreshing": "actualizando",
+          "expand": "Expandir actividad",
+          "collapse": "Contraer actividad",
+          "expandedTitle": "Ordenes por hora",
+          "orders": "{count} ordenes",
+          "items": "{count, plural, one {# item} other {# items}}",
+          "unknownCustomer": "Cliente sin nombre",
+          "hourLabel": "{hour}:00",
+          "empty": "Todavia no se recibieron ordenes en esta sucursal hoy.",
+          "ordersFetched": "Ordenes de la sucursal cargadas"
+        },
+        "location": {
+          "sectionTitle": "Ubicacion",
+          "mapTitle": "Mapa de {branch}",
+          "noAddressOverlay": "No se configuro la direccion de la tienda.",
+          "copyAddress": "Copiar direccion",
+          "copyPhone": "Copiar telefono",
+          "copyEmail": "Copiar email",
+          "addressLabel": "Dirección",
+          "phoneLabel": "Teléfono",
+          "emailLabel": "Email"
+        },
+        "employees": {
+          "sectionTitle": "Empleados",
+          "placeholderName": "Empleados no configurados",
+          "placeholderDescription": "La gestion de empleados todavia no esta implementada."
+        },
+        "history": {
+          "sectionTitle": "Historial de la sucursal",
+          "count": "{count} eventos",
+          "empty": "La actividad de esta sucursal aparecera aca."
         }
       }
     },

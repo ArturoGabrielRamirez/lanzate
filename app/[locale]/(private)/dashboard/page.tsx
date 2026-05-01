@@ -1,23 +1,23 @@
-import { GalleryVerticalEnd } from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
-import { Suspense } from 'react';
+import { GalleryVerticalEnd } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 
-import { getDashboardDataAction } from '@/features/dashboard/actions';
-import { DashboardHeader } from '@/features/dashboard/components/dashboard-header';
-import { SectionHeader } from '@/features/dashboard/components/section-header';
-import { StoreStatsContainer } from '@/features/dashboard/components/store-stats-container';
-import { StoreStatsSkeleton } from '@/features/dashboard/components/store-stats-skeleton';
-import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
-import { Container } from '@/features/global/components/container';
-import { Item } from '@/features/global/components/item/item';
-import type { Metadata } from 'next';
+import { getDashboardDataAction } from "@/features/dashboard/actions";
+import { DashboardHeader } from "@/features/dashboard/components/dashboard-header";
+import { SectionHeader } from "@/features/dashboard/components/section-header";
+import { StoreStatsContainer } from "@/features/dashboard/components/store-stats-container";
+import { StoreStatsSkeleton } from "@/features/dashboard/components/store-stats-skeleton";
+import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
+import { Container } from "@/features/global/components/container";
+import { Item } from "@/features/global/components/item/item";
 
+import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('dashboard.meta');
+  const t = await getTranslations("dashboard.meta");
   return {
-    title: t('title'),
-    description: t('description'),
+    title: t("title"),
+    description: t("description"),
   };
 }
 
@@ -45,7 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function DashboardPage() {
   // Auth is handled by the parent layout
-  const t = await getTranslations('dashboard');
+  const t = await getTranslations("dashboard");
 
   // Fetch dashboard data using Server Action
   const result = await getDashboardDataAction();
@@ -57,9 +57,11 @@ export default async function DashboardPage() {
         <main className="mx-auto max-w-7xl px-6 py-8 md:px-12 lg:px-16">
           <div className="rounded-lg border border-destructive bg-destructive/10 p-6 text-center">
             <h2 className="text-lg font-semibold text-destructive">
-              {t('errors.loadingError')}
+              {t("errors.loadingError")}
             </h2>
-            <p className="mt-2 text-sm text-muted-foreground">{result.message}</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {result.message}
+            </p>
           </div>
         </main>
       </div>
@@ -83,23 +85,22 @@ export default async function DashboardPage() {
 
       {/* Activity Feed Section - Empty State */}
       <section>
-        <SectionHeader title={t('sectionHeader.feedTitle')} />
-        <BaseSurface className='group' grainy>
+        <SectionHeader title={t("sectionHeader.feedTitle")} />
+        <BaseSurface className="group" grainy>
           <Item
             rounded="md"
             layout="vertical"
             variant="ghost"
             icon={<GalleryVerticalEnd />}
-            iconSize='2xl'
-            iconVariant='outline'
+            iconSize="2xl"
+            iconVariant="outline"
             size="lg"
-            label={t('sectionHeader.noActivity')}
-            description={t('sectionHeader.feedDescription')}
-            className='opacity-50 group-hover:opacity-100'
+            label={t("sectionHeader.noActivity")}
+            description={t("sectionHeader.feedDescription")}
+            className="opacity-50 group-hover:opacity-100"
           />
         </BaseSurface>
       </section>
-
     </Container>
   );
 }

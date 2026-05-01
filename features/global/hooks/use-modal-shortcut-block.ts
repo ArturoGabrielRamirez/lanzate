@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+
 import { modalDepth } from '@/features/global/stores/modal-depth'
 
 /**
