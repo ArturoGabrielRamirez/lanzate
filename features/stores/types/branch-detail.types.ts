@@ -93,6 +93,24 @@ export interface BranchTodayOrder {
     itemCount: number;
 }
 
+export interface BranchActivityHour {
+    hour: number;
+    label: string;
+    orders: BranchTodayOrder[];
+}
+
+export interface BranchActivityTimelineBarProps {
+    visibleHours: BranchActivityHour[];
+    activeHour: number;
+    progress: number;
+    onHourClick: () => void;
+}
+
+export interface TimelineOrderRowProps {
+    order: BranchTodayOrder;
+    subdomain: string;
+}
+
 export interface GetBranchTodayOrdersInput {
     branchId: string;
     storeId: string;

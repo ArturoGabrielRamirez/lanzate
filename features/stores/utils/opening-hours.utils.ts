@@ -56,8 +56,13 @@ export function detectOverlaps(schedules: TimeSlotGroup[]): OverlapError[] {
 
 
 
-/** 
- * Group schedules that share the exact same set of days into one row. 
+export function parseOpeningHours(value: unknown): OpeningHours | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  return value as OpeningHours;
+}
+
+/**
+ * Group schedules that share the exact same set of days into one row.
  * This is used for visual presentation of opening hours.
  */
 export function groupByDays(schedules: OpeningHours["schedules"]) {
