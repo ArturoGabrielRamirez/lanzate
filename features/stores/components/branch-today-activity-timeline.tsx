@@ -88,11 +88,11 @@ export function BranchTodayActivityTimeline({
       className="overflow-hidden"
     >
       <BaseCardHeader
-        icon={<Clock className="size-4 text-muted-foreground" />}
+        icon={<Clock className="size-5 text-muted-foreground" />}
         title={
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex shrink-0 items-center gap-3">
-              <Title size="xs">{t("title")}</Title>
+              <Title size="xs" className="text-muted-foreground">{t("title")}</Title>
               <Badge size="sm" variant="secondary">
                 {formatTime(now)}
               </Badge>
@@ -103,13 +103,14 @@ export function BranchTodayActivityTimeline({
           </div>
         }
         action={
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 h-9">
             <BranchActivityTimelineBar
               visibleHours={visibleHours}
               activeHour={activeHour}
               progress={progress}
               onHourClick={() => setExpanded(true)}
             />
+            <div className="w-px bg-border self-stretch" />
             <TimelineExpandToggle
               ariaLabel={t("expand")}
               ariaLabelExpanded={t("collapse")}

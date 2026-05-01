@@ -3,10 +3,10 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
-import { BaseCard, BaseCardContent } from "@/features/global/components/base-card";
+import { BaseCardContent } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { CopyButton } from "@/features/global/components/button/copy-button";
-import { Item } from "@/features/global/components/item/item";
+import { DetailHeroCard, DetailItem } from "@/features/global/components/detail-hero-card";
 import { Text } from "@/features/global/components/typography/text/text";
 import { BranchEditTrigger } from "@/features/stores/components/branch-edit-trigger";
 import { OpeningHoursDisplay } from "@/features/stores/components/opening-hours-display";
@@ -27,7 +27,7 @@ export async function BranchLocationCard({
   const hours = parseOpeningHours(branch.openingHours);
 
   return (
-    <BaseCard rounded="md" padding="none" grainy className="overflow-hidden">
+    <DetailHeroCard className="overflow-hidden">
       <BaseCardContent className="flex flex-col gap-3 p-0">
         {/* Map */}
         <div className="relative h-64 bg-muted/30 md:h-80">
@@ -53,15 +53,8 @@ export async function BranchLocationCard({
 
         {/* Meta list */}
         <div className="flex flex-col gap-1 p-3">
-          <Item
-            layout="horizontal"
-            size="sm"
-            padding="none"
-            rounded="md"
-            className="pr-2"
-            variant="ghost"
+          <DetailItem
             icon={<MapPin className="size-3.5" />}
-            iconVariant="muted"
             label={tDetail("location.addressLabel")}
             suffix={
               hasAddress ? (
@@ -81,15 +74,8 @@ export async function BranchLocationCard({
               )
             }
           />
-          <Item
-            layout="horizontal"
-            size="sm"
-            padding="none"
-            rounded="md"
-            className="pr-2"
-            variant="ghost"
+          <DetailItem
             icon={<Phone className="size-3.5" />}
-            iconVariant="muted"
             label={tDetail("location.phoneLabel")}
             suffix={
               branch.phone ? (
@@ -109,15 +95,8 @@ export async function BranchLocationCard({
               )
             }
           />
-          <Item
-            layout="horizontal"
-            size="sm"
-            padding="none"
-            rounded="md"
-            className="pr-2"
-            variant="ghost"
+          <DetailItem
             icon={<Mail className="size-3.5" />}
-            iconVariant="muted"
             label={tDetail("location.emailLabel")}
             suffix={
               branch.email ? (
@@ -159,6 +138,6 @@ export async function BranchLocationCard({
           </div>
         </div>
       </BaseCardContent>
-    </BaseCard>
+    </DetailHeroCard>
   );
 }

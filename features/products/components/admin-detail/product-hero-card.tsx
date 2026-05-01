@@ -8,11 +8,8 @@ import {
 } from "lucide-react";
 
 import { Badge } from "@/features/global/components/badge/badge";
-import {
-  BaseCard,
-  BaseCardContent,
-} from "@/features/global/components/base-card";
-import { Item } from "@/features/global/components/item/item";
+import { BaseCardContent } from "@/features/global/components/base-card";
+import { DetailHeroCard, DetailItem } from "@/features/global/components/detail-hero-card";
 import { Text } from "@/features/global/components/typography/text/text";
 import {
   formatAbsoluteDate,
@@ -32,7 +29,7 @@ export function ProductHeroCard({ product, subdomain }: ProductHeroCardProps) {
   const storefrontHref = `/s/${subdomain}/products/${product.slug}`;
 
   return (
-    <BaseCard rounded="md" padding="none" grainy>
+    <DetailHeroCard>
       <BaseCardContent className="flex flex-col gap-3 p-0">
         {/* Desktop gallery */}
         <div className="hidden md:block overflow-hidden rounded-lg">
@@ -52,13 +49,7 @@ export function ProductHeroCard({ product, subdomain }: ProductHeroCardProps) {
 
         {/* Meta list */}
         <div className="flex flex-col gap-1 p-3">
-          <Item
-            layout="horizontal"
-            size="sm"
-            padding="none"
-            rounded="md"
-            className="pr-2"
-            variant="ghost"
+          <DetailItem
             icon={<ExternalLink className="size-3.5" />}
             label="URL"
             suffix={
@@ -72,15 +63,8 @@ export function ProductHeroCard({ product, subdomain }: ProductHeroCardProps) {
               </a>
             }
           />
-          <Item
-            layout="horizontal"
-            size="sm"
-            padding="none"
-            className="pr-2"
-            rounded="md"
-            variant="ghost"
+          <DetailItem
             icon={<Tag className="size-3.5" />}
-            iconVariant="muted"
             label="Marca"
             suffix={
               product.brand ? (
@@ -94,15 +78,8 @@ export function ProductHeroCard({ product, subdomain }: ProductHeroCardProps) {
               )
             }
           />
-          <Item
-            layout="horizontal"
-            size="sm"
-            padding="none"
-            className="pr-2"
-            rounded="md"
-            variant="ghost"
+          <DetailItem
             icon={<FolderOpen className="size-3.5" />}
-            iconVariant="muted"
             label="Categorías"
             suffix={
               <div className="flex flex-wrap gap-1 justify-end">
@@ -114,15 +91,8 @@ export function ProductHeroCard({ product, subdomain }: ProductHeroCardProps) {
               </div>
             }
           />
-          <Item
-            layout="horizontal"
-            size="sm"
-            padding="none"
-            className="pr-2"
-            rounded="md"
-            variant="ghost"
+          <DetailItem
             icon={<Hash className="size-3.5" />}
-            iconVariant="muted"
             label="Etiquetas"
             suffix={
               <div className="flex flex-wrap gap-1 justify-end">
@@ -134,13 +104,7 @@ export function ProductHeroCard({ product, subdomain }: ProductHeroCardProps) {
               </div>
             }
           />
-          <Item
-            layout="horizontal"
-            size="sm"
-            padding="none"
-            rounded="md"
-            className="pr-2"
-            variant="ghost"
+          <DetailItem
             icon={<Calendar className="size-3.5" />}
             label="Creado"
             suffix={
@@ -149,13 +113,7 @@ export function ProductHeroCard({ product, subdomain }: ProductHeroCardProps) {
               </span>
             }
           />
-          <Item
-            layout="horizontal"
-            size="sm"
-            padding="none"
-            rounded="md"
-            className="pr-2"
-            variant="ghost"
+          <DetailItem
             icon={<Clock className="size-3.5" />}
             label="Actualizado"
             suffix={
@@ -166,6 +124,6 @@ export function ProductHeroCard({ product, subdomain }: ProductHeroCardProps) {
           />
         </div>
       </BaseCardContent>
-    </BaseCard>
+    </DetailHeroCard>
   );
 }
