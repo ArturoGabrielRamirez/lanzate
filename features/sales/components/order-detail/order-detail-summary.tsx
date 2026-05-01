@@ -143,9 +143,6 @@ export function OrderDetailSummary({
           <div className="@container">
             <div className="grid grid-cols-1">
             <DetailItem
-              iconVariant="primary"
-              hover="primary"
-              className="pr-1"
               icon={<Hash className="size-4" />}
               label={t("detail.saleNumber")}
               suffix={
@@ -155,9 +152,6 @@ export function OrderDetailSummary({
               }
             />
             <DetailItem
-              iconVariant="primary"
-              hover="primary"
-              className="pr-1"
               icon={<ShoppingBag className="size-4" />}
               label={t("detail.channel")}
               suffix={
@@ -168,10 +162,7 @@ export function OrderDetailSummary({
             />
             {order.branch && (
               <DetailItem
-                iconVariant="primary"
-                hover="primary"
-                className="pr-1"
-                icon={<Building2 className="h-4 w-4" />}
+                      icon={<Building2 className="h-4 w-4" />}
                 label={t("detail.branch")}
                 suffix={
                   <Text size="xs" className="font-semibold text-right">
@@ -181,9 +172,6 @@ export function OrderDetailSummary({
               />
             )}
             <DetailItem
-              iconVariant="primary"
-              hover="primary"
-              className="pr-1"
               icon={<Calendar className="h-4 w-4" />}
               label={t("detail.date")}
               suffix={
@@ -198,9 +186,6 @@ export function OrderDetailSummary({
           {/* Customer info */}
           <div className="flex flex-col gap-1">
           <DetailItem
-            iconVariant="primary"
-            hover="primary"
-            className="pr-1"
             icon={<UserRound className="h-4 w-4" />}
             label={t("detail.customerName")}
             suffix={
@@ -218,9 +203,6 @@ export function OrderDetailSummary({
           />
           {order.customerEmail && (
             <DetailItem
-              iconVariant="primary"
-              hover="primary"
-              className="pr-1"
               icon={<Mail className="h-4 w-4" />}
               label={t("detail.customerEmail")}
               suffix={
@@ -235,9 +217,6 @@ export function OrderDetailSummary({
           )}
           {order.customerPhone && (
             <DetailItem
-              iconVariant="primary"
-              hover="primary"
-              className="pr-1"
               icon={<Phone className="h-4 w-4" />}
               label={t("detail.customerPhone")}
               suffix={
@@ -249,9 +228,6 @@ export function OrderDetailSummary({
           )}
           {order.notes && (
             <DetailItem
-              iconVariant="primary"
-              hover="primary"
-              className="pr-1"
               icon={<MessageSquare className="h-4 w-4" />}
               label={t("detail.notes")}
               suffix={
@@ -266,9 +242,6 @@ export function OrderDetailSummary({
           )}
           {order.internalNotes && (
             <DetailItem
-              iconVariant="primary"
-              hover="primary"
-              className="pr-1"
               icon={<StickyNote className="h-4 w-4" />}
               label={t("detail.internalNotes")}
               suffix={
@@ -283,8 +256,6 @@ export function OrderDetailSummary({
           )}
           {order.user && (
             <DetailItem
-              hover="primary"
-              className="pr-1"
               icon={<UserRound className="h-4 w-4" />}
               label={t("detail.createdBy")}
               suffix={
@@ -306,9 +277,6 @@ export function OrderDetailSummary({
           </Text>
           <div className="flex flex-col gap-1">
             <DetailItem
-              iconVariant="primary"
-              hover="primary"
-              className="pr-1"
               icon={<ReceiptText className="h-4 w-4" />}
               label={t("detail.subtotal")}
               suffix={
@@ -319,10 +287,7 @@ export function OrderDetailSummary({
             />
             {discountTotal > 0 && (
               <DetailItem
-                iconVariant="primary"
-                hover="primary"
-                className="pr-1"
-                icon={<Tag className="h-4 w-4" />}
+                      icon={<Tag className="h-4 w-4" />}
                 label={t("detail.discount")}
                 suffix={
                   <Text size="xs" className="font-mono text-destructive">
@@ -333,10 +298,7 @@ export function OrderDetailSummary({
             )}
             {taxTotal > 0 && (
               <DetailItem
-                iconVariant="primary"
-                hover="primary"
-                className="pr-1"
-                icon={<BadgeCheck className="h-4 w-4" />}
+                      icon={<BadgeCheck className="h-4 w-4" />}
                 label={t("detail.tax")}
                 suffix={
                   <Text size="xs" className="font-mono">
@@ -347,10 +309,7 @@ export function OrderDetailSummary({
             )}
             {shippingTotal > 0 && (
               <DetailItem
-                iconVariant="primary"
-                hover="primary"
-                className="pr-1"
-                icon={<ShoppingBag className="h-4 w-4" />}
+                      icon={<ShoppingBag className="h-4 w-4" />}
                 label={t("detail.shipping")}
                 suffix={
                   <Text size="xs" className="font-mono">
@@ -360,9 +319,6 @@ export function OrderDetailSummary({
               />
             )}
             <DetailItem
-              iconVariant="primary"
-              hover="primary"
-              className="pr-1"
               icon={<Wallet className="h-4 w-4" />}
               label={t("detail.total")}
               suffix={
@@ -373,10 +329,7 @@ export function OrderDetailSummary({
             />
             {paidTotal > 0 && paidTotal < total && (
               <DetailItem
-                iconVariant="primary"
-                hover="primary"
-                className="pr-1"
-                icon={<Wallet className="h-4 w-4" />}
+                      icon={<Wallet className="h-4 w-4" />}
                 label={t("detail.paid")}
                 suffix={
                   <Text size="xs" className="font-mono text-emerald-600">

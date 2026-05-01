@@ -4,8 +4,8 @@ import { Item } from '@/features/global/components/item/item';
 import type { DetailItemProps } from '@/features/global/types/detail-hero-card.types';
 
 export function DetailItem({
-  iconVariant = 'muted',
-  hover,
+  iconVariant = 'primary',
+  hover = 'primary',
   className = 'pr-2',
   ...props
 }: DetailItemProps) {
