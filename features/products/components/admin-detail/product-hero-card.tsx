@@ -32,7 +32,7 @@ export function ProductHeroCard({ product, subdomain }: ProductHeroCardProps) {
     <DetailHeroCard>
       <BaseCardContent className="flex flex-col gap-3 p-0">
         {/* Desktop gallery */}
-        <div className="hidden md:flex h-80 overflow-hidden rounded-lg">
+        <div className="hidden md:block h-80 overflow-hidden rounded-lg">
           <ProductImageGallery
             images={product.images}
             productName={product.name}
