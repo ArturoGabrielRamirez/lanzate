@@ -1,4 +1,8 @@
 import { Receipt } from 'lucide-react';
+
+import { Badge } from '@/features/global/components/badge/badge';
+import { fulfillmentTypeIcon } from '@/features/sales/utils/fulfillment-display';
+import { lifecycleBadgeVariant, paymentBadgeVariant } from '@/features/sales/utils/order-status-display';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
@@ -61,6 +65,24 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
               { label: tStore('orders'), href: `${storeBase}/orders` },
               { label: orderTitle },
             ]}
+            actions={
+              <div className="flex items-center gap-1.5">
+                <Badge variant={lifecycleBadgeVariant(order.lifecycleStatus)} size="sm">
+                  {tOrders(`lifecycleStatus.${order.lifecycleStatus}`)}
+                </Badge>
+                <Badge variant={paymentBadgeVariant(order.paymentStatus)} size="sm">
+                  {tOrders(`paymentStatus.${order.paymentStatus}`)}
+                </Badge>
+                {order.fulfillments[0] && (
+                  <Badge variant="outline" size="sm">
+                    <span className="flex items-center gap-1">
+                      {fulfillmentTypeIcon(order.fulfillments[0].type)}
+                      {tOrders(`fulfillmentType.${order.fulfillments[0].type}`)}
+                    </span>
+                  </Badge>
+                )}
+              </div>
+            }
           />
           <OrderDetailContent orderId={orderId} storeId={store.id} subdomain={subdomain} />
         </div>
