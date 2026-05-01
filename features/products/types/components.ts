@@ -386,8 +386,9 @@ export interface ProductAdminDetailPageFetcherProps {
 export interface ProductAdminDetailContentProps {
   productId: string;
   subdomain: string;
+  locale: string;
   productName: string;
-  breadcrumbs: BreadcrumbEntry[];
+  additionalCrumbs: BreadcrumbEntry[];
 }
 
 /**

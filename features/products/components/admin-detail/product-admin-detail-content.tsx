@@ -1,7 +1,6 @@
 import { Package } from "lucide-react";
 import { Suspense } from "react";
 
-import { PageHeader } from "@/features/global/components/page-header/page-header";
 import { ProductAdminImagesFetcher } from "@/features/products/components/admin-detail/product-admin-images-fetcher";
 import { ProductAdminInfoFetcher } from "@/features/products/components/admin-detail/product-admin-info-fetcher";
 import { ProductAdminTimelineFetcher } from "@/features/products/components/admin-detail/product-admin-timeline-fetcher";
@@ -11,6 +10,7 @@ import { ProductAdminInfoSkeleton } from "@/features/products/components/admin-d
 import { ProductAdminVariantsSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-variants-skeleton";
 import type { ProductAdminDetailContentProps } from "@/features/products/types/components";
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
+import { StoreDetailPageHeader } from "@/features/stores/components/store-detail-page-header";
 
 /**
  * ProductAdminDetailContent
@@ -22,16 +22,18 @@ import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 export async function ProductAdminDetailContent({
   productId,
   subdomain,
+  locale,
   productName,
-  breadcrumbs,
+  additionalCrumbs,
 }: ProductAdminDetailContentProps) {
   return (
     <>
-      <PageHeader
-        icon={<Package className="size-4" />}
+      <StoreDetailPageHeader
+        locale={locale}
+        subdomain={subdomain}
         title={productName}
-        titleSize="sm"
-        breadcrumbs={breadcrumbs}
+        icon={<Package className="size-4" />}
+        additionalCrumbs={additionalCrumbs}
       />
 
       <div className="flex flex-col gap-5">
