@@ -16,7 +16,7 @@ export async function BranchTopProductsCard({ branchId, subdomain, limit }: Bran
   return (
     <BaseCard rounded="md" size="sm" padding="none" grainy divided className="h-full">
       <BaseCardHeader
-        icon={<Star className="size-4 text-muted-foreground" />}
+        icon={<Star className="size-4" />}
         title={t('sectionTitle')}
       />
       <BaseCardContent className="flex flex-col gap-2">

@@ -34,7 +34,7 @@ export async function BranchPaymentMethodsSection({
   return (
     <BaseCard rounded="md" size="sm" padding="none" grainy divided>
       <BaseCardHeader
-        icon={<CreditCard className="size-4 text-muted-foreground" />}
+        icon={<CreditCard className="size-4" />}
         title={t("sectionTitle")}
         action={
           <EditBranchPaymentMethodsDialog

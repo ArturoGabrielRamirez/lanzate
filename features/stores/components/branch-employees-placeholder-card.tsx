@@ -14,7 +14,7 @@ export async function BranchEmployeesPlaceholderCard() {
   return (
     <BaseCard rounded="md" size="sm" padding="none" grainy divided className="h-full">
       <BaseCardHeader
-        icon={<Users className="size-4 text-muted-foreground" />}
+        icon={<Users className="size-4" />}
         title={t('sectionTitle')}
       />
       <BaseCardContent className="flex flex-col gap-2">

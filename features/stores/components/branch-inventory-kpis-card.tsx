@@ -17,7 +17,7 @@ export async function BranchInventoryKpisCard({ branchId, subdomain }: BranchSto
   return (
     <BaseCard rounded="md" size="sm" padding="none" grainy divided>
       <BaseCardHeader
-        icon={<BarChart3 className="size-4 text-muted-foreground" />}
+        icon={<BarChart3 className="size-4" />}
         title={t('sectionTitle')}
         action={<Badge size="sm" variant="success">{t('live')}</Badge>}
       />

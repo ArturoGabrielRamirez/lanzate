@@ -12,7 +12,7 @@ export function ProductInventoryCard({ product }: ProductInventoryCardProps) {
   return (
     <BaseCard rounded="md" size="sm" padding="none" grainy divided>
       <BaseCardHeader
-        icon={<Package className="h-4 w-4" />}
+        icon={<Package className="size-4" />}
         title="Inventario"
       />
       <BaseCardContent className="grid grid-cols-2 gap-2 grow">

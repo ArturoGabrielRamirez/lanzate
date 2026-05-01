@@ -3,6 +3,7 @@
 import {
   ArrowRightLeft,
   ExternalLink,
+  Layers,
   MoreHorizontal,
   Pencil,
   Trash2,
@@ -140,6 +141,7 @@ export function VariantIdentityCard({
     >
       {/* ── Header: SKU + "Variante de X" + units ─────────────────────── */}
       <BaseCardHeader
+        icon={<Layers className="size-4" />}
         title={variant.sku}
         action={
           <Link

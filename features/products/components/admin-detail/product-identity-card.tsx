@@ -10,6 +10,7 @@ import {
   Percent,
   Sparkles,
   Star,
+  Tag,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -68,6 +69,7 @@ export function ProductIdentityCard({
   return (
     <BaseCard rounded="md" size="sm" padding="none" grainy divided>
       <BaseCardHeader
+        icon={<Tag className="size-4" />}
         className="gap-y-0"
         title={product.name}
         description={

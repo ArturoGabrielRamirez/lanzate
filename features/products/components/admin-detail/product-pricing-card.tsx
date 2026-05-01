@@ -25,7 +25,7 @@ export function ProductPricingCard({
   return (
     <BaseCard rounded="md" size="sm" padding="none" grainy divided>
       <BaseCardHeader
-        icon={<DollarSign className="h-4 w-4" />}
+        icon={<DollarSign className="size-4" />}
         title="Precios"
         action={
           salesStats?.revenueChangePct != null ? (

@@ -42,7 +42,7 @@ export function OrderDetailFulfillment({ fulfillments, subdomain }: OrderDetailF
     mainFulfillment && isUniformType ? (
       fulfillmentTypeIcon(mainFulfillment.type)
     ) : (
-      <Package className="h-4 w-4" />
+      <Package className="size-4" />
     );
 
   const sectionDescription =

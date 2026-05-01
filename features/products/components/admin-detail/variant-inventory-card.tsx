@@ -57,7 +57,7 @@ export function VariantInventoryCard({ variant }: VariantInventoryCardProps) {
   return (
     <BaseCard grainy divided rounded="md" size="sm" padding="none">
       <BaseCardHeader
-        icon={<Warehouse className="h-4 w-4" />}
+        icon={<Warehouse className="size-4" />}
         title="Inventario"
         action={
           <Badge

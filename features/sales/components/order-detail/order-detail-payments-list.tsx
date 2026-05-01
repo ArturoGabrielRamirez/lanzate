@@ -42,7 +42,7 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
       className={canAddPayment ? 'bg-linear-to-br from-blue-200/60 via-blue-100/30 to-transparent dark:from-blue-950/40 dark:via-blue-950/10' : undefined}
     >
       <BaseCardHeader
-        icon={<Receipt className="h-4 w-4" />}
+        icon={<Receipt className="size-4" />}
         title={t('detail.paymentsSection')}
         action={
           orderPaymentStatus ? (
