@@ -1,11 +1,17 @@
 "use client";
 
 import {
-  ArrowRightLeft,
-  ExternalLink,
+  Archive,
+  CheckCircle2,
+  Clock,
+  File,
+  Globe,
   Layers,
   MoreHorizontal,
+  Package,
   Pencil,
+  Percent,
+  Tag,
   Trash2,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -14,6 +20,7 @@ import { useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/features/global/components/badge/badge";
+import { formatCurrency } from "@/features/global/utils/format-currency";
 import {
   BaseCard,
   BaseCardContent,
@@ -29,15 +36,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
-import { Item } from "@/features/global/components/item/item";
-import { Text } from "@/features/global/components/typography/text/text";
+import { MetaItem } from "@/features/global/components/meta-item";
 import { Title } from "@/features/global/components/typography/title/title";
+import { Text } from "@/features/global/components/typography/text/text";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
-import { formatCurrency } from "@/features/global/utils/format-currency";
 import { deleteProductAction } from "@/features/products/actions/delete-product.action";
 import { deleteVariantAction } from "@/features/products/actions/delete-variant.action";
-import { TransferInventoryDialog } from "@/features/products/components/inventory/transfer-inventory-dialog";
-import { EditVariantDialog } from "@/features/products/components/variant-form/edit-variant-dialog";
+import { EditProductForm } from "@/features/products/components/edit-form";
 import {
   PRODUCT_SUCCESS_MESSAGES,
   VARIANT_DETAIL_MESSAGES,
@@ -51,19 +56,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/features/shadcn/components/ui/drawer";
-import { Link } from "@/i18n/navigation";
 
-/**
- * VariantIdentityCard
- *
- * Hero card for the variant detail page. Layout mirrors the reference design:
- *   Header  — SKU (mono title) + "Variante de [product] ↗" + units count (right)
- *   Content — status/attribute badge row + pricing sub-card with label + big price
- *   Footer  — Transfer | Edit | [spacer] | Delete  (desktop inline / mobile drawer)
- *
- * Also owns all delete confirmation dialogs (delete variant, convert-to-simple,
- * delete product).
- */
 export function VariantIdentityCard({
   variant,
   productId,
@@ -73,11 +66,9 @@ export function VariantIdentityCard({
   const router = useRouter();
   const isMobile = useIsMobile();
 
-  // Delete variant / convert-to-simple dialog
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // Delete product dialog (simple-product case)
   const [isDeleteProductOpen, setIsDeleteProductOpen] = useState(false);
   const [isPendingDelete, startDeleteTransition] = useTransition();
   const [isOptimisticallyDeleting, setOptimisticDeleting] =
@@ -91,9 +82,6 @@ export function VariantIdentityCard({
   const deleteLabel = isSimpleProductVariant
     ? t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_BUTTON)
     : t(VARIANT_DETAIL_MESSAGES.DELETE_BUTTON);
-
-  const pricingLabel =
-    variant.promotionalPrice !== null ? "PRECIO PROMO" : "PRECIO DE VENTA";
 
   function openDeleteDialog() {
     if (isSimpleProductVariant) setIsDeleteProductOpen(true);
@@ -131,119 +119,179 @@ export function VariantIdentityCard({
     });
   }
 
+  const { product } = variant;
+
+  const statusLabel =
+    product.status === "ACTIVE"
+      ? "Activo"
+      : product.status === "DRAFT"
+        ? "Borrador"
+        : "Archivado";
+
+  const totalVariants = product.attributes.length > 0
+    ? product.attributes.reduce((acc, attr) => acc * attr.values.length, 1)
+    : 1;
+  const otherVariantCount = Math.max(0, totalVariants - 1);
+
+  const editProductTrigger = (
+    <Button variant="default" size="default" startIcon={<Pencil />}>
+      {t(VARIANT_DETAIL_MESSAGES.EDIT_PRODUCT_BUTTON)}
+    </Button>
+  );
+
+  const editProductTriggerMobile = (
+    <Button variant="outline" className="w-full justify-start">
+      <Pencil className="h-4 w-4" />
+      {t(VARIANT_DETAIL_MESSAGES.EDIT_PRODUCT_BUTTON)}
+    </Button>
+  );
+
   return (
-    <BaseCard
-      grainy
-      divided
-      rounded="md"
-      size="sm"
-      padding="none"
-    >
-      {/* ── Header: SKU + "Variante de X" + units ─────────────────────── */}
+    <BaseCard grainy divided rounded="md" size="sm" padding="none">
+      {/* ── Header: Datasheet + status badge ─────────────────────────────── */}
       <BaseCardHeader
-        icon={<Layers className="size-4" />}
-        title={variant.sku}
+        icon={<File className="size-4" />}
+        title="Datasheet"
         action={
-          <Link
-            href={productHref}
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Variante de
-            <span className="font-medium text-foreground">
-              {variant.product.name}
-            </span>
-            <ExternalLink className="h-3 w-3 shrink-0" />
-          </Link>
+          <Badge variant="outline" size="sm">
+            {statusLabel}
+          </Badge>
         }
       />
 
       {/* ── Content ──────────────────────────────────────────────────────── */}
-      <BaseCardContent className="flex flex-col gap-4 grow">
-        {/* Attribute pills — only rendered when the variant has attributes */}
+      <BaseCardContent className="flex flex-col gap-4 pb-5">
+        {/* Product name + total stock */}
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-col gap-0.5 min-w-0">
+            <Title size="sm">{product.name}</Title>
+            {product.description ? (
+              <Text size="xs" className="text-muted-foreground">
+                {product.description}
+              </Text>
+            ) : (
+              <span className="text-muted-foreground/60 italic text-xs">
+                Sin descripción
+              </span>
+            )}
+          </div>
+          <div className="shrink-0 flex flex-col items-end gap-px">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground leading-none">
+              Total Stock
+            </span>
+            <span className="text-sm font-bold text-foreground">
+              {variant.totalStock} u.
+            </span>
+          </div>
+        </div>
+
+        {/* Attribute pills (this variant only) */}
         {variant.attributeValues.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {variant.attributeValues.map((av) => (
-              <Badge
-                key={`${av.attribute.name}:${av.value}`}
-                variant="outline"
-                size="sm"
-              >
-                {av.attribute.name} · {av.value}
-              </Badge>
+          <div className="flex flex-col gap-2">
+            {variant.attributeValues.map((av, i) => (
+              <div key={i} className="flex flex-col gap-1.5">
+                <Text size="2xs" className="text-muted-foreground">
+                  {av.attribute.name}
+                </Text>
+                <div className="flex flex-wrap gap-1.5">
+                  <Badge variant="outline" size="sm">
+                    {av.value}
+                  </Badge>
+                </div>
+              </div>
             ))}
           </div>
         )}
 
-        {/* Pricing */}
-        <Item variant="ghost" layout="horizontal" padding="none" rounded="md">
-          <div className="flex flex-col flex-1 min-w-0">
-            <Text size="2xs">{pricingLabel}</Text>
-            <Text size="xs">
-              ARS{variant.storeTaxRate > 0 ? " · IVA incluido" : " · sin IVA"}
-            </Text>
-          </div>
-          <div className="flex flex-col items-end shrink-0">
-            {variant.promotionalPrice !== null ? (
+        {/* 2×2 Status grid */}
+        <div className="flex flex-col divide-y divide-border border rounded-md">
+          {/* Row 0: Precio | Otras variantes */}
+          <div className="flex">
+            <MetaItem
+              keyLabel="Precio"
+              value={formatCurrency(variant.price)}
+              icon={<Tag className="h-3.5 w-3.5" />}
+              iconVariant="primary"
+            />
+            {otherVariantCount > 0 && (
               <>
-                <Text className="line-through">
-                  {formatCurrency(variant.price)}
-                </Text>
-                <Title>{formatCurrency(variant.promotionalPrice)}</Title>
+                <div className="w-px self-stretch bg-border shrink-0" />
+                <MetaItem
+                  keyLabel="Otras variantes"
+                  value={`${otherVariantCount}`}
+                  icon={<Layers className="h-3.5 w-3.5" />}
+                  iconVariant="primary"
+                />
               </>
-            ) : (
-              <Title className="text-primary">
-                {formatCurrency(variant.price)}
-              </Title>
             )}
           </div>
-          {/* <EditVariantDialog
-            variantId={variant.id}
-            storeId={variant.product.storeId}
-            productId={productId}
-            trigger={
-              <Button variant="ghost" size="sm" startIcon={<Pencil />}>
-                Editar precio
-              </Button>
-            }
-          /> */}
-        </Item>
+          {/* Row 1: Tipo | Estado */}
+          <div className="flex">
+            <MetaItem
+              keyLabel="Tipo"
+              value={product.isDigital ? "Digital" : "Físico"}
+              icon={
+                product.isDigital ? (
+                  <Globe className="h-3.5 w-3.5" />
+                ) : (
+                  <Package className="h-3.5 w-3.5" />
+                )
+              }
+              iconVariant="primary"
+            />
+            <div className="w-px self-stretch bg-border shrink-0" />
+            <MetaItem
+              keyLabel="Estado"
+              value={statusLabel}
+              icon={
+                product.status === "ACTIVE" ? (
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                ) : product.status === "DRAFT" ? (
+                  <Clock className="h-3.5 w-3.5" />
+                ) : (
+                  <Archive className="h-3.5 w-3.5" />
+                )
+              }
+              iconVariant={product.status === "ACTIVE" ? "primary" : "muted"}
+              showCheck={product.status === "ACTIVE"}
+            />
+          </div>
+          {/* Row 2: Inventario | Promos */}
+          <div className="flex">
+            <MetaItem
+              keyLabel="Inventario"
+              value={product.trackInventory ? "Rastreado" : "No rastreado"}
+              icon={<Package className="h-3.5 w-3.5" />}
+              iconVariant={product.trackInventory ? "primary" : "muted"}
+              showCheck={product.trackInventory}
+            />
+            <div className="w-px self-stretch bg-border shrink-0" />
+            <MetaItem
+              keyLabel="Promos"
+              value={product.allowPromotions ? "Activo" : "Inactivo"}
+              icon={<Percent className="h-3.5 w-3.5" />}
+              iconVariant={product.allowPromotions ? "primary" : "muted"}
+              showCheck={product.allowPromotions}
+            />
+          </div>
+        </div>
       </BaseCardContent>
 
-      {/* ── Footer: Transfer | Edit | spacer | Delete ────────────────────── */}
+      {/* ── Footer: Edit product | Add variant | Delete ───────────────────── */}
       <BaseCardFooter align="end">
         {/* Desktop: inline */}
         <div className="hidden xl:flex gap-2 w-full">
-          <TransferInventoryDialog
-            variantId={variant.id}
-            storeId={variant.product.storeId}
-            onTransferComplete={() => router.refresh()}
-            trigger={
-              <Button
-                variant="default"
-                size="default"
-                startIcon={<ArrowRightLeft />}
-              >
-                {t(VARIANT_DETAIL_MESSAGES.TRANSFER_BUTTON)}
-              </Button>
-            }
-          />
-          <EditVariantDialog
-            variantId={variant.id}
-            storeId={variant.product.storeId}
+          <EditProductForm
             productId={productId}
-            trigger={
-              <Button variant="outline" size="default" startIcon={<Pencil />}>
-                {t(VARIANT_DETAIL_MESSAGES.EDIT_BUTTON)}
-              </Button>
-            }
+            storeId={product.storeId}
+            trigger={editProductTrigger}
           />
           <div className="flex-1" />
           <Button
             variant="destructive"
-            size="default"
-            startIcon={<Trash2 />}
+            size="sm"
+            startIcon={<Trash2 className="size-3.5" />}
             onClick={openDeleteDialog}
-            className="border border-destructive"
           >
             {deleteLabel}
           </Button>
@@ -259,30 +307,13 @@ export function VariantIdentityCard({
             </DrawerTrigger>
             <DrawerContent>
               <DrawerHeader>
-                <DrawerTitle>{variant.sku}</DrawerTitle>
+                <DrawerTitle>{product.name}</DrawerTitle>
               </DrawerHeader>
               <div className="flex flex-col gap-2 p-4">
-                <TransferInventoryDialog
-                  variantId={variant.id}
-                  storeId={variant.product.storeId}
-                  onTransferComplete={() => router.refresh()}
-                  trigger={
-                    <Button variant="outline" className="w-full justify-start">
-                      <ArrowRightLeft className="h-4 w-4" />
-                      {t(VARIANT_DETAIL_MESSAGES.TRANSFER_BUTTON)}
-                    </Button>
-                  }
-                />
-                <EditVariantDialog
-                  variantId={variant.id}
-                  storeId={variant.product.storeId}
+                <EditProductForm
                   productId={productId}
-                  trigger={
-                    <Button variant="outline" className="w-full justify-start">
-                      <Pencil className="h-4 w-4" />
-                      {t(VARIANT_DETAIL_MESSAGES.EDIT_BUTTON)}
-                    </Button>
-                  }
+                  storeId={product.storeId}
+                  trigger={editProductTriggerMobile}
                 />
                 <DrawerClose asChild>
                   <Button
@@ -300,7 +331,7 @@ export function VariantIdentityCard({
         </div>
       </BaseCardFooter>
 
-      {/* ── Delete variant / convert-to-simple dialog ────────────────────── */}
+      {/* ── Delete variant / convert-to-simple dialog ─────────────────────── */}
       <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
         <DialogContent size="sm">
           <DialogHeader>
@@ -338,7 +369,7 @@ export function VariantIdentityCard({
         </DialogContent>
       </Dialog>
 
-      {/* ── Delete product dialog (simple product case) ──────────────────── */}
+      {/* ── Delete product dialog (simple product case) ────────────────────── */}
       <Dialog open={isDeleteProductOpen} onOpenChange={setIsDeleteProductOpen}>
         <DialogContent size="sm">
           <DialogHeader>

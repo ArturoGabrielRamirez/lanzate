@@ -31,16 +31,18 @@ export async function VariantAdminDetailLayout({
         <ProductAdminTimelineFetcher
           productId={productId}
           subdomain={subdomain}
+          mode="variant"
         />
       </Suspense>
 
       {/* Main grid: product images (left) + variant info cards (right) */}
-      <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_1.4fr] gap-4 xl:gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_1.4fr] gap-4 xl:gap-6">
         {/* Left: product images */}
         <Suspense fallback={<ProductAdminImagesSkeleton />}>
           <ProductAdminImagesFetcher
             productId={productId}
             subdomain={subdomain}
+            mode="variant"
           />
         </Suspense>
 

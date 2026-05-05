@@ -44,7 +44,7 @@ export async function ProductAdminDetailContent({
           />
         </Suspense>
 
-        <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_1.4fr] gap-4 xl:gap-6 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_1.4fr] gap-4 xl:gap-6">
           <Suspense fallback={<ProductAdminImagesSkeleton />}>
             <ProductAdminImagesFetcher
               productId={productId}

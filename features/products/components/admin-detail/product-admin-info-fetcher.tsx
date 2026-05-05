@@ -34,9 +34,9 @@ export async function ProductAdminInfoFetcher({
         subdomain={subdomain}
       />
 
-      <div className="grid grid-cols-2 gap-4 grow">
-        <ProductInventoryCard product={product} />
+      <div className="flex flex-col gap-4 grow">
         <ProductPricingCard product={product} salesStats={salesStats} />
+        <ProductInventoryCard product={product} />
       </div>
     </div>
   );

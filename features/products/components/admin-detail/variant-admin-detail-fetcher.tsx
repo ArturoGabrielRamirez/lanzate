@@ -26,7 +26,7 @@ export async function VariantAdminDetailFetcher({
         productId={productId}
         subdomain={subdomain}
       />
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 grow">
+      <div className="flex flex-col gap-4 grow">
         <VariantIdentifiersCard variant={result.payload} />
         <VariantInventoryCard variant={result.payload} />
       </div>

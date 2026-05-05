@@ -13,6 +13,7 @@ export function ProductStatusTimeline({
   totalStock,
   statusLabel,
   statusBadgeVariant,
+  title,
 }: ProductStatusTimelineProps) {
   return (
     <TimelineCard>
@@ -20,6 +21,7 @@ export function ProductStatusTimeline({
         allItems={allItems}
         statusLabel={statusLabel}
         statusBadgeVariant={statusBadgeVariant}
+        title={title}
       />
       <BaseCardExpandable>
         <ProductTimelineFull

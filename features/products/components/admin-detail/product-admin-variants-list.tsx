@@ -4,6 +4,7 @@ import { AnimatePresence, motion, type Variants } from 'framer-motion';
 import { Package } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { Badge } from '@/features/global/components/badge/badge';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Title } from '@/features/global/components/typography/title/title';
 import { Typography } from '@/features/global/components/typography/typography/typography';
@@ -49,7 +50,11 @@ export function ProductAdminVariantsList({ variants, storeId, productId, subdoma
 
   return (
     <div className="flex flex-col gap-2">
-      <Title size='sm'>Variants ({displayedVariants.length})</Title>
+      <div className="flex items-center gap-2">
+        <Package className="size-4 text-muted-foreground" />
+        <Title size="sm">Variants</Title>
+        <Badge variant="outline" size="sm">{displayedVariants.length}</Badge>
+      </div>
       {/* Column header row — desktop only */}
       {displayedVariants.length > 0 && (
         <BaseSurface

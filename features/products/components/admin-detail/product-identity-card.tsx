@@ -4,13 +4,14 @@ import {
   Archive,
   CheckCircle2,
   Clock,
-  Flame,
+  File,
   Globe,
   Package,
   Percent,
+  Plus,
   Sparkles,
   Star,
-  Tag,
+  Trash2,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -21,6 +22,7 @@ import { Badge } from "@/features/global/components/badge/badge";
 import {
   BaseCard,
   BaseCardContent,
+  BaseCardFooter,
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
@@ -32,14 +34,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
+import { MetaItem } from "@/features/global/components/meta-item";
+import { Title } from "@/features/global/components/typography/title/title";
 import { Text } from "@/features/global/components/typography/text/text";
 import { deleteProductBySubdomainAction } from "@/features/products/actions/delete-product-by-subdomain.action";
-import { MetaItem } from "@/features/products/components/admin-detail/meta-item";
 import {
   PRODUCT_CARD_ROW_MESSAGES,
   PRODUCT_ERROR_MESSAGES,
+  VARIANT_DETAIL_MESSAGES,
 } from "@/features/products/constants";
 import type { ProductIdentityCardProps } from "@/features/products/types/components";
+import { Link } from "@/i18n/navigation";
 
 export function ProductIdentityCard({
   product,
@@ -66,22 +71,51 @@ export function ProductIdentityCard({
     });
   }
 
+  const statusLabel =
+    product.status === "ACTIVE"
+      ? "Activo"
+      : product.status === "DRAFT"
+        ? "Borrador"
+        : "Archivado";
+
   return (
     <BaseCard rounded="md" size="sm" padding="none" grainy divided>
       <BaseCardHeader
-        icon={<Tag className="size-4" />}
+        icon={<File className="size-4" />}
         className="gap-y-0"
-        title={product.name}
-        description={
-          product.description ?? (
-            <span className="text-muted-foreground/60 italic text-sm">
-              Sin descripción
-            </span>
-          )
+        title="Datasheet"
+        action={
+          <Badge variant="outline" size="sm">
+            {statusLabel}
+          </Badge>
         }
       />
 
       <BaseCardContent className="flex flex-col gap-4 pb-5">
+        {/* Entity name + description + total stock */}
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-col gap-0.5 min-w-0">
+            <Title size="sm">{product.name}</Title>
+            {product.description ? (
+              <Text size="xs" className="text-muted-foreground">
+                {product.description}
+              </Text>
+            ) : (
+              <span className="text-muted-foreground/60 italic text-xs">
+                Sin descripción
+              </span>
+            )}
+          </div>
+          <div className="shrink-0 flex flex-col items-end gap-px">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground leading-none">
+              Total Stock
+            </span>
+            <span className="text-sm font-bold text-foreground">
+              {product.totalStock} u.
+            </span>
+          </div>
+        </div>
+
         {/* Attribute pills */}
         {product.attributes.length > 0 && (
           <div className="flex flex-col gap-2">
@@ -104,7 +138,7 @@ export function ProductIdentityCard({
 
         {/* Status + type items */}
         <div className="flex flex-col divide-y divide-border border rounded-md">
-          {/* Row 1: identity */}
+          {/* Row 1: TIPO | ESTADO */}
           <div className="flex">
             <MetaItem
               keyLabel="Tipo"
@@ -116,11 +150,9 @@ export function ProductIdentityCard({
                   <Package className="h-3.5 w-3.5" />
                 )
               }
-              iconVariant="muted"
+              iconVariant="primary"
             />
-          </div>
-          {/* Row 2: status + config */}
-          <div className="flex">
+            <div className="w-px self-stretch bg-border shrink-0" />
             <MetaItem
               keyLabel="Estado"
               value={
@@ -139,120 +171,66 @@ export function ProductIdentityCard({
                   <Archive className="h-3.5 w-3.5" />
                 )
               }
-              iconVariant="primary"
-              showCheck
+              iconVariant={product.status === "ACTIVE" ? "primary" : "muted"}
+              showCheck={product.status === "ACTIVE"}
             />
-            {product.trackInventory && (
-              <>
-                <div className="w-px self-stretch bg-border shrink-0" />
-                <MetaItem
-                  keyLabel="Inventario"
-                  value="Rastreado"
-                  icon={<Package className="h-3.5 w-3.5" />}
-                  iconVariant="primary"
-                  showCheck
-                />
-              </>
-            )}
           </div>
-          {/* Row 3: boolean flags */}
-          {(product.allowPromotions ||
-            product.isFeatured ||
-            product.isNew ||
-            product.isOnSale) && (
-            <div className="flex">
-              {product.allowPromotions && (
-                <MetaItem
-                  keyLabel="Promos"
-                  value="Activo"
-                  icon={<Percent className="h-3.5 w-3.5" />}
-                  iconVariant="primary"
-                  showCheck
-                />
-              )}
-              {product.allowPromotions &&
-                (product.isFeatured || product.isNew || product.isOnSale) && (
-                  <div className="w-px self-stretch bg-border shrink-0" />
-                )}
-              {product.isFeatured && (
-                <MetaItem
-                  keyLabel="Destacado"
-                  value="Activo"
-                  icon={<Star className="h-3.5 w-3.5" />}
-                  iconVariant="primary"
-                  showCheck
-                />
-              )}
-              {product.isFeatured && (product.isNew || product.isOnSale) && (
-                <div className="w-px self-stretch bg-border shrink-0" />
-              )}
-              {product.isNew && (
-                <MetaItem
-                  keyLabel="Nuevo"
-                  value="Activo"
-                  icon={<Sparkles className="h-3.5 w-3.5" />}
-                  iconVariant="primary"
-                  showCheck
-                />
-              )}
-              {product.isNew && product.isOnSale && (
-                <div className="w-px self-stretch bg-border shrink-0" />
-              )}
-              {product.isOnSale && (
-                <MetaItem
-                  keyLabel="Oferta"
-                  value="Activo"
-                  icon={<Flame className="h-3.5 w-3.5" />}
-                  iconVariant="primary"
-                  showCheck
-                />
-              )}
-            </div>
-          )}
+          {/* Row 2: INVENTARIO | PROMOS */}
+          <div className="flex">
+            <MetaItem
+              keyLabel="Inventario"
+              value={product.trackInventory ? "Rastreado" : "No rastreado"}
+              icon={<Package className="h-3.5 w-3.5" />}
+              iconVariant={product.trackInventory ? "primary" : "muted"}
+              showCheck={product.trackInventory}
+            />
+            <div className="w-px self-stretch bg-border shrink-0" />
+            <MetaItem
+              keyLabel="Promos"
+              value={product.allowPromotions ? "Activo" : "Inactivo"}
+              icon={<Percent className="h-3.5 w-3.5" />}
+              iconVariant={product.allowPromotions ? "primary" : "muted"}
+              showCheck={product.allowPromotions}
+            />
+          </div>
+          {/* Row 3: DESTACADO | NUEVO */}
+          <div className="flex">
+            <MetaItem
+              keyLabel="Destacado"
+              value={product.isFeatured ? "Activo" : "Inactivo"}
+              icon={<Star className="h-3.5 w-3.5" />}
+              iconVariant={product.isFeatured ? "primary" : "muted"}
+              showCheck={product.isFeatured}
+            />
+            <div className="w-px self-stretch bg-border shrink-0" />
+            <MetaItem
+              keyLabel="Nuevo"
+              value={product.isNew ? "Activo" : "Inactivo"}
+              icon={<Sparkles className="h-3.5 w-3.5" />}
+              iconVariant={product.isNew ? "primary" : "muted"}
+              showCheck={product.isNew}
+            />
+          </div>
         </div>
       </BaseCardContent>
 
-      {/* Actions */}
-      {/* <BaseCardFooter align="end">
-        {isMobile ? (
-          <Drawer>
-            <DrawerTrigger asChild>
-              <Button variant="outline" size="icon">
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DrawerTrigger>
-            <DrawerContent>
-              <DrawerHeader>
-                <DrawerTitle>{product.name}</DrawerTitle>
-              </DrawerHeader>
-              <div className="flex flex-col gap-2 p-4">
-                <EditProductForm
-                  productId={productId}
-                  storeId={product.storeId}
-                  trigger={
-                    <Button variant="outline" className="w-full justify-start">
-                      Editar producto
-                    </Button>
-                  }
-                />
-                <DrawerClose asChild>
-                  <Button
-                    variant="destructive"
-                    className="w-full justify-start"
-                    onClick={() => setIsDeleteOpen(true)}
-                    disabled={isOptimisticallyDeleting}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                    Eliminar
-                  </Button>
-                </DrawerClose>
-              </div>
-            </DrawerContent>
-          </Drawer>
-        ) : (
-          <div className="flex gap-2 w-full">{actionButtons}</div>
-        )}
-      </BaseCardFooter> */}
+      <BaseCardFooter align="end">
+        <Link href={`/stores/${subdomain}/products/${productId}`}>
+          <Button variant="outline" size="sm" startIcon={<Plus className="size-3.5" />}>
+            {t(VARIANT_DETAIL_MESSAGES.ADD_VARIANT_BUTTON)}
+          </Button>
+        </Link>
+        <div className="flex-1" />
+        <Button
+          variant="destructive"
+          size="sm"
+          startIcon={<Trash2 className="size-3.5" />}
+          onClick={() => setIsDeleteOpen(true)}
+          disabled={isPendingDelete || isOptimisticallyDeleting}
+        >
+          {t(PRODUCT_CARD_ROW_MESSAGES.DELETE_BUTTON)}
+        </Button>
+      </BaseCardFooter>
 
       <Dialog
         open={isDeleteOpen}

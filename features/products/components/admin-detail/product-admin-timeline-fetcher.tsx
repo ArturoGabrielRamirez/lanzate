@@ -8,6 +8,7 @@ import { deriveProductTimelineItems } from "@/features/products/utils/derive-pro
 export async function ProductAdminTimelineFetcher({
   productId,
   subdomain,
+  mode = "product",
 }: ProductAdminTimelineFetcherProps) {
   const result = await getProductAdminDetailAction(productId, subdomain);
 
@@ -30,6 +31,8 @@ export async function ProductAdminTimelineFetcher({
         ? "Borrador"
         : "Archivado";
 
+  const title = mode === "variant" ? "Product variant's activity" : "Product's activity";
+
   return (
     <ProductStatusTimeline
       allItems={allItems}
@@ -38,6 +41,7 @@ export async function ProductAdminTimelineFetcher({
       totalStock={product.totalStock}
       statusLabel={statusLabel}
       statusBadgeVariant={statusBadgeVariant}
+      title={title}
     />
   );
 }

@@ -17,6 +17,7 @@ export function ProductTimelineHeader({
   allItems,
   statusLabel,
   statusBadgeVariant,
+  title,
 }: ProductTimelineHeaderProps) {
   const { expanded } = useBaseCardContext();
 
@@ -26,7 +27,7 @@ export function ProductTimelineHeader({
       title={
         <div className="flex items-center gap-3">
           <Title size="xs" className="text-muted-foreground">
-            Ciclo de vida del producto
+            {title}
           </Title>
           <Badge variant={statusBadgeVariant} size="sm">
             {statusLabel}
