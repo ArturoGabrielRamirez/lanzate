@@ -1056,9 +1056,23 @@
       "detail": {
         "backToBranches": "Branches",
         "goToStore": "Go to store",
+        "deleteButton": "Delete branch",
+        "cannotDeleteLastTooltip": "Cannot delete the only branch",
+        "confirmDeleteTitle": "Delete branch?",
+        "confirmDeleteDescription": "This action cannot be undone. All inventory data for this branch will be deleted.",
+        "confirmDeleteAction": "Delete branch",
+        "confirmDeleteCancel": "Cancel",
+        "transferMainTitle": "Transfer main branch",
+        "transferMainDescription": "This is the main branch. Select which branch should become the new main before deleting this one.",
+        "transferMainSelectLabel": "New main branch",
+        "transferMainSelectPlaceholder": "Select a branch",
+        "transferMainConfirm": "Transfer & delete",
+        "transferMainCancel": "Cancel",
+        "transferMainSuccess": "Branch deleted. Main branch updated.",
         "showHours": "Opening Hours",
         "hideHours": "Hide Hours",
         "openingHours": "Opening Hours",
+        "addSchedule": "Add schedule",
         "noHours": "No schedule configured",
         "dayClosed": "Closed",
         "days": {
@@ -1089,7 +1103,7 @@
         },
         "paymentMethods": {
           "sectionTitle": "Payment Methods",
-          "configureCta": "Configure",
+          "configureCta": "Add method",
           "emptyState": "No payment methods configured",
           "save": "Save changes",
           "saving": "Saving...",
@@ -1098,7 +1112,7 @@
           "saveError": "Error saving payment methods"
         },
         "todayActivity": {
-          "title": "Today's activity",
+          "title": "Branch's activity",
           "live": "live",
           "refreshing": "refreshing",
           "expand": "Expand activity",
@@ -2061,6 +2075,7 @@
     }
   },
   "global": {
+    "loading": "Loading...",
     "stepNavigation": {
       "back": "Back",
       "next": "Continue",
@@ -2260,6 +2275,7 @@
       "title": "Sale #{number}",
       "titleFallback": "Sale detail",
       "saleNumber": "Sale #",
+      "orderInfo": "Order info",
       "channel": "Channel",
       "branch": "Branch",
       "date": "Date",
@@ -2298,7 +2314,7 @@
       "address": "Address",
       "noFulfillment": "No fulfillment",
       "timeline": {
-        "title": "Order history",
+        "title": "Order's activity",
         "pending": "Pending",
         "expand": "Expand history",
         "collapse": "Collapse history",
@@ -2310,6 +2326,11 @@
           "PAYMENT_METHOD_CHANGED": "Method changed",
           "FULFILLMENT_UPDATED": "Fulfillment updated",
           "FULFILLMENT_READY_FOR_PICKUP": "Ready for pickup",
+          "FULFILLMENT_IN_PREPARATION": "Back to preparation",
+          "FULFILLMENT_PICKED_UP": "Picked up",
+          "FULFILLMENT_AWAITING_COURIER": "Awaiting courier",
+          "FULFILLMENT_IN_TRANSIT": "In transit",
+          "FULFILLMENT_DELIVERED": "Delivered",
           "CANCELLED": "Order cancelled",
           "REFUNDED": "Refund processed",
           "NOTE_ADDED": "Note added"
@@ -2339,6 +2360,7 @@
         "directPickUp": "Already picked up",
         "markPickedUp": "Mark as picked up",
         "notReadyYet": "Not ready yet",
+        "notReadySuccess": "Reverted to in preparation",
         "dispatch": "Dispatch shipment",
         "confirmDispatch": "Confirm dispatch",
         "markDelivered": "Mark as delivered",
@@ -2346,7 +2368,12 @@
         "confirmChangeMethod": "Confirm",
         "voidPayment": "Void payment",
         "voidPaymentConfirmation": "Are you sure you want to void this payment? This action cannot be undone.",
-        "voidPaymentSuccess": "Payment voided"
+        "voidPaymentSuccess": "Payment voided",
+        "fulfillmentUpdateSuccess": "Fulfillment updated",
+        "markPickedUpSuccess": "Order marked as picked up",
+        "markReadySuccess": "Order ready for pickup",
+        "directPickUpSuccess": "Order marked as picked up",
+        "markDeliveredSuccess": "Order marked as delivered"
       },
       "addPaymentDescription": "Pending amount: {pending}",
       "lockedAmountHint": "Amount locked — multiple payments are disabled for this store.",
@@ -2890,6 +2917,7 @@
       "duplicate": "Duplicate",
       "archive": "Archive",
       "delete": "Delete",
+      "deleteButton": "Delete product",
       "outOfStock": "Out of stock",
       "variantsTitle": "Product variants",
       "noVariants": "This product has no variants configured.",
@@ -2959,7 +2987,9 @@
       "costLabel": "Cost",
       "totalUnitsLabel": "total units",
       "editButton": "Edit Variant",
-      "transferButton": "Transfer Stock"
+      "transferButton": "Transfer Stock",
+      "editProductButton": "Edit product",
+      "addVariantButton": "Add variant"
     },
     "filters": {
       "searchLabel": "Search products",

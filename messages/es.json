@@ -1068,9 +1068,23 @@
       "detail": {
         "backToBranches": "Sucursales",
         "goToStore": "Ir a tienda",
+        "deleteButton": "Borrar sucursal",
+        "cannotDeleteLastTooltip": "No se puede borrar la única sucursal",
+        "confirmDeleteTitle": "¿Borrar sucursal?",
+        "confirmDeleteDescription": "Esta acción no se puede deshacer. Se eliminarán todos los datos de inventario de esta sucursal.",
+        "confirmDeleteAction": "Borrar sucursal",
+        "confirmDeleteCancel": "Cancelar",
+        "transferMainTitle": "Transferir sucursal principal",
+        "transferMainDescription": "Esta es la sucursal principal. Seleccioná qué otra sucursal será la nueva principal antes de borrar ésta.",
+        "transferMainSelectLabel": "Nueva sucursal principal",
+        "transferMainSelectPlaceholder": "Seleccioná una sucursal",
+        "transferMainConfirm": "Transferir y borrar",
+        "transferMainCancel": "Cancelar",
+        "transferMainSuccess": "Sucursal eliminada. Sucursal principal actualizada.",
         "showHours": "Ver horarios",
         "hideHours": "Ocultar horarios",
         "openingHours": "Horarios de atención",
+        "addSchedule": "Agregar horario",
         "noHours": "Sin horario configurado",
         "dayClosed": "Cerrado",
         "days": {
@@ -1101,7 +1115,7 @@
         },
         "paymentMethods": {
           "sectionTitle": "Medios de pago",
-          "configureCta": "Configurar",
+          "configureCta": "Agregar medio",
           "emptyState": "No hay medios de pago configurados",
           "save": "Guardar cambios",
           "saving": "Guardando...",
@@ -1110,7 +1124,7 @@
           "saveError": "Error al guardar los medios de pago"
         },
         "todayActivity": {
-          "title": "Actividad de hoy",
+          "title": "Branch's activity",
           "live": "live",
           "refreshing": "actualizando",
           "expand": "Expandir actividad",
@@ -2073,6 +2087,7 @@
     }
   },
   "global": {
+    "loading": "Cargando...",
     "stepNavigation": {
       "back": "Anterior",
       "next": "Continuar",
@@ -2273,6 +2288,7 @@
       "title": "Venta #{number}",
       "titleFallback": "Detalle de venta",
       "saleNumber": "Venta #",
+      "orderInfo": "Datos de la venta",
       "channel": "Canal",
       "branch": "Sucursal",
       "date": "Fecha",
@@ -2312,7 +2328,7 @@
       "address": "Dirección",
       "noFulfillment": "Sin entrega",
       "timeline": {
-        "title": "Historial de la orden",
+        "title": "Order's activity",
         "pending": "Pendiente",
         "expand": "Expandir historial",
         "collapse": "Contraer historial",
@@ -2914,6 +2930,7 @@
       "duplicate": "Duplicar",
       "archive": "Archivar",
       "delete": "Eliminar",
+      "deleteButton": "Borrar producto",
       "outOfStock": "Sin stock",
       "variantsTitle": "Variantes del producto",
       "noVariants": "Este producto no tiene variantes configuradas.",
@@ -2983,7 +3000,9 @@
       "costLabel": "Costo",
       "totalUnitsLabel": "unidades totales",
       "editButton": "Editar Variante",
-      "transferButton": "Transferir stock"
+      "transferButton": "Transferir stock",
+      "editProductButton": "Editar producto",
+      "addVariantButton": "Agregar variante"
     },
     "filters": {
       "searchLabel": "Buscar productos",
