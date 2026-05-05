@@ -137,3 +137,16 @@ export interface BranchActivityLogFetcherProps {
     storeId: string;
     subdomain: string;
 }
+
+export interface BranchOpeningHoursCardProps {
+  openingHours: unknown;
+}
+
+export interface BranchDeleteButtonProps {
+  branchId: string;
+  storeId: string;
+  subdomain: string;
+  isMain: boolean;
+  isLastBranch: boolean;
+  otherBranches: { id: string; name: string }[];
+}

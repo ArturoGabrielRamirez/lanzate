@@ -87,3 +87,42 @@ export function groupByDays(schedules: OpeningHours["schedules"]) {
     return groups;
 }
 
+// Argentina is UTC-3 with no DST — apply offset directly to UTC values.
+export function nowArgentina(): { day: number; hours: number; minutes: number } {
+  const now = new Date();
+  let hours = now.getUTCHours() - 3;
+  let day = now.getUTCDay();
+  if (hours < 0) {
+    hours += 24;
+    day = (day + 6) % 7;
+  }
+  return { day, hours, minutes: now.getUTCMinutes() };
+}
+
+export function getTodaySchedule(
+  hours: OpeningHours | null,
+): { openTime: string; closeTime: string } | null {
+  if (!hours) return null;
+  if (hours.isOpen24Hours) return { openTime: "00:00", closeTime: "24:00" };
+
+  const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
+  const todayKey = DAY_KEYS[nowArgentina().day];
+
+  for (const slot of hours.schedules) {
+    if (slot.days.includes(todayKey as never)) {
+      return { openTime: slot.openTime, closeTime: slot.closeTime };
+    }
+  }
+  return null;
+}
+
+export function isOpenNow(
+  schedule: { openTime: string; closeTime: string } | null,
+): boolean {
+  if (!schedule) return false;
+  const { hours, minutes } = nowArgentina();
+  const currentMinutes = hours * 60 + minutes;
+  const [oh, om] = schedule.openTime.split(":").map(Number);
+  const [ch, cm] = schedule.closeTime.split(":").map(Number);
+  return currentMinutes >= oh * 60 + om && currentMinutes < ch * 60 + cm;
+}
