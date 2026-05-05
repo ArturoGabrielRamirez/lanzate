@@ -93,7 +93,7 @@ export function BranchTodayActivityTimeline({
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex shrink-0 items-center gap-3">
               <Title size="xs" className="text-muted-foreground">{t("title")}</Title>
-              <Badge size="sm" variant="secondary">
+              <Badge size="sm" variant="secondary" suppressHydrationWarning>
                 {formatTime(now)}
               </Badge>
               <Badge size="sm" variant={isPending ? "outline" : "success"}>

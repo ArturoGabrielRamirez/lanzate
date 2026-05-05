@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import {
   BaseCard,
   BaseCardContent,
+  BaseCardFooter,
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
@@ -36,13 +37,6 @@ export async function BranchPaymentMethodsSection({
       <BaseCardHeader
         icon={<CreditCard className="size-4" />}
         title={t("sectionTitle")}
-        action={
-          <EditBranchPaymentMethodsDialog
-            branchId={branchId}
-            storeId={storeId}
-            trigger={trigger}
-          />
-        }
       />
 
       <BaseCardContent>
@@ -89,6 +83,13 @@ export async function BranchPaymentMethodsSection({
           </div>
         )}
       </BaseCardContent>
+      <BaseCardFooter align="end">
+        <EditBranchPaymentMethodsDialog
+          branchId={branchId}
+          storeId={storeId}
+          trigger={trigger}
+        />
+      </BaseCardFooter>
     </BaseCard>
   );
 }
