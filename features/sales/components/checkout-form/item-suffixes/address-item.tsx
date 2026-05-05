@@ -7,13 +7,12 @@ import { useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
 import { InputField } from '@/features/global/components/form'
-import { ShortcutHint } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { Item } from '@/features/global/components/item/item'
+import { ShortcutHint } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { useIsMobile } from '@/features/global/hooks/use-mobile'
 import { SummaryEditButton } from '@/features/sales/components/checkout-form/item-suffixes/summary-edit-button'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import type { AddressItemProps } from '@/features/sales/types/components'
-import { Popover, PopoverTrigger } from '@/features/shadcn/components/ui/popover'
 import {
   Drawer,
   DrawerContent,
@@ -21,6 +20,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from '@/features/shadcn/components/ui/drawer'
+import { Popover, PopoverTrigger } from '@/features/shadcn/components/ui/popover'
 
 export function AddressItem({ showDeliveryError }: AddressItemProps) {
   const tCheckout = useTranslations('store.sales.pos.checkout')

@@ -1,8 +1,8 @@
 'use client';
 
 import { Monitor, Paintbrush, Plus, Smartphone } from 'lucide-react';
-import { useCallback, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useCallback, useRef, useState } from 'react';
 
 import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';

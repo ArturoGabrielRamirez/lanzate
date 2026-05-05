@@ -22,6 +22,16 @@ export const CREATE_BRANCH_TOTAL_STEPS = 6;
 /**
  * Ordered list of week days used in opening hours
  */
+export const DAY_KEYS_BY_INDEX = [
+    "sunday",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+] as const;
+
 export const WEEK_DAY_KEYS = [
     "monday",
     "tuesday",

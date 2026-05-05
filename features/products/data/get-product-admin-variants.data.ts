@@ -45,6 +45,7 @@ export async function getProductAdminVariantsData(
     inventory: v.inventory.map((inv) => ({
       branchName: inv.branch.name,
       quantity: inv.quantity,
+      lowStockThreshold: inv.lowStockThreshold,
     })),
     attributeValues: v.attributeValues.map((av) => ({
       attribute: {

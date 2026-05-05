@@ -3,12 +3,7 @@ import { notFound } from 'next/navigation';
 import { getOrderDetailAction } from '@/features/sales/actions/get-order-detail.action';
 import { OrderStatusTimeline } from '@/features/sales/components/order-detail/order-status-timeline';
 import type { OrderDetailTimelineFetcherProps } from '@/features/sales/types/order-detail.types';
-
-function toIso(d: Date | string | null | undefined): string | null {
-  if (!d) return null;
-  if (d instanceof Date) return d.toISOString();
-  return String(d);
-}
+import { toIso } from '@/features/sales/utils';
 
 export async function OrderDetailTimelineFetcher({ orderId, storeId }: OrderDetailTimelineFetcherProps) {
   const result = await getOrderDetailAction(orderId, storeId);

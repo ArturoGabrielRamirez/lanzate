@@ -3,8 +3,8 @@
 import { useRef } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
-import { CreateStoreForm } from '@/features/stores/components/create-store-form'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
+import { CreateStoreForm } from '@/features/stores/components/create-store-form'
 
 /**
  * StoresListKeyboardShortcutsProvider

@@ -46,7 +46,7 @@ export async function BranchStockSummary({ branchId, subdomain }: BranchStockSum
     ] as const;
 
     return (
-        <section className="grid grid-cols-2 gap-3">
+        <section className="grid grid-cols-4 gap-3">
             {stats.map((stat) => {
                 const item = (
                     <Item

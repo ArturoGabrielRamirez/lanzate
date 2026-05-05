@@ -3,9 +3,9 @@
 import { useCallback, useState } from 'react'
 
 import { Dialog } from '@/features/global/components/dialog/dialog'
-import { CheckoutSuccessOverlay } from '@/features/sales/components/checkout-success-overlay'
 import { PosCheckoutFormContent } from '@/features/sales/components/checkout-form/pos-checkout-form-content'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
+import { CheckoutSuccessOverlay } from '@/features/sales/components/checkout-success-overlay'
 import type { PosCheckoutFormDialogProps } from '@/features/sales/types/checkout-form.types'
 import type { PosOrderResult } from '@/features/sales/types/order-creation.types'
 

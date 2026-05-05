@@ -6,7 +6,6 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react'
-
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useRef, useTransition } from 'react'
@@ -14,9 +13,9 @@ import { useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
 import { Button } from '@/features/global/components/button/button'
-import { InlineShortcut, ShortcutHint, WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { InputField, NumberField } from '@/features/global/components/form'
 import { Item } from '@/features/global/components/item/item'
+import { InlineShortcut, ShortcutHint, WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { Typography } from '@/features/global/components/typography/typography/typography'
 import { BalanceBar } from '@/features/sales/components/checkout-form/balance-bar'
 import { AddressItem } from '@/features/sales/components/checkout-form/item-suffixes/address-item'
@@ -38,6 +37,7 @@ import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
 import type { CheckoutPaymentMethod, CheckoutPaymentRow, CheckoutSingleStepProps } from '@/features/sales/types/checkout-form.types'
 import type { PosBranch } from '@/features/sales/types/pos.types'
 import { resolveMethodLabels, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/features/shadcn/components/ui/collapsible'
 import {
   DropDrawer,
   DropDrawerContent,
@@ -51,7 +51,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/features/shadcn/components/ui/select'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/features/shadcn/components/ui/collapsible'
 import { cn } from '@/features/shadcn/utils/cn'
 import { getStoreBranchesAction } from '@/features/stores/actions/get-store-branches.action'
 

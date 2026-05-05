@@ -27,6 +27,7 @@ export { StoreHeaderToolbar } from "@/features/stores/components/store-header-to
 export { ShareStoreDialog } from "@/features/stores/components/share-store-dialog";
 export { StoreTabs } from "@/features/stores/components/store-tabs";
 
+// StoreDetailPageHeader is a server component - import directly from its file, not from barrel export
 // Branch components
 export { CreateBranchForm } from "@/features/stores/components/create-branch-form";
 

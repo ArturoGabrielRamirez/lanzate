@@ -1056,9 +1056,23 @@
       "detail": {
         "backToBranches": "Branches",
         "goToStore": "Go to store",
+        "deleteButton": "Delete branch",
+        "cannotDeleteLastTooltip": "Cannot delete the only branch",
+        "confirmDeleteTitle": "Delete branch?",
+        "confirmDeleteDescription": "This action cannot be undone. All inventory data for this branch will be deleted.",
+        "confirmDeleteAction": "Delete branch",
+        "confirmDeleteCancel": "Cancel",
+        "transferMainTitle": "Transfer main branch",
+        "transferMainDescription": "This is the main branch. Select which branch should become the new main before deleting this one.",
+        "transferMainSelectLabel": "New main branch",
+        "transferMainSelectPlaceholder": "Select a branch",
+        "transferMainConfirm": "Transfer & delete",
+        "transferMainCancel": "Cancel",
+        "transferMainSuccess": "Branch deleted. Main branch updated.",
         "showHours": "Opening Hours",
         "hideHours": "Hide Hours",
         "openingHours": "Opening Hours",
+        "addSchedule": "Add schedule",
         "noHours": "No schedule configured",
         "dayClosed": "Closed",
         "days": {
@@ -1072,6 +1086,7 @@
         },
         "stockSummary": {
           "sectionTitle": "Branch Stock",
+          "live": "live",
           "totalUnits": "Total units",
           "distinctProducts": "Products with stock",
           "lowStockItems": "Low stock",
@@ -1088,13 +1103,48 @@
         },
         "paymentMethods": {
           "sectionTitle": "Payment Methods",
-          "configureCta": "Configure",
+          "configureCta": "Add method",
           "emptyState": "No payment methods configured",
           "save": "Save changes",
           "saving": "Saving...",
           "cancel": "Cancel",
           "saveSuccess": "Payment methods saved",
           "saveError": "Error saving payment methods"
+        },
+        "todayActivity": {
+          "title": "Branch's activity",
+          "live": "live",
+          "refreshing": "refreshing",
+          "expand": "Expand activity",
+          "collapse": "Collapse activity",
+          "expandedTitle": "Orders by hour",
+          "orders": "{count} orders",
+          "items": "{count, plural, one {# item} other {# items}}",
+          "unknownCustomer": "Unknown customer",
+          "hourLabel": "{hour}:00",
+          "empty": "No orders have been received in this branch today.",
+          "ordersFetched": "Branch orders loaded"
+        },
+        "location": {
+          "sectionTitle": "Location",
+          "mapTitle": "{branch} map",
+          "noAddressOverlay": "No store address has been configured.",
+          "copyAddress": "Copy address",
+          "copyPhone": "Copy phone",
+          "copyEmail": "Copy email",
+          "addressLabel": "Address",
+          "phoneLabel": "Phone",
+          "emailLabel": "Email"
+        },
+        "employees": {
+          "sectionTitle": "Employees",
+          "placeholderName": "Employees not configured",
+          "placeholderDescription": "Staff management is not implemented yet."
+        },
+        "history": {
+          "sectionTitle": "Branch history",
+          "count": "{count} events",
+          "empty": "Activity for this branch will appear here."
         }
       }
     },
@@ -2025,6 +2075,7 @@
     }
   },
   "global": {
+    "loading": "Loading...",
     "stepNavigation": {
       "back": "Back",
       "next": "Continue",
@@ -2224,6 +2275,7 @@
       "title": "Sale #{number}",
       "titleFallback": "Sale detail",
       "saleNumber": "Sale #",
+      "orderInfo": "Order info",
       "channel": "Channel",
       "branch": "Branch",
       "date": "Date",
@@ -2243,6 +2295,7 @@
       "internalNotes": "Internal notes",
       "itemsSection": "Items",
       "columnProduct": "Product",
+      "columnSku": "SKU",
       "columnQty": "Qty",
       "columnUnitPrice": "Unit price",
       "columnTotal": "Total",
@@ -2261,7 +2314,7 @@
       "address": "Address",
       "noFulfillment": "No fulfillment",
       "timeline": {
-        "title": "Order history",
+        "title": "Order's activity",
         "pending": "Pending",
         "expand": "Expand history",
         "collapse": "Collapse history",
@@ -2273,6 +2326,11 @@
           "PAYMENT_METHOD_CHANGED": "Method changed",
           "FULFILLMENT_UPDATED": "Fulfillment updated",
           "FULFILLMENT_READY_FOR_PICKUP": "Ready for pickup",
+          "FULFILLMENT_IN_PREPARATION": "Back to preparation",
+          "FULFILLMENT_PICKED_UP": "Picked up",
+          "FULFILLMENT_AWAITING_COURIER": "Awaiting courier",
+          "FULFILLMENT_IN_TRANSIT": "In transit",
+          "FULFILLMENT_DELIVERED": "Delivered",
           "CANCELLED": "Order cancelled",
           "REFUNDED": "Refund processed",
           "NOTE_ADDED": "Note added"
@@ -2302,6 +2360,7 @@
         "directPickUp": "Already picked up",
         "markPickedUp": "Mark as picked up",
         "notReadyYet": "Not ready yet",
+        "notReadySuccess": "Reverted to in preparation",
         "dispatch": "Dispatch shipment",
         "confirmDispatch": "Confirm dispatch",
         "markDelivered": "Mark as delivered",
@@ -2309,7 +2368,12 @@
         "confirmChangeMethod": "Confirm",
         "voidPayment": "Void payment",
         "voidPaymentConfirmation": "Are you sure you want to void this payment? This action cannot be undone.",
-        "voidPaymentSuccess": "Payment voided"
+        "voidPaymentSuccess": "Payment voided",
+        "fulfillmentUpdateSuccess": "Fulfillment updated",
+        "markPickedUpSuccess": "Order marked as picked up",
+        "markReadySuccess": "Order ready for pickup",
+        "directPickUpSuccess": "Order marked as picked up",
+        "markDeliveredSuccess": "Order marked as delivered"
       },
       "addPaymentDescription": "Pending amount: {pending}",
       "lockedAmountHint": "Amount locked — multiple payments are disabled for this store.",
@@ -2853,6 +2917,7 @@
       "duplicate": "Duplicate",
       "archive": "Archive",
       "delete": "Delete",
+      "deleteButton": "Delete product",
       "outOfStock": "Out of stock",
       "variantsTitle": "Product variants",
       "noVariants": "This product has no variants configured.",
@@ -2896,7 +2961,8 @@
       "urlSlug": "URL Slug",
       "seoTitle": "SEO Title",
       "seoDescription": "SEO Description",
-      "copySlugAria": "Copy slug"
+      "copySlugAria": "Copy slug",
+      "notConfigured": "Not configured"
     },
     "variantDetail": {
       "stockByBranchTitle": "Stock by branch",
@@ -2921,7 +2987,9 @@
       "costLabel": "Cost",
       "totalUnitsLabel": "total units",
       "editButton": "Edit Variant",
-      "transferButton": "Transfer Stock"
+      "transferButton": "Transfer Stock",
+      "editProductButton": "Edit product",
+      "addVariantButton": "Add variant"
     },
     "filters": {
       "searchLabel": "Search products",

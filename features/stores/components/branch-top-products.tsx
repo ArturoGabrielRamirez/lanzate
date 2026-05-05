@@ -11,7 +11,7 @@ import { BRANCH_TOP_PRODUCTS_DEFAULT_LIMIT } from "@/features/stores/constants";
 import type { BranchTopProductsProps } from "@/features/stores/types";
 
 export async function BranchTopProducts(
-    { branchId, subdomain, limit = BRANCH_TOP_PRODUCTS_DEFAULT_LIMIT }: BranchTopProductsProps,
+    { branchId, subdomain, limit = BRANCH_TOP_PRODUCTS_DEFAULT_LIMIT, showHeader = true }: BranchTopProductsProps,
 ) {
     const t = await getTranslations("store.branches.detail.topProducts");
 
@@ -22,10 +22,12 @@ export async function BranchTopProducts(
 
     return (
         <section className="flex flex-col gap-3">
-            <div className="flex items-baseline gap-2">
-                <Title size="xs">{t("sectionTitle")}</Title>
-                <Text size="2xs" className="text-muted-foreground">{t("sectionSubtitle")}</Text>
-            </div>
+            {showHeader && (
+                <div className="flex items-baseline gap-2">
+                    <Title size="xs">{t("sectionTitle")}</Title>
+                    <Text size="2xs" className="text-muted-foreground">{t("sectionSubtitle")}</Text>
+                </div>
+            )}
 
             {products.length === 0 ? (
                 <Item size="lg" rounded="md" className="opacity-60 hover:opacity-100">

@@ -8,13 +8,12 @@ import React from 'react';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import {
-  BaseCard,
   BaseCardExpandable,
   BaseCardHeader,
 } from '@/features/global/components/base-card';
+import { TimelineCard, TimelineExpandToggle } from '@/features/global/components/timeline';
 import { Title } from '@/features/global/components/typography/title/title';
 import { useBaseCardContext } from '@/features/global/hooks/use-base-card-context';
-import { ExpandToggle } from '@/features/sales/components/order-detail/expand-toggle';
 import { TimelineFull } from '@/features/sales/components/order-detail/timeline-full';
 import { TimelineMini } from '@/features/sales/components/order-detail/timeline-mini';
 import type { OrderStatusTimelineProps } from '@/features/sales/types/order-detail.types';
@@ -104,15 +103,10 @@ export function OrderStatusTimeline({
   const allItems: TimelineItem[] = [...allPast, ...futureItems];
 
   return (
-    <BaseCard
-      rounded="md"
-      size="sm"
-      padding="sm"
-      grainy
-      className='h-full'
-      divided
+    <TimelineCard
       expandable={_expandable}
       defaultExpanded={defaultExpanded}
+      className='h-full'
     >
       <TimelineHeader
         lifecycleStatus={lifecycleStatus}
@@ -128,7 +122,7 @@ export function OrderStatusTimeline({
           fulfillments={fulfillments}
         />
       </BaseCardExpandable>
-    </BaseCard>
+    </TimelineCard>
   );
 }
 
@@ -175,6 +169,7 @@ function TimelineHeaderActions({
   allItems: TimelineItem[];
   expandable: boolean;
 }) {
+  const t = useTranslations('orders');
   const { expanded } = useBaseCardContext();
 
   return (
@@ -195,7 +190,12 @@ function TimelineHeaderActions({
         )}
       </AnimatePresence>
 
-      {expandable && <ExpandToggle />}
+      {expandable && (
+        <TimelineExpandToggle
+          ariaLabel={t('detail.timeline.expand')}
+          ariaLabelExpanded={t('detail.timeline.collapse')}
+        />
+      )}
     </div>
   );
 }
