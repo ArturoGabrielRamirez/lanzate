@@ -66,7 +66,7 @@ enum OrderChannel {
 }
 
 enum OrderLifecycleStatus {
-  QUOTE      // Presupuesto — sin compromiso de stock ni pago
+  QUOTE // Presupuesto — sin compromiso de stock ni pago
   OPEN
   COMPLETED
   CANCELLED
@@ -190,7 +190,7 @@ model User {
   stores              Store[]
   subscription        Subscription?
   aiUsage             AiUsage[]
-  orders              Order[]               @relation("order_user")
+  orders              Order[]              @relation("order_user")
   reviews             ProductReview[]
   activityLogs        ActivityLog[]
   emailChangeRequests EmailChangeRequest[]
@@ -289,12 +289,12 @@ model AiUsage {
 }
 
 model Store {
-  id          String   @id @default(cuid())
-  name        String
-  description String?  @db.Text
-  subdomain   String   @unique
-  coverImage  String?  @map("cover_image")
-  logoUrl     String?  @map("logo_url")
+  id                String   @id @default(cuid())
+  name              String
+  description       String?  @db.Text
+  subdomain         String   @unique
+  coverImage        String?  @map("cover_image")
+  logoUrl           String?  @map("logo_url")
   ownerId           String   @map("owner_id")
   // Global tax rate applied to all orders (0 = no tax). Configurable per store.
   taxRate           Decimal  @default(0) @map("tax_rate") @db.Decimal(5, 2)
@@ -321,15 +321,15 @@ model Store {
 }
 
 model Branch {
-  id           String  @id @default(cuid())
-  name         String
-  phone        String?
-  email        String?
-  address      String?
-  openingHours Json?   @map("opening_hours")
+  id               String   @id @default(cuid())
+  name             String
+  phone            String?
+  email            String?
+  address          String?
+  openingHours     Json?    @map("opening_hours")
   isMain           Boolean  @default(false) @map("is_main")
   supportsDelivery Boolean  @default(false) @map("supports_delivery")
-  supportsPickup   Boolean  @default(true)  @map("supports_pickup")
+  supportsPickup   Boolean  @default(true) @map("supports_pickup")
   deliveryFlatRate Decimal? @map("delivery_flat_rate") @db.Decimal(10, 2)
   storeId          String   @map("store_id")
 
@@ -338,12 +338,12 @@ model Branch {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations
-  store              Store                @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store              Store                  @relation(fields: [storeId], references: [id], onDelete: Cascade)
   inventory          VariantInventory[]
   orders             Order[]
   inventoryReserves  InventoryReservation[] @relation("inventory_reservation_branch")
-  fulfillments       OrderFulfillment[]   @relation("fulfillment_branch")
-  inventoryMovements InventoryMovement[]  @relation("inventory_movement_branch")
+  fulfillments       OrderFulfillment[]     @relation("fulfillment_branch")
+  inventoryMovements InventoryMovement[]    @relation("inventory_movement_branch")
   paymentMethods     BranchPaymentMethod[]
 
   @@index([storeId])
@@ -354,13 +354,13 @@ model Branch {
 // surchargeValue: amount charged as surcharge (% or fixed $, depending on surchargeType).
 // customKey: null for standard methods (enforces one per type); cuid for custom OTHER entries (allows multiples).
 model BranchPaymentMethod {
-  id             String             @id @default(cuid())
-  branchId       String             @map("branch_id")
-  method         OrderPaymentMethod
-  customKey      String?            @map("custom_key") // null = standard, cuid = custom OTHER
-  label          String?            // Display name (required for custom methods)
-  isEnabled      Boolean            @default(true) @map("is_enabled")
-  surchargeType  SurchargeType      @default(PERCENTAGE) @map("surcharge_type")
+  id               String             @id @default(cuid())
+  branchId         String             @map("branch_id")
+  method           OrderPaymentMethod
+  customKey        String?            @map("custom_key") // null = standard, cuid = custom OTHER
+  label            String? // Display name (required for custom methods)
+  isEnabled        Boolean            @default(true) @map("is_enabled")
+  surchargeType    SurchargeType      @default(PERCENTAGE) @map("surcharge_type")
   surchargeValue   Decimal            @default(0) @map("surcharge_value") @db.Decimal(10, 2)
   showInStorefront Boolean            @default(true) @map("show_in_storefront")
   createdAt        DateTime           @default(now()) @map("created_at")
@@ -421,14 +421,14 @@ model StoreCheckoutSettings {
 }
 
 model StorePosSettings {
-  id        String @id @default(cuid())
-  storeId   String @unique @map("store_id")
+  id      String @id @default(cuid())
+  storeId String @unique @map("store_id")
 
   // Checkout behavior
   // PosCheckoutMode: PAID | UNPAID | RESERVED | PREORDER | QUOTE
   defaultCheckoutMode        String  @default("PAID") @map("default_checkout_mode")
   // For RESERVED mode: default deposit percentage
-  depositDefaultPercent      Decimal @default(30) @db.Decimal(5, 2) @map("deposit_default_percent")
+  depositDefaultPercent      Decimal @default(30) @map("deposit_default_percent") @db.Decimal(5, 2)
   // For QUOTE mode: default expiration in days
   quoteDefaultExpirationDays Int     @default(7) @map("quote_default_expiration_days")
   // PICKUP | DELIVERY
@@ -438,16 +438,16 @@ model StorePosSettings {
   customerRequirement String @default("OPTIONAL") @map("customer_requirement")
 
   // Cashier permissions
-  allowPriceOverride     Boolean @default(false) @map("allow_price_override")
-  allowCustomProducts    Boolean @default(true) @map("allow_custom_products")
-  allowCashierDiscounts  Boolean @default(true) @map("allow_cashier_discounts")
-  maxDiscountPercent     Decimal @default(100) @db.Decimal(5, 2) @map("max_discount_percent")
+  allowPriceOverride    Boolean @default(false) @map("allow_price_override")
+  allowCustomProducts   Boolean @default(true) @map("allow_custom_products")
+  allowCashierDiscounts Boolean @default(true) @map("allow_cashier_discounts")
+  maxDiscountPercent    Decimal @default(100) @map("max_discount_percent") @db.Decimal(5, 2)
 
   // Display preferences
   showProductCost  Boolean @default(false) @map("show_product_cost")
   roundTotals      Boolean @default(false) @map("round_totals")
   // Notes requirement: NONE | OPTIONAL | REQUIRED
-  notesRequirement String @default("OPTIONAL") @map("notes_requirement")
+  notesRequirement String  @default("OPTIONAL") @map("notes_requirement")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -470,10 +470,10 @@ model StoreAlertSettings {
   newOrderEmail        String? @map("new_order_email")
 
   // Low stock alerts
-  lowStockEmailEnabled     Boolean @default(false) @map("low_stock_email_enabled")
-  lowStockEmail            String? @map("low_stock_email")
+  lowStockEmailEnabled      Boolean @default(false) @map("low_stock_email_enabled")
+  lowStockEmail             String? @map("low_stock_email")
   // null = use per-variant threshold
-  lowStockThresholdOverride Int?   @map("low_stock_threshold_override")
+  lowStockThresholdOverride Int?    @map("low_stock_threshold_override")
 
   // Daily summary
   dailySummaryEnabled Boolean @default(false) @map("daily_summary_enabled")
@@ -869,18 +869,18 @@ model Order {
   metadata      Json?
 
   // Relations
-  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade, name: "order_user")
-  store        Store               @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  branch       Branch              @relation(fields: [branchId], references: [id], onDelete: Cascade)
-  items        OrderItem[]
-  fulfillments OrderFulfillment[]
-  payments     OrderPayment[]
-  refunds      OrderRefund[]
-  events       OrderEvent[]
-  reservations InventoryReservation[]
+  user               User                   @relation(fields: [userId], references: [id], onDelete: Cascade, name: "order_user")
+  store              Store                  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  branch             Branch                 @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  items              OrderItem[]
+  fulfillments       OrderFulfillment[]
+  payments           OrderPayment[]
+  refunds            OrderRefund[]
+  events             OrderEvent[]
+  reservations       InventoryReservation[]
   reviews            ProductReview[]
   cancellation       OrderCancellation?
-  inventoryMovements InventoryMovement[] @relation("inventory_movement_order")
+  inventoryMovements InventoryMovement[]    @relation("inventory_movement_order")
 
   // Constraints
   @@unique([storeId, saleNumber])
@@ -904,7 +904,7 @@ model OrderItem {
   quantity  Int
 
   currency  String
-  unitPrice Decimal @db.Decimal(10, 2) @map("unit_price")
+  unitPrice Decimal @map("unit_price") @db.Decimal(10, 2)
   price     Decimal @db.Decimal(10, 2) // Final price after discounts
 
   // Snapshots (inmutables)
@@ -913,10 +913,10 @@ model OrderItem {
   isDigitalSnapshot   Boolean @default(false) @map("is_digital_snapshot")
 
   // Totales
-  lineSubtotal Decimal @db.Decimal(10, 2) @map("line_subtotal")
-  lineDiscount Decimal @default(0) @db.Decimal(10, 2) @map("line_discount")
-  lineTax      Decimal @default(0) @db.Decimal(10, 2) @map("line_tax")
-  lineTotal    Decimal @db.Decimal(10, 2) @map("line_total")
+  lineSubtotal Decimal @map("line_subtotal") @db.Decimal(10, 2)
+  lineDiscount Decimal @default(0) @map("line_discount") @db.Decimal(10, 2)
+  lineTax      Decimal @default(0) @map("line_tax") @db.Decimal(10, 2)
+  lineTotal    Decimal @map("line_total") @db.Decimal(10, 2)
 
   // fulfillmentId REQUIRED - always links to a fulfillment
   fulfillmentId String @map("fulfillment_id")
@@ -926,10 +926,10 @@ model OrderItem {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations
-  order       Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  fulfillment OrderFulfillment @relation(fields: [fulfillmentId], references: [id], onDelete: Restrict)
-  product     Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
-  variant     ProductVariant?  @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  order              Order                  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fulfillment        OrderFulfillment       @relation(fields: [fulfillmentId], references: [id], onDelete: Restrict)
+  product            Product                @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant            ProductVariant?        @relation(fields: [variantId], references: [id], onDelete: Cascade)
   reservations       InventoryReservation[]
   inventoryMovements InventoryMovement[]    @relation("inventory_movement_order_item")
   reviews            ProductReview[]
@@ -1028,8 +1028,8 @@ model OrderPayment {
   provider OrderPaymentProvider? // cuando method=MERCADOPAGO
 
   status   OrderPaymentTxnStatus
-  amount   Decimal @db.Decimal(10, 2)
-  currency String  @default("ARS")
+  amount   Decimal               @db.Decimal(10, 2)
+  currency String                @default("ARS")
 
   paidAt   DateTime? @map("paid_at")
   metadata Json?
@@ -1089,7 +1089,7 @@ model OrderPaymentWebhookEvent {
   id String @id @default(cuid())
 
   provider        OrderPaymentProvider
-  providerEventId String? @map("provider_event_id")
+  providerEventId String?              @map("provider_event_id")
   topic           String?
   type            String?
   payload         Json
@@ -1129,8 +1129,8 @@ model OrderEvent {
   orderId String @map("order_id")
 
   type        OrderEventType @map("event_type")
-  from        Json?          // estado anterior (typed in TypeScript)
-  to          Json?          // estado nuevo (typed in TypeScript)
+  from        Json? // estado anterior (typed in TypeScript)
+  to          Json? // estado nuevo (typed in TypeScript)
   actorUserId String?        @map("actor_user_id")
   message     String?        @db.Text
   metadata    Json?
@@ -1156,7 +1156,7 @@ model InventoryMovement {
   orderItemId   String? @map("order_item_id")
   orderRefundId String? @map("order_refund_id")
 
-  createdByUserId String? @map("created_by_user_id")
+  createdByUserId String?  @map("created_by_user_id")
   createdAt       DateTime @default(now()) @map("created_at")
   metadata        Json?
 
