@@ -12,9 +12,22 @@ export async function getVariantAdminDetailData(
         select: {
           id: true,
           name: true,
+          description: true,
+          status: true,
+          isDigital: true,
+          trackInventory: true,
+          allowPromotions: true,
           storeId: true,
           store: { select: { taxRate: true } },
           _count: { select: { variants: true } },
+          attributes: {
+            select: {
+              id: true,
+              name: true,
+              values: { select: { id: true, value: true } },
+            },
+            orderBy: { createdAt: "asc" },
+          },
         },
       },
       attributeValues: {
@@ -65,7 +78,17 @@ export async function getVariantAdminDetailData(
     product: {
       id: variant.product.id,
       name: variant.product.name,
+      description: variant.product.description,
+      status: variant.product.status,
+      isDigital: variant.product.isDigital,
+      trackInventory: variant.product.trackInventory,
+      allowPromotions: variant.product.allowPromotions,
       storeId: variant.product.storeId,
+      attributes: variant.product.attributes.map((attr) => ({
+        id: attr.id,
+        name: attr.name,
+        values: attr.values.map((v) => ({ id: v.id, value: v.value })),
+      })),
     },
     storeTaxRate: variant.product.store.taxRate.toNumber(),
   };

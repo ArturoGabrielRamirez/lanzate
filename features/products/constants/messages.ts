@@ -377,6 +377,7 @@ export const PRODUCT_CARD_ROW_MESSAGES = {
   DUPLICATE: 'products.cardRow.duplicate',
   ARCHIVE: 'products.cardRow.archive',
   DELETE: 'products.cardRow.delete',
+  DELETE_BUTTON: 'products.cardRow.deleteButton',
   OUT_OF_STOCK: 'products.cardRow.outOfStock',
   VARIANTS_TITLE: 'products.cardRow.variantsTitle',
   NO_VARIANTS: 'products.cardRow.noVariants',
@@ -494,6 +495,8 @@ export const VARIANT_DETAIL_MESSAGES = {
   TOTAL_UNITS_LABEL: 'products.variantDetail.totalUnitsLabel',
   EDIT_BUTTON: 'products.variantDetail.editButton',
   TRANSFER_BUTTON: 'products.variantDetail.transferButton',
+  EDIT_PRODUCT_BUTTON: 'products.variantDetail.editProductButton',
+  ADD_VARIANT_BUTTON: 'products.variantDetail.addVariantButton',
 } as const;
 
 /**

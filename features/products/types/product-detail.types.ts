@@ -153,7 +153,17 @@ export type AdminVariantDetail = {
   product: {
     id: string;
     name: string;
+    description: string | null;
+    status: ProductStatus;
+    isDigital: boolean;
+    trackInventory: boolean;
+    allowPromotions: boolean;
     storeId: string;
+    attributes: {
+      id: string;
+      name: string;
+      values: { id: string; value: string }[];
+    }[];
   };
   storeTaxRate: number;
 };

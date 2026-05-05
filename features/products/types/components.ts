@@ -422,6 +422,7 @@ export interface ProductAdminDetailTabsProps {
 export interface ProductAdminImagesFetcherProps {
   productId: string;
   subdomain: string;
+  mode?: "product" | "variant";
 }
 
 /**
@@ -438,6 +439,7 @@ export interface ProductAdminInfoFetcherProps {
 export interface ProductAdminTimelineFetcherProps {
   productId: string;
   subdomain: string;
+  mode?: "product" | "variant";
 }
 
 /**
@@ -511,6 +513,7 @@ export interface ProductHeroCardProps {
     "images" | "slug" | "createdAt" | "updatedAt" | "name" | "brand"
   >;
   subdomain: string;
+  mode?: "product" | "variant";
 }
 
 /**
@@ -534,6 +537,7 @@ export interface ProductTimelineHeaderProps {
   allItems: ProductTimelineItem[];
   statusLabel: string;
   statusBadgeVariant: BadgeVariant;
+  title: string;
 }
 
 /**
@@ -546,6 +550,7 @@ export interface ProductStatusTimelineProps {
   totalStock: number;
   statusLabel: string;
   statusBadgeVariant: BadgeVariant;
+  title: string;
 }
 
 /**
