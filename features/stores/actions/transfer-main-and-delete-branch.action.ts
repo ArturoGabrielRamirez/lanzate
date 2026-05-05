@@ -1,0 +1,39 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+
+import { requireAuth } from '@/features/auth/utils';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { actionWrapper } from '@/features/global/utils/action-wrapper';
+import { fireLog } from '@/features/global/utils/fire-log';
+import { formatSuccess } from '@/features/global/utils/format-response';
+import {
+    BRANCH_SUCCESS_MESSAGES,
+    STORE_ERROR_MESSAGES,
+    STORES_REVALIDATE_DASHBOARD_PATH,
+} from '@/features/stores/constants';
+import { transferMainAndDeleteBranchService } from '@/features/stores/services/transfer-main-and-delete-branch.service';
+
+export async function transferMainAndDeleteBranchAction(
+    branchId: string,
+    newMainBranchId: string,
+    storeId: string,
+) {
+    return actionWrapper<void>(async () => {
+        const { dbUser } = await requireAuth(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED);
+
+        await transferMainAndDeleteBranchService(branchId, newMainBranchId, storeId, dbUser.id);
+
+        fireLog({
+            userId: dbUser.id,
+            storeId,
+            action: ACTIVITY_ACTIONS.BRANCH_DELETED,
+            entityType: ENTITY_TYPES.BRANCH,
+            entityId: branchId,
+        });
+
+        revalidatePath(STORES_REVALIDATE_DASHBOARD_PATH);
+
+        return formatSuccess(BRANCH_SUCCESS_MESSAGES.DELETED, undefined);
+    });
+}
