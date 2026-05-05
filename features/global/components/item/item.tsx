@@ -226,6 +226,7 @@ function Item({
       >
         {grainyOverlay}
         {content}
+        {shortcutKey && <ShortcutBadge letter={shortcutKey} />}
       </div>
     );
   }

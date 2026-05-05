@@ -8,6 +8,7 @@ import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
 import { getOrderDetailAction } from '@/features/sales/actions/get-order-detail.action';
 import { OrderDetailContent } from '@/features/sales/components/order-detail/order-detail-content';
+import { OrderDetailKeyboardShortcutsProvider } from '@/features/sales/components/order-detail/order-detail-keyboard-shortcuts-provider';
 import type { OrderDetailPageProps } from '@/features/sales/types/order-detail.types';
 import { StoreDetailPageHeader } from '@/features/stores/components/store-detail-page-header';
 import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
@@ -49,8 +50,14 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
   const storeBase = `/${locale}/stores/${subdomain}`;
   const orderTitle = tOrders('detail.title', { number: order.saleNumber });
 
+  const ordersHref = `/${locale}/stores/${subdomain}/orders`
+
   return (
     <ContainerInner className="grow">
+      <OrderDetailKeyboardShortcutsProvider
+        ordersHref={ordersHref}
+        orderReference={String(order.saleNumber)}
+      />
       <Suspense fallback={<div className="h-96 animate-pulse rounded-xl bg-muted" />}>
         <div className="flex flex-col">
           <StoreDetailPageHeader

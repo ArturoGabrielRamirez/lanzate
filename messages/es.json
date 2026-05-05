@@ -3502,7 +3502,9 @@
       "checkoutModality": "Editar modalidad",
       "checkoutBranch": "Editar sucursal",
       "checkoutDate": "Editar fecha",
+      "checkoutPaymentFocus": "Ir al monto de pago",
       "checkoutCustomer": "Editar cliente",
+      "checkoutAddress": "Editar dirección de entrega",
       "checkoutNotes": "Editar notas",
       "checkoutPayment": "Editar método de pago",
       "change": "Dar vuelto",
@@ -3522,7 +3524,9 @@
       "avatar": "Cambiar avatar",
       "banner": "Cambiar banner",
       "email": "Cambiar email",
-      "password": "Cambiar contraseña"
+      "password": "Cambiar contraseña",
+      "billingPlan": "Mi plan",
+      "billingHistory": "Historial de pagos"
     },
     "store": {
       "back": "Volver a tiendas",
@@ -3534,6 +3538,12 @@
       "tabNav": "Tab: Mi Tienda (M)",
       "tabSettings": "Tab: Ajustes (J)",
       "tabHelp": "Tab: Recursos",
+      "settingsGeneral": "Configuración general",
+      "settingsPayments": "Métodos de pago",
+      "settingsPos": "Configuración POS",
+      "settingsAlerts": "Alertas",
+      "settingsAppearance": "Apariencia",
+      "settingsDanger": "Zona de peligro",
       "danger": "Zona de peligro",
       "support": "Soporte",
       "productsAll": "Todos los productos",
@@ -3548,7 +3558,11 @@
       "addEmployee": "Agregar empleado",
       "addSupplier": "Agregar proveedor",
       "newSupplierOrder": "Nueva orden de proveedor",
-      "exportHistory": "Exportar historial"
+      "exportHistory": "Exportar historial",
+      "productFormSubmit": "Guardar producto",
+      "branchFormSubmit": "Guardar sucursal",
+      "orderDetailBack": "Volver a pedidos",
+      "orderDetailCopy": "Copiar referencia del pedido"
     },
     "hintModes": {
       "bar": "Barra de atajos",

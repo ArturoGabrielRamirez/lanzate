@@ -86,6 +86,14 @@ export interface WithShortcutProps {
  */
 export type ShortcutEntry = { keys: string[]; label: string; separator?: '+' | '/' }
 
+/** POS runtime state consumed by resolveShortcuts to pick the correct hint array. */
+export type PosState = {
+  hasCartItems: boolean
+  hasSearchResults: boolean
+  isCheckoutOpen: boolean
+  hasActiveSearch: boolean
+}
+
 export interface ShortcutsToggleProps {
   /** Extra className forwarded to the wrapper div. */
   className?: string

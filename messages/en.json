@@ -3489,7 +3489,9 @@
       "checkoutModality": "Edit Modality",
       "checkoutBranch": "Edit Branch",
       "checkoutDate": "Edit Date",
+      "checkoutPaymentFocus": "Go to payment amount",
       "checkoutCustomer": "Edit Customer",
+      "checkoutAddress": "Edit Delivery Address",
       "checkoutNotes": "Edit Notes",
       "checkoutPayment": "Edit Payment Method",
       "change": "Give Change",
@@ -3509,7 +3511,9 @@
       "avatar": "Change Avatar",
       "banner": "Change Banner",
       "email": "Change Email",
-      "password": "Change Password"
+      "password": "Change Password",
+      "billingPlan": "My Plan",
+      "billingHistory": "Payment History"
     },
     "store": {
       "back": "Back to stores",
@@ -3521,6 +3525,12 @@
       "tabNav": "Tab: My Store (M)",
       "tabSettings": "Tab: Settings (J)",
       "tabHelp": "Tab: Resources",
+      "settingsGeneral": "General Settings",
+      "settingsPayments": "Payment Methods",
+      "settingsPos": "POS Settings",
+      "settingsAlerts": "Alerts",
+      "settingsAppearance": "Appearance",
+      "settingsDanger": "Danger Zone",
       "danger": "Danger zone",
       "support": "Support",
       "productsAll": "All Products",
@@ -3535,7 +3545,11 @@
       "addEmployee": "Add Employee",
       "addSupplier": "Add Supplier",
       "newSupplierOrder": "New Supplier Order",
-      "exportHistory": "Export History"
+      "exportHistory": "Export History",
+      "productFormSubmit": "Save product",
+      "branchFormSubmit": "Save branch",
+      "orderDetailBack": "Back to orders",
+      "orderDetailCopy": "Copy order reference"
     },
     "hintModes": {
       "bar": "Shortcut Bar",

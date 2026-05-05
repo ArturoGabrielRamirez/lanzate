@@ -44,7 +44,7 @@ export function PrivateHeaderNavScrollContainer({
     <nav className="px-4">
       <div
         className={cn(
-          'container mx-auto h-16 z-10 flex w-full items-center justify-between',
+          'container mx-auto h-16 z-10 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center',
           'transition-colors transition-[backdrop-filter] duration-200',
           isScrolled && 'bg-background/20 backdrop-blur-sm'
         )}

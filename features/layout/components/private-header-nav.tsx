@@ -10,6 +10,7 @@ import { Suspense } from 'react';
 import { AUTH_DASHBOARD_ROUTE } from '@/features/auth/constants';
 import { Brand } from '@/features/global/components/brand/brand';
 import { ShortcutsToggle, WithShortcut } from '@/features/global/components/keyboard-shortcuts';
+import { ShortcutsHeaderBar } from '@/features/global/components/keyboard-shortcuts/shortcuts-header-bar';
 import { DesktopNavLinks } from '@/features/layout/components/desktop-nav-links';
 import { LanguageSwitcher } from '@/features/layout/components/language-switcher';
 import { PrivateHeaderNavScrollContainer } from '@/features/layout/components/private-header-nav-scroll-container';
@@ -21,20 +22,33 @@ import { Link } from '@/i18n/navigation';
 export function PrivateHeaderNav() {
   return (
     <PrivateHeaderNavScrollContainer>
-      <Link href={AUTH_DASHBOARD_ROUTE}>
-        <Brand />
-      </Link>
-      <DesktopNavLinks />
-      <div className="flex items-center gap-2">
+      {/* Grid cell 1 — Brand, left-aligned (auto width) */}
+      <div className="flex items-center">
+        <Link href={AUTH_DASHBOARD_ROUTE}>
+          <Brand />
+        </Link>
+      </div>
+
+      {/* Grid cell 2 — Nav links: 1fr, shrinks left when right group needs more room */}
+      <DesktopNavLinks className="justify-center min-w-0" />
+
+      {/* Grid cell 3 — right-aligned; shortcuts bar can clip, controls are always visible */}
+      <div className="flex items-center gap-2 justify-end">
+        {/* Shortcuts bar: clippable section — min-w-0 + overflow-hidden contain it within 1fr */}
+        <div className="hidden lg:flex items-center gap-2 min-w-0 overflow-hidden shrink">
+          <ShortcutsHeaderBar />
+          <span className="h-4 w-px bg-border/40 shrink-0" />
+        </div>
+        {/* Fixed controls: shrink-0 so they're never clipped */}
+        <div className="hidden lg:flex shrink-0">
+          <ShortcutsToggle />
+        </div>
         <WithShortcut letter="I">
           <LanguageSwitcher />
         </WithShortcut>
-        <WithShortcut letter="E">
+        <WithShortcut letter="Y">
           <ThemeToggle />
         </WithShortcut>
-        <div className="hidden lg:flex">
-          <ShortcutsToggle />
-        </div>
         <Suspense fallback={<UserAvatarSkeleton />}>
           <UserAvatarContainer />
         </Suspense>

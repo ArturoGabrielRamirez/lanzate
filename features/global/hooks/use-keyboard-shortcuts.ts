@@ -142,25 +142,33 @@ export function useKeyboardShortcuts({
   )
 
   // + / = — increase quantity (requires cart items)
+  // enableOnFormTags: true so it fires from the hidden scan input;
+  // bail early if the actual search input is active to allow normal text editing.
   useHotkeys(
     'plus,equal',
     (e) => {
       if (disabled || !isInPos || !hasCartItems) return
+      const searchInput = document.querySelector<HTMLInputElement>('[data-pos-search-container] input')
+      if (document.activeElement === searchInput) return
       e.preventDefault()
       onQuantityChange?.('up')
     },
-    { enableOnFormTags: false }
+    { enableOnFormTags: true }
   )
 
   // - — decrease quantity (requires cart items)
+  // enableOnFormTags: true so it fires even when the hidden scan input holds focus;
+  // bail early if the actual search input is active to allow normal text editing.
   useHotkeys(
     'minus',
     (e) => {
       if (disabled || !isInPos || !hasCartItems) return
+      const searchInput = document.querySelector<HTMLInputElement>('[data-pos-search-container] input')
+      if (document.activeElement === searchInput) return
       e.preventDefault()
       onQuantityChange?.('down')
     },
-    { enableOnFormTags: false }
+    { enableOnFormTags: true }
   )
 
   // Enter — add selected (or first) search result to cart
@@ -200,8 +208,7 @@ export function useKeyboardShortcuts({
   )
 
   // ArrowLeft — previous search result
-  // enableOnFormTags: false because by the time the user navigates left/right,
-  // the search input is already blurred (first ↓ press triggers blur).
+  // enableOnFormTags: true so it works from the search input (preventDefault stops cursor movement)
   useHotkeys(
     'arrowleft',
     (e) => {
@@ -209,7 +216,7 @@ export function useKeyboardShortcuts({
       e.preventDefault()
       onSearchNavLeft?.()
     },
-    { enableOnFormTags: false }
+    { enableOnFormTags: true }
   )
 
   // ArrowRight — next search result
@@ -220,18 +227,22 @@ export function useKeyboardShortcuts({
       e.preventDefault()
       onSearchNavRight?.()
     },
-    { enableOnFormTags: false }
+    { enableOnFormTags: true }
   )
 
-  // Delete — remove selected cart item
+  // Delete/Supr — remove selected cart item
+  // enableOnFormTags: true so it fires from the hidden scan input;
+  // bail early if the actual search input is active (Delete should edit text there).
   useHotkeys(
     'delete',
     (e) => {
       if (disabled || !isInPos || !hasCartItems) return
+      const searchInput = document.querySelector<HTMLInputElement>('[data-pos-search-container] input')
+      if (document.activeElement === searchInput) return
       e.preventDefault()
       onRemoveSelected?.()
     },
-    { enableOnFormTags: false }
+    { enableOnFormTags: true }
   )
 
   // B — focus search bar for USB barcode scanner input
@@ -340,11 +351,11 @@ export function useKeyboardShortcuts({
     { enableOnFormTags: false }
   )
 
-  // E — edit profile (tab 1 only)
+  // E — edit profile (any profile section)
   useHotkeys(
     'e',
     (e) => {
-      if (disabled || !isInProfile || activeProfileTab !== '1') return
+      if (disabled || !isInProfile) return
       e.preventDefault()
       onEdit?.()
     },
@@ -445,6 +456,15 @@ export function useKeyboardShortcuts({
       e.preventDefault()
       if (isInDashboard) onSelectStore?.(5)
       if (isInStore) onSectionChange?.(5)
+    },
+    { enableOnFormTags: false }
+  )
+  useHotkeys(
+    '6',
+    (e) => {
+      if (disabled) return
+      e.preventDefault()
+      if (isInStore) onSectionChange?.(6)
     },
     { enableOnFormTags: false }
   )

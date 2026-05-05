@@ -310,12 +310,12 @@ export function PosCheckoutFormContent({
 
   const payLaterEnabled = checkoutSettings?.payLaterEnabled !== false
 
-  // Alt+1-5 — switch checkout mode. Alt+2 (UNPAID) is blocked when payLaterEnabled is false.
-  useHotkeys('alt+1', (e) => { e.preventDefault(); if (!showConfirm) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[0] }) }, { enableOnFormTags: true }, [showConfirm])
-  useHotkeys('alt+2', (e) => { e.preventDefault(); if (!showConfirm && payLaterEnabled) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[1] }) }, { enableOnFormTags: true }, [showConfirm, payLaterEnabled])
-  useHotkeys('alt+3', (e) => { e.preventDefault(); if (!showConfirm) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[2] }) }, { enableOnFormTags: true }, [showConfirm])
-  useHotkeys('alt+4', (e) => { e.preventDefault(); if (!showConfirm) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[3] }) }, { enableOnFormTags: true }, [showConfirm])
-  useHotkeys('alt+5', (e) => { e.preventDefault(); if (!showConfirm) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[4] }) }, { enableOnFormTags: true }, [showConfirm])
+  // 1-5 — switch checkout mode. 2 (UNPAID) is blocked when payLaterEnabled is false.
+  useHotkeys('1', (e) => { e.preventDefault(); if (!showConfirm) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[0] }) }, { enableOnFormTags: false }, [showConfirm])
+  useHotkeys('2', (e) => { e.preventDefault(); if (!showConfirm && payLaterEnabled) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[1] }) }, { enableOnFormTags: false }, [showConfirm, payLaterEnabled])
+  useHotkeys('3', (e) => { e.preventDefault(); if (!showConfirm) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[2] }) }, { enableOnFormTags: false }, [showConfirm])
+  useHotkeys('4', (e) => { e.preventDefault(); if (!showConfirm) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[3] }) }, { enableOnFormTags: false }, [showConfirm])
+  useHotkeys('5', (e) => { e.preventDefault(); if (!showConfirm) setValues({ checkoutMode: CHECKOUT_MODES_ORDER[4] }) }, { enableOnFormTags: false }, [showConfirm])
 
   return (
     <DialogContent
