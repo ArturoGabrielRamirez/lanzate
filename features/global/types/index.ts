@@ -76,6 +76,7 @@ export type {
 
 export type { BreadcrumbEntry, PageHeaderProps } from "@/features/global/types/page-header.types";
 export type { StockBarProps } from "@/features/global/types/stock-bar.types";
+export type { DotColor, MetaItemProps } from "@/features/global/types/meta-item.types";
 
 // Email service types
 export type {
