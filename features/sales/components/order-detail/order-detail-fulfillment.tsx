@@ -57,7 +57,7 @@ export function OrderDetailFulfillment({ fulfillments, subdomain }: OrderDetailF
       padding="none"
       grainy
       divided
-      className={isFulfillmentActive ? 'bg-linear-to-br from-blue-200/60 via-blue-100/30 to-transparent dark:from-blue-950/40 dark:via-blue-950/10' : undefined}
+      className={isFulfillmentActive ? 'h-full bg-linear-to-br from-blue-200/60 via-blue-100/30 to-transparent dark:from-blue-950/40 dark:via-blue-950/10' : 'h-full'}
     >
       <BaseCardHeader
         icon={sectionIcon}

@@ -22,9 +22,10 @@ export function OrderDetailItemsList({ items, currency, subdomain }: OrderDetail
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center gap-2">
+        <ShoppingCart className="size-4 text-muted-foreground" />
         <Title size="sm">{t('detail.itemsSection')} ({items.length})</Title>
-        <Badge variant="default" size="sm">
+        <Badge variant="outline" size="sm">
           {t('detail.qty', { count: totalQty })}
         </Badge>
       </div>

@@ -11,7 +11,6 @@ import {
   MoreHorizontal,
   Package,
   Phone,
-  Printer,
   ReceiptText,
   ShoppingBag,
   StickyNote,
@@ -20,10 +19,8 @@ import {
   UserRound,
   Wallet,
 } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import {
@@ -38,7 +35,6 @@ import {
 import { Text } from "@/features/global/components/typography/text/text";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import { formatCurrency } from "@/features/global/utils/format-currency";
-import { cancelOrderAction } from "@/features/sales/actions/cancel-order.action";
 import { RefundOrderDialog } from "@/features/sales/components/order-detail/refund-order-dialog";
 import type { OrderDetailSummaryProps } from "@/features/sales/types/order-detail.types";
 import {
@@ -54,16 +50,8 @@ export function OrderDetailSummary({
   subdomain: _subdomain,
 }: OrderDetailSummaryProps) {
   const t = useTranslations("orders");
-  const tGlobal = useTranslations();
-  const router = useRouter();
-  const pathname = usePathname();
   const isMobile = useIsMobile();
-  const [isCancelling, setIsCancelling] = useState(false);
   const [isRefundOpen, setIsRefundOpen] = useState(false);
-
-  // Build print URL: replace /orders/[id] suffix with /orders/[id]/print
-  // keeping the locale prefix intact from the current pathname
-  const printUrl = `${pathname.replace(/\/$/, "")}/print`;
 
   const { total, subtotal, discountTotal, taxTotal, shippingTotal, paidTotal } =
     order;
@@ -81,32 +69,18 @@ export function OrderDetailSummary({
     : null;
   const createdDate = new Date(order.createdAt).toLocaleDateString("es-AR");
 
-  const handleCancelOrder = async () => {
-    if (!window.confirm(t("detail.actions.cancelConfirmation"))) return;
+  const uniqueProductCount = order.items.length;
+  const totalUnits = order.items.reduce((sum, item) => sum + item.quantity, 0);
 
-    setIsCancelling(true);
-    try {
-      const response = await cancelOrderAction({
-        orderId: order.id,
-        stockReturnMode: "RESTOCK_ALL",
-      });
-
-      if (response.hasError) {
-        toast.error(response.message);
-      } else {
-        toast.success(t("detail.actions.cancelSuccess"));
-        router.refresh();
-      }
-    } catch (error) {
-      toast.error(tGlobal("global.errors.unexpected"));
-    } finally {
-      setIsCancelling(false);
-    }
-  };
-
-  const isTerminal =
-    order.lifecycleStatus === "COMPLETED" ||
-    order.lifecycleStatus === "CANCELLED";
+  const fulfillmentType = order.fulfillments[0]?.type;
+  const fulfillmentLabel = fulfillmentType
+    ? t(`fulfillmentType.${fulfillmentType}`)
+    : "—";
+  const fulfillmentDetailIcon =
+    fulfillmentType === "DELIVERY" ? <Truck className="h-4 w-4" /> :
+    fulfillmentType === "PICKUP"   ? <Building2 className="h-4 w-4" /> :
+    fulfillmentType === "DIGITAL"  ? <Download className="h-4 w-4" /> :
+                                     <Package className="h-4 w-4" />;
 
   return (
     <DetailHeroCard divided size={isMobile ? "sm" : "lg"} className="h-full">
@@ -140,8 +114,12 @@ export function OrderDetailSummary({
 
         {/* Meta + financials */}
         <div className="flex flex-col gap-4 p-3 grow">
-          <div className="@container">
-            <div className="grid grid-cols-1">
+          {/* Order meta section */}
+          <div className="flex flex-col gap-1.5">
+            <Text size="xs" className="font-semibold text-foreground">
+              {t("detail.orderInfo")}
+            </Text>
+            <div className="flex flex-col gap-1">
             <DetailItem
               icon={<Hash className="size-4" />}
               label={t("detail.saleNumber")}
@@ -183,7 +161,38 @@ export function OrderDetailSummary({
             </div>
           </div>
 
-          {/* Customer info */}
+          {/* Fulfillment + items section */}
+          <div className="flex flex-col gap-1.5 pt-2 border-t border-dashed">
+            <Text size="xs" className="font-semibold text-foreground">
+              {t("detail.fulfillmentSection")}
+            </Text>
+            <div className="flex flex-col gap-1">
+              <DetailItem
+                icon={fulfillmentDetailIcon}
+                label={fulfillmentType === "PICKUP" ? "Retiro" : "Envío"}
+                suffix={
+                  <Text size="xs" className="font-semibold">
+                    {fulfillmentLabel}
+                  </Text>
+                }
+              />
+              <DetailItem
+                icon={<Package className="h-4 w-4" />}
+                label={t("detail.itemsSection")}
+                suffix={
+                  <Text size="xs" className="font-semibold font-mono">
+                    {uniqueProductCount} prod · {totalUnits} u.
+                  </Text>
+                }
+              />
+            </div>
+          </div>
+
+          {/* Customer section */}
+          <div className="flex flex-col gap-1.5 pt-2 border-t border-dashed">
+          <Text size="xs" className="font-semibold text-foreground">
+            {t("detail.customerSection")}
+          </Text>
           <div className="flex flex-col gap-1">
           <DetailItem
             icon={<UserRound className="h-4 w-4" />}
@@ -269,6 +278,7 @@ export function OrderDetailSummary({
             />
           )}
           </div>
+          </div>
 
           {/* Financial breakdown */}
           <div className="flex flex-col gap-1.5 pt-2 border-t border-dashed">
@@ -343,61 +353,34 @@ export function OrderDetailSummary({
         </div>
       </BaseCardContent>
 
-      <BaseCardFooter align="end">
-        {/* Desktop: inline buttons */}
-        <div className="hidden md:flex gap-2">
-          <Button variant="outline" size="sm" asChild>
-            <a href={printUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-              <Printer className="size-3.5 mr-1.5" />
-              {t("detail.actions.print")}
-            </a>
-          </Button>
-          {canRefund && (
+      {canRefund && (
+        <BaseCardFooter align="end">
+          <div className="hidden md:flex gap-2">
             <Button variant="secondary" size="sm" onClick={() => setIsRefundOpen(true)}>
               {t("detail.actions.refund")}
             </Button>
-          )}
-          {!isTerminal && (
-            <Button variant="destructive" size="sm" onClick={handleCancelOrder} disabled={isCancelling}>
-              {t("detail.actions.cancel")}
-            </Button>
-          )}
-        </div>
-
-        {/* Mobile: three-dot → drawer */}
-        <div className="md:hidden">
-          <Drawer>
-            <DrawerTrigger asChild>
-              <Button variant="outline" size="icon">
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DrawerTrigger>
-            <DrawerContent>
-              <DrawerHeader>
-                <DrawerTitle>{t("detail.title", { number: order.saleNumber })}</DrawerTitle>
-              </DrawerHeader>
-              <div className="flex flex-col gap-2 p-4 pb-8">
-                <Button variant="outline" className="w-full justify-start" asChild>
-                  <a href={printUrl} target="_blank" rel="noopener noreferrer">
-                    <Printer className="size-4 mr-2" />
-                    {t("detail.actions.print")}
-                  </a>
+          </div>
+          <div className="md:hidden">
+            <Drawer>
+              <DrawerTrigger asChild>
+                <Button variant="outline" size="icon">
+                  <MoreHorizontal className="h-4 w-4" />
                 </Button>
-                {canRefund && (
+              </DrawerTrigger>
+              <DrawerContent>
+                <DrawerHeader>
+                  <DrawerTitle>{t("detail.title", { number: order.saleNumber })}</DrawerTitle>
+                </DrawerHeader>
+                <div className="flex flex-col gap-2 p-4 pb-8">
                   <Button variant="outline" className="w-full justify-start" onClick={() => setIsRefundOpen(true)}>
                     {t("detail.actions.refund")}
                   </Button>
-                )}
-                {!isTerminal && (
-                  <Button variant="outline" className="w-full justify-start" onClick={handleCancelOrder} disabled={isCancelling}>
-                    {t("detail.actions.cancel")}
-                  </Button>
-                )}
-              </div>
-            </DrawerContent>
-          </Drawer>
-        </div>
-      </BaseCardFooter>
+                </div>
+              </DrawerContent>
+            </Drawer>
+          </div>
+        </BaseCardFooter>
+      )}
 
       <RefundOrderDialog
         orderId={order.id}
