@@ -11,7 +11,6 @@ import { Container } from '@/features/global/components/container'
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog'
 import { Title } from '@/features/global/components/typography/title/title'
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
-import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import { getVariantsStockAction } from '@/features/sales/actions/get-variants-stock.action'
 import { PosCheckoutFormDialog } from '@/features/sales/components/checkout-form/pos-checkout-form-dialog'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
@@ -46,7 +45,6 @@ function PosPageContentBody() {
   useOfflineOrderSync()
 
   const router = useRouter()
-  const { hintMode } = useKeyboardShortcutsStore()
   const t = useTranslations('store.sales.pos')
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen()
   const { selectedStore, setSelectedStore } = useSelectedStore()
@@ -182,7 +180,7 @@ function PosPageContentBody() {
 
   useKeyboardShortcuts({
     isInPos: true,
-    disabled: isCheckoutOpen || hintMode === 'disabled',
+    disabled: isCheckoutOpen,
     hasGridSelection: selectedSearchIndex !== null,
     hasCartItems: cartItems.length > 0,
     hasSearchResults: variantResults.length > 0,

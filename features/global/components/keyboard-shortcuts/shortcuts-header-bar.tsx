@@ -17,7 +17,7 @@ function ShortcutsHeaderBar() {
     return (
       <div className="flex items-center gap-1.5">
         <span className="text-[10px] text-muted-foreground/35 select-none whitespace-nowrap tracking-wide">
-          Atajos off
+          Indicadores off
         </span>
         <MutedKeyGroup keys={['A']} />
       </div>

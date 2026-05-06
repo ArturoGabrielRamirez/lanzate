@@ -17,6 +17,8 @@ export function OrderLifecycleStatusSelect({
   value,
   onChange,
   className = '',
+  open,
+  onOpenChange,
 }: OrderLifecycleStatusSelectProps) {
   const t = useTranslations();
   const statusOptions = [
@@ -30,7 +32,7 @@ export function OrderLifecycleStatusSelect({
   const currentOption = statusOptions.find((o) => o.value === value) ?? statusOptions[0];
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" className={cn('justify-between w-full md:w-44', className)}>
           <span className="truncate">{currentOption.label}</span>

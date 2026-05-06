@@ -29,7 +29,7 @@ function GlobalShortcutsStatusBar() {
     return (
       <div className="fixed bottom-4 right-4 z-[300] hidden lg:flex">
         <div className="bg-background/70 border border-border/40 shadow-sm rounded-full px-3 py-1.5 flex items-center gap-2 backdrop-blur-md">
-          <span className="text-[11px] text-muted-foreground/60">Atajos off</span>
+          <span className="text-[11px] text-muted-foreground/60">Indicadores off</span>
           <span className="border-l border-border/40 pl-2">
             <ShortcutHint keys={['A']} variant="outline" size="sm" force />
           </span>

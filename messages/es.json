@@ -3505,7 +3505,10 @@
       "productFormSubmit": "Guardar producto",
       "branchFormSubmit": "Guardar sucursal",
       "orderDetailBack": "Volver a pedidos",
-      "orderDetailCopy": "Copiar referencia del pedido"
+      "orderDetailCopy": "Copiar referencia del pedido",
+      "orderPrint": "Imprimir comprobante del pedido",
+      "orderListSearch": "Enfocar búsqueda en lista de pedidos",
+      "orderListFilter": "Filtrar por estado en lista de pedidos"
     },
     "hintModes": {
       "bar": "Barra de atajos",

@@ -9,27 +9,10 @@ import { useHotkeys } from 'react-hotkeys-hook'
 
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import { modalDepth } from '@/features/global/stores/modal-depth'
-import type { UseGlobalShortcutsConfig } from '@/features/global/types/keyboard-shortcuts.types'
+import { isTypingInInput } from '@/features/global/utils/is-typing-in-input'
 import { useRouter as useIntlRouter } from '@/i18n/navigation'
 
-// Returns true when the user is actively typing in an editable text input.
-// ReadOnly inputs (like the POS hidden barcode scan input) are excluded so they don't
-// silently swallow global keyboard shortcuts while holding focus in the background.
-function isTypingInInput(): boolean {
-  const el = document.activeElement
-  if (!el) return false
-  const tag = el.tagName.toLowerCase()
-  if (tag === 'textarea') return !(el as HTMLTextAreaElement).readOnly
-  if (tag === 'input') {
-    const input = el as HTMLInputElement
-    if (input.readOnly) return false
-    const textTypes = ['text', 'email', 'password', 'search', 'tel', 'url', 'number', '']
-    return textTypes.includes(input.type)
-  }
-  return false
-}
-
-export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfig = {}) {
+export function useGlobalShortcuts() {
   const intlRouter = useIntlRouter()
   // Wrap intl router with bprogress so keyboard shortcut navigation
   // triggers the same top progress bar as clicking a <Link>
@@ -57,7 +40,7 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     'mod+k',
     (e) => {
-      if (disabled || modalDepth.get() > 0) return
+      if (modalDepth.get() > 0) return
       e.preventDefault()
     },
     { enableOnFormTags: true }
@@ -67,7 +50,7 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     'n',
     (e) => {
-      if (isTypingInInput() || disabled || modalDepth.get() > 0) return
+      if (isTypingInInput() || modalDepth.get() > 0) return
       if (/\/stores\/?$/.test(rawPathname)) return
       e.preventDefault()
       router.push('/new-sale')
@@ -79,7 +62,7 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     'd',
     (e) => {
-      if (isTypingInInput() || disabled || modalDepth.get() > 0) return
+      if (isTypingInInput() || modalDepth.get() > 0) return
       e.preventDefault()
       router.push('/dashboard')
     },
@@ -90,7 +73,7 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     't',
     (e) => {
-      if (isTypingInInput() || disabled || modalDepth.get() > 0) return
+      if (isTypingInInput() || modalDepth.get() > 0) return
       e.preventDefault()
       router.push('/stores')
     },
@@ -102,7 +85,7 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     'p',
     (e) => {
-      if (isTypingInInput() || disabled || modalDepth.get() > 0) return
+      if (isTypingInInput() || modalDepth.get() > 0) return
       if (rawPathname.includes('/profile')) return
       if (/\/orders\/[^/]+/.test(rawPathname)) return
       e.preventDefault()
@@ -111,11 +94,12 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
     { enableOnFormTags: true }
   )
 
-  // I — toggle language (Idioma).
+  // I — toggle language (Idioma). Skipped on any orders page (I = Imprimir there).
   useHotkeys(
     'i',
     (e) => {
       if (isTypingInInput() || modalDepth.get() > 0) return
+      if (rawPathname.includes('/orders')) return
       e.preventDefault()
       const segments = rawPathname.split('/')
       segments[1] = segments[1] === 'es' ? 'en' : 'es'
@@ -140,7 +124,7 @@ export function useGlobalShortcuts({ disabled = false }: UseGlobalShortcutsConfi
   useHotkeys(
     'h',
     (e) => {
-      if (isTypingInInput() || disabled || modalDepth.get() > 0) return
+      if (isTypingInInput() || modalDepth.get() > 0) return
       e.preventDefault()
       setHelpOpen((prev) => !prev)
     },

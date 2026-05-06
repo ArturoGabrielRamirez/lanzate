@@ -101,7 +101,7 @@ export const orderDetailShortcuts: ShortcutEntry[] = [
   { keys: ['P'], label: 'Pago' },
   { keys: ['E'], label: 'Enviar' },
   { keys: ['R'], label: 'Reembolso' },
-  { keys: ['Ctrl', 'P'], label: 'Imprimir', separator: '+' },
+  { keys: ['I'], label: 'Imprimir' },
   { keys: ['Esc'], label: 'Volver a pedidos' },
   { keys: ['C'], label: 'Copiar referencia' },
   H_HINT,
@@ -198,6 +198,9 @@ export const productListShortcuts: ShortcutEntry[] = [
 export const orderListShortcuts: ShortcutEntry[] = [
   { keys: ['↑', '↓'], label: 'Navegar', separator: '/' },
   { keys: ['Enter'], label: 'Ver detalle' },
+  { keys: ['I'], label: 'Imprimir' },
+  { keys: ['B'], label: 'Buscar' },
+  { keys: ['F'], label: 'Filtrar' },
   { keys: [',', '.'], label: 'Páginas', separator: '/' },
   H_HINT,
 ]
@@ -759,17 +762,25 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     category: 'store',
     conditionText: 'Formulario de sucursal',
   },
-  // Order detail shortcuts
-  // Audit: P=pago ✓, E=enviar ✓, R=reembolso ✓ — strong Spanish mnemonics, no conflicts within
-  // order detail context. Global P (perfil) and store R (recursos) are skipped on order detail
-  // pages via path guards in use-global-shortcuts.ts and store-keyboard-shortcuts-provider.tsx.
-  // Print: P is taken by "pago", so Ctrl+P is used for "imprimir". This intentionally
-  // overrides the browser native print dialog — we open the /print route in a new tab instead.
+  // Order shortcuts (list + detail): I=imprimir ✓
+  // Global I (idioma) is suppressed on all /orders routes via path guard in use-global-shortcuts.ts.
   {
-    keyCombo: 'Ctrl+P',
-    descriptionKey: 'shortcuts.store.orderDetailPrint',
+    keyCombo: 'B',
+    descriptionKey: 'shortcuts.store.orderListSearch',
     category: 'store',
-    conditionText: 'Detalle de pedido',
+    conditionText: 'Lista de pedidos',
+  },
+  {
+    keyCombo: 'F',
+    descriptionKey: 'shortcuts.store.orderListFilter',
+    category: 'store',
+    conditionText: 'Lista de pedidos',
+  },
+  {
+    keyCombo: 'I',
+    descriptionKey: 'shortcuts.store.orderPrint',
+    category: 'store',
+    conditionText: 'Pedidos (lista y detalle)',
   },
   {
     keyCombo: 'P',

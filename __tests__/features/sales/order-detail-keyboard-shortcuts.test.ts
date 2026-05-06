@@ -79,12 +79,12 @@ describe('OrderDetailKeyboardShortcutsProvider — P/E/R action shortcuts', () =
     expect(onOpenRefund).not.toHaveBeenCalled()
   })
 
-  it('Ctrl+P calls onOpenPrint when modalDepth === 0 and hintMode !== disabled', () => {
+  it('I calls onOpenPrint (Imprimir) when modalDepth === 0', () => {
     const onOpenPrint = mock()
     renderHook(() =>
       OrderDetailKeyboardShortcutsProvider({ ...defaultProps, onOpenPrint })
     )
-    fireKey('ctrl+p')
+    fireKey('i')
     expect(onOpenPrint).toHaveBeenCalledTimes(1)
   })
 })

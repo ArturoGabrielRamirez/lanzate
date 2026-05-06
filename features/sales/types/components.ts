@@ -21,6 +21,8 @@ export interface OrderLifecycleStatusSelectProps {
   value: string;
   onChange: (value: string) => void;
   className?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export interface OrderFiltersProps {
@@ -30,6 +32,7 @@ export interface OrderFiltersProps {
 export interface OrderCardRowProps {
   order: OrderListItem;
   subdomain: string;
+  isSelected?: boolean;
 }
 
 export interface OrderCardDefaultProps {

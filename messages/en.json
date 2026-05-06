@@ -3481,7 +3481,10 @@
       "productFormSubmit": "Save product",
       "branchFormSubmit": "Save branch",
       "orderDetailBack": "Back to orders",
-      "orderDetailCopy": "Copy order reference"
+      "orderDetailCopy": "Copy order reference",
+      "orderPrint": "Print order receipt",
+      "orderListSearch": "Focus search in order list",
+      "orderListFilter": "Filter by status in order list"
     },
     "hintModes": {
       "bar": "Shortcut Bar",

@@ -8,7 +8,7 @@ import { useHotkeys } from "react-hotkeys-hook";
 
 import { useListKeyboardNav } from "@/features/global/hooks/use-list-keyboard-nav";
 import { modalDepth } from "@/features/global/stores/modal-depth";
-import { useKeyboardShortcutsStore } from "@/features/global/stores/keyboard-shortcuts-store";
+import { isTypingInInput } from "@/features/global/utils/is-typing-in-input";
 import { Button } from "@/features/global/components/button/button";
 import { ProductCardDefault } from "@/features/products/components/product-card-default";
 import { ProductCardRow } from "@/features/products/components/product-card-row";
@@ -50,10 +50,7 @@ export function ProductListContainer({
   const t = useTranslations();
   const [selectedProducts, setSelectedProducts] = useState<Set<string>>(new Set());
   const [isPending, startTransition] = useTransition();
-  const { hintMode } = useKeyboardShortcutsStore();
-  const disabled = hintMode === 'disabled';
-
-  const { selectedIndex, selectedRowRef } = useListKeyboardNav({ items: products, disabled });
+  const { selectedIndex, selectedRowRef } = useListKeyboardNav({ items: products });
 
   const [searchParams, setSearchParams] = useQueryStates(
     {
@@ -109,28 +106,32 @@ export function ProductListContainer({
   };
 
   // In-row edit/delete shortcuts
-  useHotkeys('e', () => {
-    if (disabled || selectedIndex === null || modalDepth.get() > 0) return;
+  useHotkeys('e', (ev) => {
+    if (isTypingInInput() || selectedIndex === null || modalDepth.get() > 0) return;
+    ev.preventDefault();
     const btn = selectedRowRef.current?.querySelector('[data-keyboard-edit]') as HTMLElement | null;
     btn?.click();
-  }, { enableOnFormTags: false });
+  }, { enableOnFormTags: true });
 
-  useHotkeys('delete', () => {
-    if (disabled || selectedIndex === null || modalDepth.get() > 0) return;
+  useHotkeys('delete', (ev) => {
+    if (isTypingInInput() || selectedIndex === null || modalDepth.get() > 0) return;
+    ev.preventDefault();
     const btn = selectedRowRef.current?.querySelector('[data-keyboard-delete]') as HTMLElement | null;
     btn?.click();
-  }, { enableOnFormTags: false });
+  }, { enableOnFormTags: true });
 
   // Pagination shortcuts
-  useHotkeys(',', () => {
-    if (disabled || modalDepth.get() > 0 || totalPages <= 1) return;
+  useHotkeys('comma', (ev) => {
+    if (isTypingInInput() || modalDepth.get() > 0 || totalPages <= 1) return;
+    ev.preventDefault();
     handlePageChange(searchParams.page - 1);
-  }, { enableOnFormTags: false });
+  }, { enableOnFormTags: true });
 
-  useHotkeys('.', () => {
-    if (disabled || modalDepth.get() > 0 || totalPages <= 1) return;
+  useHotkeys('period', (ev) => {
+    if (isTypingInInput() || modalDepth.get() > 0 || totalPages <= 1) return;
+    ev.preventDefault();
     handlePageChange(searchParams.page + 1);
-  }, { enableOnFormTags: false });
+  }, { enableOnFormTags: true });
 
   return (
     <div className="flex w-full flex-col gap-6 grow">

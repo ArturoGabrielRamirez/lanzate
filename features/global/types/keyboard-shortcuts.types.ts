@@ -112,11 +112,6 @@ export interface KeyboardShortcutsHelpProps {
 // Hook Config Types
 // ============================================================
 
-export interface UseGlobalShortcutsConfig {
-  /** When true, all shortcuts are suppressed (e.g. when a dialog is open). */
-  disabled?: boolean
-}
-
 export interface UseKeyboardShortcutsConfig {
   // ---- Context flags ----
   isInDashboard?: boolean

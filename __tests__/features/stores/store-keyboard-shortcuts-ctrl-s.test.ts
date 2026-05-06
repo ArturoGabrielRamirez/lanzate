@@ -2,7 +2,8 @@
  * Task Group 8.6 — Ctrl+S Settings Save shortcut (3 tests)
  *
  * Verifies that Ctrl+S clicks [data-settings-save] only when
- * activeTab === 1 (settings), modalDepth === 0, and hintMode !== 'disabled'.
+ * activeTab === 1 (settings) and modalDepth === 0.
+ * hintMode does NOT block shortcuts — it only controls visual indicators.
  */
 
 import { renderHook } from '@testing-library/react'
@@ -78,7 +79,7 @@ describe('StoreKeyboardShortcutsProvider — Ctrl+S settings save', () => {
     expect(clickMock).not.toHaveBeenCalled()
   })
 
-  it('Ctrl+S does NOT click save button when hintMode is disabled', () => {
+  it('Ctrl+S clicks [data-settings-save] regardless of hintMode (hints are visual-only)', () => {
     useKeyboardShortcutsStore.setState({ hintMode: 'disabled' })
     const clickMock = mock()
     const btn = addSaveButton()
@@ -87,6 +88,6 @@ describe('StoreKeyboardShortcutsProvider — Ctrl+S settings save', () => {
     renderHook(() => StoreKeyboardShortcutsProvider({ subdomain: 'mystore' }))
     fireKey('ctrl+s')
 
-    expect(clickMock).not.toHaveBeenCalled()
+    expect(clickMock).toHaveBeenCalledTimes(1)
   })
 })

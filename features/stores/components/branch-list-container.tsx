@@ -9,7 +9,7 @@ import { useHotkeys } from "react-hotkeys-hook";
 
 import { useListKeyboardNav } from "@/features/global/hooks/use-list-keyboard-nav";
 import { modalDepth } from "@/features/global/stores/modal-depth";
-import { useKeyboardShortcutsStore } from "@/features/global/stores/keyboard-shortcuts-store";
+import { isTypingInInput } from "@/features/global/utils/is-typing-in-input";
 import { ListPagination } from "@/features/global/components/pagination/list-pagination";
 import { cn } from "@/features/shadcn/utils/cn";
 import { BranchCardDefault } from "@/features/stores/components/branch-card-default";
@@ -48,10 +48,7 @@ export function BranchListContainer({
 }: BranchListContainerProps) {
     const [isPending, startTransition] = useTransition();
     const t = useTranslations("store.branches");
-    const { hintMode } = useKeyboardShortcutsStore();
-    const disabled = hintMode === 'disabled';
-
-    const { selectedIndex, selectedRowRef } = useListKeyboardNav({ items: branches, disabled });
+    const { selectedIndex, selectedRowRef } = useListKeyboardNav({ items: branches });
 
     const [searchParams, setSearchParams] = useQueryStates(
         {
@@ -83,22 +80,25 @@ export function BranchListContainer({
     const totalPages = Math.ceil(total / searchParams.pageSize);
 
     // In-row edit shortcut
-    useHotkeys('e', () => {
-        if (disabled || selectedIndex === null || modalDepth.get() > 0) return;
+    useHotkeys('e', (e) => {
+        if (isTypingInInput() || selectedIndex === null || modalDepth.get() > 0) return;
+        e.preventDefault();
         const btn = selectedRowRef.current?.querySelector('[data-keyboard-edit]') as HTMLElement | null;
         btn?.click();
-    }, { enableOnFormTags: false });
+    }, { enableOnFormTags: true });
 
     // Pagination shortcuts
-    useHotkeys(',', () => {
-        if (disabled || modalDepth.get() > 0 || totalPages <= 1) return;
+    useHotkeys('comma', (e) => {
+        if (isTypingInInput() || modalDepth.get() > 0 || totalPages <= 1) return;
+        e.preventDefault();
         handlePageChange(searchParams.page - 1);
-    }, { enableOnFormTags: false });
+    }, { enableOnFormTags: true });
 
-    useHotkeys('.', () => {
-        if (disabled || modalDepth.get() > 0 || totalPages <= 1) return;
+    useHotkeys('period', (e) => {
+        if (isTypingInInput() || modalDepth.get() > 0 || totalPages <= 1) return;
+        e.preventDefault();
         handlePageChange(searchParams.page + 1);
-    }, { enableOnFormTags: false });
+    }, { enableOnFormTags: true });
 
     return (
         <div className="flex w-full flex-col gap-6 grow">

@@ -78,13 +78,19 @@ const DialogTrigger = React.forwardRef<
 })
 DialogTrigger.displayName = "DialogTrigger"
 
+// Tiny component that increments modalDepth only while it is mounted.
+// Placed INSIDE the portal content so it only mounts when the dialog is actually open.
+function ModalBlock() {
+    useModalShortcutBlock()
+    return null
+}
+
 // ---- Content ----
 
 const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
     ({ className, size, showClose = true, children, ...props }, ref) => {
         const { responsive, isMobile } = useDialogContext()
         const t = useTranslations("global.dialog")
-        useModalShortcutBlock()
 
         // drawer-mobile on mobile → Vaul Drawer
         if (responsive === "drawer-mobile" && isMobile) {
@@ -95,6 +101,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
                     className={cn("max-h-[90vh]", className)}
                     {...props}
                 >
+                    <ModalBlock />
                     {children}
                 </DrawerContent>
             )
@@ -119,6 +126,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
                         )}
                         {...divProps}
                     >
+                        <ModalBlock />
                         {showClose && (
                             <ShadcnDialogClose className="absolute right-4 top-4 z-10 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
                                 <X className="h-4 w-4" />
@@ -139,6 +147,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
                 className={cn(dialogContentVariants({ size }), className)}
                 {...props}
             >
+                <ModalBlock />
                 {children}
             </ShadcnDialogContent>
         )

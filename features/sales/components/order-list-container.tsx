@@ -9,10 +9,11 @@ import { useHotkeys } from 'react-hotkeys-hook';
 
 import { useListKeyboardNav } from '@/features/global/hooks/use-list-keyboard-nav';
 import { modalDepth } from '@/features/global/stores/modal-depth';
-import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store';
+import { isTypingInInput } from '@/features/global/utils/is-typing-in-input';
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
 import { OrderCardDefault } from '@/features/sales/components/order-card-default';
 import { OrderCardRow } from '@/features/sales/components/order-card-row';
+import { useLocale } from 'next-intl';
 import { OrderListColumnHeader } from '@/features/sales/components/order-list-column-header';
 import {
   ORDER_DEFAULT_PAGE_SIZE,
@@ -46,12 +47,10 @@ const itemVariants: Variants = {
 
 export function OrderListContainer({ orders, total, storeId: _storeId, subdomain }: OrderListContainerProps) {
   const t = useTranslations('orders');
+  const locale = useLocale();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const { hintMode } = useKeyboardShortcutsStore();
-  const disabled = hintMode === 'disabled';
-
-  const { selectedIndex, selectedRowRef } = useListKeyboardNav({ items: orders, disabled });
+  const { selectedIndex, selectedRowRef } = useListKeyboardNav({ items: orders });
 
   const [searchParams, setSearchParams] = useQueryStates(
     {
@@ -84,22 +83,47 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
   };
 
   // Navigate to order detail on Enter
-  useHotkeys('enter', () => {
-    if (disabled || selectedIndex === null || modalDepth.get() > 0) return;
+  useHotkeys('enter', (e) => {
+    if (isTypingInInput() || selectedIndex === null || modalDepth.get() > 0) return;
+    e.preventDefault();
     const order = orders[selectedIndex];
     if (order) router.push(`/stores/${subdomain}/orders/${order.id}`);
-  }, { enableOnFormTags: false });
+  }, { enableOnFormTags: true });
 
-  // Pagination shortcuts
-  useHotkeys(',', () => {
-    if (disabled || modalDepth.get() > 0 || totalPages <= 1) return;
+  // I — print receipt for selected row (Imprimir). Global I (idioma) is suppressed on /orders routes.
+  useHotkeys('i', (e) => {
+    if (isTypingInInput() || selectedIndex === null || modalDepth.get() > 0) return;
+    e.preventDefault();
+    const order = orders[selectedIndex];
+    if (order) window.open(`/${locale}/stores/${subdomain}/orders/${order.id}/print`, '_blank', 'noopener,noreferrer');
+  }, { enableOnFormTags: true });
+
+  // B — focus search input (buscar)
+  useHotkeys('b', (e) => {
+    if (isTypingInInput() || modalDepth.get() > 0) return;
+    e.preventDefault();
+    document.dispatchEvent(new CustomEvent('orders:focusSearch'));
+  }, { enableOnFormTags: true });
+
+  // F — open status filter
+  useHotkeys('f', (e) => {
+    if (isTypingInInput() || modalDepth.get() > 0) return;
+    e.preventDefault();
+    document.dispatchEvent(new CustomEvent('orders:openFilter'));
+  }, { enableOnFormTags: true });
+
+  // Pagination — use code names ('comma'/'period') so the library matches event.code correctly
+  useHotkeys('comma', (e) => {
+    if (isTypingInInput() || modalDepth.get() > 0 || totalPages <= 1) return;
+    e.preventDefault();
     handlePageChange(searchParams.page - 1);
-  }, { enableOnFormTags: false });
+  }, { enableOnFormTags: true });
 
-  useHotkeys('.', () => {
-    if (disabled || modalDepth.get() > 0 || totalPages <= 1) return;
+  useHotkeys('period', (e) => {
+    if (isTypingInInput() || modalDepth.get() > 0 || totalPages <= 1) return;
+    e.preventDefault();
     handlePageChange(searchParams.page + 1);
-  }, { enableOnFormTags: false });
+  }, { enableOnFormTags: true });
 
   return (
     <div className="flex w-full flex-col gap-4 grow">
@@ -149,7 +173,7 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
                     className={cn(selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined)}
                   >
                     {layout === 'row' ? (
-                      <OrderCardRow order={order} subdomain={subdomain} />
+                      <OrderCardRow order={order} subdomain={subdomain} isSelected={selectedIndex === index} />
                     ) : (
                       <OrderCardDefault order={order} subdomain={subdomain} />
                     )}
