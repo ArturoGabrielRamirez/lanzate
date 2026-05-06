@@ -23,8 +23,8 @@ import {
 import { Switch } from "@/features/shadcn/components/ui/switch";
 import { cn } from "@/features/shadcn/utils/cn";
 import { updateStorePosDisplaySettingsAction } from "@/features/stores/actions/update-store-pos-display-settings.action";
-import { usePosAccordionSection } from "@/features/stores/hooks/use-pos-accordion-section";
 import { POS_NOTES_REQUIREMENTS } from "@/features/stores/constants/pos-settings.constants";
+import { usePosAccordionSection } from "@/features/stores/hooks/use-pos-accordion-section";
 import type { PosDisplayCardProps } from "@/features/stores/types/components";
 import type { PosDisplayFormState } from "@/features/stores/types/pos-settings.types";
 

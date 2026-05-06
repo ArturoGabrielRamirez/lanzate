@@ -1,8 +1,9 @@
-import type { ElementType } from 'react'
 
 import { ArrowLeftRight, Banknote, CreditCard, HelpCircle, UserRound, Wallet } from 'lucide-react'
 
 import type { CheckoutPaymentMethod } from '@/features/sales/types/checkout-form.types'
+
+import type { ElementType } from 'react'
 
 export const PAYMENT_METHOD_ICONS: Record<CheckoutPaymentMethod, ElementType> = {
   CASH: Banknote,

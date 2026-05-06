@@ -11,6 +11,8 @@ export interface BreadcrumbEntry {
 export interface PageHeaderProps {
   title: React.ReactNode
   titleSize?: TitleSize
+  subtitle?: string
+  icon?: React.ReactNode
   breadcrumbs: BreadcrumbEntry[]
   actions?: React.ReactNode
   className?: string

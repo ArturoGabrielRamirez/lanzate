@@ -4,22 +4,40 @@
  * All component and page prop types for the products feature.
  */
 
+import type { BadgeVariant } from "@/features/global/types/badge.types";
+import type { ItemIconVariant } from "@/features/global/types/item.types";
+import type { BreadcrumbEntry } from "@/features/global/types/page-header.types";
 import type {
   BranchInfo,
   VariantWithInventory,
-} from '@/features/products/types/inventory.types';
+} from "@/features/products/types/inventory.types";
 import type {
   ProductDetail,
   VariantWithRelations,
-} from '@/features/products/types/product-detail.types';
-import type { AdminProductDetail, AdminProductInfoData, AdminProductVariant, AdminVariantDetail } from '@/features/products/types/product-detail.types';
+} from "@/features/products/types/product-detail.types";
+import type {
+  AdminProductDetail,
+  AdminProductInfoData,
+  AdminProductVariant,
+  AdminVariantDetail,
+} from "@/features/products/types/product-detail.types";
+import type {
+  DaySales,
+  ProductSalesStats,
+} from "@/features/products/types/product-sales.types";
+import type { ProductTimelineItem } from "@/features/products/types/product-timeline.types";
 import type {
   ProductListItem,
   ProductReviewWithUser,
-} from '@/features/products/types/product.types';
+} from "@/features/products/types/product.types";
 
-import type { AttributeType, Product, ProductImage, ProductVariant } from '@prisma/client';
-import type { ReactNode } from 'react';
+import type {
+  AttributeType,
+  Product,
+  ProductImage,
+  ProductVariant,
+} from "@prisma/client";
+import type { ReactNode } from "react";
 // ---------------------------------------------------------------------------
 // Admin product detail props
 // ---------------------------------------------------------------------------
@@ -28,7 +46,10 @@ import type { ReactNode } from 'react';
  * Minimal serialized variant for storefront card/grid props.
  * Compatible with both stores' SerializedVariant and products' SerializedProductVariant.
  */
-type StorefrontVariant = Omit<ProductVariant, 'price' | 'promotionalPrice' | 'cost'> & {
+type StorefrontVariant = Omit<
+  ProductVariant,
+  "price" | "promotionalPrice" | "cost"
+> & {
   price: number;
   promotionalPrice: number | null;
   cost: number | null;
@@ -341,8 +362,6 @@ export interface ProductDetailContentProps {
   storeSubdomain: string;
 }
 
-
-
 /**
  * Props for admin product detail page
  * Route: /app/[locale]/(private)/stores/[subdomain]/products/[productId]
@@ -352,11 +371,24 @@ export interface ProductAdminDetailPageProps {
 }
 
 /**
+ * Props for ProductAdminDetailPageFetcher — server wrapper that fetches product
+ * name and breadcrumb data before rendering ProductAdminDetailContent
+ */
+export interface ProductAdminDetailPageFetcherProps {
+  productId: string;
+  subdomain: string;
+  locale: string;
+}
+
+/**
  * Props for ProductAdminDetailContent — main layout wrapper (async server component)
  */
 export interface ProductAdminDetailContentProps {
   productId: string;
   subdomain: string;
+  locale: string;
+  productName: string;
+  additionalCrumbs: BreadcrumbEntry[];
 }
 
 /**
@@ -390,6 +422,7 @@ export interface ProductAdminDetailTabsProps {
 export interface ProductAdminImagesFetcherProps {
   productId: string;
   subdomain: string;
+  mode?: "product" | "variant";
 }
 
 /**
@@ -398,6 +431,126 @@ export interface ProductAdminImagesFetcherProps {
 export interface ProductAdminInfoFetcherProps {
   productId: string;
   subdomain: string;
+}
+
+/**
+ * Props for ProductAdminTimelineFetcher — async server component
+ */
+export interface ProductAdminTimelineFetcherProps {
+  productId: string;
+  subdomain: string;
+  mode?: "product" | "variant";
+}
+
+/**
+ * Props for ProductHeroCard — image gallery + meta list card
+ */
+export type DotColor = "success" | "warning" | "info" | "error";
+
+export interface MetaItemProps {
+  keyLabel: string;
+  value: string;
+  icon: React.ReactNode;
+  iconVariant?: ItemIconVariant;
+  dotColor?: DotColor;
+  showCheck?: boolean;
+}
+
+export interface ProductIdentityCardProps {
+  product: AdminProductDetail;
+  productId: string;
+  subdomain: string;
+}
+
+export interface ProductPricingCardProps {
+  product: Pick<AdminProductDetail, "priceRange" | "variants">;
+  salesStats: ProductSalesStats | null;
+}
+
+export interface ProductPricingChangeBadgeProps {
+  pct: number;
+}
+
+export interface ProductSalesChartProps {
+  data: DaySales[];
+}
+
+export interface ProductInventoryCardProps {
+  product: Pick<
+    AdminProductDetail,
+    | "trackInventory"
+    | "totalStock"
+    | "branchCount"
+    | "lowStockVariantCount"
+    | "outOfStockVariantCount"
+  >;
+}
+
+export interface ProductVariantsSectionProps {
+  variants: AdminProductVariant[];
+  storeId: string;
+  productId: string;
+  subdomain: string;
+}
+
+export interface VariantIdentityCardProps {
+  variant: AdminVariantDetail;
+  productId: string;
+  subdomain: string;
+}
+
+export interface VariantIdentifiersCardProps {
+  variant: Pick<AdminVariantDetail, "sku" | "barcode">;
+}
+
+export interface VariantInventoryCardProps {
+  variant: AdminVariantDetail;
+}
+
+export interface ProductHeroCardProps {
+  product: Pick<
+    AdminProductDetail,
+    "images" | "slug" | "createdAt" | "updatedAt" | "name" | "brand"
+  >;
+  subdomain: string;
+  mode?: "product" | "variant";
+}
+
+/**
+ * Props for ProductTimelineFull — expanded horizontal timeline with status sidebar
+ */
+export interface ProductTimelineMiniProps {
+  allItems: ProductTimelineItem[];
+}
+
+export interface ProductTimelineFullProps {
+  allItems: ProductTimelineItem[];
+  productStatus: string;
+  variantCount: number;
+  totalStock: number;
+}
+
+/**
+ * Props for ProductTimelineHeader — collapsible header with mini strip and expand toggle
+ */
+export interface ProductTimelineHeaderProps {
+  allItems: ProductTimelineItem[];
+  statusLabel: string;
+  statusBadgeVariant: BadgeVariant;
+  title: string;
+}
+
+/**
+ * Props for ProductStatusTimeline — product lifecycle timeline card (client)
+ */
+export interface ProductStatusTimelineProps {
+  allItems: ProductTimelineItem[];
+  productStatus: string;
+  variantCount: number;
+  totalStock: number;
+  statusLabel: string;
+  statusBadgeVariant: BadgeVariant;
+  title: string;
 }
 
 /**
@@ -497,7 +650,12 @@ export interface VariantCardRowProps {
  * Route: /app/[locale]/(private)/stores/[subdomain]/products/[productId]/variants/[variantId]
  */
 export interface ProductVariantAdminDetailPageProps {
-  params: Promise<{ subdomain: string; productId: string; variantId: string; locale: string }>;
+  params: Promise<{
+    subdomain: string;
+    productId: string;
+    variantId: string;
+    locale: string;
+  }>;
 }
 
 /**
@@ -514,15 +672,6 @@ export interface VariantAdminDetailLayoutProps {
  */
 export interface VariantAdminDetailFetcherProps {
   variantId: string;
-  productId: string;
-  subdomain: string;
-}
-
-/**
- * Props for VariantAdminDetailContent — variant detail view
- */
-export interface VariantAdminDetailContentProps {
-  variant: AdminVariantDetail;
   productId: string;
   subdomain: string;
 }

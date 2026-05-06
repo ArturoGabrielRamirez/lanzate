@@ -1,3 +1,4 @@
+import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
 import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
 import { prisma } from '@/lib/prisma';
 
@@ -133,7 +134,7 @@ export async function duplicateFullProductData(
                         variantId: createdVariant.id,
                         branchId: branch.id,
                         quantity: 0,
-                        lowStockThreshold: variant.inventory[0]?.lowStockThreshold ?? 10,
+                        lowStockThreshold: variant.inventory[0]?.lowStockThreshold ?? LOW_STOCK_DEFAULT_THRESHOLD,
                     })),
                 });
             }

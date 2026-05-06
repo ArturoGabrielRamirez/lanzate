@@ -12,6 +12,7 @@ import { Button } from '@/features/global/components/button/button';
 import { CopyButton } from '@/features/global/components/button/copy-button';
 import { Item } from '@/features/global/components/item/item';
 import { Text } from '@/features/global/components/typography/text/text';
+import { ProductDetailEmptyValue } from '@/features/products/components/admin-detail/product-detail-empty-value';
 import { EditProductForm } from '@/features/products/components/edit-form/edit-product-form';
 import {
   PRODUCT_CARD_ROW_MESSAGES,
@@ -25,11 +26,8 @@ export function ProductAdminDetailSections({
 }: ProductAdminDetailSectionsProps) {
   const t = useTranslations();
 
-  const hasSeoData = Boolean(product.urlSlug || product.seoTitle || product.seoDescription);
   const hasAttributes = product.attributes.length > 0;
   const hasPhysical = product.physicalProduct !== null;
-
-  if (!hasAttributes && !hasPhysical && !hasSeoData) return null;
 
   const editTrigger = (
     <EditProductForm
@@ -50,13 +48,13 @@ export function ProductAdminDetailSections({
   return (
     <div className="flex flex-col gap-3">
       {/* Attributes */}
-      {hasAttributes && (
-        <BaseCard variant="muted" size="sm">
-          <BaseCardHeader
-            title={t(PRODUCT_DETAIL_MESSAGES.ATTRIBUTES_TITLE)}
-            action={editTrigger}
-          />
-          <BaseCardContent>
+      <BaseCard variant="muted" size="sm">
+        <BaseCardHeader
+          title={t(PRODUCT_DETAIL_MESSAGES.ATTRIBUTES_TITLE)}
+          action={editTrigger}
+        />
+        <BaseCardContent>
+          {hasAttributes ? (
             <div className="flex flex-wrap gap-2">
               {product.attributes.flatMap((attr) =>
                 attr.values.map((val) => (
@@ -74,11 +72,15 @@ export function ProductAdminDetailSections({
                 ))
               )}
             </div>
-          </BaseCardContent>
-        </BaseCard>
-      )}
+          ) : (
+            <Text size="xs" className="text-muted-foreground/60 italic">
+              Sin atributos configurados
+            </Text>
+          )}
+        </BaseCardContent>
+      </BaseCard>
 
-      {/* Physical Details */}
+      {/* Physical Details — only for physical products */}
       {hasPhysical && (() => {
         const p = product.physicalProduct!;
         const dims = [
@@ -86,9 +88,7 @@ export function ProductAdminDetailSections({
           { key: 'height', label: t(PRODUCT_DETAIL_MESSAGES.HEIGHT), value: p.height, unit: p.heightUnit },
           { key: 'width', label: t(PRODUCT_DETAIL_MESSAGES.WIDTH), value: p.width, unit: p.widthUnit },
           { key: 'depth', label: t(PRODUCT_DETAIL_MESSAGES.DEPTH), value: p.depth, unit: p.depthUnit },
-        ].filter((d) => d.value !== null && d.value !== undefined);
-
-        if (dims.length === 0) return null;
+        ];
 
         return (
           <BaseCard variant="muted" size="sm">
@@ -105,7 +105,11 @@ export function ProductAdminDetailSections({
                     padding="sm"
                     rounded="md"
                     label={d.label}
-                    description={`${d.value} ${d.unit ?? ''}`.trim()}
+                    description={
+                      d.value !== null && d.value !== undefined
+                        ? `${d.value} ${d.unit ?? ''}`.trim()
+                        : '—'
+                    }
                   />
                 ))}
               </div>
@@ -115,52 +119,48 @@ export function ProductAdminDetailSections({
       })()}
 
       {/* SEO & Web */}
-      {hasSeoData && (
-        <BaseCard variant="muted" size="sm">
-          <BaseCardHeader
-            title={t(PRODUCT_DETAIL_MESSAGES.SEO_WEB_TITLE)}
-            action={editTrigger}
+      <BaseCard variant="muted" size="sm">
+        <BaseCardHeader
+          title={t(PRODUCT_DETAIL_MESSAGES.SEO_WEB_TITLE)}
+          action={editTrigger}
+        />
+        <BaseCardContent className="flex flex-col gap-2">
+          <Item
+            size="sm"
+            padding="sm"
+            rounded="md"
+            label={t(PRODUCT_DETAIL_MESSAGES.URL_SLUG)}
+            description={
+              product.urlSlug ? (
+                <span className="flex items-center gap-1.5">
+                  <span className="font-mono text-xs">/{product.urlSlug}</span>
+                  <CopyButton
+                    value={`/${product.urlSlug}`}
+                    size="icon-sm"
+                    aria-label={t(PRODUCT_DETAIL_MESSAGES.COPY_SLUG_ARIA)}
+                  />
+                </span>
+              ) : (
+                <ProductDetailEmptyValue />
+              )
+            }
           />
-          <BaseCardContent className="flex flex-col gap-2">
-            {product.urlSlug && (
-              <Item
-                size="sm"
-                padding="sm"
-                rounded="md"
-                label={t(PRODUCT_DETAIL_MESSAGES.URL_SLUG)}
-                description={
-                  <span className="flex items-center gap-1.5">
-                    <span className="font-mono text-xs">/{product.urlSlug}</span>
-                    <CopyButton
-                      value={`/${product.urlSlug}`}
-                      size="icon-sm"
-                      aria-label={t(PRODUCT_DETAIL_MESSAGES.COPY_SLUG_ARIA)}
-                    />
-                  </span>
-                }
-              />
-            )}
-            {product.seoTitle && (
-              <Item
-                size="sm"
-                padding="sm"
-                rounded="md"
-                label={t(PRODUCT_DETAIL_MESSAGES.SEO_TITLE)}
-                description={product.seoTitle}
-              />
-            )}
-            {product.seoDescription && (
-              <Item
-                size="sm"
-                padding="sm"
-                rounded="md"
-                label={t(PRODUCT_DETAIL_MESSAGES.SEO_DESCRIPTION)}
-                description={product.seoDescription}
-              />
-            )}
-          </BaseCardContent>
-        </BaseCard>
-      )}
+          <Item
+            size="sm"
+            padding="sm"
+            rounded="md"
+            label={t(PRODUCT_DETAIL_MESSAGES.SEO_TITLE)}
+            description={product.seoTitle ?? <ProductDetailEmptyValue />}
+          />
+          <Item
+            size="sm"
+            padding="sm"
+            rounded="md"
+            label={t(PRODUCT_DETAIL_MESSAGES.SEO_DESCRIPTION)}
+            description={product.seoDescription ?? <ProductDetailEmptyValue />}
+          />
+        </BaseCardContent>
+      </BaseCard>
     </div>
   );
 }

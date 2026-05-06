@@ -1,17 +1,21 @@
 'use client';
 
 import { Package } from 'lucide-react';
-import Image from 'next/image';
-import { useState } from 'react';
 
-import { BaseCard, BaseCardHeader } from '@/features/global/components/base-card';
+import { Avatar } from '@/features/global/components/avatar/avatar';
+import {
+  BaseCard,
+  BaseCardContent,
+  BaseCardHeader,
+} from '@/features/global/components/base-card';
 import { Text } from '@/features/global/components/typography/text/text';
+import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import type { OrderItemCardRowProps } from '@/features/sales/types/order-detail.types';
 import { Link } from '@/i18n/navigation';
 
-export function OrderItemCardRow({ item, currency, subdomain }: OrderItemCardRowProps) {
-  const [imgError, setImgError] = useState(false);
+export function OrderItemCardRow({ item, currency, subdomain, gridCols }: OrderItemCardRowProps) {
+  const isMobile = useIsMobile();
 
   const imageUrl = item.product?.images?.[0]?.url ?? '';
   const sku = item.variantSkuSnapshot ?? item.variant?.sku ?? null;
@@ -26,29 +30,27 @@ export function OrderItemCardRow({ item, currency, subdomain }: OrderItemCardRow
     ? (item.lineDiscount as { toNumber: () => number }).toNumber()
     : Number(item.lineDiscount);
 
-  const productIcon = imageUrl && !imgError ? (
-    <div className="relative w-full h-full overflow-hidden rounded-lg">
-      <Image
-        src={imageUrl}
-        alt={item.productNameSnapshot}
-        fill
-        sizes="36px"
-        className="object-cover"
-        onError={() => setImgError(true)}
-      />
-    </div>
-  ) : (
-    <Package className="size-4" />
+  const productIcon = (
+    <Avatar
+      shape="square"
+      src={imageUrl}
+      alt={item.productNameSnapshot}
+      fallback={<Package className="h-5 w-5 text-muted-foreground" />}
+    />
   );
 
   return (
     <BaseCard
-      variant="ghost"
-      padding="none"
-      rounded="md"
       grainy
-      className="border-none!"
+      rounded="md"
+      hover="primary"
+      padding="none"
+      size="sm"
+      layout={isMobile ? 'column' : 'row'}
+      divided={!isMobile}
+      className={!isMobile ? `grid! ${gridCols} items-center` : undefined}
     >
+      {/* Col 1: Product — image + name; SKU + total shown on mobile */}
       <BaseCardHeader
         icon={productIcon}
         title={
@@ -60,10 +62,10 @@ export function OrderItemCardRow({ item, currency, subdomain }: OrderItemCardRow
             <span className="leading-none">{item.productNameSnapshot}</span>
           )
         }
-        description={sku ? `SKU: ${sku}` : undefined}
+        description={isMobile && sku ? `SKU: ${sku}` : undefined}
         action={
-          <div className="flex flex-col gap-1.5 shrink-0 items-end">
-            <div className="flex flex-col items-end">
+          isMobile ? (
+            <div className="flex flex-col items-end shrink-0 gap-0.5">
               <Text size="xs" className="font-bold font-mono tabular-nums text-primary">
                 {formatCurrency(lineTotal, 'es-AR', currency)}
               </Text>
@@ -73,9 +75,45 @@ export function OrderItemCardRow({ item, currency, subdomain }: OrderItemCardRow
                 </Text>
               )}
             </div>
-          </div>
+          ) : undefined
         }
       />
+
+      {/* Col 2: SKU — desktop only */}
+      {!isMobile && (
+        <BaseCardContent className="flex items-center justify-center">
+          {sku ? (
+            <Text size="xs" className="font-mono text-muted-foreground">
+              {sku}
+            </Text>
+          ) : (
+            <Text size="xs" className="text-muted-foreground">—</Text>
+          )}
+        </BaseCardContent>
+      )}
+
+      {/* Col 3: Qty — desktop only */}
+      {!isMobile && (
+        <BaseCardContent className="flex items-center justify-center">
+          <Text size="sm" className="tabular-nums">
+            x{item.quantity}
+          </Text>
+        </BaseCardContent>
+      )}
+
+      {/* Col 4: Total — desktop only */}
+      {!isMobile && (
+        <BaseCardContent className="flex flex-col items-center justify-center gap-0.5">
+          <Text size="xs" className="font-bold font-mono tabular-nums text-primary">
+            {formatCurrency(lineTotal, 'es-AR', currency)}
+          </Text>
+          {lineDiscount > 0 && (
+            <Text size="2xs" className="text-destructive font-mono tabular-nums">
+              -{formatCurrency(lineDiscount, 'es-AR', currency)}
+            </Text>
+          )}
+        </BaseCardContent>
+      )}
     </BaseCard>
   );
 }

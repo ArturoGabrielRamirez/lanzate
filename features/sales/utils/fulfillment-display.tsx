@@ -17,12 +17,12 @@ export function fulfillmentStatusVariant(
 export function fulfillmentTypeIcon(type: string) {
   switch (type) {
     case 'DELIVERY':
-      return <Truck className="h-4 w-4" />;
+      return <Truck className="size-4" />;
     case 'PICKUP':
-      return <Building2 className="h-4 w-4" />;
+      return <Building2 className="size-4" />;
     case 'DIGITAL':
-      return <Download className="h-4 w-4" />;
+      return <Download className="size-4" />;
     default:
-      return <Package className="h-4 w-4" />;
+      return <Package className="size-4" />;
   }
 }

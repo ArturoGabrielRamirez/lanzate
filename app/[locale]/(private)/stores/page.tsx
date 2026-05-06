@@ -3,8 +3,8 @@ import { Suspense } from 'react';
 
 import { Container } from '@/features/global/components/container';
 import { StoresListContainer } from '@/features/stores/components/stores-list-container';
-import { StoresListSkeleton } from '@/features/stores/components/stores-list-skeleton';
 import { StoresListKeyboardShortcutsProvider } from '@/features/stores/components/stores-list-keyboard-shortcuts-provider';
+import { StoresListSkeleton } from '@/features/stores/components/stores-list-skeleton';
 
 import type { Metadata } from 'next';
 

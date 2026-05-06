@@ -4,6 +4,7 @@
  * Types for the branch detail page data: stock summary and top products.
  */
 
+import type { ActivityLogEntry } from '@/features/activity-log/types';
 import type { Branch } from '@/features/stores/types/branch';
 
 import type { ProductStatus } from '@prisma/client';
@@ -52,4 +53,100 @@ export interface BranchDetailPageProps {
 export interface BranchDetailHeaderProps {
     branch: Branch;
     subdomain: string;
+}
+
+export interface BranchDetailContentProps {
+    branch: Branch;
+    storeId: string;
+    subdomain: string;
+}
+
+export interface BranchLocationCardProps {
+    branch: Branch;
+    subdomain: string;
+}
+
+export interface BranchTodayActivityTimelineProps {
+    branchId: string;
+    storeId: string;
+    subdomain: string;
+    orders: BranchTodayOrder[];
+    openingHours: Branch['openingHours'];
+}
+
+export interface BranchTodayActivityFetcherProps {
+    branchId: string;
+    storeId: string;
+    subdomain: string;
+    openingHours: Branch['openingHours'];
+}
+
+export interface BranchTodayOrder {
+    id: string;
+    saleNumber: number;
+    customerName: string | null;
+    total: number;
+    currency: string;
+    lifecycleStatus: string;
+    paymentStatus: string;
+    createdAt: string;
+    itemCount: number;
+}
+
+export interface BranchActivityHour {
+    hour: number;
+    label: string;
+    orders: BranchTodayOrder[];
+}
+
+export interface BranchActivityTimelineBarProps {
+    visibleHours: BranchActivityHour[];
+    activeHour: number;
+    progress: number;
+    onHourClick: () => void;
+}
+
+export interface TimelineOrderRowProps {
+    order: BranchTodayOrder;
+    subdomain: string;
+}
+
+export interface GetBranchTodayOrdersInput {
+    branchId: string;
+    storeId: string;
+    start: Date;
+    end: Date;
+}
+
+export interface GetBranchActivityLogsInput {
+    branchId: string;
+    storeId: string;
+    page?: number;
+    pageSize?: number;
+}
+
+export interface GetBranchActivityLogsResult {
+    entries: ActivityLogEntry[];
+    total: number;
+    page: number;
+    pageSize: number;
+}
+
+export interface BranchActivityLogFetcherProps {
+    branchId: string;
+    storeId: string;
+    subdomain: string;
+}
+
+export interface BranchOpeningHoursCardProps {
+  openingHours: unknown;
+}
+
+export interface BranchDeleteButtonProps {
+  branchId: string;
+  storeId: string;
+  subdomain: string;
+  isMain: boolean;
+  isLastBranch: boolean;
+  otherBranches: { id: string; name: string }[];
 }

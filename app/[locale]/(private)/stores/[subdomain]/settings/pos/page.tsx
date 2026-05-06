@@ -3,13 +3,13 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { getStoreHeaderAction } from "@/features/stores/actions/get-store-header.action";
-import { PosAccordionProvider } from "@/features/stores/providers/pos-accordion-provider";
 import { PosCheckoutSection } from "@/features/stores/components/settings/pos/pos-checkout-section";
 import { PosCheckoutSkeleton } from "@/features/stores/components/settings/pos/pos-checkout-skeleton";
 import { PosDisplaySection } from "@/features/stores/components/settings/pos/pos-display-section";
 import { PosDisplaySkeleton } from "@/features/stores/components/settings/pos/pos-display-skeleton";
 import { PosPermissionsSection } from "@/features/stores/components/settings/pos/pos-permissions-section";
 import { PosPermissionsSkeleton } from "@/features/stores/components/settings/pos/pos-permissions-skeleton";
+import { PosAccordionProvider } from "@/features/stores/providers/pos-accordion-provider";
 import type { StorefrontPageProps } from "@/features/stores/types";
 
 import type { Metadata } from "next";

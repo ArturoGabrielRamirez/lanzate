@@ -12,8 +12,8 @@
  * ```
  */
 
-import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts';
+import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { FirstStoreCTA } from '@/features/stores/components/first-store-cta';
 import { NewStoreCard } from '@/features/stores/components/new-store-card';
 import { StoreCard } from '@/features/stores/components/store-card';

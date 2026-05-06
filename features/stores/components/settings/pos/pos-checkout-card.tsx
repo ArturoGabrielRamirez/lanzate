@@ -23,8 +23,8 @@ import {
 } from "@/features/shadcn/components/ui/select";
 import { cn } from "@/features/shadcn/utils/cn";
 import { updateStorePosCheckoutSettingsAction } from "@/features/stores/actions/update-store-pos-checkout-settings.action";
-import { usePosAccordionSection } from "@/features/stores/hooks/use-pos-accordion-section";
 import { POS_CHECKOUT_MODES, POS_FULFILLMENT_TYPES } from "@/features/stores/constants/pos-settings.constants";
+import { usePosAccordionSection } from "@/features/stores/hooks/use-pos-accordion-section";
 import type { PosCheckoutCardProps } from "@/features/stores/types/components";
 import type { PosCheckoutFormState } from "@/features/stores/types/pos-settings.types";
 

@@ -24,6 +24,8 @@ export { updateBranchData } from '@/features/stores/data/update-branch.data';
 export { getBranchWithStoreData } from '@/features/stores/data/get-branch-with-store.data';
 export { getBranchStockSummaryData } from '@/features/stores/data/get-branch-stock-summary.data';
 export { getBranchTopProductsData } from '@/features/stores/data/get-branch-top-products.data';
+export { getBranchTodayOrdersData } from '@/features/stores/data/get-branch-today-orders.data';
+export { getBranchActivityLogsData } from '@/features/stores/data/get-branch-activity-logs.data';
 export { getBranchForEditData } from '@/features/stores/data/get-branch-for-edit.data';
 export { deleteBranchData } from '@/features/stores/data/delete-branch.data';
 export { getMainBranchSetupStatusData } from '@/features/stores/data/get-main-branch-setup-status.data';

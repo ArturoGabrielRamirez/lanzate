@@ -1,5 +1,30 @@
 import { cva } from "class-variance-authority"
 
+export const avatarContentVariants = cva(
+    "relative z-20 flex h-full w-full items-center justify-center overflow-hidden font-medium uppercase select-none",
+    {
+        variants: {
+            variant: {
+                default:     "bg-background text-muted-foreground",
+                primary:     "bg-primary/10 text-primary",
+                muted:       "bg-muted text-muted-foreground",
+                warning:     "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+                info:        "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+                success:     "bg-green-500/10 text-green-600 dark:text-green-400",
+                destructive: "bg-destructive/10 text-destructive",
+            },
+            shape: {
+                circle: "rounded-full",
+                square: "rounded-lg",
+            },
+        },
+        defaultVariants: {
+            variant: "default",
+            shape: "circle",
+        },
+    }
+)
+
 export const avatarVariants = cva(
     "relative inline-flex shrink-0 transition-all leading-[0]",
     {

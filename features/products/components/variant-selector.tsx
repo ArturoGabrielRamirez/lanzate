@@ -17,6 +17,7 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useState, useCallback, useMemo } from 'react';
 
+import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
 import type { VariantSelectorProps, VariantOptionProps } from '@/features/products/types/components';
 import type { VariantAttributeGroup } from '@/features/products/types/product-detail.types';
 import { cn } from '@/features/shadcn/utils/cn';
@@ -186,7 +187,8 @@ export function VariantSelector({
       (sum: number, inv) => sum + inv.quantity, 0
     );
 
-    const lowStockThreshold = selectedVariant.inventory[0]?.lowStockThreshold || 10;
+    const lowStockThreshold =
+      selectedVariant.inventory[0]?.lowStockThreshold || LOW_STOCK_DEFAULT_THRESHOLD;
     const isLowStock = totalQuantity <= lowStockThreshold;
 
     return {

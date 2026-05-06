@@ -1,5 +1,5 @@
-import type { AdminVariantDetail } from '@/features/products/types/product-detail.types';
-import { prisma } from '@/lib/prisma';
+import type { AdminVariantDetail } from "@/features/products/types/product-detail.types";
+import { prisma } from "@/lib/prisma";
 
 export async function getVariantAdminDetailData(
   variantId: string,
@@ -9,7 +9,26 @@ export async function getVariantAdminDetailData(
     where: { id: variantId, product: { storeId } },
     include: {
       product: {
-        select: { id: true, name: true, storeId: true, _count: { select: { variants: true } } },
+        select: {
+          id: true,
+          name: true,
+          description: true,
+          status: true,
+          isDigital: true,
+          trackInventory: true,
+          allowPromotions: true,
+          storeId: true,
+          store: { select: { taxRate: true } },
+          _count: { select: { variants: true } },
+          attributes: {
+            select: {
+              id: true,
+              name: true,
+              values: { select: { id: true, value: true } },
+            },
+            orderBy: { createdAt: "asc" },
+          },
+        },
       },
       attributeValues: {
         include: {
@@ -26,7 +45,7 @@ export async function getVariantAdminDetailData(
             select: { name: true, isMain: true },
           },
         },
-        orderBy: { branch: { isMain: 'desc' } },
+        orderBy: { branch: { isMain: "desc" } },
       },
     },
   });
@@ -59,7 +78,18 @@ export async function getVariantAdminDetailData(
     product: {
       id: variant.product.id,
       name: variant.product.name,
+      description: variant.product.description,
+      status: variant.product.status,
+      isDigital: variant.product.isDigital,
+      trackInventory: variant.product.trackInventory,
+      allowPromotions: variant.product.allowPromotions,
       storeId: variant.product.storeId,
+      attributes: variant.product.attributes.map((attr) => ({
+        id: attr.id,
+        name: attr.name,
+        values: attr.values.map((v) => ({ id: v.id, value: v.value })),
+      })),
     },
+    storeTaxRate: variant.product.store.taxRate.toNumber(),
   };
 }

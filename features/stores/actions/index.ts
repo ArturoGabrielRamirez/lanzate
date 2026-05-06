@@ -16,6 +16,7 @@ export * from '@/features/stores/actions/get-store-tax-rate.action';
 export * from '@/features/stores/actions/get-store-public-data.action';
 export * from '@/features/stores/actions/get-branch-stock-summary.action';
 export * from '@/features/stores/actions/get-branch-top-products.action';
+export * from '@/features/stores/actions/get-branch-today-orders.action';
 export * from '@/features/stores/actions/get-branch-for-edit.action';
 export * from '@/features/stores/actions/update-branch.action';
 export * from '@/features/stores/actions/get-main-branch-setup-status.action';

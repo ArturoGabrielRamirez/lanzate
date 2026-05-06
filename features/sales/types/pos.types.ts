@@ -1,7 +1,8 @@
-import type { Dispatch, SetStateAction } from 'react'
 
 import { TERMINAL_PAYMENT_STATUSES } from '@/features/sales/constants/pos-order'
 import type { PosCheckoutMode, PosFulfillmentType } from '@/features/sales/types/order-creation.types'
+
+import type { Dispatch, SetStateAction } from 'react'
 
 export type PosCustomerRequirement = 'NONE' | 'OPTIONAL' | 'REQUIRED'
 export type PosNotesRequirement = 'NONE' | 'OPTIONAL' | 'REQUIRED'
