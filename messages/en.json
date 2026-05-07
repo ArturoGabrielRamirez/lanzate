@@ -1822,6 +1822,18 @@
               "empty": "No address",
               "required": "Street, city and country are required"
             }
+          },
+          "confirmView": {
+            "summary": "Summary",
+            "immediate": "Immediate",
+            "delivery": "Delivery",
+            "pickup": "Pickup",
+            "customer": "Customer",
+            "notes": "Notes",
+            "edit": "Edit",
+            "processing": "Processing...",
+            "itemSingular": "item",
+            "itemPlural": "items"
           }
         },
         "payment": {

@@ -1834,6 +1834,18 @@
               "empty": "Sin dirección",
               "required": "Calle, ciudad y país son obligatorios"
             }
+          },
+          "confirmView": {
+            "summary": "Resumen",
+            "immediate": "Inmediato",
+            "delivery": "Envío",
+            "pickup": "Retiro",
+            "customer": "Cliente",
+            "notes": "Notas",
+            "edit": "Editar",
+            "processing": "Procesando...",
+            "itemSingular": "artículo",
+            "itemPlural": "artículos"
           }
         },
         "payment": {
