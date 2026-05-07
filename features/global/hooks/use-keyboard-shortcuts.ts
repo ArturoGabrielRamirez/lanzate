@@ -15,7 +15,7 @@ import type { UseKeyboardShortcutsConfig } from '@/features/global/types/keyboar
  * - comingSoon shortcuts are intentionally NOT registered.
  * - All single-letter shortcuts use enableOnFormTags: false.
  * - Alt+B uses enableOnFormTags: true so it works even from inside form inputs.
- * - All shortcuts are suppressed when `disabled` is true.
+ * - The `disabled` flag suppresses shortcuts when a dialog is open (e.g. checkout).
  */
 export function useKeyboardShortcuts({
   // Context flags
@@ -304,7 +304,7 @@ export function useKeyboardShortcuts({
   useHotkeys(
     '1',
     (e) => {
-      if (disabled || !isInProfile) return
+      if (!isInProfile) return
       e.preventDefault()
       onTabChange?.(1)
     },
@@ -314,7 +314,7 @@ export function useKeyboardShortcuts({
   useHotkeys(
     '2',
     (e) => {
-      if (disabled || !isInProfile) return
+      if (!isInProfile) return
       e.preventDefault()
       onTabChange?.(2)
     },
@@ -324,7 +324,7 @@ export function useKeyboardShortcuts({
   useHotkeys(
     '3',
     (e) => {
-      if (disabled || !isInProfile) return
+      if (!isInProfile) return
       e.preventDefault()
       onTabChange?.(3)
     },
@@ -334,7 +334,7 @@ export function useKeyboardShortcuts({
   useHotkeys(
     '4',
     (e) => {
-      if (disabled || !isInProfile) return
+      if (!isInProfile) return
       e.preventDefault()
       onTabChange?.(4)
     },
@@ -344,7 +344,7 @@ export function useKeyboardShortcuts({
   useHotkeys(
     '5',
     (e) => {
-      if (disabled || !isInProfile) return
+      if (!isInProfile) return
       e.preventDefault()
       onTabChange?.(5)
     },
@@ -355,7 +355,7 @@ export function useKeyboardShortcuts({
   useHotkeys(
     'e',
     (e) => {
-      if (disabled || !isInProfile) return
+      if (!isInProfile) return
       e.preventDefault()
       onEdit?.()
     },
@@ -366,7 +366,7 @@ export function useKeyboardShortcuts({
   useHotkeys(
     'a',
     (e) => {
-      if (disabled || !isInProfile || activeProfileTab !== '1') return
+      if (!isInProfile || activeProfileTab !== '1') return
       e.preventDefault()
       onAvatar?.()
     },
@@ -377,7 +377,7 @@ export function useKeyboardShortcuts({
   useHotkeys(
     'b',
     (e) => {
-      if (disabled || !isInProfile || activeProfileTab !== '1') return
+      if (!isInProfile || activeProfileTab !== '1') return
       e.preventDefault()
       onBanner?.()
     },
@@ -388,7 +388,7 @@ export function useKeyboardShortcuts({
   useHotkeys(
     'o',
     (e) => {
-      if (disabled || !isInProfile || activeProfileTab !== '3') return
+      if (!isInProfile || activeProfileTab !== '3') return
       e.preventDefault()
       onEmail?.()
     },
@@ -399,7 +399,7 @@ export function useKeyboardShortcuts({
   useHotkeys(
     'k',
     (e) => {
-      if (disabled || !isInProfile || activeProfileTab !== '3') return
+      if (!isInProfile || activeProfileTab !== '3') return
       e.preventDefault()
       onPassword?.()
     },
@@ -412,7 +412,6 @@ export function useKeyboardShortcuts({
   useHotkeys(
     '1',
     (e) => {
-      if (disabled) return
       e.preventDefault()
       if (isInDashboard) onSelectStore?.(1)
       if (isInStore) onSectionChange?.(1)
@@ -422,7 +421,6 @@ export function useKeyboardShortcuts({
   useHotkeys(
     '2',
     (e) => {
-      if (disabled) return
       e.preventDefault()
       if (isInDashboard) onSelectStore?.(2)
       if (isInStore) onSectionChange?.(2)
@@ -432,7 +430,6 @@ export function useKeyboardShortcuts({
   useHotkeys(
     '3',
     (e) => {
-      if (disabled) return
       e.preventDefault()
       if (isInDashboard) onSelectStore?.(3)
       if (isInStore) onSectionChange?.(3)
@@ -442,7 +439,6 @@ export function useKeyboardShortcuts({
   useHotkeys(
     '4',
     (e) => {
-      if (disabled) return
       e.preventDefault()
       if (isInDashboard) onSelectStore?.(4)
       if (isInStore) onSectionChange?.(4)
@@ -452,7 +448,6 @@ export function useKeyboardShortcuts({
   useHotkeys(
     '5',
     (e) => {
-      if (disabled) return
       e.preventDefault()
       if (isInDashboard) onSelectStore?.(5)
       if (isInStore) onSectionChange?.(5)
@@ -462,7 +457,6 @@ export function useKeyboardShortcuts({
   useHotkeys(
     '6',
     (e) => {
-      if (disabled) return
       e.preventDefault()
       if (isInStore) onSectionChange?.(6)
     },

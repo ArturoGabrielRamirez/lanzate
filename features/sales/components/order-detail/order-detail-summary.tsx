@@ -19,8 +19,9 @@ import {
   UserRound,
   Wallet,
 } from "lucide-react";
+import { usePathname } from 'next/navigation';
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import {
@@ -32,6 +33,7 @@ import {
   DetailHeroCard,
   DetailItem,
 } from "@/features/global/components/detail-hero-card";
+import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { Text } from "@/features/global/components/typography/text/text";
 import { useIsMobile } from "@/features/global/hooks/use-mobile";
 import { formatCurrency } from "@/features/global/utils/format-currency";
@@ -51,7 +53,23 @@ export function OrderDetailSummary({
 }: OrderDetailSummaryProps) {
   const t = useTranslations("orders");
   const isMobile = useIsMobile();
+  const pathname = usePathname();
   const [isRefundOpen, setIsRefundOpen] = useState(false);
+
+  useEffect(() => {
+    const handler = () => setIsRefundOpen(true)
+    document.addEventListener('order-detail:refund', handler)
+    return () => document.removeEventListener('order-detail:refund', handler)
+  }, [])
+
+  // Build print URL keeping the locale prefix intact from the current pathname
+  const printUrl = `${pathname.replace(/\/$/, '')}/print`;
+
+  useEffect(() => {
+    const handler = () => window.open(printUrl, '_blank', 'noopener,noreferrer')
+    document.addEventListener('order-detail:print', handler)
+    return () => document.removeEventListener('order-detail:print', handler)
+  }, [printUrl])
 
   const { total, subtotal, discountTotal, taxTotal, shippingTotal, paidTotal } =
     order;
@@ -120,44 +138,44 @@ export function OrderDetailSummary({
               {t("detail.orderInfo")}
             </Text>
             <div className="flex flex-col gap-1">
-            <DetailItem
-              icon={<Hash className="size-4" />}
-              label={t("detail.saleNumber")}
-              suffix={
-                <Text size="xs" className="font-semibold font-mono">
-                  #{order.saleNumber}
-                </Text>
-              }
-            />
-            <DetailItem
-              icon={<ShoppingBag className="size-4" />}
-              label={t("detail.channel")}
-              suffix={
-                <Badge variant="outline" size="sm">
-                  {t(`channel.${order.channel}`)}
-                </Badge>
-              }
-            />
-            {order.branch && (
               <DetailItem
-                      icon={<Building2 className="h-4 w-4" />}
-                label={t("detail.branch")}
+                icon={<Hash className="size-4" />}
+                label={t("detail.saleNumber")}
                 suffix={
-                  <Text size="xs" className="font-semibold text-right">
-                    {order.branch.name}
+                  <Text size="xs" className="font-semibold font-mono">
+                    #{order.saleNumber}
                   </Text>
                 }
               />
-            )}
-            <DetailItem
-              icon={<Calendar className="h-4 w-4" />}
-              label={t("detail.date")}
-              suffix={
-                <Text size="xs" className="font-semibold font-mono">
-                  {placedDate ?? createdDate}
-                </Text>
-              }
-            />
+              <DetailItem
+                icon={<ShoppingBag className="size-4" />}
+                label={t("detail.channel")}
+                suffix={
+                  <Badge variant="outline" size="sm">
+                    {t(`channel.${order.channel}`)}
+                  </Badge>
+                }
+              />
+              {order.branch && (
+                <DetailItem
+                  icon={<Building2 className="h-4 w-4" />}
+                  label={t("detail.branch")}
+                  suffix={
+                    <Text size="xs" className="font-semibold text-right">
+                      {order.branch.name}
+                    </Text>
+                  }
+                />
+              )}
+              <DetailItem
+                icon={<Calendar className="h-4 w-4" />}
+                label={t("detail.date")}
+                suffix={
+                  <Text size="xs" className="font-semibold font-mono">
+                    {placedDate ?? createdDate}
+                  </Text>
+                }
+              />
             </div>
           </div>
 
@@ -190,165 +208,153 @@ export function OrderDetailSummary({
 
           {/* Customer section */}
           <div className="flex flex-col gap-1.5 pt-2 border-t border-dashed">
-          <Text size="xs" className="font-semibold text-foreground">
-            {t("detail.customerSection")}
-          </Text>
-          <div className="flex flex-col gap-1">
-          <DetailItem
-            icon={<UserRound className="h-4 w-4" />}
-            label={t("detail.customerName")}
-            suffix={
-              <Text
-                size="xs"
-                className={
-                  order.customerName
-                    ? "font-semibold truncate max-w-36 text-right"
-                    : "text-muted-foreground"
+            <Text size="xs" className="font-semibold text-foreground">
+              {t("detail.customerSection")}
+            </Text>
+            <div className="flex flex-col gap-1">
+              <DetailItem
+                icon={<UserRound className="h-4 w-4" />}
+                label={t("detail.customerName")}
+                suffix={
+                  <Text
+                    size="xs"
+                    className={
+                      order.customerName
+                        ? "font-semibold truncate max-w-36 text-right"
+                        : "text-muted-foreground"
+                    }
+                  >
+                    {order.customerName ?? t("cardRow.unknownCustomer")}
+                  </Text>
                 }
-              >
-                {order.customerName ?? t("cardRow.unknownCustomer")}
-              </Text>
-            }
-          />
-          {order.customerEmail && (
-            <DetailItem
-              icon={<Mail className="h-4 w-4" />}
-              label={t("detail.customerEmail")}
-              suffix={
-                <Text
-                  size="xs"
-                  className="font-semibold truncate max-w-36 text-right"
-                >
-                  {order.customerEmail}
-                </Text>
-              }
-            />
-          )}
-          {order.customerPhone && (
-            <DetailItem
-              icon={<Phone className="h-4 w-4" />}
-              label={t("detail.customerPhone")}
-              suffix={
-                <Text size="xs" className="font-semibold font-mono text-right">
-                  {order.customerPhone}
-                </Text>
-              }
-            />
-          )}
-          {order.notes && (
-            <DetailItem
-              icon={<MessageSquare className="h-4 w-4" />}
-              label={t("detail.notes")}
-              suffix={
-                <Text
-                  size="xs"
-                  className="truncate max-w-36 text-muted-foreground text-right"
-                >
-                  {order.notes}
-                </Text>
-              }
-            />
-          )}
-          {order.internalNotes && (
-            <DetailItem
-              icon={<StickyNote className="h-4 w-4" />}
-              label={t("detail.internalNotes")}
-              suffix={
-                <Text
-                  size="xs"
-                  className="truncate max-w-36 text-muted-foreground text-right"
-                >
-                  {order.internalNotes}
-                </Text>
-              }
-            />
-          )}
-          {order.user && (
-            <DetailItem
-              icon={<UserRound className="h-4 w-4" />}
-              label={t("detail.createdBy")}
-              suffix={
-                <Text
-                  size="xs"
-                  className="text-muted-foreground truncate max-w-36 text-right"
-                >
-                  {order.user.username ?? order.user.email}
-                </Text>
-              }
-            />
-          )}
-          </div>
+              />
+              {order.customerEmail && (
+                <DetailItem
+                  icon={<Mail className="h-4 w-4" />}
+                  label={t("detail.customerEmail")}
+                  suffix={
+                    <Text size="xs" className="font-semibold truncate max-w-36 text-right">
+                      {order.customerEmail}
+                    </Text>
+                  }
+                />
+              )}
+              {order.customerPhone && (
+                <DetailItem
+                  icon={<Phone className="h-4 w-4" />}
+                  label={t("detail.customerPhone")}
+                  suffix={
+                    <Text size="xs" className="font-semibold font-mono text-right">
+                      {order.customerPhone}
+                    </Text>
+                  }
+                />
+              )}
+              {order.notes && (
+                <DetailItem
+                  icon={<MessageSquare className="h-4 w-4" />}
+                  label={t("detail.notes")}
+                  suffix={
+                    <Text size="xs" className="truncate max-w-36 text-muted-foreground text-right">
+                      {order.notes}
+                    </Text>
+                  }
+                />
+              )}
+              {order.internalNotes && (
+                <DetailItem
+                  icon={<StickyNote className="h-4 w-4" />}
+                  label={t("detail.internalNotes")}
+                  suffix={
+                    <Text size="xs" className="truncate max-w-36 text-muted-foreground text-right">
+                      {order.internalNotes}
+                    </Text>
+                  }
+                />
+              )}
+              {order.user && (
+                <DetailItem
+                  icon={<UserRound className="h-4 w-4" />}
+                  label={t("detail.createdBy")}
+                  suffix={
+                    <Text size="xs" className="text-muted-foreground truncate max-w-36 text-right">
+                      {order.user.username ?? order.user.email}
+                    </Text>
+                  }
+                />
+              )}
+            </div>
           </div>
 
           {/* Financial breakdown */}
           <div className="flex flex-col gap-1.5 pt-2 border-t border-dashed">
-          <Text size="xs" className="font-semibold text-foreground">
-            {t("detail.financials")}
-          </Text>
-          <div className="flex flex-col gap-1">
-            <DetailItem
-              icon={<ReceiptText className="h-4 w-4" />}
-              label={t("detail.subtotal")}
-              suffix={
-                <Text size="xs" className="font-mono">
-                  {formatCurrency(subtotal, "es-AR", order.currency)}
-                </Text>
-              }
-            />
-            {discountTotal > 0 && (
+            <Text size="xs" className="font-semibold text-foreground">
+              {t("detail.financials")}
+            </Text>
+            <div className="flex flex-col gap-1">
               <DetailItem
-                      icon={<Tag className="h-4 w-4" />}
-                label={t("detail.discount")}
-                suffix={
-                  <Text size="xs" className="font-mono text-destructive">
-                    - {formatCurrency(discountTotal, "es-AR", order.currency)}
-                  </Text>
-                }
-              />
-            )}
-            {taxTotal > 0 && (
-              <DetailItem
-                      icon={<BadgeCheck className="h-4 w-4" />}
-                label={t("detail.tax")}
+                icon={<ReceiptText className="h-4 w-4" />}
+                label={t("detail.subtotal")}
                 suffix={
                   <Text size="xs" className="font-mono">
-                    {formatCurrency(taxTotal, "es-AR", order.currency)}
+                    {formatCurrency(subtotal, "es-AR", order.currency)}
                   </Text>
                 }
               />
-            )}
-            {shippingTotal > 0 && (
+              {discountTotal > 0 && (
+                <DetailItem
+                  icon={<Tag className="h-4 w-4" />}
+                  label={t("detail.discount")}
+                  suffix={
+                    <Text size="xs" className="font-mono text-destructive">
+                      - {formatCurrency(discountTotal, "es-AR", order.currency)}
+                    </Text>
+                  }
+                />
+              )}
+              {taxTotal > 0 && (
+                <DetailItem
+                  icon={<BadgeCheck className="h-4 w-4" />}
+                  label={t("detail.tax")}
+                  suffix={
+                    <Text size="xs" className="font-mono">
+                      {formatCurrency(taxTotal, "es-AR", order.currency)}
+                    </Text>
+                  }
+                />
+              )}
+              {shippingTotal > 0 && (
+                <DetailItem
+                  icon={<ShoppingBag className="h-4 w-4" />}
+                  label={t("detail.shipping")}
+                  suffix={
+                    <Text size="xs" className="font-mono">
+                      {formatCurrency(shippingTotal, "es-AR", order.currency)}
+                    </Text>
+                  }
+                />
+              )}
               <DetailItem
-                      icon={<ShoppingBag className="h-4 w-4" />}
-                label={t("detail.shipping")}
+                icon={<Wallet className="h-4 w-4" />}
+                label={t("detail.total")}
                 suffix={
-                  <Text size="xs" className="font-mono">
-                    {formatCurrency(shippingTotal, "es-AR", order.currency)}
+                  <Text size="sm" className="font-bold font-mono text-primary">
+                    {formatCurrency(total, "es-AR", order.currency)}
                   </Text>
                 }
               />
-            )}
-            <DetailItem
-              icon={<Wallet className="h-4 w-4" />}
-              label={t("detail.total")}
-              suffix={
-                <Text size="sm" className="font-bold font-mono text-primary">
-                  {formatCurrency(total, "es-AR", order.currency)}
-                </Text>
-              }
-            />
-            {paidTotal > 0 && paidTotal < total && (
-              <DetailItem
-                      icon={<Wallet className="h-4 w-4" />}
-                label={t("detail.paid")}
-                suffix={
-                  <Text size="xs" className="font-mono text-emerald-600">
-                    {formatCurrency(paidTotal, "es-AR", order.currency)}
-                  </Text>
-                }
-              />
-            )}
-          </div>
+              {paidTotal > 0 && paidTotal < total && (
+                <DetailItem
+                  icon={<Wallet className="h-4 w-4" />}
+                  label={t("detail.paid")}
+                  suffix={
+                    <Text size="xs" className="font-mono text-emerald-600">
+                      {formatCurrency(paidTotal, "es-AR", order.currency)}
+                    </Text>
+                  }
+                />
+              )}
+            </div>
           </div>
         </div>
       </BaseCardContent>
@@ -358,6 +364,7 @@ export function OrderDetailSummary({
           <div className="hidden md:flex gap-2">
             <Button variant="secondary" size="sm" onClick={() => setIsRefundOpen(true)}>
               {t("detail.actions.refund")}
+              <InlineShortcut keys={['R']} />
             </Button>
           </div>
           <div className="md:hidden">

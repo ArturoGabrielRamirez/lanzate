@@ -74,7 +74,7 @@ export function PosCheckoutFooter({
                 type="button"
                 onClick={onFulfillmentToggle}
                 className={cn(
-                  'flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs transition-colors',
+                  'flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
                   isDelivery
                     ? 'bg-primary/10 text-primary hover:bg-primary/20'
                     : 'text-muted-foreground hover:text-foreground hover:bg-muted',

@@ -1834,7 +1834,20 @@
               "empty": "Sin dirección",
               "required": "Calle, ciudad y país son obligatorios"
             }
-          }
+          },
+          "confirmView": {
+            "summary": "Resumen",
+            "immediate": "Inmediato",
+            "delivery": "Envío",
+            "pickup": "Retiro",
+            "customer": "Cliente",
+            "notes": "Notas",
+            "edit": "Editar",
+            "processing": "Procesando...",
+            "itemSingular": "artículo",
+            "itemPlural": "artículos"
+          },
+          "processed": "Venta procesada"
         },
         "payment": {
           "cash": "Efectivo",
@@ -3562,16 +3575,23 @@
       "productFormSubmit": "Guardar producto",
       "branchFormSubmit": "Guardar sucursal",
       "orderDetailBack": "Volver a pedidos",
-      "orderDetailCopy": "Copiar referencia del pedido"
+      "orderDetailCopy": "Copiar referencia del pedido",
+      "orderPrint": "Imprimir comprobante del pedido",
+      "orderListSearch": "Enfocar búsqueda en lista de pedidos",
+      "orderListFilter": "Filtrar por estado en lista de pedidos"
     },
     "hintModes": {
       "bar": "Barra de atajos",
       "inline": "Atajos en pantalla",
-      "disabled": "Atajos desactivados"
+      "disabled": "Atajos desactivados",
+      "indicatorsOff": "Indicadores off",
+      "shortcutsVisible": "Atajos visibles",
+      "shortcutsLabel": "Atajos"
     },
     "reactivate": "para reactivar",
     "help": {
       "title": "Atajos de Teclado",
+      "label": "Ayuda",
       "inputWarning": "Los atajos de una sola letra se desactivan automáticamente cuando estás escribiendo en un campo de texto para no interferir con tu escritura. Presiona Esc para salir del campo."
     }
   }

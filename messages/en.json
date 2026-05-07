@@ -1822,7 +1822,20 @@
               "empty": "No address",
               "required": "Street, city and country are required"
             }
-          }
+          },
+          "confirmView": {
+            "summary": "Summary",
+            "immediate": "Immediate",
+            "delivery": "Delivery",
+            "pickup": "Pickup",
+            "customer": "Customer",
+            "notes": "Notes",
+            "edit": "Edit",
+            "processing": "Processing...",
+            "itemSingular": "item",
+            "itemPlural": "items"
+          },
+          "processed": "Sale processed"
         },
         "payment": {
           "cash": "Cash",
@@ -3549,16 +3562,23 @@
       "productFormSubmit": "Save product",
       "branchFormSubmit": "Save branch",
       "orderDetailBack": "Back to orders",
-      "orderDetailCopy": "Copy order reference"
+      "orderDetailCopy": "Copy order reference",
+      "orderPrint": "Print order receipt",
+      "orderListSearch": "Focus search in order list",
+      "orderListFilter": "Filter by status in order list"
     },
     "hintModes": {
       "bar": "Shortcut Bar",
       "inline": "Inline Shortcuts",
-      "disabled": "Shortcuts Disabled"
+      "disabled": "Shortcuts Disabled",
+      "indicatorsOff": "Indicators off",
+      "shortcutsVisible": "Shortcuts visible",
+      "shortcutsLabel": "Shortcuts"
     },
     "reactivate": "to reactivate",
     "help": {
       "title": "Keyboard Shortcuts",
+      "label": "Help",
       "inputWarning": "Single-letter shortcuts are automatically disabled while typing in text inputs. Press Esc to exit the field."
     }
   },

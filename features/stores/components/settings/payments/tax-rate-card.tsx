@@ -81,7 +81,7 @@ export function TaxRateCard({ storeId, initialTaxRate }: TaxRateCardProps) {
                 )}
                 {isDirty && (
                     <div className="flex justify-end pt-4 border-t mt-3">
-                        <Button size="sm" onClick={handleSave} isLoading={isPending}>
+                        <Button size="sm" onClick={handleSave} isLoading={isPending} data-settings-save>
                             {t('save')}
                         </Button>
                     </div>

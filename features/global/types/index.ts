@@ -103,6 +103,5 @@ export type {
   InlineShortcutProps,
   ShortcutsToggleProps,
   KeyboardShortcutsHelpProps,
-  UseGlobalShortcutsConfig,
   UseKeyboardShortcutsConfig,
 } from "@/features/global/types/keyboard-shortcuts.types";

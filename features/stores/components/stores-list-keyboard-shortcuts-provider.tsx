@@ -3,7 +3,6 @@
 import { useRef } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
-import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import { CreateStoreForm } from '@/features/stores/components/create-store-form'
 
 /**
@@ -17,11 +16,9 @@ import { CreateStoreForm } from '@/features/stores/components/create-store-form'
  * programmatically open the dialog without prop-drilling into StoresGrid.
  */
 export function StoresListKeyboardShortcutsProvider() {
-  const { hintMode } = useKeyboardShortcutsStore()
   const triggerRef = useRef<HTMLButtonElement>(null)
 
   useHotkeys('n', (e) => {
-    if (hintMode === 'disabled') return
     e.preventDefault()
     triggerRef.current?.click()
   }, { enableOnFormTags: false })

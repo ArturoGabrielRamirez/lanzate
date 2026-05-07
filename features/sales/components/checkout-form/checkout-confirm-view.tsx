@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
 import { Item } from '@/features/global/components/item/item'
+import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { CHECKOUT_MODE_ICONS, PAYMENT_METHOD_ICONS, PAYMENT_METHOD_LABEL } from '@/features/sales/constants'
 import type { CheckoutConfirmViewProps } from '@/features/sales/types/checkout-form.types'
@@ -58,17 +59,17 @@ export function CheckoutConfirmView({
 
   const fulfillmentLabel = values.scheduledFor
     ? formatScheduledFor(values.scheduledFor)
-    : 'Inmediato'
+    : tCheckout('confirmView.immediate')
 
   return (
     <>
       <DialogHeader className="px-6 pt-5 pb-4 border-b border-border">
-        <DialogTitle>Confirmar venta</DialogTitle>
+        <DialogTitle>{tCheckout('title')}</DialogTitle>
       </DialogHeader>
 
       <div className="px-3 md:px-6 py-5 flex flex-col gap-0.5">
         <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground mb-3 px-1">
-          Resumen
+          {tCheckout('confirmView.summary')}
         </p>
 
         <Item
@@ -81,7 +82,7 @@ export function CheckoutConfirmView({
           iconVariant="primary"
           layout="horizontal"
           label={tCheckout(`modes.${values.checkoutMode}.label`)}
-          description={`${totalItems} ${totalItems === 1 ? 'artículo' : 'artículos'} · $${cartTotal.toFixed(2)}`}
+          description={`${totalItems} ${totalItems === 1 ? tCheckout('confirmView.itemSingular') : tCheckout('confirmView.itemPlural')} · $${cartTotal.toFixed(2)}`}
         />
 
         <Item
@@ -93,7 +94,7 @@ export function CheckoutConfirmView({
           icon={<PaymentIconComponent size={15} />}
           iconVariant="primary"
           layout="horizontal"
-          label="Pago"
+          label={tCheckout('steps.payment.label')}
           description={paymentLabel}
         />
 
@@ -106,7 +107,7 @@ export function CheckoutConfirmView({
           icon={<FulfillmentIcon size={15} />}
           iconVariant="primary"
           layout="horizontal"
-          label={values.fulfillmentType === 'DELIVERY' ? 'Envío' : 'Retiro'}
+          label={values.fulfillmentType === 'DELIVERY' ? tCheckout('confirmView.delivery') : tCheckout('confirmView.pickup')}
           description={fulfillmentLabel}
         />
 
@@ -120,7 +121,7 @@ export function CheckoutConfirmView({
             icon={<UserRound size={15} />}
             iconVariant="primary"
             layout="horizontal"
-            label="Cliente"
+            label={tCheckout('confirmView.customer')}
             description={displayName}
           />
         )}
@@ -135,7 +136,7 @@ export function CheckoutConfirmView({
             icon={<FileText size={15} />}
             iconVariant="primary"
             layout="horizontal"
-            label="Notas"
+            label={tCheckout('confirmView.notes')}
             description={
               values.notes.trim().length > 60
                 ? values.notes.trim().slice(0, 60) + '…'
@@ -152,9 +153,9 @@ export function CheckoutConfirmView({
           variant="outline"
           onClick={onBack}
           startIcon={<X />}
-          shortcutKey="Esc"
         >
-          Editar
+          {tCheckout('confirmView.edit')}
+          <InlineShortcut keys={['Esc']} />
         </Button>
         <Button
           type="button"
@@ -162,9 +163,9 @@ export function CheckoutConfirmView({
           onClick={onConfirm}
           disabled={isSubmitting}
           startIcon={<CheckCircle2 />}
-          shortcutKey="↵"
         >
-          {isSubmitting ? 'Procesando...' : 'Confirmar venta'}
+          {isSubmitting ? tCheckout('confirmView.processing') : tCheckout('confirm')}
+          <InlineShortcut keys={['↵']} />
         </Button>
       </DialogFooter>
     </>

@@ -29,7 +29,6 @@ import { useHotkeys } from 'react-hotkeys-hook'
 
 import { GooeySidebar } from '@/features/global/components/gooey-sidebar/gooey-sidebar'
 import { SidebarSection } from '@/features/global/components/sidebar-section/sidebar-section'
-import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import { PROFILE_LEADING_SLASH_REGEX } from '@/features/profile/constants'
 import type { NavBtn } from '@/features/profile/types'
 import { usePathname } from '@/i18n/navigation'
@@ -37,7 +36,6 @@ import { usePathname } from '@/i18n/navigation'
 export function ProfileAdminSidebar() {
   const pathname = usePathname()
   const t = useTranslations('profile.sidebar')
-  const { hintMode } = useKeyboardShortcutsStore()
 
   const profileBase = pathname.split('/profile')[0] + '/profile'
   const dashboardHref = pathname.split('/profile')[0] + '/dashboard'
@@ -92,9 +90,9 @@ export function ProfileAdminSidebar() {
   React.useEffect(() => { setActiveTab(activeTabFromRoute) }, [activeTabFromRoute])
 
   // M — navigation tab, C — preferences tab, R — help/resources tab
-  useHotkeys('m', () => { if (hintMode !== 'disabled') setActiveTab(0) }, { enableOnFormTags: false })
-  useHotkeys('c', () => { if (hintMode !== 'disabled') setActiveTab(1) }, { enableOnFormTags: false })
-  useHotkeys('r', () => { if (hintMode !== 'disabled') setActiveTab(2) }, { enableOnFormTags: false })
+  useHotkeys('m', () => { setActiveTab(0) }, { enableOnFormTags: false })
+  useHotkeys('c', () => { setActiveTab(1) }, { enableOnFormTags: false })
+  useHotkeys('r', () => { setActiveTab(2) }, { enableOnFormTags: false })
 
   const subNav = getSubNavButtons()
 

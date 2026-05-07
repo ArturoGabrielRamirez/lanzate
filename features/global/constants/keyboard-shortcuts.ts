@@ -98,6 +98,10 @@ export const storeOrdersShortcuts: ShortcutEntry[] = [
 ]
 
 export const orderDetailShortcuts: ShortcutEntry[] = [
+  { keys: ['P'], label: 'Pago' },
+  { keys: ['E'], label: 'Enviar' },
+  { keys: ['R'], label: 'Reembolso' },
+  { keys: ['I'], label: 'Imprimir' },
   { keys: ['Esc'], label: 'Volver a pedidos' },
   { keys: ['C'], label: 'Copiar referencia' },
   H_HINT,
@@ -118,6 +122,7 @@ export const storeSettingsShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
   { keys: ['1-5'], label: 'Navegar' },
   { keys: ['G', 'C', 'O', 'Q', 'V', 'Z'], label: 'Sección', separator: '/' },
+  { keys: ['Ctrl', 'S'], label: 'Guardar', separator: '+' },
   { keys: ['M'], label: 'Mi Tienda' },
   H_HINT,
 ]
@@ -144,6 +149,8 @@ export const profileMainShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
   { keys: ['1-5'], label: 'Navegar' },
   { keys: ['E'], label: 'Editar' },
+  { keys: ['A'], label: 'Avatar' },
+  { keys: ['B'], label: 'Banner' },
   { keys: ['C'], label: 'Config.' },
   { keys: ['R'], label: 'Recursos' },
   H_HINT,
@@ -176,6 +183,33 @@ export const profileDefaultShortcuts: ShortcutEntry[] = [
 export const storesListShortcuts: ShortcutEntry[] = [
   { keys: ['1-5'], label: 'Abrir tienda' },
   { keys: ['N'], label: 'Nueva tienda' },
+  H_HINT,
+]
+
+export const productListShortcuts: ShortcutEntry[] = [
+  { keys: ['↑', '↓'], label: 'Navegar', separator: '/' },
+  { keys: ['E'], label: 'Editar' },
+  { keys: ['Supr'], label: 'Eliminar' },
+  { keys: ['C'], label: 'Crear' },
+  { keys: [',', '.'], label: 'Páginas', separator: '/' },
+  H_HINT,
+]
+
+export const orderListShortcuts: ShortcutEntry[] = [
+  { keys: ['↑', '↓'], label: 'Navegar', separator: '/' },
+  { keys: ['Enter'], label: 'Ver detalle' },
+  { keys: ['I'], label: 'Imprimir' },
+  { keys: ['B'], label: 'Buscar' },
+  { keys: ['F'], label: 'Filtrar' },
+  { keys: [',', '.'], label: 'Páginas', separator: '/' },
+  H_HINT,
+]
+
+export const operationsSubListShortcuts: ShortcutEntry[] = [
+  { keys: ['↑', '↓'], label: 'Navegar', separator: '/' },
+  { keys: ['E'], label: 'Editar' },
+  { keys: ['B'], label: 'Agregar' },
+  { keys: [',', '.'], label: 'Páginas', separator: '/' },
   H_HINT,
 ]
 
@@ -487,14 +521,12 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     descriptionKey: 'shortcuts.profile.avatar',
     category: 'profile',
     conditionText: 'Tab: Perfil',
-    comingSoon: true,
   },
   {
     keyCombo: 'B',
     descriptionKey: 'shortcuts.profile.banner',
     category: 'profile',
     conditionText: 'Tab: Perfil',
-    comingSoon: true,
   },
   {
     keyCombo: 'O',
@@ -613,6 +645,12 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     category: 'store',
     conditionText: 'Tab: Configuración',
   },
+  {
+    keyCombo: 'Ctrl+S',
+    descriptionKey: 'shortcuts.store.settingsSave',
+    category: 'store',
+    conditionText: 'Tab: Configuración',
+  },
   // Tab 2 — help
   {
     keyCombo: '1',
@@ -712,23 +750,56 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     conditionText: 'Sección: Historial',
     comingSoon: true,
   },
-  // Product form — coming soon (complex multi-step form)
   {
     keyCombo: 'Enter',
     descriptionKey: 'shortcuts.store.productFormSubmit',
     category: 'store',
     conditionText: 'Formulario de producto',
-    comingSoon: true,
   },
-  // Branch forms — coming soon (multi-step Stepper)
   {
     keyCombo: 'Enter',
     descriptionKey: 'shortcuts.store.branchFormSubmit',
     category: 'store',
     conditionText: 'Formulario de sucursal',
-    comingSoon: true,
   },
-  // Order detail shortcuts
+  // Order shortcuts (list + detail): I=imprimir ✓
+  // Global I (idioma) is suppressed on all /orders routes via path guard in use-global-shortcuts.ts.
+  {
+    keyCombo: 'B',
+    descriptionKey: 'shortcuts.store.orderListSearch',
+    category: 'store',
+    conditionText: 'Lista de pedidos',
+  },
+  {
+    keyCombo: 'F',
+    descriptionKey: 'shortcuts.store.orderListFilter',
+    category: 'store',
+    conditionText: 'Lista de pedidos',
+  },
+  {
+    keyCombo: 'I',
+    descriptionKey: 'shortcuts.store.orderPrint',
+    category: 'store',
+    conditionText: 'Pedidos (lista y detalle)',
+  },
+  {
+    keyCombo: 'P',
+    descriptionKey: 'shortcuts.store.orderDetailAddPayment',
+    category: 'store',
+    conditionText: 'Detalle de pedido',
+  },
+  {
+    keyCombo: 'E',
+    descriptionKey: 'shortcuts.store.orderDetailDispatch',
+    category: 'store',
+    conditionText: 'Detalle de pedido',
+  },
+  {
+    keyCombo: 'R',
+    descriptionKey: 'shortcuts.store.orderDetailRefund',
+    category: 'store',
+    conditionText: 'Detalle de pedido',
+  },
   {
     keyCombo: 'Esc',
     descriptionKey: 'shortcuts.store.orderDetailBack',

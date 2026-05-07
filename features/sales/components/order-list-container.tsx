@@ -4,11 +4,16 @@ import { AnimatePresence, motion, type Variants } from 'framer-motion';
 import { ShoppingBag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from 'nuqs';
-import { useTransition } from 'react';
+import React, { useTransition } from 'react';
+import { useHotkeys } from 'react-hotkeys-hook';
 
+import { useListKeyboardNav } from '@/features/global/hooks/use-list-keyboard-nav';
+import { modalDepth } from '@/features/global/stores/modal-depth';
+import { isTypingInInput } from '@/features/global/utils/is-typing-in-input';
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
 import { OrderCardDefault } from '@/features/sales/components/order-card-default';
 import { OrderCardRow } from '@/features/sales/components/order-card-row';
+import { useLocale } from 'next-intl';
 import { OrderListColumnHeader } from '@/features/sales/components/order-list-column-header';
 import {
   ORDER_DEFAULT_PAGE_SIZE,
@@ -16,6 +21,7 @@ import {
 } from '@/features/sales/constants';
 import type { OrderListContainerProps } from '@/features/sales/types/components';
 import { cn } from '@/features/shadcn/utils/cn';
+import { useRouter } from '@/i18n/navigation';
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -41,7 +47,10 @@ const itemVariants: Variants = {
 
 export function OrderListContainer({ orders, total, storeId: _storeId, subdomain }: OrderListContainerProps) {
   const t = useTranslations('orders');
+  const locale = useLocale();
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const { selectedIndex, selectedRowRef } = useListKeyboardNav({ items: orders });
 
   const [searchParams, setSearchParams] = useQueryStates(
     {
@@ -72,6 +81,49 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
       setSearchParams({ pageSize: parseInt(newSize, 10), page: 1 });
     });
   };
+
+  // Navigate to order detail on Enter
+  useHotkeys('enter', (e) => {
+    if (isTypingInInput() || selectedIndex === null || modalDepth.get() > 0) return;
+    e.preventDefault();
+    const order = orders[selectedIndex];
+    if (order) router.push(`/stores/${subdomain}/orders/${order.id}`);
+  }, { enableOnFormTags: true });
+
+  // I — print receipt for selected row (Imprimir). Global I (idioma) is suppressed on /orders routes.
+  useHotkeys('i', (e) => {
+    if (isTypingInInput() || selectedIndex === null || modalDepth.get() > 0) return;
+    e.preventDefault();
+    const order = orders[selectedIndex];
+    if (order) window.open(`/${locale}/stores/${subdomain}/orders/${order.id}/print`, '_blank', 'noopener,noreferrer');
+  }, { enableOnFormTags: true });
+
+  // B — focus search input (buscar)
+  useHotkeys('b', (e) => {
+    if (isTypingInInput() || modalDepth.get() > 0) return;
+    e.preventDefault();
+    document.dispatchEvent(new CustomEvent('orders:focusSearch'));
+  }, { enableOnFormTags: true });
+
+  // F — open status filter
+  useHotkeys('f', (e) => {
+    if (isTypingInInput() || modalDepth.get() > 0) return;
+    e.preventDefault();
+    document.dispatchEvent(new CustomEvent('orders:openFilter'));
+  }, { enableOnFormTags: true });
+
+  // Pagination — use code names ('comma'/'period') so the library matches event.code correctly
+  useHotkeys('comma', (e) => {
+    if (isTypingInInput() || modalDepth.get() > 0 || totalPages <= 1) return;
+    e.preventDefault();
+    handlePageChange(searchParams.page - 1);
+  }, { enableOnFormTags: true });
+
+  useHotkeys('period', (e) => {
+    if (isTypingInInput() || modalDepth.get() > 0 || totalPages <= 1) return;
+    e.preventDefault();
+    handlePageChange(searchParams.page + 1);
+  }, { enableOnFormTags: true });
 
   return (
     <div className="flex w-full flex-col gap-4 grow">
@@ -109,17 +161,19 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
               )}
             >
               <AnimatePresence mode="popLayout" initial={false}>
-                {orders.map((order) => (
+                {orders.map((order, index) => (
                   <motion.div
                     key={order.id}
+                    ref={selectedIndex === index ? (selectedRowRef as React.RefObject<HTMLDivElement>) : undefined}
                     variants={itemVariants}
                     initial="hidden"
                     animate="visible"
                     exit="exit"
                     layout
+                    className={cn(selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined)}
                   >
                     {layout === 'row' ? (
-                      <OrderCardRow order={order} subdomain={subdomain} />
+                      <OrderCardRow order={order} subdomain={subdomain} isSelected={selectedIndex === index} />
                     ) : (
                       <OrderCardDefault order={order} subdomain={subdomain} />
                     )}

@@ -14,6 +14,7 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { ShortcutBadge } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import { ChannelBadge } from '@/features/sales/components/channel-badge';
 import { PaymentStatusBadge } from '@/features/sales/components/payment-status-badge';
@@ -32,7 +33,7 @@ import {
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link, useRouter } from '@/i18n/navigation';
 
-export function OrderCardRow({ order, subdomain }: OrderCardRowProps) {
+export function OrderCardRow({ order, subdomain, isSelected = false }: OrderCardRowProps) {
   const t = useTranslations('orders.cardRow');
   const tOrders = useTranslations('orders');
   const locale = useLocale();
@@ -145,35 +146,40 @@ export function OrderCardRow({ order, subdomain }: OrderCardRowProps) {
         </DropDrawer>
 
         {/* Desktop: Print button */}
-        <Button
-          data-row-interactive="true"
-          size="icon-sm"
-          variant="outline"
-          aria-label={t('printReceipt')}
-          tooltip={t('printReceipt')}
-          className="hidden md:inline-flex"
-          onClick={(event) => event.stopPropagation()}
-          asChild
-        >
-          <a href={printHref} target="_blank" rel="noopener noreferrer">
-            <Printer />
-          </a>
-        </Button>
+        <div className="relative hidden md:inline-flex">
+          <Button
+            data-row-interactive="true"
+            size="icon-sm"
+            variant="outline"
+            aria-label={t('printReceipt')}
+            tooltip={t('printReceipt')}
+            onClick={(event) => event.stopPropagation()}
+            asChild
+          >
+            <a href={printHref} target="_blank" rel="noopener noreferrer">
+              <Printer />
+            </a>
+          </Button>
+          {isSelected && <ShortcutBadge letter="I" />}
+        </div>
 
         {/* View detail — always visible */}
-        <Button
-          data-row-interactive="true"
-          size="icon-sm"
-          variant="outline"
-          aria-label={t('viewDetails')}
-          tooltip={t('viewDetails')}
-          onClick={(event) => event.stopPropagation()}
-          asChild
-        >
-          <Link href={detailHref}>
-            <ArrowUpRight className="h-4 w-4" />
-          </Link>
-        </Button>
+        <div className="relative">
+          <Button
+            data-row-interactive="true"
+            size="icon-sm"
+            variant="outline"
+            aria-label={t('viewDetails')}
+            tooltip={t('viewDetails')}
+            onClick={(event) => event.stopPropagation()}
+            asChild
+          >
+            <Link href={detailHref}>
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </Button>
+          {isSelected && <ShortcutBadge letter="↵" />}
+        </div>
 
         {/* Mobile: expand chevron */}
         <Button

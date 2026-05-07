@@ -8,6 +8,7 @@ import * as React from "react"
 import { dialogContentVariants } from "@/features/global/components/dialog/dialog-variants"
 import { DialogContext } from "@/features/global/contexts/dialog-context"
 import { useDialogContext } from "@/features/global/hooks/use-dialog-context"
+import { useModalShortcutBlock } from "@/features/global/hooks/use-modal-shortcut-block"
 import { useIsMobile } from "@/features/global/hooks/use-mobile"
 import type {
     DialogCloseProps,
@@ -77,6 +78,13 @@ const DialogTrigger = React.forwardRef<
 })
 DialogTrigger.displayName = "DialogTrigger"
 
+// Tiny component that increments modalDepth only while it is mounted.
+// Placed INSIDE the portal content so it only mounts when the dialog is actually open.
+function ModalBlock() {
+    useModalShortcutBlock()
+    return null
+}
+
 // ---- Content ----
 
 const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
@@ -93,6 +101,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
                     className={cn("max-h-[90vh]", className)}
                     {...props}
                 >
+                    <ModalBlock />
                     {children}
                 </DrawerContent>
             )
@@ -117,8 +126,9 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
                         )}
                         {...divProps}
                     >
+                        <ModalBlock />
                         {showClose && (
-                            <ShadcnDialogClose className="absolute right-4 top-4 z-10 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
+                            <ShadcnDialogClose className="absolute right-4 top-4 z-10 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
                                 <X className="h-4 w-4" />
                                 <span className="sr-only">{t("close")}</span>
                             </ShadcnDialogClose>
@@ -137,6 +147,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
                 className={cn(dialogContentVariants({ size }), className)}
                 {...props}
             >
+                <ModalBlock />
                 {children}
             </ShadcnDialogContent>
         )

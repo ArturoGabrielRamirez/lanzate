@@ -7,12 +7,15 @@ import { useEffect, useOptimistic, useState, useTransition } from 'react';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
+import { modalDepth } from '@/features/global/stores/modal-depth';
 import { InputField } from '@/features/global/components/form';
+import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { ListLayoutToggle } from '@/features/global/components/list-layout-toggle/list-layout-toggle';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
 import type { ListLayout } from '@/features/global/types/list-layout.types';
 import { OrderLifecycleStatusSelect } from '@/features/sales/components/order-lifecycle-status-select';
 import { ORDER_DEFAULT_SORT } from '@/features/sales/constants';
+import type { OrderFiltersProps } from '@/features/sales/types/components';
 import {
   Drawer,
   DrawerClose,
@@ -24,10 +27,11 @@ import {
 } from '@/features/shadcn/components/ui/drawer';
 import { cn } from '@/features/shadcn/utils/cn';
 
-export function OrderFilters({ className = '' }: { className?: string }) {
+export function OrderFilters({ className = '' }: OrderFiltersProps) {
   const t = useTranslations();
   const [isPending, startTransition] = useTransition();
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   // Filter params — shallow: false triggers server re-fetch
   const [params, setParams] = useQueryStates(
@@ -98,46 +102,73 @@ export function OrderFilters({ className = '' }: { className?: string }) {
   const activeFiltersCount = [params.search !== '', params.lifecycleStatus !== ''].filter(Boolean).length;
   const hasActiveFilters = activeFiltersCount > 0;
 
+  // F shortcut — open desktop status filter dropdown
+  useEffect(() => {
+    const handler = () => setIsFilterOpen(true);
+    document.addEventListener('orders:openFilter', handler);
+    return () => document.removeEventListener('orders:openFilter', handler);
+  }, []);
+
+  // Block list navigation shortcuts while the filter dropdown is open
+  useEffect(() => {
+    if (isFilterOpen) {
+      modalDepth.push();
+      return () => { modalDepth.pop(); };
+    }
+  }, [isFilterOpen]);
+
+  // B shortcut — focus search input (buscar)
+  useEffect(() => {
+    const handler = () => {
+      const input = document.querySelector<HTMLInputElement>('[data-keyboard-search="orders"] input');
+      input?.focus();
+    };
+    document.addEventListener('orders:focusSearch', handler);
+    return () => document.removeEventListener('orders:focusSearch', handler);
+  }, []);
+
   return (
     <div className={cn('flex flex-col gap-4', className)}>
       <div className="flex gap-3 lg:flex-row lg:items-center lg:justify-between">
         {/* Left side: Search + active filters feedback */}
         <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
           <div className="flex w-full items-center gap-2">
-            <div className="flex-1 md:flex-none md:w-55">
-              <InputField
-                label={t('orders.filters.searchLabel')}
-                ariaLabel={t('orders.filters.searchLabel')}
-                hideLabel
-                placeholder={t('orders.filters.searchPlaceholder')}
-                value={localSearch}
-                inputMode="search"
-                onChange={(e) => setLocalSearch(e.currentTarget.value)}
-                className="bg-card! backdrop-blur-xs"
-                inputClassName="text-xs md:text-xs"
-                startIcon={
-                  <Search
-                    className={cn(
-                      'h-4 w-4 text-muted-foreground transition-colors',
-                      isPending && 'text-primary animate-pulse',
-                    )}
-                  />
-                }
-                endIcon={
-                  localSearch ? (
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      size="icon-sm"
-                      onClick={() => setLocalSearch('')}
-                      className="h-8 w-8 p-0 hover:bg-transparent"
-                      aria-label={t('orders.filters.searchClearAria')}
-                    >
-                      <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
-                    </Button>
-                  ) : undefined
-                }
-              />
+            <div className="flex-1 md:flex-none md:w-55" data-keyboard-search="orders">
+              <WithShortcut letter="B">
+                <InputField
+                  label={t('orders.filters.searchLabel')}
+                  ariaLabel={t('orders.filters.searchLabel')}
+                  hideLabel
+                  placeholder={t('orders.filters.searchPlaceholder')}
+                  value={localSearch}
+                  inputMode="search"
+                  onChange={(e) => setLocalSearch(e.currentTarget.value)}
+                  className="bg-card! backdrop-blur-xs"
+                  inputClassName="text-xs md:text-xs"
+                  startIcon={
+                    <Search
+                      className={cn(
+                        'h-4 w-4 text-muted-foreground transition-colors',
+                        isPending && 'text-primary animate-pulse',
+                      )}
+                    />
+                  }
+                  endIcon={
+                    localSearch ? (
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="icon-sm"
+                        onClick={() => setLocalSearch('')}
+                        className="h-8 w-8 p-0 hover:bg-transparent"
+                        aria-label={t('orders.filters.searchClearAria')}
+                      >
+                        <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              </WithShortcut>
             </div>
 
             <ListLayoutToggle
@@ -267,11 +298,18 @@ export function OrderFilters({ className = '' }: { className?: string }) {
 
         {/* Right side: Status dropdown (desktop only) */}
         <div className="hidden md:flex items-center gap-2">
-          <OrderLifecycleStatusSelect
-            value={optimisticStatus}
-            onChange={handleStatusChange}
-            className="h-9 text-[11px] w-44"
-          />
+          <WithShortcut letter="F">
+            <OrderLifecycleStatusSelect
+              value={optimisticStatus}
+              onChange={handleStatusChange}
+              className="h-9 text-[11px] w-44"
+              open={isFilterOpen}
+              onOpenChange={(open) => {
+                setIsFilterOpen(open);
+                if (!open) queueMicrotask(() => (document.activeElement as HTMLElement)?.blur());
+              }}
+            />
+          </WithShortcut>
         </div>
       </div>
     </div>

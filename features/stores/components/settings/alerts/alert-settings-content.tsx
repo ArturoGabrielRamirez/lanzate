@@ -72,7 +72,7 @@ export function AlertSettingsContent({
         icon={<Bell />}
         action={
           isDirty ? (
-            <Button size="sm" onClick={handleSave} isLoading={isPending}>
+            <Button size="sm" onClick={handleSave} isLoading={isPending} data-settings-save>
               {t("save")}
             </Button>
           ) : undefined

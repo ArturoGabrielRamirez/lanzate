@@ -14,6 +14,7 @@ import {
     BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { WithShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import {
     DropDrawer,
@@ -199,16 +200,19 @@ export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps
                             branchId={branch.id}
                             storeId={storeId}
                             trigger={
-                                <Button
-                                    variant="outline"
-                                    size="icon-xs"
-                                    aria-label={t('editAria')}
-                                    tooltip={t('editAria')}
-                                    data-row-interactive="true"
-                                    onClick={(e) => e.stopPropagation()}
-                                >
-                                    <Edit className="h-3.5 w-3.5" />
-                                </Button>
+                                <WithShortcut letter="E">
+                                    <Button
+                                        variant="outline"
+                                        size="icon-xs"
+                                        aria-label={t('editAria')}
+                                        tooltip={t('editAria')}
+                                        data-row-interactive="true"
+                                        data-keyboard-edit="true"
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        <Edit className="h-3.5 w-3.5" />
+                                    </Button>
+                                </WithShortcut>
                             }
                         />
                         <Button

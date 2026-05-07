@@ -5,6 +5,7 @@ import { startTransition, useCallback } from "react";
 import { toast } from "sonner";
 
 import { DialogContent } from "@/features/global/components/dialog/dialog";
+import { useMultiStepFormKeyboard } from "@/features/global/hooks/use-multi-step-form-keyboard";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { createProductAction } from "@/features/products/actions";
 import { CreateProductDialogHeader } from "@/features/products/components/create-form/create-product-dialog-header";
@@ -30,6 +31,9 @@ export function CreateProductFormContent({ storeId, onGoBack }: CreateProductFor
     isSubmitting,
     values,
     setStep,
+    goToNextStep,
+    goToPrevStep,
+    totalSteps,
   } = useCreateProductContext();
 
   const validateAllSteps = useCallback((): boolean => {
@@ -84,7 +88,16 @@ export function CreateProductFormContent({ storeId, onGoBack }: CreateProductFor
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [values, storeId, setIsSubmitting, closeDialog, reset, validateAllSteps]);
 
-  void step; // consumed by ProductFormContent via context
+  useMultiStepFormKeyboard({
+    step,
+    totalSteps,
+    isStepValid,
+    onNext: goToNextStep,
+    onBack: goToPrevStep,
+    onClose: closeDialog,
+    onSubmit: handleComplete,
+    disabled: isSubmitting,
+  });
 
   return (
     <DialogContent size="xl" className="overflow-hidden">

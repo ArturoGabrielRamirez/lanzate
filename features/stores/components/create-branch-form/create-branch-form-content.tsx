@@ -5,6 +5,7 @@ import { startTransition, useCallback } from "react";
 import { toast } from "sonner";
 
 import { DialogContent } from "@/features/global/components/dialog/dialog";
+import { useMultiStepFormKeyboard } from "@/features/global/hooks/use-multi-step-form-keyboard";
 import { Stepper, Step } from "@/features/global/components/stepper";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { createBranchAction } from "@/features/stores/actions/create-branch.action";
@@ -37,6 +38,9 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
         setIsSubmitting,
         isSubmitting,
         values,
+        goToNextStep,
+        goToPrevStep,
+        totalSteps,
     } = useCreateBranchContext();
 
     /**
@@ -122,6 +126,17 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
     const handleExitFlow = useCallback(() => {
         closeDialog();
     }, [closeDialog]);
+
+    useMultiStepFormKeyboard({
+        step,
+        totalSteps,
+        isStepValid,
+        onNext: goToNextStep,
+        onBack: goToPrevStep,
+        onClose: closeDialog,
+        onSubmit: handleComplete,
+        disabled: isSubmitting,
+    });
 
     return (
         <DialogContent size="lg" className="overflow-hidden flex flex-col p-0 max-h-[90vh] h-fit inset-0 max-sm:transform-none max-sm:top-0 max-sm:left-0 max-sm:translate-none sm:top-1/2 sm:left-1/2">

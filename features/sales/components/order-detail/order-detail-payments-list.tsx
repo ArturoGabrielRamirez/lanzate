@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Plus, Receipt } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import {
@@ -13,6 +13,7 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { AddPaymentDialog } from '@/features/sales/components/order-detail/add-payment-dialog';
 import { OrderDetailEmptyState } from '@/features/sales/components/order-detail/order-detail-empty-state';
 import { PaymentCardRow } from '@/features/sales/components/order-detail/payment-card-row';
@@ -31,6 +32,13 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
   const isPartiallyPaid = orderPaymentStatus === 'PARTIALLY_PAID';
   const isRecoveryMode = !multiplePaymentsEnabled && capturedCount > 0 && isPartiallyPaid;
   const canAddPayment = !isTerminal && !isPaid && (multiplePaymentsEnabled || capturedCount === 0 || isRecoveryMode);
+
+  useEffect(() => {
+    if (!canAddPayment) return
+    const handler = () => setPaymentOpen(true)
+    document.addEventListener('order-detail:addPayment', handler)
+    return () => document.removeEventListener('order-detail:addPayment', handler)
+  }, [canAddPayment])
 
   return (
     <BaseCard
@@ -95,8 +103,8 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
       {canAddPayment && (
         <BaseCardFooter align='end'>
           <Button size="sm" variant="default" onClick={() => setPaymentOpen(true)} className="gap-1.5" startIcon={<Plus />}>
-            
             {t('detail.actions.addPayment')}
+            <InlineShortcut keys={['P']} />
           </Button>
         </BaseCardFooter>
       )}
