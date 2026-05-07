@@ -3557,11 +3557,15 @@
     "hintModes": {
       "bar": "Shortcut Bar",
       "inline": "Inline Shortcuts",
-      "disabled": "Shortcuts Disabled"
+      "disabled": "Shortcuts Disabled",
+      "indicatorsOff": "Indicators off",
+      "shortcutsVisible": "Shortcuts visible",
+      "shortcutsLabel": "Shortcuts"
     },
     "reactivate": "to reactivate",
     "help": {
       "title": "Keyboard Shortcuts",
+      "label": "Help",
       "inputWarning": "Single-letter shortcuts are automatically disabled while typing in text inputs. Press Esc to exit the field."
     }
   },

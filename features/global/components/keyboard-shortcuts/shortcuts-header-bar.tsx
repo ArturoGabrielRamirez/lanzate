@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
+
 import { usePathname } from '@/i18n/navigation'
 
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
@@ -9,6 +11,7 @@ import { MutedKeyGroup } from './muted-key'
 import { resolveShortcuts } from './resolve-shortcuts'
 
 function ShortcutsHeaderBar() {
+  const t = useTranslations('shortcuts')
   const { hintMode } = useKeyboardShortcutsStore()
   const { hasCartItems, hasSearchResults, isCheckoutOpen, hasActiveSearch } = usePosUiStore()
   const pathname = usePathname()
@@ -17,7 +20,7 @@ function ShortcutsHeaderBar() {
     return (
       <div className="flex items-center gap-1.5">
         <span className="text-[10px] text-muted-foreground/35 select-none whitespace-nowrap tracking-wide">
-          Indicadores off
+          {t('hintModes.indicatorsOff')}
         </span>
         <MutedKeyGroup keys={['A']} />
       </div>
@@ -28,7 +31,7 @@ function ShortcutsHeaderBar() {
     return (
       <div className="flex items-center gap-1.5">
         <span className="text-[10px] text-muted-foreground/35 select-none whitespace-nowrap">
-          Atajos visibles
+          {t('hintModes.shortcutsVisible')}
         </span>
         <MutedKeyGroup keys={['H']} />
       </div>
