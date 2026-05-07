@@ -1834,7 +1834,8 @@
             "processing": "Processing...",
             "itemSingular": "item",
             "itemPlural": "items"
-          }
+          },
+          "processed": "Sale processed"
         },
         "payment": {
           "cash": "Cash",

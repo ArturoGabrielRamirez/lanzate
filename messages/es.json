@@ -1846,7 +1846,8 @@
             "processing": "Procesando...",
             "itemSingular": "artículo",
             "itemPlural": "artículos"
-          }
+          },
+          "processed": "Venta procesada"
         },
         "payment": {
           "cash": "Efectivo",

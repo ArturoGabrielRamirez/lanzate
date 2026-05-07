@@ -1,6 +1,7 @@
 "use client"
 
 import { CheckCircle2 } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useEffect, useRef } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
@@ -11,6 +12,7 @@ const AUTO_DISMISS_MS = 2000
 const HEADING_ID = 'checkout-success-title'
 
 export function CheckoutSuccessOverlay({ result, onClose }: CheckoutSuccessOverlayProps) {
+  const t = useTranslations('store.sales.pos.checkout')
   const containerRef = useRef<HTMLDivElement>(null)
 
   useModalShortcutBlock()
@@ -37,7 +39,7 @@ export function CheckoutSuccessOverlay({ result, onClose }: CheckoutSuccessOverl
       className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm outline-none"
       onClick={onClose}
     >
-      <div aria-live="assertive" className="sr-only">Venta procesada</div>
+      <div aria-live="assertive" className="sr-only">{t('processed')}</div>
       <div className="flex flex-col items-center gap-5 rounded-2xl bg-card border border-border shadow-2xl px-14 py-12 select-none">
         <CheckCircle2
           className="text-emerald-500"
@@ -46,7 +48,7 @@ export function CheckoutSuccessOverlay({ result, onClose }: CheckoutSuccessOverl
         />
         <div className="flex flex-col items-center gap-1.5">
           <p id={HEADING_ID} className="text-xl font-semibold text-foreground tracking-tight">
-            Venta procesada
+            {t('processed')}
           </p>
           <p className="text-sm text-muted-foreground font-mono">
             #{String(result.saleNumber).padStart(4, '0')} · ${result.total.toFixed(2)}
