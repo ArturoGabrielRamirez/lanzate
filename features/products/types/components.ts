@@ -4,7 +4,6 @@
  * All component and page prop types for the products feature.
  */
 
-import type { BadgeVariant } from "@/features/global/types/badge.types";
 import type { ItemIconVariant } from "@/features/global/types/item.types";
 import type { BreadcrumbEntry } from "@/features/global/types/page-header.types";
 import type {
@@ -463,7 +462,7 @@ export interface ProductIdentityCardProps {
 }
 
 export interface ProductPricingCardProps {
-  product: Pick<AdminProductDetail, "priceRange" | "variants">;
+  product: Pick<AdminProductDetail, "priceRange" | "variants" | "totalStock" | "branchCount" | "lowStockVariantCount" | "outOfStockVariantCount">;
   salesStats: ProductSalesStats | null;
 }
 
@@ -508,12 +507,12 @@ export interface VariantInventoryCardProps {
 }
 
 export interface ProductHeroCardProps {
-  product: Pick<
-    AdminProductDetail,
-    "images" | "slug" | "createdAt" | "updatedAt" | "name" | "brand"
-  >;
-  subdomain: string;
-  mode?: "product" | "variant";
+  product: Pick<AdminProductDetail, "images" | "name">;
+}
+
+export interface ProductDetailsCardProps {
+  product: AdminProductDetail;
+  activitySlot?: ReactNode;
 }
 
 /**
@@ -535,8 +534,6 @@ export interface ProductTimelineFullProps {
  */
 export interface ProductTimelineHeaderProps {
   allItems: ProductTimelineItem[];
-  statusLabel: string;
-  statusBadgeVariant: BadgeVariant;
   title: string;
 }
 
@@ -548,8 +545,6 @@ export interface ProductStatusTimelineProps {
   productStatus: string;
   variantCount: number;
   totalStock: number;
-  statusLabel: string;
-  statusBadgeVariant: BadgeVariant;
   title: string;
 }
 

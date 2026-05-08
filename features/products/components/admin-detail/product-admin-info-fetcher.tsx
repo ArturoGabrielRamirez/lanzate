@@ -1,43 +1,32 @@
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 import { getProductAdminDetailAction } from "@/features/products/actions/get-product-admin-detail.action";
-import { getProductSalesStatsAction } from "@/features/products/actions/get-product-sales-stats.action";
-import { ProductIdentityCard } from "@/features/products/components/admin-detail/product-identity-card";
-import { ProductInventoryCard } from "@/features/products/components/admin-detail/product-inventory-card";
-import { ProductPricingCard } from "@/features/products/components/admin-detail/product-pricing-card";
+import { ProductAdminTimelineFetcher } from "@/features/products/components/admin-detail/product-admin-timeline-fetcher";
+import { ProductDetailsCard } from "@/features/products/components/admin-detail/product-details-card";
 import type { ProductAdminInfoFetcherProps } from "@/features/products/types/components";
+import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 
-/**
- * Async server component — fetches full product detail and renders the right-column cards:
- * identity → inventory + pricing (sub-grid) → configuration.
- * Wrapped in a Suspense boundary by the parent with ProductAdminInfoSkeleton.
- */
 export async function ProductAdminInfoFetcher({
   productId,
   subdomain,
 }: ProductAdminInfoFetcherProps) {
-  const [result, salesResult] = await Promise.all([
-    getProductAdminDetailAction(productId, subdomain),
-    getProductSalesStatsAction(productId, subdomain),
-  ]);
+  const result = await getProductAdminDetailAction(productId, subdomain);
 
   if (result.hasError || !result.payload) notFound();
 
   const product = result.payload;
-  const salesStats = salesResult.payload ?? null;
 
   return (
-    <div className="flex flex-col gap-4">
-      <ProductIdentityCard
+    <div className="flex flex-col gap-4 h-full">
+      <ProductDetailsCard
         product={product}
-        productId={productId}
-        subdomain={subdomain}
+        activitySlot={
+          <Suspense fallback={<Skeleton className="mx-3 mb-3 h-10 rounded-lg" />}>
+            <ProductAdminTimelineFetcher productId={productId} subdomain={subdomain} />
+          </Suspense>
+        }
       />
-
-      <div className="flex flex-col gap-4 grow">
-        <ProductPricingCard product={product} salesStats={salesStats} />
-        <ProductInventoryCard product={product} />
-      </div>
     </div>
   );
 }

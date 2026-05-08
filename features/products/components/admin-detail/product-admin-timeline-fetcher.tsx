@@ -17,20 +17,6 @@ export async function ProductAdminTimelineFetcher({
   const product = result.payload;
   const allItems = deriveProductTimelineItems(product);
 
-  const statusBadgeVariant =
-    product.status === "ACTIVE"
-      ? "success"
-      : product.status === "DRAFT"
-        ? "warning"
-        : "muted";
-
-  const statusLabel =
-    product.status === "ACTIVE"
-      ? "Activo"
-      : product.status === "DRAFT"
-        ? "Borrador"
-        : "Archivado";
-
   const title = mode === "variant" ? "Product variant's activity" : "Product's activity";
 
   return (
@@ -39,8 +25,6 @@ export async function ProductAdminTimelineFetcher({
       productStatus={product.status}
       variantCount={product.variants.length}
       totalStock={product.totalStock}
-      statusLabel={statusLabel}
-      statusBadgeVariant={statusBadgeVariant}
       title={title}
     />
   );
