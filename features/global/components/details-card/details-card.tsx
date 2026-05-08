@@ -1,0 +1,61 @@
+import {
+  BaseCard,
+  BaseCardContent,
+  BaseCardHeader,
+} from "@/features/global/components/base-card";
+import { Text } from "@/features/global/components/typography/text/text";
+import { Title } from "@/features/global/components/typography/title/title";
+import type { DetailsCardProps } from "@/features/global/types/details-card.types";
+
+export function DetailsCard({
+  title,
+  icon,
+  badge,
+  entityTitle,
+  entitySubtitle,
+  metaLabel,
+  metaValue,
+  children,
+  className,
+  subheaderSlot,
+}: DetailsCardProps) {
+  return (
+    <BaseCard rounded="md" size="sm" padding="none" grainy divided className={className}>
+      <BaseCardHeader
+        icon={icon}
+        className="gap-y-0"
+        title={title}
+        action={badge}
+      />
+
+      <BaseCardContent className="flex flex-col gap-0 p-0 pb-2">
+        {/* Entity title + meta */}
+        <div className="flex items-start justify-between gap-2 px-3 pt-2.5 pb-3">
+          <div className="flex flex-col gap-0.5 min-w-0">
+            <Title size="sm">{entityTitle}</Title>
+            {entitySubtitle ? (
+              <Text size="xs" className="text-muted-foreground line-clamp-2">
+                {entitySubtitle}
+              </Text>
+            ) : (
+              <span className="text-muted-foreground/60 italic text-xs">
+                Sin descripción
+              </span>
+            )}
+          </div>
+          <div className="shrink-0 flex flex-col items-end gap-px">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground leading-none">
+              {metaLabel}
+            </span>
+            <span className="text-sm font-bold text-foreground">{metaValue}</span>
+          </div>
+        </div>
+        <div className="px-2">
+          {subheaderSlot}
+        </div>
+        {/* Sections */}
+        <div className="flex flex-col">{children}</div>
+      </BaseCardContent>
+    </BaseCard>
+  );
+}
