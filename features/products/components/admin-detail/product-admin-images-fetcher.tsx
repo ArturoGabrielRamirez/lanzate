@@ -8,7 +8,6 @@ import type { ProductAdminImagesFetcherProps } from "@/features/products/types/c
 export async function ProductAdminImagesFetcher({
   productId,
   subdomain,
-  mode = "product",
 }: ProductAdminImagesFetcherProps) {
   const result = await getProductAdminDetailAction(productId, subdomain);
 
@@ -16,7 +15,7 @@ export async function ProductAdminImagesFetcher({
 
   return (
     <div className="flex flex-col gap-4">
-      <ProductHeroCard product={result.payload} subdomain={subdomain} mode={mode} />
+      <ProductHeroCard product={result.payload} />
       <ProductPricingCard product={result.payload} salesStats={null} />
     </div>
   );

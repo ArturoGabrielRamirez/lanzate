@@ -35,15 +35,15 @@ export async function ProductAdminDetailContent({
       />
 
       <div className="flex flex-col gap-5">
-        <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_1.4fr] gap-4 xl:gap-6">
-          <Suspense fallback={<ProductAdminImagesSkeleton />}>
-            <ProductAdminImagesFetcher
+        <div className="grid grid-cols-1 xl:grid-cols-[1.4fr_1.1fr] gap-4 xl:gap-6">
+          <Suspense fallback={<ProductAdminInfoSkeleton />}>
+            <ProductAdminInfoFetcher
               productId={productId}
               subdomain={subdomain}
             />
           </Suspense>
-          <Suspense fallback={<ProductAdminInfoSkeleton />}>
-            <ProductAdminInfoFetcher
+          <Suspense fallback={<ProductAdminImagesSkeleton />}>
+            <ProductAdminImagesFetcher
               productId={productId}
               subdomain={subdomain}
             />
