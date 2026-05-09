@@ -24,7 +24,11 @@ export async function addOrderPaymentAction(
       if (p.amount <= 0) throw new Error('Payment amount must be greater than 0')
     }
 
-    const result = await addOrderPaymentService(dbUser.id, input)
+    const result = await addOrderPaymentService(dbUser.id, {
+      orderId: input.orderId,
+      payments: input.payments,
+      reference: input.reference,
+    })
     revalidatePath(`/[locale]/stores/[subdomain]/orders/${input.orderId}`, 'page')
     return formatSuccess(ORDER_SUCCESS_MESSAGES.CREATED, result)
   })

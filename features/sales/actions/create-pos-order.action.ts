@@ -15,12 +15,18 @@ import {
 import { posOrderSchema } from '@/features/sales/schemas/order-creation.schema'
 import { createPosOrderService } from '@/features/sales/services/create-pos-order.service'
 import type { PosOrderInput, PosOrderResult } from '@/features/sales/types'
+import { getBranchPaymentMethodsData } from '@/features/stores/data/get-branch-payment-methods.data'
+import { prisma } from '@/lib/prisma'
 
 /**
  * Create POS Order Action
  *
  * Entry point para crear una orden de POS. Valida autenticación + schema Yup,
  * luego delega al service que ejecuta la transacción completa.
+ *
+ * After order creation, snapshots the alias/aliasMp/paymentLink from the branch's
+ * configured payment methods into OrderPayment.metadata for each TRANSFER and
+ * MERCADOPAGO payment. This preserves the collection data at the time of sale.
  *
  * ─── checkoutMode ──────────────────────────────────────────────────────────
  *
@@ -31,99 +37,19 @@ import type { PosOrderInput, PosOrderResult } from '@/features/sales/types'
  *
  * 'UNPAID'
  *   Orden guardada abierta. Sin movimiento de stock. Sin pago registrado.
- *   Útil para órdenes "a cuenta" que se completan en otro momento.
  *   Resultado: lifecycleStatus=OPEN, paymentStatus=UNPAID
  *
  * 'RESERVED'
- *   Crea InventoryReservations (soft hold) — no deduce stock de variantInventory.
- *   Opcionalmente acepta `payments[]` para registrar una seña/anticipo (pago parcial).
+ *   Crea InventoryReservations. Opcionalmente acepta `payments[]` para registrar una seña.
  *   Resultado: lifecycleStatus=OPEN, paymentStatus=UNPAID | PARTIALLY_PAID
  *
  * 'PREORDER'
  *   Para productos que aún no tienen stock en el local.
- *   Acepta `payments[]` (captura pago sin tocar inventario).
- *   Fulfillment queda en AWAITING_STOCK hasta que el stock llegue.
  *   Resultado: lifecycleStatus=OPEN, paymentStatus=PAID | UNPAID
  *
  * 'QUOTE'
  *   Cotización sin efectos en inventario ni pagos.
- *   Opcionalmente `quoteExpiresAt` para expiración automática.
  *   Resultado: lifecycleStatus=QUOTE, paymentStatus=UNPAID
- *
- * ─── fulfillmentType ───────────────────────────────────────────────────────
- *
- * 'PICKUP' (default)
- *   Retiro en el local. Con PAID sin scheduledFor → fulfillment COMPLETED/PICKED_UP.
- *   Con scheduledFor → fulfillment PENDING/IN_PREPARATION.
- *   `pickupBranchId` permite retiro en una sucursal distinta a la de venta.
- *
- * 'DELIVERY'
- *   Envío a domicilio. Requiere `deliveryAddress`. Fulfillment PENDING/AWAITING_COURIER.
- *
- * ─── payments[] ────────────────────────────────────────────────────────────
- *
- * Array de métodos de pago para dividir el cobro:
- *   { method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER' | 'ACCOUNT', amount: number }
- * 'ACCOUNT' → cargo a cuenta corriente del cliente.
- * Si checkoutMode='PAID' y no se provee payments[], se asume CASH por el total.
- *
- * ─── items[] ───────────────────────────────────────────────────────────────
- *
- * Cada item puede ser:
- * - Variante de producto: { variantId, productId, quantity, price }
- *   El precio lo determina el servidor (precio DB, o promotionalPrice si existe).
- *   El `price` del cliente es ignorado para items con variantId.
- * - Item libre (sin variante): { variantId: null, productId, quantity, price, customUnitPrice }
- *   `customUnitPrice` es el precio que ingresa el cajero.
- *
- * ─── Offline idempotency ───────────────────────────────────────────────────
- *
- * `clientReferenceId` (UUID generado en el cliente) garantiza idempotencia.
- * Si la orden ya existe con ese ID, se retorna la orden existente sin crear duplicado.
- * Usar junto con una cola offline para sincronizar ventas tomadas sin internet.
- *
- * ─── Ejemplos de uso ───────────────────────────────────────────────────────
- *
- * // Venta normal (efectivo, retiro inmediato)
- * createPosOrderAction({ storeId, branchId, items, checkoutMode: 'PAID' })
- *
- * // Pago dividido (efectivo + tarjeta)
- * createPosOrderAction({ storeId, branchId, items, checkoutMode: 'PAID',
- *   payments: [{ method: 'CASH', amount: 500 }, { method: 'CARD', amount: 300 }] })
- *
- * // Cargo a cuenta corriente
- * createPosOrderAction({ storeId, branchId, items, checkoutMode: 'PAID',
- *   payments: [{ method: 'ACCOUNT', amount: total }], storeCustomerId })
- *
- * // Retiro programado (pagó pero viene mañana)
- * createPosOrderAction({ storeId, branchId, items, checkoutMode: 'PAID',
- *   scheduledFor: '2026-04-01T10:00:00Z' })
- *
- * // Envío a domicilio
- * createPosOrderAction({ storeId, branchId, items, checkoutMode: 'PAID',
- *   fulfillmentType: 'DELIVERY',
- *   deliveryAddress: { street: 'Av. Corrientes 1234', city: 'Buenos Aires', country: 'AR' } })
- *
- * // Seña (reserva con anticipo)
- * createPosOrderAction({ storeId, branchId, items, checkoutMode: 'RESERVED',
- *   payments: [{ method: 'CASH', amount: 200 }] })
- *
- * // Pre-venta (stock no disponible aún, cobra ahora)
- * createPosOrderAction({ storeId, branchId, items, checkoutMode: 'PREORDER',
- *   payments: [{ method: 'CASH', amount: total }] })
- *
- * // Cotización con vencimiento
- * createPosOrderAction({ storeId, branchId, items, checkoutMode: 'QUOTE',
- *   quoteExpiresAt: '2026-04-07T23:59:59Z' })
- *
- * // Venta offline (con idempotencia)
- * createPosOrderAction({ storeId, branchId, items,
- *   clientReferenceId: crypto.randomUUID() }) // generar en el cliente antes de ir offline
- *
- * // Item sin variante (precio libre — servicio, combo, etc.)
- * createPosOrderAction({ storeId, branchId, items: [
- *   { variantId: null, productId, quantity: 1, price: 0, customUnitPrice: 750 }
- * ]})
  */
 export async function createPosOrderAction(
   input: PosOrderInput
@@ -134,6 +60,46 @@ export async function createPosOrderAction(
     await posOrderSchema.validate(input, { abortEarly: false })
 
     const result = await createPosOrderService(dbUser.id, input)
+
+    // Snapshot alias/aliasMp/paymentLink into OrderPayment.metadata for TRANSFER/MERCADOPAGO
+    try {
+      const hasTranferOrMp = input.payments?.some(
+        (p) => p.method === 'TRANSFER' || p.method === 'MERCADOPAGO'
+      ) ?? false
+
+      if (hasTranferOrMp) {
+        const branchMethods = await getBranchPaymentMethodsData(input.branchId)
+        const transferConfig = branchMethods.find((m) => m.method === 'TRANSFER')
+        const mpConfig = branchMethods.find((m) => m.method === 'MERCADOPAGO')
+
+        const payments = await prisma.orderPayment.findMany({
+          where: { orderId: result.orderId },
+          select: { id: true, method: true },
+        })
+
+        for (const payment of payments) {
+          const metadata: Record<string, string> = {}
+
+          if (payment.method === 'TRANSFER' && transferConfig?.alias) {
+            metadata.aliasSnapshot = transferConfig.alias
+          }
+          if (payment.method === 'MERCADOPAGO') {
+            if (mpConfig?.aliasMp) metadata.aliasMpSnapshot = mpConfig.aliasMp
+            if (mpConfig?.paymentLink) metadata.paymentLinkSnapshot = mpConfig.paymentLink
+          }
+
+          if (Object.keys(metadata).length > 0) {
+            await prisma.orderPayment.update({
+              where: { id: payment.id },
+              data: { metadata },
+            })
+          }
+        }
+      }
+    } catch (e) {
+      // Non-critical: snapshot failure should not fail the order creation
+      console.error('[createPosOrderAction] Alias snapshot error:', e)
+    }
 
     try {
       void insertActivityLog({

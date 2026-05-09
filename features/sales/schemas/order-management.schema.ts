@@ -4,8 +4,9 @@ import { CHANGEABLE_PAYMENT_METHOD_VALUES, MANUAL_PAYMENT_METHOD_VALUES } from '
 
 /**
  * Add Order Payment Schema
- * 
+ *
  * Used in the order detail page to record manual payments.
+ * Includes an optional `reference` field for transaction ID / MP payment ID.
  */
 export const addOrderPaymentSchema = yup.object({
   amount: yup
@@ -18,6 +19,7 @@ export const addOrderPaymentSchema = yup.object({
     .oneOf([...MANUAL_PAYMENT_METHOD_VALUES])
     .required('errors.required'),
   notes: yup.string().optional(),
+  reference: yup.string().trim().max(80, 'validation.orderPayment.reference.max').optional(),
 });
 
 /**

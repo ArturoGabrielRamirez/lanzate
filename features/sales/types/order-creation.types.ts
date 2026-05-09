@@ -265,6 +265,8 @@ export interface CancelOrderActionInput {
 export interface AddOrderPaymentInput {
   orderId: string
   payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'; amount: number }>
+  /** Optional transaction reference (e.g. MP payment ID) stored in OrderPayment.metadata */
+  reference?: string
 }
 
 export interface AddOrderPaymentResult {
@@ -275,6 +277,8 @@ export interface AddOrderPaymentResult {
 export interface AddOrderPaymentActionInput {
   orderId: string
   payments: Array<{ method: 'CASH' | 'CARD' | 'TRANSFER' | 'OTHER'; amount: number }>
+  /** Optional transaction reference (e.g. MP payment ID) stored in OrderPayment.metadata */
+  reference?: string
 }
 
 export interface ReserveOrderInventoryDataInput {
