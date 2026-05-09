@@ -1942,7 +1942,10 @@
       },
       "mediaField": {
         "cameraTitle": "Take photo"
-      }
+      },
+      "logoUpdated": "Logo updated successfully.",
+      "coverUpdated": "Cover image updated.",
+      "updateError": "Could not update the image. Please try again."
     },
     "form": {
       "successDefault": "Operation successful!",

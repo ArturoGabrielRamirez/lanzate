@@ -182,7 +182,7 @@ export function CropView({
   if (!file) return null
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex-1 min-h-0 flex flex-col gap-4">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-2 pb-3 border-b">
         {/* Zoom */}
@@ -265,13 +265,14 @@ export function CropView({
       </div>
 
       {/* Crop area */}
-      <div className="flex items-center justify-center overflow-auto bg-muted/20 rounded-lg p-4 min-h-75">
+      <div className="flex items-center justify-center overflow-auto bg-muted/20 rounded-lg p-4 flex-1 min-h-[300px]">
         {previewUrl ? (
           <div
             style={{
               transform: `scale(${zoom / 100})`,
               transformOrigin: 'center',
               transition: 'transform 0.15s ease',
+              maxWidth: '100%',
             }}
           >
             <ReactCrop
@@ -288,7 +289,7 @@ export function CropView({
                 src={previewUrl}
                 alt={t('previewAlt')}
                 onLoad={onImageLoad}
-                style={{ maxWidth: '800px', maxHeight: '500px', width: 'auto', height: 'auto' }}
+                style={{ maxWidth: '100%', maxHeight: '500px', width: 'auto', height: 'auto' }}
               />
             </ReactCrop>
           </div>

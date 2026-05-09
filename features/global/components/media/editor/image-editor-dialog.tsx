@@ -13,6 +13,7 @@ import {
 import { BackgroundRemoverView } from '@/features/global/components/media/editor/background-remover-view'
 import { CropView } from '@/features/global/components/media/editor/crop-view'
 import type { ImageEditorDialogProps } from '@/features/global/types/media.types'
+import { cn } from '@/features/shadcn/utils/cn'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/shadcn/components/ui/tabs'
 
 /**
@@ -109,30 +110,42 @@ export function ImageEditorDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange} responsive="drawer-mobile">
-      <DialogContent size="lg" className="p-0 overflow-hidden">
-        <DialogHeader className="px-6 pt-6 pb-0">
+      {/*
+        When both tabs are shown: fixed height so Recortar and Quitar fondo
+        occupy the same space regardless of content size.
+        Single-tab mode keeps auto-height so the dialog sizes to content.
+      */}
+      <DialogContent
+        size="lg"
+        className={cn(
+          "p-0 overflow-hidden",
+          showBothTabs && "flex flex-col h-[90vh] md:h-[620px]"
+        )}
+      >
+        <DialogHeader className={cn("px-6 pt-6 pb-0", showBothTabs && "shrink-0")}>
           <DialogTitle className="flex items-center gap-2">
             <Crop className="h-5 w-5" />
             {title}
           </DialogTitle>
         </DialogHeader>
 
-        <div className="p-6">
+        <div className={cn("p-6", showBothTabs && "flex-1 min-h-0 flex flex-col")}>
           {open && (
             <>
               {showBothTabs ? (
                 <Tabs
+                  className="flex-1 min-h-0 flex flex-col"
                   value={activeTab}
                   onValueChange={(v) => setActiveTab(v as 'crop' | 'bg-removal')}
                 >
-                  <TabsList className="grid w-full grid-cols-2 mb-4">
+                  <TabsList className="grid w-full grid-cols-2 mb-4 shrink-0">
                     <TabsTrigger value="crop">{t('tabCrop')}</TabsTrigger>
                     <TabsTrigger value="bg-removal" disabled={!enableBackgroundRemoval}>
                       {t('tabBgRemoval')}
                     </TabsTrigger>
                   </TabsList>
 
-                  <TabsContent value="crop">
+                  <TabsContent value="crop" className="flex-1 min-h-0 flex flex-col">
                     {fileForCrop && (
                       <CropView
                         file={fileForCrop}
@@ -143,7 +156,7 @@ export function ImageEditorDialog({
                     )}
                   </TabsContent>
 
-                  <TabsContent value="bg-removal">
+                  <TabsContent value="bg-removal" className="flex-1 min-h-0 flex flex-col">
                     {fileForBg && (
                       <BackgroundRemoverView
                         file={fileForBg}
