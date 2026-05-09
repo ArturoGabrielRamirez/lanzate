@@ -41,6 +41,15 @@ export const branchPaymentMethodConfigSchema = yup.object({
         .min(0, PAYMENT_METHOD_VALIDATION_KEYS.SURCHARGE_VALUE_MIN)
         .required(PAYMENT_METHOD_VALIDATION_KEYS.SURCHARGE_VALUE_REQUIRED)
         .default(0),
+    // Collection data fields — all optional, trimmed, with max-length constraints
+    alias: yup.string().trim().max(60, PAYMENT_METHOD_VALIDATION_KEYS.ALIAS_MAX).nullable().optional(),
+    cbu: yup.string().trim().max(22, PAYMENT_METHOD_VALIDATION_KEYS.CBU_MAX).nullable().optional(),
+    bank: yup.string().trim().max(80, PAYMENT_METHOD_VALIDATION_KEYS.BANK_MAX).nullable().optional(),
+    accountHolder: yup.string().trim().max(100, PAYMENT_METHOD_VALIDATION_KEYS.ACCOUNT_HOLDER_MAX).nullable().optional(),
+    cuit: yup.string().trim().max(13, PAYMENT_METHOD_VALIDATION_KEYS.CUIT_MAX).nullable().optional(),
+    aliasMp: yup.string().trim().max(60, PAYMENT_METHOD_VALIDATION_KEYS.ALIAS_MP_MAX).nullable().optional(),
+    paymentLink: yup.string().trim().max(500, PAYMENT_METHOD_VALIDATION_KEYS.PAYMENT_LINK_MAX).nullable().optional(),
+    internalNote: yup.string().trim().max(500, PAYMENT_METHOD_VALIDATION_KEYS.INTERNAL_NOTE_MAX).nullable().optional(),
 });
 
 export const updateBranchPaymentMethodsSchema = yup.object({

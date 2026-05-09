@@ -1,5 +1,6 @@
 
 import type { PosCheckoutMode, PosFulfillmentType, PosOrderResult } from '@/features/sales/types/order-creation.types'
+import type { PosPaymentMethodRow } from '@/features/sales/utils/to-pos-payment-methods'
 import type { CartItem, PosBranch, PosStore } from '@/features/sales/types/pos.types'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
@@ -121,3 +122,16 @@ export interface MapCheckoutFormToOrderInputParams {
   shippingTotal: number
   taxRate: number
 }
+
+/**
+ * Props for the PaymentCollectionCard component rendered in the POS checkout.
+ * Uses the POS-safe row type (internalNote excluded).
+ */
+export interface PaymentCollectionCardProps {
+  method: 'TRANSFER' | 'MERCADOPAGO';
+  data: PosPaymentMethodRow | undefined;
+  isVisible: boolean;
+}
+
+// Re-export PosPaymentMethodRow for consumers that import from types
+export type { PosPaymentMethodRow }

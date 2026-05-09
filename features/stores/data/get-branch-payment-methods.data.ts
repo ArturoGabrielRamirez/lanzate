@@ -21,6 +21,14 @@ export async function getBranchPaymentMethodsData(
             isEnabled: true,
             surchargeType: true,
             surchargeValue: true,
+            alias: true,
+            cbu: true,
+            bank: true,
+            accountHolder: true,
+            cuit: true,
+            aliasMp: true,
+            paymentLink: true,
+            internalNote: true,
         },
     });
 
@@ -32,5 +40,13 @@ export async function getBranchPaymentMethodsData(
         isEnabled: record.isEnabled,
         surchargeType: record.surchargeType,
         surchargeValue: Number(record.surchargeValue),
+        alias: record.alias ?? null,
+        cbu: record.cbu ?? null,
+        bank: record.bank ?? null,
+        accountHolder: record.accountHolder ?? null,
+        cuit: record.cuit ?? null,
+        aliasMp: record.aliasMp ?? null,
+        paymentLink: record.paymentLink ?? null,
+        internalNote: record.internalNote ?? null,
     }));
 }

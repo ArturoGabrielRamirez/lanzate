@@ -19,6 +19,15 @@ export interface BranchPaymentMethodConfig {
     label?: string;
     surchargeType: SurchargeType;
     surchargeValue: number;
+    // Collection data fields (optional, for TRANSFER and MERCADOPAGO)
+    alias?: string | null;
+    cbu?: string | null;
+    bank?: string | null;
+    accountHolder?: string | null;
+    cuit?: string | null;
+    aliasMp?: string | null;
+    paymentLink?: string | null;
+    internalNote?: string | null;
 }
 
 /**
@@ -33,6 +42,15 @@ export interface BranchPaymentMethodRow {
     isEnabled: boolean;
     surchargeType: SurchargeType;
     surchargeValue: number;
+    // Collection data fields
+    alias: string | null;
+    cbu: string | null;
+    bank: string | null;
+    accountHolder: string | null;
+    cuit: string | null;
+    aliasMp: string | null;
+    paymentLink: string | null;
+    internalNote: string | null;
 }
 
 /**
@@ -66,6 +84,7 @@ export interface PaymentMethodBadgeProps {
     method: BranchPaymentMethodRow;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     tMethods: any;
+    showWarning?: boolean;
 }
 
 export interface BridgeContentProps {
@@ -84,4 +103,39 @@ export interface DialogState {
     isOpen: boolean;
     isLoading: boolean;
     initialMethods: BranchPaymentMethodRow[] | null;
+}
+
+/**
+ * Props for the PaymentCollectionDataFields component.
+ * Renders collection data fields (alias, CBU, etc.) for TRANSFER and MERCADOPAGO methods.
+ */
+export interface PaymentCollectionDataFieldsProps {
+    method: OrderPaymentMethod;
+    config: BranchPaymentMethodConfig;
+    onChange: (patch: Partial<BranchPaymentMethodConfig>) => void;
+}
+
+/**
+ * Props for the AdvancedPaymentSection component.
+ * Wraps surcharge config and internal note in a collapsible panel.
+ */
+export interface AdvancedSectionProps {
+    config: BranchPaymentMethodConfig;
+    onChange: (patch: Partial<BranchPaymentMethodConfig>) => void;
+    isPercentage: boolean;
+}
+
+/**
+ * Props for the MissingConfigBadge component.
+ */
+export interface MissingConfigBadgeProps {
+    className?: string;
+}
+
+/**
+ * Props for the AliasPill component.
+ */
+export interface AliasPillProps {
+    alias: string;
+    className?: string;
 }

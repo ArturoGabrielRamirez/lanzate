@@ -12,7 +12,22 @@ export function getKey(config: BranchPaymentMethodConfig): string {
 export function buildInitialState(existing: BranchPaymentMethodConfig[]): BranchPaymentMethodConfig[] {
     const fixed = FIXED_METHODS.map((method) => {
         const found = existing.find((m) => m.method === method && !m.customKey);
-        return found ?? { method, customKey: null, isEnabled: false, label: undefined, surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0 };
+        return found ?? {
+            method,
+            customKey: null,
+            isEnabled: false,
+            label: undefined,
+            surchargeType: SurchargeType.PERCENTAGE,
+            surchargeValue: 0,
+            alias: undefined,
+            cbu: undefined,
+            bank: undefined,
+            accountHolder: undefined,
+            cuit: undefined,
+            aliasMp: undefined,
+            paymentLink: undefined,
+            internalNote: undefined,
+        };
     });
     const custom = existing.filter((m) => m.customKey);
     return [...fixed, ...custom];
@@ -27,5 +42,29 @@ export function newCustomMethod(label: string): BranchPaymentMethodConfig {
         label,
         surchargeType: SurchargeType.PERCENTAGE,
         surchargeValue: 0,
+        alias: undefined,
+        cbu: undefined,
+        bank: undefined,
+        accountHolder: undefined,
+        cuit: undefined,
+        aliasMp: undefined,
+        paymentLink: undefined,
+        internalNote: undefined,
     };
+}
+
+/**
+ * Returns true when an enabled method is missing required collection data.
+ * - TRANSFER requires alias
+ * - MERCADOPAGO requires aliasMp OR paymentLink
+ * - Other methods never show the warning
+ */
+export function isMissingRequired(config: Pick<BranchPaymentMethodConfig, 'method' | 'alias' | 'aliasMp' | 'paymentLink'>): boolean {
+    if (config.method === OrderPaymentMethod.TRANSFER) {
+        return !config.alias?.trim();
+    }
+    if (config.method === OrderPaymentMethod.MERCADOPAGO) {
+        return !config.aliasMp?.trim() && !config.paymentLink?.trim();
+    }
+    return false;
 }
