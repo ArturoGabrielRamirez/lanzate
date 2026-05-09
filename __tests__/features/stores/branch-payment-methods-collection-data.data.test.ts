@@ -5,17 +5,22 @@
  * 1. getBranchPaymentMethodsData returns the new collection data fields when populated
  * 2. updateBranchPaymentMethodsData upserts new fields and normalizes empty strings to null
  * 3. getAllBranchPaymentMethodsData (enabledOnly=false) also exposes the new fields
+ *
+ * Each test run generates unique IDs to prevent cross-run DB state contamination.
  */
 
 import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
+import { randomUUID } from 'crypto';
 
 import { getBranchPaymentMethodsData } from '@/features/stores/data/get-branch-payment-methods.data';
 import { updateBranchPaymentMethodsData } from '@/features/stores/data/update-branch-payment-methods.data';
 import { prisma } from '@/lib/prisma';
 
-const TEST_USER_ID = 'bpm-coll-data-user-id';
-const TEST_STORE_ID = 'bpm-coll-data-store-id';
-const TEST_BRANCH_ID = 'bpm-coll-data-branch-id';
+// Unique suffix per test run — prevents cross-run contamination in parallel CI
+const RUN_ID = randomUUID().slice(0, 8);
+const TEST_USER_ID = `bpm-coll-data-user-${RUN_ID}`;
+const TEST_STORE_ID = `bpm-coll-data-store-${RUN_ID}`;
+const TEST_BRANCH_ID = `bpm-coll-data-branch-${RUN_ID}`;
 
 beforeAll(async () => {
     await prisma.branchPaymentMethod.deleteMany({ where: { branchId: TEST_BRANCH_ID } });
@@ -26,9 +31,9 @@ beforeAll(async () => {
     await prisma.user.create({
         data: {
             id: TEST_USER_ID,
-            email: 'bpm-coll-data@test.com',
-            username: 'bpmcolldatauser',
-            supabaseId: 'supabase-bpm-coll-data-id',
+            email: `bpm-coll-data-${RUN_ID}@test.com`,
+            username: `bpmcolldatauser${RUN_ID}`,
+            supabaseId: `supabase-bpm-coll-data-${RUN_ID}`,
         },
     });
 
@@ -36,7 +41,7 @@ beforeAll(async () => {
         data: {
             id: TEST_STORE_ID,
             name: 'BPM Collection Data Store',
-            subdomain: 'bpm-coll-data-store',
+            subdomain: `bpm-coll-data-store-${RUN_ID}`,
             ownerId: TEST_USER_ID,
         },
     });

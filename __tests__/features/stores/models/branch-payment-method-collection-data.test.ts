@@ -107,21 +107,28 @@ describe('BranchPaymentMethod — collection data fields', () => {
     });
 
     it('still enforces the @@unique([branchId, method, customKey]) constraint after the schema change', async () => {
+        // PostgreSQL treats multiple NULLs as distinct in unique indexes, so we must
+        // use a non-null customKey for both rows to trigger the actual constraint.
+        const DUPLICATE_KEY = 'constraint-test-key';
+
         const first = await prisma.branchPaymentMethod.create({
             data: {
                 branchId: TEST_BRANCH_ID,
                 method: 'MERCADOPAGO',
+                customKey: DUPLICATE_KEY,
                 isEnabled: true,
                 aliasMp: 'mp.alias.one',
             },
         });
 
         let error: Error | null = null;
+        let second: { id: string } | null = null;
         try {
-            await prisma.branchPaymentMethod.create({
+            second = await prisma.branchPaymentMethod.create({
                 data: {
                     branchId: TEST_BRANCH_ID,
                     method: 'MERCADOPAGO',
+                    customKey: DUPLICATE_KEY,
                     isEnabled: true,
                     aliasMp: 'mp.alias.two',
                 },
@@ -132,6 +139,10 @@ describe('BranchPaymentMethod — collection data fields', () => {
 
         expect(error).not.toBeNull();
 
+        // Cleanup — first row is guaranteed; second only if the constraint was not enforced
         await prisma.branchPaymentMethod.delete({ where: { id: first.id } });
+        if (second) {
+            await prisma.branchPaymentMethod.delete({ where: { id: second.id } });
+        }
     });
 });
