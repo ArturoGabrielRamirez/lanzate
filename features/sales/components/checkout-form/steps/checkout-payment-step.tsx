@@ -1,12 +1,13 @@
 "use client"
 
-import { Info, Plus, Trash2 } from 'lucide-react'
+import { Eye, EyeOff, Info, Plus, Trash2 } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
-import { useCallback, useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { useStepValidation } from '@/features/global/multi-step-form/hooks'
 import { formatCurrency } from '@/features/global/utils/format-currency'
+import { PaymentCollectionCard } from '@/features/sales/components/checkout-form/payment-collection-card'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import { useSelectedStore } from '@/features/sales/hooks/use-selected-store'
 import type {
@@ -14,6 +15,7 @@ import type {
   CheckoutPaymentRow,
   CheckoutPaymentStepProps,
 } from '@/features/sales/types/checkout-form.types'
+import { toPosPaymentMethods } from '@/features/sales/utils/to-pos-payment-methods'
 import { resolveMethodLabels, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Input } from '@/features/shadcn/components/ui/input'
@@ -25,6 +27,14 @@ export function CheckoutPaymentStep({ cartTotal, branchPaymentMethods }: Checkou
   const t = useTranslations('store.sales.pos')
   const { values, setValues, setStepValid } = usePosCheckoutContext()
   const { selectedStore } = useSelectedStore()
+
+  const [showCollectionData, setShowCollectionData] = useState(true)
+
+  // POS-safe rows (internalNote stripped)
+  const posPaymentMethods = useMemo(
+    () => branchPaymentMethods ? toPosPaymentMethods(branchPaymentMethods) : undefined,
+    [branchPaymentMethods]
+  )
 
   // Resolve active payment methods — falls back to all 6 if branch is unconfigured
   const activeMethods = useMemo(
@@ -131,6 +141,12 @@ export function CheckoutPaymentStep({ cartTotal, branchPaymentMethods }: Checkou
     )
   }
 
+  // Check if any active method has collection data to show the toggle
+  const hasCollectionData = posPaymentMethods?.some(
+    (m) => (m.method === 'TRANSFER' && (m.alias || m.cbu || m.bank || m.accountHolder))
+      || (m.method === 'MERCADOPAGO' && (m.aliasMp || m.paymentLink))
+  )
+
   return (
     <div className="space-y-3 p-1">
       {/* Order total */}
@@ -139,42 +155,78 @@ export function CheckoutPaymentStep({ cartTotal, branchPaymentMethods }: Checkou
         <span className="text-sm">{formatCurrency(cartTotal)}</span>
       </div>
 
+      {/* Collection data visibility toggle */}
+      {hasCollectionData && (
+        <div className="flex justify-end">
+          <Button
+            variant="ghost"
+            size="sm"
+            type="button"
+            onClick={() => setShowCollectionData((prev) => !prev)}
+            data-testid="collection-data-toggle"
+          >
+            {showCollectionData ? (
+              <>
+                <EyeOff className="mr-1.5 h-3.5 w-3.5" />
+                {t('checkout.collectionCard.toggleHide')}
+              </>
+            ) : (
+              <>
+                <Eye className="mr-1.5 h-3.5 w-3.5" />
+                {t('checkout.collectionCard.toggleShow')}
+              </>
+            )}
+          </Button>
+        </div>
+      )}
+
       {/* Payment rows */}
       <div className="space-y-2">
         {values.payments.map((row) => (
-          <div key={row.id} className="flex items-center gap-2">
-            <select
-              className="h-9 flex-1 rounded-md border bg-background px-2 text-sm"
-              value={row.method}
-              onChange={(e) =>
-                updateRow(row.id, { method: e.target.value as CheckoutPaymentMethod })
-              }
-            >
-              {activeMethods.map((method) => (
-                <option key={method} value={method}>
-                  {methodLabels[method] ?? method}
-                </option>
-              ))}
-            </select>
-
-            <Input
-              type="number"
-              min="0.01"
-              step="0.01"
-              className="w-28"
-              value={row.amount}
-              onChange={(e) => updateRow(row.id, { amount: e.target.value })}
-            />
-
-            {values.payments.length > 1 && (
-              <Button
-                variant="ghost"
-                size="icon"
-                type="button"
-                onClick={() => removeRow(row.id)}
+          <div key={row.id}>
+            <div className="flex items-center gap-2">
+              <select
+                className="h-9 flex-1 rounded-md border bg-background px-2 text-sm"
+                value={row.method}
+                onChange={(e) =>
+                  updateRow(row.id, { method: e.target.value as CheckoutPaymentMethod })
+                }
               >
-                <Trash2 className="h-4 w-4" />
-              </Button>
+                {activeMethods.map((method) => (
+                  <option key={method} value={method}>
+                    {methodLabels[method] ?? method}
+                  </option>
+                ))}
+              </select>
+
+              <Input
+                type="number"
+                min="0.01"
+                step="0.01"
+                className="w-28"
+                value={row.amount}
+                onChange={(e) => updateRow(row.id, { amount: e.target.value })}
+              />
+
+              {values.payments.length > 1 && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  type="button"
+                  onClick={() => removeRow(row.id)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+
+            {/* Inline collection data card for TRANSFER and MERCADOPAGO */}
+            {(row.method === 'TRANSFER' || row.method === 'MERCADOPAGO') && (
+              <PaymentCollectionCard
+                method={row.method}
+                data={posPaymentMethods?.find((m) => m.method === row.method)}
+                isVisible={showCollectionData}
+              />
             )}
           </div>
         ))}
