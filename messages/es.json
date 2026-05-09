@@ -561,6 +561,37 @@
       "address": {
         "max": "La direccion no debe exceder 200 caracteres"
       }
+    },
+    "branchPaymentMethod": {
+      "alias": {
+        "max": "El alias no puede superar los 60 caracteres"
+      },
+      "cbu": {
+        "max": "El CBU no puede superar los 22 caracteres"
+      },
+      "bank": {
+        "max": "El banco no puede superar los 80 caracteres"
+      },
+      "accountHolder": {
+        "max": "El titular no puede superar los 100 caracteres"
+      },
+      "cuit": {
+        "max": "El CUIT no puede superar los 15 caracteres"
+      },
+      "aliasMp": {
+        "max": "El alias MP no puede superar los 60 caracteres"
+      },
+      "paymentLink": {
+        "max": "El link no puede superar los 500 caracteres"
+      },
+      "internalNote": {
+        "max": "La nota interna no puede superar los 500 caracteres"
+      }
+    },
+    "orderPayment": {
+      "reference": {
+        "max": "La referencia no puede superar los 80 caracteres"
+      }
     }
   },
   "errors": {
@@ -921,7 +952,47 @@
             "customMethodLabel": "Nombre del método",
             "customMethodPlaceholder": "Ej: Criptomonedas, Cheque...",
             "customMethodTooltip": "Se mostrará como nombre del método en el punto de venta",
-            "removeCustomMethod": "Eliminar"
+            "removeCustomMethod": "Eliminar",
+            "collectionData": {
+              "title": "Datos de cobro",
+              "alias": {
+                "label": "Alias CBU/CVU",
+                "placeholder": "ej: mi.alias.banco"
+              },
+              "cbu": {
+                "label": "CBU",
+                "placeholder": "22 dígitos"
+              },
+              "bank": {
+                "label": "Banco",
+                "placeholder": "Ej: Banco Galicia"
+              },
+              "accountHolder": {
+                "label": "Titular de la cuenta",
+                "placeholder": "Ej: Mi Tienda SRL"
+              },
+              "cuit": {
+                "label": "CUIT",
+                "placeholder": "Ej: 30-12345678-9"
+              },
+              "aliasMp": {
+                "label": "Alias MercadoPago",
+                "placeholder": "ej: mi.tienda.mp"
+              },
+              "paymentLink": {
+                "label": "Link de pago",
+                "placeholder": "https://mpago.la/..."
+              }
+            },
+            "advanced": {
+              "title": "Avanzado · Recargo y notas",
+              "internalNoteLabel": "Nota interna",
+              "internalNoteHint": "Solo visible para vos. No se muestra al cliente ni en el POS."
+            },
+            "warnings": {
+              "missingRequired": "Falta configurar"
+            },
+            "aliasTip": "El alias y el link de pago se mostrarán en el punto de venta para facilitar el cobro."
           }
         },
         "stepIndicator": {
@@ -1847,7 +1918,24 @@
             "itemSingular": "artículo",
             "itemPlural": "artículos"
           },
-          "processed": "Venta procesada"
+          "processed": "Venta procesada",
+          "collectionCard": {
+            "title": "Datos de cobro",
+            "alias": "Alias",
+            "cbu": "CBU",
+            "bank": "Banco",
+            "accountHolder": "Titular",
+            "cuit": "CUIT",
+            "aliasMp": "Alias MP",
+            "paymentLink": "Link de pago",
+            "openLink": "Abrir link",
+            "hide": "Ocultar datos",
+            "show": "Mostrar datos",
+            "toggleHide": "Ocultar datos de cobro",
+            "toggleShow": "Mostrar datos de cobro",
+            "copied": "Copiado",
+            "copy": "Copiar"
+          }
         },
         "payment": {
           "cash": "Efectivo",
@@ -2127,7 +2215,6 @@
     "copyButton": {
       "copied": "Copiado al portapapeles"
     },
-    "loading": "Cargando...",
     "errors": {
       "validationFailed": "Falló la validación",
       "invalidData": "Los datos ingresados no son válidos",
@@ -2418,7 +2505,13 @@
       "paymentMethod": "Método de pago",
       "carrier": "Transportista",
       "carrierPlaceholder": "Ej: Andreani, OCA...",
-      "trackingPlaceholder": "Ej: 12345678"
+      "trackingPlaceholder": "Ej: 12345678",
+      "paymentReference": "Referencia",
+      "paymentReferencePlaceholder": "Ej: ID de transacción, comprobante...",
+      "aliasUsed": "Alias",
+      "aliasMpUsed": "Alias MP",
+      "linkUsed": "Link",
+      "referenceUsed": "Ref."
     },
     "paymentMethod": {
       "CASH": "Efectivo",

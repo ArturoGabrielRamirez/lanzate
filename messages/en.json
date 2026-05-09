@@ -557,6 +557,37 @@
       "address": {
         "max": "Address must not exceed 200 characters"
       }
+    },
+    "branchPaymentMethod": {
+      "alias": {
+        "max": "Alias cannot exceed 60 characters"
+      },
+      "cbu": {
+        "max": "CBU cannot exceed 22 characters"
+      },
+      "bank": {
+        "max": "Bank name cannot exceed 80 characters"
+      },
+      "accountHolder": {
+        "max": "Account holder cannot exceed 100 characters"
+      },
+      "cuit": {
+        "max": "CUIT cannot exceed 15 characters"
+      },
+      "aliasMp": {
+        "max": "MP alias cannot exceed 60 characters"
+      },
+      "paymentLink": {
+        "max": "Payment link cannot exceed 500 characters"
+      },
+      "internalNote": {
+        "max": "Internal note cannot exceed 500 characters"
+      }
+    },
+    "orderPayment": {
+      "reference": {
+        "max": "Reference cannot exceed 80 characters"
+      }
     }
   },
   "errors": {
@@ -909,7 +940,47 @@
             "customMethodLabel": "Method name",
             "customMethodPlaceholder": "E.g. Cryptocurrency, Check...",
             "customMethodTooltip": "Will be displayed as the method name at the point of sale",
-            "removeCustomMethod": "Remove"
+            "removeCustomMethod": "Remove",
+            "collectionData": {
+              "title": "Collection data",
+              "alias": {
+                "label": "CBU/CVU Alias",
+                "placeholder": "e.g. my.bank.alias"
+              },
+              "cbu": {
+                "label": "CBU",
+                "placeholder": "22 digits"
+              },
+              "bank": {
+                "label": "Bank",
+                "placeholder": "e.g. Galicia Bank"
+              },
+              "accountHolder": {
+                "label": "Account holder",
+                "placeholder": "e.g. My Store LLC"
+              },
+              "cuit": {
+                "label": "CUIT",
+                "placeholder": "e.g. 30-12345678-9"
+              },
+              "aliasMp": {
+                "label": "MercadoPago Alias",
+                "placeholder": "e.g. my.store.mp"
+              },
+              "paymentLink": {
+                "label": "Payment link",
+                "placeholder": "https://mpago.la/..."
+              }
+            },
+            "advanced": {
+              "title": "Advanced · Surcharge and notes",
+              "internalNoteLabel": "Internal note",
+              "internalNoteHint": "Visible to you only. Not shown to the customer or in the POS."
+            },
+            "warnings": {
+              "missingRequired": "Missing setup"
+            },
+            "aliasTip": "The alias and payment link will be shown in the point of sale to make collection easier."
           }
         },
         "stepIndicator": {
@@ -1835,7 +1906,24 @@
             "itemSingular": "item",
             "itemPlural": "items"
           },
-          "processed": "Sale processed"
+          "processed": "Sale processed",
+          "collectionCard": {
+            "title": "Collection data",
+            "alias": "Alias",
+            "cbu": "CBU",
+            "bank": "Bank",
+            "accountHolder": "Holder",
+            "cuit": "CUIT",
+            "aliasMp": "MP Alias",
+            "paymentLink": "Payment link",
+            "openLink": "Open link",
+            "hide": "Hide data",
+            "show": "Show data",
+            "toggleHide": "Hide collection data",
+            "toggleShow": "Show collection data",
+            "copied": "Copied",
+            "copy": "Copy"
+          }
         },
         "payment": {
           "cash": "Cash",
@@ -2404,7 +2492,13 @@
       "paymentMethod": "Payment method",
       "carrier": "Carrier",
       "carrierPlaceholder": "e.g. FedEx, UPS...",
-      "trackingPlaceholder": "e.g. 12345678"
+      "trackingPlaceholder": "e.g. 12345678",
+      "paymentReference": "Reference",
+      "paymentReferencePlaceholder": "e.g. transaction ID, receipt...",
+      "aliasUsed": "Alias",
+      "aliasMpUsed": "MP Alias",
+      "linkUsed": "Link",
+      "referenceUsed": "Ref."
     },
     "paymentMethod": {
       "CASH": "Cash",
