@@ -1954,7 +1954,10 @@
       },
       "mediaField": {
         "cameraTitle": "Tomar foto"
-      }
+      },
+      "logoUpdated": "Logo actualizado correctamente.",
+      "coverUpdated": "Imagen de portada actualizada.",
+      "updateError": "No se pudo actualizar la imagen. Intentá de nuevo."
     },
     "form": {
       "successDefault": "¡Operación exitosa!",

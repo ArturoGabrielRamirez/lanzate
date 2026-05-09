@@ -82,12 +82,12 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
   const isProcessed = !remover.isProcessing && !!remover.processedBlob
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex-1 min-h-0 flex flex-col gap-4 overflow-y-auto">
       {/* ── State 1: Initial ────────────────────────────────────────── */}
       {!remover.isProcessing && !remover.processedBlob && (
-        <>
+        <div className="flex-1 min-h-0 flex flex-col gap-4">
           {originalUrl && (
-            <div className="relative w-full h-64 rounded-lg overflow-hidden bg-muted">
+            <div className="relative w-full flex-1 min-h-[256px] rounded-lg overflow-hidden bg-muted">
               <Image src={originalUrl} alt={t('labelOriginal')} fill className="object-contain" />
             </div>
           )}
@@ -97,7 +97,7 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
               <span>{remover.error}</span>
             </div>
           )}
-          <div className="flex items-center justify-end gap-2">
+          <div className="flex items-center justify-end gap-2 shrink-0">
             <Button variant="outline" onClick={onCancel}>
               {t('cancel')}
             </Button>
@@ -106,7 +106,7 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
               {t('removeBackground')}
             </Button>
           </div>
-        </>
+        </div>
       )}
 
       {/* ── State 2: Processing ─────────────────────────────────────── */}
