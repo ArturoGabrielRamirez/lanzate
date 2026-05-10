@@ -139,3 +139,24 @@ export interface AliasPillProps {
     alias: string;
     className?: string;
 }
+
+/**
+ * Props for the PaymentMethodConfigDialog component.
+ * Opens a Dialog (desktop) / bottom drawer (mobile) to configure a single payment method.
+ * Draft state is isolated inside the dialog — Cancel discards, Save commits.
+ */
+export interface PaymentMethodConfigDialogProps {
+    open: boolean;
+    config: BranchPaymentMethodConfig;
+    onSave: (updated: BranchPaymentMethodConfig) => void;
+    onClose: () => void;
+}
+
+/**
+ * Props for the PaymentMethodsStep component.
+ * When inlineConfigMode is true, clicking configure renders the config fields inline
+ * instead of opening a new Dialog — prevents dialog-in-dialog in the edit flow.
+ */
+export interface PaymentMethodsStepProps {
+    inlineConfigMode?: boolean;
+}
