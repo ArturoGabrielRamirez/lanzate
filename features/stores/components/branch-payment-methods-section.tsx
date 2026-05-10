@@ -8,11 +8,9 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
-import { Item } from "@/features/global/components/item/item";
 import { Text } from "@/features/global/components/typography/text/text";
-import { cn } from "@/features/shadcn/utils/cn";
 import { EditBranchPaymentMethodsDialog } from "@/features/stores/components/edit-branch-payment-methods-dialog";
-import { METHOD_META } from "@/features/stores/constants/branch-payment-methods.constants";
+import { PaymentMethodBadge } from "@/features/stores/components/payment-method-badge";
 import { getBranchPaymentMethodsData } from "@/features/stores/data/get-branch-payment-methods.data";
 import type { BranchPaymentMethodsSectionProps } from "@/features/stores/types/branch-payment-methods.types";
 
@@ -52,34 +50,15 @@ export async function BranchPaymentMethodsSection({
             />
           </div>
         ) : (
-          <div className="flex flex-wrap gap-1">
-            {methods.map((method) => {
-              const isCustom = !!method.customKey;
-              const { Icon, className } = METHOD_META[method.method];
-              const name =
-                method.label ??
-                tMethods(`methods.${isCustom ? "OTHER" : method.method}`);
-              const surcharge =
-                method.surchargeValue > 0
-                  ? method.surchargeType === "PERCENTAGE"
-                    ? `+${method.surchargeValue}%`
-                    : `+$${method.surchargeValue}`
-                  : null;
-
-              return (
-                <Item
-                  key={method.id}
-                  size="sm"
-                  padding="sm"
-                  rounded="md"
-                  variant="outline"
-                  icon={<Icon className={cn("size-3.5 shrink-0", className)} />}
-                  label={name}
-                  description={surcharge ?? undefined}
-                  className="grow"
-                />
-              );
-            })}
+          <div className="flex flex-wrap gap-1.5">
+            {methods.map((method) => (
+              <PaymentMethodBadge
+                key={method.id}
+                method={method}
+                tMethods={tMethods}
+                showWarning={true}
+              />
+            ))}
           </div>
         )}
       </BaseCardContent>

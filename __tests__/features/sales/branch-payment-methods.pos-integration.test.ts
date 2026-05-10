@@ -3,7 +3,8 @@
  *
  * Verifies:
  * - resolvePaymentMethods returns only the enabled methods from branch config
- * - resolvePaymentMethods falls back to all 6 OrderPaymentMethod values when empty
+ * - resolvePaymentMethods returns an empty array when the branch has no configured methods
+ * - resolvePaymentMethods falls back to non-account methods (undefined = loading) when no config exists
  * - resolveMethodLabels prefers custom labels from BranchPaymentMethod over i18n defaults
  *
  * Tests target the pure utility functions in resolve-payment-methods.ts,
@@ -14,7 +15,6 @@
 import { describe, it, expect } from 'bun:test';
 
 import {
-    ALL_PAYMENT_METHODS,
     resolveMethodLabels,
     resolvePaymentMethods,
 } from '@/features/sales/utils/resolve-payment-methods';
@@ -31,7 +31,7 @@ describe('CheckoutPaymentStep — shows only enabled methods from get-branch-pay
             { id: 'pm-2', method: 'CARD', label: null, isEnabled: true, surchargeRate: 0 },
             // TRANSFER is disabled — should be excluded
             { id: 'pm-3', method: 'TRANSFER', label: null, isEnabled: false, surchargeRate: 0 },
-        ];
+        ] as unknown as BranchPaymentMethodRow[];
 
         const methods = resolvePaymentMethods(branchPaymentMethods);
 
@@ -46,7 +46,7 @@ describe('CheckoutPaymentStep — shows only enabled methods from get-branch-pay
             { id: 'pm-1', method: 'CARD', label: null, isEnabled: true, surchargeRate: 0 },
             { id: 'pm-2', method: 'CASH', label: null, isEnabled: true, surchargeRate: 0 },
             { id: 'pm-3', method: 'TRANSFER', label: null, isEnabled: true, surchargeRate: 0 },
-        ];
+        ] as unknown as BranchPaymentMethodRow[];
 
         const methods = resolvePaymentMethods(branchPaymentMethods);
 
@@ -58,33 +58,45 @@ describe('CheckoutPaymentStep — shows only enabled methods from get-branch-pay
 });
 
 // ---------------------------------------------------------------------------
-// Test 2: Fallback to full OrderPaymentMethod enum when branch has no records
+// Test 2: resolvePaymentMethods returns [] when branch has no configured methods
+//
+// NOTE: An empty array means the branch config has been fetched and is empty
+// (intentional — the caller must block checkout for unconfigured branches).
+// Only undefined/null triggers the loading fallback.
 // ---------------------------------------------------------------------------
 
-describe('CheckoutPaymentStep — fallback to all OrderPaymentMethod values when branch is unconfigured', () => {
-    it('should return all 6 methods when branchPaymentMethods is undefined', () => {
+describe('CheckoutPaymentStep — empty array returns no methods (unconfigured branch blocks checkout)', () => {
+    it('should return an empty array when branchPaymentMethods is an empty array', () => {
+        const methods = resolvePaymentMethods([]);
+
+        expect(methods).toHaveLength(0);
+        expect(methods).toEqual([]);
+    });
+
+    it('should return an empty array (not the full fallback set) when branch config is fetched but empty', () => {
+        const methods = resolvePaymentMethods([]);
+
+        // An empty config means the branch has no methods — checkout must not proceed
+        expect(methods).not.toContain('MERCADOPAGO');
+        expect(methods).not.toContain('CASH');
+        expect(methods).not.toContain('CARD');
+        expect(methods).not.toContain('TRANSFER');
+        expect(methods).not.toContain('OTHER');
+        expect(methods).not.toContain('ACCOUNT');
+    });
+
+    it('should fall back to the non-account method set when branchPaymentMethods is undefined (loading state)', () => {
+        // undefined = config not yet fetched; fallback shows all methods except ACCOUNT
+        // (ACCOUNT is gated by fiadoEnabled, which defaults to falsy here)
         const methods = resolvePaymentMethods(undefined);
-
-        expect(methods).toHaveLength(6);
-        expect(methods).toEqual(ALL_PAYMENT_METHODS);
-    });
-
-    it('should return all 6 methods when branchPaymentMethods is an empty array', () => {
-        const methods = resolvePaymentMethods([]);
-
-        expect(methods).toHaveLength(6);
-        expect(methods).toEqual(ALL_PAYMENT_METHODS);
-    });
-
-    it('should include MERCADOPAGO in the fallback set', () => {
-        const methods = resolvePaymentMethods([]);
 
         expect(methods).toContain('MERCADOPAGO');
         expect(methods).toContain('CASH');
         expect(methods).toContain('CARD');
         expect(methods).toContain('TRANSFER');
         expect(methods).toContain('OTHER');
-        expect(methods).toContain('ACCOUNT');
+        // ACCOUNT is excluded when fiadoEnabled is not passed (falsy)
+        expect(methods).not.toContain('ACCOUNT');
     });
 });
 
@@ -97,7 +109,7 @@ describe('CheckoutPaymentStep — custom labels from BranchPaymentMethod overrid
         const branchPaymentMethods: BranchPaymentMethodRow[] = [
             { id: 'pm-1', method: 'CASH', label: 'Pesos en mano', isEnabled: true, surchargeRate: 0 },
             { id: 'pm-2', method: 'CARD', label: null, isEnabled: true, surchargeRate: 0 },
-        ];
+        ] as unknown as BranchPaymentMethodRow[];
 
         const defaultLabels: Record<string, string> = {
             CASH: 'Efectivo',
@@ -116,7 +128,7 @@ describe('CheckoutPaymentStep — custom labels from BranchPaymentMethod overrid
         const branchPaymentMethods: BranchPaymentMethodRow[] = [
             { id: 'pm-1', method: 'CASH', label: null, isEnabled: true, surchargeRate: 0 },
             { id: 'pm-2', method: 'TRANSFER', label: null, isEnabled: true, surchargeRate: 0 },
-        ];
+        ] as unknown as BranchPaymentMethodRow[];
 
         const defaultLabels: Record<string, string> = {
             CASH: 'Efectivo',

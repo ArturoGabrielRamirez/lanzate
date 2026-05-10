@@ -16,6 +16,15 @@ export async function updateBranchPaymentMethodsData(
                 label: config.label ?? null,
                 surchargeType: config.surchargeType,
                 surchargeValue: config.surchargeValue,
+                // Collection data — normalize empty strings to null
+                alias: config.alias?.trim() || null,
+                cbu: config.cbu?.trim() || null,
+                bank: config.bank?.trim() || null,
+                accountHolder: config.accountHolder?.trim() || null,
+                cuit: config.cuit?.trim() || null,
+                aliasMp: config.aliasMp?.trim() || null,
+                paymentLink: config.paymentLink?.trim() || null,
+                internalNote: config.internalNote?.trim() || null,
             })),
         });
     });

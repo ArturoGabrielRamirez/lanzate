@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
-import { Form, NumberField, SelectField } from "@/features/global/components/form";
+import { Form, InputField, NumberField, SelectField } from "@/features/global/components/form";
 import { addOrderPaymentAction } from "@/features/sales/actions/add-order-payment.action";
 import { MANUAL_PAYMENT_METHOD_VALUES } from "@/features/sales/constants/payment-methods";
 import { addOrderPaymentSchema } from "@/features/sales/schemas/order-management.schema";
@@ -68,6 +68,7 @@ export function AddPaymentDialog({
             return await addOrderPaymentAction({
               orderId,
               payments: [{ method: data.method, amount: data.amount }],
+              reference: data.reference ?? undefined,
             });
           }}
           onSuccess={() => {
@@ -78,6 +79,7 @@ export function AddPaymentDialog({
           defaultValues={{
             amount: pendingAmount > 0 ? pendingAmount : 0,
             method: "CASH",
+            reference: "",
           }}
         >
           <div className="space-y-4 py-4">
@@ -95,6 +97,12 @@ export function AddPaymentDialog({
               label={t("detail.paymentMethod")}
               options={paymentMethods}
               isRequired
+            />
+            <InputField
+              name="reference"
+              label={t("detail.paymentReference")}
+              placeholder={t("detail.paymentReferencePlaceholder")}
+              maxLength={80}
             />
           </div>
         </Form>

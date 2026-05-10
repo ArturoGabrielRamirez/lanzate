@@ -66,6 +66,15 @@ export function EditBranchPaymentMethodsDialog({
                     label: pm.label ?? undefined,
                     surchargeType: pm.surchargeType,
                     surchargeValue: pm.surchargeValue,
+                    // Collection data fields — pass through from DB row
+                    alias: pm.alias ?? undefined,
+                    cbu: pm.cbu ?? undefined,
+                    bank: pm.bank ?? undefined,
+                    accountHolder: pm.accountHolder ?? undefined,
+                    cuit: pm.cuit ?? undefined,
+                    aliasMp: pm.aliasMp ?? undefined,
+                    paymentLink: pm.paymentLink ?? undefined,
+                    internalNote: pm.internalNote ?? undefined,
                 }))
             ),
         }

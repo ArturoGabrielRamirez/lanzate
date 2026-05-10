@@ -363,6 +363,14 @@ model BranchPaymentMethod {
   surchargeType    SurchargeType      @default(PERCENTAGE) @map("surcharge_type")
   surchargeValue   Decimal            @default(0) @map("surcharge_value") @db.Decimal(10, 2)
   showInStorefront Boolean            @default(true) @map("show_in_storefront")
+  alias            String?
+  cbu              String?
+  bank             String?
+  accountHolder    String?            @map("account_holder")
+  cuit             String?
+  aliasMp          String?            @map("alias_mp")
+  paymentLink      String?            @map("payment_link")
+  internalNote     String?            @map("internal_note")
   createdAt        DateTime           @default(now()) @map("created_at")
   updatedAt        DateTime           @updatedAt @map("updated_at")
 

@@ -7,6 +7,7 @@ import { useHotkeys } from 'react-hotkeys-hook'
 import { toast } from 'sonner'
 
 import { Button } from '@/features/global/components/button/button'
+import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import {
   DialogContent,
   DialogFooter,
@@ -396,9 +397,10 @@ export function PosCheckoutFormContent({
                 variant="destructive"
                 onClick={closeDialog}
                 startIcon={<X />}
-                shortcutKey="Esc"
+                className="justify-between"
               >
                 {t('global.stepNavigation.cancel') || 'Cancelar'}
+                <InlineShortcut keys={['Esc']} />
               </Button>
 
               <Button
@@ -407,9 +409,10 @@ export function PosCheckoutFormContent({
                 onClick={() => setShowConfirm(true)}
                 disabled={!canSubmit}
                 startIcon={<CheckCircle2 />}
-                shortcutKey="↵"
+                className="justify-between"
               >
                 {t('store.sales.pos.checkout.confirm')}
+                <InlineShortcut keys={['↵']} />
               </Button>
             </div>
           </DialogFooter>

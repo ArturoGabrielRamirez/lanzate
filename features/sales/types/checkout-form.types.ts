@@ -4,6 +4,9 @@ import type { CartItem, PosBranch, PosStore } from '@/features/sales/types/pos.t
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
 
+/** POS-safe variant of BranchPaymentMethodRow — excludes internalNote. */
+export type PosPaymentMethodRow = Omit<BranchPaymentMethodRow, 'internalNote'>
+
 import type { useTranslations } from 'next-intl'
 
 // All six payment methods from the OrderPaymentMethod enum
@@ -121,3 +124,14 @@ export interface MapCheckoutFormToOrderInputParams {
   shippingTotal: number
   taxRate: number
 }
+
+/**
+ * Props for the PaymentCollectionCard component rendered in the POS checkout.
+ * Uses the POS-safe row type (internalNote excluded).
+ */
+export interface PaymentCollectionCardProps {
+  method: 'TRANSFER' | 'MERCADOPAGO';
+  data: PosPaymentMethodRow | undefined;
+  isVisible: boolean;
+}
+

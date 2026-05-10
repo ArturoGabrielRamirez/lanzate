@@ -36,4 +36,13 @@ export const PAYMENT_METHOD_VALIDATION_KEYS = {
     BRANCH_ID_REQUIRED: 'validation.branchPaymentMethod.branchId.required',
     STORE_ID_REQUIRED: 'validation.branchPaymentMethod.storeId.required',
     METHODS_REQUIRED: 'validation.branchPaymentMethod.methods.required',
+    // Collection data field max-length keys
+    ALIAS_MAX: 'validation.branchPaymentMethod.alias.max',
+    CBU_MAX: 'validation.branchPaymentMethod.cbu.max',
+    BANK_MAX: 'validation.branchPaymentMethod.bank.max',
+    ACCOUNT_HOLDER_MAX: 'validation.branchPaymentMethod.accountHolder.max',
+    CUIT_MAX: 'validation.branchPaymentMethod.cuit.max',
+    ALIAS_MP_MAX: 'validation.branchPaymentMethod.aliasMp.max',
+    PAYMENT_LINK_MAX: 'validation.branchPaymentMethod.paymentLink.max',
+    INTERNAL_NOTE_MAX: 'validation.branchPaymentMethod.internalNote.max',
 } as const;

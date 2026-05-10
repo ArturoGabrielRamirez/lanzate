@@ -1,7 +1,7 @@
 "use client";
 
 import { OrderPaymentMethod, SurchargeType } from "@prisma/client";
-import { HelpCircle, Plus, Settings2, Trash2 } from "lucide-react";
+import { HelpCircle, Info, Plus, Settings2, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -21,10 +21,13 @@ import {
     TooltipTrigger,
 } from "@/features/shadcn/components/ui/tooltip";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
-import { SurchargeField } from "@/features/stores/components/create-branch-form/surcharge-field";
+import { AdvancedPaymentSection } from "@/features/stores/components/create-branch-form/advanced-payment-section";
+import { PaymentCollectionDataFields } from "@/features/stores/components/create-branch-form/payment-collection-data-fields";
+import { AliasPill } from "@/features/stores/components/alias-pill";
+import { MissingConfigBadge } from "@/features/stores/components/missing-config-badge";
 import { METHOD_META } from "@/features/stores/constants/branch-payment-methods.constants";
 import type { BranchPaymentMethodConfig } from "@/features/stores/types/branch-payment-methods.types";
-import { buildInitialState, getKey, newCustomMethod } from "@/features/stores/utils/branch-payment-methods.utils";
+import { buildInitialState, getKey, isMissingRequired, newCustomMethod } from "@/features/stores/utils/branch-payment-methods.utils";
 
 export function PaymentMethodsStep() {
     const t = useTranslations("store.create.branch.steps.paymentMethods");
@@ -82,7 +85,13 @@ export function PaymentMethodsStep() {
                     const { Icon, className } = METHOD_META[isCustom ? OrderPaymentMethod.OTHER : config.method];
                     const isPercentage = config.surchargeType === SurchargeType.PERCENTAGE;
                     const isConfigOpen = openConfig === key;
-                    const hasConfig = !!config.label || config.surchargeValue > 0;
+                    const hasConfig = !!config.label || config.surchargeValue > 0 || !!config.alias || !!config.aliasMp;
+                    const showAliasPill = (config.method === OrderPaymentMethod.TRANSFER && !!config.alias)
+                        || (config.method === OrderPaymentMethod.MERCADOPAGO && !!config.aliasMp);
+                    const aliasText = config.method === OrderPaymentMethod.MERCADOPAGO
+                        ? (config.aliasMp ?? "")
+                        : (config.alias ?? "");
+                    const showMissingBadge = config.isEnabled && !isCustom && isMissingRequired(config);
 
                     return (
                         <Collapsible
@@ -102,9 +111,16 @@ export function PaymentMethodsStep() {
                                                 ? (config.label || t("methods.OTHER"))
                                                 : t(`methods.${config.method}`)}
                                         </span>
+                                        {showAliasPill && (
+                                            <AliasPill alias={aliasText} />
+                                        )}
                                     </div>
 
                                     <div className="flex items-center gap-1.5 shrink-0">
+                                        {showMissingBadge && (
+                                            <MissingConfigBadge />
+                                        )}
+
                                         <Tooltip>
                                             <TooltipTrigger asChild>
                                                 <CollapsibleTrigger asChild>
@@ -144,6 +160,7 @@ export function PaymentMethodsStep() {
 
                                 <CollapsibleContent className="overflow-hidden data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-up-2 data-[state=open]:slide-down-2">
                                     <div className="space-y-2 pt-2 border-t">
+                                        {/* 1. Custom label */}
                                         <InputField
                                             label={isCustom ? t("customMethodLabel") : t("customLabel")}
                                             value={config.label ?? ""}
@@ -153,14 +170,21 @@ export function PaymentMethodsStep() {
                                             isRequired={isCustom}
                                             tooltip={isCustom ? undefined : t("customLabelHelper")}
                                         />
-                                        <SurchargeField
+
+                                        {/* 2. Datos de cobro (only for TRANSFER and MERCADOPAGO) */}
+                                        {!isCustom && (
+                                            <PaymentCollectionDataFields
+                                                method={config.method}
+                                                config={config}
+                                                onChange={(patch) => updateMethod(key, patch)}
+                                            />
+                                        )}
+
+                                        {/* 3. Avanzado · Recargo y notas */}
+                                        <AdvancedPaymentSection
+                                            config={config}
+                                            onChange={(patch) => updateMethod(key, patch)}
                                             isPercentage={isPercentage}
-                                            value={config.surchargeValue}
-                                            label={isPercentage ? t("surchargeValuePercentage") : t("surchargeValueFixed")}
-                                            percentageLabel={`${t("surchargeTypePercentage")} — ${t("surchargeValuePercentage")}`}
-                                            fixedLabel={`${t("surchargeTypeFixed")} — ${t("surchargeValueFixed")}`}
-                                            onTypeChange={(type) => updateMethod(key, { surchargeType: type })}
-                                            onValueChange={(val) => updateMethod(key, { surchargeValue: val })}
                                         />
                                     </div>
                                 </CollapsibleContent>
@@ -217,6 +241,12 @@ export function PaymentMethodsStep() {
                     </Button>
                 </div>
             )}
+
+            {/* Alias tip */}
+            <div className="flex items-start gap-2 rounded-md bg-muted/30 p-3 text-xs text-muted-foreground">
+                <Info className="mt-0.5 size-3.5 shrink-0" />
+                <span>{t("aliasTip")}</span>
+            </div>
         </div>
     );
 }
