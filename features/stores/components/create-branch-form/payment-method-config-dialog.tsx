@@ -67,7 +67,7 @@ export function PaymentMethodConfigDialog({
             open={open}
             onOpenChange={(isOpen) => { if (!isOpen) handleCancel(); }}
         >
-            <DialogContent size="md" responsive="drawer-mobile">
+            <DialogContent size="md">
                 <DialogHeader>
                     <DialogTitle>
                         <span className="flex items-center gap-2">
