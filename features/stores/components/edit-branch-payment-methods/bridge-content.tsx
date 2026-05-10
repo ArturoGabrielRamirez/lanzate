@@ -43,7 +43,7 @@ export function BridgeContent({ branchId, storeId, onClose }: BridgeContentProps
     return (
         <CreateBranchContext.Provider value={ctx}>
             <div className="flex flex-col gap-4">
-                <PaymentMethodsStep />
+                <PaymentMethodsStep inlineConfigMode={true} />
                 <div className="flex items-center justify-between pt-2 border-t">
                     <Button variant="outline" onClick={onClose} disabled={ctx.isSubmitting}>
                         {t("cancel")}
