@@ -24,6 +24,7 @@ import { CustomerItem } from '@/features/sales/components/checkout-form/item-suf
 import { DateItem } from '@/features/sales/components/checkout-form/item-suffixes/date-item'
 import { ModalityItem } from '@/features/sales/components/checkout-form/item-suffixes/modality-item'
 import { NotesItem } from '@/features/sales/components/checkout-form/item-suffixes/notes-item'
+import { PaymentCollectionCard } from '@/features/sales/components/checkout-form/payment-collection-card'
 import { PaymentItem } from '@/features/sales/components/checkout-form/item-suffixes/payment-item'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import {
@@ -37,6 +38,7 @@ import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'
 import type { CheckoutPaymentMethod, CheckoutPaymentRow, CheckoutSingleStepProps } from '@/features/sales/types/checkout-form.types'
 import type { PosBranch } from '@/features/sales/types/pos.types'
 import { resolveMethodLabels, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
+import { toPosPaymentMethods } from '@/features/sales/utils/to-pos-payment-methods'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/features/shadcn/components/ui/collapsible'
 import {
   DropDrawer,
@@ -321,6 +323,12 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
     [branchPaymentMethods, checkoutSettings?.fiadoEnabled]
   )
 
+  // POS-safe rows (internalNote stripped) for collection data card
+  const posPaymentMethods = useMemo(
+    () => branchPaymentMethods ? toPosPaymentMethods(branchPaymentMethods) : undefined,
+    [branchPaymentMethods]
+  )
+
   const defaultLabels: Record<string, string> = {
     CASH: tPay('payment.cash'),
     CARD: tPay('payment.card'),
@@ -394,6 +402,13 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
             description={tCheckout(`modes.${values.checkoutMode}.label`)}
           />
           <PaymentItem cartTotal={cartTotal} activeMethods={activeMethods} methodLabels={methodLabels} multiplePaymentsEnabled={multiplePaymentsEnabled} isLoadingMethods={branchPaymentMethods === null} />
+          {(values.payments[0]?.method === 'TRANSFER' || values.payments[0]?.method === 'MERCADOPAGO') && (
+            <PaymentCollectionCard
+              method={values.payments[0].method}
+              data={posPaymentMethods?.find(m => m.method === values.payments[0].method)}
+              isVisible={true}
+            />
+          )}
           <Item
             size="sm"
             variant="ghost"
