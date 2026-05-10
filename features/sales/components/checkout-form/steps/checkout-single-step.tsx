@@ -24,8 +24,11 @@ import { CustomerItem } from '@/features/sales/components/checkout-form/item-suf
 import { DateItem } from '@/features/sales/components/checkout-form/item-suffixes/date-item'
 import { ModalityItem } from '@/features/sales/components/checkout-form/item-suffixes/modality-item'
 import { NotesItem } from '@/features/sales/components/checkout-form/item-suffixes/notes-item'
-import { PaymentCollectionCard } from '@/features/sales/components/checkout-form/payment-collection-card'
+import { Info } from 'lucide-react'
 import { PaymentItem } from '@/features/sales/components/checkout-form/item-suffixes/payment-item'
+import { PaymentCollectionCard } from '@/features/sales/components/checkout-form/payment-collection-card'
+import { CopyButton } from '@/features/global/components/button/copy-button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/features/shadcn/components/ui/popover'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import {
   ALL_CHECKOUT_MODES,
@@ -402,13 +405,41 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
             description={tCheckout(`modes.${values.checkoutMode}.label`)}
           />
           <PaymentItem cartTotal={cartTotal} activeMethods={activeMethods} methodLabels={methodLabels} multiplePaymentsEnabled={multiplePaymentsEnabled} isLoadingMethods={branchPaymentMethods === null} />
-          {(values.payments[0]?.method === 'TRANSFER' || values.payments[0]?.method === 'MERCADOPAGO') && (
-            <PaymentCollectionCard
-              method={values.payments[0].method}
-              data={posPaymentMethods?.find(m => m.method === values.payments[0].method)}
-              isVisible={true}
-            />
-          )}
+          {(() => {
+            const method = values.payments[0]?.method
+            if (method !== 'TRANSFER' && method !== 'MERCADOPAGO') return null
+            const data = posPaymentMethods?.find(m => m.method === method)
+            if (!data) return null
+            const primaryLabel = method === 'TRANSFER' ? data.alias : data.aliasMp
+            const primaryValue = primaryLabel
+            const hasDetails = method === 'TRANSFER'
+              ? !!(data.cbu || data.bank || data.accountHolder)
+              : !!data.paymentLink
+            if (!primaryValue && !hasDetails) return null
+            return (
+              <div className="flex items-center gap-1.5 px-1.5 py-0.5 text-xs text-muted-foreground">
+                <Info size={12} className="shrink-0" />
+                {primaryValue && (
+                  <>
+                    <span className="font-mono truncate">{primaryValue}</span>
+                    <CopyButton value={primaryValue} size="sm" />
+                  </>
+                )}
+                {hasDetails && (
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button className="ml-auto text-xs underline underline-offset-2 hover:text-foreground transition-colors">
+                        ver datos
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent side="top" align="end" className="w-72 p-3">
+                      <PaymentCollectionCard method={method} data={data} isVisible={true} />
+                    </PopoverContent>
+                  </Popover>
+                )}
+              </div>
+            )
+          })()}
           <Item
             size="sm"
             variant="ghost"
