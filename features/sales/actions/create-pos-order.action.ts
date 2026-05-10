@@ -15,8 +15,8 @@ import {
 import { posOrderSchema } from '@/features/sales/schemas/order-creation.schema'
 import { createPosOrderService } from '@/features/sales/services/create-pos-order.service'
 import type { PosOrderInput, PosOrderResult } from '@/features/sales/types'
+import { snapshotPaymentAliasData } from '@/features/sales/data/snapshot-payment-alias.data'
 import { getBranchPaymentMethodsData } from '@/features/stores/data/get-branch-payment-methods.data'
-import { prisma } from '@/lib/prisma'
 
 /**
  * Create POS Order Action
@@ -63,38 +63,13 @@ export async function createPosOrderAction(
 
     // Snapshot alias/aliasMp/paymentLink into OrderPayment.metadata for TRANSFER/MERCADOPAGO
     try {
-      const hasTranferOrMp = input.payments?.some(
-        (p) => p.method === 'TRANSFER' || p.method === 'MERCADOPAGO'
-      ) ?? false
+      const hasTransfer = input.payments?.some((p) => p.method === 'TRANSFER') ?? false
 
-      if (hasTranferOrMp) {
+      if (hasTransfer) {
         const branchMethods = await getBranchPaymentMethodsData(input.branchId)
         const transferConfig = branchMethods.find((m) => m.method === 'TRANSFER')
-        const mpConfig = branchMethods.find((m) => m.method === 'MERCADOPAGO')
 
-        const payments = await prisma.orderPayment.findMany({
-          where: { orderId: result.orderId },
-          select: { id: true, method: true },
-        })
-
-        for (const payment of payments) {
-          const metadata: Record<string, string> = {}
-
-          if (payment.method === 'TRANSFER' && transferConfig?.alias) {
-            metadata.aliasSnapshot = transferConfig.alias
-          }
-          if (payment.method === 'MERCADOPAGO') {
-            if (mpConfig?.aliasMp) metadata.aliasMpSnapshot = mpConfig.aliasMp
-            if (mpConfig?.paymentLink) metadata.paymentLinkSnapshot = mpConfig.paymentLink
-          }
-
-          if (Object.keys(metadata).length > 0) {
-            await prisma.orderPayment.update({
-              where: { id: payment.id },
-              data: { metadata },
-            })
-          }
-        }
+        await snapshotPaymentAliasData(result.orderId, transferConfig, undefined)
       }
     } catch (e) {
       // Non-critical: snapshot failure should not fail the order creation

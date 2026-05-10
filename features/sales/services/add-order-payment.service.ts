@@ -3,6 +3,7 @@
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
 import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.data'
+import { updatePaymentReferenceData } from '@/features/sales/data/update-payment-reference.data'
 import type { AddOrderPaymentInput, AddOrderPaymentResult } from '@/features/sales/types/order-creation.types'
 import { prisma } from '@/lib/prisma'
 
@@ -40,6 +41,8 @@ export async function addOrderPaymentService(
 
   if (!order) throw new Error(`Order not found or access denied: ${orderId}`)
 
+  let paymentStatus: string
+
   await prisma.$transaction(async (tx) => {
     await addOrderPaymentData({
       tx,
@@ -48,33 +51,18 @@ export async function addOrderPaymentService(
       payments,
       createdByUserId: userId,
     })
+    const updated = await tx.order.findUnique({
+      where: { id: orderId },
+      select: { paymentStatus: true },
+    })
+    paymentStatus = updated?.paymentStatus ?? 'UNPAID'
   })
 
-  // If a reference was provided, update all newly-created payments for this order
-  // with the reference in their metadata
   if (reference?.trim()) {
-    const recentPayments = await prisma.orderPayment.findMany({
-      where: { orderId, status: 'CAPTURED' },
-      select: { id: true, metadata: true },
-      orderBy: { createdAt: 'desc' },
-      take: payments.length,
-    })
-
-    for (const payment of recentPayments) {
-      const existingMeta = (payment.metadata as Record<string, unknown>) ?? {}
-      await prisma.orderPayment.update({
-        where: { id: payment.id },
-        data: {
-          metadata: { ...existingMeta, reference: reference.trim() },
-        },
-      })
-    }
+    await updatePaymentReferenceData(orderId, payments.length, reference.trim())
   }
 
-  const updated = await prisma.order.findUniqueOrThrow({
-    where: { id: orderId },
-    select: { paymentStatus: true },
-  })
+  const updated = { paymentStatus: paymentStatus! }
 
   // Fire-and-forget activity log when order reaches fully-paid state
   if (updated.paymentStatus === 'PAID') {

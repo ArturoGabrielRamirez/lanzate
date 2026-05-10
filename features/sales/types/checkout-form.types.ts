@@ -1,9 +1,11 @@
 
 import type { PosCheckoutMode, PosFulfillmentType, PosOrderResult } from '@/features/sales/types/order-creation.types'
-import type { PosPaymentMethodRow } from '@/features/sales/utils/to-pos-payment-methods'
 import type { CartItem, PosBranch, PosStore } from '@/features/sales/types/pos.types'
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types'
+
+/** POS-safe variant of BranchPaymentMethodRow — excludes internalNote. */
+export type PosPaymentMethodRow = Omit<BranchPaymentMethodRow, 'internalNote'>
 
 import type { useTranslations } from 'next-intl'
 
@@ -133,5 +135,3 @@ export interface PaymentCollectionCardProps {
   isVisible: boolean;
 }
 
-// Re-export PosPaymentMethodRow for consumers that import from types
-export type { PosPaymentMethodRow }

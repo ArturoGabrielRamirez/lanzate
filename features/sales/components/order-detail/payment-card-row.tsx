@@ -16,16 +16,7 @@ import { voidOrderPaymentAction } from '@/features/sales/actions/void-order-paym
 import { ChangePaymentMethodDialog } from '@/features/sales/components/order-detail/change-payment-method-dialog';
 import type { PaymentCardRowProps } from '@/features/sales/types/order-detail.types';
 import { paymentMethodIcon, paymentStatusVariant } from '@/features/sales/utils/payment-display';
-
-/**
- * Safely extracts a string value from OrderPayment.metadata (Json? field).
- * Returns undefined if the key is absent or not a string.
- */
-function getMetaString(metadata: unknown, key: string): string | undefined {
-  if (!metadata || typeof metadata !== 'object') return undefined;
-  const val = (metadata as Record<string, unknown>)[key];
-  return typeof val === 'string' && val.trim() ? val.trim() : undefined;
-}
+import { getMetaString } from '@/features/sales/utils/payment-metadata.utils';
 
 export function PaymentCardRow({
   payment,
