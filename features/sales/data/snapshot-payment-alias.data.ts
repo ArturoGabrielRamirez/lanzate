@@ -1,10 +1,5 @@
+import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types'
 import { prisma } from '@/lib/prisma'
-
-interface PaymentSnapshotConfig {
-  alias?: string | null
-  aliasMp?: string | null
-  paymentLink?: string | null
-}
 
 /**
  * Snapshot alias/aliasMp/paymentLink from the branch's payment method config
@@ -15,8 +10,8 @@ interface PaymentSnapshotConfig {
  */
 export async function snapshotPaymentAliasData(
   orderId: string,
-  transferConfig: PaymentSnapshotConfig | undefined,
-  mpConfig: PaymentSnapshotConfig | undefined
+  transferConfig: Pick<BranchPaymentMethodRow, 'alias' | 'aliasMp' | 'paymentLink'> | undefined,
+  mpConfig: Pick<BranchPaymentMethodRow, 'alias' | 'aliasMp' | 'paymentLink'> | undefined
 ): Promise<void> {
   const payments = await prisma.orderPayment.findMany({
     where: { orderId },
