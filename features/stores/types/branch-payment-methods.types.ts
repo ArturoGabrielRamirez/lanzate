@@ -152,11 +152,3 @@ export interface PaymentMethodConfigDialogProps {
     onClose: () => void;
 }
 
-/**
- * Props for the PaymentMethodsStep component.
- * When inlineConfigMode is true, clicking configure renders the config fields inline
- * instead of opening a new Dialog — prevents dialog-in-dialog in the edit flow.
- */
-export interface PaymentMethodsStepProps {
-    inlineConfigMode?: boolean;
-}
