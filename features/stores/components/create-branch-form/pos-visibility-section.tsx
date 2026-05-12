@@ -31,16 +31,16 @@ export function PosVisibilitySection({ method, config, onChange }: PosVisibility
 
     // Determine whether this section has any applicable toggles
     const hasAnyToggle = isTransferOrMp || isCardWithBrands;
-    if (!hasAnyToggle) return null;
 
-    // Auto-open when any applicable toggle is off
+    // Compute auto-open state before any conditional returns (Rules of Hooks)
     const anyToggleOff =
         (isTransferOrMp && (!config.posShowCollectionCard || !config.posShowShareButtons)) ||
         (isMercadopago && !config.posShowQr) ||
         (isCardWithBrands && !config.posShowBrands);
 
-    // eslint-disable-next-line react-hooks/rules-of-hooks
     const [isOpen, setIsOpen] = useState(anyToggleOff);
+
+    if (!hasAnyToggle) return null;
 
     return (
         <Collapsible open={isOpen} onOpenChange={setIsOpen}>
