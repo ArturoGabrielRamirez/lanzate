@@ -994,21 +994,23 @@
             },
             "aliasTip": "El alias y el link de pago se mostrarán en el punto de venta para facilitar el cobro.",
             "cardBrands": {
-              "title": "Marcas de tarjeta aceptadas",
-              "hint": "Seleccioná las marcas que aceptás con este método. Si no seleccionás ninguna, se mostrará como tarjeta genérica.",
-              "noSelectionHint": "Sin marcas seleccionadas — se mostrará como tarjeta genérica"
+              "sectionLabel": "Marcas de tarjeta",
+              "noSelectionHint": "Sin selección = acepta todas",
+              "brands": {
+                "VISA": "Visa",
+                "MASTERCARD": "Mastercard",
+                "AMEX": "Amex",
+                "NARANJA": "Naranja"
+              }
             },
             "qrUpload": {
-              "title": "Código QR de MercadoPago",
-              "hint": "Subí una imagen de tu QR de MercadoPago para mostrarlo en el POS durante el cobro.",
-              "uploading": "Subiendo...",
-              "uploadError": "Error al subir la imagen"
+              "sectionLabel": "Código QR de pago"
             },
             "posVisibility": {
               "title": "Visibilidad en POS",
-              "showCollectionCard": "Mostrar tarjeta de datos de cobro",
-              "showShareButtons": "Mostrar botones para compartir",
-              "showQr": "Mostrar código QR",
+              "showCollectionCard": "Mostrar datos de cobro",
+              "showShareButtons": "Mostrar botones de compartir",
+              "showQr": "Mostrar QR",
               "showBrands": "Mostrar marcas de tarjeta"
             }
           }
@@ -1955,7 +1957,12 @@
             "copy": "Copiar",
             "qrScanLabel": "Escaneá para pagar",
             "shareWhatsApp": "Compartir por WhatsApp",
-            "brands": "Acepta"
+            "brands": {
+              "VISA": "Visa",
+              "MASTERCARD": "Mastercard",
+              "AMEX": "Amex",
+              "NARANJA": "Naranja"
+            }
           }
         },
         "payment": {

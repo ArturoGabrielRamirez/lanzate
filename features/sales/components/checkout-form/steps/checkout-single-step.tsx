@@ -433,7 +433,12 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
                       </button>
                     </PopoverTrigger>
                     <PopoverContent side="top" align="end" className="w-72 p-3">
-                      <PaymentCollectionCard method={method} data={data} isVisible={true} />
+                      <PaymentCollectionCard
+                          method={method}
+                          data={data}
+                          isVisible={true}
+                          posConfig={{ showCard: true, showShareButtons: true, showQr: true }}
+                        />
                     </PopoverContent>
                   </Popover>
                 )}
