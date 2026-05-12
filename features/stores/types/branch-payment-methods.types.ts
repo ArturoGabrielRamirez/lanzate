@@ -139,3 +139,16 @@ export interface AliasPillProps {
     alias: string;
     className?: string;
 }
+
+/**
+ * Props for the PaymentMethodConfigDialog component.
+ * Opens a Dialog (desktop) / bottom drawer (mobile) to configure a single payment method.
+ * Draft state is isolated inside the dialog — Cancel discards, Save commits.
+ */
+export interface PaymentMethodConfigDialogProps {
+    open: boolean;
+    config: BranchPaymentMethodConfig;
+    onSave: (updated: BranchPaymentMethodConfig) => void;
+    onClose: () => void;
+}
+
