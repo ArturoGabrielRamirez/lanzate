@@ -980,7 +980,25 @@
             "warnings": {
               "missingRequired": "Missing setup"
             },
-            "aliasTip": "The alias and payment link will be shown in the point of sale to make collection easier."
+            "aliasTip": "The alias and payment link will be shown in the point of sale to make collection easier.",
+            "cardBrands": {
+              "title": "Accepted card brands",
+              "hint": "Select the brands you accept with this method. If none are selected, it will display as a generic card.",
+              "noSelectionHint": "No brands selected — will display as a generic card"
+            },
+            "qrUpload": {
+              "title": "MercadoPago QR Code",
+              "hint": "Upload an image of your MercadoPago QR code to display it in the POS during checkout.",
+              "uploading": "Uploading...",
+              "uploadError": "Error uploading the image"
+            },
+            "posVisibility": {
+              "title": "POS Visibility",
+              "showCollectionCard": "Show collection data card",
+              "showShareButtons": "Show share buttons",
+              "showQr": "Show QR code",
+              "showBrands": "Show card brands"
+            }
           }
         },
         "stepIndicator": {
@@ -1922,7 +1940,10 @@
             "toggleHide": "Hide collection data",
             "toggleShow": "Show collection data",
             "copied": "Copied",
-            "copy": "Copy"
+            "copy": "Copy",
+            "qrScanLabel": "Scan to pay",
+            "shareWhatsApp": "Share via WhatsApp",
+            "brands": "Accepts"
           }
         },
         "payment": {
