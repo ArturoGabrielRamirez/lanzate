@@ -97,7 +97,7 @@ export const MEDIA_CONFIGS: Record<UploadType, MediaConfig> = {
     maxHeight: 800,
     quality: 0.85,
     maxFileSizeMB: 5,
-    accept: ['image/*'],
+    accept: ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/heic'],
   },
 }
 
