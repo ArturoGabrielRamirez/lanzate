@@ -437,7 +437,11 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
                           method={method}
                           data={data}
                           isVisible={true}
-                          posConfig={{ showCard: true, showShareButtons: true, showQr: true }}
+                          posConfig={{
+                            showCard: data?.posShowCollectionCard ?? true,
+                            showShareButtons: data?.posShowShareButtons ?? true,
+                            showQr: data?.posShowQr ?? true,
+                          }}
                         />
                     </PopoverContent>
                   </Popover>
