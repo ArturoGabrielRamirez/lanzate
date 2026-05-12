@@ -371,6 +371,13 @@ model BranchPaymentMethod {
   aliasMp          String?            @map("alias_mp")
   paymentLink      String?            @map("payment_link")
   internalNote     String?            @map("internal_note")
+  // Advanced fields (payment-methods-advanced spec)
+  cardBrands            String?  @map("card_brands") // JSON array string, e.g. '["VISA","MASTERCARD"]'
+  qrImageUrl            String?  @map("qr_image_url") // Public URL to QR image for MercadoPago
+  posShowCollectionCard Boolean  @default(true) @map("pos_show_collection_card")
+  posShowShareButtons   Boolean  @default(true) @map("pos_show_share_buttons")
+  posShowQr             Boolean  @default(true) @map("pos_show_qr")
+  posShowBrands         Boolean  @default(true) @map("pos_show_brands")
   createdAt        DateTime           @default(now()) @map("created_at")
   updatedAt        DateTime           @updatedAt @map("updated_at")
 

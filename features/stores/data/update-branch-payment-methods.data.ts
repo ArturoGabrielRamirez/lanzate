@@ -25,6 +25,15 @@ export async function updateBranchPaymentMethodsData(
                 aliasMp: config.aliasMp?.trim() || null,
                 paymentLink: config.paymentLink?.trim() || null,
                 internalNote: config.internalNote?.trim() || null,
+                // Advanced fields (payment-methods-advanced spec)
+                cardBrands: config.cardBrands?.length
+                    ? JSON.stringify(config.cardBrands)
+                    : null,
+                qrImageUrl: config.qrImageUrl?.trim() || null,
+                posShowCollectionCard: config.posShowCollectionCard ?? true,
+                posShowShareButtons: config.posShowShareButtons ?? true,
+                posShowQr: config.posShowQr ?? true,
+                posShowBrands: config.posShowBrands ?? true,
             })),
         });
     });

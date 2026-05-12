@@ -126,6 +126,16 @@ export interface MapCheckoutFormToOrderInputParams {
 }
 
 /**
+ * POS config flags derived from BranchPaymentMethodRow for a specific method.
+ * Controls what the seller sees during checkout for this method.
+ */
+export interface PosMethodConfig {
+  showCard: boolean;
+  showShareButtons: boolean;
+  showQr: boolean;
+}
+
+/**
  * Props for the PaymentCollectionCard component rendered in the POS checkout.
  * Uses the POS-safe row type (internalNote excluded).
  */
@@ -133,5 +143,5 @@ export interface PaymentCollectionCardProps {
   method: 'TRANSFER' | 'MERCADOPAGO';
   data: PosPaymentMethodRow | undefined;
   isVisible: boolean;
+  posConfig: PosMethodConfig;
 }
-

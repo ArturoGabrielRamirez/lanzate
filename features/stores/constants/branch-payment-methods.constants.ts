@@ -45,4 +45,18 @@ export const PAYMENT_METHOD_VALIDATION_KEYS = {
     ALIAS_MP_MAX: 'validation.branchPaymentMethod.aliasMp.max',
     PAYMENT_LINK_MAX: 'validation.branchPaymentMethod.paymentLink.max',
     INTERNAL_NOTE_MAX: 'validation.branchPaymentMethod.internalNote.max',
+    // Advanced fields (payment-methods-advanced spec)
+    CARD_BRANDS_INVALID: 'validation.branchPaymentMethod.cardBrands.invalid',
+    QR_IMAGE_URL_MAX: 'validation.branchPaymentMethod.qrImageUrl.max',
+    POS_SHOW_COLLECTION_CARD_REQUIRED: 'validation.branchPaymentMethod.posShowCollectionCard.required',
+    POS_SHOW_SHARE_BUTTONS_REQUIRED: 'validation.branchPaymentMethod.posShowShareButtons.required',
+    POS_SHOW_QR_REQUIRED: 'validation.branchPaymentMethod.posShowQr.required',
+    POS_SHOW_BRANDS_REQUIRED: 'validation.branchPaymentMethod.posShowBrands.required',
 } as const;
+
+/**
+ * Supported card brand identifiers for the CARD payment method.
+ */
+export type CardBrand = 'VISA' | 'MASTERCARD' | 'AMEX' | 'NARANJA';
+
+export const CARD_BRANDS: CardBrand[] = ['VISA', 'MASTERCARD', 'AMEX', 'NARANJA'];

@@ -15,6 +15,7 @@ export type UploadType =
   | 'store-logo'
   | 'store-banner'
   | 'receipt'
+  | 'payment-qr'
 
 export interface MediaConfig {
   uploadType: UploadType
@@ -88,6 +89,15 @@ export const MEDIA_CONFIGS: Record<UploadType, MediaConfig> = {
     quality: 0.85,
     maxFileSizeMB: 5,
     accept: ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/heic'],
+  },
+  'payment-qr': {
+    uploadType: 'payment-qr',
+    aspectRatio: 1,
+    maxWidth: 800,
+    maxHeight: 800,
+    quality: 0.85,
+    maxFileSizeMB: 5,
+    accept: ['image/*'],
   },
 }
 

@@ -23,6 +23,13 @@ export async function getMainBranchPaymentMethodsData(storeId: string): Promise<
                     aliasMp: true,
                     paymentLink: true,
                     internalNote: true,
+                    // Advanced fields (payment-methods-advanced spec)
+                    cardBrands: true,
+                    qrImageUrl: true,
+                    posShowCollectionCard: true,
+                    posShowShareButtons: true,
+                    posShowQr: true,
+                    posShowBrands: true,
                 },
             },
         },
@@ -46,5 +53,12 @@ export async function getMainBranchPaymentMethodsData(storeId: string): Promise<
         aliasMp: pm.aliasMp ?? null,
         paymentLink: pm.paymentLink ?? null,
         internalNote: pm.internalNote ?? null,
+        // Advanced fields — parse cardBrands JSON string back to array
+        cardBrands: JSON.parse(pm.cardBrands ?? 'null') ?? null,
+        qrImageUrl: pm.qrImageUrl ?? null,
+        posShowCollectionCard: pm.posShowCollectionCard,
+        posShowShareButtons: pm.posShowShareButtons,
+        posShowQr: pm.posShowQr,
+        posShowBrands: pm.posShowBrands,
     }));
 }

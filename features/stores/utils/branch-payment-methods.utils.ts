@@ -27,6 +27,13 @@ export function buildInitialState(existing: BranchPaymentMethodConfig[]): Branch
             aliasMp: undefined,
             paymentLink: undefined,
             internalNote: undefined,
+            // Advanced fields defaults (payment-methods-advanced spec)
+            cardBrands: undefined,
+            qrImageUrl: undefined,
+            posShowCollectionCard: true,
+            posShowShareButtons: true,
+            posShowQr: true,
+            posShowBrands: true,
         };
     });
     const custom = existing.filter((m) => m.customKey);
@@ -50,6 +57,13 @@ export function newCustomMethod(label: string): BranchPaymentMethodConfig {
         aliasMp: undefined,
         paymentLink: undefined,
         internalNote: undefined,
+        // Advanced fields defaults (payment-methods-advanced spec)
+        cardBrands: undefined,
+        qrImageUrl: undefined,
+        posShowCollectionCard: true,
+        posShowShareButtons: true,
+        posShowQr: true,
+        posShowBrands: true,
     };
 }
 

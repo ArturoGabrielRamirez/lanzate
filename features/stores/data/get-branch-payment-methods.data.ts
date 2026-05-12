@@ -29,6 +29,13 @@ export async function getBranchPaymentMethodsData(
             aliasMp: true,
             paymentLink: true,
             internalNote: true,
+            // Advanced fields (payment-methods-advanced spec)
+            cardBrands: true,
+            qrImageUrl: true,
+            posShowCollectionCard: true,
+            posShowShareButtons: true,
+            posShowQr: true,
+            posShowBrands: true,
         },
     });
 
@@ -48,5 +55,12 @@ export async function getBranchPaymentMethodsData(
         aliasMp: record.aliasMp ?? null,
         paymentLink: record.paymentLink ?? null,
         internalNote: record.internalNote ?? null,
+        // Advanced fields — parse cardBrands JSON string back to array
+        cardBrands: JSON.parse(record.cardBrands ?? 'null') ?? null,
+        qrImageUrl: record.qrImageUrl ?? null,
+        posShowCollectionCard: record.posShowCollectionCard,
+        posShowShareButtons: record.posShowShareButtons,
+        posShowQr: record.posShowQr,
+        posShowBrands: record.posShowBrands,
     }));
 }

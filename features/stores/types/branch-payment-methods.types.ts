@@ -28,6 +28,13 @@ export interface BranchPaymentMethodConfig {
     aliasMp?: string | null;
     paymentLink?: string | null;
     internalNote?: string | null;
+    // Advanced fields (payment-methods-advanced spec)
+    cardBrands?: string[] | null;
+    qrImageUrl?: string | null;
+    posShowCollectionCard: boolean;
+    posShowShareButtons: boolean;
+    posShowQr: boolean;
+    posShowBrands: boolean;
 }
 
 /**
@@ -51,6 +58,13 @@ export interface BranchPaymentMethodRow {
     aliasMp: string | null;
     paymentLink: string | null;
     internalNote: string | null;
+    // Advanced fields (payment-methods-advanced spec)
+    cardBrands: string[] | null;
+    qrImageUrl: string | null;
+    posShowCollectionCard: boolean;
+    posShowShareButtons: boolean;
+    posShowQr: boolean;
+    posShowBrands: boolean;
 }
 
 /**
@@ -152,3 +166,21 @@ export interface PaymentMethodConfigDialogProps {
     onClose: () => void;
 }
 
+/**
+ * Props for the CardBrandSelector component.
+ * Renders a multi-select chip group for card brand selection.
+ */
+export interface CardBrandSelectorProps {
+    selected: string[] | null | undefined;
+    onChange: (brands: string[]) => void;
+}
+
+/**
+ * Props for the PosVisibilitySection component.
+ * Renders a collapsible panel of per-method POS visibility toggles.
+ */
+export interface PosVisibilitySectionProps {
+    method: OrderPaymentMethod;
+    config: BranchPaymentMethodConfig;
+    onChange: (patch: Partial<BranchPaymentMethodConfig>) => void;
+}
