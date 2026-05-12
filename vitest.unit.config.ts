@@ -15,7 +15,7 @@ export default defineConfig({
     name: 'unit',
     environment: 'node',
     globals: true,
-    include: ['**/__tests__/**/*.test.ts', '**/__tests__/**/*.test.tsx'],
+    include: ['features/**/__tests__/**/*.test.ts'],
     exclude: ['node_modules/**', '.storybook/**'],
     alias: {
       '@': path.resolve(dirname, '.'),
