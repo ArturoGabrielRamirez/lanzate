@@ -27,15 +27,6 @@ export interface OpeningHours {
 }
 
 /**
- * Props for the TimePickerField component.
- * Pure callback-based — no RHF dependency.
- */
-export type TimePickerFieldProps = {
-    value: string; // "HH:mm"
-    onChange: (value: string) => void;
-};
-
-/**
  * Represents a detected time overlap between two schedule groups sharing a day.
  */
 export type OverlapError = {
@@ -45,40 +36,37 @@ export type OverlapError = {
 };
 
 /**
- * Props for the CopyScheduleButton component.
- */
-export type CopyScheduleButtonProps = {
-    sourceIndex: number;
-    schedules: TimeSlotGroup[];
-    onCopy: (targetIndex: number) => void;
-};
-
-/**
- * Props for the TimeSpinner sub-component inside TimePickerField.
- */
-export type TimeSpinnerProps = {
-    value: number;
-    min: number;
-    max: number;
-    label: string;
-    onChange: (value: number) => void;
-};
-
-/**
- * Props for the ScheduleCard sub-component in OpeningHoursStep.
+ * Props for the compact ScheduleCard component shown in OpeningHoursStep.
+ *
+ * Clicking the card body opens the ScheduleEditDialog for editing. Day toggles
+ * and time pickers live inside the dialog, not on the card itself.
  */
 export type ScheduleCardProps = {
     slot: TimeSlotGroup;
     index: number;
     isLast: boolean;
     schedules: TimeSlotGroup[];
-    onToggleDay: (index: number, day: WeekDayKey) => void;
-    onTimeChange: (index: number, field: 'openTime' | 'closeTime', value: string) => void;
     onRemove: (index: number) => void;
-    onCopyTo: (sourceIndex: number, targetIndex: number) => void;
+    onEdit: (index: number) => void;
     overlaps?: OverlapError[]; // conflicts involving this card's index
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    t: (key: string, values?: any) => string;
+};
+
+/**
+ * Props for the ScheduleEditDialog component.
+ *
+ * Holds draft state internally; emits the final TimeSlotGroup via onSave when
+ * the user confirms. onClose is called for both Cancel and successful save.
+ *
+ * `index` is `"new"` when creating a new schedule, otherwise the position of
+ * the schedule being edited in the schedules array.
+ */
+export type ScheduleEditDialogProps = {
+    open: boolean;
+    slot: TimeSlotGroup;
+    index: number | "new";
+    schedules: TimeSlotGroup[];
+    onSave: (draft: TimeSlotGroup) => void;
+    onClose: () => void;
 };
 
 /**
