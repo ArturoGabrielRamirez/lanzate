@@ -138,13 +138,13 @@ Total Tasks: 4 groups, 24 sub-tasks
 #### Task Group 4: OpeningHoursStep Refactor and Final Wiring
 **Dependencies:** Task Groups 1–3
 
-- [ ] 4.0 Complete step integration and cleanup
-  - [ ] 4.1 Write 2–4 focused tests for the refactored step
+- [x] 4.0 Complete step integration and cleanup
+  - [x] 4.1 Write 2–4 focused tests for the refactored step
     - Clicking "+ Add schedule" does NOT immediately append a card; it opens `ScheduleEditDialog` in create mode
     - Confirming in create mode appends a new schedule card to the list
     - Cancelling in create mode does not change the schedule list
     - Clicking a compact card's body opens `ScheduleEditDialog` pre-filled with that slot's data
-  - [ ] 4.2 Refactor `features/stores/components/create-branch-form/steps/opening-hours-step.tsx`
+  - [x] 4.2 Refactor `features/stores/components/create-branch-form/steps/opening-hours-step.tsx`
     - Remove import of `TimePickerField` (file deleted in Task Group 1)
     - Remove import of `Popover`, `PopoverContent`, `PopoverTrigger` (no longer used)
     - Remove import of `Copy` from lucide-react
@@ -170,10 +170,10 @@ Total Tasks: 4 groups, 24 sub-tasks
       - `onSave={handleSave}`
       - `onClose={handleClose}`
     - Keep `useFormStepSync`, `useCreateBranchContext`, `handleToggle24Hours`, the 24h toggle card, `noSchedule` empty-state text, and the `+ Add schedule` button unchanged in behavior except for the new `onClick`
-  - [ ] 4.3 Visual review of 24h toggle card
+  - [x] 4.3 Visual review of 24h toggle card
     - Confirm the existing `Switch`-based card still functions correctly and has not been altered
     - Apply minor spacing or alignment tweaks only if they do not require new props or behavior changes
-  - [ ] 4.4 Run all feature-specific tests
+  - [x] 4.4 Run all feature-specific tests
     - Run ONLY the tests from Task Groups 1.1, 2.1, 3.1, and 4.1
     - Expected total: approximately 10–19 tests
     - TypeScript compiler must report no errors across all changed files

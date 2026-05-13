@@ -252,7 +252,7 @@ describe('ScheduleEditDialog', () => {
 
     it('calls onSave with the current draft and then onClose when Confirm is pressed', () => {
         const slot = makeSlot();
-        let savedDraft: TimeSlotGroup | null = null;
+        const captured: { draft: TimeSlotGroup | null } = { draft: null };
         let closeCalled = false;
         const { getByText } = render(
             <ScheduleEditDialog
@@ -260,15 +260,15 @@ describe('ScheduleEditDialog', () => {
                 slot={slot}
                 index={0}
                 schedules={[slot]}
-                onSave={(draft) => { savedDraft = draft; }}
+                onSave={(draft) => { captured.draft = draft; }}
                 onClose={() => { closeCalled = true; }}
             />,
         );
 
         fireEvent.click(getByText('Confirm'));
-        expect(savedDraft).not.toBeNull();
-        expect(savedDraft?.openTime).toBe('09:00');
-        expect(savedDraft?.closeTime).toBe('18:00');
+        expect(captured.draft).not.toBeNull();
+        expect(captured.draft?.openTime).toBe('09:00');
+        expect(captured.draft?.closeTime).toBe('18:00');
         expect(closeCalled).toBe(true);
     });
 });
