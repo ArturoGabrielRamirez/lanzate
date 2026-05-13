@@ -42,22 +42,22 @@ Total Tasks: 4 groups, 24 sub-tasks
 #### Task Group 2: Translation Files
 **Dependencies:** Task Group 1 (new keys reference the updated type contract; keys must exist before the components that use them are built)
 
-- [ ] 2.0 Complete i18n layer
-  - [ ] 2.1 Write 2–3 focused tests for i18n key presence
+- [x] 2.0 Complete i18n layer
+  - [x] 2.1 Write 2–3 focused tests for i18n key presence
     - Verify `messages/es.json` contains the new keys: `editSchedule`, `daysFull.*` (all 7 days), `overlapBadge`
     - Verify `messages/es.json` does NOT contain `copySchedule`, `copyTo`, `noDays`
     - Verify `messages/en.json` matches the same key structure (no extra or missing keys between locales)
-  - [ ] 2.2 Update `messages/es.json` under `store.create.branch.steps.openingHours`
+  - [x] 2.2 Update `messages/es.json` under `store.create.branch.steps.openingHours`
     - Remove keys: `copySchedule`, `copyTo`, `noDays`
     - Add keys:
       - `"editSchedule": "Editar horario {n}"` (aria-label for the compact card button)
       - `"overlapBadge": "Conflicto de días"` (tooltip prefix on the card warning icon)
       - `"daysFull": { "mon": "Lunes", "tue": "Martes", "wed": "Miércoles", "thu": "Jueves", "fri": "Viernes", "sat": "Sábado", "sun": "Domingo" }`
     - Confirm `global.actions.cancel` and `global.actions.confirm` already exist (reused by the dialog footer)
-  - [ ] 2.3 Mirror the same changes in `messages/en.json` under the same path
+  - [x] 2.3 Mirror the same changes in `messages/en.json` under the same path
     - Remove: `copySchedule`, `copyTo`, `noDays`
     - Add: `editSchedule`, `overlapBadge`, `daysFull.*` with English values
-  - [ ] 2.4 Ensure i18n tests pass
+  - [x] 2.4 Ensure i18n tests pass
     - Run ONLY the 2–3 tests written in 2.1
 
 **Acceptance Criteria:**

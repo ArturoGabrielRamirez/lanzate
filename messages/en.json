@@ -907,10 +907,18 @@
             "openTime": "Opens",
             "closeTime": "Closes",
             "scheduleLabel": "Schedule {n}",
-            "copySchedule": "Copy schedule",
-            "copyTo": "Copy {time} to:",
-            "noDays": "No days assigned",
-            "overlap": "{day} conflicts with group {otherIndex}"
+            "overlap": "{day} conflicts with group {otherIndex}",
+            "editSchedule": "Edit schedule {n}",
+            "overlapBadge": "Day conflict",
+            "daysFull": {
+              "mon": "Monday",
+              "tue": "Tuesday",
+              "wed": "Wednesday",
+              "thu": "Thursday",
+              "fri": "Friday",
+              "sat": "Saturday",
+              "sun": "Sunday"
+            }
           },
           "paymentMethods": {
             "title": "Payment Methods",
