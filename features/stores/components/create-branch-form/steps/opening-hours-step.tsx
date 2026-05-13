@@ -125,20 +125,22 @@ export function OpeningHoursStep() {
                         </p>
                     )}
 
-                    {openingHours.schedules.map((slot, index) => (
-                        <ScheduleCard
-                            key={index}
-                            slot={slot}
-                            index={index}
-                            isLast={openingHours.schedules.length === 1}
-                            schedules={openingHours.schedules}
-                            onEdit={handleEditSchedule}
-                            onRemove={handleRemoveSchedule}
-                            overlaps={overlaps.filter(
-                                (o) => o.indexA === index || o.indexB === index
-                            )}
-                        />
-                    ))}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {openingHours.schedules.map((slot, index) => (
+                            <ScheduleCard
+                                key={index}
+                                slot={slot}
+                                index={index}
+                                isLast={openingHours.schedules.length === 1}
+                                schedules={openingHours.schedules}
+                                onEdit={handleEditSchedule}
+                                onRemove={handleRemoveSchedule}
+                                overlaps={overlaps.filter(
+                                    (o) => o.indexA === index || o.indexB === index
+                                )}
+                            />
+                        ))}
+                    </div>
 
                     <button
                         type="button"

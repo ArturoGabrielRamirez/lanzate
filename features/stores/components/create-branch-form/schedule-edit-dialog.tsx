@@ -150,14 +150,14 @@ export function ScheduleEditDialog({
                 if (!isOpen) handleCancel();
             }}
         >
-            <DialogContent size="md">
+            <DialogContent size="md" className="flex flex-col max-h-[90vh]">
                 <DialogHeader>
                     <DialogTitle>
                         {t("scheduleLabel", { n: titleNumber })}
                     </DialogTitle>
                 </DialogHeader>
 
-                <div className="overflow-y-auto px-6 py-4 space-y-4">
+                <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4 space-y-4">
                     {/* Day-toggle badges */}
                     <div className="flex flex-wrap gap-1.5">
                         {DAY_KEYS.map((day) => {
@@ -180,59 +180,64 @@ export function ScheduleEditDialog({
                         })}
                     </div>
 
-                    {/* Open time */}
+                    {/* Open time — data-vaul-no-drag prevents the Vaul mobile drawer
+                        from interpreting wheel-picker swipes as a close gesture */}
                     <div className="space-y-1.5">
                         <p className="text-sm font-medium">{t("openTime")}</p>
-                        <WheelPickerWrapper className="w-full">
-                            <WheelPicker
-                                options={HOURS}
-                                value={openParts.hours}
-                                onValueChange={handleOpenHourChange}
-                                infinite
-                            />
-                            <WheelPicker
-                                options={MINUTES}
-                                value={openParts.minutes}
-                                onValueChange={handleOpenMinuteChange}
-                                infinite
-                            />
-                        </WheelPickerWrapper>
+                        <div data-vaul-no-drag>
+                            <WheelPickerWrapper className="w-full">
+                                <WheelPicker
+                                    options={HOURS}
+                                    value={openParts.hours}
+                                    onValueChange={handleOpenHourChange}
+                                    infinite
+                                />
+                                <WheelPicker
+                                    options={MINUTES}
+                                    value={openParts.minutes}
+                                    onValueChange={handleOpenMinuteChange}
+                                    infinite
+                                />
+                            </WheelPickerWrapper>
+                        </div>
                     </div>
 
                     {/* Close time */}
                     <div className="space-y-1.5">
                         <p className="text-sm font-medium">{t("closeTime")}</p>
-                        <WheelPickerWrapper className="w-full">
-                            <WheelPicker
-                                options={HOURS}
-                                value={closeParts.hours}
-                                onValueChange={handleCloseHourChange}
-                                infinite
-                            />
-                            <WheelPicker
-                                options={MINUTES}
-                                value={closeParts.minutes}
-                                onValueChange={handleCloseMinuteChange}
-                                infinite
-                            />
-                        </WheelPickerWrapper>
+                        <div data-vaul-no-drag>
+                            <WheelPickerWrapper className="w-full">
+                                <WheelPicker
+                                    options={HOURS}
+                                    value={closeParts.hours}
+                                    onValueChange={handleCloseHourChange}
+                                    infinite
+                                />
+                                <WheelPicker
+                                    options={MINUTES}
+                                    value={closeParts.minutes}
+                                    onValueChange={handleCloseMinuteChange}
+                                    infinite
+                                />
+                            </WheelPickerWrapper>
+                        </div>
                     </div>
 
-                    {/* Inline overlap detail (full text, not just an icon) */}
+                    {/* Inline overlap detail — warning card with amber styling */}
                     {draftOverlaps.length > 0 && (
-                        <div className="space-y-1">
+                        <div className="rounded-md border border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30 px-3 py-2 space-y-1">
+                            <p className="text-xs font-medium text-amber-800 dark:text-amber-300">
+                                {t("overlapBadge")}
+                            </p>
                             {draftOverlaps.map((o, i) => {
                                 const otherIndex =
                                     o.indexA === draftIndex
                                         ? o.indexB + 1
                                         : o.indexA + 1;
                                 return (
-                                    <p
-                                        key={i}
-                                        className="text-xs text-destructive"
-                                    >
+                                    <p key={i} className="text-xs text-amber-700 dark:text-amber-400">
                                         {t("overlap", {
-                                            day: o.day,
+                                            day: t(`daysFull.${o.day}`),
                                             otherIndex,
                                         })}
                                     </p>

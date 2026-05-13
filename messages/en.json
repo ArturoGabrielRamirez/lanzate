@@ -907,7 +907,7 @@
             "openTime": "Opens",
             "closeTime": "Closes",
             "scheduleLabel": "Schedule {n}",
-            "overlap": "{day} conflicts with group {otherIndex}",
+            "overlap": "{day} conflicts with Schedule {otherIndex}",
             "editSchedule": "Edit schedule {n}",
             "overlapBadge": "Day conflict",
             "daysFull": {

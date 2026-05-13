@@ -919,7 +919,7 @@
             "openTime": "Abre",
             "closeTime": "Cierra",
             "scheduleLabel": "Horario {n}",
-            "overlap": "{day} tiene conflicto con el grupo {otherIndex}",
+            "overlap": "{day} tiene conflicto con Horario {otherIndex}",
             "editSchedule": "Editar horario {n}",
             "overlapBadge": "Conflicto de días",
             "daysFull": {
