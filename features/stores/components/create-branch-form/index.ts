@@ -12,6 +12,8 @@ export { CreateBranchForm } from '@/features/stores/components/create-branch-for
 export { CreateBranchFormDialog } from '@/features/stores/components/create-branch-form/create-branch-form-dialog';
 export { CreateBranchFormContent } from '@/features/stores/components/create-branch-form/create-branch-form-content';
 export { CustomStepIndicator } from '@/features/stores/components/create-branch-form/custom-step-indicator';
+export { CardBrandSelector } from '@/features/stores/components/create-branch-form/card-brand-selector';
+export { PosVisibilitySection } from '@/features/stores/components/create-branch-form/pos-visibility-section';
 
 // Step components
 export {

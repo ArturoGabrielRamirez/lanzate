@@ -2,7 +2,7 @@
 
 import { OrderPaymentMethod, SurchargeType } from "@prisma/client";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/features/global/components/button/button";
 import {
@@ -13,8 +13,14 @@ import {
     DialogTitle,
 } from "@/features/global/components/dialog/dialog";
 import { InputField } from "@/features/global/components/form";
+import { MediaGrid } from "@/features/global/components/media/gallery/media-grid";
+import { MediaUploadZone } from "@/features/global/components/media/gallery/media-upload-zone";
+import { useMediaManager } from "@/features/global/hooks/media/use-media-manager";
+import { MEDIA_CONFIGS, type MediaItem } from "@/features/global/types/media.types";
 import { AdvancedPaymentSection } from "@/features/stores/components/create-branch-form/advanced-payment-section";
+import { CardBrandSelector } from "@/features/stores/components/create-branch-form/card-brand-selector";
 import { PaymentCollectionDataFields } from "@/features/stores/components/create-branch-form/payment-collection-data-fields";
+import { PosVisibilitySection } from "@/features/stores/components/create-branch-form/pos-visibility-section";
 import { METHOD_META } from "@/features/stores/constants/branch-payment-methods.constants";
 import type {
     BranchPaymentMethodConfig,
@@ -61,6 +67,42 @@ export function PaymentMethodConfigDialog({
         ? (config.label || t("methods.OTHER"))
         : t(`methods.${config.method}`);
 
+    // QR upload — only for MERCADOPAGO, not custom methods
+    const showQrUpload = !isCustom && config.method === OrderPaymentMethod.MERCADOPAGO;
+
+    // Build initialItems from existing qrImageUrl when the dialog opens
+    const qrInitialItems = useMemo<MediaItem[]>(() => {
+        if (!config.qrImageUrl) return [];
+        return [
+            {
+                id: 'existing-qr',
+                url: config.qrImageUrl,
+                position: 0,
+                isPrimary: true,
+                status: 'uploaded',
+            },
+        ];
+    // Re-compute when the dialog opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [open]);
+
+    // Use method name as stable entity ID (one QR per MERCADOPAGO method per branch)
+    const qrManager = useMediaManager({
+        mediaConfig: MEDIA_CONFIGS['payment-qr'],
+        entityId: config.method.toLowerCase(),
+        maxItems: 1,
+        enableCamera: false,
+        enableEditor: false,
+        initialItems: qrInitialItems,
+    });
+
+    // Sync QR manager items → draft.qrImageUrl
+    useEffect(() => {
+        const uploadedUrl = qrManager.items.find((i) => i.status === 'uploaded')?.url ?? null;
+        handleChange({ qrImageUrl: uploadedUrl });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [qrManager.items]);
+
     return (
         <Dialog
             responsive="drawer-mobile"
@@ -99,11 +141,50 @@ export function PaymentMethodConfigDialog({
                         />
                     )}
 
-                    {/* 3. Advanced: surcharge + internal note */}
+                    {/* 3a. Card brand selector — CARD method only, not custom */}
+                    {!isCustom && config.method === OrderPaymentMethod.CARD && (
+                        <CardBrandSelector
+                            selected={draft.cardBrands}
+                            onChange={(brands) =>
+                                handleChange({ cardBrands: brands.length ? brands : null })
+                            }
+                        />
+                    )}
+
+                    {/* 3b. QR upload — MERCADOPAGO method only, not custom */}
+                    {showQrUpload && (
+                        <div className="space-y-2">
+                            <p className="text-sm font-medium">{t("qrUpload.sectionLabel")}</p>
+                            {qrManager.items.length > 0 ? (
+                                <MediaGrid
+                                    items={qrManager.items}
+                                    onRemove={qrManager.removeItem}
+                                    columns={1}
+                                />
+                            ) : (
+                                <MediaUploadZone
+                                    onFilesSelected={qrManager.addFiles}
+                                    accept={MEDIA_CONFIGS['payment-qr'].accept}
+                                    multiple={false}
+                                    maxItems={1}
+                                    currentCount={qrManager.items.length}
+                                />
+                            )}
+                        </div>
+                    )}
+
+                    {/* 4. Advanced: surcharge + internal note */}
                     <AdvancedPaymentSection
                         config={draft}
                         onChange={handleChange}
                         isPercentage={isPercentage}
+                    />
+
+                    {/* 5. POS visibility toggles */}
+                    <PosVisibilitySection
+                        method={config.method}
+                        config={draft}
+                        onChange={handleChange}
                     />
                 </div>
 

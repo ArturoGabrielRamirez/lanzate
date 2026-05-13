@@ -35,6 +35,7 @@ const VALID_UPLOAD_TYPES: UploadType[] = [
   'store-logo',
   'store-banner',
   'receipt',
+  'payment-qr',
 ]
 
 export function assertValidUploadType(type: string): asserts type is UploadType {

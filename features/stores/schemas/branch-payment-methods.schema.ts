@@ -50,6 +50,30 @@ export const branchPaymentMethodConfigSchema = yup.object({
     aliasMp: yup.string().trim().max(60, PAYMENT_METHOD_VALIDATION_KEYS.ALIAS_MP_MAX).nullable().optional(),
     paymentLink: yup.string().trim().max(500, PAYMENT_METHOD_VALIDATION_KEYS.PAYMENT_LINK_MAX).nullable().optional(),
     internalNote: yup.string().trim().max(500, PAYMENT_METHOD_VALIDATION_KEYS.INTERNAL_NOTE_MAX).nullable().optional(),
+    // Advanced fields (payment-methods-advanced spec)
+    cardBrands: yup.array(yup.string()).nullable().optional(),
+    qrImageUrl: yup
+        .string()
+        .url()
+        .max(2048, PAYMENT_METHOD_VALIDATION_KEYS.QR_IMAGE_URL_MAX)
+        .nullable()
+        .optional(),
+    posShowCollectionCard: yup
+        .boolean()
+        .required(PAYMENT_METHOD_VALIDATION_KEYS.POS_SHOW_COLLECTION_CARD_REQUIRED)
+        .default(true),
+    posShowShareButtons: yup
+        .boolean()
+        .required(PAYMENT_METHOD_VALIDATION_KEYS.POS_SHOW_SHARE_BUTTONS_REQUIRED)
+        .default(true),
+    posShowQr: yup
+        .boolean()
+        .required(PAYMENT_METHOD_VALIDATION_KEYS.POS_SHOW_QR_REQUIRED)
+        .default(true),
+    posShowBrands: yup
+        .boolean()
+        .required(PAYMENT_METHOD_VALIDATION_KEYS.POS_SHOW_BRANDS_REQUIRED)
+        .default(true),
 });
 
 export const updateBranchPaymentMethodsSchema = yup.object({

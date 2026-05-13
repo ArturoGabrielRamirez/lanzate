@@ -992,7 +992,27 @@
             "warnings": {
               "missingRequired": "Falta configurar"
             },
-            "aliasTip": "El alias y el link de pago se mostrarán en el punto de venta para facilitar el cobro."
+            "aliasTip": "El alias y el link de pago se mostrarán en el punto de venta para facilitar el cobro.",
+            "cardBrands": {
+              "sectionLabel": "Marcas de tarjeta",
+              "noSelectionHint": "Sin selección = acepta todas",
+              "brands": {
+                "VISA": "Visa",
+                "MASTERCARD": "Mastercard",
+                "AMEX": "Amex",
+                "NARANJA": "Naranja"
+              }
+            },
+            "qrUpload": {
+              "sectionLabel": "Código QR de pago"
+            },
+            "posVisibility": {
+              "title": "Visibilidad en POS",
+              "showCollectionCard": "Mostrar datos de cobro",
+              "showShareButtons": "Mostrar botones de compartir",
+              "showQr": "Mostrar QR",
+              "showBrands": "Mostrar marcas de tarjeta"
+            }
           }
         },
         "stepIndicator": {
@@ -1934,7 +1954,16 @@
             "toggleHide": "Ocultar datos de cobro",
             "toggleShow": "Mostrar datos de cobro",
             "copied": "Copiado",
-            "copy": "Copiar"
+            "copy": "Copiar",
+            "qrScanLabel": "Escaneá para pagar",
+            "shareWhatsApp": "Compartir por WhatsApp",
+            "waAmount": "Monto a pagar",
+            "brands": {
+              "VISA": "Visa",
+              "MASTERCARD": "Mastercard",
+              "AMEX": "Amex",
+              "NARANJA": "Naranja"
+            }
           }
         },
         "payment": {

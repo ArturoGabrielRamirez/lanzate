@@ -14,6 +14,7 @@ import type {
   CheckoutPaymentMethod,
   CheckoutPaymentRow,
   CheckoutPaymentStepProps,
+  PosMethodConfig,
 } from '@/features/sales/types/checkout-form.types'
 import { toPosPaymentMethods } from '@/features/sales/utils/to-pos-payment-methods'
 import { resolveMethodLabels, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
@@ -144,7 +145,7 @@ export function CheckoutPaymentStep({ cartTotal, branchPaymentMethods }: Checkou
   // Check if any active method has collection data to show the toggle
   const hasCollectionData = posPaymentMethods?.some(
     (m) => (m.method === 'TRANSFER' && (m.alias || m.cbu || m.bank || m.accountHolder))
-      || (m.method === 'MERCADOPAGO' && (m.aliasMp || m.paymentLink))
+      || (m.method === 'MERCADOPAGO' && (m.aliasMp || m.paymentLink || m.qrImageUrl))
   )
 
   return (
@@ -182,54 +183,90 @@ export function CheckoutPaymentStep({ cartTotal, branchPaymentMethods }: Checkou
 
       {/* Payment rows */}
       <div className="space-y-2">
-        {values.payments.map((row) => (
-          <div key={row.id}>
-            <div className="flex items-center gap-2">
-              <select
-                className="h-9 flex-1 rounded-md border bg-background px-2 text-sm"
-                value={row.method}
-                onChange={(e) =>
-                  updateRow(row.id, { method: e.target.value as CheckoutPaymentMethod })
-                }
-              >
-                {activeMethods.map((method) => (
-                  <option key={method} value={method}>
-                    {methodLabels[method] ?? method}
-                  </option>
-                ))}
-              </select>
+        {values.payments.map((row) => {
+          // Resolve POS method data for this payment row
+          const posMethod = posPaymentMethods?.find((m) => m.method === row.method)
 
-              <Input
-                type="number"
-                min="0.01"
-                step="0.01"
-                className="w-28"
-                value={row.amount}
-                onChange={(e) => updateRow(row.id, { amount: e.target.value })}
-              />
+          // Derive posConfig from per-method DB flags (defaults to visible if unconfigured)
+          const posConfig: PosMethodConfig = {
+            showCard: posMethod?.posShowCollectionCard ?? true,
+            showShareButtons: posMethod?.posShowShareButtons ?? true,
+            showQr: posMethod?.posShowQr ?? true,
+          }
 
-              {values.payments.length > 1 && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  type="button"
-                  onClick={() => removeRow(row.id)}
+          // Card brands to display as badges for CARD method
+          const cardBrands = row.method === 'CARD' && posMethod?.posShowBrands
+            ? (posMethod.cardBrands ?? [])
+            : []
+
+          return (
+            <div key={row.id}>
+              <div className="flex items-center gap-2">
+                <select
+                  className="h-9 flex-1 rounded-md border bg-background px-2 text-sm"
+                  value={row.method}
+                  onChange={(e) =>
+                    updateRow(row.id, { method: e.target.value as CheckoutPaymentMethod })
+                  }
                 >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                  {activeMethods.map((method) => (
+                    <option key={method} value={method}>
+                      {methodLabels[method] ?? method}
+                    </option>
+                  ))}
+                </select>
+
+                <Input
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  className="w-28"
+                  value={row.amount}
+                  onChange={(e) => updateRow(row.id, { amount: e.target.value })}
+                />
+
+                {values.payments.length > 1 && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    type="button"
+                    onClick={() => removeRow(row.id)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+
+              {/* Card brand badges — CARD method only, gated by posShowBrands */}
+              {cardBrands.length > 0 && (
+                <div
+                  className="mt-1.5 flex flex-wrap gap-1"
+                  data-testid="card-brand-badges"
+                >
+                  {cardBrands.map((brand) => (
+                    <span
+                      key={brand}
+                      className="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium text-muted-foreground"
+                      data-testid={`card-brand-badge-${brand.toLowerCase()}`}
+                    >
+                      {brand}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {/* Inline collection data card for TRANSFER and MERCADOPAGO */}
+              {(row.method === 'TRANSFER' || row.method === 'MERCADOPAGO') && (
+                <PaymentCollectionCard
+                  method={row.method}
+                  data={posMethod}
+                  isVisible={showCollectionData}
+                  posConfig={posConfig}
+                />
               )}
             </div>
-
-            {/* Inline collection data card for TRANSFER and MERCADOPAGO */}
-            {(row.method === 'TRANSFER' || row.method === 'MERCADOPAGO') && (
-              <PaymentCollectionCard
-                method={row.method}
-                data={posPaymentMethods?.find((m) => m.method === row.method)}
-                isVisible={showCollectionData}
-              />
-            )}
-          </div>
-        ))}
+          )
+        })}
       </div>
 
       {/* Balance indicator + add row */}

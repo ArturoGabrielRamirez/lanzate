@@ -14,6 +14,7 @@ const BUCKET_MAP: Record<UploadType, string> = {
   'store-logo': 'store-logos',
   'store-banner': 'store-banners',
   'receipt': 'receipts',
+  'payment-qr': 'payment-qr',
 }
 
 export function getBucket(uploadType: UploadType): string {
