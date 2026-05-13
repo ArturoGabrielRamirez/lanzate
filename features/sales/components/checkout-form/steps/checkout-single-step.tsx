@@ -437,6 +437,7 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
                           method={method}
                           data={data}
                           isVisible={true}
+                          amount={orderTotal}
                           posConfig={{
                             showCard: data?.posShowCollectionCard ?? true,
                             showShareButtons: data?.posShowShareButtons ?? true,

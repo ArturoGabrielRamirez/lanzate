@@ -1945,6 +1945,7 @@
             "copy": "Copy",
             "qrScanLabel": "Scan to pay",
             "shareWhatsApp": "Share via WhatsApp",
+            "waAmount": "Amount due",
             "brands": {
               "VISA": "Visa",
               "MASTERCARD": "Mastercard",

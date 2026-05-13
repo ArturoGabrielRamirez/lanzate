@@ -144,4 +144,5 @@ export interface PaymentCollectionCardProps {
   data: PosPaymentMethodRow | undefined;
   isVisible: boolean;
   posConfig: PosMethodConfig;
+  amount?: number;
 }

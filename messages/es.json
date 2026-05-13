@@ -1957,6 +1957,7 @@
             "copy": "Copiar",
             "qrScanLabel": "Escaneá para pagar",
             "shareWhatsApp": "Compartir por WhatsApp",
+            "waAmount": "Monto a pagar",
             "brands": {
               "VISA": "Visa",
               "MASTERCARD": "Mastercard",

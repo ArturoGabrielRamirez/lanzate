@@ -25,6 +25,7 @@ export function PaymentCollectionCard({
     data,
     isVisible,
     posConfig,
+    amount,
 }: PaymentCollectionCardProps) {
     const t = useTranslations("store.sales.pos.checkout.collectionCard");
 
@@ -35,14 +36,17 @@ export function PaymentCollectionCard({
         if (!hasAny) return null;
 
         // Build WhatsApp message from non-empty fields
-        const waLines: string[] = [];
-        if (data.alias) waLines.push(`Alias: ${data.alias}`);
-        if (data.cbu) waLines.push(`CBU: ${data.cbu}`);
-        if (data.bank) waLines.push(`Banco: ${data.bank}`);
-        if (data.accountHolder) waLines.push(`Titular: ${data.accountHolder}`);
-        if (data.cuit) waLines.push(`CUIT: ${data.cuit}`);
-        const waUrl = `https://wa.me/?text=${encodeURIComponent(waLines.join('\n'))}`;
-        const showWhatsApp = posConfig.showShareButtons && waLines.length > 0;
+        const waHeaderLines: string[] = [];
+        if (amount != null) waHeaderLines.push(`${t("waAmount")}: $${amount.toFixed(2)}`);
+        const waDataLines: string[] = [];
+        if (data.alias) waDataLines.push(`Alias: ${data.alias}`);
+        if (data.cbu) waDataLines.push(`CBU: ${data.cbu}`);
+        if (data.bank) waDataLines.push(`Banco: ${data.bank}`);
+        if (data.accountHolder) waDataLines.push(`Titular: ${data.accountHolder}`);
+        if (data.cuit) waDataLines.push(`CUIT: ${data.cuit}`);
+        const waSections = [...waHeaderLines, ...(waHeaderLines.length && waDataLines.length ? [''] : []), ...waDataLines];
+        const waUrl = `https://wa.me/?text=${encodeURIComponent(waSections.join('\n'))}`;
+        const showWhatsApp = posConfig.showShareButtons && waSections.length > 0;
 
         return (
             <div
@@ -132,11 +136,14 @@ export function PaymentCollectionCard({
     if (!hasAny && !data.qrImageUrl) return null;
 
     // Build WhatsApp message for MERCADOPAGO
-    const mpWaLines: string[] = [];
-    if (data.aliasMp) mpWaLines.push(`Alias MP: ${data.aliasMp}`);
-    if (data.paymentLink) mpWaLines.push(`Link de pago: ${data.paymentLink}`);
-    const mpWaUrl = `https://wa.me/?text=${encodeURIComponent(mpWaLines.join('\n'))}`;
-    const showMpWhatsApp = posConfig.showShareButtons && mpWaLines.length > 0;
+    const mpWaHeaderLines: string[] = [];
+    if (amount != null) mpWaHeaderLines.push(`${t("waAmount")}: $${amount.toFixed(2)}`);
+    const mpWaDataLines: string[] = [];
+    if (data.aliasMp) mpWaDataLines.push(`Alias MP: ${data.aliasMp}`);
+    if (data.paymentLink) mpWaDataLines.push(`Link de pago: ${data.paymentLink}`);
+    const mpWaSections = [...mpWaHeaderLines, ...(mpWaHeaderLines.length && mpWaDataLines.length ? [''] : []), ...mpWaDataLines];
+    const mpWaUrl = `https://wa.me/?text=${encodeURIComponent(mpWaSections.join('\n'))}`;
+    const showMpWhatsApp = posConfig.showShareButtons && mpWaSections.length > 0;
     const showQr = posConfig.showQr && !!data.qrImageUrl;
 
     return (
