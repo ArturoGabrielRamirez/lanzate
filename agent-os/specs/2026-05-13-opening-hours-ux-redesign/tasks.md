@@ -73,8 +73,8 @@ Total Tasks: 4 groups, 24 sub-tasks
 #### Task Group 3: ScheduleCard and ScheduleEditDialog Components
 **Dependencies:** Task Groups 1 and 2
 
-- [ ] 3.0 Complete new component layer
-  - [ ] 3.1 Write 4–8 focused tests for the two new components
+- [x] 3.0 Complete new component layer
+  - [x] 3.1 Write 4–8 focused tests for the two new components
     - `ScheduleCard` renders the group label, time range summary, and day pills for a given slot
     - `ScheduleCard` calls `onEdit` when the card body is clicked
     - `ScheduleCard` does NOT call `onEdit` when the trash button is clicked (event propagation is stopped)
@@ -83,7 +83,7 @@ Total Tasks: 4 groups, 24 sub-tasks
     - `ScheduleEditDialog` renders day-toggle badges and both wheel picker panels in the dialog body
     - `ScheduleEditDialog` calls `onClose` (not `onSave`) when Cancel is pressed
     - `ScheduleEditDialog` calls `onSave` with the current draft and then `onClose` when Confirm is pressed
-  - [ ] 3.2 Create `features/stores/components/create-branch-form/schedule-card.tsx`
+  - [x] 3.2 Create `features/stores/components/create-branch-form/schedule-card.tsx`
     - `"use client"` directive; function component only, no classes
     - Import `ScheduleCardProps` from `@/features/stores/types/branch`
     - Import `Button` from `@/features/global/components/button/button`
@@ -95,7 +95,7 @@ Total Tasks: 4 groups, 24 sub-tasks
     - Trash `Button` with `variant="ghost"` and `size="icon"`: `disabled={isLast}`, `onClick` calls `onRemove(index)` with `e.stopPropagation()` before the call; `aria-label` uses `deleteSchedule` key
     - Overlap warning icon (`AlertTriangle` from lucide-react) with `Tooltip` containing the conflict text; rendered only when `overlaps.length > 0`; click on icon must also `stopPropagation`
     - No inline type definitions; no service imports
-  - [ ] 3.3 Create `features/stores/components/create-branch-form/schedule-edit-dialog.tsx`
+  - [x] 3.3 Create `features/stores/components/create-branch-form/schedule-edit-dialog.tsx`
     - `"use client"` directive; function component only, no classes
     - Import `ScheduleEditDialogProps` from `@/features/stores/types/branch`
     - Import `Dialog`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogFooter` from `@/features/global/components/dialog/dialog`
@@ -120,7 +120,7 @@ Total Tasks: 4 groups, 24 sub-tasks
     - `DialogFooter`: Cancel button (`variant="outline"`, uses `global.actions.cancel`) and Confirm button (`variant="default"`, uses `global.actions.confirm`)
     - No Popover, no absolute-positioned overlay, no outside-click handler
     - No inline type definitions; no service imports
-  - [ ] 3.4 Ensure component tests pass
+  - [x] 3.4 Ensure component tests pass
     - Run ONLY the 4–8 tests written in 3.1
     - TypeScript compiler must report no errors in the two new files
 
