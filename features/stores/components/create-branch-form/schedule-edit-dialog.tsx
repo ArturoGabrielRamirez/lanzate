@@ -68,10 +68,14 @@ export function ScheduleEditDialog({
     const tGlobal = useTranslations("global.actions");
 
     const [draft, setDraft] = useState<TimeSlotGroup>(slot);
+    const [isDismissed, setIsDismissed] = useState(false);
 
-    // Re-sync draft whenever the dialog opens with a (potentially new) slot.
+    // Re-sync draft and reset dismissed flag whenever the dialog opens.
     useEffect(() => {
-        if (open) setDraft(slot);
+        if (open) {
+            setDraft(slot);
+            setIsDismissed(false);
+        }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [open]);
 
@@ -116,11 +120,13 @@ export function ScheduleEditDialog({
     };
 
     const handleSave = () => {
+        setIsDismissed(true);
         onSave(draft);
         onClose();
     };
 
     const handleCancel = () => {
+        setIsDismissed(true);
         onClose();
     };
 
@@ -232,7 +238,7 @@ export function ScheduleEditDialog({
                     </div>
 
                     {/* Zero-duration (open === close) is invalid */}
-                    {isTimeInvalid && (
+                    {!isDismissed && isTimeInvalid && (
                         <BaseSurface variant="destructive" padding="sm" rounded="sm">
                             <p className="text-xs font-medium text-destructive">
                                 {t("invalidTime")}
@@ -241,7 +247,7 @@ export function ScheduleEditDialog({
                     )}
 
                     {/* Overnight info — close < open means it closes next day */}
-                    {!isTimeInvalid && isOvernight && (
+                    {!isDismissed && !isTimeInvalid && isOvernight && (
                         <BaseSurface variant="info" padding="sm" rounded="sm">
                             <p className="text-xs font-medium text-blue-600 dark:text-blue-400">
                                 {t("closesNextDay", { time: draft.closeTime })}
@@ -250,7 +256,7 @@ export function ScheduleEditDialog({
                     )}
 
                     {/* Inline overlap detail — uses project warning surface */}
-                    {!isTimeInvalid && draftOverlaps.length > 0 && (
+                    {!isDismissed && !isTimeInvalid && draftOverlaps.length > 0 && (
                         <BaseSurface variant="warning" padding="sm" rounded="sm" className="space-y-1">
                             <p className="text-xs font-medium text-yellow-700 dark:text-yellow-400">
                                 {t("overlapBadge")}
