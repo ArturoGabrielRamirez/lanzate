@@ -125,7 +125,7 @@ export function OpeningHoursStep() {
                         </p>
                     )}
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className={openingHours.schedules.length >= 2 ? "grid grid-cols-1 md:grid-cols-2 gap-3" : "space-y-3"}>
                         {openingHours.schedules.map((slot, index) => (
                             <ScheduleCard
                                 key={index}

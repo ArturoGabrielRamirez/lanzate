@@ -231,15 +231,15 @@ export function ScheduleEditDialog({
                                 {t("overlapBadge")}
                             </p>
                             {draftOverlaps.map((o, i) => {
-                                const otherIndex =
-                                    o.indexA === draftIndex
-                                        ? o.indexB + 1
-                                        : o.indexA + 1;
+                                const otherIdx = o.indexA === draftIndex ? o.indexB : o.indexA;
+                                const other = candidateSchedules[otherIdx];
+                                const otherTime = other ? `${other.openTime}–${other.closeTime}` : "";
                                 return (
                                     <p key={i} className="text-xs text-yellow-600 dark:text-yellow-500">
                                         {t("overlap", {
                                             day: t(`daysFull.${o.day.slice(0, 3)}`),
-                                            otherIndex,
+                                            otherIndex: otherIdx + 1,
+                                            otherTime,
                                         })}
                                     </p>
                                 );

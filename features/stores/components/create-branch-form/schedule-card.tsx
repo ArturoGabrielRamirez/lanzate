@@ -28,6 +28,7 @@ export function ScheduleCard({
     slot,
     index,
     isLast,
+    schedules,
     onRemove,
     onEdit,
     overlaps = [],
@@ -122,17 +123,20 @@ export function ScheduleCard({
                                 <span className="font-medium">
                                     {t("overlapBadge")}
                                 </span>
-                                {overlaps.map((o, i) => (
+                                {overlaps.map((o, i) => {
+                                const otherIndex = o.indexA === index ? o.indexB : o.indexA;
+                                const other = schedules[otherIndex];
+                                const otherTime = other ? `${other.openTime}–${other.closeTime}` : "";
+                                return (
                                     <span key={i}>
                                         {t("overlap", {
                                             day: t(`daysFull.${o.day.slice(0, 3)}`),
-                                            otherIndex:
-                                                o.indexA === index
-                                                    ? o.indexB + 1
-                                                    : o.indexA + 1,
+                                            otherIndex: otherIndex + 1,
+                                            otherTime,
                                         })}
                                     </span>
-                                ))}
+                                );
+                            })}
                             </div>
                         </TooltipContent>
                     </Tooltip>
