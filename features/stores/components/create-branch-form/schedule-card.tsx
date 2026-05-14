@@ -10,6 +10,7 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from "@/features/shadcn/components/ui/tooltip";
+import { cn } from "@/features/shadcn/utils/cn";
 import type { ScheduleCardProps } from "@/features/stores/types/branch";
 
 /**
@@ -60,13 +61,24 @@ export function ScheduleCard({
             onClick={handleEdit}
             onKeyDown={handleKeyDown}
             aria-label={t("editSchedule", { n: index + 1 })}
-            className="flex w-full items-center justify-between gap-3 rounded-lg border p-3 text-left transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 cursor-pointer"
+            className={cn(
+                "flex w-full items-center justify-between gap-3 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 cursor-pointer",
+                hasOverlap
+                    ? "border-yellow-500/50 bg-yellow-500/5 hover:bg-yellow-500/10"
+                    : "hover:bg-accent/40"
+            )}
         >
             {/* Left cluster: label + time range + day pills */}
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold">
+                    <span className="relative flex items-center gap-1.5 text-sm font-semibold">
                         {t("scheduleLabel", { n: index + 1 })}
+                        {hasOverlap && (
+                            <span className="relative flex h-2 w-2">
+                                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-yellow-500 opacity-75" />
+                                <span className="relative inline-flex h-2 w-2 rounded-full bg-yellow-500" />
+                            </span>
+                        )}
                     </span>
                     <span className="text-xs text-muted-foreground tabular-nums">
                         {slot.openTime} – {slot.closeTime}
