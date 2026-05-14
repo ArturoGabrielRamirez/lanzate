@@ -909,7 +909,8 @@
             "scheduleLabel": "Schedule {n}",
             "overlap": "{day} is already covered by Schedule {otherIndex} ({otherTime})",
             "noDays": "No days",
-            "invalidTime": "Close time must be after open time",
+            "invalidTime": "Open and close times cannot be the same",
+            "closesNextDay": "Closes at {time} the next day",
             "editSchedule": "Edit schedule {n}",
             "overlapBadge": "Day conflict",
             "daysFull": {

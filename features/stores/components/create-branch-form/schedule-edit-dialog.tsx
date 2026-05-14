@@ -126,7 +126,8 @@ export function ScheduleEditDialog({
 
     const openParts = splitTime(draft.openTime);
     const closeParts = splitTime(draft.closeTime);
-    const isTimeInvalid = toMinutes(draft.closeTime) <= toMinutes(draft.openTime);
+    const isTimeInvalid = draft.openTime === draft.closeTime;
+    const isOvernight = toMinutes(draft.closeTime) < toMinutes(draft.openTime);
 
     // Build the candidate schedules array used to detect overlaps for THIS draft
     // against the rest. In "new" mode the draft is appended; in edit mode it
@@ -230,11 +231,20 @@ export function ScheduleEditDialog({
                         </div>
                     </div>
 
-                    {/* Close must be after open */}
+                    {/* Zero-duration (open === close) is invalid */}
                     {isTimeInvalid && (
                         <BaseSurface variant="destructive" padding="sm" rounded="sm">
                             <p className="text-xs font-medium text-destructive">
                                 {t("invalidTime")}
+                            </p>
+                        </BaseSurface>
+                    )}
+
+                    {/* Overnight info — close < open means it closes next day */}
+                    {!isTimeInvalid && isOvernight && (
+                        <BaseSurface variant="info" padding="sm" rounded="sm">
+                            <p className="text-xs font-medium text-blue-600 dark:text-blue-400">
+                                {t("closesNextDay", { time: draft.closeTime })}
                             </p>
                         </BaseSurface>
                     )}

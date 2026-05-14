@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
+import { Button } from "@/features/global/components/button/button";
 import { Switch } from "@/features/shadcn/components/ui/switch";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
 import { ScheduleCard } from "@/features/stores/components/create-branch-form/schedule-card";
@@ -142,14 +143,16 @@ export function OpeningHoursStep() {
                         ))}
                     </div>
 
-                    <button
+                    <Button
                         type="button"
+                        variant="ghost"
+                        size="sm"
                         onClick={handleAddSchedule}
-                        className="flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+                        className="gap-1.5 text-primary hover:text-primary hover:bg-primary/8 px-2"
                     >
                         <Plus className="size-4" />
                         {t("addSchedule")}
-                    </button>
+                    </Button>
                 </div>
             )}
 
