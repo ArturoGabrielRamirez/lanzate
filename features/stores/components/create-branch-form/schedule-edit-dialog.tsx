@@ -257,6 +257,30 @@ export function ScheduleEditDialog({
                         })}
                     </div>
 
+                    {/* Conflict hint — shown between days and time pickers so the user
+                        reads it in context right after selecting the conflicting days */}
+                    {!isDismissed && draftOverlaps.length > 0 && (
+                        <BaseSurface variant="warning" padding="sm" rounded="sm" className="space-y-1">
+                            <p className="text-xs font-medium text-yellow-700 dark:text-yellow-400">
+                                {t("overlapBadge")}
+                            </p>
+                            {draftOverlaps.map((o, i) => {
+                                const otherIdx = o.indexA === draftIndex ? o.indexB : o.indexA;
+                                const other = candidateSchedules[otherIdx];
+                                const otherTime = other ? `${other.openTime}–${other.closeTime}` : "";
+                                return (
+                                    <p key={i} className="text-xs text-yellow-600 dark:text-yellow-500">
+                                        {t("overlap", {
+                                            day: t(`daysFull.${o.day.slice(0, 3)}`),
+                                            otherIndex: otherIdx + 1,
+                                            otherTime,
+                                        })}
+                                    </p>
+                                );
+                            })}
+                        </BaseSurface>
+                    )}
+
                     {/* Open time — data-vaul-no-drag prevents the Vaul mobile drawer
                         from interpreting wheel-picker swipes as a close gesture */}
                     <div className="space-y-1.5">
@@ -340,28 +364,6 @@ export function ScheduleEditDialog({
                         </BaseSurface>
                     )}
 
-                    {/* Inline overlap detail — uses project warning surface */}
-                    {!isDismissed && !isTimeInvalid && draftOverlaps.length > 0 && (
-                        <BaseSurface variant="warning" padding="sm" rounded="sm" className="space-y-1">
-                            <p className="text-xs font-medium text-yellow-700 dark:text-yellow-400">
-                                {t("overlapBadge")}
-                            </p>
-                            {draftOverlaps.map((o, i) => {
-                                const otherIdx = o.indexA === draftIndex ? o.indexB : o.indexA;
-                                const other = candidateSchedules[otherIdx];
-                                const otherTime = other ? `${other.openTime}–${other.closeTime}` : "";
-                                return (
-                                    <p key={i} className="text-xs text-yellow-600 dark:text-yellow-500">
-                                        {t("overlap", {
-                                            day: t(`daysFull.${o.day.slice(0, 3)}`),
-                                            otherIndex: otherIdx + 1,
-                                            otherTime,
-                                        })}
-                                    </p>
-                                );
-                            })}
-                        </BaseSurface>
-                    )}
                 </div>
 
                 <DialogFooter>

@@ -3,8 +3,10 @@
 import { AlertTriangle, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { KeyboardEvent, MouseEvent } from "react";
+import { useState } from "react";
 
 import { Button } from "@/features/global/components/button/button";
+import { ConfirmDialog } from "@/features/global/components/dialog/confirm-dialog";
 import {
     Tooltip,
     TooltipContent,
@@ -31,6 +33,7 @@ export function ScheduleCard({
     overlaps = [],
 }: ScheduleCardProps) {
     const t = useTranslations("store.create.branch.steps.openingHours");
+    const [confirmOpen, setConfirmOpen] = useState(false);
 
     const handleEdit = () => {
         onEdit(index);
@@ -45,6 +48,11 @@ export function ScheduleCard({
 
     const handleRemove = (e: MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation();
+        setConfirmOpen(true);
+    };
+
+    const handleConfirmRemove = () => {
+        setConfirmOpen(false);
         onRemove(index);
     };
 
@@ -55,6 +63,7 @@ export function ScheduleCard({
     const hasOverlap = overlaps.length > 0;
 
     return (
+        <>
         <div
             role="button"
             tabIndex={0}
@@ -162,5 +171,15 @@ export function ScheduleCard({
                 </Button>
             </div>
         </div>
+
+        <ConfirmDialog
+            open={confirmOpen}
+            onOpenChange={setConfirmOpen}
+            title={t("deleteConfirmTitle", { n: index + 1 })}
+            description={t("deleteConfirmDescription", { n: index + 1 })}
+            variant="destructive"
+            onConfirm={handleConfirmRemove}
+        />
+        </>
     );
 }

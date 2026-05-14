@@ -906,6 +906,8 @@
             "open24HoursHelper": "Tu sucursal está siempre abierta",
             "addSchedule": "Agregar horario",
             "deleteSchedule": "Eliminar",
+            "deleteConfirmTitle": "¿Eliminar Horario {n}?",
+            "deleteConfirmDescription": "Se eliminará este horario. Podés volver a crearlo cuando quieras.",
             "noSchedule": "No hay horarios configurados",
             "days": {
               "mon": "Lun",

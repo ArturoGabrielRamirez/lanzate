@@ -894,6 +894,8 @@
             "open24HoursHelper": "Your branch is always open",
             "addSchedule": "Add schedule",
             "deleteSchedule": "Remove",
+            "deleteConfirmTitle": "Remove Schedule {n}?",
+            "deleteConfirmDescription": "This schedule will be deleted. You can always create it again.",
             "noSchedule": "No schedule configured",
             "days": {
               "mon": "Mon",
