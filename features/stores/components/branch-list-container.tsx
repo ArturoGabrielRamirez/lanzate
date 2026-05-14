@@ -133,7 +133,7 @@ export function BranchListContainer({
                                     : "flex flex-col gap-3 md:grid md:grid-cols-2 lg:grid-cols-3",
                             )}
                         >
-                            <AnimatePresence mode="popLayout" initial={false}>
+                            <AnimatePresence mode="sync" initial={false}>
                                 {branches.map((branch, index) => (
                                     <motion.div
                                         key={branch.id}
@@ -142,7 +142,6 @@ export function BranchListContainer({
                                         initial="hidden"
                                         animate="visible"
                                         exit="exit"
-                                        layout
                                         className={cn(selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined)}
                                     >
                                         {layout === "row" ? (
