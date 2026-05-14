@@ -920,6 +920,8 @@
             "closeTime": "Cierra",
             "scheduleLabel": "Horario {n}",
             "overlap": "{day} ya está cubierto por Horario {otherIndex} ({otherTime})",
+            "noDays": "Sin días",
+            "invalidTime": "El horario de cierre debe ser posterior al de apertura",
             "editSchedule": "Editar horario {n}",
             "overlapBadge": "Conflicto de días",
             "daysFull": {

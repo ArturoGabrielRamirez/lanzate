@@ -21,6 +21,11 @@ import type {
 } from "@/features/stores/types/branch";
 import { detectOverlaps } from "@/features/stores/utils/opening-hours.utils";
 
+function toMinutes(time: string): number {
+    const [hh, mm] = (time || "00:00").split(":");
+    return parseInt(hh, 10) * 60 + parseInt(mm, 10);
+}
+
 const DAY_KEYS: WeekDayKey[] = [...WEEK_DAY_KEYS];
 
 // Hour and minute options for the wheel pickers — same shapes that the
@@ -121,6 +126,7 @@ export function ScheduleEditDialog({
 
     const openParts = splitTime(draft.openTime);
     const closeParts = splitTime(draft.closeTime);
+    const isTimeInvalid = toMinutes(draft.closeTime) <= toMinutes(draft.openTime);
 
     // Build the candidate schedules array used to detect overlaps for THIS draft
     // against the rest. In "new" mode the draft is appended; in edit mode it
@@ -224,8 +230,17 @@ export function ScheduleEditDialog({
                         </div>
                     </div>
 
+                    {/* Close must be after open */}
+                    {isTimeInvalid && (
+                        <BaseSurface variant="destructive" padding="sm" rounded="sm">
+                            <p className="text-xs font-medium text-destructive">
+                                {t("invalidTime")}
+                            </p>
+                        </BaseSurface>
+                    )}
+
                     {/* Inline overlap detail — uses project warning surface */}
-                    {draftOverlaps.length > 0 && (
+                    {!isTimeInvalid && draftOverlaps.length > 0 && (
                         <BaseSurface variant="warning" padding="sm" rounded="sm" className="space-y-1">
                             <p className="text-xs font-medium text-yellow-700 dark:text-yellow-400">
                                 {t("overlapBadge")}
@@ -260,6 +275,7 @@ export function ScheduleEditDialog({
                         variant="default"
                         onClick={handleSave}
                         type="button"
+                        disabled={isTimeInvalid}
                     >
                         {tGlobal("confirm")}
                     </Button>

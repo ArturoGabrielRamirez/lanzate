@@ -10,11 +10,7 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from "@/features/shadcn/components/ui/tooltip";
-import { WEEK_DAY_KEYS } from "@/features/stores/constants/create-branch-form";
-import type { WeekDayKey } from "@/features/stores/constants/create-branch-form";
 import type { ScheduleCardProps } from "@/features/stores/types/branch";
-
-const DAY_KEYS: WeekDayKey[] = [...WEEK_DAY_KEYS];
 
 /**
  * Compact, single-row representation of a schedule group.
@@ -77,30 +73,29 @@ export function ScheduleCard({
                     </span>
                 </div>
 
+                {/* Only active days — read-only tags, no interactive styling */}
                 <div className="flex flex-wrap gap-1">
-                    {DAY_KEYS.map((day) => {
-                        const active = slot.days.includes(day);
-                        const shortKey = day.slice(0, 3);
-                        return (
-                            <Tooltip key={day}>
-                                <TooltipTrigger asChild>
-                                    <span
-                                        className={[
-                                            "rounded-full px-2 py-0.5 text-[10px] font-medium",
-                                            active
-                                                ? "bg-primary text-primary-foreground"
-                                                : "bg-muted text-muted-foreground",
-                                        ].join(" ")}
-                                    >
-                                        {t(`days.${shortKey}`)}
-                                    </span>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    {t(`daysFull.${shortKey}`)}
-                                </TooltipContent>
-                            </Tooltip>
-                        );
-                    })}
+                    {slot.days.length === 0 ? (
+                        <span className="text-[10px] text-muted-foreground italic">
+                            {t("noDays")}
+                        </span>
+                    ) : (
+                        slot.days.map((day) => {
+                            const shortKey = day.slice(0, 3);
+                            return (
+                                <Tooltip key={day}>
+                                    <TooltipTrigger asChild>
+                                        <span className="rounded border border-border/60 bg-muted/50 px-1.5 py-px text-[10px] font-medium text-muted-foreground select-none">
+                                            {t(`days.${shortKey}`)}
+                                        </span>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        {t(`daysFull.${shortKey}`)}
+                                    </TooltipContent>
+                                </Tooltip>
+                            );
+                        })
+                    )}
                 </div>
             </div>
 
