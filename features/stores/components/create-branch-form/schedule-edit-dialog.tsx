@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertTriangle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
@@ -261,7 +262,8 @@ export function ScheduleEditDialog({
                         reads it in context right after selecting the conflicting days */}
                     {!isDismissed && draftOverlaps.length > 0 && (
                         <BaseSurface variant="warning" padding="sm" rounded="sm" className="space-y-1">
-                            <p className="text-xs font-medium text-yellow-700 dark:text-yellow-400">
+                            <p className="flex items-center gap-1.5 text-xs font-medium text-yellow-700 dark:text-yellow-400">
+                                <AlertTriangle className="size-3.5 shrink-0" />
                                 {t("overlapBadge")}
                             </p>
                             {draftOverlaps.map((o, i) => {
