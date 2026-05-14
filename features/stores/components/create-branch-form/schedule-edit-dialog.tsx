@@ -13,6 +13,7 @@ import {
     DialogTitle,
 } from "@/features/global/components/dialog/dialog";
 import { WheelPicker, WheelPickerWrapper } from "@/features/shadcn/components/wheel-picker";
+import { cn } from "@/features/shadcn/utils/cn";
 import { WEEK_DAY_KEYS } from "@/features/stores/constants/create-branch-form";
 import type { WeekDayKey } from "@/features/stores/constants/create-branch-form";
 import type {
@@ -154,6 +155,59 @@ export function ScheduleEditDialog({
         [candidateSchedules, draftIndex]
     );
 
+    // Days that are flagged in at least one overlap — used to highlight day pills.
+    const conflictDays = useMemo(
+        () => new Set(draftOverlaps.map((o) => o.day)),
+        [draftOverlaps]
+    );
+
+    // Which time picker(s) are responsible for the conflict:
+    // - Cross-day overnight conflicts (o.day not in draft.days) → close time bleeds too far.
+    // - Same-day: check whether draft's open/close falls inside the other schedule's window.
+    // - Draft fully contains the other → both pickers highlighted.
+    const { openConflict, closeConflict } = useMemo(() => {
+        if (draftOverlaps.length === 0 || isDismissed) return { openConflict: false, closeConflict: false };
+
+        let open = false;
+        let close = false;
+        const seen = new Set<number>();
+
+        const draftOpenMin = toMinutes(draft.openTime);
+        const draftCloseRaw = toMinutes(draft.closeTime);
+        const draftIsOvernight = draftCloseRaw < draftOpenMin && draftCloseRaw > 0;
+        const draftCloseEff = draftIsOvernight ? draftCloseRaw + 1440 : draftCloseRaw;
+
+        for (const o of draftOverlaps) {
+            const otherIdx = o.indexA === draftIndex ? o.indexB : o.indexA;
+            if (seen.has(otherIdx)) continue;
+            seen.add(otherIdx);
+
+            const other = candidateSchedules[otherIdx];
+            if (!other) continue;
+
+            if (!draft.days.includes(o.day)) {
+                // Conflict is on the overnight "next-day" bleed → close time is the culprit.
+                close = true;
+                continue;
+            }
+
+            const otherOpenMin = toMinutes(other.openTime);
+            const otherCloseRaw = toMinutes(other.closeTime);
+            const otherIsOvernight = otherCloseRaw < otherOpenMin && otherCloseRaw > 0;
+            const otherCloseEff = otherIsOvernight ? otherCloseRaw + 1440 : otherCloseRaw;
+
+            const draftOpenInOther = draftOpenMin >= otherOpenMin && draftOpenMin < otherCloseEff;
+            const draftCloseInOther = draftCloseEff > otherOpenMin && draftCloseEff <= otherCloseEff;
+
+            if (draftOpenInOther) open = true;
+            if (draftCloseInOther) close = true;
+            // Draft fully wraps the other schedule → both pickers contribute.
+            if (!draftOpenInOther && !draftCloseInOther) { open = true; close = true; }
+        }
+
+        return { openConflict: open, closeConflict: close };
+    }, [draftOverlaps, isDismissed, draftIndex, candidateSchedules, draft.openTime, draft.closeTime, draft.days]);
+
     const titleNumber = index === "new" ? schedules.length + 1 : index + 1;
 
     return (
@@ -176,19 +230,28 @@ export function ScheduleEditDialog({
                     <div className="flex flex-wrap gap-1.5">
                         {DAY_KEYS.map((day) => {
                             const active = draft.days.includes(day);
+                            const inConflict = !isDismissed && active && conflictDays.has(day);
                             return (
                                 <button
                                     key={day}
                                     type="button"
                                     onClick={() => handleDayToggle(day)}
-                                    className={[
-                                        "rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                                        active
+                                    className={cn(
+                                        "relative rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                                        inConflict
+                                            ? "bg-yellow-500/20 text-yellow-700 dark:text-yellow-400 ring-1 ring-inset ring-yellow-500/50"
+                                            : active
                                             ? "bg-primary text-primary-foreground"
-                                            : "bg-muted text-muted-foreground hover:bg-muted/80",
-                                    ].join(" ")}
+                                            : "bg-muted text-muted-foreground hover:bg-muted/80"
+                                    )}
                                 >
                                     {t(`days.${day.slice(0, 3)}`)}
+                                    {inConflict && (
+                                        <span className="absolute -right-0.5 -top-0.5 flex h-2 w-2">
+                                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-yellow-500 opacity-75" />
+                                            <span className="relative inline-flex h-2 w-2 rounded-full bg-yellow-500" />
+                                        </span>
+                                    )}
                                 </button>
                             );
                         })}
@@ -197,8 +260,19 @@ export function ScheduleEditDialog({
                     {/* Open time — data-vaul-no-drag prevents the Vaul mobile drawer
                         from interpreting wheel-picker swipes as a close gesture */}
                     <div className="space-y-1.5">
-                        <p className="text-sm font-medium">{t("openTime")}</p>
-                        <div data-vaul-no-drag>
+                        <p className={cn(
+                            "flex items-center gap-1.5 text-sm font-medium",
+                            openConflict && "text-yellow-700 dark:text-yellow-400"
+                        )}>
+                            {t("openTime")}
+                            {openConflict && (
+                                <span className="relative flex h-2 w-2">
+                                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-yellow-500 opacity-75" />
+                                    <span className="relative inline-flex h-2 w-2 rounded-full bg-yellow-500" />
+                                </span>
+                            )}
+                        </p>
+                        <div data-vaul-no-drag className={cn(openConflict && "rounded-lg ring-1 ring-yellow-500/40")}>
                             <WheelPickerWrapper className="w-full">
                                 <WheelPicker
                                     options={HOURS}
@@ -218,8 +292,19 @@ export function ScheduleEditDialog({
 
                     {/* Close time */}
                     <div className="space-y-1.5">
-                        <p className="text-sm font-medium">{t("closeTime")}</p>
-                        <div data-vaul-no-drag>
+                        <p className={cn(
+                            "flex items-center gap-1.5 text-sm font-medium",
+                            closeConflict && "text-yellow-700 dark:text-yellow-400"
+                        )}>
+                            {t("closeTime")}
+                            {closeConflict && (
+                                <span className="relative flex h-2 w-2">
+                                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-yellow-500 opacity-75" />
+                                    <span className="relative inline-flex h-2 w-2 rounded-full bg-yellow-500" />
+                                </span>
+                            )}
+                        </p>
+                        <div data-vaul-no-drag className={cn(closeConflict && "rounded-lg ring-1 ring-yellow-500/40")}>
                             <WheelPickerWrapper className="w-full">
                                 <WheelPicker
                                     options={HOURS}
