@@ -125,7 +125,7 @@ export function ScheduleCard({
                                 {overlaps.map((o, i) => (
                                     <span key={i}>
                                         {t("overlap", {
-                                            day: t(`daysFull.${o.day}`),
+                                            day: t(`daysFull.${o.day.slice(0, 3)}`),
                                             otherIndex:
                                                 o.indexA === index
                                                     ? o.indexB + 1

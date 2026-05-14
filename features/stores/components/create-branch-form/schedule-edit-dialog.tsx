@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
+import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Button } from "@/features/global/components/button/button";
 import {
     Dialog,
@@ -223,10 +224,10 @@ export function ScheduleEditDialog({
                         </div>
                     </div>
 
-                    {/* Inline overlap detail — warning card with amber styling */}
+                    {/* Inline overlap detail — uses project warning surface */}
                     {draftOverlaps.length > 0 && (
-                        <div className="rounded-md border border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30 px-3 py-2 space-y-1">
-                            <p className="text-xs font-medium text-amber-800 dark:text-amber-300">
+                        <BaseSurface variant="warning" padding="sm" rounded="sm" className="space-y-1">
+                            <p className="text-xs font-medium text-yellow-700 dark:text-yellow-400">
                                 {t("overlapBadge")}
                             </p>
                             {draftOverlaps.map((o, i) => {
@@ -235,15 +236,15 @@ export function ScheduleEditDialog({
                                         ? o.indexB + 1
                                         : o.indexA + 1;
                                 return (
-                                    <p key={i} className="text-xs text-amber-700 dark:text-amber-400">
+                                    <p key={i} className="text-xs text-yellow-600 dark:text-yellow-500">
                                         {t("overlap", {
-                                            day: t(`daysFull.${o.day}`),
+                                            day: t(`daysFull.${o.day.slice(0, 3)}`),
                                             otherIndex,
                                         })}
                                     </p>
                                 );
                             })}
-                        </div>
+                        </BaseSurface>
                     )}
                 </div>
 
