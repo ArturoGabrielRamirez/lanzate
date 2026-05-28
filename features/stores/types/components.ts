@@ -163,6 +163,7 @@ export interface BranchListFetcherProps {
 
 export interface BranchFiltersProps {
     className?: string;
+    storeId?: string;
 }
 
 export interface BranchCardRowProps {

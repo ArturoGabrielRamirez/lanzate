@@ -42,7 +42,7 @@ export default async function BranchesPage({
 
     return (
         <ContainerInner className='grow flex flex-col gap-4'>
-            <BranchFilters />
+            <BranchFilters storeId={store.id} />
             <Suspense fallback={<BranchListSkeleton />}>
                 <BranchListFetcher
                     storeId={store.id}

@@ -1398,7 +1398,8 @@
       "badgeTotal": "Total",
       "badgeLoading": "Loading",
       "switchToGrid": "Switch to card view",
-      "switchToRow": "Switch to list view"
+      "switchToRow": "Switch to list view",
+      "addBranch": "New branch"
     },
     "branchSort": {
       "newestLabel": "Newest",
