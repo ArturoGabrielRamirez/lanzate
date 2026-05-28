@@ -4,7 +4,7 @@ import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { GitBranch } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from "nuqs";
-import React, { useTransition } from "react";
+import React, { useEffect, useState, useTransition } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
 import { useListKeyboardNav } from "@/features/global/hooks/use-list-keyboard-nav";
@@ -60,8 +60,14 @@ export function BranchListContainer({
         { shallow: false },
     );
 
-    // Layout is written by BranchFilters (shallow), we only read here
+    // Layout is written by BranchFilters (shallow), we only read here.
+    // NuqsAdapter lives in the root layout which has no searchParams in App Router,
+    // so nuqs can't resolve the URL value during SSR — it always returns the default.
+    // We defer to the client-side value after mount to avoid hydration mismatches.
     const [layout] = useQueryState("layout", parseAsString.withDefault("row"));
+    const [isMounted, setIsMounted] = useState(false);
+    useEffect(() => { setIsMounted(true); }, []);
+    const effectiveLayout = isMounted ? layout : "row";
 
     const hasActiveFilters = searchParams.search !== "" || searchParams.sort !== BRANCH_DEFAULT_SORT;
 
@@ -122,13 +128,13 @@ export function BranchListContainer({
                     </div>
                 ) : (
                     <>
-                        {layout === "row" && <BranchListColumnHeader />}
+                        {effectiveLayout === "row" && <BranchListColumnHeader />}
                         <motion.div
                             variants={containerVariants}
                             initial="hidden"
                             animate="visible"
                             className={cn(
-                                layout === "row"
+                                effectiveLayout === "row"
                                     ? "flex flex-col gap-2"
                                     : "flex flex-col gap-3 md:grid md:grid-cols-2 lg:grid-cols-3",
                             )}
@@ -144,7 +150,7 @@ export function BranchListContainer({
                                         exit="exit"
                                         className={cn(selectedIndex === index ? 'ring-2 ring-primary rounded-lg' : undefined)}
                                     >
-                                        {layout === "row" ? (
+                                        {effectiveLayout === "row" ? (
                                             <BranchCardRow branch={branch} storeId={storeId} subdomain={subdomain} />
                                         ) : (
                                             <BranchCardDefault branch={branch} storeId={storeId} subdomain={subdomain} />

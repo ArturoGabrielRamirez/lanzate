@@ -139,7 +139,7 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
     });
 
     return (
-        <DialogContent size="lg" className="overflow-hidden flex flex-col p-0 max-h-[90vh] h-fit inset-0 max-sm:transform-none max-sm:top-0 max-sm:left-0 max-sm:translate-none sm:top-1/2 sm:left-1/2">
+        <DialogContent size="lg" className="overflow-hidden flex flex-col p-0 max-h-[90vh]">
             <CreateBranchDialogHeader />
 
             <div className="flex-1 overflow-hidden px-2 md:px-3 xl:px-6 xl:pb-6 min-h-0">

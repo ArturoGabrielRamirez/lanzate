@@ -1,12 +1,14 @@
 "use client";
 
-import { ChevronDown, Filter, LayoutGrid, LayoutList, Search, X } from "lucide-react";
+import { ChevronDown, Filter, LayoutGrid, LayoutList, Plus, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from "nuqs";
 import { useEffect, useOptimistic, useState, useTransition } from "react";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
+import { CreateBranchFormDialog } from "@/features/stores/components/create-branch-form/create-branch-form-dialog";
+import { CreateBranchProvider } from "@/features/stores/components/create-branch-form/create-branch-provider";
 import { InputField } from "@/features/global/components/form";
 import { DEBOUNCE_SEARCH } from "@/features/global/constants";
 import {
@@ -27,7 +29,7 @@ import {
 import { cn } from "@/features/shadcn/utils/cn";
 import { BRANCH_DEFAULT_SORT, getBranchSortOptions } from "@/features/stores/constants";
 
-export function BranchFilters({ className = "" }: { className?: string }) {
+export function BranchFilters({ className = "", storeId }: { className?: string; storeId?: string }) {
     const t = useTranslations("store.branchFilters");
     const tSort = useTranslations("store.branchSort");
     const sortOptions = getBranchSortOptions(tSort);
@@ -156,6 +158,20 @@ export function BranchFilters({ className = "" }: { className?: string }) {
                                 <LayoutGrid className="h-4 w-4" />
                             )}
                         </Button>
+
+                        {storeId && (
+                            <CreateBranchProvider>
+                                <CreateBranchFormDialog
+                                    storeId={storeId}
+                                    trigger={
+                                        <Button variant="default" size="sm" className="h-9 gap-1.5 px-3 lg:hidden">
+                                            <Plus className="h-4 w-4" />
+                                            <span className="text-xs font-medium">{t("addBranch")}</span>
+                                        </Button>
+                                    }
+                                />
+                            </CreateBranchProvider>
+                        )}
 
                         <div className="md:hidden">
                             <Drawer open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>

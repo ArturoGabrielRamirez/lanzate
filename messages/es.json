@@ -1410,7 +1410,8 @@
       "badgeTotal": "Total",
       "badgeLoading": "Cargando",
       "switchToGrid": "Ver como tarjetas",
-      "switchToRow": "Ver como lista"
+      "switchToRow": "Ver como lista",
+      "addBranch": "Nueva sucursal"
     },
     "branchSort": {
       "newestLabel": "Más recientes",
