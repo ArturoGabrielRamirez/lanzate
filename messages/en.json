@@ -894,6 +894,8 @@
             "open24HoursHelper": "Your branch is always open",
             "addSchedule": "Add schedule",
             "deleteSchedule": "Remove",
+            "deleteConfirmTitle": "Remove Schedule {n}?",
+            "deleteConfirmDescription": "This schedule will be deleted. You can always create it again.",
             "noSchedule": "No schedule configured",
             "days": {
               "mon": "Mon",
@@ -907,10 +909,21 @@
             "openTime": "Opens",
             "closeTime": "Closes",
             "scheduleLabel": "Schedule {n}",
-            "copySchedule": "Copy schedule",
-            "copyTo": "Copy {time} to:",
-            "noDays": "No days assigned",
-            "overlap": "{day} conflicts with group {otherIndex}"
+            "overlap": "{day} is already covered by Schedule {otherIndex} ({otherTime})",
+            "noDays": "No days",
+            "invalidTime": "Open and close times cannot be the same",
+            "closesNextDay": "Closes at {time} the next day",
+            "editSchedule": "Edit schedule {n}",
+            "overlapBadge": "Day conflict",
+            "daysFull": {
+              "mon": "Monday",
+              "tue": "Tuesday",
+              "wed": "Wednesday",
+              "thu": "Thursday",
+              "fri": "Friday",
+              "sat": "Saturday",
+              "sun": "Sunday"
+            }
           },
           "paymentMethods": {
             "title": "Payment Methods",

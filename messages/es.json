@@ -906,6 +906,8 @@
             "open24HoursHelper": "Tu sucursal está siempre abierta",
             "addSchedule": "Agregar horario",
             "deleteSchedule": "Eliminar",
+            "deleteConfirmTitle": "¿Eliminar Horario {n}?",
+            "deleteConfirmDescription": "Se eliminará este horario. Podés volver a crearlo cuando quieras.",
             "noSchedule": "No hay horarios configurados",
             "days": {
               "mon": "Lun",
@@ -919,10 +921,21 @@
             "openTime": "Abre",
             "closeTime": "Cierra",
             "scheduleLabel": "Horario {n}",
-            "copySchedule": "Copiar horario",
-            "copyTo": "Copiar {time} a:",
-            "noDays": "Sin días asignados",
-            "overlap": "{day} tiene conflicto con el grupo {otherIndex}"
+            "overlap": "{day} ya está cubierto por Horario {otherIndex} ({otherTime})",
+            "noDays": "Sin días",
+            "invalidTime": "El horario de apertura y cierre no pueden ser iguales",
+            "closesNextDay": "Cierra a las {time} del día siguiente",
+            "editSchedule": "Editar horario {n}",
+            "overlapBadge": "Conflicto de días",
+            "daysFull": {
+              "mon": "Lunes",
+              "tue": "Martes",
+              "wed": "Miércoles",
+              "thu": "Jueves",
+              "fri": "Viernes",
+              "sat": "Sábado",
+              "sun": "Domingo"
+            }
           },
           "paymentMethods": {
             "title": "Métodos de Pago",

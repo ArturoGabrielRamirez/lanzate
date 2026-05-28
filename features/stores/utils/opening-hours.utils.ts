@@ -8,44 +8,70 @@ import { WEEK_DAY_KEYS } from "@/features/stores/constants";
 import type { WeekDayKey } from "@/features/stores/constants/create-branch-form";
 import type { OverlapError, TimeSlotGroup } from "@/features/stores/types/branch";
 import type { OpeningHours } from "@/features/stores/types/branch";
-/**
- * Convert a "HH:mm" time string to total minutes since midnight.
- *
- * @param time - Time string in "HH:mm" format
- */
+
 function toMinutes(time: string): number {
     const [hh, mm] = time.split(":");
     return parseInt(hh, 10) * 60 + parseInt(mm, 10);
 }
 
-/**
- * Detect overlapping time ranges between schedule groups.
- *
- * Two groups overlap when they share at least one day AND their time
- * intervals intersect: openA < closeB && openB < closeA.
- *
- * @param schedules - Array of TimeSlotGroup entries from the opening hours state
- * @returns Array of OverlapError entries, one per conflicting day per pair
- */
+const DAY_ORDER: WeekDayKey[] = [
+    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+];
+
+function getNextDay(day: WeekDayKey): WeekDayKey {
+    return DAY_ORDER[(DAY_ORDER.indexOf(day) + 1) % 7];
+}
+
+type DayInterval = { day: WeekDayKey; start: number; end: number; idx: number };
+
+// Overnight schedules produce two intervals: one for the start day and one for
+// the next day (00:00 → closeTime). This lets us detect cross-day conflicts
+// (e.g. a 20:00–19:00 schedule overlapping a 10:00–18:00 on the next day).
+function expandSchedule(schedule: TimeSlotGroup, idx: number): DayInterval[] {
+    const result: DayInterval[] = [];
+    const openMin = toMinutes(schedule.openTime);
+    const closeMin = toMinutes(schedule.closeTime);
+    const isOvernight = closeMin < openMin && closeMin > 0;
+
+    for (const day of schedule.days) {
+        if (!isOvernight) {
+            result.push({ day, start: openMin, end: closeMin, idx });
+        } else {
+            result.push({ day, start: openMin, end: 1440, idx });
+            result.push({ day: getNextDay(day), start: 0, end: closeMin, idx });
+        }
+    }
+    return result;
+}
+
 export function detectOverlaps(schedules: TimeSlotGroup[]): OverlapError[] {
     const errors: OverlapError[] = [];
+    const seen = new Set<string>();
 
-    for (let i = 0; i < schedules.length; i++) {
-        for (let j = i + 1; j < schedules.length; j++) {
-            const a = schedules[i];
-            const b = schedules[j];
+    const allIntervals = schedules.flatMap((s, i) => expandSchedule(s, i));
 
-            const openA = toMinutes(a.openTime);
-            const closeA = toMinutes(a.closeTime);
-            const openB = toMinutes(b.openTime);
-            const closeB = toMinutes(b.closeTime);
+    const byDay = new Map<WeekDayKey, DayInterval[]>();
+    for (const interval of allIntervals) {
+        const list = byDay.get(interval.day) ?? [];
+        list.push(interval);
+        byDay.set(interval.day, list);
+    }
 
-            const timesOverlap = openA < closeB && openB < closeA;
-            if (!timesOverlap) continue;
+    for (const [day, intervals] of byDay.entries()) {
+        for (let a = 0; a < intervals.length; a++) {
+            for (let b = a + 1; b < intervals.length; b++) {
+                const ia = intervals[a];
+                const ib = intervals[b];
+                if (ia.idx === ib.idx) continue;
 
-            for (const day of a.days) {
-                if (b.days.includes(day)) {
-                    errors.push({ indexA: i, indexB: j, day });
+                if (ia.start < ib.end && ib.start < ia.end) {
+                    const idxA = Math.min(ia.idx, ib.idx);
+                    const idxB = Math.max(ia.idx, ib.idx);
+                    const key = `${idxA}-${idxB}-${day}`;
+                    if (!seen.has(key)) {
+                        seen.add(key);
+                        errors.push({ indexA: idxA, indexB: idxB, day });
+                    }
                 }
             }
         }
