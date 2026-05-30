@@ -295,6 +295,8 @@ model Store {
   subdomain         String   @unique
   coverImage        String?  @map("cover_image")
   logoUrl           String?  @map("logo_url")
+  logoCrop          Json?    @map("logo_crop")
+  bannerCrop        Json?    @map("banner_crop")
   ownerId           String   @map("owner_id")
   // Global tax rate applied to all orders (0 = no tax). Configurable per store.
   taxRate           Decimal  @default(0) @map("tax_rate") @db.Decimal(5, 2)
@@ -662,6 +664,13 @@ model ProductImage {
   altText   String? @map("alt_text")
   position  Int
   isPrimary Boolean @default(false) @map("is_primary")
+
+  // Non-destructive crop coordinates (0.0–1.0 fractions). Null = no crop applied.
+  cropX     Float?  @map("crop_x")
+  cropY     Float?  @map("crop_y")
+  cropWidth Float?  @map("crop_width")
+  cropHeight Float? @map("crop_height")
+  cropScale Float?  @map("crop_scale")
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
