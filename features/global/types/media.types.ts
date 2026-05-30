@@ -264,6 +264,36 @@ export interface UseImageCropReturn {
 }
 
 // ============================================================
+// Image Crop — Non-destructive coordinates
+// ============================================================
+
+/**
+ * Resolution-independent crop coordinates stored as 0.0–1.0 decimal fractions.
+ * `x` and `y` are the top-left origin of the visible crop window relative to the original image.
+ * `width` and `height` are the visible crop window size as fractions of the original image.
+ * `scale` is the zoom factor applied to the image (1.0 = 100%, 1.5 = 150%).
+ */
+export interface CropCoords {
+  x: number
+  y: number
+  width: number
+  height: number
+  scale: number
+}
+
+/**
+ * Props for the non-destructive crop view component.
+ * Accepts a URL (already-uploaded image or blob URL) and emits CropCoords on confirm.
+ */
+export interface NonDestructiveCropViewProps {
+  src: string
+  aspectRatio?: number
+  initialCoords?: CropCoords
+  onComplete: (coords: CropCoords) => void
+  onCancel: () => void
+}
+
+// ============================================================
 // Editor Component Props
 // ============================================================
 
@@ -399,6 +429,10 @@ export interface ImageEditorDialogProps {
   aspectRatio?: number
   enableCrop?: boolean
   enableBackgroundRemoval?: boolean
+  // Non-destructive crop path — when imageUrl is provided, the dialog drives NonDestructiveCropView
+  imageUrl?: string
+  enableNonDestructiveCrop?: boolean
+  onCropCoordsComplete?: (coords: CropCoords) => void
 }
 
 // ============================================================
