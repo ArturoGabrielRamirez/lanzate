@@ -10,18 +10,21 @@ interface MediaGridExtendedProps extends MediaGridProps {
   accept?: string[]
   maxItems?: number
   uploadProgress?: Record<string, number>
+  /** Called when the user clicks the crop icon button on an uploaded image. */
+  onCrop?: (id: string) => void
 }
 
 /**
  * MediaGrid — responsive grid of MediaItem thumbnails with an upload zone appended.
  *
- * Delegates all actions (remove, edit, reorder, primary) to parent via callbacks.
+ * Delegates all actions (remove, edit, reorder, primary, crop) to parent via callbacks.
  * The upload zone is shown at the end unless maxItems is reached.
  */
 export function MediaGrid({
   items,
   onRemove,
   onEdit,
+  onCrop,
   onReorder,
   onSetPrimary,
   columns = 3,
@@ -55,6 +58,7 @@ export function MediaGrid({
           uploadProgress={uploadProgress[item.id]}
           onRemove={onRemove ? () => onRemove(item.id) : undefined}
           onEdit={onEdit ? () => onEdit(item.id) : undefined}
+          onCrop={onCrop ? () => onCrop(item.id) : undefined}
           onSetPrimary={onSetPrimary ? () => onSetPrimary(item.id) : undefined}
           onMoveUp={
             onReorder && index > 0 ? () => onReorder(index, index - 1) : undefined

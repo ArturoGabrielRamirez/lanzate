@@ -1,5 +1,6 @@
-import { AvatarProps } from "@/features/global/types/avatar.types"
-import { ButtonProps } from "@/features/global/types/button.types"
+import type { AvatarProps } from "@/features/global/types/avatar.types"
+import type { ButtonProps } from "@/features/global/types/button.types"
+import type { CropCoords } from "@/features/global/types/media.types"
 
 export type EntityBannerSize = "base" | "lg"
 export type EntityBannerAvatarPosition = "inside" | "overlap-bottom"
@@ -36,4 +37,8 @@ export interface EntityBannerProps extends React.HTMLAttributes<HTMLDivElement> 
     coverAlt?: string
     onEditAvatar?: () => void
     onEditCover?: () => void
+    /** Crop coordinates for the cover/banner image. Applied as inline CSS transform. */
+    coverCropCoords?: CropCoords
+    /** Crop coordinates for the avatar image within the banner. Applied as inline CSS transform. */
+    avatarCropCoords?: CropCoords
 }

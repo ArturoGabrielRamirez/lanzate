@@ -6,8 +6,30 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Typography } from "@/features/global/components/typography/typography/typography";
+import type { CropCoords } from "@/features/global/types/media.types";
+import { getCropStyle } from "@/features/global/utils/media/crop-css";
 import type { ProductAdminImageGridProps } from "@/features/products/types/components";
 import { cn } from "@/features/shadcn/utils/cn";
+
+import type { ProductImage } from "@prisma/client";
+
+/**
+ * Derives CropCoords from a ProductImage's five nullable float columns.
+ * Returns null when any column is null (legacy image → display as-is).
+ */
+function resolveCropCoords(image: ProductImage): CropCoords | null {
+  const { cropX, cropY, cropWidth, cropHeight, cropScale } = image;
+  if (
+    cropX == null ||
+    cropY == null ||
+    cropWidth == null ||
+    cropHeight == null ||
+    cropScale == null
+  ) {
+    return null;
+  }
+  return { x: cropX, y: cropY, width: cropWidth, height: cropHeight, scale: cropScale };
+}
 
 /**
  * ProductAdminImageGrid
@@ -15,6 +37,7 @@ import { cn } from "@/features/shadcn/utils/cn";
  * Mobile-only image display. Shows the primary image (or first) as a large hero.
  * If there are multiple images, shows a 4-column thumbnail strip below.
  * Clicking the hero image or any thumbnail opens a zoom modal.
+ * Non-destructive crop coordinates are applied via getCropStyle.
  */
 export function ProductAdminImageGrid({
   images,
@@ -47,7 +70,7 @@ export function ProductAdminImageGrid({
       <div
         className={cn("grid", showThumbnails && "grid-cols-[5fr_1fr] gap-3")}
       >
-        {/* Hero image */}
+        {/* Hero image — overflow-hidden already present on button */}
         <button
           className="relative w-full aspect-video overflow-hidden rounded-xl bg-muted"
           onClick={() => setIsZoomed(true)}
@@ -58,6 +81,7 @@ export function ProductAdminImageGrid({
             alt={selectedImage.altText || productName}
             fill
             className="object-cover"
+            style={getCropStyle(resolveCropCoords(selectedImage))}
             sizes="100vw"
             priority
           />
@@ -84,11 +108,13 @@ export function ProductAdminImageGrid({
                     name: productName,
                   })}
                 >
+                  {/* overflow-hidden is on the button itself above */}
                   <Image
                     src={image.url}
                     alt={image.altText || productName}
                     fill
                     className="object-cover"
+                    style={getCropStyle(resolveCropCoords(image))}
                     sizes="25vw"
                   />
                   {isLastAndHasMore && (
@@ -105,7 +131,7 @@ export function ProductAdminImageGrid({
         )}
       </div>
 
-      {/* Zoom modal */}
+      {/* Zoom modal — shows uncropped full image for inspection */}
       {isZoomed && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"

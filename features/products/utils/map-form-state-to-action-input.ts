@@ -22,7 +22,7 @@ import type {
  * action input structure. Handles:
  * - Mapping options to AttributeInput[]
  * - Mapping variants to VariantInput[] (filtering enabled, auto-generating SKU)
- * - Mapping images to ImageInput[]
+ * - Mapping images to ImageInput[], including non-destructive cropCoords when present
  * - Mapping digital product configuration
  * - Merging configuration flags into basicInfo
  *
@@ -65,7 +65,9 @@ export function mapFormStateToActionInput(
         },
       ];
 
-  // Map images — only include successfully uploaded items (with public Supabase URLs)
+  // Map images — only include successfully uploaded items (with public Supabase URLs).
+  // cropCoords carries through from the re-crop dialog so the data layer can persist
+  // the five float columns (cropX/Y/Width/Height/Scale) on ProductImage.
   const images: ImageInput[] = media.images
     .filter((img) => img.status === 'uploaded')
     .map((img) => ({
@@ -73,6 +75,7 @@ export function mapFormStateToActionInput(
       altText: img.altText ?? '',
       position: img.position,
       isPrimary: img.isPrimary,
+      cropCoords: img.cropCoords ?? null,
     }));
 
   // Map physical product config

@@ -12,9 +12,31 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 
 import { Button } from "@/features/global/components/button/button";
+import type { CropCoords } from '@/features/global/types/media.types';
+import { getCropStyle } from '@/features/global/utils/media/crop-css';
 import type { ProductCardProps } from '@/features/products/types';
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
+
+import type { ProductImage } from '@prisma/client';
+
+/**
+ * Derives CropCoords from a ProductImage's five nullable float columns.
+ * Returns null when any column is null (legacy image → display as-is).
+ */
+function resolveCropCoords(image: ProductImage): CropCoords | null {
+  const { cropX, cropY, cropWidth, cropHeight, cropScale } = image;
+  if (
+    cropX == null ||
+    cropY == null ||
+    cropWidth == null ||
+    cropHeight == null ||
+    cropScale == null
+  ) {
+    return null;
+  }
+  return { x: cropX, y: cropY, width: cropWidth, height: cropHeight, scale: cropScale };
+}
 
 export function ProductCard({ product, storeSubdomain }: ProductCardProps) {
   const t = useTranslations("products");
@@ -40,7 +62,7 @@ export function ProductCard({ product, storeSubdomain }: ProductCardProps) {
       className="group block"
     >
       <div className="overflow-hidden rounded-2xl bg-card transition-all hover:shadow-md">
-        {/* Image */}
+        {/* Image — overflow-hidden is on the parent div above */}
         <div className="relative aspect-square overflow-hidden bg-muted">
           {primaryImage ? (
             <Image
@@ -48,6 +70,7 @@ export function ProductCard({ product, storeSubdomain }: ProductCardProps) {
               alt={primaryImage.altText || product.name}
               fill
               className="object-cover transition-transform group-hover:scale-105"
+              style={getCropStyle(resolveCropCoords(primaryImage))}
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-muted">

@@ -117,6 +117,8 @@ export interface MediaItem {
   status: MediaItemStatus
   errorMessage?: string
   errorMessageValues?: MessageValues
+  /** Non-destructive crop coordinates set via the re-crop dialog in the product form. */
+  cropCoords?: CropCoords | null
 }
 
 // ============================================================
@@ -459,6 +461,8 @@ export interface MediaItemProps {
   onMoveDown?: () => void
   onSetPrimary?: () => void
   disabled?: boolean
+  /** Called when the user confirms a re-crop via the crop icon button on this item. */
+  onCrop?: () => void
 }
 
 export interface MediaUploadZoneProps {

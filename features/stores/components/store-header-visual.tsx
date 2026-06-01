@@ -7,18 +7,21 @@
  *
  * When isOwner=true, hover overlays on the logo and cover image
  * allow inline media editing via useMediaManager + ImageEditorDialog.
+ * A re-crop icon button is also shown adjacent to each image so the owner
+ * can adjust the non-destructive crop coordinates without re-uploading.
  */
 
 "use client";
 
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
-import { Store as StoreIcon } from "lucide-react";
+import { Crop, Store as StoreIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/features/global/components/badge/badge";
+import { Button } from "@/features/global/components/button/button";
 import { EntityBanner } from "@/features/global/components/entity-banner/entity-banner";
 import { CameraDialog } from "@/features/global/components/media/camera/camera-dialog";
 import { ImageEditorDialog } from "@/features/global/components/media/editor/image-editor-dialog";
@@ -93,6 +96,10 @@ export function StoreHeaderVisual({
   );
   const [pendingBannerEditFile, setPendingBannerEditFile] =
     useState<File | null>(null);
+
+  // ── Re-crop dialog state ───────────────────────────────────────────────────
+  const [logoCropDialogOpen, setLogoCropDialogOpen] = useState(false);
+  const [bannerCropDialogOpen, setBannerCropDialogOpen] = useState(false);
 
   const logoInputRef = useRef<HTMLInputElement>(null);
   const bannerInputRef = useRef<HTMLInputElement>(null);
@@ -196,6 +203,30 @@ export function StoreHeaderVisual({
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uploadedBanner?.url]);
+
+  // ── Re-crop handlers ───────────────────────────────────────────────────────
+
+  const handleLogoCropComplete = (coords: import("@/features/global/types/media.types").CropCoords) => {
+    startTransition(async () => {
+      const result = await updateStoreMediaAction(store.id, { logoCrop: coords });
+      if (result.hasError) {
+        toast.error(tMedia("updateError"));
+      } else {
+        toast.success(tMedia("logoUpdated"));
+      }
+    });
+  };
+
+  const handleBannerCropComplete = (coords: import("@/features/global/types/media.types").CropCoords) => {
+    startTransition(async () => {
+      const result = await updateStoreMediaAction(store.id, { bannerCrop: coords });
+      if (result.hasError) {
+        toast.error(tMedia("updateError"));
+      } else {
+        toast.success(tMedia("coverUpdated"));
+      }
+    });
+  };
 
   // ── Title / Description nodes ──────────────────────────────────────────────
   const titleNode = (
@@ -310,7 +341,36 @@ export function StoreHeaderVisual({
         onEditAvatar={isOwner ? () => handleOpenPicker("logo") : undefined}
       />
 
-      {/* Logo image editor dialog */}
+      {/* Re-crop buttons — shown as floating action buttons adjacent to images when owner */}
+      {isOwner && store.logoUrl && (
+        <Button
+          variant="secondary"
+          size="icon"
+          className="absolute bottom-2 left-2 z-20 h-6 w-6 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+          onClick={() => setLogoCropDialogOpen(true)}
+          aria-label="Recortar logo"
+          tooltip="Recortar logo"
+          type="button"
+        >
+          <Crop className="h-3 w-3" />
+        </Button>
+      )}
+
+      {isOwner && store.coverImage && (
+        <Button
+          variant="secondary"
+          size="icon"
+          className="absolute top-2 left-2 z-20 h-7 w-7 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+          onClick={() => setBannerCropDialogOpen(true)}
+          aria-label="Recortar portada"
+          tooltip="Recortar portada"
+          type="button"
+        >
+          <Crop className="h-3.5 w-3.5" />
+        </Button>
+      )}
+
+      {/* Logo image editor dialog (destructive path — new upload) */}
       {isOwner && logoManager.editorTarget?.file && (
         <ImageEditorDialog
           open={logoManager.editorOpen}
@@ -320,6 +380,20 @@ export function StoreHeaderVisual({
           aspectRatio={LOGO_CONFIG.aspectRatio}
           enableCrop
           enableBackgroundRemoval
+        />
+      )}
+
+      {/* Logo re-crop dialog (non-destructive path — existing URL) */}
+      {isOwner && store.logoUrl && (
+        <ImageEditorDialog
+          open={logoCropDialogOpen}
+          onOpenChange={setLogoCropDialogOpen}
+          imageFile={null}
+          onEditComplete={() => {}}
+          imageUrl={store.logoUrl}
+          enableNonDestructiveCrop
+          onCropCoordsComplete={handleLogoCropComplete}
+          aspectRatio={LOGO_CONFIG.aspectRatio}
         />
       )}
 
@@ -358,7 +432,7 @@ export function StoreHeaderVisual({
         </>
       )}
 
-      {/* Banner image editor dialog */}
+      {/* Banner image editor dialog (destructive path — new upload) */}
       {isOwner && bannerManager.editorTarget?.file && (
         <ImageEditorDialog
           open={bannerManager.editorOpen}
@@ -368,6 +442,20 @@ export function StoreHeaderVisual({
           aspectRatio={BANNER_CONFIG.aspectRatio}
           enableCrop
           enableBackgroundRemoval={false}
+        />
+      )}
+
+      {/* Banner re-crop dialog (non-destructive path — existing URL) */}
+      {isOwner && store.coverImage && (
+        <ImageEditorDialog
+          open={bannerCropDialogOpen}
+          onOpenChange={setBannerCropDialogOpen}
+          imageFile={null}
+          onEditComplete={() => {}}
+          imageUrl={store.coverImage}
+          enableNonDestructiveCrop
+          onCropCoordsComplete={handleBannerCropComplete}
+          aspectRatio={BANNER_CONFIG.aspectRatio}
         />
       )}
 

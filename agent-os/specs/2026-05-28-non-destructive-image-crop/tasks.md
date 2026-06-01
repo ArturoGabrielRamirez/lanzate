@@ -216,27 +216,27 @@ Total Tasks: 6 task groups, ~38 sub-tasks
 #### Task Group 6: Display Sites and Re-Crop UI Triggers
 **Dependencies:** Task Groups 3, 4, 5
 
-- [ ] 6.0 Complete crop rendering at all display sites and wire re-crop triggers
+- [x] 6.0 Complete crop rendering at all display sites and wire re-crop triggers
   - [ ] 6.1 Write 3–4 focused tests for display site rendering
     - Test that `ProductImageGallery` applies `getCropStyle` when a `ProductImage` has crop coords and wraps the image in an `overflow: hidden` container
     - Test that `ProductImageGallery` applies no transform when crop coords are null (legacy image, display as-is)
     - Test that `Avatar` renders with `getCropStyle` applied when `cropCoords` prop is provided
     - Test that `EntityBanner` renders without error when neither `coverCropCoords` nor `avatarCropCoords` is provided
-  - [ ] 6.2 Update `ProductImageGallery` in `features/products/components/product-image-gallery.tsx`
+  - [x] 6.2 Update `ProductImageGallery` in `features/products/components/product-image-gallery.tsx`
     - Each `<Image>` must be wrapped in an `overflow: hidden` container with a defined aspect ratio
     - Apply `getCropStyle(image.cropCoords)` as inline style to the `<Image>` element when `cropCoords` is present
     - Import `getCropStyle` from `@/features/global/utils/media/crop-css`
     - When `cropCoords` is null/undefined, `getCropStyle` returns `{}` — no special-casing needed
     - Pass `cropCoords` through from wherever `ProductImage` data is supplied to this component
-  - [ ] 6.3 Update `Avatar` in `features/global/components/avatar/avatar.tsx`
+  - [x] 6.3 Update `Avatar` in `features/global/components/avatar/avatar.tsx`
     - Add optional `cropCoords?: CropCoords` prop (prop type defined in `features/global/types/avatar.types.ts` or equivalent — check existing `avatar.types.ts` for where avatar props are defined)
     - Apply `getCropStyle(cropCoords)` as inline style on the inner `<img>` / Next.js `<Image>` element
     - Wrap the image in `overflow: hidden` if not already present
-  - [ ] 6.4 Update `EntityBanner` in `features/global/components/entity-banner/entity-banner.tsx`
+  - [x] 6.4 Update `EntityBanner` in `features/global/components/entity-banner/entity-banner.tsx`
     - Add optional `coverCropCoords?: CropCoords` and `avatarCropCoords?: CropCoords` props (update `entity-banner.types.ts`)
     - Apply `getCropStyle(coverCropCoords)` to the banner/cover image
     - Apply `getCropStyle(avatarCropCoords)` to the avatar image within the banner
-  - [ ] 6.5 Add re-crop trigger buttons at all upload points with existing stored URLs
+  - [x] 6.5 Add re-crop trigger buttons at all upload points with existing stored URLs
     - Store logo: add a "Re-crop" / edit button adjacent to the logo preview in the store settings form; clicking opens `ImageEditorDialog` with `imageUrl={store.logoUrl}` and `enableNonDestructiveCrop={true}`; on `onCropCoordsComplete`, call `updateStoreMediaAction` with `logoCrop`
     - Store banner: same pattern for `store.coverImage` (note: `Store` model has `coverImage` for the banner URL); on confirm, call `updateStoreMediaAction` with `bannerCrop`
     - User avatar: add re-crop trigger in the user profile/settings view; on confirm, call `updateUserMediaAction` with `avatarCrop`
