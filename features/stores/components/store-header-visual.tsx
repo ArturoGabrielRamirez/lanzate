@@ -308,6 +308,8 @@ export function StoreHeaderVisual({
         avatarFallback={initials || <StoreIcon className="h-10 w-10" />}
         coverSrc={store.coverImage ?? undefined}
         coverAlt={`${store.name} cover`}
+        coverCropCoords={parseCropCoords(store.bannerCrop) ?? undefined}
+        avatarCropCoords={parseCropCoords(store.logoCrop) ?? undefined}
         titleNode={titleNode}
         descriptionNode={descriptionNode}
         actions={
