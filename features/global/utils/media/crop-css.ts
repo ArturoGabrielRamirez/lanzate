@@ -23,22 +23,28 @@ import type { CropCoords } from '@/features/global/types/media.types'
  * @returns React.CSSProperties to apply as inline style on the `<img>` element.
  */
 export function getCropStyle(coords: CropCoords | null | undefined): CSSProperties {
-  if (coords == null) {
-    return {}
-  }
+  if (coords == null) return {}
 
-  const { x, y, scale } = coords
+  const { x, y, width, height } = coords
 
-  // Correct formula derivation:
-  // The image at scale S is S*containerWidth wide.
-  // We want the visible window to start at fraction x of the image.
-  // Image left edge must be at: -x * S * containerWidth pixels from container left.
-  // As % of containerWidth (pre-scale element size): -x * S * 100%.
-  const translateX = -(x * scale * 100)
-  const translateY = -(y * scale * 100)
+  if (!width || !height) return {}
+
+  // width and height are fractions of the natural image (0.0–1.0).
+  // scaleX and scaleY may differ when the crop aspect ratio ≠ image aspect ratio
+  // (e.g. a 16:9 crop selection on a 3:4 portrait image).
+  // Using separate scaleX/scaleY ensures the correct portion is shown regardless
+  // of the container's shape or the image's natural aspect ratio.
+  //
+  // Formula derivation:
+  //   The image element fills the container (100% × 100%).
+  //   scaleX = 1/width → element becomes 1/width times the container width.
+  //   translateX = -x/width → shifts so the crop origin aligns with container left.
+  //     As a % of the pre-scale element size (= container width): -x/width * 100%.
+  const scaleX = 1 / width
+  const scaleY = 1 / height
 
   return {
-    transform: `translate(${translateX}%, ${translateY}%) scale(${scale})`,
+    transform: `translate(${-(x / width) * 100}%, ${-(y / height) * 100}%) scaleX(${scaleX}) scaleY(${scaleY})`,
     transformOrigin: '0 0',
     width: '100%',
     height: '100%',
