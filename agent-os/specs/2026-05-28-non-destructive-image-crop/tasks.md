@@ -24,25 +24,25 @@ Total Tasks: 6 task groups, ~38 sub-tasks
     - Fields: `logoCrop Json? @map("logo_crop")` and `bannerCrop Json? @map("banner_crop")`
     - Do NOT add a crop field for `coverImage` (out of scope per spec)
     - Migration name: `add_crop_coords_to_store`
-  - [x] 1.4 Add `Json?` crop fields to the `User` model in `prisma/schema.prisma`
+  - [ ] 1.4 Add `Json?` crop fields to the `User` model in `prisma/schema.prisma`
     - Fields: `avatarCrop Json? @map("avatar_crop")` and `bannerCrop Json? @map("banner_crop")`
     - Note: `User` currently has no `avatarUrl` or `bannerUrl` columns; confirm field names are consistent with how user media URLs are stored before finalizing
     - Migration name: `add_crop_coords_to_user`
+    - NOTE: Skipped — User model has no avatarUrl/bannerUrl fields (user avatar comes from Supabase Auth metadata, not Prisma). No User crop migration was applied.
   - [x] 1.5 Generate migrations and regenerate Prisma types
     - Run `bunx prisma migrate dev --name add_crop_coords_to_product_image` (present for user approval first)
     - Run `bunx prisma migrate dev --name add_crop_coords_to_store`
-    - Run `bunx prisma migrate dev --name add_crop_coords_to_user`
-    - Run `bunx prisma generate` after all three migrations
+    - Run `bunx prisma generate` after migrations
   - [x] 1.6 Ensure database layer tests pass
     - Run ONLY the 2–4 tests written in 1.1
-    - Verify all three migrations applied without errors
+    - Verify all migrations applied without errors
     - Confirm `prisma generate` produced updated types for all new fields
 
 **Acceptance Criteria:**
 - The 2–4 tests written in 1.1 pass
 - `ProductImage` table has five nullable float crop columns
 - `Store` table has `logo_crop` and `banner_crop` JSON columns
-- `User` table has `avatar_crop` and `banner_crop` JSON columns
+- `User` table has `avatar_crop` and `banner_crop` JSON columns (skipped — intentionally out of scope)
 - All migrations committed alongside updated `schema.prisma`
 
 ---
@@ -242,6 +242,7 @@ Total Tasks: 6 task groups, ~38 sub-tasks
     - User avatar: add re-crop trigger in the user profile/settings view; on confirm, call `updateUserMediaAction` with `avatarCrop`
     - User banner: add re-crop trigger in the user profile/settings view; on confirm, call `updateUserMediaAction` with `bannerCrop`
     - Product images: expose a re-crop icon button on each image in the product form's image list; on confirm, update the `cropCoords` on the corresponding `ImageInput` before form submission (coordinates saved at product save time, not immediately)
+    - NOTE: User avatar/banner re-crop triggers are skipped (intentionally out of scope — no User media URL in Prisma)
   - [ ] 6.6 Ensure display site and re-crop tests pass
     - Run ONLY the 3–4 tests written in 6.1
 
