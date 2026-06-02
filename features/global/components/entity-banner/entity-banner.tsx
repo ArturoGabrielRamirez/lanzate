@@ -278,7 +278,7 @@ function EntityBanner({
               src={coverSrc}
               alt={coverAlt ?? ""}
               fill
-              className="object-cover opacity-40"
+              className={coverCropCoords ? "opacity-40" : "object-cover opacity-40"}
               style={getCropStyle(coverCropCoords)}
               priority
             />

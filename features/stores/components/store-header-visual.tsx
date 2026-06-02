@@ -15,7 +15,7 @@
 
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { Crop, Store as StoreIcon } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -96,6 +96,7 @@ export function StoreHeaderVisual({
   // ── Inline media editing ───────────────────────────────────────────────────
   // Hooks are always called (React rules of hooks); isOwner gates only the UI.
   const [, startTransition] = useTransition();
+  const router = useRouter();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerType, setPickerType] = useState<StoreMediaPickerType>("logo");
 
@@ -201,7 +202,7 @@ export function StoreHeaderVisual({
     startTransition(async () => {
       const result = await updateStoreMediaAction(store.id, { logoCrop: coords });
       if (result.hasError) toast.error(tMedia("updateError"));
-      else toast.success(tMedia("logoUpdated"));
+      else { toast.success(tMedia("logoUpdated")); router.refresh(); }
     });
   };
 
@@ -211,7 +212,7 @@ export function StoreHeaderVisual({
     startTransition(async () => {
       const result = await updateStoreMediaAction(store.id, { bannerCrop: coords });
       if (result.hasError) toast.error(tMedia("updateError"));
-      else toast.success(tMedia("coverUpdated"));
+      else { toast.success(tMedia("coverUpdated")); router.refresh(); }
     });
   };
 
