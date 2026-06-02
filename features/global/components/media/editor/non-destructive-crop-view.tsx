@@ -1,213 +1,144 @@
 'use client'
 
-import { Check, X, ZoomIn, ZoomOut } from 'lucide-react'
-import { useRef, useState, useCallback } from 'react'
+import { Check, X } from 'lucide-react'
+import { useState, useRef, useCallback } from 'react'
+import ReactCrop, {
+  centerCrop,
+  makeAspectCrop,
+  type Crop,
+  type PercentCrop,
+} from 'react-image-crop'
+import 'react-image-crop/dist/ReactCrop.css'
 
 import { Button } from '@/features/global/components/button/button'
 import type { CropCoords, NonDestructiveCropViewProps } from '@/features/global/types/media.types'
 
 /**
+ * Convert stored CropCoords → react-image-crop PercentCrop for display.
+ */
+function coordsToPercentCrop(coords: CropCoords): PercentCrop {
+  return {
+    unit: '%',
+    x: coords.x * 100,
+    y: coords.y * 100,
+    width: coords.width * 100,
+    height: coords.height * 100,
+  }
+}
+
+/**
+ * Convert react-image-crop PercentCrop → CropCoords for storage.
+ * scale = 1 / width (how much the image is zoomed relative to the crop window).
+ */
+function percentCropToCoords(crop: PercentCrop): CropCoords {
+  const width = crop.width / 100
+  const height = crop.height / 100
+  return {
+    x: crop.x / 100,
+    y: crop.y / 100,
+    width,
+    height,
+    scale: width > 0 ? 1 / width : 1,
+  }
+}
+
+/**
+ * Build a centered, aspect-ratio-locked default crop that covers 90% of the image.
+ */
+function buildDefaultCrop(
+  aspectRatio: number | undefined,
+  imgW: number,
+  imgH: number,
+): PercentCrop {
+  if (aspectRatio) {
+    return centerCrop(
+      makeAspectCrop({ unit: '%', width: 90 }, aspectRatio, imgW, imgH),
+      imgW,
+      imgH,
+    )
+  }
+  return { unit: '%', x: 5, y: 5, width: 90, height: 90 }
+}
+
+/**
  * NonDestructiveCropView — coordinate-based crop editor.
  *
- * The user drags the image behind a fixed-aspect-ratio frame to reposition it,
- * and adjusts zoom with a slider. On confirm, `onComplete` is called with
- * `CropCoords` (0.0–1.0 fractions). No canvas, no blob, no file output.
+ * Uses react-image-crop to show the familiar crop rectangle UI.
+ * On confirm, calls `onComplete` with `CropCoords` (0.0–1.0 fractions).
+ * No canvas, no blob, no file output — only coordinates are emitted.
  *
- * This component is a sibling of `CropView` and handles the non-destructive path
- * where the original URL is preserved and only coordinates are stored.
+ * If `initialCoords` is provided, the crop rectangle is pre-positioned
+ * to reflect the previously saved crop.
  */
 export function NonDestructiveCropView({
   src,
-  aspectRatio = 1,
+  aspectRatio,
   initialCoords,
   onComplete,
   onCancel,
 }: NonDestructiveCropViewProps) {
-  // Pan offsets as 0.0–1.0 fractions of the original image dimensions.
-  // x=0, y=0 means the top-left of the image aligns with the frame top-left.
-  const [x, setX] = useState<number>(initialCoords?.x ?? 0)
-  const [y, setY] = useState<number>(initialCoords?.y ?? 0)
-  // Scale: 1.0 = image fills frame exactly; higher values zoom in.
-  const [scale, setScale] = useState<number>(initialCoords?.scale ?? 1)
+  const imgRef = useRef<HTMLImageElement>(null)
+  const [crop, setCrop] = useState<Crop | undefined>(
+    initialCoords ? coordsToPercentCrop(initialCoords) : undefined,
+  )
+  const [completedCrop, setCompletedCrop] = useState<PercentCrop | undefined>(
+    initialCoords ? coordsToPercentCrop(initialCoords) : undefined,
+  )
 
-  // Drag tracking — stored in refs to avoid triggering re-renders on every pixel
-  const isDragging = useRef(false)
-  const dragStart = useRef<{ clientX: number; clientY: number; startX: number; startY: number } | null>(null)
-  const frameRef = useRef<HTMLDivElement>(null)
-
-  // ── Drag handlers ──────────────────────────────────────────────────────────
-
-  const startDrag = useCallback((clientX: number, clientY: number) => {
-    isDragging.current = true
-    dragStart.current = { clientX, clientY, startX: x, startY: y }
-  }, [x, y])
-
-  const moveDrag = useCallback((clientX: number, clientY: number) => {
-    if (!isDragging.current || !dragStart.current || !frameRef.current) return
-
-    const frameRect = frameRef.current.getBoundingClientRect()
-
-    // How far has the pointer moved relative to the frame dimensions?
-    // Dividing by (frameRect.width * scale) converts pixel delta to image-fraction delta,
-    // accounting for the fact that 1 image-fraction = frameRect.width * scale pixels at current zoom.
-    const deltaX = (clientX - dragStart.current.clientX) / (frameRect.width * scale)
-    const deltaY = (clientY - dragStart.current.clientY) / (frameRect.height * scale)
-
-    // Moving right shifts the view left (negative delta moves origin right → pan left)
-    const newX = Math.max(0, Math.min(1 - 1 / scale, dragStart.current.startX - deltaX))
-    const newY = Math.max(0, Math.min(1 - 1 / scale, dragStart.current.startY - deltaY))
-
-    setX(newX)
-    setY(newY)
-  }, [scale])
-
-  const endDrag = useCallback(() => {
-    isDragging.current = false
-    dragStart.current = null
-  }, [])
-
-  // Mouse events
-  const handleMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    e.preventDefault()
-    startDrag(e.clientX, e.clientY)
-  }, [startDrag])
-
-  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    moveDrag(e.clientX, e.clientY)
-  }, [moveDrag])
-
-  const handleMouseUp = useCallback(() => {
-    endDrag()
-  }, [endDrag])
-
-  // Touch events
-  const handleTouchStart = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
-    const touch = e.touches[0]
-    if (!touch) return
-    startDrag(touch.clientX, touch.clientY)
-  }, [startDrag])
-
-  const handleTouchMove = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
-    e.preventDefault()
-    const touch = e.touches[0]
-    if (!touch) return
-    moveDrag(touch.clientX, touch.clientY)
-  }, [moveDrag])
-
-  const handleTouchEnd = useCallback(() => {
-    endDrag()
-  }, [endDrag])
-
-  // ── Zoom ──────────────────────────────────────────────────────────────────
-
-  const SCALE_MIN = 1
-  const SCALE_MAX = 3
-  const SCALE_STEP = 0.01
-
-  const handleScaleChange = useCallback((newScale: number) => {
-    const clamped = Math.max(SCALE_MIN, Math.min(SCALE_MAX, newScale))
-    setScale(clamped)
-    // Clamp pan offsets so the image cannot expose empty space at the new scale
-    setX((prev) => Math.max(0, Math.min(1 - 1 / clamped, prev)))
-    setY((prev) => Math.max(0, Math.min(1 - 1 / clamped, prev)))
-  }, [])
-
-  // ── Confirm ───────────────────────────────────────────────────────────────
+  const handleImageLoad = useCallback(
+    (e: React.SyntheticEvent<HTMLImageElement>) => {
+      const { naturalWidth, naturalHeight } = e.currentTarget
+      // Only set a default crop if we don't already have one from initialCoords
+      if (!initialCoords) {
+        const defaultCrop = buildDefaultCrop(aspectRatio, naturalWidth, naturalHeight)
+        setCrop(defaultCrop)
+        setCompletedCrop(defaultCrop)
+      }
+    },
+    [aspectRatio, initialCoords],
+  )
 
   const handleConfirm = useCallback(() => {
-    const coords: CropCoords = {
-      x,
-      y,
-      width: 1 / scale,
-      height: 1 / scale,
-      scale,
-    }
-    onComplete(coords)
-  }, [x, y, scale, onComplete])
-
-  // ── Image transform ─────────────────────────────────────────────────────
-  // Mirrors getCropStyle exactly: translate(-x*scale*100%, -y*scale*100%) scale(scale).
-  // objectFit is intentionally omitted — letting the browser crop via objectFit
-  // would create a second layer of clipping that conflicts with the transform math.
-  const translateX = -(x * scale * 100)
-  const translateY = -(y * scale * 100)
-  const imageStyle: React.CSSProperties = {
-    transform: `translate(${translateX}%, ${translateY}%) scale(${scale})`,
-    transformOrigin: '0 0',
-    width: '100%',
-    height: '100%',
-    cursor: 'grab',
-    userSelect: 'none',
-    WebkitUserSelect: 'none',
-    display: 'block',
-  }
+    if (!completedCrop || completedCrop.width === 0 || completedCrop.height === 0) return
+    onComplete(percentCropToCoords(completedCrop))
+  }, [completedCrop, onComplete])
 
   return (
     <div className="flex-1 min-h-0 flex flex-col gap-4">
-      {/* Zoom toolbar */}
-      <div className="flex flex-wrap items-center gap-2 pb-3 border-b">
-        <div className="flex items-center gap-1.5">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => handleScaleChange(scale - SCALE_STEP * 10)}
-            disabled={scale <= SCALE_MIN}
-          >
-            <ZoomOut className="w-4 h-4" />
-          </Button>
-          <input
-            type="range"
-            min={SCALE_MIN}
-            max={SCALE_MAX}
-            step={SCALE_STEP}
-            value={scale}
-            onChange={(e) => handleScaleChange(Number(e.target.value))}
-            className="w-24 accent-primary cursor-pointer"
-            aria-label={`Zoom: ${Math.round(scale * 100)}%`}
-          />
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => handleScaleChange(scale + SCALE_STEP * 10)}
-            disabled={scale >= SCALE_MAX}
-          >
-            <ZoomIn className="w-4 h-4" />
-          </Button>
-          <span className="text-xs text-muted-foreground w-12">{Math.round(scale * 100)}%</span>
-        </div>
-      </div>
-
-      {/* Fixed-aspect-ratio crop frame */}
-      <div className="flex items-center justify-center flex-1 min-h-0">
-        <div
-          ref={frameRef}
-          className="overflow-hidden rounded-lg bg-muted/20 w-full max-h-full"
-          style={{ aspectRatio: String(aspectRatio) }}
-          onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
-          onMouseLeave={handleMouseUp}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
+      {/* Crop area */}
+      <div className="flex items-center justify-center flex-1 min-h-0 overflow-auto">
+        <ReactCrop
+          crop={crop}
+          onChange={(_, pct) => setCrop(pct)}
+          onComplete={(_, pct) => setCompletedCrop(pct)}
+          aspect={aspectRatio}
+          minWidth={20}
+          minHeight={20}
+          keepSelection
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
+            ref={imgRef}
             src={src}
             alt="Crop preview"
+            onLoad={handleImageLoad}
+            style={{ maxHeight: '60vh', maxWidth: '100%', display: 'block' }}
             draggable={false}
-            style={imageStyle}
           />
-        </div>
+        </ReactCrop>
       </div>
 
       {/* Confirm / Cancel */}
-      <div className="flex items-center justify-end gap-2 pt-2 border-t">
-        <Button variant="outline" onClick={onCancel}>
+      <div className="flex items-center justify-end gap-2 pt-2 border-t shrink-0">
+        <Button variant="outline" onClick={onCancel} type="button">
           <X className="w-4 h-4 mr-1" />
           Cancelar
         </Button>
-        <Button onClick={handleConfirm}>
+        <Button
+          onClick={handleConfirm}
+          type="button"
+          disabled={!completedCrop || completedCrop.width === 0}
+        >
           <Check className="w-4 h-4 mr-1" />
           Confirmar
         </Button>

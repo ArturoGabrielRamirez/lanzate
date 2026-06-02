@@ -434,6 +434,7 @@ export interface ImageEditorDialogProps {
   // Non-destructive crop path — when imageUrl is provided, the dialog drives NonDestructiveCropView
   imageUrl?: string
   enableNonDestructiveCrop?: boolean
+  initialCropCoords?: CropCoords | null
   onCropCoordsComplete?: (coords: CropCoords) => void
 }
 

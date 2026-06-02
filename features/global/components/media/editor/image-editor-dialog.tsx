@@ -76,6 +76,7 @@ export function ImageEditorDialog({
   enableBackgroundRemoval = false,
   imageUrl,
   enableNonDestructiveCrop,
+  initialCropCoords,
   onCropCoordsComplete,
 }: ImageEditorDialogProps) {
   const t = useTranslations('media.imageEditor')
@@ -178,6 +179,7 @@ export function ImageEditorDialog({
                 <NonDestructiveCropView
                   src={imageUrl}
                   aspectRatio={aspectRatio}
+                  initialCoords={initialCropCoords ?? undefined}
                   onComplete={handleCropCoordsComplete}
                   onCancel={handleCancel}
                 />

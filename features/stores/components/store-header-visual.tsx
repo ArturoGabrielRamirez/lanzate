@@ -30,6 +30,7 @@ import { Title } from "@/features/global/components/typography/title/title";
 import { useMediaManager } from "@/features/global/hooks/media/use-media-manager";
 import { MEDIA_CONFIGS } from "@/features/global/types/media.types";
 import { updateStoreMediaAction } from "@/features/stores/actions/update-store-media.action";
+import type { CropCoords } from "@/features/global/types/media.types";
 import { StoreHeaderToolbar } from "@/features/stores/components/store-header-toolbar";
 import { StoreMediaPickerDialog } from "@/features/stores/components/store-media-picker-dialog";
 import type {
@@ -40,6 +41,13 @@ import type {
 
 const LOGO_CONFIG = MEDIA_CONFIGS["store-logo"];
 const BANNER_CONFIG = MEDIA_CONFIGS["store-banner"];
+
+function parseCropCoords(value: unknown): CropCoords | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const v = value as Record<string, unknown>;
+  if (typeof v.x !== "number" || typeof v.y !== "number" || typeof v.width !== "number" || typeof v.height !== "number" || typeof v.scale !== "number") return null;
+  return { x: v.x, y: v.y, width: v.width, height: v.height, scale: v.scale };
+}
 
 export function StoreHeaderVisual({
   store,
@@ -358,6 +366,7 @@ export function StoreHeaderVisual({
           onEditComplete={() => {}}
           imageUrl={pendingLogoCropUrl ?? store.logoUrl ?? ""}
           enableNonDestructiveCrop
+          initialCropCoords={pendingLogoCropUrl ? null : parseCropCoords(store.logoCrop)}
           onCropCoordsComplete={handleLogoCropComplete}
           aspectRatio={LOGO_CONFIG.aspectRatio}
         />
@@ -407,6 +416,7 @@ export function StoreHeaderVisual({
           onEditComplete={() => {}}
           imageUrl={pendingBannerCropUrl ?? store.coverImage ?? ""}
           enableNonDestructiveCrop
+          initialCropCoords={pendingBannerCropUrl ? null : parseCropCoords(store.bannerCrop)}
           onCropCoordsComplete={handleBannerCropComplete}
           aspectRatio={BANNER_CONFIG.aspectRatio}
         />
