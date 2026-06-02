@@ -37,7 +37,6 @@ import type {
   StoreMediaPickerMethod,
   StoreMediaPickerType,
 } from "@/features/stores/types";
-import { fetchAsFile } from "@/features/stores/utils/fetch-as-file";
 
 const LOGO_CONFIG = MEDIA_CONFIGS["store-logo"];
 const BANNER_CONFIG = MEDIA_CONFIGS["store-banner"];
@@ -91,25 +90,26 @@ export function StoreHeaderVisual({
   const [, startTransition] = useTransition();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerType, setPickerType] = useState<StoreMediaPickerType>("logo");
-  const [pendingLogoEditFile, setPendingLogoEditFile] = useState<File | null>(
-    null,
-  );
-  const [pendingBannerEditFile, setPendingBannerEditFile] =
-    useState<File | null>(null);
 
   // ── Re-crop dialog state ───────────────────────────────────────────────────
+  // pendingCropUrl holds a freshly uploaded URL before the store prop refreshes,
+  // so the non-destructive crop dialog opens immediately after upload.
   const [logoCropDialogOpen, setLogoCropDialogOpen] = useState(false);
   const [bannerCropDialogOpen, setBannerCropDialogOpen] = useState(false);
+  const [pendingLogoCropUrl, setPendingLogoCropUrl] = useState<string | null>(null);
+  const [pendingBannerCropUrl, setPendingBannerCropUrl] = useState<string | null>(null);
 
   const logoInputRef = useRef<HTMLInputElement>(null);
   const bannerInputRef = useRef<HTMLInputElement>(null);
 
+  // enableEditor: false — original file uploads directly so the URL is preserved.
+  // The non-destructive crop dialog opens automatically after the upload is saved.
   const logoManager = useMediaManager({
     mediaConfig: LOGO_CONFIG,
     entityId: store.id,
     maxItems: 1,
     enableCamera: true,
-    enableEditor: true,
+    enableEditor: false,
     initialItems: [],
   });
 
@@ -118,30 +118,16 @@ export function StoreHeaderVisual({
     entityId: store.id,
     maxItems: 1,
     enableCamera: true,
-    enableEditor: true,
+    enableEditor: false,
     initialItems: [],
   });
-
-  const handleLogoEditorComplete = (editedFile: File) => {
-    if (logoManager.editorTarget)
-      logoManager.removeItem(logoManager.editorTarget.id);
-    logoManager.setEditorOpen(false);
-    logoManager.addFiles([editedFile]);
-  };
-
-  const handleBannerEditorComplete = (editedFile: File) => {
-    if (bannerManager.editorTarget)
-      bannerManager.removeItem(bannerManager.editorTarget.id);
-    bannerManager.setEditorOpen(false);
-    bannerManager.addFiles([editedFile]);
-  };
 
   const handleOpenPicker = (type: StoreMediaPickerType) => {
     setPickerType(type);
     setPickerOpen(true);
   };
 
-  const handlePickerMethod = async (method: StoreMediaPickerMethod) => {
+  const handlePickerMethod = (method: StoreMediaPickerMethod) => {
     const manager = pickerType === "logo" ? logoManager : bannerManager;
     const inputRef = pickerType === "logo" ? logoInputRef : bannerInputRef;
     if (method === "upload") {
@@ -149,24 +135,17 @@ export function StoreHeaderVisual({
     } else if (method === "camera") {
       manager.openCamera();
     } else if (method === "edit") {
-      const currentUrl =
-        pickerType === "logo" ? store.logoUrl : store.coverImage;
-      if (!currentUrl) return;
-      try {
-        const filename = pickerType === "logo" ? "logo.jpg" : "cover.jpg";
-        const file = await fetchAsFile(currentUrl, filename);
-        if (pickerType === "logo") {
-          setPendingLogoEditFile(file);
-        } else {
-          setPendingBannerEditFile(file);
-        }
-      } catch {
-        toast.error(tMedia("updateError"));
+      // Open non-destructive crop directly — no need to fetch the file
+      if (pickerType === "logo") {
+        setLogoCropDialogOpen(true);
+      } else {
+        setBannerCropDialogOpen(true);
       }
+      setPickerOpen(false);
     }
   };
 
-  // Watch for uploaded logo and persist via action
+  // Watch for uploaded logo and persist via action, then open non-destructive crop
   const uploadedLogo = logoManager.items.find((i) => i.status === "uploaded");
   useEffect(() => {
     if (!uploadedLogo?.url) return;
@@ -177,14 +156,15 @@ export function StoreHeaderVisual({
       if (result.hasError) {
         toast.error(tMedia("updateError"));
       } else {
-        toast.success(tMedia("logoUpdated"));
         logoManager.removeItem(uploadedLogo.id);
+        setPendingLogoCropUrl(uploadedLogo.url);
+        setLogoCropDialogOpen(true);
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uploadedLogo?.url]);
 
-  // Watch for uploaded banner and persist via action
+  // Watch for uploaded banner and persist via action, then open non-destructive crop
   const uploadedBanner = bannerManager.items.find(
     (i) => i.status === "uploaded",
   );
@@ -197,8 +177,9 @@ export function StoreHeaderVisual({
       if (result.hasError) {
         toast.error(tMedia("updateError"));
       } else {
-        toast.success(tMedia("coverUpdated"));
         bannerManager.removeItem(uploadedBanner.id);
+        setPendingBannerCropUrl(uploadedBanner.url);
+        setBannerCropDialogOpen(true);
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -207,24 +188,22 @@ export function StoreHeaderVisual({
   // ── Re-crop handlers ───────────────────────────────────────────────────────
 
   const handleLogoCropComplete = (coords: import("@/features/global/types/media.types").CropCoords) => {
+    setLogoCropDialogOpen(false);
+    setPendingLogoCropUrl(null);
     startTransition(async () => {
       const result = await updateStoreMediaAction(store.id, { logoCrop: coords });
-      if (result.hasError) {
-        toast.error(tMedia("updateError"));
-      } else {
-        toast.success(tMedia("logoUpdated"));
-      }
+      if (result.hasError) toast.error(tMedia("updateError"));
+      else toast.success(tMedia("logoUpdated"));
     });
   };
 
   const handleBannerCropComplete = (coords: import("@/features/global/types/media.types").CropCoords) => {
+    setBannerCropDialogOpen(false);
+    setPendingBannerCropUrl(null);
     startTransition(async () => {
       const result = await updateStoreMediaAction(store.id, { bannerCrop: coords });
-      if (result.hasError) {
-        toast.error(tMedia("updateError"));
-      } else {
-        toast.success(tMedia("coverUpdated"));
-      }
+      if (result.hasError) toast.error(tMedia("updateError"));
+      else toast.success(tMedia("coverUpdated"));
     });
   };
 
@@ -370,27 +349,14 @@ export function StoreHeaderVisual({
         </Button>
       )}
 
-      {/* Logo image editor dialog (destructive path — new upload) */}
-      {isOwner && logoManager.editorTarget?.file && (
-        <ImageEditorDialog
-          open={logoManager.editorOpen}
-          onOpenChange={logoManager.setEditorOpen}
-          imageFile={logoManager.editorTarget.file}
-          onEditComplete={handleLogoEditorComplete}
-          aspectRatio={LOGO_CONFIG.aspectRatio}
-          enableCrop
-          enableBackgroundRemoval
-        />
-      )}
-
-      {/* Logo re-crop dialog (non-destructive path — existing URL) */}
-      {isOwner && store.logoUrl && (
+      {/* Logo crop dialog — non-destructive, used both for new uploads and re-crops */}
+      {isOwner && (pendingLogoCropUrl ?? store.logoUrl) && (
         <ImageEditorDialog
           open={logoCropDialogOpen}
-          onOpenChange={setLogoCropDialogOpen}
+          onOpenChange={(open) => { setLogoCropDialogOpen(open); if (!open) setPendingLogoCropUrl(null); }}
           imageFile={null}
           onEditComplete={() => {}}
-          imageUrl={store.logoUrl}
+          imageUrl={pendingLogoCropUrl ?? store.logoUrl ?? ""}
           enableNonDestructiveCrop
           onCropCoordsComplete={handleLogoCropComplete}
           aspectRatio={LOGO_CONFIG.aspectRatio}
@@ -432,60 +398,17 @@ export function StoreHeaderVisual({
         </>
       )}
 
-      {/* Banner image editor dialog (destructive path — new upload) */}
-      {isOwner && bannerManager.editorTarget?.file && (
-        <ImageEditorDialog
-          open={bannerManager.editorOpen}
-          onOpenChange={bannerManager.setEditorOpen}
-          imageFile={bannerManager.editorTarget.file}
-          onEditComplete={handleBannerEditorComplete}
-          aspectRatio={BANNER_CONFIG.aspectRatio}
-          enableCrop
-          enableBackgroundRemoval={false}
-        />
-      )}
-
-      {/* Banner re-crop dialog (non-destructive path — existing URL) */}
-      {isOwner && store.coverImage && (
+      {/* Banner crop dialog — non-destructive, used both for new uploads and re-crops */}
+      {isOwner && (pendingBannerCropUrl ?? store.coverImage) && (
         <ImageEditorDialog
           open={bannerCropDialogOpen}
-          onOpenChange={setBannerCropDialogOpen}
+          onOpenChange={(open) => { setBannerCropDialogOpen(open); if (!open) setPendingBannerCropUrl(null); }}
           imageFile={null}
           onEditComplete={() => {}}
-          imageUrl={store.coverImage}
+          imageUrl={pendingBannerCropUrl ?? store.coverImage ?? ""}
           enableNonDestructiveCrop
           onCropCoordsComplete={handleBannerCropComplete}
           aspectRatio={BANNER_CONFIG.aspectRatio}
-        />
-      )}
-
-      {/* Pending edit dialogs (edit current image flow) */}
-      {isOwner && pendingLogoEditFile && (
-        <ImageEditorDialog
-          open={!!pendingLogoEditFile}
-          onOpenChange={(open) => !open && setPendingLogoEditFile(null)}
-          imageFile={pendingLogoEditFile}
-          onEditComplete={(file) => {
-            setPendingLogoEditFile(null);
-            logoManager.addFiles([file]);
-          }}
-          aspectRatio={LOGO_CONFIG.aspectRatio}
-          enableCrop
-          enableBackgroundRemoval
-        />
-      )}
-      {isOwner && pendingBannerEditFile && (
-        <ImageEditorDialog
-          open={!!pendingBannerEditFile}
-          onOpenChange={(open) => !open && setPendingBannerEditFile(null)}
-          imageFile={pendingBannerEditFile}
-          onEditComplete={(file) => {
-            setPendingBannerEditFile(null);
-            bannerManager.addFiles([file]);
-          }}
-          aspectRatio={BANNER_CONFIG.aspectRatio}
-          enableCrop
-          enableBackgroundRemoval={false}
         />
       )}
     </header>
