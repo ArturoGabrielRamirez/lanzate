@@ -29,10 +29,13 @@ export function getCropStyle(coords: CropCoords | null | undefined): CSSProperti
 
   const { x, y, scale } = coords
 
-  // Translate shifts the image so the crop origin aligns with the container top-left,
-  // corrected for the scale factor so the visible region matches exactly.
-  const translateX = -(x * 100) / scale
-  const translateY = -(y * 100) / scale
+  // Correct formula derivation:
+  // The image at scale S is S*containerWidth wide.
+  // We want the visible window to start at fraction x of the image.
+  // Image left edge must be at: -x * S * containerWidth pixels from container left.
+  // As % of containerWidth (pre-scale element size): -x * S * 100%.
+  const translateX = -(x * scale * 100)
+  const translateY = -(y * scale * 100)
 
   return {
     transform: `translate(${translateX}%, ${translateY}%) scale(${scale})`,

@@ -125,19 +125,18 @@ export function NonDestructiveCropView({
     onComplete(coords)
   }, [x, y, scale, onComplete])
 
-  // ── Image transform ───────────────────────────────────────────────────────
-  // Translate shifts the image so the crop origin aligns with the frame top-left,
-  // corrected for the scale factor (mirrors getCropStyle logic exactly).
-  const translateX = -(x * 100) / scale
-  const translateY = -(y * 100) / scale
+  // ── Image transform ─────────────────────────────────────────────────────
+  // Mirrors getCropStyle exactly: translate(-x*scale*100%, -y*scale*100%) scale(scale).
+  // objectFit is intentionally omitted — letting the browser crop via objectFit
+  // would create a second layer of clipping that conflicts with the transform math.
+  const translateX = -(x * scale * 100)
+  const translateY = -(y * scale * 100)
   const imageStyle: React.CSSProperties = {
     transform: `translate(${translateX}%, ${translateY}%) scale(${scale})`,
     transformOrigin: '0 0',
     width: '100%',
     height: '100%',
-    objectFit: 'cover',
-    // Pointer cursor and drag interaction
-    cursor: isDragging.current ? 'grabbing' : 'grab',
+    cursor: 'grab',
     userSelect: 'none',
     WebkitUserSelect: 'none',
     display: 'block',
