@@ -134,7 +134,7 @@ export function ProductImageGallery({
               src={selectedImage.url}
               alt={selectedImage.altText || productName}
               fill
-              className="object-cover transition-transform duration-200 group-hover:scale-105"
+              className={resolveCropCoords(selectedImage) ? "transition-transform duration-200 group-hover:scale-105" : "object-cover transition-transform duration-200 group-hover:scale-105"}
               style={getCropStyle(resolveCropCoords(selectedImage))}
               priority={selectedImageIndex === 0}
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -198,7 +198,7 @@ export function ProductImageGallery({
                   t("imageAlt", { name: productName, index: index + 1 })
                 }
                 fill
-                className="object-cover"
+                className={resolveCropCoords(image) ? undefined : "object-cover"}
                 style={getCropStyle(resolveCropCoords(image))}
                 sizes="64px"
               />

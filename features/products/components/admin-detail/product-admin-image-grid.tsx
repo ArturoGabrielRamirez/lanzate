@@ -80,7 +80,7 @@ export function ProductAdminImageGrid({
             src={selectedImage.url}
             alt={selectedImage.altText || productName}
             fill
-            className="object-cover"
+            className={resolveCropCoords(selectedImage) ? undefined : "object-cover"}
             style={getCropStyle(resolveCropCoords(selectedImage))}
             sizes="100vw"
             priority
@@ -113,7 +113,7 @@ export function ProductAdminImageGrid({
                     src={image.url}
                     alt={image.altText || productName}
                     fill
-                    className="object-cover"
+                    className={resolveCropCoords(image) ? undefined : "object-cover"}
                     style={getCropStyle(resolveCropCoords(image))}
                     sizes="25vw"
                   />

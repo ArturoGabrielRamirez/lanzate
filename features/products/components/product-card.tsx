@@ -69,7 +69,7 @@ export function ProductCard({ product, storeSubdomain }: ProductCardProps) {
               src={primaryImage.url}
               alt={primaryImage.altText || product.name}
               fill
-              className="object-cover transition-transform group-hover:scale-105"
+              className={cn(!resolveCropCoords(primaryImage) && "object-cover", "transition-transform group-hover:scale-105")}
               style={getCropStyle(resolveCropCoords(primaryImage))}
             />
           ) : (
