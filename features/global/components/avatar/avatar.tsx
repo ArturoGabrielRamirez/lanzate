@@ -41,7 +41,7 @@ const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
                             src={src}
                             alt={alt || "Avatar"}
                             fill
-                            className="object-cover"
+                            className={cropCoords ? undefined : "object-cover"}
                             style={getCropStyle(cropCoords)}
                             onError={() => setHasError(true)}
                         />
