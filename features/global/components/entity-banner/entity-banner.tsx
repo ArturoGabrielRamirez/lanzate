@@ -24,6 +24,7 @@ import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
 import { AvatarSize } from "@/features/global/types/avatar.types";
 import { EntityBannerProps } from "@/features/global/types/entity-banner.types";
+import { getCropStyle } from "@/features/global/utils/media/crop-css";
 import {
   DrawerClose,
   Drawer,
@@ -60,6 +61,8 @@ function EntityBanner({
   innerClassName,
   onEditAvatar,
   onEditCover,
+  coverCropCoords,
+  avatarCropCoords,
   ...props
 }: EntityBannerProps) {
   const t = useTranslations("global.entityBanner");
@@ -158,6 +161,7 @@ function EntityBanner({
       alt={avatarAlt ?? avatar?.alt}
       fallback={avatarFallback ?? avatar?.fallback}
       size={resolvedDesktopAvatarSize}
+      cropCoords={avatarCropCoords ?? avatar?.cropCoords}
       className={cn(
         "shadow-[0_8px_20px_-4px_rgba(0,0,0,0.18)]",
         avatar?.className,
@@ -269,12 +273,13 @@ function EntityBanner({
           }}
         />
         {coverSrc ? (
-          <div className="pointer-events-none absolute inset-0 mask-l-from-50% mask-r-from-50%">
+          <div className="pointer-events-none absolute inset-0 mask-l-from-50% mask-r-from-50% overflow-hidden">
             <Image
               src={coverSrc}
               alt={coverAlt ?? ""}
               fill
-              className="object-cover opacity-40"
+              className={coverCropCoords ? "opacity-40" : "object-cover opacity-40"}
+              style={getCropStyle(coverCropCoords)}
               priority
             />
           </div>

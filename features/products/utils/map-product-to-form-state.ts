@@ -17,6 +17,28 @@ import type {
 } from '@/features/products/types';
 import type { ProductForEdit } from '@/features/products/types/edit-product-form.types';
 
+import type { ProductImage } from '@prisma/client';
+
+/**
+ * Derives CropCoords from a ProductImage's five nullable float columns.
+ * Returns null when any column is null (legacy image → display as-is).
+ */
+function extractCropCoords(
+  img: ProductImage,
+): MediaItem['cropCoords'] {
+  const { cropX, cropY, cropWidth, cropHeight, cropScale } = img;
+  if (
+    cropX == null ||
+    cropY == null ||
+    cropWidth == null ||
+    cropHeight == null ||
+    cropScale == null
+  ) {
+    return null;
+  }
+  return { x: cropX, y: cropY, width: cropWidth, height: cropHeight, scale: cropScale };
+}
+
 /**
  * Maps a ProductForEdit into the multi-step form state for editing.
  *
@@ -74,7 +96,9 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
         }
       : defaultSimple;
 
-  // Map ProductImage[] → MediaItem[] with status 'uploaded'
+  // Map ProductImage[] → MediaItem[] with status 'uploaded'.
+  // Existing crop coordinates are preserved on the MediaItem so the re-crop dialog
+  // can pre-populate with the current crop and the mapper includes them on next save.
   const mediaItems: MediaItem[] = images.map((img) => ({
     id: img.id,
     url: img.url,
@@ -82,6 +106,7 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
     position: img.position,
     isPrimary: img.isPrimary,
     status: 'uploaded' as const,
+    cropCoords: extractCropCoords(img),
   }));
 
   // Map digital config

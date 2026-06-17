@@ -9,6 +9,7 @@
  * - Thumbnail strip for multiple images
  * - Touch/swipe support for mobile
  * - Keyboard navigation
+ * - Non-destructive crop rendering via getCropStyle
  */
 
 "use client";
@@ -20,7 +21,29 @@ import { useState, useCallback } from "react";
 
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Text } from "@/features/global/components/typography/text/text";
+import type { CropCoords } from "@/features/global/types/media.types";
+import { getCropStyle } from "@/features/global/utils/media/crop-css";
 import type { ProductImageGalleryProps } from "@/features/products/types/components";
+
+import type { ProductImage } from "@prisma/client";
+
+/**
+ * Derives CropCoords from a ProductImage's five nullable crop columns.
+ * Returns null when any column is null (legacy image → display as-is).
+ */
+function resolveCropCoords(image: ProductImage): CropCoords | null {
+  const { cropX, cropY, cropWidth, cropHeight, cropScale } = image;
+  if (
+    cropX == null ||
+    cropY == null ||
+    cropWidth == null ||
+    cropHeight == null ||
+    cropScale == null
+  ) {
+    return null;
+  }
+  return { x: cropX, y: cropY, width: cropWidth, height: cropHeight, scale: cropScale };
+}
 
 /**
  * Product image gallery with main display and thumbnails
@@ -92,9 +115,9 @@ export function ProductImageGallery({
 
   return (
     <div className={className} onKeyDown={handleKeyDown}>
-      {/* Main Image Display */}
+      {/* Main Image Display — overflow-hidden already present on container */}
       <div
-        className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted cursor-zoom-in"
+        className="relative aspect-square w-full overflow-hidden rounded-lg bg-muted cursor-zoom-in"
         onClick={handleMainImageClick}
         role="button"
         tabIndex={0}
@@ -111,7 +134,8 @@ export function ProductImageGallery({
               src={selectedImage.url}
               alt={selectedImage.altText || productName}
               fill
-              className="object-cover transition-transform duration-200 group-hover:scale-105"
+              className={resolveCropCoords(selectedImage) ? "transition-transform duration-200 group-hover:scale-105" : "object-cover transition-transform duration-200 group-hover:scale-105"}
+              style={getCropStyle(resolveCropCoords(selectedImage))}
               priority={selectedImageIndex === 0}
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
@@ -166,6 +190,7 @@ export function ProductImageGallery({
               })}
               aria-current={selectedImageIndex === index}
             >
+              {/* overflow-hidden is on the button itself above */}
               <Image
                 src={image.url}
                 alt={
@@ -173,7 +198,8 @@ export function ProductImageGallery({
                   t("imageAlt", { name: productName, index: index + 1 })
                 }
                 fill
-                className="object-cover"
+                className={resolveCropCoords(image) ? undefined : "object-cover"}
+                style={getCropStyle(resolveCropCoords(image))}
                 sizes="64px"
               />
             </button>
@@ -181,7 +207,7 @@ export function ProductImageGallery({
         </div>
       )}
 
-      {/* Zoom Modal */}
+      {/* Zoom Modal — shows uncropped full image for inspection */}
       {isZoomed && selectedImage && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"

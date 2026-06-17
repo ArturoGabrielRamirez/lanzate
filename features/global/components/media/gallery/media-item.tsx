@@ -10,6 +10,7 @@ import {
   ChevronUp,
   ChevronDown,
   Check,
+  Crop,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
@@ -30,7 +31,7 @@ interface MediaItemExtendedProps extends MediaItemProps {
  * - uploaded  → subtle checkmark badge
  * - error     → red overlay with error message + retry option
  *
- * Hover overlay: remove, edit (if onEdit), setPrimary (star), reorder arrows.
+ * Hover overlay: remove, edit (if onEdit), crop (if onCrop), setPrimary (star), reorder arrows.
  */
 export function MediaItem({
   item,
@@ -38,6 +39,7 @@ export function MediaItem({
   total,
   onRemove,
   onEdit,
+  onCrop,
   onMoveUp,
   onMoveDown,
   onSetPrimary,
@@ -47,6 +49,9 @@ export function MediaItem({
   const t = useTranslations('media.gallery')
   const tCommon = useTranslations()
   const isUploading = item.status === 'uploading'
+
+  // Re-crop is only available for successfully uploaded images that have a stable URL
+  const canCrop = onCrop && item.status === 'uploaded'
 
   return (
     <div className="group relative aspect-square rounded-lg overflow-hidden bg-muted border">
@@ -122,7 +127,7 @@ export function MediaItem({
       {!isUploading && !disabled && (
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors z-30 flex items-center justify-center">
           <div className="opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center gap-1">
-            {/* Top row: remove + edit */}
+            {/* Top row: remove + edit + crop */}
             <div className="flex gap-1">
               {onRemove && (
                 <Button
@@ -152,6 +157,22 @@ export function MediaItem({
                   aria-label={t('editImage')}
                 >
                   <Pencil className="w-3.5 h-3.5" />
+                </Button>
+              )}
+              {canCrop && (
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="secondary"
+                  className="h-7 w-7"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onCrop()
+                  }}
+                  aria-label={t('cropImage')}
+                  tooltip={t('cropImage')}
+                >
+                  <Crop className="w-3.5 h-3.5" />
                 </Button>
               )}
               {onSetPrimary && !item.isPrimary && (

@@ -8,6 +8,8 @@ import React, { useOptimistic, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
+import type { CropCoords } from '@/features/global/types/media.types';
+import type { ProductImage } from '@prisma/client';
 import { Badge } from '@/features/global/components/badge/badge';
 import {
   BaseCard,
@@ -53,6 +55,25 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip';
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link, useRouter } from '@/i18n/navigation';
+
+
+/**
+ * Derives CropCoords from a ProductImage's five nullable float columns.
+ * Returns undefined when any column is null (legacy image → no transform).
+ */
+function resolveCropCoords(image: ProductImage): CropCoords | undefined {
+  const { cropX, cropY, cropWidth, cropHeight, cropScale } = image;
+  if (
+    cropX == null ||
+    cropY == null ||
+    cropWidth == null ||
+    cropHeight == null ||
+    cropScale == null
+  ) {
+    return undefined;
+  }
+  return { x: cropX, y: cropY, width: cropWidth, height: cropHeight, scale: cropScale };
+}
 
 export function ProductCardRow({
   product,
@@ -179,12 +200,18 @@ export function ProductCardRow({
             </span>
           }
           icon={(
-            <Avatar
-              shape='square'
-              src={product.images?.[0] ? product.images.find(img => img.isPrimary)?.url || product.images[0].url : ""}
-              alt={product.name}
-              fallback={<Package className="h-5 w-5 text-muted-foreground" />}
-            />
+            (() => {
+              const primaryImg = product.images?.find(img => img.isPrimary) ?? product.images?.[0];
+              return (
+                <Avatar
+                  shape='square'
+                  src={primaryImg?.url ?? ''}
+                  alt={product.name}
+                  fallback={<Package className="h-5 w-5 text-muted-foreground" />}
+                  cropCoords={primaryImg ? resolveCropCoords(primaryImg) : undefined}
+                />
+              );
+            })()
           )}
         />
 

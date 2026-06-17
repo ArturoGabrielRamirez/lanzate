@@ -8,10 +8,31 @@ import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCard, BaseCardContent, BaseCardExpandable, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import type { CropCoords } from '@/features/global/types/media.types';
 import { PRODUCT_STATUS_MESSAGES } from '@/features/products/constants';
 import type { ProductCardDefaultProps } from '@/features/products/types/components';
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
+
+import type { ProductImage } from '@prisma/client';
+
+/**
+ * Derives CropCoords from a ProductImage's five nullable float columns.
+ * Returns undefined when any column is null (legacy image → no transform).
+ */
+function resolveCropCoords(image: ProductImage): CropCoords | undefined {
+  const { cropX, cropY, cropWidth, cropHeight, cropScale } = image;
+  if (
+    cropX == null ||
+    cropY == null ||
+    cropWidth == null ||
+    cropHeight == null ||
+    cropScale == null
+  ) {
+    return undefined;
+  }
+  return { x: cropX, y: cropY, width: cropWidth, height: cropHeight, scale: cropScale };
+}
 
 export function ProductCardDefault({ product, subdomain }: ProductCardDefaultProps) {
   const t = useTranslations();
@@ -21,6 +42,8 @@ export function ProductCardDefault({ product, subdomain }: ProductCardDefaultPro
     ? Math.min(...product.variants.map((variant) => Number(variant.price)))
     : null;
   const totalStock = product.variants.reduce((sum, variant) => sum + variant.totalStock, 0);
+
+  const primaryImage = product.images?.find((img) => img.isPrimary) ?? product.images?.[0];
 
   return (
     <BaseCard
@@ -40,9 +63,10 @@ export function ProductCardDefault({ product, subdomain }: ProductCardDefaultPro
         icon={(
           <Avatar
             shape="square"
-            src={product.images?.[0] ? product.images.find((image) => image.isPrimary)?.url || product.images[0].url : ''}
+            src={primaryImage?.url ?? ''}
             alt={product.name}
             fallback={<Package className="h-5 w-5 text-muted-foreground" />}
+            cropCoords={primaryImage ? resolveCropCoords(primaryImage) : undefined}
           />
         )}
         title={(

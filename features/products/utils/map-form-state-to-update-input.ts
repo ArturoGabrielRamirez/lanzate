@@ -53,7 +53,9 @@ export function mapFormStateToUpdateInput(values: CreateProductFormState): Updat
         },
       ];
 
-  // Map images — only include successfully uploaded items
+  // Map images — only include successfully uploaded items.
+  // cropCoords carries through from the re-crop dialog so the data layer can persist
+  // the five float columns (cropX/Y/Width/Height/Scale) on ProductImage.
   const images: ImageInput[] = media.images
     .filter((img) => img.status === 'uploaded')
     .map((img) => ({
@@ -61,6 +63,7 @@ export function mapFormStateToUpdateInput(values: CreateProductFormState): Updat
       altText: img.altText ?? '',
       position: img.position,
       isPrimary: img.isPrimary,
+      cropCoords: img.cropCoords ?? null,
     }));
 
   // Map physical product config

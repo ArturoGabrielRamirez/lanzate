@@ -6,12 +6,13 @@ import * as React from "react"
 import { avatarContentVariants, avatarVariants } from "@/features/global/components/avatar/avatar-variants"
 import { Badge } from "@/features/global/components/badge/badge"
 import { AvatarProps } from "@/features/global/types/avatar.types"
+import { getCropStyle } from "@/features/global/utils/media/crop-css"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip"
 import { cn } from "@/features/shadcn/utils/cn"
 
 
 const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
-    ({ className, src, alt, fallback, children, size = "md", shape = "circle", variant = "default", status = "none", statusColor, tooltip, badge, ...props }, ref) => {
+    ({ className, src, alt, fallback, children, size = "md", shape = "circle", variant = "default", status = "none", statusColor, tooltip, badge, cropCoords, ...props }, ref) => {
         const [hasError, setHasError] = React.useState(false)
 
         const avatarContent = (
@@ -33,14 +34,15 @@ const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
                     />
                 )}
 
-                {/* Main Avatar Content */}
+                {/* Main Avatar Content — already has overflow-hidden via avatarContentVariants */}
                 <div className={cn(avatarContentVariants({ variant, shape }))}>
                     {src && !hasError ? (
                         <Image
                             src={src}
                             alt={alt || "Avatar"}
                             fill
-                            className="object-cover"
+                            className={cropCoords ? undefined : "object-cover"}
+                            style={getCropStyle(cropCoords)}
                             onError={() => setHasError(true)}
                         />
                     ) : (

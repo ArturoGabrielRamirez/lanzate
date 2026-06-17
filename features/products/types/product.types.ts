@@ -9,6 +9,8 @@ import type {
   ProductBasicInfoInput,
 } from '@/features/products/schemas/index';
 
+import type { CropCoords } from '@/features/global/types/media.types';
+
 import type {
   Product,
   ProductVariant,
@@ -121,6 +123,8 @@ export interface ImageInput {
   altText?: string;
   position: number;
   isPrimary: boolean;
+  /** Non-destructive crop coordinates (0.0–1.0 fractions). Null clears existing crop. */
+  cropCoords?: CropCoords | null;
 }
 
 export interface DigitalProductInput {

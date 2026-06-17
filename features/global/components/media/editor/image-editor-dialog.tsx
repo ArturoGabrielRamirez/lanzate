@@ -12,7 +12,8 @@ import {
 } from '@/features/global/components/dialog/dialog'
 import { BackgroundRemoverView } from '@/features/global/components/media/editor/background-remover-view'
 import { CropView } from '@/features/global/components/media/editor/crop-view'
-import type { ImageEditorDialogProps } from '@/features/global/types/media.types'
+import { NonDestructiveCropView } from '@/features/global/components/media/editor/non-destructive-crop-view'
+import type { CropCoords, ImageEditorDialogProps } from '@/features/global/types/media.types'
 import { cn } from '@/features/shadcn/utils/cn'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/shadcn/components/ui/tabs'
 
@@ -22,11 +23,20 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/shadcn/comp
  * On mobile: slides up as a bottom drawer (responsive="drawer-mobile").
  * On desktop: centered modal.
  *
- * Tabs:
+ * Modes:
+ * - "crop-coords" (non-destructive): activated when `imageUrl` is provided and
+ *   `enableNonDestructiveCrop` is true (or defaults to true when `imageUrl` is set).
+ *   Renders `NonDestructiveCropView` and calls `onCropCoordsComplete(coords)` on confirm.
+ *   The original URL is never modified; only coordinates are emitted.
+ *
+ * Tabs (destructive path — unaffected by non-destructive mode):
  * - "Recortar" (always shown when enableCrop is true)
  * - "Quitar Fondo" (only shown when enableBackgroundRemoval is true)
  *
- * Flow:
+ * Both `onEditComplete` (destructive path) and `onCropCoordsComplete` (non-destructive path)
+ * coexist; callers choose which path to use.
+ *
+ * Flow (destructive path):
  * 1. User starts on the Crop tab (default active).
  * 2. When crop is confirmed, the cropped file becomes the "active file" and
  *    the dialog auto-advances to the BG removal tab (if enabled).
@@ -36,7 +46,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/shadcn/comp
  *
  * If only one tab is enabled, that tab is shown without a tab bar.
  *
- * @example
+ * @example — non-destructive re-crop of an existing image
+ * <ImageEditorDialog
+ *   open={open}
+ *   onOpenChange={setOpen}
+ *   imageFile={null}
+ *   onEditComplete={() => {}}
+ *   imageUrl={store.logoUrl}
+ *   onCropCoordsComplete={(coords) => saveCrop(coords)}
+ * />
+ *
+ * @example — destructive crop + bg removal
  * <ImageEditorDialog
  *   open={open}
  *   onOpenChange={setOpen}
@@ -54,9 +74,17 @@ export function ImageEditorDialog({
   aspectRatio,
   enableCrop = true,
   enableBackgroundRemoval = false,
+  imageUrl,
+  enableNonDestructiveCrop,
+  initialCropCoords,
+  onCropCoordsComplete,
 }: ImageEditorDialogProps) {
   const t = useTranslations('media.imageEditor')
-  const showBothTabs = enableCrop && enableBackgroundRemoval
+
+  // Non-destructive mode is active when imageUrl is provided and not explicitly disabled.
+  const isNonDestructiveMode = Boolean(imageUrl) && (enableNonDestructiveCrop !== false)
+
+  const showBothTabs = !isNonDestructiveMode && enableCrop && enableBackgroundRemoval
 
   const [activeTab, setActiveTab] = useState<'crop' | 'bg-removal'>('crop')
   // The file that flows from crop into BG removal (starts as the original)
@@ -73,6 +101,18 @@ export function ImageEditorDialog({
     },
     [onOpenChange]
   )
+
+  // ── Non-destructive path ───────────────────────────────────────────────────
+
+  const handleCropCoordsComplete = useCallback(
+    (coords: CropCoords) => {
+      onCropCoordsComplete?.(coords)
+      handleOpenChange(false)
+    },
+    [onCropCoordsComplete, handleOpenChange]
+  )
+
+  // ── Destructive path ───────────────────────────────────────────────────────
 
   const handleCropComplete = useCallback(
     (croppedFile: File) => {
@@ -102,11 +142,13 @@ export function ImageEditorDialog({
   const fileForBg = activeFile ?? imageFile
   const fileForCrop = imageFile
 
-  const title = showBothTabs
-    ? t('titleEdit')
-    : enableCrop
-      ? t('titleCrop')
-      : t('titleBgRemoval')
+  const title = isNonDestructiveMode
+    ? t('titleCrop')
+    : showBothTabs
+      ? t('titleEdit')
+      : enableCrop
+        ? t('titleCrop')
+        : t('titleBgRemoval')
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange} responsive="drawer-mobile">
@@ -132,7 +174,17 @@ export function ImageEditorDialog({
         <div className={cn("p-6", showBothTabs && "flex-1 min-h-0 flex flex-col")}>
           {open && (
             <>
-              {showBothTabs ? (
+              {/* ── Non-destructive crop mode ───────────────────────────── */}
+              {isNonDestructiveMode && imageUrl ? (
+                <NonDestructiveCropView
+                  src={imageUrl}
+                  aspectRatio={aspectRatio}
+                  initialCoords={initialCropCoords ?? undefined}
+                  onComplete={handleCropCoordsComplete}
+                  onCancel={handleCancel}
+                />
+              ) : showBothTabs ? (
+                /* ── Destructive: both tabs ─────────────────────────────── */
                 <Tabs
                   className="flex-1 min-h-0 flex flex-col"
                   value={activeTab}
@@ -167,6 +219,7 @@ export function ImageEditorDialog({
                   </TabsContent>
                 </Tabs>
               ) : enableCrop && fileForCrop ? (
+                /* ── Destructive: crop only ─────────────────────────────── */
                 <CropView
                   file={fileForCrop}
                   aspectRatio={aspectRatio}
@@ -174,6 +227,7 @@ export function ImageEditorDialog({
                   onCancel={handleCancel}
                 />
               ) : enableBackgroundRemoval && fileForBg ? (
+                /* ── Destructive: bg removal only ───────────────────────── */
                 <BackgroundRemoverView
                   file={fileForBg}
                   onComplete={handleBgComplete}

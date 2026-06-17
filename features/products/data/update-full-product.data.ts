@@ -4,9 +4,9 @@ import { prisma } from '@/lib/prisma';
 
 /**
  * Update Full Product Data Function
- * 
+ *
  * Updates a product and all its related data (variants, attributes, images, digital info)
- * within a single database transaction. 
+ * within a single database transaction.
  */
 export async function updateFullProductData(
     productId: string,
@@ -154,7 +154,7 @@ export async function updateFullProductData(
             }
         }
 
-        // 4. Replace images if provided
+        // 4. Replace images if provided — persist crop coordinates when present
         if (input.images) {
             await tx.productImage.deleteMany({
                 where: { productId },
@@ -167,6 +167,12 @@ export async function updateFullProductData(
                     altText: img.altText,
                     position: img.position,
                     isPrimary: img.isPrimary,
+                    // Write crop coordinates when present; null clears any existing crop
+                    cropX: img.cropCoords?.x ?? null,
+                    cropY: img.cropCoords?.y ?? null,
+                    cropWidth: img.cropCoords?.width ?? null,
+                    cropHeight: img.cropCoords?.height ?? null,
+                    cropScale: img.cropCoords?.scale ?? null,
                 })),
             });
         }

@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { CameraDialog } from '@/features/global/components/media/camera/camera-dialog'
 import { ImageEditorDialog } from '@/features/global/components/media/editor/image-editor-dialog'
@@ -9,6 +9,7 @@ import { MediaGrid } from '@/features/global/components/media/gallery/media-grid
 import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone'
 import { useMediaManager } from '@/features/global/hooks/media/use-media-manager'
 import { useStepValidation } from '@/features/global/multi-step-form/hooks'
+import type { CropCoords } from '@/features/global/types/media.types'
 import { PRODUCT_IMAGE_CONFIG, PRODUCT_MAX_IMAGES } from '@/features/products/constants'
 import { useCreateProductContext } from '@/features/products/hooks'
 import type { MediaStepProps } from '@/features/products/types/components'
@@ -19,6 +20,11 @@ import type { MediaStepProps } from '@/features/products/types/components'
  * Manages product images via useMediaManager (upload, camera, editor).
  * Syncs manager.items → form context via setValues on every change.
  * Uses entityId as the Supabase Storage prefix (storeId for create, productId for edit).
+ *
+ * Re-crop: for uploaded images, a Crop icon button opens ImageEditorDialog in
+ * non-destructive mode. The confirmed CropCoords are stored on the MediaItem
+ * (via cropCoords field) and carried through to the action mapper at submit time.
+ * No immediate save — coordinates are persisted when the product form is submitted.
  */
 export function MediaStep({ entityId }: MediaStepProps) {
   const t = useTranslations("products.create.steps.media");
@@ -50,6 +56,42 @@ export function MediaStep({ entityId }: MediaStepProps) {
   const hasItems = manager.items.length > 0
   const isAtLimit = manager.items.length >= PRODUCT_MAX_IMAGES
 
+  // ── Re-crop state ────────────────────────────────────────────────────────────
+  // Tracks which item (by id) currently has the crop dialog open.
+  const [cropTargetId, setCropTargetId] = useState<string | null>(null)
+
+  const cropTargetItem = cropTargetId
+    ? manager.items.find((i) => i.id === cropTargetId) ?? null
+    : null
+
+  const handleOpenCrop = useCallback((itemId: string) => {
+    setCropTargetId(itemId)
+  }, [])
+
+  const handleCropDialogOpenChange = useCallback((open: boolean) => {
+    if (!open) setCropTargetId(null)
+  }, [])
+
+  const handleCropCoordsComplete = useCallback(
+    (coords: CropCoords) => {
+      if (!cropTargetId) return
+      // Update the cropCoords on the matching item and push to form context.
+      // The mapper (mapFormStateToActionInput / mapFormStateToUpdateInput) reads
+      // item.cropCoords when building ImageInput[] for the server action.
+      setValues({
+        media: {
+          images: manager.items.map((item) =>
+            item.id === cropTargetId ? { ...item, cropCoords: coords } : item,
+          ),
+        },
+      })
+      setCropTargetId(null)
+    },
+    [cropTargetId, manager.items, setValues],
+  )
+
+  // ── Standard editor handlers ──────────────────────────────────────────────
+
   const handleCameraCapture = (file: File) => {
     manager.setCameraOpen(false)
     manager.addFiles([file])
@@ -75,6 +117,7 @@ export function MediaStep({ entityId }: MediaStepProps) {
           items={manager.items}
           onRemove={manager.removeItem}
           onEdit={handleOpenEditor}
+          onCrop={handleOpenCrop}
           onReorder={manager.reorder}
           onSetPrimary={manager.setPrimary}
           columns={3}
@@ -106,6 +149,7 @@ export function MediaStep({ entityId }: MediaStepProps) {
         quality={PRODUCT_IMAGE_CONFIG.quality}
       />
 
+      {/* Destructive crop + bg removal editor (for local files before upload) */}
       {manager.editorTarget?.file && (
         <ImageEditorDialog
           open={manager.editorOpen}
@@ -115,6 +159,20 @@ export function MediaStep({ entityId }: MediaStepProps) {
           aspectRatio={PRODUCT_IMAGE_CONFIG.aspectRatio}
           enableCrop
           enableBackgroundRemoval
+        />
+      )}
+
+      {/* Non-destructive re-crop dialog (for already-uploaded images) */}
+      {cropTargetItem && cropTargetItem.status === 'uploaded' && (
+        <ImageEditorDialog
+          open={!!cropTargetId}
+          onOpenChange={handleCropDialogOpenChange}
+          imageFile={null}
+          onEditComplete={() => {}}
+          imageUrl={cropTargetItem.url}
+          enableNonDestructiveCrop
+          onCropCoordsComplete={handleCropCoordsComplete}
+          aspectRatio={PRODUCT_IMAGE_CONFIG.aspectRatio}
         />
       )}
     </div>

@@ -4,9 +4,9 @@ import { prisma } from '@/lib/prisma';
 
 /**
  * Create Full Product Data Function
- * 
+ *
  * Creates a product with all its related data (variants, attributes, images, digital info)
- * within a single database transaction. 
+ * within a single database transaction.
  */
 export async function createFullProductData(
     input: CreateFullProductInput
@@ -113,7 +113,7 @@ export async function createFullProductData(
             }
         }
 
-        // 4. Create images
+        // 4. Create images — persist crop coordinates when provided
         if (input.images && input.images.length > 0) {
             await tx.productImage.createMany({
                 data: input.images.map((img) => ({
@@ -122,6 +122,12 @@ export async function createFullProductData(
                     altText: img.altText,
                     position: img.position,
                     isPrimary: img.isPrimary,
+                    // Write crop coordinates when present; null clears any existing crop
+                    cropX: img.cropCoords?.x ?? null,
+                    cropY: img.cropCoords?.y ?? null,
+                    cropWidth: img.cropCoords?.width ?? null,
+                    cropHeight: img.cropCoords?.height ?? null,
+                    cropScale: img.cropCoords?.scale ?? null,
                 })),
             });
         }

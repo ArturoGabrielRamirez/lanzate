@@ -1,4 +1,5 @@
-import { BadgeProps } from "@/features/global/types/badge.types"
+import type { BadgeProps } from "@/features/global/types/badge.types"
+import type { CropCoords } from "@/features/global/types/media.types"
 
 export type AvatarSize = "sm" | "md" | "lg" | "xl"
 export type AvatarShape = "circle" | "square"
@@ -16,4 +17,6 @@ export interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
     statusColor?: string
     tooltip?: string
     badge?: BadgeProps & { text?: string }
+    /** Non-destructive crop coordinates. Applied as inline CSS transform on the inner image. */
+    cropCoords?: CropCoords
 }
