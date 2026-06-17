@@ -325,19 +325,18 @@ export function ProductCardRow({
               productId={product.id}
               storeId={storeId}
               trigger={(
-                <WithShortcut letter="E">
-                  <Button
-                    size="icon-sm"
-                    variant="outline"
-                    data-row-interactive="true"
-                    data-keyboard-edit="true"
-                    tooltip={t('products.cardRow.edit')}
-                    aria-label={t('products.cardRow.editAria')}
-                    onClick={(event) => event.stopPropagation()}
-                  >
-                    <Edit2 />
-                  </Button>
-                </WithShortcut>
+                <Button
+                  size="icon-sm"
+                  variant="outline"
+                  data-row-interactive="true"
+                  data-keyboard-edit="true"
+                  shortcutKey="E"
+                  tooltip={t('products.cardRow.edit')}
+                  aria-label={t('products.cardRow.editAria')}
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  <Edit2 />
+                </Button>
               )}
             />
             <Button
