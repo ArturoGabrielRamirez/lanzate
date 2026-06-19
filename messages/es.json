@@ -70,7 +70,10 @@
     "stores": "Tiendas",
     "profile": "Perfil",
     "footerRights": "© {year} - Todos los derechos reservados.",
-    "comingSoon": "Próximamente"
+    "comingSoon": "Próximamente",
+    "terms": "Términos y Condiciones",
+    "privacy": "Política de Privacidad",
+    "cookies": "Política de Cookies"
   },
   "auth": {
     "signup": {
@@ -3733,6 +3736,38 @@
       "title": "Atajos de Teclado",
       "label": "Ayuda",
       "inputWarning": "Los atajos de una sola letra se desactivan automáticamente cuando estás escribiendo en un campo de texto para no interferir con tu escritura. Presiona Esc para salir del campo."
+    }
+  },
+  "cookie": {
+    "title": "Usamos cookies",
+    "message": "Usamos cookies propias y de terceros para mejorar tu experiencia y analizar el tráfico de nuestro sitio.",
+    "seeOur": "Consulta nuestra",
+    "privacyPolicy": "Política de Privacidad",
+    "and": "y nuestros",
+    "termsAndConditions": "Términos y Condiciones",
+    "close": "Cerrar",
+    "acceptText": "Aceptar todo",
+    "customizeText": "Personalizar",
+    "cancel": "Cancelar",
+    "savePreferences": "Guardar preferencias",
+    "preferences": {
+      "necessary": {
+        "title": "Necesarias",
+        "description": "Estas cookies son imprescindibles para el correcto funcionamiento del sitio web y no pueden desactivarse.",
+        "required": "(Requeridas)"
+      },
+      "functional": {
+        "title": "Funcionales",
+        "description": "Permiten recordar tus preferencias y personalizar tu experiencia, como el idioma o la región."
+      },
+      "analytics": {
+        "title": "Analíticas",
+        "description": "Nos ayudan a entender cómo interactuás con el sitio para mejorar nuestros servicios."
+      },
+      "marketing": {
+        "title": "Marketing",
+        "description": "Se usan para mostrarte publicidad relevante basada en tus intereses."
+      }
     }
   }
 }

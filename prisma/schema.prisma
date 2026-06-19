@@ -178,13 +178,20 @@ enum OrderEventType {
   NOTE_ADDED
 }
 
+enum LegalDocType {
+  TERMS
+  PRIVACY
+  COOKIES
+}
+
 model User {
   id         String   @id @default(cuid())
   supabaseId String   @unique @map("supabase_user_id")
   email      String   @unique
   username   String
   createdAt  DateTime @default(now()) @map("created_at")
-  updatedAt  DateTime @updatedAt @map("updated_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+  termsAcceptedVersion Int      @default(0) @map("terms_accepted_version")
 
   // Relations
   stores              Store[]
@@ -197,6 +204,19 @@ model User {
 
   @@index([email])
   @@map("users")
+}
+
+model LegalContent {
+  id          String       @id @default(cuid())
+  docType     LegalDocType @unique
+  content     String       @db.Text
+  version     Int          @default(1)
+  publishedAt DateTime?    @map("published_at")
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  @@index([docType])
+  @@map("legal_contents")
 }
 
 model ActivityLog {

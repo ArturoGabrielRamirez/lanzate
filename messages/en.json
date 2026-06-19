@@ -66,7 +66,10 @@
     "stores": "Stores",
     "profile": "Profile",
     "footerRights": "© {year} - All rights reserved.",
-    "comingSoon": "Coming soon"
+    "comingSoon": "Coming soon",
+    "terms": "",
+    "privacy": "",
+    "cookies": ""
   },
   "auth": {
     "validation": {
@@ -3726,5 +3729,37 @@
   "form": {
     "successDefault": "Operation successful!",
     "loadingDefault": "Loading..."
+  },
+  "cookie": {
+    "title": "",
+    "message": "",
+    "seeOur": "",
+    "privacyPolicy": "",
+    "and": "",
+    "termsAndConditions": "",
+    "close": "",
+    "acceptText": "",
+    "customizeText": "",
+    "cancel": "",
+    "savePreferences": "",
+    "preferences": {
+      "necessary": {
+        "title": "",
+        "description": "",
+        "required": ""
+      },
+      "functional": {
+        "title": "",
+        "description": ""
+      },
+      "analytics": {
+        "title": "",
+        "description": ""
+      },
+      "marketing": {
+        "title": "",
+        "description": ""
+      }
+    }
   }
 }
