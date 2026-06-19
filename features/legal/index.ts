@@ -15,6 +15,10 @@ export { getLegalContentService } from './services/get-legal-content.service';
 export { publishLegalContentService } from './services/publish-legal-content.service';
 export { acceptTermsService } from './services/accept-terms.service';
 
+// Components
+export { LegalEditForm } from './components/legal-edit-form';
+export { AcceptTermsButton } from './components/accept-terms-button';
+
 // Types
 export type {
     LegalContent,

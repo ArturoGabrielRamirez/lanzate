@@ -1,5 +1,7 @@
-import { LandingFooter, LandingHeader } from "@/features/layout/components";
-import type { LocaleLayoutPropsWithParams } from "@/features/layout/types";
+import { CookiePanel } from '@/features/global/components/cookie-banner/cookie-banner';
+import { LandingFooter, LandingHeader } from '@/features/layout/components';
+import { LAYOUT_PRIVACY_ROUTE, LAYOUT_TERMS_ROUTE } from '@/features/layout/constants/routes';
+import type { LocaleLayoutPropsWithParams } from '@/features/layout/types';
 
 /**
  * PublicLayout - Shared Layout for Public Routes
@@ -13,6 +15,7 @@ import type { LocaleLayoutPropsWithParams } from "@/features/layout/types";
  * - Responsive header and footer
  * - Flexible main content area that grows to fill available space
  * - Optimized for both full-width content (landing) and centered forms (auth)
+ * - Cookie consent banner shown to first-time visitors
  *
  * Visual Design:
  * - Grid pattern with subtle primary color tint
@@ -37,6 +40,9 @@ import type { LocaleLayoutPropsWithParams } from "@/features/layout/types";
  * // - /[locale]/login
  * // - /[locale]/signup
  * // - /[locale]/reset-password
+ * // - /[locale]/terms-and-conditions
+ * // - /[locale]/privacy-policy
+ * // - /[locale]/cookies
  */
 export default async function PublicLayout({ children, params }: LocaleLayoutPropsWithParams) {
     const { locale } = await params;
@@ -62,6 +68,12 @@ export default async function PublicLayout({ children, params }: LocaleLayoutPro
 
             {/* Footer - Fixed at bottom with links and copyright */}
             <LandingFooter locale={locale} />
+
+            {/* Cookie consent banner — shown on first visit, dismissed via localStorage */}
+            <CookiePanel
+                privacyHref={LAYOUT_PRIVACY_ROUTE}
+                termsHref={LAYOUT_TERMS_ROUTE}
+            />
 
         </>
     );
