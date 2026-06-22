@@ -6,7 +6,6 @@ import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
 import "@/app/globals.css";
 import { ProgressBar } from "@/features/global/components/progress-bar/progress-bar";
-import { ThemeProvider } from '@/features/layout/components/theme-provider';
 import type { LocaleLayoutPropsWithParams, LocaleMetadataProps } from "@/features/layout/types";
 import { Toaster } from '@/features/shadcn/components/ui/toaster';
 import { Locale, routing } from '@/i18n/routing';
@@ -73,12 +72,10 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased flex flex-col min-h-dvh relative`}>
         <NuqsAdapter>
           <ProgressBar>
-            <ThemeProvider>
-              <NextIntlClientProvider messages={messages}>
-                {children}
-                <Toaster richColors={true} closeButton position="top-center"/>
-              </NextIntlClientProvider>
-            </ThemeProvider>
+            <NextIntlClientProvider messages={messages}>
+              {children}
+              <Toaster richColors={true} closeButton position="top-center"/>
+            </NextIntlClientProvider>
           </ProgressBar>
         </NuqsAdapter>
       </body>
