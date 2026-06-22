@@ -12,6 +12,7 @@ import {
   Home01Icon,
   HeadsetIcon,
   LogoutSquare01Icon,
+  NoteEditIcon,
   SaleTag01Icon,
   Store01Icon,
   UserEdit01Icon,
@@ -27,6 +28,7 @@ import { DASHBOARD_STORES_ROUTE } from '@/features/dashboard/constants';
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import {
   LAYOUT_HOME_ROUTE,
+  LAYOUT_LEGAL_EDITOR_ROUTE,
   LAYOUT_NEW_SALE_ROUTE,
   LAYOUT_SUPPORT_REPLY_ROUTE,
 } from '@/features/layout/constants/routes';
@@ -117,12 +119,20 @@ export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
 
         <DropDrawerGroup>
           {isLanzateAgent ? (
-            <DropDrawerItem asChild>
-              <Link href={LAYOUT_SUPPORT_REPLY_ROUTE} className="flex items-center gap-2">
-                <HugeiconsIcon icon={HeadsetIcon} className="h-4 w-4" />
-                {t('supportPanel')}
-              </Link>
-            </DropDrawerItem>
+            <>
+              <DropDrawerItem asChild>
+                <Link href={LAYOUT_SUPPORT_REPLY_ROUTE} className="flex items-center gap-2">
+                  <HugeiconsIcon icon={HeadsetIcon} className="h-4 w-4" />
+                  {t('supportPanel')}
+                </Link>
+              </DropDrawerItem>
+              <DropDrawerItem asChild>
+                <Link href={LAYOUT_LEGAL_EDITOR_ROUTE} className="flex items-center gap-2">
+                  <HugeiconsIcon icon={NoteEditIcon} className="h-4 w-4" />
+                  {t('legalEditor')}
+                </Link>
+              </DropDrawerItem>
+            </>
           ) : (
             <Tooltip>
               <TooltipTrigger asChild>

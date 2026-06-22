@@ -2334,6 +2334,7 @@
       "stores": "Stores",
       "profile": "Profile",
       "supportPanel": "Support Panel",
+      "legalEditor": "Legal Editor",
       "loggingOut": "Logging out...",
       "openMenuTooltip": "Click to see more options",
       "logout": "Log Out"
@@ -3731,35 +3732,51 @@
     "loadingDefault": "Loading..."
   },
   "cookie": {
-    "title": "",
-    "message": "",
-    "seeOur": "",
-    "privacyPolicy": "",
-    "and": "",
-    "termsAndConditions": "",
-    "close": "",
-    "acceptText": "",
-    "customizeText": "",
-    "cancel": "",
-    "savePreferences": "",
+    "title": "We use cookies",
+    "message": "We use our own and third-party cookies to improve your experience and analyze traffic on our site.",
+    "seeOur": "See our",
+    "privacyPolicy": "Privacy Policy",
+    "and": "and our",
+    "termsAndConditions": "Terms and Conditions",
+    "close": "Close",
+    "acceptText": "Accept all",
+    "customizeText": "Customize",
+    "cancel": "Cancel",
+    "savePreferences": "Save preferences",
     "preferences": {
       "necessary": {
-        "title": "",
-        "description": "",
-        "required": ""
+        "title": "Necessary",
+        "description": "These cookies are essential for the website to function correctly and cannot be disabled.",
+        "required": "(Required)"
       },
       "functional": {
-        "title": "",
-        "description": ""
+        "title": "Functional",
+        "description": "They allow us to remember your preferences and personalize your experience, such as language or region."
       },
       "analytics": {
-        "title": "",
-        "description": ""
+        "title": "Analytics",
+        "description": "Help us understand how visitors interact with our site so we can improve it."
       },
       "marketing": {
-        "title": "",
-        "description": ""
+        "title": "Marketing",
+        "description": "Used to show you relevant ads based on your interests on other sites."
       }
+    }
+  },
+  "about": {
+    "page": {
+      "title": "About Lanzate",
+      "description": "Learn more about Lanzate and our mission to empower entrepreneurs."
+    },
+    "panel": {
+      "title": "Built for entrepreneurs",
+      "subtitle": "Helping you launch faster and sell smarter"
+    },
+    "content": {
+      "heading": "Our Mission",
+      "paragraph1": "Lanzate was born from a simple belief: every entrepreneur deserves the tools to compete. We built a platform that removes the technical barriers to selling online — so you can focus on what you do best: creating great products and connecting with your customers.",
+      "paragraph2": "Today, thousands of independent sellers use Lanzate to run their stores, manage inventory, and process sales — all from a single, intuitive dashboard. We're committed to growing alongside our community, constantly improving and listening to the people who trust us with their business every day.",
+      "cta": "Get Started"
     }
   }
 }

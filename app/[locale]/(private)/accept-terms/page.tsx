@@ -6,6 +6,7 @@ import { Text } from '@/features/global/components/typography/text/text';
 import { Title } from '@/features/global/components/typography/title/title';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { AcceptTermsButton } from '@/features/legal/components/accept-terms-button';
+import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer';
 import { getLegalContentService } from '@/features/legal/services/get-legal-content.service';
 
 /**
@@ -62,9 +63,7 @@ export default async function AcceptTermsPage() {
                     </div>
 
                     {termsContent?.content ? (
-                        <div className="text-sm leading-relaxed whitespace-pre-wrap text-foreground">
-                            {termsContent.content}
-                        </div>
+                        <MarkdownRenderer content={termsContent.content} />
                     ) : (
                         <div className="text-sm leading-relaxed text-foreground space-y-4">
                             <p>
