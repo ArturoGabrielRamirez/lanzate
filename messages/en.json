@@ -67,9 +67,9 @@
     "profile": "Profile",
     "footerRights": "© {year} - All rights reserved.",
     "comingSoon": "Coming soon",
-    "terms": "",
-    "privacy": "",
-    "cookies": ""
+    "terms": "Terms & Conditions",
+    "privacy": "Privacy Policy",
+    "cookies": "Cookie Policy"
   },
   "auth": {
     "validation": {
