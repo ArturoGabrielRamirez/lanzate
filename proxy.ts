@@ -102,6 +102,16 @@ export async function proxy(request: NextRequest) {
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-pathname', pathname);
+
+  // Preserve forwarded request headers from intl middleware (e.g. x-next-intl-locale)
+  // so server components receive the correct locale via headers().
+  // Next.js encodes forwarded headers as x-middleware-request-<name> on the response.
+  sessionResponse.headers.forEach((value, key) => {
+    if (key.startsWith('x-middleware-request-')) {
+      requestHeaders.set(key.slice('x-middleware-request-'.length), value);
+    }
+  });
+
   const finalResponse = NextResponse.next({ request: { headers: requestHeaders } });
   sessionResponse.cookies.getAll().forEach((cookie) => {
     finalResponse.cookies.set(cookie);

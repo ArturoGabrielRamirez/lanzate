@@ -121,6 +121,9 @@ export default async function LegalPage() {
                         <span><code className="text-primary font-mono">*texto*</code> → <em>cursiva</em></span>
                         <span><code className="text-primary font-mono">- item</code> → lista</span>
                         <span><code className="text-primary font-mono">---</code> → separador horizontal</span>
+                        <span><code className="text-primary font-mono">[texto](url)</code> → enlace</span>
+                        <span><code className="text-primary font-mono">| Col | Col |</code> → tabla</span>
+                        <span className="text-muted-foreground/60 pl-2">+  <code className="font-mono">|---|---|</code> en la 2ª fila</span>
                     </div>
                 </div>
 
