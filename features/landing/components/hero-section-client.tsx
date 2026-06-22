@@ -126,7 +126,7 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta }: HeroSe
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.4, ease: 'easeInOut' }}
                   >
-                    <Image src={section.image} alt="" className="drop-shadow-md" />
+                    <Image src={section.image} alt="" className="drop-shadow-md" priority />
                   </motion.figure>
                 )}
               </AnimatePresence>
@@ -250,7 +250,7 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta }: HeroSe
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.4, ease: 'easeInOut' }}
                 >
-                  <Image src={section.image} alt="" className="drop-shadow-md" />
+                  <Image src={section.image} alt="" className="drop-shadow-md" priority />
                 </motion.figure>
               )}
             </AnimatePresence>
