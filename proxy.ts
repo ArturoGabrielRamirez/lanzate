@@ -92,8 +92,21 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Allow request to proceed
-  return sessionResponse;
+  // Inject x-pathname into forwarded request headers so server components
+  // can detect the current path via headers() — used by the private layout
+  // to prevent a redirect loop on the /accept-terms page.
+  // Skip for redirects (e.g. intl locale redirect from / to /es/).
+  if (sessionResponse.headers.get('location')) {
+    return sessionResponse;
+  }
+
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set('x-pathname', pathname);
+  const finalResponse = NextResponse.next({ request: { headers: requestHeaders } });
+  sessionResponse.cookies.getAll().forEach((cookie) => {
+    finalResponse.cookies.set(cookie);
+  });
+  return finalResponse;
 }
 
 /**
