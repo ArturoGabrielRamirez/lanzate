@@ -4,7 +4,7 @@ import { Check, ChevronDown, ChevronUp, Cookie, Info, Shield, X } from 'lucide-r
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
-import type { CookiePanelProps, CookiePrefs } from '@/features/global/components/cookie-banner/cookie-banner.types';
+import type { CookiePanelProps, CookiePrefs, PrefRowProps } from '@/features/global/components/cookie-banner/cookie-banner.types';
 import { cn } from '@/features/shadcn/utils/cn';
 
 /**
@@ -22,15 +22,7 @@ function PrefRow({
     prefs,
     onToggle,
     requiredLabel,
-}: {
-    title: string;
-    desc: string;
-    field: keyof CookiePrefs;
-    locked?: boolean;
-    prefs: CookiePrefs;
-    onToggle: (field: keyof CookiePrefs) => void;
-    requiredLabel: string;
-}) {
+}: PrefRowProps) {
     return (
         <div className="flex items-start gap-2 p-2 rounded-lg border border-border">
             <button

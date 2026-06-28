@@ -15,6 +15,16 @@ export interface CookiePanelProps {
     termsHref?: string;
 }
 
+export interface PrefRowProps {
+    title: string;
+    desc: string;
+    field: keyof CookiePrefs;
+    locked?: boolean;
+    prefs: CookiePrefs;
+    onToggle: (field: keyof CookiePrefs) => void;
+    requiredLabel: string;
+}
+
 /**
  * Cookie preference toggles.
  * `necessary` is always true and cannot be disabled.

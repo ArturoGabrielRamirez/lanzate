@@ -1,3 +1,7 @@
+export interface MainContentProps {
+  children: React.ReactNode
+}
+
 export interface ContainerOuterProps {
   children: React.ReactNode
   className?: string

@@ -2,6 +2,7 @@
 // Keyboard Shortcuts — Types
 // ============================================================
 
+import type { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
 /**
@@ -42,6 +43,39 @@ export interface KeyboardShortcutsStore {
 // ============================================================
 // Component Props
 // ============================================================
+
+export interface KbdChipProps {
+  keyLabel: string
+  size?: 'sm' | 'md'
+  outline?: boolean
+}
+
+export interface KeyComboProps {
+  keys: string[]
+  size?: 'sm' | 'md'
+  outline?: boolean
+  separator?: '+' | '/'
+}
+
+export interface MutedKeyProps {
+  label: string
+}
+
+export interface MutedKeyGroupProps {
+  keys: string[]
+  separator?: string
+}
+
+export interface CategoryHeadingProps {
+  label: string
+  hint: string
+}
+
+export interface ShortcutListProps {
+  shortcuts: ShortcutDefinition[]
+  t: ReturnType<typeof useTranslations>
+  columns: 1 | 2
+}
 
 export interface ShortcutHintProps {
   /** Keys to display, e.g. ['Ctrl', 'K'] or ['C']. */
