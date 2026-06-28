@@ -55,10 +55,10 @@ export function EmailConfirmedHandler() {
   if (state === "error") {
     return (
       <div className="flex flex-col items-center gap-4 py-6 text-center" role="alert">
-        <div className="rounded-full bg-red-900/30 p-4">
-          <Mail className="size-8 text-red-400" aria-hidden="true" />
+        <div className="rounded-full bg-destructive/20 p-4">
+          <Mail className="size-8 text-destructive" aria-hidden="true" />
         </div>
-        <p className="text-sm text-red-400">{t("error.invalidToken")}</p>
+        <p className="text-sm text-destructive">{t("error.invalidToken")}</p>
       </div>
     );
   }
@@ -66,13 +66,13 @@ export function EmailConfirmedHandler() {
   if (state === "first") {
     return (
       <div className="flex flex-col items-center gap-6 py-6 text-center">
-        <div className="rounded-full bg-[#e56c43]/20 p-4">
-          <CheckCircle2 className="size-10 text-[#e56c43]" aria-hidden="true" />
+        <div className="rounded-full bg-primary/20 p-4">
+          <CheckCircle2 className="size-10 text-primary" aria-hidden="true" />
         </div>
         <div className="space-y-2">
-          <h2 className="text-xl font-semibold text-white">{t("first.title")}</h2>
-          <p className="text-sm text-[#999]">{t("first.description")}</p>
-          <p className="text-xs text-[#666] pt-1">{t("first.hint")}</p>
+          <h2 className="text-xl font-semibold text-foreground">{t("first.title")}</h2>
+          <p className="text-sm text-muted-foreground">{t("first.description")}</p>
+          <p className="text-xs text-muted-foreground pt-1">{t("first.hint")}</p>
         </div>
       </div>
     );
@@ -81,16 +81,16 @@ export function EmailConfirmedHandler() {
   // state === "complete"
   return (
     <div className="flex flex-col items-center gap-6 py-6 text-center">
-      <div className="rounded-full bg-green-900/30 p-4">
-        <CheckCircle2 className="size-10 text-green-400" aria-hidden="true" />
+      <div className="rounded-full bg-green-500/20 p-4">
+        <CheckCircle2 className="size-10 text-green-600" aria-hidden="true" />
       </div>
       <div className="space-y-2">
-        <h2 className="text-xl font-semibold text-white">{t("complete.title")}</h2>
-        <p className="text-sm text-[#999]">{t("complete.description")}</p>
+        <h2 className="text-xl font-semibold text-foreground">{t("complete.title")}</h2>
+        <p className="text-sm text-muted-foreground">{t("complete.description")}</p>
       </div>
       <Link
         href="/profile/security/email"
-        className="text-sm font-medium text-[#e56c43] hover:underline"
+        className="text-sm font-medium text-primary hover:underline"
       >
         {t("complete.backToProfile")}
       </Link>

@@ -10,27 +10,27 @@ Total Tasks: 36
 #### Task Group 1: Page Relocation & Theme Token Replacement
 **Dependencies:** None
 
-- [ ] 1.0 Complete email-confirmed page layout and theme fixes
-  - [ ] 1.1 Write 2 focused tests for EmailConfirmedHandler rendering
+- [x] 1.0 Complete email-confirmed page layout and theme fixes
+  - [x] 1.1 Write 2 focused tests for EmailConfirmedHandler rendering
     - Test 1: renders error state when no `message` query param is present (checks `role="alert"` and destructive icon container)
     - Test 2: renders `first` state when message contains "other email" (checks primary icon and heading text from mocked translations)
     - Mock `next/navigation` (`useSearchParams`), `next-intl` (`useTranslations`), and `@/i18n/navigation` (`Link`)
     - Place test in `__tests__/features/auth/components/email-confirmed-handler.test.tsx`
-  - [ ] 1.2 Delete `app/[locale]/auth/email-confirmed/page.tsx`
+  - [x] 1.2 Delete `app/[locale]/auth/email-confirmed/page.tsx`
     - This standalone page outside any route group is being replaced
-  - [ ] 1.3 Create `app/[locale]/(public)/auth/email-confirmed/page.tsx`
+  - [x] 1.3 Create `app/[locale]/(public)/auth/email-confirmed/page.tsx`
     - Add `export const dynamic = 'force-dynamic'` because query params (`message`, `requestId`) vary per request
     - Import and render `EmailConfirmedHandler` wrapped inside `AuthCard` — same pattern as `app/[locale]/(public)/reset-password/update/page.tsx`
     - Remove any `min-h-screen bg-black` container that was previously wrapping the handler in the old page
     - URL path `/auth/email-confirmed` remains unchanged so Supabase redirect URLs stay valid
-  - [ ] 1.4 Replace hardcoded hex colors in `features/auth/components/EmailConfirmedHandler.tsx`
+  - [x] 1.4 Replace hardcoded hex colors in `features/auth/components/EmailConfirmedHandler.tsx`
     - `bg-red-900/30` → `bg-destructive/20`; `text-red-400` → `text-destructive` (error state icon wrapper and text)
     - `bg-[#e56c43]/20` → `bg-primary/20`; `text-[#e56c43]` → `text-primary` (first-state icon wrapper, link, and accent text)
     - `bg-[#1a1a1a]`, `bg-black` → `bg-card` if any remain in the handler (may already be on the old page wrapper)
     - `text-white` → `text-foreground`; `text-[#999]` → `text-muted-foreground`; `text-[#666]` → `text-muted-foreground`
-    - `bg-green-900/30` → `bg-success/20`; `text-green-400` → check existing codebase usage first — use `text-green-600` if no `text-success` semantic token exists
+    - `bg-green-900/30` → `bg-green-500/20`; `text-green-400` → `text-green-600` (no `text-success` semantic token in codebase)
     - Do not change any component logic — only Tailwind class values
-  - [ ] 1.5 Ensure email-confirmed handler tests pass
+  - [x] 1.5 Ensure email-confirmed handler tests pass
     - Run ONLY the 2 tests written in 1.1
     - Verify the destructive and primary token classes appear in rendered output
     - Do NOT run the entire test suite
