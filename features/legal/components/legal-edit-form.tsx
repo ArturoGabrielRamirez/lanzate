@@ -18,6 +18,12 @@ import { parseHeadings } from '@/features/legal/utils/parse-headings';
 import type { LegalDocType, LegalEditFormProps } from '@/features/legal/types/legal-content.types';
 import { cn } from '@/features/shadcn/utils/cn';
 
+const DOC_TYPE_LABELS: Record<LegalDocType, string> = {
+    TERMS: 'Términos y Condiciones',
+    PRIVACY: 'Política de Privacidad',
+    COOKIES: 'Política de Cookies',
+};
+
 function LegalEditForm({ initialDocType, initialContents }: LegalEditFormProps) {
     const [docType, setDocType] = useState<LegalDocType>(initialDocType);
     const [content, setContent] = useState<string>(initialContents[initialDocType] ?? '');
@@ -83,12 +89,6 @@ function LegalEditForm({ initialDocType, initialContents }: LegalEditFormProps) 
         textarea.scrollTop = Math.max(0, targetScrollTop - 48);
     }
 
-    const docTypeLabels: Record<LegalDocType, string> = {
-        TERMS: 'Términos y Condiciones',
-        PRIVACY: 'Política de Privacidad',
-        COOKIES: 'Política de Cookies',
-    };
-
     return (
         <div className="flex flex-col gap-4">
             {/* Document type selector */}
@@ -103,9 +103,9 @@ function LegalEditForm({ initialDocType, initialContents }: LegalEditFormProps) 
                     className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                     disabled={isPending}
                 >
-                    {(Object.keys(docTypeLabels) as LegalDocType[]).map((type) => (
+                    {(Object.keys(DOC_TYPE_LABELS) as LegalDocType[]).map((type) => (
                         <option key={type} value={type}>
-                            {docTypeLabels[type]}
+                            {DOC_TYPE_LABELS[type]}
                         </option>
                     ))}
                 </select>
@@ -180,7 +180,7 @@ function LegalEditForm({ initialDocType, initialContents }: LegalEditFormProps) 
                     id="doc-content"
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
-                    placeholder={`# ${docTypeLabels[docType]}\n\n## Sección 1\n\nContenido...`}
+                    placeholder={`# ${DOC_TYPE_LABELS[docType]}\n\n## Sección 1\n\nContenido...`}
                     className="flex-1 h-full bg-transparent px-3 py-2 text-sm font-mono placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 resize-none"
                     disabled={isPending}
                 />
@@ -205,7 +205,7 @@ function LegalEditForm({ initialDocType, initialContents }: LegalEditFormProps) 
                             <DialogHeader>
                                 <DialogTitle className="flex items-center gap-2 text-base">
                                     <FileText className="h-4 w-4 text-primary" />
-                                    {docTypeLabels[docType]} — vista previa
+                                    {DOC_TYPE_LABELS[docType]} — vista previa
                                 </DialogTitle>
                             </DialogHeader>
 
