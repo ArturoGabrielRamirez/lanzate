@@ -4,11 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 import { slugify } from '@/features/legal/utils/parse-headings';
-
-type MarkdownRendererProps = {
-    content: string;
-    idPrefix?: string;
-};
+import type { MarkdownRendererProps } from '@/features/legal/types/legal-content.types';
 
 function MarkdownRenderer({ content, idPrefix = '' }: MarkdownRendererProps) {
     return (

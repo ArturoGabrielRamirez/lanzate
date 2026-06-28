@@ -2,13 +2,7 @@ import { FileText } from 'lucide-react';
 
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer';
 import { parseHeadings } from '@/features/legal/utils/parse-headings';
-import type { LegalContent } from '@/features/legal/types/legal-content.types';
-
-type LegalPageShellProps = {
-    title: string;
-    content: LegalContent | null;
-    emptyMessage?: string;
-};
+import type { LegalPageShellProps } from '@/features/legal/types/legal-content.types';
 
 function LegalPageShell({ title, content, emptyMessage }: LegalPageShellProps) {
     if (!content?.content) {

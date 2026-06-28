@@ -26,3 +26,14 @@ export interface LegalEditFormProps {
 export interface AcceptTermsButtonProps {
     /** No props needed — the action reads the current user from session. */
 }
+
+export interface LegalPageShellProps {
+    title: string;
+    content: LegalContent | null;
+    emptyMessage?: string;
+}
+
+export interface MarkdownRendererProps {
+    content: string;
+    idPrefix?: string;
+}
