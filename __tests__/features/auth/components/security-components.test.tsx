@@ -1,14 +1,15 @@
 /**
  * Security Components Tests
  *
- * Verifies that SecurityPageContent renders the correct form based on the
+ * Verifies that SecurityPageView renders the correct form based on the
  * hasPasswordIdentity prop, and that ChangePasswordForm renders three fields.
  */
 
 import { render } from '@testing-library/react';
 import { describe, it, expect, mock } from 'bun:test';
+import React from 'react';
 
-import { SecurityPageContent } from '@/features/auth/components/SecurityPageContent';
+import { SecurityPageView } from '@/features/auth/components/SecurityPageView';
 
 // Mock next/navigation (required for Next.js App Router components)
 mock.module('next/navigation', () => ({
@@ -17,6 +18,19 @@ mock.module('next/navigation', () => ({
     refresh: mock(() => {}),
   }),
   usePathname: () => '/profile/security',
+}));
+
+// Mock @/i18n/navigation to avoid "invariant expected app router to be mounted" errors
+// The Form component uses useRouter from this module
+mock.module('@/i18n/navigation', () => ({
+  useRouter: () => ({
+    push: mock(() => {}),
+    refresh: mock(() => {}),
+  }),
+  usePathname: () => '/profile/security',
+  Link: ({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) =>
+    React.createElement('a', { href, className }, children),
+  redirect: mock(() => {}),
 }));
 
 // Mock next-intl translations
@@ -62,9 +76,9 @@ mock.module('@/features/auth/actions/handle-setup-password.action', () => ({
   handleSetupPasswordAction: async () => ({ hasError: false, message: '', payload: null }),
 }));
 
-describe('SecurityPageContent', () => {
+describe('SecurityPageView', () => {
   it('renders ChangePasswordForm when hasPasswordIdentity is true', () => {
-    const { container } = render(<SecurityPageContent hasPasswordIdentity={true} />);
+    const { container } = render(<SecurityPageView hasPasswordIdentity={true} />);
 
     // ChangePasswordForm has three password inputs (currentPassword, password, confirmPassword)
     const passwordInputs = container.querySelectorAll('input[type="password"]');
@@ -72,7 +86,7 @@ describe('SecurityPageContent', () => {
   });
 
   it('renders SetupPasswordForm when hasPasswordIdentity is false', () => {
-    const { container } = render(<SecurityPageContent hasPasswordIdentity={false} />);
+    const { container } = render(<SecurityPageView hasPasswordIdentity={false} />);
 
     // SetupPasswordForm has only two password inputs (password, confirmPassword)
     const passwordInputs = container.querySelectorAll('input[type="password"]');
@@ -80,7 +94,7 @@ describe('SecurityPageContent', () => {
   });
 
   it('ChangePasswordForm renders three named input fields', () => {
-    const { container } = render(<SecurityPageContent hasPasswordIdentity={true} />);
+    const { container } = render(<SecurityPageView hasPasswordIdentity={true} />);
 
     const currentPasswordInput = container.querySelector('input[name="currentPassword"]');
     const passwordInput = container.querySelector('input[name="password"]');
