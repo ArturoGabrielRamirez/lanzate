@@ -90,20 +90,20 @@ Total Tasks: 36
 #### Task Group 3: Signup Confirmation Page & SignupForm Redirect
 **Dependencies:** None
 
-- [ ] 3.0 Complete signup confirmation page and form redirect
-  - [ ] 3.1 Write 2 focused tests for the signup confirmation page
+- [x] 3.0 Complete signup confirmation page and form redirect
+  - [x] 3.1 Write 2 focused tests for the signup confirmation page
     - Test 1: page renders a heading that matches the `title` i18n key mock value
     - Test 2: page renders a back-to-login link pointing to `/login`
     - Mock `next-intl/server` (`getTranslations`) with a simple key→value lookup returning the key as the value
     - Mock `@/i18n/navigation` (`Link`) to render a plain anchor
     - Place test in `__tests__/app/signup/confirmation.test.tsx`
-  - [ ] 3.2 Add i18n keys for signup confirmation in `messages/en.json`
+  - [x] 3.2 Add i18n keys for signup confirmation in `messages/en.json`
     - Add under `auth.signup.confirmation.page`: `title`, `description`
     - Add under `auth.signup.confirmation`: `title`, `description`, `instructions`, `note.title`, `note.message`, `actions.backToLogin`, `links.needHelp`, `links.helpLink`
     - Follow the content and tone of `auth.resetPassword.confirmation` but reword for the signup email confirmation context (e.g., "Check your inbox — confirm your email to continue")
-  - [ ] 3.3 Add matching i18n keys for signup confirmation in `messages/es.json`
+  - [x] 3.3 Add matching i18n keys for signup confirmation in `messages/es.json`
     - Mirror the same key structure added in 3.2 with Spanish translations
-  - [ ] 3.4 Create `app/[locale]/(public)/signup/confirmation/page.tsx`
+  - [x] 3.4 Create `app/[locale]/(public)/signup/confirmation/page.tsx`
     - Copy the structure of `app/[locale]/(public)/reset-password/confirmation/page.tsx` exactly
     - Replace `CheckCircle2Icon` with `MailIcon` from `lucide-react`
     - Replace all `getTranslations('auth.resetPassword.confirmation...')` calls with `getTranslations('auth.signup.confirmation...')`
@@ -111,11 +111,11 @@ Total Tasks: 36
     - Keep `generateMetadata`, `Container`, `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `Button`, and `Link` imports unchanged
     - Keep `robots: { index: false, follow: false }` in metadata
     - Keep the `cursor-not-allowed` placeholder for the help link (same as reset-password/confirmation)
-  - [ ] 3.5 Update `features/auth/components/SignupForm.tsx`
+  - [x] 3.5 Update `features/auth/components/SignupForm.tsx`
     - Add `successRedirect="/signup/confirmation"` prop to the `Form` wrapper
     - Remove any existing inline success warning or message text rendered under the form if present
     - No other changes to schema, fields, or action
-  - [ ] 3.6 Ensure signup confirmation page tests pass
+  - [x] 3.6 Ensure signup confirmation page tests pass
     - Run ONLY the 2 tests written in 3.1
     - Verify heading and back-to-login link render correctly
     - Do NOT run the entire test suite

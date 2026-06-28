@@ -135,6 +135,26 @@
       "panel": {
         "title": "Únete a miles de emprendedores",
         "subtitle": "Empieza tu negocio online hoy con Lanzate"
+      },
+      "confirmation": {
+        "page": {
+          "title": "Revisa tu bandeja de entrada",
+          "description": "Confirma tu correo electronico para completar tu registro"
+        },
+        "title": "Revisa tu bandeja de entrada",
+        "description": "Hemos enviado un enlace de confirmacion a tu correo electronico",
+        "instructions": "Por favor revisa tu bandeja de entrada y haz clic en el enlace de confirmacion. Debes confirmar tu correo antes de poder iniciar sesion.",
+        "note": {
+          "title": "¿No recibiste el correo?",
+          "message": "Revisa tu carpeta de spam o intenta registrarte nuevamente con el mismo correo electronico."
+        },
+        "actions": {
+          "backToLogin": "Volver a iniciar sesion"
+        },
+        "links": {
+          "needHelp": "¿Necesitas ayuda?",
+          "helpLink": "Contactanos"
+        }
       }
     },
     "login": {
