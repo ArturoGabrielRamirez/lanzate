@@ -10,6 +10,7 @@ import { MainContent } from '@/features/global/components/layout/main-content';
 import { BottomNavProvider } from '@/features/global/providers/bottom-nav-provider';
 import { DefaultBottomNavRegistrar, PrivateHeader } from '@/features/layout/components';
 import type { AppLayoutPropsWithParams, LocaleParams } from '@/features/layout/types';
+import { getLegalContentService } from '@/features/legal/services/get-legal-content.service';
 import { TooltipProvider } from '@/features/shadcn/components/ui/tooltip';
 import { DEFAULT_ACCOUNT_TYPE } from '@/features/subscriptions/config';
 import { getUserSubscriptionData } from '@/features/subscriptions/data';
@@ -32,6 +33,8 @@ export const metadata: Metadata = {
  * - Wraps children with AccessManagerProvider
  * - Passes user session with accountType as role
  * - Renders PrivateHeader navigation
+ * - Re-acceptance gate: redirects to /accept-terms if user's termsAcceptedVersion
+ *   is older than the currently published Terms version
  */
 export default async function PrivateLayout({
   children,
@@ -42,6 +45,19 @@ export default async function PrivateLayout({
   const { dbUser } = await requireAuth().catch(() => {
     redirect(`/${locale}/login`);
   });
+
+  // Re-acceptance gate: redirect to accept-terms if user's accepted version
+  // is older than the currently published Terms version.
+  // accept-terms lives in (legal) route group, outside (private), so this
+  // redirect never triggers a loop.
+  const termsContent = await getLegalContentService('TERMS');
+  if (
+    termsContent?.version !== undefined &&
+    termsContent.version > 0 &&
+    dbUser.termsAcceptedVersion < termsContent.version
+  ) {
+    redirect(`/${locale}/accept-terms`);
+  }
 
   // Get user's subscription to determine account type
   const subscription = await getUserSubscriptionData(dbUser.id);

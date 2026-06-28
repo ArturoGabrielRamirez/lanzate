@@ -1,13 +1,13 @@
 'use client'
 
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
-import type { ShortcutHintProps, InlineShortcutProps, ShortcutBadgeProps, WithShortcutProps } from '@/features/global/types/keyboard-shortcuts.types'
+import type { KbdChipProps, KeyComboProps, ShortcutHintProps, InlineShortcutProps, ShortcutBadgeProps, WithShortcutProps } from '@/features/global/types/keyboard-shortcuts.types'
 import { Badge } from '@/features/shadcn/components/ui/badge'
 import { cn } from '@/features/shadcn/utils/cn'
 
 // ─── Shared kbd chip ──────────────────────────────────────────────────────────
 
-function KbdChip({ keyLabel, size = 'sm', outline = false }: { keyLabel: string; size?: 'sm' | 'md'; outline?: boolean }) {
+function KbdChip({ keyLabel, size = 'sm', outline = false }: KbdChipProps) {
   return (
     <kbd
       className={cn(
@@ -25,7 +25,7 @@ function KbdChip({ keyLabel, size = 'sm', outline = false }: { keyLabel: string;
 
 // ─── KeyCombo: renders one or more keys joined by "+" or "/" ─────────────────
 
-function KeyCombo({ keys, size = 'sm', outline = false, separator = '+' }: { keys: string[]; size?: 'sm' | 'md'; outline?: boolean; separator?: '+' | '/' }) {
+function KeyCombo({ keys, size = 'sm', outline = false, separator = '+' }: KeyComboProps) {
   return (
     <>
       {keys.map((key, index) => (

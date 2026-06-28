@@ -1,6 +1,8 @@
 'use client'
 
-function MutedKey({ label }: { label: string }) {
+import type { MutedKeyProps, MutedKeyGroupProps } from '@/features/global/types/keyboard-shortcuts.types'
+
+function MutedKey({ label }: MutedKeyProps) {
   return (
     <kbd className="inline-flex items-center justify-center rounded font-mono text-[10px] h-4 px-1 border border-border/30 bg-transparent text-muted-foreground/50 select-none leading-none">
       {label}
@@ -8,7 +10,7 @@ function MutedKey({ label }: { label: string }) {
   )
 }
 
-function MutedKeyGroup({ keys, separator = '+' }: { keys: string[]; separator?: string }) {
+function MutedKeyGroup({ keys, separator = '+' }: MutedKeyGroupProps) {
   return (
     <span className="inline-flex items-center">
       {keys.map((key, i) => (

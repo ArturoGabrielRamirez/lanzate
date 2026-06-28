@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useRef } from 'react'
 
 import { CATEGORY_LABEL, KEYBOARD_SHORTCUTS } from '@/features/global/constants/keyboard-shortcuts'
-import type { KeyboardShortcutsHelpProps, ShortcutCategory, ShortcutDefinition } from '@/features/global/types/keyboard-shortcuts.types'
+import type { CategoryHeadingProps, KeyboardShortcutsHelpProps, ShortcutCategory, ShortcutDefinition, ShortcutListProps } from '@/features/global/types/keyboard-shortcuts.types'
 import { Badge } from '@/features/shadcn/components/ui/badge'
 import {
   Dialog,
@@ -88,7 +88,7 @@ function KeyboardShortcutsHelp({ open, onOpenChange, context }: KeyboardShortcut
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-function CategoryHeading({ label, hint }: { label: string; hint: string }) {
+function CategoryHeading({ label, hint }: CategoryHeadingProps) {
   return (
     <div className="flex items-center gap-2">
       <h3 className="text-sm font-semibold">{label}</h3>
@@ -103,11 +103,7 @@ function ShortcutList({
   shortcuts,
   t,
   columns,
-}: {
-  shortcuts: ShortcutDefinition[]
-  t: ReturnType<typeof useTranslations>
-  columns: 1 | 2
-}) {
+}: ShortcutListProps) {
   return (
     <div className={columns === 2 ? 'grid grid-cols-2 gap-x-8' : 'flex flex-col'}>
       {shortcuts.map((shortcut, idx) => (

@@ -92,8 +92,31 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Allow request to proceed
-  return sessionResponse;
+  // Inject x-pathname into forwarded request headers so server components
+  // can detect the current path via headers() — used by the private layout
+  // to prevent a redirect loop on the /accept-terms page.
+  // Skip for redirects (e.g. intl locale redirect from / to /es/).
+  if (sessionResponse.headers.get('location')) {
+    return sessionResponse;
+  }
+
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set('x-pathname', pathname);
+
+  // Preserve forwarded request headers from intl middleware (e.g. x-next-intl-locale)
+  // so server components receive the correct locale via headers().
+  // Next.js encodes forwarded headers as x-middleware-request-<name> on the response.
+  sessionResponse.headers.forEach((value, key) => {
+    if (key.startsWith('x-middleware-request-')) {
+      requestHeaders.set(key.slice('x-middleware-request-'.length), value);
+    }
+  });
+
+  const finalResponse = NextResponse.next({ request: { headers: requestHeaders } });
+  sessionResponse.cookies.getAll().forEach((cookie) => {
+    finalResponse.cookies.set(cookie);
+  });
+  return finalResponse;
 }
 
 /**

@@ -61,6 +61,9 @@ export async function handleLoginAction(input: LoginInput) {
 
     if (authError) {
       console.error('[handleLoginAction] Supabase auth error:', authError);
+      if (authError.code === 'email_not_confirmed') {
+        throw new Error(AUTH_ERROR_MESSAGES.EMAIL_NOT_CONFIRMED);
+      }
       throw new Error(AUTH_ERROR_MESSAGES.INVALID_CREDENTIALS);
     }
 

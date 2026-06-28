@@ -380,7 +380,7 @@ export function ScheduleEditDialog({
                         variant="default"
                         onClick={handleSave}
                         type="button"
-                        disabled={isTimeInvalid}
+                        disabled={isTimeInvalid || draftOverlaps.length > 0}
                     >
                         {tGlobal("confirm")}
                     </Button>
