@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
 import type { CookiePanelProps, CookiePrefs, PrefRowProps } from '@/features/global/components/cookie-banner/cookie-banner.types';
+import { Link } from '@/i18n/navigation';
 import { cn } from '@/features/shadcn/utils/cn';
 
 /**
@@ -180,19 +181,19 @@ function CookiePanel({
                 {/* Description with privacy and terms links */}
                 <p className="text-xs leading-5 text-muted-foreground">
                     {message || t('message')} {t('seeOur')}{' '}
-                    <a
+                    <Link
                         href={privacyHref}
-                        className="underline underline-offset-4 hover:text-foreground cursor-pointer"
+                        className="underline underline-offset-4 hover:text-foreground"
                     >
                         {t('privacyPolicy')}
-                    </a>{' '}
+                    </Link>{' '}
                     {t('and')}{' '}
-                    <a
+                    <Link
                         href={termsHref}
-                        className="underline underline-offset-4 hover:text-foreground cursor-pointer"
+                        className="underline underline-offset-4 hover:text-foreground"
                     >
                         {t('termsAndConditions')}
-                    </a>
+                    </Link>
                     .
                 </p>
 
