@@ -1,7 +1,6 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import type { LegalDocType } from '@prisma/client';
 
 import { requireAuth } from '@/features/auth/utils';
 import { LANZATE_AGENTS } from '@/features/layout/constants/lanzate-agents';
@@ -11,8 +10,9 @@ import { publishLegalContentSchema } from '@/features/legal/schemas/publish-lega
 import { publishLegalContentService } from '@/features/legal/services/publish-legal-content.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatError, formatSuccess } from '@/features/global/utils/format-response';
+import type { PublishLegalContentInput } from '@/features/legal/types/legal-content.types';
 
-export async function publishLegalContentAction(input: { docType: string; content: string }) {
+export async function publishLegalContentAction(input: PublishLegalContentInput) {
     return actionWrapper(async () => {
         // Auth guard — only Lanzate agents can publish
         const { dbUser } = await requireAuth();
@@ -25,7 +25,7 @@ export async function publishLegalContentAction(input: { docType: string; conten
             stripUnknown: true,
         });
 
-        await publishLegalContentService(docType as LegalDocType, content);
+        await publishLegalContentService(docType, content);
 
         // Revalidate the public legal pages and the private layout gate
         const pathMap: Record<string, string> = {
