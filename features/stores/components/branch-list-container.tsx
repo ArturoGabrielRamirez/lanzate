@@ -85,11 +85,13 @@ export function BranchListContainer({
 
     const totalPages = Math.ceil(total / searchParams.pageSize);
 
-    // In-row edit shortcut
+    // In-row edit shortcut — use data attribute to find selected row, avoiding motion.div ref forwarding issues
     useHotkeys('e', (e) => {
-        if (isTypingInInput() || selectedIndex === null || modalDepth.get() > 0) return;
+        if (isTypingInInput() || modalDepth.get() > 0) return;
+        const row = document.querySelector('[data-kb-selected="true"]') as HTMLElement | null;
+        if (!row) return;
         e.preventDefault();
-        const btn = selectedRowRef.current?.querySelector('[data-keyboard-edit]') as HTMLElement | null;
+        const btn = row.querySelector('[data-keyboard-edit]') as HTMLElement | null;
         btn?.click();
     }, { enableOnFormTags: true });
 
@@ -144,6 +146,7 @@ export function BranchListContainer({
                                     <motion.div
                                         key={branch.id}
                                         ref={selectedIndex === index ? (selectedRowRef as React.RefObject<HTMLDivElement>) : undefined}
+                                        data-kb-selected={selectedIndex === index ? "true" : undefined}
                                         variants={itemVariants}
                                         initial="hidden"
                                         animate="visible"

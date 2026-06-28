@@ -1,6 +1,5 @@
 import { FileText, Scale } from 'lucide-react';
 
-import { requireAuth } from '@/features/auth/utils';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Text } from '@/features/global/components/typography/text/text';
 import { Title } from '@/features/global/components/typography/title/title';
@@ -9,27 +8,11 @@ import { AcceptTermsButton } from '@/features/legal/components/accept-terms-butt
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer';
 import { getLegalContentService } from '@/features/legal/services/get-legal-content.service';
 
-/**
- * Accept Terms Page
- *
- * Interstitial page shown to authenticated users whose `termsAcceptedVersion`
- * is older than the currently published Terms & Conditions version.
- *
- * Displays the full current terms text and a single "Acepto los términos y
- * condiciones" button wired to `acceptTermsAction`. After acceptance, the
- * action redirects to /dashboard.
- *
- * This page is inside the (private) route group so the user must be authenticated,
- * but the private layout's terms gate skips the redirect check for this path
- * to prevent a redirect loop.
- */
 export default async function AcceptTermsPage() {
-    await requireAuth();
-
     const termsContent = await getLegalContentService('TERMS');
 
     return (
-        <div className="container mx-auto px-4 pt-8 pb-16 max-w-3xl">
+        <div className="w-full max-w-3xl mx-auto">
             <BaseSurface
                 grainy
                 className="flex flex-col gap-6 p-8 bg-card/10 backdrop-blur-2xl relative dark:shadow-2xl shadow-xl"

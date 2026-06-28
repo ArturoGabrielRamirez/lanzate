@@ -42,7 +42,6 @@ import {
   DropDrawerSeparator,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip';
 import { Link } from '@/i18n/navigation';
 
 
@@ -134,17 +133,12 @@ export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
               </DropDrawerItem>
             </>
           ) : (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div>
-                  <DropDrawerItem disabled className="flex items-center gap-2 w-full">
-                    <HugeiconsIcon icon={HeadsetIcon} className="h-4 w-4" />
-                    {t('supportPanel')}
-                  </DropDrawerItem>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent>Próximamente</TooltipContent>
-            </Tooltip>
+            <DropDrawerItem asChild>
+              <span className="flex items-center gap-2 text-muted-foreground opacity-50 pointer-events-none">
+                <HugeiconsIcon icon={HeadsetIcon} className="h-4 w-4" />
+                {t('supportPanel')}
+              </span>
+            </DropDrawerItem>
           )}
           <DropDrawerItem
             variant="destructive"

@@ -105,18 +105,22 @@ export function ProductListContainer({
     });
   };
 
-  // In-row edit/delete shortcuts
+  // In-row edit/delete shortcuts — use data attribute to avoid motion.div ref forwarding issues
   useHotkeys('e', (ev) => {
-    if (isTypingInInput() || selectedIndex === null || modalDepth.get() > 0) return;
+    if (isTypingInInput() || modalDepth.get() > 0) return;
+    const row = document.querySelector('[data-kb-selected="true"]') as HTMLElement | null;
+    if (!row) return;
     ev.preventDefault();
-    const btn = selectedRowRef.current?.querySelector('[data-keyboard-edit]') as HTMLElement | null;
+    const btn = row.querySelector('[data-keyboard-edit]') as HTMLElement | null;
     btn?.click();
   }, { enableOnFormTags: true });
 
   useHotkeys('delete', (ev) => {
-    if (isTypingInInput() || selectedIndex === null || modalDepth.get() > 0) return;
+    if (isTypingInInput() || modalDepth.get() > 0) return;
+    const row = document.querySelector('[data-kb-selected="true"]') as HTMLElement | null;
+    if (!row) return;
     ev.preventDefault();
-    const btn = selectedRowRef.current?.querySelector('[data-keyboard-delete]') as HTMLElement | null;
+    const btn = row.querySelector('[data-keyboard-delete]') as HTMLElement | null;
     btn?.click();
   }, { enableOnFormTags: true });
 
@@ -189,6 +193,7 @@ export function ProductListContainer({
                   <motion.div
                     key={product.id}
                     ref={selectedIndex === index ? (selectedRowRef as React.RefObject<HTMLDivElement>) : undefined}
+                    data-kb-selected={selectedIndex === index ? "true" : undefined}
                     variants={itemVariants}
                     initial="hidden"
                     animate="visible"

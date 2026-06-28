@@ -196,11 +196,11 @@ export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps
 
                     {/* Desktop: individual action buttons */}
                     <div className="hidden md:flex items-center gap-1.5">
-                        <EditBranchForm
-                            branchId={branch.id}
-                            storeId={storeId}
-                            trigger={
-                                <WithShortcut letter="E">
+                        <WithShortcut letter="E">
+                            <EditBranchForm
+                                branchId={branch.id}
+                                storeId={storeId}
+                                trigger={
                                     <Button
                                         variant="outline"
                                         size="icon-xs"
@@ -212,9 +212,9 @@ export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps
                                     >
                                         <Edit className="h-3.5 w-3.5" />
                                     </Button>
-                                </WithShortcut>
-                            }
-                        />
+                                }
+                            />
+                        </WithShortcut>
                         <Button
                             variant="outline"
                             size="icon-xs"

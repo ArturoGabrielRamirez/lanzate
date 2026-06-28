@@ -121,7 +121,7 @@
           "submit": "Registrarse"
         },
         "messages": {
-          "success": "Te has registrado exitosamente",
+          "success": "¡Cuenta creada! Revisa tu correo y confirmá tu cuenta antes de iniciar sesion.",
           "loading": "Registrandote..."
         }
       },
@@ -386,7 +386,8 @@
       "emailChangeAlreadyPending": "Ya tienes una solicitud de cambio de correo pendiente.",
       "emailChangeNotFound": "No se encontro ninguna solicitud de cambio de correo pendiente.",
       "emailChangeExpired": "La solicitud de cambio de correo ha expirado.",
-      "sameEmail": "El nuevo correo debe ser diferente al correo actual."
+      "sameEmail": "El nuevo correo debe ser diferente al correo actual.",
+      "emailNotConfirmed": "Tu cuenta no esta confirmada. Revisa tu correo y hacé clic en el enlace de confirmacion."
     },
     "success": {
       "signup": "Te has registrado exitosamente",

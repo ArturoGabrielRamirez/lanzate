@@ -1,4 +1,3 @@
-import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { AccessManagerProvider } from '@/features/access/components';
@@ -47,23 +46,17 @@ export default async function PrivateLayout({
     redirect(`/${locale}/login`);
   });
 
-  // Re-acceptance gate: check if the user needs to accept a newer version of
-  // the Terms and Conditions before accessing any private route.
-  // Skip the check if the user is already on the accept-terms page to prevent
-  // a redirect loop.
-  const headersList = await headers();
-  const pathname = headersList.get('x-pathname') ?? headersList.get('x-invoke-path') ?? '';
-  const isOnAcceptTerms = pathname.includes('/accept-terms');
-
-  if (!isOnAcceptTerms) {
-    const termsContent = await getLegalContentService('TERMS');
-    if (
-      termsContent?.version !== undefined &&
-      termsContent.version > 0 &&
-      dbUser.termsAcceptedVersion < termsContent.version
-    ) {
-      redirect(`/${locale}/accept-terms`);
-    }
+  // Re-acceptance gate: redirect to accept-terms if user's accepted version
+  // is older than the currently published Terms version.
+  // accept-terms lives in (legal) route group, outside (private), so this
+  // redirect never triggers a loop.
+  const termsContent = await getLegalContentService('TERMS');
+  if (
+    termsContent?.version !== undefined &&
+    termsContent.version > 0 &&
+    dbUser.termsAcceptedVersion < termsContent.version
+  ) {
+    redirect(`/${locale}/accept-terms`);
   }
 
   // Get user's subscription to determine account type

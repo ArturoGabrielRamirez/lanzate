@@ -112,7 +112,8 @@
       "emailChangeAlreadyPending": "You already have a pending email change request.",
       "emailChangeNotFound": "No pending email change request found.",
       "emailChangeExpired": "The email change request has expired.",
-      "sameEmail": "The new email must be different from your current email."
+      "sameEmail": "The new email must be different from your current email.",
+      "emailNotConfirmed": "Your account is not confirmed. Check your email and click the confirmation link."
     },
     "signup": {
       "page": {
@@ -159,7 +160,7 @@
           "submit": "Sign Up"
         },
         "messages": {
-          "success": "You have been registered successfully",
+          "success": "Account created! Check your email and confirm your account before logging in.",
           "loading": "Signing up..."
         }
       },

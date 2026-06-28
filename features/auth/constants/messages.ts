@@ -46,6 +46,7 @@ export const AUTH_ERROR_MESSAGES = {
   EMAIL_CHANGE_NOT_FOUND: "auth.errors.emailChangeNotFound",
   EMAIL_CHANGE_EXPIRED: "auth.errors.emailChangeExpired",
   SAME_EMAIL: "auth.errors.sameEmail",
+  EMAIL_NOT_CONFIRMED: "auth.errors.emailNotConfirmed",
 } as const;
 
 export const AUTH_VALIDATION_MESSAGES = {
