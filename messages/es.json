@@ -206,6 +206,10 @@
       "panel": {
         "title": "Lanza tu negocio al mundo",
         "subtitle": "Crea tu tienda en minutos y empieza a vender a todo el mundo"
+      },
+      "resendConfirmation": {
+        "button": "Reenviar correo de confirmacion",
+        "sending": "Enviando..."
       }
     },
     "resetPassword": {
@@ -424,7 +428,8 @@
       "emailChangeRequest": "Solicitud de cambio de correo enviada. Revisa tu bandeja de entrada.",
       "emailChangeCancelled": "Cambio de correo cancelado exitosamente.",
       "emailChangeCompleted": "Correo electronico cambiado exitosamente.",
-      "emailChangeResent": "Correos de confirmacion reenviados exitosamente."
+      "emailChangeResent": "Correos de confirmacion reenviados exitosamente.",
+      "resendSignupConfirmation": "Correo de confirmacion enviado. Revisa tu bandeja de entrada."
     },
     "oauthUi": {
       "googleLoading": "Iniciando sesion con Google...",
@@ -3759,7 +3764,7 @@
       "label": "Ayuda",
       "inputWarning": "Los atajos de una sola letra se desactivan automáticamente cuando estás escribiendo en un campo de texto para no interferir con tu escritura. Presiona Esc para salir del campo."
     }
-  },
+  },
   "cookie": {
     "title": "Usamos cookies",
     "message": "Usamos cookies propias y de terceros para mejorar tu experiencia y analizar el tráfico de nuestro sitio.",

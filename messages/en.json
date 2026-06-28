@@ -245,6 +245,10 @@
       "panel": {
         "title": "Launch your business to the world",
         "subtitle": "Create your store in minutes and start selling to everyone"
+      },
+      "resendConfirmation": {
+        "button": "Resend confirmation email",
+        "sending": "Sending..."
       }
     },
     "resetPassword": {
@@ -420,7 +424,8 @@
       "emailChangeRequest": "Email change request sent. Check your inbox.",
       "emailChangeCancelled": "Email change cancelled successfully.",
       "emailChangeCompleted": "Email address changed successfully.",
-      "emailChangeResent": "Confirmation emails resent successfully."
+      "emailChangeResent": "Confirmation emails resent successfully.",
+      "resendSignupConfirmation": "Confirmation email sent. Check your inbox."
     },
     "oauthUi": {
       "googleLoading": "Starting Google sign in...",
@@ -3751,7 +3756,7 @@
   "form": {
     "successDefault": "Operation successful!",
     "loadingDefault": "Loading..."
-  },
+  },
   "cookie": {
     "title": "We use cookies",
     "message": "We use our own and third-party cookies to improve your experience and analyze traffic on our site.",

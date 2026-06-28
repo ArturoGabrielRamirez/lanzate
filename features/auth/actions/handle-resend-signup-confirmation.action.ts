@@ -1,0 +1,58 @@
+'use server';
+
+import * as yup from 'yup';
+
+import {
+  AUTH_ERROR_MESSAGES,
+  AUTH_SUCCESS_MESSAGES,
+} from '@/features/auth/constants';
+import { actionWrapper } from '@/features/global/utils/action-wrapper';
+import { formatError, formatSuccess } from '@/features/global/utils/format-response';
+import { createClient } from '@/lib/supabase/server';
+
+/**
+ * Resend Signup Confirmation Server Action
+ *
+ * Resends the Supabase signup confirmation email to the given address.
+ * Called from the login page when the user gets the email_not_confirmed error.
+ *
+ * Flow:
+ * 1. Validate input: email must be a valid email string
+ * 2. Call supabase.auth.resend with type='signup' and the email
+ * 3. On 429 rate-limit: return RATE_LIMIT_EXCEEDED error (no countdown needed)
+ * 4. On other Supabase error: throw GENERIC_ERROR
+ * 5. On success: return RESEND_SIGNUP_CONFIRMATION success response
+ *
+ * @param input - Object containing the email address to resend confirmation to
+ * @returns ServerResponse indicating success or error
+ *
+ * @example
+ * ```tsx
+ * const result = await handleResendSignupConfirmationAction({ email: 'user@example.com' });
+ * if (!result.hasError) {
+ *   // Confirmation email resent successfully
+ * }
+ * ```
+ */
+export async function handleResendSignupConfirmationAction({ email }: { email: string }) {
+  return actionWrapper(async () => {
+    await yup.object({ email: yup.string().email().required() }).validate({ email });
+
+    const supabase = await createClient();
+
+    const { error: resendError } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+    });
+
+    if (resendError) {
+      console.error('[handleResendSignupConfirmationAction] Resend error:', resendError);
+      if (resendError.status === 429) {
+        return formatError(AUTH_ERROR_MESSAGES.RATE_LIMIT_EXCEEDED);
+      }
+      throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
+    }
+
+    return formatSuccess(AUTH_SUCCESS_MESSAGES.RESEND_SIGNUP_CONFIRMATION, null);
+  });
+}

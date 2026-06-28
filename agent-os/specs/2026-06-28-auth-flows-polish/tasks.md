@@ -135,18 +135,18 @@ Total Tasks: 36
 #### Task Group 4: Resend Signup Confirmation Action & LoginForm Conditional UI
 **Dependencies:** Task Group 3 i18n keys (shares message files)
 
-- [ ] 4.0 Complete resend signup confirmation action and login form conditional UI
-  - [ ] 4.1 Write 3 focused tests for the resend action and LoginForm resend button
+- [x] 4.0 Complete resend signup confirmation action and login form conditional UI
+  - [x] 4.1 Write 3 focused tests for the resend action and LoginForm resend button
     - Test 1 (action): `handleResendSignupConfirmationAction` returns success when `supabase.auth.resend` resolves without error
     - Test 2 (action): returns a rate-limit error response (`AUTH_ERROR_MESSAGES.RATE_LIMIT_EXCEEDED`) when Supabase returns a 429 status
     - Test 3 (LoginForm): resend button is not visible on initial render
     - Place action tests in `__tests__/features/auth/actions/resend-signup-confirmation.test.ts`
     - Place LoginForm test in `__tests__/features/auth/components/login-form.test.tsx`
     - Mock `@/lib/supabase/server` (`createClient`) and `@/features/auth/utils` for action tests
-  - [ ] 4.2 Add `RESEND_SIGNUP_CONFIRMATION` to `AUTH_SUCCESS_MESSAGES` in `features/auth/constants/messages.ts`
+  - [x] 4.2 Add `RESEND_SIGNUP_CONFIRMATION` to `AUTH_SUCCESS_MESSAGES` in `features/auth/constants/messages.ts`
     - Key: `RESEND_SIGNUP_CONFIRMATION: 'auth.success.resendSignupConfirmation'`
     - Add after `EMAIL_CHANGE_RESENT` to keep the email-related messages grouped
-  - [ ] 4.3 Create `features/auth/actions/handle-resend-signup-confirmation.action.ts`
+  - [x] 4.3 Create `features/auth/actions/handle-resend-signup-confirmation.action.ts`
     - Mark with `'use server'`
     - Accept `{ email: string }` as input
     - Validate with a simple Yup object schema (`email: yup.string().email().required()`)
@@ -155,13 +155,13 @@ Total Tasks: 36
     - On other Supabase error: `throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR)`
     - On success: return `formatSuccess(AUTH_SUCCESS_MESSAGES.RESEND_SIGNUP_CONFIRMATION, null)`
     - Follow the same file structure and JSDoc comment pattern as `handle-resend-email-change.action.ts`
-  - [ ] 4.4 Add i18n keys for resend UI in `messages/en.json`
+  - [x] 4.4 Add i18n keys for resend UI in `messages/en.json`
     - `auth.login.resendConfirmation.button` — label for the resend button (e.g., "Resend confirmation email")
     - `auth.login.resendConfirmation.sending` — label during pending state (e.g., "Sending...")
     - `auth.success.resendSignupConfirmation` — success toast message (e.g., "Confirmation email sent. Check your inbox.")
-  - [ ] 4.5 Add matching i18n keys in `messages/es.json`
+  - [x] 4.5 Add matching i18n keys in `messages/es.json`
     - Mirror the 3 keys added in 4.4 with Spanish translations
-  - [ ] 4.6 Update `features/auth/components/LoginForm.tsx`
+  - [x] 4.6 Update `features/auth/components/LoginForm.tsx`
     - Add `useState` for `showResend: boolean` (initially `false`) and `pendingEmail: string` (initially `''`)
     - Add `useTranslations("auth.login.resendConfirmation")` for resend button labels
     - Replace the direct `formAction={handleLoginAction}` with an inline async wrapper function that:
@@ -175,7 +175,7 @@ Total Tasks: 36
     - Import `AUTH_ERROR_MESSAGES` from `@/features/auth/constants`
     - Import `handleResendSignupConfirmationAction` from `@/features/auth/actions/handle-resend-signup-confirmation.action`
     - The resend button must be hidden on initial render and after any outcome other than `EMAIL_NOT_CONFIRMED`
-  - [ ] 4.7 Ensure resend action and login form tests pass
+  - [x] 4.7 Ensure resend action and login form tests pass
     - Run ONLY the 3 tests written in 4.1
     - Verify success response structure, rate-limit error response, and initial hidden state of resend button
     - Do NOT run the entire test suite
