@@ -5,9 +5,8 @@ import { useTranslations } from 'next-intl';
 
 import { handleResendSignupConfirmationAction } from '@/features/auth/actions/handle-resend-signup-confirmation.action';
 import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
+import type { SendStatus } from '@/features/auth/types';
 import { Button } from '@/features/global/components/button/button';
-
-type SendStatus = 'idle' | 'sent' | 'rate-limited';
 
 const SENT_COOLDOWN_S = 60;
 

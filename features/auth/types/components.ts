@@ -76,3 +76,10 @@ export type EmailConfirmedHandlerState = 'loading' | 'error' | 'first' | 'comple
 export type SecurityPageViewProps = {
   hasPasswordIdentity: boolean;
 };
+
+/**
+ * SendStatus
+ *
+ * Lifecycle states for resend-confirmation UI flows.
+ */
+export type SendStatus = 'idle' | 'sent' | 'rate-limited';
