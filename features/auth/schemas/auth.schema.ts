@@ -107,6 +107,13 @@ export const emailChangeSchema = yup.object({
 });
 
 /**
+ * Resend Signup Confirmation Schema
+ */
+export const resendSignupConfirmationSchema = yup.object({
+  email: emailField.required(AUTH_VALIDATION_MESSAGES.EMAIL_REQUIRED),
+});
+
+/**
  * Inferred TypeScript types from schemas
  */
 export type SignupInput = yup.InferType<typeof signupSchema>;
@@ -117,3 +124,4 @@ export type ChangePasswordInput = yup.InferType<typeof changePasswordSchema>;
 export type SetupPasswordInput = ResetPasswordInput;
 export type UpdateProfileInput = yup.InferType<typeof updateProfileSchema>;
 export type EmailChangeInput = yup.InferType<typeof emailChangeSchema>;
+export type ResendSignupConfirmationInput = yup.InferType<typeof resendSignupConfirmationSchema>;

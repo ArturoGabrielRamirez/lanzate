@@ -1,6 +1,5 @@
 'use server';
 
-import * as yup from 'yup';
 import { getLocale } from 'next-intl/server';
 
 import {
@@ -8,6 +7,10 @@ import {
   AUTH_SUCCESS_MESSAGES,
 } from '@/features/auth/constants';
 import { RESEND_COOLDOWN_S } from '@/features/auth/constants/email-change.constants';
+import {
+  resendSignupConfirmationSchema,
+  type ResendSignupConfirmationInput,
+} from '@/features/auth/schemas/auth.schema';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatError, formatSuccess } from '@/features/global/utils/format-response';
 import { createClient } from '@/lib/supabase/server';
@@ -36,9 +39,9 @@ import { createClient } from '@/lib/supabase/server';
  * }
  * ```
  */
-export async function handleResendSignupConfirmationAction({ email }: { email: string }) {
+export async function handleResendSignupConfirmationAction(input: ResendSignupConfirmationInput) {
   return actionWrapper(async () => {
-    await yup.object({ email: yup.string().email().required() }).validate({ email });
+    const { email } = await resendSignupConfirmationSchema.validate(input);
 
     const supabase = await createClient();
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
