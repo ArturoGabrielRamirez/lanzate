@@ -6,6 +6,7 @@ import {
   AUTH_ERROR_MESSAGES,
   AUTH_SUCCESS_MESSAGES,
 } from '@/features/auth/constants';
+import { RESEND_COOLDOWN_S } from '@/features/auth/constants/email-change.constants';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatError, formatSuccess } from '@/features/global/utils/format-response';
 import { createClient } from '@/lib/supabase/server';
@@ -48,7 +49,9 @@ export async function handleResendSignupConfirmationAction({ email }: { email: s
     if (resendError) {
       console.error('[handleResendSignupConfirmationAction] Resend error:', resendError);
       if (resendError.status === 429) {
-        return formatError(AUTH_ERROR_MESSAGES.RATE_LIMIT_EXCEEDED);
+        const match = resendError.message.match(/after (\d+) seconds/i);
+        const seconds = match ? parseInt(match[1], 10) : RESEND_COOLDOWN_S;
+        return formatError(AUTH_ERROR_MESSAGES.RATE_LIMIT_EXCEEDED, { seconds });
       }
       throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
     }

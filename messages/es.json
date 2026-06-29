@@ -158,7 +158,8 @@
         },
         "resend": {
           "emailPlaceholder": "tu@correo.com",
-          "button": "Reenviar correo de confirmacion"
+          "button": "Reenviar correo de confirmacion",
+          "cooldown": "Reenviar en {seconds}s"
         }
       }
     },
@@ -214,7 +215,8 @@
       },
       "resendConfirmation": {
         "button": "Reenviar correo de confirmacion",
-        "sending": "Enviando..."
+        "sending": "Enviando...",
+        "cooldown": "Reenviar en {seconds}s"
       }
     },
     "resetPassword": {

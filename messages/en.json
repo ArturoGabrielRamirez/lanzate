@@ -197,7 +197,8 @@
         },
         "resend": {
           "emailPlaceholder": "your@email.com",
-          "button": "Resend confirmation email"
+          "button": "Resend confirmation email",
+          "cooldown": "Resend in {seconds}s"
         }
       }
     },
@@ -253,7 +254,8 @@
       },
       "resendConfirmation": {
         "button": "Resend confirmation email",
-        "sending": "Sending..."
+        "sending": "Sending...",
+        "cooldown": "Resend in {seconds}s"
       }
     },
     "resetPassword": {

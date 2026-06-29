@@ -3,7 +3,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { LockIcon, MailIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { handleLoginAction } from "@/features/auth/actions/handle-login.action";
@@ -57,6 +57,13 @@ export function LoginForm() {
   const [showResend, setShowResend] = useState(false);
   const [pendingEmail, setPendingEmail] = useState('');
   const [isResending, startResendTransition] = useTransition();
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => setResendCooldown((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
 
   /**
    * Wraps handleLoginAction to detect the email_not_confirmed error
@@ -85,7 +92,11 @@ export function LoginForm() {
       const result = await handleResendSignupConfirmationAction({ email: pendingEmail });
 
       if (result.hasError) {
-        toast.error(t(result.message));
+        if (result.message === AUTH_ERROR_MESSAGES.RATE_LIMIT_EXCEEDED) {
+          setResendCooldown((result.messageValues?.seconds as number) ?? 60);
+        } else {
+          toast.error(t(result.message));
+        }
       } else {
         toast.success(t(result.message));
       }
@@ -129,10 +140,15 @@ export function LoginForm() {
         <Button
           variant="link"
           onClick={handleResend}
-          disabled={isResending}
+          disabled={isResending || resendCooldown > 0}
           isLoading={isResending}
+          className={resendCooldown > 0 ? 'text-muted-foreground cursor-not-allowed' : ''}
         >
-          {isResending ? tResend("sending") : tResend("button")}
+          {isResending
+            ? tResend("sending")
+            : resendCooldown > 0
+            ? t('auth.login.resendConfirmation.cooldown', { seconds: resendCooldown })
+            : tResend("button")}
         </Button>
       )}
     </>
