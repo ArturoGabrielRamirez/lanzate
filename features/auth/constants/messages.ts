@@ -24,6 +24,8 @@ export const AUTH_SUCCESS_MESSAGES = {
   EMAIL_CHANGE_COMPLETED: "auth.success.emailChangeCompleted",
   EMAIL_CHANGE_RESENT: "auth.success.emailChangeResent",
   RESEND_SIGNUP_CONFIRMATION: "auth.success.resendSignupConfirmation",
+  OTP_SENT: "auth.success.otpSent",
+  OTP_VERIFIED: "auth.success.otpVerified",
 } as const;
 
 export const AUTH_ERROR_MESSAGES = {
@@ -49,6 +51,10 @@ export const AUTH_ERROR_MESSAGES = {
   EMAIL_CHANGE_EXPIRED: "auth.errors.emailChangeExpired",
   SAME_EMAIL: "auth.errors.sameEmail",
   EMAIL_NOT_CONFIRMED: "auth.errors.emailNotConfirmed",
+  OTP_SEND_FAILED: "auth.errors.otpSendFailed",
+  OTP_INVALID: "auth.errors.otpInvalid",
+  OTP_EXPIRED: "auth.errors.otpExpired",
+  OTP_ALREADY_USED: "auth.errors.otpAlreadyUsed",
 } as const;
 
 export const AUTH_VALIDATION_MESSAGES = {
@@ -63,6 +69,9 @@ export const AUTH_VALIDATION_MESSAGES = {
   PROFILE_AT_LEAST_ONE_FIELD: "auth.validation.profile.atLeastOneField",
   NEW_EMAIL_REQUIRED: "auth.validation.email.newRequired",
   SAME_EMAIL: "auth.validation.email.sameEmail",
+  OTP_REQUIRED: "auth.validation.otp.required",
+  OTP_LENGTH: "auth.validation.otp.length",
+  OTP_DIGITS_ONLY: "auth.validation.otp.digitsOnly",
 } as const;
 
 export const AUTH_OAUTH_UI_MESSAGES = {

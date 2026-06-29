@@ -69,3 +69,12 @@ export interface ReplyEmailProps {
   replyMessage: string;
   agentName?: string;
 }
+
+/**
+ * Props for the OtpEmail template.
+ * Sent when the user must verify a critical operation via a one-time code.
+ */
+export interface OtpEmailProps {
+  email: string;
+  code: string;
+}

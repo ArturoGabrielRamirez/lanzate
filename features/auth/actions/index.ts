@@ -19,3 +19,5 @@ export { handleCheckEmailChangeStatusAction } from "@/features/auth/actions/hand
 export { handleCancelEmailChangeAction } from "@/features/auth/actions/handle-cancel-email-change.action";
 export { handleEmailConfirmationAction } from "@/features/auth/actions/handle-email-confirmation.action";
 export { handleResendEmailChangeAction } from "@/features/auth/actions/handle-resend-email-change.action";
+export { sendOtpAction } from "@/features/auth/actions/send-otp.action";
+export { verifyOtpAction } from "@/features/auth/actions/verify-otp.action";
