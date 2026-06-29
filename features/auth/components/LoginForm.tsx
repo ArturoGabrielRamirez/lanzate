@@ -58,12 +58,16 @@ export function LoginForm() {
   const [pendingEmail, setPendingEmail] = useState('');
   const [isResending, startResendTransition] = useTransition();
   const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendStatus, setResendStatus] = useState<'idle' | 'sent' | 'rate-limited'>('idle');
 
   useEffect(() => {
-    if (resendCooldown <= 0) return;
+    if (resendCooldown <= 0) {
+      if (resendStatus !== 'idle') setResendStatus('idle');
+      return;
+    }
     const timer = setTimeout(() => setResendCooldown((s) => s - 1), 1000);
     return () => clearTimeout(timer);
-  }, [resendCooldown]);
+  }, [resendCooldown, resendStatus]);
 
   /**
    * Wraps handleLoginAction to detect the email_not_confirmed error
@@ -93,12 +97,14 @@ export function LoginForm() {
 
       if (result.hasError) {
         if (result.message === AUTH_ERROR_MESSAGES.RATE_LIMIT_EXCEEDED) {
+          setResendStatus('rate-limited');
           setResendCooldown((result.messageValues?.seconds as number) ?? 60);
         } else {
           toast.error(t(result.message));
         }
       } else {
-        toast.success(t(result.message));
+        setResendStatus('sent');
+        setResendCooldown(60);
       }
     });
   }
@@ -137,19 +143,28 @@ export function LoginForm() {
         />
       </Form>
       {showResend && (
-        <Button
-          variant="link"
-          onClick={handleResend}
-          disabled={isResending || resendCooldown > 0}
-          isLoading={isResending}
-          className={resendCooldown > 0 ? 'text-muted-foreground cursor-not-allowed' : ''}
-        >
-          {isResending
-            ? tResend("sending")
-            : resendCooldown > 0
-            ? t('auth.login.resendConfirmation.cooldown', { seconds: resendCooldown })
-            : tResend("button")}
-        </Button>
+        <div className="flex flex-col items-center gap-1">
+          <Button
+            variant="link"
+            onClick={handleResend}
+            disabled={isResending || resendCooldown > 0}
+            isLoading={isResending}
+            className={resendCooldown > 0 ? 'text-muted-foreground cursor-not-allowed' : ''}
+          >
+            {isResending
+              ? tResend("sending")
+              : resendCooldown > 0
+              ? t('auth.login.resendConfirmation.cooldown', { seconds: resendCooldown })
+              : tResend("button")}
+          </Button>
+          {resendStatus !== 'idle' && (
+            <p className="text-xs text-muted-foreground text-center leading-relaxed">
+              {resendStatus === 'sent'
+                ? tResend("sent")
+                : t('auth.signup.confirmation.resend.rateLimited')}
+            </p>
+          )}
+        </div>
       )}
     </>
   );

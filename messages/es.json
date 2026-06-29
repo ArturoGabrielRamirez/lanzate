@@ -159,7 +159,10 @@
         "resend": {
           "emailPlaceholder": "tu@correo.com",
           "button": "Reenviar correo de confirmacion",
-          "cooldown": "Reenviar en {seconds}s"
+          "cooldown": "Reenviar en {seconds}s",
+          "sent": "Correo enviado. Revisa tu bandeja de entrada o spam.",
+          "rateLimited": "Ya enviamos un correo recientemente. Revisa tu bandeja o spam mientras esperás.",
+          "canResendIn": "Podés reenviar en {seconds}s"
         }
       }
     },
@@ -216,7 +219,8 @@
       "resendConfirmation": {
         "button": "Reenviar correo de confirmacion",
         "sending": "Enviando...",
-        "cooldown": "Reenviar en {seconds}s"
+        "cooldown": "Reenviar en {seconds}s",
+        "sent": "Correo reenviado. Revisa tu bandeja o spam."
       }
     },
     "resetPassword": {

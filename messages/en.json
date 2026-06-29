@@ -198,7 +198,10 @@
         "resend": {
           "emailPlaceholder": "your@email.com",
           "button": "Resend confirmation email",
-          "cooldown": "Resend in {seconds}s"
+          "cooldown": "Resend in {seconds}s",
+          "sent": "Email sent. Check your inbox or spam folder.",
+          "rateLimited": "We recently sent an email. Check your inbox or spam while you wait.",
+          "canResendIn": "You can resend in {seconds}s"
         }
       }
     },
@@ -255,7 +258,8 @@
       "resendConfirmation": {
         "button": "Resend confirmation email",
         "sending": "Sending...",
-        "cooldown": "Resend in {seconds}s"
+        "cooldown": "Resend in {seconds}s",
+        "sent": "Email resent. Check your inbox or spam folder."
       }
     },
     "resetPassword": {
