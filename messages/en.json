@@ -185,7 +185,7 @@
         "instructions": "Please check your inbox and click the confirmation link. You must confirm your email before you can log in.",
         "note": {
           "title": "Didn't receive the email?",
-          "message": "Check your spam folder or try signing up again with the same email address."
+          "message": "Check your spam folder or resend the confirmation email below."
         },
         "actions": {
           "backToLogin": "Back to Login"
@@ -193,6 +193,10 @@
         "links": {
           "needHelp": "Need help?",
           "helpLink": "Contact us"
+        },
+        "resend": {
+          "emailPlaceholder": "your@email.com",
+          "button": "Resend confirmation email"
         }
       }
     },

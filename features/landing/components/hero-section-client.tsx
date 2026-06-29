@@ -227,8 +227,11 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta }: HeroSe
           </BaseSurface>
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-            <Button size="lg" variant="default" canGlow endIcon={<ArrowRight />}>
-              <Link href={AUTH_DASHBOARD_ROUTE}>{primaryCta}</Link>
+            <Button size="lg" variant="default" canGlow>
+              <Link href={AUTH_DASHBOARD_ROUTE} className="flex items-center gap-2">
+                {primaryCta}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
               <Link href={LAYOUT_ABOUT_ROUTE}>{secondaryCta}</Link>

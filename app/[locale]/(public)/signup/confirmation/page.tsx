@@ -1,6 +1,7 @@
 import { MailIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
+import { ResendConfirmationForm } from "@/features/auth/components/ResendConfirmationForm";
 import { Button } from "@/features/global/components/button/button";
 import { Container } from "@/features/global/components/container";
 import {
@@ -75,11 +76,14 @@ export default async function SignupConfirmationPage() {
           </CardHeader>
           <CardContent className="space-y-4 text-center">
             <p className="text-sm text-muted-foreground">{t("instructions")}</p>
-            <div className="bg-muted/50 p-4 rounded-md">
-              <p className="text-sm font-medium">{t("note.title")}</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                {t("note.message")}
-              </p>
+            <div className="bg-muted/50 p-4 rounded-md flex flex-col gap-3">
+              <div>
+                <p className="text-sm font-medium">{t("note.title")}</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {t("note.message")}
+                </p>
+              </div>
+              <ResendConfirmationForm />
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-3">
