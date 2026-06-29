@@ -19,6 +19,11 @@ import type { ServerResponse } from "@/features/global/types/action-wrapper.type
 import { FormProps } from "@/features/global/types/form";
 import { safeTranslate, translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { cn } from "@/features/shadcn/utils/cn";
+
+// Sentinel class: distinguishes expected business errors (hasError:true from actions)
+// from truly unexpected thrown exceptions. Only the latter should be console.error'd.
+class ActionBusinessError extends Error {}
+
 /**
  * Global Form Wrapper Component
  *
@@ -124,7 +129,7 @@ export function Form<T extends FieldValues>({
                 unexpectedError,
                 response.messageValues
               );
-              reject(new Error(translatedMessage));
+              reject(new ActionBusinessError(translatedMessage));
             } else {
               resolve(response);
             }
@@ -157,7 +162,9 @@ export function Form<T extends FieldValues>({
       try {
         await actionPromise;
       } catch (error) {
-        console.error("Form submission error:", error);
+        if (!(error instanceof ActionBusinessError)) {
+          console.error("Form submission error:", error);
+        }
       } finally {
         if (onComplete) onComplete();
         if (onSubmitEnd) await onSubmitEnd();
