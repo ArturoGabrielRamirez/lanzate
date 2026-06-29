@@ -3,9 +3,14 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { LockIcon, MailIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useEffect, useState, useTransition } from "react";
+import { toast } from "sonner";
 
 import { handleLoginAction } from "@/features/auth/actions/handle-login.action";
+import { handleResendSignupConfirmationAction } from "@/features/auth/actions/handle-resend-signup-confirmation.action";
+import { AUTH_ERROR_MESSAGES } from "@/features/auth/constants";
 import { createLoginSchema, type LoginInput } from "@/features/auth/schemas/schemaFactory";
+import { Button } from "@/features/global/components/button/button";
 import { Form } from "@/features/global/components/form";
 import { InputField } from "@/features/global/components/form";
 
@@ -26,6 +31,7 @@ import { InputField } from "@/features/global/components/form";
  * - Success redirect to /dashboard
  * - Toast notifications for success/error feedback
  * - Full internationalization support (Spanish and English)
+ * - Conditional resend-confirmation button when email_not_confirmed error occurs
  *
  * @example
  * ```tsx
@@ -43,40 +49,120 @@ import { InputField } from "@/features/global/components/form";
  */
 export function LoginForm() {
   const tForm = useTranslations("auth.login.form");
+  const tResend = useTranslations("auth.login.resendConfirmation");
+  const t = useTranslations();
 
   const loginSchema = createLoginSchema();
 
+  const [showResend, setShowResend] = useState(false);
+  const [pendingEmail, setPendingEmail] = useState('');
+  const [isResending, startResendTransition] = useTransition();
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendStatus, setResendStatus] = useState<'idle' | 'sent' | 'rate-limited'>('idle');
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => setResendCooldown((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
+
+  /**
+   * Wraps handleLoginAction to detect the email_not_confirmed error
+   * and toggle the resend-confirmation button accordingly.
+   */
+  async function handleLogin(data: LoginInput) {
+    const result = await handleLoginAction(data);
+
+    if (result.message === AUTH_ERROR_MESSAGES.EMAIL_NOT_CONFIRMED) {
+      setShowResend(true);
+      setPendingEmail(data.email);
+    } else {
+      setShowResend(false);
+      setPendingEmail('');
+    }
+
+    return result;
+  }
+
+  /**
+   * Calls handleResendSignupConfirmationAction and shows a toast for the result.
+   * Runs inside useTransition to keep the UI responsive.
+   */
+  function handleResend() {
+    startResendTransition(async () => {
+      const result = await handleResendSignupConfirmationAction({ email: pendingEmail });
+
+      if (result.hasError) {
+        if (result.message === AUTH_ERROR_MESSAGES.RATE_LIMIT_EXCEEDED) {
+          setResendStatus('rate-limited');
+          setResendCooldown((result.messageValues?.seconds as number) ?? 60);
+        } else {
+          toast.error(t(result.message));
+        }
+      } else {
+        setResendStatus('sent');
+        setResendCooldown(60);
+      }
+    });
+  }
+
   return (
-    <Form<LoginInput>
-      resolver={yupResolver(loginSchema)}
-      formAction={handleLoginAction}
-      successRedirect="/dashboard"
-      successMessage={tForm("messages.success")}
-      loadingMessage={tForm("messages.loading")}
-      contentButton={tForm("actions.submit")}
-      className="flex flex-col gap-4 w-full"
-      resetOnSuccess={false}
-    >
-      <InputField
-        name="email"
-        label={tForm("fields.email.label")}
-        placeholder={tForm("fields.email.placeholder")}
-        type="email"
-        startIcon={<MailIcon className="h-4 w-4" />}
-        tooltip={tForm("fields.email.tooltip")}
-        isRequired
-        className="bg-input"
-      />
-      <InputField
-        name="password"
-        label={tForm("fields.password.label")}
-        placeholder={tForm("fields.password.placeholder")}
-        className="bg-input"
-        type="password"
-        startIcon={<LockIcon className="h-4 w-4" />}
-        tooltip={tForm("fields.password.tooltip")}
-        isRequired
-      />
-    </Form>
+    <>
+      <Form<LoginInput>
+        resolver={yupResolver(loginSchema)}
+        formAction={handleLogin}
+        successRedirect="/dashboard"
+        successMessage={tForm("messages.success")}
+        loadingMessage={tForm("messages.loading")}
+        contentButton={tForm("actions.submit")}
+        className="flex flex-col gap-4 w-full"
+        resetOnSuccess={false}
+      >
+        <InputField
+          name="email"
+          label={tForm("fields.email.label")}
+          placeholder={tForm("fields.email.placeholder")}
+          type="email"
+          startIcon={<MailIcon className="h-4 w-4" />}
+          tooltip={tForm("fields.email.tooltip")}
+          isRequired
+          className="bg-input"
+        />
+        <InputField
+          name="password"
+          label={tForm("fields.password.label")}
+          placeholder={tForm("fields.password.placeholder")}
+          className="bg-input"
+          type="password"
+          startIcon={<LockIcon className="h-4 w-4" />}
+          tooltip={tForm("fields.password.tooltip")}
+          isRequired
+        />
+      </Form>
+      {showResend && (
+        <div className="flex flex-col items-center gap-1">
+          <Button
+            variant="link"
+            onClick={handleResend}
+            disabled={isResending || resendCooldown > 0}
+            isLoading={isResending}
+            className={resendCooldown > 0 ? 'text-muted-foreground cursor-not-allowed' : ''}
+          >
+            {isResending
+              ? tResend("sending")
+              : resendCooldown > 0
+              ? t('auth.login.resendConfirmation.cooldown', { seconds: resendCooldown })
+              : tResend("button")}
+          </Button>
+          {resendStatus !== 'idle' && resendCooldown > 0 && (
+            <p className="text-xs text-muted-foreground text-center leading-relaxed">
+              {resendStatus === 'sent'
+                ? tResend("sent")
+                : t('auth.signup.confirmation.resend.rateLimited')}
+            </p>
+          )}
+        </div>
+      )}
+    </>
   );
 }

@@ -1,5 +1,6 @@
 import { FileText, Scale } from 'lucide-react';
 
+import { requireAuth } from '@/features/auth/utils';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Text } from '@/features/global/components/typography/text/text';
 import { Title } from '@/features/global/components/typography/title/title';
@@ -9,7 +10,12 @@ import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer'
 import { getLegalContentService } from '@/features/legal/services/get-legal-content.service';
 
 export default async function AcceptTermsPage() {
-    const termsContent = await getLegalContentService('TERMS');
+    const [termsContent, { dbUser }] = await Promise.all([
+        getLegalContentService('TERMS'),
+        requireAuth(),
+    ]);
+
+    const isFirstTime = dbUser.termsAcceptedVersion === 0;
 
     return (
         <div className="w-full max-w-3xl mx-auto">
@@ -24,11 +30,14 @@ export default async function AcceptTermsPage() {
                     </div>
                     <div className="flex flex-col gap-1">
                         <Title className="border-none mb-0 pb-0">
-                            Términos y condiciones actualizados
+                            {isFirstTime
+                                ? 'Bienvenido a Lanzate'
+                                : 'Términos y condiciones actualizados'}
                         </Title>
                         <Typography variant="muted" className="text-sm">
-                            Hemos actualizado nuestros términos y condiciones. Para continuar
-                            usando Lanzate, necesitás leerlos y aceptarlos.
+                            {isFirstTime
+                                ? 'Para comenzar a usar Lanzate, necesitás leer y aceptar nuestros Términos y Condiciones.'
+                                : 'Hemos actualizado nuestros términos y condiciones. Para continuar usando Lanzate, necesitás leerlos y aceptarlos.'}
                         </Typography>
                         {termsContent?.version && (
                             <Text size="xs" className="text-muted-foreground mt-1">

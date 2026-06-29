@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { getLocale } from 'next-intl/server';
 
 import {
   AUTH_DASHBOARD_ROUTE,
@@ -14,7 +15,7 @@ import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/acti
 import { sendEmail } from '@/features/global/services/email.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { fireLog } from '@/features/global/utils/fire-log';
-import { formatSuccess } from '@/features/global/utils/format-response';
+import { formatError, formatSuccess } from '@/features/global/utils/format-response';
 import { createClient } from '@/lib/supabase/server';
 
 /**
@@ -58,17 +59,21 @@ export async function handleSignupAction(input: SignupInput) {
     const supabase = await createClient();
 
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+    const locale = await getLocale();
 
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        emailRedirectTo: `${siteUrl}/auth/callback`,
+        emailRedirectTo: `${siteUrl}/auth/callback?locale=${locale}`,
       },
     });
 
     if (authError) {
       console.error('[handleSignupAction] Supabase auth error:', authError);
+      if (authError.status === 429) {
+        return formatError(AUTH_ERROR_MESSAGES.RATE_LIMIT_EXCEEDED);
+      }
       throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
     }
 

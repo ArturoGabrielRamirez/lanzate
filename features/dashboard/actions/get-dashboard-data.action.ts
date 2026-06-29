@@ -2,7 +2,7 @@
 
 import { AccountType } from '@prisma/client';
 
-import { requireAuth } from '@/features/auth/utils';
+import { isNewUser, requireAuth } from '@/features/auth/utils';
 import { DASHBOARD_ERROR_MESSAGES, DASHBOARD_SUCCESS_MESSAGES } from '@/features/dashboard/constants';
 import { getUserDashboardData } from '@/features/dashboard/data/get-user-dashboard-data.data';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
@@ -47,6 +47,7 @@ export async function getDashboardDataAction() {
     const userName = user.user_metadata?.name || user.user_metadata?.full_name || null;
     const userEmail = user.email || 'User';
     const storesCount = userData?.stores?.length || 0;
+    const isNewUserFlag = isNewUser(dbUser.createdAt);
 
     return formatSuccess(DASHBOARD_SUCCESS_MESSAGES.DATA_FETCHED, {
       userName,
@@ -54,6 +55,7 @@ export async function getDashboardDataAction() {
       storesCount,
       accountType,
       userExists: !!userData,
+      isNewUser: isNewUserFlag,
     });
   });
 }

@@ -9,6 +9,7 @@
 export const AUTH_SUCCESS_MESSAGES = {
   SIGNUP: "auth.success.signup",
   LOGIN: "auth.success.login",
+  LOGIN_FIRST_TIME: "auth.success.loginFirstTime",
   LOGOUT: "auth.success.logout",
   PASSWORD_RESET_REQUEST: "auth.success.passwordResetRequest",
   PASSWORD_RESET: "auth.success.passwordReset",
@@ -22,6 +23,7 @@ export const AUTH_SUCCESS_MESSAGES = {
   EMAIL_CHANGE_CANCELLED: "auth.success.emailChangeCancelled",
   EMAIL_CHANGE_COMPLETED: "auth.success.emailChangeCompleted",
   EMAIL_CHANGE_RESENT: "auth.success.emailChangeResent",
+  RESEND_SIGNUP_CONFIRMATION: "auth.success.resendSignupConfirmation",
 } as const;
 
 export const AUTH_ERROR_MESSAGES = {

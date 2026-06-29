@@ -23,7 +23,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/features/global/components/dialog/dialog";
-import { Form } from "@/features/global/components/form/form";
+import { Form } from "@/features/global/components/form/Form";
 import { NumberField } from "@/features/global/components/form/number-field";
 import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { getInventoryAction } from "@/features/products/actions/get-inventory.action";

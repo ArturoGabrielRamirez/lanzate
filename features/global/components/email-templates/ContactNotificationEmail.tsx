@@ -5,7 +5,6 @@ import {
   Body,
   Container,
   Section,
-  Img,
   Heading,
   Text,
   Hr,
@@ -15,7 +14,7 @@ import {
 } from '@react-email/components';
 import * as React from 'react';
 
-import { APP_URL, BRAND_COLOR, BG_DARK, BORDER_DARK, LANZATE_URL, ROCKET_URL } from '@/features/global/components/email-templates/constants';
+import { APP_URL, BRAND_COLOR, BG_DARK, BORDER_DARK, LANZATE_URL } from '@/features/global/components/email-templates/constants';
 import { CATEGORY_LABELS, CATEGORY_COLORS } from '@/features/global/constants/contact-categories';
 import type { ContactNotificationEmailProps } from '@/features/global/types/email.types';
 
@@ -44,12 +43,9 @@ export function ContactNotificationEmail({ name, email, category, message }: Con
           <Container className={`bg-[${BG_DARK}] p-8 rounded-xl max-w-lg border border-[${BORDER_DARK}]`}>
             {/* Header */}
             <Section className="text-center mb-8">
-              <div className="flex items-center justify-center gap-3 mb-2">
-                <Img src={ROCKET_URL} width="28" height="28" alt="" className="inline-block" />
-                <Heading className="text-[28px] font-bold m-0 inline-block" style={{ color: BRAND_COLOR }}>
+              <Heading className="text-[28px] font-bold mb-2" style={{ color: BRAND_COLOR }}>
                   Lanzate
                 </Heading>
-              </div>
               <Text className="text-gray-400 text-sm m-0">
                 Nuevo mensaje de soporte
               </Text>
@@ -115,15 +111,12 @@ export function ContactNotificationEmail({ name, email, category, message }: Con
             {/* Footer */}
             <Hr className="border-gray-700 my-6" />
             <Section className="text-center">
-              <div className="flex items-center justify-center gap-1 mb-1">
-                <Img src={ROCKET_URL} width="12" height="12" alt="" className="inline-block" />
-                <Text className="text-xs text-gray-500 m-0 inline-block">
+              <Text className="text-xs text-gray-500 m-0 mb-1">
                   Enviado desde{' '}
                   <Link href={LANZATE_URL} className="no-underline font-medium" style={{ color: BRAND_COLOR }}>
                     lanzate.app
                   </Link>
                 </Text>
-              </div>
               <Text className="text-xs text-gray-600 m-0">
                 {new Date().toLocaleDateString('es-ES', {
                   year: 'numeric',

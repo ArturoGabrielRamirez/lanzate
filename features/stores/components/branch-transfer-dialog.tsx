@@ -13,7 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/features/global/components/dialog/dialog";
-import { Form } from "@/features/global/components/form/form";
+import { Form } from "@/features/global/components/form/Form";
 import { NumberField } from "@/features/global/components/form/number-field";
 import { getStoreInventoryAction } from "@/features/products/actions/get-store-inventory.action";
 import { transferInventoryAction } from "@/features/products/actions/transfer-inventory.action";

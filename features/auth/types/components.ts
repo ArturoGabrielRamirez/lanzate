@@ -65,3 +65,21 @@ export interface EmailChangePendingStatusProps {
  * - complete: Both sides confirmed, email change finalized
  */
 export type EmailConfirmedHandlerState = 'loading' | 'error' | 'first' | 'complete';
+
+/**
+ * SecurityPageViewProps
+ *
+ * Props for the SecurityPageView presentational component which renders
+ * the password management heading, description, and the appropriate form
+ * based on whether the user already has a password identity.
+ */
+export type SecurityPageViewProps = {
+  hasPasswordIdentity: boolean;
+};
+
+/**
+ * SendStatus
+ *
+ * Lifecycle states for resend-confirmation UI flows.
+ */
+export type SendStatus = 'idle' | 'sent' | 'rate-limited';

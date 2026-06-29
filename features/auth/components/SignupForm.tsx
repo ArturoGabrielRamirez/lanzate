@@ -50,6 +50,7 @@ export function SignupForm() {
     <Form<SignupInput>
       resolver={yupResolver(signupSchema)}
       formAction={handleSignupAction}
+      successRedirect="/signup/confirmation"
       successMessage={tForm("messages.success")}
       loadingMessage={tForm("messages.loading")}
       contentButton={tForm("actions.submit")}
