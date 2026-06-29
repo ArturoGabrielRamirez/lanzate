@@ -4,7 +4,6 @@ import { AnimatePresence } from "framer-motion";
 import { History } from "lucide-react";
 import * as motion from "motion/react-client";
 
-import { Badge } from "@/features/global/components/badge/badge";
 import { BaseCardHeader } from "@/features/global/components/base-card";
 import { TimelineExpandToggle } from "@/features/global/components/timeline";
 import { Title } from "@/features/global/components/typography/title/title";
@@ -15,8 +14,6 @@ import { cn } from "@/features/shadcn/utils/cn";
 
 export function ProductTimelineHeader({
   allItems,
-  statusLabel,
-  statusBadgeVariant,
   title,
 }: ProductTimelineHeaderProps) {
   const { expanded } = useBaseCardContext();
@@ -25,14 +22,9 @@ export function ProductTimelineHeader({
     <BaseCardHeader
       icon={<History className="text-muted-foreground size-5" />}
       title={
-        <div className="flex items-center gap-3">
-          <Title size="xs" className="text-muted-foreground">
-            {title}
-          </Title>
-          <Badge variant={statusBadgeVariant} size="sm">
-            {statusLabel}
-          </Badge>
-        </div>
+        <Title size="xs" className="text-muted-foreground">
+          {title}
+        </Title>
       }
       action={
         <div className="flex items-center gap-4 h-9 overflow-hidden">

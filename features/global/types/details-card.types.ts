@@ -1,0 +1,39 @@
+import type { ItemProps } from "@/features/global/types/item.types";
+
+import type * as React from "react";
+
+
+export type IconVariant = NonNullable<ItemProps["iconVariant"]>;
+
+export interface DetailsCardProps {
+  title: string;
+  icon: React.ReactNode;
+  badge?: React.ReactNode;
+  entityTitle: string;
+  entitySubtitle?: string | null;
+  metaLabel: string;
+  metaValue: string;
+  children: React.ReactNode;
+  className?: string;
+  subheaderSlot?: React.ReactNode;
+}
+
+export interface DetailsItemProps {
+  icon: React.ReactNode;
+  iconVariant?: IconVariant;
+  label: string;
+  value: React.ReactNode;
+  viewDetailTooltip?: string;
+  editTooltip?: string;
+}
+
+export interface DetailsSectionProps {
+  title: string;
+  first?: boolean;
+  children: React.ReactNode;
+}
+
+export interface BadgeOverflowListProps {
+  values: string[];
+  max?: number;
+}

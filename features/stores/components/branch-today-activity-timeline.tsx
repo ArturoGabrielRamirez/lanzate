@@ -14,7 +14,6 @@ import { TimelineCard, TimelineExpandToggle } from "@/features/global/components
 import { Title } from "@/features/global/components/typography/title/title";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import { formatTime } from "@/features/global/utils/format-time";
-import { cn } from "@/features/shadcn/utils/cn";
 import { getBranchTodayOrdersAction } from "@/features/stores/actions/get-branch-today-orders.action";
 import { BranchActivityTimelineBar } from "@/features/stores/components/branch-activity-timeline-bar";
 import { TimelineOrderRow } from "@/features/stores/components/timeline-order-row";

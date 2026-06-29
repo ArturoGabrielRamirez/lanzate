@@ -1,0 +1,58 @@
+"use client";
+
+import { Eye, Pencil } from "lucide-react";
+
+import { Button } from "@/features/global/components/button/button";
+import { Item } from "@/features/global/components/item/item";
+import type { DetailsItemProps } from "@/features/global/types/details-card.types";
+
+export function DetailsItem({
+  icon,
+  iconVariant = "primary",
+  label,
+  value,
+  viewDetailTooltip = "Ver detalle",
+  editTooltip = "Editar",
+}: DetailsItemProps) {
+  return (
+    <Item
+      layout="horizontal"
+      size="sm"
+      padding="none"
+      rounded="md"
+      variant="ghost"
+      hover="primary"
+      iconVariant={iconVariant}
+      icon={icon}
+      label={label}
+      className="group pl-0 pr-3"
+      suffix={
+        <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              disabled
+              tooltip={viewDetailTooltip}
+              className="size-6"
+            >
+              <Eye className="size-3.5" />
+            </Button>
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              disabled
+              tooltip={editTooltip}
+              className="size-6"
+            >
+              <Pencil className="size-3.5" />
+            </Button>
+          </div>
+          <div className="text-sm font-medium text-foreground text-right">
+            {value}
+          </div>
+        </div>
+      }
+    />
+  );
+}

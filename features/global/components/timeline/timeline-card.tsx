@@ -14,8 +14,8 @@ export function TimelineCard({
     <BaseCard
       rounded="md"
       size="sm"
-      padding="sm"
-      grainy
+      padding="none"
+      variant="ghost"
       divided={divided}
       expandable={expandable}
       defaultExpanded={defaultExpanded}
