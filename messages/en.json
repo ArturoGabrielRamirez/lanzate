@@ -20,7 +20,8 @@
     },
     "header": {
       "greeting": "Hi, {name}!",
-      "welcomeBack": "Welcome back to Lanzate"
+      "welcomeBack": "Welcome back to Lanzate",
+      "welcome": "Welcome to Lanzate"
     },
     "sectionHeader": {
       "viewMore": "View more →",

@@ -69,12 +69,12 @@ export default async function DashboardPage() {
   }
 
   // Extract data from response
-  const { userName, userEmail } = result.payload;
+  const { userName, userEmail, isNewUser } = result.payload;
 
   return (
     <Container innerClassName="lg:py-8 flex flex-col gap-2 lg:gap-6">
       {/* Dashboard Header with personalized greeting */}
-      <DashboardHeader userName={userName} userEmail={userEmail} />
+      <DashboardHeader userName={userName} userEmail={userEmail} isNewUser={isNewUser} />
 
       {/* Store Statistics - Autonomous with Suspense */}
       <section>

@@ -24,7 +24,8 @@
     },
     "header": {
       "greeting": "¡Hola, {name}!",
-      "welcomeBack": "Bienvenido de vuelta a Lanzate"
+      "welcomeBack": "Bienvenido de vuelta a Lanzate",
+      "welcome": "Bienvenido a Lanzate"
     },
     "sectionHeader": {
       "viewMore": "Ver más →",

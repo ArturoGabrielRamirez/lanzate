@@ -47,6 +47,7 @@ export async function getDashboardDataAction() {
     const userName = user.user_metadata?.name || user.user_metadata?.full_name || null;
     const userEmail = user.email || 'User';
     const storesCount = userData?.stores?.length || 0;
+    const isNewUser = Date.now() - dbUser.createdAt.getTime() < 24 * 60 * 60 * 1000;
 
     return formatSuccess(DASHBOARD_SUCCESS_MESSAGES.DATA_FETCHED, {
       userName,
@@ -54,6 +55,7 @@ export async function getDashboardDataAction() {
       storesCount,
       accountType,
       userExists: !!userData,
+      isNewUser,
     });
   });
 }

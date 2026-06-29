@@ -45,6 +45,7 @@ export interface StoreStatsSkeletonProps {
 export interface DashboardHeaderProps {
   userName: string | null;
   userEmail: string;
+  isNewUser: boolean;
 }
 
 /**

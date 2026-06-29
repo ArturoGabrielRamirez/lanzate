@@ -21,7 +21,7 @@ import { Title } from "@/features/global/components/typography/title/title";
  * - Animated card entrance with framer-motion
  * - Responsive design
  */
-export function DashboardHeader({ userName, userEmail }: DashboardHeaderProps) {
+export function DashboardHeader({ userName, userEmail, isNewUser }: DashboardHeaderProps) {
   const t = useTranslations('dashboard.header');
   const displayName = userName || userEmail;
 
@@ -45,7 +45,7 @@ export function DashboardHeader({ userName, userEmail }: DashboardHeaderProps) {
           transition={{ delay: DASHBOARD_HEADER_ANIMATION_DELAY }}
         >
           <Text size="xs">
-            {t('welcomeBack')}
+            {t(isNewUser ? 'welcome' : 'welcomeBack')}
           </Text>
         </motion.div>
       </div>
