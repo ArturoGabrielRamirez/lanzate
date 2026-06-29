@@ -6,7 +6,7 @@
  */
 
 export { InputField } from "@/features/global/components/form/input-field";
-export { Form } from "@/features/global/components/form/form";
+export { Form } from "@/features/global/components/form/Form";
 export { LoadingSubmitButton } from "@/features/global/components/form/loading-submit-button";
 export { NumberField } from "@/features/global/components/form/number-field";
 export { SelectField } from "@/features/global/components/form/select-field";
