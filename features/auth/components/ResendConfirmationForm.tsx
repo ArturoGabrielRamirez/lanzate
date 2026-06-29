@@ -19,13 +19,10 @@ function ResendConfirmationForm() {
     const [status, setStatus] = useState<SendStatus>('idle');
 
     useEffect(() => {
-        if (cooldown <= 0) {
-            if (status !== 'idle') setStatus('idle');
-            return;
-        }
+        if (cooldown <= 0) return;
         const timer = setTimeout(() => setCooldown((s) => s - 1), 1000);
         return () => clearTimeout(timer);
-    }, [cooldown, status]);
+    }, [cooldown]);
 
     function handleResend() {
         if (!email.trim() || cooldown > 0) return;
@@ -70,7 +67,7 @@ function ResendConfirmationForm() {
                     : t('auth.signup.confirmation.resend.button')}
             </Button>
 
-            {status !== 'idle' && (
+            {status !== 'idle' && cooldown > 0 && (
                 <p className="text-xs text-muted-foreground text-center leading-relaxed">
                     {status === 'sent'
                         ? t('auth.signup.confirmation.resend.sent')

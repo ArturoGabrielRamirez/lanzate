@@ -61,13 +61,10 @@ export function LoginForm() {
   const [resendStatus, setResendStatus] = useState<'idle' | 'sent' | 'rate-limited'>('idle');
 
   useEffect(() => {
-    if (resendCooldown <= 0) {
-      if (resendStatus !== 'idle') setResendStatus('idle');
-      return;
-    }
+    if (resendCooldown <= 0) return;
     const timer = setTimeout(() => setResendCooldown((s) => s - 1), 1000);
     return () => clearTimeout(timer);
-  }, [resendCooldown, resendStatus]);
+  }, [resendCooldown]);
 
   /**
    * Wraps handleLoginAction to detect the email_not_confirmed error
@@ -157,7 +154,7 @@ export function LoginForm() {
               ? t('auth.login.resendConfirmation.cooldown', { seconds: resendCooldown })
               : tResend("button")}
           </Button>
-          {resendStatus !== 'idle' && (
+          {resendStatus !== 'idle' && resendCooldown > 0 && (
             <p className="text-xs text-muted-foreground text-center leading-relaxed">
               {resendStatus === 'sent'
                 ? tResend("sent")
