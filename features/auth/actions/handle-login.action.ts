@@ -9,6 +9,7 @@ import {
 } from '@/features/auth/constants';
 import { getUserBySupabaseId } from '@/features/auth/data';
 import { loginSchema, type LoginInput } from '@/features/auth/schemas/auth.schema';
+import { isNewUser } from '@/features/auth/utils/is-new-user';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { fireLog } from '@/features/global/utils/fire-log';
@@ -84,7 +85,11 @@ export async function handleLoginAction(input: LoginInput) {
 
     revalidatePath(AUTH_DASHBOARD_ROUTE);
 
-    return formatSuccess(AUTH_SUCCESS_MESSAGES.LOGIN, {
+    const loginMessage = isNewUser(dbUser.createdAt)
+      ? AUTH_SUCCESS_MESSAGES.LOGIN_FIRST_TIME
+      : AUTH_SUCCESS_MESSAGES.LOGIN;
+
+    return formatSuccess(loginMessage, {
       user: authData.user,
       session: authData.session,
     });

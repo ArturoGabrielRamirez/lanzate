@@ -1,6 +1,7 @@
 'use server';
 
 import * as yup from 'yup';
+import { getLocale } from 'next-intl/server';
 
 import {
   AUTH_ERROR_MESSAGES,
@@ -40,10 +41,15 @@ export async function handleResendSignupConfirmationAction({ email }: { email: s
     await yup.object({ email: yup.string().email().required() }).validate({ email });
 
     const supabase = await createClient();
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+    const locale = await getLocale();
 
     const { error: resendError } = await supabase.auth.resend({
       type: 'signup',
       email,
+      options: {
+        emailRedirectTo: `${siteUrl}/${locale}/accept-terms`,
+      },
     });
 
     if (resendError) {

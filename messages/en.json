@@ -436,7 +436,8 @@
       "emailChangeCancelled": "Email change cancelled successfully.",
       "emailChangeCompleted": "Email address changed successfully.",
       "emailChangeResent": "Confirmation emails resent successfully.",
-      "resendSignupConfirmation": "Confirmation email sent. Check your inbox."
+      "resendSignupConfirmation": "Confirmation email sent. Check your inbox.",
+      "loginFirstTime": "Welcome to Lanzate!"
     },
     "oauthUi": {
       "googleLoading": "Starting Google sign in...",

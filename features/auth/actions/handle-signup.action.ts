@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { getLocale } from 'next-intl/server';
 
 import {
   AUTH_DASHBOARD_ROUTE,
@@ -58,12 +59,13 @@ export async function handleSignupAction(input: SignupInput) {
     const supabase = await createClient();
 
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+    const locale = await getLocale();
 
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        emailRedirectTo: `${siteUrl}/auth/callback`,
+        emailRedirectTo: `${siteUrl}/${locale}/accept-terms`,
       },
     });
 

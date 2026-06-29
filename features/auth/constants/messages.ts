@@ -9,6 +9,7 @@
 export const AUTH_SUCCESS_MESSAGES = {
   SIGNUP: "auth.success.signup",
   LOGIN: "auth.success.login",
+  LOGIN_FIRST_TIME: "auth.success.loginFirstTime",
   LOGOUT: "auth.success.logout",
   PASSWORD_RESET_REQUEST: "auth.success.passwordResetRequest",
   PASSWORD_RESET: "auth.success.passwordReset",

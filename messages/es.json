@@ -440,7 +440,8 @@
       "emailChangeCancelled": "Cambio de correo cancelado exitosamente.",
       "emailChangeCompleted": "Correo electronico cambiado exitosamente.",
       "emailChangeResent": "Correos de confirmacion reenviados exitosamente.",
-      "resendSignupConfirmation": "Correo de confirmacion enviado. Revisa tu bandeja de entrada."
+      "resendSignupConfirmation": "Correo de confirmacion enviado. Revisa tu bandeja de entrada.",
+      "loginFirstTime": "¡Bienvenido a Lanzate!"
     },
     "oauthUi": {
       "googleLoading": "Iniciando sesion con Google...",

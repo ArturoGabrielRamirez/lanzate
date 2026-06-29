@@ -8,6 +8,7 @@ export { getAuthUser } from '@/features/auth/utils/getAuthUser';
 export { getAuthSession } from '@/features/auth/utils/getAuthSession';
 export { validateAuthStatus } from '@/features/auth/utils/validate-auth-status';
 export { requireAuth } from '@/features/auth/utils/require-auth';
+export { isNewUser } from '@/features/auth/utils/is-new-user';
 export {
   isProtectedRoute,
   isAuthRoute,
