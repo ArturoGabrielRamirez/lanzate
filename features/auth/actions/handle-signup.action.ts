@@ -65,7 +65,7 @@ export async function handleSignupAction(input: SignupInput) {
       email,
       password,
       options: {
-        emailRedirectTo: `${siteUrl}/${locale}/accept-terms`,
+        emailRedirectTo: `${siteUrl}/auth/callback?locale=${locale}`,
       },
     });
 

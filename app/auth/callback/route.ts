@@ -109,11 +109,11 @@ export async function GET(request: Request) {
     try {
       dbUser = await getUserBySupabaseId(user.id);
     } catch (error) {
-      // User doesn't exist in database - this is expected for first login
+      // User doesn't exist in database - this is expected for first OAuth login
       dbUser = null;
     }
 
-    // Create database user if first login
+    // Create database user if first login (OAuth only — email signup creates the user upfront)
     if (!dbUser && user.email) {
       try {
         await createUserService({
@@ -124,7 +124,6 @@ export async function GET(request: Request) {
       } catch (createError) {
         console.error('Error creating database user:', createError);
 
-        // Check if error is due to duplicate email
         const isDuplicateEmail = createError instanceof Error &&
           createError.message.includes('already exists');
 
@@ -140,9 +139,11 @@ export async function GET(request: Request) {
       }
     }
 
-    // Success - redirect to dashboard
-    const dashboardUrl = new URL(`/${locale}/dashboard`, url.origin);
-    return NextResponse.redirect(dashboardUrl);
+    // Redirect based on terms acceptance: new users (dbUser null = just created, termsAcceptedVersion defaults to 0)
+    // and existing users who haven't accepted terms yet both go to accept-terms first.
+    const needsTerms = !dbUser || dbUser.termsAcceptedVersion === 0;
+    const redirectUrl = new URL(`/${locale}/${needsTerms ? 'accept-terms' : 'dashboard'}`, url.origin);
+    return NextResponse.redirect(redirectUrl);
 
   } catch (unexpectedError) {
     console.error('Unexpected error in OAuth callback:', unexpectedError);

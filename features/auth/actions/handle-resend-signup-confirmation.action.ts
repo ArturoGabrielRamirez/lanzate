@@ -48,7 +48,7 @@ export async function handleResendSignupConfirmationAction({ email }: { email: s
       type: 'signup',
       email,
       options: {
-        emailRedirectTo: `${siteUrl}/${locale}/accept-terms`,
+        emailRedirectTo: `${siteUrl}/auth/callback?locale=${locale}`,
       },
     });
 
