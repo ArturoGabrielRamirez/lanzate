@@ -15,7 +15,7 @@ import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/acti
 import { sendEmail } from '@/features/global/services/email.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { fireLog } from '@/features/global/utils/fire-log';
-import { formatSuccess } from '@/features/global/utils/format-response';
+import { formatError, formatSuccess } from '@/features/global/utils/format-response';
 import { createClient } from '@/lib/supabase/server';
 
 /**
@@ -71,6 +71,9 @@ export async function handleSignupAction(input: SignupInput) {
 
     if (authError) {
       console.error('[handleSignupAction] Supabase auth error:', authError);
+      if (authError.status === 429) {
+        return formatError(AUTH_ERROR_MESSAGES.RATE_LIMIT_EXCEEDED);
+      }
       throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
     }
 
