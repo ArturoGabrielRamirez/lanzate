@@ -4,6 +4,7 @@
  * Focused tests for the EmailConfirmedHandler component states:
  * - Error state when no message query param is present
  * - First state when message contains "other email"
+ * - Complete state renders link to /profile/security/email
  */
 
 import { render } from '@testing-library/react';
@@ -67,5 +68,21 @@ describe('EmailConfirmedHandler', () => {
     // Heading text matches the translation key returned by the mock
     const heading = container.querySelector('h2');
     expect(heading?.textContent).toBe('first.title');
+  });
+
+  it('renders complete state with a link to /profile/security/email', () => {
+    // First call (message) returns a non-null string that is NOT "other email"
+    // so the component enters the "complete" state
+    mockSearchParamsGet.mockImplementationOnce(() => 'email change complete');
+
+    const { container } = render(<EmailConfirmedHandler />);
+
+    // Complete state icon wrapper uses bg-green-500/20
+    const iconWrapper = container.querySelector('[class*="bg-green-500"]');
+    expect(iconWrapper).not.toBeNull();
+
+    // Complete state renders a link back to the email security page
+    const profileLink = container.querySelector('a[href="/profile/security/email"]');
+    expect(profileLink).not.toBeNull();
   });
 });

@@ -195,22 +195,22 @@ Total Tasks: 36
 #### Task Group 5: Test Review & Gap Analysis
 **Dependencies:** Task Groups 1-4
 
-- [ ] 5.0 Review existing feature tests and fill critical gaps only
-  - [ ] 5.1 Review tests from Task Groups 1-4
+- [x] 5.0 Review existing feature tests and fill critical gaps only
+  - [x] 5.1 Review tests from Task Groups 1-4
     - Review the 2 tests from Group 1 (email-confirmed handler states)
     - Review the 3 tests from Group 2 (SecurityPageView, already fixed)
     - Review the 2 tests from Group 3 (signup confirmation page)
     - Review the 3 tests from Group 4 (resend action + login form)
     - Total existing tests: 10 tests
-  - [ ] 5.2 Analyze coverage gaps for this feature only
+  - [x] 5.2 Analyze coverage gaps for this feature only
     - Identify any critical end-to-end auth flow not covered: e.g., resend button appearing after `email_not_confirmed` login failure, or SignupForm `successRedirect` prop being passed to `Form`
     - Focus only on gaps tied to the 5 scope items in this spec
     - Do NOT assess overall application test coverage
-  - [ ] 5.3 Write up to 5 additional strategic tests if critical gaps exist
+  - [x] 5.3 Write up to 5 additional strategic tests if critical gaps exist
     - Maximum 5 new tests; skip if existing 10 tests already cover critical paths
     - Candidates: LoginForm renders resend button after `email_not_confirmed` response; SignupForm passes `successRedirect` prop; `EmailConfirmedHandler` complete state renders a link to `/profile/security/email`
     - Do NOT write exhaustive edge-case coverage
-  - [ ] 5.4 Run all feature-specific tests
+  - [x] 5.4 Run all feature-specific tests
     - Run ONLY the tests related to this spec (Groups 1-4 test files plus any added in 5.3)
     - Expected total: 10-15 tests maximum
     - Do NOT run the entire application test suite
