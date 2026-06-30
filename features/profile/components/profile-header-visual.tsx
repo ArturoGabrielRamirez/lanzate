@@ -53,6 +53,8 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
   // ── MediaSelectorDialog state ─────────────────────────────────────────────
   const [avatarDialogOpen, setAvatarDialogOpen] = useState(false);
   const [bannerDialogOpen, setBannerDialogOpen] = useState(false);
+  const [displayAvatarUrl, setDisplayAvatarUrl] = useState<string | null>(user.avatarUrl ?? null);
+  const [displayBannerUrl, setDisplayBannerUrl] = useState<string | null>(user.bannerUrl ?? null);
   /**
    * OAuth profile picture (user_metadata.avatar_url from Supabase).
    * Fetched lazily the first time the avatar dialog is opened.
@@ -86,22 +88,26 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
     setAvatarDialogOpen(true);
   }
 
-  /** Persists the selected avatar URL to the User record. */
+  /** Persists the selected avatar URL to the User record. Updates display immediately. */
   function handleAvatarSelected(url: string) {
+    setDisplayAvatarUrl(url);
     startTransition(async () => {
       const result = await updateAvatarAction(url);
       if (result.hasError) {
         toast.error(result.message);
+        setDisplayAvatarUrl(user.avatarUrl ?? null);
       }
     });
   }
 
-  /** Persists the selected banner URL to the User record. */
+  /** Persists the selected banner URL to the User record. Updates display immediately. */
   function handleBannerSelected(url: string) {
+    setDisplayBannerUrl(url);
     startTransition(async () => {
       const result = await updateBannerAction(url);
       if (result.hasError) {
         toast.error(result.message);
+        setDisplayBannerUrl(user.bannerUrl ?? null);
       }
     });
   }
@@ -139,10 +145,10 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
         <EntityBanner
           size="base"
           avatarPosition="inside"
-          avatarSrc={user.avatarUrl ?? undefined}
+          avatarSrc={displayAvatarUrl ?? undefined}
           avatarFallback={initials || <UserIcon className="h-10 w-10" />}
           avatarAlt={user.email}
-          coverSrc={user.bannerUrl ?? undefined}
+          coverSrc={displayBannerUrl ?? undefined}
           titleNode={titleNode}
           descriptionNode={descriptionNode}
           actions={<ProfileHeaderToolbar email={user.email} />}
@@ -164,7 +170,7 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
         userId={user.id}
         userEmail={user.email}
         oauthAvatarUrl={oauthAvatarUrl}
-        currentUrl={user.avatarUrl}
+        currentUrl={displayAvatarUrl}
         onSelect={handleAvatarSelected}
       />
 
@@ -175,7 +181,7 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
         mode="banner"
         userId={user.id}
         userEmail={user.email}
-        currentUrl={user.bannerUrl}
+        currentUrl={displayBannerUrl}
         onSelect={handleBannerSelected}
       />
     </>
