@@ -32,10 +32,11 @@ import { GooeySidebar } from '@/features/global/components/gooey-sidebar/gooey-s
 import { SidebarSection } from '@/features/global/components/sidebar-section/sidebar-section'
 import { PROFILE_LEADING_SLASH_REGEX } from '@/features/profile/constants'
 import type { NavBtn } from '@/features/profile/types'
-import { usePathname } from '@/i18n/navigation'
+import { usePathname, useRouter } from '@/i18n/navigation'
 
 export function ProfileAdminSidebar() {
   const pathname = usePathname()
+  const router = useRouter()
   const t = useTranslations('profile.sidebar')
 
   const profileBase = pathname.split('/profile')[0] + '/profile'
@@ -98,6 +99,14 @@ export function ProfileAdminSidebar() {
   useHotkeys('m', () => { setActiveTab(0) }, { enableOnFormTags: false })
   useHotkeys('c', () => { setActiveTab(1) }, { enableOnFormTags: false })
   useHotkeys('r', () => { setActiveTab(2) }, { enableOnFormTags: false })
+
+  // 0–5 — navigate to main nav sections
+  useHotkeys('0', () => { router.push(dashboardHref) }, { enableOnFormTags: false })
+  useHotkeys('1', () => { router.push(profileBase) }, { enableOnFormTags: false })
+  useHotkeys('2', () => { router.push(`${profileBase}/billing`) }, { enableOnFormTags: false })
+  useHotkeys('3', () => { router.push(`${profileBase}/security`) }, { enableOnFormTags: false })
+  useHotkeys('4', () => { router.push(`${profileBase}/notifications`) }, { enableOnFormTags: false })
+  useHotkeys('5', () => { router.push(`${profileBase}/danger`) }, { enableOnFormTags: false })
 
   const subNav = getSubNavButtons()
 
