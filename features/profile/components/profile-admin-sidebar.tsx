@@ -19,6 +19,7 @@ import {
   Palette,
   Settings2,
   Shield,
+  ShieldAlert,
   Smartphone,
   Star,
   User,
@@ -49,6 +50,7 @@ export function ProfileAdminSidebar() {
     { icon: <CreditCard className="size-4.5" />, label: t('billing'), href: `${profileBase}/billing`, active: segment === 'billing', shortcut: ['2'] },
     { icon: <Shield className="size-4.5" />, label: t('security'), href: `${profileBase}/security`, active: segment === 'security', shortcut: ['3'] },
     { icon: <Bell className="size-4.5" />, label: t('notifications'), href: `${profileBase}/notifications`, active: segment === 'notifications', shortcut: ['4'] },
+    { icon: <ShieldAlert className="size-4.5" />, label: t('dangerZone'), href: `${profileBase}/danger`, active: segment === 'danger', shortcut: ['5'] },
   ]
 
   const getSubNavButtons = (): NavBtn[] => {
@@ -70,6 +72,8 @@ export function ProfileAdminSidebar() {
           { icon: <Bell className="size-4.5" />, label: t('general'), href: `${profileBase}/notifications`, active: true },
           { icon: <Mail className="size-4.5" />, label: 'Email', disabled: true },
         ]
+      case 'danger':
+        return []
       default:
         return []
     }
@@ -80,11 +84,12 @@ export function ProfileAdminSidebar() {
       case 'billing': return t('billing')
       case 'security': return t('security')
       case 'notifications': return t('notifications')
+      case 'danger': return t('dangerZone')
       default: return ''
     }
   }
 
-  const activeTabFromRoute = segment === '' || ['billing', 'security', 'notifications'].includes(segment) ? 0
+  const activeTabFromRoute = segment === '' || ['billing', 'security', 'notifications', 'danger'].includes(segment) ? 0
     : ['docs', 'support', 'feedback'].includes(segment) ? 2 : 1
   const [activeTab, setActiveTab] = React.useState(activeTabFromRoute)
   React.useEffect(() => { setActiveTab(activeTabFromRoute) }, [activeTabFromRoute])

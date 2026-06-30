@@ -3331,7 +3331,10 @@
     "success": {
       "headerFetched": "Profile data loaded successfully",
       "avatarUpdated": "Avatar updated successfully",
-      "bannerUpdated": "Banner updated successfully"
+      "bannerUpdated": "Banner updated successfully",
+      "deletionRequested": "Account deletion scheduled. You have 30 days to cancel.",
+      "deletionCancelled": "Account deletion cancelled. Your account is safe.",
+      "deletionStatusFetched": "Deletion status loaded."
     },
     "errors": {
       "notAuthenticated": "You must be logged in to continue",
@@ -3339,7 +3342,10 @@
       "genericError": "An error occurred. Please try again.",
       "avatarUpdateFailed": "Failed to update avatar. Please try again.",
       "bannerUpdateFailed": "Failed to update banner. Please try again.",
-      "invalidUrl": "A valid URL is required."
+      "invalidUrl": "A valid URL is required.",
+      "deletionUserNotFound": "User not found. Please log in again.",
+      "deletionInvalidPassword": "Incorrect password. Please try again.",
+      "deletionOtpNotVerified": "OTP verification required. Please verify your email first."
     },
     "header": {
       "accountTooltip": "Your personal account",
@@ -3372,7 +3378,8 @@
       "help": "Help & Resources",
       "docs": "Docs",
       "feedback": "Feedback",
-      "email": "Email address"
+      "email": "Email address",
+      "dangerZone": "Danger Zone"
     },
     "pageHeader": {
       "profile": "Profile",
@@ -3387,6 +3394,59 @@
       "billing": "Billing",
       "security": "Security",
       "notifications": "Notifications"
+    },
+    "validation": {
+      "deletion": {
+        "reasonRequired": "A reason is required.",
+        "reasonMinLength": "Reason must be at least 10 characters.",
+        "confirmRequired": "Confirmation is required."
+      }
+    },
+    "dangerZone": {
+      "title": "Danger Zone",
+      "description": "Deleting your account is irreversible. Your account will be scheduled for deletion and permanently removed after a 30-day grace period.",
+      "deleteButton": "Delete Account",
+      "loadingStatus": "Loading...",
+      "countdown": {
+        "title": "Account deletion scheduled",
+        "days": "days",
+        "hours": "hours",
+        "minutes": "minutes",
+        "seconds": "seconds",
+        "scheduledFor": "Scheduled for deletion on {date}",
+        "alarmAlert": "Critical: account deletion is imminent! Cancel now if you changed your mind.",
+        "cancelButton": "Cancel deletion"
+      },
+      "deleteModal": {
+        "title": "Confirm account deletion",
+        "warning": "This action cannot be undone. Your account and all your data will be permanently deleted after the grace period.",
+        "reasonLabel": "Reason for deletion",
+        "reasonPlaceholder": "Briefly explain why you want to delete your account...",
+        "reasonCount": "{count} / {min} characters minimum",
+        "passwordLabel": "Confirm your password",
+        "passwordPlaceholder": "Enter your current password",
+        "emailLabel": "Your email address",
+        "emailPlaceholder": "Enter your email address to receive the code",
+        "otpLabel": "Verification code",
+        "otpPlaceholder": "000000",
+        "otpSent": "Code sent to {email}. Check your inbox.",
+        "gracePeriodInfo": "You will have 30 days to change your mind and cancel the deletion.",
+        "submitButton": "Delete account",
+        "sendOtpButton": "Send verification code",
+        "cancelButton": "Cancel",
+        "loading": "Processing...",
+        "sendingOtp": "Sending...",
+        "verifyingOtp": "Verifying..."
+      },
+      "cancelModal": {
+        "title": "Cancel deletion",
+        "info": "Cancelling will restore your account to normal. You can continue using it as usual.",
+        "reasonLabel": "Reason for cancellation (optional)",
+        "reasonPlaceholder": "What made you change your mind?",
+        "closeButton": "Close",
+        "confirmButton": "Cancel deletion",
+        "loading": "Cancelling..."
+      }
     }
   },
   "reply": {

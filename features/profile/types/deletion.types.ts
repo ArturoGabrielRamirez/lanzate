@@ -148,3 +148,40 @@ export interface CreateDeletionLogInput {
   userAgent?: string | null;
   additionalData?: Record<string, unknown> | null;
 }
+
+// ── UI component prop types ───────────────────────────────────────────────────
+
+/**
+ * Props for the DeletionCountdown component.
+ */
+export interface DeletionCountdownProps {
+  /** The UTC date when the account will be permanently deleted. */
+  deletionScheduledAt: Date;
+  /** Called when the user clicks "Cancel deletion". */
+  onCancelClick: () => void;
+}
+
+/**
+ * Props for the DeleteConfirmationModal component.
+ *
+ * `hasPassword` determines which confirmation flow is shown:
+ *   true  — single-step: reason + password
+ *   false — two-step: reason + email → OTP
+ */
+export interface DeleteConfirmationModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  hasPassword: boolean;
+  /** Called after the deletion has been scheduled successfully. */
+  onSuccess: () => void;
+}
+
+/**
+ * Props for the CancelDeletionModal component.
+ */
+export interface CancelDeletionModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Called after the deletion has been cancelled successfully. */
+  onSuccess: () => void;
+}

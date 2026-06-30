@@ -12,4 +12,7 @@ export type {
   CancelDeletionServiceInput,
   DeletionUpdateFields,
   CreateDeletionLogInput,
+  DeletionCountdownProps,
+  DeleteConfirmationModalProps,
+  CancelDeletionModalProps,
 } from '@/features/profile/types/deletion.types';
