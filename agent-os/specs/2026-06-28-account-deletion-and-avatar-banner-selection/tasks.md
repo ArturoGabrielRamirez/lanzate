@@ -346,8 +346,8 @@ Total Tasks: ~65 sub-tasks
 #### Task Group 7: pg_cron SQL Migration File
 **Dependencies:** Task Group 1 (User schema changes must be applied first)
 
-- [ ] 7.0 Create pg_cron SQL file for auto-anonymization
-  - [ ] 7.1 Create `supabase/migrations/add_deletion_cron.sql`
+- [x] 7.0 Create pg_cron SQL file for auto-anonymization
+  - [x] 7.1 Create `supabase/migrations/add_deletion_cron.sql`
     - **Section 1 — Extension**: `CREATE EXTENSION IF NOT EXISTS pg_cron;` with comment explaining this requires Supabase Pro or self-hosted with pg_cron enabled
     - **Section 2 — Function**: PL/pgSQL function `anonymize_pending_deletions()`:
       - Find `User` rows where `deletionScheduledAt <= now()` and `isAnonymized = false`
@@ -358,8 +358,8 @@ Total Tasks: ~65 sub-tasks
     - **Section 3 — Production cron** (commented-out block to uncomment in prod): `SELECT cron.schedule('anonymize-deletions', '0 3 * * *', 'SELECT anonymize_pending_deletions();');`
     - **Section 4 — Testing cron** (active block, comment says "disable in production"): `SELECT cron.schedule('anonymize-deletions-test', '* * * * *', 'SELECT anonymize_pending_deletions();');`
     - Include clear header comment: "Run this file manually via Supabase SQL Editor. Choose ONE schedule block per environment. Never run both blocks."
-  - [ ] 7.2 Add note in spec or a code comment explaining how to unschedule: `SELECT cron.unschedule('anonymize-deletions');`
-  - [ ] 7.3 No automated test for this group (manual SQL setup) — verify by reviewing the SQL file for syntax correctness
+  - [x] 7.2 Add note in spec or a code comment explaining how to unschedule: `SELECT cron.unschedule('anonymize-deletions');`
+  - [x] 7.3 No automated test for this group (manual SQL setup) — verify by reviewing the SQL file for syntax correctness
 
 **Acceptance Criteria:**
 - `supabase/migrations/add_deletion_cron.sql` file is created and well-commented
@@ -374,8 +374,8 @@ Total Tasks: ~65 sub-tasks
 #### Task Group 8: Test Review & Gap Analysis
 **Dependencies:** Task Groups 1–7
 
-- [ ] 8.0 Review existing tests and fill critical gaps only
-  - [ ] 8.1 Review tests from Task Groups 1–7
+- [x] 8.0 Review existing tests and fill critical gaps only
+  - [x] 8.1 Review tests from Task Groups 1–7
     - Review 2–4 tests from Task Group 1 (schema integrity)
     - Review 4–6 tests from Task Group 2 (OTP send/verify)
     - Review 4–6 tests from Task Group 3 (deletion actions)
@@ -383,16 +383,16 @@ Total Tasks: ~65 sub-tasks
     - Review 2–4 tests from Task Group 5 (update actions + selector)
     - Review 2–4 tests from Task Group 6 (Facebook callback + status page)
     - Total existing tests: approximately 16–28 tests
-  - [ ] 8.2 Identify critical coverage gaps for THIS feature only
+  - [x] 8.2 Identify critical coverage gaps for THIS feature only
     - Focus exclusively on gaps in: deletion flow, OTP flow, media selector, Facebook callback
     - Do NOT assess general app coverage
     - Prioritise end-to-end integration paths over additional unit tests
     - Candidate gaps to evaluate: full email/password deletion request → countdown → cancel cycle; OAuth OTP flow two-step sequence; banner preset selection and save; post-anonymization poll sign-out redirect
-  - [ ] 8.3 Write up to 10 additional strategic tests to fill identified gaps
+  - [x] 8.3 Write up to 10 additional strategic tests to fill identified gaps
     - Maximum 10 new tests
     - Focus on integration points and critical user workflows
     - Do NOT add exhaustive edge-case or accessibility tests
-  - [ ] 8.4 Run all feature-specific tests
+  - [x] 8.4 Run all feature-specific tests
     - Run only the tests from Task Groups 1–7 plus the new tests from 8.3
     - Expected total: approximately 26–38 tests
     - Do NOT run the entire application test suite
