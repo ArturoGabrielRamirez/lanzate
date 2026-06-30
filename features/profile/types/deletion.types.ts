@@ -1,0 +1,150 @@
+/**
+ * Deletion Types
+ *
+ * All TypeScript types for the account deletion feature.
+ * Imported by actions, services, data layer, utils, and UI components.
+ * No inline types anywhere — everything imports from this file.
+ */
+
+// ── Domain value types ────────────────────────────────────────────────────────
+
+/**
+ * The three lifecycle actions recorded in UserDeletionLog.
+ */
+export type UserDeletionLogAction = 'REQUEST' | 'CANCEL' | 'EXECUTE';
+
+/**
+ * Visual urgency level derived from time remaining.
+ * Used by the countdown hook and countdown UI component.
+ *
+ * Thresholds:
+ *   normal   > 14 days
+ *   warning  7–14 days
+ *   orange   1–7 days
+ *   critical < 1 day
+ *   alarm    < 60 minutes
+ */
+export type DeletionUrgencyLevel = 'normal' | 'warning' | 'orange' | 'critical' | 'alarm';
+
+// ── Computed status ───────────────────────────────────────────────────────────
+
+/**
+ * The full deletion status object returned by getDeletionStatusAction
+ * and computed by calculateDeletionStatus.
+ */
+export interface DeletionStatus {
+  isDeletionRequested: boolean;
+  deletionRequestedAt: Date | null;
+  deletionScheduledAt: Date | null;
+  deletionReason: string | null;
+  /** True when now < deletionScheduledAt and not cancelled and not anonymized */
+  canCancel: boolean;
+  /** Full days remaining until scheduled deletion (ceil) */
+  daysRemaining: number;
+  /** Full minutes remaining until scheduled deletion (ceil) */
+  minutesRemaining: number;
+  isAnonymized: boolean;
+  anonymizedAt: Date | null;
+  /** accountLockedUntil — the GDPR legal retention end date */
+  legalRetentionUntil: Date | null;
+}
+
+/**
+ * Subset of the User row selected for deletion status calculation.
+ * Returned by getUserForDeletionData.
+ */
+export interface UserDeletionStatusData {
+  id: string;
+  deletionRequestedAt: Date | null;
+  deletionScheduledAt: Date | null;
+  deletionReason: string | null;
+  isDeletionCancelled: boolean;
+  isAnonymized: boolean;
+  anonymizedAt: Date | null;
+  accountLockedUntil: Date | null;
+}
+
+// ── Countdown ─────────────────────────────────────────────────────────────────
+
+/**
+ * The broken-down time remaining returned by the useCountdown hook.
+ */
+export interface CountdownTimeLeft {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+}
+
+// ── Action inputs (validated by Yup in the action layer) ─────────────────────
+
+/**
+ * Input to requestDeletionAction.
+ *
+ * confirmValue is:
+ *   - the user's current password for email/password accounts
+ *   - the OTP_VERIFIED_MARKER constant for OAuth-only accounts
+ */
+export interface RequestDeletionInput {
+  reason: string;
+  confirmValue: string;
+}
+
+/**
+ * Input to cancelDeletionAction.
+ */
+export interface CancelDeletionInput {
+  reason?: string;
+}
+
+// ── Service layer inputs ──────────────────────────────────────────────────────
+
+/**
+ * Parameters passed to requestDeletionService after action-layer validation.
+ */
+export interface RequestDeletionServiceInput {
+  reason: string;
+  ipAddress: string;
+  userAgent: string;
+}
+
+/**
+ * Parameters passed to cancelDeletionService after action-layer validation.
+ */
+export interface CancelDeletionServiceInput {
+  reason?: string;
+  ipAddress: string;
+  userAgent: string;
+}
+
+// ── Data layer types ──────────────────────────────────────────────────────────
+
+/**
+ * Partial set of User deletion fields accepted by updateUserDeletionData.
+ * All fields are optional to allow targeted updates.
+ */
+export interface DeletionUpdateFields {
+  deletionRequestedAt?: Date | null;
+  deletionScheduledAt?: Date | null;
+  deletionReason?: string | null;
+  deletionIpAddress?: string | null;
+  deletionUserAgent?: string | null;
+  isDeletionCancelled?: boolean;
+  deletionCancelledAt?: Date | null;
+  deletionCancelledReason?: string | null;
+  isAnonymized?: boolean;
+  anonymizedAt?: Date | null;
+  accountLockedUntil?: Date | null;
+}
+
+/**
+ * Input to createDeletionLogData.
+ */
+export interface CreateDeletionLogInput {
+  userId: string;
+  action: UserDeletionLogAction;
+  reason?: string | null;
+  ipAddress?: string | null;
+  userAgent?: string | null;
+  additionalData?: Record<string, unknown> | null;
+}
