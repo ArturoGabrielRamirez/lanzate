@@ -165,38 +165,38 @@ Total Tasks: ~65 sub-tasks
 #### Task Group 4: Danger Zone Route, Sidebar Entry, Countdown, Confirmation Modals, Container
 **Dependencies:** Task Group 3
 
-- [ ] 4.0 Complete deletion UI layer
-  - [ ] 4.1 Write 2–4 focused tests for deletion UI behavior
+- [x] 4.0 Complete deletion UI layer
+  - [x] 4.1 Write 2–4 focused tests for deletion UI behavior
     - Verify `useCountdown` returns correct `urgencyLevel: 'critical'` when time remaining is under 24 hours
     - Verify `useCountdown` returns `isExpired: true` when `deletionScheduledAt` is in the past
     - Verify `DangerZoneContainer` renders the countdown view when `isDeletionRequested` is true
     - Verify `DangerZoneContainer` renders the "request deletion" button state when deletion is not requested
-  - [ ] 4.2 Add i18n translation keys
+  - [x] 4.2 Add i18n translation keys
     - Add `profile.sidebar.dangerZone` to `messages/en.json` (value: "Danger Zone")
     - Add `profile.sidebar.dangerZone` to `messages/es.json` (value: "Zona de peligro")
     - Add all deletion-flow UI strings needed by new components (modal titles, button labels, countdown labels, error messages) to both locale files
-  - [ ] 4.3 Add "Danger Zone" entry to `ProfileAdminSidebar`
+  - [x] 4.3 Add "Danger Zone" entry to `ProfileAdminSidebar`
     - File: `features/profile/components/profile-admin-sidebar.tsx`
     - Extend `getMainNavButtons()` array with a new entry: icon `ShieldAlert`, translation key `profile.sidebar.dangerZone`, href `/profile/danger`, shortcut `['5']`
     - Add `'danger'` case to the segment switch (empty sub-nav array for this entry)
     - Follow the existing `NavBtn` type and shortcut pattern exactly
-  - [ ] 4.4 Create `features/profile/hooks/use-countdown.ts`
+  - [x] 4.4 Create `features/profile/hooks/use-countdown.ts`
     - Port the `requestAnimationFrame` tick loop from `backup/features/account/hooks/use-countdown.ts`
     - Port the optimised state-diffing logic (only update state when `days/hours/minutes/seconds` actually change)
     - Drop the `canCancelUntil` / `ActionTimeLeft` concept (not needed in the simplified flow)
     - Return: `timeLeft: CountdownTimeLeft`, `isExpired: boolean`, `urgencyLevel: DeletionUrgencyLevel`
     - Urgency thresholds: `normal` (>14 days), `warning` (7–14 days), `orange` (1–7 days), `critical` (<1 day), `alarm` (<60 min)
-  - [ ] 4.5 Create `features/profile/hooks/use-deletion-poll.ts`
+  - [x] 4.5 Create `features/profile/hooks/use-deletion-poll.ts`
     - Polls `getDeletionStatusAction` every 30 seconds while `isDeletionRequested === true` and user session is active
     - On `isAnonymized === true`: call Supabase client `signOut()`, clear `localStorage` and `sessionStorage`, redirect to `/login?message=account_deleted` using `useRouter` after a 3-second delay
     - Use `useEffect` + `setInterval`; clear interval on unmount
-  - [ ] 4.6 Create `features/profile/components/deletion-countdown.tsx`
+  - [x] 4.6 Create `features/profile/components/deletion-countdown.tsx`
     - Client component; uses `useCountdown` hook
     - Renders days / hours / minutes blocks with Tailwind color classes driven by `urgencyLevel`
     - Always shows "Cancelar eliminación" button that opens cancel modal
     - Show alarm-level alert styling when `urgencyLevel === 'alarm'`
     - Props defined in `features/profile/types/deletion.types.ts` (add `DeletionCountdownProps`)
-  - [ ] 4.7 Create `features/profile/components/delete-confirmation-modal.tsx`
+  - [x] 4.7 Create `features/profile/components/delete-confirmation-modal.tsx`
     - Client component; uses shadcn `Dialog` from `@/features/shadcn/components/ui/dialog`
     - Determine user type from prop `hasPassword: boolean`
     - Email/password flow (single step): reason textarea (min 10 chars, Yup validation) + password field; submit calls `requestDeletionAction`
@@ -204,12 +204,12 @@ Total Tasks: ~65 sub-tasks
     - Manage step state with `useState`; use `useTransition` for each async action call
     - Show toast on error; close modal on success
     - Props defined in `features/profile/types/deletion.types.ts` (add `DeleteConfirmationModalProps`)
-  - [ ] 4.8 Create `features/profile/components/cancel-deletion-modal.tsx`
+  - [x] 4.8 Create `features/profile/components/cancel-deletion-modal.tsx`
     - Client component; uses shadcn `Dialog`
     - Optional reason textarea; submit calls `cancelDeletionAction`; use `useTransition`
     - No password re-entry required
     - Props defined in `features/profile/types/deletion.types.ts` (add `CancelDeletionModalProps`)
-  - [ ] 4.9 Create `features/profile/components/danger-zone-container.tsx`
+  - [x] 4.9 Create `features/profile/components/danger-zone-container.tsx`
     - Client component (`'use client'`)
     - On mount, calls `getDeletionStatusAction`; stores result in `useState`
     - Uses `useDeletionPoll` hook while deletion is requested
@@ -217,11 +217,11 @@ Total Tasks: ~65 sub-tasks
       - When not requested: "Eliminar cuenta" button that opens `DeleteConfirmationModal`
       - When requested: `DeletionCountdown` + `CancelDeletionModal` trigger
     - Show loading skeleton while initial fetch is in-flight
-  - [ ] 4.10 Create `app/[locale]/(private)/profile/danger/page.tsx`
+  - [x] 4.10 Create `app/[locale]/(private)/profile/danger/page.tsx`
     - Server component; no explicit auth guard needed (private layout already guards)
     - Renders `<DangerZoneContainer />` from `features/profile/components/`
     - Use `getTranslations` for any server-side i18n needs
-  - [ ] 4.11 Ensure deletion UI tests pass
+  - [x] 4.11 Ensure deletion UI tests pass
     - Run only the 2–4 tests written in 4.1
     - Manually verify the sidebar shows the Danger Zone entry at position 5
     - Do NOT run the entire test suite at this stage
@@ -242,19 +242,19 @@ Total Tasks: ~65 sub-tasks
 #### Task Group 5: MediaSelectorDialog, Update Actions, Profile Header Integration
 **Dependencies:** Task Group 1
 
-- [ ] 5.0 Complete avatar/banner media selector
-  - [ ] 5.1 Write 2–4 focused tests for avatar/banner actions and selector
+- [x] 5.0 Complete avatar/banner media selector
+  - [x] 5.1 Write 2–4 focused tests for avatar/banner actions and selector
     - Verify `updateAvatarAction` updates `user.avatarUrl` via Prisma and revalidates `/profile`
     - Verify `updateBannerAction` updates `user.bannerUrl` via Prisma and revalidates `/profile`
     - Verify `MediaSelectorDialog` renders "Mis archivos" and "Galería" tabs
     - Verify the upload button is disabled and a warning is shown when 4 custom avatars already exist
-  - [ ] 5.2 Create `features/profile/types/media-selector.types.ts`
+  - [x] 5.2 Create `features/profile/types/media-selector.types.ts`
     - Export: `AvatarSource`, `BannerSource`, `MediaSelectorMode` (`'avatar' | 'banner'`), `MediaSelectorDialogProps`
     - No inline types in any component file — all imports from this file
-  - [ ] 5.3 Create `features/profile/constants/banner-presets.constants.ts`
+  - [x] 5.3 Create `features/profile/constants/banner-presets.constants.ts`
     - Export `BANNER_PRESETS` array of 8 curated preset URLs with labels matching the 8 aesthetics described in the spec (minimalist concrete, abstract gradient mesh, aerial city lights, dense forest path, geometric low-poly, sunlit terracotta, dark ink wash, blurred bokeh)
     - Export from `features/profile/constants/index.ts`
-  - [ ] 5.4 Create `features/global/components/media/media-selector-dialog.tsx`
+  - [x] 5.4 Create `features/global/components/media/media-selector-dialog.tsx`
     - Client component; wraps shadcn `Dialog` from `@/features/shadcn/components/ui/dialog`
     - Props driven by `MediaSelectorDialogProps` from `@/features/profile/types/media-selector.types`
     - Two tabs using shadcn `Tabs`: "Mis archivos" (custom uploads) and "Galería" (OAuth + DiceBear for avatar / presets for banner)
@@ -265,25 +265,25 @@ Total Tasks: ~65 sub-tasks
     - Preview selected item with a confirm button; on confirm call the `onSelect` callback prop
     - Use `useTransition` for all async calls
     - Reuse `MediaGrid`, `MediaUploadZone` from existing `features/global/components/media/gallery/`; do NOT duplicate these components
-  - [ ] 5.5 Create `features/profile/actions/update-avatar.action.ts`
+  - [x] 5.5 Create `features/profile/actions/update-avatar.action.ts`
     - Function: `updateAvatarAction(avatarUrl: string): Promise<ActionResponse<void>>`
     - Validate input with Yup (non-empty string, valid URL format)
     - Update `user.avatarUrl` via Prisma using the data layer pattern (`prisma` from `@/features/core`)
     - `revalidatePath('/profile')`
     - Wrap with `actionWrapper`
     - Export from `features/profile/actions/index.ts`
-  - [ ] 5.6 Create `features/profile/actions/update-banner.action.ts`
+  - [x] 5.6 Create `features/profile/actions/update-banner.action.ts`
     - Function: `updateBannerAction(bannerUrl: string): Promise<ActionResponse<void>>`
     - Same pattern as `updateAvatarAction` but for `bannerUrl`
     - `revalidatePath('/profile')`
     - Wrap with `actionWrapper`
     - Export from `features/profile/actions/index.ts`
-  - [ ] 5.7 Wire `MediaSelectorDialog` into `features/profile/components/profile-header-visual.tsx`
+  - [x] 5.7 Wire `MediaSelectorDialog` into `features/profile/components/profile-header-visual.tsx`
     - Add avatar trigger: wrap the avatar element in a clickable area that opens `MediaSelectorDialog` with `mode="avatar"`; on select call `updateAvatarAction`
     - Add banner trigger: wrap the banner area in a clickable area that opens `MediaSelectorDialog` with `mode="banner"`; on select call `updateBannerAction`
     - For the `uploadMediaAction` integration: pass `uploadMediaAction` from `@/features/global/actions/media/upload-media.action.ts` as a prop or call it inside the dialog's upload zone handler; reuse as-is without modification
     - Use `useState` for open/close dialog state; use `useTransition` for confirm action
-  - [ ] 5.8 Ensure avatar/banner tests pass
+  - [x] 5.8 Ensure avatar/banner tests pass
     - Run only the 2–4 tests written in 5.1
     - Do NOT run the entire test suite at this stage
 
@@ -303,13 +303,13 @@ Total Tasks: ~65 sub-tasks
 #### Task Group 6: Facebook Data-Deletion API Route + Public Status Page
 **Dependencies:** Task Group 3 (deletion service)
 
-- [ ] 6.0 Complete Facebook data-deletion compliance
-  - [ ] 6.1 Write 2–4 focused tests for the Facebook callback
+- [x] 6.0 Complete Facebook data-deletion compliance
+  - [x] 6.1 Write 2–4 focused tests for the Facebook callback
     - Verify the route returns 400 for a request with an invalid HMAC signature
     - Verify the route returns 200 with `{ url, confirmation_code }` for a valid signed request
     - Verify the deletion status page renders "pending" state for an unexecuted deletion log entry
     - Verify the deletion status page renders "completed" state for an `action: 'EXECUTE'` log entry
-  - [ ] 6.2 Create `app/[locale]/api/auth/facebook/data-deletion/route.ts`
+  - [x] 6.2 Create `app/[locale]/api/auth/facebook/data-deletion/route.ts`
     - Export `POST` handler (Next.js Route Handler)
     - Parse `signed_request` from form body (base64url-encoded, dot-separated header + payload)
     - Verify HMAC-SHA256 signature using Node.js `crypto.createHmac('sha256', process.env.FACEBOOK_APP_SECRET)` — plain function, no `CryptoUtils` class
@@ -319,7 +319,7 @@ Total Tasks: ~65 sub-tasks
     - Call deletion service (`requestDeletionService`) directly — server-to-server, no OTP or password required
     - Create `UserDeletionLog` with `action: 'REQUEST'` and `additionalData: { source: 'facebook_callback' }`
     - Return `NextResponse.json({ url: 'https://lanzate.app/deletion-status?id={confirmation_code}', confirmation_code })`
-  - [ ] 6.3 Create `app/[locale]/(public)/deletion-status/page.tsx`
+  - [x] 6.3 Create `app/[locale]/(public)/deletion-status/page.tsx`
     - Server component; no auth guard (public route)
     - Read `id` query param from `searchParams`
     - Query `UserDeletionLog` via Prisma for matching `confirmation_code` (store code in `additionalData` or a dedicated field)
@@ -327,8 +327,8 @@ Total Tasks: ~65 sub-tasks
     - Render completed status if log entry exists with `action: 'EXECUTE'`
     - Render not-found state if no matching entry
     - Accessible to users who cannot log in (account may be deactivated)
-  - [ ] 6.4 Add `FACEBOOK_APP_SECRET` to environment variable documentation (`.env.example` or similar)
-  - [ ] 6.5 Ensure Facebook callback tests pass
+  - [x] 6.4 Add `FACEBOOK_APP_SECRET` to environment variable documentation (`.env.example` or similar)
+  - [x] 6.5 Ensure Facebook callback tests pass
     - Run only the 2–4 tests written in 6.1
     - Do NOT run the entire test suite at this stage
 
