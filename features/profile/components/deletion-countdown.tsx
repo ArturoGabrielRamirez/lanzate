@@ -11,7 +11,8 @@
 
 'use client';
 
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Loader2 } from 'lucide-react';
+import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Button } from '@/features/shadcn/components/ui/button';
@@ -78,9 +79,13 @@ function TimeBlock({ value, label, urgencyLevel }: TimeBlockProps) {
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-export function DeletionCountdown({ deletionScheduledAt, onCancelClick }: DeletionCountdownProps) {
+export function DeletionCountdown({ deletionScheduledAt, onCancelClick, onExpired }: DeletionCountdownProps) {
   const t = useTranslations('profile.dangerZone');
-  const { timeLeft, urgencyLevel } = useCountdown(deletionScheduledAt);
+  const { timeLeft, isExpired, urgencyLevel } = useCountdown(deletionScheduledAt);
+
+  useEffect(() => {
+    if (isExpired) onExpired?.();
+  }, [isExpired, onExpired]);
 
   const borderClass = getUrgencyBorderClass(urgencyLevel);
   const bgClass = getUrgencyBgClass(urgencyLevel);
@@ -90,6 +95,32 @@ export function DeletionCountdown({ deletionScheduledAt, onCancelClick }: Deleti
     month: 'long',
     day: 'numeric',
   });
+
+  if (isExpired) {
+    return (
+      <div className="rounded-lg border border-red-500/40 bg-red-500/5 p-6 space-y-5">
+        <h3 className="text-base font-semibold text-foreground">
+          {t('countdown.title')}
+        </h3>
+        <div className="flex flex-col items-center gap-3 py-4">
+          <Loader2 className="size-8 text-red-400 animate-spin" />
+          <p className="text-sm text-red-400 font-medium text-center">
+            {t('countdown.processingDeletion')}
+          </p>
+          <p className="text-xs text-muted-foreground text-center">
+            {t('countdown.processingSubtext')}
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          className="w-full border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          onClick={onCancelClick}
+        >
+          {t('countdown.cancelButton')}
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className={`rounded-lg border p-6 space-y-5 ${borderClass} ${bgClass}`}>

@@ -117,6 +117,7 @@ export function DangerZoneContainer() {
         <DeletionCountdown
           deletionScheduledAt={new Date(status.deletionScheduledAt)}
           onCancelClick={() => setCancelModalOpen(true)}
+          onExpired={loadStatus}
         />
 
         <CancelDeletionModal

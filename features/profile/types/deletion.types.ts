@@ -159,6 +159,8 @@ export interface DeletionCountdownProps {
   deletionScheduledAt: Date;
   /** Called when the user clicks "Cancel deletion". */
   onCancelClick: () => void;
+  /** Called once when the countdown reaches zero. */
+  onExpired?: () => void;
 }
 
 /**

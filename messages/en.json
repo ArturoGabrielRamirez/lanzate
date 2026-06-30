@@ -3415,6 +3415,8 @@
         "seconds": "seconds",
         "scheduledFor": "Scheduled for deletion on {date}",
         "alarmAlert": "Critical: account deletion is imminent! Cancel now if you changed your mind.",
+        "processingDeletion": "Processing your account deletion...",
+        "processingSubtext": "This may take a few minutes. You can still cancel if it hasn't been executed yet.",
         "cancelButton": "Cancel deletion"
       },
       "deleteModal": {

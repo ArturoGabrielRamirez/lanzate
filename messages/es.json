@@ -3427,6 +3427,8 @@
         "seconds": "segundos",
         "scheduledFor": "Programada para eliminación el {date}",
         "alarmAlert": "¡Crítico: la eliminación de la cuenta es inminente! Cancelá ahora si cambiaste de opinión.",
+        "processingDeletion": "Procesando la eliminación de tu cuenta...",
+        "processingSubtext": "El proceso puede tardar unos minutos. Podés cancelar si aún no fue ejecutado.",
         "cancelButton": "Cancelar eliminación"
       },
       "deleteModal": {
