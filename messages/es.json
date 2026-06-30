@@ -2371,6 +2371,19 @@
     "actions": {
       "cancel": "Cancelar",
       "confirm": "Confirmar"
+    },
+    "mediaSelector": {
+      "avatarTitle": "Cambiar Avatar",
+      "bannerTitle": "Cambiar Banner",
+      "myFilesTab": "Mis archivos",
+      "galleryTab": "Galería",
+      "confirm": "Confirmar selección",
+      "avatarLimitWarning": "Alcanzaste el límite de 4 avatares. Eliminá uno antes de subir otro.",
+      "selectToPreview": "Seleccioná una opción para previsualizarla",
+      "oauthAvatar": "Foto de perfil",
+      "loadingFiles": "Cargando archivos...",
+      "noFilesUploaded": "Todavía no subiste archivos",
+      "uploading": "Subiendo..."
     }
   },
   "layout": {
@@ -3328,12 +3341,17 @@
       "description": "Próximamente."
     },
     "success": {
-      "headerFetched": "Datos del perfil cargados exitosamente"
+      "headerFetched": "Datos del perfil cargados exitosamente",
+      "avatarUpdated": "Avatar actualizado exitosamente",
+      "bannerUpdated": "Banner actualizado exitosamente"
     },
     "errors": {
       "notAuthenticated": "Debes iniciar sesion para continuar",
       "userNotFound": "Usuario no encontrado",
-      "genericError": "Ocurrio un error. Por favor intenta nuevamente."
+      "genericError": "Ocurrio un error. Por favor intenta nuevamente.",
+      "avatarUpdateFailed": "Error al actualizar el avatar. Por favor intentá de nuevo.",
+      "bannerUpdateFailed": "Error al actualizar el banner. Por favor intentá de nuevo.",
+      "invalidUrl": "Se requiere una URL válida."
     },
     "header": {
       "accountTooltip": "Tu cuenta personal",
