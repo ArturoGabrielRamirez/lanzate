@@ -13,7 +13,9 @@ import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/sh
 import { ListLayoutToggle } from '@/features/global/components/list-layout-toggle/list-layout-toggle';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
 import type { ListLayout } from '@/features/global/types/list-layout.types';
+import { OrderChannelSelect } from '@/features/sales/components/order-channel-select';
 import { OrderLifecycleStatusSelect } from '@/features/sales/components/order-lifecycle-status-select';
+import { OrderPaymentStatusSelect } from '@/features/sales/components/order-payment-status-select';
 import { ORDER_DEFAULT_SORT } from '@/features/sales/constants';
 import type { OrderFiltersProps } from '@/features/sales/types/components';
 import {
@@ -39,6 +41,9 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
       search: parseAsString.withDefault(''),
       lifecycleStatus: parseAsString.withDefault(''),
       channel: parseAsString.withDefault(''),
+      paymentStatus: parseAsString.withDefault(''),
+      dateFrom: parseAsString.withDefault(''),
+      dateTo: parseAsString.withDefault(''),
       sort: parseAsString.withDefault(ORDER_DEFAULT_SORT),
       page: parseAsInteger.withDefault(1),
     },
@@ -87,9 +92,30 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
     });
   };
 
+  const handlePaymentStatusChange = (newPaymentStatus: string) => {
+    startTransition(() => {
+      void setParams({ paymentStatus: newPaymentStatus, page: 1 });
+    });
+  };
+
+  const handleChannelChange = (newChannel: string) => {
+    startTransition(() => {
+      void setParams({ channel: newChannel, page: 1 });
+    });
+  };
+
   const handleClearFilters = () => {
     startTransition(() => {
-      void setParams({ search: '', lifecycleStatus: '', channel: '', sort: ORDER_DEFAULT_SORT, page: 1 });
+      void setParams({
+        search: '',
+        lifecycleStatus: '',
+        channel: '',
+        paymentStatus: '',
+        dateFrom: '',
+        dateTo: '',
+        sort: ORDER_DEFAULT_SORT,
+        page: 1,
+      });
     });
     setLocalSearch('');
     setIsMobileFiltersOpen(false);
@@ -99,7 +125,14 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
     void setLayoutParam(newLayout);
   };
 
-  const activeFiltersCount = [params.search !== '', params.lifecycleStatus !== ''].filter(Boolean).length;
+  const activeFiltersCount = [
+    params.search !== '',
+    params.lifecycleStatus !== '',
+    params.channel !== '',
+    params.paymentStatus !== '',
+    params.dateFrom !== '',
+    params.dateTo !== '',
+  ].filter(Boolean).length;
   const hasActiveFilters = activeFiltersCount > 0;
 
   // F shortcut — open desktop status filter dropdown
@@ -215,6 +248,7 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                   </DrawerHeader>
 
                   <div className="flex flex-col gap-3 px-4">
+                    {/* Lifecycle status */}
                     <div className="flex flex-col gap-1.5">
                       <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
                         {t('orders.filters.statusLabel')}
@@ -223,6 +257,66 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                         value={optimisticStatus}
                         onChange={handleStatusChange}
                         className="h-9 text-[11px] w-full"
+                      />
+                    </div>
+
+                    {/* Payment status */}
+                    <div className="flex flex-col gap-1.5">
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                        {t('orders.filters.paymentStatusLabel')}
+                      </div>
+                      <OrderPaymentStatusSelect
+                        value={params.paymentStatus}
+                        onChange={handlePaymentStatusChange}
+                        className="h-9 text-[11px] w-full"
+                      />
+                    </div>
+
+                    {/* Channel */}
+                    <div className="flex flex-col gap-1.5">
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                        {t('orders.filters.channelLabel')}
+                      </div>
+                      <OrderChannelSelect
+                        value={params.channel}
+                        onChange={handleChannelChange}
+                        className="h-9 text-[11px] w-full"
+                      />
+                    </div>
+
+                    {/* Date from */}
+                    <div className="flex flex-col gap-1.5">
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                        {t('orders.filters.dateFromLabel')}
+                      </div>
+                      <InputField
+                        label={t('orders.filters.dateFromLabel')}
+                        placeholder=""
+                        hideLabel
+                        type="date"
+                        value={params.dateFrom}
+                        onChange={(e) =>
+                          void setParams({ dateFrom: e.currentTarget.value, page: 1 })
+                        }
+                        className="h-9 text-[11px]"
+                      />
+                    </div>
+
+                    {/* Date to */}
+                    <div className="flex flex-col gap-1.5">
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                        {t('orders.filters.dateToLabel')}
+                      </div>
+                      <InputField
+                        label={t('orders.filters.dateToLabel')}
+                        placeholder=""
+                        hideLabel
+                        type="date"
+                        value={params.dateTo}
+                        onChange={(e) =>
+                          void setParams({ dateTo: e.currentTarget.value, page: 1 })
+                        }
+                        className="h-9 text-[11px]"
                       />
                     </div>
                   </div>
@@ -296,8 +390,8 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
           </div>
         </div>
 
-        {/* Right side: Status dropdown (desktop only) */}
-        <div className="hidden md:flex items-center gap-2">
+        {/* Right side: filter dropdowns + date range (desktop only) */}
+        <div className="hidden md:flex items-center gap-2 flex-wrap">
           <WithShortcut letter="F">
             <OrderLifecycleStatusSelect
               value={optimisticStatus}
@@ -310,6 +404,42 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
               }}
             />
           </WithShortcut>
+
+          <OrderPaymentStatusSelect
+            value={params.paymentStatus}
+            onChange={handlePaymentStatusChange}
+            className="h-9 text-[11px] w-44"
+          />
+
+          <OrderChannelSelect
+            value={params.channel}
+            onChange={handleChannelChange}
+            className="h-9 text-[11px] w-36"
+          />
+
+          <InputField
+            label={t('orders.filters.dateFromLabel')}
+            placeholder=""
+            hideLabel
+            type="date"
+            value={params.dateFrom}
+            onChange={(e) =>
+              void setParams({ dateFrom: e.currentTarget.value, page: 1 })
+            }
+            className="h-9 text-[11px] w-36"
+          />
+
+          <InputField
+            label={t('orders.filters.dateToLabel')}
+            placeholder=""
+            hideLabel
+            type="date"
+            value={params.dateTo}
+            onChange={(e) =>
+              void setParams({ dateTo: e.currentTarget.value, page: 1 })
+            }
+            className="h-9 text-[11px] w-36"
+          />
         </div>
       </div>
     </div>

@@ -2448,7 +2448,8 @@
       "columnActions": "Actions",
       "noOrders": "No orders",
       "noOrdersDescription": "There are no orders in this store yet. Orders will appear here once created from the POS or storefront.",
-      "noResultsFiltered": "No orders matched the applied filters."
+      "noResultsFiltered": "No orders matched the applied filters.",
+      "errorLoading": "Error loading orders. Please try again."
     },
     "cardRow": {
       "unknownCustomer": "Unknown customer",
@@ -2497,7 +2498,13 @@
       "switchToGrid": "Switch to card view",
       "switchToRow": "Switch to list view",
       "statusLabel": "Status",
-      "statusAll": "All statuses"
+      "statusAll": "All statuses",
+      "paymentStatusAll": "All payment statuses",
+      "channelAll": "All channels",
+      "paymentStatusLabel": "Payment status",
+      "channelLabel": "Channel",
+      "dateFromLabel": "From",
+      "dateToLabel": "To"
     },
     "detail": {
       "title": "Sale #{number}",
@@ -2601,7 +2608,15 @@
         "markPickedUpSuccess": "Order marked as picked up",
         "markReadySuccess": "Order ready for pickup",
         "directPickUpSuccess": "Order marked as picked up",
-        "markDeliveredSuccess": "Order marked as delivered"
+        "markDeliveredSuccess": "Order marked as delivered",
+        "cancelOrder": "Cancel order",
+        "cancelConfirm": "Confirm cancellation",
+        "makeAvailable": "Make available",
+        "makeAvailableSuccess": "Access made available",
+        "revokeAccess": "Revoke access",
+        "revokeAccessSuccess": "Access revoked",
+        "revokeAccessTitle": "Revoke digital access",
+        "revokeAccessDescription": "This will revoke the customer digital access. They will no longer be able to download the product."
       },
       "addPaymentDescription": "Pending amount: {pending}",
       "lockedAmountHint": "Amount locked — multiple payments are disabled for this store.",
@@ -2622,7 +2637,27 @@
       "aliasUsed": "Alias",
       "aliasMpUsed": "MP Alias",
       "linkUsed": "Link",
-      "referenceUsed": "Ref."
+      "referenceUsed": "Ref.",
+      "cancel": {
+        "description": "Cancelling the order cannot be undone. Select how to handle the inventory.",
+        "reasonLabel": "Reason (optional)",
+        "stockReturnModeLabel": "Stock return",
+        "restockAll": "Return all items to stock",
+        "noRestock": "Do not return to stock"
+      },
+      "datasheet": {
+        "title": "Datasheet",
+        "payment": "PAYMENT",
+        "items": "ITEMS",
+        "customer": "CUSTOMER",
+        "channel": "CHANNEL",
+        "branch": "BRANCH",
+        "total": "Total",
+        "status": "STATUS",
+        "fulfillment": "FULFILLMENT",
+        "products": "{count, plural, one {# product} other {# products}}"
+      },
+      "digitalStatus": "Digital status"
     },
     "paymentMethod": {
       "CASH": "Cash",
@@ -2651,6 +2686,14 @@
       "COMPLETED": "Completed",
       "CANCELLED": "Cancelled",
       "FAILED": "Failed"
+    },
+    "fulfillmentDigitalStatus": {
+      "PENDING": "Pending",
+      "AVAILABLE": "Available",
+      "DELIVERED": "Delivered",
+      "EXPIRED": "Expired",
+      "REVOKED": "Revoked",
+      "COMPLETED": "Completed"
     }
   },
   "products": {
