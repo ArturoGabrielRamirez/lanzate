@@ -1,10 +1,12 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import * as yup from 'yup';
 
 import { requireAuth } from '@/features/auth/utils';
+import { DeletionCancelledEmail } from '@/features/global/components/email-templates/DeletionCancelledEmail';
+import { sendEmail } from '@/features/global/services/email.service';
 import {
   PROFILE_ERROR_MESSAGES,
   PROFILE_SUCCESS_MESSAGES,
@@ -54,7 +56,7 @@ export async function cancelDeletionAction(input: CancelDeletionInput = {}) {
     const { reason } = await cancelDeletionSchema.validate(input);
 
     // 2. Authenticate
-    const { dbUser } = await requireAuth(PROFILE_ERROR_MESSAGES.NOT_AUTHENTICATED);
+    const { authUser, dbUser } = await requireAuth(PROFILE_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
     // 3. Read network metadata from request headers
     const headersList = await headers();
@@ -71,8 +73,18 @@ export async function cancelDeletionAction(input: CancelDeletionInput = {}) {
       userAgent,
     });
 
-    // 5. Revalidate
+    // 5. Revalidate + clear deletion_pending cookie
     revalidatePath('/profile/danger');
+
+    const cookieStore = await cookies();
+    cookieStore.delete('deletion_pending');
+
+    // 6. Fire-and-forget notification email
+    sendEmail({
+      to: authUser.email!,
+      subject: 'Eliminación de cuenta cancelada',
+      react: DeletionCancelledEmail({ email: authUser.email! }),
+    }).catch((e) => console.error('[cancelDeletionAction] Email error:', e));
 
     return formatSuccess(PROFILE_SUCCESS_MESSAGES.DELETION_CANCELLED, result);
   });

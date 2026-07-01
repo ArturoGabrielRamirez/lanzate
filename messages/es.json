@@ -203,7 +203,8 @@
         },
         "messages": {
           "success": "Inicio de sesion exitoso. ¡Bienvenido de nuevo!",
-          "loading": "Iniciando sesion..."
+          "loading": "Iniciando sesion...",
+          "accountDeleted": "Tu cuenta fue eliminada exitosamente. Podés crear una nueva cuenta con el mismo correo."
         }
       },
       "social": {
@@ -3344,6 +3345,7 @@
       "headerFetched": "Datos del perfil cargados exitosamente",
       "avatarUpdated": "Avatar actualizado exitosamente",
       "bannerUpdated": "Banner actualizado exitosamente",
+      "accountDeleted": "Tu cuenta ha sido eliminada permanentemente.",
       "deletionRequested": "Eliminación de cuenta programada. Tenés 30 días para cancelar.",
       "deletionCancelled": "Eliminación de cuenta cancelada. Tu cuenta está segura.",
       "deletionStatusFetched": "Estado de eliminación cargado."
@@ -3358,6 +3360,13 @@
       "deletionUserNotFound": "Usuario no encontrado. Por favor iniciá sesión nuevamente.",
       "deletionInvalidPassword": "Contraseña incorrecta. Por favor intentá de nuevo.",
       "deletionOtpNotVerified": "Verificación OTP requerida. Por favor verificá tu correo primero."
+    },
+    "validation": {
+      "deletion": {
+        "reasonRequired": "El motivo de eliminación es obligatorio.",
+        "reasonMinLength": "El motivo debe tener al menos 10 caracteres.",
+        "confirmRequired": "La confirmación es obligatoria."
+      }
     },
     "header": {
       "accountTooltip": "Tu cuenta personal",
@@ -3450,7 +3459,8 @@
         "cancelButton": "Cancelar",
         "loading": "Procesando...",
         "sendingOtp": "Enviando...",
-        "verifyingOtp": "Verificando..."
+        "verifyingOtp": "Verificando...",
+        "reasonMinLength": "El motivo debe tener al menos {min} caracteres (ingresaste {count})"
       },
       "cancelModal": {
         "title": "Cancelar eliminación",

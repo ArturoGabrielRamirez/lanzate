@@ -18,6 +18,7 @@ export const PROFILE_SUCCESS_MESSAGES = {
   DELETION_STATUS_FETCHED: 'profile.success.deletionStatusFetched',
   AVATAR_UPDATED: 'profile.success.avatarUpdated',
   BANNER_UPDATED: 'profile.success.bannerUpdated',
+  ACCOUNT_DELETED: 'profile.success.accountDeleted',
 } as const;
 
 /**

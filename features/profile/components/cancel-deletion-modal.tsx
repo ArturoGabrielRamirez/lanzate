@@ -18,6 +18,7 @@ import { toast } from 'sonner';
 
 import { cancelDeletionAction } from '@/features/profile/actions/cancel-deletion.action';
 import type { CancelDeletionModalProps } from '@/features/profile/types/deletion.types';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { Button } from '@/features/shadcn/components/ui/button';
 import {
   Dialog,
@@ -34,6 +35,7 @@ export function CancelDeletionModal({
   onSuccess,
 }: CancelDeletionModalProps) {
   const t = useTranslations('profile.dangerZone.cancelModal');
+  const tRoot = useTranslations();
   const [reason, setReason] = useState('');
   const [isPending, startTransition] = useTransition();
 
@@ -49,13 +51,13 @@ export function CancelDeletionModal({
       const result = await cancelDeletionAction({ reason: reason.trim() || undefined });
 
       if (result.hasError) {
-        toast.error(result.message);
+        toast.error(translateMessageKey(result.message, tRoot, result.message));
         return;
       }
 
       handleOpenChange(false);
       onSuccess();
-      toast.success(result.message);
+      toast.success(translateMessageKey(result.message, tRoot, result.message));
     });
   }
 

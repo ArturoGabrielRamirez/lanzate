@@ -3,7 +3,7 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 
 import loginImage from "@/features/auth/assets/login-pana.svg";
-import { AuthCard, GoogleAuthButton, LoginForm } from "@/features/auth/components";
+import { AuthCard, GoogleAuthButton, LoginForm, LoginPageMessage } from "@/features/auth/components";
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Container } from "@/features/global/components/container";
 import { Text } from "@/features/global/components/typography/text/text";
@@ -23,10 +23,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function LoginPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ message?: string }>;
 }) {
   const { locale } = await params;
+  const { message } = await searchParams;
   const t = await getTranslations("auth.login");
   const tNav = await getTranslations("nav");
 
@@ -125,6 +128,7 @@ export default async function LoginPage({
                 </div>
               }
             >
+              {message && <LoginPageMessage message={message} />}
               <LoginForm />
             </AuthCard>
           </div>

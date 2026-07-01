@@ -1,5 +1,7 @@
 'use server';
 
+import { cookies } from 'next/headers';
+
 import { requireAuth } from '@/features/auth/utils';
 import {
   PROFILE_ERROR_MESSAGES,
@@ -50,6 +52,20 @@ export async function getDeletionStatusAction() {
 
     // 3. Compute status (pure function, no I/O)
     const status = calculateDeletionStatus(userRow);
+
+    // Sync the deletion_pending cookie with DB state so proxy enforcement works
+    // after re-login (cookie may be missing if deletion was initiated in a previous session)
+    const cookieStore = await cookies();
+    if (status.isDeletionRequested && !status.isAnonymized) {
+      cookieStore.set('deletion_pending', '1', {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 31,
+      });
+    } else {
+      cookieStore.delete('deletion_pending');
+    }
 
     return formatSuccess(PROFILE_SUCCESS_MESSAGES.DELETION_STATUS_FETCHED, status);
   });

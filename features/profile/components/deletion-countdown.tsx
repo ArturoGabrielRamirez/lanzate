@@ -15,6 +15,8 @@ import { AlertTriangle, Loader2 } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { useLocale } from 'next-intl';
+
 import { Button } from '@/features/shadcn/components/ui/button';
 import { useCountdown } from '@/features/profile/hooks/use-countdown';
 import type { DeletionCountdownProps, DeletionUrgencyLevel } from '@/features/profile/types/deletion.types';
@@ -81,6 +83,7 @@ function TimeBlock({ value, label, urgencyLevel }: TimeBlockProps) {
 
 export function DeletionCountdown({ deletionScheduledAt, onCancelClick, onExpired }: DeletionCountdownProps) {
   const t = useTranslations('profile.dangerZone');
+  const locale = useLocale();
   const { timeLeft, isExpired, urgencyLevel } = useCountdown(deletionScheduledAt);
 
   useEffect(() => {
@@ -90,7 +93,7 @@ export function DeletionCountdown({ deletionScheduledAt, onCancelClick, onExpire
   const borderClass = getUrgencyBorderClass(urgencyLevel);
   const bgClass = getUrgencyBgClass(urgencyLevel);
 
-  const formattedDate = deletionScheduledAt.toLocaleDateString(undefined, {
+  const formattedDate = deletionScheduledAt.toLocaleDateString(locale, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',

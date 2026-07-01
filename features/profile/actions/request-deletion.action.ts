@@ -1,17 +1,20 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import * as yup from 'yup';
 
 import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
 import { requireAuth } from '@/features/auth/utils';
+import { DeletionRequestedEmail } from '@/features/global/components/email-templates/DeletionRequestedEmail';
+import { sendEmail } from '@/features/global/services/email.service';
 import {
   OTP_VERIFIED_MARKER,
   PROFILE_ERROR_MESSAGES,
   PROFILE_SUCCESS_MESSAGES,
   PROFILE_VALIDATION_MESSAGES,
 } from '@/features/profile/constants';
+import { DELETION_CONFIG } from '@/features/profile/constants/deletion.constants';
 import { requestDeletionService } from '@/features/profile/services/deletion.service';
 import type { RequestDeletionInput } from '@/features/profile/types/deletion.types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
@@ -125,8 +128,32 @@ export async function requestDeletionAction(input: RequestDeletionInput) {
       userAgent,
     });
 
-    // 7. Revalidate
+    // 7. Revalidate + set deletion_pending cookie for proxy-level access gate
     revalidatePath('/profile/danger');
+
+    const cookieStore = await cookies();
+    cookieStore.set('deletion_pending', '1', {
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 60 * 60 * 24 * 31,
+    });
+
+    // 8. Fire-and-forget notification email
+    const scheduledDate = result.deletionScheduledAt.toLocaleDateString('es-AR', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    });
+    sendEmail({
+      to: authUser.email!,
+      subject: 'Solicitud de eliminación de cuenta recibida',
+      react: DeletionRequestedEmail({
+        email: authUser.email!,
+        scheduledDate,
+        gracePeriodDays: DELETION_CONFIG.GRACE_PERIOD_DAYS,
+      }),
+    }).catch((e) => console.error('[requestDeletionAction] Email error:', e));
 
     return formatSuccess(PROFILE_SUCCESS_MESSAGES.DELETION_REQUESTED, result);
   });

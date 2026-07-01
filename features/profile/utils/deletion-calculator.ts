@@ -9,22 +9,46 @@
  * Field names updated from snake_case to the camelCase schema used in this app.
  */
 
-import { getGracePeriod } from '@/features/profile/constants/deletion.constants';
+import { DELETION_CONFIG, getGracePeriod } from '@/features/profile/constants/deletion.constants';
 import type { DeletionStatus, UserDeletionStatusData } from '@/features/profile/types/deletion.types';
 
 // ── Date helpers ──────────────────────────────────────────────────────────────
 
 /**
+ * Returns the next occurrence of `hourUTC:00:00 UTC` strictly after `after`.
+ * Used to align the scheduled deletion with the cron window (3 AM UTC daily).
+ *
+ * Examples (CRON_HOUR = 3):
+ *   after = July 1 at 10:00 UTC → returns July 2 at 03:00 UTC
+ *   after = July 1 at 01:00 UTC → returns July 1 at 03:00 UTC
+ *   after = July 1 at 03:00 UTC → returns July 2 at 03:00 UTC (strictly after)
+ */
+function nextCronWindowUTC(after: Date, hourUTC: number = 3): Date {
+  const candidate = new Date(after);
+  candidate.setUTCHours(hourUTC, 0, 0, 0);
+  if (candidate <= after) {
+    candidate.setUTCDate(candidate.getUTCDate() + 1);
+  }
+  return candidate;
+}
+
+/**
  * Returns the scheduled deletion date from now, adding the grace period
  * configured for the current environment.
  *
- * Production : now + 30 days
- * Testing    : now + 2 minutes
+ * Production : next 3 AM UTC after (now + 30 days) — aligns with the daily cron,
+ *              so countdown ends exactly when the cron runs.
+ * Testing    : now + 2 minutes (no rounding — keeps the test flow fast)
  */
 export function calculateScheduledDeletionDate(): Date {
-  const scheduledAt = new Date();
-  scheduledAt.setTime(scheduledAt.getTime() + getGracePeriod());
-  return scheduledAt;
+  const base = new Date();
+  base.setTime(base.getTime() + getGracePeriod());
+
+  if (DELETION_CONFIG.IS_TESTING_MODE) {
+    return base;
+  }
+
+  return nextCronWindowUTC(base, 3);
 }
 
 /**

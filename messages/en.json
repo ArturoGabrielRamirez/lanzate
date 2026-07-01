@@ -242,7 +242,8 @@
         },
         "messages": {
           "success": "Login successful. Welcome back!",
-          "loading": "Signing in..."
+          "loading": "Signing in...",
+          "accountDeleted": "Your account was successfully deleted. You can create a new account with the same email."
         }
       },
       "social": {
@@ -3332,6 +3333,7 @@
       "headerFetched": "Profile data loaded successfully",
       "avatarUpdated": "Avatar updated successfully",
       "bannerUpdated": "Banner updated successfully",
+      "accountDeleted": "Your account has been permanently deleted.",
       "deletionRequested": "Account deletion scheduled. You have 30 days to cancel.",
       "deletionCancelled": "Account deletion cancelled. Your account is safe.",
       "deletionStatusFetched": "Deletion status loaded."
@@ -3346,6 +3348,13 @@
       "deletionUserNotFound": "User not found. Please log in again.",
       "deletionInvalidPassword": "Incorrect password. Please try again.",
       "deletionOtpNotVerified": "OTP verification required. Please verify your email first."
+    },
+    "validation": {
+      "deletion": {
+        "reasonRequired": "Deletion reason is required.",
+        "reasonMinLength": "Reason must be at least 10 characters.",
+        "confirmRequired": "Confirmation is required."
+      }
     },
     "header": {
       "accountTooltip": "Your personal account",
@@ -3438,7 +3447,8 @@
         "cancelButton": "Cancel",
         "loading": "Processing...",
         "sendingOtp": "Sending...",
-        "verifyingOtp": "Verifying..."
+        "verifyingOtp": "Verifying...",
+        "reasonMinLength": "Reason must be at least {min} characters (you entered {count})"
       },
       "cancelModal": {
         "title": "Cancel deletion",

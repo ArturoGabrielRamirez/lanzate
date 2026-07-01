@@ -28,6 +28,7 @@ import { sendOtpAction, verifyOtpAction } from '@/features/auth/actions';
 import { OTP_VERIFIED_MARKER } from '@/features/profile/constants';
 import { requestDeletionAction } from '@/features/profile/actions/request-deletion.action';
 import type { DeleteConfirmationModalProps } from '@/features/profile/types/deletion.types';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { Button } from '@/features/shadcn/components/ui/button';
 import {
   Dialog,
@@ -55,6 +56,7 @@ export function DeleteConfirmationModal({
   onSuccess,
 }: DeleteConfirmationModalProps) {
   const t = useTranslations('profile.dangerZone.deleteModal');
+  const tRoot = useTranslations();
 
   // Shared fields
   const [reason, setReason] = useState('');
@@ -113,13 +115,13 @@ export function DeleteConfirmationModal({
       const result = await requestDeletionAction({ reason: reason.trim(), confirmValue: password });
 
       if (result.hasError) {
-        toast.error(result.message);
+        toast.error(translateMessageKey(result.message, tRoot, result.message));
         return;
       }
 
       handleOpenChange(false);
       onSuccess();
-      toast.success(result.message);
+      toast.success(translateMessageKey(result.message, tRoot, result.message));
     });
   }
 
@@ -132,7 +134,7 @@ export function DeleteConfirmationModal({
       const result = await sendOtpAction(email.trim());
 
       if (result.hasError) {
-        toast.error(result.message);
+        toast.error(translateMessageKey(result.message, tRoot, result.message));
         return;
       }
 
@@ -148,7 +150,7 @@ export function DeleteConfirmationModal({
       const verifyResult = await verifyOtpAction(otpSentEmail, otp.trim());
 
       if (verifyResult.hasError) {
-        toast.error(verifyResult.message);
+        toast.error(translateMessageKey(verifyResult.message, tRoot, verifyResult.message));
         return;
       }
 
@@ -158,13 +160,13 @@ export function DeleteConfirmationModal({
       });
 
       if (deleteResult.hasError) {
-        toast.error(deleteResult.message);
+        toast.error(translateMessageKey(deleteResult.message, tRoot, deleteResult.message));
         return;
       }
 
       handleOpenChange(false);
       onSuccess();
-      toast.success(deleteResult.message);
+      toast.success(translateMessageKey(deleteResult.message, tRoot, deleteResult.message));
     });
   }
 

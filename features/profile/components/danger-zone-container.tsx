@@ -25,6 +25,7 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 
 import { getCurrentUserAction } from '@/features/auth/actions';
+import { finalizeAccountDeletionAction } from '@/features/profile/actions/finalize-account-deletion.action';
 import { getDeletionStatusAction } from '@/features/profile/actions/get-deletion-status.action';
 import { CancelDeletionModal } from '@/features/profile/components/cancel-deletion-modal';
 import { DeleteConfirmationModal } from '@/features/profile/components/delete-confirmation-modal';
@@ -33,9 +34,14 @@ import { useDeletionPoll } from '@/features/profile/hooks/use-deletion-poll';
 import type { DeletionStatus } from '@/features/profile/types/deletion.types';
 import { Button } from '@/features/shadcn/components/ui/button';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
+import { createClient } from '@/lib/supabase/client';
+import { useRouter } from '@/i18n/navigation';
+
+const REDIRECT_DELAY_MS = 3_000;
 
 export function DangerZoneContainer() {
   const t = useTranslations('profile.dangerZone');
+  const router = useRouter();
 
   // ── State ───────────────────────────────────────────────────────────────────
   const [status, setStatus] = useState<DeletionStatus | null>(null);
@@ -45,15 +51,30 @@ export function DangerZoneContainer() {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
 
+  // ── Finalization (called when isAnonymized = true is detected) ──────────────
+
+  const handleAnonymized = useCallback(async () => {
+    await finalizeAccountDeletionAction();
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    localStorage.clear();
+    sessionStorage.clear();
+    setTimeout(() => router.push('/login?message=account_deleted'), REDIRECT_DELAY_MS);
+  }, [router]);
+
   // ── Initial load ────────────────────────────────────────────────────────────
 
   const loadStatus = useCallback(async () => {
     const result = await getDeletionStatusAction();
     if (!result.hasError && result.payload) {
       setStatus(result.payload);
+      if (result.payload.isAnonymized) {
+        await handleAnonymized();
+        return;
+      }
     }
     setIsLoading(false);
-  }, []);
+  }, [handleAnonymized]);
 
   useEffect(() => {
     loadStatus();
@@ -80,6 +101,7 @@ export function DangerZoneContainer() {
   useDeletionPoll({
     isDeletionRequested: status?.isDeletionRequested ?? false,
     onStatusUpdate: handleStatusUpdate,
+    onAnonymized: handleAnonymized,
   });
 
   // ── Callbacks ───────────────────────────────────────────────────────────────

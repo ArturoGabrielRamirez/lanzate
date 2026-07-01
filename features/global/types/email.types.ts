@@ -78,3 +78,17 @@ export interface OtpEmailProps {
   email: string;
   code: string;
 }
+
+export interface DeletionRequestedEmailProps {
+  email: string;
+  scheduledDate: string;
+  gracePeriodDays: number;
+}
+
+export interface DeletionCancelledEmailProps {
+  email: string;
+}
+
+export interface DeletionExecutedEmailProps {
+  email: string;
+}
