@@ -21,3 +21,5 @@ export {
   markNewEmailConfirmed,
 } from '@/features/auth/data/updateEmailChangeRequestConfirmation.data';
 export { getDbUserByFacebookIdData } from '@/features/auth/data/get-db-user-by-facebook-id.data';
+export { insertOtpCodeData } from '@/features/auth/data/insert-otp-code.data';
+export { consumeOtpCodeData } from '@/features/auth/data/consume-otp-code.data';

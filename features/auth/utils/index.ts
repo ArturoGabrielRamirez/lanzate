@@ -20,3 +20,4 @@ export {
   hasValidSession,
 } from '@/features/auth/utils/supabaseProxy';
 export { verifyAndDecodeSignedRequest } from '@/features/auth/utils/verify-facebook-signed-request';
+export { generateOtpCode } from '@/features/auth/utils/generate-otp-code';
