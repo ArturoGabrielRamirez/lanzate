@@ -240,19 +240,19 @@ Total Tasks: 4 task groups, 28 sub-tasks
 ### Task Group 6: Test Review and Gap Analysis
 **Dependencies:** Task Groups 1–5
 
-- [ ] 6.0 Review existing tests and fill critical gaps only
-  - [ ] 6.1 Review all tests written across Task Groups 1–5
+- [x] 6.0 Review existing tests and fill critical gaps only
+  - [x] 6.1 Review all tests written across Task Groups 1–5
     - Task Group 1 tests: server action and constants (2-4 tests)
     - Task Group 2 tests: FacebookAuthButton component (2-4 tests)
     - Task Group 3 tests: MediaSelectorDialog multi-provider rendering (2-3 tests)
     - Task Group 4 tests: ConnectedAccountsView and unlink action (2-4 tests)
     - Task Group 5 tests: metadata generation functions (2-4 tests)
     - Estimated total: 10–19 tests written during development
-  - [ ] 6.2 Identify critical coverage gaps for this spec's feature scope only
+  - [x] 6.2 Identify critical coverage gaps for this spec's feature scope only
     - Focus on end-to-end user workflows: login with Facebook (disabled state + enabled state), avatar picker showing multiple providers, unlinking an account, OG metadata output
     - Do NOT assess coverage for the broader application — this spec only
     - Prioritize integration gaps over unit-level gaps
-  - [ ] 6.3 Write up to 8 additional strategic tests to fill identified critical gaps
+  - [x] 6.3 Write up to 8 additional strategic tests to fill identified critical gaps
     - Maximum 8 new tests — only write what is genuinely missing
     - Candidates (implement only those that are actually missing):
       - Integration: Facebook button appears on login page below Google button
@@ -260,7 +260,7 @@ Total Tasks: 4 task groups, 28 sub-tasks
       - Integration: `ConnectedAccountsContent` renders `ConnectedAccountsView` with identities from `requireAuth`
       - Integration: `profile-header-visual` passes `oauthAvatars` (not `oauthAvatarUrl`) to `MediaSelectorDialog`
     - Skip edge cases, accessibility checks, and performance concerns
-  - [ ] 6.4 Run all feature-specific tests
+  - [x] 6.4 Run all feature-specific tests
     - Run only tests related to this spec (from groups 1.1, 2.1, 3.1, 4.1, 5.1, and 6.3)
     - Expected total: approximately 18–27 tests maximum
     - Do NOT run the entire application test suite
