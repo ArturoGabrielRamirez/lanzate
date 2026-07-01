@@ -187,3 +187,18 @@ export interface CancelDeletionModalProps {
   /** Called after the deletion has been cancelled successfully. */
   onSuccess: () => void;
 }
+
+// ── Deletion status page ──────────────────────────────────────────────────────
+
+/**
+ * The three possible states for a public deletion-status lookup.
+ * Returned by getDeletionStateByCodeData.
+ */
+export type DeletionState = 'not-found' | 'pending' | 'completed';
+
+/**
+ * Props for the public DeletionStatusPage.
+ */
+export interface DeletionStatusPageProps {
+  searchParams: Promise<{ id?: string }>;
+}

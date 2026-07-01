@@ -14,65 +14,23 @@
 
 import { CheckCircle, Clock, HelpCircle } from 'lucide-react';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
-import { prisma } from '@/features/core';
+import { getDeletionStateByCodeData } from '@/features/profile/data/get-deletion-state-by-code.data';
+import type { DeletionStatusPageProps } from '@/features/profile/types/deletion.types';
 import { Container } from '@/features/global/components/container';
 import { Title } from '@/features/global/components/typography/title/title';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 
 // ── Metadata ──────────────────────────────────────────────────────────────────
 
-export const metadata: Metadata = {
-  title: 'Deletion Status',
-  description: 'Check the status of your data deletion request.',
-  robots: { index: false, follow: false },
-};
-
-// ── Types ─────────────────────────────────────────────────────────────────────
-
-interface DeletionStatusPageProps {
-  searchParams: Promise<{ id?: string }>;
-}
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-/**
- * Determines the deletion state for a given confirmation code.
- *
- * Queries the UserDeletionLog table for a log entry whose `additionalData`
- * contains `{ confirmation_code: id }`. Then checks whether the user has
- * a subsequent EXECUTE log to determine if anonymization has run.
- *
- * Returns: 'not-found' | 'pending' | 'completed'
- */
-async function resolveDeletionState(
-  confirmationCode: string,
-): Promise<'not-found' | 'pending' | 'completed'> {
-  // Find the log entry that carries the confirmation_code in additionalData.
-  // Prisma supports JSON path filtering for PostgreSQL's JSONB columns.
-  const referenceLog = await prisma.userDeletionLog.findFirst({
-    where: {
-      additionalData: {
-        path: ['confirmation_code'],
-        equals: confirmationCode,
-      },
-    },
-    select: { userId: true },
-  });
-
-  if (!referenceLog) return 'not-found';
-
-  // Check whether pg_cron has executed anonymization for this user
-  // (an EXECUTE log is created by anonymize_pending_deletions()).
-  const executeLog = await prisma.userDeletionLog.findFirst({
-    where: {
-      userId: referenceLog.userId,
-      action: 'EXECUTE',
-    },
-    select: { id: true },
-  });
-
-  return executeLog ? 'completed' : 'pending';
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('profile.deletionStatus.meta');
+  return {
+    title: t('title'),
+    description: t('description'),
+    robots: { index: false, follow: false },
+  };
 }
 
 // ── Page ──────────────────────────────────────────────────────────────────────
@@ -80,8 +38,7 @@ async function resolveDeletionState(
 export default async function DeletionStatusPage({ searchParams }: DeletionStatusPageProps) {
   const { id } = await searchParams;
 
-  // Resolve deletion state — gracefully handles missing or invalid codes
-  const state = id ? await resolveDeletionState(id) : 'not-found';
+  const state = id ? await getDeletionStateByCodeData(id) : 'not-found';
 
   return (
     <div className="w-full self-stretch flex items-center justify-center">

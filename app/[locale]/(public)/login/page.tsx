@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import loginImage from "@/features/auth/assets/login-pana.svg";
 import { AuthCard, GoogleAuthButton, LoginForm, LoginPageMessage } from "@/features/auth/components";
+import type { LoginPageProps } from "@/features/auth/types";
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Container } from "@/features/global/components/container";
 import { Text } from "@/features/global/components/typography/text/text";
@@ -21,13 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function LoginPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ locale: string }>;
-  searchParams: Promise<{ message?: string }>;
-}) {
+export default async function LoginPage({ params, searchParams }: LoginPageProps) {
   const { locale } = await params;
   const { message } = await searchParams;
   const t = await getTranslations("auth.login");

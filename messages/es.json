@@ -3423,6 +3423,12 @@
         "confirmRequired": "La confirmación es requerida."
       }
     },
+    "deletionStatus": {
+      "meta": {
+        "title": "Estado de eliminación de datos",
+        "description": "Consultá el estado de tu solicitud de eliminación de datos."
+      }
+    },
     "dangerZone": {
       "title": "Zona de Peligro",
       "description": "Eliminar tu cuenta es irreversible. Tu cuenta será programada para eliminación y eliminada permanentemente luego de un período de gracia de 30 días.",
