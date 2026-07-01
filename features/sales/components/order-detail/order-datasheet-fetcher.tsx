@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 
 import { getOrderDetailAction } from "@/features/sales/actions/get-order-detail.action";
-import { OrderDatashetCard } from "@/features/sales/components/order-detail/order-datasheet-card";
+import { OrderDatasheetCard } from "@/features/sales/components/order-detail/order-datasheet-card";
 import type { OrderDetailSummaryFetcherProps } from "@/features/sales/types/order-detail.types";
 
-export async function OrderDatashetFetcher({
+export async function OrderDatasheetFetcher({
   orderId,
   storeId,
   subdomain,
@@ -13,5 +13,5 @@ export async function OrderDatashetFetcher({
 
   if (result.hasError || !result.payload) notFound();
 
-  return <OrderDatashetCard order={result.payload} subdomain={subdomain} />;
+  return <OrderDatasheetCard order={result.payload} subdomain={subdomain} />;
 }

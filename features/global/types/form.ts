@@ -133,6 +133,8 @@ export type FormProps<T extends FieldValues> = {
   defaultValues?: DefaultValues<T>;
   /** Optional external useForm instance. When provided, Form skips its own useForm and uses this instead. */
   methods?: UseFormReturn<T>;
+  /** Variant for the submit button. Defaults to "default"; pass "destructive" for cancel/delete flows. */
+  submitButtonVariant?: "default" | "destructive" | "secondary" | "outline";
 };
 
 /**
@@ -144,6 +146,8 @@ export type LoadingSubmitButtonProps = {
   text?: string;
   disabled?: boolean;
   className?: string;
+  /** Variant override for the submit button. Defaults to "default". */
+  variant?: "default" | "destructive" | "secondary" | "outline";
 };
 
 export type SelectFieldOption = {

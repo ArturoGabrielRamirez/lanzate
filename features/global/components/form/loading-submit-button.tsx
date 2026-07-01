@@ -19,6 +19,7 @@ import { cn } from "@/features/shadcn/utils/cn";
  * - Disabled state during submission
  * - Loading spinner animation
  * - Customizable text and styling
+ * - Optional `variant` override (defaults to "default"; use "destructive" for cancel flows)
  *
  * @example
  * ```tsx
@@ -32,16 +33,19 @@ export function LoadingSubmitButton({
   text = "Submit",
   disabled = false,
   className,
+  variant,
 }: LoadingSubmitButtonProps) {
   const t = useTranslations('global.form');
   const { formState: { isSubmitting , errors } } = useFormContext();
 
   const hasErrors = Object.keys(errors).length > 0;
 
+  const resolvedVariant = hasErrors ? "secondary" : (variant ?? "default");
+
   return (
     <Button
       type="submit"
-      variant={ hasErrors ? "secondary" : "default"}
+      variant={resolvedVariant}
       disabled={hasErrors || isSubmitting || disabled}
       className={cn(
         className
