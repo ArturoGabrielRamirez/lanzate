@@ -45,10 +45,13 @@ export interface MediaSelectorDialogProps {
   /** The user's email address — used as seed for DiceBear avatar URLs. */
   userEmail: string
   /**
-   * OAuth profile picture URL (from Supabase user_metadata.avatar_url).
+   * OAuth profile pictures from each connected social provider (Google, Facebook).
+   * Each entry carries the provider name and its avatar URL so the gallery tab
+   * can render a labelled tile per provider.
    * Only relevant when mode === 'avatar'. Shown first in the Gallery tab.
+   * Omit or pass an empty array when no OAuth providers are linked.
    */
-  oauthAvatarUrl?: string | null
+  oauthAvatars?: Array<{ provider: 'google' | 'facebook'; url: string }>
   /**
    * Currently active avatar or banner URL.
    * Highlighted in the grid if it matches an item.

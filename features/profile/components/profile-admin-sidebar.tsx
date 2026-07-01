@@ -104,7 +104,7 @@ export function ProfileAdminSidebar() {
   useHotkeys('0', () => { router.push(dashboardHref) }, { enableOnFormTags: false })
   useHotkeys('1', () => { router.push(profileBase) }, { enableOnFormTags: false })
   useHotkeys('2', () => { router.push(`${profileBase}/billing`) }, { enableOnFormTags: false })
-  useHotkeys('3', () => { router.push(`${profileBase}/security`) }, { enableOnFormTags: false })
+  useHotkeys('3', () => { router.push(`${profileBase}/security/password`) }, { enableOnFormTags: false })
   useHotkeys('4', () => { router.push(`${profileBase}/notifications`) }, { enableOnFormTags: false })
   useHotkeys('5', () => { router.push(`${profileBase}/danger`) }, { enableOnFormTags: false })
 

@@ -3,7 +3,7 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 
 import loginImage from "@/features/auth/assets/login-pana.svg";
-import { AuthCard, GoogleAuthButton, LoginForm, LoginPageMessage } from "@/features/auth/components";
+import { AuthCard, FacebookAuthButton, GoogleAuthButton, LoginForm, LoginPageMessage } from "@/features/auth/components";
 import type { LoginPageProps } from "@/features/auth/types";
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Container } from "@/features/global/components/container";
@@ -86,6 +86,7 @@ export default async function LoginPage({ params, searchParams }: LoginPageProps
                     </div>
                   </div>
                   <GoogleAuthButton locale={locale} />
+                  <FacebookAuthButton locale={locale} />
 
                   {/* Links Section */}
                   <div className="pt-4 space-y-2">

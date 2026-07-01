@@ -3,6 +3,7 @@
  */
 
 import type { ReactNode } from "react";
+import type { UserIdentity } from "@supabase/supabase-js";
 
 /**
  * AuthCardProps
@@ -92,3 +93,14 @@ export interface LoginPageProps {
   params: Promise<{ locale: string }>;
   searchParams: Promise<{ message?: string }>;
 }
+
+/**
+ * ConnectedAccountsViewProps
+ *
+ * Props for the ConnectedAccountsView presentational component that lists
+ * all linked OAuth and email identities and provides an unlink action for
+ * non-email providers.
+ */
+export type ConnectedAccountsViewProps = {
+  identities: UserIdentity[];
+};

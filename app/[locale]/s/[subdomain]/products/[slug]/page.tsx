@@ -23,6 +23,7 @@ import { getProductBySlugAction } from '@/features/products/actions';
 import { ProductImageGallery } from '@/features/products/components/product-image-gallery';
 import { ProductReviews } from '@/features/products/components/product-reviews';
 import { ProductVariantSection } from '@/features/products/components/product-variant-section';
+import { ROOT_DOMAIN } from '@/features/subdomain/constants/domains';
 import type { ProductDetailPageProps, ProductDetailContentProps } from '@/features/products/types/components';
 import type { VariantWithRelations } from '@/features/products/types/product-detail.types';
 
@@ -56,32 +57,34 @@ export async function generateMetadata({
 
   const product = productResult.payload;
 
+  // Derive OG fields — prefer SEO-specific fields, fall back to product data
+  const ogTitle = product.seoTitle || product.name;
+  const ogDescription = product.seoDescription || product.description;
+
+  // Use first product image as OG image; omit the images key entirely when absent
+  const ogImageUrl = product.images?.[0]?.url ?? null;
+
   return {
     title: product.seoTitle || product.name,
     description: product.seoDescription || product.description,
-    /* openGraph: {
-      title: product.name,
-      description: product.seoDescription || product.description,
+    openGraph: {
+      title: ogTitle,
+      description: ogDescription,
       type: 'product',
-      images: product.images && product.images.length > 0 
-        ? [{
-            url: product.images[0].url,
-            width: 1200,
-            height: 1200,
-            alt: product.images[0].altText || product.name,
-          }]
-        : [],
-      url: `https://${subdomain}.lanzate.app/s/${subdomain}/products/${slug}`,
-      siteName: product.store?.name || 'Tienda',
-    }, */
-    /* twitter: {
+      siteName: product.store?.name,
+      url: `https://${subdomain}.${ROOT_DOMAIN}/s/${subdomain}/products/${slug}`,
+      ...(ogImageUrl !== null && {
+        images: [{ url: ogImageUrl, width: 1200, height: 630, alt: product.name }],
+      }),
+    },
+    twitter: {
       card: 'summary_large_image',
-      title: product.name,
-      description: product.seoDescription || product.description,
-      images: product.images && product.images.length > 0 
-        ? [product.images[0].url]
-        : [],
-    }, */
+      title: ogTitle,
+      description: ogDescription,
+      ...(ogImageUrl !== null && {
+        images: [ogImageUrl],
+      }),
+    },
     alternates: {
       canonical: `/s/${subdomain}/products/${slug}`,
     },

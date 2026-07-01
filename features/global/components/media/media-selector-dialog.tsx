@@ -36,7 +36,7 @@ export function MediaSelectorDialog({
   mode,
   userId,
   userEmail,
-  oauthAvatarUrl,
+  oauthAvatars,
   currentUrl,
   onSelect,
 }: MediaSelectorDialogProps) {
@@ -215,20 +215,25 @@ export function MediaSelectorDialog({
           >
             {isAvatarMode ? (
               <>
-                {oauthAvatarUrl && (
+                {/* One labelled tile per connected OAuth provider */}
+                {oauthAvatars && oauthAvatars.length > 0 && (
                   <div className="mb-4">
-                    <p className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                      {t('oauthAvatar')}
-                    </p>
-                    <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
-                      <SelectableTile
-                        url={oauthAvatarUrl}
-                        alt="OAuth profile picture"
-                        isSelected={selectedUrl === oauthAvatarUrl}
-                        isAvatar
-                        onSelect={setSelectedUrl}
-                      />
-                    </div>
+                    {oauthAvatars.map((avatar) => (
+                      <div key={avatar.provider} className="mb-4 last:mb-0">
+                        <p className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                          {avatar.provider.charAt(0).toUpperCase() + avatar.provider.slice(1)}
+                        </p>
+                        <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                          <SelectableTile
+                            url={avatar.url}
+                            alt={`${avatar.provider.charAt(0).toUpperCase() + avatar.provider.slice(1)} profile picture`}
+                            isSelected={selectedUrl === avatar.url}
+                            isAvatar
+                            onSelect={setSelectedUrl}
+                          />
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 )}
 

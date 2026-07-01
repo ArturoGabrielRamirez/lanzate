@@ -8,6 +8,7 @@
 export { SignupForm } from "@/features/auth/components/SignupForm";
 export { LoginForm } from "@/features/auth/components/LoginForm";
 export { GoogleAuthButton } from "@/features/auth/components/GoogleAuthButton";
+export { FacebookAuthButton } from "@/features/auth/components/FacebookAuthButton";
 export { PasswordResetRequestForm } from "@/features/auth/components/PasswordResetRequestForm";
 export { PasswordResetForm } from "@/features/auth/components/PasswordResetForm";
 export { PasswordResetHandler } from "@/features/auth/components/PasswordResetHandler";
@@ -22,3 +23,5 @@ export { EmailChangePendingStatus } from "@/features/auth/components/EmailChange
 export { EmailChangePageContent } from "@/features/auth/components/EmailChangePageContent";
 export { EmailConfirmedHandler } from "@/features/auth/components/EmailConfirmedHandler";
 export { LoginPageMessage } from "@/features/auth/components/LoginPageMessage";
+export { ConnectedAccountsContent } from "@/features/auth/components/ConnectedAccountsContent";
+export { ConnectedAccountsView } from "@/features/auth/components/ConnectedAccountsView";

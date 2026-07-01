@@ -10,6 +10,7 @@ export { handleLogoutAction } from "@/features/auth/actions/handle-logout.action
 export { handleResetPasswordRequestAction } from "@/features/auth/actions/handle-reset-password-request.action";
 export { handleResetPasswordAction } from "@/features/auth/actions/handle-reset-password.action";
 export { handleGoogleLoginAction } from "@/features/auth/actions/handle-google-login.action";
+export { handleFacebookLoginAction } from "@/features/auth/actions/handle-facebook-login.action";
 export { getCurrentUserAction } from "@/features/auth/actions/get-current-user.action";
 export { updateProfileAction } from "@/features/auth/actions/update-profile.action";
 export { handleChangePasswordAction } from "@/features/auth/actions/handle-change-password.action";
@@ -21,3 +22,4 @@ export { handleEmailConfirmationAction } from "@/features/auth/actions/handle-em
 export { handleResendEmailChangeAction } from "@/features/auth/actions/handle-resend-email-change.action";
 export { sendOtpAction } from "@/features/auth/actions/send-otp.action";
 export { verifyOtpAction } from "@/features/auth/actions/verify-otp.action";
+export { unlinkIdentityAction } from "@/features/auth/actions/unlink-identity.action";

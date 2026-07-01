@@ -56,10 +56,12 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
   const [displayAvatarUrl, setDisplayAvatarUrl] = useState<string | null>(user.avatarUrl ?? null);
   const [displayBannerUrl, setDisplayBannerUrl] = useState<string | null>(user.bannerUrl ?? null);
   /**
-   * OAuth profile picture (user_metadata.avatar_url from Supabase).
-   * Fetched lazily the first time the avatar dialog is opened.
+   * OAuth profile pictures from each connected social provider (Google, Facebook).
+   * Fetched lazily the first time the avatar dialog is opened, then cached.
    */
-  const [oauthAvatarUrl, setOauthAvatarUrl] = useState<string | null>(null);
+  const [oauthAvatars, setOauthAvatars] = useState<
+    Array<{ provider: 'google' | 'facebook'; url: string }>
+  >([]);
   const [oauthFetched, setOauthFetched] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -74,14 +76,24 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
-  /** Opens the avatar selector; lazily fetches the OAuth avatar URL once. */
+  /** Opens the avatar selector; lazily maps connected provider avatars once. */
   function handleEditAvatar() {
     if (!oauthFetched) {
       setOauthFetched(true);
       getCurrentUserAction().then((result) => {
         if (!result.hasError && result.payload) {
-          const url = result.payload.authUser?.user_metadata?.avatar_url ?? null;
-          setOauthAvatarUrl(url);
+          const identities = result.payload.authUser?.identities ?? [];
+          const mapped = identities
+            .filter(
+              (identity) =>
+                identity.provider === 'google' || identity.provider === 'facebook',
+            )
+            .map((identity) => ({
+              provider: identity.provider as 'google' | 'facebook',
+              url: (identity.identity_data?.['avatar_url'] as string | undefined) ?? '',
+            }))
+            .filter((entry) => Boolean(entry.url));
+          setOauthAvatars(mapped);
         }
       });
     }
@@ -169,7 +181,7 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
         mode="avatar"
         userId={user.id}
         userEmail={user.email}
-        oauthAvatarUrl={oauthAvatarUrl}
+        oauthAvatars={oauthAvatars}
         currentUrl={displayAvatarUrl}
         onSelect={handleAvatarSelected}
       />
