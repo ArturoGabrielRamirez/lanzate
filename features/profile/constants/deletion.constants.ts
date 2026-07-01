@@ -35,6 +35,27 @@ export const DELETION_CONFIG = {
 // ── Marker constant ───────────────────────────────────────────────────────────
 
 /**
+ * Minimum character count for the deletion reason field.
+ * Shared between the Yup schema in the action and the UI counter in the modal.
+ */
+export const MIN_DELETION_REASON_LENGTH = 10;
+
+/**
+ * How often (ms) useDeletionPoll checks for status updates while a deletion is pending.
+ */
+export const DELETION_POLL_INTERVAL_MS = 30_000;
+
+/**
+ * Audit log constants written into UserDeletionLog.additionalData.
+ * Centralised here so the service layer doesn't embed literal strings.
+ */
+export const DELETION_LOG = {
+  PROCESSING_METHOD: 'supabase_pg_cron',
+  LEGAL_BASIS_REQUEST: 'Article 17 GDPR - Right to erasure',
+  LEGAL_BASIS_CANCEL: 'User withdrew deletion request',
+} as const;
+
+/**
  * Passed as `confirmValue` by the delete-confirmation modal for OAuth-only users
  * after `verifyOtpAction` has returned success.
  *

@@ -16,6 +16,17 @@ export type BannerSource = 'uploaded' | 'preset'
 /** Which picker mode the MediaSelectorDialog is operating in. */
 export type MediaSelectorMode = 'avatar' | 'banner'
 
+/** Props for the internal SelectableTile sub-component in MediaSelectorDialog. */
+export interface SelectableTileProps {
+  url: string
+  alt: string
+  isSelected: boolean
+  isAvatar?: boolean
+  onSelect: (url: string) => void
+  onDelete?: (url: string) => void
+  deleting?: boolean
+}
+
 /**
  * Props for the MediaSelectorDialog component.
  *

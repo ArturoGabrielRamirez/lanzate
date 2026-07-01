@@ -76,6 +76,36 @@ export interface CountdownTimeLeft {
   seconds: number;
 }
 
+/** Return shape of the useCountdown hook. */
+export interface UseCountdownReturn {
+  timeLeft: CountdownTimeLeft;
+  isExpired: boolean;
+  urgencyLevel: DeletionUrgencyLevel;
+}
+
+/** Options for the useDeletionPoll hook. */
+export interface UseDeletionPollOptions {
+  /** Whether a deletion is currently requested — polling only runs when true. */
+  isDeletionRequested: boolean;
+  /** Called when polling returns an updated DeletionStatus. */
+  onStatusUpdate: (status: DeletionStatus) => void;
+  /** Called once when polling detects isAnonymized = true. */
+  onAnonymized: () => void;
+}
+
+/**
+ * Step state for the DeleteConfirmationModal.
+ * 'form' = initial fields; 'otp' = OTP entry (OAuth-only flow).
+ */
+export type DeleteModalStep = 'form' | 'otp';
+
+/** Props for the internal TimeBlock sub-component in DeletionCountdown. */
+export interface TimeBlockProps {
+  value: number;
+  label: string;
+  urgencyLevel: DeletionUrgencyLevel;
+}
+
 // ── Action inputs (validated by Yup in the action layer) ─────────────────────
 
 /**

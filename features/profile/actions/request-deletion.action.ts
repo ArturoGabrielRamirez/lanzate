@@ -9,6 +9,7 @@ import { requireAuth } from '@/features/auth/utils';
 import { DeletionRequestedEmail } from '@/features/global/components/email-templates/DeletionRequestedEmail';
 import { sendEmail } from '@/features/global/services/email.service';
 import {
+  MIN_DELETION_REASON_LENGTH,
   OTP_VERIFIED_MARKER,
   PROFILE_ERROR_MESSAGES,
   PROFILE_SUCCESS_MESSAGES,
@@ -26,7 +27,7 @@ import { createClient } from '@/lib/supabase/server';
 const requestDeletionSchema = yup.object({
   reason: yup
     .string()
-    .min(10, PROFILE_VALIDATION_MESSAGES.DELETION_REASON_MIN_LENGTH)
+    .min(MIN_DELETION_REASON_LENGTH, PROFILE_VALIDATION_MESSAGES.DELETION_REASON_MIN_LENGTH)
     .required(PROFILE_VALIDATION_MESSAGES.DELETION_REASON_REQUIRED),
   confirmValue: yup
     .string()

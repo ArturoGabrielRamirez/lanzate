@@ -25,9 +25,9 @@ import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { sendOtpAction, verifyOtpAction } from '@/features/auth/actions';
-import { OTP_VERIFIED_MARKER } from '@/features/profile/constants';
+import { MIN_DELETION_REASON_LENGTH, OTP_VERIFIED_MARKER } from '@/features/profile/constants';
 import { requestDeletionAction } from '@/features/profile/actions/request-deletion.action';
-import type { DeleteConfirmationModalProps } from '@/features/profile/types/deletion.types';
+import type { DeleteConfirmationModalProps, DeleteModalStep } from '@/features/profile/types/deletion.types';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { Button } from '@/features/shadcn/components/ui/button';
 import {
@@ -39,13 +39,6 @@ import {
 import { Input } from '@/features/shadcn/components/ui/input';
 import { Label } from '@/features/shadcn/components/ui/label';
 import { Textarea } from '@/features/shadcn/components/ui/textarea';
-
-// Minimum reason length (mirrors Yup schema in the action)
-const MIN_REASON_LENGTH = 10;
-
-// ── Step type ─────────────────────────────────────────────────────────────────
-
-type Step = 'form' | 'otp';
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
@@ -67,7 +60,7 @@ export function DeleteConfirmationModal({
 
   // OAuth flow — step 1
   const [email, setEmail] = useState('');
-  const [step, setStep] = useState<Step>('form');
+  const [step, setStep] = useState<DeleteModalStep>('form');
   const [otpSentEmail, setOtpSentEmail] = useState('');
 
   // OAuth flow — step 2
@@ -83,8 +76,8 @@ export function DeleteConfirmationModal({
   // ── Validation helpers ──────────────────────────────────────────────────────
 
   function validateReason(): boolean {
-    if (reason.trim().length < MIN_REASON_LENGTH) {
-      setReasonError(t('reasonMinLength', { min: MIN_REASON_LENGTH, count: reason.trim().length }));
+    if (reason.trim().length < MIN_DELETION_REASON_LENGTH) {
+      setReasonError(t('reasonMinLength', { min: MIN_DELETION_REASON_LENGTH, count: reason.trim().length }));
       return false;
     }
     setReasonError('');
@@ -214,7 +207,7 @@ export function DeleteConfirmationModal({
                   <p className="text-xs text-destructive">{reasonError}</p>
                 ) : (
                   <p className="text-xs text-muted-foreground">
-                    {t('reasonCount', { count: reason.length, min: MIN_REASON_LENGTH })}
+                    {t('reasonCount', { count: reason.length, min: MIN_DELETION_REASON_LENGTH })}
                   </p>
                 )}
               </div>

@@ -2,7 +2,7 @@
 
 import { cookies } from 'next/headers';
 
-import { supabaseAdmin } from '@/features/core';
+import { deleteAuthUserData } from '@/features/auth/data/delete-auth-user.data';
 import { DeletionExecutedEmail } from '@/features/global/components/email-templates/DeletionExecutedEmail';
 import { sendEmail } from '@/features/global/services/email.service';
 import { createClient } from '@/lib/supabase/server';
@@ -28,24 +28,13 @@ export async function finalizeAccountDeletionAction() {
       return formatSuccess('profile.success.accountDeleted', null);
     }
 
-    // Capture email before deleting the auth user
     const userEmail = user.email;
 
-    const { error } = await supabaseAdmin.auth.admin.deleteUser(user.id);
+    await deleteAuthUserData(user.id);
 
-    if (error) {
-      console.error(
-        '[finalizeAccountDeletionAction] Failed to delete auth user:',
-        error.message,
-      );
-      // Non-fatal: DB is already anonymized. Caller will still sign out.
-    }
-
-    // Clear deletion gate cookie
     const cookieStore = await cookies();
     cookieStore.delete('deletion_pending');
 
-    // Fire-and-forget deletion confirmation email (use captured email pre-deletion)
     if (userEmail) {
       sendEmail({
         to: userEmail,

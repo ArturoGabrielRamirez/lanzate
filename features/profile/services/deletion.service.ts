@@ -9,7 +9,7 @@
  */
 
 import { prisma } from '@/features/core';
-import { DELETION_CONFIG } from '@/features/profile/constants/deletion.constants';
+import { DELETION_CONFIG, DELETION_LOG } from '@/features/profile/constants/deletion.constants';
 import type {
   CancelDeletionServiceInput,
   RequestDeletionServiceInput,
@@ -69,12 +69,12 @@ export async function requestDeletionService(
         userAgent,
         additionalData: {
           scheduledFor: deletionScheduledAt.toISOString(),
-          processingMethod: 'supabase_pg_cron',
+          processingMethod: DELETION_LOG.PROCESSING_METHOD,
           cronFrequency: DELETION_CONFIG.IS_TESTING_MODE
             ? DELETION_CONFIG.CRON.TESTING_FREQUENCY
             : DELETION_CONFIG.CRON.PRODUCTION_FREQUENCY,
           testingMode: DELETION_CONFIG.IS_TESTING_MODE,
-          legalBasis: 'Article 17 GDPR - Right to erasure',
+          legalBasis: DELETION_LOG.LEGAL_BASIS_REQUEST,
         },
       },
     });
@@ -130,9 +130,9 @@ export async function cancelDeletionService(
         userAgent,
         additionalData: {
           cancelledAt: cancelledAt.toISOString(),
-          processingMethod: 'supabase_pg_cron',
+          processingMethod: DELETION_LOG.PROCESSING_METHOD,
           testingMode: DELETION_CONFIG.IS_TESTING_MODE,
-          legalBasis: 'User withdrew deletion request',
+          legalBasis: DELETION_LOG.LEGAL_BASIS_CANCEL,
         },
       },
     });

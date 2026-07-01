@@ -1,31 +1,6 @@
-/**
- * MediaSelectorDialog
- *
- * A two-tab dialog that lets the authenticated user pick an avatar or banner
- * from their previously uploaded files ("Mis archivos") or from a curated
- * preset gallery ("Galería").
- *
- * Avatar gallery:  OAuth profile picture + 30 DiceBear styles seeded by email
- * Banner gallery:  8 curated preset images from BANNER_PRESETS
- *
- * Custom avatar limit: 4 uploads max — upload zone is disabled + warning shown
- * when the limit is reached.
- *
- * On confirm the `onSelect` callback receives the chosen URL; the parent
- * component is responsible for calling the appropriate update action.
- *
- * Components reused from `features/global/components/media/gallery/`:
- *  - `MediaUploadZone` — drag-and-drop / file-picker trigger
- *
- * Actions reused without modification:
- *  - `getUserMediaAction` — lists uploaded files
- *  - `deleteMediaAction` — removes a file from Storage
- *  - `uploadMediaAction` — uploads a new file to Storage
- */
-
 'use client';
 
-import { Check, Loader2, Trash2, TriangleAlert } from 'lucide-react';
+import { Loader2, TriangleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -35,6 +10,9 @@ import { getUserMediaAction } from '@/features/global/actions/media/get-user-med
 import { uploadMediaAction } from '@/features/global/actions/media/upload-media.action';
 import { Button } from '@/features/global/components/button/button';
 import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone';
+import { SelectableTile } from '@/features/global/components/media/gallery/selectable-tile';
+import { AVATAR_UPLOAD_LIMIT, DICEBEAR_STYLES } from '@/features/global/constants/dicebear.constants';
+import { buildDicebearUrl } from '@/features/global/utils/dicebear';
 import { BANNER_PRESETS } from '@/features/profile/constants/banner-presets.constants';
 import type { MediaSelectorDialogProps } from '@/features/profile/types/media-selector.types';
 import {
@@ -51,121 +29,6 @@ import {
   TabsTrigger,
 } from '@/features/shadcn/components/ui/tabs';
 import { cn } from '@/features/shadcn/utils/cn';
-
-// ─── DiceBear ────────────────────────────────────────────────────────────────
-
-/** 30 DiceBear avatar styles supported by the v9.x API. */
-const DICEBEAR_STYLES = [
-  'adventurer',
-  'adventurer-neutral',
-  'avataaars',
-  'avataaars-neutral',
-  'big-ears',
-  'big-ears-neutral',
-  'big-smile',
-  'bottts',
-  'bottts-neutral',
-  'croodles',
-  'croodles-neutral',
-  'dylan',
-  'fun-emoji',
-  'glass',
-  'icons',
-  'identicon',
-  'initials',
-  'lorelei',
-  'lorelei-neutral',
-  'micah',
-  'miniavs',
-  'notionists',
-  'notionists-neutral',
-  'open-peeps',
-  'personas',
-  'pixel-art',
-  'pixel-art-neutral',
-  'rings',
-  'shapes',
-  'thumbs',
-] as const;
-
-/** Maximum number of custom avatar uploads allowed per user. */
-const AVATAR_UPLOAD_LIMIT = 4;
-
-/** Build a DiceBear URL for a given style and email seed. */
-function buildDicebearUrl(style: string, email: string): string {
-  return `https://api.dicebear.com/9.x/${style}/svg?seed=${encodeURIComponent(email)}`;
-}
-
-// ─── Sub-component: Selectable image tile ────────────────────────────────────
-
-interface SelectableTileProps {
-  url: string
-  alt: string
-  isSelected: boolean
-  isAvatar?: boolean
-  onSelect: (url: string) => void
-  onDelete?: (url: string) => void
-  deleting?: boolean
-}
-
-function SelectableTile({
-  url,
-  alt,
-  isSelected,
-  isAvatar = false,
-  onSelect,
-  onDelete,
-  deleting,
-}: SelectableTileProps) {
-  return (
-    <div className="relative group">
-      <button
-        type="button"
-        onClick={() => onSelect(url)}
-        className={cn(
-          'relative block w-full overflow-hidden rounded-lg border-2 transition-all',
-          isAvatar ? 'aspect-square' : 'aspect-video',
-          isSelected
-            ? 'border-primary ring-2 ring-primary ring-offset-2 ring-offset-background'
-            : 'border-transparent hover:border-muted-foreground/40',
-        )}
-        aria-pressed={isSelected}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={url}
-          alt={alt}
-          className="w-full h-full object-cover bg-muted"
-          loading="lazy"
-        />
-
-        {isSelected && (
-          <span className="pointer-events-none absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow">
-            <Check className="h-3 w-3" />
-          </span>
-        )}
-      </button>
-
-      {onDelete && (
-        <button
-          type="button"
-          onClick={() => onDelete(url)}
-          disabled={deleting}
-          className="absolute top-1 left-1 hidden h-6 w-6 items-center justify-center rounded-full bg-destructive/80 text-white opacity-0 transition-opacity group-hover:opacity-100 group-hover:flex disabled:pointer-events-none"
-          aria-label="Delete"
-        >
-          {deleting ? (
-            <Loader2 className="h-3 w-3 animate-spin" />
-          ) : (
-            <Trash2 className="h-3 w-3" />
-          )}
-        </button>
-      )}
-    </div>
-  );
-}
-
-// ─── Main component ───────────────────────────────────────────────────────────
 
 export function MediaSelectorDialog({
   open,
@@ -212,7 +75,6 @@ export function MediaSelectorDialog({
 
   // ── Handlers ───────────────────────────────────────────────────────────────
 
-  /** Upload a new file via the reusable uploadMediaAction server action. */
   async function handleFilesSelected(files: File[]) {
     const file = files[0];
     if (!file) return;
@@ -236,7 +98,6 @@ export function MediaSelectorDialog({
     setSelectedUrl(newUrl);
   }
 
-  /** Delete an uploaded file via the reusable deleteMediaAction server action. */
   function handleDelete(url: string) {
     setDeletingUrl(url);
     startTransition(async () => {
@@ -253,7 +114,6 @@ export function MediaSelectorDialog({
     });
   }
 
-  /** Call the parent's onSelect with the confirmed URL and close the dialog. */
   function handleConfirm() {
     if (!selectedUrl) return;
     onSelect(selectedUrl);
@@ -266,7 +126,6 @@ export function MediaSelectorDialog({
     url: buildDicebearUrl(style, userEmail),
   }));
 
-  // ── Title ─────────────────────────────────────────────────────────────────
   const title = isAvatarMode ? t('avatarTitle') : t('bannerTitle');
 
   return (
@@ -287,7 +146,6 @@ export function MediaSelectorDialog({
             value="my-files"
             className="px-6 overflow-y-auto flex-1 mt-0"
           >
-            {/* Upload limit warning for avatars */}
             {atAvatarLimit && (
               <div className="mb-4 flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-warning-foreground">
                 <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
@@ -297,7 +155,6 @@ export function MediaSelectorDialog({
               </div>
             )}
 
-            {/* Upload zone — hidden for banners if no limit, shown for avatars unless at limit */}
             {!atAvatarLimit && (
               <div className="mb-4">
                 {isUploading ? (
@@ -317,7 +174,6 @@ export function MediaSelectorDialog({
               </div>
             )}
 
-            {/* File grid */}
             {loadingFiles ? (
               <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -359,7 +215,6 @@ export function MediaSelectorDialog({
           >
             {isAvatarMode ? (
               <>
-                {/* OAuth profile picture */}
                 {oauthAvatarUrl && (
                   <div className="mb-4">
                     <p className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
@@ -377,7 +232,6 @@ export function MediaSelectorDialog({
                   </div>
                 )}
 
-                {/* DiceBear presets */}
                 <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
                   {dicebearUrls.map(({ style, url }) => (
                     <SelectableTile
@@ -392,7 +246,6 @@ export function MediaSelectorDialog({
                 </div>
               </>
             ) : (
-              /* Banner presets grid */
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {BANNER_PRESETS.map((preset) => (
                   <div key={preset.id}>

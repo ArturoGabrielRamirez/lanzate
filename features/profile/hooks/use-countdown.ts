@@ -25,7 +25,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { CountdownTimeLeft, DeletionUrgencyLevel } from '@/features/profile/types/deletion.types';
+import type { CountdownTimeLeft, DeletionUrgencyLevel, UseCountdownReturn } from '@/features/profile/types/deletion.types';
 
 // ── Pure helpers ──────────────────────────────────────────────────────────────
 
@@ -63,12 +63,6 @@ function computeUrgencyLevel(days: number, minutes: number): DeletionUrgencyLeve
 }
 
 // ── Hook ──────────────────────────────────────────────────────────────────────
-
-interface UseCountdownReturn {
-  timeLeft: CountdownTimeLeft;
-  isExpired: boolean;
-  urgencyLevel: DeletionUrgencyLevel;
-}
 
 /**
  * Tracks countdown to `targetDate` with second-level precision.

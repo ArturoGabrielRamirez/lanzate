@@ -19,7 +19,7 @@ import { useLocale } from 'next-intl';
 
 import { Button } from '@/features/shadcn/components/ui/button';
 import { useCountdown } from '@/features/profile/hooks/use-countdown';
-import type { DeletionCountdownProps, DeletionUrgencyLevel } from '@/features/profile/types/deletion.types';
+import type { DeletionCountdownProps, DeletionUrgencyLevel, TimeBlockProps } from '@/features/profile/types/deletion.types';
 
 // ── Colour helpers ────────────────────────────────────────────────────────────
 
@@ -57,12 +57,6 @@ function getUrgencyBgClass(level: DeletionUrgencyLevel): string {
 }
 
 // ── Sub-component ─────────────────────────────────────────────────────────────
-
-interface TimeBlockProps {
-  value: number;
-  label: string;
-  urgencyLevel: DeletionUrgencyLevel;
-}
 
 function TimeBlock({ value, label, urgencyLevel }: TimeBlockProps) {
   const textClass = getUrgencyTextClass(urgencyLevel);
