@@ -20,3 +20,4 @@ export {
   markOldEmailConfirmed,
   markNewEmailConfirmed,
 } from '@/features/auth/data/updateEmailChangeRequestConfirmation.data';
+export { getDbUserByFacebookIdData } from '@/features/auth/data/get-db-user-by-facebook-id.data';
