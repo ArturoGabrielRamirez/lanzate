@@ -19,6 +19,7 @@ import {
   Palette,
   Settings2,
   Shield,
+  ShieldAlert,
   Smartphone,
   Star,
   User,
@@ -31,10 +32,11 @@ import { GooeySidebar } from '@/features/global/components/gooey-sidebar/gooey-s
 import { SidebarSection } from '@/features/global/components/sidebar-section/sidebar-section'
 import { PROFILE_LEADING_SLASH_REGEX } from '@/features/profile/constants'
 import type { NavBtn } from '@/features/profile/types'
-import { usePathname } from '@/i18n/navigation'
+import { usePathname, useRouter } from '@/i18n/navigation'
 
 export function ProfileAdminSidebar() {
   const pathname = usePathname()
+  const router = useRouter()
   const t = useTranslations('profile.sidebar')
 
   const profileBase = pathname.split('/profile')[0] + '/profile'
@@ -49,6 +51,7 @@ export function ProfileAdminSidebar() {
     { icon: <CreditCard className="size-4.5" />, label: t('billing'), href: `${profileBase}/billing`, active: segment === 'billing', shortcut: ['2'] },
     { icon: <Shield className="size-4.5" />, label: t('security'), href: `${profileBase}/security`, active: segment === 'security', shortcut: ['3'] },
     { icon: <Bell className="size-4.5" />, label: t('notifications'), href: `${profileBase}/notifications`, active: segment === 'notifications', shortcut: ['4'] },
+    { icon: <ShieldAlert className="size-4.5" />, label: t('dangerZone'), href: `${profileBase}/danger`, active: segment === 'danger', shortcut: ['5'] },
   ]
 
   const getSubNavButtons = (): NavBtn[] => {
@@ -70,6 +73,8 @@ export function ProfileAdminSidebar() {
           { icon: <Bell className="size-4.5" />, label: t('general'), href: `${profileBase}/notifications`, active: true },
           { icon: <Mail className="size-4.5" />, label: 'Email', disabled: true },
         ]
+      case 'danger':
+        return []
       default:
         return []
     }
@@ -80,11 +85,12 @@ export function ProfileAdminSidebar() {
       case 'billing': return t('billing')
       case 'security': return t('security')
       case 'notifications': return t('notifications')
+      case 'danger': return t('dangerZone')
       default: return ''
     }
   }
 
-  const activeTabFromRoute = segment === '' || ['billing', 'security', 'notifications'].includes(segment) ? 0
+  const activeTabFromRoute = segment === '' || ['billing', 'security', 'notifications', 'danger'].includes(segment) ? 0
     : ['docs', 'support', 'feedback'].includes(segment) ? 2 : 1
   const [activeTab, setActiveTab] = React.useState(activeTabFromRoute)
   React.useEffect(() => { setActiveTab(activeTabFromRoute) }, [activeTabFromRoute])
@@ -93,6 +99,14 @@ export function ProfileAdminSidebar() {
   useHotkeys('m', () => { setActiveTab(0) }, { enableOnFormTags: false })
   useHotkeys('c', () => { setActiveTab(1) }, { enableOnFormTags: false })
   useHotkeys('r', () => { setActiveTab(2) }, { enableOnFormTags: false })
+
+  // 0–5 — navigate to main nav sections
+  useHotkeys('0', () => { router.push(dashboardHref) }, { enableOnFormTags: false })
+  useHotkeys('1', () => { router.push(profileBase) }, { enableOnFormTags: false })
+  useHotkeys('2', () => { router.push(`${profileBase}/billing`) }, { enableOnFormTags: false })
+  useHotkeys('3', () => { router.push(`${profileBase}/security`) }, { enableOnFormTags: false })
+  useHotkeys('4', () => { router.push(`${profileBase}/notifications`) }, { enableOnFormTags: false })
+  useHotkeys('5', () => { router.push(`${profileBase}/danger`) }, { enableOnFormTags: false })
 
   const subNav = getSubNavButtons()
 

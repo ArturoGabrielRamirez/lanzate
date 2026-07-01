@@ -203,7 +203,8 @@
         },
         "messages": {
           "success": "Inicio de sesion exitoso. ¡Bienvenido de nuevo!",
-          "loading": "Iniciando sesion..."
+          "loading": "Iniciando sesion...",
+          "accountDeleted": "Tu cuenta fue eliminada exitosamente. Podés crear una nueva cuenta con el mismo correo."
         }
       },
       "social": {
@@ -2371,6 +2372,19 @@
     "actions": {
       "cancel": "Cancelar",
       "confirm": "Confirmar"
+    },
+    "mediaSelector": {
+      "avatarTitle": "Cambiar Avatar",
+      "bannerTitle": "Cambiar Banner",
+      "myFilesTab": "Mis archivos",
+      "galleryTab": "Galería",
+      "confirm": "Confirmar selección",
+      "avatarLimitWarning": "Alcanzaste el límite de 4 avatares. Eliminá uno antes de subir otro.",
+      "selectToPreview": "Seleccioná una opción para previsualizarla",
+      "oauthAvatar": "Foto de perfil",
+      "loadingFiles": "Cargando archivos...",
+      "noFilesUploaded": "Todavía no subiste archivos",
+      "uploading": "Subiendo..."
     }
   },
   "layout": {
@@ -3328,12 +3342,31 @@
       "description": "Próximamente."
     },
     "success": {
-      "headerFetched": "Datos del perfil cargados exitosamente"
+      "headerFetched": "Datos del perfil cargados exitosamente",
+      "avatarUpdated": "Avatar actualizado exitosamente",
+      "bannerUpdated": "Banner actualizado exitosamente",
+      "accountDeleted": "Tu cuenta ha sido eliminada permanentemente.",
+      "deletionRequested": "Eliminación de cuenta programada. Tenés 30 días para cancelar.",
+      "deletionCancelled": "Eliminación de cuenta cancelada. Tu cuenta está segura.",
+      "deletionStatusFetched": "Estado de eliminación cargado."
     },
     "errors": {
       "notAuthenticated": "Debes iniciar sesion para continuar",
       "userNotFound": "Usuario no encontrado",
-      "genericError": "Ocurrio un error. Por favor intenta nuevamente."
+      "genericError": "Ocurrio un error. Por favor intenta nuevamente.",
+      "avatarUpdateFailed": "Error al actualizar el avatar. Por favor intentá de nuevo.",
+      "bannerUpdateFailed": "Error al actualizar el banner. Por favor intentá de nuevo.",
+      "invalidUrl": "Se requiere una URL válida.",
+      "deletionUserNotFound": "Usuario no encontrado. Por favor iniciá sesión nuevamente.",
+      "deletionInvalidPassword": "Contraseña incorrecta. Por favor intentá de nuevo.",
+      "deletionOtpNotVerified": "Verificación OTP requerida. Por favor verificá tu correo primero."
+    },
+    "validation": {
+      "deletion": {
+        "reasonRequired": "El motivo de eliminación es obligatorio.",
+        "reasonMinLength": "El motivo debe tener al menos 10 caracteres.",
+        "confirmRequired": "La confirmación es obligatoria."
+      }
     },
     "header": {
       "accountTooltip": "Tu cuenta personal",
@@ -3366,7 +3399,8 @@
       "help": "Ayuda & Recursos",
       "docs": "Docs",
       "feedback": "Feedback",
-      "email": "Correo electronico"
+      "email": "Correo electronico",
+      "dangerZone": "Zona de peligro"
     },
     "pageHeader": {
       "profile": "Perfil",
@@ -3381,6 +3415,68 @@
       "billing": "Facturación",
       "security": "Seguridad",
       "notifications": "Notificaciones"
+    },
+    "validation": {
+      "deletion": {
+        "reasonRequired": "Se requiere un motivo.",
+        "reasonMinLength": "El motivo debe tener al menos 10 caracteres.",
+        "confirmRequired": "La confirmación es requerida."
+      }
+    },
+    "deletionStatus": {
+      "meta": {
+        "title": "Estado de eliminación de datos",
+        "description": "Consultá el estado de tu solicitud de eliminación de datos."
+      }
+    },
+    "dangerZone": {
+      "title": "Zona de Peligro",
+      "description": "Eliminar tu cuenta es irreversible. Tu cuenta será programada para eliminación y eliminada permanentemente luego de un período de gracia de 30 días.",
+      "deleteButton": "Eliminar cuenta",
+      "loadingStatus": "Cargando...",
+      "countdown": {
+        "title": "Eliminación de cuenta programada",
+        "days": "días",
+        "hours": "horas",
+        "minutes": "minutos",
+        "seconds": "segundos",
+        "scheduledFor": "Programada para eliminación el {date}",
+        "alarmAlert": "¡Crítico: la eliminación de la cuenta es inminente! Cancelá ahora si cambiaste de opinión.",
+        "processingDeletion": "Procesando la eliminación de tu cuenta...",
+        "processingSubtext": "El proceso puede tardar unos minutos. Podés cancelar si aún no fue ejecutado.",
+        "cancelButton": "Cancelar eliminación"
+      },
+      "deleteModal": {
+        "title": "Confirmar eliminación de cuenta",
+        "warning": "Esta acción no se puede deshacer. Tu cuenta y todos tus datos serán eliminados permanentemente luego del período de gracia.",
+        "reasonLabel": "Motivo de eliminación",
+        "reasonPlaceholder": "Explicá brevemente por qué querés eliminar tu cuenta...",
+        "reasonCount": "{count} / {min} caracteres mínimos",
+        "passwordLabel": "Confirmá tu contraseña",
+        "passwordPlaceholder": "Ingresá tu contraseña actual",
+        "emailLabel": "Tu correo electrónico",
+        "emailPlaceholder": "Ingresá tu correo para recibir el código",
+        "otpLabel": "Código de verificación",
+        "otpPlaceholder": "000000",
+        "otpSent": "Código enviado a {email}. Revisá tu bandeja de entrada.",
+        "gracePeriodInfo": "Tendrás 30 días para cambiar de opinión y cancelar la eliminación.",
+        "submitButton": "Eliminar cuenta",
+        "sendOtpButton": "Enviar código de verificación",
+        "cancelButton": "Cancelar",
+        "loading": "Procesando...",
+        "sendingOtp": "Enviando...",
+        "verifyingOtp": "Verificando...",
+        "reasonMinLength": "El motivo debe tener al menos {min} caracteres (ingresaste {count})"
+      },
+      "cancelModal": {
+        "title": "Cancelar eliminación",
+        "info": "Cancelar restaurará tu cuenta a la normalidad. Podrás seguir usándola como siempre.",
+        "reasonLabel": "Motivo de cancelación (opcional)",
+        "reasonPlaceholder": "¿Qué te hizo cambiar de opinión?",
+        "closeButton": "Cerrar",
+        "confirmButton": "Cancelar eliminación",
+        "loading": "Cancelando..."
+      }
     }
   },
   "reply": {

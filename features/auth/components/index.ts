@@ -21,3 +21,4 @@ export { EmailChangeForm } from "@/features/auth/components/EmailChangeForm";
 export { EmailChangePendingStatus } from "@/features/auth/components/EmailChangePendingStatus";
 export { EmailChangePageContent } from "@/features/auth/components/EmailChangePageContent";
 export { EmailConfirmedHandler } from "@/features/auth/components/EmailConfirmedHandler";
+export { LoginPageMessage } from "@/features/auth/components/LoginPageMessage";

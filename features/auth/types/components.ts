@@ -83,3 +83,12 @@ export type SecurityPageViewProps = {
  * Lifecycle states for resend-confirmation UI flows.
  */
 export type SendStatus = 'idle' | 'sent' | 'rate-limited';
+
+export interface LoginPageMessageProps {
+  message: string;
+}
+
+export interface LoginPageProps {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ message?: string }>;
+}

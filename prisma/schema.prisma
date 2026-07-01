@@ -185,13 +185,30 @@ enum LegalDocType {
 }
 
 model User {
-  id         String   @id @default(cuid())
-  supabaseId String   @unique @map("supabase_user_id")
-  email      String   @unique
-  username   String
-  createdAt  DateTime @default(now()) @map("created_at")
-  updatedAt            DateTime @updatedAt @map("updated_at")
-  termsAcceptedVersion Int      @default(0) @map("terms_accepted_version")
+  id                   String    @id @default(cuid())
+  supabaseId           String    @unique @map("supabase_user_id")
+  email                String    @unique
+  username             String
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+  termsAcceptedVersion Int       @default(0) @map("terms_accepted_version")
+
+  // Profile media URLs
+  avatarUrl            String?   @map("avatar_url")
+  bannerUrl            String?   @map("banner_url")
+
+  // Account deletion fields
+  deletionRequestedAt     DateTime? @map("deletion_requested_at")
+  deletionScheduledAt     DateTime? @map("deletion_scheduled_at")
+  deletionReason          String?   @map("deletion_reason")
+  deletionIpAddress       String?   @map("deletion_ip_address")
+  deletionUserAgent       String?   @map("deletion_user_agent")
+  isDeletionCancelled     Boolean   @default(false) @map("is_deletion_cancelled")
+  deletionCancelledAt     DateTime? @map("deletion_cancelled_at")
+  deletionCancelledReason String?   @map("deletion_cancelled_reason")
+  isAnonymized            Boolean   @default(false) @map("is_anonymized")
+  anonymizedAt            DateTime? @map("anonymized_at")
+  accountLockedUntil      DateTime? @map("account_locked_until")
 
   // Relations
   stores              Store[]
@@ -201,9 +218,30 @@ model User {
   reviews             ProductReview[]
   activityLogs        ActivityLog[]
   emailChangeRequests EmailChangeRequest[]
+  deletionLogs        UserDeletionLog[]
 
   @@index([email])
   @@map("users")
+}
+
+// Audit log for all account deletion lifecycle events (REQUEST, CANCEL, EXECUTE).
+model UserDeletionLog {
+  id             String   @id @default(cuid())
+  userId         String   @map("user_id")
+  // action values: REQUEST | CANCEL | EXECUTE
+  action         String
+  reason         String?
+  ipAddress      String?  @map("ip_address")
+  userAgent      String?  @map("user_agent")
+  additionalData Json?    @map("additional_data")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([action])
+  @@map("user_deletion_logs")
 }
 
 model LegalContent {

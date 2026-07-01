@@ -19,13 +19,13 @@ export async function UserAvatarContainer() {
     return <UserAvatarSkeleton />;
   }
 
-  const { authUser } = result.payload;
+  const { authUser, user: dbUser } = result.payload;
 
-  // Build user data from auth and database user
+  // DB avatarUrl takes priority over OAuth profile picture
   const userData: UserAvatarData = {
     name: authUser.user_metadata?.full_name || null,
     email: authUser.email || '',
-    image: authUser.user_metadata?.avatar_url || null,
+    image: dbUser?.avatarUrl ?? authUser.user_metadata?.avatar_url ?? null,
   };
 
   return (

@@ -83,6 +83,18 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Deletion gate: redirect users with pending deletion to /profile/danger
+  // on every protected route except danger itself (checked per-request by proxy,
+  // not layout — layouts don't re-run on client-side navigation in the same group)
+  if (isAuthenticated && isProtectedRoute(pathnameWithoutLocale)) {
+    const deletionCookie = request.cookies.get('deletion_pending');
+    if (deletionCookie?.value === '1' && !pathnameWithoutLocale.startsWith('/profile/danger')) {
+      const url = request.nextUrl.clone();
+      url.pathname = `/${locale}/profile/danger`;
+      return NextResponse.redirect(url);
+    }
+  }
+
   // Redirect unauthenticated users away from protected routes
   if (!isAuthenticated && isProtectedRoute(pathnameWithoutLocale)) {
     const url = request.nextUrl.clone();

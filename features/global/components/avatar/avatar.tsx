@@ -37,14 +37,25 @@ const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
                 {/* Main Avatar Content — already has overflow-hidden via avatarContentVariants */}
                 <div className={cn(avatarContentVariants({ variant, shape }))}>
                     {src && !hasError ? (
-                        <Image
-                            src={src}
-                            alt={alt || "Avatar"}
-                            fill
-                            className={cropCoords ? undefined : "object-cover"}
-                            style={getCropStyle(cropCoords)}
-                            onError={() => setHasError(true)}
-                        />
+                        src.endsWith('.svg') || src.includes('api.dicebear.com') ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                                src={src}
+                                alt={alt || "Avatar"}
+                                className={cn("absolute inset-0 w-full h-full", cropCoords ? undefined : "object-cover")}
+                                style={getCropStyle(cropCoords)}
+                                onError={() => setHasError(true)}
+                            />
+                        ) : (
+                            <Image
+                                src={src}
+                                alt={alt || "Avatar"}
+                                fill
+                                className={cropCoords ? undefined : "object-cover"}
+                                style={getCropStyle(cropCoords)}
+                                onError={() => setHasError(true)}
+                            />
+                        )
                     ) : (
                         (children ?? fallback ?? alt?.charAt(0) ?? "?")
                     )}

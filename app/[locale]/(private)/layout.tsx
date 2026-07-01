@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { headers } from 'next/headers';
 
 import { AccessManagerProvider } from '@/features/access/components';
 import { ROLE_PERMISSION_MAP } from '@/features/access/constants';
@@ -45,6 +46,19 @@ export default async function PrivateLayout({
   const { dbUser } = await requireAuth().catch(() => {
     redirect(`/${locale}/login`);
   });
+
+  // Deletion gate: if the user has a pending deletion, restrict access to
+  // /profile/danger only. The x-pathname header is injected by the proxy.
+  const headersList = await headers();
+  const currentPath = headersList.get('x-pathname') ?? '';
+  const hasPendingDeletion =
+    !!dbUser.deletionRequestedAt &&
+    !dbUser.isDeletionCancelled &&
+    !dbUser.isAnonymized;
+
+  if (hasPendingDeletion && currentPath && !currentPath.includes('/profile/danger')) {
+    redirect(`/${locale}/profile/danger`);
+  }
 
   // Re-acceptance gate: redirect to accept-terms if user's accepted version
   // is older than the currently published Terms version.

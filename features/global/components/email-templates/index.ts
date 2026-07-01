@@ -10,5 +10,6 @@ export { StoreCreatedEmail } from '@/features/global/components/email-templates/
 export { FirstProductEmail } from '@/features/global/components/email-templates/FirstProductEmail';
 export { ContactNotificationEmail } from '@/features/global/components/email-templates/ContactNotificationEmail';
 export { ReplyEmail } from '@/features/global/components/email-templates/ReplyEmail';
+export { OtpEmail } from '@/features/global/components/email-templates/OtpEmail';
 
 export * from '@/features/global/components/email-templates/constants';

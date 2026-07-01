@@ -242,7 +242,8 @@
         },
         "messages": {
           "success": "Login successful. Welcome back!",
-          "loading": "Signing in..."
+          "loading": "Signing in...",
+          "accountDeleted": "Your account was successfully deleted. You can create a new account with the same email."
         }
       },
       "social": {
@@ -2359,6 +2360,19 @@
     "actions": {
       "cancel": "Cancel",
       "confirm": "Confirm"
+    },
+    "mediaSelector": {
+      "avatarTitle": "Change Avatar",
+      "bannerTitle": "Change Banner",
+      "myFilesTab": "My files",
+      "galleryTab": "Gallery",
+      "confirm": "Confirm selection",
+      "avatarLimitWarning": "You have reached the limit of 4 avatars. Delete one before uploading another.",
+      "selectToPreview": "Select an option to preview it",
+      "oauthAvatar": "Profile picture",
+      "loadingFiles": "Loading files...",
+      "noFilesUploaded": "No files uploaded yet",
+      "uploading": "Uploading..."
     }
   },
   "layout": {
@@ -3316,12 +3330,31 @@
       "description": "Coming soon."
     },
     "success": {
-      "headerFetched": "Profile data loaded successfully"
+      "headerFetched": "Profile data loaded successfully",
+      "avatarUpdated": "Avatar updated successfully",
+      "bannerUpdated": "Banner updated successfully",
+      "accountDeleted": "Your account has been permanently deleted.",
+      "deletionRequested": "Account deletion scheduled. You have 30 days to cancel.",
+      "deletionCancelled": "Account deletion cancelled. Your account is safe.",
+      "deletionStatusFetched": "Deletion status loaded."
     },
     "errors": {
       "notAuthenticated": "You must be logged in to continue",
       "userNotFound": "User not found",
-      "genericError": "An error occurred. Please try again."
+      "genericError": "An error occurred. Please try again.",
+      "avatarUpdateFailed": "Failed to update avatar. Please try again.",
+      "bannerUpdateFailed": "Failed to update banner. Please try again.",
+      "invalidUrl": "A valid URL is required.",
+      "deletionUserNotFound": "User not found. Please log in again.",
+      "deletionInvalidPassword": "Incorrect password. Please try again.",
+      "deletionOtpNotVerified": "OTP verification required. Please verify your email first."
+    },
+    "validation": {
+      "deletion": {
+        "reasonRequired": "Deletion reason is required.",
+        "reasonMinLength": "Reason must be at least 10 characters.",
+        "confirmRequired": "Confirmation is required."
+      }
     },
     "header": {
       "accountTooltip": "Your personal account",
@@ -3354,7 +3387,8 @@
       "help": "Help & Resources",
       "docs": "Docs",
       "feedback": "Feedback",
-      "email": "Email address"
+      "email": "Email address",
+      "dangerZone": "Danger Zone"
     },
     "pageHeader": {
       "profile": "Profile",
@@ -3369,6 +3403,68 @@
       "billing": "Billing",
       "security": "Security",
       "notifications": "Notifications"
+    },
+    "validation": {
+      "deletion": {
+        "reasonRequired": "A reason is required.",
+        "reasonMinLength": "Reason must be at least 10 characters.",
+        "confirmRequired": "Confirmation is required."
+      }
+    },
+    "deletionStatus": {
+      "meta": {
+        "title": "Data Deletion Status",
+        "description": "Check the status of your data deletion request."
+      }
+    },
+    "dangerZone": {
+      "title": "Danger Zone",
+      "description": "Deleting your account is irreversible. Your account will be scheduled for deletion and permanently removed after a 30-day grace period.",
+      "deleteButton": "Delete Account",
+      "loadingStatus": "Loading...",
+      "countdown": {
+        "title": "Account deletion scheduled",
+        "days": "days",
+        "hours": "hours",
+        "minutes": "minutes",
+        "seconds": "seconds",
+        "scheduledFor": "Scheduled for deletion on {date}",
+        "alarmAlert": "Critical: account deletion is imminent! Cancel now if you changed your mind.",
+        "processingDeletion": "Processing your account deletion...",
+        "processingSubtext": "This may take a few minutes. You can still cancel if it hasn't been executed yet.",
+        "cancelButton": "Cancel deletion"
+      },
+      "deleteModal": {
+        "title": "Confirm account deletion",
+        "warning": "This action cannot be undone. Your account and all your data will be permanently deleted after the grace period.",
+        "reasonLabel": "Reason for deletion",
+        "reasonPlaceholder": "Briefly explain why you want to delete your account...",
+        "reasonCount": "{count} / {min} characters minimum",
+        "passwordLabel": "Confirm your password",
+        "passwordPlaceholder": "Enter your current password",
+        "emailLabel": "Your email address",
+        "emailPlaceholder": "Enter your email address to receive the code",
+        "otpLabel": "Verification code",
+        "otpPlaceholder": "000000",
+        "otpSent": "Code sent to {email}. Check your inbox.",
+        "gracePeriodInfo": "You will have 30 days to change your mind and cancel the deletion.",
+        "submitButton": "Delete account",
+        "sendOtpButton": "Send verification code",
+        "cancelButton": "Cancel",
+        "loading": "Processing...",
+        "sendingOtp": "Sending...",
+        "verifyingOtp": "Verifying...",
+        "reasonMinLength": "Reason must be at least {min} characters (you entered {count})"
+      },
+      "cancelModal": {
+        "title": "Cancel deletion",
+        "info": "Cancelling will restore your account to normal. You can continue using it as usual.",
+        "reasonLabel": "Reason for cancellation (optional)",
+        "reasonPlaceholder": "What made you change your mind?",
+        "closeButton": "Close",
+        "confirmButton": "Cancel deletion",
+        "loading": "Cancelling..."
+      }
     }
   },
   "reply": {
