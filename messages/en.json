@@ -114,7 +114,8 @@
       "emailChangeNotFound": "No pending email change request found.",
       "emailChangeExpired": "The email change request has expired.",
       "sameEmail": "The new email must be different from your current email.",
-      "emailNotConfirmed": "Your account is not confirmed. Check your email and click the confirmation link."
+      "emailNotConfirmed": "Your account is not confirmed. Check your email and click the confirmation link.",
+      "identityUnlinkFailed": "Error disconnecting account. Please try again."
     },
     "signup": {
       "page": {
@@ -438,7 +439,8 @@
       "emailChangeCompleted": "Email address changed successfully.",
       "emailChangeResent": "Confirmation emails resent successfully.",
       "resendSignupConfirmation": "Confirmation email sent. Check your inbox.",
-      "loginFirstTime": "Welcome to Lanzate!"
+      "loginFirstTime": "Welcome to Lanzate!",
+      "identityUnlinked": "Account disconnected successfully"
     },
     "oauthUi": {
       "googleLoading": "Starting Google sign in...",
@@ -447,7 +449,12 @@
       "googleError": "Error while signing in with Google",
       "noRedirectUrl": "Authentication URL was not received",
       "unexpectedError": "An unexpected error occurred",
-      "googleButton": "Continue with Google"
+      "googleButton": "Continue with Google",
+      "facebookLoading": "Starting Facebook sign in...",
+      "facebookConnecting": "Connecting with Facebook...",
+      "facebookRedirecting": "Redirecting to Facebook...",
+      "facebookError": "Error while signing in with Facebook",
+      "facebookButton": "Continue with Facebook"
     },
     "security": {
       "title": "Password",
@@ -563,6 +570,23 @@
         "title": "Email change completed!",
         "description": "Your new email address is:",
         "backToProfile": "Back to profile"
+      }
+    },
+    "connectedAccounts": {
+      "title": "Connected accounts",
+      "description": "Manage the social accounts linked to your profile.",
+      "providers": {
+        "google": "Google",
+        "facebook": "Facebook",
+        "email": "Email"
+      },
+      "actions": {
+        "unlink": "Disconnect"
+      },
+      "messages": {
+        "unlinkSuccess": "Account disconnected successfully",
+        "unlinkLoading": "Disconnecting...",
+        "cannotUnlinkLast": "You cannot disconnect your only login method"
       }
     }
   },
@@ -3351,7 +3375,7 @@
     },
     "validation": {
       "deletion": {
-        "reasonRequired": "Deletion reason is required.",
+        "reasonRequired": "A reason is required.",
         "reasonMinLength": "Reason must be at least 10 characters.",
         "confirmRequired": "Confirmation is required."
       }
@@ -3403,13 +3427,6 @@
       "billing": "Billing",
       "security": "Security",
       "notifications": "Notifications"
-    },
-    "validation": {
-      "deletion": {
-        "reasonRequired": "A reason is required.",
-        "reasonMinLength": "Reason must be at least 10 characters.",
-        "confirmRequired": "Confirmation is required."
-      }
     },
     "deletionStatus": {
       "meta": {

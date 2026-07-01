@@ -423,7 +423,8 @@
       "emailChangeNotFound": "No se encontro ninguna solicitud de cambio de correo pendiente.",
       "emailChangeExpired": "La solicitud de cambio de correo ha expirado.",
       "sameEmail": "El nuevo correo debe ser diferente al correo actual.",
-      "emailNotConfirmed": "Tu cuenta no esta confirmada. Revisa tu correo y hacé clic en el enlace de confirmacion."
+      "emailNotConfirmed": "Tu cuenta no esta confirmada. Revisa tu correo y hacé clic en el enlace de confirmacion.",
+      "identityUnlinkFailed": "Error al desconectar la cuenta. Por favor intenta nuevamente."
     },
     "success": {
       "signup": "Te has registrado exitosamente",
@@ -442,7 +443,8 @@
       "emailChangeCompleted": "Correo electronico cambiado exitosamente.",
       "emailChangeResent": "Correos de confirmacion reenviados exitosamente.",
       "resendSignupConfirmation": "Correo de confirmacion enviado. Revisa tu bandeja de entrada.",
-      "loginFirstTime": "¡Bienvenido a Lanzate!"
+      "loginFirstTime": "¡Bienvenido a Lanzate!",
+      "identityUnlinked": "Cuenta desconectada exitosamente"
     },
     "oauthUi": {
       "googleLoading": "Iniciando sesion con Google...",
@@ -451,7 +453,12 @@
       "googleError": "Error al iniciar sesion con Google",
       "noRedirectUrl": "No se recibio la URL de autenticacion",
       "unexpectedError": "Ocurrio un error inesperado",
-      "googleButton": "Continuar con Google"
+      "googleButton": "Continuar con Google",
+      "facebookLoading": "Iniciando sesion con Facebook...",
+      "facebookConnecting": "Conectando con Facebook...",
+      "facebookRedirecting": "Redirigiendo a Facebook...",
+      "facebookError": "Error al iniciar sesion con Facebook",
+      "facebookButton": "Continuar con Facebook"
     },
     "security": {
       "title": "Contraseña",
@@ -567,6 +574,23 @@
         "title": "¡Cambio de email completado!",
         "description": "Tu nuevo correo electronico es:",
         "backToProfile": "Volver al perfil"
+      }
+    },
+    "connectedAccounts": {
+      "title": "Cuentas conectadas",
+      "description": "Administra las cuentas sociales vinculadas a tu perfil.",
+      "providers": {
+        "google": "Google",
+        "facebook": "Facebook",
+        "email": "Correo electronico"
+      },
+      "actions": {
+        "unlink": "Desconectar"
+      },
+      "messages": {
+        "unlinkSuccess": "Cuenta desconectada exitosamente",
+        "unlinkLoading": "Desconectando...",
+        "cannotUnlinkLast": "No puedes desconectar tu unico metodo de inicio de sesion"
       }
     }
   },
@@ -3363,9 +3387,9 @@
     },
     "validation": {
       "deletion": {
-        "reasonRequired": "El motivo de eliminación es obligatorio.",
+        "reasonRequired": "Se requiere un motivo.",
         "reasonMinLength": "El motivo debe tener al menos 10 caracteres.",
-        "confirmRequired": "La confirmación es obligatoria."
+        "confirmRequired": "La confirmación es requerida."
       }
     },
     "header": {
@@ -3415,13 +3439,6 @@
       "billing": "Facturación",
       "security": "Seguridad",
       "notifications": "Notificaciones"
-    },
-    "validation": {
-      "deletion": {
-        "reasonRequired": "Se requiere un motivo.",
-        "reasonMinLength": "El motivo debe tener al menos 10 caracteres.",
-        "confirmRequired": "La confirmación es requerida."
-      }
     },
     "deletionStatus": {
       "meta": {

@@ -26,6 +26,7 @@ export const AUTH_SUCCESS_MESSAGES = {
   RESEND_SIGNUP_CONFIRMATION: "auth.success.resendSignupConfirmation",
   OTP_SENT: "auth.success.otpSent",
   OTP_VERIFIED: "auth.success.otpVerified",
+  IDENTITY_UNLINKED: "auth.success.identityUnlinked",
 } as const;
 
 export const AUTH_ERROR_MESSAGES = {
@@ -55,6 +56,7 @@ export const AUTH_ERROR_MESSAGES = {
   OTP_INVALID: "auth.errors.otpInvalid",
   OTP_EXPIRED: "auth.errors.otpExpired",
   OTP_ALREADY_USED: "auth.errors.otpAlreadyUsed",
+  IDENTITY_UNLINK_FAILED: "auth.errors.identityUnlinkFailed",
 } as const;
 
 export const AUTH_VALIDATION_MESSAGES = {
@@ -82,4 +84,9 @@ export const AUTH_OAUTH_UI_MESSAGES = {
   NO_REDIRECT_URL: "auth.oauthUi.noRedirectUrl",
   UNEXPECTED_ERROR: "auth.oauthUi.unexpectedError",
   GOOGLE_BUTTON: "auth.oauthUi.googleButton",
+  FACEBOOK_LOADING: "auth.oauthUi.facebookLoading",
+  FACEBOOK_CONNECTING: "auth.oauthUi.facebookConnecting",
+  FACEBOOK_REDIRECTING: "auth.oauthUi.facebookRedirecting",
+  FACEBOOK_ERROR: "auth.oauthUi.facebookError",
+  FACEBOOK_BUTTON: "auth.oauthUi.facebookButton",
 } as const;

@@ -3,7 +3,7 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 
 import signupImage from "@/features/auth/assets/signup-pana.svg";
-import { AuthCard, GoogleAuthButton, SignupForm } from "@/features/auth/components";
+import { AuthCard, FacebookAuthButton, GoogleAuthButton, SignupForm } from "@/features/auth/components";
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Container } from "@/features/global/components/container";
 import { Text } from "@/features/global/components/typography/text/text";
@@ -88,6 +88,7 @@ export default async function SignupPage({
                     </div>
                   </div>
                   <GoogleAuthButton locale={locale} />
+                  <FacebookAuthButton locale={locale} />
 
                   {/* Links Section */}
                   <div className="pt-4 space-y-2">
