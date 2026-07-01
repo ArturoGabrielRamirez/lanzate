@@ -1,3 +1,4 @@
+import type { DbUserIdResult } from '@/features/auth/types';
 import { prisma } from '@/lib/prisma';
 
 /**
@@ -10,7 +11,7 @@ import { prisma } from '@/lib/prisma';
  */
 export async function getDbUserByFacebookIdData(
   facebookUserId: string,
-): Promise<{ id: string } | null> {
+): Promise<DbUserIdResult | null> {
   const identities = await prisma.$queryRaw<{ user_id: string }[]>`
     SELECT user_id
     FROM auth.identities

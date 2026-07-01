@@ -11,7 +11,9 @@
 import { prisma } from '@/features/core';
 import { DELETION_CONFIG, DELETION_LOG } from '@/features/profile/constants/deletion.constants';
 import type {
+  CancelDeletionResult,
   CancelDeletionServiceInput,
+  RequestDeletionResult,
   RequestDeletionServiceInput,
 } from '@/features/profile/types/deletion.types';
 import { calculateScheduledDeletionDate } from '@/features/profile/utils/deletion-calculator';
@@ -32,7 +34,7 @@ import { calculateScheduledDeletionDate } from '@/features/profile/utils/deletio
 export async function requestDeletionService(
   userId: string,
   input: RequestDeletionServiceInput,
-) {
+): Promise<RequestDeletionResult> {
   const { reason, ipAddress, userAgent } = input;
 
   const deletionRequestedAt = new Date();
@@ -99,7 +101,7 @@ export async function requestDeletionService(
 export async function cancelDeletionService(
   userId: string,
   input: CancelDeletionServiceInput,
-) {
+): Promise<CancelDeletionResult> {
   const { reason, ipAddress, userAgent } = input;
 
   const cancelledAt = new Date();

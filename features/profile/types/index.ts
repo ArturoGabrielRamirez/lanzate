@@ -9,6 +9,8 @@ export type {
   UseDeletionPollOptions,
   DeleteModalStep,
   TimeBlockProps,
+  RequestDeletionResult,
+  CancelDeletionResult,
   RequestDeletionInput,
   CancelDeletionInput,
   UserDeletionStatusData,

@@ -106,6 +106,20 @@ export interface TimeBlockProps {
   urgencyLevel: DeletionUrgencyLevel;
 }
 
+// ── Service layer return types ────────────────────────────────────────────────
+
+/** Returned by requestDeletionService after the deletion is scheduled. */
+export interface RequestDeletionResult {
+  deletionRequestedAt: Date;
+  deletionScheduledAt: Date;
+}
+
+/** Returned by cancelDeletionService after the deletion is cancelled. */
+export interface CancelDeletionResult {
+  cancelledAt: Date;
+  isDeletionCancelled: true;
+}
+
 // ── Action inputs (validated by Yup in the action layer) ─────────────────────
 
 /**
