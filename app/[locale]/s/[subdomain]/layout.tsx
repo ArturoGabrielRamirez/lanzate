@@ -4,10 +4,11 @@
  * Shared layout for all public storefront pages under /s/[subdomain].
  * Fetches store data once (store + theme + section config) and provides:
  *
- * - StorefrontLayout   — injects CSS custom properties (--sf-*)
- * - StorefrontHeader   — sticky header with logo/nav
- * - StorefrontFooter   — footer (if theme.showFooter is true)
+ * - StorefrontLayout        — injects CSS custom properties (--sf-*)
+ * - StorefrontHeader        — sticky header with logo/nav and cart button
+ * - StorefrontFooter        — footer (if theme.showFooter is true)
  * - StorefrontContextProvider — exposes store data to client components
+ * - CartContextProvider     — exposes cart state/mutations to client components
  *
  * Individual pages only need to render their <main> content.
  */
@@ -21,6 +22,7 @@ import {
     StorefrontHeader,
     StorefrontLayout,
 } from '@/features/storefront/components';
+import { CartContextProvider } from '@/features/storefront/context/cart-context';
 import { StorefrontContextProvider } from '@/features/storefront/context/storefront-context';
 import { StorefrontShellLayoutProps } from '@/features/storefront/types/layout.types';
 import { getStorePublicDataAction } from '@/features/stores/actions';
@@ -69,7 +71,9 @@ export default async function StorefrontShellLayout({
         <StorefrontLayout store={store} theme={theme}>
             <StorefrontHeader store={store} theme={theme} />
             <StorefrontContextProvider value={{ store, theme, homeSections }}>
-                {children}
+                <CartContextProvider storeId={store.id}>
+                    {children}
+                </CartContextProvider>
             </StorefrontContextProvider>
             {theme.showFooter && <StorefrontFooter store={store} />}
         </StorefrontLayout>
