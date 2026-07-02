@@ -391,7 +391,7 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
         </div>
 
         {/* Right side: filter dropdowns + date range (desktop only) */}
-        <div className="hidden md:flex items-end gap-2 flex-wrap">
+        <div className="hidden md:flex items-end gap-2">
           <WithShortcut letter="F">
             <OrderLifecycleStatusSelect
               value={optimisticStatus}
