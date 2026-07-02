@@ -8,13 +8,12 @@
  * Features:
  * - SEO metadata generation
  * - Product image gallery
- * - Variant selection
+ * - Variant selection with Add to Cart integration
  * - Reviews display
  * - Structured data (JSON-LD)
  */
 
 import { notFound } from 'next/navigation';
-import { useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
@@ -22,9 +21,10 @@ import { Container } from '@/features/global/components/container';
 import { getProductBySlugAction } from '@/features/products/actions';
 import { ProductImageGallery } from '@/features/products/components/product-image-gallery';
 import { ProductReviews } from '@/features/products/components/product-reviews';
-import { ProductVariantSection } from '@/features/products/components/product-variant-section';
 import { ROOT_DOMAIN } from '@/features/subdomain/constants/domains';
-import type { ProductDetailPageProps, ProductDetailContentProps } from '@/features/products/types/components';
+import { ProductAddToCartSection } from '@/features/storefront/components/product-add-to-cart-section';
+import { getStoreMainBranchData } from '@/features/storefront/orders/data/get-store-main-branch.data';
+import type { ProductDetailPageProps } from '@/features/products/types/components';
 import type { VariantWithRelations } from '@/features/products/types/product-detail.types';
 
 import type { Metadata } from 'next';
@@ -100,14 +100,36 @@ export async function generateMetadata({
   };
 }
 
-
 /**
- * Main product detail content component
+ * Product detail page with ISR
  */
-function ProductDetailContent({ product, storeSubdomain: _storeSubdomain }: ProductDetailContentProps) {
-  const t = useTranslations('storefront');
+export default async function ProductDetailPage({
+  params,
+}: ProductDetailPageProps) {
+  const { subdomain, slug } = await params;
+  const t = await getTranslations('storefront');
+
+  // Fetch product data and main branch in parallel
+  const [productResult, mainBranchId] = await Promise.all([
+    getProductBySlugAction(slug, subdomain),
+    (async () => {
+      // storeId is resolved after product fetch; use a deferred approach
+      // We'll resolve after productResult resolves below
+      return null;
+    })(),
+  ]);
+
+  if (productResult.hasError || !productResult.payload) {
+    notFound();
+  }
+
+  const product = productResult.payload;
+
+  // Fetch main branch now that we have storeId
+  const branchId = await getStoreMainBranchData(product.storeId);
+
   const averageRating = 4.5; // TODO: Calculate from reviews
-  const totalReviews = 23; // TODO: Get from reviews count
+  const totalReviews = 23;   // TODO: Get from reviews count
 
   return (
     <Container innerClassName="py-8">
@@ -126,13 +148,15 @@ function ProductDetailContent({ product, storeSubdomain: _storeSubdomain }: Prod
 
         {/* Right Column - Product Info */}
         <div className="space-y-6">
-          {/* Product Name, Price, and Variant Selectors */}
+          {/* Product Name and Variant + Cart section */}
           <div>
-            <h1 className="text-2xl font-bold text-foreground">
-              {product.name}
-            </h1>
-            <ProductVariantSection
+            <h1 className="text-2xl font-bold text-foreground">{product.name}</h1>
+
+            {/* Variant selector + Add to Cart as a composed client section */}
+            <ProductAddToCartSection
               variants={(product.variants || []) as VariantWithRelations[]}
+              storeId={product.storeId}
+              branchId={branchId}
             />
           </div>
 
@@ -151,11 +175,15 @@ function ProductDetailContent({ product, storeSubdomain: _storeSubdomain }: Prod
           {/* Reviews */}
           <div>
             <Suspense
-              fallback={<div className="space-y-2 animate-pulse"><div className="h-4 w-full rounded bg-muted" /></div>}
+              fallback={
+                <div className="space-y-2 animate-pulse">
+                  <div className="h-4 w-full rounded bg-muted" />
+                </div>
+              }
             >
               <ProductReviews
                 productId={product.id}
-                initialReviews={[]} // TODO: Load reviews
+                initialReviews={[]}
                 averageRating={averageRating}
                 totalReviews={totalReviews}
               />
@@ -164,29 +192,6 @@ function ProductDetailContent({ product, storeSubdomain: _storeSubdomain }: Prod
         </div>
       </div>
     </Container>
-  );
-}
-
-/**
- * Product detail page with ISR
- */
-export default async function ProductDetailPage({
-  params,
-}: ProductDetailPageProps) {
-  const { subdomain, slug } = await params;
-
-  // Fetch product data
-  const productResult = await getProductBySlugAction(slug, subdomain);
-
-  if (productResult.hasError || !productResult.payload) {
-    notFound();
-  }
-
-  return (
-    <ProductDetailContent
-      product={productResult.payload}
-      storeSubdomain={subdomain}
-    />
   );
 }
 
