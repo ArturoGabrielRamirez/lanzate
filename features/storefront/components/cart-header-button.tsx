@@ -11,8 +11,8 @@
 import { ShoppingCart } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Badge } from '@/features/shadcn/components/ui/badge'
+import { Button } from '@/features/shadcn/components/ui/button'
 import { useCart } from '@/features/storefront/context/cart-context'
 import type { CartHeaderButtonProps } from '@/features/storefront/types/cart.types'
 

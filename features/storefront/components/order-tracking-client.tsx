@@ -1,0 +1,168 @@
+'use client'
+
+/**
+ * OrderTrackingClient
+ *
+ * Client component that wraps the order tracking page with live polling.
+ * - Polls getStorefrontOrderTrackingAction every 30 seconds
+ * - Stops polling when lifecycleStatus is COMPLETED or CANCELLED
+ * - Shows "Updated X seconds ago" counter with a "Refresh" button
+ * - Renders PaymentInstructionsCard, OrderSummarySection, OrderStatusTimeline
+ */
+
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
+import { RefreshCw } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+
+import { Button } from '@/features/shadcn/components/ui/button'
+import { Skeleton } from '@/features/shadcn/components/ui/skeleton'
+import { getStorefrontOrderTrackingAction } from '@/features/storefront/orders/actions/get-storefront-order-tracking.action'
+import { PaymentInstructionsCard } from '@/features/storefront/components/payment-instructions-card'
+import { OrderSummarySection } from '@/features/storefront/components/order-summary-section'
+import { OrderStatusTimeline } from '@/features/storefront/components/order-status-timeline'
+import type { OrderTrackingClientProps, OrderTrackingData } from '@/features/storefront/types/tracking.types'
+
+const TERMINAL_STATUSES = new Set(['COMPLETED', 'CANCELLED'])
+const POLL_INTERVAL_MS = 30_000
+
+export function OrderTrackingClient({ initialData }: OrderTrackingClientProps) {
+  const t = useTranslations('storefront.orderTracking')
+  const [data, setData] = useState<OrderTrackingData>(initialData)
+  const [secondsAgo, setSecondsAgo] = useState(0)
+  const [isPolling, startPollingTransition] = useTransition()
+
+  const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const secondsIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const isTerminal = TERMINAL_STATUSES.has(data.lifecycleStatus)
+
+  // ── Poll function ───────────────────────────────────────────────────────
+  const poll = useCallback(() => {
+    startPollingTransition(async () => {
+      const result = await getStorefrontOrderTrackingAction({ orderId: data.orderId })
+      if (!result.hasError && result.payload) {
+        setData(result.payload)
+        setSecondsAgo(0)
+      }
+    })
+  }, [data.orderId])
+
+  // ── 30-second poll interval ─────────────────────────────────────────────
+  useEffect(() => {
+    if (isTerminal) return
+
+    pollIntervalRef.current = setInterval(poll, POLL_INTERVAL_MS)
+    return () => {
+      if (pollIntervalRef.current) clearInterval(pollIntervalRef.current)
+    }
+  }, [poll, isTerminal])
+
+  // ── "Updated X seconds ago" counter ────────────────────────────────────
+  useEffect(() => {
+    secondsIntervalRef.current = setInterval(() => {
+      setSecondsAgo((s) => s + 1)
+    }, 1000)
+    return () => {
+      if (secondsIntervalRef.current) clearInterval(secondsIntervalRef.current)
+    }
+  }, [])
+
+  // ── Manual refresh ──────────────────────────────────────────────────────
+  function handleRefresh() {
+    poll()
+    // Reset the automatic poll timer so it doesn't fire right after manual refresh
+    if (pollIntervalRef.current) {
+      clearInterval(pollIntervalRef.current)
+    }
+    if (!isTerminal) {
+      pollIntervalRef.current = setInterval(poll, POLL_INTERVAL_MS)
+    }
+  }
+
+  const shouldShowPaymentInstructions =
+    data.paymentStatus === 'UNPAID' &&
+    data.paymentMethod !== null &&
+    data.paymentMethod.type !== 'MERCADOPAGO'
+
+  return (
+    <div className="space-y-6">
+      {/* ── Status bar ──────────────────────────────────────────────── */}
+      <div className="flex items-center justify-between">
+        <span className="text-xs text-muted-foreground">
+          {isPolling
+            ? t('status.refreshing')
+            : t('status.updatedAgo', { seconds: secondsAgo })}
+        </span>
+        {!isTerminal && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleRefresh}
+            disabled={isPolling}
+          >
+            <RefreshCw className={`mr-1 h-3 w-3 ${isPolling ? 'animate-spin' : ''}`} />
+            {t('status.refresh')}
+          </Button>
+        )}
+      </div>
+
+      {/* ── Payment instructions (non-MP, UNPAID) ────────────────── */}
+      {shouldShowPaymentInstructions && (
+        <PaymentInstructionsCard paymentMethod={data.paymentMethod!} />
+      )}
+
+      {/* ── Order summary ────────────────────────────────────────── */}
+      {isPolling ? (
+        <Skeleton className="h-48 w-full" />
+      ) : (
+        // OrderSummarySection is a server component so we use a client-side wrapper
+        <OrderSummarySectionClient data={data} />
+      )}
+
+      {/* ── Status timeline ──────────────────────────────────────── */}
+      <div className="space-y-3">
+        <h2 className="text-lg font-semibold">{t('timeline.title')}</h2>
+        <OrderStatusTimeline events={data.events} />
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Client-side wrapper for OrderSummarySection since it's a server component
+ * but OrderTrackingClient is client-side with dynamic data.
+ */
+function OrderSummarySectionClient({ data }: { data: OrderTrackingData }) {
+  const t = useTranslations('storefront.orderTracking.orderSummary')
+
+  return (
+    <div className="rounded-lg border p-4 space-y-3">
+      <div className="flex items-center justify-between">
+        <h2 className="font-semibold">
+          {t('title')} #{String(data.saleNumber).padStart(4, '0')}
+        </h2>
+        {data.fulfillmentType && (
+          <span className="rounded-full bg-secondary px-2 py-0.5 text-xs">
+            {data.fulfillmentType === 'PICKUP' ? t('pickup') : t('delivery')}
+          </span>
+        )}
+      </div>
+      <p className="text-sm text-muted-foreground">{data.branchName}</p>
+
+      <div className="space-y-1">
+        {data.items.map((item, idx) => (
+          <div key={idx} className="flex justify-between text-sm">
+            <span className="text-muted-foreground">
+              {item.productName} × {item.quantity}
+            </span>
+            <span>${item.lineTotal.toFixed(2)}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex justify-between border-t pt-2 font-semibold">
+        <span>{t('total')}</span>
+        <span>{data.currency} ${data.total.toFixed(2)}</span>
+      </div>
+    </div>
+  )
+}
