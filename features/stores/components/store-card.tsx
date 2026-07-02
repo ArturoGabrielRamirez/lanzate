@@ -220,7 +220,6 @@ export function StoreCard({
                 </div>
               }
               description={store.description}
-              className="z-10"
               action={
                 <div className="hidden md:flex gap-1 relative z-10">
                   <Button
