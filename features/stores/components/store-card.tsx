@@ -214,14 +214,14 @@ export function StoreCard({
                   {index < 5 && (
                     <InlineShortcut
                       keys={[String(index + 1)]}
-                      className="relative z-10 hidden lg:inline-flex"
+                      className="pointer-events-none"
                     />
                   )}
                 </div>
               }
               description={store.description}
               action={
-                <div className="hidden md:flex gap-1 relative z-10">
+                <div className="hidden md:flex gap-1 relative z-20">
                   <Button
                     size="icon-xs"
                     variant="outline"
