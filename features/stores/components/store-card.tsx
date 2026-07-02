@@ -302,7 +302,7 @@ export function StoreCard({
             ) : null}
             <Link
               href={`/stores/${store.subdomain}`}
-              className="absolute inset-0 z-0"
+              className="absolute inset-0 z-[1]"
               aria-label={store.name}
             />
             <BaseCardFooter>

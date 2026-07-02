@@ -391,7 +391,7 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
         </div>
 
         {/* Right side: filter dropdowns + date range (desktop only) */}
-        <div className="hidden md:flex items-center gap-2 flex-wrap">
+        <div className="hidden md:flex items-end gap-2 flex-wrap">
           <WithShortcut letter="F">
             <OrderLifecycleStatusSelect
               value={optimisticStatus}
@@ -417,29 +417,41 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
             className="h-9 text-[11px] w-36"
           />
 
-          <InputField
-            label={t('orders.filters.dateFromLabel')}
-            placeholder=""
-            hideLabel
-            type="date"
-            value={params.dateFrom}
-            onChange={(e) =>
-              void setParams({ dateFrom: e.currentTarget.value, page: 1 })
-            }
-            className="h-9 text-[11px] w-36"
-          />
-
-          <InputField
-            label={t('orders.filters.dateToLabel')}
-            placeholder=""
-            hideLabel
-            type="date"
-            value={params.dateTo}
-            onChange={(e) =>
-              void setParams({ dateTo: e.currentTarget.value, page: 1 })
-            }
-            className="h-9 text-[11px] w-36"
-          />
+          <div className="flex items-end gap-1">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/60 px-0.5">
+                {t('orders.filters.dateFromLabel')}
+              </span>
+              <InputField
+                label={t('orders.filters.dateFromLabel')}
+                placeholder=""
+                hideLabel
+                type="date"
+                value={params.dateFrom}
+                onChange={(e) =>
+                  void setParams({ dateFrom: e.currentTarget.value, page: 1 })
+                }
+                className="h-9 text-[11px] w-32"
+              />
+            </div>
+            <span className="text-muted-foreground/50 text-xs pb-2">→</span>
+            <div className="flex flex-col gap-0.5">
+              <span className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/60 px-0.5">
+                {t('orders.filters.dateToLabel')}
+              </span>
+              <InputField
+                label={t('orders.filters.dateToLabel')}
+                placeholder=""
+                hideLabel
+                type="date"
+                value={params.dateTo}
+                onChange={(e) =>
+                  void setParams({ dateTo: e.currentTarget.value, page: 1 })
+                }
+                className="h-9 text-[11px] w-32"
+              />
+            </div>
+          </div>
         </div>
       </div>
     </div>

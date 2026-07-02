@@ -12,7 +12,7 @@
 
 5. [ ] Shopping Cart & Checkout — Implement customer-facing cart functionality, checkout flow with shipping/billing forms, and order creation. Integrate MercadoPago for payment processing. `L`
 
-6. [ ] Order Management Dashboard — Create merchant dashboard to view, filter, and manage orders. Include order status updates, customer information display, and basic order timeline. `M`
+6. [x] Order Management Dashboard — Create merchant dashboard to view, filter, and manage orders. Include order status updates, customer information display, and basic order timeline. `M`
 
 7. [ ] Multi-Branch Support — Add branch creation and management, assign inventory to specific branches, enable branch-specific order processing and routing. `M`
 
