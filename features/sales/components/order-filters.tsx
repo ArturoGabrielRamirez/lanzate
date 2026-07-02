@@ -162,10 +162,9 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
 
   return (
     <div className={cn('flex flex-col gap-4', className)}>
-      <div className="flex gap-3 lg:flex-row lg:items-center lg:justify-between">
-        {/* Left side: Search + active filters feedback */}
-        <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
-          <div className="flex w-full items-center gap-2">
+      <div className="flex gap-3 items-end justify-between">
+        {/* Left side: Search */}
+        <div className="flex flex-1 items-center gap-2">
             <div className="flex-1 md:flex-none md:w-55" data-keyboard-search="orders">
               <WithShortcut letter="B">
                 <InputField
@@ -332,62 +331,6 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                 </DrawerContent>
               </Drawer>
             </div>
-          </div>
-
-          {/* Desktop: active filter badge + status indicator */}
-          <div className="hidden md:flex items-center gap-2">
-            {hasActiveFilters && (
-              <Badge
-                variant="secondary"
-                className="flex gap-1.5 px-2.5 py-1 font-medium bg-primary/10 text-primary border-primary/20 animate-in fade-in zoom-in-95 duration-300 h-8"
-              >
-                <Filter className="h-3 w-3" />
-                <span className="hidden sm:inline whitespace-nowrap">
-                  {activeFiltersCount === 1
-                    ? t('orders.filters.activeFilter', { count: activeFiltersCount })
-                    : t('orders.filters.activeFilters', { count: activeFiltersCount })}
-                </span>
-                <span className="sm:hidden">{activeFiltersCount}</span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleClearFilters}
-                  className="h-auto px-1 py-0.5 ml-1 hover:bg-primary/20 rounded text-xs"
-                  aria-label={t('orders.filters.filterClear')}
-                >
-                  <X className="h-3 w-3 mr-1" />
-                  {t('orders.filters.filterClearShort')}
-                </Button>
-              </Badge>
-            )}
-
-            <div className="flex items-center gap-2 px-1">
-              {hasActiveFilters && !isPending && (
-                <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/10 border border-primary/20 h-6">
-                  <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
-                    {t('orders.filters.filtered')}
-                  </span>
-                </div>
-              )}
-
-              {!hasActiveFilters && !isPending && (
-                <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-muted/20 border border-muted/30 h-6">
-                  <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-tighter">
-                    {t('orders.filters.total')}
-                  </span>
-                </div>
-              )}
-
-              {isPending && (
-                <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 animate-in fade-in duration-300 h-6">
-                  <div className="h-1 w-1 rounded-full bg-primary animate-bounce" />
-                  <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
-                    {t('orders.filters.loading')}
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
         </div>
 
         {/* Right side: filter dropdowns + date range (desktop only) */}
@@ -452,6 +395,61 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
               />
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Desktop: active filter badge + status indicator */}
+      <div className="hidden md:flex items-center gap-2">
+        {hasActiveFilters && (
+          <Badge
+            variant="secondary"
+            className="flex gap-1.5 px-2.5 py-1 font-medium bg-primary/10 text-primary border-primary/20 animate-in fade-in zoom-in-95 duration-300 h-8"
+          >
+            <Filter className="h-3 w-3" />
+            <span className="hidden sm:inline whitespace-nowrap">
+              {activeFiltersCount === 1
+                ? t('orders.filters.activeFilter', { count: activeFiltersCount })
+                : t('orders.filters.activeFilters', { count: activeFiltersCount })}
+            </span>
+            <span className="sm:hidden">{activeFiltersCount}</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleClearFilters}
+              className="h-auto px-1 py-0.5 ml-1 hover:bg-primary/20 rounded text-xs"
+              aria-label={t('orders.filters.filterClear')}
+            >
+              <X className="h-3 w-3 mr-1" />
+              {t('orders.filters.filterClearShort')}
+            </Button>
+          </Badge>
+        )}
+
+        <div className="flex items-center gap-2 px-1">
+          {hasActiveFilters && !isPending && (
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/10 border border-primary/20 h-6">
+              <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
+                {t('orders.filters.filtered')}
+              </span>
+            </div>
+          )}
+
+          {!hasActiveFilters && !isPending && (
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-muted/20 border border-muted/30 h-6">
+              <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-tighter">
+                {t('orders.filters.total')}
+              </span>
+            </div>
+          )}
+
+          {isPending && (
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 animate-in fade-in duration-300 h-6">
+              <div className="h-1 w-1 rounded-full bg-primary animate-bounce" />
+              <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
+                {t('orders.filters.loading')}
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </div>
