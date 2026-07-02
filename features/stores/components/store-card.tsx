@@ -214,15 +214,14 @@ export function StoreCard({
                   {index < 5 && (
                     <InlineShortcut
                       keys={[String(index + 1)]}
-                      className="relative z-10 hidden lg:inline-flex"
+                      className="pointer-events-none"
                     />
                   )}
                 </div>
               }
               description={store.description}
-              className="z-10"
               action={
-                <div className="hidden md:flex gap-1 relative z-10">
+                <div className="hidden md:flex gap-1 relative z-20">
                   <Button
                     size="icon-xs"
                     variant="outline"
@@ -302,7 +301,7 @@ export function StoreCard({
             ) : null}
             <Link
               href={`/stores/${store.subdomain}`}
-              className="absolute inset-0 z-0"
+              className="absolute inset-0 z-[1]"
               aria-label={store.name}
             />
             <BaseCardFooter>

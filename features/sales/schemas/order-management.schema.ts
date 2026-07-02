@@ -60,3 +60,17 @@ export const changeOrderPaymentMethodSchema = yup.object({
     .oneOf([...CHANGEABLE_PAYMENT_METHOD_VALUES])
     .required('errors.required'),
 });
+
+/**
+ * Cancel Order Schema
+ *
+ * Used in the cancel order dialog to confirm cancellation with an optional
+ * reason note and a required stock return mode selection.
+ */
+export const cancelOrderSchema = yup.object({
+  reasonText: yup.string().trim().optional(),
+  stockReturnMode: yup
+    .string()
+    .oneOf(['RESTOCK_ALL', 'NONE'])
+    .required('errors.required'),
+});

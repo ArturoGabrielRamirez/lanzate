@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { fulfillmentUpdateSchema } from '@/features/sales/schemas/fulfillment-validation.schema'
 import {
   addOrderPaymentSchema,
+  cancelOrderSchema,
   changeOrderPaymentMethodSchema,
   dispatchOrderSchema,
   refundOrderSchema,
@@ -140,3 +141,4 @@ export type AddOrderPaymentFormValues = yup.InferType<typeof addOrderPaymentSche
 export type RefundOrderFormValues = yup.InferType<typeof refundOrderSchema>
 export type DispatchOrderFormValues = yup.InferType<typeof dispatchOrderSchema>
 export type ChangeOrderPaymentMethodFormValues = yup.InferType<typeof changeOrderPaymentMethodSchema>
+export type CancelOrderFormValues = yup.InferType<typeof cancelOrderSchema>

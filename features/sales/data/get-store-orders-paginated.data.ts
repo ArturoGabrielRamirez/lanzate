@@ -25,6 +25,22 @@ export async function getStoreOrdersPaginatedData(
     where.channel = filters.channel as Prisma.EnumOrderChannelFilter;
   }
 
+  if (filters.paymentStatus) {
+    where.paymentStatus = filters.paymentStatus as Prisma.EnumOrderPaymentStatusFilter;
+  }
+
+  if (filters.dateFrom || filters.dateTo) {
+    where.createdAt = {};
+    if (filters.dateFrom) {
+      const d = new Date(filters.dateFrom);
+      if (!isNaN(d.getTime())) (where.createdAt as Prisma.DateTimeFilter).gte = d;
+    }
+    if (filters.dateTo) {
+      const d = new Date(filters.dateTo);
+      if (!isNaN(d.getTime())) (where.createdAt as Prisma.DateTimeFilter).lte = d;
+    }
+  }
+
   if (filters.search) {
     const saleNumberParsed = parseInt(filters.search, 10);
     where.OR = [

@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 
 import { OrderDetailCardSkeleton } from '@/features/sales/components/order-detail/order-detail-card-skeleton';
-import { OrderDatashetFetcher } from '@/features/sales/components/order-detail/order-datasheet-fetcher';
+import { OrderDatasheetFetcher } from '@/features/sales/components/order-detail/order-datasheet-fetcher';
 import { OrderDetailFulfillmentFetcher } from '@/features/sales/components/order-detail/order-detail-fulfillment-fetcher';
 import { OrderDetailItemsFetcher } from '@/features/sales/components/order-detail/order-detail-items-fetcher';
 import { OrderDetailPaymentsFetcher } from '@/features/sales/components/order-detail/order-detail-payments-fetcher';
@@ -23,7 +23,7 @@ export function OrderDetailContent({ orderId, storeId, subdomain }: OrderDetailC
         </Suspense>
         <div className="flex flex-col gap-4 xl:gap-6 min-w-0 h-full">
           <Suspense fallback={<OrderDetailCardSkeleton className="h-72" />}>
-            <OrderDatashetFetcher orderId={orderId} storeId={storeId} subdomain={subdomain} />
+            <OrderDatasheetFetcher orderId={orderId} storeId={storeId} subdomain={subdomain} />
           </Suspense>
           <Suspense fallback={<OrderDetailSectionSkeleton />}>
             <OrderDetailPaymentsFetcher orderId={orderId} storeId={storeId} />

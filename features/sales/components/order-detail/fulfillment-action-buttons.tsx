@@ -1,11 +1,12 @@
 "use client";
 
-import { CheckCircle2, PackageCheck, RotateCcw, Truck, UserCheck } from "lucide-react";
+import { CheckCircle2, PackageCheck, RotateCcw, ShieldOff, Unlock, Truck, UserCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/features/global/components/button/button";
+import { ConfirmDialog } from "@/features/global/components/dialog/confirm-dialog";
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
 import { safeTranslate, translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { updateOrderFulfillmentAction } from "@/features/sales/actions/update-order-fulfillment.action";
@@ -27,6 +28,7 @@ export function FulfillmentActionButtons({
   const [isPending, startTransition] = useTransition();
   const [pendingAction, setPendingAction] = useState<string | null>(null);
   const [dispatchOpen, setDispatchOpen] = useState(false);
+  const [revokeOpen, setRevokeOpen] = useState(false);
 
   useEffect(() => {
     const handler = () => setDispatchOpen(true)
@@ -156,6 +158,71 @@ export function FulfillmentActionButtons({
           <CheckCircle2 className="h-4 w-4" />
           {t("detail.actions.markDelivered")}
         </Button>
+      );
+    }
+  }
+
+  // 3. DIGITAL Flow
+  if (fulfillment.type === "DIGITAL") {
+    // Terminal states — no actions
+    if (
+      fulfillment.digitalStatus === "EXPIRED" ||
+      fulfillment.digitalStatus === "REVOKED" ||
+      fulfillment.status === "COMPLETED" ||
+      fulfillment.status === "CANCELLED"
+    ) {
+      return null;
+    }
+
+    if (fulfillment.digitalStatus === "PENDING") {
+      return (
+        <Button
+          size="sm"
+          startIcon={<Unlock className="h-4 w-4" />}
+          onClick={() =>
+            handleUpdate(
+              'makeAvailable',
+              { digitalStatus: "AVAILABLE", status: "IN_PROGRESS" },
+              'detail.actions.makeAvailableSuccess',
+            )
+          }
+          isLoading={isActionPending('makeAvailable')}
+          disabled={isPending}
+        >
+          {t("detail.actions.makeAvailable")}
+        </Button>
+      );
+    }
+
+    if (fulfillment.digitalStatus === "AVAILABLE" || fulfillment.digitalStatus === "DELIVERED") {
+      return (
+        <>
+          <Button
+            variant="destructive"
+            size="sm"
+            startIcon={<ShieldOff className="h-4 w-4" />}
+            onClick={() => setRevokeOpen(true)}
+            disabled={isPending}
+          >
+            {t("detail.actions.revokeAccess")}
+          </Button>
+          <ConfirmDialog
+            open={revokeOpen}
+            onOpenChange={setRevokeOpen}
+            title={t("detail.actions.revokeAccessTitle")}
+            description={t("detail.actions.revokeAccessDescription")}
+            confirmLabel={t("detail.actions.revokeAccess")}
+            variant="destructive"
+            isPending={isPending}
+            onConfirm={() =>
+              handleUpdate(
+                'revokeAccess',
+                { digitalStatus: "REVOKED", status: "CANCELLED" },
+                'detail.actions.revokeAccessSuccess',
+              )
+            }
+          />
+        </>
       );
     }
   }

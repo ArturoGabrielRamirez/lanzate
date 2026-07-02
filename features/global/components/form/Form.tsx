@@ -78,6 +78,7 @@ export function Form<T extends FieldValues>({
   onSubmitEnd,
   defaultValues,
   methods: externalMethods,
+  submitButtonVariant,
 }: FormProps<T>) {
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
@@ -184,10 +185,10 @@ export function Form<T extends FieldValues>({
             text={contentButton}
             disabled={disabled || isPending}
             className={submitButtonClassName}
+            variant={submitButtonVariant}
           />
         )}
       </form>
     </FormProvider>
   );
 }
-

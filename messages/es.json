@@ -2460,7 +2460,8 @@
       "columnActions": "Acciones",
       "noOrders": "Sin órdenes",
       "noOrdersDescription": "Aún no hay órdenes en esta tienda. Las órdenes aparecerán aquí cuando se creen desde el POS o la tienda.",
-      "noResultsFiltered": "No se encontraron órdenes con los filtros aplicados."
+      "noResultsFiltered": "No se encontraron órdenes con los filtros aplicados.",
+      "errorLoading": "Error al cargar las órdenes. Por favor, inténtalo de nuevo."
     },
     "cardRow": {
       "unknownCustomer": "Cliente desconocido",
@@ -2509,7 +2510,13 @@
       "switchToGrid": "Ver como tarjetas",
       "switchToRow": "Ver como lista",
       "statusLabel": "Estado",
-      "statusAll": "Todos los estados"
+      "statusAll": "Todos los estados",
+      "paymentStatusAll": "Todos los estados de pago",
+      "channelAll": "Todos los canales",
+      "paymentStatusLabel": "Estado de pago",
+      "channelLabel": "Canal",
+      "dateFromLabel": "Desde",
+      "dateToLabel": "Hasta"
     },
     "detail": {
       "title": "Venta #{number}",
@@ -2614,7 +2621,15 @@
         "notReadySuccess": "Pedido vuelto a preparación",
         "markReadySuccess": "Pedido listo para retirar",
         "directPickUpSuccess": "Pedido marcado como retirado",
-        "markDeliveredSuccess": "Pedido marcado como entregado"
+        "markDeliveredSuccess": "Pedido marcado como entregado",
+        "cancelOrder": "Cancelar orden",
+        "cancelConfirm": "Confirmar cancelación",
+        "makeAvailable": "Publicar acceso",
+        "makeAvailableSuccess": "Acceso publicado",
+        "revokeAccess": "Revocar acceso",
+        "revokeAccessSuccess": "Acceso revocado",
+        "revokeAccessTitle": "Revocar acceso digital",
+        "revokeAccessDescription": "Se revocará el acceso digital del cliente. Ya no podrá descargar el producto."
       },
       "addPaymentDescription": "Monto pendiente: {pending}",
       "lockedAmountHint": "Monto bloqueado — los pagos múltiples están desactivados en esta tienda.",
@@ -2635,7 +2650,27 @@
       "aliasUsed": "Alias",
       "aliasMpUsed": "Alias MP",
       "linkUsed": "Link",
-      "referenceUsed": "Ref."
+      "referenceUsed": "Ref.",
+      "cancel": {
+        "description": "Cancelar la orden no se puede deshacer. Seleccioná cómo manejar el inventario.",
+        "reasonLabel": "Motivo (opcional)",
+        "stockReturnModeLabel": "Devolución de stock",
+        "restockAll": "Devolver todos los artículos al stock",
+        "noRestock": "No devolver al stock"
+      },
+      "datasheet": {
+        "title": "Datasheet",
+        "payment": "PAGO",
+        "items": "ÍTEMS",
+        "customer": "CLIENTE",
+        "channel": "CANAL",
+        "branch": "SUCURSAL",
+        "total": "Total",
+        "status": "ESTADO",
+        "fulfillment": "ENTREGA",
+        "products": "{count, plural, one {# producto} other {# productos}}"
+      },
+      "digitalStatus": "Estado digital"
     },
     "paymentMethod": {
       "CASH": "Efectivo",
@@ -2664,6 +2699,14 @@
       "COMPLETED": "Completado",
       "CANCELLED": "Cancelado",
       "FAILED": "Fallido"
+    },
+    "fulfillmentDigitalStatus": {
+      "PENDING": "Pendiente",
+      "AVAILABLE": "Disponible",
+      "DELIVERED": "Entregado",
+      "EXPIRED": "Vencido",
+      "REVOKED": "Revocado",
+      "COMPLETED": "Completado"
     }
   },
   "products": {

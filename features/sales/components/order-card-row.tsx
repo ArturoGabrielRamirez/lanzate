@@ -107,7 +107,7 @@ export function OrderCardRow({ order, subdomain, isSelected = false }: OrderCard
 
       {/* Desktop: Col 5 — Date */}
       <BaseCardContent className="hidden flex-col justify-center md:flex">
-        <span className="text-xs text-muted-foreground">{dateStr}</span>
+        <span className="text-xs text-muted-foreground" suppressHydrationWarning>{dateStr}</span>
       </BaseCardContent>
 
       {/* Actions footer */}

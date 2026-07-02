@@ -10,7 +10,7 @@ import type { SerializedOrderDetail } from '@/features/sales/utils/serialize-ord
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types';
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types';
 
-import type { FulfillmentStatus, DeliveryStatus, PickupStatus } from '@prisma/client';
+import type { DigitalStatus, FulfillmentStatus, DeliveryStatus, PickupStatus } from '@prisma/client';
 import type { ReactNode } from 'react';
 
 export type Order = SerializedOrderDetail;
@@ -187,6 +187,12 @@ export interface DispatchDialogProps {
   onSuccess?: () => void;
 }
 
+export interface CancelOrderDialogProps {
+  orderId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
 export interface FulfillmentActionButtonsProps {
   orderId: string;
   fulfillment: {
@@ -195,6 +201,7 @@ export interface FulfillmentActionButtonsProps {
     status: FulfillmentStatus;
     deliveryStatus: DeliveryStatus | null;
     pickupStatus: PickupStatus | null;
+    digitalStatus: DigitalStatus | null;
   };
 }
 
