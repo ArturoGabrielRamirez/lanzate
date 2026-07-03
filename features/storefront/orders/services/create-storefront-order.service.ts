@@ -15,8 +15,17 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
+/**
+ * Create Storefront Order Service
+ *
+ * Wraps the data layer with idempotency (via clientReferenceId) and retry logic
+ * to handle saleNumber unique constraint collisions under concurrent load.
+ *
+ * Accepts null userId for guest (unauthenticated) checkout flows.
+ * The authenticated POS flow (createStorefrontOrderAction) still passes dbUser.id.
+ */
 export async function createStorefrontOrderService(
-  userId: string,
+  userId: string | null,
   input: CreateStorefrontOrderInput
 ): Promise<CreateStorefrontOrderResult> {
   // Idempotency: if the client retries with the same clientReferenceId, return
@@ -45,4 +54,3 @@ export async function createStorefrontOrderService(
 
   throw new Error('Failed to create storefront order after retries')
 }
-

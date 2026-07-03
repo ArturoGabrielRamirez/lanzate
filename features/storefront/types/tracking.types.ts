@@ -1,0 +1,57 @@
+/**
+ * Order Tracking Types
+ *
+ * Types for the order tracking page and its sub-components.
+ * Only buyer-safe fields are included — no internal IDs or admin-only data.
+ */
+
+export type OrderTrackingItem = {
+  productName: string
+  quantity: number
+  unitPrice: number
+  lineTotal: number
+}
+
+export type OrderTrackingEvent = {
+  id: string
+  eventType: string
+  createdAt: string
+  note?: string
+}
+
+export type OrderTrackingPaymentMethod = {
+  type: string
+  label: string | null
+  alias: string | null
+  cbu: string | null
+  bank: string | null
+  accountHolder: string | null
+  qrImageUrl: string | null
+  aliasMp: string | null
+}
+
+export type OrderTrackingData = {
+  orderId: string
+  saleNumber: number
+  lifecycleStatus: string
+  paymentStatus: string
+  fulfillmentType: string | null
+  branchName: string
+  currency: string
+  total: number
+  items: OrderTrackingItem[]
+  events: OrderTrackingEvent[]
+  /**
+   * Payment instructions — included only when paymentStatus is UNPAID
+   * and the method is not MERCADOPAGO (handled via Bricks webhook instead).
+   */
+  paymentMethod: OrderTrackingPaymentMethod | null
+}
+
+export type OrderTrackingClientProps = {
+  initialData: OrderTrackingData
+}
+
+export type PaymentInstructionsCardProps = {
+  paymentMethod: NonNullable<OrderTrackingData['paymentMethod']>
+}
