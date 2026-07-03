@@ -65,17 +65,20 @@ export default async function StorefrontShellLayout({
         notFound();
     }
 
-    const { store, theme, homeSections } = result.payload;
+    const { store: rawStore, theme, homeSections } = result.payload;
+
+    // Prisma Decimal is not serializable across the server→client boundary
+    const store = { ...rawStore, taxRate: rawStore.taxRate.toNumber() };
 
     return (
         <StorefrontLayout store={store} theme={theme}>
-            <StorefrontHeader store={store} theme={theme} />
-            <StorefrontContextProvider value={{ store, theme, homeSections }}>
-                <CartContextProvider storeId={store.id}>
+            <CartContextProvider storeId={store.id}>
+                <StorefrontHeader store={store} theme={theme} />
+                <StorefrontContextProvider value={{ store, theme, homeSections }}>
                     {children}
-                </CartContextProvider>
-            </StorefrontContextProvider>
-            {theme.showFooter && <StorefrontFooter store={store} />}
+                </StorefrontContextProvider>
+                {theme.showFooter && <StorefrontFooter store={store} />}
+            </CartContextProvider>
         </StorefrontLayout>
     );
 }
