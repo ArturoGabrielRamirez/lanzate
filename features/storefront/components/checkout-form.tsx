@@ -1,0 +1,265 @@
+'use client'
+
+import { useEffect, useRef, useState, useTransition } from 'react'
+import { useForm, type Resolver } from 'react-hook-form'
+import { yupResolver } from '@hookform/resolvers/yup'
+import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
+
+import { Button } from '@/features/shadcn/components/ui/button'
+import { Separator } from '@/features/shadcn/components/ui/separator'
+import { useCart } from '@/features/storefront/context/cart-context'
+import { createGuestStorefrontOrderAction } from '@/features/storefront/orders/actions/create-guest-storefront-order.action'
+import { getStorefrontBranchesAction } from '@/features/storefront/orders/actions/get-storefront-branches.action'
+import { getStorefrontPaymentMethodsAction } from '@/features/storefront/orders/actions/get-storefront-payment-methods.action'
+import { checkoutUiSchema } from '@/features/storefront/orders/schemas/checkout-ui.schema'
+import { CheckoutBranchSection } from '@/features/storefront/components/checkout-branch-section'
+import { CheckoutCustomerInfoSection } from '@/features/storefront/components/checkout-customer-info-section'
+import { CheckoutDeliveryAddressSection } from '@/features/storefront/components/checkout-delivery-address-section'
+import { CheckoutPaymentSection } from '@/features/storefront/components/checkout-payment-section'
+import { CheckoutOrderSummary } from '@/features/storefront/components/checkout-order-summary'
+import { MpBricksWidget } from '@/features/storefront/components/mp-bricks-widget'
+import type { CheckoutFormProps } from '@/features/storefront/types/checkout.types'
+import type { CheckoutUiValues } from '@/features/storefront/orders/schemas/checkout-ui.schema'
+import type { StorefrontBranch, StorefrontPaymentMethod } from '@/features/storefront/types/storefront-branches.types'
+
+function buildFulfillmentInput(values: CheckoutUiValues) {
+  if (values.fulfillmentType === 'DELIVERY') {
+    return {
+      type: 'DELIVERY' as const,
+      address: {
+        street: values.street ?? '',
+        number: values.number ?? '',
+        floor: values.floor,
+        barrio: values.barrio,
+        entreCalles: values.entreCalles,
+        city: values.city ?? '',
+        province: values.province ?? '',
+        postalCode: values.postalCode ?? '',
+        deliveryNotes: values.deliveryNotes,
+      },
+      deliveryNotes: values.deliveryNotes,
+    }
+  }
+  return { type: 'PICKUP' as const }
+}
+
+export function CheckoutForm({ storeId, subdomain }: CheckoutFormProps) {
+  const t = useTranslations('storefront.checkout')
+  const router = useRouter()
+  const { items, clearCart } = useCart()
+
+  const [branches, setBranches] = useState<StorefrontBranch[]>([])
+  const [paymentMethods, setPaymentMethods] = useState<StorefrontPaymentMethod[]>([])
+  const [selectedBranchId, setSelectedBranchId] = useState<string | null>(null)
+  const [selectedFulfillmentType, setSelectedFulfillmentType] = useState<'PICKUP' | 'DELIVERY' | null>(null)
+  const [selectedPaymentMethodId, setSelectedPaymentMethodId] = useState<string | null>(null)
+  const [branchesLoading, setBranchesLoading] = useState(true)
+  const [methodsLoading, setMethodsLoading] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [mpOrderId, setMpOrderId] = useState<string | null>(null)
+
+  const [isPending, startTransition] = useTransition()
+
+  const clientReferenceId = useRef<string>(crypto.randomUUID())
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm<CheckoutUiValues>({
+    resolver: yupResolver(checkoutUiSchema) as unknown as Resolver<CheckoutUiValues>,
+  })
+
+  const watchedFulfillmentType = watch('fulfillmentType')
+
+  // ── Fetch branches on mount ─────────────────────────────────────────────────
+  useEffect(() => {
+    if (items.length === 0) {
+      setBranchesLoading(false)
+      return
+    }
+    setBranchesLoading(true)
+    const cartItems = items.map((item) => ({ variantId: item.variantId, quantity: item.quantity }))
+    getStorefrontBranchesAction({ storeId, cartItems }).then((result) => {
+      setBranchesLoading(false)
+      if (!result.hasError) {
+        setBranches(result.payload ?? [])
+        const firstEnabled = (result.payload ?? []).find((b) => !b.disabled)
+        if (firstEnabled) {
+          setSelectedBranchId(firstEnabled.branchId)
+          setValue('branchId', firstEnabled.branchId)
+          const defaultFulfillment = firstEnabled.fulfillmentTypes[0] ?? null
+          if (defaultFulfillment) {
+            setSelectedFulfillmentType(defaultFulfillment)
+            setValue('fulfillmentType', defaultFulfillment)
+          }
+        }
+      }
+    })
+  }, [storeId, items, setValue])
+
+  // ── Fetch payment methods when branch changes ───────────────────────────────
+  useEffect(() => {
+    if (!selectedBranchId) return
+    setMethodsLoading(true)
+    setSelectedPaymentMethodId(null)
+    getStorefrontPaymentMethodsAction({ branchId: selectedBranchId }).then((result) => {
+      setMethodsLoading(false)
+      if (!result.hasError) setPaymentMethods(result.payload ?? [])
+    })
+  }, [selectedBranchId])
+
+  function handleBranchSelect(branchId: string) {
+    if (branchId === selectedBranchId) return
+    setSelectedBranchId(branchId)
+    setValue('branchId', branchId)
+    setSelectedFulfillmentType(null)
+    setValue('fulfillmentType', undefined as unknown as 'PICKUP' | 'DELIVERY')
+  }
+
+  function handleFulfillmentSelect(type: 'PICKUP' | 'DELIVERY') {
+    setSelectedFulfillmentType(type)
+    setValue('fulfillmentType', type)
+  }
+
+  // ── Form submission ─────────────────────────────────────────────────────────
+  function onSubmit(values: CheckoutUiValues) {
+    if (!selectedPaymentMethodId) return
+    const selectedMethod = paymentMethods.find((m) => m.id === selectedPaymentMethodId)
+    if (!selectedMethod) return
+
+    if (selectedMethod.type === 'MERCADOPAGO') {
+      handleMpSubmit(values)
+      return
+    }
+
+    startTransition(async () => {
+      setSubmitError(null)
+      const result = await createGuestStorefrontOrderAction({
+        storeId,
+        branchId: values.branchId,
+        items: items.map((item) => ({
+          variantId: item.variantId,
+          productId: item.productId,
+          quantity: item.quantity,
+        })),
+        fulfillment: buildFulfillmentInput(values),
+        customerName: values.customerName,
+        customerEmail: values.customerEmail,
+        customerPhone: values.customerPhone,
+        clientReferenceId: clientReferenceId.current,
+      })
+      if (result.hasError) {
+        setSubmitError(result.message)
+        return
+      }
+      clearCart()
+      router.push(`/s/${subdomain}/orders/${result.payload!.orderId}`)
+    })
+  }
+
+  function handleMpSubmit(values: CheckoutUiValues) {
+    startTransition(async () => {
+      setSubmitError(null)
+      const result = await createGuestStorefrontOrderAction({
+        storeId,
+        branchId: values.branchId,
+        items: items.map((item) => ({
+          variantId: item.variantId,
+          productId: item.productId,
+          quantity: item.quantity,
+        })),
+        fulfillment: buildFulfillmentInput(values),
+        customerName: values.customerName,
+        customerEmail: values.customerEmail,
+        customerPhone: values.customerPhone,
+        clientReferenceId: clientReferenceId.current,
+      })
+      if (result.hasError) {
+        setSubmitError(result.message)
+        return
+      }
+      clearCart()
+      setMpOrderId(result.payload!.orderId)
+    })
+  }
+
+  // ── MP Bricks view ──────────────────────────────────────────────────────────
+  if (mpOrderId) {
+    return (
+      <div className="mx-auto max-w-lg">
+        <h1 className="mb-6 text-2xl font-bold">{t('payment.title')}</h1>
+        <MpBricksWidget orderId={mpOrderId} subdomain={subdomain} />
+      </div>
+    )
+  }
+
+  const selectedMethod = paymentMethods.find((m) => m.id === selectedPaymentMethodId) ?? null
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+        <h1 className="text-2xl font-bold">{t('pageTitle')}</h1>
+
+        <CheckoutCustomerInfoSection register={register} errors={errors} />
+
+        <Separator />
+
+        <CheckoutBranchSection
+          branches={branches}
+          branchesLoading={branchesLoading}
+          cartEmpty={items.length === 0}
+          selectedBranchId={selectedBranchId}
+          selectedFulfillmentType={selectedFulfillmentType}
+          onBranchSelect={handleBranchSelect}
+          onFulfillmentSelect={handleFulfillmentSelect}
+          branchIdError={errors.branchId?.message}
+          fulfillmentTypeError={errors.fulfillmentType?.message}
+        />
+
+        <Separator />
+
+        {watchedFulfillmentType === 'DELIVERY' && (
+          <>
+            <CheckoutDeliveryAddressSection register={register} errors={errors} />
+            <Separator />
+          </>
+        )}
+
+        <CheckoutPaymentSection
+          paymentMethods={paymentMethods}
+          methodsLoading={methodsLoading}
+          selectedBranchId={selectedBranchId}
+          selectedPaymentMethodId={selectedPaymentMethodId}
+          onSelect={setSelectedPaymentMethodId}
+        />
+
+        {submitError && (
+          <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+            {submitError}
+          </div>
+        )}
+
+        {selectedPaymentMethodId && (
+          <Button type="submit" size="lg" className="w-full" disabled={isPending}>
+            {isPending
+              ? t('payment.loading')
+              : selectedMethod?.type === 'MERCADOPAGO'
+              ? t('payment.proceedToPayment')
+              : t('payment.placeOrder')}
+          </Button>
+        )}
+      </form>
+
+      <div>
+        <CheckoutOrderSummary
+          surchargeType={selectedMethod?.surchargeType ?? null}
+          surchargeValue={selectedMethod?.surchargeValue ?? 0}
+        />
+      </div>
+    </div>
+  )
+}

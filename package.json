@@ -19,6 +19,7 @@
     "@hugeicons/core-free-icons": "^3.3.0",
     "@hugeicons/react": "^1.1.5",
     "@imgly/background-removal": "^1.7.0",
+    "@mercadopago/sdk-react": "^1.0.7",
     "@ncdai/react-wheel-picker": "^1.2.2",
     "@prisma/adapter-pg": "^7.2.0",
     "@prisma/client": "^7.2.0",

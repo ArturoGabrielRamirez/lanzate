@@ -1,0 +1,12 @@
+export const ORDER_EVENT_TYPE_KEYS = [
+  'CREATED',
+  'STATUS_CHANGED',
+  'PAYMENT_UPDATED',
+  'PAYMENT_METHOD_CHANGED',
+  'FULFILLMENT_UPDATED',
+  'CANCELLED',
+  'REFUNDED',
+  'NOTE_ADDED',
+] as const
+
+export type EventTypeKey = (typeof ORDER_EVENT_TYPE_KEYS)[number]

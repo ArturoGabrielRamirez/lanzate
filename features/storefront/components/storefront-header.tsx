@@ -3,7 +3,10 @@
  *
  * Public header for the store's subdomain page.
  * Displays store logo (if available) or text initials, store name,
- * and a "Productos" navigation link.
+ * a "Products" navigation link, and a cart icon button.
+ *
+ * This is a SERVER component — CartHeaderButton and CartDrawer are
+ * client islands rendered independently inside the header.
  *
  * Respects theme.headerLayout for alignment:
  * - 'left'     → logo + nav left-aligned (default)
@@ -14,6 +17,8 @@
 import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 
+import { CartDrawer } from '@/features/storefront/components/cart-drawer';
+import { CartHeaderButton } from '@/features/storefront/components/cart-header-button';
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
 import type { StorefrontHeaderProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
@@ -79,7 +84,7 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
 
                 {/* Centered layout navigation below brand */}
                 {theme.headerLayout === 'centered' && (
-                    <nav className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                    <nav className="absolute right-14 top-1/2 -translate-y-1/2 flex items-center gap-1">
                         <Link
                             href={STOREFRONT_PRODUCTS_ROUTE}
                             className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
@@ -89,7 +94,21 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
                         </Link>
                     </nav>
                 )}
+
+                {/* Cart button — always visible at the right edge */}
+                <div
+                    className={
+                        theme.headerLayout === 'centered'
+                            ? 'absolute right-4 top-1/2 -translate-y-1/2'
+                            : 'ml-auto'
+                    }
+                >
+                    <CartHeaderButton />
+                </div>
             </div>
+
+            {/* Cart drawer — mounted here so it's always in the DOM */}
+            <CartDrawer subdomain={store.subdomain} />
         </header>
     );
 }

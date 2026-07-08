@@ -916,7 +916,7 @@ model Order {
   posDeviceId       String? @map("pos_device_id")
 
   // Actor / cliente (guest-friendly)
-  userId          String  @map("user_id")
+  userId          String? @map("user_id")
   createdByUserId String? @map("created_by_user_id")
   customerUserId  String? @map("customer_user_id")
   storeCustomerId String? @map("store_customer_id") // FK futura a StoreCustomer (cuenta corriente)
@@ -951,7 +951,7 @@ model Order {
   metadata      Json?
 
   // Relations
-  user               User                   @relation(fields: [userId], references: [id], onDelete: Cascade, name: "order_user")
+  user               User?                  @relation(fields: [userId], references: [id], onDelete: SetNull, name: "order_user")
   store              Store                  @relation(fields: [storeId], references: [id], onDelete: Cascade)
   branch             Branch                 @relation(fields: [branchId], references: [id], onDelete: Cascade)
   items              OrderItem[]

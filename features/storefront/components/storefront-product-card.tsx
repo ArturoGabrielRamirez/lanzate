@@ -1,14 +1,4 @@
-/**
- * Storefront Product Card Component
- *
- * Displays a single product in the public storefront grid.
- * Uses BaseCard with layout="column" from @/features/global.
- *
- * Architecture:
- * - Server Component (no interactivity, no "use client")
- * - Uses Next.js Image for optimized images
- * - Derives "starting at" price from the lowest variant price
- */
+'use client';
 
 import Image from 'next/image';
 
@@ -17,14 +7,16 @@ import {
     /* BaseCardContent, */
     BaseCardHeader,
 } from '@/features/global/components/base-card/base-card';
-import { STOREFRONT_MESSAGES } from '@/features/storefront/constants/messages';
 import type { StorefrontProductCardProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
+import { useTranslations } from 'next-intl';
 
 export function StorefrontProductCard({
     product,
-    /* storeSubdomain, */
+    storeSubdomain,
 }: StorefrontProductCardProps) {
+    const t = useTranslations('storefront.product');
+
     // Resolve the display image (prefer primary, fallback to first)
     const displayImage =
         product.images?.find((img) => img.isPrimary) ?? product.images?.[0];
@@ -40,12 +32,12 @@ export function StorefrontProductCard({
 
     const priceText =
         lowestPrice !== null
-            ? `${STOREFRONT_MESSAGES.PRODUCT.STARTING_AT} $${lowestPrice.toFixed(2)}`
-            : STOREFRONT_MESSAGES.PRODUCT.NO_PRICE;
+            ? `${t('startingAt')} $${lowestPrice.toFixed(2)}`
+            : t('noPrice');
 
     return (
         <Link
-            href={`/products/${product.slug}`}
+            href={`/s/${storeSubdomain}/products/${product.slug}`}
             className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl"
             style={{ borderRadius: 'var(--sf-radius)' }}
         >
@@ -79,12 +71,12 @@ export function StorefrontProductCard({
                         <div className="absolute left-2 top-2 flex flex-col gap-1">
                             {product.isNew && (
                                 <span className="rounded-full bg-blue-500 px-2 py-0.5 text-xs font-semibold text-white shadow-sm">
-                                    {STOREFRONT_MESSAGES.PRODUCT.NEW_BADGE}
+                                    {t('newBadge')}
                                 </span>
                             )}
                             {product.isOnSale && (
                                 <span className="rounded-full bg-red-500 px-2 py-0.5 text-xs font-semibold text-white shadow-sm">
-                                    {STOREFRONT_MESSAGES.PRODUCT.SALE_BADGE}
+                                    {t('saleBadge')}
                                 </span>
                             )}
                         </div>

@@ -3637,7 +3637,11 @@
       "noPrice": "No price",
       "newBadge": "New",
       "saleBadge": "Sale",
-      "descriptionHeading": "Description"
+      "descriptionHeading": "Description",
+      "addToCart": "Add to cart",
+      "noStock": "Out of stock",
+      "loading": "Checking stock...",
+      "selectVariant": "Select a variant"
     },
     "products": {
       "heading": "All products",
@@ -3686,6 +3690,155 @@
       "pagination": "Page {page} of {totalPages}",
       "next": "Next",
       "sortBy": "Sort by"
+    },
+    "cart": {
+      "empty": "Your cart is empty",
+      "title": "Your cart",
+      "checkout": "Go to checkout",
+      "remove": "Remove",
+      "quantity": "Quantity",
+      "subtotal": "Subtotal",
+      "itemCount": "{count, plural, one {# item} other {# items}}"
+    },
+    "checkout": {
+      "pageTitle": "Checkout",
+      "optional": "optional",
+      "orderSummary": {
+        "title": "Order summary",
+        "subtotal": "Subtotal",
+        "total": "Total",
+        "surcharge": "Surcharge"
+      },
+      "customerInfo": {
+        "title": "Your information",
+        "name": "Full name",
+        "email": "Email address",
+        "phone": "Phone number"
+      },
+      "branch": {
+        "title": "Branch",
+        "emptyCart": "Add products to your cart to see available branches.",
+        "disabledTooltip": "Insufficient stock at this branch for one or more cart items."
+      },
+      "fulfillment": {
+        "title": "Fulfillment type",
+        "pickup": "In-store pickup",
+        "delivery": "Home delivery"
+      },
+      "deliveryAddress": {
+        "title": "Delivery address",
+        "street": "Street",
+        "number": "Number",
+        "floor": "Floor / Apt.",
+        "barrio": "Neighborhood",
+        "entreCalles": "Between streets",
+        "city": "City",
+        "province": "Province",
+        "postalCode": "Postal code",
+        "deliveryNotes": "Delivery notes"
+      },
+      "payment": {
+        "title": "Payment method",
+        "selectBranchFirst": "Select a branch to see available payment methods.",
+        "noMethods": "No payment methods available for this branch.",
+        "surcharge": "Surcharge:",
+        "loading": "Processing...",
+        "placeOrder": "Place order",
+        "proceedToPayment": "Proceed to payment"
+      }
+    },
+    "orderTracking": {
+      "notFound": {
+        "title": "Order not found",
+        "description": "We could not find an order with that identifier."
+      },
+      "paymentInstructions": {
+        "title": "Payment instructions",
+        "copyAlias": "Copy alias",
+        "copyCbu": "Copy CBU",
+        "alias": "Alias",
+        "copied": "Copied!",
+        "share": "Share instructions",
+        "bank": "Bank",
+        "accountHolder": "Account holder",
+        "cashDescription": "Pay in cash when picking up or receiving your order.",
+        "cardDescription": "Pay by card when picking up or receiving your order.",
+        "inPersonDescription": "Payment is collected at the time of delivery."
+      },
+      "orderSummary": {
+        "title": "Order",
+        "pickup": "Pickup",
+        "delivery": "Delivery",
+        "total": "Total"
+      },
+      "timeline": {
+        "title": "Order status"
+      },
+      "events": {
+        "CREATED": "Order created",
+        "STATUS_CHANGED": "Status updated",
+        "PAYMENT_UPDATED": "Payment updated",
+        "PAYMENT_METHOD_CHANGED": "Payment method changed",
+        "FULFILLMENT_UPDATED": "Fulfillment updated",
+        "CANCELLED": "Order cancelled",
+        "REFUNDED": "Refund processed",
+        "NOTE_ADDED": "Note added"
+      },
+      "fulfillmentSubStatus": {
+        "IN_PREPARATION": "Preparing your order",
+        "READY_FOR_PICKUP": "Ready for pickup",
+        "PICKED_UP": "Picked up",
+        "AWAITING_COURIER": "Awaiting courier",
+        "IN_TRANSIT": "On the way",
+        "ARRIVING": "Arriving soon",
+        "DELIVERED": "Delivered"
+      },
+      "fulfillmentMainStatus": {
+        "COMPLETED": "Fulfillment completed",
+        "CANCELLED": "Fulfillment cancelled",
+        "IN_PROGRESS": "In progress",
+        "PENDING": "Pending"
+      },
+      "paymentStatusContext": {
+        "PAID": "Payment confirmed",
+        "PARTIAL": "Partial payment registered",
+        "REFUNDED": "Refund processed",
+        "UNPAID": "Payment pending"
+      },
+      "paymentMethodLabel": {
+        "CASH": "Cash",
+        "CARD": "Card",
+        "TRANSFER": "Bank transfer",
+        "MERCADOPAGO": "MercadoPago",
+        "OTHER": "Other method",
+        "ACCOUNT": "Store credit"
+      },
+      "paymentMethodChangedTo": "Method: {method}",
+      "lifecycleStatusContext": {
+        "COMPLETED": "Order completed",
+        "CANCELLED": "Order cancelled",
+        "OPEN": "Order open"
+      },
+      "payment": {
+        "confirmed": "Payment confirmed"
+      },
+      "contact": {
+        "whatsapp": "Contact via WhatsApp",
+        "whatsappGreeting": "Hi! I have a question about my order #{orderNumber}.",
+        "whatsappTotal": "Total"
+      },
+      "fulfillment": {
+        "pickup": "Store pickup",
+        "delivery": "Home delivery"
+      },
+      "status": {
+        "updatedAgo": "Updated {time} ago",
+        "completedAgo": "Order completed {time} ago",
+        "cancelledAgo": "Order cancelled {time} ago",
+        "refundedAgo": "Refund processed {time} ago",
+        "refresh": "Refresh",
+        "refreshing": "Refreshing..."
+      }
     }
   },
   "media": {

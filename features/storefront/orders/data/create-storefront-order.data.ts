@@ -1,13 +1,14 @@
-﻿import { Prisma } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 
 import type { PrismaTransactionClient } from '@/features/global/types'
 import { createInventoryReservation } from '@/features/sales/data/create-inventory-reservation.data'
 import { getLastSaleNumberData } from '@/features/sales/data/get-last-sale-number.data'
 import { getVariantPricesData } from '@/features/sales/data/get-variant-prices.data'
-import { sumActiveReservedQuantity } from '@/features/sales/data/sum-active-reserved-quantity.data'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
+import { computeAvailableQuantity } from '@/features/storefront/orders/data/get-available-quantity.data'
 import type {
   CreateStorefrontOrderInput,
+  CreateStorefrontOrderDataInput,
   CreateStorefrontOrderResult,
 } from '@/features/storefront/orders/types/create-storefront-order.types'
 import { prisma } from '@/lib/prisma'
@@ -15,11 +16,6 @@ import { prisma } from '@/lib/prisma'
 import type { PrismaClient } from '@prisma/client'
 
 const { Decimal, sql } = Prisma
-
-interface CreateStorefrontOrderDataInput {
-  userId: string
-  input: CreateStorefrontOrderInput
-}
 
 async function lockVariantInventoryRow(
   variantId: string,
@@ -31,31 +27,32 @@ async function lockVariantInventoryRow(
   )
 }
 
+/**
+ * Validates reservable stock for a single variant.
+ * Uses computeAvailableQuantity (from the shared helper) to calculate
+ * available units within the current transaction context.
+ */
 async function validateReservableStock(
   variantId: string,
   branchId: string,
   requestedQuantity: number,
   tx: PrismaTransactionClient | PrismaClient
 ) {
-  const variant = await tx.productVariant.findUnique({
-    where: { id: variantId },
-    include: { product: { select: { trackInventory: true } } },
-  })
-
-  if (!variant) {
-    throw new Error(`Variant not found: ${variantId}`)
-  }
-
-  if (!variant.product.trackInventory) return
-
+  // Lock first so that the read is consistent across concurrent orders
   await lockVariantInventoryRow(variantId, branchId, tx)
 
-  const inventory = await tx.variantInventory.findUnique({
-    where: { variantId_branchId: { variantId, branchId } },
-    select: { quantity: true },
-  })
-  const reserved = await sumActiveReservedQuantity(tx, variantId, branchId)
-  const available = (inventory?.quantity ?? 0) - reserved
+  const available = await computeAvailableQuantity(variantId, branchId, tx)
+
+  // computeAvailableQuantity returns 0 when the variant is not found
+  if (available === 0 && requestedQuantity > 0) {
+    const variantCheck = await tx.productVariant.findUnique({
+      where: { id: variantId },
+      select: { id: true },
+    })
+    if (!variantCheck) {
+      throw new Error(`Variant not found: ${variantId}`)
+    }
+  }
 
   if (available < requestedQuantity) {
     throw new Error(
@@ -69,6 +66,7 @@ async function validateReservableStock(
  *
  * Creates an UNPAID STOREFRONT order and reserves stock for tracked variants.
  * Does NOT deduct VariantInventory until payment capture.
+ * Accepts null userId for guest (unauthenticated) orders.
  */
 export async function createStorefrontOrderData(
   params: CreateStorefrontOrderDataInput
@@ -272,6 +270,3 @@ export async function createStorefrontOrderData(
     paymentStatus: result.paymentStatus,
   }
 }
-
-
-
