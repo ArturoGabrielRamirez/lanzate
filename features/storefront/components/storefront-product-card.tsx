@@ -1,14 +1,4 @@
-/**
- * Storefront Product Card Component
- *
- * Displays a single product in the public storefront grid.
- * Uses BaseCard with layout="column" from @/features/global.
- *
- * Architecture:
- * - Server Component (no interactivity, no "use client")
- * - Uses Next.js Image for optimized images
- * - Derives "starting at" price from the lowest variant price
- */
+'use client';
 
 import Image from 'next/image';
 
@@ -19,13 +9,13 @@ import {
 } from '@/features/global/components/base-card/base-card';
 import type { StorefrontProductCardProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
-import { getTranslations } from 'next-intl/server';
+import { useTranslations } from 'next-intl';
 
-export async function StorefrontProductCard({
+export function StorefrontProductCard({
     product,
     storeSubdomain,
 }: StorefrontProductCardProps) {
-    const t = await getTranslations('storefront.product');
+    const t = useTranslations('storefront.product');
 
     // Resolve the display image (prefer primary, fallback to first)
     const displayImage =
