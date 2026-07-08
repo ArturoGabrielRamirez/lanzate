@@ -23,7 +23,7 @@ import { Link } from '@/i18n/navigation';
 
 export function StorefrontProductCard({
     product,
-    /* storeSubdomain, */
+    storeSubdomain,
 }: StorefrontProductCardProps) {
     // Resolve the display image (prefer primary, fallback to first)
     const displayImage =
@@ -45,7 +45,7 @@ export function StorefrontProductCard({
 
     return (
         <Link
-            href={`/products/${product.slug}`}
+            href={`/s/${storeSubdomain}/products/${product.slug}`}
             className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl"
             style={{ borderRadius: 'var(--sf-radius)' }}
         >

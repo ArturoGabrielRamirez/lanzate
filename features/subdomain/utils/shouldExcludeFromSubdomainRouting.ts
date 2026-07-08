@@ -21,6 +21,7 @@ const EXCLUDED_PATTERNS = [
   /^\/auth\//,                             // Auth routes (callback, etc.)
   /^\/favicon\.ico$/,                      // Favicon
   /^\/s\//,                                // Already rewritten storefront routes
+  /^\/[a-z]{2}\/s\//,                      // Locale-prefixed storefront routes (e.g. /es/s/...)
   /\.(svg|png|jpg|jpeg|gif|webp|ico|css|js)$/i, // Static files
 ];
 
