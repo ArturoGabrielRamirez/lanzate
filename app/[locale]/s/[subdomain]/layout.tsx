@@ -67,8 +67,9 @@ export default async function StorefrontShellLayout({
 
     const { store: rawStore, theme, homeSections } = result.payload;
 
-    // Prisma Decimal is not serializable across the server→client boundary
-    const store = { ...rawStore, taxRate: rawStore.taxRate.toNumber() };
+    // Prisma Decimal is not serializable across the server→client boundary;
+    // cast back to Store so component prop types stay unchanged
+    const store = { ...rawStore, taxRate: rawStore.taxRate.toNumber() } as unknown as typeof rawStore;
 
     return (
         <StorefrontLayout store={store} theme={theme}>

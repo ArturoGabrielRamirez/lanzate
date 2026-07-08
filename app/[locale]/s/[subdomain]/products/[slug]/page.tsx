@@ -69,9 +69,8 @@ export async function generateMetadata({
     description: product.seoDescription || product.description,
     openGraph: {
       title: ogTitle,
-      description: ogDescription,
-      type: 'product',
-      siteName: product.store?.name,
+      description: ogDescription ?? undefined,
+      type: 'website',
       url: `https://${subdomain}.${ROOT_DOMAIN}/s/${subdomain}/products/${slug}`,
       ...(ogImageUrl !== null && {
         images: [{ url: ogImageUrl, width: 1200, height: 630, alt: product.name }],
