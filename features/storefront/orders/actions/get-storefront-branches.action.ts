@@ -5,11 +5,11 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
 import { getStorefrontBranchesData } from '@/features/storefront/orders/data/get-storefront-branches.data'
 import { getStorefrontBranchesSchema } from '@/features/storefront/orders/schemas/get-storefront-branches.schema'
-import type { StorefrontBranch } from '@/features/storefront/types/storefront-branches.types'
+import type { BranchCartItem, StorefrontBranch } from '@/features/storefront/types/storefront-branches.types'
 
 export async function getStorefrontBranchesAction(input: {
   storeId: string
-  cartItems: Array<{ variantId: string; quantity: number }>
+  cartItems: BranchCartItem[]
 }): Promise<ServerResponse<StorefrontBranch[]>> {
   return actionWrapper(async () => {
     const validated = await getStorefrontBranchesSchema.validate(input, { abortEarly: false })

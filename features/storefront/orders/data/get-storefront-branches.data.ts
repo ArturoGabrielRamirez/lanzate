@@ -1,10 +1,10 @@
 import { getAvailableQuantityData } from '@/features/storefront/orders/data/get-available-quantity.data'
-import type { StorefrontBranch } from '@/features/storefront/types/storefront-branches.types'
+import type { BranchCartItem, StorefrontBranch } from '@/features/storefront/types/storefront-branches.types'
 import { prisma } from '@/lib/prisma'
 
 export async function getStorefrontBranchesData(
   storeId: string,
-  cartItems: Array<{ variantId: string; quantity: number }>
+  cartItems: BranchCartItem[]
 ): Promise<StorefrontBranch[]> {
   const branches = await prisma.branch.findMany({
     where: { storeId },

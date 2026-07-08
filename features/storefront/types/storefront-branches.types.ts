@@ -5,6 +5,11 @@
  * during the checkout flow. Only buyer-relevant fields are included.
  */
 
+export type BranchCartItem = {
+  variantId: string
+  quantity: number
+}
+
 export type StorefrontBranch = {
   branchId: string
   name: string
