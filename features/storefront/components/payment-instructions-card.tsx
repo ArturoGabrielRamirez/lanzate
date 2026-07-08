@@ -8,7 +8,7 @@
  * with copy-to-clipboard buttons and a native Web Share button on mobile.
  */
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { Copy, Share2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -26,6 +26,11 @@ import type { PaymentInstructionsCardProps } from '@/features/storefront/types/t
 export function PaymentInstructionsCard({ paymentMethod }: PaymentInstructionsCardProps) {
   const t = useTranslations('storefront.orderTracking.paymentInstructions')
   const [copiedField, setCopiedField] = useState<string | null>(null)
+  const [canShare, setCanShare] = useState(false)
+
+  useEffect(() => {
+    setCanShare(!!navigator.share)
+  }, [])
 
   function handleCopy(text: string, field: string) {
     void navigator.clipboard.writeText(text).then(() => {
@@ -45,8 +50,6 @@ export function PaymentInstructionsCard({ paymentMethod }: PaymentInstructionsCa
       // User cancelled share or share failed — no action needed
     }
   }
-
-  const canShare = typeof navigator !== 'undefined' && !!navigator.share
 
   return (
     <Card className="border-primary/40 bg-primary/5">

@@ -3836,7 +3836,12 @@
       },
       "contact": {
         "whatsapp": "Consultar por WhatsApp",
-        "whatsappPrefilledMessage": "Hola, tengo una consulta sobre mi pedido #{orderNumber}."
+        "whatsappGreeting": "Hola! Tengo una consulta sobre mi pedido #{orderNumber}.",
+        "whatsappTotal": "Total"
+      },
+      "fulfillment": {
+        "pickup": "Retiro en tienda",
+        "delivery": "Envío a domicilio"
       },
       "status": {
         "updatedAgo": "Actualizado hace {time}",

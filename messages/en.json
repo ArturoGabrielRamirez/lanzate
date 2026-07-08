@@ -3824,7 +3824,12 @@
       },
       "contact": {
         "whatsapp": "Contact via WhatsApp",
-        "whatsappPrefilledMessage": "Hi, I have a question about my order #{orderNumber}."
+        "whatsappGreeting": "Hi! I have a question about my order #{orderNumber}.",
+        "whatsappTotal": "Total"
+      },
+      "fulfillment": {
+        "pickup": "Store pickup",
+        "delivery": "Home delivery"
       },
       "status": {
         "updatedAgo": "Updated {time} ago",
