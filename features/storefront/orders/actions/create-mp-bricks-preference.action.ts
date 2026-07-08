@@ -15,14 +15,13 @@ import { Preference } from 'mercadopago'
 
 import { getMercadoPagoConfig } from '@/features/billing/utils/mercadopagoConfig'
 import { createMpOrderPaymentData } from '@/features/storefront/orders/data/create-mp-order-payment.data'
+import { findOrderForMpBricksData } from '@/features/storefront/orders/data/find-order-for-mp-bricks.data'
 import { findPendingMpOrderPaymentData } from '@/features/storefront/orders/data/find-pending-mp-order-payment.data'
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
-import { formatSuccess } from '@/features/global/utils/format-response'
+import { formatSuccess, formatError } from '@/features/global/utils/format-response'
 import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
-import { formatError } from '@/features/global/utils/format-response'
 import { createMpBricksPreferenceSchema } from '@/features/storefront/orders/schemas/create-mp-bricks-preference.schema'
-import { prisma } from '@/lib/prisma'
 
 export async function createMpBricksPreferenceAction(input: {
   orderId: string
@@ -30,11 +29,7 @@ export async function createMpBricksPreferenceAction(input: {
   return actionWrapper(async () => {
     const validated = await createMpBricksPreferenceSchema.validate(input, { abortEarly: false })
 
-    // Find the order — guest orders have no userId constraint
-    const order = await prisma.order.findUnique({
-      where: { id: validated.orderId },
-      include: { store: { select: { name: true } } },
-    })
+    const order = await findOrderForMpBricksData(validated.orderId)
 
     if (!order) {
       return formatError(GUEST_ORDER_ERROR_MESSAGES.BRANCH_NOT_FOUND)
