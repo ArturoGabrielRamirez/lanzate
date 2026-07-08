@@ -77,16 +77,6 @@ export type OrderStatusTimelineProps = {
   events: OrderTrackingEvent[]
 }
 
-export type EventTypeKey =
-  | 'CREATED'
-  | 'STATUS_CHANGED'
-  | 'PAYMENT_UPDATED'
-  | 'PAYMENT_METHOD_CHANGED'
-  | 'FULFILLMENT_UPDATED'
-  | 'CANCELLED'
-  | 'REFUNDED'
-  | 'NOTE_ADDED'
-
 export type OrderSummarySectionProps = {
   data: OrderTrackingData
 }

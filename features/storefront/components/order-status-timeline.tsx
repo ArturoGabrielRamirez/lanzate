@@ -12,22 +12,12 @@ import { useTranslations } from 'next-intl'
 import { CheckCircle2, Circle } from 'lucide-react'
 
 import { TimelineCard } from '@/features/global/components/timeline'
+import { ORDER_EVENT_TYPE_KEYS, type EventTypeKey } from '@/features/storefront/constants/order-events.constants'
 import { getOrderEventContext } from '@/features/storefront/utils/get-order-event-context'
-import type { EventTypeKey, OrderStatusTimelineProps } from '@/features/storefront/types/tracking.types'
-
-const EVENT_TYPE_KEYS: readonly EventTypeKey[] = [
-  'CREATED',
-  'STATUS_CHANGED',
-  'PAYMENT_UPDATED',
-  'PAYMENT_METHOD_CHANGED',
-  'FULFILLMENT_UPDATED',
-  'CANCELLED',
-  'REFUNDED',
-  'NOTE_ADDED',
-]
+import type { OrderStatusTimelineProps } from '@/features/storefront/types/tracking.types'
 
 function isKnownEventType(type: string): type is EventTypeKey {
-  return EVENT_TYPE_KEYS.includes(type as EventTypeKey)
+  return (ORDER_EVENT_TYPE_KEYS as readonly string[]).includes(type)
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
