@@ -3781,6 +3781,47 @@
         "REFUNDED": "Refund processed",
         "NOTE_ADDED": "Note added"
       },
+      "fulfillmentSubStatus": {
+        "IN_PREPARATION": "Preparing your order",
+        "READY_FOR_PICKUP": "Ready for pickup",
+        "PICKED_UP": "Picked up",
+        "AWAITING_COURIER": "Awaiting courier",
+        "IN_TRANSIT": "On the way",
+        "ARRIVING": "Arriving soon",
+        "DELIVERED": "Delivered"
+      },
+      "fulfillmentMainStatus": {
+        "COMPLETED": "Fulfillment completed",
+        "CANCELLED": "Fulfillment cancelled",
+        "IN_PROGRESS": "In progress",
+        "PENDING": "Pending"
+      },
+      "paymentStatusContext": {
+        "PAID": "Payment confirmed",
+        "PARTIAL": "Partial payment registered",
+        "REFUNDED": "Refund processed",
+        "UNPAID": "Payment pending"
+      },
+      "paymentMethodLabel": {
+        "CASH": "Cash",
+        "CARD": "Card",
+        "TRANSFER": "Bank transfer",
+        "MERCADOPAGO": "MercadoPago",
+        "OTHER": "Other method",
+        "ACCOUNT": "Store credit"
+      },
+      "paymentMethodChangedTo": "Method: {method}",
+      "lifecycleStatusContext": {
+        "COMPLETED": "Order completed",
+        "CANCELLED": "Order cancelled",
+        "OPEN": "Order open"
+      },
+      "payment": {
+        "confirmed": "Payment confirmed"
+      },
+      "contact": {
+        "whatsapp": "Contact via WhatsApp"
+      },
       "status": {
         "updatedAgo": "Updated {seconds}s ago",
         "refresh": "Refresh",

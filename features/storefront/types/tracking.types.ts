@@ -17,6 +17,15 @@ export type OrderTrackingEvent = {
   eventType: string
   createdAt: string
   note?: string
+  from: Record<string, unknown> | null
+  to: Record<string, unknown> | null
+}
+
+export type OrderTrackingPayment = {
+  method: string
+  status: string
+  amount: number
+  paidAt: string | null
 }
 
 export type OrderTrackingPaymentMethod = {
@@ -37,10 +46,12 @@ export type OrderTrackingData = {
   paymentStatus: string
   fulfillmentType: string | null
   branchName: string
+  branchPhone: string | null
   currency: string
   total: number
   items: OrderTrackingItem[]
   events: OrderTrackingEvent[]
+  payments: OrderTrackingPayment[]
   /**
    * Payment instructions — included only when paymentStatus is UNPAID
    * and the method is not MERCADOPAGO (handled via Bricks webhook instead).

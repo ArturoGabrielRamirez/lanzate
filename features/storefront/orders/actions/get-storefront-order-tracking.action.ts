@@ -33,7 +33,7 @@ export async function getStorefrontOrderTrackingAction(input: {
     const order = await prisma.order.findUnique({
       where: { id: validated.orderId },
       include: {
-        branch: { select: { id: true, name: true, paymentMethods: true } },
+        branch: { select: { id: true, name: true, phone: true, paymentMethods: true } },
         items: {
           select: {
             productNameSnapshot: true,
@@ -49,12 +49,19 @@ export async function getStorefrontOrderTrackingAction(input: {
             type: true,
             createdAt: true,
             message: true,
+            from: true,
+            to: true,
           },
         },
         fulfillments: {
           take: 1,
           orderBy: { createdAt: 'asc' },
           select: { type: true },
+        },
+        payments: {
+          where: { status: { in: ['CAPTURED', 'AUTHORIZED'] } },
+          select: { method: true, status: true, amount: true, paidAt: true },
+          orderBy: { paidAt: 'asc' },
         },
       },
     })
@@ -97,6 +104,7 @@ export async function getStorefrontOrderTrackingAction(input: {
       paymentStatus: order.paymentStatus,
       fulfillmentType: order.fulfillments[0]?.type ?? null,
       branchName: order.branch.name,
+      branchPhone: order.branch.phone ?? null,
       currency: order.currency,
       total: order.total.toNumber(),
       items: order.items.map((item) => ({
@@ -110,6 +118,14 @@ export async function getStorefrontOrderTrackingAction(input: {
         eventType: event.type,
         createdAt: event.createdAt.toISOString(),
         note: event.message ?? undefined,
+        from: (event.from as Record<string, unknown>) ?? null,
+        to: (event.to as Record<string, unknown>) ?? null,
+      })),
+      payments: order.payments.map((p) => ({
+        method: p.method,
+        status: p.status,
+        amount: p.amount.toNumber(),
+        paidAt: p.paidAt?.toISOString() ?? null,
       })),
       paymentMethod,
     }

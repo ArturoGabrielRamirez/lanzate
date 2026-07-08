@@ -11,7 +11,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
-import { RefreshCw } from 'lucide-react'
+import { RefreshCw, CheckCircle2, MessageCircle } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/shadcn/components/ui/button'
@@ -83,6 +83,10 @@ export function OrderTrackingClient({ initialData }: OrderTrackingClientProps) {
     data.paymentMethod !== null &&
     data.paymentMethod.type !== 'MERCADOPAGO'
 
+  const whatsappUrl = data.branchPhone
+    ? `https://wa.me/${data.branchPhone.replace(/\D/g, '')}`
+    : null
+
   return (
     <div className="space-y-6">
       {/* ── Status bar ──────────────────────────────────────────────── */}
@@ -105,17 +109,32 @@ export function OrderTrackingClient({ initialData }: OrderTrackingClientProps) {
         )}
       </div>
 
-      {/* ── Payment instructions (non-MP, UNPAID) ────────────────── */}
+      {/* ── Payment: instructions (UNPAID) or confirmation (PAID) ── */}
       {shouldShowPaymentInstructions && (
         <PaymentInstructionsCard paymentMethod={data.paymentMethod!} />
+      )}
+      {data.payments.length > 0 && (
+        <PaymentConfirmationCard payments={data.payments} currency={data.currency} t={t} />
       )}
 
       {/* ── Order summary ────────────────────────────────────────── */}
       {isPolling ? (
         <Skeleton className="h-48 w-full" />
       ) : (
-        // OrderSummarySection is a server component so we use a client-side wrapper
         <OrderSummarySectionClient data={data} />
+      )}
+
+      {/* ── WhatsApp contact ─────────────────────────────────────── */}
+      {whatsappUrl && (
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex w-full items-center justify-center gap-2 rounded-lg border border-green-500/40 bg-green-500/5 px-4 py-3 text-sm font-medium text-green-700 transition-colors hover:bg-green-500/10 dark:text-green-400"
+        >
+          <MessageCircle className="h-4 w-4" />
+          {t('contact.whatsapp')}
+        </a>
       )}
 
       {/* ── Status timeline ──────────────────────────────────────── */}
@@ -163,6 +182,41 @@ function OrderSummarySectionClient({ data }: { data: OrderTrackingData }) {
         <span>{t('total')}</span>
         <span>{data.currency} ${data.total.toFixed(2)}</span>
       </div>
+    </div>
+  )
+}
+
+// ── PaymentConfirmationCard ───────────────────────────────────────────────────
+
+type PaymentConfirmationCardProps = {
+  payments: OrderTrackingData['payments']
+  currency: string
+  t: ReturnType<typeof useTranslations<'storefront.orderTracking'>>
+}
+
+function PaymentConfirmationCard({ payments, currency, t }: PaymentConfirmationCardProps) {
+  return (
+    <div className="rounded-lg border border-green-500/30 bg-green-500/5 p-4 space-y-2">
+      <div className="flex items-center gap-2">
+        <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400" />
+        <p className="text-sm font-semibold text-green-700 dark:text-green-400">
+          {t('payment.confirmed')}
+        </p>
+      </div>
+      {payments.map((p, idx) => {
+        const methodKey = `paymentMethodLabel.${p.method}` as Parameters<typeof t>[0]
+        let methodLabel: string
+        try { methodLabel = t(methodKey) } catch { methodLabel = p.method }
+
+        return (
+          <div key={idx} className="flex items-center justify-between text-sm">
+            <span className="text-muted-foreground">{methodLabel}</span>
+            <span className="font-medium">
+              {currency} ${p.amount.toFixed(2)}
+            </span>
+          </div>
+        )
+      })}
     </div>
   )
 }

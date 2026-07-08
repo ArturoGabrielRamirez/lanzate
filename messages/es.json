@@ -3793,6 +3793,47 @@
         "REFUNDED": "Reembolso realizado",
         "NOTE_ADDED": "Nota agregada"
       },
+      "fulfillmentSubStatus": {
+        "IN_PREPARATION": "Preparando tu pedido",
+        "READY_FOR_PICKUP": "Listo para retirar en tienda",
+        "PICKED_UP": "Retirado por el cliente",
+        "AWAITING_COURIER": "Esperando mensajero",
+        "IN_TRANSIT": "En camino",
+        "ARRIVING": "Llegando",
+        "DELIVERED": "Entregado"
+      },
+      "fulfillmentMainStatus": {
+        "COMPLETED": "Entrega completada",
+        "CANCELLED": "Entrega cancelada",
+        "IN_PROGRESS": "En proceso",
+        "PENDING": "Pendiente"
+      },
+      "paymentStatusContext": {
+        "PAID": "Pago confirmado",
+        "PARTIAL": "Pago parcial registrado",
+        "REFUNDED": "Reembolso procesado",
+        "UNPAID": "Pendiente de pago"
+      },
+      "paymentMethodLabel": {
+        "CASH": "Efectivo",
+        "CARD": "Tarjeta",
+        "TRANSFER": "Transferencia",
+        "MERCADOPAGO": "MercadoPago",
+        "OTHER": "Otro método",
+        "ACCOUNT": "Cuenta corriente"
+      },
+      "paymentMethodChangedTo": "Método: {method}",
+      "lifecycleStatusContext": {
+        "COMPLETED": "Pedido completado",
+        "CANCELLED": "Pedido cancelado",
+        "OPEN": "Pedido abierto"
+      },
+      "payment": {
+        "confirmed": "Pago confirmado"
+      },
+      "contact": {
+        "whatsapp": "Consultar por WhatsApp"
+      },
       "status": {
         "updatedAgo": "Actualizado hace {seconds}s",
         "refresh": "Actualizar",
