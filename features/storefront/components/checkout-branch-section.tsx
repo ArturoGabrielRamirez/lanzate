@@ -48,20 +48,22 @@ export function CheckoutBranchSection({
                 <TooltipTrigger asChild>
                   <div>
                     <Card
-                      className={`cursor-pointer transition-colors ${
+                      className={`transition-colors ${
                         branch.disabled
                           ? 'cursor-not-allowed opacity-50'
                           : selectedBranchId === branch.branchId
                           ? 'border-primary bg-primary/5'
-                          : 'hover:border-muted-foreground/40'
+                          : 'cursor-pointer hover:border-muted-foreground/40'
                       }`}
                       onClick={() => {
                         if (!branch.disabled) onBranchSelect(branch.branchId)
                       }}
                     >
                       <CardContent className="p-4">
-                        <p className="font-medium">{branch.name}</p>
-                        <p className="text-xs text-muted-foreground">
+                        {branch.name && (
+                          <p className="font-medium">{branch.name}</p>
+                        )}
+                        <p className={`text-xs ${branch.name ? 'text-muted-foreground mt-0.5' : 'font-medium'}`}>
                           {branch.fulfillmentTypes
                             .map((type) =>
                               type === 'PICKUP' ? t('fulfillment.pickup') : t('fulfillment.delivery')

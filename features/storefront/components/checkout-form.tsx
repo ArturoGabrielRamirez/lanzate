@@ -113,6 +113,7 @@ export function CheckoutForm({ storeId, subdomain }: CheckoutFormProps) {
   }, [selectedBranchId])
 
   function handleBranchSelect(branchId: string) {
+    if (branchId === selectedBranchId) return
     setSelectedBranchId(branchId)
     setValue('branchId', branchId)
     setSelectedFulfillmentType(null)
