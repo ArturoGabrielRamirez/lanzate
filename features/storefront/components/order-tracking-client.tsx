@@ -35,6 +35,16 @@ export function OrderTrackingClient({ initialData }: OrderTrackingClientProps) {
   const secondsIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const isTerminal = TERMINAL_STATUSES.has(data.lifecycleStatus)
 
+  // Format elapsed seconds into a compact human-readable string
+  function formatElapsed(secs: number): string {
+    if (secs < 60) return `${secs}s`
+    const mins = Math.floor(secs / 60)
+    if (mins < 60) return `${mins}m`
+    const hrs = Math.floor(mins / 60)
+    const remMins = mins % 60
+    return remMins > 0 ? `${hrs}h ${remMins}m` : `${hrs}h`
+  }
+
   // ── Poll function ───────────────────────────────────────────────────────
   const poll = useCallback(() => {
     startPollingTransition(async () => {
@@ -56,15 +66,19 @@ export function OrderTrackingClient({ initialData }: OrderTrackingClientProps) {
     }
   }, [poll, isTerminal])
 
-  // ── "Updated X seconds ago" counter ────────────────────────────────────
+  // ── "Updated X ago" counter — stops when order is terminal ────────────
   useEffect(() => {
+    if (isTerminal) {
+      if (secondsIntervalRef.current) clearInterval(secondsIntervalRef.current)
+      return
+    }
     secondsIntervalRef.current = setInterval(() => {
       setSecondsAgo((s) => s + 1)
     }, 1000)
     return () => {
       if (secondsIntervalRef.current) clearInterval(secondsIntervalRef.current)
     }
-  }, [])
+  }, [isTerminal])
 
   // ── Manual refresh ──────────────────────────────────────────────────────
   function handleRefresh() {
@@ -84,17 +98,30 @@ export function OrderTrackingClient({ initialData }: OrderTrackingClientProps) {
     data.paymentMethod.type !== 'MERCADOPAGO'
 
   const whatsappUrl = data.branchPhone
-    ? `https://wa.me/${data.branchPhone.replace(/\D/g, '')}`
+    ? (() => {
+        const phone = data.branchPhone.replace(/\D/g, '')
+        const orderNum = String(data.saleNumber).padStart(4, '0')
+        const msg = encodeURIComponent(
+          t('contact.whatsappPrefilledMessage', { orderNumber: orderNum })
+        )
+        return `https://wa.me/${phone}?text=${msg}`
+      })()
     : null
+
+  function getStatusLabel(): string {
+    const time = formatElapsed(secondsAgo)
+    if (data.lifecycleStatus === 'COMPLETED') return t('status.completedAgo', { time })
+    if (data.lifecycleStatus === 'CANCELLED') return t('status.cancelledAgo', { time })
+    if (data.lifecycleStatus === 'REFUNDED') return t('status.refundedAgo', { time })
+    return t('status.updatedAgo', { time })
+  }
 
   return (
     <div className="space-y-6">
       {/* ── Status bar ──────────────────────────────────────────────── */}
       <div className="flex items-center justify-between">
         <span className="text-xs text-muted-foreground">
-          {isPolling
-            ? t('status.refreshing')
-            : t('status.updatedAgo', { seconds: secondsAgo })}
+          {isPolling ? t('status.refreshing') : getStatusLabel()}
         </span>
         {!isTerminal && (
           <Button

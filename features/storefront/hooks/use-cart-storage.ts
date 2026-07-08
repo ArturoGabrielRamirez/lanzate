@@ -128,8 +128,11 @@ export function useCartStorage(storeId: string): CartState & CartMutations {
   )
 
   const clearCart = useCallback(() => {
-    updateState(() => INITIAL_CART_STATE)
-  }, [updateState])
+    // Write to localStorage synchronously before scheduling the React state update,
+    // so that a router.push() that immediately follows reads the cleared state on the next page.
+    writeToStorage(storageKey, INITIAL_CART_STATE)
+    setCartState(INITIAL_CART_STATE)
+  }, [storageKey])
 
   const setBranch = useCallback(
     (branchId: string | null) => {

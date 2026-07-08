@@ -3772,7 +3772,10 @@
         "copied": "¡Copiado!",
         "share": "Compartir instrucciones",
         "bank": "Banco",
-        "accountHolder": "Titular de la cuenta"
+        "accountHolder": "Titular de la cuenta",
+        "cashDescription": "Pagá en efectivo al retirar o recibir tu pedido.",
+        "cardDescription": "Pagá con tarjeta al retirar o recibir tu pedido.",
+        "inPersonDescription": "El pago se realiza al momento de la entrega."
       },
       "orderSummary": {
         "title": "Pedido",
@@ -3832,10 +3835,14 @@
         "confirmed": "Pago confirmado"
       },
       "contact": {
-        "whatsapp": "Consultar por WhatsApp"
+        "whatsapp": "Consultar por WhatsApp",
+        "whatsappPrefilledMessage": "Hola, tengo una consulta sobre mi pedido #{orderNumber}."
       },
       "status": {
-        "updatedAgo": "Actualizado hace {seconds}s",
+        "updatedAgo": "Actualizado hace {time}",
+        "completedAgo": "Pedido completado hace {time}",
+        "cancelledAgo": "Pedido cancelado hace {time}",
+        "refundedAgo": "Reembolso procesado hace {time}",
         "refresh": "Actualizar",
         "refreshing": "Actualizando..."
       }

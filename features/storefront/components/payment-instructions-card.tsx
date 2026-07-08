@@ -59,6 +59,17 @@ export function PaymentInstructionsCard({ paymentMethod }: PaymentInstructionsCa
           <p className="text-sm font-medium">{paymentMethod.label}</p>
         )}
 
+        {/* Fallback description for methods without transfer details (e.g. CARD, CASH) */}
+        {!paymentMethod.alias && !paymentMethod.cbu && !paymentMethod.aliasMp && !paymentMethod.qrImageUrl && (
+          <p className="text-sm text-muted-foreground">
+            {paymentMethod.type === 'CASH'
+              ? t('cashDescription')
+              : paymentMethod.type === 'CARD'
+              ? t('cardDescription')
+              : t('inPersonDescription')}
+          </p>
+        )}
+
         {/* Bank */}
         {paymentMethod.bank && (
           <div className="text-sm">
