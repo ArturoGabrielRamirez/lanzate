@@ -89,7 +89,7 @@ type CheckoutUiValues = yup.InferType<typeof checkoutUiSchema>
 export function CheckoutForm({ storeId, subdomain }: CheckoutFormProps) {
   const t = useTranslations('storefront.checkout')
   const router = useRouter()
-  const { items } = useCart()
+  const { items, clearCart } = useCart()
 
   const [branches, setBranches] = useState<StorefrontBranch[]>([])
   const [paymentMethods, setPaymentMethods] = useState<StorefrontPaymentMethod[]>([])
@@ -233,6 +233,7 @@ export function CheckoutForm({ storeId, subdomain }: CheckoutFormProps) {
         return
       }
 
+      clearCart()
       router.push(`/s/${subdomain}/orders/${result.payload!.orderId}`)
     })
   }
@@ -281,6 +282,7 @@ export function CheckoutForm({ storeId, subdomain }: CheckoutFormProps) {
         return
       }
 
+      clearCart()
       // Switch to Bricks widget view
       setMpOrderId(result.payload!.orderId)
     })

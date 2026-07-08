@@ -180,7 +180,7 @@ export function TimelineFull({
                 <span className="block text-xs font-medium leading-tight">
                   {label}
                 </span>
-                <span className="block text-[10px] text-muted-foreground mt-0.5 leading-tight">
+                <span className="block text-[10px] text-muted-foreground mt-0.5 leading-tight" suppressHydrationWarning>
                   {description}
                 </span>
               </div>
