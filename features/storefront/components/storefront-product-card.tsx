@@ -17,14 +17,16 @@ import {
     /* BaseCardContent, */
     BaseCardHeader,
 } from '@/features/global/components/base-card/base-card';
-import { STOREFRONT_MESSAGES } from '@/features/storefront/constants/messages';
 import type { StorefrontProductCardProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
+import { getTranslations } from 'next-intl/server';
 
-export function StorefrontProductCard({
+export async function StorefrontProductCard({
     product,
     storeSubdomain,
 }: StorefrontProductCardProps) {
+    const t = await getTranslations('storefront.product');
+
     // Resolve the display image (prefer primary, fallback to first)
     const displayImage =
         product.images?.find((img) => img.isPrimary) ?? product.images?.[0];
@@ -40,8 +42,8 @@ export function StorefrontProductCard({
 
     const priceText =
         lowestPrice !== null
-            ? `${STOREFRONT_MESSAGES.PRODUCT.STARTING_AT} $${lowestPrice.toFixed(2)}`
-            : STOREFRONT_MESSAGES.PRODUCT.NO_PRICE;
+            ? `${t('startingAt')} $${lowestPrice.toFixed(2)}`
+            : t('noPrice');
 
     return (
         <Link
@@ -79,12 +81,12 @@ export function StorefrontProductCard({
                         <div className="absolute left-2 top-2 flex flex-col gap-1">
                             {product.isNew && (
                                 <span className="rounded-full bg-blue-500 px-2 py-0.5 text-xs font-semibold text-white shadow-sm">
-                                    {STOREFRONT_MESSAGES.PRODUCT.NEW_BADGE}
+                                    {t('newBadge')}
                                 </span>
                             )}
                             {product.isOnSale && (
                                 <span className="rounded-full bg-red-500 px-2 py-0.5 text-xs font-semibold text-white shadow-sm">
-                                    {STOREFRONT_MESSAGES.PRODUCT.SALE_BADGE}
+                                    {t('saleBadge')}
                                 </span>
                             )}
                         </div>
