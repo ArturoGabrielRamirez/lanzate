@@ -14,6 +14,13 @@ export function CheckoutPaymentSection({
   onSelect,
 }: CheckoutPaymentSectionProps) {
   const t = useTranslations('storefront.checkout')
+  const tMethodLabel = useTranslations('storefront.orderTracking.paymentMethodLabel')
+
+  function getMethodDisplayName(type: string, label: string | null): string {
+    if (label) return label
+    try { return tMethodLabel(type as Parameters<typeof tMethodLabel>[0]) }
+    catch { return type }
+  }
 
   return (
     <section className="space-y-4">
@@ -41,7 +48,9 @@ export function CheckoutPaymentSection({
               onClick={() => onSelect(method.id)}
             >
               <CardContent className="flex items-center justify-between p-4">
-                <span className="font-medium">{method.label ?? method.type}</span>
+                <span className="font-medium">
+                  {getMethodDisplayName(method.type, method.label)}
+                </span>
                 {method.surchargeValue > 0 && (
                   <span className="text-xs text-muted-foreground">
                     {t('payment.surcharge')}{' '}

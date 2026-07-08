@@ -62,7 +62,11 @@ export function CheckoutBranchSection({
                       <CardContent className="p-4">
                         <p className="font-medium">{branch.name}</p>
                         <p className="text-xs text-muted-foreground">
-                          {branch.fulfillmentTypes.join(' / ')}
+                          {branch.fulfillmentTypes
+                            .map((type) =>
+                              type === 'PICKUP' ? t('fulfillment.pickup') : t('fulfillment.delivery')
+                            )
+                            .join(' · ')}
                         </p>
                       </CardContent>
                     </Card>
