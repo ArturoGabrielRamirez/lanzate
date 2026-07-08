@@ -127,6 +127,14 @@ export default async function ProductDetailPage({
   // Fetch main branch now that we have storeId
   const branchId = await getStoreMainBranchData(product.storeId);
 
+  // Serialize Prisma Decimals before passing variants to client components
+  const serializedVariants = (product.variants ?? []).map((v) => ({
+    ...v,
+    price: Number(v.price),
+    promotionalPrice: v.promotionalPrice != null ? Number(v.promotionalPrice) : null,
+    cost: v.cost != null ? Number(v.cost) : null,
+  })) as unknown as VariantWithRelations[];
+
   const averageRating = 4.5; // TODO: Calculate from reviews
   const totalReviews = 23;   // TODO: Get from reviews count
 
@@ -153,7 +161,7 @@ export default async function ProductDetailPage({
 
             {/* Variant selector + Add to Cart as a composed client section */}
             <ProductAddToCartSection
-              variants={(product.variants || []) as VariantWithRelations[]}
+              variants={serializedVariants}
               storeId={product.storeId}
               branchId={branchId}
             />

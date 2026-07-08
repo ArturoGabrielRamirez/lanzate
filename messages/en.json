@@ -3637,7 +3637,11 @@
       "noPrice": "No price",
       "newBadge": "New",
       "saleBadge": "Sale",
-      "descriptionHeading": "Description"
+      "descriptionHeading": "Description",
+      "addToCart": "Add to cart",
+      "noStock": "Out of stock",
+      "loading": "Checking stock...",
+      "selectVariant": "Select a variant"
     },
     "products": {
       "heading": "All products",
