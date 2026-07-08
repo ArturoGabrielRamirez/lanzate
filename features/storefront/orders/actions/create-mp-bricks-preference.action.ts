@@ -11,7 +11,6 @@
  * the order, the existing preferenceId is returned without creating a new one.
  */
 
-import * as yup from 'yup'
 import { Preference } from 'mercadopago'
 
 import { getMercadoPagoConfig } from '@/features/billing/utils/mercadopagoConfig'
@@ -22,11 +21,8 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
 import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
 import { formatError } from '@/features/global/utils/format-response'
+import { createMpBricksPreferenceSchema } from '@/features/storefront/orders/schemas/create-mp-bricks-preference.schema'
 import { prisma } from '@/lib/prisma'
-
-const createMpBricksPreferenceSchema = yup.object({
-  orderId: yup.string().required(),
-})
 
 export async function createMpBricksPreferenceAction(input: {
   orderId: string

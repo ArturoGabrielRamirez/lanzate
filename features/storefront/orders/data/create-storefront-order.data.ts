@@ -8,6 +8,7 @@ import { createOrderEventData } from '@/features/sales/utils/create-order-event-
 import { computeAvailableQuantity } from '@/features/storefront/orders/data/get-available-quantity.data'
 import type {
   CreateStorefrontOrderInput,
+  CreateStorefrontOrderDataInput,
   CreateStorefrontOrderResult,
 } from '@/features/storefront/orders/types/create-storefront-order.types'
 import { prisma } from '@/lib/prisma'
@@ -15,11 +16,6 @@ import { prisma } from '@/lib/prisma'
 import type { PrismaClient } from '@prisma/client'
 
 const { Decimal, sql } = Prisma
-
-interface CreateStorefrontOrderDataInput {
-  userId: string | null
-  input: CreateStorefrontOrderInput
-}
 
 async function lockVariantInventoryRow(
   variantId: string,

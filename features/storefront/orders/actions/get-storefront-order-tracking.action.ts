@@ -11,18 +11,12 @@
  *   - the method is not MERCADOPAGO (MP orders use the Bricks webhook flow)
  */
 
-import * as yup from 'yup'
-
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
-import { formatSuccess } from '@/features/global/utils/format-response'
-import { formatError } from '@/features/global/utils/format-response'
+import { formatSuccess, formatError } from '@/features/global/utils/format-response'
+import { getStorefrontOrderTrackingSchema } from '@/features/storefront/orders/schemas/get-storefront-order-tracking.schema'
 import type { OrderTrackingData } from '@/features/storefront/types/tracking.types'
 import { prisma } from '@/lib/prisma'
-
-const getStorefrontOrderTrackingSchema = yup.object({
-  orderId: yup.string().required(),
-})
 
 export async function getStorefrontOrderTrackingAction(input: {
   orderId: string

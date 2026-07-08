@@ -5,6 +5,16 @@
  * All component prop types live here (never inline).
  */
 
+import type { UseFormRegister, FieldErrors } from 'react-hook-form'
+
+import type { CheckoutUiValues } from '@/features/storefront/orders/schemas/checkout-ui.schema'
+import type { StorefrontBranch, StorefrontPaymentMethod } from '@/features/storefront/types/storefront-branches.types'
+
+export type CheckoutPageParams = {
+  locale: string
+  subdomain: string
+}
+
 export type CheckoutFormProps = {
   storeId: string
   subdomain: string
@@ -18,4 +28,34 @@ export type MpBricksWidgetProps = {
 export type CheckoutOrderSummaryProps = {
   surchargeType: string | null
   surchargeValue: number
+}
+
+export type CheckoutCustomerInfoSectionProps = {
+  register: UseFormRegister<CheckoutUiValues>
+  errors: FieldErrors<CheckoutUiValues>
+}
+
+export type CheckoutBranchSectionProps = {
+  branches: StorefrontBranch[]
+  branchesLoading: boolean
+  cartEmpty: boolean
+  selectedBranchId: string | null
+  selectedFulfillmentType: 'PICKUP' | 'DELIVERY' | null
+  onBranchSelect: (branchId: string) => void
+  onFulfillmentSelect: (type: 'PICKUP' | 'DELIVERY') => void
+  branchIdError?: string
+  fulfillmentTypeError?: string
+}
+
+export type CheckoutDeliveryAddressSectionProps = {
+  register: UseFormRegister<CheckoutUiValues>
+  errors: FieldErrors<CheckoutUiValues>
+}
+
+export type CheckoutPaymentSectionProps = {
+  paymentMethods: StorefrontPaymentMethod[]
+  methodsLoading: boolean
+  selectedBranchId: string | null
+  selectedPaymentMethodId: string | null
+  onSelect: (id: string) => void
 }

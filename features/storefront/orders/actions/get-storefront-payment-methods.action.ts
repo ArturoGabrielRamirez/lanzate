@@ -10,17 +10,12 @@
  * Used by the checkout form to populate the payment method section.
  */
 
-import * as yup from 'yup'
-
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
+import { getStorefrontPaymentMethodsSchema } from '@/features/storefront/orders/schemas/get-storefront-payment-methods.schema'
 import type { StorefrontPaymentMethod } from '@/features/storefront/types/storefront-branches.types'
 import { prisma } from '@/lib/prisma'
-
-const getStorefrontPaymentMethodsSchema = yup.object({
-  branchId: yup.string().required(),
-})
 
 export async function getStorefrontPaymentMethodsAction(input: {
   branchId: string

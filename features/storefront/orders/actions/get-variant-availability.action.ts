@@ -10,17 +10,11 @@
  * to avoid stale ISR data for stock display.
  */
 
-import * as yup from 'yup'
-
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
 import { getAvailableQuantityData } from '@/features/storefront/orders/data/get-available-quantity.data'
-
-const getVariantAvailabilitySchema = yup.object({
-  variantId: yup.string().required(),
-  branchId: yup.string().required(),
-})
+import { getVariantAvailabilitySchema } from '@/features/storefront/orders/schemas/get-variant-availability.schema'
 
 export async function getVariantAvailabilityAction(input: {
   variantId: string

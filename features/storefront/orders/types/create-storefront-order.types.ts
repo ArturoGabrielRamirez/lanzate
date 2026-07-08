@@ -40,3 +40,8 @@ export interface CreateStorefrontOrderResult {
   paymentStatus: string
 }
 
+export interface CreateStorefrontOrderDataInput {
+  userId: string | null
+  input: CreateStorefrontOrderInput
+}
+

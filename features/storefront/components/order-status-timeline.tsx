@@ -12,13 +12,10 @@ import { useTranslations } from 'next-intl'
 import { CheckCircle2, Circle } from 'lucide-react'
 
 import { TimelineCard } from '@/features/global/components/timeline'
-import type { OrderTrackingEvent } from '@/features/storefront/types/tracking.types'
+import { getOrderEventContext } from '@/features/storefront/utils/get-order-event-context'
+import type { EventTypeKey, OrderStatusTimelineProps } from '@/features/storefront/types/tracking.types'
 
-interface OrderStatusTimelineProps {
-  events: OrderTrackingEvent[]
-}
-
-const EVENT_TYPE_KEYS = [
+const EVENT_TYPE_KEYS: readonly EventTypeKey[] = [
   'CREATED',
   'STATUS_CHANGED',
   'PAYMENT_UPDATED',
@@ -27,66 +24,10 @@ const EVENT_TYPE_KEYS = [
   'CANCELLED',
   'REFUNDED',
   'NOTE_ADDED',
-] as const
-
-type EventTypeKey = (typeof EVENT_TYPE_KEYS)[number]
+]
 
 function isKnownEventType(type: string): type is EventTypeKey {
   return EVENT_TYPE_KEYS.includes(type as EventTypeKey)
-}
-
-// ── Context subtitle derivation ───────────────────────────────────────────────
-
-type Translator = ReturnType<typeof useTranslations<'storefront.orderTracking'>>
-
-function getEventContext(event: OrderTrackingEvent, t: Translator): string | null {
-  const { eventType, from, to, note } = event
-
-  if (note) return note
-
-  if (eventType === 'FULFILLMENT_UPDATED' && to) {
-    const subStatus = to.subStatus as string | null
-    const fulfillmentStatus = to.fulfillmentStatus as string | null
-
-    if (subStatus) {
-      const key = `fulfillmentSubStatus.${subStatus}` as Parameters<typeof t>[0]
-      try { return t(key) } catch { /* unknown sub-status */ }
-    }
-    if (fulfillmentStatus && fulfillmentStatus !== (from?.fulfillmentStatus as string | null)) {
-      const key = `fulfillmentMainStatus.${fulfillmentStatus}` as Parameters<typeof t>[0]
-      try { return t(key) } catch { /* unknown status */ }
-    }
-  }
-
-  if (eventType === 'PAYMENT_UPDATED' && to) {
-    const ps = to.paymentStatus as string | null
-    if (ps) {
-      const key = `paymentStatusContext.${ps}` as Parameters<typeof t>[0]
-      try { return t(key) } catch { /* unknown status */ }
-    }
-  }
-
-  if (eventType === 'PAYMENT_METHOD_CHANGED' && to) {
-    const method = to.method as string | null
-    if (method) {
-      const methodKey = `paymentMethodLabel.${method}` as Parameters<typeof t>[0]
-      try {
-        return t('paymentMethodChangedTo', { method: t(methodKey) })
-      } catch {
-        return t('paymentMethodChangedTo', { method })
-      }
-    }
-  }
-
-  if (eventType === 'STATUS_CHANGED' && to) {
-    const ls = to.lifecycleStatus as string | null
-    if (ls) {
-      const key = `lifecycleStatusContext.${ls}` as Parameters<typeof t>[0]
-      try { return t(key) } catch { /* unknown status */ }
-    }
-  }
-
-  return null
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -104,7 +45,7 @@ export function OrderStatusTimeline({ events }: OrderStatusTimelineProps) {
           ? (`events.${event.eventType}` as Parameters<typeof t>[0])
           : ('events.STATUS_CHANGED' as Parameters<typeof t>[0])
 
-        const context = getEventContext(event, t)
+        const context = getOrderEventContext(event, t)
 
         return (
           <TimelineCard key={event.id} expandable={false} divided={false}>

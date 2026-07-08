@@ -2,6 +2,7 @@
 
 import { Prisma } from '@prisma/client'
 
+import { sleep } from '@/features/global/utils/sleep'
 import { createStorefrontOrderData } from '@/features/storefront/orders/data/create-storefront-order.data'
 import { getStorefrontOrderResultData } from '@/features/storefront/orders/data/get-storefront-order-result.data'
 import type {
@@ -10,10 +11,6 @@ import type {
 } from '@/features/storefront/orders/types/create-storefront-order.types'
 
 const MAX_RETRIES = 5
-
-function sleep(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms))
-}
 
 /**
  * Create Storefront Order Service

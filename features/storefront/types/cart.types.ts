@@ -72,3 +72,9 @@ export interface CartHeaderButtonProps {
 export interface CartDrawerProps {
   subdomain: string
 }
+
+export interface ProductAddToCartSectionProps {
+  variants: import('@/features/products/types/product-detail.types').VariantWithRelations[]
+  storeId: string
+  branchId: string | null
+}

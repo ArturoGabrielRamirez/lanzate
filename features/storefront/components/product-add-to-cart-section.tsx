@@ -16,13 +16,7 @@ import { useState, useCallback } from 'react'
 import { VariantSelector } from '@/features/products/components/variant-selector'
 import type { VariantWithRelations } from '@/features/products/types/product-detail.types'
 import { AddToCartButton } from '@/features/storefront/components/add-to-cart-button'
-import type { AddToCartVariantProps } from '@/features/storefront/types/cart.types'
-
-interface ProductAddToCartSectionProps {
-  variants: VariantWithRelations[]
-  storeId: string
-  branchId: string | null
-}
+import type { AddToCartVariantProps, ProductAddToCartSectionProps } from '@/features/storefront/types/cart.types'
 
 export function ProductAddToCartSection({
   variants,

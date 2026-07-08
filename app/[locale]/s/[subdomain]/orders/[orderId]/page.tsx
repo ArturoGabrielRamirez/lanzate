@@ -14,8 +14,7 @@ import { Container } from '@/features/global/components/container'
 import { Card, CardContent } from '@/features/shadcn/components/ui/card'
 import { OrderTrackingClient } from '@/features/storefront/components/order-tracking-client'
 import { getStorefrontOrderTrackingAction } from '@/features/storefront/orders/actions/get-storefront-order-tracking.action'
-
-type OrderTrackingPageParams = { locale: string; subdomain: string; orderId: string }
+import type { OrderTrackingPageParams } from '@/features/storefront/types/tracking.types'
 
 export async function generateMetadata({
   params,

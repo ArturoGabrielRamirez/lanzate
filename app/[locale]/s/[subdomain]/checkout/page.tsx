@@ -14,8 +14,7 @@ import { getTranslations } from 'next-intl/server'
 import { Container } from '@/features/global/components/container'
 import { CheckoutForm } from '@/features/storefront/components/checkout-form'
 import { getStorePublicDataAction } from '@/features/stores/actions'
-
-type CheckoutPageParams = { locale: string; subdomain: string }
+import type { CheckoutPageParams } from '@/features/storefront/types/checkout.types'
 
 export async function generateMetadata({
   params,

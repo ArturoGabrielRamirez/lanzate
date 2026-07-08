@@ -19,11 +19,7 @@ import {
 } from '@/features/shadcn/components/ui/card'
 import { Badge } from '@/features/shadcn/components/ui/badge'
 import { Separator } from '@/features/shadcn/components/ui/separator'
-import type { OrderTrackingData } from '@/features/storefront/types/tracking.types'
-
-interface OrderSummarySectionProps {
-  data: OrderTrackingData
-}
+import type { OrderSummarySectionProps } from '@/features/storefront/types/tracking.types'
 
 export function OrderSummarySection({ data }: OrderSummarySectionProps) {
   const t = useTranslations('storefront.orderTracking.orderSummary')

@@ -10,27 +10,13 @@
  * at that branch (checked via getAvailableQuantityData).
  */
 
-import * as yup from 'yup'
-
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
 import { getAvailableQuantityData } from '@/features/storefront/orders/data/get-available-quantity.data'
+import { getStorefrontBranchesSchema } from '@/features/storefront/orders/schemas/get-storefront-branches.schema'
 import type { StorefrontBranch } from '@/features/storefront/types/storefront-branches.types'
 import { prisma } from '@/lib/prisma'
-
-const getStorefrontBranchesSchema = yup.object({
-  storeId: yup.string().required(),
-  cartItems: yup
-    .array()
-    .of(
-      yup.object({
-        variantId: yup.string().required(),
-        quantity: yup.number().required().integer().min(1),
-      })
-    )
-    .required(),
-})
 
 export async function getStorefrontBranchesAction(input: {
   storeId: string

@@ -66,3 +66,27 @@ export type OrderTrackingClientProps = {
 export type PaymentInstructionsCardProps = {
   paymentMethod: NonNullable<OrderTrackingData['paymentMethod']>
 }
+
+export type OrderTrackingPageParams = {
+  locale: string
+  subdomain: string
+  orderId: string
+}
+
+export type OrderStatusTimelineProps = {
+  events: OrderTrackingEvent[]
+}
+
+export type EventTypeKey =
+  | 'CREATED'
+  | 'STATUS_CHANGED'
+  | 'PAYMENT_UPDATED'
+  | 'PAYMENT_METHOD_CHANGED'
+  | 'FULFILLMENT_UPDATED'
+  | 'CANCELLED'
+  | 'REFUNDED'
+  | 'NOTE_ADDED'
+
+export type OrderSummarySectionProps = {
+  data: OrderTrackingData
+}
