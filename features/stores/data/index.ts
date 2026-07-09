@@ -46,3 +46,6 @@ export { updateStoreThemeData } from '@/features/stores/data/update-store-theme.
 export type { UpdateStoreThemeInput } from '@/features/stores/data/update-store-theme.data';
 export { activateStoreThemeData } from '@/features/stores/data/activate-store-theme.data';
 export { deleteStoreThemeData } from '@/features/stores/data/delete-store-theme.data';
+
+export { getStoreLegalContentData } from '@/features/stores/data/get-store-legal-content.data';
+export { upsertStoreLegalContentData } from '@/features/stores/data/upsert-store-legal-content.data';

@@ -117,38 +117,38 @@ Layers covered: Database migration, branch backend, branch wizard UI, T&C data/a
 #### Task Group 4: `StoreLegalContent` Data and Action Layer
 **Dependencies:** Task Group 1
 
-- [ ] 4.0 Complete data and action layer for per-store T&C
-  - [ ] 4.1 Write 3 focused tests
+- [x] 4.0 Complete data and action layer for per-store T&C
+  - [x] 4.1 Write 3 focused tests
     - Test 1: `getStoreLegalContentData` returns `null` when no published record exists for a `storeId`
     - Test 2: `upsertStoreLegalContentData` creates a record on first call and returns it; returns updated record on subsequent call for the same `(storeId, docType)` pair
     - Test 3: `updateStoreLegalContentAction` increments `version` by 1 and sets `publishedAt` to a non-null value
-  - [ ] 4.2 Create `features/stores/types/store-legal-content.types.ts`
+  - [x] 4.2 Create `features/stores/types/store-legal-content.types.ts`
     - Re-export the `StoreLegalContent` Prisma type
     - Export `StoreLegalDocType` enum re-export from `@prisma/client`
     - Export input types: `GetStoreLegalContentInput`, `UpsertStoreLegalContentInput`
     - Export `StoreLegalContentRow` — serialized client-safe shape (all `DateTime` as `string | null`, etc.)
     - Component prop types for T&C components go in this file — never inline in component files
-  - [ ] 4.3 Create `features/stores/data/get-store-legal-content.data.ts`
+  - [x] 4.3 Create `features/stores/data/get-store-legal-content.data.ts`
     - Function: `getStoreLegalContentData(storeId: string, docType: StoreLegalDocType): Promise<StoreLegalContent | null>`
     - Query: find the record matching `storeId + docType` where `publishedAt` is not null
     - Import `prisma` from `@/features/core` — never instantiate a new client
-  - [ ] 4.4 Create `features/stores/data/upsert-store-legal-content.data.ts`
+  - [x] 4.4 Create `features/stores/data/upsert-store-legal-content.data.ts`
     - Function: `upsertStoreLegalContentData(input: UpsertStoreLegalContentInput): Promise<StoreLegalContent>`
     - Upsert on unique key `(storeId, docType)` — create if missing, update if exists
     - Accept `content`, `version`, and `publishedAt` in the `data` payload
     - Import `prisma` from `@/features/core`
-  - [ ] 4.5 Create `features/stores/actions/get-store-legal-content.action.ts`
+  - [x] 4.5 Create `features/stores/actions/get-store-legal-content.action.ts`
     - Server action: `getStoreLegalContentAction(storeId: string, docType: StoreLegalDocType)`
     - Calls `getStoreLegalContentData`; wrap with `actionWrapper` from `@/features/core`
     - No Prisma calls directly in this file
-  - [ ] 4.6 Create `features/stores/actions/update-store-legal-content.action.ts`
+  - [x] 4.6 Create `features/stores/actions/update-store-legal-content.action.ts`
     - Server action: `updateStoreLegalContentAction(storeId: string, content: string)`
     - Validate input with a yup schema (schema lives in `features/stores/schemas/`)
     - Fetch the existing record to get the current `version`; compute `nextVersion = current + 1` (or 1 if new)
     - Call `upsertStoreLegalContentData` with `publishedAt: new Date()` and `version: nextVersion`
     - Wrap with `actionWrapper`; call `revalidatePath` for the legal settings page
     - No Prisma calls directly in this file
-  - [ ] 4.7 Run ONLY the 3 tests written in 4.1 — verify they pass
+  - [x] 4.7 Run ONLY the 3 tests written in 4.1 — verify they pass
 
 **Acceptance Criteria:**
 - 3 tests from 4.1 pass
