@@ -68,6 +68,7 @@ export function CheckoutForm({
   const [paymentMethods, setPaymentMethods] = useState<StorefrontPaymentMethod[]>([])
   const [selectedBranchId, setSelectedBranchId] = useState<string | null>(null)
   const [selectedFulfillmentType, setSelectedFulfillmentType] = useState<'PICKUP' | 'DELIVERY' | null>(null)
+  const [selectedBranchRates, setSelectedBranchRates] = useState<{ flatRate: number | null; freeAbove: number | null }>({ flatRate: null, freeAbove: null })
   const [selectedPaymentMethodId, setSelectedPaymentMethodId] = useState<string | null>(null)
   const [branchesLoading, setBranchesLoading] = useState(true)
   const [methodsLoading, setMethodsLoading] = useState(false)
@@ -111,6 +112,7 @@ export function CheckoutForm({
         if (firstEnabled) {
           setSelectedBranchId(firstEnabled.branchId)
           setValue('branchId', firstEnabled.branchId)
+          setSelectedBranchRates({ flatRate: firstEnabled.deliveryFlatRate, freeAbove: firstEnabled.deliveryFreeAbove })
           const defaultFulfillment = firstEnabled.fulfillmentTypes[0] ?? null
           if (defaultFulfillment) {
             setSelectedFulfillmentType(defaultFulfillment)
@@ -138,6 +140,8 @@ export function CheckoutForm({
     setValue('branchId', branchId)
     setSelectedFulfillmentType(null)
     setValue('fulfillmentType', undefined as unknown as 'PICKUP' | 'DELIVERY')
+    const branch = branches.find((b) => b.branchId === branchId)
+    setSelectedBranchRates({ flatRate: branch?.deliveryFlatRate ?? null, freeAbove: branch?.deliveryFreeAbove ?? null })
   }
 
   function handleFulfillmentSelect(type: 'PICKUP' | 'DELIVERY') {
@@ -236,6 +240,10 @@ export function CheckoutForm({
 
   const selectedMethod = paymentMethods.find((m) => m.id === selectedPaymentMethodId) ?? null
 
+  // Branch-level rates override store-level rates
+  const effectiveShippingFlatRate = selectedBranchRates.flatRate ?? shippingFlatRate
+  const effectiveShippingFreeAbove = selectedBranchRates.freeAbove ?? shippingFreeAbove
+
   return (
     <>
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
@@ -296,8 +304,8 @@ export function CheckoutForm({
           <CheckoutOrderSummary
             surchargeType={selectedMethod?.surchargeType ?? null}
             surchargeValue={selectedMethod?.surchargeValue ?? 0}
-            shippingFlatRate={shippingFlatRate}
-            shippingFreeAbove={shippingFreeAbove}
+            shippingFlatRate={effectiveShippingFlatRate}
+            shippingFreeAbove={effectiveShippingFreeAbove}
             fulfillmentType={selectedFulfillmentType}
           />
         </div>

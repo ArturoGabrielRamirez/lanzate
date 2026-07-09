@@ -39,15 +39,9 @@ export async function BranchListFetcher({
         );
     }
 
-    const branches = result.payload.data.map((b) => ({
-        ...b,
-        deliveryFlatRate: b.deliveryFlatRate !== null ? Number(b.deliveryFlatRate) : null,
-        deliveryFreeAbove: b.deliveryFreeAbove !== null ? Number(b.deliveryFreeAbove) : null,
-    }));
-
     return (
         <BranchListContainer
-            branches={branches}
+            branches={result.payload.data}
             total={result.payload.total}
             storeId={storeId}
             subdomain={subdomain}

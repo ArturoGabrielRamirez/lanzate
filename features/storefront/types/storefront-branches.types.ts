@@ -16,6 +16,8 @@ export type StorefrontBranch = {
   fulfillmentTypes: Array<'PICKUP' | 'DELIVERY'>
   disabled: boolean
   disabledReason?: string
+  deliveryFlatRate: number | null
+  deliveryFreeAbove: number | null
 }
 
 export type StorefrontPaymentMethod = {
