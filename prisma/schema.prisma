@@ -184,6 +184,12 @@ enum LegalDocType {
   COOKIES
 }
 
+enum StoreLegalDocType {
+  SALES_TERMS
+
+  @@map("store_legal_doc_type")
+}
+
 model User {
   id                   String    @id @default(cuid())
   supabaseId           String    @unique @map("supabase_user_id")
@@ -255,6 +261,24 @@ model LegalContent {
 
   @@index([docType])
   @@map("legal_contents")
+}
+
+model StoreLegalContent {
+  id          String            @id @default(cuid())
+  storeId     String            @map("store_id")
+  docType     StoreLegalDocType @map("doc_type")
+  content     String            @db.Text
+  version     Int               @default(1)
+  publishedAt DateTime?         @map("published_at")
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+
+  // Relations
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, docType])
+  @@index([storeId])
+  @@map("store_legal_contents")
 }
 
 model ActivityLog {
@@ -374,6 +398,7 @@ model Store {
   checkoutSettings StoreCheckoutSettings?
   posSettings      StorePosSettings?
   alertSettings    StoreAlertSettings?
+  legalContents    StoreLegalContent[]
 
   @@index([subdomain])
   @@index([ownerId])
@@ -390,7 +415,8 @@ model Branch {
   isMain           Boolean  @default(false) @map("is_main")
   supportsDelivery Boolean  @default(false) @map("supports_delivery")
   supportsPickup   Boolean  @default(true) @map("supports_pickup")
-  deliveryFlatRate Decimal? @map("delivery_flat_rate") @db.Decimal(10, 2)
+  deliveryFlatRate  Decimal? @map("delivery_flat_rate") @db.Decimal(10, 2)
+  deliveryFreeAbove Decimal? @map("delivery_free_above") @db.Decimal(10, 2)
   storeId          String   @map("store_id")
 
   // Timestamps
