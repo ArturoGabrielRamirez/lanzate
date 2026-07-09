@@ -82,6 +82,7 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
                     supportsDelivery: values.fulfillment.supportsDelivery,
                     supportsPickup: values.fulfillment.supportsPickup,
                     deliveryFlatRate: values.fulfillment.deliveryFlatRate,
+                    deliveryFreeAbove: values.fulfillment.deliveryFreeAbove,
                     storeId: storeId,
                 };
 

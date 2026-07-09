@@ -98,6 +98,7 @@ export const createBranchSchema = () =>
     supportsDelivery: yup.boolean().optional().default(true),
     supportsPickup: yup.boolean().optional().default(true),
     deliveryFlatRate: yup.number().min(0).nullable().optional().default(null),
+    deliveryFreeAbove: yup.number().min(0).nullable().optional().default(null),
   });
 
 export type CreateBranchInput = yup.InferType<ReturnType<typeof createBranchSchema>>;

@@ -27,5 +27,6 @@ export function mapBranchFormStateToUpdateInput(
         supportsDelivery: values.fulfillment.supportsDelivery,
         supportsPickup: values.fulfillment.supportsPickup,
         deliveryFlatRate: values.fulfillment.deliveryFlatRate,
+        deliveryFreeAbove: values.fulfillment.deliveryFreeAbove,
     };
 }

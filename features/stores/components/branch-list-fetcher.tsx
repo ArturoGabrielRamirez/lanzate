@@ -42,6 +42,7 @@ export async function BranchListFetcher({
     const branches = result.payload.data.map((b) => ({
         ...b,
         deliveryFlatRate: b.deliveryFlatRate !== null ? Number(b.deliveryFlatRate) : null,
+        deliveryFreeAbove: b.deliveryFreeAbove !== null ? Number(b.deliveryFreeAbove) : null,
     }));
 
     return (

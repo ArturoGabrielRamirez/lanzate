@@ -76,5 +76,9 @@ export type { Branch };
 
 /**
  * Branch with Decimal fields converted to primitives for client-safe transfer.
+ * Omits both Decimal columns and replaces them with number | null.
  */
-export type SerializedBranch = Omit<Branch, 'deliveryFlatRate'> & { deliveryFlatRate: number | null };
+export type SerializedBranch = Omit<Branch, 'deliveryFlatRate' | 'deliveryFreeAbove'> & {
+    deliveryFlatRate: number | null;
+    deliveryFreeAbove: number | null;
+};

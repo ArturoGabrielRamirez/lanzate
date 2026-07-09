@@ -52,26 +52,27 @@ Layers covered: Database migration, branch backend, branch wizard UI, T&C data/a
 #### Task Group 2: Branch Yup Schema, Data Layer, and Decimal Serialization
 **Dependencies:** Task Group 1
 
-- [ ] 2.0 Complete backend support for `Branch.deliveryFreeAbove`
-  - [ ] 2.1 Write 3 focused tests
+- [x] 2.0 Complete backend support for `Branch.deliveryFreeAbove`
+  - [x] 2.1 Write 3 focused tests
     - Test 1: `branchFulfillmentSchema` accepts `null` for `deliveryFreeAbove`
     - Test 2: `branchFulfillmentSchema` rejects a negative value for `deliveryFreeAbove`
     - Test 3: Branch upsert persists `deliveryFreeAbove` and the data function returns it as a JS `number` (not a Prisma `Decimal`)
-  - [ ] 2.2 Update `branchFulfillmentSchema` in `features/stores/schemas/branch.schema.ts`
+  - [x] 2.2 Update `branchFulfillmentSchema` in `features/stores/schemas/branch.schema.ts`
     - Add `deliveryFreeAbove` field: yup nullable number, `min(0)`, with the same empty-string-to-null `transform` that `deliveryFlatRate` uses
     - Follow the exact existing pattern for `deliveryFlatRate` — replicate it for `deliveryFreeAbove`
-  - [ ] 2.3 Update the branch upsert/update data path
+  - [x] 2.3 Update the branch upsert/update data path
     - Locate where `deliveryFlatRate` is written in the branch data layer (upsert and/or update function)
     - Add `deliveryFreeAbove` alongside it in the Prisma `data: { ... }` object
     - Pattern must match the existing `deliveryFlatRate` persistence approach
-  - [ ] 2.4 Handle Decimal serialization in data return
+  - [x] 2.4 Handle Decimal serialization in data return
     - Wherever `deliveryFlatRate` is returned with `.toNumber()`, add the same call for `deliveryFreeAbove`
     - Guard against null: only call `.toNumber()` when the value is not null; return `null` otherwise
     - Prevents serialization errors across the server/client boundary
-  - [ ] 2.5 Verify `ShippingSettingsCard` at `features/stores/components/settings/payments/shipping-settings-card.tsx`
+  - [x] 2.5 Verify `ShippingSettingsCard` at `features/stores/components/settings/payments/shipping-settings-card.tsx`
     - Confirm both `shippingFlatRate` and `shippingFreeAbove` render and save correctly
     - Make NO changes if both fields are already functional; document findings as a note
-  - [ ] 2.6 Run ONLY the 3 tests written in 2.1 — verify they pass
+    - **Finding:** Both fields are fully implemented — each with its own `useState` for draft/editing/pending state, toggle+`NumberField` pattern, and calls to `updateStoreShippingCheckoutSettingsAction`. No changes required.
+  - [x] 2.6 Run ONLY the 3 tests written in 2.1 — verify they pass
 
 **Acceptance Criteria:**
 - 3 tests from 2.1 pass
