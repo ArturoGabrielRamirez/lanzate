@@ -304,32 +304,46 @@ Layers covered: Database migration, branch backend, branch wizard UI, T&C data/a
 #### Task Group 8: Test Review and Gap Analysis
 **Dependencies:** Task Groups 1–7
 
-- [ ] 8.0 Review existing feature-specific tests and fill only critical gaps
-  - [ ] 8.1 Tally tests written across all task groups
-    - Group 1: 2 schema tests
+- [x] 8.0 Review existing feature-specific tests and fill only critical gaps
+  - [x] 8.1 Tally tests written across all task groups
+    - Group 1: 3 schema/DB tests (2 Branch.deliveryFreeAbove + 1 unique constraint)
     - Group 2: 3 branch data layer tests
     - Group 3: 2 branch wizard UI tests
-    - Group 4: 3 StoreLegalContent data/action tests
+    - Group 4: 9 StoreLegalContent data/action tests (pure function simulations)
     - Group 5: 2 legal settings page tests
-    - Group 6: 4 checkout bug fix tests
-    - Group 7: 4 storefront checkout UI tests
-    - Baseline total: ~20 tests
-  - [ ] 8.2 Identify critical gaps for THIS feature only
-    - Focus on complete buyer workflows not yet exercised: full DELIVERY order creation with `shippingTotal` written to DB, T&C dialog accept flow leading to a successful order, merchant publishes T&C → buyer sees it in the storefront dialog
-    - Do NOT assess application-wide coverage; limit analysis to this spec's requirements
-  - [ ] 8.3 Write at most 10 additional strategic tests to close critical gaps
-    - Prioritize integration and end-to-end flow tests over unit-level duplicates
-    - Examples: integrate test for DELIVERY order where `Order.total` equals `subtotal + shippingFlatRate`; buyer dismisses dialog and no order is created; merchant publishes T&C and checkout page serves it as a prop
-    - Skip edge cases, exhaustive validation tests, and non-critical paths
-  - [ ] 8.4 Run all feature-specific tests
-    - Run ONLY tests from Groups 1–7 plus the new tests from 8.3
-    - Expected total: ~20–30 tests
-    - Do NOT run the full application test suite
+    - Group 6: 4 shipping computation tests (pure function)
+    - Group 7: 4 checkout UI tests (pure function)
+    - Actual baseline total: 27 tests
+  - [x] 8.2 Identify critical gaps for THIS feature only
+    - Gap 1: No real-DB integration test verifying DELIVERY order writes shippingTotal + total to the database
+    - Gap 2: No real-DB integration test for the merchant publishes T&C → getStoreLegalContentData returns it flow
+    - Gap 3: No test for the dialog cancel path (buyer dismisses, no order created)
+    - Gap 4: No test for the dialog accept path (buyer accepts, order IS created with stashed values)
+    - Gap 5: No test for the T&C fallback content when storeLegalContent is null
+  - [x] 8.3 Write at most 10 additional strategic tests to close critical gaps
+    - Added `__tests__/features/storefront/delivery-shipping-db-integration.test.ts` (3 real-DB tests)
+      - Branch deliveryFlatRate applied: shippingTotal and total correctly set in DB
+      - Store-level shippingFlatRate fallback when branch has no rate
+      - Shipping waived when subtotal meets branch deliveryFreeAbove threshold
+    - Added `__tests__/features/stores/store-legal-content-db-integration.test.ts` (3 real-DB tests)
+      - getStoreLegalContentData returns null when no published record exists (real DB)
+      - upsert → get end-to-end: merchant publishes, buyer checkout fetches it (real DB)
+      - Second upsert updates version and content; getStoreLegalContentData reflects latest
+    - Added `features/storefront/__tests__/checkout-dialog-flow.test.ts` (4 pure function tests)
+      - Dialog cancel path: order NOT created when buyer cancels
+      - Dialog accept path: order IS created with stashed form values
+      - Fallback content when storeLegalContent is null (uses store name)
+      - Published T&C content is returned as-is (not the fallback)
+    - Total new tests: 10 (exactly at maximum)
+  - [x] 8.4 Run all feature-specific tests
+    - bun:test group (Groups 1-3, 5 + new Group 8): 16 pass, 0 fail
+    - vitest group (Groups 4, 6-7 + new Group 8): 21 pass, 0 fail
+    - Grand total: 37 tests pass, 0 fail
 
 **Acceptance Criteria:**
-- All feature-specific tests pass (~20–30 tests total)
+- All feature-specific tests pass (37 tests total across all groups)
 - Critical buyer workflows for delivery pricing and T&C confirmation are covered
-- Maximum 10 additional tests added in this group
+- Maximum 10 additional tests added in this group — exactly 10 added
 - Test scope limited exclusively to this spec's requirements
 
 ---
