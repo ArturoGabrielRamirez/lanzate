@@ -86,21 +86,21 @@ Layers covered: Database migration, branch backend, branch wizard UI, T&C data/a
 #### Task Group 3: Branch Wizard UI — `deliveryFreeAbove` Input (Isolated)
 **Dependencies:** Task Group 2
 
-- [ ] 3.0 Complete the branch wizard Inventario step UI addition
-  - [ ] 3.1 Write 2 focused tests
+- [x] 3.0 Complete the branch wizard Inventario step UI addition
+  - [x] 3.1 Write 2 focused tests
     - Test 1: `deliveryFreeAbove` input is visible when `supportsDelivery` is `true`
     - Test 2: `deliveryFreeAbove` input is NOT visible when `supportsDelivery` is `false`
-  - [ ] 3.2 Add i18n keys to `messages/es.json` and `messages/en.json`
+  - [x] 3.2 Add i18n keys to `messages/es.json` and `messages/en.json`
     - `store.create.branch.steps.fulfillment.deliveryFreeAbove.label`
     - `store.create.branch.steps.fulfillment.deliveryFreeAbove.description`
     - Add both keys under the same nesting as the existing `deliveryFlatRate` i18n keys
-  - [ ] 3.3 Add the `deliveryFreeAbove` field to `features/stores/components/create-branch-form/steps/inventory-step.tsx`
+  - [x] 3.3 Add the `deliveryFreeAbove` field to `features/stores/components/create-branch-form/steps/inventory-step.tsx`
     - Position: directly below the `deliveryFlatRate` block
     - Scope: inside the exact same `supportsDelivery` conditional that wraps `deliveryFlatRate` — the new field must not be visible when delivery is disabled
     - Visual pattern (must match the screenshot in `planning/visuals/branch-settings-missing-free-threshold.png`): label (`font-medium text-sm`) + description (`text-xs text-muted-foreground`) on the left column, `<Input type="number" min={0} step={0.01} className="w-28 text-right" />` on the right column
     - Add a `border-t` separator consistent with the existing `deliveryFlatRate` block
     - Wire to react-hook-form via `register("deliveryFreeAbove")` (field name must match schema key)
-  - [ ] 3.4 Run ONLY the 2 tests written in 3.1 — verify they pass
+  - [x] 3.4 Run ONLY the 2 tests written in 3.1 — verify they pass
 
 **Acceptance Criteria:**
 - 2 tests from 3.1 pass

@@ -951,6 +951,10 @@
             "deliveryRate": {
               "label": "Delivery rate",
               "description": "Branch-specific delivery cost (empty = uses global rate)"
+            },
+            "deliveryFreeAbove": {
+              "label": "Free shipping minimum",
+              "description": "Orders from this amount qualify for free shipping (empty = no threshold)"
             }
           },
           "openingHours": {

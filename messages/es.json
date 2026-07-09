@@ -963,6 +963,10 @@
             "deliveryRate": {
               "label": "Tarifa de delivery",
               "description": "Costo de delivery específico de esta sucursal (vacío = usa tarifa global)"
+            },
+            "deliveryFreeAbove": {
+              "label": "Mínimo para envío gratis",
+              "description": "Pedidos desde este monto reciben envío gratuito (vacío = sin umbral)"
             }
           },
           "openingHours": {
