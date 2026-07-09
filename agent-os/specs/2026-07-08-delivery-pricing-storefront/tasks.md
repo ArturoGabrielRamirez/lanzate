@@ -207,30 +207,30 @@ Layers covered: Database migration, branch backend, branch wizard UI, T&C data/a
 #### Task Group 6: `createStorefrontOrderData` Bug Fix and Service Layer Update
 **Dependencies:** Task Groups 1, 2
 
-- [ ] 6.0 Fix the shipping total bug in the order creation data layer
-  - [ ] 6.1 Write 4 focused tests
+- [x] 6.0 Fix the shipping total bug in the order creation data layer
+  - [x] 6.1 Write 4 focused tests
     - Test 1: fulfillment = `PICKUP` → `shippingTotal = 0` regardless of effective rate
     - Test 2: fulfillment = `DELIVERY`, effectiveRate = 200, no threshold → `shippingTotal = 200`
     - Test 3: fulfillment = `DELIVERY`, effectiveRate = 200, `shippingFreeAbove` = 500, subtotal = 600 → `shippingTotal = 0` (threshold reached)
     - Test 4: branch `deliveryFlatRate` = 500, store `shippingFlatRate` = 200 → effectiveRate used is 500 (branch takes precedence)
-  - [ ] 6.2 Extend `CreateStorefrontOrderDataInput` type in the appropriate types file
+  - [x] 6.2 Extend `CreateStorefrontOrderDataInput` type in the appropriate types file
     - Add `storeShippingFlatRate: number | null`
     - Add `storeShippingFreeAbove: number | null`
     - These are the store-level values passed from the service layer; branch-level values (`deliveryFlatRate`, `deliveryFreeAbove`) must already be present on the fulfillment/branch data within the input
     - All type additions go in `types/` — never inline in the data file
-  - [ ] 6.3 Fix `features/storefront/orders/data/create-storefront-order.data.ts`
+  - [x] 6.3 Fix `features/storefront/orders/data/create-storefront-order.data.ts`
     - Remove the bug: `const total = subtotal` must be replaced with shipping-aware computation
     - Compute effective rate: `branch.deliveryFlatRate ?? storeShippingFlatRate ?? 0`
     - Compute effective threshold: `branch.deliveryFreeAbove ?? storeShippingFreeAbove ?? null`
     - Apply shipping charge rule: if `fulfillment.type === 'DELIVERY'` AND `effectiveRate > 0` AND (`threshold === null` OR `subtotal < threshold`) → `shippingTotal = effectiveRate`; else `shippingTotal = 0`
     - Set `shippingTotal` and `total = subtotal + shippingTotal` in the `tx.order.create` data object
     - Do NOT call any data functions (e.g., `getCheckoutSettingsData`) inline inside this function — receive all values as parameters via `CreateStorefrontOrderDataInput`
-  - [ ] 6.4 Update the service layer that calls `createStorefrontOrderData`
+  - [x] 6.4 Update the service layer that calls `createStorefrontOrderData`
     - Locate the storefront order service function (action → service → data chain)
     - In the service layer (not action, not data), add a call to `getCheckoutSettingsData(storeId)` to retrieve `shippingFlatRate` and `shippingFreeAbove`
     - Pass `storeShippingFlatRate` and `storeShippingFreeAbove` into the `CreateStorefrontOrderDataInput` call
     - Convention: action → service → data → Prisma; no Prisma calls outside data layer
-  - [ ] 6.5 Run ONLY the 4 tests written in 6.1 — verify they pass
+  - [x] 6.5 Run ONLY the 4 tests written in 6.1 — verify they pass
 
 **Acceptance Criteria:**
 - 4 tests from 6.1 pass
