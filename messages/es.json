@@ -1423,7 +1423,8 @@
       "history": "Historial",
       "generalSettings": "General",
       "paymentSettings": "Pagos",
-      "posSettings": "POS"
+      "posSettings": "POS",
+      "legalSettings": "Legal"
     },
     "newStoreCard": {
       "title": "Nueva tienda",
@@ -1777,6 +1778,15 @@
           "title": "Eliminar esta tienda",
           "description": "Al eliminar una tienda, todos sus datos incluyendo productos, sucursales, pedidos y archivos multimedia serán eliminados de forma permanente."
         }
+      },
+      "legal": {
+        "title": "Términos de venta",
+        "description": "Publicá los términos y condiciones de venta de tu tienda. Los compradores los verán antes de confirmar su pedido.",
+        "publish": "Publicar",
+        "publishing": "Publicando...",
+        "preview": "Vista previa",
+        "successToast": "Términos publicados exitosamente.",
+        "errorToast": "Error al publicar los términos."
       }
     },
     "branchSetup": {

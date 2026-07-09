@@ -1411,7 +1411,8 @@
       "history": "History",
       "generalSettings": "General",
       "paymentSettings": "Payments",
-      "posSettings": "POS"
+      "posSettings": "POS",
+      "legalSettings": "Legal"
     },
     "newStoreCard": {
       "title": "New store",
@@ -1765,6 +1766,15 @@
           "title": "Delete this store",
           "description": "Once you delete a store, all its data including products, branches, orders and media will be permanently removed."
         }
+      },
+      "legal": {
+        "title": "Sales Terms",
+        "description": "Publish your store's terms and conditions. Buyers will see them before confirming their order.",
+        "publish": "Publish",
+        "publishing": "Publishing...",
+        "preview": "Preview",
+        "successToast": "Terms published successfully.",
+        "errorToast": "Failed to publish terms."
       }
     },
     "branchSetup": {

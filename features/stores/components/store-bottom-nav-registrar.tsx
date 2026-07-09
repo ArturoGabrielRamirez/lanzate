@@ -38,6 +38,7 @@ export function StoreBottomNavRegistrar({
           generalSettings: t('generalSettings'),
           paymentSettings: t('paymentSettings'),
           posSettings: t('posSettings'),
+          legalSettings: t('legalSettings'),
         },
       })
     );

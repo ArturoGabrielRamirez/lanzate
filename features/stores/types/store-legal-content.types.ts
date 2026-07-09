@@ -49,3 +49,13 @@ export interface StoreLegalContentRow {
     createdAt: string;
     updatedAt: string;
 }
+
+// ── Component prop types ─────────────────────────────────────────────────────
+
+/** Props for the StoreLegalEditForm client component. */
+export interface StoreLegalEditFormProps {
+    /** The store's unique identifier — passed to the update action. */
+    storeId: string;
+    /** Existing published content (null when no T&C has been published yet). */
+    initialContent: string | null;
+}

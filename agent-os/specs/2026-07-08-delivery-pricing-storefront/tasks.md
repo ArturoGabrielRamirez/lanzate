@@ -164,33 +164,33 @@ Layers covered: Database migration, branch backend, branch wizard UI, T&C data/a
 #### Task Group 5: Merchant Admin Legal Settings Page
 **Dependencies:** Task Group 4
 
-- [ ] 5.0 Complete the merchant admin T&C editor page and navigation entry
-  - [ ] 5.1 Write 2 focused tests
+- [x] 5.0 Complete the merchant admin T&C editor page and navigation entry
+  - [x] 5.1 Write 2 focused tests
     - Test 1: `StoreLegalEditForm` renders a markdown textarea and a "Publicar" button
     - Test 2: Clicking "Publicar" calls `updateStoreLegalContentAction` and shows a success toast on resolution
-  - [ ] 5.2 Add i18n keys to `messages/es.json` and `messages/en.json`
+  - [x] 5.2 Add i18n keys to `messages/es.json` and `messages/en.json`
     - Under `store.settings.legal`: `title`, `description`, and any action labels needed by `StoreLegalEditForm` (e.g., `publish`, `preview`)
     - Under the settings navigation labels object (the same place other nav labels live): `legalSettings`
-  - [ ] 5.3 Extend `SettingsActionsPanelProps` labels type in `features/stores/types/`
+  - [x] 5.3 Extend `SettingsActionsPanelProps` labels type in `features/stores/types/`
     - Add `legalSettings: string` to the labels interface used by `settings-actions-panel.tsx`
-  - [ ] 5.4 Add navigation entry in `features/stores/components/bottom-nav/settings-actions-panel.tsx`
+  - [x] 5.4 Add navigation entry in `features/stores/components/bottom-nav/settings-actions-panel.tsx`
     - Add a new entry for the route `/settings/legal`
     - Use a suitable HugeIcons icon (Document or FileText family)
     - Follow the exact existing pattern: `HugeiconsIcon` + `Link` + active-state detection via `cn`
     - Add `onLegal` active-state prop alongside the existing active-state props
     - Use `labels.legalSettings` for the label text
-  - [ ] 5.5 Create `StoreLegalEditForm` client component under `features/stores/components/settings/legal/store-legal-edit-form.tsx`
+  - [x] 5.5 Create `StoreLegalEditForm` client component under `features/stores/components/settings/legal/store-legal-edit-form.tsx`
     - Mirror the pattern from `features/legal/components/legal-edit-form.tsx`: markdown textarea + section navigator + preview Dialog + "Publicar" button
     - Props interface goes in `features/stores/types/store-legal-content.types.ts` — never inline
     - "Publicar" button: call `updateStoreLegalContentAction` via `useTransition`; show success/error toast
     - Preview: open the global `Dialog` from `features/global/components/dialog/dialog` and render content with `MarkdownRenderer` from `features/legal/components/markdown-renderer.tsx` (reuse as-is)
     - Reuse `LegalPageShell` or the equivalent store settings layout shell for the page wrapper
-  - [ ] 5.6 Create `app/[locale]/(private)/stores/[subdomain]/settings/legal/page.tsx`
+  - [x] 5.6 Create `app/[locale]/(private)/stores/[subdomain]/settings/legal/page.tsx`
     - Server component — no `"use client"` directive
     - Fetch existing `StoreLegalContent` via `getStoreLegalContentAction` using `storeLegalDocType.SALES_TERMS`
     - Extract `content` (or null if not yet published) and pass as prop to `StoreLegalEditForm`
     - Apply existing settings page layout patterns (same shell used by other settings pages)
-  - [ ] 5.7 Run ONLY the 2 tests written in 5.1 — verify they pass
+  - [x] 5.7 Run ONLY the 2 tests written in 5.1 — verify they pass
 
 **Acceptance Criteria:**
 - 2 tests from 5.1 pass

@@ -4,6 +4,7 @@ import {
   Clock01Icon,
   CreditCardIcon,
   CreditCardPosIcon,
+  LegalDocument01Icon,
   Settings01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -25,6 +26,7 @@ export function SettingsActionsPanel({ storeBase, labels }: SettingsActionsPanel
   const onGeneral = pathname.includes(`${storeBase}/settings/general`);
   const onPayments = pathname.includes(`${storeBase}/settings/payments`);
   const onPos = pathname.includes(`${storeBase}/settings/pos`);
+  const onLegal = pathname.includes(`${storeBase}/settings/legal`);
 
   return (
     <div className="space-y-0.5 p-1.5 py-0.5">
@@ -87,6 +89,21 @@ export function SettingsActionsPanel({ storeBase, labels }: SettingsActionsPanel
           )}
         />
         <span>{labels.posSettings}</span>
+      </Link>
+      <Link
+        href={`${storeBase}/settings/legal`}
+        onClick={() => setActivePanel(null)}
+        className={cn(BOTTOM_NAV_PANEL_SHARED_HOVER, onLegal && BOTTOM_NAV_PANEL_ACTIVE)}
+      >
+        <HugeiconsIcon
+          icon={LegalDocument01Icon}
+          size={18}
+          className={cn(
+            "transition-all duration-75",
+            onLegal ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"
+          )}
+        />
+        <span>{labels.legalSettings}</span>
       </Link>
     </div>
   );
