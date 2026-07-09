@@ -247,25 +247,25 @@ Layers covered: Database migration, branch backend, branch wizard UI, T&C data/a
 #### Task Group 7: Checkout Page Data Flow, Order Summary Shipping Line, and Confirmation Dialog
 **Dependencies:** Task Groups 4, 6
 
-- [ ] 7.0 Complete all storefront checkout UI changes
-  - [ ] 7.1 Write 4 focused tests
+- [x] 7.0 Complete all storefront checkout UI changes
+  - [x] 7.1 Write 4 focused tests
     - Test 1: `CheckoutOrderSummary` shows "Gratis" when `fulfillmentType = 'PICKUP'`
     - Test 2: `CheckoutOrderSummary` shows a formatted amount (e.g., "$200.00") when `fulfillmentType = 'DELIVERY'` and subtotal is below threshold
     - Test 3: `CheckoutOrderSummary` shows strikethrough amount + green `<Badge variant="success">` "Gratis" when `fulfillmentType = 'DELIVERY'` and subtotal >= `shippingFreeAbove`
     - Test 4: Clicking "Confirmar compra" with all validations passing opens the confirmation dialog instead of submitting immediately
-  - [ ] 7.2 Add i18n keys to `messages/es.json` and `messages/en.json`
+  - [x] 7.2 Add i18n keys to `messages/es.json` and `messages/en.json`
     - Under `storefront.checkout.orderSummary`: `shipping` ("Envío"), `shippingFree` ("Gratis")
     - Under `storefront.checkout.confirmationDialog`: `title`, `fallbackContent`, `acceptButton`, `cancelButton`
-  - [ ] 7.3 Update types in `features/storefront/types/checkout.types.ts`
+  - [x] 7.3 Update types in `features/storefront/types/checkout.types.ts`
     - Add to `CheckoutFormProps`: `shippingFlatRate: number | null`, `shippingFreeAbove: number | null`, `storeLegalContent: string | null`, `storeName: string`
     - Add to `CheckoutOrderSummaryProps`: `shippingFlatRate: number | null`, `shippingFreeAbove: number | null`, `fulfillmentType: 'PICKUP' | 'DELIVERY' | null`
     - All type changes go in this file — never inline in component files
-  - [ ] 7.4 Update `app/[locale]/s/[subdomain]/checkout/page.tsx` (server component)
+  - [x] 7.4 Update `app/[locale]/s/[subdomain]/checkout/page.tsx` (server component)
     - Call `getCheckoutSettingsData(store.id)` to fetch `shippingFlatRate` and `shippingFreeAbove`
     - Call `getStoreLegalContentData` (or action equivalent) to fetch the published `StoreLegalContent.content` for the store (null if none published)
     - Extract `storeName` from the already-fetched store public data
     - Pass `shippingFlatRate`, `shippingFreeAbove`, `storeLegalContent`, and `storeName` as props to `CheckoutForm`
-  - [ ] 7.5 Update `features/storefront/components/checkout-order-summary.tsx`
+  - [x] 7.5 Update `features/storefront/components/checkout-order-summary.tsx`
     - Add an "Envío" row that is always visible — never hidden
     - Position: below subtotal row, above the surcharge row (if any), before the separator and total
     - Display logic:
@@ -274,11 +274,11 @@ Layers covered: Database migration, branch backend, branch wizard UI, T&C data/a
       - `fulfillmentType === 'DELIVERY'` + threshold reached (`subtotal >= shippingFreeAbove`) → display strikethrough amount + `<Badge variant="success">` with "Gratis"
     - Compute `shippingAmount` from the three new props and current `subtotal`; update grand total: `total = subtotal + surchargeAmount + shippingAmount`
     - Import `Badge` from `features/global/components/badge/badge.tsx`
-  - [ ] 7.6 Update `CheckoutForm` to pass new props to `CheckoutOrderSummary`
+  - [x] 7.6 Update `CheckoutForm` to pass new props to `CheckoutOrderSummary`
     - Accept the 4 new props from `CheckoutFormProps`
     - Pass `shippingFlatRate`, `shippingFreeAbove`, and `selectedFulfillmentType` (already in state) down to `CheckoutOrderSummary`
     - `storeLegalContent` and `storeName` are used by the confirmation dialog (next sub-task)
-  - [ ] 7.7 Add the checkout confirmation dialog to `CheckoutForm`
+  - [x] 7.7 Add the checkout confirmation dialog to `CheckoutForm`
     - Add `const [dialogOpen, setDialogOpen] = useState(false)` for dialog visibility state
     - Add `const pendingValuesRef = useRef<CheckoutUiValues | null>(null)` to stash resolved form values between the submit gate and the dialog's accept handler
     - Modify the "Confirmar compra" / "Ir al pago" button handler: when `handleSubmit` passes all yup validations, stash resolved values in `pendingValuesRef` and call `setDialogOpen(true)` — do NOT call order creation yet
@@ -286,7 +286,7 @@ Layers covered: Database migration, branch backend, branch wizard UI, T&C data/a
     - "Acepto y confirmo" button: reads `pendingValuesRef.current` and triggers the actual order creation call (the existing submit logic moves here); closes dialog on completion
     - "Cancelar" button: calls `setDialogOpen(false)`; no submission, user returns to form
     - Use global `Dialog` from `features/global/components/dialog/dialog`
-  - [ ] 7.8 Run ONLY the 4 tests written in 7.1 — verify they pass
+  - [x] 7.8 Run ONLY the 4 tests written in 7.1 — verify they pass
 
 **Acceptance Criteria:**
 - 4 tests from 7.1 pass

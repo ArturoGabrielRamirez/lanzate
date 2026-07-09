@@ -3721,7 +3721,9 @@
         "title": "Order summary",
         "subtotal": "Subtotal",
         "total": "Total",
-        "surcharge": "Surcharge"
+        "surcharge": "Surcharge",
+        "shipping": "Shipping",
+        "shippingFree": "Free"
       },
       "customerInfo": {
         "title": "Your information",
@@ -3759,6 +3761,12 @@
         "loading": "Processing...",
         "placeOrder": "Place order",
         "proceedToPayment": "Proceed to payment"
+      },
+      "confirmationDialog": {
+        "title": "Confirm order",
+        "fallbackContent": "By confirming your purchase, you accept the sales conditions of {storeName} and the applicable return policy.",
+        "acceptButton": "I accept and confirm",
+        "cancelButton": "Cancel"
       }
     },
     "orderTracking": {

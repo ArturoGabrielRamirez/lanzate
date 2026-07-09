@@ -5,11 +5,13 @@
  *
  * Sidebar / sticky card that shows the buyer a live summary of their cart
  * while they fill in the checkout form. Computes grand total client-side
- * from the cart state and the selected payment method's surcharge.
+ * from the cart state, the selected payment method's surcharge, and the
+ * applicable shipping charge (from the store's checkout settings).
  */
 
 import { useTranslations } from 'next-intl'
 
+import { Badge } from '@/features/global/components/badge/badge'
 import {
   Card,
   CardContent,
@@ -23,6 +25,9 @@ import type { CheckoutOrderSummaryProps } from '@/features/storefront/types/chec
 export function CheckoutOrderSummary({
   surchargeType,
   surchargeValue,
+  shippingFlatRate,
+  shippingFreeAbove,
+  fulfillmentType,
 }: CheckoutOrderSummaryProps) {
   const t = useTranslations('storefront.checkout')
   const { items } = useCart()
@@ -37,7 +42,30 @@ export function CheckoutOrderSummary({
     surchargeAmount = surchargeValue
   }
 
-  const grandTotal = subtotal + surchargeAmount
+  // Determine shipping display state and compute shipping amount
+  // Three states:
+  //   'free'              → PICKUP or no rate configured → show "Gratis" text
+  //   'charge'            → DELIVERY + rate applies → show formatted amount
+  //   'threshold-reached' → DELIVERY + subtotal >= freeAbove → show strikethrough + Badge
+  const isDelivery = fulfillmentType === 'DELIVERY'
+  const hasRate = !!shippingFlatRate && shippingFlatRate > 0
+  const thresholdReached =
+    isDelivery && hasRate && shippingFreeAbove !== null && subtotal >= shippingFreeAbove
+
+  let shippingDisplayState: 'free' | 'charge' | 'threshold-reached' = 'free'
+  let shippingAmount = 0
+
+  if (isDelivery && hasRate) {
+    if (thresholdReached) {
+      shippingDisplayState = 'threshold-reached'
+      shippingAmount = 0
+    } else {
+      shippingDisplayState = 'charge'
+      shippingAmount = shippingFlatRate!
+    }
+  }
+
+  const grandTotal = subtotal + surchargeAmount + shippingAmount
 
   return (
     <Card className="sticky top-4">
@@ -66,6 +94,29 @@ export function CheckoutOrderSummary({
         <div className="flex justify-between text-sm">
           <span className="text-muted-foreground">{t('orderSummary.subtotal')}</span>
           <span>${subtotal.toFixed(2)}</span>
+        </div>
+
+        {/* Shipping — always visible, three display states */}
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-muted-foreground">{t('orderSummary.shipping')}</span>
+          <span className="flex items-center gap-1.5">
+            {shippingDisplayState === 'free' && (
+              <span>{t('orderSummary.shippingFree')}</span>
+            )}
+            {shippingDisplayState === 'charge' && (
+              <span>${shippingFlatRate!.toFixed(2)}</span>
+            )}
+            {shippingDisplayState === 'threshold-reached' && (
+              <>
+                <span className="line-through text-muted-foreground">
+                  ${shippingFlatRate!.toFixed(2)}
+                </span>
+                <Badge variant="success" size="sm">
+                  {t('orderSummary.shippingFree')}
+                </Badge>
+              </>
+            )}
+          </span>
         </div>
 
         {/* Surcharge (only when a payment method with surcharge is selected) */}

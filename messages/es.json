@@ -3733,7 +3733,9 @@
         "title": "Resumen del pedido",
         "subtotal": "Subtotal",
         "total": "Total",
-        "surcharge": "Recargo"
+        "surcharge": "Recargo",
+        "shipping": "Envío",
+        "shippingFree": "Gratis"
       },
       "customerInfo": {
         "title": "Información del comprador",
@@ -3771,6 +3773,12 @@
         "loading": "Procesando...",
         "placeOrder": "Confirmar pedido",
         "proceedToPayment": "Ir al pago"
+      },
+      "confirmationDialog": {
+        "title": "Confirmar pedido",
+        "fallbackContent": "Al confirmar tu compra aceptás las condiciones de venta de {storeName} y la política de devoluciones vigente.",
+        "acceptButton": "Acepto y confirmo",
+        "cancelButton": "Cancelar"
       }
     },
     "orderTracking": {

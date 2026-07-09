@@ -8,6 +8,14 @@ import { useTranslations } from 'next-intl'
 
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Separator } from '@/features/shadcn/components/ui/separator'
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/features/global/components/dialog/dialog'
+import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer'
 import { useCart } from '@/features/storefront/context/cart-context'
 import { createGuestStorefrontOrderAction } from '@/features/storefront/orders/actions/create-guest-storefront-order.action'
 import { getStorefrontBranchesAction } from '@/features/storefront/orders/actions/get-storefront-branches.action'
@@ -44,7 +52,14 @@ function buildFulfillmentInput(values: CheckoutUiValues) {
   return { type: 'PICKUP' as const }
 }
 
-export function CheckoutForm({ storeId, subdomain }: CheckoutFormProps) {
+export function CheckoutForm({
+  storeId,
+  subdomain,
+  shippingFlatRate,
+  shippingFreeAbove,
+  storeLegalContent,
+  storeName,
+}: CheckoutFormProps) {
   const t = useTranslations('storefront.checkout')
   const router = useRouter()
   const { items, clearCart } = useCart()
@@ -58,6 +73,11 @@ export function CheckoutForm({ storeId, subdomain }: CheckoutFormProps) {
   const [methodsLoading, setMethodsLoading] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [mpOrderId, setMpOrderId] = useState<string | null>(null)
+
+  // Confirmation dialog state
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  // Stash resolved form values between the submit gate and the dialog accept handler
+  const pendingValuesRef = useRef<CheckoutUiValues | null>(null)
 
   const [isPending, startTransition] = useTransition()
 
@@ -125,8 +145,17 @@ export function CheckoutForm({ storeId, subdomain }: CheckoutFormProps) {
     setValue('fulfillmentType', type)
   }
 
-  // ── Form submission ─────────────────────────────────────────────────────────
+  // ── Submit gate — opens confirmation dialog instead of creating order ───────
   function onSubmit(values: CheckoutUiValues) {
+    if (!selectedPaymentMethodId) return
+    // Stash validated values and open the confirmation dialog.
+    // Actual order creation happens when the buyer clicks "Acepto y confirmo".
+    pendingValuesRef.current = values
+    setConfirmOpen(true)
+  }
+
+  // ── Actual order creation (invoked from inside the confirmation dialog) ─────
+  function executeOrderCreation(values: CheckoutUiValues) {
     if (!selectedPaymentMethodId) return
     const selectedMethod = paymentMethods.find((m) => m.id === selectedPaymentMethodId)
     if (!selectedMethod) return
@@ -187,6 +216,14 @@ export function CheckoutForm({ storeId, subdomain }: CheckoutFormProps) {
     })
   }
 
+  // ── Confirmation dialog — accept handler ────────────────────────────────────
+  function handleConfirmAccept() {
+    const values = pendingValuesRef.current
+    if (!values) return
+    setConfirmOpen(false)
+    executeOrderCreation(values)
+  }
+
   // ── MP Bricks view ──────────────────────────────────────────────────────────
   if (mpOrderId) {
     return (
@@ -200,66 +237,107 @@ export function CheckoutForm({ storeId, subdomain }: CheckoutFormProps) {
   const selectedMethod = paymentMethods.find((m) => m.id === selectedPaymentMethodId) ?? null
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-        <h1 className="text-2xl font-bold">{t('pageTitle')}</h1>
+    <>
+      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+          <h1 className="text-2xl font-bold">{t('pageTitle')}</h1>
 
-        <CheckoutCustomerInfoSection register={register} errors={errors} />
+          <CheckoutCustomerInfoSection register={register} errors={errors} />
 
-        <Separator />
+          <Separator />
 
-        <CheckoutBranchSection
-          branches={branches}
-          branchesLoading={branchesLoading}
-          cartEmpty={items.length === 0}
-          selectedBranchId={selectedBranchId}
-          selectedFulfillmentType={selectedFulfillmentType}
-          onBranchSelect={handleBranchSelect}
-          onFulfillmentSelect={handleFulfillmentSelect}
-          branchIdError={errors.branchId?.message}
-          fulfillmentTypeError={errors.fulfillmentType?.message}
-        />
+          <CheckoutBranchSection
+            branches={branches}
+            branchesLoading={branchesLoading}
+            cartEmpty={items.length === 0}
+            selectedBranchId={selectedBranchId}
+            selectedFulfillmentType={selectedFulfillmentType}
+            onBranchSelect={handleBranchSelect}
+            onFulfillmentSelect={handleFulfillmentSelect}
+            branchIdError={errors.branchId?.message}
+            fulfillmentTypeError={errors.fulfillmentType?.message}
+          />
 
-        <Separator />
+          <Separator />
 
-        {watchedFulfillmentType === 'DELIVERY' && (
-          <>
-            <CheckoutDeliveryAddressSection register={register} errors={errors} />
-            <Separator />
-          </>
-        )}
+          {watchedFulfillmentType === 'DELIVERY' && (
+            <>
+              <CheckoutDeliveryAddressSection register={register} errors={errors} />
+              <Separator />
+            </>
+          )}
 
-        <CheckoutPaymentSection
-          paymentMethods={paymentMethods}
-          methodsLoading={methodsLoading}
-          selectedBranchId={selectedBranchId}
-          selectedPaymentMethodId={selectedPaymentMethodId}
-          onSelect={setSelectedPaymentMethodId}
-        />
+          <CheckoutPaymentSection
+            paymentMethods={paymentMethods}
+            methodsLoading={methodsLoading}
+            selectedBranchId={selectedBranchId}
+            selectedPaymentMethodId={selectedPaymentMethodId}
+            onSelect={setSelectedPaymentMethodId}
+          />
 
-        {submitError && (
-          <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
-            {submitError}
-          </div>
-        )}
+          {submitError && (
+            <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+              {submitError}
+            </div>
+          )}
 
-        {selectedPaymentMethodId && (
-          <Button type="submit" size="lg" className="w-full" disabled={isPending}>
-            {isPending
-              ? t('payment.loading')
-              : selectedMethod?.type === 'MERCADOPAGO'
-              ? t('payment.proceedToPayment')
-              : t('payment.placeOrder')}
-          </Button>
-        )}
-      </form>
+          {selectedPaymentMethodId && (
+            <Button type="submit" size="lg" className="w-full" disabled={isPending}>
+              {isPending
+                ? t('payment.loading')
+                : selectedMethod?.type === 'MERCADOPAGO'
+                ? t('payment.proceedToPayment')
+                : t('payment.placeOrder')}
+            </Button>
+          )}
+        </form>
 
-      <div>
-        <CheckoutOrderSummary
-          surchargeType={selectedMethod?.surchargeType ?? null}
-          surchargeValue={selectedMethod?.surchargeValue ?? 0}
-        />
+        <div>
+          <CheckoutOrderSummary
+            surchargeType={selectedMethod?.surchargeType ?? null}
+            surchargeValue={selectedMethod?.surchargeValue ?? 0}
+            shippingFlatRate={shippingFlatRate}
+            shippingFreeAbove={shippingFreeAbove}
+            fulfillmentType={selectedFulfillmentType}
+          />
+        </div>
       </div>
-    </div>
+
+      {/* Confirmation dialog — shown when buyer submits the form and all validations pass */}
+      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <DialogContent size="md">
+          <DialogHeader>
+            <DialogTitle>{t('confirmationDialog.title')}</DialogTitle>
+          </DialogHeader>
+
+          {/* T&C content or generic fallback */}
+          {storeLegalContent ? (
+            <div className="overflow-y-auto max-h-[60vh]">
+              <MarkdownRenderer content={storeLegalContent} />
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {t('confirmationDialog.fallbackContent', { storeName })}
+            </p>
+          )}
+
+          <DialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button
+              variant="outline"
+              onClick={() => setConfirmOpen(false)}
+              disabled={isPending}
+            >
+              {t('confirmationDialog.cancelButton')}
+            </Button>
+            <Button
+              onClick={handleConfirmAccept}
+              disabled={isPending}
+            >
+              {isPending ? t('payment.loading') : t('confirmationDialog.acceptButton')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }

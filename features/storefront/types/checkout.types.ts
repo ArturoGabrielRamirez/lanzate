@@ -18,6 +18,10 @@ export type CheckoutPageParams = {
 export type CheckoutFormProps = {
   storeId: string
   subdomain: string
+  shippingFlatRate: number | null
+  shippingFreeAbove: number | null
+  storeLegalContent: string | null
+  storeName: string
 }
 
 export type MpBricksWidgetProps = {
@@ -28,6 +32,9 @@ export type MpBricksWidgetProps = {
 export type CheckoutOrderSummaryProps = {
   surchargeType: string | null
   surchargeValue: number
+  shippingFlatRate: number | null
+  shippingFreeAbove: number | null
+  fulfillmentType: 'PICKUP' | 'DELIVERY' | null
 }
 
 export type CheckoutCustomerInfoSectionProps = {
