@@ -30,8 +30,8 @@ export default async function StoreLegalPage({ params }: StorefrontPageProps) {
     const t = await getTranslations('store.settings.legal');
 
     return (
-        <div className="flex flex-col gap-6">
-            <div>
+        <div className="flex flex-col gap-6 flex-1 min-h-0">
+            <div className="shrink-0">
                 <h1 className="text-xl font-semibold">{t('title')}</h1>
                 <p className="text-sm text-muted-foreground mt-1">{t('description')}</p>
             </div>

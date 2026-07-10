@@ -74,9 +74,9 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
     }
 
     return (
-        <div className="flex flex-col gap-4">
-            {/* Editor + section navigator — height fixed to viewport so the page has no scroll */}
-            <div className="flex h-[calc(100vh-20rem)] min-h-64 border border-input rounded-md overflow-hidden bg-background">
+        <div className="flex flex-col gap-4 flex-1 min-h-0">
+            {/* Editor + section navigator */}
+            <div className="flex flex-1 min-h-64 border border-input rounded-md overflow-hidden bg-background">
                 {/* Section navigator — only when content has headings */}
                 {headings.length > 0 && (
                     <div className="w-52 shrink-0 border-r border-input flex flex-col bg-muted/20">
