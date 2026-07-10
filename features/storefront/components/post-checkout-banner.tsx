@@ -1,0 +1,72 @@
+'use client'
+
+/**
+ * PostCheckoutBanner
+ *
+ * Dismissible invitation shown on the order tracking page for anonymous
+ * (guest) orders. Encourages the buyer to create an account so their
+ * order history is preserved.
+ *
+ * Behavior:
+ * - On mount: reads localStorage to check if the buyer dismissed this banner
+ *   for this specific orderId. If dismissed, renders nothing.
+ * - X button: persists the dismissed state to localStorage and hides the banner.
+ * - CTA button: links to /signup?email=<customerEmail> with the email pre-filled.
+ *
+ * The localStorage key is `lanzate_banner_dismissed_{orderId}` so each order
+ * has its own dismiss state — dismiss survives page refreshes.
+ */
+
+import { useState } from 'react'
+import { X } from 'lucide-react'
+
+import { Button } from '@/features/shadcn/components/ui/button'
+import type { PostCheckoutBannerProps } from '@/features/storefront/types/buyer-orders.types'
+
+export function PostCheckoutBanner({ orderId, customerEmail }: PostCheckoutBannerProps) {
+  const dismissKey = `lanzate_banner_dismissed_${orderId}`
+
+  // Read localStorage during state initialization to avoid a flash of the banner
+  // on a page where it was already dismissed. The initializer runs only on mount.
+  const [dismissed, setDismissed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false
+    return Boolean(localStorage.getItem(dismissKey))
+  })
+
+  if (dismissed) return null
+
+  function handleDismiss() {
+    localStorage.setItem(dismissKey, '1')
+    setDismissed(true)
+  }
+
+  const signupHref = `/signup?email=${encodeURIComponent(customerEmail)}`
+
+  return (
+    <div className="relative rounded-lg border bg-card p-4 shadow-sm">
+      {/* Dismiss button */}
+      <button
+        onClick={handleDismiss}
+        aria-label="Cerrar"
+        className="absolute right-3 top-3 text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <X className="h-4 w-4" />
+      </button>
+
+      <div className="flex flex-col gap-3 pr-6 sm:flex-row sm:items-center sm:justify-between">
+        {/* Message */}
+        <div className="space-y-0.5">
+          <p className="text-sm font-semibold">Guardá tu historial de compras</p>
+          <p className="text-xs text-muted-foreground">
+            Creá una cuenta para ver todos tus pedidos en un solo lugar.
+          </p>
+        </div>
+
+        {/* CTA */}
+        <Button asChild size="sm" className="w-full sm:w-auto sm:flex-shrink-0">
+          <a href={signupHref}>Crear cuenta gratis</a>
+        </Button>
+      </div>
+    </div>
+  )
+}

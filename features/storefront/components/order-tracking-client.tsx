@@ -8,6 +8,8 @@
  * - Stops polling when lifecycleStatus is COMPLETED or CANCELLED
  * - Shows "Updated X seconds ago" counter with a "Refresh" button
  * - Renders PaymentInstructionsCard, OrderSummarySection, OrderStatusTimeline
+ * - Renders PostCheckoutBanner for anonymous orders (userId === null) that
+ *   have a customerEmail, inviting the buyer to create an account
  */
 
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
@@ -20,6 +22,7 @@ import { getStorefrontOrderTrackingAction } from '@/features/storefront/orders/a
 import { PaymentInstructionsCard } from '@/features/storefront/components/payment-instructions-card'
 import { OrderSummarySection } from '@/features/storefront/components/order-summary-section'
 import { OrderStatusTimeline } from '@/features/storefront/components/order-status-timeline'
+import { PostCheckoutBanner } from '@/features/storefront/components/post-checkout-banner'
 import type { OrderTrackingClientProps, OrderTrackingData } from '@/features/storefront/types/tracking.types'
 
 const TERMINAL_STATUSES = new Set(['COMPLETED', 'CANCELLED'])
@@ -132,6 +135,11 @@ export function OrderTrackingClient({ initialData }: OrderTrackingClientProps) {
 
   return (
     <div className="space-y-6">
+      {/* ── Post-checkout banner — shown only for anonymous orders with an email ── */}
+      {data.userId === null && data.customerEmail !== null && (
+        <PostCheckoutBanner orderId={data.orderId} customerEmail={data.customerEmail} />
+      )}
+
       {/* ── Status bar ──────────────────────────────────────────────── */}
       <div className="flex items-center justify-between">
         <span className="text-xs text-muted-foreground">
