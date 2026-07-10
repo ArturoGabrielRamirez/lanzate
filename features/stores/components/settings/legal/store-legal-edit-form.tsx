@@ -25,6 +25,7 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
     const [isPending, startTransition] = useTransition();
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const [openSection, setOpenSection] = useState<string | null>(null);
+    const [showGuide, setShowGuide] = useState(false);
 
     const headings = parseHeadings(content);
 
@@ -150,9 +151,14 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
 
             {/* Footer: char count + action buttons */}
             <div className="flex items-center justify-between gap-3">
-                <p className="text-xs text-muted-foreground">
+                <button
+                    type="button"
+                    onClick={() => setShowGuide((v) => !v)}
+                    className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                >
                     {content.length.toLocaleString()} caracteres · Markdown soportado
-                </p>
+                    <ChevronDown className={cn('h-3 w-3 transition-transform duration-200', showGuide && 'rotate-180')} />
+                </button>
 
                 <div className="flex items-center gap-2">
                     {/* Preview dialog */}
@@ -219,6 +225,22 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
                     </Button>
                 </div>
             </div>
+            {showGuide && (
+                <div className="border border-border/60 rounded-md p-3 flex flex-col gap-1.5 bg-muted/20">
+                    <p className="text-xs font-semibold text-foreground">Referencia Markdown</p>
+                    <div className="flex flex-col gap-1 text-xs text-muted-foreground">
+                        <span><code className="text-primary font-mono">##</code> Título → aparece en el temario</span>
+                        <span><code className="text-primary font-mono">###</code> Subtítulo → sangría en temario</span>
+                        <span><code className="text-primary font-mono">**texto**</code> → <strong className="text-foreground">negrita</strong></span>
+                        <span><code className="text-primary font-mono">*texto*</code> → <em>cursiva</em></span>
+                        <span><code className="text-primary font-mono">- item</code> → lista</span>
+                        <span><code className="text-primary font-mono">---</code> → separador horizontal</span>
+                        <span><code className="text-primary font-mono">[texto](url)</code> → enlace</span>
+                        <span><code className="text-primary font-mono">{'| Col | Col |'}</code> → tabla</span>
+                        <span className="text-muted-foreground/60 pl-2">+ <code className="font-mono">{'|---|---|'}</code> en la 2ª fila</span>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
