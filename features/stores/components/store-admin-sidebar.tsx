@@ -11,6 +11,7 @@ import {
   MessageCircle,
   MonitorSmartphone,
   Palette,
+  ScrollText,
   Settings2,
   SlidersHorizontal,
   Star,
@@ -101,6 +102,7 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
     pos: t("pos"),
     alerts: t("alerts"),
     appearance: t("appearance"),
+    legal: t("legal"),
     danger: t("danger"),
   };
   const actionLabels = {
@@ -222,6 +224,13 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
             href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.APPEARANCE}`,
             active: subsegment === STORE_SETTINGS_SECTIONS.APPEARANCE,
             shortcut: ["V"],
+          },
+          {
+            icon: <ScrollText className="size-4.5" />,
+            label: t("legal"),
+            href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.LEGAL}`,
+            active: subsegment === STORE_SETTINGS_SECTIONS.LEGAL,
+            shortcut: ["L"],
           },
           {
             icon: <Trash2 className="size-4.5" />,

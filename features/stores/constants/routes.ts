@@ -7,6 +7,7 @@ export const STORE_SETTINGS_SECTIONS = {
   POS: 'pos',
   ALERTS: 'alerts',
   APPEARANCE: 'appearance',
+  LEGAL: 'legal',
   DANGER: 'danger',
 } as const;
 
