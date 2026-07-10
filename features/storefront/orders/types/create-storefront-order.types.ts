@@ -43,5 +43,18 @@ export interface CreateStorefrontOrderResult {
 export interface CreateStorefrontOrderDataInput {
   userId: string | null
   input: CreateStorefrontOrderInput
+  /** Store-level flat shipping rate (from StoreCheckoutSettings); branch-level rate takes precedence */
+  storeShippingFlatRate: number | null
+  /** Store-level free-shipping threshold (from StoreCheckoutSettings); branch-level threshold takes precedence */
+  storeShippingFreeAbove: number | null
 }
 
+/** Input for the pure computeShippingTotal helper */
+export interface ComputeShippingTotalInput {
+  fulfillmentType: string
+  subtotal: number
+  branchDeliveryFlatRate: number | null
+  branchDeliveryFreeAbove: number | null
+  storeShippingFlatRate: number | null
+  storeShippingFreeAbove: number | null
+}

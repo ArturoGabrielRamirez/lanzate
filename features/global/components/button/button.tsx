@@ -1,6 +1,4 @@
-import { type HTMLMotionProps } from "framer-motion";
 import { Loader2 } from "lucide-react";
-import * as motion from "motion/react-client";
 import * as React from "react";
 
 import { ShortcutBadge } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
@@ -94,16 +92,15 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const isDisabled = isLoading || props.disabled;
     const button = (
-      <motion.button
+      <button
         ref={ref}
-        whileTap={{ scale: 0.9, transition: { duration: 0.1 } }}
         className={cn(
           baseClasses,
           "cursor-pointer",
           className,
           variantClasses,
           rounded && "rounded-full",
-          "transition-none",
+          "[transition:transform_100ms_ease] active:scale-[0.9]",
         )}
         disabled={isDisabled}
         style={
@@ -111,13 +108,13 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             ? { pointerEvents: "auto" }
             : undefined
         }
-        {...(props as HTMLMotionProps<"button">)}
+        {...props}
       >
         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
         {!isLoading && startIcon && <span className="mr-2">{startIcon}</span>}
         {children}
         {!isLoading && endIcon && <span className="ml-2">{endIcon}</span>}
-      </motion.button>
+      </button>
     );
 
     const rendered =

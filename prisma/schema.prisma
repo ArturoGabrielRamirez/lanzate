@@ -184,18 +184,24 @@ enum LegalDocType {
   COOKIES
 }
 
+enum StoreLegalDocType {
+  SALES_TERMS
+
+  @@map("store_legal_doc_type")
+}
+
 model User {
-  id                   String    @id @default(cuid())
-  supabaseId           String    @unique @map("supabase_user_id")
-  email                String    @unique
+  id                   String   @id @default(cuid())
+  supabaseId           String   @unique @map("supabase_user_id")
+  email                String   @unique
   username             String
-  createdAt            DateTime  @default(now()) @map("created_at")
-  updatedAt            DateTime  @updatedAt @map("updated_at")
-  termsAcceptedVersion Int       @default(0) @map("terms_accepted_version")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+  termsAcceptedVersion Int      @default(0) @map("terms_accepted_version")
 
   // Profile media URLs
-  avatarUrl            String?   @map("avatar_url")
-  bannerUrl            String?   @map("banner_url")
+  avatarUrl String? @map("avatar_url")
+  bannerUrl String? @map("banner_url")
 
   // Account deletion fields
   deletionRequestedAt     DateTime? @map("deletion_requested_at")
@@ -255,6 +261,24 @@ model LegalContent {
 
   @@index([docType])
   @@map("legal_contents")
+}
+
+model StoreLegalContent {
+  id          String            @id @default(cuid())
+  storeId     String            @map("store_id")
+  docType     StoreLegalDocType @map("doc_type")
+  content     String            @db.Text
+  version     Int               @default(1)
+  publishedAt DateTime?         @map("published_at")
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+
+  // Relations
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, docType])
+  @@index([storeId])
+  @@map("store_legal_contents")
 }
 
 model ActivityLog {
@@ -374,6 +398,7 @@ model Store {
   checkoutSettings StoreCheckoutSettings?
   posSettings      StorePosSettings?
   alertSettings    StoreAlertSettings?
+  legalContents    StoreLegalContent[]
 
   @@index([subdomain])
   @@index([ownerId])
@@ -381,17 +406,18 @@ model Store {
 }
 
 model Branch {
-  id               String   @id @default(cuid())
-  name             String
-  phone            String?
-  email            String?
-  address          String?
-  openingHours     Json?    @map("opening_hours")
-  isMain           Boolean  @default(false) @map("is_main")
-  supportsDelivery Boolean  @default(false) @map("supports_delivery")
-  supportsPickup   Boolean  @default(true) @map("supports_pickup")
-  deliveryFlatRate Decimal? @map("delivery_flat_rate") @db.Decimal(10, 2)
-  storeId          String   @map("store_id")
+  id                String   @id @default(cuid())
+  name              String
+  phone             String?
+  email             String?
+  address           String?
+  openingHours      Json?    @map("opening_hours")
+  isMain            Boolean  @default(false) @map("is_main")
+  supportsDelivery  Boolean  @default(false) @map("supports_delivery")
+  supportsPickup    Boolean  @default(true) @map("supports_pickup")
+  deliveryFlatRate  Decimal? @map("delivery_flat_rate") @db.Decimal(10, 2)
+  deliveryFreeAbove Decimal? @map("delivery_free_above") @db.Decimal(10, 2)
+  storeId           String   @map("store_id")
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
@@ -414,32 +440,32 @@ model Branch {
 // surchargeValue: amount charged as surcharge (% or fixed $, depending on surchargeType).
 // customKey: null for standard methods (enforces one per type); cuid for custom OTHER entries (allows multiples).
 model BranchPaymentMethod {
-  id               String             @id @default(cuid())
-  branchId         String             @map("branch_id")
-  method           OrderPaymentMethod
-  customKey        String?            @map("custom_key") // null = standard, cuid = custom OTHER
-  label            String? // Display name (required for custom methods)
-  isEnabled        Boolean            @default(true) @map("is_enabled")
-  surchargeType    SurchargeType      @default(PERCENTAGE) @map("surcharge_type")
-  surchargeValue   Decimal            @default(0) @map("surcharge_value") @db.Decimal(10, 2)
-  showInStorefront Boolean            @default(true) @map("show_in_storefront")
-  alias            String?
-  cbu              String?
-  bank             String?
-  accountHolder    String?            @map("account_holder")
-  cuit             String?
-  aliasMp          String?            @map("alias_mp")
-  paymentLink      String?            @map("payment_link")
-  internalNote     String?            @map("internal_note")
+  id                    String             @id @default(cuid())
+  branchId              String             @map("branch_id")
+  method                OrderPaymentMethod
+  customKey             String?            @map("custom_key") // null = standard, cuid = custom OTHER
+  label                 String? // Display name (required for custom methods)
+  isEnabled             Boolean            @default(true) @map("is_enabled")
+  surchargeType         SurchargeType      @default(PERCENTAGE) @map("surcharge_type")
+  surchargeValue        Decimal            @default(0) @map("surcharge_value") @db.Decimal(10, 2)
+  showInStorefront      Boolean            @default(true) @map("show_in_storefront")
+  alias                 String?
+  cbu                   String?
+  bank                  String?
+  accountHolder         String?            @map("account_holder")
+  cuit                  String?
+  aliasMp               String?            @map("alias_mp")
+  paymentLink           String?            @map("payment_link")
+  internalNote          String?            @map("internal_note")
   // Advanced fields (payment-methods-advanced spec)
-  cardBrands            String?  @map("card_brands") // JSON array string, e.g. '["VISA","MASTERCARD"]'
-  qrImageUrl            String?  @map("qr_image_url") // Public URL to QR image for MercadoPago
-  posShowCollectionCard Boolean  @default(true) @map("pos_show_collection_card")
-  posShowShareButtons   Boolean  @default(true) @map("pos_show_share_buttons")
-  posShowQr             Boolean  @default(true) @map("pos_show_qr")
-  posShowBrands         Boolean  @default(true) @map("pos_show_brands")
-  createdAt        DateTime           @default(now()) @map("created_at")
-  updatedAt        DateTime           @updatedAt @map("updated_at")
+  cardBrands            String?            @map("card_brands") // JSON array string, e.g. '["VISA","MASTERCARD"]'
+  qrImageUrl            String?            @map("qr_image_url") // Public URL to QR image for MercadoPago
+  posShowCollectionCard Boolean            @default(true) @map("pos_show_collection_card")
+  posShowShareButtons   Boolean            @default(true) @map("pos_show_share_buttons")
+  posShowQr             Boolean            @default(true) @map("pos_show_qr")
+  posShowBrands         Boolean            @default(true) @map("pos_show_brands")
+  createdAt             DateTime           @default(now()) @map("created_at")
+  updatedAt             DateTime           @updatedAt @map("updated_at")
 
   // Relations
   branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
@@ -724,11 +750,11 @@ model ProductImage {
   isPrimary Boolean @default(false) @map("is_primary")
 
   // Non-destructive crop coordinates (0.0–1.0 fractions). Null = no crop applied.
-  cropX     Float?  @map("crop_x")
-  cropY     Float?  @map("crop_y")
-  cropWidth Float?  @map("crop_width")
+  cropX      Float? @map("crop_x")
+  cropY      Float? @map("crop_y")
+  cropWidth  Float? @map("crop_width")
   cropHeight Float? @map("crop_height")
-  cropScale Float?  @map("crop_scale")
+  cropScale  Float? @map("crop_scale")
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")

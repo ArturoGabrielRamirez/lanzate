@@ -13,6 +13,7 @@ import {
   Package,
   PackagePlus,
   Palette,
+  ScrollText,
   Settings2,
   ShoppingCart,
   SlidersHorizontal,
@@ -148,6 +149,7 @@ export function getSubNavButtons(
         { icon: <MonitorSmartphone className="size-4.5" />, label: labels.pos,        href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.POS}`,        active: subsegment === STORE_SETTINGS_SECTIONS.POS,        shortcut: ['O'] },
         { icon: <Bell className="size-4.5" />,              label: labels.alerts,     href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.ALERTS}`,     active: subsegment === STORE_SETTINGS_SECTIONS.ALERTS,     shortcut: ['Q'] },
         { icon: <Palette className="size-4.5" />,           label: labels.appearance, href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.APPEARANCE}`, active: subsegment === STORE_SETTINGS_SECTIONS.APPEARANCE, shortcut: ['V'] },
+        { icon: <ScrollText className="size-4.5" />,        label: labels.legal,      href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.LEGAL}`,      active: subsegment === STORE_SETTINGS_SECTIONS.LEGAL,      shortcut: ['L'] },
         { icon: <Trash2 className="size-4.5" />,            label: labels.danger,     href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.DANGER}`,     active: subsegment === STORE_SETTINGS_SECTIONS.DANGER,     shortcut: ['Z'] },
       ]
     default:

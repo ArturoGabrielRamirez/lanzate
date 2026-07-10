@@ -963,6 +963,10 @@
             "deliveryRate": {
               "label": "Tarifa de delivery",
               "description": "Costo de delivery específico de esta sucursal (vacío = usa tarifa global)"
+            },
+            "deliveryFreeAbove": {
+              "label": "Mínimo para envío gratis",
+              "description": "Pedidos desde este monto reciben envío gratuito (vacío = sin umbral)"
             }
           },
           "openingHours": {
@@ -1373,6 +1377,7 @@
       "payments": "Pagos",
       "pos": "Caja / POS",
       "alerts": "Alertas",
+      "legal": "Legales",
       "danger": "Peligro",
       "help": "Ayuda & Recursos",
       "docs": "Docs",
@@ -1419,7 +1424,8 @@
       "history": "Historial",
       "generalSettings": "General",
       "paymentSettings": "Pagos",
-      "posSettings": "POS"
+      "posSettings": "POS",
+      "legalSettings": "Legal"
     },
     "newStoreCard": {
       "title": "Nueva tienda",
@@ -1773,6 +1779,15 @@
           "title": "Eliminar esta tienda",
           "description": "Al eliminar una tienda, todos sus datos incluyendo productos, sucursales, pedidos y archivos multimedia serán eliminados de forma permanente."
         }
+      },
+      "legal": {
+        "title": "Términos de venta",
+        "description": "Publicá los términos y condiciones de venta de tu tienda. Los compradores los verán antes de confirmar su pedido.",
+        "publish": "Publicar",
+        "publishing": "Publicando...",
+        "preview": "Vista previa",
+        "successToast": "Términos publicados exitosamente.",
+        "errorToast": "Error al publicar los términos."
       }
     },
     "branchSetup": {
@@ -3719,7 +3734,9 @@
         "title": "Resumen del pedido",
         "subtotal": "Subtotal",
         "total": "Total",
-        "surcharge": "Recargo"
+        "surcharge": "Recargo",
+        "shipping": "Envío",
+        "shippingFree": "Gratis"
       },
       "customerInfo": {
         "title": "Información del comprador",
@@ -3757,6 +3774,12 @@
         "loading": "Procesando...",
         "placeOrder": "Confirmar pedido",
         "proceedToPayment": "Ir al pago"
+      },
+      "confirmationDialog": {
+        "title": "Confirmar pedido",
+        "fallbackContent": "Al confirmar tu compra aceptás las condiciones de venta de {storeName} y la política de devoluciones vigente.",
+        "acceptButton": "Acepto y confirmo",
+        "cancelButton": "Cancelar"
       }
     },
     "orderTracking": {

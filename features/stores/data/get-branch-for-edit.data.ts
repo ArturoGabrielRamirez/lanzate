@@ -26,6 +26,7 @@ export async function getBranchForEditData(branchId: string): Promise<BranchForE
             supportsDelivery: true,
             supportsPickup: true,
             deliveryFlatRate: true,
+            deliveryFreeAbove: true,
             store: {
                 select: {
                     _count: { select: { branches: true } },
@@ -60,10 +61,11 @@ export async function getBranchForEditData(branchId: string): Promise<BranchForE
 
     if (!branch) return null;
 
-    const { store, paymentMethods, deliveryFlatRate, ...rest } = branch;
+    const { store, paymentMethods, deliveryFlatRate, deliveryFreeAbove, ...rest } = branch;
     return {
         ...rest,
         deliveryFlatRate: deliveryFlatRate ? Number(deliveryFlatRate as Decimal) : null,
+        deliveryFreeAbove: deliveryFreeAbove ? Number(deliveryFreeAbove as Decimal) : null,
         branchCount: store._count.branches,
         paymentMethods: paymentMethods.map((pm) => ({
             id: '',

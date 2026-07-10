@@ -52,6 +52,12 @@ export const branchFulfillmentSchema = yup.object({
         .nullable()
         .transform((value, original) => (original === '' || original === null ? null : value))
         .default(null),
+    deliveryFreeAbove: yup
+        .number()
+        .min(0)
+        .nullable()
+        .transform((value, original) => (original === '' || original === null ? null : value))
+        .default(null),
 });
 
 /**

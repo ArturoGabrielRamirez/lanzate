@@ -22,6 +22,7 @@ export interface SubNavLabels {
   pos: string
   alerts: string
   appearance: string
+  legal: string
   danger: string
 }
 

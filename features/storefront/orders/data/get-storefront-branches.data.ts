@@ -14,6 +14,8 @@ export async function getStorefrontBranchesData(
       name: true,
       supportsPickup: true,
       supportsDelivery: true,
+      deliveryFlatRate: true,
+      deliveryFreeAbove: true,
     },
   })
 
@@ -35,7 +37,15 @@ export async function getStorefrontBranchesData(
         }
       }
 
-      return { branchId: branch.id, name: branch.name, fulfillmentTypes, disabled, disabledReason }
+      return {
+        branchId: branch.id,
+        name: branch.name,
+        fulfillmentTypes,
+        disabled,
+        disabledReason,
+        deliveryFlatRate: branch.deliveryFlatRate ? Number(branch.deliveryFlatRate) : null,
+        deliveryFreeAbove: branch.deliveryFreeAbove ? Number(branch.deliveryFreeAbove) : null,
+      }
     })
   )
 }

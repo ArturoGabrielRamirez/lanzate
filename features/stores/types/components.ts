@@ -127,7 +127,7 @@ export interface OperationsActionsPanelProps {
 
 export interface SettingsActionsPanelProps {
     storeBase: string;
-    labels: Pick<BottomNavStoreLabels, "history" | "generalSettings" | "paymentSettings" | "posSettings">;
+    labels: Pick<BottomNavStoreLabels, "history" | "generalSettings" | "paymentSettings" | "posSettings" | "legalSettings">;
 }
 
 export interface BuildStoreNavConfigOptions {
@@ -239,6 +239,8 @@ export interface BottomNavStoreLabels {
     generalSettings: string;
     paymentSettings: string;
     posSettings: string;
+    /** Label for the legal settings nav entry */
+    legalSettings: string;
 }
 
 export interface ShareStoreDialogProps {
@@ -383,4 +385,3 @@ export interface PaymentsBranchesSectionProps {
 export interface PosSectionProps {
     storeId: string;
 }
-

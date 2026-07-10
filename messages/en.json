@@ -951,6 +951,10 @@
             "deliveryRate": {
               "label": "Delivery rate",
               "description": "Branch-specific delivery cost (empty = uses global rate)"
+            },
+            "deliveryFreeAbove": {
+              "label": "Free shipping minimum",
+              "description": "Orders from this amount qualify for free shipping (empty = no threshold)"
             }
           },
           "openingHours": {
@@ -1361,6 +1365,7 @@
       "payments": "Payments",
       "pos": "POS / Register",
       "alerts": "Alerts",
+      "legal": "Legal",
       "danger": "Danger",
       "help": "Help & Resources",
       "docs": "Docs",
@@ -1407,7 +1412,8 @@
       "history": "History",
       "generalSettings": "General",
       "paymentSettings": "Payments",
-      "posSettings": "POS"
+      "posSettings": "POS",
+      "legalSettings": "Legal"
     },
     "newStoreCard": {
       "title": "New store",
@@ -1761,6 +1767,15 @@
           "title": "Delete this store",
           "description": "Once you delete a store, all its data including products, branches, orders and media will be permanently removed."
         }
+      },
+      "legal": {
+        "title": "Sales Terms",
+        "description": "Publish your store's terms and conditions. Buyers will see them before confirming their order.",
+        "publish": "Publish",
+        "publishing": "Publishing...",
+        "preview": "Preview",
+        "successToast": "Terms published successfully.",
+        "errorToast": "Failed to publish terms."
       }
     },
     "branchSetup": {
@@ -3707,7 +3722,9 @@
         "title": "Order summary",
         "subtotal": "Subtotal",
         "total": "Total",
-        "surcharge": "Surcharge"
+        "surcharge": "Surcharge",
+        "shipping": "Shipping",
+        "shippingFree": "Free"
       },
       "customerInfo": {
         "title": "Your information",
@@ -3745,6 +3762,12 @@
         "loading": "Processing...",
         "placeOrder": "Place order",
         "proceedToPayment": "Proceed to payment"
+      },
+      "confirmationDialog": {
+        "title": "Confirm order",
+        "fallbackContent": "By confirming your purchase, you accept the sales conditions of {storeName} and the applicable return policy.",
+        "acceptButton": "I accept and confirm",
+        "cancelButton": "Cancel"
       }
     },
     "orderTracking": {

@@ -3,17 +3,21 @@
  *
  * Server component shell for the guest checkout flow.
  * Fetches store data (using the same cached call as the layout) to get the
- * storeId, then renders the client CheckoutForm.
+ * storeId, then resolves checkout settings and published T&C content
+ * before rendering the client CheckoutForm.
  *
  * No auth required — storefront guest checkout is fully public.
  */
 
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
+import { StoreLegalDocType } from '@prisma/client'
 
 import { Container } from '@/features/global/components/container'
 import { CheckoutForm } from '@/features/storefront/components/checkout-form'
 import { getStorePublicDataAction } from '@/features/stores/actions'
+import { getCheckoutSettingsData } from '@/features/stores/data/get-checkout-settings.data'
+import { getStoreLegalContentData } from '@/features/stores/data/get-store-legal-content.data'
 import type { CheckoutPageParams } from '@/features/storefront/types/checkout.types'
 
 export async function generateMetadata({
@@ -41,9 +45,22 @@ export default async function CheckoutPage({
 
   const { store } = result.payload
 
+  // Fetch checkout settings (shipping rates) and published store T&C in parallel
+  const [checkoutSettings, legalContent] = await Promise.all([
+    getCheckoutSettingsData(store.id),
+    getStoreLegalContentData(store.id, StoreLegalDocType.SALES_TERMS),
+  ])
+
   return (
     <Container innerClassName="py-8">
-      <CheckoutForm storeId={store.id} subdomain={subdomain} />
+      <CheckoutForm
+        storeId={store.id}
+        subdomain={subdomain}
+        shippingFlatRate={checkoutSettings.shippingFlatRate}
+        shippingFreeAbove={checkoutSettings.shippingFreeAbove}
+        storeLegalContent={legalContent?.content ?? null}
+        storeName={store.name}
+      />
     </Container>
   )
 }
