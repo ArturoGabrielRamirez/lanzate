@@ -23,3 +23,4 @@ export { handleResendEmailChangeAction } from "@/features/auth/actions/handle-re
 export { sendOtpAction } from "@/features/auth/actions/send-otp.action";
 export { verifyOtpAction } from "@/features/auth/actions/verify-otp.action";
 export { unlinkIdentityAction } from "@/features/auth/actions/unlink-identity.action";
+export { claimAnonymousOrdersAction } from "@/features/auth/actions/claim-anonymous-orders.action";
