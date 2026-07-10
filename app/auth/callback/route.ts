@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { getUserBySupabaseId } from '@/features/auth/data';
 import { createUserService } from '@/features/auth/services';
+import { prisma } from '@/lib/prisma';
 import { createClient } from '@/lib/supabase/server';
 
 /**
@@ -17,15 +18,12 @@ import { createClient } from '@/lib/supabase/server';
  * 4. Get authenticated user
  * 5. Check if user exists in database
  * 6. Create database user if first login (auto-generate username)
- * 7. Redirect to /{locale}/dashboard on success
- * 8. Redirect to /{locale}/login with error on failure
+ * 7. Count anonymous orders matching the user's email (cross-store)
+ * 8. If claimable orders exist: redirect to /{locale}/my-orders/claim?count={n}
+ * 9. Otherwise: redirect to accept-terms (first login) or dashboard
  *
  * @param request - The incoming request with OAuth callback params
- * @returns NextResponse with redirect to dashboard or login (with locale preserved)
- *
- * @example
- * Google OAuth redirects to: /auth/callback?code=xxx&locale=en
- * This handler processes the code and redirects to /en/dashboard
+ * @returns NextResponse with redirect to claim page, dashboard, or login
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -139,8 +137,26 @@ export async function GET(request: Request) {
       }
     }
 
-    // Redirect based on terms acceptance: new users (dbUser null = just created, termsAcceptedVersion defaults to 0)
-    // and existing users who haven't accepted terms yet both go to accept-terms first.
+    // ── Check for claimable anonymous orders ──────────────────────────────
+    // Count orders across ALL stores where userId is null and customerEmail
+    // matches the user's verified email. Direct Prisma call (route handler,
+    // not a server action).
+    if (user.email) {
+      const claimableCount = await prisma.order.count({
+        where: { userId: null, customerEmail: user.email },
+      });
+
+      if (claimableCount > 0) {
+        const claimUrl = new URL(`/${locale}/my-orders/claim`, url.origin);
+        claimUrl.searchParams.set('count', String(claimableCount));
+        return NextResponse.redirect(claimUrl);
+      }
+    }
+
+    // ── Existing redirect logic (unchanged) ───────────────────────────────
+    // Redirect based on terms acceptance: new users (dbUser null = just created,
+    // termsAcceptedVersion defaults to 0) and existing users who haven't accepted
+    // terms yet both go to accept-terms first.
     const needsTerms = !dbUser || dbUser.termsAcceptedVersion === 0;
     const redirectUrl = new URL(`/${locale}/${needsTerms ? 'accept-terms' : 'dashboard'}`, url.origin);
     return NextResponse.redirect(redirectUrl);

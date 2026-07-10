@@ -104,3 +104,14 @@ export interface LoginPageProps {
 export type ConnectedAccountsViewProps = {
   identities: UserIdentity[];
 };
+
+/**
+ * SignupFormProps
+ *
+ * Props for the SignupForm component.
+ * defaultEmail is passed from the signup page when the ?email= query param
+ * contains a valid, sanitized email address (e.g. from the post-checkout banner).
+ */
+export type SignupFormProps = {
+  defaultEmail?: string;
+};

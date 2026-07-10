@@ -17,6 +17,7 @@ export type {
   LoginPageMessageProps,
   LoginPageProps,
   ConnectedAccountsViewProps,
+  SignupFormProps,
 } from "@/features/auth/types/components";
 
 export * from "@/features/auth/types/types";

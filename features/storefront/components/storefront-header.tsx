@@ -3,7 +3,13 @@
  *
  * Public header for the store's subdomain page.
  * Displays store logo (if available) or text initials, store name,
- * a "Products" navigation link, and a cart icon button.
+ * a "Products" navigation link, a cart icon button, and an account icon.
+ *
+ * Account icon behavior (server-side auth check):
+ * - Authenticated: circular avatar showing the first initial of user.email,
+ *   linking to /s/{subdomain}/my-orders
+ * - Unauthenticated: UserRound icon as a ghost button linking to /login
+ *   with a redirect param back to my-orders
  *
  * This is a SERVER component — CartHeaderButton and CartDrawer are
  * client islands rendered independently inside the header.
@@ -15,100 +21,132 @@
  */
 
 import Image from 'next/image';
+import { UserRound } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
+import { Button } from '@/features/shadcn/components/ui/button';
 import { CartDrawer } from '@/features/storefront/components/cart-drawer';
 import { CartHeaderButton } from '@/features/storefront/components/cart-header-button';
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
 import type { StorefrontHeaderProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
+import { createClient } from '@/lib/supabase/server';
 
 export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) {
   const t = await getTranslations('storefront.header');
-    const alignClass =
-        theme.headerLayout === 'centered'
-            ? 'justify-center'
-            : theme.headerLayout === 'right'
-                ? 'justify-end'
-                : 'justify-between';
 
-    // Derive the initial letter shown when no logo is available
-    const initial = store.name.charAt(0).toUpperCase();
+  // ── Auth check for account icon ───────────────────────────────────────────
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
 
-    return (
-        <header
-            className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur"
-            style={{ borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}
+  const alignClass =
+    theme.headerLayout === 'centered'
+      ? 'justify-center'
+      : theme.headerLayout === 'right'
+        ? 'justify-end'
+        : 'justify-between';
+
+  // Derive the initial letter shown when no logo is available
+  const initial = store.name.charAt(0).toUpperCase();
+
+  // Account icon: derive initial from email for authenticated users
+  const accountInitial = user?.email ? user.email.charAt(0).toUpperCase() : null;
+
+  return (
+    <header
+      className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur"
+      style={{ borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}
+    >
+      <div className={`container mx-auto flex items-center gap-4 px-4 py-4 ${alignClass}`}>
+        {/* Brand */}
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 font-bold hover:opacity-80 transition-opacity"
+          style={{ color: 'var(--sf-text)' }}
         >
-            <div className={`container mx-auto flex items-center gap-4 px-4 py-4 ${alignClass}`}>
-                {/* Brand */}
-                <Link
-                    href="/"
-                    className="flex items-center gap-2.5 font-bold hover:opacity-80 transition-opacity"
-                    style={{ color: 'var(--sf-text)' }}
-                >
-                    {theme.showHeaderLogo && store.logoUrl ? (
-                        <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-md">
-                            <Image
-                                src={store.logoUrl}
-                                alt={`${store.name} logo`}
-                                fill
-                                sizes="32px"
-                                className="object-cover"
-                            />
-                        </div>
-                    ) : (
-                        <div
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-sm font-bold text-white"
-                            style={{ backgroundColor: 'var(--sf-primary)' }}
-                            aria-hidden="true"
-                        >
-                            {initial}
-                        </div>
-                    )}
-                    <span className="text-lg leading-tight">{store.name}</span>
-                </Link>
-
-                {/* Navigation */}
-                {theme.headerLayout !== 'centered' && (
-                    <nav className="flex items-center gap-1">
-                        <Link
-                            href={STOREFRONT_PRODUCTS_ROUTE}
-                            className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
-                            style={{ color: 'var(--sf-text)' }}
-                        >
-                            {t('products')}
-                        </Link>
-                    </nav>
-                )}
-
-                {/* Centered layout navigation below brand */}
-                {theme.headerLayout === 'centered' && (
-                    <nav className="absolute right-14 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                        <Link
-                            href={STOREFRONT_PRODUCTS_ROUTE}
-                            className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
-                            style={{ color: 'var(--sf-text)' }}
-                        >
-                            {t('products')}
-                        </Link>
-                    </nav>
-                )}
-
-                {/* Cart button — always visible at the right edge */}
-                <div
-                    className={
-                        theme.headerLayout === 'centered'
-                            ? 'absolute right-4 top-1/2 -translate-y-1/2'
-                            : 'ml-auto'
-                    }
-                >
-                    <CartHeaderButton />
-                </div>
+          {theme.showHeaderLogo && store.logoUrl ? (
+            <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-md">
+              <Image
+                src={store.logoUrl}
+                alt={`${store.name} logo`}
+                fill
+                sizes="32px"
+                className="object-cover"
+              />
             </div>
+          ) : (
+            <div
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-sm font-bold text-white"
+              style={{ backgroundColor: 'var(--sf-primary)' }}
+              aria-hidden="true"
+            >
+              {initial}
+            </div>
+          )}
+          <span className="text-lg leading-tight">{store.name}</span>
+        </Link>
 
-            {/* Cart drawer — mounted here so it's always in the DOM */}
-            <CartDrawer subdomain={store.subdomain} />
-        </header>
-    );
+        {/* Navigation */}
+        {theme.headerLayout !== 'centered' && (
+          <nav className="flex items-center gap-1">
+            <Link
+              href={STOREFRONT_PRODUCTS_ROUTE}
+              className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
+              style={{ color: 'var(--sf-text)' }}
+            >
+              {t('products')}
+            </Link>
+          </nav>
+        )}
+
+        {/* Centered layout navigation below brand */}
+        {theme.headerLayout === 'centered' && (
+          <nav className="absolute right-24 top-1/2 -translate-y-1/2 flex items-center gap-1">
+            <Link
+              href={STOREFRONT_PRODUCTS_ROUTE}
+              className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
+              style={{ color: 'var(--sf-text)' }}
+            >
+              {t('products')}
+            </Link>
+          </nav>
+        )}
+
+        {/* Account icon + Cart button — always at the right edge */}
+        <div
+          className={
+            theme.headerLayout === 'centered'
+              ? 'absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1'
+              : 'ml-auto flex items-center gap-1'
+          }
+        >
+          {/* Account icon — authenticated shows initials avatar, guest shows person icon */}
+          {user && accountInitial ? (
+            <Link
+              href={`/s/${store.subdomain}/my-orders`}
+              aria-label="Mis pedidos"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white transition-opacity hover:opacity-80"
+              style={{ backgroundColor: 'var(--sf-primary)' }}
+            >
+              {accountInitial}
+            </Link>
+          ) : (
+            <Button variant="ghost" size="icon" asChild>
+              <Link
+                href={`/login?redirect=/s/${store.subdomain}/my-orders`}
+                aria-label="Iniciar sesión"
+              >
+                <UserRound className="h-5 w-5" />
+              </Link>
+            </Button>
+          )}
+
+          <CartHeaderButton />
+        </div>
+      </div>
+
+      {/* Cart drawer — mounted here so it's always in the DOM */}
+      <CartDrawer subdomain={store.subdomain} />
+    </header>
+  );
 }

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { handleSignupAction } from "@/features/auth/actions/handle-signup.action";
 import { createSignupSchema, type SignupInput } from "@/features/auth/schemas/schemaFactory";
+import type { SignupFormProps } from "@/features/auth/types/components";
 import { Form } from "@/features/global/components/form";
 import { InputField } from "@/features/global/components/form";
 
@@ -23,9 +24,10 @@ import { InputField } from "@/features/global/components/form";
  * - Password visibility toggle for password fields
  * - Inline validation error display
  * - Loading states during submission with disabled button
- * - Success redirect to /dashboard
+ * - Success redirect to /signup/confirmation
  * - Toast notifications for success/error feedback
  * - Full internationalization support (Spanish and English)
+ * - Optional defaultEmail pre-fill from ?email= query param (sanitized server-side)
  *
  * @example
  * ```tsx
@@ -35,13 +37,13 @@ import { InputField } from "@/features/global/components/form";
  *   return (
  *     <div>
  *       <h1>Create Account</h1>
- *       <SignupForm />
+ *       <SignupForm defaultEmail="buyer@example.com" />
  *     </div>
  *   );
  * }
  * ```
  */
-export function SignupForm() {
+export function SignupForm({ defaultEmail }: SignupFormProps) {
   const tForm = useTranslations("auth.signup.form");
 
   const signupSchema = createSignupSchema();
@@ -56,6 +58,7 @@ export function SignupForm() {
       contentButton={tForm("actions.submit")}
       className="flex flex-col gap-4 w-full"
       resetOnSuccess={false}
+      defaultValues={{ email: defaultEmail ?? '' }}
     >
       <InputField
         name="email"
