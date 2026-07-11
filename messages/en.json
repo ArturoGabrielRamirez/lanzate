@@ -3862,6 +3862,9 @@
         "refresh": "Refresh",
         "refreshing": "Refreshing..."
       }
+    },
+    "myOrders": {
+      "pageTitle": "My orders"
     }
   },
   "media": {

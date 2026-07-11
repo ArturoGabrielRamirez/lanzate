@@ -57,10 +57,21 @@ export type OrderTrackingData = {
    * and the method is not MERCADOPAGO (handled via Bricks webhook instead).
    */
   paymentMethod: OrderTrackingPaymentMethod | null
+  /**
+   * The database user ID of the buyer who placed this order.
+   * null when the order was placed as a guest (anonymous checkout).
+   */
+  userId: string | null
+  /**
+   * The email address provided by the buyer at checkout.
+   * Populated for both guest and authenticated orders.
+   */
+  customerEmail: string | null
 }
 
 export type OrderTrackingClientProps = {
   initialData: OrderTrackingData
+  subdomain: string
 }
 
 export type PaymentInstructionsCardProps = {

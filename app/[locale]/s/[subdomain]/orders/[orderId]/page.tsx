@@ -31,7 +31,7 @@ export default async function OrderTrackingPage({
 }: {
   params: Promise<OrderTrackingPageParams>
 }) {
-  const { orderId } = await params
+  const { orderId, subdomain } = await params
   const t = await getTranslations('storefront.orderTracking')
 
   const result = await getStorefrontOrderTrackingAction({ orderId })
@@ -51,7 +51,7 @@ export default async function OrderTrackingPage({
 
   return (
     <Container innerClassName="py-8">
-      <OrderTrackingClient initialData={result.payload} />
+      <OrderTrackingClient initialData={result.payload} subdomain={subdomain} />
     </Container>
   )
 }

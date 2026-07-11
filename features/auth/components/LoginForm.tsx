@@ -10,6 +10,7 @@ import { handleLoginAction } from "@/features/auth/actions/handle-login.action";
 import { handleResendSignupConfirmationAction } from "@/features/auth/actions/handle-resend-signup-confirmation.action";
 import { AUTH_ERROR_MESSAGES } from "@/features/auth/constants";
 import { createLoginSchema, type LoginInput } from "@/features/auth/schemas/schemaFactory";
+import type { LoginFormProps } from "@/features/auth/types";
 import { Button } from "@/features/global/components/button/button";
 import { Form } from "@/features/global/components/form";
 import { InputField } from "@/features/global/components/form";
@@ -47,7 +48,7 @@ import { InputField } from "@/features/global/components/form";
  * }
  * ```
  */
-export function LoginForm() {
+export function LoginForm({ redirectTo }: LoginFormProps = {}) {
   const tForm = useTranslations("auth.login.form");
   const tResend = useTranslations("auth.login.resendConfirmation");
   const t = useTranslations();
@@ -111,7 +112,7 @@ export function LoginForm() {
       <Form<LoginInput>
         resolver={yupResolver(loginSchema)}
         formAction={handleLogin}
-        successRedirect="/dashboard"
+        successRedirect={redirectTo ?? "/dashboard"}
         successMessage={tForm("messages.success")}
         loadingMessage={tForm("messages.loading")}
         contentButton={tForm("actions.submit")}

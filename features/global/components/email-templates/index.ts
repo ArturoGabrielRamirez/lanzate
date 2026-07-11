@@ -11,5 +11,6 @@ export { FirstProductEmail } from '@/features/global/components/email-templates/
 export { ContactNotificationEmail } from '@/features/global/components/email-templates/ContactNotificationEmail';
 export { ReplyEmail } from '@/features/global/components/email-templates/ReplyEmail';
 export { OtpEmail } from '@/features/global/components/email-templates/OtpEmail';
+export { OrdersClaimedEmail } from '@/features/global/components/email-templates/OrdersClaimedEmail';
 
 export * from '@/features/global/components/email-templates/constants';

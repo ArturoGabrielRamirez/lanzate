@@ -16,7 +16,10 @@ export type {
   SendStatus,
   LoginPageMessageProps,
   LoginPageProps,
+  LoginFormProps,
   ConnectedAccountsViewProps,
+  SignupFormProps,
+  ClaimPageProps,
 } from "@/features/auth/types/components";
 
 export * from "@/features/auth/types/types";

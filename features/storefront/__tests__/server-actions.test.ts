@@ -170,9 +170,13 @@ describe('getStorefrontOrderTrackingAction', () => {
       paymentStatus: 'UNPAID',
       currency: 'ARS',
       total: { toNumber: () => 500 },
+      // New fields added in the Buyer History & Identity spec
+      userId: null,
+      customerEmail: 'guest@example.com',
       branch: {
         id: 'branch-1',
         name: 'Sucursal Norte',
+        phone: null,
         paymentMethods: [],
       },
       items: [
@@ -189,9 +193,13 @@ describe('getStorefrontOrderTrackingAction', () => {
           type: 'CREATED',
           createdAt: new Date('2026-01-01T10:00:00Z'),
           message: null,
+          from: null,
+          to: null,
         },
       ],
       fulfillments: [{ type: 'PICKUP' }],
+      // payments must be an array (empty) — required by the mapping code
+      payments: [],
     })
 
     const result = await getStorefrontOrderTrackingAction({ orderId: 'order-123' })
@@ -208,6 +216,9 @@ describe('getStorefrontOrderTrackingAction', () => {
     })
     expect(result.payload!.items).toHaveLength(1)
     expect(result.payload!.events).toHaveLength(1)
+    // New fields verified: anonymous order has null userId
+    expect(result.payload!.userId).toBeNull()
+    expect(result.payload!.customerEmail).toBe('guest@example.com')
     // No auth was required — the call succeeded with just an orderId
   })
 })

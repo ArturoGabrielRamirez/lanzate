@@ -91,7 +91,11 @@ export interface LoginPageMessageProps {
 
 export interface LoginPageProps {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ message?: string }>;
+  searchParams: Promise<{ message?: string; redirect?: string }>;
+}
+
+export interface LoginFormProps {
+  redirectTo?: string;
 }
 
 /**
@@ -104,3 +108,20 @@ export interface LoginPageProps {
 export type ConnectedAccountsViewProps = {
   identities: UserIdentity[];
 };
+
+/**
+ * SignupFormProps
+ *
+ * Props for the SignupForm component.
+ * defaultEmail is passed from the signup page when the ?email= query param
+ * contains a valid, sanitized email address (e.g. from the post-checkout banner).
+ */
+export type SignupFormProps = {
+  defaultEmail?: string;
+  redirectTo?: string;
+};
+
+export type ClaimPageProps = {
+  params: Promise<{ locale: string }>
+  searchParams: Promise<{ count?: string; redirect?: string }>
+}

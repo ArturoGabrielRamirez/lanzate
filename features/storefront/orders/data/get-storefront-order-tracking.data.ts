@@ -6,7 +6,15 @@ export async function getStorefrontOrderTrackingData(
 ): Promise<OrderTrackingData | null> {
   const order = await prisma.order.findUnique({
     where: { id: orderId },
-    include: {
+    select: {
+      id: true,
+      saleNumber: true,
+      lifecycleStatus: true,
+      paymentStatus: true,
+      currency: true,
+      total: true,
+      userId: true,
+      customerEmail: true,
       branch: { select: { id: true, name: true, phone: true, paymentMethods: true } },
       items: {
         select: {
@@ -68,6 +76,8 @@ export async function getStorefrontOrderTrackingData(
     branchPhone: order.branch.phone ?? null,
     currency: order.currency,
     total: order.total.toNumber(),
+    userId: order.userId ?? null,
+    customerEmail: order.customerEmail ?? null,
     items: order.items.map((item) => ({
       productName: item.productNameSnapshot,
       quantity: item.quantity,

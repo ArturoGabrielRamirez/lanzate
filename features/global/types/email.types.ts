@@ -92,3 +92,8 @@ export interface DeletionCancelledEmailProps {
 export interface DeletionExecutedEmailProps {
   email: string;
 }
+
+export interface OrdersClaimedEmailProps {
+  email: string;
+  orderCount: number;
+}
