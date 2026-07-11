@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function LoginPage({ params, searchParams }: LoginPageProps) {
   const { locale } = await params;
-  const { message } = await searchParams;
+  const { message, redirect } = await searchParams;
   const t = await getTranslations("auth.login");
   const tNav = await getTranslations("nav");
 
@@ -125,7 +125,7 @@ export default async function LoginPage({ params, searchParams }: LoginPageProps
               }
             >
               {message && <LoginPageMessage message={message} />}
-              <LoginForm />
+              <LoginForm redirectTo={redirect} />
             </AuthCard>
           </div>
         </div>

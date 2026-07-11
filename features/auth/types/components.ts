@@ -91,7 +91,11 @@ export interface LoginPageMessageProps {
 
 export interface LoginPageProps {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ message?: string }>;
+  searchParams: Promise<{ message?: string; redirect?: string }>;
+}
+
+export interface LoginFormProps {
+  redirectTo?: string;
 }
 
 /**
