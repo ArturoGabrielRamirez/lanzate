@@ -78,6 +78,16 @@ export type BuyerOrdersContainerProps = {
  * Rendered on the anonymous order tracking page to invite guest buyers to
  * create an account with their email pre-filled.
  */
+export type GetBuyerOrdersInput = {
+  userId: string
+  storeId: string
+  page?: number
+}
+
+export type MyOrdersPageParams = {
+  params: Promise<{ locale: string; subdomain: string }>
+}
+
 export type PostCheckoutBannerProps = {
   orderId: string
   customerEmail: string

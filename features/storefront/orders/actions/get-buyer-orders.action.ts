@@ -5,7 +5,7 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
 import { getBuyerOrdersData } from '@/features/storefront/orders/data/get-buyer-orders.data'
 import { getBuyerOrdersSchema } from '@/features/storefront/orders/schemas/get-buyer-orders.schema'
-import type { BuyerOrdersResult } from '@/features/storefront/types/buyer-orders.types'
+import type { BuyerOrdersResult, GetBuyerOrdersInput } from '@/features/storefront/types/buyer-orders.types'
 
 /**
  * Get Buyer Orders Action
@@ -22,11 +22,7 @@ import type { BuyerOrdersResult } from '@/features/storefront/types/buyer-orders
  * }
  * ```
  */
-export async function getBuyerOrdersAction(input: {
-  userId: string
-  storeId: string
-  page?: number
-}): Promise<ServerResponse<BuyerOrdersResult>> {
+export async function getBuyerOrdersAction(input: GetBuyerOrdersInput): Promise<ServerResponse<BuyerOrdersResult>> {
   return actionWrapper(async () => {
     const validated = await getBuyerOrdersSchema.validate(input, { abortEarly: false })
     const result = await getBuyerOrdersData(validated.userId, validated.storeId, validated.page)

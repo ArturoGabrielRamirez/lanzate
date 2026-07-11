@@ -4,12 +4,12 @@ import { redirect } from 'next/navigation'
 import { getLocale } from 'next-intl/server'
 
 import { requireAuth } from '@/features/auth/utils/require-auth'
-import type { ServerResponse } from '@/features/global/types'
 import { OrdersClaimedEmail } from '@/features/global/components/email-templates/OrdersClaimedEmail'
+import type { ServerResponse } from '@/features/global/types'
 import { sendEmail } from '@/features/global/services/email.service'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
-import { prisma } from '@/lib/prisma'
+import { claimAnonymousOrdersByEmailData } from '@/features/storefront/orders/data/claim-anonymous-orders-by-email.data'
 
 /**
  * Claim Anonymous Orders Action
@@ -30,10 +30,7 @@ export async function claimAnonymousOrdersAction(redirectTo?: string): Promise<S
   return actionWrapper(async () => {
     const { authUser, dbUser } = await requireAuth()
 
-    const { count } = await prisma.order.updateMany({
-      where: { userId: null, customerEmail: authUser.email },
-      data: { userId: dbUser.id },
-    })
+    const count = await claimAnonymousOrdersByEmailData(authUser.email ?? '', dbUser.id)
 
     // Fire-and-forget: never block the redirect on email delivery
     if (authUser.email) {

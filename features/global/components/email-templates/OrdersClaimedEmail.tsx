@@ -14,6 +14,7 @@ import {
 import * as React from 'react'
 
 import { BRAND_COLOR, LANZATE_URL } from '@/features/global/components/email-templates/constants'
+import type { OrdersClaimedEmailProps } from '@/features/global/types/email.types'
 
 /**
  * OrdersClaimedEmail template
@@ -23,11 +24,6 @@ import { BRAND_COLOR, LANZATE_URL } from '@/features/global/components/email-tem
  *
  * Dark-themed branded email — follows the same structure as WelcomeEmail.
  */
-
-type OrdersClaimedEmailProps = {
-  email: string
-  orderCount: number
-}
 
 export function OrdersClaimedEmail({ email, orderCount }: OrdersClaimedEmailProps) {
   return (

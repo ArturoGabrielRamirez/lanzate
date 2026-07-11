@@ -17,15 +17,11 @@
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
+import type { ClaimPageProps } from '@/features/auth/types'
 import { Container } from '@/features/global/components/container'
 import { createClient } from '@/lib/supabase/server'
 
 import { ClaimOrdersButton } from './claim-orders-button'
-
-type ClaimPageProps = {
-  params: Promise<{ locale: string }>
-  searchParams: Promise<{ count?: string; redirect?: string }>
-}
 
 export async function generateMetadata() {
   return { title: 'Vincular pedidos anteriores', robots: { index: false, follow: false } }

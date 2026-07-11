@@ -120,3 +120,8 @@ export type SignupFormProps = {
   defaultEmail?: string;
   redirectTo?: string;
 };
+
+export type ClaimPageProps = {
+  params: Promise<{ locale: string }>
+  searchParams: Promise<{ count?: string; redirect?: string }>
+}

@@ -19,12 +19,9 @@ import { getTranslations } from 'next-intl/server'
 import { getUserBySupabaseId } from '@/features/auth/data'
 import { Container } from '@/features/global/components/container'
 import { BuyerOrdersContainer } from '@/features/storefront/components/buyer-orders-container'
+import type { MyOrdersPageParams } from '@/features/storefront/types/buyer-orders.types'
 import { getStorePublicDataAction } from '@/features/stores/actions'
 import { createClient } from '@/lib/supabase/server'
-
-type MyOrdersPageParams = {
-  params: Promise<{ locale: string; subdomain: string }>
-}
 
 export async function generateMetadata({ params }: MyOrdersPageParams) {
   const { locale } = await params

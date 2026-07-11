@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { getUserBySupabaseId } from '@/features/auth/data';
 import { createUserService } from '@/features/auth/services';
-import { prisma } from '@/lib/prisma';
+import { countClaimableOrdersByEmailData } from '@/features/storefront/orders/data/count-claimable-orders-by-email.data';
 import { createClient } from '@/lib/supabase/server';
 
 /**
@@ -142,13 +142,8 @@ export async function GET(request: Request) {
     const safeRedirect = redirectParam?.startsWith('/') ? redirectParam : null
 
     // ── Check for claimable anonymous orders ──────────────────────────────
-    // Count orders across ALL stores where userId is null and customerEmail
-    // matches the user's verified email. Direct Prisma call (route handler,
-    // not a server action).
     if (user.email) {
-      const claimableCount = await prisma.order.count({
-        where: { userId: null, customerEmail: user.email },
-      });
+      const claimableCount = await countClaimableOrdersByEmailData(user.email);
 
       if (claimableCount > 0) {
         const claimUrl = new URL(`/${locale}/my-orders/claim`, url.origin);
