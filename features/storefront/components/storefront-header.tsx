@@ -30,14 +30,24 @@ import { CartHeaderButton } from '@/features/storefront/components/cart-header-b
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
 import type { StorefrontHeaderProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
+import type { User } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
 
 export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) {
   const t = await getTranslations('storefront.header');
 
-  // ── Auth check for account icon ───────────────────────────────────────────
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  // ── Auth check for account icon (fail-safe — public storefront) ──────────
+  let user: User | null = null;
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getUser();
+    user = data.user;
+  } catch {
+    // auth is optional on the storefront — never break the public page
+  }
+
+  const avatarUrl = user?.user_metadata?.avatar_url as string | undefined;
+  const accountInitial = user?.email ? user.email.charAt(0).toUpperCase() : null;
 
   const alignClass =
     theme.headerLayout === 'centered'
@@ -49,8 +59,6 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
   // Derive the initial letter shown when no logo is available
   const initial = store.name.charAt(0).toUpperCase();
 
-  // Account icon: derive initial from email for authenticated users
-  const accountInitial = user?.email ? user.email.charAt(0).toUpperCase() : null;
 
   return (
     <header
@@ -120,15 +128,19 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
               : 'ml-auto flex items-center gap-1'
           }
         >
-          {/* Account icon — authenticated shows initials avatar, guest shows person icon */}
-          {user && accountInitial ? (
+          {/* Account icon — authenticated shows avatar or initials, guest shows person icon */}
+          {user ? (
             <Link
               href={`/s/${store.subdomain}/my-orders`}
               aria-label="Mis pedidos"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white transition-opacity hover:opacity-80"
-              style={{ backgroundColor: 'var(--sf-primary)' }}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full overflow-hidden text-sm font-bold text-white transition-opacity hover:opacity-80"
+              style={!avatarUrl ? { backgroundColor: 'var(--sf-primary)' } : undefined}
             >
-              {accountInitial}
+              {avatarUrl ? (
+                <Image src={avatarUrl} alt="Avatar" width={32} height={32} className="object-cover w-full h-full" />
+              ) : (
+                accountInitial ?? <UserRound className="h-4 w-4" />
+              )}
             </Link>
           ) : (
             <Button variant="ghost" size="icon" asChild>
