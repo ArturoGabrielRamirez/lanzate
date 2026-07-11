@@ -31,6 +31,7 @@ import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
 import type { StorefrontHeaderProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
 import type { User } from '@supabase/supabase-js';
+import { getUserBySupabaseId } from '@/features/auth/data';
 import { createClient } from '@/lib/supabase/server';
 
 export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) {
@@ -38,16 +39,20 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
 
   // ── Auth check for account icon (fail-safe — public storefront) ──────────
   let user: User | null = null;
+  let avatarUrl: string | null = null;
+  let accountInitial: string | null = null;
   try {
     const supabase = await createClient();
     const { data } = await supabase.auth.getUser();
     user = data.user;
+    if (user) {
+      const dbUser = await getUserBySupabaseId(user.id);
+      avatarUrl = dbUser.avatarUrl ?? null;
+      accountInitial = dbUser.email.charAt(0).toUpperCase();
+    }
   } catch {
     // auth is optional on the storefront — never break the public page
   }
-
-  const avatarUrl = user?.user_metadata?.avatar_url as string | undefined;
-  const accountInitial = user?.email ? user.email.charAt(0).toUpperCase() : null;
 
   const alignClass =
     theme.headerLayout === 'centered'
