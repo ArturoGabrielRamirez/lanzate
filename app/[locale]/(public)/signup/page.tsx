@@ -37,15 +37,17 @@ export default async function SignupPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams?: Promise<{ email?: string }>;
+  searchParams?: Promise<{ email?: string; redirect?: string }>;
 }) {
   const { locale } = await params;
   const t = await getTranslations("auth.signup");
   const tNav = await getTranslations("nav");
 
   // Read and validate the ?email= param — only pass to form if it is a valid email
-  const rawEmail = (await searchParams)?.email
+  const resolvedSearch = await searchParams
+  const rawEmail = resolvedSearch?.email
   const defaultEmail = sanitizeEmailParam(rawEmail)
+  const redirectTo = resolvedSearch?.redirect?.startsWith('/') ? resolvedSearch.redirect : undefined
 
   return (
     <div className="self-stretch w-full">
@@ -132,7 +134,7 @@ export default async function SignupPage({
                 </div>
               }
             >
-              <SignupForm defaultEmail={defaultEmail} />
+              <SignupForm defaultEmail={defaultEmail} redirectTo={redirectTo} />
             </AuthCard>
           </div>
         </div>

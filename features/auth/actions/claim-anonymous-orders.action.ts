@@ -26,7 +26,7 @@ import { prisma } from '@/lib/prisma'
  * This action runs ONLY for authenticated users. The atomic updateMany
  * guarantees all matching orders are claimed in a single DB round-trip.
  */
-export async function claimAnonymousOrdersAction(): Promise<ServerResponse<{ count: number }>> {
+export async function claimAnonymousOrdersAction(redirectTo?: string): Promise<ServerResponse<{ count: number }>> {
   return actionWrapper(async () => {
     const { authUser, dbUser } = await requireAuth()
 
@@ -45,7 +45,8 @@ export async function claimAnonymousOrdersAction(): Promise<ServerResponse<{ cou
     }
 
     const locale = await getLocale()
-    redirect(`/${locale}/dashboard`)
+    const safeRedirect = redirectTo?.startsWith('/') ? redirectTo : null
+    redirect(safeRedirect ?? `/${locale}/dashboard`)
 
     // redirect() throws and is re-thrown by actionWrapper — the return below
     // is unreachable but satisfies the TypeScript return type.

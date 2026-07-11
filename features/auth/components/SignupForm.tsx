@@ -43,7 +43,7 @@ import { InputField } from "@/features/global/components/form";
  * }
  * ```
  */
-export function SignupForm({ defaultEmail }: SignupFormProps) {
+export function SignupForm({ defaultEmail, redirectTo }: SignupFormProps) {
   const tForm = useTranslations("auth.signup.form");
 
   const signupSchema = createSignupSchema();
@@ -51,7 +51,7 @@ export function SignupForm({ defaultEmail }: SignupFormProps) {
   return (
     <Form<SignupInput>
       resolver={yupResolver(signupSchema)}
-      formAction={handleSignupAction}
+      formAction={(data) => handleSignupAction(data, redirectTo)}
       successRedirect="/signup/confirmation"
       successMessage={tForm("messages.success")}
       loadingMessage={tForm("messages.loading")}

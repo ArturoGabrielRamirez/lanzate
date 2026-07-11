@@ -13,12 +13,12 @@ import { useTransition } from 'react'
 import { claimAnonymousOrdersAction } from '@/features/auth/actions/claim-anonymous-orders.action'
 import { Button } from '@/features/shadcn/components/ui/button'
 
-export function ClaimOrdersButton() {
+export function ClaimOrdersButton({ redirectTo }: { redirectTo?: string }) {
   const [isPending, startTransition] = useTransition()
 
   function handleClaim() {
     startTransition(async () => {
-      await claimAnonymousOrdersAction()
+      await claimAnonymousOrdersAction(redirectTo)
     })
   }
 

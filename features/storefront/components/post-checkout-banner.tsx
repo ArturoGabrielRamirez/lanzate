@@ -23,7 +23,7 @@ import { X } from 'lucide-react'
 import { Button } from '@/features/shadcn/components/ui/button'
 import type { PostCheckoutBannerProps } from '@/features/storefront/types/buyer-orders.types'
 
-export function PostCheckoutBanner({ orderId, customerEmail }: PostCheckoutBannerProps) {
+export function PostCheckoutBanner({ orderId, customerEmail, subdomain }: PostCheckoutBannerProps) {
   const dismissKey = `lanzate_banner_dismissed_${orderId}`
 
   // Read localStorage during state initialization to avoid a flash of the banner
@@ -40,7 +40,8 @@ export function PostCheckoutBanner({ orderId, customerEmail }: PostCheckoutBanne
     setDismissed(true)
   }
 
-  const signupHref = `/signup?email=${encodeURIComponent(customerEmail)}`
+  const redirectTo = `/s/${subdomain}/orders/${orderId}`
+  const signupHref = `/signup?email=${encodeURIComponent(customerEmail)}&redirect=${encodeURIComponent(redirectTo)}`
 
   return (
     <div className="relative rounded-lg border bg-card p-4 shadow-sm">

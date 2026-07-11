@@ -24,7 +24,7 @@ import { ClaimOrdersButton } from './claim-orders-button'
 
 type ClaimPageProps = {
   params: Promise<{ locale: string }>
-  searchParams: Promise<{ count?: string }>
+  searchParams: Promise<{ count?: string; redirect?: string }>
 }
 
 export async function generateMetadata() {
@@ -44,9 +44,10 @@ export default async function ClaimOrdersPage({ params, searchParams }: ClaimPag
     redirect('/login')
   }
 
-  const { count: countParam } = await searchParams
+  const { count: countParam, redirect: redirectParam } = await searchParams
   const count = parseInt(countParam ?? '0', 10)
   const displayCount = isNaN(count) || count <= 0 ? 0 : count
+  const redirectTo = redirectParam?.startsWith('/') ? redirectParam : undefined
 
   return (
     <Container innerClassName="flex min-h-[60vh] flex-col items-center justify-center py-12">
@@ -68,7 +69,7 @@ export default async function ClaimOrdersPage({ params, searchParams }: ClaimPag
           )}
         </div>
 
-        <ClaimOrdersButton />
+        <ClaimOrdersButton redirectTo={redirectTo} />
 
         <p className="text-xs text-muted-foreground">
           Si no querés vincularlos ahora, podés ir al{' '}

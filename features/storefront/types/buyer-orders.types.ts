@@ -81,4 +81,5 @@ export type BuyerOrdersContainerProps = {
 export type PostCheckoutBannerProps = {
   orderId: string
   customerEmail: string
+  subdomain: string
 }

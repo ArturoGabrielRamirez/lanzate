@@ -28,7 +28,7 @@ import type { OrderTrackingClientProps, OrderTrackingData } from '@/features/sto
 const TERMINAL_STATUSES = new Set(['COMPLETED', 'CANCELLED'])
 const POLL_INTERVAL_MS = 30_000
 
-export function OrderTrackingClient({ initialData }: OrderTrackingClientProps) {
+export function OrderTrackingClient({ initialData, subdomain }: OrderTrackingClientProps) {
   const t = useTranslations('storefront.orderTracking')
   const [data, setData] = useState<OrderTrackingData>(initialData)
   const [secondsAgo, setSecondsAgo] = useState(0)
@@ -137,7 +137,7 @@ export function OrderTrackingClient({ initialData }: OrderTrackingClientProps) {
     <div className="space-y-6">
       {/* ── Post-checkout banner — shown only for anonymous orders with an email ── */}
       {data.userId === null && data.customerEmail !== null && (
-        <PostCheckoutBanner orderId={data.orderId} customerEmail={data.customerEmail} />
+        <PostCheckoutBanner orderId={data.orderId} customerEmail={data.customerEmail} subdomain={subdomain} />
       )}
 
       {/* ── Status bar ──────────────────────────────────────────────── */}

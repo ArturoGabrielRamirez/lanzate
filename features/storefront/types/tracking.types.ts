@@ -71,6 +71,7 @@ export type OrderTrackingData = {
 
 export type OrderTrackingClientProps = {
   initialData: OrderTrackingData
+  subdomain: string
 }
 
 export type PaymentInstructionsCardProps = {

@@ -50,7 +50,7 @@ import { createClient } from '@/lib/supabase/server';
  * }
  * ```
  */
-export async function handleSignupAction(input: SignupInput) {
+export async function handleSignupAction(input: SignupInput, redirectTo?: string) {
   return actionWrapper(async () => {
     const validatedData = await signupSchema.validate(input);
 
@@ -61,11 +61,16 @@ export async function handleSignupAction(input: SignupInput) {
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
     const locale = await getLocale();
 
+    const safeRedirect = redirectTo?.startsWith('/') ? redirectTo : undefined
+    const callbackUrl = safeRedirect
+      ? `${siteUrl}/auth/callback?locale=${locale}&redirect=${encodeURIComponent(safeRedirect)}`
+      : `${siteUrl}/auth/callback?locale=${locale}`
+
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        emailRedirectTo: `${siteUrl}/auth/callback?locale=${locale}`,
+        emailRedirectTo: callbackUrl,
       },
     });
 

@@ -137,6 +137,10 @@ export async function GET(request: Request) {
       }
     }
 
+    // ── Extract optional post-auth redirect destination ───────────────────
+    const redirectParam = url.searchParams.get('redirect')
+    const safeRedirect = redirectParam?.startsWith('/') ? redirectParam : null
+
     // ── Check for claimable anonymous orders ──────────────────────────────
     // Count orders across ALL stores where userId is null and customerEmail
     // matches the user's verified email. Direct Prisma call (route handler,
@@ -149,11 +153,16 @@ export async function GET(request: Request) {
       if (claimableCount > 0) {
         const claimUrl = new URL(`/${locale}/my-orders/claim`, url.origin);
         claimUrl.searchParams.set('count', String(claimableCount));
+        if (safeRedirect) claimUrl.searchParams.set('redirect', safeRedirect);
         return NextResponse.redirect(claimUrl);
       }
     }
 
-    // ── Existing redirect logic (unchanged) ───────────────────────────────
+    // ── Final redirect ────────────────────────────────────────────────────
+    if (safeRedirect) {
+      return NextResponse.redirect(new URL(safeRedirect, url.origin));
+    }
+
     // Redirect based on terms acceptance: new users (dbUser null = just created,
     // termsAcceptedVersion defaults to 0) and existing users who haven't accepted
     // terms yet both go to accept-terms first.
