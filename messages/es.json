@@ -3874,6 +3874,9 @@
         "refresh": "Actualizar",
         "refreshing": "Actualizando..."
       }
+    },
+    "myOrders": {
+      "pageTitle": "Mis pedidos"
     }
   },
   "media": {
