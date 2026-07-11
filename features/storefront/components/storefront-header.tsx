@@ -142,7 +142,8 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
               style={!avatarUrl ? { backgroundColor: 'var(--sf-primary)' } : undefined}
             >
               {avatarUrl ? (
-                <Image src={avatarUrl} alt="Avatar" width={32} height={32} className="object-cover w-full h-full" />
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={avatarUrl} alt="Avatar" className="object-cover w-full h-full" />
               ) : (
                 accountInitial ?? <UserRound className="h-4 w-4" />
               )}
