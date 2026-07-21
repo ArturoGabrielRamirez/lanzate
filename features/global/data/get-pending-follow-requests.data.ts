@@ -14,18 +14,9 @@
  */
 
 import { prisma } from '@/features/core';
+import type { PendingFollowRequest } from '@/features/global/types/follow-request.types';
 
-export interface PendingFollowRequest {
-  id: string;
-  followerId: string;
-  followingId: string;
-  createdAt: Date;
-  follower: {
-    id: string;
-    username: string;
-    avatarUrl: string | null;
-  };
-}
+export type { PendingFollowRequest };
 
 export async function getPendingFollowRequestsData(
   userId: string,
