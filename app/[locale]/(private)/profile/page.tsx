@@ -5,6 +5,7 @@ import { getCurrentUserAction } from "@/features/auth/actions/get-current-user.a
 import { EditProfileDialog } from "@/features/auth/components/edit-profile-dialog";
 import { getUserSubscriptionStatusAction } from "@/features/billing/actions";
 import { MembershipSummaryCard } from "@/features/billing/components";
+import { PublicProfileSettingsSection } from "@/features/user-profile/components";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("auth.profile.page");
@@ -34,6 +35,8 @@ export default async function ProfilePage() {
     );
   }
 
+  const { user } = userResult.payload;
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4">
@@ -42,7 +45,7 @@ export default async function ProfilePage() {
             {tProfile('emailLabel')}
           </span>
           <span className="text-sm text-foreground">
-            {userResult.payload.user.email}
+            {user.email}
           </span>
         </div>
         <div className="flex justify-between border-b border-border pb-3">
@@ -50,7 +53,7 @@ export default async function ProfilePage() {
             {tProfile('userIdLabel')}
           </span>
           <span className="text-sm text-foreground font-mono">
-            {userResult.payload.user.id}
+            {user.id}
           </span>
         </div>
         <div className="flex justify-between">
@@ -58,11 +61,12 @@ export default async function ProfilePage() {
             {tProfile('accountCreatedLabel')}
           </span>
           <span className="text-sm text-foreground">
-            {new Date(userResult.payload.user.createdAt).toLocaleDateString()}
+            {new Date(user.createdAt).toLocaleDateString()}
           </span>
         </div>
-        <EditProfileDialog email={userResult.payload.user.email} />
+        <EditProfileDialog email={user.email} />
       </div>
+
       {subscriptionResult.hasError ? (
         <div className="rounded-lg border border-destructive bg-destructive/10 p-6 text-center">
           <h3 className="text-lg font-semibold text-destructive">
@@ -82,7 +86,19 @@ export default async function ProfilePage() {
           <p className="text-muted-foreground">{tBilling("loading")}</p>
         </div>
       )}
+
+      {/* ── Public Profile Section ────────────────────────────────────────── */}
+      <PublicProfileSettingsSection
+        initialDisplayName={user.displayName}
+        initialUsername={user.username}
+        initialProfileBio={user.profileBio}
+        initialLocation={user.location}
+        initialProfileIsPublic={user.profileIsPublic}
+        initialShowActivity={user.showActivity}
+        initialShowLocation={user.showLocation}
+        initialShowLikedProducts={user.showLikedProducts}
+        initialShowComments={user.showComments}
+      />
     </div>
   );
 }
-
