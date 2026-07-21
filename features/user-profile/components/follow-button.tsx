@@ -1,39 +1,12 @@
 'use client';
 
-/**
- * FollowButton Client Component
- *
- * Renders three states driven by `currentStatus`:
- *   - null         → "Seguir"      (primary Button — calls followUserAction)
- *   - 'ACCEPTED'   → "Siguiendo"   (outline Button — click → unfollowUserAction)
- *   - 'PENDING'    → "Solicitud enviada" (disabled Button)
- *
- * Uses useOptimistic to update follower count immediately; rolls back on error.
- * Wraps action calls in useTransition; shows toast on error.
- *
- * Prop types defined in features/user-profile/types/ — never inline.
- */
-
 import { useOptimistic, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
 import { followUserAction } from '@/features/user-profile/actions/follow-user.action';
 import { unfollowUserAction } from '@/features/user-profile/actions/unfollow-user.action';
-import type { FollowButtonProps } from '@/features/user-profile/types';
-
-// ---------------------------------------------------------------------------
-// State shape for useOptimistic
-// ---------------------------------------------------------------------------
-
-interface FollowState {
-  status: 'ACCEPTED' | 'PENDING' | null;
-  followerCount: number;
-}
-
-// ---------------------------------------------------------------------------
-// FollowButton
-// ---------------------------------------------------------------------------
+import type { FollowButtonProps, FollowState } from '@/features/user-profile/types';
 
 export function FollowButton({
   followingId,

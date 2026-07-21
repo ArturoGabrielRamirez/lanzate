@@ -1,35 +1,13 @@
 'use client';
 
-/**
- * EditProfileDialog Client Component
- *
- * A shadcn/ui Dialog that lets the profile owner edit their public profile
- * fields and privacy toggles. Triggered by the "Editar perfil" button inside
- * UserProfileHeader.
- *
- * Fields:
- *   - displayName   (text input, optional, max 100 chars)
- *   - profileBio    (textarea, optional, max 500 chars with character counter)
- *   - location      (text input, optional)
- *
- * Privacy toggles (shadcn/ui Switch):
- *   - profileIsPublic
- *   - showActivity
- *   - showLocation
- *   - showLikedProducts
- *   - showComments
- *
- * Submit calls updatePublicProfileAction via useTransition + toast feedback.
- * Prop type defined in features/user-profile/types/ — never inline.
- */
-
 import { Pencil } from 'lucide-react';
 import { useTransition, useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
 import { updatePublicProfileAction } from '@/features/user-profile/actions/update-public-profile.action';
-import type { EditProfileDialogProps, EditProfileInput } from '@/features/user-profile/types';
+import { BIO_MAX_CHARS } from '@/features/user-profile/constants';
+import type { EditProfileDialogProps, EditProfileInput, PrivacyToggleRowProps } from '@/features/user-profile/types';
 import {
   Dialog,
   DialogContent,
@@ -42,26 +20,6 @@ import { Input } from '@/features/shadcn/components/ui/input';
 import { Label } from '@/features/shadcn/components/ui/label';
 import { Switch } from '@/features/shadcn/components/ui/switch';
 import { Textarea } from '@/features/shadcn/components/ui/textarea';
-
-// ---------------------------------------------------------------------------
-// BIO_MAX_CHARS constant
-// ---------------------------------------------------------------------------
-
-const BIO_MAX_CHARS = 500;
-
-// ---------------------------------------------------------------------------
-// PrivacyToggleRow
-//
-// Renders a single Switch + label row for a privacy toggle field.
-// ---------------------------------------------------------------------------
-
-interface PrivacyToggleRowProps {
-  id: string;
-  label: string;
-  description: string;
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-}
 
 function PrivacyToggleRow({ id, label, description, checked, onCheckedChange }: PrivacyToggleRowProps) {
   return (
@@ -76,10 +34,6 @@ function PrivacyToggleRow({ id, label, description, checked, onCheckedChange }: 
     </div>
   );
 }
-
-// ---------------------------------------------------------------------------
-// EditProfileDialog
-// ---------------------------------------------------------------------------
 
 export function EditProfileDialog({ user }: EditProfileDialogProps) {
   const [open, setOpen] = useState(false);

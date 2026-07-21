@@ -1,9 +1,3 @@
-/**
- * User Profile Types Index
- *
- * Central barrel export for all user-profile feature type definitions.
- */
-
 export type {
   FollowStatus,
   UserFollow,
@@ -19,4 +13,10 @@ export type {
   EditProfileDialogProps,
   ProfileStatsProps,
   PublicProfileSettingsSectionProps,
+  UserProfilePageProps,
+  ProfileActivityTabProps,
+  ProfileLikesTabProps,
+  PrivacyToggleRowProps,
+  FollowState,
+  PrivateProfileCardProps,
 } from '@/features/user-profile/types/user-profile.types';

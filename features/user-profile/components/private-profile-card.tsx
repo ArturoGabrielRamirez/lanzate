@@ -1,25 +1,5 @@
 'use client';
 
-/**
- * PrivateProfileCard Client Component
- *
- * Displayed when profileIsPublic === false and the viewer is neither the
- * profile owner nor an accepted follower.
- *
- * Replaces the stats + tabs area with a lock card explaining the private
- * profile state and offering a CTA to:
- *   - Logged-in users: "Enviar solicitud" button (calls followUserAction)
- *   - Unauthenticated users: "Iniciar sesión" link to /login?redirect=/u/[username]
- *
- * The profile header (banner, avatar, username) renders normally above this card;
- * only the content area is replaced.
- *
- * Prop types are defined here since this is a thin internal component; the
- * PrivateProfileCardProps interface is co-located with the component to keep
- * it discoverable. The canonical location for shared types is
- * features/user-profile/types/.
- */
-
 import { Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useTransition } from 'react';
@@ -27,27 +7,11 @@ import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
 import { followUserAction } from '@/features/user-profile/actions/follow-user.action';
+import type { PrivateProfileCardProps } from '@/features/user-profile/types';
 import {
   Card,
   CardContent,
 } from '@/features/shadcn/components/ui/card';
-
-// ---------------------------------------------------------------------------
-// PrivateProfileCardProps
-// ---------------------------------------------------------------------------
-
-export interface PrivateProfileCardProps {
-  /** Database ID of the profile's user (used when sending a follow request). */
-  profileUserId: string;
-  /** Username of the profile (used to build the login redirect). */
-  username: string;
-  /** Whether the current viewer is authenticated. */
-  isAuthenticated: boolean;
-}
-
-// ---------------------------------------------------------------------------
-// PrivateProfileCard
-// ---------------------------------------------------------------------------
 
 export function PrivateProfileCard({
   profileUserId,

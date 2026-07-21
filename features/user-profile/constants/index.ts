@@ -6,3 +6,4 @@
 
 export * from '@/features/user-profile/constants/messages';
 export * from '@/features/user-profile/constants/activity-types.constants';
+export * from '@/features/user-profile/constants/edit-profile.constants';
