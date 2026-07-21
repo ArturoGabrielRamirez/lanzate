@@ -1,22 +1,5 @@
 'use server';
 
-/**
- * Accept Follow Request Server Action
- *
- * Authenticates the current user and updates the given UserFollow record
- * status from PENDING to ACCEPTED. Revalidates the profile owner's
- * public profile path so the follower count updates immediately.
- *
- * Flow:
- * 1. requireAuth → verify the caller is authenticated
- * 2. Fetch the follow record; verify it targets the authenticated user
- * 3. Update UserFollow.status to ACCEPTED
- * 4. Revalidate the profile owner's /u/[username] path
- *
- * @param followId - Database ID of the UserFollow record to accept
- * @returns ServerResponse with the updated UserFollow or error
- */
-
 import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';

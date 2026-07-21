@@ -1,10 +1,6 @@
-'use server';
-
 import { prisma } from '@/features/core';
 import type { FollowRequestRecord } from '@/features/global/types/follow-request.types';
 import type { UserFollow } from '@prisma/client';
-
-export type { FollowRequestRecord };
 
 export async function getFollowRequestData(followId: string): Promise<FollowRequestRecord | null> {
   return prisma.userFollow.findUnique({

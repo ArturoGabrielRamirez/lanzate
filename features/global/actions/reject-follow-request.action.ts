@@ -1,22 +1,5 @@
 'use server';
 
-/**
- * Reject Follow Request Server Action
- *
- * Authenticates the current user and deletes the given UserFollow record
- * (pending follow request). Revalidates the profile owner's public profile
- * path so the pending count updates immediately.
- *
- * Flow:
- * 1. requireAuth → verify the caller is authenticated
- * 2. Fetch the follow record; verify it targets the authenticated user
- * 3. Delete the UserFollow record
- * 4. Revalidate the profile owner's /u/[username] path
- *
- * @param followId - Database ID of the UserFollow record to reject/delete
- * @returns ServerResponse void or error
- */
-
 import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
