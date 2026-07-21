@@ -19,9 +19,9 @@ export const ACTIVITY_LOG_DEFAULTS = {
 } as const;
 
 export const ENTITY_ROUTES: Record<string, (subdomain: string, entityId: string) => string> = {
-  ORDER: (subdomain, entityId) => `/stores/${subdomain}/orders/${entityId}`,
-  PRODUCT: (subdomain, entityId) => `/stores/${subdomain}/products/${entityId}`,
-  BRANCH: (subdomain, entityId) => `/stores/${subdomain}/operations/branches/${entityId}`,
+  ORDER: (subdomain, entityId) => `/s/${subdomain}/orders/${entityId}`,
+  PRODUCT: (subdomain, entityId) => `/s/${subdomain}/products/${entityId}`,
+  BRANCH: (subdomain, entityId) => `/s/${subdomain}/operations/branches/${entityId}`,
 };
 
 /**

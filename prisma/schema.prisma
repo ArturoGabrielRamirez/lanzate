@@ -190,11 +190,18 @@ enum StoreLegalDocType {
   @@map("store_legal_doc_type")
 }
 
+// Public profile follow system enum
+enum FollowStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
 model User {
   id                   String   @id @default(cuid())
   supabaseId           String   @unique @map("supabase_user_id")
   email                String   @unique
-  username             String
+  username             String   @unique
   createdAt            DateTime @default(now()) @map("created_at")
   updatedAt            DateTime @updatedAt @map("updated_at")
   termsAcceptedVersion Int      @default(0) @map("terms_accepted_version")
@@ -202,6 +209,16 @@ model User {
   // Profile media URLs
   avatarUrl String? @map("avatar_url")
   bannerUrl String? @map("banner_url")
+
+  // Public profile fields
+  displayName       String?  @map("display_name")
+  profileBio        String?  @map("profile_bio") @db.Text
+  location          String?  @map("location")
+  profileIsPublic   Boolean  @default(true) @map("profile_is_public")
+  showActivity      Boolean  @default(true) @map("show_activity")
+  showLocation      Boolean  @default(true) @map("show_location")
+  showLikedProducts Boolean  @default(true) @map("show_liked_products")
+  showComments      Boolean  @default(true) @map("show_comments")
 
   // Account deletion fields
   deletionRequestedAt     DateTime? @map("deletion_requested_at")
@@ -225,6 +242,9 @@ model User {
   activityLogs        ActivityLog[]
   emailChangeRequests EmailChangeRequest[]
   deletionLogs        UserDeletionLog[]
+  followedBy          UserFollow[]         @relation("user_following")
+  following           UserFollow[]         @relation("user_follows")
+  productLikes        ProductLike[]
 
   @@index([email])
   @@map("users")
@@ -637,6 +657,7 @@ model Product {
   bundleItems     BundleItem[]
   orderItems      OrderItem[]
   reviews         ProductReview[]
+  productLikes    ProductLike[]
 
   @@index([storeId])
   @@index([slug])
@@ -1308,4 +1329,44 @@ model InventoryReservation {
   @@index([branchId, variantId, createdAt])
   @@index([status])
   @@map("inventory_reservations")
+}
+
+// Public profile follow system — links two users with an optional approval flow.
+// Public profiles (profileIsPublic = true) create records with status = ACCEPTED immediately.
+// Private profiles (profileIsPublic = false) create records with status = PENDING until approved.
+model UserFollow {
+  id          String       @id @default(cuid())
+  followerId  String       @map("follower_id")
+  followingId String       @map("following_id")
+  status      FollowStatus @default(ACCEPTED)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  // Relations — named to match User.followedBy / User.following relation names
+  follower  User @relation("user_follows", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("user_following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@index([followerId])
+  @@index([followingId])
+  @@index([status])
+  @@map("user_follows")
+}
+
+// Records a user's "like" on a product for the public profile Likes tab.
+// No updatedAt — likes are created or deleted, never updated.
+model ProductLike {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  productId String   @map("product_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([userId])
+  @@index([productId])
+  @@map("product_likes")
 }
