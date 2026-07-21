@@ -20,9 +20,12 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
-import { prisma } from '@/features/core';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import {
+  acceptFollowRequestData,
+  getFollowRequestData,
+} from '@/features/global/data/manage-follow-request.data';
 
 const ACCEPT_ERROR_NOT_AUTHENTICATED = 'global.errors.notAuthenticated';
 const ACCEPT_ERROR_NOT_FOUND = 'global.errors.followRequestNotFound';
@@ -31,18 +34,9 @@ const ACCEPT_SUCCESS = 'global.success.followRequestAccepted';
 
 export async function acceptFollowRequestAction(followId: string) {
   return actionWrapper(async () => {
-    // 1. Authenticate
     const { dbUser } = await requireAuth(ACCEPT_ERROR_NOT_AUTHENTICATED);
 
-    // 2. Load the follow record and verify it targets the authenticated user
-    const followRecord = await prisma.userFollow.findUnique({
-      where: { id: followId },
-      select: {
-        id: true,
-        followingId: true,
-        following: { select: { username: true } },
-      },
-    });
+    const followRecord = await getFollowRequestData(followId);
 
     if (!followRecord) {
       throw new Error(ACCEPT_ERROR_NOT_FOUND);
@@ -52,15 +46,9 @@ export async function acceptFollowRequestAction(followId: string) {
       throw new Error(ACCEPT_ERROR_UNAUTHORIZED);
     }
 
-    // 3. Update status to ACCEPTED
-    const updated = await prisma.userFollow.update({
-      where: { id: followId },
-      data: { status: 'ACCEPTED' },
-    });
+    const updated = await acceptFollowRequestData(followId);
 
-    // 4. Revalidate the profile owner's public profile page
-    const ownerUsername = followRecord.following.username;
-    revalidatePath(`/u/${ownerUsername}`);
+    revalidatePath(`/u/${followRecord.following.username}`);
 
     return formatSuccess(ACCEPT_SUCCESS, updated);
   });
