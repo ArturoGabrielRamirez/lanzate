@@ -1,28 +1,5 @@
 'use client';
 
-/**
- * ProfileTabs Client Component
- *
- * Renders three content tabs for the public user profile:
- *
- * Tab 1 — "Actividad":
- *   - Fetches activity logs via getPublicActivityLogsAction on mount.
- *   - Owner sees all entries (visibilityScope='owner').
- *   - Non-owner sees only social/purchase types (visibilityScope='public').
- *   - If showActivity === false and not owner, shows a locked placeholder.
- *   - Renders entries using ActivityLogCardDefault.
- *
- * Tab 2 — "Me gusta":
- *   - Fetches liked products via getLikedProductsAction on mount.
- *   - If showLikedProducts === false and not owner, shows a locked placeholder.
- *   - Each product card links to the storefront product page.
- *
- * Tab 3 — "Comentarios":
- *   - "Próximamente" placeholder only — no data fetching.
- *
- * Prop types defined in features/user-profile/types/ — never inline.
- */
-
 import { Clock, Heart, Lock, MessageSquare } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -51,13 +28,6 @@ import type {
   ProfileTabsProps,
 } from '@/features/user-profile/types';
 
-// ---------------------------------------------------------------------------
-// ProfileActivityTab
-//
-// Inner component for the Actividad tab.
-// Fetches activity on mount; shows placeholder when the owner has hidden it.
-// ---------------------------------------------------------------------------
-
 function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTabProps) {
   const [entries, setEntries] = useState<ActivityLogEntry[]>([]);
   const [isPending, startTransition] = useTransition();
@@ -79,7 +49,6 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, visibilityScope, canSeeActivity]);
 
-  // ── Visibility gated ──────────────────────────────────────────────────────
   if (!canSeeActivity) {
     return (
       <Card>
@@ -93,7 +62,6 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
     );
   }
 
-  // ── Loading skeleton ───────────────────────────────────────────────────────
   if (isPending && !loaded) {
     return (
       <div className="flex flex-col gap-2">
@@ -108,7 +76,6 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
     );
   }
 
-  // ── Empty state ───────────────────────────────────────────────────────────
   if (loaded && entries.length === 0) {
     return (
       <Card>
@@ -122,7 +89,6 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
     );
   }
 
-  // ── Activity entries ──────────────────────────────────────────────────────
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
       {entries.map((entry) => (
@@ -135,13 +101,6 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
     </div>
   );
 }
-
-// ---------------------------------------------------------------------------
-// ProfileLikesTab
-//
-// Inner component for the "Me gusta" tab.
-// Fetches liked products on mount; shows placeholder when hidden.
-// ---------------------------------------------------------------------------
 
 function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTabProps) {
   const [items, setItems] = useState<LikedProductEntry[]>([]);
@@ -163,7 +122,6 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, canSeeItems]);
 
-  // ── Visibility gated ──────────────────────────────────────────────────────
   if (!canSeeItems) {
     return (
       <Card>
@@ -177,7 +135,6 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
     );
   }
 
-  // ── Loading skeleton ───────────────────────────────────────────────────────
   if (isPending && !loaded) {
     return (
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -192,7 +149,6 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
     );
   }
 
-  // ── Empty state ───────────────────────────────────────────────────────────
   if (loaded && items.length === 0) {
     return (
       <Card>
@@ -206,7 +162,6 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
     );
   }
 
-  // ── Liked product cards ───────────────────────────────────────────────────
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {items.map((item) => {
@@ -248,12 +203,6 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
   );
 }
 
-// ---------------------------------------------------------------------------
-// CommentsTabPlaceholder
-//
-// "Próximamente" placeholder — no data fetching, no implementation.
-// ---------------------------------------------------------------------------
-
 function CommentsTabPlaceholder() {
   return (
     <Card>
@@ -271,10 +220,6 @@ function CommentsTabPlaceholder() {
     </Card>
   );
 }
-
-// ---------------------------------------------------------------------------
-// ProfileTabs
-// ---------------------------------------------------------------------------
 
 export function ProfileTabs({
   userId,

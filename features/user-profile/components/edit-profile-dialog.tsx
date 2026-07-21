@@ -7,7 +7,8 @@ import { toast } from 'sonner';
 import { Button } from '@/features/global/components/button/button';
 import { updatePublicProfileAction } from '@/features/user-profile/actions/update-public-profile.action';
 import { BIO_MAX_CHARS } from '@/features/user-profile/constants';
-import type { EditProfileDialogProps, EditProfileInput, PrivacyToggleRowProps } from '@/features/user-profile/types';
+import { PrivacyToggleRow } from '@/features/user-profile/components/privacy-toggle-row';
+import type { EditProfileDialogProps, EditProfileInput } from '@/features/user-profile/types';
 import {
   Dialog,
   DialogContent,
@@ -18,22 +19,7 @@ import {
 } from '@/features/shadcn/components/ui/dialog';
 import { Input } from '@/features/shadcn/components/ui/input';
 import { Label } from '@/features/shadcn/components/ui/label';
-import { Switch } from '@/features/shadcn/components/ui/switch';
 import { Textarea } from '@/features/shadcn/components/ui/textarea';
-
-function PrivacyToggleRow({ id, label, description, checked, onCheckedChange }: PrivacyToggleRowProps) {
-  return (
-    <div className="flex items-start justify-between gap-4">
-      <div className="flex flex-col gap-0.5">
-        <Label htmlFor={id} className="text-sm font-medium">
-          {label}
-        </Label>
-        <p className="text-xs text-muted-foreground">{description}</p>
-      </div>
-      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
-    </div>
-  );
-}
 
 export function EditProfileDialog({ user }: EditProfileDialogProps) {
   const [open, setOpen] = useState(false);

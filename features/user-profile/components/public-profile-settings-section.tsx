@@ -23,6 +23,7 @@ import { toast } from 'sonner';
 import { checkUsernameAvailabilityAction } from '@/features/user-profile/actions/check-username-availability.action';
 import { updatePublicProfileAction } from '@/features/user-profile/actions/update-public-profile.action';
 import { updateUsernameAction } from '@/features/user-profile/actions/update-username.action';
+import { PrivacyToggleRow } from '@/features/user-profile/components/privacy-toggle-row';
 import type { PublicProfileSettingsSectionProps } from '@/features/user-profile/types';
 import { Button } from '@/features/global/components/button/button';
 import {
@@ -34,7 +35,6 @@ import {
 } from '@/features/shadcn/components/ui/card';
 import { Input } from '@/features/shadcn/components/ui/input';
 import { Label } from '@/features/shadcn/components/ui/label';
-import { Switch } from '@/features/shadcn/components/ui/switch';
 import { Textarea } from '@/features/shadcn/components/ui/textarea';
 
 export function PublicProfileSettingsSection({
@@ -264,90 +264,41 @@ export function PublicProfileSettingsSection({
             </p>
           </div>
 
-          {/* profileIsPublic */}
-          <div className="flex items-center justify-between gap-4">
-            <div className="min-w-0">
-              <Label htmlFor="switch-profile-is-public" className="cursor-pointer">
-                Perfil público
-              </Label>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Los visitantes pueden ver tu perfil completo sin necesidad de seguirte.
-              </p>
-            </div>
-            <Switch
-              id="switch-profile-is-public"
-              checked={profileIsPublic}
-              onCheckedChange={setProfileIsPublic}
-            />
-          </div>
-
-          {/* showActivity */}
-          <div className="flex items-center justify-between gap-4">
-            <div className="min-w-0">
-              <Label htmlFor="switch-show-activity" className="cursor-pointer">
-                Mostrar actividad
-              </Label>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Otros usuarios pueden ver tu historial de actividad pública.
-              </p>
-            </div>
-            <Switch
-              id="switch-show-activity"
-              checked={showActivity}
-              onCheckedChange={setShowActivity}
-            />
-          </div>
-
-          {/* showLocation */}
-          <div className="flex items-center justify-between gap-4">
-            <div className="min-w-0">
-              <Label htmlFor="switch-show-location" className="cursor-pointer">
-                Mostrar ubicación
-              </Label>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Tu ubicación aparece visible en tu perfil público.
-              </p>
-            </div>
-            <Switch
-              id="switch-show-location"
-              checked={showLocation}
-              onCheckedChange={setShowLocation}
-            />
-          </div>
-
-          {/* showLikedProducts */}
-          <div className="flex items-center justify-between gap-4">
-            <div className="min-w-0">
-              <Label htmlFor="switch-show-liked-products" className="cursor-pointer">
-                Mostrar productos favoritos
-              </Label>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Otros pueden ver la pestaña de productos que te gustaron.
-              </p>
-            </div>
-            <Switch
-              id="switch-show-liked-products"
-              checked={showLikedProducts}
-              onCheckedChange={setShowLikedProducts}
-            />
-          </div>
-
-          {/* showComments */}
-          <div className="flex items-center justify-between gap-4">
-            <div className="min-w-0">
-              <Label htmlFor="switch-show-comments" className="cursor-pointer">
-                Mostrar comentarios
-              </Label>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Otros pueden ver tus comentarios en productos cuando esté disponible.
-              </p>
-            </div>
-            <Switch
-              id="switch-show-comments"
-              checked={showComments}
-              onCheckedChange={setShowComments}
-            />
-          </div>
+          <PrivacyToggleRow
+            id="settings-profileIsPublic"
+            label="Perfil público"
+            description="Los visitantes pueden ver tu perfil completo sin necesidad de seguirte."
+            checked={profileIsPublic}
+            onCheckedChange={setProfileIsPublic}
+          />
+          <PrivacyToggleRow
+            id="settings-showActivity"
+            label="Mostrar actividad"
+            description="Otros usuarios pueden ver tu historial de actividad pública."
+            checked={showActivity}
+            onCheckedChange={setShowActivity}
+          />
+          <PrivacyToggleRow
+            id="settings-showLocation"
+            label="Mostrar ubicación"
+            description="Tu ubicación aparece visible en tu perfil público."
+            checked={showLocation}
+            onCheckedChange={setShowLocation}
+          />
+          <PrivacyToggleRow
+            id="settings-showLikedProducts"
+            label="Mostrar productos favoritos"
+            description="Otros pueden ver la pestaña de productos que te gustaron."
+            checked={showLikedProducts}
+            onCheckedChange={setShowLikedProducts}
+          />
+          <PrivacyToggleRow
+            id="settings-showComments"
+            label="Mostrar comentarios"
+            description="Otros pueden ver tus comentarios en productos cuando esté disponible."
+            checked={showComments}
+            onCheckedChange={setShowComments}
+          />
         </div>
 
         {/* ── Submit ───────────────────────────────────────────────────────── */}

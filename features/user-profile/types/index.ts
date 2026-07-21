@@ -2,6 +2,7 @@ export type {
   FollowStatus,
   UserFollow,
   PublicProfileUser,
+  UserProfileHeaderProps,
   GetPublicProfileDataResult,
   FollowUserEntry,
   LikedProductEntry,

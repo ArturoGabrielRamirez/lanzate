@@ -1,18 +1,5 @@
 'use client';
 
-/**
- * UserProfileHeader Client Component
- *
- * Renders the public profile banner area using EntityBanner.
- * Handles three distinct viewer modes:
- *   - Owner:              editable avatar/banner via MediaSelectorDialog + EditProfileDialog + NotificationBell
- *   - Authenticated non-owner: FollowButton
- *   - Unauthenticated:   Follow link → /login?redirect=/u/[username]
- *
- * Props are fully server-fetched by the page Server Component and passed down;
- * no data fetching occurs in this file.
- */
-
 import { User as UserIcon } from 'lucide-react';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -23,30 +10,16 @@ import { MediaSelectorDialog } from '@/features/global/components/media/media-se
 import { NotificationBell } from '@/features/global/components/notification-bell/notification-bell';
 import { Button } from '@/features/global/components/button/button';
 import { Text } from '@/features/global/components/typography/text/text';
+import { acceptFollowRequestAction } from '@/features/global/actions/accept-follow-request.action';
+import { rejectFollowRequestAction } from '@/features/global/actions/reject-follow-request.action';
+import { formatAbsoluteDate } from '@/features/global/utils/date-formatting';
 import { updateAvatarAction } from '@/features/profile/actions/update-avatar.action';
 import { updateBannerAction } from '@/features/profile/actions/update-banner.action';
 import { EditProfileDialog } from '@/features/user-profile/components/edit-profile-dialog';
 import { FollowButton } from '@/features/user-profile/components/follow-button';
-import type { ProfileHeaderProps } from '@/features/user-profile/types';
+import type { UserProfileHeaderProps } from '@/features/user-profile/types';
 import type { NotificationItem } from '@/features/global/components/notification-bell/notification-bell.types';
-import type { PendingFollowRequest } from '@/features/global/data/get-pending-follow-requests.data';
-import { acceptFollowRequestAction } from '@/features/global/actions/accept-follow-request.action';
-import { rejectFollowRequestAction } from '@/features/global/actions/reject-follow-request.action';
-import { formatAbsoluteDate } from '@/features/global/utils/date-formatting';
 import { Link } from '@/i18n/navigation';
-
-// ---------------------------------------------------------------------------
-// Extended props — adds pending follow requests for the notification bell
-// ---------------------------------------------------------------------------
-
-export interface UserProfileHeaderProps extends ProfileHeaderProps {
-  /** Pending follow requests for the profile owner's NotificationBell. Empty for non-owners. */
-  pendingFollowRequests: PendingFollowRequest[];
-}
-
-// ---------------------------------------------------------------------------
-// UserProfileHeader
-// ---------------------------------------------------------------------------
 
 export function UserProfileHeader({
   user,
@@ -56,7 +29,6 @@ export function UserProfileHeader({
   locale,
   pendingFollowRequests,
 }: UserProfileHeaderProps) {
-  // ── Media selector state (owner only) ──────────────────────────────────────
   const [avatarDialogOpen, setAvatarDialogOpen] = useState(false);
   const [bannerDialogOpen, setBannerDialogOpen] = useState(false);
   const [displayAvatarUrl, setDisplayAvatarUrl] = useState<string | null>(user.avatarUrl ?? null);
@@ -67,7 +39,6 @@ export function UserProfileHeader({
   const [oauthFetched, setOauthFetched] = useState(false);
   const [, startTransition] = useTransition();
 
-  // ── Derived values ────────────────────────────────────────────────────────
   const displayName = user.displayName ?? user.username;
   const emailPrefix = user.email.split('@')[0];
   const initials = emailPrefix
@@ -79,7 +50,6 @@ export function UserProfileHeader({
 
   const memberSince = formatAbsoluteDate(user.createdAt, locale);
 
-  // ── Avatar edit handler (owner only) ──────────────────────────────────────
   function handleEditAvatar() {
     if (!oauthFetched) {
       setOauthFetched(true);
@@ -125,7 +95,6 @@ export function UserProfileHeader({
     });
   }
 
-  // ── Notification bell items (owner only) ──────────────────────────────────
   const notificationItems: NotificationItem[] = pendingFollowRequests.map((req) => ({
     id: req.id,
     type: 'follow_request',
@@ -152,15 +121,12 @@ export function UserProfileHeader({
     ],
   }));
 
-  // ── Resolve follow button status ───────────────────────────────────────────
-  // FollowButtonProps.currentStatus is 'ACCEPTED' | 'PENDING' | null.
-  // A REJECTED status means no active follow relationship — treat as null.
+  // REJECTED status has no active follow relationship — treat as null.
   const followButtonStatus: 'ACCEPTED' | 'PENDING' | null =
     viewerFollow?.status === 'ACCEPTED' || viewerFollow?.status === 'PENDING'
       ? viewerFollow.status
       : null;
 
-  // ── Actions area rendered inside EntityBanner ──────────────────────────────
   const actionsNode = isOwner ? (
     <div className="flex items-center gap-2">
       <NotificationBell
@@ -184,7 +150,6 @@ export function UserProfileHeader({
     </Button>
   );
 
-  // ── Title node ────────────────────────────────────────────────────────────
   const titleNode = (
     <div className="flex flex-col min-w-0">
       <span className="text-base font-semibold leading-tight truncate">{displayName}</span>
@@ -194,7 +159,6 @@ export function UserProfileHeader({
     </div>
   );
 
-  // ── Description node ──────────────────────────────────────────────────────
   const descriptionNode = user.profileBio ? (
     <Text size="xs" className="text-muted-foreground/80 leading-snug mt-0.5 line-clamp-2">
       {user.profileBio}

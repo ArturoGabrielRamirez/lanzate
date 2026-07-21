@@ -1,23 +1,5 @@
 'use client';
 
-/**
- * ProfileStats Client Component
- *
- * Renders four StatTile instances for the public profile sidebar:
- *   - Seguidores (followers count) — interactive, opens FollowersDrawer
- *   - Siguiendo (following count) — interactive, opens FollowingDrawer
- *   - Me gusta (liked products count) — static
- *   - Miembro desde (member since date) — static
- *
- * Seguidores and Siguiendo tiles are wrapped in buttons to meet the
- * minimum 44×44px tap target requirement and trigger their respective drawers.
- *
- * Desktop: sticky sidebar column (1 of 4 grid columns)
- * Mobile: stacked above the tabs content area
- *
- * Prop types defined in features/user-profile/types/ — never inline.
- */
-
 import { Calendar, Heart, UserCheck, Users } from 'lucide-react';
 import { useState } from 'react';
 
@@ -26,10 +8,6 @@ import { formatAbsoluteDate } from '@/features/global/utils/date-formatting';
 import { FollowersDrawer } from '@/features/user-profile/components/followers-drawer';
 import { FollowingDrawer } from '@/features/user-profile/components/following-drawer';
 import type { ProfileStatsProps } from '@/features/user-profile/types';
-
-// ---------------------------------------------------------------------------
-// ProfileStats
-// ---------------------------------------------------------------------------
 
 export function ProfileStats({
   userId,

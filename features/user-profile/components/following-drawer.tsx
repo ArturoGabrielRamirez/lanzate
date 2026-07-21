@@ -1,22 +1,11 @@
 'use client';
 
-/**
- * FollowingDrawer Client Component
- *
- * shadcn/ui Drawer that lists all ACCEPTED following relationships for a user.
- * Triggered by clicking the "Siguiendo" StatTile in ProfileStats.
- *
- * Each row shows: followed user avatar, displayName (or @username), link to /u/[username].
- * Data is fetched via getFollowingAction on open.
- *
- * Prop types defined in features/user-profile/types/ — never inline.
- */
-
 import { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Button } from '@/features/global/components/button/button';
+import { getFollowingAction } from '@/features/user-profile/actions/get-following.action';
 import type { FollowUserEntry, StatsDrawerProps } from '@/features/user-profile/types';
 import {
   Drawer,
@@ -25,17 +14,11 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@/features/shadcn/components/ui/drawer';
-import { getFollowingAction } from '@/features/user-profile/actions/get-following.action';
-
-// ---------------------------------------------------------------------------
-// FollowingDrawer
-// ---------------------------------------------------------------------------
 
 export function FollowingDrawer({ userId, open, onOpenChange }: StatsDrawerProps) {
   const [following, setFollowing] = useState<FollowUserEntry[]>([]);
   const [isPending, startTransition] = useTransition();
 
-  // Fetch following when the drawer opens
   useEffect(() => {
     if (!open) return;
     startTransition(async () => {

@@ -1,4 +1,5 @@
 import type { Prisma, User, UserFollow } from '@prisma/client';
+import type { PendingFollowRequest } from '@/features/global/types';
 
 export type { FollowStatus, UserFollow } from '@prisma/client';
 
@@ -62,6 +63,10 @@ export interface ProfileHeaderProps {
   isOwner: boolean;
   isAuthenticated: boolean;
   locale: string;
+}
+
+export interface UserProfileHeaderProps extends ProfileHeaderProps {
+  pendingFollowRequests: PendingFollowRequest[];
 }
 
 export interface FollowButtonProps {

@@ -1,22 +1,11 @@
 'use client';
 
-/**
- * FollowersDrawer Client Component
- *
- * shadcn/ui Drawer that lists all ACCEPTED followers for a given user.
- * Triggered by clicking the "Seguidores" StatTile in ProfileStats.
- *
- * Each row shows: follower avatar, displayName (or @username), link to /u/[username].
- * Data is fetched via getFollowersData inside a server action call on open.
- *
- * Prop types defined in features/user-profile/types/ — never inline.
- */
-
 import { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Button } from '@/features/global/components/button/button';
+import { getFollowersAction } from '@/features/user-profile/actions/get-followers.action';
 import type { FollowUserEntry, StatsDrawerProps } from '@/features/user-profile/types';
 import {
   Drawer,
@@ -25,11 +14,6 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@/features/shadcn/components/ui/drawer';
-import { getFollowersAction } from '@/features/user-profile/actions/get-followers.action';
-
-// ---------------------------------------------------------------------------
-// FollowersDrawer
-// ---------------------------------------------------------------------------
 
 export function FollowersDrawer({ userId, open, onOpenChange }: StatsDrawerProps) {
   const [followers, setFollowers] = useState<FollowUserEntry[]>([]);
