@@ -16,7 +16,7 @@
 
 7. [ ] Multi-Branch Support — Add branch creation and management, assign inventory to specific branches, enable branch-specific order processing and routing. `M`
 
-8. [ ] Employee Management & Permissions — Implement employee invitation system, role-based access control, and permission management for different store functions. `M`
+8. [x] Employee Management & Permissions — Implement employee invitation system, role-based access control, and permission management for different store functions. `M`
 
 9. [ ] Mobile POS with Camera Scanning — Build mobile-optimized POS interface for walk-in sales with camera-based barcode/QR code scanning. Include offline capability and order synchronization. `L`
 

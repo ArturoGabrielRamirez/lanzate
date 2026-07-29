@@ -5,6 +5,8 @@
  *
  * Individual store card with animation support.
  * Displays store name, description, and creation date.
+ * When role === 'EMPLOYEE', renders an "Empleado" badge to distinguish
+ * stores the user works at from stores they own.
  *
  * @example
  * ```tsx
@@ -37,6 +39,7 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
+import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts";
@@ -64,9 +67,12 @@ export function StoreCard({
   store,
   index = 0,
   animationDelay = DEFAULT_ANIMATION_DELAY,
+  role,
 }: StoreCardProps) {
   const isMobile = useIsMobile();
   const t = useTranslations("store.storeCard");
+
+  const isEmployee = role === 'EMPLOYEE';
 
   const storeMenuContent = (
     <DropDrawerContent>
@@ -187,6 +193,11 @@ export function StoreCard({
                   <Typography variant="muted" className="line-clamp-1">
                     {store.description || "No description available"}
                   </Typography>
+                  {isEmployee && (
+                    <Badge variant="info" size="sm">
+                      Empleado
+                    </Badge>
+                  )}
                   <DropDrawerTrigger asChild>
                     <Button startIcon={<MoreVertical className="h-4 w-4" />}>
                       {t("options")}
@@ -209,9 +220,14 @@ export function StoreCard({
           >
             <BaseCardHeader
               title={
-                <div className="flex flex-wrap items-center">
+                <div className="flex flex-wrap items-center gap-2">
                   <Title size="sm">{store.name}</Title>
-                  {index < 5 && (
+                  {isEmployee && (
+                    <Badge variant="info" size="sm">
+                      Empleado
+                    </Badge>
+                  )}
+                  {!isEmployee && index < 5 && (
                     <InlineShortcut
                       keys={[String(index + 1)]}
                       className="pointer-events-none"

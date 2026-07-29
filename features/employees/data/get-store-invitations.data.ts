@@ -1,0 +1,31 @@
+/**
+ * Get Store Invitations Data Function
+ *
+ * Fetches all pending StoreInvitation records for a store, including inviter relations.
+ *
+ * @param storeId - The store's database ID
+ * @returns Array of pending invitations with inviter and store data
+ */
+
+import { prisma } from '@/features/core';
+import type { StoreInvitationWithInviter } from '@/features/employees/types/employee.types';
+
+import { StoreInvitationStatus } from '@prisma/client';
+
+export async function getStoreInvitationsData(
+  storeId: string,
+): Promise<StoreInvitationWithInviter[]> {
+  return prisma.storeInvitation.findMany({
+    where: {
+      storeId,
+      status: StoreInvitationStatus.PENDING,
+    },
+    include: {
+      invitedBy: true,
+      store: true,
+    },
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
+}

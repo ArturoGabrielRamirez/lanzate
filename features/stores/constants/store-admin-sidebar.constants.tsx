@@ -163,6 +163,7 @@ export function getQuickActionButtons(
   callbacks: {
     onCreateProduct?: () => void
     onCreateBranch?: () => void
+    onInviteEmployee?: () => void
   } | undefined,
   labels: QuickActionLabels,
 ): NavBtn[] {
@@ -206,7 +207,8 @@ export function getQuickActionButtons(
         {
           icon: <UserPlus className="size-4.5" />,
           label: labels.addEmployee,
-          disabled: true,
+          onClick: callbacks?.onInviteEmployee,
+          shortcut: ['E'],
         },
         {
           icon: <Truck className="size-4.5" />,

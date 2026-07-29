@@ -43,7 +43,7 @@ export interface StoreDetailProps {
 }
 
 export interface StoresListProps {
-    stores: SerializedStore[];
+    stores: import('@/features/employees/types/employee.types').UserStoreItem[];
     accountType: AccountType;
     totalCount: number;
 }
@@ -274,6 +274,8 @@ export interface BranchSetupChecklistShellProps {
 export interface StoreAdminSidebarProps {
     subdomain: string;
     storeId?: string;
+    /** Optional access context for employee permission-based nav filtering. When absent or isOwner: true, all sections are shown. */
+    accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
 }
 
 export interface PaymentSettingsCardProps {

@@ -11,17 +11,18 @@ import { OrderDetailContent } from '@/features/sales/components/order-detail/ord
 import { OrderDetailKeyboardShortcutsProvider } from '@/features/sales/components/order-detail/order-detail-keyboard-shortcuts-provider';
 import type { OrderDetailPageProps } from '@/features/sales/types/order-detail.types';
 import { StoreDetailPageHeader } from '@/features/stores/components/store-detail-page-header';
-import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
+import { getStoreAccessContextData } from '@/features/stores/data';
+import { requireStoreAccess } from '@/features/stores/services/require-store-access.service';
 
 import type { Metadata } from 'next';
 
 export async function generateMetadata({ params }: OrderDetailPageProps): Promise<Metadata> {
   const { orderId, subdomain } = await params;
   const { dbUser } = await requireAuth();
-  const store = await getOwnedStoreBySubdomainData(subdomain, dbUser.id);
-  if (!store) return {};
+  const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
+  if (!accessContext) return {};
 
-  const result = await getOrderDetailAction(orderId, store.id);
+  const result = await getOrderDetailAction(orderId, accessContext.store.id);
   const t = await getTranslations('orders');
 
   return {
@@ -36,10 +37,9 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
 
   const { dbUser } = await requireAuth();
 
-  const store = await getOwnedStoreBySubdomainData(subdomain, dbUser.id);
-  if (!store) notFound();
+  const accessContext = await requireStoreAccess(subdomain, dbUser.id, 'can_create_orders');
 
-  const result = await getOrderDetailAction(orderId, store.id);
+  const result = await getOrderDetailAction(orderId, accessContext.store.id);
   if (result.hasError || !result.payload) notFound();
 
   const order = result.payload;
@@ -70,7 +70,7 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
               { label: orderTitle },
             ]}
           />
-          <OrderDetailContent orderId={orderId} storeId={store.id} subdomain={subdomain} />
+          <OrderDetailContent orderId={orderId} storeId={accessContext.store.id} subdomain={subdomain} />
         </div>
       </Suspense>
     </ContainerInner>

@@ -1,4 +1,3 @@
-import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
@@ -10,7 +9,7 @@ import { ActivityLogFilters } from '@/features/activity-log/components/activity-
 import type { HistoryPageProps } from '@/features/activity-log/types';
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
-import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
+import { requireStoreAccess } from '@/features/stores/services/require-store-access.service';
 
 import type { Metadata } from 'next';
 
@@ -28,8 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * History (Activity Log) Page
  *
  * Displays a filterable, paginated audit trail of all store activity.
- * Auth and store ownership are verified here before the Suspense boundary
- * so that notFound/redirects resolve fast, independently of the data fetch.
+ * Employees must have can_view_reports permission to access this page.
  */
 export default async function HistoryPage({ params, searchParams }: HistoryPageProps) {
   const { subdomain } = await params;
@@ -37,21 +35,14 @@ export default async function HistoryPage({ params, searchParams }: HistoryPageP
 
   const { dbUser } = await requireAuth();
 
-  const store = await getOwnedStoreBySubdomainData(
-    subdomain.toLowerCase(),
-    dbUser.id,
-  );
-
-  if (!store) {
-    notFound();
-  }
+  const accessContext = await requireStoreAccess(subdomain, dbUser.id, 'can_view_reports');
 
   return (
     <ContainerInner className="grow flex flex-col gap-4">
       <ActivityLogFilters />
       <Suspense fallback={<ActivityLogSkeleton />}>
         <ActivityLogFetcher
-          storeId={store.id}
+          storeId={accessContext.store.id}
           subdomain={subdomain}
           searchParams={resolvedSearchParams}
         />

@@ -19,6 +19,8 @@ export {
   hasReachedProductsPerStoreLimit,
   getBranchesPerStoreLimit,
   hasReachedBranchesPerStoreLimit,
+  getEmployeesPerStoreLimit,
+  hasReachedEmployeesPerStoreLimit,
   getAiCallsPerMonthLimit,
   getAiTokensPerMonthLimit,
 } from '@/features/subscriptions/config/accountLimits.utils';

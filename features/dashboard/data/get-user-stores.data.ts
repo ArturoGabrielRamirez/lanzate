@@ -3,6 +3,7 @@
  *
  * Data layer function to fetch user's stores for the dashboard.
  * Returns limited stores (for display) plus total count.
+ * Includes both owned stores and employee stores with role discriminant.
  *
  * @param supabaseId - The Supabase user ID
  * @param limit - Maximum number of stores to return. If undefined, returns all stores.
@@ -11,6 +12,7 @@
 
 import { DEFAULT_ACCOUNT_TYPE } from '@/features/subscriptions/config';
 import { prisma } from '@/lib/prisma';
+import type { UserStoreItem } from '@/features/employees/types/employee.types';
 
 export async function getUserStoresData(supabaseId: string, limit?: number) {
   try {
@@ -19,12 +21,6 @@ export async function getUserStoresData(supabaseId: string, limit?: number) {
         supabaseId,
       },
       include: {
-        stores: {
-          ...(limit !== undefined && { take: limit }),
-          orderBy: {
-            createdAt: 'desc',
-          },
-        },
         subscription: {
           select: {
             accountType: true,
@@ -42,13 +38,45 @@ export async function getUserStoresData(supabaseId: string, limit?: number) {
       return null;
     }
 
-    return {
-      stores: userData.stores.map((store) => ({
+    const [ownedStores, employeeStores] = await Promise.all([
+      prisma.store.findMany({
+        where: { ownerId: userData.id },
+        orderBy: { createdAt: 'desc' },
+        ...(limit !== undefined && { take: limit }),
+      }),
+      prisma.store.findMany({
+        where: {
+          employees: {
+            some: { userId: userData.id, is_active: true },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
+    ]);
+
+    const ownedItems: UserStoreItem[] = ownedStores.map((store) => ({
+      ...store,
+      taxRate: store.taxRate.toNumber(),
+      role: 'OWNER' as const,
+    }));
+
+    const seen = new Set<string>(ownedItems.map((s) => s.id));
+
+    const employeeItems: UserStoreItem[] = employeeStores
+      .filter((s) => !seen.has(s.id))
+      .map((store) => ({
         ...store,
         taxRate: store.taxRate.toNumber(),
-      })),
+        role: 'EMPLOYEE' as const,
+      }));
+
+    const allStores = [...ownedItems, ...employeeItems];
+    const limitedStores = limit !== undefined ? allStores.slice(0, limit) : allStores;
+
+    return {
+      stores: limitedStores,
       accountType: userData.subscription?.accountType ?? DEFAULT_ACCOUNT_TYPE,
-      totalCount: userData._count.stores,
+      totalCount: userData._count.stores + employeeItems.length,
     };
   } catch (error) {
     console.error('Error fetching user stores:', error);
