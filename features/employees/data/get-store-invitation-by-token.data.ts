@@ -17,7 +17,7 @@ export async function getStoreInvitationByTokenData(
     where: { token },
     include: {
       invitedBy: true,
-      store: true,
+      store: { select: { name: true, subdomain: true, ownerId: true } },
     },
   });
 }

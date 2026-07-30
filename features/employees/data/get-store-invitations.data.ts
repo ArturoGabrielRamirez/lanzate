@@ -22,7 +22,7 @@ export async function getStoreInvitationsData(
     },
     include: {
       invitedBy: true,
-      store: true,
+      store: { select: { name: true, subdomain: true } },
     },
     orderBy: {
       createdAt: 'desc',

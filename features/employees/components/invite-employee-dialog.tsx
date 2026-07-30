@@ -12,6 +12,7 @@ import { useEffect, useTransition } from 'react';
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { UserPlus } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
@@ -55,6 +56,7 @@ export function InviteEmployeeDialog({
   onOpenChange,
   trigger,
 }: InviteEmployeeDialogProps) {
+  const t = useTranslations();
   const [isPending, startTransition] = useTransition();
 
   const {
@@ -88,7 +90,7 @@ export function InviteEmployeeDialog({
     startTransition(async () => {
       const result = await inviteEmployeeAction(storeId, subdomain, data);
       if (result.hasError) {
-        toast.error(result.message);
+        toast.error(t(result.message));
         return;
       }
       toast.success('Invitación enviada exitosamente.');
@@ -138,7 +140,7 @@ export function InviteEmployeeDialog({
               className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
             >
               <option value={StoreEmployeeRole.EMPLOYEE}>Empleado</option>
-              <option value={StoreEmployeeRole.MANAGER}>Encargado (Manager)</option>
+              <option value={StoreEmployeeRole.MANAGER}>Encargado</option>
             </select>
             {errors.role && (
               <p className="text-xs text-destructive">{errors.role.message}</p>
@@ -159,6 +161,9 @@ export function InviteEmployeeDialog({
                 </label>
               ))}
             </div>
+            <p className="text-xs text-muted-foreground">
+              Podés ajustar los permisos en cualquier momento desde la tabla de empleados.
+            </p>
           </fieldset>
 
           <DialogFooter>

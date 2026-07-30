@@ -10,6 +10,7 @@
 
 import { redirect } from 'next/navigation';
 
+import { findUserByEmailData, getUserBySupabaseId } from '@/features/auth/data';
 import { getStoreInvitationByTokenData } from '@/features/employees/data/get-store-invitation-by-token.data';
 import { InvitationAcceptForm } from '@/features/employees/components/invitation-accept-form';
 import { InvitationErrorPage } from '@/features/employees/components/invitation-error-page';
@@ -60,7 +61,28 @@ export default async function InvitePage({ params }: InvitePageProps) {
   } = await supabase.auth.getSession();
 
   if (!session) {
-    redirect(`/login?returnUrl=/invite/${token}`);
+    const existingUser = await findUserByEmailData(invitation.email);
+    if (existingUser) {
+      redirect(`/login?redirect=/invite/${token}`);
+    } else {
+      redirect(`/signup?redirect=/invite/${token}&email=${encodeURIComponent(invitation.email)}`);
+    }
+  }
+
+  const dbUser = await getUserBySupabaseId(session.user.id);
+
+  const isOwner = dbUser?.id === invitation.store.ownerId;
+  if (isOwner) {
+    return (
+      <InvitationErrorPage message="Estás logueado como el propietario de esta tienda. Esta invitación es para otra cuenta." />
+    );
+  }
+
+  const isWrongAccount = dbUser?.email.toLowerCase() !== invitation.email.toLowerCase();
+  if (isWrongAccount) {
+    return (
+      <InvitationErrorPage message={`Esta invitación fue enviada a ${invitation.email}. Cerrá sesión e iniciá con esa cuenta para poder aceptarla.`} />
+    );
   }
 
   return <InvitationAcceptForm invitation={invitation} token={token} />;

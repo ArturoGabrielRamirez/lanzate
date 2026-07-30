@@ -15,7 +15,7 @@ interface InvitationErrorPageProps {
 
 export function InvitationErrorPage({ message }: InvitationErrorPageProps) {
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-6 px-4 text-center">
+    <div className="self-stretch w-full flex flex-col items-center justify-center gap-6 px-4 py-8 text-center">
       <div className="flex flex-col items-center gap-3">
         <div className="rounded-full bg-destructive/10 p-4">
           <AlertCircle className="size-8 text-destructive" />

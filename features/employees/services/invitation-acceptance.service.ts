@@ -15,6 +15,7 @@ import React from 'react';
 export async function acceptInvitationService(
   token: string,
   userId: string,
+  userEmail: string,
 ): Promise<StoreEmployee> {
   const invitation = await getStoreInvitationByTokenData(token);
 
@@ -28,6 +29,14 @@ export async function acceptInvitationService(
 
   if (invitation.expiresAt < new Date()) {
     throw new Error('La invitación ha expirado.');
+  }
+
+  if (invitation.store.ownerId === userId) {
+    throw new Error('El propietario de la tienda no puede aceptar una invitación como empleado.');
+  }
+
+  if (invitation.email.toLowerCase() !== userEmail.toLowerCase()) {
+    throw new Error('Esta invitación fue enviada a otra dirección de email. Iniciá sesión con la cuenta correcta.');
   }
 
   const employee = await insertStoreEmployeeData({

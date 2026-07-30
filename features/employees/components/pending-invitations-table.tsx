@@ -10,6 +10,7 @@
 import { useTransition } from 'react';
 
 import { RefreshCw, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { cancelInvitationAction } from '@/features/employees/actions/cancel-invitation.action';
@@ -42,6 +43,7 @@ interface InvitationRowActionsProps {
 }
 
 function InvitationRowActions({ invitation, subdomain }: InvitationRowActionsProps) {
+  const t = useTranslations();
   const [isPendingCancel, startCancelTransition] = useTransition();
   const [isPendingResend, startResendTransition] = useTransition();
 
@@ -49,7 +51,7 @@ function InvitationRowActions({ invitation, subdomain }: InvitationRowActionsPro
     startCancelTransition(async () => {
       const result = await cancelInvitationAction(invitation.id, subdomain);
       if (result.hasError) {
-        toast.error(result.message);
+        toast.error(t(result.message));
       } else {
         toast.success('Invitación cancelada.');
       }
@@ -60,7 +62,7 @@ function InvitationRowActions({ invitation, subdomain }: InvitationRowActionsPro
     startResendTransition(async () => {
       const result = await resendInvitationAction(invitation.id, subdomain);
       if (result.hasError) {
-        toast.error(result.message);
+        toast.error(t(result.message));
       } else {
         toast.success('Invitación reenviada.');
       }

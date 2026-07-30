@@ -17,7 +17,10 @@ export type StoreEmployeeWithUser = Prisma.StoreEmployeeGetPayload<{
 }>;
 
 export type StoreInvitationWithInviter = Prisma.StoreInvitationGetPayload<{
-  include: { invitedBy: true; store: true };
+  include: {
+    invitedBy: true;
+    store: { select: { name: true; subdomain: true; ownerId: true } };
+  };
 }>;
 
 export type StoreEmployeePermissions = Pick<

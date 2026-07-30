@@ -12,6 +12,7 @@ import { useTransition } from 'react';
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Pencil } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
@@ -46,6 +47,7 @@ const PERMISSION_LABELS: Record<string, string> = {
 const PERMISSION_KEYS = Object.keys(PERMISSION_LABELS);
 
 export function EditEmployeeDialog({ employee, open, onOpenChange }: EditEmployeeDialogProps) {
+  const t = useTranslations();
   const [isPending, startTransition] = useTransition();
 
   const employeeName =
@@ -84,7 +86,7 @@ export function EditEmployeeDialog({ employee, open, onOpenChange }: EditEmploye
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const result = await editEmployeeAction(employee.id, subdomain, data as any);
       if (result.hasError) {
-        toast.error(result.message);
+        toast.error(t(result.message));
         return;
       }
       toast.success('Empleado actualizado exitosamente.');

@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { getStoreDetailAction } from '@/features/stores/actions/get-store-detail.action';
@@ -32,9 +32,10 @@ export default async function StoreDetailPage({ params }: StorefrontPageProps) {
   // Fetch all store detail page data
   const result = await getStoreDetailAction(subdomain);
 
-  // Handle not found
+  // Layout already guards against no-access users (calls notFound).
+  // If we reach here with an error it means the user is an employee (not owner).
   if (result.hasError || !result.payload) {
-    notFound();
+    redirect(`/stores/${subdomain}/orders`);
   }
 
   const { store, products, productCount, branchCount } = result.payload;

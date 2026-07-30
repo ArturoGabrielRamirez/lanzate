@@ -10,6 +10,7 @@
 import { useState, useTransition } from 'react';
 
 import { Pencil, Trash2, User } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { removeEmployeeAction } from '@/features/employees/actions/remove-employee.action';
@@ -45,6 +46,7 @@ interface EmployeeRowActionsProps {
 }
 
 function EmployeeRowActions({ employee, subdomain }: EmployeeRowActionsProps) {
+  const t = useTranslations();
   const [editOpen, setEditOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -55,7 +57,7 @@ function EmployeeRowActions({ employee, subdomain }: EmployeeRowActionsProps) {
     startTransition(async () => {
       const result = await removeEmployeeAction(employee.id, subdomain);
       if (result.hasError) {
-        toast.error(result.message);
+        toast.error(t(result.message));
       } else {
         toast.success('Empleado removido exitosamente.');
       }

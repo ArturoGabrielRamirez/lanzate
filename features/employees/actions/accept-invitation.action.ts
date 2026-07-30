@@ -11,7 +11,7 @@ export async function acceptInvitationAction(token: string) {
   return actionWrapper<StoreEmployee>(async () => {
     const { dbUser } = await requireAuth();
 
-    const employee = await acceptInvitationService(token, dbUser.id);
+    const employee = await acceptInvitationService(token, dbUser.id, dbUser.email);
 
     return formatSuccess('Invitación aceptada. Ahora eres parte del equipo.', employee);
   });

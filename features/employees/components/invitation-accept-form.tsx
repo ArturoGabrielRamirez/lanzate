@@ -10,6 +10,7 @@
 import { useTransition } from 'react';
 
 import { Check, Store, User, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
@@ -25,6 +26,7 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 export function InvitationAcceptForm({ invitation, token }: InvitationAcceptFormProps) {
+  const t = useTranslations();
   const router = useRouter();
   const [isPendingAccept, startAcceptTransition] = useTransition();
   const [isPendingDecline, startDeclineTransition] = useTransition();
@@ -33,7 +35,7 @@ export function InvitationAcceptForm({ invitation, token }: InvitationAcceptForm
     startAcceptTransition(async () => {
       const result = await acceptInvitationAction(token);
       if (result.hasError) {
-        toast.error(result.message);
+        toast.error(t(result.message));
         return;
       }
       toast.success('¡Bienvenido al equipo!');
@@ -45,7 +47,7 @@ export function InvitationAcceptForm({ invitation, token }: InvitationAcceptForm
     startDeclineTransition(async () => {
       const result = await declineInvitationAction(token);
       if (result.hasError) {
-        toast.error(result.message);
+        toast.error(t(result.message));
         return;
       }
       toast.success('Invitación rechazada.');
@@ -59,7 +61,7 @@ export function InvitationAcceptForm({ invitation, token }: InvitationAcceptForm
     invitation.invitedBy.email;
 
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-8 px-4">
+    <div className="self-stretch w-full flex flex-col items-center justify-center gap-8 px-4 py-8">
       <div className="w-full max-w-md rounded-xl border bg-card p-8 shadow-sm">
         <div className="mb-6 flex flex-col items-center gap-4 text-center">
           <div className="rounded-full bg-primary/10 p-4">
