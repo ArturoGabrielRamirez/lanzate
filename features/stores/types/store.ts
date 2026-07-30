@@ -51,7 +51,7 @@ export interface StoreWithOwner extends PrismaStore {
  * The subdomain is a Store concept, so this stays in stores/types.
  */
 export interface StorefrontPageProps {
-    params: Promise<{ subdomain: string }>;
+    params: Promise<{ subdomain: string; locale: string }>;
 }
 
 /**

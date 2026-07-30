@@ -1,7 +1,5 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-
-import { redirect } from '@/i18n/navigation';
 
 import { getStoreDetailAction } from '@/features/stores/actions/get-store-detail.action';
 import { BranchSetupChecklist } from '@/features/stores/components/branch-setup-checklist';
@@ -27,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * Verifies ownership before showing store data.
  */
 export default async function StoreDetailPage({ params }: StorefrontPageProps) {
-  const { subdomain } = await params;
+  const { subdomain, locale } = await params;
 
   // Auth is handled by the parent layout
 
@@ -37,7 +35,7 @@ export default async function StoreDetailPage({ params }: StorefrontPageProps) {
   // Layout already guards against no-access users (calls notFound).
   // If we reach here with an error it means the user is an employee (not owner).
   if (result.hasError || !result.payload) {
-    redirect(`/stores/${subdomain}/orders`);
+    redirect(`/${locale}/stores/${subdomain}/orders`);
   }
 
   const { store, products, productCount, branchCount } = result.payload;
