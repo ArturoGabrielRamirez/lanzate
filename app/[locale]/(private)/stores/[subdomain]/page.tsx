@@ -1,5 +1,7 @@
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+
+import { redirect } from '@/i18n/navigation';
 
 import { getStoreDetailAction } from '@/features/stores/actions/get-store-detail.action';
 import { BranchSetupChecklist } from '@/features/stores/components/branch-setup-checklist';

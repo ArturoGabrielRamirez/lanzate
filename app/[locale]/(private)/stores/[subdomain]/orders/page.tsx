@@ -27,7 +27,7 @@ export default async function OrdersPage({ params, searchParams }: OrdersPagePro
 
   const { dbUser } = await requireAuth();
 
-  const accessContext = await requireStoreAccess(subdomain, dbUser.id, 'can_create_orders');
+  const accessContext = await requireStoreAccess(subdomain, dbUser.id);
 
   return (
     <ContainerInner className="grow flex flex-col gap-4">
