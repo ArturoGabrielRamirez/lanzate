@@ -1439,6 +1439,18 @@ model StoreInvitation {
   expiresAt       DateTime              @map("expires_at")
   acceptedAt      DateTime?             @map("accepted_at")
 
+  // Permissions granted at invite time — applied when invitation is accepted
+  can_create_orders   Boolean @default(false)
+  can_update_orders   Boolean @default(false)
+  can_create_products Boolean @default(false)
+  can_update_products Boolean @default(false)
+  can_manage_stock    Boolean @default(false)
+  can_process_refunds Boolean @default(false)
+  can_view_reports    Boolean @default(false)
+  can_manage_employees Boolean @default(false)
+  can_manage_branches Boolean @default(false)
+  can_manage_store    Boolean @default(false)
+
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")

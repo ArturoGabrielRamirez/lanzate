@@ -19,6 +19,7 @@ import type { EmployeesTableProps, StoreEmployeeWithUser } from '@/features/empl
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
+import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
 import { DataTable } from '@/features/global/components/table';
 import type { ColumnDef } from '@/features/global/types/data-table';
 
@@ -48,12 +49,12 @@ interface EmployeeRowActionsProps {
 function EmployeeRowActions({ employee, subdomain }: EmployeeRowActionsProps) {
   const t = useTranslations();
   const [editOpen, setEditOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
-  function handleRemove() {
-    if (!confirm(`¿Remover a ${employee.user.displayName ?? employee.user.email} del equipo?`)) {
-      return;
-    }
+  const employeeName = employee.user.displayName ?? employee.user.username ?? employee.user.email;
+
+  function handleConfirmRemove() {
     startTransition(async () => {
       const result = await removeEmployeeAction(employee.id, subdomain);
       if (result.hasError) {
@@ -61,6 +62,7 @@ function EmployeeRowActions({ employee, subdomain }: EmployeeRowActionsProps) {
       } else {
         toast.success('Empleado removido exitosamente.');
       }
+      setConfirmOpen(false);
     });
   }
 
@@ -79,7 +81,7 @@ function EmployeeRowActions({ employee, subdomain }: EmployeeRowActionsProps) {
           size="icon-xs"
           variant="ghost"
           className="text-destructive hover:text-destructive"
-          onClick={handleRemove}
+          onClick={() => setConfirmOpen(true)}
           disabled={isPending}
           aria-label="Remover empleado"
         >
@@ -90,6 +92,16 @@ function EmployeeRowActions({ employee, subdomain }: EmployeeRowActionsProps) {
         employee={employee}
         open={editOpen}
         onOpenChange={setEditOpen}
+      />
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="¿Remover empleado?"
+        description={`${employeeName} perderá acceso al panel de la tienda.`}
+        confirmLabel="Remover"
+        variant="destructive"
+        isPending={isPending}
+        onConfirm={handleConfirmRemove}
       />
     </>
   );
