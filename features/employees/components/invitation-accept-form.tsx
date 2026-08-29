@@ -18,6 +18,7 @@ import { acceptInvitationAction } from '@/features/employees/actions/accept-invi
 import { declineInvitationAction } from '@/features/employees/actions/decline-invitation.action';
 import type { InvitationAcceptFormProps } from '@/features/employees/types/employee.types';
 import { Badge } from '@/features/global/components/badge/badge';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { Button } from '@/features/global/components/button/button';
 
 const ROLE_LABELS: Record<string, string> = {
@@ -35,7 +36,7 @@ export function InvitationAcceptForm({ invitation, token }: InvitationAcceptForm
     startAcceptTransition(async () => {
       const result = await acceptInvitationAction(token);
       if (result.hasError) {
-        toast.error(t(result.message));
+        toast.error(translateMessageKey(result.message, t, t('global.errors.unexpected'), result.messageValues));
         return;
       }
       toast.success('¡Bienvenido al equipo!');
@@ -47,7 +48,7 @@ export function InvitationAcceptForm({ invitation, token }: InvitationAcceptForm
     startDeclineTransition(async () => {
       const result = await declineInvitationAction(token);
       if (result.hasError) {
-        toast.error(t(result.message));
+        toast.error(translateMessageKey(result.message, t, t('global.errors.unexpected'), result.messageValues));
         return;
       }
       toast.success('Invitación rechazada.');

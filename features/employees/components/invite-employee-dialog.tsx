@@ -22,6 +22,7 @@ import { inviteEmployeeSchema } from '@/features/employees/schemas/employee.sche
 import type { InviteEmployeeDialogProps } from '@/features/employees/types/employee.types';
 import type { InviteEmployeeInput } from '@/features/employees/schemas/employee.schema';
 import { Button } from '@/features/global/components/button/button';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import {
   Dialog,
   DialogContent,
@@ -90,7 +91,7 @@ export function InviteEmployeeDialog({
     startTransition(async () => {
       const result = await inviteEmployeeAction(storeId, subdomain, data);
       if (result.hasError) {
-        toast.error(t(result.message));
+        toast.error(translateMessageKey(result.message, t, t('global.errors.unexpected'), result.messageValues));
         return;
       }
       toast.success('Invitación enviada exitosamente.');

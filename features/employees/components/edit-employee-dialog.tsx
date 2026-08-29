@@ -20,6 +20,7 @@ import { editEmployeeAction } from '@/features/employees/actions/edit-employee.a
 import { editEmployeeSchema } from '@/features/employees/schemas/employee.schema';
 import type { EditEmployeeDialogProps } from '@/features/employees/types/employee.types';
 import { Button } from '@/features/global/components/button/button';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import {
   Dialog,
   DialogContent,
@@ -86,7 +87,7 @@ export function EditEmployeeDialog({ employee, open, onOpenChange }: EditEmploye
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const result = await editEmployeeAction(employee.id, subdomain, data as any);
       if (result.hasError) {
-        toast.error(t(result.message));
+        toast.error(translateMessageKey(result.message, t, t('global.errors.unexpected'), result.messageValues));
         return;
       }
       toast.success('Empleado actualizado exitosamente.');

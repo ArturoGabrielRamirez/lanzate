@@ -22,6 +22,7 @@ import { Button } from '@/features/global/components/button/button';
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
 import { DataTable } from '@/features/global/components/table';
 import type { ColumnDef } from '@/features/global/types/data-table';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
 const ROLE_BADGE_CLASSES: Record<string, string> = {
   MANAGER: 'bg-violet-100 text-violet-700 border-violet-200',
@@ -58,7 +59,7 @@ function EmployeeRowActions({ employee, subdomain }: EmployeeRowActionsProps) {
     startTransition(async () => {
       const result = await removeEmployeeAction(employee.id, subdomain);
       if (result.hasError) {
-        toast.error(t(result.message));
+        toast.error(translateMessageKey(result.message, t, t('global.errors.unexpected'), result.messageValues));
       } else {
         toast.success('Empleado removido exitosamente.');
       }

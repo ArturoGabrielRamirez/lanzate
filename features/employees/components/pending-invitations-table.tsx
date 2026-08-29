@@ -24,6 +24,7 @@ import { Button } from '@/features/global/components/button/button';
 import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
 import { DataTable } from '@/features/global/components/table';
 import type { ColumnDef } from '@/features/global/types/data-table';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
 const ROLE_LABELS: Record<string, string> = {
   MANAGER: 'Encargado',
@@ -53,7 +54,7 @@ function InvitationRowActions({ invitation, subdomain }: InvitationRowActionsPro
     startCancelTransition(async () => {
       const result = await cancelInvitationAction(invitation.id, subdomain);
       if (result.hasError) {
-        toast.error(t(result.message));
+        toast.error(translateMessageKey(result.message, t, t('global.errors.unexpected'), result.messageValues));
       } else {
         toast.success('Invitación cancelada.');
       }
@@ -65,7 +66,7 @@ function InvitationRowActions({ invitation, subdomain }: InvitationRowActionsPro
     startResendTransition(async () => {
       const result = await resendInvitationAction(invitation.id, subdomain);
       if (result.hasError) {
-        toast.error(t(result.message));
+        toast.error(translateMessageKey(result.message, t, t('global.errors.unexpected'), result.messageValues));
       } else {
         toast.success('Invitación reenviada.');
       }
