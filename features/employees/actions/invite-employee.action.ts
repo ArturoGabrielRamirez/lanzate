@@ -17,7 +17,7 @@ export async function inviteEmployeeAction(
   formData: Record<string, unknown>,
 ) {
   return actionWrapper<StoreInvitation>(async () => {
-    const { dbUser } = await requireAuth();
+    const { authUser, dbUser } = await requireAuth();
 
     const validatedData = await inviteEmployeeSchema.validate(formData, {
       abortEarly: false,
@@ -26,7 +26,12 @@ export async function inviteEmployeeAction(
 
     const store = await getStoreForInvitationData(storeId);
     const storeName = store?.name ?? 'la tienda';
-    const inviterName = dbUser.displayName ?? dbUser.username ?? dbUser.email;
+    const inviterName =
+      dbUser.displayName ??
+      (authUser.user_metadata?.full_name as string | undefined) ??
+      (authUser.user_metadata?.name as string | undefined) ??
+      dbUser.username ??
+      dbUser.email;
 
     const invitation = await sendInvitationService(
       storeId,

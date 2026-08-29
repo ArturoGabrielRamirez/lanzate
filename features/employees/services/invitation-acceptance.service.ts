@@ -3,7 +3,7 @@ import { insertStoreEmployeeData } from '@/features/employees/data/insert-store-
 import { cancelStoreInvitationData } from '@/features/employees/data/update-store-invitation.data';
 import { acceptStoreInvitationData } from '@/features/employees/data/update-store-invitation.data';
 import { getUserBasicInfoData } from '@/features/employees/data/get-user-basic-info.data';
-import { StoreInvitationEmail } from '@/features/global/components/email-templates/StoreInvitationEmail';
+import { StoreInvitationAcceptedEmail } from '@/features/global/components/email-templates/StoreInvitationAcceptedEmail';
 import { APP_URL } from '@/features/global/components/email-templates/constants';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
@@ -20,23 +20,23 @@ export async function acceptInvitationService(
   const invitation = await getStoreInvitationByTokenData(token);
 
   if (!invitation) {
-    throw new Error('Invitación no encontrada.');
+    throw new Error('errors.employees.invitationNotFound');
   }
 
   if (invitation.status !== StoreInvitationStatus.PENDING) {
-    throw new Error('La invitación ya fue procesada.');
+    throw new Error('errors.employees.invitationAlreadyProcessed');
   }
 
   if (invitation.expiresAt < new Date()) {
-    throw new Error('La invitación ha expirado.');
+    throw new Error('errors.employees.invitationExpired');
   }
 
   if (invitation.store.ownerId === userId) {
-    throw new Error('El propietario de la tienda no puede aceptar una invitación como empleado.');
+    throw new Error('errors.employees.cannotInviteSelf');
   }
 
   if (invitation.email.toLowerCase() !== userEmail.toLowerCase()) {
-    throw new Error('Esta invitación fue enviada a otra dirección de email. Iniciá sesión con la cuenta correcta.');
+    throw new Error('errors.employees.emailMismatch');
   }
 
   const employee = await insertStoreEmployeeData({
@@ -77,11 +77,11 @@ export async function acceptInvitationService(
     sendEmail({
       to: storeOwner.email,
       subject: `${accepterName} aceptó tu invitación para ${invitation.store.name}`,
-      react: React.createElement(StoreInvitationEmail, {
+      react: React.createElement(StoreInvitationAcceptedEmail, {
         storeName: invitation.store.name,
-        inviterName: accepterName,
+        accepterName,
         role: invitation.role,
-        inviteUrl: `${APP_URL}/stores/${invitation.store.subdomain}`,
+        storeUrl: `${APP_URL}/stores/${invitation.store.subdomain}`,
       }),
     }).catch((e) => console.error('[acceptInvitationService] Owner notification error:', e));
   }
@@ -93,7 +93,7 @@ export async function declineInvitationService(token: string): Promise<void> {
   const invitation = await getStoreInvitationByTokenData(token);
 
   if (!invitation) {
-    throw new Error('Invitación no encontrada.');
+    throw new Error('errors.employees.invitationNotFound');
   }
 
   await cancelStoreInvitationData(invitation.id);

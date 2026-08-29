@@ -38,8 +38,8 @@ export async function sendInvitationService(
   if (hasReachedEmployeesPerStoreLimit(accountType, currentCount)) {
     throw new Error(
       accountType === AccountType.FREE
-        ? 'Tu plan gratuito permite máximo 1 empleado por tienda. Actualizá a PRO para agregar más.'
-        : 'Has alcanzado el límite de empleados para esta tienda.',
+        ? 'errors.employees.limitReached.free'
+        : 'errors.employees.limitReached.pro',
     );
   }
 

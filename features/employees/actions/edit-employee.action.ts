@@ -27,7 +27,7 @@ export async function editEmployeeAction(
     const employee = await getStoreEmployeeByIdData(employeeId);
 
     if (!employee) {
-      throw new Error('Empleado no encontrado.');
+      throw new Error('errors.employees.notFound');
     }
 
     const updated = await editEmployeeService(

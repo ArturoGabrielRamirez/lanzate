@@ -8,15 +8,20 @@ import { formatSuccess } from '@/features/global/utils/format-response';
 
 export async function resendInvitationAction(invitationId: string, subdomain: string) {
   return actionWrapper(async () => {
-    const { dbUser } = await requireAuth();
+    const { authUser, dbUser } = await requireAuth();
 
     const invitation = await getStoreInvitationByIdData(invitationId);
 
     if (!invitation) {
-      throw new Error('Invitación no encontrada.');
+      throw new Error('errors.employees.invitationNotFound');
     }
 
-    const inviterName = dbUser.displayName ?? dbUser.username ?? dbUser.email;
+    const inviterName =
+      dbUser.displayName ??
+      (authUser.user_metadata?.full_name as string | undefined) ??
+      (authUser.user_metadata?.name as string | undefined) ??
+      dbUser.username ??
+      dbUser.email;
 
     await resendInvitationService(
       invitationId,

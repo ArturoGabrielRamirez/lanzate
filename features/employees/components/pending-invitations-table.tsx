@@ -7,7 +7,7 @@
  * Row actions: Cancel, Resend.
  */
 
-import { useTransition } from 'react';
+import { useState, useTransition } from 'react';
 
 import { RefreshCw, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -21,6 +21,7 @@ import type {
 } from '@/features/employees/types/employee.types';
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
+import { ConfirmDialog } from '@/features/global/components/dialog/confirm-dialog';
 import { DataTable } from '@/features/global/components/table';
 import type { ColumnDef } from '@/features/global/types/data-table';
 
@@ -44,10 +45,11 @@ interface InvitationRowActionsProps {
 
 function InvitationRowActions({ invitation, subdomain }: InvitationRowActionsProps) {
   const t = useTranslations();
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [isPendingCancel, startCancelTransition] = useTransition();
   const [isPendingResend, startResendTransition] = useTransition();
 
-  function handleCancel() {
+  function handleConfirmCancel() {
     startCancelTransition(async () => {
       const result = await cancelInvitationAction(invitation.id, subdomain);
       if (result.hasError) {
@@ -55,6 +57,7 @@ function InvitationRowActions({ invitation, subdomain }: InvitationRowActionsPro
       } else {
         toast.success('Invitación cancelada.');
       }
+      setConfirmOpen(false);
     });
   }
 
@@ -70,29 +73,42 @@ function InvitationRowActions({ invitation, subdomain }: InvitationRowActionsPro
   }
 
   return (
-    <div className="flex items-center gap-1">
-      <Button
-        size="icon-xs"
-        variant="ghost"
-        onClick={handleResend}
-        disabled={isPendingResend || isPendingCancel}
-        aria-label="Reenviar invitación"
-        tooltip="Reenviar"
-      >
-        <RefreshCw className="size-3.5" />
-      </Button>
-      <Button
-        size="icon-xs"
-        variant="ghost"
-        className="text-destructive hover:text-destructive"
-        onClick={handleCancel}
-        disabled={isPendingCancel || isPendingResend}
-        aria-label="Cancelar invitación"
-        tooltip="Cancelar"
-      >
-        <X className="size-3.5" />
-      </Button>
-    </div>
+    <>
+      <div className="flex items-center gap-1">
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          onClick={handleResend}
+          disabled={isPendingResend || isPendingCancel}
+          aria-label="Reenviar invitación"
+          tooltip="Reenviar"
+        >
+          <RefreshCw className="size-3.5" />
+        </Button>
+        <Button
+          size="icon-xs"
+          variant="ghost"
+          className="text-destructive hover:text-destructive"
+          onClick={() => setConfirmOpen(true)}
+          disabled={isPendingCancel || isPendingResend}
+          aria-label="Cancelar invitación"
+          tooltip="Cancelar"
+        >
+          <X className="size-3.5" />
+        </Button>
+      </div>
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="¿Cancelar invitación?"
+        description={`Se cancelará la invitación enviada a ${invitation.email}.`}
+        confirmLabel="Cancelar invitación"
+        cancelLabel="Mantener"
+        variant="destructive"
+        isPending={isPendingCancel}
+        onConfirm={handleConfirmCancel}
+      />
+    </>
   );
 }
 

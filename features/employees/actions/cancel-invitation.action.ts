@@ -18,7 +18,7 @@ export async function cancelInvitationAction(
     const invitation = await getStoreInvitationByIdData(invitationId);
 
     if (!invitation) {
-      throw new Error('Invitación no encontrada.');
+      throw new Error('errors.employees.invitationNotFound');
     }
 
     await cancelInvitationService(invitationId, dbUser.id, invitation.storeId);

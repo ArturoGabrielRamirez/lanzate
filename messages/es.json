@@ -698,6 +698,20 @@
     "sale": {
       "notAuthenticated": "Debés iniciar sesión para continuar",
       "storeRequired": "Es necesario seleccionar una tienda para continuar"
+    },
+    "employees": {
+      "limitReached": {
+        "free": "Tu plan gratuito permite máximo 1 empleado por tienda. Actualizá a PRO para agregar más.",
+        "pro": "Has alcanzado el límite de empleados para esta tienda."
+      },
+      "notFound": "Empleado no encontrado",
+      "removeFailed": "No se pudo remover al empleado",
+      "updateFailed": "No se pudo actualizar al empleado",
+      "invitationNotFound": "Invitación no encontrada",
+      "invitationAlreadyProcessed": "La invitación ya fue procesada",
+      "invitationExpired": "La invitación ha expirado",
+      "cannotInviteSelf": "El propietario de la tienda no puede aceptar una invitación como empleado",
+      "emailMismatch": "Esta invitación fue enviada a otra dirección de email. Iniciá sesión con la cuenta correcta."
     }
   },
   "success": {

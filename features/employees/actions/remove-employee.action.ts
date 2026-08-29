@@ -15,7 +15,7 @@ export async function removeEmployeeAction(employeeId: string, subdomain: string
     const employee = await getStoreEmployeeByIdData(employeeId);
 
     if (!employee) {
-      throw new Error('Empleado no encontrado.');
+      throw new Error('errors.employees.notFound');
     }
 
     await removeEmployeeService(employeeId, dbUser.id, employee.storeId);
