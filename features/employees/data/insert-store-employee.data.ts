@@ -47,7 +47,6 @@ export async function insertStoreEmployeeData(
     create: {
       storeId: payload.storeId,
       userId: payload.userId,
-      email: payload.email,
       is_active: true,
       ...permissions,
     },
