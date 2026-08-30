@@ -50,7 +50,7 @@ import {
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 import { cn } from "@/features/shadcn/utils/cn";
 import { getStoreBranchesAction } from "@/features/stores/actions/get-store-branches.action";
-import type { Branch } from "@/features/stores/types/branch";
+import type { SerializedBranch } from "@/features/stores/types/branch";
 
 export function TransferInventoryDialog({
   trigger,
@@ -74,7 +74,7 @@ export function TransferInventoryDialog({
   };
 
   // Branch + stock state
-  const [branches, setBranches] = useState<Branch[]>([]);
+  const [branches, setBranches] = useState<SerializedBranch[]>([]);
   const [sourceStock, setSourceStock] = useState(0);
   const [isPendingBranches, startBranchTransition] = useTransition();
   const [isPendingStock, startStockTransition] = useTransition();

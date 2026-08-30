@@ -47,7 +47,7 @@ import {
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 import { cn } from "@/features/shadcn/utils/cn";
 import { getStoreBranchesAction } from "@/features/stores/actions/get-store-branches.action";
-import type { Branch } from "@/features/stores/types/branch";
+import type { SerializedBranch } from "@/features/stores/types/branch";
 
 /**
  * ProductTransferButton
@@ -117,7 +117,7 @@ function MultiVariantTransferDialog({
     controlledOnOpenChange?.(val);
   };
   const [selectedVariantId, setSelectedVariantId] = useState<string>("");
-  const [branches, setBranches] = useState<Branch[]>([]);
+  const [branches, setBranches] = useState<SerializedBranch[]>([]);
   const [sourceStock, setSourceStock] = useState<number>(0);
   const [isPendingBranches, startBranchTransition] = useTransition();
   const [isPendingStock, startStockTransition] = useTransition();
