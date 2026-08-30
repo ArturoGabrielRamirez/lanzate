@@ -33,6 +33,19 @@ export default async function BranchDetailPage({ params }: BranchDetailPageProps
 
     const storeBase = `/${locale}/stores/${subdomain}`;
 
+    // Serialize Decimal fields before passing to Client Component
+    const serializedBranch = {
+        ...branch,
+        deliveryFlatRate: branch.deliveryFlatRate !== null ? Number(branch.deliveryFlatRate) : null,
+        deliveryFreeAbove: branch.deliveryFreeAbove !== null ? Number(branch.deliveryFreeAbove) : null,
+        store: {
+            ...branch.store,
+            taxRate: Number(branch.store.taxRate),
+            deliveryFlatRate: branch.store.deliveryFlatRate !== null ? Number(branch.store.deliveryFlatRate) : null,
+            deliveryFreeAbove: branch.store.deliveryFreeAbove !== null ? Number(branch.store.deliveryFreeAbove) : null,
+        },
+    };
+
     return (
         <ContainerInner className='flex grow flex-col'>
             <StoreDetailPageHeader
@@ -48,7 +61,7 @@ export default async function BranchDetailPage({ params }: BranchDetailPageProps
             />
 
             <Suspense fallback={<div className="h-96 animate-pulse rounded-xl bg-muted" />}>
-                <BranchDetailContent branch={branch} storeId={accessContext.store.id} subdomain={subdomain} />
+                <BranchDetailContent branch={serializedBranch} storeId={accessContext.store.id} subdomain={subdomain} />
             </Suspense>
         </ContainerInner>
     );

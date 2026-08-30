@@ -8,8 +8,8 @@ import {
   BRANCH_SUCCESS_MESSAGES,
   STORE_ERROR_MESSAGES,
 } from '@/features/stores/constants/messages';
-import { getOwnedStoreByIdData } from '@/features/stores/data';
 import { getBranchForEditData } from '@/features/stores/data/get-branch-for-edit.data';
+import { verifyStoreAccessByIdData } from '@/features/stores/data/verify-store-access-by-id.data';
 import type { BranchForEdit } from '@/features/stores/types/edit-branch-form.types';
 
 /**
@@ -26,8 +26,8 @@ export async function getBranchForEditAction(branchId: string, storeId: string) 
     return actionWrapper<BranchForEdit>(async () => {
         const { dbUser } = await requireAuth(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
-        const ownedStore = await getOwnedStoreByIdData(storeId, dbUser.id);
-        if (!ownedStore) {
+        const access = await verifyStoreAccessByIdData(storeId, dbUser.id, 'can_manage_branches');
+        if (!access) {
             throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
         }
 
