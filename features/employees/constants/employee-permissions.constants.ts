@@ -22,3 +22,5 @@ export const ROLE_BADGE_CLASSES: Record<string, string> = {
   MANAGER: 'bg-violet-100 text-violet-700 border-violet-200',
   EMPLOYEE: 'bg-teal-100 text-teal-700 border-teal-200',
 };
+
+export const INVITATION_EXPIRY_DAYS = 7;

@@ -49,6 +49,11 @@ export type SidebarAccessContext =
   | { isOwner: true; permissions: null }
   | { isOwner: false; permissions: StoreEmployeePermissions };
 
+export interface InsertStoreInvitationPayload extends InviteEmployeePayload {
+  storeId: string;
+  invitedByUserId: string;
+}
+
 export interface InsertStoreEmployeePayload extends InviteEmployeePayload {
   storeId: string;
   userId: string;

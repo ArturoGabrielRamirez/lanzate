@@ -9,16 +9,8 @@
  */
 
 import { prisma } from '@/features/core';
-import type { InviteEmployeePayload } from '@/features/employees/types/employee.types';
-
-import type { StoreInvitation } from '@/features/employees/types';
-
-const INVITATION_EXPIRY_DAYS = 7;
-
-interface InsertStoreInvitationPayload extends InviteEmployeePayload {
-  storeId: string;
-  invitedByUserId: string;
-}
+import { INVITATION_EXPIRY_DAYS } from '@/features/employees/constants/employee-permissions.constants';
+import type { InsertStoreInvitationPayload, StoreInvitation } from '@/features/employees/types';
 
 export async function insertStoreInvitationData(
   payload: InsertStoreInvitationPayload,
