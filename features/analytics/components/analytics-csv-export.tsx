@@ -20,29 +20,43 @@ export function AnalyticsCsvExport({ kpis, chartData, subdomain, period }: Analy
 
   const handleExport = () => {
     const today = new Date().toISOString().slice(0, 10);
-    const filename = `analytics-${subdomain}-${period}-${today}.csv`;
+    // .xls extension: Excel opens HTML tables natively and respects column widths
+    const filename = `analytics-${subdomain}-${period}-${today}.xls`;
 
-    // Build CSV content
-    const lines: string[] = [
-      // Header
-      'Tipo,Campo,Valor',
-      // KPI summary rows
-      `KPI,Ingresos Totales,${kpis.current.revenue}`,
-      `KPI,Órdenes Completadas,${kpis.current.completedOrders}`,
-      `KPI,Ticket Promedio,${kpis.current.aov.toFixed(2)}`,
-      `KPI,Tasa de Completación,${kpis.current.completionRate.toFixed(2)}%`,
-      `KPI,Ingresos (período anterior),${kpis.prior.revenue}`,
-      `KPI,Órdenes (período anterior),${kpis.prior.completedOrders}`,
-      // Separator
-      '',
-      // Chart data header
-      'Serie,Fecha,Ingresos',
-      // Chart data rows
-      ...chartData.map((row) => `Ventas,${row.bucket},${row.revenue}`),
-    ];
+    const row = (cells: string[]) =>
+      `<tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
+    const header = (cells: string[]) =>
+      `<tr>${cells.map((c) => `<th style="font-weight:bold">${c}</th>`).join('')}</tr>`;
 
-    const csvString = lines.join('\n');
-    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+    const html = `
+<html xmlns:x="urn:schemas-microsoft-com:office:excel">
+<head><meta charset="UTF-8"></head>
+<body>
+<table border="1" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:11pt">
+  <colgroup>
+    <col style="width:80pt">
+    <col style="width:220pt">
+    <col style="width:130pt">
+  </colgroup>
+  <thead>
+    ${header(['Tipo', 'Campo', 'Valor'])}
+  </thead>
+  <tbody>
+    ${row(['KPI', 'Ingresos Totales', String(kpis.current.revenue)])}
+    ${row(['KPI', 'Órdenes Completadas', String(kpis.current.completedOrders)])}
+    ${row(['KPI', 'Ticket Promedio', kpis.current.aov.toFixed(2)])}
+    ${row(['KPI', 'Tasa de Completación', `${kpis.current.completionRate.toFixed(2)}%`])}
+    ${row(['KPI', 'Ingresos (período anterior)', String(kpis.prior.revenue)])}
+    ${row(['KPI', 'Órdenes (período anterior)', String(kpis.prior.completedOrders)])}
+    <tr><td colspan="3"></td></tr>
+    ${header(['Serie', 'Fecha', 'Ingresos'])}
+    ${chartData.map((r) => row(['Ventas', r.bucket, String(r.revenue)])).join('\n    ')}
+  </tbody>
+</table>
+</body>
+</html>`;
+
+    const blob = new Blob(['﻿' + html], { type: 'application/vnd.ms-excel' });
     const url = URL.createObjectURL(blob);
 
     const link = document.createElement('a');

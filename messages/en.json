@@ -2244,7 +2244,7 @@
         "period": "Period"
       },
       "export": {
-        "button": "Export CSV",
+        "button": "Export Excel",
         "filename": "analytics"
       },
       "trend": {
