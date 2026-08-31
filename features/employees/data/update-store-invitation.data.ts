@@ -7,10 +7,8 @@
  */
 
 import { prisma } from '@/features/core';
-
+import { INVITATION_EXPIRY_DAYS } from '@/features/employees/constants/employee-permissions.constants';
 import { StoreInvitationStatus, type StoreInvitation } from '@/features/employees/types';
-
-const INVITATION_EXPIRY_DAYS = 7;
 
 export async function cancelStoreInvitationData(id: string): Promise<StoreInvitation> {
   return prisma.storeInvitation.update({
