@@ -88,15 +88,8 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
             )
             .map((identity) => {
               let url = (identity.identity_data?.['avatar_url'] as string | undefined) ?? '';
-              if (identity.provider === 'facebook' && url) {
-                // Facebook CDN returns 50x50 by default — request a larger size before proxying
-                try {
-                  const u = new URL(url);
-                  u.searchParams.set('width', '400');
-                  u.searchParams.set('height', '400');
-                  url = u.toString();
-                } catch { /* keep original url */ }
-              }
+              // Do NOT modify the URL parameters for Facebook: platform-lookaside URLs are HMAC-
+              // signed and any query param change invalidates the signature, returning a broken image.
               if (url) {
                 // Both Google and Facebook CDNs block direct <img> loads from unknown origins
                 // via Referer header checks. Route through server-side proxy to bypass this.
