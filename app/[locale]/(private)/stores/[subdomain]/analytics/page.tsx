@@ -69,7 +69,6 @@ export default async function AnalyticsPage({ params, searchParams }: AnalyticsP
 
   const t = await getTranslations('store.analytics');
 
-  const { storeId } = accessContext.store;
   const storeIdValue = accessContext.store.id;
 
   const { from, to, priorFrom, priorTo } = computePeriodDates(period, dateFrom || undefined, dateTo || undefined);
