@@ -86,62 +86,35 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Period preset buttons — scrollable row on mobile; action slot on the right */}
+      {/* Single control row: period presets (scrollable) | branch select | export button */}
       <div className="flex items-center gap-2">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none flex-1">
-        {PERIOD_PRESETS.map((preset) => (
-          <Button
-            key={preset}
-            type="button"
-            variant={params.period === preset ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => handlePeriodChange(preset)}
-            disabled={isPending}
-            className={cn(
-              'shrink-0 h-8 text-xs',
-              params.period === preset && 'pointer-events-none',
-            )}
-            aria-pressed={params.period === preset}
-          >
-            {periodLabel(preset)}
-          </Button>
-        ))}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none flex-1 min-w-0">
+          {PERIOD_PRESETS.map((preset) => (
+            <Button
+              key={preset}
+              type="button"
+              variant={params.period === preset ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => handlePeriodChange(preset)}
+              disabled={isPending}
+              className={cn(
+                'shrink-0 h-8 text-xs',
+                params.period === preset && 'pointer-events-none',
+              )}
+              aria-pressed={params.period === preset}
+            >
+              {periodLabel(preset)}
+            </Button>
+          ))}
         </div>
-        {action && <div className="shrink-0">{action}</div>}
-      </div>
 
-      {/* Custom date range inputs — only visible when period is "custom" */}
-      {params.period === 'custom' && (
-        <div className="flex items-center gap-2 flex-wrap">
-          <input
-            type="date"
-            value={params.dateFrom}
-            onChange={(e) => handleDateFromChange(e.target.value)}
-            disabled={isPending}
-            aria-label={t('period.dateFrom')}
-            className="h-9 rounded-md border border-input bg-background px-3 text-[11px] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
-          />
-          <span className="text-xs text-muted-foreground">—</span>
-          <input
-            type="date"
-            value={params.dateTo}
-            onChange={(e) => handleDateToChange(e.target.value)}
-            disabled={isPending}
-            aria-label={t('period.dateTo')}
-            className="h-9 rounded-md border border-input bg-background px-3 text-[11px] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
-          />
-        </div>
-      )}
-
-      {/* Branch filter dropdown — only shown when there are multiple branches */}
-      {branches.length > 0 && (
-        <div className="flex items-center gap-2">
+        {branches.length > 0 && (
           <Select
             value={branchSelectValue}
             onValueChange={handleBranchChange}
             disabled={isPending}
           >
-            <SelectTrigger className="h-9 text-[11px] w-48">
+            <SelectTrigger className="h-8 text-[11px] w-36 shrink-0">
               <SelectValue placeholder={t('filters.allBranches')} />
             </SelectTrigger>
             <SelectContent>
@@ -155,16 +128,31 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
               ))}
             </SelectContent>
           </Select>
+        )}
 
-          {/* Loading indicator */}
-          {isPending && (
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 h-6">
-              <div className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" />
-              <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
-                Cargando
-              </span>
-            </div>
-          )}
+        {action && <div className="shrink-0">{action}</div>}
+      </div>
+
+      {/* Custom date range inputs — only visible when period is "custom" */}
+      {params.period === 'custom' && (
+        <div className="flex items-center gap-2 flex-wrap">
+          <input
+            type="date"
+            value={params.dateFrom}
+            onChange={(e) => handleDateFromChange(e.target.value)}
+            disabled={isPending}
+            aria-label={t('period.dateFrom')}
+            className="h-8 rounded-md border border-input bg-background px-3 text-[11px] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+          <span className="text-xs text-muted-foreground">—</span>
+          <input
+            type="date"
+            value={params.dateTo}
+            onChange={(e) => handleDateToChange(e.target.value)}
+            disabled={isPending}
+            aria-label={t('period.dateTo')}
+            className="h-8 rounded-md border border-input bg-background px-3 text-[11px] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
+          />
         </div>
       )}
     </div>

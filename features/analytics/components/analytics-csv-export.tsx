@@ -34,17 +34,19 @@ export function AnalyticsCsvExport({ kpis, chartData, subdomain, period }: Analy
     // Dynamic import so SheetJS doesn't bloat the initial bundle
     const XLSX = await import('xlsx');
 
+    const round2 = (n: number) => Math.round(n * 100) / 100;
+
     const kpiRows = [
       ['Tipo', 'Campo', 'Valor'],
-      ['KPI', 'Ingresos Totales', kpis.current.revenue],
+      ['KPI', 'Ingresos Totales', round2(kpis.current.revenue)],
       ['KPI', 'Órdenes Completadas', kpis.current.completedOrders],
-      ['KPI', 'Ticket Promedio', kpis.current.aov],
+      ['KPI', 'Ticket Promedio', round2(kpis.current.aov)],
       ['KPI', 'Tasa de Completación', `${kpis.current.completionRate.toFixed(2)}%`],
-      ['KPI', 'Ingresos (período anterior)', kpis.prior.revenue],
+      ['KPI', 'Ingresos (período anterior)', round2(kpis.prior.revenue)],
       ['KPI', 'Órdenes (período anterior)', kpis.prior.completedOrders],
       [],
       ['Serie', 'Fecha', 'Ingresos'],
-      ...chartData.map((r) => ['Ventas', formatBucket(r.bucket), r.revenue]),
+      ...chartData.map((r) => ['Ventas', formatBucket(r.bucket), round2(r.revenue)]),
     ];
 
     const ws = XLSX.utils.aoa_to_sheet(kpiRows);
