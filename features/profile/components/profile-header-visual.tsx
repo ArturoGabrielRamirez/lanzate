@@ -66,13 +66,10 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
   const [isPending, startTransition] = useTransition();
 
   // ── Derived values ────────────────────────────────────────────────────────
-  const emailPrefix = user.email.split('@')[0];
-  const initials = emailPrefix
-    .split(/[._-]/)
-    .map((part: string) => part[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
+  const initials = (() => {
+    const src = user.displayName ?? user.username ?? user.email.split('@')[0];
+    return src.replace(/[._-]/g, ' ').split(/\s+/).filter(Boolean).map((w: string) => w[0]).join('').toUpperCase().slice(0, 2);
+  })();
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
@@ -88,10 +85,19 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
               (identity) =>
                 identity.provider === 'google' || identity.provider === 'facebook',
             )
-            .map((identity) => ({
-              provider: identity.provider as 'google' | 'facebook',
-              url: (identity.identity_data?.['avatar_url'] as string | undefined) ?? '',
-            }))
+            .map((identity) => {
+              let url = (identity.identity_data?.['avatar_url'] as string | undefined) ?? '';
+              // Facebook CDN returns 50x50 by default — request a larger size
+              if (identity.provider === 'facebook' && url) {
+                try {
+                  const u = new URL(url);
+                  u.searchParams.set('width', '400');
+                  u.searchParams.set('height', '400');
+                  url = u.toString();
+                } catch { /* keep original url */ }
+              }
+              return { provider: identity.provider as 'google' | 'facebook', url };
+            })
             .filter((entry) => Boolean(entry.url));
           setOauthAvatars(mapped);
         }

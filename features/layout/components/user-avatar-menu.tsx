@@ -52,7 +52,9 @@ export function UserAvatarMenu({ user, isLanzateAgent }: UserAvatarMenuProps) {
 
   const initials = user.name
     ? user.name
-      .split(' ')
+      .replace(/[._-]/g, ' ')
+      .split(/\s+/)
+      .filter(Boolean)
       .map((word) => word[0])
       .join('')
       .toUpperCase()
