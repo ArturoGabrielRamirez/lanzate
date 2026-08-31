@@ -1,7 +1,7 @@
 "use client";
 
 import { parseAsString, useQueryStates } from 'nuqs';
-import { useTransition } from 'react';
+import { useEffect, useMemo, useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
 
 import type { AnalyticsFiltersProps } from '@/features/analytics/types';
@@ -42,6 +42,28 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
     },
     { shallow: false },
   );
+
+  // "Last updated X ago" indicator
+  const [lastUpdated, setLastUpdated] = useState(() => new Date());
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    if (!isPending) setLastUpdated(new Date());
+  }, [isPending]);
+
+  useEffect(() => {
+    const id = setInterval(() => setTick((n) => n + 1), 30_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const relativeTime = useMemo(() => {
+    const diffS = Math.floor((Date.now() - lastUpdated.getTime()) / 1000);
+    if (diffS < 60) return `Hace ${diffS}s`;
+    const diffM = Math.floor(diffS / 60);
+    if (diffM < 60) return `Hace ${diffM}m`;
+    return `Hace ${Math.floor(diffM / 60)}h`;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastUpdated, tick]);
 
   const handlePeriodChange = (preset: PeriodPreset) => {
     startTransition(() => {
@@ -156,18 +178,23 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
         </Select>
       )}
 
-      {/* Loading indicator — always in DOM to avoid layout shift, opacity controls visibility */}
-      <div
-        className={cn(
-          'flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 h-6 shrink-0 transition-opacity duration-150',
-          isPending ? 'opacity-100' : 'opacity-0 pointer-events-none',
+      {/* Status pill: "CARGANDO" while pending, "Hace Xs" once settled */}
+      <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 h-6 shrink-0 transition-colors duration-300">
+        {isPending ? (
+          <>
+            <div className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" />
+            <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
+              Cargando
+            </span>
+          </>
+        ) : (
+          <>
+            <div className="h-1.5 w-1.5 rounded-full bg-muted-foreground/40" />
+            <span className="text-[9px] font-medium text-muted-foreground tracking-tighter whitespace-nowrap">
+              {relativeTime}
+            </span>
+          </>
         )}
-        aria-hidden={!isPending}
-      >
-        <div className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" />
-        <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
-          Cargando
-        </span>
       </div>
 
       {action && <div className="shrink-0">{action}</div>}
