@@ -66,8 +66,9 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
   const [isPending, startTransition] = useTransition();
 
   // ── Derived values ────────────────────────────────────────────────────────
+  const emailPrefix = user.email.split('@')[0];
   const initials = (() => {
-    const src = user.displayName ?? user.username ?? user.email.split('@')[0];
+    const src = user.displayName ?? user.username ?? emailPrefix;
     return src.replace(/[._-]/g, ' ').split(/\s+/).filter(Boolean).map((w: string) => w[0]).join('').toUpperCase().slice(0, 2);
   })();
 
