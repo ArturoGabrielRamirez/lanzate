@@ -1,0 +1,105 @@
+/**
+ * Analytics Feature Types
+ *
+ * Centralized type definitions for the store analytics dashboard feature.
+ * All component prop interfaces and data contracts live here.
+ */
+
+import type { SerializedBranch } from '@/features/stores/types/branch';
+
+// ─── Data Contracts ───────────────────────────────────────────────────────────
+
+/**
+ * KPI snapshot for a single time period.
+ * Revenue and AOV are plain numbers (Decimal fields serialized before returning).
+ */
+export interface AnalyticsKpis {
+  revenue: number;
+  completedOrders: number;
+  aov: number;
+  completionRate: number;
+}
+
+/**
+ * A single time-bucketed revenue data point for the sales chart.
+ */
+export interface AnalyticsChartBucket {
+  bucket: string;
+  revenue: number;
+}
+
+/**
+ * Top-selling product aggregation row.
+ */
+export interface AnalyticsTopProduct {
+  productId: string;
+  productName: string;
+  imageUrl: string | null;
+  totalUnits: number;
+  totalRevenue: number;
+}
+
+/**
+ * Revenue and order-count breakdown for a single sales channel.
+ */
+export interface AnalyticsChannelBreakdown {
+  channel: string;
+  orderCount: number;
+  revenue: number;
+}
+
+/**
+ * URL-state parameters mirroring the nuqs query params.
+ */
+export interface AnalyticsFiltersParams {
+  period: string;
+  dateFrom: string;
+  dateTo: string;
+  branchId: string;
+}
+
+/**
+ * Resolved current + prior period KPIs returned from the data layer.
+ */
+export interface AnalyticsKpisResult {
+  current: AnalyticsKpis;
+  prior: AnalyticsKpis;
+}
+
+// ─── Component Prop Types ─────────────────────────────────────────────────────
+
+export interface AnalyticsFiltersProps {
+  branches: Pick<SerializedBranch, 'id' | 'name'>[];
+}
+
+export interface AnalyticsKpiCardsProps {
+  kpis: AnalyticsKpisResult;
+}
+
+export interface AnalyticsSalesChartProps {
+  data: AnalyticsChartBucket[];
+  granularity: 'day' | 'week' | 'month';
+}
+
+export interface AnalyticsTopProductsProps {
+  products: AnalyticsTopProduct[];
+}
+
+export interface AnalyticsChannelBreakdownProps {
+  channels: AnalyticsChannelBreakdown[];
+}
+
+export interface AnalyticsCsvExportProps {
+  kpis: AnalyticsKpisResult;
+  chartData: AnalyticsChartBucket[];
+  subdomain: string;
+  period: string;
+}
+
+/**
+ * Props for the analytics page server component.
+ */
+export interface AnalyticsPageProps {
+  params: Promise<{ subdomain: string; locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
