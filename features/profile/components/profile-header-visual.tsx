@@ -88,14 +88,19 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
             )
             .map((identity) => {
               let url = (identity.identity_data?.['avatar_url'] as string | undefined) ?? '';
-              // Facebook CDN returns 50x50 by default — request a larger size
               if (identity.provider === 'facebook' && url) {
+                // Facebook CDN returns 50x50 by default — request a larger size
                 try {
                   const u = new URL(url);
                   u.searchParams.set('width', '400');
                   u.searchParams.set('height', '400');
                   url = u.toString();
                 } catch { /* keep original url */ }
+              }
+              if (identity.provider === 'google' && url) {
+                // Google blocks direct <img> loads from unknown origins via Referer checks.
+                // Route through our server-side proxy to bypass this restriction.
+                url = `/api/oauth-photo?src=${encodeURIComponent(url)}`;
               }
               return { provider: identity.provider as 'google' | 'facebook', url };
             })
