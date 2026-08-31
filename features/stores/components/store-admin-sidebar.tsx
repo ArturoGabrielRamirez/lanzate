@@ -41,7 +41,7 @@ import {
   getSubNavButtons,
 } from "@/features/stores/constants/store-admin-sidebar.constants";
 import type { NavBtn } from "@/features/stores/types/sidebar.types";
-import type { StoreAdminSidebarProps } from "@/features/stores/types/components";
+import type { InviteEmployeeDialogWrapperProps, StoreAdminSidebarProps } from "@/features/stores/types/components";
 import { usePathname } from "@/i18n/navigation";
 
 /**
@@ -80,13 +80,7 @@ export function StoreAdminSidebar({
   );
 }
 
-function InviteEmployeeDialogWrapper({
-  storeId,
-  subdomain,
-}: {
-  storeId: string;
-  subdomain: string;
-}) {
+function InviteEmployeeDialogWrapper({ storeId, subdomain }: InviteEmployeeDialogWrapperProps) {
   const { isOpen, closeDialog } = useInviteEmployeeContext();
   return (
     <InviteEmployeeDialog

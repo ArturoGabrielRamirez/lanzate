@@ -22,6 +22,11 @@ export interface StoreAccessDeniedProps {
   backHref: string;
 }
 
+export interface InviteEmployeeDialogWrapperProps {
+  storeId: string;
+  subdomain: string;
+}
+
 export interface CreateStoreFormProps {
     className?: string;
 }
