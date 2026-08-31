@@ -14,7 +14,7 @@ export async function StoreAccessDenied({ storeName, backHref }: StoreAccessDeni
     const t = await getTranslations('store.accessDenied');
 
     return (
-        <div className="flex flex-col items-center justify-center gap-4 py-16">
+        <div className="flex flex-1 flex-col items-center justify-center gap-4">
             <Item
                 className="max-w-sm"
                 variant="default"
