@@ -17,6 +17,11 @@ import type { LucideIcon } from 'lucide-react';
 
 export type { SerializedVariant };
 
+export interface StoreAccessDeniedProps {
+  storeName: string;
+  backHref: string;
+}
+
 export interface CreateStoreFormProps {
     className?: string;
 }

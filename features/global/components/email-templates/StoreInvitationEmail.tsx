@@ -16,20 +16,10 @@ import * as React from 'react';
 
 import {
   BRAND_COLOR,
+  EMAIL_ROLE_LABELS,
   LANZATE_URL,
 } from '@/features/global/components/email-templates/constants';
-
-interface StoreInvitationEmailProps {
-  storeName: string;
-  inviterName: string;
-  role: 'MANAGER' | 'EMPLOYEE';
-  inviteUrl: string;
-}
-
-const ROLE_LABELS: Record<'MANAGER' | 'EMPLOYEE', string> = {
-  MANAGER: 'Encargado (Manager)',
-  EMPLOYEE: 'Empleado',
-};
+import type { StoreInvitationEmailProps } from '@/features/global/types/email.types';
 
 /**
  * StoreInvitationEmail template
@@ -75,7 +65,7 @@ export function StoreInvitationEmail({
               </Text>
               <Text className="text-gray-300 leading-relaxed mb-4">
                 Serías parte del equipo como:{' '}
-                <strong className="text-gray-100">{ROLE_LABELS[role]}</strong>
+                <strong className="text-gray-100">{EMAIL_ROLE_LABELS[role]}</strong>
               </Text>
               <Text className="text-gray-300 leading-relaxed">
                 Aceptá la invitación para acceder al panel de administración de la tienda

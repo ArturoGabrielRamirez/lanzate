@@ -104,3 +104,10 @@ export interface StoreInvitationAcceptedEmailProps {
   role: 'MANAGER' | 'EMPLOYEE';
   storeUrl: string;
 }
+
+export interface StoreInvitationEmailProps {
+  storeName: string;
+  inviterName: string;
+  role: 'MANAGER' | 'EMPLOYEE';
+  inviteUrl: string;
+}

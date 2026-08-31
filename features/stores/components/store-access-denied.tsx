@@ -4,11 +4,7 @@ import Link from 'next/link';
 
 import { Button } from '@/features/global/components/button/button';
 import { Item } from '@/features/global/components/item/item';
-
-interface StoreAccessDeniedProps {
-    storeName: string;
-    backHref: string;
-}
+import type { StoreAccessDeniedProps } from '@/features/stores/types';
 
 export async function StoreAccessDenied({ storeName, backHref }: StoreAccessDeniedProps) {
     const t = await getTranslations('store.accessDenied');
