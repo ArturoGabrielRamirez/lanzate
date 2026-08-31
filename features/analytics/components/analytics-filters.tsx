@@ -1,8 +1,10 @@
 "use client";
 
 import { parseAsString, useQueryStates } from 'nuqs';
-import { useEffect, useMemo, useState, useTransition } from 'react';
+import { useTransition } from 'react';
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
+import { RefreshCw } from 'lucide-react';
 
 import type { AnalyticsFiltersProps } from '@/features/analytics/types';
 import { Button } from '@/features/global/components/button/button';
@@ -31,6 +33,7 @@ const ALL_BRANCHES_VALUE = '__all__';
  */
 export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
   const t = useTranslations('store.analytics');
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   const [params, setParams] = useQueryStates(
@@ -43,27 +46,11 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
     { shallow: false },
   );
 
-  // "Last updated X ago" indicator
-  const [lastUpdated, setLastUpdated] = useState(() => new Date());
-  const [tick, setTick] = useState(0);
-
-  useEffect(() => {
-    if (!isPending) setLastUpdated(new Date());
-  }, [isPending]);
-
-  useEffect(() => {
-    const id = setInterval(() => setTick((n) => n + 1), 30_000);
-    return () => clearInterval(id);
-  }, []);
-
-  const relativeTime = useMemo(() => {
-    const diffS = Math.floor((Date.now() - lastUpdated.getTime()) / 1000);
-    if (diffS < 60) return `Hace ${diffS}s`;
-    const diffM = Math.floor(diffS / 60);
-    if (diffM < 60) return `Hace ${diffM}m`;
-    return `Hace ${Math.floor(diffM / 60)}h`;
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lastUpdated, tick]);
+  const handleRefresh = () => {
+    startTransition(() => {
+      router.refresh();
+    });
+  };
 
   const handlePeriodChange = (preset: PeriodPreset) => {
     startTransition(() => {
@@ -111,7 +98,7 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
 
   return (
     <div className="flex items-center gap-2">
-      {/* Period preset buttons — scrollable on mobile */}
+      {/* Period preset buttons + custom date pickers — all scrollable together */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none flex-1 min-w-0">
         {PERIOD_PRESETS.map((preset) => (
           <Button
@@ -130,30 +117,30 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
             {periodLabel(preset)}
           </Button>
         ))}
-      </div>
 
-      {/* Custom date range — inline between period buttons and branch select */}
-      {params.period === 'custom' && (
-        <>
-          <input
-            type="date"
-            value={params.dateFrom}
-            onChange={(e) => handleDateFromChange(e.target.value)}
-            disabled={isPending}
-            aria-label={t('period.dateFrom')}
-            className={dateInputClass}
-          />
-          <span className="text-xs text-muted-foreground shrink-0">—</span>
-          <input
-            type="date"
-            value={params.dateTo}
-            onChange={(e) => handleDateToChange(e.target.value)}
-            disabled={isPending}
-            aria-label={t('period.dateTo')}
-            className={dateInputClass}
-          />
-        </>
-      )}
+        {/* Date pickers immediately after the chips — no layout shift, no extra row */}
+        {params.period === 'custom' && (
+          <>
+            <input
+              type="date"
+              value={params.dateFrom}
+              onChange={(e) => handleDateFromChange(e.target.value)}
+              disabled={isPending}
+              aria-label={t('period.dateFrom')}
+              className={dateInputClass}
+            />
+            <span className="text-xs text-muted-foreground shrink-0">—</span>
+            <input
+              type="date"
+              value={params.dateTo}
+              onChange={(e) => handleDateToChange(e.target.value)}
+              disabled={isPending}
+              aria-label={t('period.dateTo')}
+              className={dateInputClass}
+            />
+          </>
+        )}
+      </div>
 
       {/* Branch filter */}
       {branches.length > 0 && (
@@ -178,8 +165,14 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
         </Select>
       )}
 
-      {/* Status pill: "CARGANDO" while pending, "Hace Xs" once settled */}
-      <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 h-6 shrink-0 transition-colors duration-300">
+      {/* Refresh pill — same fixed size in both states to avoid layout shift */}
+      <button
+        type="button"
+        onClick={handleRefresh}
+        disabled={isPending}
+        aria-label="Actualizar analytics"
+        className="flex items-center justify-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 h-6 w-[84px] shrink-0 transition-colors duration-150 hover:bg-primary/10 disabled:cursor-not-allowed"
+      >
         {isPending ? (
           <>
             <div className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" />
@@ -189,13 +182,13 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
           </>
         ) : (
           <>
-            <div className="h-1.5 w-1.5 rounded-full bg-muted-foreground/40" />
-            <span className="text-[9px] font-medium text-muted-foreground tracking-tighter whitespace-nowrap">
-              {relativeTime}
+            <RefreshCw className="size-3 text-muted-foreground" />
+            <span className="text-[9px] font-medium text-muted-foreground tracking-tighter">
+              Actualizar
             </span>
           </>
         )}
-      </div>
+      </button>
 
       {action && <div className="shrink-0">{action}</div>}
     </div>
