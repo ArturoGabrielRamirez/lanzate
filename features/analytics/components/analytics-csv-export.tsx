@@ -18,63 +18,42 @@ import { Button } from '@/features/global/components/button/button';
 export function AnalyticsCsvExport({ kpis, chartData, subdomain, period }: AnalyticsCsvExportProps) {
   const t = useTranslations('store.analytics');
 
-  const handleExport = () => {
+  const handleExport = async () => {
     const today = new Date().toISOString().slice(0, 10);
-    const filename = `analytics-${subdomain}-${period}-${today}.xls`;
+    const filename = `analytics-${subdomain}-${period}-${today}.xlsx`;
 
-    // Format ISO bucket dates as DD/MM/YYYY for readability
+    // Format ISO bucket dates as DD/MM/YYYY
     const formatBucket = (iso: string) => {
       const d = new Date(iso);
       if (isNaN(d.getTime())) return iso;
       const dd = String(d.getUTCDate()).padStart(2, '0');
       const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
-      const yyyy = d.getUTCFullYear();
-      return `${dd}/${mm}/${yyyy}`;
+      return `${dd}/${mm}/${d.getUTCFullYear()}`;
     };
 
-    // SpreadsheetML — real XML-based XLS format; Excel opens without format-mismatch warning
-    const cell = (value: string, type: 'String' | 'Number' = 'String', bold = false) =>
-      `<Cell${bold ? ' ss:StyleID="H"' : ''}><Data ss:Type="${type}">${value}</Data></Cell>`;
-    const numCell = (value: number | string) => cell(String(value), 'Number');
+    // Dynamic import so SheetJS doesn't bloat the initial bundle
+    const XLSX = await import('xlsx');
 
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
-          xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-  <Styles>
-    <Style ss:ID="H"><Font ss:Bold="1"/></Style>
-  </Styles>
-  <Worksheet ss:Name="Analytics">
-    <Table>
-      <Column ss:Width="80"/>
-      <Column ss:Width="200"/>
-      <Column ss:Width="130"/>
-      <Row>${cell('Tipo', 'String', true)}${cell('Campo', 'String', true)}${cell('Valor', 'String', true)}</Row>
-      <Row>${cell('KPI')}${cell('Ingresos Totales')}${numCell(kpis.current.revenue)}</Row>
-      <Row>${cell('KPI')}${cell('Órdenes Completadas')}${numCell(kpis.current.completedOrders)}</Row>
-      <Row>${cell('KPI')}${cell('Ticket Promedio')}${numCell(kpis.current.aov.toFixed(2))}</Row>
-      <Row>${cell('KPI')}${cell('Tasa de Completación')}${cell(`${kpis.current.completionRate.toFixed(2)}%`)}</Row>
-      <Row>${cell('KPI')}${cell('Ingresos (período anterior)')}${numCell(kpis.prior.revenue)}</Row>
-      <Row>${cell('KPI')}${cell('Órdenes (período anterior)')}${numCell(kpis.prior.completedOrders)}</Row>
-      <Row><Cell ss:Index="1"><Data ss:Type="String"></Data></Cell></Row>
-      <Row>${cell('Serie', 'String', true)}${cell('Fecha', 'String', true)}${cell('Ingresos', 'String', true)}</Row>
-      ${chartData.map((r) => `<Row>${cell('Ventas')}${cell(formatBucket(r.bucket))}${numCell(r.revenue)}</Row>`).join('\n      ')}
-    </Table>
-  </Worksheet>
-</Workbook>`;
+    const kpiRows = [
+      ['Tipo', 'Campo', 'Valor'],
+      ['KPI', 'Ingresos Totales', kpis.current.revenue],
+      ['KPI', 'Órdenes Completadas', kpis.current.completedOrders],
+      ['KPI', 'Ticket Promedio', kpis.current.aov],
+      ['KPI', 'Tasa de Completación', `${kpis.current.completionRate.toFixed(2)}%`],
+      ['KPI', 'Ingresos (período anterior)', kpis.prior.revenue],
+      ['KPI', 'Órdenes (período anterior)', kpis.prior.completedOrders],
+      [],
+      ['Serie', 'Fecha', 'Ingresos'],
+      ...chartData.map((r) => ['Ventas', formatBucket(r.bucket), r.revenue]),
+    ];
 
-    const blob = new Blob([xml], { type: 'application/vnd.ms-excel' });
-    const url = URL.createObjectURL(blob);
+    const ws = XLSX.utils.aoa_to_sheet(kpiRows);
+    // Column widths: Tipo=12, Campo=30, Valor=18
+    ws['!cols'] = [{ wch: 12 }, { wch: 30 }, { wch: 18 }];
 
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', filename);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    // Clean up object URL
-    setTimeout(() => URL.revokeObjectURL(url), 100);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Analytics');
+    XLSX.writeFile(wb, filename);
   };
 
   return (
