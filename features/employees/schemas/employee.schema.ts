@@ -7,7 +7,7 @@
 
 import * as yup from 'yup';
 
-import { StoreEmployeeRole } from '@prisma/client';
+import { StoreEmployeeRole } from '@/features/employees/types';
 
 const VALID_ROLES = [StoreEmployeeRole.MANAGER, StoreEmployeeRole.EMPLOYEE] as const;
 
