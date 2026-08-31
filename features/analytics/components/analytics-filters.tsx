@@ -1,0 +1,167 @@
+"use client";
+
+import { parseAsString, useQueryStates } from 'nuqs';
+import { useTransition } from 'react';
+import { useTranslations } from 'next-intl';
+
+import type { AnalyticsFiltersProps } from '@/features/analytics/types';
+import { Button } from '@/features/global/components/button/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/features/shadcn/components/ui/select';
+import { cn } from '@/features/shadcn/utils/cn';
+
+const PERIOD_PRESETS = ['7d', '30d', '90d', '1y', 'all', 'custom'] as const;
+type PeriodPreset = (typeof PERIOD_PRESETS)[number];
+
+const ALL_BRANCHES_VALUE = '';
+
+/**
+ * Analytics Filters
+ *
+ * Client component that owns all URL state (via nuqs) for the analytics dashboard.
+ * Updates trigger a server re-fetch (shallow: false) so the page re-renders with new data.
+ *
+ * Props:
+ * - branches: list of branches to populate the branch dropdown
+ */
+export function AnalyticsFilters({ branches }: AnalyticsFiltersProps) {
+  const t = useTranslations('store.analytics');
+  const [isPending, startTransition] = useTransition();
+
+  const [params, setParams] = useQueryStates(
+    {
+      period: parseAsString.withDefault('30d'),
+      dateFrom: parseAsString.withDefault(''),
+      dateTo: parseAsString.withDefault(''),
+      branchId: parseAsString.withDefault(''),
+    },
+    { shallow: false },
+  );
+
+  const handlePeriodChange = (preset: PeriodPreset) => {
+    startTransition(() => {
+      if (preset !== 'custom') {
+        // Clear custom date range when switching to a preset
+        void setParams({ period: preset, dateFrom: '', dateTo: '' });
+      } else {
+        void setParams({ period: preset });
+      }
+    });
+  };
+
+  const handleDateFromChange = (value: string) => {
+    startTransition(() => {
+      void setParams({ dateFrom: value });
+    });
+  };
+
+  const handleDateToChange = (value: string) => {
+    startTransition(() => {
+      void setParams({ dateTo: value });
+    });
+  };
+
+  const handleBranchChange = (value: string) => {
+    startTransition(() => {
+      void setParams({ branchId: value === ALL_BRANCHES_VALUE ? '' : value });
+    });
+  };
+
+  const periodLabel = (preset: string): string => {
+    const key = preset as PeriodPreset;
+    // Use the translation if available; fall back to the preset key
+    try {
+      return t(`period.${key}`);
+    } catch {
+      return preset;
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      {/* Period preset buttons — scrollable row on mobile */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+        {PERIOD_PRESETS.map((preset) => (
+          <Button
+            key={preset}
+            type="button"
+            variant={params.period === preset ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => handlePeriodChange(preset)}
+            disabled={isPending}
+            className={cn(
+              'shrink-0 h-8 text-xs',
+              params.period === preset && 'pointer-events-none',
+            )}
+            aria-pressed={params.period === preset}
+          >
+            {periodLabel(preset)}
+          </Button>
+        ))}
+      </div>
+
+      {/* Custom date range inputs — only visible when period is "custom" */}
+      {params.period === 'custom' && (
+        <div className="flex items-center gap-2 flex-wrap">
+          <input
+            type="date"
+            value={params.dateFrom}
+            onChange={(e) => handleDateFromChange(e.target.value)}
+            disabled={isPending}
+            aria-label={t('period.dateFrom')}
+            className="h-9 rounded-md border border-input bg-background px-3 text-[11px] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+          <span className="text-xs text-muted-foreground">—</span>
+          <input
+            type="date"
+            value={params.dateTo}
+            onChange={(e) => handleDateToChange(e.target.value)}
+            disabled={isPending}
+            aria-label={t('period.dateTo')}
+            className="h-9 rounded-md border border-input bg-background px-3 text-[11px] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+        </div>
+      )}
+
+      {/* Branch filter dropdown — only shown when there are multiple branches */}
+      {branches.length > 0 && (
+        <div className="flex items-center gap-2">
+          <Select
+            value={params.branchId === '' ? ALL_BRANCHES_VALUE : params.branchId}
+            onValueChange={handleBranchChange}
+            disabled={isPending}
+          >
+            <SelectTrigger className="h-9 text-[11px] w-48">
+              <SelectValue placeholder={t('filters.allBranches')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL_BRANCHES_VALUE}>
+                {t('filters.allBranches')}
+              </SelectItem>
+              {branches.map((branch) => (
+                <SelectItem key={branch.id} value={branch.id}>
+                  {branch.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {/* Loading indicator */}
+          {isPending && (
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 h-6">
+              <div className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" />
+              <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
+                Cargando
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
