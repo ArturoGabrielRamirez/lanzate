@@ -19,9 +19,7 @@ import { createClient } from '@/lib/supabase/server';
 import { StoreInvitationStatus } from '@prisma/client';
 import type { Metadata } from 'next';
 
-interface InvitePageProps {
-  params: Promise<{ token: string; locale: string }>;
-}
+import type { InvitePageProps } from '@/features/employees/types';
 
 export async function generateMetadata({ params }: InvitePageProps): Promise<Metadata> {
   const { token } = await params;

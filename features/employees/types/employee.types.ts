@@ -119,3 +119,7 @@ export interface InvitationAcceptFormProps {
 export interface EmployeesPageProps {
   params: Promise<{ subdomain: string; locale: string }>;
 }
+
+export interface InvitePageProps {
+  params: Promise<{ token: string; locale: string }>;
+}
