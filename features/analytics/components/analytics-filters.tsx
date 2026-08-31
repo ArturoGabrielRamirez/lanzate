@@ -84,86 +84,93 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
     }
   };
 
+  const dateInputClass =
+    'h-8 w-32 rounded-md border border-input bg-background px-2 text-[11px] shrink-0 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring';
+
   return (
-    <div className="flex flex-col gap-3">
-      {/* Single control row: period presets (scrollable) | branch select | export button */}
-      <div className="flex items-center gap-2">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none flex-1 min-w-0">
-          {PERIOD_PRESETS.map((preset) => (
-            <Button
-              key={preset}
-              type="button"
-              variant={params.period === preset ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => handlePeriodChange(preset)}
-              disabled={isPending}
-              className={cn(
-                'shrink-0 h-8 text-xs',
-                params.period === preset && 'pointer-events-none',
-              )}
-              aria-pressed={params.period === preset}
-            >
-              {periodLabel(preset)}
-            </Button>
-          ))}
-        </div>
-
-        {branches.length > 0 && (
-          <Select
-            value={branchSelectValue}
-            onValueChange={handleBranchChange}
+    <div className="flex items-center gap-2">
+      {/* Period preset buttons — scrollable on mobile */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none flex-1 min-w-0">
+        {PERIOD_PRESETS.map((preset) => (
+          <Button
+            key={preset}
+            type="button"
+            variant={params.period === preset ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => handlePeriodChange(preset)}
             disabled={isPending}
+            className={cn(
+              'shrink-0 h-8 text-xs',
+              params.period === preset && 'pointer-events-none',
+            )}
+            aria-pressed={params.period === preset}
           >
-            <SelectTrigger className="h-8 text-[11px] w-36 shrink-0">
-              <SelectValue placeholder={t('filters.allBranches')} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL_BRANCHES_VALUE}>
-                {t('filters.allBranches')}
-              </SelectItem>
-              {branches.map((branch) => (
-                <SelectItem key={branch.id} value={branch.id}>
-                  {branch.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-
-        {isPending && (
-          <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 h-6 shrink-0">
-            <div className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" />
-            <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
-              Cargando
-            </span>
-          </div>
-        )}
-
-        {action && <div className="shrink-0">{action}</div>}
+            {periodLabel(preset)}
+          </Button>
+        ))}
       </div>
 
-      {/* Custom date range inputs — only visible when period is "custom" */}
+      {/* Custom date range — inline between period buttons and branch select */}
       {params.period === 'custom' && (
-        <div className="flex items-center gap-2 flex-wrap">
+        <>
           <input
             type="date"
             value={params.dateFrom}
             onChange={(e) => handleDateFromChange(e.target.value)}
             disabled={isPending}
             aria-label={t('period.dateFrom')}
-            className="h-8 rounded-md border border-input bg-background px-3 text-[11px] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
+            className={dateInputClass}
           />
-          <span className="text-xs text-muted-foreground">—</span>
+          <span className="text-xs text-muted-foreground shrink-0">—</span>
           <input
             type="date"
             value={params.dateTo}
             onChange={(e) => handleDateToChange(e.target.value)}
             disabled={isPending}
             aria-label={t('period.dateTo')}
-            className="h-8 rounded-md border border-input bg-background px-3 text-[11px] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
+            className={dateInputClass}
           />
-        </div>
+        </>
       )}
+
+      {/* Branch filter */}
+      {branches.length > 0 && (
+        <Select
+          value={branchSelectValue}
+          onValueChange={handleBranchChange}
+          disabled={isPending}
+        >
+          <SelectTrigger className="h-8 text-[11px] w-36 shrink-0">
+            <SelectValue placeholder={t('filters.allBranches')} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL_BRANCHES_VALUE}>
+              {t('filters.allBranches')}
+            </SelectItem>
+            {branches.map((branch) => (
+              <SelectItem key={branch.id} value={branch.id}>
+                {branch.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+
+      {/* Loading indicator — always in DOM to avoid layout shift, opacity controls visibility */}
+      <div
+        className={cn(
+          'flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 h-6 shrink-0 transition-opacity duration-150',
+          isPending ? 'opacity-100' : 'opacity-0 pointer-events-none',
+        )}
+        aria-hidden={!isPending}
+      >
+        <div className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" />
+        <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
+          Cargando
+        </span>
+      </div>
+
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }
