@@ -8,6 +8,6 @@ export async function declineInvitationAction(token: string) {
   return actionWrapper(async () => {
     await declineInvitationService(token);
 
-    return formatSuccess('Invitación rechazada.', null);
+    return formatSuccess('success.employees.invitationDeclined', null);
   });
 }

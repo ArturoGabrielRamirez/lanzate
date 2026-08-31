@@ -13,6 +13,6 @@ export async function acceptInvitationAction(token: string) {
 
     const employee = await acceptInvitationService(token, dbUser.id, dbUser.email);
 
-    return formatSuccess('Invitación aceptada. Ahora eres parte del equipo.', employee);
+    return formatSuccess('success.employees.invitationAccepted', employee);
   });
 }

@@ -9,7 +9,7 @@ import { sendInvitationService } from '@/features/employees/services/invitation.
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 
-import type { StoreInvitation } from '@prisma/client';
+import type { StoreInvitation } from '@/features/employees/types';
 
 export async function inviteEmployeeAction(
   storeId: string,
@@ -43,6 +43,6 @@ export async function inviteEmployeeAction(
 
     revalidatePath(`/stores/${subdomain}/operations/employees`);
 
-    return formatSuccess('Invitación enviada exitosamente.', invitation);
+    return formatSuccess('success.employees.invitationSent', invitation);
   });
 }

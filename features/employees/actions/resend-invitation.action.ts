@@ -32,6 +32,6 @@ export async function resendInvitationAction(invitationId: string, subdomain: st
       invitation.token,
     );
 
-    return formatSuccess('Invitación reenviada.', null);
+    return formatSuccess('success.employees.invitationResent', null);
   });
 }

@@ -746,7 +746,12 @@
     },
     "employees": {
       "invitationCancelled": "Invitación cancelada.",
-      "updated": "Empleado actualizado exitosamente."
+      "invitationResent": "Invitación reenviada.",
+      "invitationSent": "Invitación enviada exitosamente.",
+      "invitationAccepted": "Invitación aceptada. Ahora eres parte del equipo.",
+      "invitationDeclined": "Invitación rechazada.",
+      "updated": "Empleado actualizado exitosamente.",
+      "removed": "Empleado removido exitosamente."
     }
   },
   "subscriptions": {

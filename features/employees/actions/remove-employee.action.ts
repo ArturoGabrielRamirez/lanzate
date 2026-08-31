@@ -22,6 +22,6 @@ export async function removeEmployeeAction(employeeId: string, subdomain: string
 
     revalidatePath(`/stores/${subdomain}/operations/employees`);
 
-    return formatSuccess('Empleado removido exitosamente.', null);
+    return formatSuccess('success.employees.removed', null);
   });
 }
