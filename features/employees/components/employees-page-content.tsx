@@ -15,18 +15,8 @@ import { UserPlus } from 'lucide-react';
 import { EmployeesTable } from '@/features/employees/components/employees-table';
 import { InviteEmployeeDialog } from '@/features/employees/components/invite-employee-dialog';
 import { PendingInvitationsTable } from '@/features/employees/components/pending-invitations-table';
-import type {
-  StoreEmployeeWithUser,
-  StoreInvitationWithInviter,
-} from '@/features/employees/types/employee.types';
+import type { EmployeesPageContentProps } from '@/features/employees/types';
 import { Button } from '@/features/global/components/button/button';
-
-interface EmployeesPageContentProps {
-  employees: StoreEmployeeWithUser[];
-  invitations: StoreInvitationWithInviter[];
-  storeId: string;
-  subdomain: string;
-}
 
 export function EmployeesPageContent({
   employees,

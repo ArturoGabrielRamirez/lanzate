@@ -16,15 +16,11 @@ import { toast } from 'sonner';
 
 import { acceptInvitationAction } from '@/features/employees/actions/accept-invitation.action';
 import { declineInvitationAction } from '@/features/employees/actions/decline-invitation.action';
-import type { InvitationAcceptFormProps } from '@/features/employees/types/employee.types';
+import { ROLE_LABELS } from '@/features/employees/constants';
+import type { InvitationAcceptFormProps } from '@/features/employees/types';
 import { Badge } from '@/features/global/components/badge/badge';
-import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { Button } from '@/features/global/components/button/button';
-
-const ROLE_LABELS: Record<string, string> = {
-  MANAGER: 'Encargado',
-  EMPLOYEE: 'Empleado',
-};
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
 export function InvitationAcceptForm({ invitation, token }: InvitationAcceptFormProps) {
   const t = useTranslations();
@@ -39,7 +35,7 @@ export function InvitationAcceptForm({ invitation, token }: InvitationAcceptForm
         toast.error(translateMessageKey(result.message, t, t('global.errors.unexpected'), result.messageValues));
         return;
       }
-      toast.success('¡Bienvenido al equipo!');
+      toast.success(t('success.employees.welcomed'));
       router.push(`/stores/${invitation.store.subdomain}`);
     });
   }
@@ -51,7 +47,7 @@ export function InvitationAcceptForm({ invitation, token }: InvitationAcceptForm
         toast.error(translateMessageKey(result.message, t, t('global.errors.unexpected'), result.messageValues));
         return;
       }
-      toast.success('Invitación rechazada.');
+      toast.success(t('success.employees.invitationDeclined'));
       router.push('/stores');
     });
   }

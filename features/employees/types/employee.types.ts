@@ -123,3 +123,15 @@ export interface EmployeesPageProps {
 export interface InvitePageProps {
   params: Promise<{ token: string; locale: string }>;
 }
+
+export interface EmployeesPageContentProps {
+  employees: StoreEmployeeWithUser[];
+  invitations: StoreInvitationWithInviter[];
+  storeId: string;
+  subdomain: string;
+}
+
+export interface EmployeeRowActionsProps {
+  employee: StoreEmployeeWithUser;
+  subdomain: string;
+}

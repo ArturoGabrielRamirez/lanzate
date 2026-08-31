@@ -750,6 +750,7 @@
       "invitationSent": "Invitación enviada exitosamente.",
       "invitationAccepted": "Invitación aceptada. Ahora eres parte del equipo.",
       "invitationDeclined": "Invitación rechazada.",
+      "welcomed": "¡Bienvenido al equipo!",
       "updated": "Empleado actualizado exitosamente.",
       "removed": "Empleado removido exitosamente."
     }
