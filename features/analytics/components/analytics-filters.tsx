@@ -130,6 +130,15 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
           </Select>
         )}
 
+        {isPending && (
+          <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 h-6 shrink-0">
+            <div className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" />
+            <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
+              Cargando
+            </span>
+          </div>
+        )}
+
         {action && <div className="shrink-0">{action}</div>}
       </div>
 
