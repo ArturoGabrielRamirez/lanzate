@@ -20,43 +20,50 @@ export function AnalyticsCsvExport({ kpis, chartData, subdomain, period }: Analy
 
   const handleExport = () => {
     const today = new Date().toISOString().slice(0, 10);
-    // .xls extension: Excel opens HTML tables natively and respects column widths
     const filename = `analytics-${subdomain}-${period}-${today}.xls`;
 
-    const row = (cells: string[]) =>
-      `<tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
-    const header = (cells: string[]) =>
-      `<tr>${cells.map((c) => `<th style="font-weight:bold">${c}</th>`).join('')}</tr>`;
+    // Format ISO bucket dates as DD/MM/YYYY for readability
+    const formatBucket = (iso: string) => {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return iso;
+      const dd = String(d.getUTCDate()).padStart(2, '0');
+      const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+      const yyyy = d.getUTCFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    };
 
-    const html = `
-<html xmlns:x="urn:schemas-microsoft-com:office:excel">
-<head><meta charset="UTF-8"></head>
-<body>
-<table border="1" style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:11pt">
-  <colgroup>
-    <col style="width:80pt">
-    <col style="width:220pt">
-    <col style="width:130pt">
-  </colgroup>
-  <thead>
-    ${header(['Tipo', 'Campo', 'Valor'])}
-  </thead>
-  <tbody>
-    ${row(['KPI', 'Ingresos Totales', String(kpis.current.revenue)])}
-    ${row(['KPI', 'Órdenes Completadas', String(kpis.current.completedOrders)])}
-    ${row(['KPI', 'Ticket Promedio', kpis.current.aov.toFixed(2)])}
-    ${row(['KPI', 'Tasa de Completación', `${kpis.current.completionRate.toFixed(2)}%`])}
-    ${row(['KPI', 'Ingresos (período anterior)', String(kpis.prior.revenue)])}
-    ${row(['KPI', 'Órdenes (período anterior)', String(kpis.prior.completedOrders)])}
-    <tr><td colspan="3"></td></tr>
-    ${header(['Serie', 'Fecha', 'Ingresos'])}
-    ${chartData.map((r) => row(['Ventas', r.bucket, String(r.revenue)])).join('\n    ')}
-  </tbody>
-</table>
-</body>
-</html>`;
+    // SpreadsheetML — real XML-based XLS format; Excel opens without format-mismatch warning
+    const cell = (value: string, type: 'String' | 'Number' = 'String', bold = false) =>
+      `<Cell${bold ? ' ss:StyleID="H"' : ''}><Data ss:Type="${type}">${value}</Data></Cell>`;
+    const numCell = (value: number | string) => cell(String(value), 'Number');
 
-    const blob = new Blob(['﻿' + html], { type: 'application/vnd.ms-excel' });
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+          xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  <Styles>
+    <Style ss:ID="H"><Font ss:Bold="1"/></Style>
+  </Styles>
+  <Worksheet ss:Name="Analytics">
+    <Table>
+      <Column ss:Width="80"/>
+      <Column ss:Width="200"/>
+      <Column ss:Width="130"/>
+      <Row>${cell('Tipo', 'String', true)}${cell('Campo', 'String', true)}${cell('Valor', 'String', true)}</Row>
+      <Row>${cell('KPI')}${cell('Ingresos Totales')}${numCell(kpis.current.revenue)}</Row>
+      <Row>${cell('KPI')}${cell('Órdenes Completadas')}${numCell(kpis.current.completedOrders)}</Row>
+      <Row>${cell('KPI')}${cell('Ticket Promedio')}${numCell(kpis.current.aov.toFixed(2))}</Row>
+      <Row>${cell('KPI')}${cell('Tasa de Completación')}${cell(`${kpis.current.completionRate.toFixed(2)}%`)}</Row>
+      <Row>${cell('KPI')}${cell('Ingresos (período anterior)')}${numCell(kpis.prior.revenue)}</Row>
+      <Row>${cell('KPI')}${cell('Órdenes (período anterior)')}${numCell(kpis.prior.completedOrders)}</Row>
+      <Row><Cell ss:Index="1"><Data ss:Type="String"></Data></Cell></Row>
+      <Row>${cell('Serie', 'String', true)}${cell('Fecha', 'String', true)}${cell('Ingresos', 'String', true)}</Row>
+      ${chartData.map((r) => `<Row>${cell('Ventas')}${cell(formatBucket(r.bucket))}${numCell(r.revenue)}</Row>`).join('\n      ')}
+    </Table>
+  </Worksheet>
+</Workbook>`;
+
+    const blob = new Blob([xml], { type: 'application/vnd.ms-excel' });
     const url = URL.createObjectURL(blob);
 
     const link = document.createElement('a');
