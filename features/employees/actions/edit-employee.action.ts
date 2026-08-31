@@ -9,7 +9,7 @@ import { editEmployeeService } from '@/features/employees/services/employee-mana
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 
-import type { StoreEmployee } from '@prisma/client';
+import type { StoreEmployee } from '@/features/employees/types';
 
 export async function editEmployeeAction(
   employeeId: string,
@@ -39,6 +39,6 @@ export async function editEmployeeAction(
 
     revalidatePath(`/stores/${subdomain}/operations/employees`);
 
-    return formatSuccess('Empleado actualizado exitosamente.', updated);
+    return formatSuccess('success.employees.updated', updated);
   });
 }

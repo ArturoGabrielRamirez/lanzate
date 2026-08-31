@@ -25,6 +25,6 @@ export async function cancelInvitationAction(
 
     revalidatePath(`/stores/${subdomain}/operations/employees`);
 
-    return formatSuccess('Invitación cancelada.', null);
+    return formatSuccess('success.employees.invitationCancelled', null);
   });
 }

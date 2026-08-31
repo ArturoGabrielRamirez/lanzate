@@ -743,6 +743,10 @@
       "refunded": "Reembolso realizado exitosamente",
       "fetched": "Orden obtenida exitosamente",
       "updated": "Orden actualizada exitosamente"
+    },
+    "employees": {
+      "invitationCancelled": "Invitación cancelada.",
+      "updated": "Empleado actualizado exitosamente."
     }
   },
   "subscriptions": {
