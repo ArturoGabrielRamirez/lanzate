@@ -110,7 +110,7 @@ export default async function AnalyticsPage({ params, searchParams }: AnalyticsP
   ]);
 
   return (
-    <ContainerInner className="grow flex flex-col gap-4">
+    <ContainerInner className="grow flex flex-col gap-3">
       {/* Period and branch filters — client component; export button slotted on the right */}
       <AnalyticsFilters
         branches={serializedBranches}

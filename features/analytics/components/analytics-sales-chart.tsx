@@ -77,7 +77,7 @@ export function AnalyticsSalesChart({ data, granularity }: AnalyticsSalesChartPr
         <div className="flex flex-col gap-1 p-4 pt-2">
           <ChartContainer
             config={ANALYTICS_SALES_CHART_CONFIG}
-            className="h-[160px] w-full"
+            className="h-[130px] w-full"
           >
             <BarChart data={chartData} barCategoryGap="20%">
               <XAxis
