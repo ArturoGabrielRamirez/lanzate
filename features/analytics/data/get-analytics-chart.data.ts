@@ -51,7 +51,7 @@ export async function getAnalyticsChartData(
           SELECT
             DATE_TRUNC(${truncUnit}, created_at) AS bucket,
             COALESCE(SUM(total), 0) AS revenue
-          FROM "Order"
+          FROM "orders"
           WHERE store_id = ${storeId}
             AND branch_id = ${branchId}
             AND lifecycle_status = 'COMPLETED'
@@ -66,7 +66,7 @@ export async function getAnalyticsChartData(
           SELECT
             DATE_TRUNC(${truncUnit}, created_at) AS bucket,
             COALESCE(SUM(total), 0) AS revenue
-          FROM "Order"
+          FROM "orders"
           WHERE store_id = ${storeId}
             AND lifecycle_status = 'COMPLETED'
             AND created_at >= ${dateFrom}

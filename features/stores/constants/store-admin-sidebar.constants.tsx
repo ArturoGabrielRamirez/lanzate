@@ -83,14 +83,14 @@ export function getFixedNavButtons(
       label: labels.analytics,
       href: `${storeBase}/analytics`,
       active: segment === 'analytics',
-      shortcut: ['7'],
+      shortcut: ['6'],
     },
     {
       icon: <Settings2 className="size-5" />,
       label: labels.settings,
       href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`,
       active: segment === 'settings',
-      shortcut: ['6'],
+      shortcut: ['7'],
     },
   ]
 }
