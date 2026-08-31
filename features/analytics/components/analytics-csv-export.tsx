@@ -34,19 +34,21 @@ export function AnalyticsCsvExport({ kpis, chartData, subdomain, period }: Analy
     // Dynamic import so SheetJS doesn't bloat the initial bundle
     const XLSX = await import('xlsx');
 
-    const round2 = (n: number) => Math.round(n * 100) / 100;
+    // Argentine locale: thousands → '.' decimal → ','  e.g. 110.120,00
+    const fmtMoney = (n: number) =>
+      n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     const kpiRows = [
       ['Tipo', 'Campo', 'Valor'],
-      ['KPI', 'Ingresos Totales', round2(kpis.current.revenue)],
+      ['KPI', 'Ingresos Totales', fmtMoney(kpis.current.revenue)],
       ['KPI', 'Órdenes Completadas', kpis.current.completedOrders],
-      ['KPI', 'Ticket Promedio', round2(kpis.current.aov)],
+      ['KPI', 'Ticket Promedio', fmtMoney(kpis.current.aov)],
       ['KPI', 'Tasa de Completación', `${kpis.current.completionRate.toFixed(2)}%`],
-      ['KPI', 'Ingresos (período anterior)', round2(kpis.prior.revenue)],
+      ['KPI', 'Ingresos (período anterior)', fmtMoney(kpis.prior.revenue)],
       ['KPI', 'Órdenes (período anterior)', kpis.prior.completedOrders],
       [],
       ['Serie', 'Fecha', 'Ingresos'],
-      ...chartData.map((r) => ['Ventas', formatBucket(r.bucket), round2(r.revenue)]),
+      ...chartData.map((r) => ['Ventas', formatBucket(r.bucket), fmtMoney(r.revenue)]),
     ];
 
     const ws = XLSX.utils.aoa_to_sheet(kpiRows);
