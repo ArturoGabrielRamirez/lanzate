@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-// Only proxy Google's profile photo CDN — limits blast radius if someone discovers this endpoint.
-const ALLOWED_HOSTS = ['lh3.googleusercontent.com'];
+// Only proxy known OAuth profile photo CDNs — limits blast radius if someone discovers this endpoint.
+const ALLOWED_HOSTS = [
+  'lh3.googleusercontent.com',          // Google
+  'platform-lookaside.fbsbx.com',       // Facebook (avatar CDN)
+  'graph.facebook.com',                 // Facebook Graph API photos
+];
 
 /**
  * GET /api/oauth-photo?src=<encoded-url>
