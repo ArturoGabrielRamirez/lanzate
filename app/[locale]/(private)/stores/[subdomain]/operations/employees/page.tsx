@@ -7,11 +7,8 @@ import { getStoreInvitationsData } from '@/features/employees/data/get-store-inv
 import { EmployeesPageContent } from '@/features/employees/components/employees-page-content';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
+import type { EmployeesPageProps } from '@/features/employees/types';
 import type { Metadata } from 'next';
-
-interface EmployeesPageProps {
-  params: Promise<{ subdomain: string; locale: string }>;
-}
 
 export async function generateMetadata(): Promise<Metadata> {
   const tTitle = await getTranslations('store.sidebar');
