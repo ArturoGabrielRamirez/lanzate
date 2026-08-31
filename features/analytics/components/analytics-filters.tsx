@@ -18,7 +18,7 @@ import { cn } from '@/features/shadcn/utils/cn';
 const PERIOD_PRESETS = ['7d', '30d', '90d', '1y', 'all', 'custom'] as const;
 type PeriodPreset = (typeof PERIOD_PRESETS)[number];
 
-const ALL_BRANCHES_VALUE = '';
+const ALL_BRANCHES_VALUE = '__all__';
 
 /**
  * Analytics Filters
@@ -71,6 +71,8 @@ export function AnalyticsFilters({ branches }: AnalyticsFiltersProps) {
       void setParams({ branchId: value === ALL_BRANCHES_VALUE ? '' : value });
     });
   };
+
+  const branchSelectValue = params.branchId === '' ? ALL_BRANCHES_VALUE : params.branchId;
 
   const periodLabel = (preset: string): string => {
     const key = preset as PeriodPreset;
@@ -132,7 +134,7 @@ export function AnalyticsFilters({ branches }: AnalyticsFiltersProps) {
       {branches.length > 0 && (
         <div className="flex items-center gap-2">
           <Select
-            value={params.branchId === '' ? ALL_BRANCHES_VALUE : params.branchId}
+            value={branchSelectValue}
             onValueChange={handleBranchChange}
             disabled={isPending}
           >
