@@ -75,7 +75,7 @@ export const dashboardShortcuts: ShortcutEntry[] = [
 
 export const storeNavShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
-  { keys: ['1-5'], label: 'Navegar' },
+  { keys: ['1-7'], label: 'Navegar' },
   { keys: ['C'], label: 'Crear prod.' },
   { keys: ['N'], label: 'Venta' },
   H_HINT,

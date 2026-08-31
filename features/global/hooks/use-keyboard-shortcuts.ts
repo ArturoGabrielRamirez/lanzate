@@ -462,4 +462,12 @@ export function useKeyboardShortcuts({
     },
     { enableOnFormTags: false }
   )
+  useHotkeys(
+    '7',
+    (e) => {
+      e.preventDefault()
+      if (isInStore) onSectionChange?.(7)
+    },
+    { enableOnFormTags: false }
+  )
 }
