@@ -1429,7 +1429,8 @@
       "addEmployee": "Agregar Empleado",
       "addSupplier": "Agregar Proveedor",
       "newSupplierOrder": "Nueva orden proveedor",
-      "exportHistory": "Exportar Historial"
+      "exportHistory": "Exportar Historial",
+      "analytics": "Analíticas"
     },
     "comingSoon": {
       "default": "Próximamente"
@@ -2236,6 +2237,62 @@
       "aiComingSoon": "Próximamente",
       "cancel": "Cancelar",
       "continue": "Continuar"
+    },
+    "analytics": {
+      "pageTitle": "Analíticas",
+      "pageDescription": "Resumen de rendimiento de la tienda.",
+      "period": {
+        "7d": "Últimos 7 días",
+        "30d": "Últimos 30 días",
+        "90d": "Últimos 90 días",
+        "1y": "Último año",
+        "all": "Todo el tiempo",
+        "custom": "Personalizado",
+        "dateFrom": "Desde",
+        "dateTo": "Hasta"
+      },
+      "kpi": {
+        "revenue": "Ingresos Totales",
+        "completedOrders": "Órdenes Completadas",
+        "aov": "Ticket Promedio",
+        "completionRate": "Tasa de Completación",
+        "vsLastPeriod": "vs período anterior"
+      },
+      "chart": {
+        "title": "Ventas en el tiempo",
+        "revenue": "Ingresos",
+        "noData": "Sin datos para el período seleccionado",
+        "xAxisDay": "Día",
+        "xAxisWeek": "Semana",
+        "xAxisMonth": "Mes"
+      },
+      "channels": {
+        "title": "Por canal",
+        "POS": "Caja / POS",
+        "STOREFRONT": "Tienda Online",
+        "orderCount": "Órdenes",
+        "revenue": "Ingresos"
+      },
+      "topProducts": {
+        "title": "Productos más vendidos",
+        "revenue": "Ingresos",
+        "units": "unidades",
+        "noProducts": "Sin productos para el período seleccionado"
+      },
+      "filters": {
+        "allBranches": "Todas las sucursales",
+        "branch": "Sucursal",
+        "period": "Período"
+      },
+      "export": {
+        "button": "Exportar CSV",
+        "filename": "analytics"
+      },
+      "trend": {
+        "positive": "Suba",
+        "negative": "Baja",
+        "neutral": "Sin cambio"
+      }
     }
   },
   "billing": {
