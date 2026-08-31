@@ -3,6 +3,8 @@
  */
 
 export type {
+  StoreAccessDeniedProps,
+  InviteEmployeeDialogWrapperProps,
   StoreDetailProps,
   StoresListProps,
   StoresListSkeletonProps,

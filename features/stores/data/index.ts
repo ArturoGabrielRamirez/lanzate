@@ -49,3 +49,5 @@ export { deleteStoreThemeData } from '@/features/stores/data/delete-store-theme.
 
 export { getStoreLegalContentData } from '@/features/stores/data/get-store-legal-content.data';
 export { upsertStoreLegalContentData } from '@/features/stores/data/upsert-store-legal-content.data';
+
+export { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';

@@ -31,14 +31,14 @@ export const BANNER_PRESETS: BannerPreset[] = [
   {
     id: 'concrete',
     label: 'Concrete texture',
-    // Picsum — concrete / grey minimal texture (16:9, 1920×1080)
-    url: 'https://picsum.photos/seed/concrete-lanzate/1920/1080',
+    // Unsplash — grey concrete / cement wall texture
+    url: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=1920&h=1080&fit=crop&auto=format',
   },
   {
     id: 'gradient-mesh',
     label: 'Abstract gradient mesh',
-    // Picsum — vibrant abstract colours
-    url: 'https://picsum.photos/seed/gradient-lanzate/1920/1080',
+    // Unsplash — vibrant pink/purple gradient mesh
+    url: 'https://images.unsplash.com/photo-1557682260-96773eb01377?w=1920&h=1080&fit=crop&auto=format',
   },
   {
     id: 'city-lights',
@@ -55,8 +55,8 @@ export const BANNER_PRESETS: BannerPreset[] = [
   {
     id: 'low-poly',
     label: 'Geometric low-poly pattern',
-    // Picsum — geometric/abstract design feel
-    url: 'https://picsum.photos/seed/lowpoly-lanzate/1920/1080',
+    // Unsplash — geometric neon triangles / tech pattern
+    url: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=1920&h=1080&fit=crop&auto=format',
   },
   {
     id: 'terracotta',

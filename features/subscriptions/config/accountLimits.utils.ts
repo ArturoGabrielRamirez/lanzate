@@ -87,6 +87,25 @@ export function hasReachedBranchesPerStoreLimit(
 }
 
 /**
+ * Get the employee limit per store for an account type
+ */
+export function getEmployeesPerStoreLimit(accountType: AccountType): number {
+  return ACCOUNT_LIMITS[accountType].employeesPerStore;
+}
+
+/**
+ * Check if a store has reached its employee limit for an account type.
+ * The count includes both active employees AND pending invitations.
+ */
+export function hasReachedEmployeesPerStoreLimit(
+  accountType: AccountType,
+  currentCount: number
+): boolean {
+  const limit = getEmployeesPerStoreLimit(accountType);
+  return currentCount >= limit;
+}
+
+/**
  * Get AI calls limit per month for an account type
  */
 export function getAiCallsPerMonthLimit(accountType: AccountType): number {

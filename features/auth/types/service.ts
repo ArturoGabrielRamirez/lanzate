@@ -15,7 +15,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
  * Derived from Prisma User — email + supabaseId are the inputs provided
  * by Supabase Auth at registration time.
  */
-export type CreateUserServiceParams = Pick<User, 'email' | 'supabaseId'>;
+export type CreateUserServiceParams = Pick<User, 'email' | 'supabaseId'> & {
+  displayName?: string | null;
+};
 
 /**
  * Derived from Yup UpdateProfileInput — excludes confirmPassword

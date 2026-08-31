@@ -97,3 +97,17 @@ export interface OrdersClaimedEmailProps {
   email: string;
   orderCount: number;
 }
+
+export interface StoreInvitationAcceptedEmailProps {
+  storeName: string;
+  accepterName: string;
+  role: 'MANAGER' | 'EMPLOYEE';
+  storeUrl: string;
+}
+
+export interface StoreInvitationEmailProps {
+  storeName: string;
+  inviterName: string;
+  role: 'MANAGER' | 'EMPLOYEE';
+  inviteUrl: string;
+}

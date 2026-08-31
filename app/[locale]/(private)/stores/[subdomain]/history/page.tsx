@@ -1,5 +1,5 @@
-import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import {
@@ -10,7 +10,8 @@ import { ActivityLogFilters } from '@/features/activity-log/components/activity-
 import type { HistoryPageProps } from '@/features/activity-log/types';
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
-import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
+import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
+import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 
 import type { Metadata } from 'next';
 
@@ -28,22 +29,26 @@ export async function generateMetadata(): Promise<Metadata> {
  * History (Activity Log) Page
  *
  * Displays a filterable, paginated audit trail of all store activity.
- * Auth and store ownership are verified here before the Suspense boundary
- * so that notFound/redirects resolve fast, independently of the data fetch.
+ * Employees must have can_view_reports permission to access this page.
  */
 export default async function HistoryPage({ params, searchParams }: HistoryPageProps) {
-  const { subdomain } = await params;
+  const { subdomain, locale } = await params;
   const resolvedSearchParams = await searchParams;
 
   const { dbUser } = await requireAuth();
 
-  const store = await getOwnedStoreBySubdomainData(
-    subdomain.toLowerCase(),
-    dbUser.id,
-  );
+  const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
+  if (!accessContext) notFound();
 
-  if (!store) {
-    notFound();
+  if (!accessContext.isOwner && !accessContext.permissions.can_view_reports) {
+    return (
+      <ContainerInner className="grow flex flex-col">
+        <StoreAccessDenied
+          storeName={accessContext.store.name}
+          backHref={`/${locale}/stores/${subdomain}`}
+        />
+      </ContainerInner>
+    );
   }
 
   return (
@@ -51,7 +56,7 @@ export default async function HistoryPage({ params, searchParams }: HistoryPageP
       <ActivityLogFilters />
       <Suspense fallback={<ActivityLogSkeleton />}>
         <ActivityLogFetcher
-          storeId={store.id}
+          storeId={accessContext.store.id}
           subdomain={subdomain}
           searchParams={resolvedSearchParams}
         />

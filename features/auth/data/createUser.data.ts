@@ -18,13 +18,14 @@ import type { CreateUserParams } from '@/features/auth/types';
 import { prisma } from '@/lib/prisma';
 
 export async function createUserData(params: CreateUserParams) {
-  const { email, username, supabaseId } = params;
+  const { email, username, supabaseId, displayName } = params;
 
   const user = await prisma.user.create({
     data: {
       email,
       username,
       supabaseId,
+      ...(displayName ? { displayName } : {}),
     },
   });
 

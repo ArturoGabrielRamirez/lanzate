@@ -1,6 +1,7 @@
 import { BRANCH_ERROR_MESSAGES, STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
-import { getOwnedStoreByIdData, getStoreBranchesData } from '@/features/stores/data';
+import { getStoreBranchesData } from '@/features/stores/data';
 import { deleteBranchData } from '@/features/stores/data/delete-branch.data';
+import { verifyStoreAccessByIdData } from '@/features/stores/data/verify-store-access-by-id.data';
 
 /**
  * Delete Branch Service
@@ -16,8 +17,8 @@ export async function deleteBranchService(
     storeId: string,
     userId: string
 ): Promise<void> {
-    const ownedStore = await getOwnedStoreByIdData(storeId, userId);
-    if (!ownedStore) throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
+    const access = await verifyStoreAccessByIdData(storeId, userId, 'can_manage_branches');
+    if (!access) throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
 
     const branches = await getStoreBranchesData(storeId);
     if (branches.length <= 1) throw new Error(BRANCH_ERROR_MESSAGES.CANNOT_DELETE_LAST);

@@ -1,0 +1,166 @@
+/**
+ * Employee Feature Types
+ *
+ * All types for the store employee management feature.
+ * Derived from Prisma types — no manually duplicated interfaces.
+ */
+
+import type { Prisma, Store, StoreEmployee, StoreEmployeeRole, StoreInvitation } from '@prisma/client';
+
+import type { SerializedStore } from '@/features/stores/types/store';
+
+export type { StoreEmployee, StoreInvitation, Store };
+export { StoreEmployeeRole, StoreInvitationStatus } from '@prisma/client';
+
+export type StoreEmployeeWithUser = Prisma.StoreEmployeeGetPayload<{
+  include: { user: true };
+}>;
+
+export type StoreInvitationWithInviter = Prisma.StoreInvitationGetPayload<{
+  include: {
+    invitedBy: true;
+    store: { select: { name: true; subdomain: true; ownerId: true } };
+  };
+}>;
+
+export type StoreEmployeePermissions = Pick<
+  StoreEmployee,
+  | 'can_create_orders'
+  | 'can_update_orders'
+  | 'can_create_products'
+  | 'can_update_products'
+  | 'can_manage_stock'
+  | 'can_process_refunds'
+  | 'can_view_reports'
+  | 'can_manage_employees'
+  | 'can_manage_branches'
+  | 'can_manage_store'
+>;
+
+export type StoreAccessContext =
+  | { store: Store; isOwner: true; permissions: null }
+  | { store: Store; isOwner: false; permissions: StoreEmployeePermissions };
+
+/**
+ * Lightweight access context for passing to client components (e.g. sidebar).
+ * Omits the Store object to avoid Decimal serialization issues.
+ */
+export type SidebarAccessContext =
+  | { isOwner: true; permissions: null }
+  | { isOwner: false; permissions: StoreEmployeePermissions };
+
+export interface InsertStoreInvitationPayload extends InviteEmployeePayload {
+  storeId: string;
+  invitedByUserId: string;
+}
+
+export interface InsertStoreEmployeePayload extends InviteEmployeePayload {
+  storeId: string;
+  userId: string;
+  role: StoreEmployeeRole;
+  position?: string;
+  department?: string;
+  salary?: number;
+}
+
+export interface InviteEmployeePayload {
+  email: string;
+  role: import('@prisma/client').StoreEmployeeRole;
+  can_create_orders: boolean;
+  can_update_orders: boolean;
+  can_create_products: boolean;
+  can_update_products: boolean;
+  can_manage_stock: boolean;
+  can_process_refunds: boolean;
+  can_view_reports: boolean;
+  can_manage_employees: boolean;
+  can_manage_branches: boolean;
+  can_manage_store: boolean;
+}
+
+export interface EditEmployeePayload {
+  role: import('@prisma/client').StoreEmployeeRole;
+  can_create_orders: boolean;
+  can_update_orders: boolean;
+  can_create_products: boolean;
+  can_update_products: boolean;
+  can_manage_stock: boolean;
+  can_process_refunds: boolean;
+  can_view_reports: boolean;
+  can_manage_employees: boolean;
+  can_manage_branches: boolean;
+  can_manage_store: boolean;
+  position?: string;
+  department?: string;
+  salary?: number;
+}
+
+export type UserStoreItem = SerializedStore & {
+  role: 'OWNER' | 'EMPLOYEE';
+};
+
+export interface EmployeesTableProps {
+  employees: StoreEmployeeWithUser[];
+  storeId: string;
+  subdomain: string;
+}
+
+export interface PendingInvitationsTableProps {
+  invitations: StoreInvitationWithInviter[];
+  storeId: string;
+  subdomain: string;
+}
+
+export interface InviteEmployeeDialogProps {
+  storeId: string;
+  subdomain: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  trigger?: React.ReactNode;
+}
+
+export interface EditEmployeeDialogProps {
+  employee: StoreEmployeeWithUser;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+export interface InvitationAcceptFormProps {
+  invitation: StoreInvitationWithInviter;
+  token: string;
+}
+
+export interface EmployeesPageProps {
+  params: Promise<{ subdomain: string; locale: string }>;
+}
+
+export interface InvitePageProps {
+  params: Promise<{ token: string; locale: string }>;
+}
+
+export interface EmployeesPageContentProps {
+  employees: StoreEmployeeWithUser[];
+  invitations: StoreInvitationWithInviter[];
+  storeId: string;
+  subdomain: string;
+}
+
+export interface EmployeeRowActionsProps {
+  employee: StoreEmployeeWithUser;
+  subdomain: string;
+}
+
+export interface InvitationErrorPageProps {
+  message: string;
+}
+
+export interface InviteEmployeeContextType {
+  isOpen: boolean;
+  openDialog: () => void;
+  closeDialog: () => void;
+}
+
+export interface InvitationRowActionsProps {
+  invitation: StoreInvitationWithInviter;
+  subdomain: string;
+}

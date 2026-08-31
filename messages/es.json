@@ -698,6 +698,20 @@
     "sale": {
       "notAuthenticated": "Debés iniciar sesión para continuar",
       "storeRequired": "Es necesario seleccionar una tienda para continuar"
+    },
+    "employees": {
+      "limitReached": {
+        "free": "Tu plan gratuito permite máximo 1 empleado por tienda. Actualizá a PRO para agregar más.",
+        "pro": "Has alcanzado el límite de empleados para esta tienda."
+      },
+      "notFound": "Empleado no encontrado",
+      "removeFailed": "No se pudo remover al empleado",
+      "updateFailed": "No se pudo actualizar al empleado",
+      "invitationNotFound": "Invitación no encontrada",
+      "invitationAlreadyProcessed": "La invitación ya fue procesada",
+      "invitationExpired": "La invitación ha expirado",
+      "cannotInviteSelf": "El propietario de la tienda no puede aceptar una invitación como empleado",
+      "emailMismatch": "Esta invitación fue enviada a otra dirección de email. Iniciá sesión con la cuenta correcta."
     }
   },
   "success": {
@@ -729,6 +743,16 @@
       "refunded": "Reembolso realizado exitosamente",
       "fetched": "Orden obtenida exitosamente",
       "updated": "Orden actualizada exitosamente"
+    },
+    "employees": {
+      "invitationCancelled": "Invitación cancelada.",
+      "invitationResent": "Invitación reenviada.",
+      "invitationSent": "Invitación enviada exitosamente.",
+      "invitationAccepted": "Invitación aceptada. Ahora eres parte del equipo.",
+      "invitationDeclined": "Invitación rechazada.",
+      "welcomed": "¡Bienvenido al equipo!",
+      "updated": "Empleado actualizado exitosamente.",
+      "removed": "Empleado removido exitosamente."
     }
   },
   "subscriptions": {
@@ -1409,6 +1433,11 @@
     },
     "comingSoon": {
       "default": "Próximamente"
+    },
+    "accessDenied": {
+      "title": "Sin acceso",
+      "description": "No tenés permiso para ver esta sección. Pedile al administrador de {storeName} que te habilite el permiso correspondiente.",
+      "backToDashboard": "Volver al panel"
     },
     "bottomNav": {
       "back": "Atrás",

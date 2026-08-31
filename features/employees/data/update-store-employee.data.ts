@@ -1,0 +1,46 @@
+/**
+ * Update Store Employee Data Functions
+ *
+ * updateStoreEmployeeData — updates role, permissions, and HR fields.
+ * softDeleteStoreEmployeeData — soft-deletes by setting is_active = false.
+ */
+
+import { prisma } from '@/features/core';
+import type { EditEmployeePayload } from '@/features/employees/types/employee.types';
+
+import type { StoreEmployee } from '@/features/employees/types';
+
+export async function updateStoreEmployeeData(
+  id: string,
+  payload: EditEmployeePayload,
+): Promise<StoreEmployee> {
+  return prisma.storeEmployee.update({
+    where: { id },
+    data: {
+      role: payload.role,
+      can_create_orders: payload.can_create_orders,
+      can_update_orders: payload.can_update_orders,
+      can_create_products: payload.can_create_products,
+      can_update_products: payload.can_update_products,
+      can_manage_stock: payload.can_manage_stock,
+      can_process_refunds: payload.can_process_refunds,
+      can_view_reports: payload.can_view_reports,
+      can_manage_employees: payload.can_manage_employees,
+      can_manage_branches: payload.can_manage_branches,
+      can_manage_store: payload.can_manage_store,
+      position: payload.position ?? null,
+      department: payload.department ?? null,
+      salary: payload.salary ?? null,
+    },
+  });
+}
+
+export async function softDeleteStoreEmployeeData(id: string): Promise<StoreEmployee> {
+  return prisma.storeEmployee.update({
+    where: { id },
+    data: {
+      is_active: false,
+      fired_at: new Date(),
+    },
+  });
+}

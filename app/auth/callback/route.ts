@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { getUserBySupabaseId } from '@/features/auth/data';
+import { getUserBySupabaseId, updateUserData } from '@/features/auth/data';
 import { createUserService } from '@/features/auth/services';
 import { countClaimableOrdersByEmailData } from '@/features/storefront/orders/data/count-claimable-orders-by-email.data';
 import { createClient } from '@/lib/supabase/server';
@@ -111,12 +111,19 @@ export async function GET(request: Request) {
       dbUser = null;
     }
 
+    // Extract display name from OAuth provider metadata (Google sends full_name)
+    const oauthDisplayName =
+      (user.user_metadata?.full_name as string | undefined) ??
+      (user.user_metadata?.name as string | undefined) ??
+      null;
+
     // Create database user if first login (OAuth only — email signup creates the user upfront)
     if (!dbUser && user.email) {
       try {
         await createUserService({
           email: user.email,
           supabaseId: user.id,
+          displayName: oauthDisplayName,
         });
         console.log('Created new database user for OAuth login:', user.email);
       } catch (createError) {
@@ -135,6 +142,13 @@ export async function GET(request: Request) {
         );
         return NextResponse.redirect(loginUrl);
       }
+    }
+
+    // Sync displayName from OAuth metadata for existing users that don't have one yet
+    if (dbUser && !dbUser.displayName && oauthDisplayName) {
+      updateUserData(dbUser.id, { displayName: oauthDisplayName }).catch((e) =>
+        console.error('[OAuth callback] displayName sync error:', e),
+      );
     }
 
     // ── Extract optional post-auth redirect destination ───────────────────

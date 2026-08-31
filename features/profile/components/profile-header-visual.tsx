@@ -67,12 +67,10 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
 
   // ── Derived values ────────────────────────────────────────────────────────
   const emailPrefix = user.email.split('@')[0];
-  const initials = emailPrefix
-    .split(/[._-]/)
-    .map((part: string) => part[0])
-    .join('')
-    .toUpperCase()
-    .slice(0, 2);
+  const initials = (() => {
+    const src = user.displayName ?? user.username ?? emailPrefix;
+    return src.replace(/[._-]/g, ' ').split(/\s+/).filter(Boolean).map((w: string) => w[0]).join('').toUpperCase().slice(0, 2);
+  })();
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
@@ -88,10 +86,17 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
               (identity) =>
                 identity.provider === 'google' || identity.provider === 'facebook',
             )
-            .map((identity) => ({
-              provider: identity.provider as 'google' | 'facebook',
-              url: (identity.identity_data?.['avatar_url'] as string | undefined) ?? '',
-            }))
+            .map((identity) => {
+              let url = (identity.identity_data?.['avatar_url'] as string | undefined) ?? '';
+              // Do NOT modify the URL parameters for Facebook: platform-lookaside URLs are HMAC-
+              // signed and any query param change invalidates the signature, returning a broken image.
+              if (url) {
+                // Both Google and Facebook CDNs block direct <img> loads from unknown origins
+                // via Referer header checks. Route through server-side proxy to bypass this.
+                url = `/api/oauth-photo?src=${encodeURIComponent(url)}`;
+              }
+              return { provider: identity.provider as 'google' | 'facebook', url };
+            })
             .filter((entry) => Boolean(entry.url));
           setOauthAvatars(mapped);
         }
