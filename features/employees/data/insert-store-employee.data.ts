@@ -8,18 +8,7 @@
  */
 
 import { prisma } from '@/features/core';
-import type { InviteEmployeePayload } from '@/features/employees/types/employee.types';
-
-import type { StoreEmployee, StoreEmployeeRole } from '@/features/employees/types';
-
-interface InsertStoreEmployeePayload extends InviteEmployeePayload {
-  storeId: string;
-  userId: string;
-  role: StoreEmployeeRole;
-  position?: string;
-  department?: string;
-  salary?: number;
-}
+import type { InsertStoreEmployeePayload, StoreEmployee } from '@/features/employees/types';
 
 export async function insertStoreEmployeeData(
   payload: InsertStoreEmployeePayload,

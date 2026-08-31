@@ -5,7 +5,7 @@
  * Derived from Prisma types — no manually duplicated interfaces.
  */
 
-import type { Prisma, Store, StoreEmployee, StoreInvitation } from '@prisma/client';
+import type { Prisma, Store, StoreEmployee, StoreEmployeeRole, StoreInvitation } from '@prisma/client';
 
 import type { SerializedStore } from '@/features/stores/types/store';
 
@@ -48,6 +48,15 @@ export type StoreAccessContext =
 export type SidebarAccessContext =
   | { isOwner: true; permissions: null }
   | { isOwner: false; permissions: StoreEmployeePermissions };
+
+export interface InsertStoreEmployeePayload extends InviteEmployeePayload {
+  storeId: string;
+  userId: string;
+  role: StoreEmployeeRole;
+  position?: string;
+  department?: string;
+  salary?: number;
+}
 
 export interface InviteEmployeePayload {
   email: string;
