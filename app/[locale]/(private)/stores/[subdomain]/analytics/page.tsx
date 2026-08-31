@@ -111,7 +111,7 @@ export default async function AnalyticsPage({ params, searchParams }: AnalyticsP
   ]);
 
   return (
-    <ContainerInner className="min-h-0 flex-1 overflow-y-auto flex flex-col gap-4 pb-4">
+    <ContainerInner className="grow flex flex-col gap-4">
       {/* Page header: title + CSV export */}
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-lg font-semibold tracking-tight">{t('pageTitle')}</h1>
