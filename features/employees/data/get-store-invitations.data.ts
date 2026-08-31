@@ -10,7 +10,7 @@
 import { prisma } from '@/features/core';
 import type { StoreInvitationWithInviter } from '@/features/employees/types/employee.types';
 
-import { StoreInvitationStatus } from '@prisma/client';
+import { StoreInvitationStatus } from '@/features/employees/types';
 
 export async function getStoreInvitationsData(
   storeId: string,

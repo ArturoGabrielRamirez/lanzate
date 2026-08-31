@@ -7,11 +7,8 @@
 
 import { AlertCircle } from 'lucide-react';
 
+import type { InvitationErrorPageProps } from '@/features/employees/types';
 import { Link } from '@/i18n/navigation';
-
-interface InvitationErrorPageProps {
-  message: string;
-}
 
 export function InvitationErrorPage({ message }: InvitationErrorPageProps) {
   return (

@@ -9,11 +9,7 @@
 
 import { createContext, useContext, useState } from 'react';
 
-interface InviteEmployeeContextType {
-  isOpen: boolean;
-  openDialog: () => void;
-  closeDialog: () => void;
-}
+import type { InviteEmployeeContextType } from '@/features/employees/types';
 
 const InviteEmployeeContext = createContext<InviteEmployeeContextType | undefined>(undefined);
 

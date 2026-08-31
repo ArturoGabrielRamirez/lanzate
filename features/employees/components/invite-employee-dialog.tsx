@@ -17,10 +17,11 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import { inviteEmployeeAction } from '@/features/employees/actions/invite-employee.action';
-import { EMPLOYEE_PERMISSION_DEFAULTS } from '@/features/employees/constants/employee-defaults.constants';
+import { EMPLOYEE_PERMISSION_DEFAULTS, PERMISSION_LABELS } from '@/features/employees/constants';
 import { inviteEmployeeSchema } from '@/features/employees/schemas/employee.schema';
-import type { InviteEmployeeDialogProps } from '@/features/employees/types/employee.types';
 import type { InviteEmployeeInput } from '@/features/employees/schemas/employee.schema';
+import { StoreEmployeeRole } from '@/features/employees/types';
+import type { InviteEmployeeDialogProps } from '@/features/employees/types';
 import { Button } from '@/features/global/components/button/button';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import {
@@ -33,22 +34,7 @@ import {
   DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
 
-import { StoreEmployeeRole } from '@prisma/client';
-
-const PERMISSION_LABELS: Record<keyof typeof EMPLOYEE_PERMISSION_DEFAULTS['MANAGER'], string> = {
-  can_create_orders: 'Crear órdenes',
-  can_update_orders: 'Actualizar órdenes',
-  can_create_products: 'Crear productos',
-  can_update_products: 'Actualizar productos',
-  can_manage_stock: 'Gestionar stock',
-  can_process_refunds: 'Procesar devoluciones',
-  can_view_reports: 'Ver reportes',
-  can_manage_employees: 'Gestionar empleados',
-  can_manage_branches: 'Gestionar sucursales',
-  can_manage_store: 'Administrar tienda',
-};
-
-const PERMISSION_KEYS = Object.keys(PERMISSION_LABELS) as Array<keyof typeof PERMISSION_LABELS>;
+const PERMISSION_KEYS = Object.keys(PERMISSION_LABELS) as Array<keyof InviteEmployeeInput>;
 
 export function InviteEmployeeDialog({
   storeId,
@@ -94,7 +80,7 @@ export function InviteEmployeeDialog({
         toast.error(translateMessageKey(result.message, t, t('global.errors.unexpected'), result.messageValues));
         return;
       }
-      toast.success('Invitación enviada exitosamente.');
+      toast.success(t('success.employees.invitationSent'));
       reset();
       onOpenChange?.(false);
     });

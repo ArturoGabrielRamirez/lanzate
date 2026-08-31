@@ -135,3 +135,18 @@ export interface EmployeeRowActionsProps {
   employee: StoreEmployeeWithUser;
   subdomain: string;
 }
+
+export interface InvitationErrorPageProps {
+  message: string;
+}
+
+export interface InviteEmployeeContextType {
+  isOpen: boolean;
+  openDialog: () => void;
+  closeDialog: () => void;
+}
+
+export interface InvitationRowActionsProps {
+  invitation: StoreInvitationWithInviter;
+  subdomain: string;
+}

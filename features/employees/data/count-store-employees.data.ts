@@ -11,7 +11,7 @@
 
 import { prisma } from '@/features/core';
 
-import { StoreInvitationStatus } from '@prisma/client';
+import { StoreInvitationStatus } from '@/features/employees/types';
 
 export async function countStoreEmployeesData(storeId: string): Promise<number> {
   const [activeCount, pendingCount] = await Promise.all([

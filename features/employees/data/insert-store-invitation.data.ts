@@ -11,7 +11,7 @@
 import { prisma } from '@/features/core';
 import type { InviteEmployeePayload } from '@/features/employees/types/employee.types';
 
-import type { StoreInvitation } from '@prisma/client';
+import type { StoreInvitation } from '@/features/employees/types';
 
 const INVITATION_EXPIRY_DAYS = 7;
 

@@ -8,7 +8,7 @@
 
 import { prisma } from '@/features/core';
 
-import { StoreInvitationStatus, type StoreInvitation } from '@prisma/client';
+import { StoreInvitationStatus, type StoreInvitation } from '@/features/employees/types';
 
 const INVITATION_EXPIRY_DAYS = 7;
 

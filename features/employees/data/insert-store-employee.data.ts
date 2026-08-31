@@ -10,7 +10,7 @@
 import { prisma } from '@/features/core';
 import type { InviteEmployeePayload } from '@/features/employees/types/employee.types';
 
-import type { StoreEmployee, StoreEmployeeRole } from '@prisma/client';
+import type { StoreEmployee, StoreEmployeeRole } from '@/features/employees/types';
 
 interface InsertStoreEmployeePayload extends InviteEmployeePayload {
   storeId: string;
