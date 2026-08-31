@@ -5,6 +5,8 @@
  * All component prop interfaces and data contracts live here.
  */
 
+import type React from 'react';
+
 import type { SerializedBranch } from '@/features/stores/types/branch';
 
 // ─── Data Contracts ───────────────────────────────────────────────────────────
@@ -70,6 +72,7 @@ export interface AnalyticsKpisResult {
 
 export interface AnalyticsFiltersProps {
   branches: Pick<SerializedBranch, 'id' | 'name'>[];
+  action?: React.ReactNode;
 }
 
 export interface AnalyticsKpiCardsProps {

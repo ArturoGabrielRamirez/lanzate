@@ -111,19 +111,18 @@ export default async function AnalyticsPage({ params, searchParams }: AnalyticsP
 
   return (
     <ContainerInner className="grow flex flex-col gap-4">
-      {/* Page header: title + CSV export */}
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold tracking-tight">{t('pageTitle')}</h1>
-        <AnalyticsCsvExport
-          kpis={kpis}
-          chartData={chartData}
-          subdomain={subdomain}
-          period={period}
-        />
-      </div>
-
-      {/* Period and branch filters — client component */}
-      <AnalyticsFilters branches={serializedBranches} />
+      {/* Period and branch filters — client component; export button slotted on the right */}
+      <AnalyticsFilters
+        branches={serializedBranches}
+        action={
+          <AnalyticsCsvExport
+            kpis={kpis}
+            chartData={chartData}
+            subdomain={subdomain}
+            period={period}
+          />
+        }
+      />
 
       {/* KPI cards row */}
       <Suspense fallback={null}>

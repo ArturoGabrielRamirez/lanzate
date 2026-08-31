@@ -29,7 +29,7 @@ const ALL_BRANCHES_VALUE = '__all__';
  * Props:
  * - branches: list of branches to populate the branch dropdown
  */
-export function AnalyticsFilters({ branches }: AnalyticsFiltersProps) {
+export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
   const t = useTranslations('store.analytics');
   const [isPending, startTransition] = useTransition();
 
@@ -86,8 +86,9 @@ export function AnalyticsFilters({ branches }: AnalyticsFiltersProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Period preset buttons — scrollable row on mobile */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+      {/* Period preset buttons — scrollable row on mobile; action slot on the right */}
+      <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none flex-1">
         {PERIOD_PRESETS.map((preset) => (
           <Button
             key={preset}
@@ -105,6 +106,8 @@ export function AnalyticsFilters({ branches }: AnalyticsFiltersProps) {
             {periodLabel(preset)}
           </Button>
         ))}
+        </div>
+        {action && <div className="shrink-0">{action}</div>}
       </div>
 
       {/* Custom date range inputs — only visible when period is "custom" */}
