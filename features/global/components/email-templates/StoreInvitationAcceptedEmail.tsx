@@ -16,20 +16,10 @@ import * as React from 'react';
 
 import {
   BRAND_COLOR,
+  EMAIL_ROLE_LABELS,
   LANZATE_URL,
 } from '@/features/global/components/email-templates/constants';
-
-interface StoreInvitationAcceptedEmailProps {
-  storeName: string;
-  accepterName: string;
-  role: 'MANAGER' | 'EMPLOYEE';
-  storeUrl: string;
-}
-
-const ROLE_LABELS: Record<'MANAGER' | 'EMPLOYEE', string> = {
-  MANAGER: 'Encargado (Manager)',
-  EMPLOYEE: 'Empleado',
-};
+import type { StoreInvitationAcceptedEmailProps } from '@/features/global/types/email.types';
 
 /**
  * StoreInvitationAcceptedEmail template
@@ -74,7 +64,7 @@ export function StoreInvitationAcceptedEmail({
               </Text>
               <Text className="text-gray-300 leading-relaxed">
                 Se unió como:{' '}
-                <strong className="text-gray-100">{ROLE_LABELS[role]}</strong>
+                <strong className="text-gray-100">{EMAIL_ROLE_LABELS[role]}</strong>
               </Text>
             </Section>
 
