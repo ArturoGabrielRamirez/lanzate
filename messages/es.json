@@ -1424,6 +1424,11 @@
     "comingSoon": {
       "default": "Próximamente"
     },
+    "accessDenied": {
+      "title": "Sin acceso",
+      "description": "No tenés permiso para ver esta sección. Pedile al administrador de {storeName} que te habilite el permiso correspondiente.",
+      "backToDashboard": "Volver al panel"
+    },
     "bottomNav": {
       "back": "Atrás",
       "general": "General",

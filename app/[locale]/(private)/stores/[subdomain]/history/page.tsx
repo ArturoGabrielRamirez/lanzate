@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import {
@@ -9,7 +10,8 @@ import { ActivityLogFilters } from '@/features/activity-log/components/activity-
 import type { HistoryPageProps } from '@/features/activity-log/types';
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
-import { requireStoreAccess } from '@/features/stores/services/require-store-access.service';
+import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
+import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 
 import type { Metadata } from 'next';
 
@@ -30,12 +32,24 @@ export async function generateMetadata(): Promise<Metadata> {
  * Employees must have can_view_reports permission to access this page.
  */
 export default async function HistoryPage({ params, searchParams }: HistoryPageProps) {
-  const { subdomain } = await params;
+  const { subdomain, locale } = await params;
   const resolvedSearchParams = await searchParams;
 
   const { dbUser } = await requireAuth();
 
-  const accessContext = await requireStoreAccess(subdomain, dbUser.id, 'can_view_reports');
+  const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
+  if (!accessContext) notFound();
+
+  if (!accessContext.isOwner && !accessContext.permissions.can_view_reports) {
+    return (
+      <ContainerInner className="grow flex flex-col">
+        <StoreAccessDenied
+          storeName={accessContext.store.name}
+          backHref={`/${locale}/stores/${subdomain}`}
+        />
+      </ContainerInner>
+    );
+  }
 
   return (
     <ContainerInner className="grow flex flex-col gap-4">
