@@ -1,11 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-// Only proxy known OAuth profile photo CDNs — limits blast radius if someone discovers this endpoint.
-const ALLOWED_HOSTS = [
-  'lh3.googleusercontent.com',          // Google
-  'platform-lookaside.fbsbx.com',       // Facebook (avatar CDN)
-  'graph.facebook.com',                 // Facebook Graph API photos
-];
+import { OAUTH_PHOTO_ALLOWED_HOSTS } from '@/features/profile/constants';
 
 /**
  * GET /api/oauth-photo?src=<encoded-url>
@@ -29,7 +24,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid URL' }, { status: 400 });
   }
 
-  if (!ALLOWED_HOSTS.includes(url.hostname)) {
+  if (!OAUTH_PHOTO_ALLOWED_HOSTS.includes(url.hostname)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
