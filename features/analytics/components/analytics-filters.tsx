@@ -165,30 +165,19 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
         </Select>
       )}
 
-      {/* Refresh pill — same fixed size in both states to avoid layout shift */}
-      <button
+      {/* Refresh button — outline variant matches Export Excel for visual consistency */}
+      <Button
         type="button"
+        variant="outline"
+        size="sm"
         onClick={handleRefresh}
         disabled={isPending}
         aria-label="Actualizar analytics"
-        className="flex items-center justify-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 h-6 w-[84px] shrink-0 transition-colors duration-150 hover:bg-primary/10 disabled:cursor-not-allowed"
+        className="shrink-0 gap-1.5"
       >
-        {isPending ? (
-          <>
-            <div className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" />
-            <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
-              Cargando
-            </span>
-          </>
-        ) : (
-          <>
-            <RefreshCw className="size-3 text-muted-foreground" />
-            <span className="text-[9px] font-medium text-muted-foreground tracking-tighter">
-              Actualizar
-            </span>
-          </>
-        )}
-      </button>
+        <RefreshCw className={cn('size-3.5', isPending && 'animate-spin')} />
+        Actualizar
+      </Button>
 
       {action && <div className="shrink-0">{action}</div>}
     </div>

@@ -24,7 +24,7 @@
 
 11. [ ] Customer Order Tracking — Create customer-facing order status page with tracking timeline, shipping updates, and order history. Add order chat for customer-merchant communication. `M`
 
-12. [ ] Analytics & Reporting — Build analytics dashboard with sales trends, top products, category performance, and branch comparisons. Include date range filtering and export functionality. `L`
+12. [x] Analytics & Reporting — Build analytics dashboard with sales trends, top products, category performance, and branch comparisons. Include date range filtering and export functionality. `L`
 
 13. [ ] Category Management — Implement dynamic product categories, category filtering for customers, and category-based analytics. `S`
 

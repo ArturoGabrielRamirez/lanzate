@@ -34,24 +34,36 @@ export function AnalyticsCsvExport({ kpis, chartData, subdomain, period }: Analy
     // Dynamic import so SheetJS doesn't bloat the initial bundle
     const XLSX = await import('xlsx');
 
-    // Argentine locale: thousands → '.' decimal → ','  e.g. 110.120,00
-    const fmtMoney = (n: number) =>
-      n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const round2 = (n: number) => Math.round(n * 100) / 100;
 
     const kpiRows = [
       ['Tipo', 'Campo', 'Valor'],
-      ['KPI', 'Ingresos Totales', fmtMoney(kpis.current.revenue)],
+      ['KPI', 'Ingresos Totales', round2(kpis.current.revenue)],
       ['KPI', 'Órdenes Completadas', kpis.current.completedOrders],
-      ['KPI', 'Ticket Promedio', fmtMoney(kpis.current.aov)],
+      ['KPI', 'Ticket Promedio', round2(kpis.current.aov)],
       ['KPI', 'Tasa de Completación', `${kpis.current.completionRate.toFixed(2)}%`],
-      ['KPI', 'Ingresos (período anterior)', fmtMoney(kpis.prior.revenue)],
+      ['KPI', 'Ingresos (período anterior)', round2(kpis.prior.revenue)],
       ['KPI', 'Órdenes (período anterior)', kpis.prior.completedOrders],
       [],
       ['Serie', 'Fecha', 'Ingresos'],
-      ...chartData.map((r) => ['Ventas', formatBucket(r.bucket), fmtMoney(r.revenue)]),
+      ...chartData.map((r) => ['Ventas', formatBucket(r.bucket), round2(r.revenue)]),
     ];
 
     const ws = XLSX.utils.aoa_to_sheet(kpiRows);
+
+    // Apply currency format to monetary cells — SheetJS .z sets the number format;
+    // Excel displays "$" + locale thousands/decimal separators and right-aligns numbers.
+    const currencyFmt = '$ #,##0.00';
+    // C2=revenue, C4=aov, C6=prior revenue; row indices are 1-based in cell addresses
+    (['C2', 'C4', 'C6'] as const).forEach((addr) => {
+      if (ws[addr]) ws[addr].z = currencyFmt;
+    });
+    // Chart data starts at row 10 (1 header + 6 KPI rows + 1 empty + 1 chart header = row 10)
+    chartData.forEach((_, i) => {
+      const addr = `C${10 + i}`;
+      if (ws[addr]) ws[addr].z = currencyFmt;
+    });
+
     // Column widths: Tipo=12, Campo=30, Valor=18
     ws['!cols'] = [{ wch: 12 }, { wch: 30 }, { wch: 18 }];
 
