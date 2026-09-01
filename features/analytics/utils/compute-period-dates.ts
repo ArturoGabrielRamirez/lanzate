@@ -9,7 +9,8 @@
  * the current window, where N = number of days in the current window.
  */
 
-const MS_PER_DAY = 1000 * 60 * 60 * 24;
+import { ANALYTICS_MS_PER_DAY } from '@/features/analytics/constants/analytics-chart.constants';
+import type { PeriodDates } from '@/features/analytics/types';
 
 /**
  * Returns the start of a given date (midnight UTC).
@@ -33,14 +34,7 @@ function endOfDay(d: Date): Date {
  * Subtracts N whole days from a Date.
  */
 function subtractDays(d: Date, days: number): Date {
-  return new Date(d.getTime() - days * MS_PER_DAY);
-}
-
-export interface PeriodDates {
-  from: Date;
-  to: Date;
-  priorFrom: Date;
-  priorTo: Date;
+  return new Date(d.getTime() - days * ANALYTICS_MS_PER_DAY);
 }
 
 /**
@@ -109,7 +103,7 @@ export function computePeriodDates(
   }
 
   // Compute symmetric prior period
-  const windowDays = Math.ceil((to.getTime() - from.getTime()) / MS_PER_DAY);
+  const windowDays = Math.ceil((to.getTime() - from.getTime()) / ANALYTICS_MS_PER_DAY);
   const priorTo = endOfDay(subtractDays(from, 1));
   const priorFrom = startOfDay(subtractDays(from, windowDays));
 

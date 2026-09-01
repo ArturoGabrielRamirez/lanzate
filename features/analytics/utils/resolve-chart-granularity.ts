@@ -13,7 +13,7 @@
  *   custom (> 90 days) → 'month'
  */
 
-const MS_PER_DAY = 1000 * 60 * 60 * 24;
+import { ANALYTICS_MS_PER_DAY } from '@/features/analytics/constants/analytics-chart.constants';
 
 /**
  * Resolves the chart time-bucket granularity from the period preset string
@@ -45,7 +45,7 @@ export function resolveChartGranularity(
       if (dateFrom && dateTo) {
         const from = new Date(dateFrom);
         const to = new Date(dateTo);
-        const diffDays = Math.abs((to.getTime() - from.getTime()) / MS_PER_DAY);
+        const diffDays = Math.abs((to.getTime() - from.getTime()) / ANALYTICS_MS_PER_DAY);
         return diffDays > 90 ? 'month' : 'day';
       }
       // Fallback for custom with no dates: daily

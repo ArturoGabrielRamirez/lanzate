@@ -71,6 +71,15 @@ export interface AnalyticsKpisResult {
   prior: AnalyticsKpis;
 }
 
+// ─── Utility Types ────────────────────────────────────────────────────────────
+
+export interface PeriodDates {
+  from: Date;
+  to: Date;
+  priorFrom: Date;
+  priorTo: Date;
+}
+
 // ─── Data Layer Params ────────────────────────────────────────────────────────
 
 export interface GetAnalyticsKpisParams {
