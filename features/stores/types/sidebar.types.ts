@@ -7,6 +7,7 @@ export interface FixedNavLabels {
   orders: string
   operations: string
   history: string
+  analytics: string
   settings: string
 }
 

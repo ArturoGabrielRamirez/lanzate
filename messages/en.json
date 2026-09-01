@@ -1377,6 +1377,7 @@
       "orders": "Orders",
       "operations": "Operations",
       "history": "History",
+      "analytics": "Analytics",
       "all": "All",
       "categories": "Categories",
       "inventory": "Inventory",
@@ -2195,6 +2196,62 @@
       "aiComingSoon": "Coming soon",
       "cancel": "Cancel",
       "continue": "Continue"
+    },
+    "analytics": {
+      "pageTitle": "Analytics",
+      "pageDescription": "Store performance overview.",
+      "period": {
+        "7d": "Last 7 days",
+        "30d": "Last 30 days",
+        "90d": "Last 90 days",
+        "1y": "Last year",
+        "all": "All time",
+        "custom": "Custom",
+        "dateFrom": "From",
+        "dateTo": "To"
+      },
+      "kpi": {
+        "revenue": "Total Revenue",
+        "completedOrders": "Completed Orders",
+        "aov": "Average Order Value",
+        "completionRate": "Completion Rate",
+        "vsLastPeriod": "vs previous period"
+      },
+      "chart": {
+        "title": "Sales over time",
+        "revenue": "Revenue",
+        "noData": "No data for the selected period",
+        "xAxisDay": "Day",
+        "xAxisWeek": "Week",
+        "xAxisMonth": "Month"
+      },
+      "channels": {
+        "title": "By channel",
+        "POS": "POS / Cashier",
+        "STOREFRONT": "Online Store",
+        "orderCount": "Orders",
+        "revenue": "Revenue"
+      },
+      "topProducts": {
+        "title": "Top products",
+        "revenue": "Revenue",
+        "units": "units",
+        "noProducts": "No products for the selected period"
+      },
+      "filters": {
+        "allBranches": "All branches",
+        "branch": "Branch",
+        "period": "Period"
+      },
+      "export": {
+        "button": "Export Excel",
+        "filename": "analytics"
+      },
+      "trend": {
+        "positive": "Up",
+        "negative": "Down",
+        "neutral": "No change"
+      }
     }
   },
   "billing": {

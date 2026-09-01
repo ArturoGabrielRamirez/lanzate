@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  BarChart2,
   Bell,
   Boxes,
   ClipboardList,
@@ -78,11 +79,18 @@ export function getFixedNavButtons(
       shortcut: ['5'],
     },
     {
+      icon: <BarChart2 className="size-5" />,
+      label: labels.analytics,
+      href: `${storeBase}/analytics`,
+      active: segment === 'analytics',
+      shortcut: ['6'],
+    },
+    {
       icon: <Settings2 className="size-5" />,
       label: labels.settings,
       href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`,
       active: segment === 'settings',
-      shortcut: ['6'],
+      shortcut: ['7'],
     },
   ]
 }
