@@ -9,18 +9,10 @@
  * All Decimal fields are serialized to number before returning.
  */
 
-import type { AnalyticsChartBucket, GetAnalyticsChartParams } from '@/features/analytics/types';
+import type { AnalyticsChartBucket, GetAnalyticsChartParams, RawAnalyticsChartRow } from '@/features/analytics/types';
 import { prisma } from '@/lib/prisma';
 
 import { Prisma } from '@prisma/client';
-
-/**
- * Raw row returned by the $queryRaw DATE_TRUNC query.
- */
-interface RawChartRow {
-  bucket: Date;
-  revenue: unknown; // PostgreSQL SUM returns numeric; Prisma returns Decimal or BigInt
-}
 
 /**
  * Fetches revenue grouped by the requested time granularity.
@@ -37,8 +29,8 @@ export async function getAnalyticsChartData(
   const truncUnit = granularity === 'week' ? 'week' : granularity === 'month' ? 'month' : 'day';
 
   // Conditionally add branchId filter
-  const rows: RawChartRow[] = branchId
-    ? await prisma.$queryRaw<RawChartRow[]>(
+  const rows: RawAnalyticsChartRow[] = branchId
+    ? await prisma.$queryRaw<RawAnalyticsChartRow[]>(
         Prisma.sql`
           SELECT
             DATE_TRUNC(${truncUnit}, created_at) AS bucket,
@@ -53,7 +45,7 @@ export async function getAnalyticsChartData(
           ORDER BY bucket ASC
         `,
       )
-    : await prisma.$queryRaw<RawChartRow[]>(
+    : await prisma.$queryRaw<RawAnalyticsChartRow[]>(
         Prisma.sql`
           SELECT
             DATE_TRUNC(${truncUnit}, created_at) AS bucket,

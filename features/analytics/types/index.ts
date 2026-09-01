@@ -71,6 +71,14 @@ export interface AnalyticsKpisResult {
   prior: AnalyticsKpis;
 }
 
+// ─── Internal Data Layer Types ────────────────────────────────────────────────
+
+/** Raw row returned by the $queryRaw DATE_TRUNC query in get-analytics-chart.data.ts */
+export interface RawAnalyticsChartRow {
+  bucket: Date;
+  revenue: unknown; // PostgreSQL SUM returns numeric; Prisma returns Decimal or BigInt
+}
+
 // ─── Utility Types ────────────────────────────────────────────────────────────
 
 export interface PeriodDates {
