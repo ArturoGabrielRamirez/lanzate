@@ -6,7 +6,11 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { RefreshCw } from 'lucide-react';
 
-import type { AnalyticsFiltersProps } from '@/features/analytics/types';
+import type { AnalyticsFiltersProps, AnalyticsPeriodPreset } from '@/features/analytics/types';
+import {
+  ANALYTICS_ALL_BRANCHES_VALUE,
+  ANALYTICS_PERIOD_PRESETS,
+} from '@/features/analytics/constants/analytics-chart.constants';
 import { Button } from '@/features/global/components/button/button';
 import {
   Select,
@@ -16,11 +20,6 @@ import {
   SelectValue,
 } from '@/features/shadcn/components/ui/select';
 import { cn } from '@/features/shadcn/utils/cn';
-
-const PERIOD_PRESETS = ['7d', '30d', '90d', '1y', 'all', 'custom'] as const;
-type PeriodPreset = (typeof PERIOD_PRESETS)[number];
-
-const ALL_BRANCHES_VALUE = '__all__';
 
 /**
  * Analytics Filters
@@ -52,7 +51,7 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
     });
   };
 
-  const handlePeriodChange = (preset: PeriodPreset) => {
+  const handlePeriodChange = (preset: AnalyticsPeriodPreset) => {
     startTransition(() => {
       if (preset !== 'custom') {
         // Clear custom date range when switching to a preset
@@ -77,14 +76,14 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
 
   const handleBranchChange = (value: string) => {
     startTransition(() => {
-      void setParams({ branchId: value === ALL_BRANCHES_VALUE ? '' : value });
+      void setParams({ branchId: value === ANALYTICS_ALL_BRANCHES_VALUE ? '' : value });
     });
   };
 
-  const branchSelectValue = params.branchId === '' ? ALL_BRANCHES_VALUE : params.branchId;
+  const branchSelectValue = params.branchId === '' ? ANALYTICS_ALL_BRANCHES_VALUE : params.branchId;
 
   const periodLabel = (preset: string): string => {
-    const key = preset as PeriodPreset;
+    const key = preset as AnalyticsPeriodPreset;
     // Use the translation if available; fall back to the preset key
     try {
       return t(`period.${key}`);
@@ -100,7 +99,7 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
     <div className="flex items-center gap-2">
       {/* Period preset buttons + custom date pickers — all scrollable together */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none flex-1 min-w-0">
-        {PERIOD_PRESETS.map((preset) => (
+        {ANALYTICS_PERIOD_PRESETS.map((preset) => (
           <Button
             key={preset}
             type="button"
@@ -153,7 +152,7 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
             <SelectValue placeholder={t('filters.allBranches')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL_BRANCHES_VALUE}>
+            <SelectItem value={ANALYTICS_ALL_BRANCHES_VALUE}>
               {t('filters.allBranches')}
             </SelectItem>
             {branches.map((branch) => (

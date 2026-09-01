@@ -8,6 +8,9 @@
 import type React from 'react';
 
 import type { SerializedBranch } from '@/features/stores/types/branch';
+import type { ANALYTICS_PERIOD_PRESETS } from '@/features/analytics/constants/analytics-chart.constants';
+
+export type AnalyticsPeriodPreset = (typeof ANALYTICS_PERIOD_PRESETS)[number];
 
 // ─── Data Contracts ───────────────────────────────────────────────────────────
 
