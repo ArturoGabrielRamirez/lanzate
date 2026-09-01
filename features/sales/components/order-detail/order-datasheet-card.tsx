@@ -8,12 +8,14 @@ import {
   ShoppingBag,
   Trash2,
   Truck,
+  Unlink,
   UserRound,
   Wallet,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import {
@@ -26,17 +28,21 @@ import { Button } from "@/features/global/components/button/button";
 import { MetaItem } from "@/features/global/components/meta-item";
 import { Title } from "@/features/global/components/typography/title/title";
 import { Text } from "@/features/global/components/typography/text/text";
+import { ConfirmDialog } from "@/features/global/components/dialog/confirm-dialog";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { CancelOrderDialog } from "@/features/sales/components/order-detail/cancel-order-dialog";
+import { unclaimOrderAction } from "@/features/sales/actions/unclaim-order.action";
 import type { OrderDetailSummaryProps } from "@/features/sales/types/order-detail.types";
 
 export function OrderDatasheetCard({
   order,
-  subdomain: _subdomain,
+  subdomain,
 }: OrderDetailSummaryProps) {
   const t = useTranslations("orders");
   const pathname = usePathname();
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [unclaimOpen, setUnclaimOpen] = useState(false);
+  const [isUnclaimPending, startUnclaimTransition] = useTransition();
 
   const printUrl = `${pathname.replace(/\/$/, "")}/print`;
 
@@ -68,6 +74,25 @@ export function OrderDatasheetCard({
   const isTerminal =
     order.lifecycleStatus === "COMPLETED" ||
     order.lifecycleStatus === "CANCELLED";
+
+  // Only show unclaim when the order is currently linked to a user
+  const isClaimed = order.userId !== null;
+
+  function handleUnclaimConfirm() {
+    startUnclaimTransition(async () => {
+      const result = await unclaimOrderAction({
+        orderId: order.id,
+        subdomain,
+      });
+
+      if (result.hasError) {
+        toast.error("No se pudo desclamar la orden. Intentá nuevamente.");
+      } else {
+        toast.success("La orden fue desvinculada del comprador.");
+        setUnclaimOpen(false);
+      }
+    });
+  }
 
   return (
     <>
@@ -182,6 +207,20 @@ export function OrderDatasheetCard({
             </a>
           </Button>
           <div className="flex-1" />
+
+          {/* Unclaim button — only for claimed orders */}
+          {isClaimed && (
+            <Button
+              variant="outline"
+              size="sm"
+              startIcon={<Unlink className="size-3.5" />}
+              onClick={() => setUnclaimOpen(true)}
+              disabled={isUnclaimPending}
+            >
+              Desclamar orden
+            </Button>
+          )}
+
           {!isTerminal && (
             <Button
               variant="destructive"
@@ -199,6 +238,19 @@ export function OrderDatasheetCard({
         orderId={order.id}
         open={cancelOpen}
         onOpenChange={setCancelOpen}
+      />
+
+      {/* Unclaim confirmation dialog */}
+      <ConfirmDialog
+        open={unclaimOpen}
+        onOpenChange={setUnclaimOpen}
+        title="¿Desclamar esta orden?"
+        description="La orden volverá a estar disponible para que el comprador correcto pueda vincularla desde su cuenta."
+        confirmLabel="Confirmar"
+        cancelLabel="Cancelar"
+        variant="destructive"
+        isPending={isUnclaimPending}
+        onConfirm={handleUnclaimConfirm}
       />
     </>
   );

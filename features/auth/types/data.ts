@@ -26,3 +26,41 @@ export interface DbUserIdResult {
  * Derived from Prisma User — only the fields that can be updated.
  */
 export type UpdateUserParams = Partial<Pick<User, 'email' | 'username' | 'displayName'>>;
+
+/**
+ * ClaimableOrder
+ *
+ * Represents a single anonymous order that can be linked to the authenticated
+ * user's account. Fields are pre-serialized (Decimal → number, Date → ISO string)
+ * so the value is safe to pass from server to client components.
+ */
+export type ClaimableOrder = {
+  id: string;
+  saleNumber: number;
+  /** ISO 8601 timestamp string */
+  createdAt: string;
+  /** Serialized total (Decimal → number) */
+  total: number;
+  currency: string;
+  store: { name: string };
+  branch: { name: string };
+};
+
+/**
+ * GlobalBuyerOrder
+ *
+ * Represents a single order in the cross-store buyer order list.
+ * Fields are pre-serialized (Decimal → number, Date → ISO string).
+ */
+export type GlobalBuyerOrder = {
+  id: string;
+  saleNumber: number;
+  /** ISO 8601 timestamp string */
+  createdAt: string;
+  /** Serialized total (Decimal → number) */
+  total: number;
+  currency: string;
+  lifecycleStatus: string;
+  store: { name: string };
+  branch: { name: string };
+};

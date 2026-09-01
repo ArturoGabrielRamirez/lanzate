@@ -6,29 +6,27 @@
  *
  * Flow:
  * 1. Server-side session check — redirect to login if not authenticated
- * 2. Read `searchParams.count` to show the number of claimable orders
- * 3. Render a single CTA button "Vincular mis pedidos"
- * 4. CTA calls claimAnonymousOrdersAction which claims all orders and
- *    redirects to the dashboard
+ * 2. Server-side fetch of real claimable orders by email + userId=null
+ * 3. If the list is empty, redirect immediately to /my-orders (nothing to claim)
+ * 4. Render ClaimOrdersPanel with the fetched order list for user to choose
  *
  * Uses the base [locale] layout — no storefront shell.
  */
 
 import { redirect } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
 
 import type { ClaimPageProps } from '@/features/auth/types'
-import { Container } from '@/features/global/components/container'
+import { ClaimOrdersPanel } from '@/features/auth/components/claim-orders-panel'
+import { Container } from '@/features/global/components/container/container'
+import { getClaimableOrdersByEmailData } from '@/features/storefront/orders/data/get-claimable-orders-by-email.data'
 import { createClient } from '@/lib/supabase/server'
-
-import { ClaimOrdersButton } from './claim-orders-button'
 
 export async function generateMetadata() {
   return { title: 'Vincular pedidos anteriores', robots: { index: false, follow: false } }
 }
 
-export default async function ClaimOrdersPage({ params, searchParams }: ClaimPageProps) {
-  await params // ensure locale is available (consumed by layout)
+export default async function ClaimOrdersPage({ params }: ClaimPageProps) {
+  const { locale } = await params
 
   // ── Auth check ────────────────────────────────────────────────────────────
   const supabase = await createClient()
@@ -37,43 +35,34 @@ export default async function ClaimOrdersPage({ params, searchParams }: ClaimPag
   } = await supabase.auth.getUser()
 
   if (!user) {
-    redirect('/login')
+    redirect(`/${locale}/login`)
   }
 
-  const { count: countParam, redirect: redirectParam } = await searchParams
-  const count = parseInt(countParam ?? '0', 10)
-  const displayCount = isNaN(count) || count <= 0 ? 0 : count
-  const redirectTo = redirectParam?.startsWith('/') ? redirectParam : undefined
+  // ── Server-side fetch of real claimable orders ─────────────────────────────
+  const orders = await getClaimableOrdersByEmailData(user.email ?? '')
+
+  // If no claimable orders exist, skip the claim UI entirely
+  if (orders.length === 0) {
+    redirect(`/${locale}/my-orders`)
+  }
+
+  const orderWord = orders.length === 1 ? 'pedido anterior' : 'pedidos anteriores'
 
   return (
-    <Container innerClassName="flex min-h-[60vh] flex-col items-center justify-center py-12">
-      <div className="w-full max-w-md space-y-6 text-center">
+    <Container innerClassName="py-8">
+      <div className="mx-auto max-w-lg space-y-6">
         <div className="space-y-2">
           <h1 className="text-2xl font-bold">Pedidos anteriores encontrados</h1>
-          {displayCount > 0 ? (
-            <p className="text-muted-foreground">
-              Tenés{' '}
-              <span className="font-semibold text-foreground">
-                {displayCount} {displayCount === 1 ? 'pedido anterior' : 'pedidos anteriores'}
-              </span>{' '}
-              con este email. ¿Querés vincularlos a tu cuenta?
-            </p>
-          ) : (
-            <p className="text-muted-foreground">
-              Encontramos pedidos anteriores asociados a tu email.
-            </p>
-          )}
+          <p className="text-muted-foreground">
+            Tenés{' '}
+            <span className="font-semibold text-foreground">
+              {orders.length} {orderWord}
+            </span>{' '}
+            asociados a este email. ¿Querés vincularlos a tu cuenta?
+          </p>
         </div>
 
-        <ClaimOrdersButton redirectTo={redirectTo} />
-
-        <p className="text-xs text-muted-foreground">
-          Si no querés vincularlos ahora, podés ir al{' '}
-          <a href="/dashboard" className="underline hover:text-foreground">
-            panel de control
-          </a>
-          .
-        </p>
+        <ClaimOrdersPanel orders={orders} locale={locale} />
       </div>
     </Container>
   )

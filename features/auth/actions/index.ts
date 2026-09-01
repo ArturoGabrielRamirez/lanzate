@@ -24,3 +24,5 @@ export { sendOtpAction } from "@/features/auth/actions/send-otp.action";
 export { verifyOtpAction } from "@/features/auth/actions/verify-otp.action";
 export { unlinkIdentityAction } from "@/features/auth/actions/unlink-identity.action";
 export { claimAnonymousOrdersAction } from "@/features/auth/actions/claim-anonymous-orders.action";
+export { claimSelectedOrdersAction } from "@/features/auth/actions/claim-selected-orders.action";
+export { getGlobalBuyerOrdersAction } from "@/features/auth/actions/get-global-buyer-orders.action";

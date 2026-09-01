@@ -1,0 +1,44 @@
+import { prisma } from '@/lib/prisma'
+import type { ClaimableOrder } from '@/features/auth/types'
+
+/**
+ * Fetch all anonymous orders associated with a given email.
+ *
+ * Returns orders where userId IS NULL and customerEmail matches,
+ * ordered by createdAt descending. Serializes Decimal and Date fields
+ * before returning so the result is safe to pass to client components.
+ *
+ * @param email - The authenticated user's email address
+ * @returns Array of claimable orders with store and branch names
+ */
+export async function getClaimableOrdersByEmailData(
+  email: string
+): Promise<ClaimableOrder[]> {
+  const orders = await prisma.order.findMany({
+    where: { userId: null, customerEmail: email },
+    orderBy: { createdAt: 'desc' },
+    select: {
+      id: true,
+      saleNumber: true,
+      createdAt: true,
+      total: true,
+      currency: true,
+      store: {
+        select: { name: true },
+      },
+      branch: {
+        select: { name: true },
+      },
+    },
+  })
+
+  return orders.map((o) => ({
+    id: o.id,
+    saleNumber: o.saleNumber,
+    createdAt: o.createdAt.toISOString(),
+    total: o.total.toNumber(),
+    currency: o.currency,
+    store: { name: o.store.name },
+    branch: { name: o.branch.name },
+  }))
+}
