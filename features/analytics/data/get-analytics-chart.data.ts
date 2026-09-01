@@ -9,18 +9,10 @@
  * All Decimal fields are serialized to number before returning.
  */
 
-import type { AnalyticsChartBucket } from '@/features/analytics/types';
+import type { AnalyticsChartBucket, GetAnalyticsChartParams } from '@/features/analytics/types';
 import { prisma } from '@/lib/prisma';
 
 import { Prisma } from '@prisma/client';
-
-interface GetAnalyticsChartParams {
-  storeId: string;
-  dateFrom: Date;
-  dateTo: Date;
-  branchId?: string;
-  granularity: 'day' | 'week' | 'month';
-}
 
 /**
  * Raw row returned by the $queryRaw DATE_TRUNC query.

@@ -8,15 +8,8 @@
  * All Decimal fields are serialized to number before returning.
  */
 
-import type { AnalyticsChannelBreakdown } from '@/features/analytics/types';
+import type { AnalyticsChannelBreakdown, GetAnalyticsChannelBreakdownParams } from '@/features/analytics/types';
 import { prisma } from '@/lib/prisma';
-
-interface GetAnalyticsChannelBreakdownParams {
-  storeId: string;
-  dateFrom: Date;
-  dateTo: Date;
-  branchId?: string;
-}
 
 /**
  * Fetches order count and revenue grouped by sales channel.

@@ -71,6 +71,39 @@ export interface AnalyticsKpisResult {
   prior: AnalyticsKpis;
 }
 
+// ─── Data Layer Params ────────────────────────────────────────────────────────
+
+export interface GetAnalyticsKpisParams {
+  storeId: string;
+  dateFrom: Date;
+  dateTo: Date;
+  priorFrom: Date;
+  priorTo: Date;
+  branchId?: string;
+}
+
+export interface GetAnalyticsChartParams {
+  storeId: string;
+  dateFrom: Date;
+  dateTo: Date;
+  branchId?: string;
+  granularity: 'day' | 'week' | 'month';
+}
+
+export interface GetAnalyticsTopProductsParams {
+  storeId: string;
+  dateFrom: Date;
+  dateTo: Date;
+  branchId?: string;
+}
+
+export interface GetAnalyticsChannelBreakdownParams {
+  storeId: string;
+  dateFrom: Date;
+  dateTo: Date;
+  branchId?: string;
+}
+
 // ─── Component Prop Types ─────────────────────────────────────────────────────
 
 export interface AnalyticsFiltersProps {

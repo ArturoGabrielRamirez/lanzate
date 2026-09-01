@@ -7,17 +7,8 @@
  * Returned numbers are plain JavaScript numbers (Decimal serialized via .toNumber()).
  */
 
-import type { AnalyticsKpis, AnalyticsKpisResult } from '@/features/analytics/types';
+import type { AnalyticsKpis, AnalyticsKpisResult, GetAnalyticsKpisParams } from '@/features/analytics/types';
 import { prisma } from '@/lib/prisma';
-
-interface GetAnalyticsKpisParams {
-  storeId: string;
-  dateFrom: Date;
-  dateTo: Date;
-  priorFrom: Date;
-  priorTo: Date;
-  branchId?: string;
-}
 
 /**
  * Builds an aggregate query for completed orders in a date range.

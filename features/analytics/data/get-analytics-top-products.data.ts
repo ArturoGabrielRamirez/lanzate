@@ -8,15 +8,8 @@
  * All Decimal fields are serialized to number before returning.
  */
 
-import type { AnalyticsTopProduct } from '@/features/analytics/types';
+import type { AnalyticsTopProduct, GetAnalyticsTopProductsParams } from '@/features/analytics/types';
 import { prisma } from '@/lib/prisma';
-
-interface GetAnalyticsTopProductsParams {
-  storeId: string;
-  dateFrom: Date;
-  dateTo: Date;
-  branchId?: string;
-}
 
 /**
  * Fetches the top 10 products by revenue within the specified date range.
