@@ -2,7 +2,6 @@
 
 import { redirect } from 'next/navigation'
 import { getLocale } from 'next-intl/server'
-import * as yup from 'yup'
 
 import { requireAuth } from '@/features/auth/utils/require-auth'
 import { OrdersClaimedEmail } from '@/features/global/components/email-templates/OrdersClaimedEmail'
@@ -11,10 +10,6 @@ import { sendEmail } from '@/features/global/services/email.service'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
 import { claimSelectedOrdersByIdsData } from '@/features/storefront/orders/data/claim-anonymous-orders-by-email.data'
-
-const claimSelectedOrdersSchema = yup.object({
-  orderIds: yup.array().of(yup.string().required()).min(1, 'errors.claim.orderIdsRequired').required(),
-})
 
 /**
  * Claim Selected Orders Action
@@ -37,13 +32,11 @@ export async function claimSelectedOrdersAction(
   return actionWrapper(async () => {
     const { authUser, dbUser } = await requireAuth()
 
-    const validated = await claimSelectedOrdersSchema.validate(
-      { orderIds },
-      { abortEarly: true }
-    )
+    if (!orderIds || orderIds.length === 0) {
+      throw new Error('errors.claim.orderIdsRequired')
+    }
 
-    const ids = validated.orderIds as string[]
-    const count = await claimSelectedOrdersByIdsData(ids, authUser.email ?? '', dbUser.id)
+    const count = await claimSelectedOrdersByIdsData(orderIds, authUser.email ?? '', dbUser.id)
 
     // Fire-and-forget: never block the redirect on email delivery
     if (authUser.email) {
