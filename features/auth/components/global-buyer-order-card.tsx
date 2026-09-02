@@ -1,6 +1,7 @@
 'use client'
 
 import { ChevronDown, ShoppingBag } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 import { Avatar } from '@/features/global/components/avatar/avatar'
@@ -18,15 +19,9 @@ import { lifecycleBadgeVariant } from '@/features/sales/utils/order-status-displ
 import type { GlobalBuyerOrderCardProps } from '@/features/auth/types/components'
 import { cn } from '@/features/shadcn/utils/cn'
 
-const LIFECYCLE_LABELS: Record<string, string> = {
-  OPEN: 'En curso',
-  COMPLETED: 'Completado',
-  CANCELLED: 'Cancelado',
-  QUOTE: 'Presupuesto',
-}
-
 export function GlobalBuyerOrderCard({ order, isNew, isFirst }: GlobalBuyerOrderCardProps) {
   const [expanded, setExpanded] = useState(false)
+  const tOrders = useTranslations('orders')
 
   const orderNumber = order.saleNumber.toString().padStart(4, '0')
   const formattedDate = new Date(order.createdAt).toLocaleDateString('es-AR', {
@@ -35,7 +30,7 @@ export function GlobalBuyerOrderCard({ order, isNew, isFirst }: GlobalBuyerOrder
     day: 'numeric',
   })
   const formattedTotal = formatCurrency(order.total, 'es-AR', order.currency)
-  const statusLabel = LIFECYCLE_LABELS[order.lifecycleStatus] ?? order.lifecycleStatus
+  const statusLabel = tOrders(`buyerLifecycleStatus.${order.lifecycleStatus}` as Parameters<typeof tOrders>[0])
   const branchLabel =
     order.branch.name !== order.store.name ? ` · ${order.branch.name}` : ''
 

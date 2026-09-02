@@ -2580,6 +2580,12 @@
       "CANCELLED": "Cancelada",
       "QUOTE": "Cotización"
     },
+    "buyerLifecycleStatus": {
+      "OPEN": "En curso",
+      "COMPLETED": "Completado",
+      "CANCELLED": "Cancelado",
+      "QUOTE": "Presupuesto"
+    },
     "paymentStatus": {
       "PAID": "Pagada",
       "UNPAID": "Pendiente",
