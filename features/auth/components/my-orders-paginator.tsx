@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
+import { MY_ORDERS_DEFAULT_PAGE_SIZE } from '@/features/auth/constants'
 import type { MyOrdersPaginatorProps } from '@/features/auth/types/components'
 import { ListPagination } from '@/features/global/components/pagination/list-pagination'
 
@@ -18,7 +19,7 @@ export function MyOrdersPaginator({ currentPage, pageSize, totalItems }: MyOrder
     params.delete('claimed')
     if (page === 1) params.delete('page')
     else params.set('page', page.toString())
-    if (size === 5) params.delete('pageSize')
+    if (size === MY_ORDERS_DEFAULT_PAGE_SIZE) params.delete('pageSize')
     else params.set('pageSize', size.toString())
     const qs = params.toString()
     return qs ? `${pathname}?${qs}` : pathname

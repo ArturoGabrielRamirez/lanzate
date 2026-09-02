@@ -1,0 +1,1 @@
+export const MY_ORDERS_DEFAULT_PAGE_SIZE = 5

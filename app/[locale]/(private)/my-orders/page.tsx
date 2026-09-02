@@ -2,6 +2,7 @@ import { Package } from 'lucide-react'
 import { redirect } from 'next/navigation'
 
 import { getGlobalBuyerOrdersAction } from '@/features/auth/actions/get-global-buyer-orders.action'
+import { MY_ORDERS_DEFAULT_PAGE_SIZE } from '@/features/auth/constants'
 import { ClaimedOrdersBanner } from '@/features/auth/components/claimed-orders-banner'
 import { GlobalBuyerOrderCard } from '@/features/auth/components/global-buyer-order-card'
 import { MyOrdersPaginator } from '@/features/auth/components/my-orders-paginator'
@@ -9,7 +10,6 @@ import type { GlobalMyOrdersPageProps } from '@/features/auth/types'
 import { Container } from '@/features/global/components/container/container'
 import { createClient } from '@/lib/supabase/server'
 
-const DEFAULT_PAGE_SIZE = 5
 
 export async function generateMetadata() {
   return { title: 'Mis pedidos' }
@@ -35,8 +35,8 @@ export default async function GlobalMyOrdersPage({ params, searchParams }: Globa
   const pageRaw = parseInt(pageParam ?? '1', 10)
   const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1
 
-  const pageSizeRaw = parseInt(pageSizeParam ?? String(DEFAULT_PAGE_SIZE), 10)
-  const pageSize = [5, 10, 20, 50, 100].includes(pageSizeRaw) ? pageSizeRaw : DEFAULT_PAGE_SIZE
+  const pageSizeRaw = parseInt(pageSizeParam ?? String(MY_ORDERS_DEFAULT_PAGE_SIZE), 10)
+  const pageSize = [5, 10, 20, 50, 100].includes(pageSizeRaw) ? pageSizeRaw : MY_ORDERS_DEFAULT_PAGE_SIZE
 
   const result = await getGlobalBuyerOrdersAction(page, pageSize)
 
