@@ -14,6 +14,11 @@ const { Decimal } = Prisma
  * - Items with variantId → price fetched from DB via pricesMap (never trusts client price)
  * - Items with variantId=null → customUnitPrice from item (cashier-set precio libre)
  *
+ * Discount resolution:
+ * - When an item has `eventPrice` < DB price, the event price is used as the effective
+ *   unit price and `lineDiscount` is computed as (dbPrice - eventPrice) * quantity.
+ *   This records the sale event discount for analytics and reporting.
+ *
  * Fulfillment assignment:
  * - Items with fulfillmentGroup → assigned to that group's fulfillment
  * - Items without fulfillmentGroup → assigned to the default fulfillment
@@ -39,7 +44,7 @@ export async function createOrderItemsData(input: CreateOrderItemsDataInput): Pr
   )
 
   const orderItemsData = items.map((item) => {
-    // Resolve unit price
+    // Resolve base unit price from DB
     let unitPrice: Prisma.Decimal
     if (item.variantId) {
       const dbPrice = pricesMap.get(item.variantId)
@@ -54,7 +59,15 @@ export async function createOrderItemsData(input: CreateOrderItemsDataInput): Pr
       unitPrice = new Decimal(item.customUnitPrice)
     }
 
-    const lineSubtotal = unitPrice.mul(item.quantity)
+    // Resolve effective unit price — apply event price when it is lower than DB price
+    const effectiveUnitPrice =
+      item.eventPrice !== undefined && item.eventPrice < unitPrice.toNumber()
+        ? new Decimal(item.eventPrice)
+        : unitPrice
+
+    // lineDiscount captures the per-item discount from sale events
+    const lineDiscount = unitPrice.sub(effectiveUnitPrice).mul(item.quantity)
+    const lineSubtotal = effectiveUnitPrice.mul(item.quantity)
 
     const snapshot = productSnapshotMap.get(item.productId)
     if (!snapshot) throw new Error(`Product snapshot not found: ${item.productId}`)
@@ -72,9 +85,9 @@ export async function createOrderItemsData(input: CreateOrderItemsDataInput): Pr
       quantity: item.quantity,
       currency: 'ARS',
       unitPrice,
-      price: unitPrice,
+      price: effectiveUnitPrice,
       lineSubtotal,
-      lineDiscount: new Decimal(0),
+      lineDiscount,
       lineTax: new Decimal(0),
       lineTotal: lineSubtotal,
       productNameSnapshot: snapshot.name,

@@ -99,6 +99,8 @@ export interface AdminPanelSectionProps {
     subdomain: string;
     productCount: number;
     branchCount: number;
+    /** Number of currently running (not scheduled, not expired) sale events */
+    runningEventsCount: number;
 }
 
 export interface AdminCardProps {

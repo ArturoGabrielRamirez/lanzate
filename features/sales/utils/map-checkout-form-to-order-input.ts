@@ -36,6 +36,8 @@ export function mapCheckoutFormToOrderInput({
       variantId: item.variantId,
       quantity: item.quantity,
       price: item.price,
+      // Thread sale event price through for server-side lineDiscount calculation
+      ...(item.eventPrice !== undefined && { eventPrice: item.eventPrice }),
     })),
   }
 

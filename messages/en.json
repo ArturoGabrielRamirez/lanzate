@@ -1180,7 +1180,12 @@
       "comingSoon": "Coming soon",
       "branches": "Branches",
       "branchCount": "{count, plural, one {# location} other {# locations}}",
-      "analytics": "Analytics"
+      "analytics": "Analytics",
+      "promotions": {
+        "title": "Promotions",
+        "runningCount": "{count, plural, one {# running} other {# running}}",
+        "empty": "No active promotions"
+      }
     },
     "branches": {
       "limitTooltip": "You've reached the {limit} branch limit for your plan. Upgrade to add more.",
@@ -1394,7 +1399,8 @@
       "addEmployee": "Add Employee",
       "addSupplier": "Add Supplier",
       "newSupplierOrder": "New supplier order",
-      "exportHistory": "Export History"
+      "exportHistory": "Export History",
+      "promotions": "Promotions"
     },
     "comingSoon": {
       "default": "Coming soon"
@@ -2251,6 +2257,74 @@
         "positive": "Up",
         "negative": "Down",
         "neutral": "No change"
+      }
+    },
+    "saleEvents": {
+      "pageTitle": "Promotions",
+      "newButton": "New promotion",
+      "emptyState": "No promotions yet. Create one to get started.",
+      "emptyStateWithFilters": "No promotions found with the selected filters.",
+      "table": {
+        "name": "Name",
+        "discountType": "Discount type",
+        "scope": "Scope",
+        "status": "Status",
+        "startAt": "Start",
+        "endAt": "End",
+        "actions": "Actions",
+        "noEndDate": "No end date"
+      },
+      "actions": {
+        "edit": "Edit",
+        "pause": "Pause",
+        "resume": "Resume",
+        "archive": "Archive"
+      },
+      "discountTypes": {
+        "PERCENTAGE": "Percentage",
+        "FIXED_PRICE": "Fixed price",
+        "COMBO_PRICE": "Combo"
+      },
+      "scopes": {
+        "ALL_STORE": "Entire store",
+        "SPECIFIC_PRODUCTS": "Specific products",
+        "BUNDLE": "Product bundle"
+      },
+      "displayStatuses": {
+        "RUNNING": "Running",
+        "SCHEDULED": "Scheduled",
+        "EXPIRED": "Expired",
+        "PAUSED": "Paused",
+        "ARCHIVED": "Archived"
+      },
+      "filters": {
+        "searchPlaceholder": "Search promotions...",
+        "statusAll": "All statuses",
+        "statusActive": "Active",
+        "statusPaused": "Paused",
+        "statusArchived": "Archived"
+      },
+      "form": {
+        "titleCreate": "New promotion",
+        "titleEdit": "Edit promotion",
+        "submitCreate": "Create promotion",
+        "submitEdit": "Save changes",
+        "cancel": "Cancel",
+        "name": "Name",
+        "namePlaceholder": "Enter promotion name",
+        "discountType": "Discount type",
+        "value": "Value",
+        "valuePctPlaceholder": "E.g.: 15 (percentage)",
+        "valueFixedPlaceholder": "E.g.: 1500 (fixed price)",
+        "scope": "Scope",
+        "startAt": "Start date",
+        "endAt": "End date (optional)",
+        "productIds": "Included products",
+        "productIdsPlaceholder": "Select products",
+        "bundleId": "Bundle",
+        "bundleIdPlaceholder": "Select a bundle",
+        "loadingProducts": "Loading products...",
+        "loadingBundles": "Loading bundles..."
       }
     }
   },
@@ -3719,7 +3793,9 @@
       "addToCart": "Add to cart",
       "noStock": "Out of stock",
       "loading": "Checking stock...",
-      "selectVariant": "Select a variant"
+      "selectVariant": "Select a variant",
+      "promoBadge": "Promo: {name}",
+      "originalPrice": "Original price: {price}"
     },
     "products": {
       "heading": "All products",

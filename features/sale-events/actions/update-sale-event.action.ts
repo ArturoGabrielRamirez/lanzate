@@ -1,0 +1,45 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+
+import { requireAuth } from '@/features/auth/utils';
+import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
+import { updateSaleEventData } from '@/features/sale-events/data';
+import { editSaleEventSchema } from '@/features/sale-events/schemas';
+import type { EditSaleEventInput } from '@/features/sale-events/schemas';
+import { actionWrapper } from '@/features/global/utils/action-wrapper';
+import { formatSuccess } from '@/features/global/utils/format-response';
+
+export async function updateSaleEventAction(
+  id: string,
+  subdomain: string,
+  input: Record<string, unknown>,
+) {
+  return actionWrapper(async () => {
+    const { dbUser } = await requireAuth();
+
+    const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
+
+    if (!accessContext || !accessContext.isOwner) {
+      throw new Error('errors.store.unauthorized');
+    }
+
+    const validatedData = await editSaleEventSchema.validate(input, {
+      abortEarly: false,
+      stripUnknown: true,
+    }) as EditSaleEventInput;
+
+    const event = await updateSaleEventData(id, accessContext.store.id, validatedData);
+
+    revalidatePath(`/stores/${subdomain}/promotions`);
+
+    return formatSuccess('success.saleEvents.updated', {
+      ...event,
+      value: event.value.toNumber(),
+      startAt: event.startAt.toISOString(),
+      endAt: event.endAt?.toISOString() ?? null,
+      createdAt: event.createdAt.toISOString(),
+      updatedAt: event.updatedAt.toISOString(),
+    });
+  });
+}

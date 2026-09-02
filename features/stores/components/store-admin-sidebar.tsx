@@ -140,6 +140,7 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
     operations: t("operations"),
     history: t("history"),
     analytics: t("analytics"),
+    promotions: t("promotions"),
     settings: t("settings"),
   };
   const subNavLabels = {
@@ -183,15 +184,15 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
   }, [openProductDialog, openBranchDialog, openInviteDialog])
 
   // Fixed nav: filter items based on employee permissions
-  // Order: back(0), dashboard(1), products(2), orders(3), operations(4), history(5), analytics(6), settings(7)
+  // Order: back(0), dashboard(1), products(2), orders(3), operations(4), promotions(5), history(6), analytics(7), settings(8)
   const allFixedNav = getFixedNavButtons(storesListHref, storeBase, segment, fixedNavLabels);
   const fixedNav = allFixedNav.filter((_: NavBtn, idx: number) => {
     if (idx === 2) return showProducts;
     if (idx === 3) return showOrders;
     if (idx === 4) return showOperations;
-    if (idx === 6) return showAnalytics;
-    if (idx === 7) return showSettings;
-    return true; // back, dashboard, history always visible
+    if (idx === 7) return showAnalytics;
+    if (idx === 8) return showSettings;
+    return true; // back, dashboard, promotions, history always visible (owners only by route access)
   });
 
   // Sub-nav: for operations, filter branches/employees based on permissions

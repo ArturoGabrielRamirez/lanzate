@@ -21,6 +21,10 @@ export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrea
       <AnimatePresence initial={false}>
         {cartItems.map((item, index) => {
           const isActive = index === activeIndex
+          // Use event price when available, fall back to base price
+          const effectiveUnitPrice = item.eventPrice ?? item.price
+          const hasEventPrice = item.eventPrice !== undefined && item.eventPrice !== null
+
           return (
             <motion.div
               key={item.id}
@@ -49,18 +53,41 @@ export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrea
                     </div>
                   )
                 }
-                label={item.name}
+                label={
+                  <span className="flex flex-col gap-0.5">
+                    <span>{item.name}</span>
+                    {/* Event badge — shown below item name when an event price applies */}
+                    {hasEventPrice && item.activeEventName && (
+                      <span className="rounded-full bg-orange-500/20 text-orange-600 px-1.5 py-0.5 text-xs font-medium w-fit">
+                        {item.activeEventName}
+                      </span>
+                    )}
+                  </span>
+                }
                 description={
                   item.outOfStock
                     ? t('outOfStockBadge')
-                    : formatCurrency(item.price * item.quantity)
+                    : hasEventPrice
+                      ? (
+                        <span className="flex flex-col gap-0">
+                          {/* Original price crossed out */}
+                          <span className="text-xs line-through text-muted-foreground">
+                            {formatCurrency(item.price * item.quantity)}
+                          </span>
+                          {/* Event price */}
+                          <span className="text-sm font-medium text-primary">
+                            {formatCurrency(effectiveUnitPrice * item.quantity)}
+                          </span>
+                        </span>
+                      )
+                      : formatCurrency(item.price * item.quantity)
                 }
                 meta={
                   showProductCost && item.cost > 0 ? (
                     <div className="flex items-center gap-1 text-emerald-500">
                       <TrendingUp className="size-3" />
                       <span className="text-xs">
-                        {formatCurrency((item.price - item.cost) * item.quantity)}
+                        {formatCurrency((effectiveUnitPrice - item.cost) * item.quantity)}
                       </span>
                     </div>
                   ) : undefined

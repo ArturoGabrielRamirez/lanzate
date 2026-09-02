@@ -9,9 +9,13 @@
  *
  * This wrapper keeps both ProductVariantSection (price + selector) and
  * AddToCartButton decoupled from each other while sharing selected variant.
+ *
+ * When a variant has an activeEventPrice, the event price is displayed
+ * in the primary color and the original price is shown with line-through.
  */
 
 import { useState, useCallback } from 'react'
+import { useTranslations } from 'next-intl'
 
 import { VariantSelector } from '@/features/products/components/variant-selector'
 import type { VariantWithRelations } from '@/features/products/types/product-detail.types'
@@ -23,6 +27,8 @@ export function ProductAddToCartSection({
   storeId,
   branchId,
 }: ProductAddToCartSectionProps) {
+  const t = useTranslations('storefront.product')
+
   const [selectedVariant, setSelectedVariant] = useState<VariantWithRelations | undefined>(
     variants[0]
   )
@@ -42,26 +48,58 @@ export function ProductAddToCartSection({
       }
     : null
 
+  const hasEventPrice =
+    selectedVariant?.activeEventPrice != null
+
+  const basePrice = selectedVariant ? Number(selectedVariant.price) : null
+
   return (
     <>
       {/* Price display — reactive to selected variant */}
       <div className="mt-2">
         {selectedVariant ? (
-          <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-bold text-primary">
-              ${Number(selectedVariant.price).toFixed(2)}
-            </span>
-            {selectedVariant.promotionalPrice &&
-              Number(selectedVariant.promotionalPrice) < Number(selectedVariant.price) && (
-                <>
-                  <span className="text-lg text-muted-foreground line-through">
-                    ${Number(selectedVariant.price).toFixed(2)}
+          <div className="flex flex-col gap-1">
+            {/* Event price takes priority over promotional price */}
+            {hasEventPrice ? (
+              <div className="flex items-baseline gap-2">
+                {/* Event badge */}
+                {selectedVariant.activeEventName && (
+                  <span className="rounded-full bg-orange-500 px-2 py-0.5 text-xs font-semibold text-white">
+                    {t('promoBadge', { name: selectedVariant.activeEventName })}
                   </span>
-                  <span className="text-lg font-semibold text-red-500">
-                    ${Number(selectedVariant.promotionalPrice).toFixed(2)}
+                )}
+                <div className="flex items-baseline gap-2">
+                  {/* Original price crossed out */}
+                  <span
+                    className="text-lg text-muted-foreground line-through"
+                    aria-label={t('originalPrice', { price: `$${basePrice!.toFixed(2)}` })}
+                  >
+                    ${basePrice!.toFixed(2)}
                   </span>
-                </>
-              )}
+                  {/* Event price */}
+                  <span className="text-3xl font-bold text-primary">
+                    ${selectedVariant.activeEventPrice!.toFixed(2)}
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-baseline gap-2">
+                <span className="text-3xl font-bold text-primary">
+                  ${Number(selectedVariant.price).toFixed(2)}
+                </span>
+                {selectedVariant.promotionalPrice &&
+                  Number(selectedVariant.promotionalPrice) < Number(selectedVariant.price) && (
+                    <>
+                      <span className="text-lg text-muted-foreground line-through">
+                        ${Number(selectedVariant.price).toFixed(2)}
+                      </span>
+                      <span className="text-lg font-semibold text-red-500">
+                        ${Number(selectedVariant.promotionalPrice).toFixed(2)}
+                      </span>
+                    </>
+                  )}
+              </div>
+            )}
           </div>
         ) : (
           <span className="text-3xl font-bold text-muted-foreground">Precio no disponible</span>

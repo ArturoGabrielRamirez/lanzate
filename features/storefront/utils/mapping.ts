@@ -19,9 +19,14 @@ export function mapProductToStorefront(product: ProductWithRelations): Storefron
             isPrimary: img.isPrimary,
         })),
         variants: product.variants.map((v) => ({
+            id: v.id,
             price: v.price.toString(),
             promotionalPrice: v.promotionalPrice?.toString() ?? null,
+            activeEventPrice: null,
+            activeEventName: null,
         })),
+        lowestEventPrice: null,
+        lowestEventName: null,
     };
 }
 

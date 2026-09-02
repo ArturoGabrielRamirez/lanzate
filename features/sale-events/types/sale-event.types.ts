@@ -1,0 +1,106 @@
+/**
+ * Sale Event Feature Types
+ *
+ * All types for the sale event management feature.
+ * Derived from Prisma types — no manually duplicated interfaces.
+ */
+
+import type { ReactNode } from 'react';
+
+import type { Prisma, SaleEvent, SaleEventProduct } from '@prisma/client';
+
+export type { SaleEvent, SaleEventProduct };
+export { SaleEventDiscountType, SaleEventScope, SaleEventStatus } from '@prisma/client';
+
+/**
+ * SaleEvent with full relations for admin UI
+ */
+export type SaleEventWithProducts = Prisma.SaleEventGetPayload<{
+  include: {
+    saleEventProducts: {
+      include: { product: true };
+    };
+    bundle: true;
+  };
+}>;
+
+/**
+ * Computed display status derived from startAt, endAt, and stored status.
+ * Never stored in the database — computed at read time.
+ */
+export type SaleEventDisplayStatus =
+  | 'SCHEDULED'
+  | 'RUNNING'
+  | 'EXPIRED'
+  | 'PAUSED'
+  | 'ARCHIVED';
+
+// ─── Component Prop Types ────────────────────────────────────────────────────
+
+export interface SaleEventRowActionsProps {
+  event: SaleEventWithProducts;
+  storeId: string;
+  subdomain: string;
+}
+
+export interface SaleEventStatusChipProps {
+  displayStatus: SaleEventDisplayStatus;
+}
+
+export interface SaleEventFiltersProps {
+  className?: string;
+}
+
+export interface CreateSaleEventDialogProps {
+  storeId: string;
+  subdomain: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export interface EditSaleEventDialogProps {
+  event: SaleEventWithProducts;
+  storeId: string;
+  subdomain: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export interface SaleEventFormProps {
+  storeId: string;
+  /** Needed to lazy-load bundles via getStoreBundlesForSelectAction */
+  subdomain: string;
+  defaultValues?: Partial<import('@/features/sale-events/schemas').CreateSaleEventInput>;
+  onSubmit: (data: import('@/features/sale-events/schemas').CreateSaleEventInput) => void;
+  isPending?: boolean;
+}
+
+export interface SaleEventsTableProps {
+  events: SaleEventWithProducts[];
+  storeId: string;
+  subdomain: string;
+}
+
+export interface SaleEventListFetcherProps {
+  storeId: string;
+  subdomain: string;
+  searchParams?: Record<string, string | string[] | undefined>;
+}
+
+export interface SaleEventListContainerProps {
+  events: SaleEventWithProducts[];
+  storeId: string;
+  subdomain: string;
+  hasFilters?: boolean;
+}
+
+export interface SaleEventsPageContentProps {
+  storeId: string;
+  subdomain: string;
+  /** RSC subtree (Suspense + SaleEventListFetcher) passed from the RSC page */
+  children: ReactNode;
+}
+
+export interface SaleEventListSkeletonProps {
+  count?: number;
+}

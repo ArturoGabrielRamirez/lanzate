@@ -119,8 +119,18 @@ export async function createPosOrderTransaction(
       : new Prisma.Decimal(0)
     const total = subtotal.add(taxAmount).add(orderInput.shippingTotal ?? 0)
 
+    // Compute discountTotal as the sum of per-item event price discounts
+    const discountTotal = items.reduce((sum, item) => {
+      if (!item.variantId || item.eventPrice === undefined) return sum
+      const dbPrice = pricesMap.get(item.variantId)
+      if (!dbPrice) return sum
+      const effectivePrice = item.eventPrice < dbPrice.toNumber() ? item.eventPrice : dbPrice.toNumber()
+      const lineDiscount = (dbPrice.toNumber() - effectivePrice) * item.quantity
+      return sum.add(new Prisma.Decimal(lineDiscount))
+    }, new Prisma.Decimal(0))
+
     // 3. Create the Order record
-    const createdOrder = await createOrderData({ tx, userId, orderInput, saleNumber, subtotal, total })
+    const createdOrder = await createOrderData({ tx, userId, orderInput, saleNumber, subtotal, total, discountTotal })
 
     // 4. Create fulfillment(s)
     const fulfillmentMap = await createOrderFulfillmentsData({

@@ -132,6 +132,8 @@ export interface StoreDetailPageData {
     products: ProductWithRelations[];
     productCount: number;
     branchCount: number;
+    /** Count of truly-running sale events (ACTIVE, startAt <= now, no expired endAt) */
+    runningEventsCount: number;
 }
 
 /**

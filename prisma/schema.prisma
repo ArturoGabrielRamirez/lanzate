@@ -436,6 +436,8 @@ model Store {
   employees        StoreEmployee[]
   invitations      StoreInvitation[]
 
+  saleEvents       SaleEvent[]
+
   @@index([subdomain])
   @@index([ownerId])
   @@map("stores")
@@ -674,6 +676,7 @@ model Product {
   orderItems      OrderItem[]
   reviews         ProductReview[]
   productLikes    ProductLike[]
+  saleEventProducts SaleEventProduct[]
 
   @@index([storeId])
   @@index([slug])
@@ -864,6 +867,7 @@ model ProductBundle {
   // Relations
   store Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
   items BundleItem[]
+  saleEvents SaleEvent[]
 
   @@index([storeId])
   @@map("product_bundles")
@@ -1463,4 +1467,78 @@ model StoreInvitation {
   @@index([storeId])
   @@index([email])
   @@map("store_invitations")
+}
+
+// Sale Events Enums
+
+enum SaleEventDiscountType {
+  PERCENTAGE
+  FIXED_PRICE
+  COMBO_PRICE
+
+  @@map("sale_event_discount_type")
+}
+
+enum SaleEventScope {
+  ALL_STORE
+  SPECIFIC_PRODUCTS
+  BUNDLE
+
+  @@map("sale_event_scope")
+}
+
+enum SaleEventStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+
+  @@map("sale_event_status")
+}
+
+// Sale Events Models
+
+model SaleEvent {
+  id           String                @id @default(cuid())
+  name         String
+  discountType SaleEventDiscountType @map("discount_type")
+  value        Decimal               @db.Decimal(10, 2)
+  scope        SaleEventScope
+  status       SaleEventStatus       @default(ACTIVE)
+  startAt      DateTime              @map("start_at")
+  endAt        DateTime?             @map("end_at")
+  storeId      String                @map("store_id")
+  bundleId     String?               @map("bundle_id")
+
+  // Timestamps
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  store           Store             @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  bundle          ProductBundle?    @relation(fields: [bundleId], references: [id], onDelete: SetNull)
+  saleEventProducts SaleEventProduct[]
+
+  @@index([storeId])
+  @@index([storeId, status])
+  @@index([startAt])
+  @@index([endAt])
+  @@map("sale_events")
+}
+
+model SaleEventProduct {
+  id          String @id @default(cuid())
+  saleEventId String @map("sale_event_id")
+  productId   String @map("product_id")
+
+  // Timestamps
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  saleEvent SaleEvent @relation(fields: [saleEventId], references: [id], onDelete: Cascade)
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([saleEventId, productId])
+  @@index([saleEventId])
+  @@index([productId])
+  @@map("sale_event_products")
 }

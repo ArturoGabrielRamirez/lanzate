@@ -18,6 +18,7 @@ import {
   Settings2,
   ShoppingCart,
   SlidersHorizontal,
+  Tag,
   Tags,
   Trash2,
   Truck,
@@ -72,25 +73,32 @@ export function getFixedNavButtons(
       shortcut: ['4'],
     },
     {
+      icon: <Tag className="size-5" />,
+      label: labels.promotions,
+      href: `${storeBase}/promotions`,
+      active: segment === 'promotions',
+      shortcut: ['5'],
+    },
+    {
       icon: <History className="size-5" />,
       label: labels.history,
       href: `${storeBase}/history`,
       active: segment === 'history',
-      shortcut: ['5'],
+      shortcut: ['6'],
     },
     {
       icon: <BarChart2 className="size-5" />,
       label: labels.analytics,
       href: `${storeBase}/analytics`,
       active: segment === 'analytics',
-      shortcut: ['6'],
+      shortcut: ['7'],
     },
     {
       icon: <Settings2 className="size-5" />,
       label: labels.settings,
       href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`,
       active: segment === 'settings',
-      shortcut: ['7'],
+      shortcut: ['8'],
     },
   ]
 }
