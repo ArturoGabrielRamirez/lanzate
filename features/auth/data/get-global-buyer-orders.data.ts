@@ -1,44 +1,56 @@
 import { prisma } from '@/lib/prisma'
-import type { GlobalBuyerOrder } from '@/features/auth/types'
+import type { GlobalBuyerOrder, PaginatedGlobalOrders } from '@/features/auth/types'
 
 /**
- * Fetch all orders for an authenticated buyer across all stores.
+ * Fetch a paginated slice of orders for an authenticated buyer across all stores.
  *
- * Unlike getBuyerOrdersData, this query is not scoped to a single store
- * and includes store.name so the buyer can identify each order's merchant.
- * Ordered by createdAt descending (most recent first).
+ * Sorted by updatedAt descending so recently-claimed orders surface at the top.
+ * Includes store.name and branch.name so the buyer can identify each merchant.
  *
- * @param userId - Internal database user ID
- * @returns Serialized cross-store order list
+ * @param userId   - Internal database user ID
+ * @param page     - 1-based page number
+ * @param pageSize - Number of orders per page
  */
-export async function getGlobalBuyerOrdersData(userId: string): Promise<GlobalBuyerOrder[]> {
-  const orders = await prisma.order.findMany({
-    where: { userId },
-    orderBy: { createdAt: 'desc' },
-    select: {
-      id: true,
-      saleNumber: true,
-      createdAt: true,
-      total: true,
-      currency: true,
-      lifecycleStatus: true,
-      store: {
-        select: { name: true },
+export async function getGlobalBuyerOrdersData(
+  userId: string,
+  page: number,
+  pageSize: number,
+): Promise<PaginatedGlobalOrders> {
+  const [orders, total] = await prisma.$transaction([
+    prisma.order.findMany({
+      where: { userId },
+      orderBy: { updatedAt: 'desc' },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+      select: {
+        id: true,
+        saleNumber: true,
+        createdAt: true,
+        updatedAt: true,
+        total: true,
+        currency: true,
+        lifecycleStatus: true,
+        _count: { select: { items: true } },
+        store: { select: { name: true } },
+        branch: { select: { name: true } },
       },
-      branch: {
-        select: { name: true },
-      },
-    },
-  })
+    }),
+    prisma.order.count({ where: { userId } }),
+  ])
 
-  return orders.map((o) => ({
-    id: o.id,
-    saleNumber: o.saleNumber,
-    createdAt: o.createdAt.toISOString(),
-    total: o.total.toNumber(),
-    currency: o.currency,
-    lifecycleStatus: o.lifecycleStatus,
-    store: { name: o.store.name },
-    branch: { name: o.branch.name },
-  }))
+  return {
+    orders: orders.map((o) => ({
+      id: o.id,
+      saleNumber: o.saleNumber,
+      createdAt: o.createdAt.toISOString(),
+      updatedAt: o.updatedAt.toISOString(),
+      total: o.total.toNumber(),
+      currency: o.currency,
+      lifecycleStatus: o.lifecycleStatus,
+      itemCount: o._count.items,
+      store: { name: o.store.name },
+      branch: { name: o.branch.name },
+    })),
+    total,
+  }
 }

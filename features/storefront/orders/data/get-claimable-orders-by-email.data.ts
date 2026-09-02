@@ -23,6 +23,7 @@ export async function getClaimableOrdersByEmailData(
       createdAt: true,
       total: true,
       currency: true,
+      _count: { select: { items: true } },
       store: {
         select: { name: true },
       },
@@ -38,6 +39,7 @@ export async function getClaimableOrdersByEmailData(
     createdAt: o.createdAt.toISOString(),
     total: o.total.toNumber(),
     currency: o.currency,
+    itemCount: o._count.items,
     store: { name: o.store.name },
     branch: { name: o.branch.name },
   }))

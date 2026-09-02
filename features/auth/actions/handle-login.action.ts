@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 
 import {
   AUTH_DASHBOARD_ROUTE,
@@ -14,6 +15,7 @@ import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/acti
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { fireLog } from '@/features/global/utils/fire-log';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { countClaimableOrdersByEmailData } from '@/features/storefront/orders/data/count-claimable-orders-by-email.data';
 import { createClient } from '@/lib/supabase/server';
 
 /**
@@ -46,7 +48,7 @@ import { createClient } from '@/lib/supabase/server';
  * }
  * ```
  */
-export async function handleLoginAction(input: LoginInput) {
+export async function handleLoginAction(input: LoginInput, locale = 'es') {
   return actionWrapper(async () => {
     const validatedData = await loginSchema.validate(input);
 
@@ -84,6 +86,12 @@ export async function handleLoginAction(input: LoginInput) {
     });
 
     revalidatePath(AUTH_DASHBOARD_ROUTE);
+
+    // Check for claimable anonymous orders — same logic as the OAuth callback
+    const claimableCount = await countClaimableOrdersByEmailData(authData.user.email!);
+    if (claimableCount > 0) {
+      redirect(`/${locale}/my-orders/claim`);
+    }
 
     const loginMessage = isNewUser(dbUser.createdAt)
       ? AUTH_SUCCESS_MESSAGES.LOGIN_FIRST_TIME

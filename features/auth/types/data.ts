@@ -42,8 +42,20 @@ export type ClaimableOrder = {
   /** Serialized total (Decimal → number) */
   total: number;
   currency: string;
+  itemCount: number;
   store: { name: string };
   branch: { name: string };
+};
+
+/**
+ * PaginatedGlobalOrders
+ *
+ * Returned by getGlobalBuyerOrdersData — includes the page slice and the
+ * total row count needed to compute totalPages on the caller side.
+ */
+export type PaginatedGlobalOrders = {
+  orders: GlobalBuyerOrder[];
+  total: number;
 };
 
 /**
@@ -57,10 +69,13 @@ export type GlobalBuyerOrder = {
   saleNumber: number;
   /** ISO 8601 timestamp string */
   createdAt: string;
+  /** ISO 8601 timestamp string — used to sort recently-claimed orders to the top */
+  updatedAt: string;
   /** Serialized total (Decimal → number) */
   total: number;
   currency: string;
   lifecycleStatus: string;
+  itemCount: number;
   store: { name: string };
   branch: { name: string };
 };

@@ -3,6 +3,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { LockIcon, MailIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -52,6 +53,8 @@ export function LoginForm({ redirectTo }: LoginFormProps = {}) {
   const tForm = useTranslations("auth.login.form");
   const tResend = useTranslations("auth.login.resendConfirmation");
   const t = useTranslations();
+  const pathname = usePathname();
+  const locale = pathname.split('/')[1] ?? 'es';
 
   const loginSchema = createLoginSchema();
 
@@ -72,7 +75,7 @@ export function LoginForm({ redirectTo }: LoginFormProps = {}) {
    * and toggle the resend-confirmation button accordingly.
    */
   async function handleLogin(data: LoginInput) {
-    const result = await handleLoginAction(data);
+    const result = await handleLoginAction(data, locale);
 
     if (result.message === AUTH_ERROR_MESSAGES.EMAIL_NOT_CONFIRMED) {
       setShowResend(true);

@@ -1,62 +1,57 @@
-/**
- * ClaimableOrderCard
- *
- * Leaner variant of StorefrontOrderCard used in the claim flow.
- * Shows: padded sale number, store name, branch name, formatted total,
- * and localized date. No WhatsApp button and no "Ver pedido" link.
- *
- * Optional checkbox slot: when checked/onCheckedChange props are provided,
- * a checkbox is rendered on the card for selective-claim mode.
- *
- * This is a server component — no client-side state needed. The checkbox
- * slot is controlled by the parent ClaimOrdersPanel client component.
- */
+import { ShoppingBag } from 'lucide-react'
 
-import { Card, CardContent } from '@/features/shadcn/components/ui/card'
 import type { ClaimableOrderCardProps } from '@/features/auth/types/components'
+import { Avatar } from '@/features/global/components/avatar/avatar'
+import {
+  BaseCard,
+  BaseCardHeader,
+} from '@/features/global/components/base-card'
+import { formatCurrency } from '@/features/global/utils/format-currency'
 
 export function ClaimableOrderCard({ order, checked, onCheckedChange }: ClaimableOrderCardProps) {
   const orderNumber = order.saleNumber.toString().padStart(4, '0')
-
   const formattedDate = new Date(order.createdAt).toLocaleDateString('es-AR', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
   })
-
-  const formattedTotal = `${order.currency} $${order.total.toFixed(2)}`
-
+  const formattedTotal = formatCurrency(order.total, 'es-AR', order.currency)
   const hasCheckbox = checked !== undefined && onCheckedChange !== undefined
+  const branchLabel = order.branch.name !== order.store.name ? ` · ${order.branch.name}` : ''
 
   return (
-    <Card>
-      <CardContent className="p-4">
-        <div className="flex items-start gap-3">
-          {/* Checkbox slot — only rendered in selective mode */}
-          {hasCheckbox && (
-            <div className="flex-shrink-0 pt-1">
-              <input
-                type="checkbox"
-                checked={checked}
-                onChange={(e) => onCheckedChange(e.target.checked)}
-                aria-label={`Seleccionar pedido #${orderNumber}`}
-                className="h-4 w-4 rounded border-gray-300 text-primary accent-primary cursor-pointer"
-              />
-            </div>
-          )}
-
-          {/* Order info */}
-          <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="font-semibold">Pedido #{orderNumber}</span>
-            </div>
-            <p className="text-sm text-muted-foreground">{order.store.name}</p>
-            <p className="text-xs text-muted-foreground">{order.branch.name}</p>
-            <p className="text-sm font-medium">{formattedTotal}</p>
-            <p className="text-xs text-muted-foreground">{formattedDate}</p>
+    <BaseCard size="sm" padding="none" rounded="md" grainy className="relative">
+      {hasCheckbox && (
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => onCheckedChange(e.target.checked)}
+          aria-label={`Seleccionar pedido #${orderNumber}`}
+          className="absolute right-3 top-3 h-4 w-4 cursor-pointer rounded border-border accent-primary"
+        />
+      )}
+      <BaseCardHeader
+        icon={
+          <Avatar
+            shape="square"
+            alt="Pedido"
+            fallback={<ShoppingBag className="h-4 w-4 text-muted-foreground" />}
+          />
+        }
+        title={<span className="font-mono text-sm font-bold">#{orderNumber}</span>}
+        description={
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span className="line-clamp-1">{order.store.name}{branchLabel}</span>
+            <span className="shrink-0">· {order.itemCount} {order.itemCount === 1 ? 'producto' : 'productos'}</span>
           </div>
-        </div>
-      </CardContent>
-    </Card>
+        }
+        action={
+          <div className="flex flex-col items-end gap-0.5">
+            <span className="text-sm font-semibold">{formattedTotal}</span>
+            <span className="text-xs text-muted-foreground">{formattedDate}</span>
+          </div>
+        }
+      />
+    </BaseCard>
   )
 }

@@ -47,13 +47,13 @@ export function ClaimedOrdersBanner({ claimedCount }: ClaimedOrdersBannerProps) 
             Se {claimedCount === 1 ? 'vinculó' : 'vincularon'} {claimedCount} {orderWord} a tu cuenta
           </p>
           <p className="text-xs text-muted-foreground">
-            Podés ver el historial completo de tus compras a continuación.
+            Aparecen marcados con "Recién vinculado" en la lista.
           </p>
         </div>
 
         {/* CTA — scrolls to the order list section */}
         <Button asChild variant="outline" size="sm" className="w-full sm:w-auto sm:flex-shrink-0">
-          <a href="#orders-list">Ver pedidos</a>
+          <a href="#claimed-top">Ver pedidos vinculados</a>
         </Button>
       </div>
     </div>

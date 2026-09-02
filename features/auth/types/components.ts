@@ -168,11 +168,28 @@ export type ClaimedOrdersBannerProps = {
 };
 
 /**
+ * MyOrdersPaginatorProps
+ *
+ * Props for the buyer-facing URL-based paginator on /my-orders.
+ */
+export type GlobalBuyerOrderCardProps = {
+  order: import('@/features/auth/types/data').GlobalBuyerOrder;
+  isNew: boolean;
+  isFirst: boolean;
+};
+
+export type MyOrdersPaginatorProps = {
+  currentPage: number;
+  pageSize: number;
+  totalItems: number;
+};
+
+/**
  * GlobalMyOrdersPageProps
  *
  * Props for the global My Orders page at /[locale]/my-orders.
  */
 export type GlobalMyOrdersPageProps = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ claimed?: string }>;
+  searchParams: Promise<{ claimed?: string; page?: string; pageSize?: string }>;
 };

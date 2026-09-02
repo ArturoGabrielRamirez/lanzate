@@ -24,6 +24,8 @@ export type {
   ClaimOrdersPanelProps,
   ClaimedOrdersBannerProps,
   GlobalMyOrdersPageProps,
+  GlobalBuyerOrderCardProps,
+  MyOrdersPaginatorProps,
 } from "@/features/auth/types/components";
 
 export * from "@/features/auth/types/types";
