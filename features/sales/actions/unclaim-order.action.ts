@@ -1,8 +1,6 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import * as yup from 'yup'
-
 import { requireAuth } from '@/features/auth/utils'
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
@@ -10,11 +8,6 @@ import { formatSuccess } from '@/features/global/utils/format-response'
 import { ORDER_ERROR_MESSAGES, ORDER_SUCCESS_MESSAGES } from '@/features/sales/constants/messages'
 import { unclaimOrderData } from '@/features/sales/data/unclaim-order.data'
 import { requireStoreAccess } from '@/features/stores/services/require-store-access.service'
-
-const unclaimOrderSchema = yup.object({
-  orderId: yup.string().required('errors.order.orderIdRequired'),
-  subdomain: yup.string().required('errors.order.storeRequired'),
-})
 
 /**
  * Unclaim Order Action
@@ -36,14 +29,16 @@ export async function unclaimOrderAction(input: {
   return actionWrapper(async () => {
     const { dbUser } = await requireAuth(ORDER_ERROR_MESSAGES.NOT_AUTHENTICATED)
 
-    const validated = await unclaimOrderSchema.validate(input, { abortEarly: true })
+    if (!input.orderId || !input.subdomain) {
+      throw new Error('errors.order.invalidInput')
+    }
 
-    const accessContext = await requireStoreAccess(validated.subdomain, dbUser.id)
+    const accessContext = await requireStoreAccess(input.subdomain, dbUser.id)
 
-    await unclaimOrderData(validated.orderId, accessContext.store.id)
+    await unclaimOrderData(input.orderId, accessContext.store.id)
 
-    revalidatePath(`/[locale]/stores/${validated.subdomain}/orders/${validated.orderId}`, 'page')
+    revalidatePath(`/[locale]/stores/${input.subdomain}/orders/${input.orderId}`, 'page')
 
-    return formatSuccess(ORDER_SUCCESS_MESSAGES.UPDATED, { orderId: validated.orderId })
+    return formatSuccess(ORDER_SUCCESS_MESSAGES.UPDATED, { orderId: input.orderId })
   })
 }
