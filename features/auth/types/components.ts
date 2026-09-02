@@ -4,6 +4,7 @@
 
 import type { ReactNode } from "react";
 import type { UserIdentity } from "@supabase/supabase-js";
+import type { ClaimableOrder } from "@/features/auth/types/data";
 
 /**
  * AuthCardProps
@@ -121,7 +122,74 @@ export type SignupFormProps = {
   redirectTo?: string;
 };
 
+/**
+ * ClaimPageProps
+ *
+ * Props for the claim orders page. The `count` searchParam has been removed —
+ * the page now fetches claimable orders server-side rather than relying on
+ * a count passed via URL.
+ */
 export type ClaimPageProps = {
   params: Promise<{ locale: string }>
-  searchParams: Promise<{ count?: string; redirect?: string }>
+  searchParams: Promise<{ redirect?: string }>
 }
+
+/**
+ * ClaimableOrderCardProps
+ *
+ * Props for the ClaimableOrderCard component which renders a single
+ * claimable order row with an optional checkbox for selective mode.
+ */
+export type ClaimableOrderCardProps = {
+  order: ClaimableOrder;
+  checked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+};
+
+/**
+ * ClaimOrdersPanelProps
+ *
+ * Props for the ClaimOrdersPanel client component that manages the
+ * three-mode claim flow (default, selective, reject).
+ */
+export type ClaimOrdersPanelProps = {
+  orders: ClaimableOrder[];
+  locale: string;
+};
+
+/**
+ * ClaimedOrdersBannerProps
+ *
+ * Props for the ClaimedOrdersBanner dismissible success banner
+ * shown after a successful claim redirect to /my-orders.
+ */
+export type ClaimedOrdersBannerProps = {
+  claimedCount: number;
+};
+
+/**
+ * MyOrdersPaginatorProps
+ *
+ * Props for the buyer-facing URL-based paginator on /my-orders.
+ */
+export type GlobalBuyerOrderCardProps = {
+  order: import('@/features/auth/types/data').GlobalBuyerOrder;
+  isNew: boolean;
+  isFirst: boolean;
+};
+
+export type MyOrdersPaginatorProps = {
+  currentPage: number;
+  pageSize: number;
+  totalItems: number;
+};
+
+/**
+ * GlobalMyOrdersPageProps
+ *
+ * Props for the global My Orders page at /[locale]/my-orders.
+ */
+export type GlobalMyOrdersPageProps = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ claimed?: string; page?: string; pageSize?: string }>;
+};

@@ -2539,6 +2539,12 @@
       "CANCELLED": "Cancelled",
       "QUOTE": "Quote"
     },
+    "buyerLifecycleStatus": {
+      "OPEN": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "QUOTE": "Quote"
+    },
     "paymentStatus": {
       "PAID": "Paid",
       "UNPAID": "Pending",

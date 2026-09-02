@@ -20,6 +20,12 @@ export type {
   ConnectedAccountsViewProps,
   SignupFormProps,
   ClaimPageProps,
+  ClaimableOrderCardProps,
+  ClaimOrdersPanelProps,
+  ClaimedOrdersBannerProps,
+  GlobalMyOrdersPageProps,
+  GlobalBuyerOrderCardProps,
+  MyOrdersPaginatorProps,
 } from "@/features/auth/types/components";
 
 export * from "@/features/auth/types/types";
