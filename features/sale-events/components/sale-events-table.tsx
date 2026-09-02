@@ -1,28 +1,20 @@
 'use client';
 
-/**
- * SaleEventsTable Component
- *
- * Displays sale events using DataTable on desktop.
- * Each row shows: name, discount type, scope, display status, dates, and actions.
- */
+import { useTranslations } from 'next-intl';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { DataTable } from '@/features/global/components/table';
 import type { ColumnDef } from '@/features/global/types/data-table';
 import {
   DISCOUNT_TYPE_BADGE_CLASSES,
-  DISCOUNT_TYPE_LABELS,
   SCOPE_BADGE_CLASSES,
-  SCOPE_LABELS,
 } from '@/features/sale-events/constants';
 import { SaleEventRowActions } from '@/features/sale-events/components/sale-event-row-actions';
 import { SaleEventStatusChip } from '@/features/sale-events/components/sale-event-status-chip';
 import type { SaleEventWithProducts, SaleEventsTableProps } from '@/features/sale-events/types';
 import { deriveSaleEventDisplayStatus } from '@/features/sale-events/utils';
 
-function formatDate(date: Date | string | null): string {
-  if (!date) return 'Sin fecha de fin';
+function formatDate(date: Date | string): string {
   return new Date(date).toLocaleDateString('es-AR', {
     year: 'numeric',
     month: 'short',
@@ -31,36 +23,38 @@ function formatDate(date: Date | string | null): string {
 }
 
 export function SaleEventsTable({ events, storeId, subdomain }: SaleEventsTableProps) {
+  const t = useTranslations('store.saleEvents');
+
   const columns: ColumnDef<SaleEventWithProducts>[] = [
     {
       id: 'name',
-      header: 'Nombre',
+      header: t('table.name'),
       accessor: (row) => row.name,
       sortable: true,
     },
     {
       id: 'discountType',
-      header: 'Tipo',
+      header: t('table.discountType'),
       accessor: (row) => row.discountType,
       cell: (_value, row) => (
         <Badge size="sm" className={DISCOUNT_TYPE_BADGE_CLASSES[row.discountType]}>
-          {DISCOUNT_TYPE_LABELS[row.discountType]}
+          {t(`discountTypes.${row.discountType}` as Parameters<typeof t>[0])}
         </Badge>
       ),
     },
     {
       id: 'scope',
-      header: 'Alcance',
+      header: t('table.scope'),
       accessor: (row) => row.scope,
       cell: (_value, row) => (
         <Badge size="sm" className={SCOPE_BADGE_CLASSES[row.scope]}>
-          {SCOPE_LABELS[row.scope]}
+          {t(`scopes.${row.scope}` as Parameters<typeof t>[0])}
         </Badge>
       ),
     },
     {
       id: 'status',
-      header: 'Estado',
+      header: t('table.status'),
       accessor: (row) => row.status,
       cell: (_value, row) => {
         const displayStatus = deriveSaleEventDisplayStatus({
@@ -73,7 +67,7 @@ export function SaleEventsTable({ events, storeId, subdomain }: SaleEventsTableP
     },
     {
       id: 'startAt',
-      header: 'Inicio',
+      header: t('table.startAt'),
       accessor: (row) => row.startAt.toString(),
       cell: (_value, row) => (
         <span className="text-sm text-muted-foreground">{formatDate(row.startAt)}</span>
@@ -82,11 +76,11 @@ export function SaleEventsTable({ events, storeId, subdomain }: SaleEventsTableP
     },
     {
       id: 'endAt',
-      header: 'Fin',
+      header: t('table.endAt'),
       accessor: (row) => row.endAt?.toString() ?? '',
       cell: (_value, row) => (
         <span className="text-sm text-muted-foreground">
-          {row.endAt ? formatDate(row.endAt) : 'Sin fecha de fin'}
+          {row.endAt ? formatDate(row.endAt) : t('table.noEndDate')}
         </span>
       ),
     },
@@ -104,7 +98,7 @@ export function SaleEventsTable({ events, storeId, subdomain }: SaleEventsTableP
     <DataTable<SaleEventWithProducts>
       data={events}
       columns={columns}
-      emptyMessage="No hay campañas para mostrar."
+      emptyMessage={t('emptyStateWithFilters')}
     />
   );
 }
