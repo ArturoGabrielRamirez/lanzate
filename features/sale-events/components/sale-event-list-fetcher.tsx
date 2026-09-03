@@ -23,11 +23,13 @@ export async function SaleEventListFetcher({
     ? (statusParam as SaleEventStatus)
     : undefined;
 
-  let events: Awaited<ReturnType<typeof getSaleEventsData>> = [];
+  type RawEvents = Awaited<ReturnType<typeof getSaleEventsData>>;
+  let events: RawEvents = [];
   let hasError = false;
 
   try {
-    events = await getSaleEventsData(storeId, { search, status });
+    const raw = await getSaleEventsData(storeId, { search, status });
+    events = raw.map((e) => ({ ...e, value: e.value.toNumber() })) as unknown as RawEvents;
   } catch {
     hasError = true;
   }

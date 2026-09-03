@@ -92,7 +92,7 @@ export function SaleEventRowActions({ event, storeId, subdomain }: SaleEventRowA
               Pausar
             </DropdownMenuItem>
           )}
-          {displayStatus === 'PAUSED' && (
+          {(displayStatus === 'PAUSED' || displayStatus === 'ARCHIVED') && (
             <DropdownMenuItem onClick={handleResume} disabled={isPending}>
               <Play className="size-4 mr-2" />
               Reactivar

@@ -14,6 +14,7 @@ import { useEffect, useState, useTransition } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { type Resolver, useForm, useWatch } from 'react-hook-form';
 
+import { Link } from '@/i18n/navigation';
 import { getProductsAction } from '@/features/products/actions/get-products.action';
 import { getStoreBundlesForSelectAction } from '@/features/sale-events/actions/get-store-bundles-for-select.action';
 import {
@@ -33,7 +34,7 @@ function toDatetimeLocal(date?: Date | string | null): string {
   return d.toISOString().slice(0, 16);
 }
 
-type SelectOption = { id: string; name: string };
+type SelectOption = { id: string; name: string; price?: number };
 
 export function SaleEventForm({
   storeId,
@@ -75,6 +76,13 @@ export function SaleEventForm({
 
   const isPercentage = discountType === SaleEventDiscountType.PERCENTAGE;
 
+  const valueLabel =
+    discountType === SaleEventDiscountType.PERCENTAGE
+      ? 'Descuento'
+      : discountType === SaleEventDiscountType.COMBO_PRICE
+      ? 'Precio del combo'
+      : 'Precio final';
+
   // Load products lazily when scope becomes SPECIFIC_PRODUCTS
   useEffect(() => {
     if (scope !== SaleEventScope.SPECIFIC_PRODUCTS) return;
@@ -83,7 +91,14 @@ export function SaleEventForm({
     startProductTransition(async () => {
       const result = await getProductsAction({ storeId, pageSize: 200 });
       if (!result.hasError && result.payload) {
-        setProducts(result.payload.data.map((p) => ({ id: p.id, name: p.name })));
+        setProducts(result.payload.data.map((p) => {
+          const prices = p.variants.map((v) => v.price).filter((pr) => pr > 0);
+          return {
+            id: p.id,
+            name: p.name,
+            price: prices.length > 0 ? Math.min(...prices) : undefined,
+          };
+        }));
       }
     });
   }, [scope, storeId, products.length]);
@@ -155,7 +170,7 @@ export function SaleEventForm({
 
         <div className="space-y-1">
           <label htmlFor="se-value" className="text-sm font-medium">
-            Valor <span className="text-destructive">*</span>
+            {valueLabel} <span className="text-destructive">*</span>
           </label>
           <div className="relative">
             {!isPercentage && (
@@ -234,7 +249,12 @@ export function SaleEventForm({
                     onChange={() => toggleProductId(product.id)}
                     className="rounded border-border"
                   />
-                  {product.name}
+                  <span className="flex-1">{product.name}</span>
+                  {product.price !== undefined && (
+                    <span className="text-xs text-muted-foreground">
+                      ${product.price.toLocaleString('es-AR')}
+                    </span>
+                  )}
                 </label>
               ))}
             </div>
@@ -257,7 +277,13 @@ export function SaleEventForm({
             <div className="h-10 animate-pulse rounded-md bg-muted" />
           ) : bundles.length === 0 ? (
             <p className="text-xs text-muted-foreground">
-              No se encontraron combos. Creá uno en la sección de productos.
+              No se encontraron combos.{' '}
+              <Link
+                href={`/stores/${subdomain}/products`}
+                className="underline hover:text-foreground transition-colors"
+              >
+                Creá uno en la sección de productos.
+              </Link>
             </p>
           ) : (
             <select
@@ -288,7 +314,7 @@ export function SaleEventForm({
           <input
             id="se-startAt"
             type="datetime-local"
-            {...register('startAt', { valueAsDate: true })}
+            {...register('startAt', { setValueAs: (v: string) => (v ? new Date(v) : undefined) })}
             defaultValue={toDatetimeLocal(defaultValues?.startAt as Date | undefined)}
             className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
           />
@@ -305,7 +331,7 @@ export function SaleEventForm({
           <input
             id="se-endAt"
             type="datetime-local"
-            {...register('endAt', { valueAsDate: true })}
+            {...register('endAt', { setValueAs: (v: string) => (v ? new Date(v) : undefined) })}
             defaultValue={toDatetimeLocal(defaultValues?.endAt as Date | undefined)}
             className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
           />

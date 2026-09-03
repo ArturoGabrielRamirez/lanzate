@@ -49,7 +49,9 @@ import { createClient } from '@/lib/supabase/server';
  * ```
  */
 export async function handleLoginAction(input: LoginInput, locale = 'es') {
-  return actionWrapper(async () => {
+  let claimRedirect: string | null = null;
+
+  const result = await actionWrapper(async () => {
     const validatedData = await loginSchema.validate(input);
 
     const { email, password } = validatedData;
@@ -87,10 +89,11 @@ export async function handleLoginAction(input: LoginInput, locale = 'es') {
 
     revalidatePath(AUTH_DASHBOARD_ROUTE);
 
-    // Check for claimable anonymous orders — same logic as the OAuth callback
+    // Check for claimable anonymous orders — set flag; redirect() is called
+    // outside actionWrapper so Next.js handles it cleanly without a toast error.
     const claimableCount = await countClaimableOrdersByEmailData(authData.user.email!);
     if (claimableCount > 0) {
-      redirect(`/${locale}/my-orders/claim`);
+      claimRedirect = `/${locale}/my-orders/claim`;
     }
 
     const loginMessage = isNewUser(dbUser.createdAt)
@@ -102,4 +105,12 @@ export async function handleLoginAction(input: LoginInput, locale = 'es') {
       session: authData.session,
     });
   });
+
+  // redirect() must be called outside try/catch so Next.js can handle it
+  // without the Form component catching it as a NEXT_REDIRECT error toast.
+  if (claimRedirect) {
+    redirect(claimRedirect);
+  }
+
+  return result;
 }

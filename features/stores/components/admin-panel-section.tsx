@@ -44,15 +44,15 @@ export function AdminPanelSection({
           icon={Users}
           iconClassName="bg-pink-500"
           title={t('employees')}
-          subtitle={t('comingSoon')}
-          disabled
+          subtitle={t('employeesSubtitle')}
+          href={`/stores/${subdomain}/operations/employees`}
         />
         <AdminCard
           icon={MapPin}
           iconClassName="bg-emerald-500"
           title={t('branches')}
           subtitle={t('branchCount', { count: branchCount })}
-          href={`/stores/${subdomain}/branches`}
+          href={`/stores/${subdomain}/operations/branches`}
         />
         <AdminCard
           icon={Tag}
@@ -65,8 +65,8 @@ export function AdminPanelSection({
           icon={BarChart3}
           iconClassName="bg-indigo-500"
           title={t('analytics')}
-          subtitle={t('comingSoon')}
-          disabled
+          subtitle={t('analyticsSubtitle')}
+          href={`/stores/${subdomain}/analytics`}
         />
       </div>
     </section>
