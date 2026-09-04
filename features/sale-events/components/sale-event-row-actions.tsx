@@ -3,11 +3,13 @@
 import { useState, useTransition } from 'react';
 
 import { Archive, Pause, Pencil, Play } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { archiveSaleEventAction } from '@/features/sale-events/actions/archive-sale-event.action';
 import { pauseSaleEventAction } from '@/features/sale-events/actions/pause-sale-event.action';
 import { resumeSaleEventAction } from '@/features/sale-events/actions/resume-sale-event.action';
+import { SALE_EVENT_ERROR_MESSAGES, SALE_EVENT_SUCCESS_MESSAGES } from '@/features/sale-events/constants';
 import { EditSaleEventDialog } from '@/features/sale-events/components/edit-sale-event-dialog';
 import type { SaleEventRowActionsProps } from '@/features/sale-events/types';
 import { deriveSaleEventDisplayStatus } from '@/features/sale-events/utils';
@@ -22,6 +24,8 @@ import {
 import { MoreHorizontal } from 'lucide-react';
 
 export function SaleEventRowActions({ event, storeId, subdomain }: SaleEventRowActionsProps) {
+  const t = useTranslations('store.saleEvents');
+  const tGlobal = useTranslations();
   const [editOpen, setEditOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -37,9 +41,9 @@ export function SaleEventRowActions({ event, storeId, subdomain }: SaleEventRowA
     startTransition(async () => {
       const result = await pauseSaleEventAction(event.id, subdomain);
       if (result.hasError) {
-        toast.error('No se pudo pausar la campaña');
+        toast.error(tGlobal(result.message ?? SALE_EVENT_ERROR_MESSAGES.ACTION_FAILED));
       } else {
-        toast.success('Campaña pausada');
+        toast.success(tGlobal(SALE_EVENT_SUCCESS_MESSAGES.PAUSED));
       }
     });
   }
@@ -48,9 +52,9 @@ export function SaleEventRowActions({ event, storeId, subdomain }: SaleEventRowA
     startTransition(async () => {
       const result = await resumeSaleEventAction(event.id, subdomain);
       if (result.hasError) {
-        toast.error('No se pudo reactivar la campaña');
+        toast.error(tGlobal(result.message ?? SALE_EVENT_ERROR_MESSAGES.ACTION_FAILED));
       } else {
-        toast.success('Campaña reactivada');
+        toast.success(tGlobal(SALE_EVENT_SUCCESS_MESSAGES.RESUMED));
       }
     });
   }
@@ -59,9 +63,9 @@ export function SaleEventRowActions({ event, storeId, subdomain }: SaleEventRowA
     startTransition(async () => {
       const result = await archiveSaleEventAction(event.id, subdomain);
       if (result.hasError) {
-        toast.error('No se pudo archivar la campaña');
+        toast.error(tGlobal(result.message ?? SALE_EVENT_ERROR_MESSAGES.ACTION_FAILED));
       } else {
-        toast.success('Campaña archivada');
+        toast.success(tGlobal(SALE_EVENT_SUCCESS_MESSAGES.ARCHIVED));
       }
     });
   }
@@ -73,7 +77,7 @@ export function SaleEventRowActions({ event, storeId, subdomain }: SaleEventRowA
           <Button
             size="icon-xs"
             variant="ghost"
-            aria-label="Acciones de campaña"
+            aria-label={t('table.actions')}
             disabled={isPending}
           >
             <MoreHorizontal className="size-4" />
@@ -83,19 +87,19 @@ export function SaleEventRowActions({ event, storeId, subdomain }: SaleEventRowA
           {!isArchived && (
             <DropdownMenuItem onClick={() => setEditOpen(true)}>
               <Pencil className="size-4 mr-2" />
-              Editar
+              {t('actions.edit')}
             </DropdownMenuItem>
           )}
           {(displayStatus === 'RUNNING' || displayStatus === 'SCHEDULED') && (
             <DropdownMenuItem onClick={handlePause} disabled={isPending}>
               <Pause className="size-4 mr-2" />
-              Pausar
+              {t('actions.pause')}
             </DropdownMenuItem>
           )}
           {(displayStatus === 'PAUSED' || displayStatus === 'ARCHIVED') && (
             <DropdownMenuItem onClick={handleResume} disabled={isPending}>
               <Play className="size-4 mr-2" />
-              Reactivar
+              {t('actions.resume')}
             </DropdownMenuItem>
           )}
           {!isArchived && (
@@ -107,7 +111,7 @@ export function SaleEventRowActions({ event, storeId, subdomain }: SaleEventRowA
                 className="text-destructive focus:text-destructive"
               >
                 <Archive className="size-4 mr-2" />
-                Archivar
+                {t('actions.archive')}
               </DropdownMenuItem>
             </>
           )}

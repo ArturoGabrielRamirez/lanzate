@@ -9,6 +9,7 @@ import { createSaleEventSchema } from '@/features/sale-events/schemas';
 import type { CreateSaleEventInput } from '@/features/sale-events/schemas';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { SALE_EVENT_ERROR_MESSAGES, SALE_EVENT_SUCCESS_MESSAGES } from '@/features/sale-events/constants/messages';
 
 export async function createSaleEventAction(
   subdomain: string,
@@ -20,7 +21,7 @@ export async function createSaleEventAction(
     const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
 
     if (!accessContext || !accessContext.isOwner) {
-      throw new Error('errors.store.unauthorized');
+      throw new Error(SALE_EVENT_ERROR_MESSAGES.UNAUTHORIZED);
     }
 
     const validatedData = await createSaleEventSchema.validate(input, {
@@ -32,7 +33,7 @@ export async function createSaleEventAction(
 
     revalidatePath(`/stores/${subdomain}/promotions`);
 
-    return formatSuccess('success.saleEvents.created', {
+    return formatSuccess(SALE_EVENT_SUCCESS_MESSAGES.CREATED, {
       ...event,
       value: event.value.toNumber(),
       startAt: event.startAt.toISOString(),

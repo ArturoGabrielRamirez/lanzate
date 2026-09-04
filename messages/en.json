@@ -694,6 +694,13 @@
     "sale": {
       "notAuthenticated": "You must be logged in to continue",
       "storeRequired": "A store is required to continue"
+    },
+    "saleEvents": {
+      "unauthorized": "You do not have permission to perform this action",
+      "notFound": "Campaign not found",
+      "createFailed": "Failed to create campaign",
+      "updateFailed": "Failed to update campaign",
+      "actionFailed": "Failed to perform action on campaign"
     }
   },
   "success": {
@@ -717,6 +724,13 @@
     "sale": {
       "storesLoaded": "Stores loaded successfully",
       "saleNumberLoaded": "Sale number loaded successfully"
+    },
+    "saleEvents": {
+      "created": "Campaign created successfully",
+      "updated": "Campaign updated successfully",
+      "paused": "Campaign paused",
+      "resumed": "Campaign reactivated",
+      "archived": "Campaign archived"
     }
   },
   "subscriptions": {
@@ -2327,7 +2341,11 @@
         "bundleId": "Bundle",
         "bundleIdPlaceholder": "Select a bundle",
         "loadingProducts": "Loading products...",
-        "loadingBundles": "Loading bundles..."
+        "loadingBundles": "Loading bundles...",
+        "pendingCreate": "Creating…",
+        "pendingEdit": "Saving…",
+        "createDescription": "Set up the details of your discount campaign.",
+        "editDescription": "Modify the details of your discount campaign."
       }
     }
   },

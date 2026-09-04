@@ -712,6 +712,13 @@
       "invitationExpired": "La invitación ha expirado",
       "cannotInviteSelf": "El propietario de la tienda no puede aceptar una invitación como empleado",
       "emailMismatch": "Esta invitación fue enviada a otra dirección de email. Iniciá sesión con la cuenta correcta."
+    },
+    "saleEvents": {
+      "unauthorized": "No tenés permiso para realizar esta acción",
+      "notFound": "Campaña no encontrada",
+      "createFailed": "No se pudo crear la campaña",
+      "updateFailed": "No se pudo actualizar la campaña",
+      "actionFailed": "No se pudo realizar la acción sobre la campaña"
     }
   },
   "success": {
@@ -753,6 +760,13 @@
       "welcomed": "¡Bienvenido al equipo!",
       "updated": "Empleado actualizado exitosamente.",
       "removed": "Empleado removido exitosamente."
+    },
+    "saleEvents": {
+      "created": "Campaña creada exitosamente",
+      "updated": "Campaña actualizada exitosamente",
+      "paused": "Campaña pausada",
+      "resumed": "Campaña reactivada",
+      "archived": "Campaña archivada"
     }
   },
   "subscriptions": {
@@ -2368,7 +2382,11 @@
         "bundleId": "Combo",
         "bundleIdPlaceholder": "Seleccioná un combo",
         "loadingProducts": "Cargando productos...",
-        "loadingBundles": "Cargando combos..."
+        "loadingBundles": "Cargando combos...",
+        "pendingCreate": "Creando…",
+        "pendingEdit": "Guardando…",
+        "createDescription": "Configurá los detalles de tu campaña de descuento.",
+        "editDescription": "Modificá los detalles de tu campaña de descuento."
       }
     }
   },

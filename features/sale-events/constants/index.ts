@@ -12,3 +12,8 @@ export {
   SCOPE_BADGE_CLASSES,
   DISPLAY_STATUS_BADGE_CLASSES,
 } from '@/features/sale-events/constants/sale-event.constants';
+
+export {
+  SALE_EVENT_SUCCESS_MESSAGES,
+  SALE_EVENT_ERROR_MESSAGES,
+} from '@/features/sale-events/constants/messages';

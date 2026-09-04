@@ -10,9 +10,11 @@
 import { useTransition } from 'react';
 
 import { Tag } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { createSaleEventAction } from '@/features/sale-events/actions/create-sale-event.action';
+import { SALE_EVENT_ERROR_MESSAGES, SALE_EVENT_SUCCESS_MESSAGES } from '@/features/sale-events/constants';
 import { SaleEventForm } from '@/features/sale-events/components/sale-event-form';
 import type { CreateSaleEventDialogProps } from '@/features/sale-events/types';
 import type { CreateSaleEventInput } from '@/features/sale-events/schemas';
@@ -32,16 +34,18 @@ export function CreateSaleEventDialog({
   open,
   onOpenChange,
 }: CreateSaleEventDialogProps) {
+  const t = useTranslations('store.saleEvents');
+  const tGlobal = useTranslations();
   const [isPending, startTransition] = useTransition();
 
   function handleSubmit(data: CreateSaleEventInput) {
     startTransition(async () => {
       const result = await createSaleEventAction(subdomain, data as Record<string, unknown>);
       if (result.hasError) {
-        toast.error(result.message ?? 'No se pudo crear la campaña');
+        toast.error(tGlobal(result.message ?? SALE_EVENT_ERROR_MESSAGES.CREATE_FAILED));
         return;
       }
-      toast.success('Campaña creada con éxito');
+      toast.success(tGlobal(SALE_EVENT_SUCCESS_MESSAGES.CREATED));
       onOpenChange(false);
     });
   }
@@ -52,10 +56,10 @@ export function CreateSaleEventDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Tag className="size-5" />
-            Nueva campaña
+            {t('form.titleCreate')}
           </DialogTitle>
           <DialogDescription>
-            Configurá los detalles de tu campaña de descuento.
+            {t('form.createDescription')}
           </DialogDescription>
         </DialogHeader>
 
@@ -73,14 +77,14 @@ export function CreateSaleEventDialog({
             onClick={() => onOpenChange(false)}
             disabled={isPending}
           >
-            Cancelar
+            {t('form.cancel')}
           </Button>
           <Button
             type="submit"
             form="sale-event-form"
             disabled={isPending}
           >
-            {isPending ? 'Creando…' : 'Crear campaña'}
+            {isPending ? t('form.pendingCreate') : t('form.submitCreate')}
           </Button>
         </DialogFooter>
       </DialogContent>

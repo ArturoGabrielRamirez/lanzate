@@ -8,6 +8,7 @@ import { updateSaleEventStatusData } from '@/features/sale-events/data';
 import { SaleEventStatus } from '@/features/sale-events/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { SALE_EVENT_ERROR_MESSAGES, SALE_EVENT_SUCCESS_MESSAGES } from '@/features/sale-events/constants/messages';
 
 export async function pauseSaleEventAction(id: string, subdomain: string) {
   return actionWrapper(async () => {
@@ -16,14 +17,14 @@ export async function pauseSaleEventAction(id: string, subdomain: string) {
     const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
 
     if (!accessContext || !accessContext.isOwner) {
-      throw new Error('errors.store.unauthorized');
+      throw new Error(SALE_EVENT_ERROR_MESSAGES.UNAUTHORIZED);
     }
 
     const event = await updateSaleEventStatusData(id, accessContext.store.id, SaleEventStatus.PAUSED);
 
     revalidatePath(`/stores/${subdomain}/promotions`);
 
-    return formatSuccess('success.saleEvents.paused', {
+    return formatSuccess(SALE_EVENT_SUCCESS_MESSAGES.PAUSED, {
       ...event,
       value: event.value.toNumber(),
       startAt: event.startAt.toISOString(),
