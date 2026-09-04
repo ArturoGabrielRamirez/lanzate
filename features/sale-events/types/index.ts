@@ -18,6 +18,7 @@ export type {
   SaleEventListContainerProps,
   SaleEventsPageContentProps,
   SaleEventListSkeletonProps,
+  PromotionsPageProps,
 } from '@/features/sale-events/types/sale-event.types';
 
 export { SaleEventDiscountType, SaleEventScope, SaleEventStatus } from '@/features/sale-events/types/sale-event.types';

@@ -104,3 +104,8 @@ export interface SaleEventsPageContentProps {
 export interface SaleEventListSkeletonProps {
   count?: number;
 }
+
+export interface PromotionsPageProps {
+  params: Promise<{ subdomain: string; locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}

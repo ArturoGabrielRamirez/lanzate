@@ -8,13 +8,9 @@ import { getStoreAccessContextData } from '@/features/stores/data/get-store-acce
 import { SaleEventsPageContent } from '@/features/sale-events/components/sale-events-page-content';
 import { SaleEventListFetcher } from '@/features/sale-events/components/sale-event-list-fetcher';
 import { SaleEventListSkeleton } from '@/features/sale-events/components/sale-event-list-skeleton';
+import type { PromotionsPageProps } from '@/features/sale-events/types';
 
 import type { Metadata } from 'next';
-
-interface PromotionsPageProps {
-  params: Promise<{ subdomain: string; locale: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('store.saleEvents');
