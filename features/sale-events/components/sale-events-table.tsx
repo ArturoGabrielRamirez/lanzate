@@ -1,0 +1,104 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+
+import { Badge } from '@/features/global/components/badge/badge';
+import { DataTable } from '@/features/global/components/table';
+import type { ColumnDef } from '@/features/global/types/data-table';
+import {
+  DISCOUNT_TYPE_BADGE_CLASSES,
+  SCOPE_BADGE_CLASSES,
+} from '@/features/sale-events/constants';
+import { SaleEventRowActions } from '@/features/sale-events/components/sale-event-row-actions';
+import { SaleEventStatusChip } from '@/features/sale-events/components/sale-event-status-chip';
+import type { SaleEventWithProducts, SaleEventsTableProps } from '@/features/sale-events/types';
+import { deriveSaleEventDisplayStatus } from '@/features/sale-events/utils';
+
+function formatDate(date: Date | string): string {
+  return new Date(date).toLocaleDateString('es-AR', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
+export function SaleEventsTable({ events, storeId, subdomain }: SaleEventsTableProps) {
+  const t = useTranslations('store.saleEvents');
+
+  const columns: ColumnDef<SaleEventWithProducts>[] = [
+    {
+      id: 'name',
+      header: t('table.name'),
+      accessor: (row) => row.name,
+      sortable: true,
+    },
+    {
+      id: 'discountType',
+      header: t('table.discountType'),
+      accessor: (row) => row.discountType,
+      cell: (_value, row) => (
+        <Badge size="sm" className={DISCOUNT_TYPE_BADGE_CLASSES[row.discountType]}>
+          {t(`discountTypes.${row.discountType}` as Parameters<typeof t>[0])}
+        </Badge>
+      ),
+    },
+    {
+      id: 'scope',
+      header: t('table.scope'),
+      accessor: (row) => row.scope,
+      cell: (_value, row) => (
+        <Badge size="sm" className={SCOPE_BADGE_CLASSES[row.scope]}>
+          {t(`scopes.${row.scope}` as Parameters<typeof t>[0])}
+        </Badge>
+      ),
+    },
+    {
+      id: 'status',
+      header: t('table.status'),
+      accessor: (row) => row.status,
+      cell: (_value, row) => {
+        const displayStatus = deriveSaleEventDisplayStatus({
+          status: row.status,
+          startAt: row.startAt,
+          endAt: row.endAt,
+        });
+        return <SaleEventStatusChip displayStatus={displayStatus} />;
+      },
+    },
+    {
+      id: 'startAt',
+      header: t('table.startAt'),
+      accessor: (row) => row.startAt.toString(),
+      cell: (_value, row) => (
+        <span className="text-sm text-muted-foreground">{formatDate(row.startAt)}</span>
+      ),
+      sortable: true,
+    },
+    {
+      id: 'endAt',
+      header: t('table.endAt'),
+      accessor: (row) => row.endAt?.toString() ?? '',
+      cell: (_value, row) => (
+        <span className="text-sm text-muted-foreground">
+          {row.endAt ? formatDate(row.endAt) : t('table.noEndDate')}
+        </span>
+      ),
+    },
+    {
+      id: 'actions',
+      header: '',
+      accessor: (row) => row.id,
+      cell: (_value, row) => (
+        <SaleEventRowActions event={row} storeId={storeId} subdomain={subdomain} />
+      ),
+    },
+  ];
+
+  return (
+    <DataTable<SaleEventWithProducts>
+      data={events}
+      columns={columns}
+      emptyMessage={t('emptyStateWithFilters')}
+    />
+  );
+}

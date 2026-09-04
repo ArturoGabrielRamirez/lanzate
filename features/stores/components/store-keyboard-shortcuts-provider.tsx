@@ -14,12 +14,13 @@ import { useRouter as useIntlRouter, usePathname } from '@/i18n/navigation'
  *
  * Client wrapper that registers store-specific shortcuts for navigation.
  *
- * Numbers 1–7 are context-aware: they navigate within the currently active sidebar tab.
- *   Tab 0 (nav):      1=Dashboard, 2=Products, 3=Orders, 4=Operations, 5=History, 6=Analytics, 7=Settings
- *   Tab 1 (settings): 1=General, 2=Payments, 3=POS, 4=Alerts, 5=Appearance, 6=Danger
- *   Tab 2 (help):     1=Support
+ * Numbers 1–8 navigate main sections from any tab:
+ *   1=Dashboard, 2=Products, 3=Orders, 4=Operations, 5=Promotions, 6=History, 7=Analytics, 8=Settings
+ *
+ * Tab 2 (help) overrides: 1=Support
  *
  * M / J / R switch to the nav / settings / help tab respectively.
+ * Settings sub-sections: G=General, C=Cobros, O=POS, Q=Alertas, V=Apariencia, L=Legal, Z=Peligro
  */
 export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: string }) {
   const intlRouter = useIntlRouter()
@@ -38,7 +39,7 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
     : ['support', 'docs', 'feedback'].includes(segment) ? 2
     : 0
 
-  // Numbers 1–7: always navigate the main-level sections regardless of active tab.
+  // Numbers 1–8: always navigate the main-level sections regardless of active tab.
   // Settings sub-sections use letter keys below so the numeric hierarchy is preserved
   // from any sidebar tab.
   useKeyboardShortcuts({
@@ -46,7 +47,7 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
     onSectionChange: (num) => {
       const s = STORE_SETTINGS_SECTIONS
       const mainRoutes: Record<number, string> = {
-        1: '', 2: '/products', 3: '/orders', 4: '/operations/branches', 5: '/history', 6: '/analytics', 7: `/settings/${s.GENERAL}`,
+        1: '', 2: '/products', 3: '/orders', 4: '/operations/branches', 5: '/promotions', 6: '/history', 7: '/analytics', 8: `/settings/${s.GENERAL}`,
       }
       const routes: Record<number, Record<number, string>> = {
         0: mainRoutes,

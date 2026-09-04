@@ -6,7 +6,7 @@
 
 "use client";
 
-import { BarChart3, Box, MapPin, Users } from 'lucide-react';
+import { BarChart3, Box, MapPin, Tag, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { AdminCard } from '@/features/stores/components/admin-card';
@@ -16,8 +16,13 @@ export function AdminPanelSection({
   subdomain,
   productCount,
   branchCount,
+  runningEventsCount,
 }: AdminPanelSectionProps) {
   const t = useTranslations('store.adminPanel');
+
+  const promotionsSubtitle = runningEventsCount > 0
+    ? t('promotions.runningCount', { count: runningEventsCount })
+    : t('promotions.empty');
 
   return (
     <section className="space-y-4">
@@ -39,22 +44,29 @@ export function AdminPanelSection({
           icon={Users}
           iconClassName="bg-pink-500"
           title={t('employees')}
-          subtitle={t('comingSoon')}
-          disabled
+          subtitle={t('employeesSubtitle')}
+          href={`/stores/${subdomain}/operations/employees`}
         />
         <AdminCard
           icon={MapPin}
           iconClassName="bg-emerald-500"
           title={t('branches')}
           subtitle={t('branchCount', { count: branchCount })}
-          href={`/stores/${subdomain}/branches`}
+          href={`/stores/${subdomain}/operations/branches`}
+        />
+        <AdminCard
+          icon={Tag}
+          iconClassName="bg-orange-500"
+          title={t('promotions.title')}
+          subtitle={promotionsSubtitle}
+          href={`/stores/${subdomain}/promotions`}
         />
         <AdminCard
           icon={BarChart3}
-          iconClassName="bg-orange-500"
+          iconClassName="bg-indigo-500"
           title={t('analytics')}
-          subtitle={t('comingSoon')}
-          disabled
+          subtitle={t('analyticsSubtitle')}
+          href={`/stores/${subdomain}/analytics`}
         />
       </div>
     </section>

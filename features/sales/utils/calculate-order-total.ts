@@ -11,6 +11,10 @@ type DecimalType = Prisma.Decimal;
  * Pure utility function that calculates order total from items and price map.
  * Used in data layer within transaction context.
  *
+ * When an item has an `eventPrice` that is lower than the DB price, the event
+ * price is used as the effective unit price (Best Deal Wins). This reduces the
+ * subtotal by the discount amount which is later recorded as lineDiscount.
+ *
  * @param items - Order items with quantities
  * @param pricesMap - Map of variantId → price (from DB)
  * @returns Total order amount as Decimal
@@ -32,6 +36,12 @@ export function calculateOrderTotal(
       throw new Error(`Price not found for variant ${item.variantId}`)
     }
 
-    return sum.add(dbPrice.mul(item.quantity))
+    // Apply event price when it is lower than DB price (Best Deal Wins, server-side guard)
+    const effectivePrice =
+      item.eventPrice !== undefined && item.eventPrice < dbPrice.toNumber()
+        ? new Decimal(item.eventPrice)
+        : dbPrice
+
+    return sum.add(effectivePrice.mul(item.quantity))
   }, new Decimal(0))
 }

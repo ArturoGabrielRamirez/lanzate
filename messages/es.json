@@ -712,6 +712,13 @@
       "invitationExpired": "La invitación ha expirado",
       "cannotInviteSelf": "El propietario de la tienda no puede aceptar una invitación como empleado",
       "emailMismatch": "Esta invitación fue enviada a otra dirección de email. Iniciá sesión con la cuenta correcta."
+    },
+    "saleEvents": {
+      "unauthorized": "No tenés permiso para realizar esta acción",
+      "notFound": "Campaña no encontrada",
+      "createFailed": "No se pudo crear la campaña",
+      "updateFailed": "No se pudo actualizar la campaña",
+      "actionFailed": "No se pudo realizar la acción sobre la campaña"
     }
   },
   "success": {
@@ -753,6 +760,13 @@
       "welcomed": "¡Bienvenido al equipo!",
       "updated": "Empleado actualizado exitosamente.",
       "removed": "Empleado removido exitosamente."
+    },
+    "saleEvents": {
+      "created": "Campaña creada exitosamente",
+      "updated": "Campaña actualizada exitosamente",
+      "paused": "Campaña pausada",
+      "resumed": "Campaña reactivada",
+      "archived": "Campaña archivada"
     }
   },
   "subscriptions": {
@@ -1213,10 +1227,17 @@
       "products": "Productos",
       "productCount": "{count} items activos",
       "employees": "Empleados",
+      "employeesSubtitle": "Gestioná tu equipo",
       "comingSoon": "Próximamente",
       "branches": "Sucursales",
       "branchCount": "{count, plural, one {# local} other {# locales}}",
-      "analytics": "Analíticas"
+      "analytics": "Analíticas",
+      "analyticsSubtitle": "Ventas y métricas",
+      "promotions": {
+        "title": "Campañas",
+        "runningCount": "{count, plural, one {# en curso} other {# en curso}}",
+        "empty": "Sin campañas activas"
+      }
     },
     "branches": {
       "limitTooltip": "Alcanzaste el límite de {limit} sucursales para tu plan. Mejorá para agregar más.",
@@ -1430,7 +1451,8 @@
       "addSupplier": "Agregar Proveedor",
       "newSupplierOrder": "Nueva orden proveedor",
       "exportHistory": "Exportar Historial",
-      "analytics": "Analíticas"
+      "analytics": "Analíticas",
+      "promotions": "Campañas"
     },
     "comingSoon": {
       "default": "Próximamente"
@@ -1527,6 +1549,7 @@
       "orders": "Órdenes",
       "operations": "Operaciones",
       "history": "Historial",
+      "promotions": "Campañas",
       "productDetail": "Detalle de producto",
       "variantDetail": "Detalle de variante",
       "variantTitle": "Variante: {sku}",
@@ -2292,6 +2315,85 @@
         "positive": "Suba",
         "negative": "Baja",
         "neutral": "Sin cambio"
+      }
+    },
+    "saleEvents": {
+      "pageTitle": "Campañas",
+      "newButton": "Nueva campaña",
+      "emptyState": "¡Todavía no tenés campañas! Creá una para empezar.",
+      "emptyStateWithFilters": "No se encontraron campañas con los filtros seleccionados.",
+      "loadError": "Error al cargar las campañas. Intentá de nuevo.",
+      "table": {
+        "name": "Nombre",
+        "discountType": "Tipo de descuento",
+        "scope": "Alcance",
+        "status": "Estado",
+        "startAt": "Inicio",
+        "endAt": "Fin",
+        "actions": "Acciones",
+        "noEndDate": "Sin fecha de fin"
+      },
+      "actions": {
+        "edit": "Editar",
+        "pause": "Pausar",
+        "resume": "Reactivar",
+        "archive": "Archivar"
+      },
+      "discountTypes": {
+        "PERCENTAGE": "Porcentaje",
+        "FIXED_PRICE": "Precio fijo",
+        "COMBO_PRICE": "Combo"
+      },
+      "scopes": {
+        "ALL_STORE": "Toda la tienda",
+        "SPECIFIC_PRODUCTS": "Productos específicos",
+        "BUNDLE": "Combo de productos"
+      },
+      "displayStatuses": {
+        "RUNNING": "En curso",
+        "SCHEDULED": "Programado",
+        "EXPIRED": "Vencido",
+        "PAUSED": "Pausado",
+        "ARCHIVED": "Archivado"
+      },
+      "filters": {
+        "searchPlaceholder": "Buscar campañas...",
+        "statusAll": "Todos los estados",
+        "statusActive": "Activo",
+        "statusPaused": "Pausado",
+        "statusArchived": "Archivado"
+      },
+      "form": {
+        "titleCreate": "Nueva campaña",
+        "titleEdit": "Editar campaña",
+        "submitCreate": "Crear campaña",
+        "submitEdit": "Guardar cambios",
+        "cancel": "Cancelar",
+        "name": "Nombre",
+        "namePlaceholder": "Ingresá el nombre de la campaña",
+        "discountType": "Tipo de descuento",
+        "value": "Valor",
+        "valuePctPlaceholder": "Ej: 15 (porcentaje)",
+        "valueFixedPlaceholder": "Ej: 1500 (precio fijo)",
+        "scope": "Alcance",
+        "startAt": "Fecha de inicio",
+        "endAt": "Fecha de fin (opcional)",
+        "productIds": "Productos incluidos",
+        "productIdsPlaceholder": "Seleccioná los productos",
+        "bundleId": "Combo",
+        "bundleIdPlaceholder": "Seleccioná un combo",
+        "loadingProducts": "Cargando productos...",
+        "loadingBundles": "Cargando combos...",
+        "pendingCreate": "Creando…",
+        "pendingEdit": "Guardando…",
+        "createDescription": "Configurá los detalles de tu campaña de descuento.",
+        "editDescription": "Modificá los detalles de tu campaña de descuento.",
+        "valueLabelPct": "Descuento",
+        "valueLabelFixed": "Precio final",
+        "valueLabelCombo": "Precio del combo",
+        "noProductsInStore": "No se encontraron productos en esta tienda.",
+        "noBundles": "No se encontraron combos.",
+        "noBundlesLink": "Creá uno en la sección de productos."
       }
     }
   },
@@ -3760,7 +3862,11 @@
       "addToCart": "Agregar al carrito",
       "noStock": "Sin stock",
       "loading": "Verificando stock...",
-      "selectVariant": "Seleccioná una variante"
+      "selectVariant": "Seleccioná una variante",
+      "promoBadge": "Promo: {name}",
+      "originalPrice": "Precio original: {price}",
+      "priceNotAvailable": "Precio no disponible",
+      "variantFallbackName": "Variante"
     },
     "products": {
       "heading": "Todos los productos",
@@ -4156,7 +4262,10 @@
       "products": "Productos",
       "orders": "Pedidos",
       "operations": "Operaciones",
+      "promotions": "Campañas",
       "history": "Historial",
+      "analytics": "Analíticas",
+      "settingsNav": "Configuración",
       "tabNav": "Tab: Mi Tienda (M)",
       "tabSettings": "Tab: Ajustes (J)",
       "tabHelp": "Tab: Recursos",
@@ -4165,7 +4274,9 @@
       "settingsPos": "Configuración POS",
       "settingsAlerts": "Alertas",
       "settingsAppearance": "Apariencia",
+      "settingsLegal": "Legal",
       "settingsDanger": "Zona de peligro",
+      "settingsSave": "Guardar ajustes",
       "danger": "Zona de peligro",
       "support": "Soporte",
       "productsAll": "Todos los productos",

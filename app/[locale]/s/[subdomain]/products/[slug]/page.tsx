@@ -11,6 +11,7 @@
  * - Variant selection with Add to Cart integration
  * - Reviews display
  * - Structured data (JSON-LD)
+ * - Sale event price resolution (Best Deal Wins)
  */
 
 import { notFound } from 'next/navigation';
@@ -24,6 +25,7 @@ import { ProductReviews } from '@/features/products/components/product-reviews';
 import { ROOT_DOMAIN } from '@/features/subdomain/constants/domains';
 import { ProductAddToCartSection } from '@/features/storefront/components/product-add-to-cart-section';
 import { getStoreMainBranchData } from '@/features/storefront/orders/data/get-store-main-branch.data';
+import { resolveEffectivePrice } from '@/features/sale-events/services/resolve-effective-price.service';
 import type { ProductDetailPageProps } from '@/features/products/types/components';
 import type { VariantWithRelations } from '@/features/products/types/product-detail.types';
 
@@ -109,13 +111,8 @@ export default async function ProductDetailPage({
   const t = await getTranslations('storefront');
 
   // Fetch product data and main branch in parallel
-  const [productResult, mainBranchId] = await Promise.all([
+  const [productResult] = await Promise.all([
     getProductBySlugAction(slug, subdomain),
-    (async () => {
-      // storeId is resolved after product fetch; use a deferred approach
-      // We'll resolve after productResult resolves below
-      return null;
-    })(),
   ]);
 
   if (productResult.hasError || !productResult.payload) {
@@ -128,11 +125,25 @@ export default async function ProductDetailPage({
   const branchId = await getStoreMainBranchData(product.storeId);
 
   // Serialize Prisma Decimals before passing variants to client components
-  const serializedVariants = (product.variants ?? []).map((v) => ({
+  // Also resolve event prices in parallel for all variants
+  const baseVariants = (product.variants ?? []).map((v) => ({
     ...v,
     price: Number(v.price),
     promotionalPrice: v.promotionalPrice != null ? Number(v.promotionalPrice) : null,
     cost: v.cost != null ? Number(v.cost) : null,
+  }));
+
+  // Resolve event prices for all variants in parallel (Best Deal Wins per variant)
+  const eventResults = await Promise.all(
+    baseVariants.map((v) =>
+      resolveEffectivePrice(v.id, product.storeId).catch(() => null)
+    )
+  );
+
+  const serializedVariants = baseVariants.map((v, i) => ({
+    ...v,
+    activeEventPrice: eventResults[i]?.effectivePrice ?? null,
+    activeEventName: eventResults[i]?.eventName ?? null,
   })) as unknown as VariantWithRelations[];
 
   const averageRating = 4.5; // TODO: Calculate from reviews

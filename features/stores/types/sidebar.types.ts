@@ -8,6 +8,7 @@ export interface FixedNavLabels {
   operations: string
   history: string
   analytics: string
+  promotions: string
   settings: string
 }
 

@@ -5,6 +5,8 @@
  */
 
 
+import { ChevronRight } from 'lucide-react';
+
 import { cn } from '@/features/shadcn/utils/cn';
 import type { AdminCardProps } from '@/features/stores/types';
 import { Link } from '@/i18n/navigation';
@@ -17,30 +19,35 @@ export function AdminCard({
   href,
   disabled = false,
 }: AdminCardProps) {
+  const isNavigable = !!href && !disabled;
+
   const content = (
     <div
       className={cn(
-        'flex flex-col gap-3 rounded-2xl bg-card p-4 transition-all',
-        !disabled && href && 'hover:shadow-md hover:scale-[1.02] cursor-pointer',
-        disabled && 'opacity-60 cursor-not-allowed'
+        'flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors',
+        isNavigable && 'hover:bg-muted/50 hover:border-border/80 cursor-pointer',
+        disabled && 'opacity-50 cursor-not-allowed'
       )}
     >
       <div
         className={cn(
-          'flex h-12 w-12 items-center justify-center rounded-xl',
+          'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg',
           iconClassName
         )}
       >
-        <Icon className="h-6 w-6 text-white" />
+        <Icon className="h-5 w-5 text-white" />
       </div>
-      <div>
-        <p className="font-semibold text-foreground">{title}</p>
-        <p className="text-sm text-muted-foreground">{subtitle}</p>
+      <div className="min-w-0 flex-1">
+        <p className="font-medium text-sm text-foreground truncate">{title}</p>
+        <p className="text-xs text-muted-foreground truncate">{subtitle}</p>
       </div>
+      {isNavigable && (
+        <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+      )}
     </div>
   );
 
-  if (href && !disabled) {
+  if (isNavigable) {
     return <Link href={href}>{content}</Link>;
   }
 

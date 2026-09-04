@@ -70,7 +70,7 @@ function PosPageContentBody() {
 
   const { nextSaleNumber, refresh: fetchNextSaleNumber } = usePosSaleNumber(storeId)
   const { query, setQuery, results, isPending } = usePosProductSearch(storeId ?? null, branchId ?? null)
-  const { cartItems, setCartItems, handleIncrease, handleDecrease, handleRemove, handleAddToCart } = usePosCart()
+  const { cartItems, setCartItems, handleIncrease, handleDecrease, handleRemove, handleAddToCart } = usePosCart(storeId ?? undefined)
   const { isScanning, handleScan, scanInputRef } = usePosBarcodeHandler({
     storeId,
     isCheckoutOpen,

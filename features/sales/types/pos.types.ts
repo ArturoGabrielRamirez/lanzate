@@ -56,6 +56,10 @@ export interface CartItem {
   quantity: number
   imageUrl?: string
   outOfStock?: boolean
+  /** Resolved effective price from the winning sale event — undefined when no event applies */
+  eventPrice?: number
+  /** Display name of the winning sale event */
+  activeEventName?: string
 }
 
 export interface PosVariantResult {

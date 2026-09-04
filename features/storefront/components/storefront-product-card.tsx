@@ -1,15 +1,14 @@
 'use client';
 
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 
 import {
     BaseCard,
-    /* BaseCardContent, */
     BaseCardHeader,
 } from '@/features/global/components/base-card/base-card';
 import type { StorefrontProductCardProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
-import { useTranslations } from 'next-intl';
 
 export function StorefrontProductCard({
     product,
@@ -25,13 +24,27 @@ export function StorefrontProductCard({
     const prices = product.variants?.map((v) => Number(v.price)).filter(Boolean) ?? [];
     const lowestPrice = prices.length > 0 ? Math.min(...prices) : null;
 
-    // Check if any variant has an active promotional price
+    // Resolve the active event price — prefer lowestEventPrice on product, else derive from variants
+    const eventPrice = product.lowestEventPrice
+        ?? (product.variants?.reduce<number | null>((acc, v) => {
+            if (v.activeEventPrice == null) return acc;
+            return acc === null ? v.activeEventPrice : Math.min(acc, v.activeEventPrice);
+        }, null) ?? null);
+
+    const eventName = product.lowestEventName
+        ?? (product.variants?.find((v) => v.activeEventName != null)?.activeEventName ?? null);
+
+    // Check if any variant has an active promotional price (isOnSale badge logic)
     const hasPromo = product.variants?.some(
         (v) => v.promotionalPrice && Number(v.promotionalPrice) < Number(v.price)
     );
 
-    const priceText =
-        lowestPrice !== null
+    // Show event price when available, else fall back to base price
+    const hasEventPrice = eventPrice !== null && eventPrice !== undefined;
+
+    const displayPrice = hasEventPrice
+        ? `${t('startingAt')} $${eventPrice!.toFixed(2)}`
+        : lowestPrice !== null
             ? `${t('startingAt')} $${lowestPrice.toFixed(2)}`
             : t('noPrice');
 
@@ -66,15 +79,20 @@ export function StorefrontProductCard({
                         </div>
                     )}
 
-                    {/* Badges overlay */}
-                    {(product.isNew || product.isOnSale) && (
+                    {/* Badges overlay — event badge, isNew, isOnSale */}
+                    {(product.isNew || product.isOnSale || hasEventPrice) && (
                         <div className="absolute left-2 top-2 flex flex-col gap-1">
+                            {hasEventPrice && eventName && (
+                                <span className="rounded-full bg-orange-500 px-2 py-0.5 text-xs font-semibold text-white shadow-sm">
+                                    {t('promoBadge', { name: eventName })}
+                                </span>
+                            )}
                             {product.isNew && (
                                 <span className="rounded-full bg-blue-500 px-2 py-0.5 text-xs font-semibold text-white shadow-sm">
                                     {t('newBadge')}
                                 </span>
                             )}
-                            {product.isOnSale && (
+                            {product.isOnSale && !hasEventPrice && (
                                 <span className="rounded-full bg-red-500 px-2 py-0.5 text-xs font-semibold text-white shadow-sm">
                                     {t('saleBadge')}
                                 </span>
@@ -91,14 +109,25 @@ export function StorefrontProductCard({
                         </span>
                     }
                     description={
-                        <span
-                            className="text-sm font-semibold"
-                            style={{
-                                color: hasPromo ? '#ef4444' : 'var(--sf-primary)',
-                            }}
-                        >
-                            {priceText}
-                        </span>
+                        <div className="flex flex-col gap-0.5">
+                            {/* Original price with line-through when event price active */}
+                            {hasEventPrice && lowestPrice !== null && (
+                                <span
+                                    className="text-xs line-through text-muted-foreground"
+                                    aria-label={t('originalPrice', { price: `$${lowestPrice.toFixed(2)}` })}
+                                >
+                                    ${lowestPrice.toFixed(2)}
+                                </span>
+                            )}
+                            <span
+                                className="text-sm font-semibold"
+                                style={{
+                                    color: hasEventPrice ? 'var(--sf-primary)' : hasPromo ? '#ef4444' : 'var(--sf-primary)',
+                                }}
+                            >
+                                {displayPrice}
+                            </span>
+                        </div>
                     }
                 />
             </BaseCard>

@@ -1,7 +1,8 @@
-import { type Order, type OrderLifecycleStatus } from '@prisma/client'
+import { type Order, type OrderLifecycleStatus, Prisma } from '@prisma/client'
 
 import type { CreateOrderDataInput } from '@/features/sales/types/order-creation.types'
 
+const { Decimal } = Prisma
 
 /**
  * Create Order Data
@@ -13,7 +14,7 @@ import type { CreateOrderDataInput } from '@/features/sales/types/order-creation
  * createdByUserId is always the logged-in cashier (userId).
  */
 export async function createOrderData(input: CreateOrderDataInput): Promise<Order> {
-  const { tx, userId, orderInput, saleNumber, subtotal, total } = input
+  const { tx, userId, orderInput, saleNumber, subtotal, total, discountTotal } = input
   const {
     storeId,
     branchId,
@@ -57,6 +58,7 @@ export async function createOrderData(input: CreateOrderDataInput): Promise<Orde
       currency: 'ARS',
       subtotal,
       total,
+      discountTotal: discountTotal ?? new Decimal(0),
       lifecycleStatus,
       paymentStatus: 'UNPAID',
       placedAt: new Date(),

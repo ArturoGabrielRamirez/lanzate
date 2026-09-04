@@ -51,9 +51,18 @@ export interface StorefrontProduct {
         isPrimary: boolean;
     }>;
     variants: Array<{
+        id: string;
         price: number | string;
         promotionalPrice: number | string | null;
+        /** Resolved event price — null when no active event applies */
+        activeEventPrice?: number | null;
+        /** Name of the winning sale event — null when no event applies */
+        activeEventName?: string | null;
     }>;
+    /** Lowest active event price across all variants (used for "starting at" display) */
+    lowestEventPrice?: number | null;
+    /** Name of the event driving the lowestEventPrice */
+    lowestEventName?: string | null;
 }
 
 /**
