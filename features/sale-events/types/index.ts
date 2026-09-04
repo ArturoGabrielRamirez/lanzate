@@ -8,6 +8,8 @@ export type {
   SaleEventWithProducts,
   SaleEventDisplayStatus,
   SelectOption,
+  BundleSelectItem,
+  EffectivePriceResult,
   RunningEventForPricing,
   SaleEventRowActionsProps,
   SaleEventStatusChipProps,

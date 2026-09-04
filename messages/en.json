@@ -3823,7 +3823,9 @@
       "loading": "Checking stock...",
       "selectVariant": "Select a variant",
       "promoBadge": "Promo: {name}",
-      "originalPrice": "Original price: {price}"
+      "originalPrice": "Original price: {price}",
+      "priceNotAvailable": "Price not available",
+      "variantFallbackName": "Variant"
     },
     "products": {
       "heading": "All products",
@@ -4219,7 +4221,10 @@
       "products": "Products",
       "orders": "Orders",
       "operations": "Operations",
+      "promotions": "Promotions",
       "history": "History",
+      "analytics": "Analytics",
+      "settingsNav": "Settings",
       "tabNav": "Tab: My Store (M)",
       "tabSettings": "Tab: Settings (J)",
       "tabHelp": "Tab: Resources",
@@ -4228,7 +4233,9 @@
       "settingsPos": "POS Settings",
       "settingsAlerts": "Alerts",
       "settingsAppearance": "Appearance",
+      "settingsLegal": "Legal",
       "settingsDanger": "Danger Zone",
+      "settingsSave": "Save settings",
       "danger": "Danger zone",
       "support": "Support",
       "productsAll": "All Products",

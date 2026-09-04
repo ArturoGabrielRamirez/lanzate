@@ -6,11 +6,7 @@
  */
 
 import { prisma } from '@/features/core';
-
-export interface BundleSelectItem {
-  id: string;
-  name: string;
-}
+import type { BundleSelectItem } from '@/features/sale-events/types';
 
 export async function getStoreBundlesForSelectData(
   storeId: string,

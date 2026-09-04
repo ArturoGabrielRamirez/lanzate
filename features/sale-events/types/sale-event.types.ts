@@ -11,6 +11,16 @@ import type { Prisma, SaleEvent, SaleEventProduct } from '@prisma/client';
 
 export type SelectOption = { id: string; name: string; price?: number };
 
+export interface BundleSelectItem {
+  id: string;
+  name: string;
+}
+
+export interface EffectivePriceResult {
+  effectivePrice: number;
+  eventName: string;
+}
+
 export type RunningEventForPricing = Prisma.SaleEventGetPayload<{
   include: {
     saleEventProducts: { select: { productId: true } };

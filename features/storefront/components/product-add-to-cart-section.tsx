@@ -43,7 +43,7 @@ export function ProductAddToCartSection({
         variantId: selectedVariant.id,
         productId: selectedVariant.productId,
         unitPrice: Number(selectedVariant.price),
-        productName: selectedVariant.sku ?? 'Variante',
+        productName: selectedVariant.sku ?? t('variantFallbackName'),
         imageUrl: null,
       }
     : null
@@ -102,7 +102,7 @@ export function ProductAddToCartSection({
             )}
           </div>
         ) : (
-          <span className="text-3xl font-bold text-muted-foreground">Precio no disponible</span>
+          <span className="text-3xl font-bold text-muted-foreground">{t('priceNotAvailable')}</span>
         )}
       </div>
 

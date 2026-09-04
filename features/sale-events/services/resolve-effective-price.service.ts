@@ -12,11 +12,7 @@
 
 import { prisma } from '@/features/core';
 import { SaleEventDiscountType, SaleEventScope, SaleEventStatus } from '@/features/sale-events/types';
-
-export interface EffectivePriceResult {
-  effectivePrice: number;
-  eventName: string;
-}
+import type { EffectivePriceResult } from '@/features/sale-events/types';
 
 /**
  * Resolve the effective price for a variant based on active sale events.
