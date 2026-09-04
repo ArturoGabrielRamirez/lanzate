@@ -8,6 +8,7 @@
  */
 
 import { Search } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { parseAsString, useQueryStates } from 'nuqs';
 import { useEffect, useState, useTransition } from 'react';
 
@@ -17,6 +18,7 @@ import type { SaleEventFiltersProps } from '@/features/sale-events/types';
 import { cn } from '@/features/shadcn/utils/cn';
 
 export function SaleEventFilters({ className }: SaleEventFiltersProps) {
+  const t = useTranslations('store.saleEvents');
   const [isPending, startTransition] = useTransition();
 
   const [params, setParams] = useQueryStates(
@@ -56,7 +58,7 @@ export function SaleEventFilters({ className }: SaleEventFiltersProps) {
           type="text"
           value={localSearch}
           onChange={(e) => setLocalSearch(e.target.value)}
-          placeholder="Buscar campañas..."
+          placeholder={t('filters.searchPlaceholder')}
           className="w-full rounded-md border bg-background pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
         />
       </div>
@@ -72,10 +74,10 @@ export function SaleEventFilters({ className }: SaleEventFiltersProps) {
         disabled={isPending}
         className="rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
       >
-        <option value="">Todos los estados</option>
-        <option value="ACTIVE">Activo</option>
-        <option value="PAUSED">Pausado</option>
-        <option value="ARCHIVED">Archivado</option>
+        <option value="">{t('filters.statusAll')}</option>
+        <option value="ACTIVE">{t('filters.statusActive')}</option>
+        <option value="PAUSED">{t('filters.statusPaused')}</option>
+        <option value="ARCHIVED">{t('filters.statusArchived')}</option>
       </select>
     </div>
   );
