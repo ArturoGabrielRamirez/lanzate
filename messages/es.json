@@ -2322,6 +2322,7 @@
       "newButton": "Nueva campaña",
       "emptyState": "¡Todavía no tenés campañas! Creá una para empezar.",
       "emptyStateWithFilters": "No se encontraron campañas con los filtros seleccionados.",
+      "loadError": "Error al cargar las campañas. Intentá de nuevo.",
       "table": {
         "name": "Nombre",
         "discountType": "Tipo de descuento",
@@ -2386,7 +2387,13 @@
         "pendingCreate": "Creando…",
         "pendingEdit": "Guardando…",
         "createDescription": "Configurá los detalles de tu campaña de descuento.",
-        "editDescription": "Modificá los detalles de tu campaña de descuento."
+        "editDescription": "Modificá los detalles de tu campaña de descuento.",
+        "valueLabelPct": "Descuento",
+        "valueLabelFixed": "Precio final",
+        "valueLabelCombo": "Precio del combo",
+        "noProductsInStore": "No se encontraron productos en esta tienda.",
+        "noBundles": "No se encontraron combos.",
+        "noBundlesLink": "Creá uno en la sección de productos."
       }
     }
   },

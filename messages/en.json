@@ -2281,6 +2281,7 @@
       "newButton": "New promotion",
       "emptyState": "No promotions yet. Create one to get started.",
       "emptyStateWithFilters": "No promotions found with the selected filters.",
+      "loadError": "Error loading promotions. Please try again.",
       "table": {
         "name": "Name",
         "discountType": "Discount type",
@@ -2345,7 +2346,13 @@
         "pendingCreate": "Creating…",
         "pendingEdit": "Saving…",
         "createDescription": "Set up the details of your discount campaign.",
-        "editDescription": "Modify the details of your discount campaign."
+        "editDescription": "Modify the details of your discount campaign.",
+        "valueLabelPct": "Discount",
+        "valueLabelFixed": "Final price",
+        "valueLabelCombo": "Combo price",
+        "noProductsInStore": "No products found in this store.",
+        "noBundles": "No bundles found.",
+        "noBundlesLink": "Create one in the products section."
       }
     }
   },

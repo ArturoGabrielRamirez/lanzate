@@ -12,6 +12,7 @@
 import { useEffect, useState, useTransition } from 'react';
 
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useTranslations } from 'next-intl';
 import { type Resolver, useForm, useWatch } from 'react-hook-form';
 
 import { Link } from '@/i18n/navigation';
@@ -23,7 +24,7 @@ import {
 } from '@/features/sale-events/constants';
 import { createSaleEventSchema } from '@/features/sale-events/schemas/sale-event.schema';
 import type { CreateSaleEventInput } from '@/features/sale-events/schemas/sale-event.schema';
-import type { SaleEventFormProps } from '@/features/sale-events/types';
+import type { SelectOption, SaleEventFormProps } from '@/features/sale-events/types';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
 
 /** Format a Date (or string/undefined) to the `datetime-local` input format */
@@ -34,8 +35,6 @@ function toDatetimeLocal(date?: Date | string | null): string {
   return d.toISOString().slice(0, 16);
 }
 
-type SelectOption = { id: string; name: string; price?: number };
-
 export function SaleEventForm({
   storeId,
   subdomain,
@@ -43,6 +42,7 @@ export function SaleEventForm({
   onSubmit,
   isPending = false,
 }: SaleEventFormProps) {
+  const t = useTranslations('store.saleEvents');
   const [products, setProducts] = useState<SelectOption[]>([]);
   const [bundles, setBundles] = useState<SelectOption[]>([]);
   const [isFetchingProducts, startProductTransition] = useTransition();
@@ -78,10 +78,10 @@ export function SaleEventForm({
 
   const valueLabel =
     discountType === SaleEventDiscountType.PERCENTAGE
-      ? 'Descuento'
+      ? t('form.valueLabelPct')
       : discountType === SaleEventDiscountType.COMBO_PRICE
-      ? 'Precio del combo'
-      : 'Precio final';
+      ? t('form.valueLabelCombo')
+      : t('form.valueLabelFixed');
 
   // Load products lazily when scope becomes SPECIFIC_PRODUCTS
   useEffect(() => {
@@ -132,13 +132,13 @@ export function SaleEventForm({
       {/* Name */}
       <div className="space-y-1">
         <label htmlFor="se-name" className="text-sm font-medium">
-          Nombre de la campaña <span className="text-destructive">*</span>
+          {t('form.name')} <span className="text-destructive">*</span>
         </label>
         <input
           id="se-name"
           type="text"
           {...register('name')}
-          placeholder="Ej: Descuento de verano"
+          placeholder={t('form.namePlaceholder')}
           className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
         />
         {errors.name && (
@@ -150,7 +150,7 @@ export function SaleEventForm({
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1">
           <label htmlFor="se-discountType" className="text-sm font-medium">
-            Tipo <span className="text-destructive">*</span>
+            {t('form.discountType')} <span className="text-destructive">*</span>
           </label>
           <select
             id="se-discountType"
@@ -202,7 +202,7 @@ export function SaleEventForm({
       {/* Scope */}
       <div className="space-y-1">
         <label htmlFor="se-scope" className="text-sm font-medium">
-          Alcance <span className="text-destructive">*</span>
+          {t('form.scope')} <span className="text-destructive">*</span>
         </label>
         <select
           id="se-scope"
@@ -224,7 +224,7 @@ export function SaleEventForm({
       {scope === SaleEventScope.SPECIFIC_PRODUCTS && (
         <div className="space-y-1">
           <label className="text-sm font-medium">
-            Productos <span className="text-destructive">*</span>
+            {t('form.productIds')} <span className="text-destructive">*</span>
           </label>
           {isFetchingProducts ? (
             <div className="space-y-2">
@@ -234,7 +234,7 @@ export function SaleEventForm({
             </div>
           ) : products.length === 0 ? (
             <p className="text-xs text-muted-foreground">
-              No se encontraron productos en esta tienda.
+              {t('form.noProductsInStore')}
             </p>
           ) : (
             <div className="max-h-48 overflow-y-auto rounded-md border bg-background p-2 space-y-1">
@@ -271,18 +271,18 @@ export function SaleEventForm({
       {scope === SaleEventScope.BUNDLE && (
         <div className="space-y-1">
           <label htmlFor="se-bundleId" className="text-sm font-medium">
-            Combo <span className="text-destructive">*</span>
+            {t('form.bundleId')} <span className="text-destructive">*</span>
           </label>
           {isFetchingBundles ? (
             <div className="h-10 animate-pulse rounded-md bg-muted" />
           ) : bundles.length === 0 ? (
             <p className="text-xs text-muted-foreground">
-              No se encontraron combos.{' '}
+              {t('form.noBundles')}{' '}
               <Link
                 href={`/stores/${subdomain}/products`}
                 className="underline hover:text-foreground transition-colors"
               >
-                Creá uno en la sección de productos.
+                {t('form.noBundlesLink')}
               </Link>
             </p>
           ) : (
@@ -291,7 +291,7 @@ export function SaleEventForm({
               {...register('bundleId')}
               className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
             >
-              <option value="">Seleccioná un combo</option>
+              <option value="">{t('form.bundleIdPlaceholder')}</option>
               {bundles.map((bundle) => (
                 <option key={bundle.id} value={bundle.id}>
                   {bundle.name}
@@ -309,7 +309,7 @@ export function SaleEventForm({
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1">
           <label htmlFor="se-startAt" className="text-sm font-medium">
-            Inicio <span className="text-destructive">*</span>
+            {t('form.startAt')} <span className="text-destructive">*</span>
           </label>
           <input
             id="se-startAt"
@@ -325,8 +325,7 @@ export function SaleEventForm({
 
         <div className="space-y-1">
           <label htmlFor="se-endAt" className="text-sm font-medium">
-            Fin{' '}
-            <span className="text-muted-foreground text-xs font-normal">(opcional)</span>
+            {t('form.endAt')}
           </label>
           <input
             id="se-endAt"

@@ -11,4 +11,3 @@ export { updateSaleEventStatusData } from '@/features/sale-events/data/update-sa
 export { getStoreBundlesForSelectData } from '@/features/sale-events/data/get-store-bundles-for-select.data';
 export { getRunningEventsForStoreData } from '@/features/sale-events/data/get-running-events-for-store.data';
 export type { BundleSelectItem } from '@/features/sale-events/data/get-store-bundles-for-select.data';
-export type { RunningEventForPricing } from '@/features/sale-events/data/get-running-events-for-store.data';

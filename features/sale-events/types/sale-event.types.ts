@@ -9,6 +9,17 @@ import type { ReactNode } from 'react';
 
 import type { Prisma, SaleEvent, SaleEventProduct } from '@prisma/client';
 
+export type SelectOption = { id: string; name: string; price?: number };
+
+export type RunningEventForPricing = Prisma.SaleEventGetPayload<{
+  include: {
+    saleEventProducts: { select: { productId: true } };
+    bundle: {
+      include: { items: { select: { productId: true } } };
+    };
+  };
+}>;
+
 export type { SaleEvent, SaleEventProduct };
 export { SaleEventDiscountType, SaleEventScope, SaleEventStatus } from '@prisma/client';
 

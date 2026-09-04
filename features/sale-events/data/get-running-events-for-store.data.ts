@@ -9,16 +9,7 @@
 
 import { prisma } from '@/features/core';
 import { SaleEventStatus } from '@/features/sale-events/types';
-import type { Prisma } from '@prisma/client';
-
-export type RunningEventForPricing = Prisma.SaleEventGetPayload<{
-  include: {
-    saleEventProducts: { select: { productId: true } };
-    bundle: {
-      include: { items: { select: { productId: true } } };
-    };
-  };
-}>;
+import type { RunningEventForPricing } from '@/features/sale-events/types';
 
 export async function getRunningEventsForStoreData(
   storeId: string,

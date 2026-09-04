@@ -7,9 +7,11 @@
  * Wrapped in <Suspense> in the parent page for streaming.
  */
 
+import { getTranslations } from 'next-intl/server';
+
 import { getSaleEventsData } from '@/features/sale-events/data';
 import { SaleEventListContainer } from '@/features/sale-events/components/sale-event-list-container';
-import type { SaleEventListFetcherProps } from '@/features/sale-events/types';
+import type { SaleEventListFetcherProps, SaleEventWithProducts } from '@/features/sale-events/types';
 import { SaleEventStatus } from '@/features/sale-events/types';
 
 export async function SaleEventListFetcher({
@@ -17,19 +19,19 @@ export async function SaleEventListFetcher({
   subdomain,
   searchParams,
 }: SaleEventListFetcherProps) {
+  const t = await getTranslations('store.saleEvents');
   const search = (searchParams?.search as string) || undefined;
   const statusParam = (searchParams?.status as string) || undefined;
   const status = statusParam && Object.values(SaleEventStatus).includes(statusParam as SaleEventStatus)
     ? (statusParam as SaleEventStatus)
     : undefined;
 
-  type RawEvents = Awaited<ReturnType<typeof getSaleEventsData>>;
-  let events: RawEvents = [];
+  let events: SaleEventWithProducts[] = [];
   let hasError = false;
 
   try {
     const raw = await getSaleEventsData(storeId, { search, status });
-    events = raw.map((e) => ({ ...e, value: e.value.toNumber() })) as unknown as RawEvents;
+    events = raw.map((e) => ({ ...e, value: e.value.toNumber() })) as unknown as SaleEventWithProducts[];
   } catch {
     hasError = true;
   }
@@ -38,7 +40,7 @@ export async function SaleEventListFetcher({
     return (
       <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
         <p className="text-sm text-destructive">
-          Error al cargar las campañas. Intentá de nuevo.
+          {t('loadError')}
         </p>
       </div>
     );

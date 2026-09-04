@@ -7,6 +7,8 @@ export type {
   SaleEventProduct,
   SaleEventWithProducts,
   SaleEventDisplayStatus,
+  SelectOption,
+  RunningEventForPricing,
   SaleEventRowActionsProps,
   SaleEventStatusChipProps,
   SaleEventFiltersProps,
