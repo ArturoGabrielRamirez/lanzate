@@ -9,7 +9,7 @@ import type { ExpiryStatus } from '@/features/product-expiry/types';
 
 const DEFAULT_EXPIRY_THRESHOLD = 7;
 
-export interface NearestExpiryBatchResult {
+export type NearestExpiryBatchResult = {
   expiryStatus: ExpiryStatus;
   expiryDate: string;
 } | null;
