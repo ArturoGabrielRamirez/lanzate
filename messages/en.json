@@ -701,6 +701,14 @@
       "createFailed": "Failed to create campaign",
       "updateFailed": "Failed to update campaign",
       "actionFailed": "Failed to perform action on campaign"
+    },
+    "productExpiry": {
+      "unauthorized": "You do not have permission to perform this action",
+      "batchNotFound": "Batch not found",
+      "adjustmentNotFound": "Adjustment not found",
+      "batchAlreadyApproved": "This adjustment has already been approved",
+      "createFailed": "Failed to create batch",
+      "actionFailed": "Failed to perform action on batch"
     }
   },
   "success": {
@@ -731,6 +739,11 @@
       "paused": "Campaign paused",
       "resumed": "Campaign reactivated",
       "archived": "Campaign archived"
+    },
+    "productExpiry": {
+      "batchCreated": "Batch registered successfully",
+      "batchReported": "Batch reported for review",
+      "batchAdjustmentApproved": "Batch adjustment approved"
     }
   },
   "subscriptions": {
@@ -1416,7 +1429,8 @@
       "addSupplier": "Add Supplier",
       "newSupplierOrder": "New supplier order",
       "exportHistory": "Export History",
-      "promotions": "Promotions"
+      "promotions": "Promotions",
+      "expiry": "Expiry"
     },
     "comingSoon": {
       "default": "Coming soon"
@@ -2353,6 +2367,84 @@
         "noProductsInStore": "No products found in this store.",
         "noBundles": "No bundles found.",
         "noBundlesLink": "Create one in the products section."
+      }
+    },
+    "productExpiry": {
+      "pageTitle": "Expiry Tracking",
+      "pageDescription": "Monitor inventory batches with expiry dates across all products.",
+      "table": {
+        "product": "Product",
+        "variant": "Variant",
+        "branch": "Branch",
+        "batchCode": "Batch Code",
+        "quantity": "Qty",
+        "expiryDate": "Expiry Date",
+        "receivedAt": "Received",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "status": {
+        "EXPIRED": "Expired",
+        "NEAR_EXPIRY": "Expiring Soon",
+        "OK": "OK"
+      },
+      "filters": {
+        "allStatuses": "All statuses",
+        "allBranches": "All branches",
+        "allCategories": "All categories"
+      },
+      "actions": {
+        "report": "Report for Review",
+        "registerWriteOff": "Register Write-off",
+        "addBatch": "Add Batch"
+      },
+      "form": {
+        "createTitle": "Add Batch",
+        "createDescription": "Register a new inventory batch with its expiry date.",
+        "reportTitle": "Report Batch for Review",
+        "reportDescription": "Flag this batch for admin review and specify the adjustment type.",
+        "batchCode": "Batch Code",
+        "batchCodePlaceholder": "e.g. LOT-2026-01 (optional)",
+        "quantity": "Quantity",
+        "quantityPlaceholder": "Number of units",
+        "expiryDate": "Expiry Date",
+        "receivedAt": "Received At",
+        "branch": "Branch",
+        "selectBranch": "Select branch...",
+        "adjustmentType": "Adjustment Type",
+        "reason": "Reason",
+        "reasonPlaceholder": "Describe the reason for this adjustment...",
+        "costAmount": "Cost Amount (ARS)",
+        "costAmountPlaceholder": "0.00",
+        "cancel": "Cancel",
+        "submitCreate": "Register Batch",
+        "submitReport": "Report Batch",
+        "pendingCreate": "Registering...",
+        "pendingReport": "Reporting..."
+      },
+      "adjustmentTypes": {
+        "PERDIDA_TOTAL": "Total Loss",
+        "RECLAMO_PROVEEDOR": "Supplier Claim",
+        "RENOVADO": "Renewed by Supplier"
+      },
+      "emptyState": {
+        "noResults": "No batches found with the selected filters.",
+        "noBatches": "No batches registered yet!",
+        "noBatchesDescription": "Register batches with expiry dates to start tracking inventory."
+      },
+      "tracksExpiry": {
+        "label": "Track Expiry",
+        "description": "Enable expiry date tracking for batches of this product."
+      },
+      "expiryAlertDaysOverride": {
+        "label": "Alert Days Override",
+        "description": "Override the store default threshold for this product (leave empty to use store default)."
+      }
+    },
+    "pos": {
+      "expiryWarning": {
+        "expired": "This product has expired batches — verify before selling.",
+        "nearExpiry": "This product has batches expiring soon — check the batch."
       }
     }
   },

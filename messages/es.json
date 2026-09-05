@@ -719,6 +719,14 @@
       "createFailed": "No se pudo crear la campaña",
       "updateFailed": "No se pudo actualizar la campaña",
       "actionFailed": "No se pudo realizar la acción sobre la campaña"
+    },
+    "productExpiry": {
+      "unauthorized": "No tenes permiso para realizar esta accion",
+      "batchNotFound": "Lote no encontrado",
+      "adjustmentNotFound": "Ajuste no encontrado",
+      "batchAlreadyApproved": "Este ajuste ya fue aprobado",
+      "createFailed": "No se pudo crear el lote",
+      "actionFailed": "No se pudo realizar la accion sobre el lote"
     }
   },
   "success": {
@@ -767,6 +775,11 @@
       "paused": "Campaña pausada",
       "resumed": "Campaña reactivada",
       "archived": "Campaña archivada"
+    },
+    "productExpiry": {
+      "batchCreated": "Lote registrado correctamente",
+      "batchReported": "Lote reportado para revision",
+      "batchAdjustmentApproved": "Ajuste de lote aprobado"
     }
   },
   "subscriptions": {
@@ -1452,7 +1465,8 @@
       "newSupplierOrder": "Nueva orden proveedor",
       "exportHistory": "Exportar Historial",
       "analytics": "Analíticas",
-      "promotions": "Campañas"
+      "promotions": "Campañas",
+      "expiry": "Vencimientos"
     },
     "comingSoon": {
       "default": "Próximamente"
@@ -1823,6 +1837,10 @@
             "5": "Viernes",
             "6": "Sábado"
           }
+        },
+        "expiryThreshold": {
+          "label": "Umbral de alerta de vencimiento",
+          "description": "Días previos al vencimiento para marcar el lote como próximo a vencer."
         }
       },
       "danger": {
@@ -2394,6 +2412,84 @@
         "noProductsInStore": "No se encontraron productos en esta tienda.",
         "noBundles": "No se encontraron combos.",
         "noBundlesLink": "Creá uno en la sección de productos."
+      }
+    },
+    "productExpiry": {
+      "pageTitle": "Control de Vencimientos",
+      "pageDescription": "Monitoreá lotes de inventario con fecha de vencimiento en todos los productos.",
+      "table": {
+        "product": "Producto",
+        "variant": "Variante",
+        "branch": "Sucursal",
+        "batchCode": "Código de Lote",
+        "quantity": "Cantidad",
+        "expiryDate": "Vencimiento",
+        "receivedAt": "Recepción",
+        "status": "Estado",
+        "actions": "Acciones"
+      },
+      "status": {
+        "EXPIRED": "Vencido",
+        "NEAR_EXPIRY": "Próximo a vencer",
+        "OK": "Vigente"
+      },
+      "filters": {
+        "allStatuses": "Todos los estados",
+        "allBranches": "Todas las sucursales",
+        "allCategories": "Todas las categorías"
+      },
+      "actions": {
+        "report": "Reportar para revisión",
+        "registerWriteOff": "Registrar baja",
+        "addBatch": "Agregar lote"
+      },
+      "form": {
+        "createTitle": "Agregar lote",
+        "createDescription": "Registrá un nuevo lote de inventario con su fecha de vencimiento.",
+        "reportTitle": "Reportar lote para revisión",
+        "reportDescription": "Marcá este lote para revisión del administrador y especificá el tipo de ajuste.",
+        "batchCode": "Código de lote",
+        "batchCodePlaceholder": "Ej. LOT-2026-01 (opcional)",
+        "quantity": "Cantidad",
+        "quantityPlaceholder": "Número de unidades",
+        "expiryDate": "Fecha de vencimiento",
+        "receivedAt": "Fecha de recepción",
+        "branch": "Sucursal",
+        "selectBranch": "Seleccioná una sucursal...",
+        "adjustmentType": "Tipo de ajuste",
+        "reason": "Motivo",
+        "reasonPlaceholder": "Describí el motivo del ajuste...",
+        "costAmount": "Monto de pérdida (ARS)",
+        "costAmountPlaceholder": "0.00",
+        "cancel": "Cancelar",
+        "submitCreate": "Registrar lote",
+        "submitReport": "Reportar lote",
+        "pendingCreate": "Registrando...",
+        "pendingReport": "Reportando..."
+      },
+      "adjustmentTypes": {
+        "PERDIDA_TOTAL": "Pérdida total",
+        "RECLAMO_PROVEEDOR": "Reclamo al proveedor",
+        "RENOVADO": "Renovado por proveedor"
+      },
+      "emptyState": {
+        "noResults": "No se encontraron lotes con los filtros seleccionados.",
+        "noBatches": "¡Todavía no tenés lotes registrados!",
+        "noBatchesDescription": "Registrá lotes con fechas de vencimiento para empezar a controlar el inventario."
+      },
+      "tracksExpiry": {
+        "label": "Controlar vencimiento",
+        "description": "Habilitá el seguimiento de vencimientos para los lotes de este producto."
+      },
+      "expiryAlertDaysOverride": {
+        "label": "Días de alerta (override)",
+        "description": "Sobreescribí el umbral del local para este producto (dejá vacío para usar el valor del local)."
+      }
+    },
+    "pos": {
+      "expiryWarning": {
+        "expired": "Este producto tiene lotes vencidos — verificá antes de vender.",
+        "nearExpiry": "Este producto tiene lotes próximos a vencer — controlá el lote."
       }
     }
   },
