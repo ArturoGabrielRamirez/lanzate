@@ -7,7 +7,7 @@ import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { updateProductAction } from '@/features/products/actions/update-product.action';
-import { Input } from '@/features/shadcn/components/ui/input';
+import { NumberField } from '@/features/global/components/form/number-field';
 import { Switch } from '@/features/shadcn/components/ui/switch';
 
 interface ProductExpiryToggleProps {
@@ -25,8 +25,8 @@ export function ProductExpiryToggle({
   const router = useRouter();
 
   const [tracksExpiry, setTracksExpiry] = useState(initialTracksExpiry);
-  const [alertDays, setAlertDays] = useState<string>(
-    initialExpiryAlertDaysOverride?.toString() ?? '',
+  const [alertDays, setAlertDays] = useState<number | null>(
+    initialExpiryAlertDaysOverride ?? null,
   );
   const [isPending, startTransition] = useTransition();
 
@@ -46,11 +46,9 @@ export function ProductExpiryToggle({
   }
 
   function handleAlertDaysBlur() {
-    const parsed = parseInt(alertDays, 10);
-    const value = isNaN(parsed) ? null : parsed;
     startTransition(async () => {
       await updateProductAction(productId, {
-        basicInfo: { expiryAlertDaysOverride: value },
+        basicInfo: { expiryAlertDaysOverride: alertDays },
       });
     });
   }
@@ -86,17 +84,25 @@ export function ProductExpiryToggle({
               {t('expiryAlertDaysOverride.description')}
             </span>
           </div>
-          <Input
-            type="number"
-            min={1}
-            step={1}
-            className="w-24 text-right"
-            value={alertDays}
-            placeholder="—"
-            onChange={(e) => setAlertDays(e.target.value)}
-            onBlur={handleAlertDaysBlur}
-            disabled={isPending}
-          />
+          {/* Save when focus leaves the entire NumberField group (input + stepper buttons) */}
+          <div
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                handleAlertDaysBlur();
+              }
+            }}
+          >
+            <NumberField
+              label={t('expiryAlertDaysOverride.label')}
+              hideLabel
+              value={alertDays}
+              controlledOnChange={(val) => setAlertDays(val)}
+              min={1}
+              step={1}
+              allowDecimals={false}
+              disabled={isPending}
+            />
+          </div>
         </div>
       )}
     </div>
