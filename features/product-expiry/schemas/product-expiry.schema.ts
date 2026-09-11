@@ -77,8 +77,15 @@ export const approveBatchAdjustmentSchema = yup.object({
   adjustmentId: yup.string().required('El ajuste es obligatorio'),
 });
 
+// ─── Resolve Batch Hold Schema ────────────────────────────────────────────────
+
+export const resolveBatchHoldSchema = yup.object({
+  batchId: yup.string().required('El lote es obligatorio'),
+});
+
 // ─── Inferred Types ───────────────────────────────────────────────────────────
 
 export type CreateBatchInput = yup.InferType<typeof createBatchSchema>;
 export type ReportBatchInput = yup.InferType<typeof reportBatchSchema>;
 export type ApproveBatchAdjustmentInput = yup.InferType<typeof approveBatchAdjustmentSchema>;
+export type ResolveBatchHoldInput = yup.InferType<typeof resolveBatchHoldSchema>;

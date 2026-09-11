@@ -1,9 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 
-import { ClipboardCheck, ClipboardList, Flag, MoreHorizontal } from 'lucide-react';
+import { ClipboardCheck, ClipboardList, Flag, MoreHorizontal, PackageCheck } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
+
+import { resolveBatchHoldAction } from '@/features/product-expiry/actions/resolve-batch-hold.action';
+import { PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 
 import { ReportBatchDialog } from '@/features/product-expiry/components/report-batch-dialog';
 import { ViewAdjustmentDialog } from '@/features/product-expiry/components/view-adjustment-dialog';
@@ -24,8 +29,23 @@ export function BatchRowActions({
   isOwnerOrAdmin,
 }: BatchRowActionsProps) {
   const t = useTranslations('store.productExpiry');
+  const tGlobal = useTranslations();
+  const router = useRouter();
   const [reportOpen, setReportOpen] = useState(false);
   const [adjustmentOpen, setAdjustmentOpen] = useState(false);
+  const [isResolvingHold, startResolveHold] = useTransition();
+
+  function handleResolveHold() {
+    startResolveHold(async () => {
+      const result = await resolveBatchHoldAction(subdomain, { batchId: batch.id });
+      if (result.hasError) {
+        toast.error(tGlobal(result.message as string));
+        return;
+      }
+      toast.success(tGlobal(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_HOLD_RESOLVED));
+      router.refresh();
+    });
+  }
 
   const isClosed = batch.quantity === 0;
   const isOnHold = batch.holdStatus === 'PENDING_CREDIT';
@@ -81,12 +101,24 @@ export function BatchRowActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {/* Lote en espera de crédito del proveedor — muestra el reclamo aprobado */}
+          {/* Lote en espera de crédito del proveedor */}
           {isOnHold && approvedAdjustment && (
             <DropdownMenuItem onClick={() => setAdjustmentOpen(true)}>
               <ClipboardList className="size-4 mr-2" />
               {t('actions.viewClaimApproved')}
             </DropdownMenuItem>
+          )}
+          {isOnHold && isOwnerOrAdmin && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={handleResolveHold}
+                disabled={isResolvingHold}
+              >
+                <PackageCheck className="size-4 mr-2" />
+                {t('actions.resolveHold')}
+              </DropdownMenuItem>
+            </>
           )}
 
           {/* Sin hold: flujo normal de reporte / edición */}

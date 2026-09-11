@@ -743,7 +743,8 @@
     "productExpiry": {
       "batchCreated": "Batch registered successfully",
       "batchReported": "Batch reported for review",
-      "batchAdjustmentApproved": "Batch adjustment approved"
+      "batchAdjustmentApproved": "Batch adjustment approved",
+      "batchHoldResolved": "Supplier credit registered. Batch returned to normal status."
     }
   },
   "subscriptions": {
@@ -2415,6 +2416,7 @@
         "viewReport": "View pending report",
         "viewApproved": "View approved adjustment",
         "viewClaimApproved": "View supplier claim",
+        "resolveHold": "Credit received",
         "noPendingReport": "No report on record"
       },
       "form": {
