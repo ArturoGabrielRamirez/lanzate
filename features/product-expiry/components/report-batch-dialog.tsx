@@ -14,6 +14,7 @@ import { AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
+import { formatCurrency } from '@/features/global/utils/format-currency';
 import { reportBatchForReviewAction } from '@/features/product-expiry/actions/report-batch-for-review.action';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
@@ -160,9 +161,9 @@ export function ReportBatchDialog({
               {suggestedAmount > 0 && (
                 <p className="text-xs text-muted-foreground">
                   {t('report.costAmountHint', {
-                    qty: batch.quantity,
-                    price: unitValue.toFixed(2),
-                    total: suggestedAmount.toFixed(2),
+                    qty: batch.quantity.toLocaleString('es-AR'),
+                    price: formatCurrency(unitValue),
+                    total: formatCurrency(suggestedAmount),
                   })}
                 </p>
               )}

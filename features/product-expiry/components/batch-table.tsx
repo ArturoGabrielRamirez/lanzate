@@ -62,7 +62,7 @@ export function BatchTable({
     {
       id: 'quantity',
       header: t('table.quantity'),
-      accessor: (row) => row.quantity.toString(),
+      accessor: (row) => row.quantity.toLocaleString('es-AR'),
     },
     {
       id: 'status',
