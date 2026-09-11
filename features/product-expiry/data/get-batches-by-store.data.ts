@@ -57,7 +57,6 @@ export async function getBatchesByStoreData({
         variant: true,
         branch: true,
         adjustments: {
-          where: { status: 'PENDING' },
           orderBy: { createdAt: 'desc' as const },
           take: 1,
         },

@@ -2410,7 +2410,9 @@
         "registerWriteOff": "Register Write-off",
         "addBatch": "Add Batch",
         "approve": "Approve adjustment",
-        "viewReport": "View pending report"
+        "viewReport": "View pending report",
+        "viewApproved": "View approved adjustment",
+        "noPendingReport": "No report on record"
       },
       "form": {
         "createTitle": "Add Batch",
@@ -2464,10 +2466,13 @@
       "viewAdjustment": {
         "dialogTitle": "Pending Adjustment Report",
         "dialogDescription": "Review the report details before approving the adjustment.",
+        "dialogTitleApproved": "Approved Adjustment Detail",
+        "dialogDescriptionApproved": "This batch was closed through the following adjustment.",
         "typeLabel": "Adjustment type",
         "reasonLabel": "Report reason",
         "costAmountLabel": "Estimated loss amount",
         "reportedAtLabel": "Reported on",
+        "approvedAtLabel": "Approved on",
         "cancel": "Close",
         "approve": "Approve adjustment"
       },

@@ -2451,7 +2451,9 @@
         "registerWriteOff": "Registrar baja",
         "addBatch": "Agregar lote",
         "approve": "Aprobar ajuste",
-        "viewReport": "Ver reporte pendiente"
+        "viewReport": "Ver reporte pendiente",
+        "viewApproved": "Ver ajuste aprobado",
+        "noPendingReport": "Sin reporte asociado"
       },
       "form": {
         "createTitle": "Agregar lote",
@@ -2505,10 +2507,13 @@
       "viewAdjustment": {
         "dialogTitle": "Reporte pendiente de aprobación",
         "dialogDescription": "Revisá los detalles del reporte antes de aprobar el ajuste.",
+        "dialogTitleApproved": "Detalle del ajuste aprobado",
+        "dialogDescriptionApproved": "Este lote fue cerrado mediante el siguiente ajuste.",
         "typeLabel": "Tipo de ajuste",
         "reasonLabel": "Motivo del reporte",
         "costAmountLabel": "Monto estimado de pérdida",
         "reportedAtLabel": "Reportado el",
+        "approvedAtLabel": "Aprobado el",
         "cancel": "Cerrar",
         "approve": "Aprobar ajuste"
       },

@@ -30,6 +30,8 @@ export interface ViewAdjustmentDialogProps {
   subdomain: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** When true hides the approve button — used for already-approved adjustments */
+  readOnly?: boolean;
 }
 
 export function ViewAdjustmentDialog({
@@ -37,6 +39,7 @@ export function ViewAdjustmentDialog({
   subdomain,
   open,
   onOpenChange,
+  readOnly = false,
 }: ViewAdjustmentDialogProps) {
   const t = useTranslations('store.productExpiry');
   const tGlobal = useTranslations();
@@ -67,13 +70,17 @@ export function ViewAdjustmentDialog({
   const costAmount =
     adjustment.costAmount !== null ? Number(adjustment.costAmount) : null;
 
-  const reportedAt = new Date(
-    adjustment.createdAt as unknown as string,
-  ).toLocaleDateString('es-AR', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
+  const formatDate = (d: Date | string | null) =>
+    d
+      ? new Date(d as unknown as string).toLocaleDateString('es-AR', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+        })
+      : null;
+
+  const reportedAt = formatDate(adjustment.createdAt);
+  const approvedAt = formatDate(adjustment.approvedAt ?? null);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
@@ -81,10 +88,14 @@ export function ViewAdjustmentDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ClipboardCheck className="size-5" />
-            {t('viewAdjustment.dialogTitle')}
+            {readOnly
+              ? t('viewAdjustment.dialogTitleApproved')
+              : t('viewAdjustment.dialogTitle')}
           </DialogTitle>
           <DialogDescription>
-            {t('viewAdjustment.dialogDescription')}
+            {readOnly
+              ? t('viewAdjustment.dialogDescriptionApproved')
+              : t('viewAdjustment.dialogDescription')}
           </DialogDescription>
         </DialogHeader>
 
@@ -109,25 +120,33 @@ export function ViewAdjustmentDialog({
             <Row label={t('viewAdjustment.reportedAtLabel')}>
               <span className="text-sm text-muted-foreground">{reportedAt}</span>
             </Row>
+
+            {readOnly && approvedAt && (
+              <Row label={t('viewAdjustment.approvedAtLabel')}>
+                <span className="text-sm text-muted-foreground">{approvedAt}</span>
+              </Row>
+            )}
           </div>
         </div>
 
         <DialogFooter>
           <Button
             type="button"
-            variant="ghost"
+            variant={readOnly ? 'default' : 'ghost'}
             onClick={() => onOpenChange(false)}
             disabled={isPending}
           >
             {t('viewAdjustment.cancel')}
           </Button>
-          <Button
-            type="button"
-            onClick={handleApprove}
-            isLoading={isPending}
-          >
-            {t('viewAdjustment.approve')}
-          </Button>
+          {!readOnly && (
+            <Button
+              type="button"
+              onClick={handleApprove}
+              isLoading={isPending}
+            >
+              {t('viewAdjustment.approve')}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>
