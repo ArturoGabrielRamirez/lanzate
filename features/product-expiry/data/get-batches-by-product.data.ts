@@ -29,6 +29,11 @@ export async function getBatchesByProductData({
       product: true,
       variant: true,
       branch: true,
+      adjustments: {
+        where: { status: 'PENDING' },
+        orderBy: { createdAt: 'desc' as const },
+        take: 1,
+      },
     },
     orderBy: [
       { expiryDate: 'asc' },

@@ -31,7 +31,9 @@ export async function BatchProductListFetcher({
     return <BatchListEmptyState hasFilters={false} />;
   }
 
-  const batches = result.payload as ProductBatchRow[];
+  // Serialize Prisma Decimal fields (branch.deliveryFlatRate, variant.price/cost, etc.)
+  // before passing to the Client Component boundary.
+  const batches = JSON.parse(JSON.stringify(result.payload)) as ProductBatchRow[];
 
   if (batches.length === 0) {
     return <BatchListEmptyState hasFilters={false} />;

@@ -38,7 +38,8 @@ export async function BatchListFetcher({
     );
   }
 
-  const rows = (result.payload as { batches: ProductBatchRow[] }).batches;
+  // Serialize Prisma Decimal fields before passing to the Client Component boundary.
+  const rows = (JSON.parse(JSON.stringify(result.payload)) as { batches: ProductBatchRow[] }).batches;
 
   const hasFilters = Boolean(
     searchParams?.status || searchParams?.branchId || searchParams?.categoryId,

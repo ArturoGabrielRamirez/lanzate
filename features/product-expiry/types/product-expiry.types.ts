@@ -35,6 +35,7 @@ export type ProductBatchWithRelations = Prisma.ProductBatchGetPayload<{
     product: true;
     variant: true;
     branch: true;
+    adjustments: true;
   };
 }>;
 

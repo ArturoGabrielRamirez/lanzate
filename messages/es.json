@@ -723,7 +723,7 @@
     "productExpiry": {
       "unauthorized": "No tenes permiso para realizar esta accion",
       "batchNotFound": "Lote no encontrado",
-      "adjustmentNotFound": "Ajuste no encontrado",
+      "adjustmentNotFound": "No hay un reporte pendiente para este lote. Primero usá 'Reportar para revisión' para solicitar el ajuste.",
       "batchAlreadyApproved": "Este ajuste ya fue aprobado",
       "createFailed": "No se pudo crear el lote",
       "actionFailed": "No se pudo realizar la accion sobre el lote"

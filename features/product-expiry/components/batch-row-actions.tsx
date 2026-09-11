@@ -40,10 +40,7 @@ export function BatchRowActions({
   const [reportOpen, setReportOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
-  // Determine if there is a pending adjustment that can be approved
-  // The batch type in ProductBatchRow includes adjustments via the relation
-  // For simplicity, we check if the actions column should show "approve"
-  // The page-level data layer is responsible for surfacing the pending adjustment id
+  const pendingAdjustment = batch.adjustments?.find((a) => a.status === 'PENDING') ?? null;
 
   function handleApproveAdjustment(adjustmentId: string) {
     startTransition(async () => {
@@ -75,11 +72,11 @@ export function BatchRowActions({
             {t('actions.report')}
           </DropdownMenuItem>
 
-          {isOwnerOrAdmin && (
+          {isOwnerOrAdmin && pendingAdjustment && (
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                onClick={() => handleApproveAdjustment(batch.id)}
+                onClick={() => handleApproveAdjustment(pendingAdjustment.id)}
                 disabled={isPending}
                 className="text-destructive focus:text-destructive"
               >

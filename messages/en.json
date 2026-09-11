@@ -705,7 +705,7 @@
     "productExpiry": {
       "unauthorized": "You do not have permission to perform this action",
       "batchNotFound": "Batch not found",
-      "adjustmentNotFound": "Adjustment not found",
+      "adjustmentNotFound": "No pending report found for this batch. Use 'Report for review' first to request the adjustment.",
       "batchAlreadyApproved": "This adjustment has already been approved",
       "createFailed": "Failed to create batch",
       "actionFailed": "Failed to perform action on batch"
