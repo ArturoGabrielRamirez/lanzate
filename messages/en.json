@@ -2385,7 +2385,10 @@
         "expiryDate": "Expiry Date",
         "receivedAt": "Received",
         "status": "Status",
-        "actions": "Actions"
+        "actions": "Actions",
+        "showHistory": "View history ({count} closed)",
+        "hideHistory": "Hide history",
+        "closedSection": "Closed batches"
       },
       "status": {
         "EXPIRED": "Expired",
@@ -2467,11 +2470,6 @@
         "reportedAtLabel": "Reported on",
         "cancel": "Close",
         "approve": "Approve adjustment"
-      },
-      "table": {
-        "showHistory": "View history ({count} closed)",
-        "hideHistory": "Hide history",
-        "closedSection": "Closed batches"
       },
       "report": {
         "dialogTitle": "Report Batch for Review",

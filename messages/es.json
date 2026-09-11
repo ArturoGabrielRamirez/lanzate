@@ -2426,7 +2426,10 @@
         "expiryDate": "Vencimiento",
         "receivedAt": "Recepción",
         "status": "Estado",
-        "actions": "Acciones"
+        "actions": "Acciones",
+        "showHistory": "Ver historial ({count} cerrados)",
+        "hideHistory": "Ocultar historial",
+        "closedSection": "Lotes cerrados"
       },
       "status": {
         "EXPIRED": "Vencido",
@@ -2508,11 +2511,6 @@
         "reportedAtLabel": "Reportado el",
         "cancel": "Cerrar",
         "approve": "Aprobar ajuste"
-      },
-      "table": {
-        "showHistory": "Ver historial ({count} cerrados)",
-        "hideHistory": "Ocultar historial",
-        "closedSection": "Lotes cerrados"
       },
       "report": {
         "dialogTitle": "Reportar lote para revisión",
