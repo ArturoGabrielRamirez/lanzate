@@ -78,8 +78,8 @@ export async function updateProductAction(
       entityId: product.id,
     });
 
-    revalidatePath('/[locale]/dashboard/[storeSlug]/products');
-    revalidatePath(`/[locale]/dashboard/[storeSlug]/products/${productId}`);
+    revalidatePath('/[locale]/(private)/stores/[subdomain]/products', 'page');
+    revalidatePath(`/[locale]/(private)/stores/[subdomain]/products/${productId}`, 'page');
 
     return formatSuccess(PRODUCT_SUCCESS_MESSAGES.UPDATE, product);
   });

@@ -417,6 +417,7 @@ export interface ProductAdminDetailTabsProps {
   variantsContent: ReactNode;
   batchesContent?: ReactNode;
   tracksExpiry?: boolean;
+  productId: string;
 }
 
 /**

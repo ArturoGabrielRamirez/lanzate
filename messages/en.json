@@ -2451,6 +2451,11 @@
         "description": "Override the store default threshold for this product (leave empty to use store default)."
       },
       "batchesTab": "Batches & Expiry",
+      "enableState": {
+        "title": "Expiry tracking not enabled",
+        "description": "Enable expiry tracking to register batches and monitor expiry dates for this product.",
+        "cta": "Enable tracking"
+      },
       "loadError": "Failed to load batches. Please try again.",
       "report": {
         "dialogTitle": "Report Batch for Review",

@@ -2492,6 +2492,11 @@
         "description": "Sobreescribí el umbral del local para este producto (dejá vacío para usar el valor del local)."
       },
       "batchesTab": "Lotes y Vencimientos",
+      "enableState": {
+        "title": "Control de vencimientos no habilitado",
+        "description": "Habilitá el seguimiento de vencimientos para registrar lotes y controlar las fechas de caducidad de este producto.",
+        "cta": "Habilitar seguimiento"
+      },
       "loadError": "No se pudieron cargar los lotes. Intentá de nuevo.",
       "report": {
         "dialogTitle": "Reportar lote para revisión",

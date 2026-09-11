@@ -72,6 +72,7 @@ export function ProductAdminDetailContent({
         </div>
 
         <ProductAdminDetailTabs
+          productId={productId}
           variantsContent={variantsContent}
           batchesContent={batchesContent}
           tracksExpiry={tracksExpiry}
