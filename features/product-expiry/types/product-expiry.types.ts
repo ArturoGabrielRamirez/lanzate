@@ -85,6 +85,7 @@ export interface BatchTabContentProps {
   variantId?: string;
   storeId: string;
   subdomain: string;
+  children?: ReactNode;
 }
 
 export interface BatchListFetcherProps {

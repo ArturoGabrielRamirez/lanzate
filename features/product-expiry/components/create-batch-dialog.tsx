@@ -13,6 +13,7 @@
 import { useEffect, useState, useTransition } from 'react';
 
 import { Boxes } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
@@ -46,6 +47,7 @@ export function CreateBatchDialog({
 }: CreateBatchDialogProps) {
   const t = useTranslations('store.productExpiry');
   const tGlobal = useTranslations();
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   const [batchCode, setBatchCode] = useState('');
@@ -107,6 +109,7 @@ export function CreateBatchDialog({
       setReceivedAt(todayDateString());
       setBranchId('');
       onOpenChange(false);
+      router.refresh();
     });
   }
 

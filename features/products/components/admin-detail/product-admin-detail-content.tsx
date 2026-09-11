@@ -8,7 +8,9 @@ import { ProductAdminVariantsFetcher } from "@/features/products/components/admi
 import { ProductAdminImagesSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-images-skeleton";
 import { ProductAdminInfoSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-info-skeleton";
 import { ProductAdminVariantsSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-variants-skeleton";
+import { BatchProductListFetcher } from "@/features/product-expiry/components/batch-product-list-fetcher";
 import { BatchTabContent } from "@/features/product-expiry/components/batch-tab-content";
+import { BatchListSkeleton } from "@/features/product-expiry/components/batch-list-skeleton";
 import type { ProductAdminDetailContentProps } from "@/features/products/types/components";
 import { StoreDetailPageHeader } from "@/features/stores/components/store-detail-page-header";
 
@@ -38,11 +40,15 @@ export function ProductAdminDetailContent({
   );
 
   const batchesContent = tracksExpiry ? (
-    <BatchTabContent
-      productId={productId}
-      storeId={storeId}
-      subdomain={subdomain}
-    />
+    <BatchTabContent productId={productId} storeId={storeId} subdomain={subdomain}>
+      <Suspense fallback={<BatchListSkeleton />}>
+        <BatchProductListFetcher
+          productId={productId}
+          storeId={storeId}
+          subdomain={subdomain}
+        />
+      </Suspense>
+    </BatchTabContent>
   ) : undefined;
 
   return (

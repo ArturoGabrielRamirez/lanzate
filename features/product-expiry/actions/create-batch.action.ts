@@ -46,6 +46,7 @@ export async function createBatchAction(
 
     revalidatePath(`/stores/${subdomain}/operations/expiry`);
     revalidatePath(`/stores/${subdomain}/products`);
+    revalidatePath(`/stores/${subdomain}/products/${validatedData.productId}`);
 
     return formatSuccess(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_CREATED, {
       ...batch,
