@@ -1,7 +1,6 @@
 import { Package } from "lucide-react";
 import { Suspense } from "react";
 
-import { getProductAdminDetailAction } from "@/features/products/actions/get-product-admin-detail.action";
 import { ProductAdminDetailTabs } from "@/features/products/components/admin-detail/product-admin-detail-tabs";
 import { ProductAdminImagesFetcher } from "@/features/products/components/admin-detail/product-admin-images-fetcher";
 import { ProductAdminInfoFetcher } from "@/features/products/components/admin-detail/product-admin-info-fetcher";
@@ -20,17 +19,15 @@ import { StoreDetailPageHeader } from "@/features/stores/components/store-detail
  * Shell: header → timeline → 2-col grid (hero | right column) → variants.
  * Each section fetches independently behind its own Suspense boundary.
  */
-export async function ProductAdminDetailContent({
+export function ProductAdminDetailContent({
   productId,
   subdomain,
   locale,
   productName,
   additionalCrumbs,
+  storeId,
+  tracksExpiry,
 }: ProductAdminDetailContentProps) {
-  const result = await getProductAdminDetailAction(productId, subdomain);
-  const tracksExpiry = result.hasError || !result.payload ? false : (result.payload.tracksExpiry ?? false);
-  const storeId = result.hasError || !result.payload ? '' : result.payload.storeId;
-
   const variantsContent = (
     <Suspense fallback={<ProductAdminVariantsSkeleton />}>
       <ProductAdminVariantsFetcher

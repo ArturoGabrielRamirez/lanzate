@@ -388,6 +388,8 @@ export interface ProductAdminDetailContentProps {
   locale: string;
   productName: string;
   additionalCrumbs: BreadcrumbEntry[];
+  storeId: string;
+  tracksExpiry: boolean;
 }
 
 /**
