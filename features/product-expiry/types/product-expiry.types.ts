@@ -32,7 +32,11 @@ export type ProductBatchWithStatus = ProductBatch & {
 /** ProductBatch with all relations for admin UI */
 export type ProductBatchWithRelations = Prisma.ProductBatchGetPayload<{
   include: {
-    product: true;
+    product: {
+      include: {
+        variants: { select: { id: true; price: true; cost: true } };
+      };
+    };
     variant: true;
     branch: true;
     adjustments: true;

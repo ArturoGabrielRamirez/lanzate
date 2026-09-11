@@ -26,7 +26,15 @@ export async function getBatchesByProductData({
       ...(variantId ? { variantId } : {}),
     },
     include: {
-      product: true,
+      product: {
+        include: {
+          variants: {
+            select: { id: true, price: true, cost: true },
+            orderBy: { createdAt: 'asc' as const },
+            take: 1,
+          },
+        },
+      },
       variant: true,
       branch: true,
       adjustments: {

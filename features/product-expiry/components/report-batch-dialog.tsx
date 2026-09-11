@@ -41,8 +41,10 @@ export function ReportBatchDialog({
   const tGlobal = useTranslations();
   const [isPending, startTransition] = useTransition();
 
-  // Pre-compute suggested loss amount: quantity × cost (falls back to sale price)
-  const unitValue = Number(batch.variant?.cost ?? batch.variant?.price ?? 0);
+  // Pre-compute suggested loss amount: quantity × cost (falls back to sale price,
+  // then to the product's first variant if no specific variant is linked to this batch)
+  const pricingSource = batch.variant ?? batch.product.variants?.[0] ?? null;
+  const unitValue = Number(pricingSource?.cost ?? pricingSource?.price ?? 0);
   const suggestedAmount = batch.quantity * unitValue;
   const suggestedAmountStr = suggestedAmount > 0 ? suggestedAmount.toFixed(2) : '';
 
