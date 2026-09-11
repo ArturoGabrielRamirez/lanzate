@@ -112,6 +112,7 @@ export function BatchRowActions({
         subdomain={subdomain}
         open={reportOpen}
         onOpenChange={setReportOpen}
+        existingAdjustment={pendingAdjustment}
       />
 
       {pendingAdjustment && (

@@ -2521,6 +2521,8 @@
       "report": {
         "dialogTitle": "Reportar lote para revisión",
         "dialogDescription": "Reportá este lote para que un administrador lo revise. Seleccioná el tipo de ajuste y describí el motivo.",
+        "dialogTitleEdit": "Editar reporte pendiente",
+        "dialogDescriptionEdit": "Modificá los detalles del reporte antes de que sea aprobado.",
         "typeLabel": "Tipo de ajuste",
         "typePerdidaTotal": "Pérdida total",
         "typeReclamoProveedor": "Reclamo al proveedor",

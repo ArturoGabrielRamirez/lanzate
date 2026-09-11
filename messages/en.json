@@ -2480,6 +2480,8 @@
       "report": {
         "dialogTitle": "Report Batch for Review",
         "dialogDescription": "Report this batch for admin review. Select the adjustment type and provide a reason.",
+        "dialogTitleEdit": "Edit Pending Report",
+        "dialogDescriptionEdit": "Update the report details before it gets approved.",
         "typeLabel": "Adjustment type",
         "typePerdidaTotal": "Total Loss",
         "typeReclamoProveedor": "Supplier Claim",

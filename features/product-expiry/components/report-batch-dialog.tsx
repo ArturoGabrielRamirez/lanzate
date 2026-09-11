@@ -8,7 +8,7 @@
  * costAmount is conditionally required for PERDIDA_TOTAL.
  */
 
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 
 import { AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -37,6 +37,7 @@ export function ReportBatchDialog({
   subdomain,
   open,
   onOpenChange,
+  existingAdjustment,
 }: ReportBatchDialogProps) {
   const t = useTranslations('store.productExpiry');
   const tGlobal = useTranslations();
@@ -54,6 +55,24 @@ export function ReportBatchDialog({
   const [type, setType] = useState<BatchAdjustmentType>(BatchAdjustmentType.PERDIDA_TOTAL);
   const [reason, setReason] = useState('');
   const [costAmount, setCostAmount] = useState(suggestedAmountStr);
+
+  // When the dialog opens, seed form with existing adjustment data if editing
+  useEffect(() => {
+    if (!open) return;
+    if (existingAdjustment) {
+      setType(existingAdjustment.type as BatchAdjustmentType);
+      setReason(existingAdjustment.reason ?? '');
+      const existing = existingAdjustment.costAmount !== null
+        ? formatAmount(Number(existingAdjustment.costAmount))
+        : suggestedAmountStr;
+      setCostAmount(existing);
+    } else {
+      setType(BatchAdjustmentType.PERDIDA_TOTAL);
+      setReason('');
+      setCostAmount(suggestedAmountStr);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const showCostAmount = type === BatchAdjustmentType.PERDIDA_TOTAL;
 
@@ -108,10 +127,10 @@ export function ReportBatchDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <AlertTriangle className="size-5" />
-            {t('report.dialogTitle')}
+            {existingAdjustment ? t('report.dialogTitleEdit') : t('report.dialogTitle')}
           </DialogTitle>
           <DialogDescription>
-            {t('report.dialogDescription')}
+            {existingAdjustment ? t('report.dialogDescriptionEdit') : t('report.dialogDescription')}
           </DialogDescription>
         </DialogHeader>
 

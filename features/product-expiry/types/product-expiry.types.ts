@@ -72,6 +72,7 @@ export interface ReportBatchDialogProps {
   subdomain: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  existingAdjustment?: BatchAdjustment | null;
 }
 
 export interface BatchTableProps {
