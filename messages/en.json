@@ -2407,6 +2407,7 @@
       },
       "actions": {
         "report": "Report for Review",
+        "editReport": "Edit report",
         "registerWriteOff": "Register Write-off",
         "addBatch": "Add Batch",
         "approve": "Approve adjustment",

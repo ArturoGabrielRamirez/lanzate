@@ -2448,6 +2448,7 @@
       },
       "actions": {
         "report": "Reportar para revisión",
+        "editReport": "Editar reporte",
         "registerWriteOff": "Registrar baja",
         "addBatch": "Agregar lote",
         "approve": "Aprobar ajuste",

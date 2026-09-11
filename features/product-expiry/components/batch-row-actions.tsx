@@ -80,18 +80,28 @@ export function BatchRowActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setReportOpen(true)}>
-            <Flag className="size-4 mr-2" />
-            {t('actions.report')}
-          </DropdownMenuItem>
+          {!pendingAdjustment && (
+            <DropdownMenuItem onClick={() => setReportOpen(true)}>
+              <Flag className="size-4 mr-2" />
+              {t('actions.report')}
+            </DropdownMenuItem>
+          )}
 
-          {isOwnerOrAdmin && pendingAdjustment && (
+          {pendingAdjustment && (
             <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => setAdjustmentOpen(true)}>
-                <ClipboardCheck className="size-4 mr-2" />
-                {t('actions.viewReport')}
+              <DropdownMenuItem onClick={() => setReportOpen(true)}>
+                <Flag className="size-4 mr-2" />
+                {t('actions.editReport')}
               </DropdownMenuItem>
+              {isOwnerOrAdmin && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => setAdjustmentOpen(true)}>
+                    <ClipboardCheck className="size-4 mr-2" />
+                    {t('actions.viewReport')}
+                  </DropdownMenuItem>
+                </>
+              )}
             </>
           )}
         </DropdownMenuContent>

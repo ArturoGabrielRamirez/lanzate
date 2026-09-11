@@ -29,6 +29,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { NumberField } from '@/features/global/components/form/number-field';
 import { Input } from '@/features/shadcn/components/ui/input';
 import { Label } from '@/features/shadcn/components/ui/label';
 import { getBranchesAction } from '@/features/stores/actions/get-branches.action';
@@ -51,7 +52,7 @@ export function CreateBatchDialog({
   const [isPending, startTransition] = useTransition();
 
   const [batchCode, setBatchCode] = useState('');
-  const [quantity, setQuantity] = useState('');
+  const [quantity, setQuantity] = useState<number | null>(null);
   const [expiryDate, setExpiryDate] = useState('');
   const [receivedAt, setReceivedAt] = useState(todayDateString());
   const [branchId, setBranchId] = useState('');
@@ -73,7 +74,7 @@ export function CreateBatchDialog({
   }, [open, storeId]);
 
   function handleSubmit() {
-    if (!quantity || parseInt(quantity, 10) < 1) {
+    if (!quantity || quantity < 1) {
       toast.error(t('create.quantityRequired'));
       return;
     }
@@ -92,7 +93,7 @@ export function CreateBatchDialog({
         variantId: variantId ?? null,
         branchId,
         batchCode: batchCode.trim() || null,
-        quantity: parseInt(quantity, 10),
+        quantity: quantity!,
         expiryDate: new Date(expiryDate),
         receivedAt: new Date(receivedAt),
       });
@@ -104,7 +105,7 @@ export function CreateBatchDialog({
 
       toast.success(tGlobal(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_CREATED));
       setBatchCode('');
-      setQuantity('');
+      setQuantity(null);
       setExpiryDate('');
       setReceivedAt(todayDateString());
       setBranchId('');
@@ -147,19 +148,15 @@ export function CreateBatchDialog({
           </div>
 
           {/* Quantity */}
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="batch-quantity">{t('create.quantityLabel')}</Label>
-            <Input
-              id="batch-quantity"
-              type="number"
-              min={1}
-              step={1}
-              value={quantity}
-              onChange={(e) => setQuantity(e.target.value)}
-              placeholder="0"
-              disabled={isPending}
-            />
-          </div>
+          <NumberField
+            label={t('create.quantityLabel')}
+            value={quantity}
+            controlledOnChange={(val) => setQuantity(val)}
+            min={1}
+            step={1}
+            allowDecimals={false}
+            disabled={isPending}
+          />
 
           {/* Expiry date */}
           <div className="flex flex-col gap-1.5">
