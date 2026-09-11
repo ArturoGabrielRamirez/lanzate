@@ -1,12 +1,15 @@
 import { Package } from "lucide-react";
 import { Suspense } from "react";
 
+import { getProductAdminDetailAction } from "@/features/products/actions/get-product-admin-detail.action";
+import { ProductAdminDetailTabs } from "@/features/products/components/admin-detail/product-admin-detail-tabs";
 import { ProductAdminImagesFetcher } from "@/features/products/components/admin-detail/product-admin-images-fetcher";
 import { ProductAdminInfoFetcher } from "@/features/products/components/admin-detail/product-admin-info-fetcher";
 import { ProductAdminVariantsFetcher } from "@/features/products/components/admin-detail/product-admin-variants-fetcher";
 import { ProductAdminImagesSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-images-skeleton";
 import { ProductAdminInfoSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-info-skeleton";
 import { ProductAdminVariantsSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-variants-skeleton";
+import { BatchTabContent } from "@/features/product-expiry/components/batch-tab-content";
 import type { ProductAdminDetailContentProps } from "@/features/products/types/components";
 import { StoreDetailPageHeader } from "@/features/stores/components/store-detail-page-header";
 
@@ -24,6 +27,27 @@ export async function ProductAdminDetailContent({
   productName,
   additionalCrumbs,
 }: ProductAdminDetailContentProps) {
+  const result = await getProductAdminDetailAction(productId, subdomain);
+  const tracksExpiry = result.hasError || !result.payload ? false : (result.payload.tracksExpiry ?? false);
+  const storeId = result.hasError || !result.payload ? '' : result.payload.storeId;
+
+  const variantsContent = (
+    <Suspense fallback={<ProductAdminVariantsSkeleton />}>
+      <ProductAdminVariantsFetcher
+        productId={productId}
+        subdomain={subdomain}
+      />
+    </Suspense>
+  );
+
+  const batchesContent = tracksExpiry ? (
+    <BatchTabContent
+      productId={productId}
+      storeId={storeId}
+      subdomain={subdomain}
+    />
+  ) : undefined;
+
   return (
     <>
       <StoreDetailPageHeader
@@ -50,12 +74,11 @@ export async function ProductAdminDetailContent({
           </Suspense>
         </div>
 
-        <Suspense fallback={<ProductAdminVariantsSkeleton />}>
-          <ProductAdminVariantsFetcher
-            productId={productId}
-            subdomain={subdomain}
-          />
-        </Suspense>
+        <ProductAdminDetailTabs
+          variantsContent={variantsContent}
+          batchesContent={batchesContent}
+          tracksExpiry={tracksExpiry}
+        />
       </div>
     </>
   );

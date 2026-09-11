@@ -413,6 +413,8 @@ export interface ProductAdminDetailInfoProps {
  */
 export interface ProductAdminDetailTabsProps {
   variantsContent: ReactNode;
+  batchesContent?: ReactNode;
+  tracksExpiry?: boolean;
 }
 
 /**
