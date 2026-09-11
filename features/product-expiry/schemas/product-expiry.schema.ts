@@ -75,12 +75,16 @@ export const reportBatchSchema = yup.object({
 
 export const approveBatchAdjustmentSchema = yup.object({
   adjustmentId: yup.string().required('El ajuste es obligatorio'),
+  // RENOVADO only: override the auto-derived values
+  newExpiryDate: yup.date().optional().nullable().typeError('Ingresá una fecha válida'),
+  newQuantity: yup.number().integer().min(1).optional().nullable(),
 });
 
 // ─── Resolve Batch Hold Schema ────────────────────────────────────────────────
 
 export const resolveBatchHoldSchema = yup.object({
   batchId: yup.string().required('El lote es obligatorio'),
+  creditedQuantity: yup.number().integer().min(1).optional().nullable(),
 });
 
 // ─── Inferred Types ───────────────────────────────────────────────────────────

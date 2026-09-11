@@ -1,18 +1,16 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 
 import { ClipboardCheck, ClipboardList, Flag, MoreHorizontal, PackageCheck } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 
-import { resolveBatchHoldAction } from '@/features/product-expiry/actions/resolve-batch-hold.action';
-import { PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
-
+import { RenewalApprovalDialog } from '@/features/product-expiry/components/renewal-approval-dialog';
 import { ReportBatchDialog } from '@/features/product-expiry/components/report-batch-dialog';
+import { ResolveBatchHoldDialog } from '@/features/product-expiry/components/resolve-batch-hold-dialog';
 import { ViewAdjustmentDialog } from '@/features/product-expiry/components/view-adjustment-dialog';
 import type { BatchRowActionsProps } from '@/features/product-expiry/types';
+import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import { Button } from '@/features/global/components/button/button';
 import {
   DropdownMenu,
@@ -29,29 +27,17 @@ export function BatchRowActions({
   isOwnerOrAdmin,
 }: BatchRowActionsProps) {
   const t = useTranslations('store.productExpiry');
-  const tGlobal = useTranslations();
-  const router = useRouter();
   const [reportOpen, setReportOpen] = useState(false);
   const [adjustmentOpen, setAdjustmentOpen] = useState(false);
-  const [isResolvingHold, startResolveHold] = useTransition();
-
-  function handleResolveHold() {
-    startResolveHold(async () => {
-      const result = await resolveBatchHoldAction(subdomain, { batchId: batch.id });
-      if (result.hasError) {
-        toast.error(tGlobal(result.message as string));
-        return;
-      }
-      toast.success(tGlobal(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_HOLD_RESOLVED));
-      router.refresh();
-    });
-  }
+  const [resolveHoldOpen, setResolveHoldOpen] = useState(false);
+  const [renewalOpen, setRenewalOpen] = useState(false);
 
   const isClosed = batch.quantity === 0;
   const isOnHold = batch.holdStatus === 'PENDING_CREDIT';
   const latestAdjustment = batch.adjustments?.[0] ?? null;
   const pendingAdjustment = latestAdjustment?.status === 'PENDING' ? latestAdjustment : null;
   const approvedAdjustment = latestAdjustment?.status === 'APPROVED' ? latestAdjustment : null;
+  const isRenewal = pendingAdjustment?.type === BatchAdjustmentType.RENOVADO;
 
   // Closed batches show approved adjustment detail only
   if (isClosed) {
@@ -111,10 +97,7 @@ export function BatchRowActions({
           {isOnHold && isOwnerOrAdmin && (
             <>
               <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={handleResolveHold}
-                disabled={isResolvingHold}
-              >
+              <DropdownMenuItem onClick={() => setResolveHoldOpen(true)}>
                 <PackageCheck className="size-4 mr-2" />
                 {t('actions.resolveHold')}
               </DropdownMenuItem>
@@ -138,7 +121,9 @@ export function BatchRowActions({
               {isOwnerOrAdmin && (
                 <>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => setAdjustmentOpen(true)}>
+                  <DropdownMenuItem
+                    onClick={() => isRenewal ? setRenewalOpen(true) : setAdjustmentOpen(true)}
+                  >
                     <ClipboardCheck className="size-4 mr-2" />
                     {t('actions.viewReport')}
                   </DropdownMenuItem>
@@ -159,14 +144,46 @@ export function BatchRowActions({
         />
       )}
 
-      {(pendingAdjustment || (isOnHold && approvedAdjustment)) && (
+      {/* Pending non-renewal adjustment: view + approve */}
+      {pendingAdjustment && !isRenewal && (
         <ViewAdjustmentDialog
-          adjustment={(pendingAdjustment ?? approvedAdjustment)!}
+          adjustment={pendingAdjustment}
           subdomain={subdomain}
           open={adjustmentOpen}
           onOpenChange={setAdjustmentOpen}
-          readOnly={isOnHold}
-          variant={isOnHold ? 'claim' : undefined}
+        />
+      )}
+
+      {/* Claim approved + batch on hold: view claim details */}
+      {isOnHold && approvedAdjustment && (
+        <ViewAdjustmentDialog
+          adjustment={approvedAdjustment}
+          subdomain={subdomain}
+          open={adjustmentOpen}
+          onOpenChange={setAdjustmentOpen}
+          readOnly
+          variant="claim"
+        />
+      )}
+
+      {/* RENOVADO: renewal form dialog */}
+      {pendingAdjustment && isRenewal && (
+        <RenewalApprovalDialog
+          adjustment={pendingAdjustment}
+          batch={batch}
+          subdomain={subdomain}
+          open={renewalOpen}
+          onOpenChange={setRenewalOpen}
+        />
+      )}
+
+      {/* Resolve hold: partial credit dialog */}
+      {isOnHold && (
+        <ResolveBatchHoldDialog
+          batch={batch}
+          subdomain={subdomain}
+          open={resolveHoldOpen}
+          onOpenChange={setResolveHoldOpen}
         />
       )}
     </>

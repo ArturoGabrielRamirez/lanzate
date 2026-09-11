@@ -36,6 +36,8 @@ export async function approveBatchAdjustmentAction(
       adjustmentId: validatedData.adjustmentId,
       approvedById: dbUser.id,
       isOwnerOrAdmin,
+      newExpiryDate: validatedData.newExpiryDate ?? null,
+      newQuantity: validatedData.newQuantity ?? null,
     });
 
     revalidatePath(`/stores/${subdomain}/operations/expiry`);

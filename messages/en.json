@@ -2501,6 +2501,28 @@
         "reasonTooShort": "Reason must be at least 5 characters.",
         "costAmountRequired": "Cost amount is required for Total Loss."
       },
+      "resolveHold": {
+        "dialogTitle": "Register Supplier Credit",
+        "dialogDescription": "Enter how many units were credited. Any uncredited units will be deducted from stock.",
+        "creditedQtyLabel": "Units credited by supplier",
+        "originalQty": "Original quantity",
+        "creditedQty": "Credited",
+        "lostUnits": "Uncredited units",
+        "lostAmount": "Estimated loss amount",
+        "fullCreditNote": "Full credit — stock will not be modified.",
+        "cancel": "Cancel",
+        "submit": "Confirm credit"
+      },
+      "renewal": {
+        "dialogTitle": "Confirm Batch Renewal",
+        "dialogDescription": "The supplier replaced the batch. Enter the quantity and expiry date of the received product.",
+        "originalSummary": "Original batch: {quantity} units",
+        "newQuantityLabel": "New quantity received",
+        "newExpiryDateLabel": "New expiry date",
+        "expiryDateRequired": "The new expiry date is required.",
+        "cancel": "Cancel",
+        "submit": "Approve renewal"
+      },
       "create": {
         "dialogTitle": "Add Batch",
         "dialogDescription": "Register a new inventory batch with its expiry date.",

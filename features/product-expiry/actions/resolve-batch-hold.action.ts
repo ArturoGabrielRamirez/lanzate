@@ -34,6 +34,7 @@ export async function resolveBatchHoldAction(
     await resolveBatchHoldService({
       batchId: validatedData.batchId,
       isOwnerOrAdmin,
+      creditedQuantity: validatedData.creditedQuantity ?? null,
     });
 
     revalidatePath(`/stores/${subdomain}/operations/expiry`);

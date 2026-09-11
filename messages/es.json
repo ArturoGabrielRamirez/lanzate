@@ -2542,6 +2542,28 @@
         "reasonTooShort": "El motivo debe tener al menos 5 caracteres.",
         "costAmountRequired": "El monto es obligatorio para pérdida total."
       },
+      "resolveHold": {
+        "dialogTitle": "Registrar crédito del proveedor",
+        "dialogDescription": "Indicá cuántas unidades fueron acreditadas. Si el proveedor no acreditó todo, el resto se descuenta del stock.",
+        "creditedQtyLabel": "Unidades acreditadas por el proveedor",
+        "originalQty": "Cantidad original",
+        "creditedQty": "Acreditadas",
+        "lostUnits": "Unidades no acreditadas",
+        "lostAmount": "Importe perdido estimado",
+        "fullCreditNote": "Crédito total — el stock no se modifica.",
+        "cancel": "Cancelar",
+        "submit": "Confirmar crédito"
+      },
+      "renewal": {
+        "dialogTitle": "Confirmar renovación del lote",
+        "dialogDescription": "El proveedor reemplazó el lote. Ingresá la nueva cantidad y fecha de vencimiento del producto recibido.",
+        "originalSummary": "Lote original: {quantity} unidades",
+        "newQuantityLabel": "Nueva cantidad recibida",
+        "newExpiryDateLabel": "Nueva fecha de vencimiento",
+        "expiryDateRequired": "La nueva fecha de vencimiento es obligatoria.",
+        "cancel": "Cancelar",
+        "submit": "Aprobar renovación"
+      },
       "create": {
         "dialogTitle": "Registrá un lote",
         "dialogDescription": "Registrá un nuevo lote de inventario con su fecha de vencimiento.",

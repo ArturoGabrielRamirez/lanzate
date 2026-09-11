@@ -26,6 +26,9 @@ export interface ApproveBatchAdjustmentServiceInput {
   adjustmentId: string;
   approvedById: string;
   isOwnerOrAdmin: boolean;
+  /** RENOVADO only — overrides the original batch values */
+  newExpiryDate?: Date | null;
+  newQuantity?: number | null;
 }
 
 export async function approveBatchAdjustmentService(
@@ -78,8 +81,8 @@ export async function approveBatchAdjustmentService(
           batchCode: originalBatch.batchCode
             ? `${originalBatch.batchCode}-R`
             : null,
-          quantity: originalBatch.quantity, // Renewed at same quantity
-          expiryDate: originalBatch.expiryDate, // Supplier provides new date in practice
+          quantity: input.newQuantity ?? originalBatch.quantity,
+          expiryDate: input.newExpiryDate ?? originalBatch.expiryDate,
           receivedAt: new Date(),
         },
         tx,
