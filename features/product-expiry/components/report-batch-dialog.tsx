@@ -41,11 +41,24 @@ export function ReportBatchDialog({
   const tGlobal = useTranslations();
   const [isPending, startTransition] = useTransition();
 
+  // Pre-compute suggested loss amount: quantity × cost (falls back to sale price)
+  const unitValue = Number(batch.variant?.cost ?? batch.variant?.price ?? 0);
+  const suggestedAmount = batch.quantity * unitValue;
+  const suggestedAmountStr = suggestedAmount > 0 ? suggestedAmount.toFixed(2) : '';
+
   const [type, setType] = useState<BatchAdjustmentType>(BatchAdjustmentType.PERDIDA_TOTAL);
   const [reason, setReason] = useState('');
-  const [costAmount, setCostAmount] = useState('');
+  const [costAmount, setCostAmount] = useState(suggestedAmountStr);
 
   const showCostAmount = type === BatchAdjustmentType.PERDIDA_TOTAL;
+
+  function handleTypeChange(newType: BatchAdjustmentType) {
+    setType(newType);
+    // When switching to PERDIDA_TOTAL with an empty field, restore the suggestion
+    if (newType === BatchAdjustmentType.PERDIDA_TOTAL && costAmount === '') {
+      setCostAmount(suggestedAmountStr);
+    }
+  }
 
   function handleSubmit() {
     if (reason.trim().length < 5) {
@@ -99,7 +112,7 @@ export function ReportBatchDialog({
             <select
               id="report-type"
               value={type}
-              onChange={(e) => setType(e.target.value as BatchAdjustmentType)}
+              onChange={(e) => handleTypeChange(e.target.value as BatchAdjustmentType)}
               disabled={isPending}
               className="rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
             >
@@ -142,6 +155,15 @@ export function ReportBatchDialog({
                 placeholder="0.00"
                 disabled={isPending}
               />
+              {suggestedAmount > 0 && (
+                <p className="text-xs text-muted-foreground">
+                  {t('report.costAmountHint', {
+                    qty: batch.quantity,
+                    price: unitValue.toFixed(2),
+                    total: suggestedAmount.toFixed(2),
+                  })}
+                </p>
+              )}
             </div>
           )}
         </div>

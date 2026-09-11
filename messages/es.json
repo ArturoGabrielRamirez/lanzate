@@ -2508,6 +2508,7 @@
         "reasonLabel": "Motivo",
         "reasonPlaceholder": "Describí el motivo del reporte (mínimo 5 caracteres)...",
         "costAmountLabel": "Monto de la pérdida (ARS)",
+        "costAmountHint": "Calculado: {qty} u. × ${price} = ${total}",
         "cancel": "Cancelar",
         "submit": "Reportar lote",
         "reasonTooShort": "El motivo debe tener al menos 5 caracteres.",

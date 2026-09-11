@@ -2467,6 +2467,7 @@
         "reasonLabel": "Reason",
         "reasonPlaceholder": "Describe the reason for this report (min 5 characters)...",
         "costAmountLabel": "Cost amount (ARS)",
+        "costAmountHint": "Calculated: {qty} u. × ${price} = ${total}",
         "cancel": "Cancel",
         "submit": "Report batch",
         "reasonTooShort": "Reason must be at least 5 characters.",
