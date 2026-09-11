@@ -18,6 +18,7 @@ import { Badge } from "@/features/global/components/badge/badge";
 import { BadgeOverflowList } from "@/features/global/components/details-card/badge-overflow-list";
 import { DetailsCard } from "@/features/global/components/details-card/details-card";
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
+import { ProductExpiryToggle } from "@/features/products/components/admin-detail/product-expiry-toggle";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import type { ProductDetailsCardProps } from "@/features/products/types/components";
@@ -171,6 +172,15 @@ export function ProductDetailsCard({ product, activitySlot }: ProductDetailsCard
           iconVariant={product.isOnSale ? "primary" : "muted"}
           label="En oferta"
           value={product.isOnSale ? "Sí" : "No"}
+        />
+      </DetailsSection>
+
+      {/* Expiry tracking — interactive client island */}
+      <DetailsSection title="Vencimiento">
+        <ProductExpiryToggle
+          productId={product.id}
+          initialTracksExpiry={product.tracksExpiry ?? false}
+          initialExpiryAlertDaysOverride={product.expiryAlertDaysOverride ?? null}
         />
       </DetailsSection>
     </DetailsCard>
