@@ -232,7 +232,7 @@ export function getQuickActionButtons(
           icon: <UserPlus className="size-4.5" />,
           label: labels.addEmployee,
           onClick: callbacks?.onInviteEmployee,
-          shortcut: ['E'],
+          shortcut: ['I'],
         },
         {
           icon: <Truck className="size-4.5" />,
