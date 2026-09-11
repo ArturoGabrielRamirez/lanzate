@@ -47,7 +47,9 @@ export function ReportBatchDialog({
   const pricingSource = batch.variant ?? batch.product.variants?.[0] ?? null;
   const unitValue = Number(pricingSource?.cost ?? pricingSource?.price ?? 0);
   const suggestedAmount = batch.quantity * unitValue;
-  const suggestedAmountStr = suggestedAmount > 0 ? suggestedAmount.toFixed(2) : '';
+  const formatAmount = (n: number) =>
+    n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const suggestedAmountStr = suggestedAmount > 0 ? formatAmount(suggestedAmount) : '';
 
   const [type, setType] = useState<BatchAdjustmentType>(BatchAdjustmentType.PERDIDA_TOTAL);
   const [reason, setReason] = useState('');
@@ -55,9 +57,13 @@ export function ReportBatchDialog({
 
   const showCostAmount = type === BatchAdjustmentType.PERDIDA_TOTAL;
 
+  // Parse es-AR formatted string (e.g. "1.000.000,50") to number
+  function parseCostAmount(value: string): number {
+    return parseFloat(value.replace(/\./g, '').replace(',', '.'));
+  }
+
   function handleTypeChange(newType: BatchAdjustmentType) {
     setType(newType);
-    // When switching to PERDIDA_TOTAL with an empty field, restore the suggestion
     if (newType === BatchAdjustmentType.PERDIDA_TOTAL && costAmount === '') {
       setCostAmount(suggestedAmountStr);
     }
@@ -69,7 +75,8 @@ export function ReportBatchDialog({
       return;
     }
 
-    if (showCostAmount && (costAmount === '' || isNaN(Number(costAmount)))) {
+    const parsedCost = parseCostAmount(costAmount);
+    if (showCostAmount && (costAmount === '' || isNaN(parsedCost) || parsedCost <= 0)) {
       toast.error(t('report.costAmountRequired'));
       return;
     }
@@ -79,7 +86,7 @@ export function ReportBatchDialog({
         batchId: batch.id,
         type,
         reason: reason.trim(),
-        costAmount: showCostAmount ? Number(costAmount) : null,
+        costAmount: showCostAmount ? parsedCost : null,
       });
 
       if (result.hasError) {
@@ -150,12 +157,11 @@ export function ReportBatchDialog({
               <Label htmlFor="report-cost">{t('report.costAmountLabel')}</Label>
               <Input
                 id="report-cost"
-                type="number"
-                min={0}
-                step={0.01}
+                type="text"
+                inputMode="decimal"
                 value={costAmount}
                 onChange={(e) => setCostAmount(e.target.value)}
-                placeholder="0.00"
+                placeholder="0,00"
                 disabled={isPending}
               />
               {suggestedAmount > 0 && (
