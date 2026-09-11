@@ -150,6 +150,7 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
     employees: t("employees"),
     suppliers: t("suppliers"),
     supplierOrders: t("supplierOrders"),
+    expiry: t("expiry"),
     general: t("general"),
     payments: t("payments"),
     pos: t("pos"),
@@ -196,12 +197,13 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
   });
 
   // Sub-nav: for operations, filter branches/employees based on permissions
+  // Index map: branches(0), employees(1), suppliers(2), purchase-orders(3), expiry(4)
   const allSubNav = getSubNavButtons(storeBase, segment, subsegment, subNavLabels);
   const subNav = segment === 'operations'
     ? allSubNav.filter((_: NavBtn, idx: number) => {
-        // branches(0), employees(1), suppliers(2), purchase-orders(3)
         if (idx === 0) return canSeeSection(accessContext, ['can_manage_branches']);
         if (idx === 1) return canSeeSection(accessContext, ['can_manage_employees']);
+        if (idx === 4) return canSeeSection(accessContext, ['can_manage_stock']);
         return true;
       })
     : allSubNav;

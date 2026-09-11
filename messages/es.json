@@ -2436,12 +2436,18 @@
       "filters": {
         "allStatuses": "Todos los estados",
         "allBranches": "Todas las sucursales",
-        "allCategories": "Todas las categorías"
+        "allCategories": "Todas las categorías",
+        "statusLabel": "Estado",
+        "statusAll": "Todos",
+        "statusExpired": "Vencidos",
+        "statusNearExpiry": "Próximos a vencer",
+        "statusOk": "Vigentes"
       },
       "actions": {
         "report": "Reportar para revisión",
         "registerWriteOff": "Registrar baja",
-        "addBatch": "Agregar lote"
+        "addBatch": "Agregar lote",
+        "approve": "Aprobar ajuste"
       },
       "form": {
         "createTitle": "Agregar lote",
@@ -2484,6 +2490,39 @@
       "expiryAlertDaysOverride": {
         "label": "Días de alerta (override)",
         "description": "Sobreescribí el umbral del local para este producto (dejá vacío para usar el valor del local)."
+      },
+      "batchesTab": "Lotes y Vencimientos",
+      "loadError": "No se pudieron cargar los lotes. Intentá de nuevo.",
+      "report": {
+        "dialogTitle": "Reportar lote para revisión",
+        "dialogDescription": "Reportá este lote para que un administrador lo revise. Seleccioná el tipo de ajuste y describí el motivo.",
+        "typeLabel": "Tipo de ajuste",
+        "typePerdidaTotal": "Pérdida total",
+        "typeReclamoProveedor": "Reclamo al proveedor",
+        "typeRenovado": "Renovado por proveedor",
+        "reasonLabel": "Motivo",
+        "reasonPlaceholder": "Describí el motivo del reporte (mínimo 5 caracteres)...",
+        "costAmountLabel": "Monto de la pérdida (ARS)",
+        "cancel": "Cancelar",
+        "submit": "Reportar lote",
+        "reasonTooShort": "El motivo debe tener al menos 5 caracteres.",
+        "costAmountRequired": "El monto es obligatorio para pérdida total."
+      },
+      "create": {
+        "dialogTitle": "Registrá un lote",
+        "dialogDescription": "Registrá un nuevo lote de inventario con su fecha de vencimiento.",
+        "branchLabel": "Sucursal",
+        "branchPlaceholder": "Seleccioná una sucursal...",
+        "quantityLabel": "Cantidad",
+        "quantityRequired": "La cantidad debe ser mayor a 0.",
+        "expiryDateLabel": "Fecha de vencimiento",
+        "expiryDateRequired": "La fecha de vencimiento es obligatoria.",
+        "receivedAtLabel": "Fecha de recepción",
+        "batchCodeLabel": "Código de lote (opcional)",
+        "batchCodePlaceholder": "Ej: LOT-2026-01",
+        "cancel": "Cancelar",
+        "submit": "Registrar lote",
+        "branchRequired": "Seleccioná una sucursal."
       }
     },
     "pos": {

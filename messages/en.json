@@ -1796,6 +1796,10 @@
             "5": "Friday",
             "6": "Saturday"
           }
+        },
+        "expiryThreshold": {
+          "label": "Expiry alert threshold",
+          "description": "Days before expiry to mark a batch as near-expiry (store default)."
         }
       },
       "danger": {
@@ -2391,12 +2395,18 @@
       "filters": {
         "allStatuses": "All statuses",
         "allBranches": "All branches",
-        "allCategories": "All categories"
+        "allCategories": "All categories",
+        "statusLabel": "Status",
+        "statusAll": "All",
+        "statusExpired": "Expired",
+        "statusNearExpiry": "Near Expiry",
+        "statusOk": "OK"
       },
       "actions": {
         "report": "Report for Review",
         "registerWriteOff": "Register Write-off",
-        "addBatch": "Add Batch"
+        "addBatch": "Add Batch",
+        "approve": "Approve adjustment"
       },
       "form": {
         "createTitle": "Add Batch",
@@ -2439,12 +2449,45 @@
       "expiryAlertDaysOverride": {
         "label": "Alert Days Override",
         "description": "Override the store default threshold for this product (leave empty to use store default)."
+      },
+      "batchesTab": "Batches & Expiry",
+      "loadError": "Failed to load batches. Please try again.",
+      "report": {
+        "dialogTitle": "Report Batch for Review",
+        "dialogDescription": "Report this batch for admin review. Select the adjustment type and provide a reason.",
+        "typeLabel": "Adjustment type",
+        "typePerdidaTotal": "Total Loss",
+        "typeReclamoProveedor": "Supplier Claim",
+        "typeRenovado": "Renewed by Supplier",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "Describe the reason for this report (min 5 characters)...",
+        "costAmountLabel": "Cost amount (ARS)",
+        "cancel": "Cancel",
+        "submit": "Report batch",
+        "reasonTooShort": "Reason must be at least 5 characters.",
+        "costAmountRequired": "Cost amount is required for Total Loss."
+      },
+      "create": {
+        "dialogTitle": "Add Batch",
+        "dialogDescription": "Register a new inventory batch with its expiry date.",
+        "branchLabel": "Branch",
+        "branchPlaceholder": "Select branch...",
+        "quantityLabel": "Quantity",
+        "quantityRequired": "Quantity must be at least 1.",
+        "expiryDateLabel": "Expiry date",
+        "expiryDateRequired": "Expiry date is required.",
+        "receivedAtLabel": "Received at",
+        "batchCodeLabel": "Batch code (optional)",
+        "batchCodePlaceholder": "e.g. LOT-2026-01",
+        "cancel": "Cancel",
+        "submit": "Register batch",
+        "branchRequired": "Please select a branch."
       }
     },
     "pos": {
       "expiryWarning": {
-        "expired": "This product has expired batches — verify before selling.",
-        "nearExpiry": "This product has batches expiring soon — check the batch."
+        "expired": "This product has expired batches ï¿½ verify before selling.",
+        "nearExpiry": "This product has batches expiring soon ï¿½ check the batch."
       }
     }
   },

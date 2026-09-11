@@ -1,7 +1,7 @@
 'use client';
 
 
-import { Activity, GitBranch, Package, Truck } from 'lucide-react';
+import { Activity, CalendarClock, GitBranch, Package, Truck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { PRODUCT_DETAIL_MESSAGES } from '@/features/products/constants';
@@ -22,8 +22,14 @@ const TRIGGER_CLASS =
  * Client component that owns the tab switching state.
  * Accepts the variants section as a ReactNode slot so server components
  * (async fetchers + Suspense) can be passed in from the server.
+ *
+ * Conditionally renders a "Lotes y Vencimientos" tab when tracksExpiry is true.
  */
-export function ProductAdminDetailTabs({ variantsContent }: ProductAdminDetailTabsProps) {
+export function ProductAdminDetailTabs({
+  variantsContent,
+  batchesContent,
+  tracksExpiry,
+}: ProductAdminDetailTabsProps) {
   const t = useTranslations();
 
   return (
@@ -48,6 +54,14 @@ export function ProductAdminDetailTabs({ variantsContent }: ProductAdminDetailTa
           <Activity className="h-4 w-4 shrink-0" />
           <span>{t(PRODUCT_DETAIL_MESSAGES.TAB_ACTIVITY)}</span>
         </TabsTrigger>
+
+        {/* Conditional "Lotes y Vencimientos" tab — only rendered when tracksExpiry is true */}
+        {tracksExpiry === true && (
+          <TabsTrigger value="batches" className={TRIGGER_CLASS}>
+            <CalendarClock className="h-4 w-4 shrink-0" />
+            <span>{t('store.productExpiry.batchesTab')}</span>
+          </TabsTrigger>
+        )}
       </TabsList>
 
       <TabsContent value="variants" className="mt-6">
@@ -71,6 +85,12 @@ export function ProductAdminDetailTabs({ variantsContent }: ProductAdminDetailTa
           <p className="text-sm text-muted-foreground">{t(PRODUCT_DETAIL_MESSAGES.COMING_SOON)}</p>
         </div>
       </TabsContent>
+
+      {tracksExpiry === true && (
+        <TabsContent value="batches" className="mt-6">
+          {batchesContent}
+        </TabsContent>
+      )}
     </Tabs>
   );
 }

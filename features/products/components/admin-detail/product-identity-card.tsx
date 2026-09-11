@@ -2,6 +2,7 @@
 
 import {
   Archive,
+  CalendarClock,
   CheckCircle2,
   Clock,
   File,
@@ -38,12 +39,15 @@ import { MetaItem } from "@/features/global/components/meta-item";
 import { Title } from "@/features/global/components/typography/title/title";
 import { Text } from "@/features/global/components/typography/text/text";
 import { deleteProductBySubdomainAction } from "@/features/products/actions/delete-product-by-subdomain.action";
+import { updateProductAction } from "@/features/products/actions/update-product.action";
 import {
   PRODUCT_CARD_ROW_MESSAGES,
   PRODUCT_ERROR_MESSAGES,
   VARIANT_DETAIL_MESSAGES,
 } from "@/features/products/constants";
 import type { ProductIdentityCardProps } from "@/features/products/types/components";
+import { Input } from "@/features/shadcn/components/ui/input";
+import { Switch } from "@/features/shadcn/components/ui/switch";
 import { Link } from "@/i18n/navigation";
 
 export function ProductIdentityCard({
@@ -59,6 +63,13 @@ export function ProductIdentityCard({
   const [isOptimisticallyDeleting, setOptimisticDeleting] =
     useOptimistic(false);
 
+  // Expiry tracking state — local optimistic state before server confirms
+  const [tracksExpiry, setTracksExpiry] = useState(product.tracksExpiry ?? false);
+  const [expiryAlertDaysOverride, setExpiryAlertDaysOverride] = useState<string>(
+    product.expiryAlertDaysOverride?.toString() ?? '',
+  );
+  const [isExpiryPending, startExpiryTransition] = useTransition();
+
   function handleDeleteProduct() {
     startDeleteTransition(async () => {
       setOptimisticDeleting(true);
@@ -68,6 +79,32 @@ export function ProductIdentityCard({
         return;
       }
       router.push(`/stores/${subdomain}/products`);
+    });
+  }
+
+  function handleTracksExpiryToggle(checked: boolean) {
+    setTracksExpiry(checked);
+    startExpiryTransition(async () => {
+      const result = await updateProductAction(productId, {
+        basicInfo: { tracksExpiry: checked },
+      });
+      if (result.hasError) {
+        // Revert on failure
+        setTracksExpiry(!checked);
+        toast.error(t('errors.generic'));
+      }
+      // Re-fetch server components so the batch tab appears/disappears immediately
+      router.refresh();
+    });
+  }
+
+  function handleExpiryOverrideBlur() {
+    const parsed = parseInt(expiryAlertDaysOverride, 10);
+    const value = isNaN(parsed) ? null : parsed;
+    startExpiryTransition(async () => {
+      await updateProductAction(productId, {
+        basicInfo: { expiryAlertDaysOverride: value },
+      });
     });
   }
 
@@ -211,6 +248,53 @@ export function ProductIdentityCard({
               showCheck={product.isNew}
             />
           </div>
+        </div>
+
+        {/* ── Expiry tracking section ── */}
+        <div className="flex flex-col gap-2 rounded-md border p-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <CalendarClock className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+              <div className="flex flex-col gap-0.5">
+                <span className="text-sm font-medium leading-none">
+                  {t('store.productExpiry.tracksExpiry.label')}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {t('store.productExpiry.tracksExpiry.description')}
+                </span>
+              </div>
+            </div>
+            <Switch
+              checked={tracksExpiry}
+              onCheckedChange={handleTracksExpiryToggle}
+              disabled={isExpiryPending}
+            />
+          </div>
+
+          {/* Override threshold — only shown when tracksExpiry is enabled */}
+          {tracksExpiry && (
+            <div className="flex items-center justify-between gap-3 pt-2 border-t border-dashed">
+              <div className="flex flex-col gap-0.5">
+                <span className="text-xs font-medium leading-none">
+                  {t('store.productExpiry.expiryAlertDaysOverride.label')}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {t('store.productExpiry.expiryAlertDaysOverride.description')}
+                </span>
+              </div>
+              <Input
+                type="number"
+                min={1}
+                step={1}
+                className="w-24 text-right"
+                value={expiryAlertDaysOverride}
+                placeholder="—"
+                onChange={(e) => setExpiryAlertDaysOverride(e.target.value)}
+                onBlur={handleExpiryOverrideBlur}
+                disabled={isExpiryPending}
+              />
+            </div>
+          )}
         </div>
       </BaseCardContent>
 

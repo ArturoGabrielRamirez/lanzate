@@ -3,6 +3,7 @@ import {
   BarChart2,
   Bell,
   Boxes,
+  CalendarClock,
   ClipboardList,
   CreditCard,
   Download,
@@ -156,6 +157,13 @@ export function getSubNavButtons(
           href: `${storeBase}/operations/purchase-orders`,
           active: subsegment === 'purchase-orders',
           shortcut: ['U'],
+        },
+        {
+          icon: <CalendarClock className="size-4.5" />,
+          label: labels.expiry,
+          href: `${storeBase}/operations/expiry`,
+          active: subsegment === 'expiry',
+          shortcut: ['E'],
         },
       ]
     case 'settings':
