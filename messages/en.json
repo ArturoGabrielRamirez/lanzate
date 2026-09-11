@@ -2393,7 +2393,8 @@
       "status": {
         "EXPIRED": "Expired",
         "NEAR_EXPIRY": "Expiring Soon",
-        "OK": "OK"
+        "OK": "OK",
+        "PENDING_CREDIT": "Pending Credit"
       },
       "filters": {
         "allStatuses": "All statuses",
@@ -2413,6 +2414,7 @@
         "approve": "Approve adjustment",
         "viewReport": "View pending report",
         "viewApproved": "View approved adjustment",
+        "viewClaimApproved": "View supplier claim",
         "noPendingReport": "No report on record"
       },
       "form": {
@@ -2469,6 +2471,8 @@
         "dialogDescription": "Review the report details before approving the adjustment.",
         "dialogTitleApproved": "Approved Adjustment Detail",
         "dialogDescriptionApproved": "This batch was closed through the following adjustment.",
+        "dialogTitleClaim": "Approved Supplier Claim",
+        "dialogDescriptionClaim": "The claim was approved. The batch remains active while awaiting the supplier credit.",
         "typeLabel": "Adjustment type",
         "reasonLabel": "Report reason",
         "costAmountLabel": "Estimated loss amount",

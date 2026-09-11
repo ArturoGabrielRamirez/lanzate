@@ -28,6 +28,7 @@ export function BatchRowActions({
   const [adjustmentOpen, setAdjustmentOpen] = useState(false);
 
   const isClosed = batch.quantity === 0;
+  const isOnHold = batch.holdStatus === 'PENDING_CREDIT';
   const latestAdjustment = batch.adjustments?.[0] ?? null;
   const pendingAdjustment = latestAdjustment?.status === 'PENDING' ? latestAdjustment : null;
   const approvedAdjustment = latestAdjustment?.status === 'APPROVED' ? latestAdjustment : null;
@@ -80,14 +81,23 @@ export function BatchRowActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {!pendingAdjustment && (
+          {/* Lote en espera de crédito del proveedor — muestra el reclamo aprobado */}
+          {isOnHold && approvedAdjustment && (
+            <DropdownMenuItem onClick={() => setAdjustmentOpen(true)}>
+              <ClipboardList className="size-4 mr-2" />
+              {t('actions.viewClaimApproved')}
+            </DropdownMenuItem>
+          )}
+
+          {/* Sin hold: flujo normal de reporte / edición */}
+          {!isOnHold && !pendingAdjustment && (
             <DropdownMenuItem onClick={() => setReportOpen(true)}>
               <Flag className="size-4 mr-2" />
               {t('actions.report')}
             </DropdownMenuItem>
           )}
 
-          {pendingAdjustment && (
+          {!isOnHold && pendingAdjustment && (
             <>
               <DropdownMenuItem onClick={() => setReportOpen(true)}>
                 <Flag className="size-4 mr-2" />
@@ -107,20 +117,24 @@ export function BatchRowActions({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <ReportBatchDialog
-        batch={batch}
-        subdomain={subdomain}
-        open={reportOpen}
-        onOpenChange={setReportOpen}
-        existingAdjustment={pendingAdjustment}
-      />
+      {!isOnHold && (
+        <ReportBatchDialog
+          batch={batch}
+          subdomain={subdomain}
+          open={reportOpen}
+          onOpenChange={setReportOpen}
+          existingAdjustment={pendingAdjustment}
+        />
+      )}
 
-      {pendingAdjustment && (
+      {(pendingAdjustment || (isOnHold && approvedAdjustment)) && (
         <ViewAdjustmentDialog
-          adjustment={pendingAdjustment}
+          adjustment={(pendingAdjustment ?? approvedAdjustment)!}
           subdomain={subdomain}
           open={adjustmentOpen}
           onOpenChange={setAdjustmentOpen}
+          readOnly={isOnHold}
+          variant={isOnHold ? 'claim' : undefined}
         />
       )}
     </>

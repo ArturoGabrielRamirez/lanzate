@@ -2434,7 +2434,8 @@
       "status": {
         "EXPIRED": "Vencido",
         "NEAR_EXPIRY": "Próximo a vencer",
-        "OK": "Vigente"
+        "OK": "Vigente",
+        "PENDING_CREDIT": "Crédito pendiente"
       },
       "filters": {
         "allStatuses": "Todos los estados",
@@ -2454,6 +2455,7 @@
         "approve": "Aprobar ajuste",
         "viewReport": "Ver reporte pendiente",
         "viewApproved": "Ver ajuste aprobado",
+        "viewClaimApproved": "Ver reclamo al proveedor",
         "noPendingReport": "Sin reporte asociado"
       },
       "form": {
@@ -2510,6 +2512,8 @@
         "dialogDescription": "Revisá los detalles del reporte antes de aprobar el ajuste.",
         "dialogTitleApproved": "Detalle del ajuste aprobado",
         "dialogDescriptionApproved": "Este lote fue cerrado mediante el siguiente ajuste.",
+        "dialogTitleClaim": "Reclamo al proveedor aprobado",
+        "dialogDescriptionClaim": "El reclamo fue aprobado. El lote permanece activo en espera del crédito del proveedor.",
         "typeLabel": "Tipo de ajuste",
         "reasonLabel": "Motivo del reporte",
         "costAmountLabel": "Monto estimado de pérdida",

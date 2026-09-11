@@ -32,6 +32,8 @@ export interface ViewAdjustmentDialogProps {
   onOpenChange: (open: boolean) => void;
   /** When true hides the approve button — used for already-approved adjustments */
   readOnly?: boolean;
+  /** Override dialog title/description for on-hold supplier claims */
+  variant?: 'claim';
 }
 
 export function ViewAdjustmentDialog({
@@ -40,6 +42,7 @@ export function ViewAdjustmentDialog({
   open,
   onOpenChange,
   readOnly = false,
+  variant,
 }: ViewAdjustmentDialogProps) {
   const t = useTranslations('store.productExpiry');
   const tGlobal = useTranslations();
@@ -88,14 +91,18 @@ export function ViewAdjustmentDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ClipboardCheck className="size-5" />
-            {readOnly
-              ? t('viewAdjustment.dialogTitleApproved')
-              : t('viewAdjustment.dialogTitle')}
+            {variant === 'claim'
+              ? t('viewAdjustment.dialogTitleClaim')
+              : readOnly
+                ? t('viewAdjustment.dialogTitleApproved')
+                : t('viewAdjustment.dialogTitle')}
           </DialogTitle>
           <DialogDescription>
-            {readOnly
-              ? t('viewAdjustment.dialogDescriptionApproved')
-              : t('viewAdjustment.dialogDescription')}
+            {variant === 'claim'
+              ? t('viewAdjustment.dialogDescriptionClaim')
+              : readOnly
+                ? t('viewAdjustment.dialogDescriptionApproved')
+                : t('viewAdjustment.dialogDescription')}
           </DialogDescription>
         </DialogHeader>
 

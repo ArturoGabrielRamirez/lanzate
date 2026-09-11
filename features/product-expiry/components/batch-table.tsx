@@ -69,9 +69,16 @@ export function BatchTable({
       header: t('table.status'),
       accessor: (row) => row.expiryStatus,
       cell: (_value, row) => (
-        <Badge size="sm" variant={STATUS_BADGE_VARIANT[row.expiryStatus]}>
-          {t(`status.${row.expiryStatus}` as Parameters<typeof t>[0])}
-        </Badge>
+        <div className="flex flex-col gap-1">
+          <Badge size="sm" variant={STATUS_BADGE_VARIANT[row.expiryStatus]}>
+            {t(`status.${row.expiryStatus}` as Parameters<typeof t>[0])}
+          </Badge>
+          {row.holdStatus === 'PENDING_CREDIT' && (
+            <Badge size="sm" variant="info">
+              {t('status.PENDING_CREDIT')}
+            </Badge>
+          )}
+        </div>
       ),
     },
     {
