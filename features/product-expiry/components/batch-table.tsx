@@ -1,12 +1,8 @@
 'use client';
 
-/**
- * BatchTable Component
- *
- * Renders paginated batch rows in a data table with status badges and row actions.
- * Status badge variants: danger (EXPIRED), warning (NEAR_EXPIRY), success (OK).
- */
+import { useState } from 'react';
 
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { Badge } from '@/features/global/components/badge/badge';
@@ -36,6 +32,10 @@ export function BatchTable({
   isOwnerOrAdmin,
 }: BatchTableProps) {
   const t = useTranslations('store.productExpiry');
+  const [showHistory, setShowHistory] = useState(false);
+
+  const activeBatches = batches.filter((b) => b.quantity > 0);
+  const closedBatches = batches.filter((b) => b.quantity === 0);
 
   const columns: ColumnDef<ProductBatchRow>[] = [
     {
@@ -111,10 +111,47 @@ export function BatchTable({
   ];
 
   return (
-    <DataTable<ProductBatchRow>
-      data={batches}
-      columns={columns}
-      emptyMessage={t('emptyState.noResults')}
-    />
+    <div className="flex flex-col gap-4">
+      <DataTable<ProductBatchRow>
+        data={activeBatches}
+        columns={columns}
+        emptyMessage={t('emptyState.noResults')}
+      />
+
+      {closedBatches.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={() => setShowHistory((v) => !v)}
+            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors self-start"
+          >
+            {showHistory ? (
+              <>
+                <ChevronUp className="size-3.5" />
+                {t('table.hideHistory')}
+              </>
+            ) : (
+              <>
+                <ChevronDown className="size-3.5" />
+                {t('table.showHistory', { count: closedBatches.length })}
+              </>
+            )}
+          </button>
+
+          {showHistory && (
+            <div className="opacity-60">
+              <p className="text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wide">
+                {t('table.closedSection')}
+              </p>
+              <DataTable<ProductBatchRow>
+                data={closedBatches}
+                columns={columns}
+                emptyMessage=""
+              />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

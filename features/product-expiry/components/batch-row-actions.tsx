@@ -1,24 +1,12 @@
 'use client';
 
-/**
- * BatchRowActions Component
- *
- * Dropdown actions for each batch row in the operations table.
- * Role-gated: employees see only "Reportar para revisión",
- * owners/admins additionally see "Aprobar ajuste" when a PENDING adjustment exists.
- *
- * Follows the sale-event-row-actions.tsx pattern exactly.
- */
+import { useState } from 'react';
 
-import { useState, useTransition } from 'react';
-
-import { CheckCircle, Flag, MoreHorizontal } from 'lucide-react';
+import { ClipboardCheck, Flag, MoreHorizontal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 
-import { approveBatchAdjustmentAction } from '@/features/product-expiry/actions/approve-batch-adjustment.action';
-import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { ReportBatchDialog } from '@/features/product-expiry/components/report-batch-dialog';
+import { ViewAdjustmentDialog } from '@/features/product-expiry/components/view-adjustment-dialog';
 import type { BatchRowActionsProps } from '@/features/product-expiry/types';
 import { Button } from '@/features/global/components/button/button';
 import {
@@ -36,22 +24,10 @@ export function BatchRowActions({
   isOwnerOrAdmin,
 }: BatchRowActionsProps) {
   const t = useTranslations('store.productExpiry');
-  const tGlobal = useTranslations();
   const [reportOpen, setReportOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [adjustmentOpen, setAdjustmentOpen] = useState(false);
 
   const pendingAdjustment = batch.adjustments?.find((a) => a.status === 'PENDING') ?? null;
-
-  function handleApproveAdjustment(adjustmentId: string) {
-    startTransition(async () => {
-      const result = await approveBatchAdjustmentAction(subdomain, { adjustmentId });
-      if (result.hasError) {
-        toast.error(tGlobal(result.message ?? PRODUCT_EXPIRY_ERROR_MESSAGES.ACTION_FAILED));
-      } else {
-        toast.success(tGlobal(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_ADJUSTMENT_APPROVED));
-      }
-    });
-  }
 
   return (
     <>
@@ -61,7 +37,6 @@ export function BatchRowActions({
             size="icon-xs"
             variant="ghost"
             aria-label={t('table.actions')}
-            disabled={isPending}
           >
             <MoreHorizontal className="size-4" />
           </Button>
@@ -75,13 +50,9 @@ export function BatchRowActions({
           {isOwnerOrAdmin && pendingAdjustment && (
             <>
               <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={() => handleApproveAdjustment(pendingAdjustment.id)}
-                disabled={isPending}
-                className="text-destructive focus:text-destructive"
-              >
-                <CheckCircle className="size-4 mr-2" />
-                {t('actions.approve')}
+              <DropdownMenuItem onClick={() => setAdjustmentOpen(true)}>
+                <ClipboardCheck className="size-4 mr-2" />
+                {t('actions.viewReport')}
               </DropdownMenuItem>
             </>
           )}
@@ -94,6 +65,15 @@ export function BatchRowActions({
         open={reportOpen}
         onOpenChange={setReportOpen}
       />
+
+      {pendingAdjustment && (
+        <ViewAdjustmentDialog
+          adjustment={pendingAdjustment}
+          subdomain={subdomain}
+          open={adjustmentOpen}
+          onOpenChange={setAdjustmentOpen}
+        />
+      )}
     </>
   );
 }

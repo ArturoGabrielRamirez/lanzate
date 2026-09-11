@@ -2406,7 +2406,8 @@
         "report": "Report for Review",
         "registerWriteOff": "Register Write-off",
         "addBatch": "Add Batch",
-        "approve": "Approve adjustment"
+        "approve": "Approve adjustment",
+        "viewReport": "View pending report"
       },
       "form": {
         "createTitle": "Add Batch",
@@ -2457,6 +2458,21 @@
         "cta": "Enable tracking"
       },
       "loadError": "Failed to load batches. Please try again.",
+      "viewAdjustment": {
+        "dialogTitle": "Pending Adjustment Report",
+        "dialogDescription": "Review the report details before approving the adjustment.",
+        "typeLabel": "Adjustment type",
+        "reasonLabel": "Report reason",
+        "costAmountLabel": "Estimated loss amount",
+        "reportedAtLabel": "Reported on",
+        "cancel": "Close",
+        "approve": "Approve adjustment"
+      },
+      "table": {
+        "showHistory": "View history ({count} closed)",
+        "hideHistory": "Hide history",
+        "closedSection": "Closed batches"
+      },
       "report": {
         "dialogTitle": "Report Batch for Review",
         "dialogDescription": "Report this batch for admin review. Select the adjustment type and provide a reason.",

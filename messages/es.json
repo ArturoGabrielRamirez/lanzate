@@ -2447,7 +2447,8 @@
         "report": "Reportar para revisión",
         "registerWriteOff": "Registrar baja",
         "addBatch": "Agregar lote",
-        "approve": "Aprobar ajuste"
+        "approve": "Aprobar ajuste",
+        "viewReport": "Ver reporte pendiente"
       },
       "form": {
         "createTitle": "Agregar lote",
@@ -2498,6 +2499,21 @@
         "cta": "Habilitar seguimiento"
       },
       "loadError": "No se pudieron cargar los lotes. Intentá de nuevo.",
+      "viewAdjustment": {
+        "dialogTitle": "Reporte pendiente de aprobación",
+        "dialogDescription": "Revisá los detalles del reporte antes de aprobar el ajuste.",
+        "typeLabel": "Tipo de ajuste",
+        "reasonLabel": "Motivo del reporte",
+        "costAmountLabel": "Monto estimado de pérdida",
+        "reportedAtLabel": "Reportado el",
+        "cancel": "Cerrar",
+        "approve": "Aprobar ajuste"
+      },
+      "table": {
+        "showHistory": "Ver historial ({count} cerrados)",
+        "hideHistory": "Ocultar historial",
+        "closedSection": "Lotes cerrados"
+      },
       "report": {
         "dialogTitle": "Reportar lote para revisión",
         "dialogDescription": "Reportá este lote para que un administrador lo revise. Seleccioná el tipo de ajuste y describí el motivo.",
