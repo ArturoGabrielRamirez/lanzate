@@ -13,6 +13,7 @@ import {
   Tag,
   Warehouse,
 } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import { BadgeOverflowList } from "@/features/global/components/details-card/badge-overflow-list";
@@ -20,15 +21,20 @@ import { DetailsCard } from "@/features/global/components/details-card/details-c
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
 import { formatCurrency } from "@/features/global/utils/format-currency";
+import {
+  PRODUCT_CARD_ROW_MESSAGES,
+  PRODUCT_DETAIL_MESSAGES,
+  PRODUCT_LIST_MESSAGES,
+  PRODUCT_STATUS_MESSAGES,
+  PRODUCT_UI_MESSAGES,
+  VARIANT_DETAIL_MESSAGES,
+} from "@/features/products/constants";
 import type { ProductDetailsCardProps } from "@/features/products/types/components";
 
-export function ProductDetailsCard({ product, activitySlot }: ProductDetailsCardProps) {
-  const statusLabel =
-    product.status === "ACTIVE"
-      ? "Activo"
-      : product.status === "DRAFT"
-        ? "Borrador"
-        : "Archivado";
+export async function ProductDetailsCard({ product, activitySlot }: ProductDetailsCardProps) {
+  const t = await getTranslations();
+
+  const statusLabel = t(PRODUCT_STATUS_MESSAGES[product.status]);
 
   const statusIcon =
     product.status === "ACTIVE" ? (
@@ -48,7 +54,7 @@ export function ProductDetailsCard({ product, activitySlot }: ProductDetailsCard
     <DetailsCard
       className="h-full"
       icon={<Layers className="size-4" />}
-      title="Product Details"
+      title={t(PRODUCT_DETAIL_MESSAGES.DETAILS_CARD_TITLE)}
       subheaderSlot={activitySlot}
       badge={
         <Badge variant="outline" size="sm">
@@ -57,11 +63,11 @@ export function ProductDetailsCard({ product, activitySlot }: ProductDetailsCard
       }
       entityTitle={product.name}
       entitySubtitle={product.description}
-      metaLabel="Total Stock"
+      metaLabel={t(PRODUCT_DETAIL_MESSAGES.TOTAL_STOCK)}
       metaValue={`${product.totalStock} u.`}
     >
       {/* Identidad */}
-      <DetailsSection title="Identidad" first>
+      <DetailsSection title={t(PRODUCT_DETAIL_MESSAGES.IDENTITY_TITLE)} first>
         <DetailsItem
           icon={
             product.isDigital ? (
@@ -71,20 +77,20 @@ export function ProductDetailsCard({ product, activitySlot }: ProductDetailsCard
             )
           }
           iconVariant="primary"
-          label="Tipo"
-          value={product.isDigital ? "Digital" : "Físico"}
+          label={t(PRODUCT_DETAIL_MESSAGES.TYPE)}
+          value={product.isDigital ? t(PRODUCT_UI_MESSAGES.DIGITAL) : t(PRODUCT_DETAIL_MESSAGES.PHYSICAL)}
         />
         <DetailsItem
           icon={statusIcon}
           iconVariant={product.status === "ACTIVE" ? "primary" : "muted"}
-          label="Estado"
+          label={t(PRODUCT_LIST_MESSAGES.COLUMN_STATUS)}
           value={statusLabel}
         />
         {product.brand && (
           <DetailsItem
             icon={<Tag className="size-3.5" />}
             iconVariant="primary"
-            label="Marca"
+            label={t(PRODUCT_CARD_ROW_MESSAGES.BRAND)}
             value={product.brand}
           />
         )}
@@ -92,11 +98,11 @@ export function ProductDetailsCard({ product, activitySlot }: ProductDetailsCard
 
       {/* Variantes & Precios */}
       {product.variants.length > 0 && (
-        <DetailsSection title="Variantes y precios">
+        <DetailsSection title={t(PRODUCT_DETAIL_MESSAGES.VARIANTS_PRICING_TITLE)}>
           <DetailsItem
             icon={<DollarSign className="size-3.5" />}
             iconVariant="primary"
-            label="Precio"
+            label={t(VARIANT_DETAIL_MESSAGES.PRICE_LABEL)}
             value={priceDisplay}
           />
           {product.attributes.map((attr) => (
@@ -117,60 +123,60 @@ export function ProductDetailsCard({ product, activitySlot }: ProductDetailsCard
       )}
 
       {/* Categorías y etiquetas */}
-      <DetailsSection title="Categorías y etiquetas">
+      <DetailsSection title={t(PRODUCT_DETAIL_MESSAGES.CATEGORIES_TAGS_TITLE)}>
         <DetailsItem
           icon={<FolderOpen className="size-3.5" />}
           iconVariant="muted"
-          label="Categorías"
+          label={t(PRODUCT_DETAIL_MESSAGES.CATEGORIES)}
           value={
             <span className="text-muted-foreground/60 italic text-xs">
-              Sin categorías
+              {t(PRODUCT_DETAIL_MESSAGES.NO_CATEGORIES)}
             </span>
           }
         />
         <DetailsItem
           icon={<Tag className="size-3.5" />}
           iconVariant="muted"
-          label="Etiquetas"
+          label={t(PRODUCT_DETAIL_MESSAGES.TAGS)}
           value={
             <span className="text-muted-foreground/60 italic text-xs">
-              Sin etiquetas
+              {t(PRODUCT_DETAIL_MESSAGES.NO_TAGS)}
             </span>
           }
         />
       </DetailsSection>
 
       {/* Configuración */}
-      <DetailsSection title="Configuración">
+      <DetailsSection title={t(PRODUCT_UI_MESSAGES.STEP_CONFIGURATIONS)}>
         <DetailsItem
           icon={<Warehouse className="size-3.5" />}
           iconVariant={product.trackInventory ? "primary" : "muted"}
-          label="Inventario"
-          value={product.trackInventory ? "Rastreado" : "Sin rastreo"}
+          label={t(PRODUCT_DETAIL_MESSAGES.TRACK_INVENTORY)}
+          value={product.trackInventory ? t(PRODUCT_DETAIL_MESSAGES.TRACKED) : t(PRODUCT_DETAIL_MESSAGES.NOT_TRACKED)}
         />
         <DetailsItem
           icon={<Percent className="size-3.5" />}
           iconVariant={product.allowPromotions ? "primary" : "muted"}
-          label="Promociones"
-          value={product.allowPromotions ? "Activo" : "Inactivo"}
+          label={t(PRODUCT_DETAIL_MESSAGES.ALLOW_PROMOTIONS)}
+          value={product.allowPromotions ? t(PRODUCT_STATUS_MESSAGES.ACTIVE) : t(PRODUCT_DETAIL_MESSAGES.INACTIVE)}
         />
         <DetailsItem
           icon={<Star className="size-3.5" />}
           iconVariant={product.isFeatured ? "primary" : "muted"}
-          label="Destacado"
-          value={product.isFeatured ? "Sí" : "No"}
+          label={t(PRODUCT_UI_MESSAGES.FEATURED)}
+          value={product.isFeatured ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
         />
         <DetailsItem
           icon={<Sparkles className="size-3.5" />}
           iconVariant={product.isNew ? "primary" : "muted"}
-          label="Nuevo"
-          value={product.isNew ? "Sí" : "No"}
+          label={t(PRODUCT_UI_MESSAGES.NEW)}
+          value={product.isNew ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
         />
         <DetailsItem
           icon={<Tag className="size-3.5" />}
           iconVariant={product.isOnSale ? "primary" : "muted"}
-          label="En oferta"
-          value={product.isOnSale ? "Sí" : "No"}
+          label={t(PRODUCT_UI_MESSAGES.ON_SALE)}
+          value={product.isOnSale ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
         />
       </DetailsSection>
     </DetailsCard>

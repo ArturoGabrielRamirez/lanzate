@@ -391,31 +391,6 @@ export interface ProductAdminDetailContentProps {
 }
 
 /**
- * Props for ProductAdminDetailHeader — image gallery + info two-column section
- */
-export interface ProductAdminDetailHeaderProps {
-  product: AdminProductDetail;
-  productId: string;
-  subdomain: string;
-}
-
-/**
- * Props for ProductAdminDetailInfo — right-column product info (client)
- */
-export interface ProductAdminDetailInfoProps {
-  product: AdminProductInfoData;
-  productId: string;
-  subdomain: string;
-}
-
-/**
- * Props for ProductAdminDetailTabs — client component handling tab state
- */
-export interface ProductAdminDetailTabsProps {
-  variantsContent: ReactNode;
-}
-
-/**
  * Props for ProductAdminImagesFetcher — async server component
  */
 export interface ProductAdminImagesFetcherProps {
@@ -546,14 +521,6 @@ export interface ProductStatusTimelineProps {
   variantCount: number;
   totalStock: number;
   title: string;
-}
-
-/**
- * Props for ProductAdminDetailSections — Attributes, Physical Details, SEO sections (client)
- */
-export interface ProductAdminDetailSectionsProps {
-  product: AdminProductInfoData;
-  productId: string;
 }
 
 /**
