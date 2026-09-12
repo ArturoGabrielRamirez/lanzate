@@ -13,6 +13,7 @@ export function DetailsItem({
   value,
   viewDetailTooltip = "Ver detalle",
   editTooltip = "Editar",
+  editTrigger,
 }: DetailsItemProps) {
   return (
     <Item
@@ -38,15 +39,17 @@ export function DetailsItem({
             >
               <Eye className="size-3.5" />
             </Button>
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              disabled
-              tooltip={editTooltip}
-              className="size-6"
-            >
-              <Pencil className="size-3.5" />
-            </Button>
+            {editTrigger ?? (
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                disabled
+                tooltip={editTooltip}
+                className="size-6"
+              >
+                <Pencil className="size-3.5" />
+              </Button>
+            )}
           </div>
           <div className="text-sm font-medium text-foreground text-right">
             {value}

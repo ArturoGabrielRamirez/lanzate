@@ -5,6 +5,7 @@ import {
   Hash,
   Layers,
   Package,
+  Pencil,
   Percent,
   Tag,
   XCircle,
@@ -12,18 +13,40 @@ import {
 import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/features/global/components/badge/badge";
+import { Button } from "@/features/global/components/button/button";
 import { CopyButton } from "@/features/global/components/button/copy-button";
 import { DetailsCard } from "@/features/global/components/details-card/details-card";
 import { DetailsCardBadges } from "@/features/global/components/details-card/details-card-badges";
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
 import { formatCurrency } from "@/features/global/utils/format-currency";
-import { PRODUCT_STATUS_MESSAGES, VARIANT_DETAIL_MESSAGES } from "@/features/products/constants";
+import { EditVariantDialog } from "@/features/products/components/variant-form/edit-variant-dialog";
+import {
+  PRODUCT_CARD_ROW_MESSAGES,
+  PRODUCT_STATUS_MESSAGES,
+  VARIANT_DETAIL_MESSAGES,
+} from "@/features/products/constants";
 import type { VariantDetailsCardProps } from "@/features/products/types/components";
 import { getInventoryStatus, productStatusBadgeVariant } from "@/features/products/utils";
 
 export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDetailsCardProps) {
   const t = await getTranslations();
+
+  const editTooltip = t(PRODUCT_CARD_ROW_MESSAGES.EDIT);
+
+  /** Opens the flat EditVariantDialog (pricing, SKU, barcode) — reused for every editable row below. */
+  const editTrigger = () => (
+    <EditVariantDialog
+      variantId={variant.id}
+      storeId={variant.product.storeId}
+      productId={variant.product.id}
+      trigger={
+        <Button size="icon-sm" variant="ghost" tooltip={editTooltip} className="size-6">
+          <Pencil className="size-3.5" />
+        </Button>
+      }
+    />
+  );
 
   const branchCount = variant.inventory.length;
   const lowStockBranches = variant.inventory.filter(
@@ -63,6 +86,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
               <CopyButton value={variant.sku} variant="outline" size="icon-xs" />
             </div>
           }
+          editTrigger={editTrigger()}
         />
         <DetailsItem
           icon={<Hash className="size-3.5" />}
@@ -78,6 +102,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
               t(VARIANT_DETAIL_MESSAGES.NO_BARCODE)
             )
           }
+          editTrigger={editTrigger()}
         />
       </DetailsSection>
 
@@ -88,6 +113,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
           iconVariant="primary"
           label={t(VARIANT_DETAIL_MESSAGES.PRICE_LABEL)}
           value={formatCurrency(variant.price)}
+          editTrigger={editTrigger()}
         />
         {variant.promotionalPrice != null && (
           <DetailsItem
@@ -95,6 +121,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
             iconVariant="primary"
             label={t(VARIANT_DETAIL_MESSAGES.PROMOTIONAL_PRICE_LABEL)}
             value={formatCurrency(variant.promotionalPrice)}
+            editTrigger={editTrigger()}
           />
         )}
         {variant.cost != null && (
@@ -103,6 +130,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
             iconVariant="muted"
             label={t(VARIANT_DETAIL_MESSAGES.COST_LABEL)}
             value={formatCurrency(variant.cost)}
+            editTrigger={editTrigger()}
           />
         )}
       </DetailsSection>

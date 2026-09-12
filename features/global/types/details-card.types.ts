@@ -25,6 +25,13 @@ export interface DetailsItemProps {
   value: React.ReactNode;
   viewDetailTooltip?: string;
   editTooltip?: string;
+  /**
+   * Optional pre-wired edit trigger (e.g. an EditProductForm/EditBranchForm
+   * with a styled Button trigger) rendered in place of the disabled edit
+   * button. Lets callers open the relevant edit flow — at a specific step
+   * when the underlying form is multi-step — directly from this row.
+   */
+  editTrigger?: React.ReactNode;
 }
 
 export interface DetailsSectionProps {

@@ -7,6 +7,7 @@ import {
   Globe,
   Layers,
   Package,
+  Pencil,
   Percent,
   Sparkles,
   Star,
@@ -16,12 +17,14 @@ import {
 import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/features/global/components/badge/badge";
+import { Button } from "@/features/global/components/button/button";
 import { BadgeOverflowList } from "@/features/global/components/details-card/badge-overflow-list";
 import { DetailsCard } from "@/features/global/components/details-card/details-card";
 import { DetailsCardBadges } from "@/features/global/components/details-card/details-card-badges";
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
 import { formatCurrency } from "@/features/global/utils/format-currency";
+import { EditProductForm } from "@/features/products/components/edit-form";
 import {
   PRODUCT_CARD_ROW_MESSAGES,
   PRODUCT_DETAIL_MESSAGES,
@@ -35,6 +38,22 @@ import { productStatusBadgeVariant } from "@/features/products/utils/product-sta
 
 export async function ProductDetailsCard({ product, activitySlot }: ProductDetailsCardProps) {
   const t = await getTranslations();
+
+  const editTooltip = t(PRODUCT_CARD_ROW_MESSAGES.EDIT);
+
+  /** Opens EditProductForm directly on `step` — reused for every editable row below. */
+  const editTrigger = (step: number) => (
+    <EditProductForm
+      productId={product.id}
+      storeId={product.storeId}
+      initialStep={step}
+      trigger={
+        <Button size="icon-sm" variant="ghost" tooltip={editTooltip} className="size-6">
+          <Pencil className="size-3.5" />
+        </Button>
+      }
+    />
+  );
 
   const statusLabel = t(PRODUCT_STATUS_MESSAGES[product.status]);
 
@@ -83,6 +102,7 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
           iconVariant="primary"
           label={t(PRODUCT_DETAIL_MESSAGES.TYPE)}
           value={product.isDigital ? t(PRODUCT_UI_MESSAGES.DIGITAL) : t(PRODUCT_DETAIL_MESSAGES.PHYSICAL)}
+          editTrigger={editTrigger(4)}
         />
         <DetailsItem
           icon={statusIcon}
@@ -96,6 +116,7 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
             iconVariant="primary"
             label={t(PRODUCT_CARD_ROW_MESSAGES.BRAND)}
             value={product.brand}
+            editTrigger={editTrigger(1)}
           />
         )}
       </DetailsSection>
@@ -108,6 +129,7 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
             iconVariant="primary"
             label={t(VARIANT_DETAIL_MESSAGES.PRICE_LABEL)}
             value={priceDisplay}
+            editTrigger={editTrigger(3)}
           />
           {product.attributes.map((attr) => (
             <DetailsItem
@@ -121,6 +143,7 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
                   max={3}
                 />
               }
+              editTrigger={editTrigger(3)}
             />
           ))}
         </DetailsSection>
@@ -157,30 +180,35 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
           iconVariant={product.trackInventory ? "primary" : "muted"}
           label={t(PRODUCT_DETAIL_MESSAGES.TRACK_INVENTORY)}
           value={product.trackInventory ? t(PRODUCT_DETAIL_MESSAGES.TRACKED) : t(PRODUCT_DETAIL_MESSAGES.NOT_TRACKED)}
+          editTrigger={editTrigger(5)}
         />
         <DetailsItem
           icon={<Percent className="size-3.5" />}
           iconVariant={product.allowPromotions ? "primary" : "muted"}
           label={t(PRODUCT_DETAIL_MESSAGES.ALLOW_PROMOTIONS)}
           value={product.allowPromotions ? t(PRODUCT_STATUS_MESSAGES.ACTIVE) : t(PRODUCT_DETAIL_MESSAGES.INACTIVE)}
+          editTrigger={editTrigger(5)}
         />
         <DetailsItem
           icon={<Star className="size-3.5" />}
           iconVariant={product.isFeatured ? "primary" : "muted"}
           label={t(PRODUCT_UI_MESSAGES.FEATURED)}
           value={product.isFeatured ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
+          editTrigger={editTrigger(5)}
         />
         <DetailsItem
           icon={<Sparkles className="size-3.5" />}
           iconVariant={product.isNew ? "primary" : "muted"}
           label={t(PRODUCT_UI_MESSAGES.NEW)}
           value={product.isNew ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
+          editTrigger={editTrigger(5)}
         />
         <DetailsItem
           icon={<Tag className="size-3.5" />}
           iconVariant={product.isOnSale ? "primary" : "muted"}
           label={t(PRODUCT_UI_MESSAGES.ON_SALE)}
           value={product.isOnSale ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
+          editTrigger={editTrigger(5)}
         />
       </DetailsSection>
     </DetailsCard>
