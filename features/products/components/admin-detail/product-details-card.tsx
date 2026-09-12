@@ -48,7 +48,7 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
       storeId={product.storeId}
       initialStep={step}
       trigger={
-        <Button size="icon-sm" variant="ghost" tooltip={editTooltip} className="size-6">
+        <Button size="icon-sm" variant="ghost" aria-label={editTooltip} className="size-6">
           <Pencil className="size-3.5" />
         </Button>
       }

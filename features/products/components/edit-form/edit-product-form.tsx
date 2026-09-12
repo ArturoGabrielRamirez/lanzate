@@ -1,10 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useCallback, useRef, useState } from "react";
+import { useEffect, useCallback, useState } from "react";
 import { toast } from "sonner";
 
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/features/global/components/dialog/dialog";
+import { useOpenAtStep } from "@/features/global/hooks/use-open-at-step";
 import { getProductForEditAction } from "@/features/products/actions/get-product-for-edit.action";
 import { EditProductFormContent } from "@/features/products/components/edit-form/edit-product-form-content";
 import {
@@ -111,34 +112,19 @@ export function EditProductForm({ productId, storeId, trigger, initialStep }: Ed
 /**
  * Opens the provider dialog on mount and syncs its close back to the outer state.
  * If `initialStep` is provided and valid (1-5), navigates directly to that step
- * after the dialog opens.
- *
- * Uses a ref to avoid triggering onClose on initial render (provider starts with isOpen=false).
+ * after the dialog opens. See useOpenAtStep for the shared mechanism.
  */
 function EditFormSync({ onClose, initialStep }: { onClose: () => void; initialStep?: number }) {
   const { isOpen, openDialog, setStep } = useEditProductContext();
-  const hasOpenedRef = useRef(false);
 
-  useEffect(() => {
-    openDialog();
-
-    if (
-      initialStep !== undefined &&
-      initialStep >= 1 &&
-      initialStep <= CREATE_PRODUCT_TOTAL_STEPS
-    ) {
-      setStep(initialStep);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    if (isOpen) {
-      hasOpenedRef.current = true;
-    } else if (hasOpenedRef.current) {
-      onClose();
-    }
-  }, [isOpen, onClose]);
+  useOpenAtStep({
+    isOpen,
+    openDialog,
+    setStep,
+    initialStep,
+    totalSteps: CREATE_PRODUCT_TOTAL_STEPS,
+    onClose,
+  });
 
   return null;
 }

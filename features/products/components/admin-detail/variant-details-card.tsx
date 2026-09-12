@@ -41,7 +41,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
       storeId={variant.product.storeId}
       productId={variant.product.id}
       trigger={
-        <Button size="icon-sm" variant="ghost" tooltip={editTooltip} className="size-6">
+        <Button size="icon-sm" variant="ghost" aria-label={editTooltip} className="size-6">
           <Pencil className="size-3.5" />
         </Button>
       }
