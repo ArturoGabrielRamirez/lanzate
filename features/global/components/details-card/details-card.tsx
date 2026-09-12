@@ -27,17 +27,17 @@ export function DetailsCard({
       padding="none"
       grainy
       divided
-      className={cn("group", className)}
+      className={cn("group/card", className)}
     >
       <BaseCardHeader
         icon={
-          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+          <span className="opacity-70 transition-opacity group-hover/card:opacity-100">
             {icon}
           </span>
         }
         className="gap-y-0"
         title={
-          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+          <span className="opacity-70 transition-opacity group-hover/card:opacity-100">
             {title}
           </span>
         }
