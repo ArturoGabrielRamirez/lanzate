@@ -93,6 +93,7 @@ export function VariantDetailActionsCard({ variant, subdomain }: VariantDetailAc
         <EditVariantDialog
           variantId={variant.id}
           storeId={product.storeId}
+          productId={product.id}
           trigger={
             <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<Pencil className="size-3.5" />}>
               {t(VARIANT_DETAIL_MESSAGES.EDIT_BUTTON)}
