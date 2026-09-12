@@ -87,6 +87,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
             </div>
           }
           editTrigger={editTrigger()}
+          className="dark:bg-primary/10"
         />
         <DetailsItem
           icon={<Hash className="size-3.5" />}
@@ -103,6 +104,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
             )
           }
           editTrigger={editTrigger()}
+          className="dark:bg-primary/10"
         />
       </DetailsSection>
 
@@ -114,6 +116,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
           label={t(VARIANT_DETAIL_MESSAGES.PRICE_LABEL)}
           value={formatCurrency(variant.price)}
           editTrigger={editTrigger()}
+          className="dark:bg-primary/10"
         />
         {variant.promotionalPrice != null && (
           <DetailsItem
@@ -122,6 +125,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
             label={t(VARIANT_DETAIL_MESSAGES.PROMOTIONAL_PRICE_LABEL)}
             value={formatCurrency(variant.promotionalPrice)}
             editTrigger={editTrigger()}
+            className="dark:bg-primary/10"
           />
         )}
         {variant.cost != null && (
@@ -131,6 +135,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
             label={t(VARIANT_DETAIL_MESSAGES.COST_LABEL)}
             value={formatCurrency(variant.cost)}
             editTrigger={editTrigger()}
+            className="dark:bg-primary/10"
           />
         )}
       </DetailsSection>
@@ -145,6 +150,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
               iconVariant="muted"
               label={av.attribute.name}
               value={av.value}
+              className="dark:bg-primary/10"
             />
           ))}
         </DetailsSection>
@@ -157,18 +163,21 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
           iconVariant="primary"
           label={t(VARIANT_DETAIL_MESSAGES.BRANCHES_LABEL)}
           value={`${branchCount}`}
+          className="dark:bg-primary/10"
         />
         <DetailsItem
           icon={<AlertTriangle className="size-3.5" />}
           iconVariant={lowStockBranches > 0 ? "primary" : "muted"}
           label={t(VARIANT_DETAIL_MESSAGES.LOW_STOCK_LABEL)}
           value={`${lowStockBranches}`}
+          className="dark:bg-primary/10"
         />
         <DetailsItem
           icon={<XCircle className="size-3.5" />}
           iconVariant={outOfStockBranches > 0 ? "primary" : "muted"}
           label={t(VARIANT_DETAIL_MESSAGES.OUT_OF_STOCK_LABEL)}
           value={`${outOfStockBranches}`}
+          className="dark:bg-primary/10"
         />
         {variant.inventory.map((inv) => (
           <DetailsItem
@@ -181,6 +190,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
                 : inv.branchName
             }
             value={`${inv.quantity} u.`}
+            className="dark:bg-primary/10"
           />
         ))}
       </DetailsSection>
