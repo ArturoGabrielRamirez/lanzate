@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 
+import { DetailPageLayout } from '@/features/global/components/detail-page-layout';
 import { OrderDetailActionsFetcher } from '@/features/sales/components/order-detail/order-detail-actions-fetcher';
 import { OrderDetailCardSkeleton } from '@/features/sales/components/order-detail/order-detail-card-skeleton';
 import { OrderDetailFulfillmentFetcher } from '@/features/sales/components/order-detail/order-detail-fulfillment-fetcher';
@@ -12,13 +13,14 @@ import type { OrderDetailContentProps } from '@/features/sales/types/order-detai
 
 export function OrderDetailContent({ orderId, storeId, subdomain }: OrderDetailContentProps) {
   return (
-    <div className="flex flex-col gap-5 @container">
-      {/* 2-col — details+timeline (left) + hero/fulfillment/payments/actions (right) */}
-      <div className="grid grid-cols-1 xl:grid-cols-[1.4fr_1.1fr] gap-4 xl:gap-6">
+    <DetailPageLayout
+      leftColumn={
         <Suspense fallback={<OrderDetailCardSkeleton className="h-96" />}>
           <OrderDetailInfoFetcher orderId={orderId} storeId={storeId} />
         </Suspense>
-        <div className="flex flex-col gap-4 xl:gap-6 min-w-0">
+      }
+      rightColumn={
+        <>
           <Suspense fallback={<OrderDetailCardSkeleton className="h-56" />}>
             <OrderFulfillmentHeroFetcher orderId={orderId} storeId={storeId} />
           </Suspense>
@@ -31,12 +33,13 @@ export function OrderDetailContent({ orderId, storeId, subdomain }: OrderDetailC
           <Suspense fallback={<OrderDetailCardSkeleton className="h-40" />}>
             <OrderDetailActionsFetcher orderId={orderId} storeId={storeId} />
           </Suspense>
-        </div>
-      </div>
-      {/* Items: full-width below the grid */}
-      <Suspense fallback={<OrderDetailSectionSkeleton />}>
-        <OrderDetailItemsFetcher orderId={orderId} storeId={storeId} subdomain={subdomain} />
-      </Suspense>
-    </div>
+        </>
+      }
+      bottomSection={
+        <Suspense fallback={<OrderDetailSectionSkeleton />}>
+          <OrderDetailItemsFetcher orderId={orderId} storeId={storeId} subdomain={subdomain} />
+        </Suspense>
+      }
+    />
   );
 }

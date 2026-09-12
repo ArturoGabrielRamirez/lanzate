@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { DetailPageLayout } from "@/features/global/components/detail-page-layout";
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 import { BranchActivityLogFetcher } from "@/features/stores/components/branch-activity-log-fetcher";
 import { BranchDetailActionsCard } from "@/features/stores/components/branch-detail-actions-card";
@@ -14,11 +15,10 @@ export function BranchDetailContent({
   subdomain,
 }: BranchDetailContentProps) {
   return (
-    <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-1 xl:grid-cols-[1.4fr_1.1fr] gap-4 xl:gap-6">
-        <BranchDetailInfoFetcher branch={branch} storeId={storeId} subdomain={subdomain} />
-
-        <div className="flex flex-col gap-4 xl:gap-6 min-w-0">
+    <DetailPageLayout
+      leftColumn={<BranchDetailInfoFetcher branch={branch} storeId={storeId} subdomain={subdomain} />}
+      rightColumn={
+        <>
           <Suspense fallback={<Skeleton className="h-56 w-full rounded-xl" />}>
             <BranchHeroCard branchName={branch.name} address={branch.address} />
           </Suspense>
@@ -28,16 +28,17 @@ export function BranchDetailContent({
           <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}>
             <BranchDetailActionsCard branch={branch} subdomain={subdomain} />
           </Suspense>
-        </div>
-      </div>
-
-      <Suspense fallback={<Skeleton className="h-72 w-full rounded-xl" />}>
-        <BranchActivityLogFetcher
-          branchId={branch.id}
-          storeId={storeId}
-          subdomain={subdomain}
-        />
-      </Suspense>
-    </div>
+        </>
+      }
+      bottomSection={
+        <Suspense fallback={<Skeleton className="h-72 w-full rounded-xl" />}>
+          <BranchActivityLogFetcher
+            branchId={branch.id}
+            storeId={storeId}
+            subdomain={subdomain}
+          />
+        </Suspense>
+      }
+    />
   );
 }
