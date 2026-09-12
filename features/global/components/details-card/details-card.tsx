@@ -6,6 +6,7 @@ import {
 import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
 import type { DetailsCardProps } from "@/features/global/types/details-card.types";
+import { cn } from "@/features/shadcn/utils/cn";
 
 export function DetailsCard({
   title,
@@ -20,11 +21,26 @@ export function DetailsCard({
   subheaderSlot,
 }: DetailsCardProps) {
   return (
-    <BaseCard rounded="md" size="sm" padding="none" grainy divided className={className}>
+    <BaseCard
+      rounded="md"
+      size="sm"
+      padding="none"
+      grainy
+      divided
+      className={cn("group", className)}
+    >
       <BaseCardHeader
-        icon={icon}
+        icon={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            {icon}
+          </span>
+        }
         className="gap-y-0"
-        title={title}
+        title={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            {title}
+          </span>
+        }
         action={badge}
       />
 
