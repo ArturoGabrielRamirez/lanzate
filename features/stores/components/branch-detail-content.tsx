@@ -2,12 +2,10 @@ import { Suspense } from "react";
 
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 import { BranchActivityLogFetcher } from "@/features/stores/components/branch-activity-log-fetcher";
-import { BranchDatashetCard } from "@/features/stores/components/branch-datasheet-card";
+import { BranchDetailActionsCard } from "@/features/stores/components/branch-detail-actions-card";
+import { BranchDetailInfoFetcher } from "@/features/stores/components/branch-detail-info-fetcher";
 import { BranchEmployeesPlaceholderCard } from "@/features/stores/components/branch-employees-placeholder-card";
-import { BranchLocationCard } from "@/features/stores/components/branch-location-card";
-import { BranchPaymentMethodsSection } from "@/features/stores/components/branch-payment-methods-section";
-import { BranchTodayActivityFetcher } from "@/features/stores/components/branch-today-activity-fetcher";
-import { BranchOpeningHoursCard } from "@/features/stores/components/branch-opening-hours-card";
+import { BranchHeroCard } from "@/features/stores/components/branch-hero-card";
 import type { BranchDetailContentProps } from "@/features/stores/types/branch-detail.types";
 
 export function BranchDetailContent({
@@ -17,39 +15,18 @@ export function BranchDetailContent({
 }: BranchDetailContentProps) {
   return (
     <div className="flex flex-col gap-5">
-      <Suspense fallback={<Skeleton className="h-20 w-full rounded-xl" />}>
-        <BranchTodayActivityFetcher
-          branchId={branch.id}
-          storeId={storeId}
-          subdomain={subdomain}
-          openingHours={branch.openingHours}
-        />
-      </Suspense>
-
-      <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_1.4fr] gap-4 xl:gap-6">
-        <BranchLocationCard branch={branch} subdomain={subdomain} />
+      <div className="grid grid-cols-1 xl:grid-cols-[1.4fr_1.1fr] gap-4 xl:gap-6">
+        <BranchDetailInfoFetcher branch={branch} storeId={storeId} subdomain={subdomain} />
 
         <div className="flex flex-col gap-4 xl:gap-6 min-w-0">
-          <BranchDatashetCard branch={branch} subdomain={subdomain} />
-
-          <div className="flex flex-col gap-5">
-            <Suspense
-              fallback={<Skeleton className="h-56 w-full rounded-xl" />}
-            >
-              <BranchOpeningHoursCard openingHours={branch.openingHours} />
-            </Suspense>
-            <Suspense
-              fallback={<Skeleton className="h-56 w-full rounded-xl" />}
-            >
-              <BranchEmployeesPlaceholderCard />
-            </Suspense>
-          </div>
-
-          <Suspense fallback={<Skeleton className="h-36 w-full rounded-xl" />}>
-            <BranchPaymentMethodsSection
-              branchId={branch.id}
-              storeId={storeId}
-            />
+          <Suspense fallback={<Skeleton className="h-56 w-full rounded-xl" />}>
+            <BranchHeroCard branchName={branch.name} address={branch.address} />
+          </Suspense>
+          <Suspense fallback={<Skeleton className="h-56 w-full rounded-xl" />}>
+            <BranchEmployeesPlaceholderCard />
+          </Suspense>
+          <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}>
+            <BranchDetailActionsCard branch={branch} subdomain={subdomain} />
           </Suspense>
         </div>
       </div>

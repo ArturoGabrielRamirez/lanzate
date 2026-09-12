@@ -1212,6 +1212,8 @@
       "transferStockAria": "Transferir stock desde {name}",
       "detail": {
         "backToBranches": "Sucursales",
+        "detailsCardTitle": "Detalle de la sucursal",
+        "actionsTitle": "Acciones",
         "goToStore": "Ir a tienda",
         "deleteButton": "Borrar sucursal",
         "cannotDeleteLastTooltip": "No se puede borrar la única sucursal",
