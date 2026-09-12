@@ -2476,6 +2476,8 @@
     "detail": {
       "title": "Venta #{number}",
       "titleFallback": "Detalle de venta",
+      "detailsCardTitle": "Detalle de la orden",
+      "actionsTitle": "Acciones",
       "saleNumber": "Venta #",
       "orderInfo": "Datos de la venta",
       "channel": "Canal",

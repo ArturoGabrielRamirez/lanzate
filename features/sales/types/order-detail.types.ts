@@ -57,15 +57,37 @@ export interface OrderDetailContentProps {
   subdomain: string;
 }
 
-export interface OrderDetailSummaryFetcherProps {
+export interface OrderDetailInfoFetcherProps {
   orderId: string;
   storeId: string;
-  subdomain: string;
 }
 
-export interface OrderDetailSummaryProps {
+export interface OrderDetailsCardProps {
   order: Order;
-  subdomain: string;
+  subheaderSlot: ReactNode;
+}
+
+export interface OrderFulfillmentHeroCardProps {
+  fulfillments: Order['fulfillments'];
+  channel: Order['channel'];
+  branchName: string | null;
+}
+
+export interface OrderFulfillmentHeroFetcherProps {
+  orderId: string;
+  storeId: string;
+}
+
+export interface OrderDetailActionsCardProps {
+  orderId: string;
+  lifecycleStatus: Order['lifecycleStatus'];
+  refundableAmount: number;
+  currency: string;
+}
+
+export interface OrderDetailActionsFetcherProps {
+  orderId: string;
+  storeId: string;
 }
 
 export interface OrderDetailCustomerFetcherProps {

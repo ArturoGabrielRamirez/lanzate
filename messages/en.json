@@ -2464,6 +2464,8 @@
     "detail": {
       "title": "Sale #{number}",
       "titleFallback": "Sale detail",
+      "detailsCardTitle": "Order Details",
+      "actionsTitle": "Actions",
       "saleNumber": "Sale #",
       "orderInfo": "Order info",
       "channel": "Channel",
