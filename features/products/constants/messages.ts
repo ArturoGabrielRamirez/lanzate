@@ -489,6 +489,21 @@ export const PRODUCT_DETAIL_MESSAGES = {
  * Translation keys for the admin variant detail page.
  */
 export const VARIANT_DETAIL_MESSAGES = {
+  DETAILS_CARD_TITLE: 'products.variantDetail.detailsCardTitle',
+  ACTIONS_TITLE: 'products.variantDetail.actionsTitle',
+  IDENTIFIERS_TITLE: 'products.variantDetail.identifiersTitle',
+  NO_BARCODE: 'products.variantDetail.noBarcode',
+  BARCODE_LABEL: 'products.variantDetail.barcodeLabel',
+  ATTRIBUTES_TITLE: 'products.variantDetail.attributesTitle',
+  INVENTORY_TITLE: 'products.variantDetail.inventoryTitle',
+  TOTAL_STOCK_LABEL: 'products.variantDetail.totalStockLabel',
+  TOTAL_STOCK_TOOLTIP: 'products.variantDetail.totalStockTooltip',
+  BRANCHES_LABEL: 'products.variantDetail.branchesLabel',
+  BRANCHES_TOOLTIP: 'products.variantDetail.branchesTooltip',
+  LOW_STOCK_LABEL: 'products.variantDetail.lowStockLabel',
+  LOW_STOCK_TOOLTIP: 'products.variantDetail.lowStockTooltip',
+  OUT_OF_STOCK_LABEL: 'products.variantDetail.outOfStockLabel',
+  OUT_OF_STOCK_TOOLTIP: 'products.variantDetail.outOfStockTooltip',
   STOCK_BY_BRANCH_TITLE: 'products.variantDetail.stockByBranchTitle',
   MAIN_BRANCH_BADGE: 'products.variantDetail.mainBranchBadge',
   LOW_STOCK_THRESHOLD: 'products.variantDetail.lowStockThreshold',

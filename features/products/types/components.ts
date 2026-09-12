@@ -467,18 +467,48 @@ export interface ProductVariantsSectionProps {
   subdomain: string;
 }
 
-export interface VariantIdentityCardProps {
-  variant: AdminVariantDetail;
-  productId: string;
-  subdomain: string;
-}
-
 export interface VariantIdentifiersCardProps {
   variant: Pick<AdminVariantDetail, "sku" | "barcode">;
 }
 
 export interface VariantInventoryCardProps {
   variant: AdminVariantDetail;
+}
+
+export interface VariantDetailsCardProps {
+  variant: AdminVariantDetail;
+  subheaderSlot: ReactNode;
+}
+
+export interface VariantDetailInfoFetcherProps {
+  variantId: string;
+  productId: string;
+  subdomain: string;
+}
+
+export interface VariantHeroFetcherProps {
+  productId: string;
+  subdomain: string;
+}
+
+export interface VariantIdentifiersFetcherProps {
+  variantId: string;
+  subdomain: string;
+}
+
+export interface VariantInventoryFetcherProps {
+  variantId: string;
+  subdomain: string;
+}
+
+export interface VariantDetailActionsCardProps {
+  variant: AdminVariantDetail;
+  subdomain: string;
+}
+
+export interface VariantDetailActionsFetcherProps {
+  variantId: string;
+  subdomain: string;
 }
 
 export interface ProductHeroCardProps {
@@ -624,15 +654,6 @@ export interface ProductVariantAdminDetailPageProps {
  * Props for VariantAdminDetailLayout — main layout for the variant detail page
  */
 export interface VariantAdminDetailLayoutProps {
-  variantId: string;
-  productId: string;
-  subdomain: string;
-}
-
-/**
- * Props for VariantAdminDetailFetcher — async server component
- */
-export interface VariantAdminDetailFetcherProps {
   variantId: string;
   productId: string;
   subdomain: string;

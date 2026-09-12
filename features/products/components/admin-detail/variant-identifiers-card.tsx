@@ -1,6 +1,7 @@
 "use client";
 
 import { Hash } from "lucide-react";
+import { useTranslations } from "next-intl";
 import ReactBarcode from "react-barcode";
 
 import {
@@ -11,6 +12,7 @@ import {
 import { CopyButton } from "@/features/global/components/button/copy-button";
 import { Item } from "@/features/global/components/item/item";
 import { Text } from "@/features/global/components/typography/text/text";
+import { VARIANT_DETAIL_MESSAGES } from "@/features/products/constants";
 import type { VariantIdentifiersCardProps } from "@/features/products/types/components";
 
 /**
@@ -27,11 +29,13 @@ import type { VariantIdentifiersCardProps } from "@/features/products/types/comp
 export function VariantIdentifiersCard({
   variant,
 }: VariantIdentifiersCardProps) {
+  const t = useTranslations();
+
   return (
     <BaseCard grainy divided rounded="md" size="sm" padding="none">
       <BaseCardHeader
         icon={<Hash className="size-4" />}
-        title="Identificadores"
+        title={t(VARIANT_DETAIL_MESSAGES.IDENTIFIERS_TITLE)}
       />
 
       <BaseCardContent className="flex flex-col gap-2 grow">
@@ -62,7 +66,7 @@ export function VariantIdentifiersCard({
           padding="none"
           className="px-2"
           rounded="md"
-          label="Barcode"
+          label={t(VARIANT_DETAIL_MESSAGES.BARCODE_LABEL)}
           suffix={
             variant.barcode ? (
               <div className="flex items-center gap-1.5">
@@ -91,7 +95,7 @@ export function VariantIdentifiersCard({
         ) : (
           <div className="flex items-center justify-center rounded-md border border-dashed bg-muted/20 py-5">
             <Text className="text-muted-foreground/50">
-              Sin código de barras
+              {t(VARIANT_DETAIL_MESSAGES.NO_BARCODE)}
             </Text>
           </div>
         )}

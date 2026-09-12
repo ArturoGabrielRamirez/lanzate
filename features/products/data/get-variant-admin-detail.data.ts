@@ -1,7 +1,9 @@
+import { cache } from "react";
+
 import type { AdminVariantDetail } from "@/features/products/types/product-detail.types";
 import { prisma } from "@/lib/prisma";
 
-export async function getVariantAdminDetailData(
+export const getVariantAdminDetailData = cache(async function getVariantAdminDetailData(
   variantId: string,
   storeId: string,
 ): Promise<AdminVariantDetail | null> {
@@ -92,4 +94,4 @@ export async function getVariantAdminDetailData(
     },
     storeTaxRate: variant.product.store.taxRate.toNumber(),
   };
-}
+});
