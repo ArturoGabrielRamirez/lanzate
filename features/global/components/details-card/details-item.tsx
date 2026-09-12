@@ -26,8 +26,16 @@ export function DetailsItem({
       variant="ghost"
       hover="primary"
       iconVariant={iconVariant}
-      icon={icon}
-      label={label}
+      icon={
+        <span className="opacity-70 transition-opacity group-hover:opacity-100">
+          {icon}
+        </span>
+      }
+      label={
+        <span className="opacity-70 transition-opacity group-hover:opacity-100">
+          {label}
+        </span>
+      }
       className={cn("group pl-0 pr-3", className)}
       suffix={
         <div className="flex items-center gap-1">
@@ -53,7 +61,7 @@ export function DetailsItem({
               </Button>
             )}
           </div>
-          <div className="text-sm font-medium text-foreground text-right">
+          <div className="text-sm font-medium text-foreground text-right opacity-70 transition-opacity group-hover:opacity-100">
             {value}
           </div>
         </div>
