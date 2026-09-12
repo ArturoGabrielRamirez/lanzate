@@ -6,7 +6,7 @@ import { ProductAdminImageGrid } from "@/features/products/components/admin-deta
 import { ProductImageGallery } from "@/features/products/components/product-image-gallery";
 import type { ProductHeroCardProps } from "@/features/products/types/components";
 
-export function ProductHeroCard({ product }: ProductHeroCardProps) {
+export function ProductHeroCard({ product, imageAspectRatio = "square" }: ProductHeroCardProps) {
   return (
     <DetailHeroCard divided size="sm">
       <BaseCardHeader
@@ -19,6 +19,7 @@ export function ProductHeroCard({ product }: ProductHeroCardProps) {
           <ProductImageGallery
             images={product.images}
             productName={product.name}
+            aspectRatio={imageAspectRatio}
           />
         </div>
 

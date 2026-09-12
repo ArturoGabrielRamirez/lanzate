@@ -52,12 +52,14 @@ export function ProductImageGallery({
   images,
   productName,
   className = "",
+  aspectRatio = "square",
 }: ProductImageGalleryProps) {
   const t = useTranslations("products.ui.imageGallery");
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
 
   const selectedImage = images[selectedImageIndex];
+  const aspectClassName = aspectRatio === "video" ? "aspect-video" : "aspect-square";
 
   const handlePrevious = useCallback(() => {
     setSelectedImageIndex((prev) =>
@@ -103,7 +105,7 @@ export function ProductImageGallery({
       <BaseSurface
         variant={"muted"}
         rounded={"md"}
-        className="flex flex-col gap-2 justify-center items-center h-full opacity-50 border-dashed! border! border-primary! aspect-video"
+        className={`flex flex-col gap-2 justify-center items-center h-full opacity-50 border-dashed! border! border-primary! ${aspectClassName}`}
       >
         <Package className="h-6 w-6 text-muted-foreground/50" />
         <Text size="xs" className="text-muted-foreground">
@@ -117,7 +119,7 @@ export function ProductImageGallery({
     <div className={className} onKeyDown={handleKeyDown}>
       {/* Main Image Display — overflow-hidden already present on container */}
       <div
-        className="relative aspect-square w-full overflow-hidden rounded-lg bg-muted cursor-zoom-in"
+        className={`relative ${aspectClassName} w-full overflow-hidden rounded-lg bg-muted cursor-zoom-in`}
         onClick={handleMainImageClick}
         role="button"
         tabIndex={0}

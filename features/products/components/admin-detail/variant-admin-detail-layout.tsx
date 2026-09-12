@@ -8,8 +8,6 @@ import { ProductAdminVariantsSkeleton } from "@/features/products/components/adm
 import { VariantDetailActionsFetcher } from "@/features/products/components/admin-detail/variant-detail-actions-fetcher";
 import { VariantDetailInfoFetcher } from "@/features/products/components/admin-detail/variant-detail-info-fetcher";
 import { VariantHeroFetcher } from "@/features/products/components/admin-detail/variant-hero-fetcher";
-import { VariantIdentifiersFetcher } from "@/features/products/components/admin-detail/variant-identifiers-fetcher";
-import { VariantInventoryFetcher } from "@/features/products/components/admin-detail/variant-inventory-fetcher";
 import type { VariantAdminDetailLayoutProps } from "@/features/products/types/components";
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 
@@ -37,12 +35,6 @@ export async function VariantAdminDetailLayout({
         <>
           <Suspense fallback={<ProductAdminImagesSkeleton />}>
             <VariantHeroFetcher productId={productId} subdomain={subdomain} />
-          </Suspense>
-          <Suspense fallback={<Skeleton className="h-56 w-full rounded-xl" />}>
-            <VariantIdentifiersFetcher variantId={variantId} subdomain={subdomain} />
-          </Suspense>
-          <Suspense fallback={<Skeleton className="h-56 w-full rounded-xl" />}>
-            <VariantInventoryFetcher variantId={variantId} subdomain={subdomain} />
           </Suspense>
           <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}>
             <VariantDetailActionsFetcher variantId={variantId} subdomain={subdomain} />

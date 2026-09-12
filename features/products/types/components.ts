@@ -301,6 +301,8 @@ export interface ProductImageGalleryProps {
   images: ProductImage[];
   productName: string;
   className?: string;
+  /** Aspect ratio for the main image display. Defaults to "square". */
+  aspectRatio?: "square" | "video";
 }
 
 /**
@@ -467,14 +469,6 @@ export interface ProductVariantsSectionProps {
   subdomain: string;
 }
 
-export interface VariantIdentifiersCardProps {
-  variant: Pick<AdminVariantDetail, "sku" | "barcode">;
-}
-
-export interface VariantInventoryCardProps {
-  variant: AdminVariantDetail;
-}
-
 export interface VariantDetailsCardProps {
   variant: AdminVariantDetail;
   subheaderSlot: ReactNode;
@@ -491,16 +485,6 @@ export interface VariantHeroFetcherProps {
   subdomain: string;
 }
 
-export interface VariantIdentifiersFetcherProps {
-  variantId: string;
-  subdomain: string;
-}
-
-export interface VariantInventoryFetcherProps {
-  variantId: string;
-  subdomain: string;
-}
-
 export interface VariantDetailActionsCardProps {
   variant: AdminVariantDetail;
   subdomain: string;
@@ -513,6 +497,8 @@ export interface VariantDetailActionsFetcherProps {
 
 export interface ProductHeroCardProps {
   product: Pick<AdminProductDetail, "images" | "name">;
+  /** Aspect ratio for the main image display. Defaults to "square". */
+  imageAspectRatio?: "square" | "video";
 }
 
 export interface ProductDetailsCardProps {

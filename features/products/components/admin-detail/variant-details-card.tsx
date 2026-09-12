@@ -1,16 +1,36 @@
-import { DollarSign, Hash, Layers, Percent, Tag } from "lucide-react";
+import {
+  AlertTriangle,
+  Building2,
+  DollarSign,
+  Hash,
+  Layers,
+  Package,
+  Percent,
+  Tag,
+  XCircle,
+} from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/features/global/components/badge/badge";
+import { CopyButton } from "@/features/global/components/button/copy-button";
 import { DetailsCard } from "@/features/global/components/details-card/details-card";
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { PRODUCT_STATUS_MESSAGES, VARIANT_DETAIL_MESSAGES } from "@/features/products/constants";
 import type { VariantDetailsCardProps } from "@/features/products/types/components";
+import { getInventoryStatus } from "@/features/products/utils";
 
 export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDetailsCardProps) {
   const t = await getTranslations();
+
+  const branchCount = variant.inventory.length;
+  const lowStockBranches = variant.inventory.filter(
+    (i) => getInventoryStatus(i.quantity) === "LOW_STOCK",
+  ).length;
+  const outOfStockBranches = variant.inventory.filter(
+    (i) => getInventoryStatus(i.quantity) === "OUT_OF_STOCK",
+  ).length;
 
   return (
     <DetailsCard
@@ -32,9 +52,29 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
       <DetailsSection title={t(VARIANT_DETAIL_MESSAGES.IDENTIFIERS_TITLE)} first>
         <DetailsItem
           icon={<Hash className="size-3.5" />}
+          iconVariant="primary"
+          label="SKU"
+          value={
+            <div className="flex items-center gap-1">
+              <span>{variant.sku}</span>
+              <CopyButton value={variant.sku} variant="outline" size="icon-xs" />
+            </div>
+          }
+        />
+        <DetailsItem
+          icon={<Hash className="size-3.5" />}
           iconVariant={variant.barcode ? "primary" : "muted"}
           label={t(VARIANT_DETAIL_MESSAGES.BARCODE_LABEL)}
-          value={variant.barcode ?? t(VARIANT_DETAIL_MESSAGES.NO_BARCODE)}
+          value={
+            variant.barcode ? (
+              <div className="flex items-center gap-1">
+                <span className="font-mono">{variant.barcode}</span>
+                <CopyButton value={variant.barcode} variant="outline" size="icon-xs" />
+              </div>
+            ) : (
+              t(VARIANT_DETAIL_MESSAGES.NO_BARCODE)
+            )
+          }
         />
       </DetailsSection>
 
@@ -78,6 +118,41 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
           ))}
         </DetailsSection>
       )}
+
+      {/* Inventario */}
+      <DetailsSection title={t(VARIANT_DETAIL_MESSAGES.INVENTORY_TITLE)}>
+        <DetailsItem
+          icon={<Building2 className="size-3.5" />}
+          iconVariant="primary"
+          label={t(VARIANT_DETAIL_MESSAGES.BRANCHES_LABEL)}
+          value={`${branchCount}`}
+        />
+        <DetailsItem
+          icon={<AlertTriangle className="size-3.5" />}
+          iconVariant={lowStockBranches > 0 ? "primary" : "muted"}
+          label={t(VARIANT_DETAIL_MESSAGES.LOW_STOCK_LABEL)}
+          value={`${lowStockBranches}`}
+        />
+        <DetailsItem
+          icon={<XCircle className="size-3.5" />}
+          iconVariant={outOfStockBranches > 0 ? "primary" : "muted"}
+          label={t(VARIANT_DETAIL_MESSAGES.OUT_OF_STOCK_LABEL)}
+          value={`${outOfStockBranches}`}
+        />
+        {variant.inventory.map((inv) => (
+          <DetailsItem
+            key={inv.branchId}
+            icon={<Package className="size-3.5" />}
+            iconVariant="muted"
+            label={
+              inv.isMain
+                ? `${inv.branchName} · ${t(VARIANT_DETAIL_MESSAGES.MAIN_BRANCH_BADGE)}`
+                : inv.branchName
+            }
+            value={`${inv.quantity} u.`}
+          />
+        ))}
+      </DetailsSection>
     </DetailsCard>
   );
 }

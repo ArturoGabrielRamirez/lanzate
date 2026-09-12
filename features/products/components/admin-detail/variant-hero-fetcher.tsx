@@ -9,5 +9,5 @@ export async function VariantHeroFetcher({ productId, subdomain }: VariantHeroFe
 
   if (result.hasError || !result.payload) notFound();
 
-  return <ProductHeroCard product={result.payload} />;
+  return <ProductHeroCard product={result.payload} imageAspectRatio="video" />;
 }
