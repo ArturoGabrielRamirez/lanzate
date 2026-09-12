@@ -32,8 +32,19 @@ export async function OrderFulfillmentHeroCard({
     : `${t("detail.channel")} · ${t(`channel.${channel}` as Parameters<typeof t>[0])}`;
 
   return (
-    <DetailHeroCard divided size="sm">
-      <BaseCardHeader icon={headerIcon} title={headerTitle} />
+    <DetailHeroCard divided size="sm" className="group">
+      <BaseCardHeader
+        icon={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            {headerIcon}
+          </span>
+        }
+        title={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            {headerTitle}
+          </span>
+        }
+      />
       <BaseCardContent className="p-0">
         <div className="relative h-56 bg-muted/30">
           <div className="relative h-full w-full bg-[size:32px_32px] bg-[linear-gradient(to_right,rgba(0,0,0,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.07)_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,rgba(255,255,255,0.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.07)_1px,transparent_1px)]">

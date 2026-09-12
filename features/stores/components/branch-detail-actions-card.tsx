@@ -25,8 +25,19 @@ export async function BranchDetailActionsCard({ branch, subdomain }: BranchDetai
     .map((b) => ({ id: b.id, name: b.name }));
 
   return (
-    <BaseCard rounded="md" size="sm" padding="none" grainy divided>
-      <BaseCardHeader icon={<Zap className="size-4" />} title={t("actionsTitle")} />
+    <BaseCard rounded="md" size="sm" padding="none" grainy divided className="group">
+      <BaseCardHeader
+        icon={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            <Zap className="size-4" />
+          </span>
+        }
+        title={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            {t("actionsTitle")}
+          </span>
+        }
+      />
       <BaseCardContent className="flex flex-col gap-2">
         <BranchEditTrigger branchId={branch.id} storeId={branch.storeId} />
         <Button

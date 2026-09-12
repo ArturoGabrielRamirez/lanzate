@@ -65,8 +65,19 @@ export function OrderDetailActionsCard({
   };
 
   return (
-    <BaseCard rounded="md" size="sm" padding="none" grainy divided>
-      <BaseCardHeader icon={<Zap className="size-4" />} title={t("detail.actionsTitle")} />
+    <BaseCard rounded="md" size="sm" padding="none" grainy divided className="group">
+      <BaseCardHeader
+        icon={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            <Zap className="size-4" />
+          </span>
+        }
+        title={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            {t("detail.actionsTitle")}
+          </span>
+        }
+      />
       <BaseCardContent className="flex flex-col gap-2">
         <Button variant="outline" size="sm" className="justify-start" asChild>
           <a

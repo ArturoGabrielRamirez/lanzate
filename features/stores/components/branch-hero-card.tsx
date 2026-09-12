@@ -15,8 +15,19 @@ export async function BranchHeroCard({ branchName, address }: BranchHeroCardProp
     : null;
 
   return (
-    <DetailHeroCard divided size="sm">
-      <BaseCardHeader icon={<MapPin className="size-4" />} title={tDetail("location.sectionTitle")} />
+    <DetailHeroCard divided size="sm" className="group">
+      <BaseCardHeader
+        icon={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            <MapPin className="size-4" />
+          </span>
+        }
+        title={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            {tDetail("location.sectionTitle")}
+          </span>
+        }
+      />
       <BaseCardContent className="p-0">
         <div className="relative h-56 bg-muted/30">
           {mapSrc ? (

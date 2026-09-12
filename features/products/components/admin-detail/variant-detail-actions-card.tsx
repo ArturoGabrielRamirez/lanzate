@@ -87,8 +87,19 @@ export function VariantDetailActionsCard({ variant, subdomain }: VariantDetailAc
   }
 
   return (
-    <BaseCard rounded="md" size="sm" padding="none" grainy divided>
-      <BaseCardHeader icon={<Zap className="size-4" />} title={t(VARIANT_DETAIL_MESSAGES.ACTIONS_TITLE)} />
+    <BaseCard rounded="md" size="sm" padding="none" grainy divided className="group">
+      <BaseCardHeader
+        icon={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            <Zap className="size-4" />
+          </span>
+        }
+        title={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            {t(VARIANT_DETAIL_MESSAGES.ACTIONS_TITLE)}
+          </span>
+        }
+      />
       <BaseCardContent className="flex flex-col gap-2">
         <EditVariantDialog
           variantId={variant.id}
