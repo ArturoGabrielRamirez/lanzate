@@ -12,7 +12,7 @@ import {
   EditToCreateBridge,
   useEditProductContext,
 } from "@/features/products/components/edit-form/edit-product-provider";
-import { PRODUCT_ERROR_MESSAGES } from "@/features/products/constants";
+import { CREATE_PRODUCT_TOTAL_STEPS, PRODUCT_ERROR_MESSAGES } from "@/features/products/constants";
 import type { EditFormState, EditProductFormProps, ProductForEdit } from "@/features/products/types/edit-product-form.types";
 import { mapProductToFormState } from "@/features/products/utils/map-product-to-form-state";
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
@@ -29,9 +29,10 @@ import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
  *   productId="prod-123"
  *   storeId="store-456"
  *   trigger={<Button>Edit</Button>}
+ *   initialStep={3}
  * />
  */
-export function EditProductForm({ productId, storeId, trigger }: EditProductFormProps) {
+export function EditProductForm({ productId, storeId, trigger, initialStep }: EditProductFormProps) {
   const t = useTranslations();
   const [state, setState] = useState<EditFormState>({
     isOpen: false,
@@ -97,7 +98,7 @@ export function EditProductForm({ productId, storeId, trigger }: EditProductForm
         <EditProductLoadingContent />
       ) : state.initialValues ? (
         <EditProductProvider initialValues={state.initialValues}>
-          <EditFormSync onClose={handleClose} />
+          <EditFormSync onClose={handleClose} initialStep={initialStep} />
           <EditToCreateBridge>
             <EditProductFormContent productId={productId} storeId={storeId} />
           </EditToCreateBridge>
@@ -109,14 +110,25 @@ export function EditProductForm({ productId, storeId, trigger }: EditProductForm
 
 /**
  * Opens the provider dialog on mount and syncs its close back to the outer state.
+ * If `initialStep` is provided and valid (1-5), navigates directly to that step
+ * after the dialog opens.
+ *
  * Uses a ref to avoid triggering onClose on initial render (provider starts with isOpen=false).
  */
-function EditFormSync({ onClose }: { onClose: () => void }) {
-  const { isOpen, openDialog } = useEditProductContext();
+function EditFormSync({ onClose, initialStep }: { onClose: () => void; initialStep?: number }) {
+  const { isOpen, openDialog, setStep } = useEditProductContext();
   const hasOpenedRef = useRef(false);
 
   useEffect(() => {
     openDialog();
+
+    if (
+      initialStep !== undefined &&
+      initialStep >= 1 &&
+      initialStep <= CREATE_PRODUCT_TOTAL_STEPS
+    ) {
+      setStep(initialStep);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
