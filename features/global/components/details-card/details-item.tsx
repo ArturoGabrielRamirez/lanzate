@@ -5,6 +5,7 @@ import { Eye, Pencil } from "lucide-react";
 import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
 import type { DetailsItemProps } from "@/features/global/types/details-card.types";
+import { cn } from "@/features/shadcn/utils/cn";
 
 export function DetailsItem({
   icon,
@@ -14,6 +15,7 @@ export function DetailsItem({
   viewDetailTooltip = "Ver detalle",
   editTooltip = "Editar",
   editTrigger,
+  className,
 }: DetailsItemProps) {
   return (
     <Item
@@ -26,7 +28,7 @@ export function DetailsItem({
       iconVariant={iconVariant}
       icon={icon}
       label={label}
-      className="group pl-0 pr-3"
+      className={cn("group pl-0 pr-3", className)}
       suffix={
         <div className="flex items-center gap-1">
           <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
