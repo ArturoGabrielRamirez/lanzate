@@ -14,12 +14,13 @@ import { getTranslations } from "next-intl/server";
 import { Badge } from "@/features/global/components/badge/badge";
 import { CopyButton } from "@/features/global/components/button/copy-button";
 import { DetailsCard } from "@/features/global/components/details-card/details-card";
+import { DetailsCardBadges } from "@/features/global/components/details-card/details-card-badges";
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { PRODUCT_STATUS_MESSAGES, VARIANT_DETAIL_MESSAGES } from "@/features/products/constants";
 import type { VariantDetailsCardProps } from "@/features/products/types/components";
-import { getInventoryStatus } from "@/features/products/utils";
+import { getInventoryStatus, productStatusBadgeVariant } from "@/features/products/utils";
 
 export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDetailsCardProps) {
   const t = await getTranslations();
@@ -39,9 +40,11 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
       title={t(VARIANT_DETAIL_MESSAGES.DETAILS_CARD_TITLE)}
       subheaderSlot={subheaderSlot}
       badge={
-        <Badge variant="outline" size="sm">
-          {t(PRODUCT_STATUS_MESSAGES[variant.product.status])}
-        </Badge>
+        <DetailsCardBadges>
+          <Badge variant={productStatusBadgeVariant(variant.product.status)} size="sm">
+            {t(PRODUCT_STATUS_MESSAGES[variant.product.status])}
+          </Badge>
+        </DetailsCardBadges>
       }
       entityTitle={variant.sku}
       entitySubtitle={variant.product.name}

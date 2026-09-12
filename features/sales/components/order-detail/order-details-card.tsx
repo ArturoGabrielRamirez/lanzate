@@ -15,6 +15,7 @@ import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import { DetailsCard } from "@/features/global/components/details-card/details-card";
+import { DetailsCardBadges } from "@/features/global/components/details-card/details-card-badges";
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
 import { formatCurrency } from "@/features/global/utils/format-currency";
@@ -52,14 +53,14 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
       title={t("detail.detailsCardTitle")}
       subheaderSlot={subheaderSlot}
       badge={
-        <div className="flex gap-1">
+        <DetailsCardBadges>
           <Badge variant={lifecycleBadgeVariant(order.lifecycleStatus)} size="sm">
             {t(`lifecycleStatus.${order.lifecycleStatus}` as Parameters<typeof t>[0])}
           </Badge>
           <Badge variant={paymentBadgeVariant(order.paymentStatus)} size="sm">
             {t(`paymentStatus.${order.paymentStatus}` as Parameters<typeof t>[0])}
           </Badge>
-        </div>
+        </DetailsCardBadges>
       }
       entityTitle={`${t("detail.saleNumber")}${order.saleNumber}`}
       entitySubtitle={order.customerName ?? t("cardRow.unknownCustomer")}

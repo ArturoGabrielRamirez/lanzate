@@ -18,6 +18,7 @@ import { getTranslations } from "next-intl/server";
 import { Badge } from "@/features/global/components/badge/badge";
 import { BadgeOverflowList } from "@/features/global/components/details-card/badge-overflow-list";
 import { DetailsCard } from "@/features/global/components/details-card/details-card";
+import { DetailsCardBadges } from "@/features/global/components/details-card/details-card-badges";
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
 import { formatCurrency } from "@/features/global/utils/format-currency";
@@ -30,6 +31,7 @@ import {
   VARIANT_DETAIL_MESSAGES,
 } from "@/features/products/constants";
 import type { ProductDetailsCardProps } from "@/features/products/types/components";
+import { productStatusBadgeVariant } from "@/features/products/utils/product-status-display";
 
 export async function ProductDetailsCard({ product, activitySlot }: ProductDetailsCardProps) {
   const t = await getTranslations();
@@ -57,9 +59,11 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
       title={t(PRODUCT_DETAIL_MESSAGES.DETAILS_CARD_TITLE)}
       subheaderSlot={activitySlot}
       badge={
-        <Badge variant="outline" size="sm">
-          {statusLabel}
-        </Badge>
+        <DetailsCardBadges>
+          <Badge variant={productStatusBadgeVariant(product.status)} size="sm">
+            {statusLabel}
+          </Badge>
+        </DetailsCardBadges>
       }
       entityTitle={product.name}
       entitySubtitle={product.description}

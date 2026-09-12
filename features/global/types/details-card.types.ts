@@ -37,3 +37,7 @@ export interface BadgeOverflowListProps {
   values: string[];
   max?: number;
 }
+
+export interface DetailsCardBadgesProps {
+  children: React.ReactNode;
+}

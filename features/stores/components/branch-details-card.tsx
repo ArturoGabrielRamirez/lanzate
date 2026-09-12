@@ -13,12 +13,14 @@ import { getTranslations } from "next-intl/server";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import { DetailsCard } from "@/features/global/components/details-card/details-card";
+import { DetailsCardBadges } from "@/features/global/components/details-card/details-card-badges";
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { getBranchPaymentMethodsData } from "@/features/stores/data/get-branch-payment-methods.data";
 import { getBranchStockSummaryService } from "@/features/stores/services/get-branch-stock-summary.service";
 import type { BranchDetailsCardProps } from "@/features/stores/types/branch-detail.types";
+import { branchOpenBadgeVariant } from "@/features/stores/utils/branch-status-display";
 import {
   getTodaySchedule,
   isOpenNow,
@@ -49,16 +51,16 @@ export async function BranchDetailsCard({ branch, subheaderSlot }: BranchDetails
       title={tDetail("detailsCardTitle")}
       subheaderSlot={subheaderSlot}
       badge={
-        <div className="flex gap-1">
-          <Badge variant={openNow ? "success" : "outline"} size="sm">
-            {openNow ? "Abierta ahora" : "Cerrada"}
+        <DetailsCardBadges>
+          <Badge variant={branchOpenBadgeVariant(openNow)} size="sm">
+            {openNow ? tDetail("openNow") : tDetail("closedNow")}
           </Badge>
           {branch.isMain && (
             <Badge variant="outline" size="sm">
-              Principal
+              {tDetail("mainBranchBadge")}
             </Badge>
           )}
-        </div>
+        </DetailsCardBadges>
       }
       entityTitle={branch.name}
       entitySubtitle={branch.address ?? t("noAddress")}
