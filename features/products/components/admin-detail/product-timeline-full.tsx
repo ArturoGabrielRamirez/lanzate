@@ -66,9 +66,13 @@ export function ProductTimelineFull({
 
           const cfg = PRODUCT_STEP_CONFIG[item.type];
           const description =
-            item.kind === "past" && item.createdAt
-              ? formatTimelineDate(item.createdAt)
-              : "Pendiente";
+            item.type === "CREATED"
+              ? item.kind === "past" && item.createdAt
+                ? formatTimelineDate(item.createdAt)
+                : "Pendiente"
+              : item.kind === "past"
+                ? "Al día"
+                : "Pendiente";
 
           return (
             <div
@@ -94,7 +98,7 @@ export function ProductTimelineFull({
                   className={cn(
                     itemIconContainerVariants({
                       size: "sm",
-                      iconVariant: cfg.iconVariant,
+                      iconVariant: item.iconVariant,
                     }),
                     "shrink-0",
                     shouldPulse && "relative z-10",
@@ -110,15 +114,17 @@ export function ProductTimelineFull({
                     <motion.div
                       className={cn(
                         "absolute inset-0 rounded-md -z-10",
-                        cfg.iconVariant === "warning"
+                        item.iconVariant === "warning"
                           ? "bg-yellow-500/20"
-                          : cfg.iconVariant === "destructive"
+                          : item.iconVariant === "destructive"
                             ? "bg-red-500/20"
-                            : cfg.iconVariant === "info"
+                            : item.iconVariant === "info"
                               ? "bg-blue-500/20"
-                              : cfg.iconVariant === "primary"
+                              : item.iconVariant === "primary"
                                 ? "bg-primary/20"
-                                : "bg-green-500/20",
+                                : item.iconVariant === "muted"
+                                  ? "bg-muted-foreground/20"
+                                  : "bg-green-500/20",
                       )}
                       animate={{ scale: [1, 1.5, 1], opacity: [0.3, 0, 0.3] }}
                       transition={{
