@@ -103,14 +103,12 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
           label={t(PRODUCT_DETAIL_MESSAGES.TYPE)}
           value={product.isDigital ? t(PRODUCT_UI_MESSAGES.DIGITAL) : t(PRODUCT_DETAIL_MESSAGES.PHYSICAL)}
           editTrigger={editTrigger(4)}
-          className="dark:bg-primary/10"
         />
         <DetailsItem
           icon={statusIcon}
           iconVariant={product.status === "ACTIVE" ? "primary" : "muted"}
           label={t(PRODUCT_LIST_MESSAGES.COLUMN_STATUS)}
           value={statusLabel}
-          className="dark:bg-primary/10"
         />
         {product.brand && (
           <DetailsItem
@@ -119,7 +117,6 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
             label={t(PRODUCT_CARD_ROW_MESSAGES.BRAND)}
             value={product.brand}
             editTrigger={editTrigger(1)}
-            className="dark:bg-primary/10"
           />
         )}
       </DetailsSection>
@@ -133,7 +130,6 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
             label={t(VARIANT_DETAIL_MESSAGES.PRICE_LABEL)}
             value={priceDisplay}
             editTrigger={editTrigger(3)}
-            className="dark:bg-primary/10"
           />
           {product.attributes.map((attr) => (
             <DetailsItem
@@ -148,7 +144,6 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
                 />
               }
               editTrigger={editTrigger(3)}
-              className="dark:bg-primary/10"
             />
           ))}
         </DetailsSection>
@@ -165,7 +160,6 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
               {t(PRODUCT_DETAIL_MESSAGES.NO_CATEGORIES)}
             </span>
           }
-          className="dark:bg-primary/10"
         />
         <DetailsItem
           icon={<Tag className="size-3.5" />}
@@ -176,7 +170,6 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
               {t(PRODUCT_DETAIL_MESSAGES.NO_TAGS)}
             </span>
           }
-          className="dark:bg-primary/10"
         />
       </DetailsSection>
 
@@ -188,7 +181,6 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
           label={t(PRODUCT_DETAIL_MESSAGES.TRACK_INVENTORY)}
           value={product.trackInventory ? t(PRODUCT_DETAIL_MESSAGES.TRACKED) : t(PRODUCT_DETAIL_MESSAGES.NOT_TRACKED)}
           editTrigger={editTrigger(5)}
-          className="dark:bg-primary/10"
         />
         <DetailsItem
           icon={<Percent className="size-3.5" />}
@@ -196,7 +188,6 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
           label={t(PRODUCT_DETAIL_MESSAGES.ALLOW_PROMOTIONS)}
           value={product.allowPromotions ? t(PRODUCT_STATUS_MESSAGES.ACTIVE) : t(PRODUCT_DETAIL_MESSAGES.INACTIVE)}
           editTrigger={editTrigger(5)}
-          className="dark:bg-primary/10"
         />
         <DetailsItem
           icon={<Star className="size-3.5" />}
@@ -204,7 +195,6 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
           label={t(PRODUCT_UI_MESSAGES.FEATURED)}
           value={product.isFeatured ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
           editTrigger={editTrigger(5)}
-          className="dark:bg-primary/10"
         />
         <DetailsItem
           icon={<Sparkles className="size-3.5" />}
@@ -212,7 +202,6 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
           label={t(PRODUCT_UI_MESSAGES.NEW)}
           value={product.isNew ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
           editTrigger={editTrigger(5)}
-          className="dark:bg-primary/10"
         />
         <DetailsItem
           icon={<Tag className="size-3.5" />}
@@ -220,7 +209,6 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
           label={t(PRODUCT_UI_MESSAGES.ON_SALE)}
           value={product.isOnSale ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
           editTrigger={editTrigger(5)}
-          className="dark:bg-primary/10"
         />
       </DetailsSection>
     </DetailsCard>

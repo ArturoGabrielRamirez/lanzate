@@ -47,14 +47,16 @@ export function DetailsCard({
       <BaseCardContent className="flex flex-col gap-0 p-0 pb-2">
         {/* Entity title + meta */}
         <div className="flex items-start justify-between gap-2 px-3 pt-2.5 pb-3">
-          <div className="flex flex-col gap-0.5 min-w-0">
-            <Title size="sm">{entityTitle}</Title>
+          <div className="flex flex-col gap-1 min-w-0">
+            <Title size="sm" className="text-2xl sm:text-3xl leading-[0.8]">
+              {entityTitle}
+            </Title>
             {entitySubtitle ? (
-              <Text size="xs" className="text-muted-foreground line-clamp-2">
+              <Text size="xs" className="text-muted-foreground text-base sm:text-lg line-clamp-2">
                 {entitySubtitle}
               </Text>
             ) : (
-              <span className="text-muted-foreground/60 italic text-xs">
+              <span className="text-muted-foreground/60 italic text-base sm:text-lg">
                 Sin descripción
               </span>
             )}

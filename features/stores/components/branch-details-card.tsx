@@ -75,7 +75,6 @@ export async function BranchDetailsCard({ branch, subheaderSlot }: BranchDetails
             iconVariant="primary"
             label={tDetail("location.phoneLabel")}
             value={branch.phone}
-            className="dark:bg-primary/10"
           />
         )}
         {branch.email && (
@@ -84,7 +83,6 @@ export async function BranchDetailsCard({ branch, subheaderSlot }: BranchDetails
             iconVariant="primary"
             label={tDetail("location.emailLabel")}
             value={branch.email}
-            className="dark:bg-primary/10"
           />
         )}
         {!branch.phone && !branch.email && (
@@ -93,7 +91,6 @@ export async function BranchDetailsCard({ branch, subheaderSlot }: BranchDetails
             iconVariant="muted"
             label={tDetail("location.phoneLabel")}
             value={t("noPhone")}
-            className="dark:bg-primary/10"
           />
         )}
       </DetailsSection>
@@ -105,7 +102,6 @@ export async function BranchDetailsCard({ branch, subheaderSlot }: BranchDetails
           iconVariant="primary"
           label="Canales"
           value={channelsLabel}
-          className="dark:bg-primary/10"
         />
         {branch.supportsDelivery && branch.deliveryFlatRate != null && (
           <DetailsItem
@@ -113,7 +109,6 @@ export async function BranchDetailsCard({ branch, subheaderSlot }: BranchDetails
             iconVariant="primary"
             label="Delivery"
             value={formatCurrency(Number(branch.deliveryFlatRate))}
-            className="dark:bg-primary/10"
           />
         )}
       </DetailsSection>
@@ -125,21 +120,18 @@ export async function BranchDetailsCard({ branch, subheaderSlot }: BranchDetails
           iconVariant="primary"
           label={tDetail("stockSummary.distinctProducts")}
           value={`${stockSummary.distinctProducts}`}
-          className="dark:bg-primary/10"
         />
         <DetailsItem
           icon={<Package className="size-3.5" />}
           iconVariant={stockSummary.lowStockItems > 0 ? "primary" : "muted"}
           label={tDetail("stockSummary.lowStockItems")}
           value={`${stockSummary.lowStockItems}`}
-          className="dark:bg-primary/10"
         />
         <DetailsItem
           icon={<XCircle className="size-3.5" />}
           iconVariant={stockSummary.outOfStockItems > 0 ? "primary" : "muted"}
           label={tDetail("stockSummary.outOfStockItems")}
           value={`${stockSummary.outOfStockItems}`}
-          className="dark:bg-primary/10"
         />
       </DetailsSection>
 
@@ -150,7 +142,6 @@ export async function BranchDetailsCard({ branch, subheaderSlot }: BranchDetails
           iconVariant={paymentMethods.length > 0 ? "primary" : "muted"}
           label={tDetail("paymentMethods.sectionTitle")}
           value={`${paymentMethods.length}`}
-          className="dark:bg-primary/10"
         />
       </DetailsSection>
     </DetailsCard>

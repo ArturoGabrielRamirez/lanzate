@@ -36,7 +36,7 @@ export function DetailsItem({
           {label}
         </span>
       }
-      className={cn("group/row pl-0 pr-3", className)}
+      className={cn("group/row pl-0 pr-3 bg-transparent dark:bg-transparent", className)}
       suffix={
         <div className="flex items-center gap-1">
           <div className="flex items-center gap-0.5 opacity-0 group-hover/row:opacity-100 transition-opacity">
