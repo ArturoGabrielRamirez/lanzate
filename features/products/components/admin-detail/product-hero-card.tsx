@@ -17,7 +17,7 @@ export function ProductHeroCard({ product, imageAspectRatio = "square" }: Produc
         }
         title={
           <span className="opacity-70 transition-opacity group-hover:opacity-100">
-            {"Product's images"}
+            {"Images"}
           </span>
         }
       />

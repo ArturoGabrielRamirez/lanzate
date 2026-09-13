@@ -1212,7 +1212,7 @@
       "transferStockAria": "Transferir stock desde {name}",
       "detail": {
         "backToBranches": "Sucursales",
-        "detailsCardTitle": "Detalle de la sucursal",
+        "detailsCardTitle": "Detalle",
         "actionsTitle": "Acciones",
         "openNow": "Abierta ahora",
         "closedNow": "Cerrada",
@@ -2478,7 +2478,7 @@
     "detail": {
       "title": "Venta #{number}",
       "titleFallback": "Detalle de venta",
-      "detailsCardTitle": "Detalle de la orden",
+      "detailsCardTitle": "Detalle",
       "actionsTitle": "Acciones",
       "saleNumber": "Venta #",
       "orderInfo": "Datos de la venta",
@@ -3159,7 +3159,7 @@
       "tabBranches": "Sucursales",
       "tabActivity": "Actividad",
       "comingSoon": "Próximamente",
-      "detailsCardTitle": "Detalle del producto",
+      "detailsCardTitle": "Detalle",
       "productActivityTitle": "Actividad del producto",
       "variantActivityTitle": "Actividad de la variante",
       "totalStock": "Stock total",
@@ -3193,7 +3193,7 @@
       "notConfigured": "No configurado"
     },
     "variantDetail": {
-      "detailsCardTitle": "Detalle de la variante",
+      "detailsCardTitle": "Detalle",
       "actionsTitle": "Acciones",
       "identifiersTitle": "Identificadores",
       "noBarcode": "Sin código de barras",
