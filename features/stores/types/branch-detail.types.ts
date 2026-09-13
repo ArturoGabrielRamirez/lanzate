@@ -85,8 +85,6 @@ export interface BranchDetailActionsCardProps {
 }
 
 export interface BranchTodayActivityTimelineProps {
-    branchId: string;
-    storeId: string;
     subdomain: string;
     orders: BranchTodayOrder[];
     openingHours: Branch['openingHours'];

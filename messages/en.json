@@ -1263,8 +1263,6 @@
         },
         "todayActivity": {
           "title": "Branch's activity",
-          "live": "live",
-          "refreshing": "refreshing",
           "expand": "Expand activity",
           "collapse": "Collapse activity",
           "expandedTitle": "Orders by hour",
@@ -1272,8 +1270,7 @@
           "items": "{count, plural, one {# item} other {# items}}",
           "unknownCustomer": "Unknown customer",
           "hourLabel": "{hour}:00",
-          "empty": "No orders have been received in this branch today.",
-          "ordersFetched": "Branch orders loaded"
+          "empty": "No orders have been received in this branch today."
         },
         "location": {
           "sectionTitle": "Location",

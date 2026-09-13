@@ -1275,8 +1275,6 @@
         },
         "todayActivity": {
           "title": "Branch's activity",
-          "live": "live",
-          "refreshing": "actualizando",
           "expand": "Expandir actividad",
           "collapse": "Contraer actividad",
           "expandedTitle": "Ordenes por hora",
@@ -1284,8 +1282,7 @@
           "items": "{count, plural, one {# item} other {# items}}",
           "unknownCustomer": "Cliente sin nombre",
           "hourLabel": "{hour}:00",
-          "empty": "Todavia no se recibieron ordenes en esta sucursal hoy.",
-          "ordersFetched": "Ordenes de la sucursal cargadas"
+          "empty": "Todavia no se recibieron ordenes en esta sucursal hoy."
         },
         "location": {
           "sectionTitle": "Ubicacion",

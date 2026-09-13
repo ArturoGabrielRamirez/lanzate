@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Clock, ReceiptText } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useMemo, useState } from "react";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import {
@@ -13,47 +13,23 @@ import {
 import { TimelineCard, TimelineExpandToggle } from "@/features/global/components/timeline";
 import { Title } from "@/features/global/components/typography/title/title";
 import { Typography } from "@/features/global/components/typography/typography/typography";
-import { formatTime } from "@/features/global/utils/format-time";
-import { getBranchTodayOrdersAction } from "@/features/stores/actions/get-branch-today-orders.action";
 import { BranchActivityTimelineBar } from "@/features/stores/components/branch-activity-timeline-bar";
 import { TimelineOrderRow } from "@/features/stores/components/timeline-order-row";
 import type { BranchTodayActivityTimelineProps } from "@/features/stores/types/branch-detail.types";
 import { buildBranchActivityHours } from "@/features/stores/utils/branch-today-activity.utils";
 
 export function BranchTodayActivityTimeline({
-  branchId,
-  storeId,
   subdomain,
   orders,
   openingHours,
 }: BranchTodayActivityTimelineProps) {
   const t = useTranslations("store.branches.detail.todayActivity");
   const [expanded, setExpanded] = useState(false);
-  const [now, setNow] = useState(() => new Date());
-  const [currentOrders, setCurrentOrders] = useState(orders);
-  const [isPending, startTransition] = useTransition();
-
-  useEffect(() => {
-    const clockId = window.setInterval(() => setNow(new Date()), 60_000);
-    return () => window.clearInterval(clockId);
-  }, []);
-
-  useEffect(() => {
-    const refreshId = window.setInterval(() => {
-      startTransition(async () => {
-        const result = await getBranchTodayOrdersAction(branchId, storeId);
-        if (!result.hasError && result.payload) {
-          setCurrentOrders(result.payload);
-        }
-      });
-    }, 60_000);
-
-    return () => window.clearInterval(refreshId);
-  }, [branchId, storeId]);
+  const [now] = useState(() => new Date());
 
   const hours = useMemo(
-    () => buildBranchActivityHours(currentOrders, openingHours, now),
-    [currentOrders, now, openingHours],
+    () => buildBranchActivityHours(orders, openingHours, now),
+    [orders, now, openingHours],
   );
 
   const currentHour = now.getHours() + now.getMinutes() / 60;
@@ -92,12 +68,6 @@ export function BranchTodayActivityTimeline({
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex shrink-0 items-center gap-3">
               <Title size="xs" className="text-muted-foreground">{t("title")}</Title>
-              <Badge size="sm" variant="secondary" suppressHydrationWarning>
-                {formatTime(now)}
-              </Badge>
-              <Badge size="sm" variant={isPending ? "outline" : "success"}>
-                {t(isPending ? "refreshing" : "live")}
-              </Badge>
             </div>
           </div>
         }
@@ -123,11 +93,11 @@ export function BranchTodayActivityTimeline({
           <div className="flex items-center justify-between">
             <Typography variant="muted">{t("expandedTitle")}</Typography>
             <Badge size="sm" variant="outline">
-              {t("orders", { count: currentOrders.length })}
+              {t("orders", { count: orders.length })}
             </Badge>
           </div>
 
-          {currentOrders.length === 0 ? (
+          {orders.length === 0 ? (
             <div className="flex items-center gap-3 rounded-md border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
               <ReceiptText className="size-4" />
               {t("empty")}
