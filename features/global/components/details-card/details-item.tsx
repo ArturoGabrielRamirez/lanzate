@@ -15,6 +15,7 @@ export function DetailsItem({
   viewDetailTooltip = "Ver detalle",
   editTooltip = "Editar",
   editTrigger,
+  hideEditButton = false,
   className,
 }: DetailsItemProps) {
   return (
@@ -49,17 +50,18 @@ export function DetailsItem({
             >
               <Eye className="size-3.5" />
             </Button>
-            {editTrigger ?? (
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                disabled
-                tooltip={editTooltip}
-                className="size-6"
-              >
-                <Pencil className="size-3.5" />
-              </Button>
-            )}
+            {!hideEditButton &&
+              (editTrigger ?? (
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  disabled
+                  tooltip={editTooltip}
+                  className="size-6"
+                >
+                  <Pencil className="size-3.5" />
+                </Button>
+              ))}
           </div>
           <div className="text-sm font-medium text-foreground text-right opacity-70 transition-opacity group-hover/row:opacity-100">
             {value}

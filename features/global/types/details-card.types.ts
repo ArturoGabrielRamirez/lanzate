@@ -33,6 +33,8 @@ export interface DetailsItemProps {
    * when the underlying form is multi-step — directly from this row.
    */
   editTrigger?: React.ReactNode;
+  /** Hides the edit button (and its disabled placeholder) entirely for rows with no edit action. */
+  hideEditButton?: boolean;
 }
 
 export interface DetailsSectionProps {

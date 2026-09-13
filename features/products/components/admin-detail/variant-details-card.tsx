@@ -157,18 +157,21 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
           iconVariant="primary"
           label={t(VARIANT_DETAIL_MESSAGES.BRANCHES_LABEL)}
           value={`${branchCount}`}
+          hideEditButton
         />
         <DetailsItem
           icon={<AlertTriangle className="size-3.5" />}
           iconVariant={lowStockBranches > 0 ? "primary" : "muted"}
           label={t(VARIANT_DETAIL_MESSAGES.LOW_STOCK_LABEL)}
           value={`${lowStockBranches}`}
+          hideEditButton
         />
         <DetailsItem
           icon={<XCircle className="size-3.5" />}
           iconVariant={outOfStockBranches > 0 ? "primary" : "muted"}
           label={t(VARIANT_DETAIL_MESSAGES.OUT_OF_STOCK_LABEL)}
           value={`${outOfStockBranches}`}
+          hideEditButton
         />
         {variant.inventory.map((inv) => (
           <DetailsItem
@@ -181,6 +184,7 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
                 : inv.branchName
             }
             value={`${inv.quantity} u.`}
+            hideEditButton
           />
         ))}
       </DetailsSection>
