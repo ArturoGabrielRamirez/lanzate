@@ -109,6 +109,7 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
           iconVariant={product.status === "ACTIVE" ? "primary" : "muted"}
           label={t(PRODUCT_LIST_MESSAGES.COLUMN_STATUS)}
           value={statusLabel}
+          editTrigger={editTrigger(1)}
         />
         {product.brand && (
           <DetailsItem
