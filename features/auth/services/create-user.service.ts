@@ -23,7 +23,7 @@ import type { CreateUserServiceParams } from '@/features/auth/types';
 import { generateUsername } from '@/features/auth/utils';
 
 export async function createUserService(params: CreateUserServiceParams) {
-  const { email, supabaseId } = params;
+  const { email, supabaseId, displayName } = params;
 
   // Check if user already exists
   const existingUser = await findUserByEmailData(email);
@@ -40,6 +40,7 @@ export async function createUserService(params: CreateUserServiceParams) {
     email,
     username,
     supabaseId,
+    displayName,
   });
 
   return user;

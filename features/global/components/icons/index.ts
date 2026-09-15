@@ -6,3 +6,4 @@
  */
 
 export { GoogleLogo } from "@/features/global/components/icons/GoogleLogo";
+export { FacebookLogo } from "@/features/global/components/icons/FacebookLogo";

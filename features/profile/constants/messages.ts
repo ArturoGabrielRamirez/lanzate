@@ -13,6 +13,12 @@
  */
 export const PROFILE_SUCCESS_MESSAGES = {
   HEADER_FETCHED: 'profile.success.headerFetched',
+  DELETION_REQUESTED: 'profile.success.deletionRequested',
+  DELETION_CANCELLED: 'profile.success.deletionCancelled',
+  DELETION_STATUS_FETCHED: 'profile.success.deletionStatusFetched',
+  AVATAR_UPDATED: 'profile.success.avatarUpdated',
+  BANNER_UPDATED: 'profile.success.bannerUpdated',
+  ACCOUNT_DELETED: 'profile.success.accountDeleted',
 } as const;
 
 /**
@@ -24,4 +30,21 @@ export const PROFILE_ERROR_MESSAGES = {
   NOT_AUTHENTICATED: 'profile.errors.notAuthenticated',
   USER_NOT_FOUND: 'profile.errors.userNotFound',
   GENERIC_ERROR: 'profile.errors.genericError',
+  DELETION_USER_NOT_FOUND: 'profile.errors.deletionUserNotFound',
+  DELETION_INVALID_PASSWORD: 'profile.errors.deletionInvalidPassword',
+  DELETION_OTP_NOT_VERIFIED: 'profile.errors.deletionOtpNotVerified',
+  AVATAR_UPDATE_FAILED: 'profile.errors.avatarUpdateFailed',
+  BANNER_UPDATE_FAILED: 'profile.errors.bannerUpdateFailed',
+  INVALID_URL: 'profile.errors.invalidUrl',
+} as const;
+
+/**
+ * Validation Message Keys
+ *
+ * Translation keys for Yup schema validation errors in profile forms.
+ */
+export const PROFILE_VALIDATION_MESSAGES = {
+  DELETION_REASON_REQUIRED: 'profile.validation.deletion.reasonRequired',
+  DELETION_REASON_MIN_LENGTH: 'profile.validation.deletion.reasonMinLength',
+  DELETION_CONFIRM_REQUIRED: 'profile.validation.deletion.confirmRequired',
 } as const;

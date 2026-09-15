@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 
 import {
   AUTH_DASHBOARD_ROUTE,
@@ -14,6 +15,7 @@ import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/acti
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { fireLog } from '@/features/global/utils/fire-log';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { countClaimableOrdersByEmailData } from '@/features/storefront/orders/data/count-claimable-orders-by-email.data';
 import { createClient } from '@/lib/supabase/server';
 
 /**
@@ -46,8 +48,10 @@ import { createClient } from '@/lib/supabase/server';
  * }
  * ```
  */
-export async function handleLoginAction(input: LoginInput) {
-  return actionWrapper(async () => {
+export async function handleLoginAction(input: LoginInput, locale = 'es') {
+  let claimRedirect: string | null = null;
+
+  const result = await actionWrapper(async () => {
     const validatedData = await loginSchema.validate(input);
 
     const { email, password } = validatedData;
@@ -85,6 +89,13 @@ export async function handleLoginAction(input: LoginInput) {
 
     revalidatePath(AUTH_DASHBOARD_ROUTE);
 
+    // Check for claimable anonymous orders — set flag; redirect() is called
+    // outside actionWrapper so Next.js handles it cleanly without a toast error.
+    const claimableCount = await countClaimableOrdersByEmailData(authData.user.email!);
+    if (claimableCount > 0) {
+      claimRedirect = `/${locale}/my-orders/claim`;
+    }
+
     const loginMessage = isNewUser(dbUser.createdAt)
       ? AUTH_SUCCESS_MESSAGES.LOGIN_FIRST_TIME
       : AUTH_SUCCESS_MESSAGES.LOGIN;
@@ -94,4 +105,12 @@ export async function handleLoginAction(input: LoginInput) {
       session: authData.session,
     });
   });
+
+  // redirect() must be called outside try/catch so Next.js can handle it
+  // without the Form component catching it as a NEXT_REDIRECT error toast.
+  if (claimRedirect) {
+    redirect(claimRedirect);
+  }
+
+  return result;
 }

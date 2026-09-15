@@ -1,0 +1,130 @@
+-- =============================================================================
+-- Account Deletion Auto-Anonymization — pg_cron Setup
+-- =============================================================================
+--
+-- Run this file manually via Supabase SQL Editor.
+-- This is NOT a Prisma migration — it sets up a pg_cron job that anonymizes
+-- accounts whose deletion grace period has expired.
+--
+-- Prerequisites:
+--   • pg_cron must be enabled in your Supabase project.
+--     Go to: Supabase Dashboard → Database → Extensions → search "pg_cron" → Enable.
+--     This extension is available on Supabase Pro plans and self-hosted instances.
+--
+-- Steps:
+--   1. Open Supabase Dashboard > SQL Editor
+--   2. Paste the contents of this file
+--   3. Choose ONE schedule block below (Section 3 or Section 4) — never run both
+--   4. Click "Run"
+--
+-- To unschedule a running job, run one of the following:
+--   SELECT cron.unschedule('anonymize-deletions');        -- production job
+--   SELECT cron.unschedule('anonymize-deletions-test');   -- test job
+--
+-- Column names used below are the actual PostgreSQL column names from the
+-- Prisma migration (snake_case via @map decorators in schema.prisma):
+--   Table:  "users"
+--   Fields: "deletion_scheduled_at", "is_anonymized", "anonymized_at",
+--           "account_locked_until", "deletion_reason", "deletion_ip_address",
+--           "deletion_user_agent"
+--   Log table:  "user_deletion_logs"
+--   Log fields: "id", "user_id", "action", "created_at"
+--
+-- =============================================================================
+
+
+-- =============================================================================
+-- Section 1 — Extension
+-- =============================================================================
+-- Requires pg_cron to be enabled in Supabase Dashboard → Database → Extensions.
+-- On Supabase Pro this is available as a first-party extension.
+-- On self-hosted PostgreSQL, install via: CREATE EXTENSION pg_cron;
+
+CREATE EXTENSION IF NOT EXISTS pg_cron;
+
+
+-- =============================================================================
+-- Section 2 — Anonymization Function
+-- =============================================================================
+-- Finds all "users" rows whose deletion grace period has expired
+-- (deletion_scheduled_at <= now()) and have not yet been anonymized,
+-- then zeroes out PII, marks the account as anonymized, locks it for
+-- the GDPR retention window (7 years), and writes an audit log entry.
+--
+-- This function is idempotent: re-running it will not re-process already
+-- anonymized accounts because of the "is_anonymized = false" filter.
+
+CREATE OR REPLACE FUNCTION anonymize_pending_deletions()
+RETURNS void
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  rec RECORD;
+BEGIN
+  -- Iterate over every expired-but-not-yet-anonymized account
+  FOR rec IN
+    SELECT id
+    FROM "users"
+    WHERE "deletion_scheduled_at" <= now()
+      AND "is_anonymized" = false
+  LOOP
+    -- Zero out PII fields and lock the account
+    UPDATE "users"
+    SET
+      -- Replace email with a deterministic placeholder so UNIQUE constraint holds
+      "email"                  = 'deleted-' || rec.id || '@deleted.local',
+      -- Clear username PII (keep id-based value so UNIQUE constraint holds)
+      "username"               = 'deleted_' || rec.id,
+      -- Clear free-text PII gathered during the deletion request
+      "deletion_reason"        = NULL,
+      "deletion_ip_address"    = NULL,
+      "deletion_user_agent"    = NULL,
+      -- Mark as anonymized and set timestamps
+      "is_anonymized"          = true,
+      "anonymized_at"          = now(),
+      -- Lock the account for 7 years per GDPR retention policy
+      "account_locked_until"   = now() + interval '7 years'
+    WHERE "id" = rec.id;
+
+    -- Write an audit log entry for this anonymization event
+    INSERT INTO "user_deletion_logs" (
+      "id",
+      "user_id",
+      "action",
+      "created_at"
+    ) VALUES (
+      gen_random_uuid()::text,
+      rec.id,
+      'EXECUTE',
+      now()
+    );
+  END LOOP;
+END;
+$$;
+
+
+-- =============================================================================
+-- Section 3 — Production Schedule (COMMENTED OUT — uncomment in production)
+-- =============================================================================
+-- Runs once daily at 03:00 UTC. Uncomment this block when deploying to prod.
+-- Make sure Section 4 (test schedule) is NOT active at the same time.
+--
+-- SELECT cron.schedule(
+--   'anonymize-deletions',
+--   '0 3 * * *',
+--   'SELECT anonymize_pending_deletions();'
+-- );
+
+
+-- =============================================================================
+-- Section 4 — Test Schedule (ACTIVE — DISABLE IN PRODUCTION)
+-- =============================================================================
+-- Runs every minute so you can verify the function works quickly in staging/dev.
+-- Comment out or remove this block before deploying to production.
+-- Never run both Section 3 and Section 4 at the same time.
+
+SELECT cron.schedule(
+  'anonymize-deletions-test',
+  '* * * * *',
+  'SELECT anonymize_pending_deletions();'
+);

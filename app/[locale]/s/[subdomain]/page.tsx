@@ -20,6 +20,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { SectionRenderer } from '@/features/storefront/components/sections/section-renderer';
 import { getStorePublicDataAction } from '@/features/stores/actions';
+import { ROOT_DOMAIN } from '@/features/subdomain/constants/domains';
 import type { StorefrontPageProps } from '@/features/stores/types';
 
 import type { Metadata } from 'next';
@@ -35,13 +36,30 @@ export async function generateMetadata({ params }: StorefrontPageProps): Promise
 
   const { store } = result.payload;
   const fallbackDesc = t('hero.defaultTitle', { name: store.name });
+  const description = store.description ?? fallbackDesc;
+
+  // Derive the OG image: coverImage (landscape) → logoUrl → omit if neither exists
+  const ogImageUrl = store.coverImage ?? store.logoUrl ?? null;
 
   return {
-    description: store.description ?? fallbackDesc,
+    description,
     openGraph: {
       title: store.name,
-      description: store.description ?? fallbackDesc,
+      description,
       type: 'website',
+      url: `https://${subdomain}.${ROOT_DOMAIN}`,
+      siteName: store.name,
+      ...(ogImageUrl !== null && {
+        images: [{ url: ogImageUrl, width: 1200, height: 630, alt: store.name }],
+      }),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: store.name,
+      description,
+      ...(ogImageUrl !== null && {
+        images: [ogImageUrl],
+      }),
     },
     robots: { index: true, follow: true },
   };

@@ -114,7 +114,8 @@
       "emailChangeNotFound": "No pending email change request found.",
       "emailChangeExpired": "The email change request has expired.",
       "sameEmail": "The new email must be different from your current email.",
-      "emailNotConfirmed": "Your account is not confirmed. Check your email and click the confirmation link."
+      "emailNotConfirmed": "Your account is not confirmed. Check your email and click the confirmation link.",
+      "identityUnlinkFailed": "Error disconnecting account. Please try again."
     },
     "signup": {
       "page": {
@@ -242,7 +243,8 @@
         },
         "messages": {
           "success": "Login successful. Welcome back!",
-          "loading": "Signing in..."
+          "loading": "Signing in...",
+          "accountDeleted": "Your account was successfully deleted. You can create a new account with the same email."
         }
       },
       "social": {
@@ -437,7 +439,8 @@
       "emailChangeCompleted": "Email address changed successfully.",
       "emailChangeResent": "Confirmation emails resent successfully.",
       "resendSignupConfirmation": "Confirmation email sent. Check your inbox.",
-      "loginFirstTime": "Welcome to Lanzate!"
+      "loginFirstTime": "Welcome to Lanzate!",
+      "identityUnlinked": "Account disconnected successfully"
     },
     "oauthUi": {
       "googleLoading": "Starting Google sign in...",
@@ -446,7 +449,12 @@
       "googleError": "Error while signing in with Google",
       "noRedirectUrl": "Authentication URL was not received",
       "unexpectedError": "An unexpected error occurred",
-      "googleButton": "Continue with Google"
+      "googleButton": "Continue with Google",
+      "facebookLoading": "Starting Facebook sign in...",
+      "facebookConnecting": "Connecting with Facebook...",
+      "facebookRedirecting": "Redirecting to Facebook...",
+      "facebookError": "Error while signing in with Facebook",
+      "facebookButton": "Continue with Facebook"
     },
     "security": {
       "title": "Password",
@@ -563,6 +571,23 @@
         "description": "Your new email address is:",
         "backToProfile": "Back to profile"
       }
+    },
+    "connectedAccounts": {
+      "title": "Connected accounts",
+      "description": "Manage the social accounts linked to your profile.",
+      "providers": {
+        "google": "Google",
+        "facebook": "Facebook",
+        "email": "Email"
+      },
+      "actions": {
+        "unlink": "Disconnect"
+      },
+      "messages": {
+        "unlinkSuccess": "Account disconnected successfully",
+        "unlinkLoading": "Disconnecting...",
+        "cannotUnlinkLast": "You cannot disconnect your only login method"
+      }
     }
   },
   "validation": {
@@ -669,6 +694,13 @@
     "sale": {
       "notAuthenticated": "You must be logged in to continue",
       "storeRequired": "A store is required to continue"
+    },
+    "saleEvents": {
+      "unauthorized": "You do not have permission to perform this action",
+      "notFound": "Campaign not found",
+      "createFailed": "Failed to create campaign",
+      "updateFailed": "Failed to update campaign",
+      "actionFailed": "Failed to perform action on campaign"
     }
   },
   "success": {
@@ -692,6 +724,13 @@
     "sale": {
       "storesLoaded": "Stores loaded successfully",
       "saleNumberLoaded": "Sale number loaded successfully"
+    },
+    "saleEvents": {
+      "created": "Campaign created successfully",
+      "updated": "Campaign updated successfully",
+      "paused": "Campaign paused",
+      "resumed": "Campaign reactivated",
+      "archived": "Campaign archived"
     }
   },
   "subscriptions": {
@@ -926,6 +965,10 @@
             "deliveryRate": {
               "label": "Delivery rate",
               "description": "Branch-specific delivery cost (empty = uses global rate)"
+            },
+            "deliveryFreeAbove": {
+              "label": "Free shipping minimum",
+              "description": "Orders from this amount qualify for free shipping (empty = no threshold)"
             }
           },
           "openingHours": {
@@ -1148,10 +1191,17 @@
       "products": "Products",
       "productCount": "{count} active items",
       "employees": "Employees",
+      "employeesSubtitle": "Manage your team",
       "comingSoon": "Coming soon",
       "branches": "Branches",
       "branchCount": "{count, plural, one {# location} other {# locations}}",
-      "analytics": "Analytics"
+      "analytics": "Analytics",
+      "analyticsSubtitle": "Sales & metrics",
+      "promotions": {
+        "title": "Promotions",
+        "runningCount": "{count, plural, one {# running} other {# running}}",
+        "empty": "No active promotions"
+      }
     },
     "branches": {
       "limitTooltip": "You've reached the {limit} branch limit for your plan. Upgrade to add more.",
@@ -1339,6 +1389,7 @@
       "payments": "Payments",
       "pos": "POS / Register",
       "alerts": "Alerts",
+      "legal": "Legal",
       "danger": "Danger",
       "help": "Help & Resources",
       "docs": "Docs",
@@ -1350,6 +1401,7 @@
       "orders": "Orders",
       "operations": "Operations",
       "history": "History",
+      "analytics": "Analytics",
       "all": "All",
       "categories": "Categories",
       "inventory": "Inventory",
@@ -1366,7 +1418,8 @@
       "addEmployee": "Add Employee",
       "addSupplier": "Add Supplier",
       "newSupplierOrder": "New supplier order",
-      "exportHistory": "Export History"
+      "exportHistory": "Export History",
+      "promotions": "Promotions"
     },
     "comingSoon": {
       "default": "Coming soon"
@@ -1385,7 +1438,8 @@
       "history": "History",
       "generalSettings": "General",
       "paymentSettings": "Payments",
-      "posSettings": "POS"
+      "posSettings": "POS",
+      "legalSettings": "Legal"
     },
     "newStoreCard": {
       "title": "New store",
@@ -1457,6 +1511,7 @@
       "orders": "Orders",
       "operations": "Operations",
       "history": "History",
+      "promotions": "Promotions",
       "productDetail": "Product detail",
       "variantDetail": "Variant detail",
       "variantTitle": "Variant: {sku}",
@@ -1739,6 +1794,15 @@
           "title": "Delete this store",
           "description": "Once you delete a store, all its data including products, branches, orders and media will be permanently removed."
         }
+      },
+      "legal": {
+        "title": "Sales Terms",
+        "description": "Publish your store's terms and conditions. Buyers will see them before confirming their order.",
+        "publish": "Publish",
+        "publishing": "Publishing...",
+        "preview": "Preview",
+        "successToast": "Terms published successfully.",
+        "errorToast": "Failed to publish terms."
       }
     },
     "branchSetup": {
@@ -2158,6 +2222,141 @@
       "aiComingSoon": "Coming soon",
       "cancel": "Cancel",
       "continue": "Continue"
+    },
+    "analytics": {
+      "pageTitle": "Analytics",
+      "pageDescription": "Store performance overview.",
+      "period": {
+        "7d": "Last 7 days",
+        "30d": "Last 30 days",
+        "90d": "Last 90 days",
+        "1y": "Last year",
+        "all": "All time",
+        "custom": "Custom",
+        "dateFrom": "From",
+        "dateTo": "To"
+      },
+      "kpi": {
+        "revenue": "Total Revenue",
+        "completedOrders": "Completed Orders",
+        "aov": "Average Order Value",
+        "completionRate": "Completion Rate",
+        "vsLastPeriod": "vs previous period"
+      },
+      "chart": {
+        "title": "Sales over time",
+        "revenue": "Revenue",
+        "noData": "No data for the selected period",
+        "xAxisDay": "Day",
+        "xAxisWeek": "Week",
+        "xAxisMonth": "Month"
+      },
+      "channels": {
+        "title": "By channel",
+        "POS": "POS / Cashier",
+        "STOREFRONT": "Online Store",
+        "orderCount": "Orders",
+        "revenue": "Revenue"
+      },
+      "topProducts": {
+        "title": "Top products",
+        "revenue": "Revenue",
+        "units": "units",
+        "noProducts": "No products for the selected period"
+      },
+      "filters": {
+        "allBranches": "All branches",
+        "branch": "Branch",
+        "period": "Period"
+      },
+      "export": {
+        "button": "Export Excel",
+        "filename": "analytics"
+      },
+      "trend": {
+        "positive": "Up",
+        "negative": "Down",
+        "neutral": "No change"
+      }
+    },
+    "saleEvents": {
+      "pageTitle": "Promotions",
+      "newButton": "New promotion",
+      "emptyState": "No promotions yet. Create one to get started.",
+      "emptyStateWithFilters": "No promotions found with the selected filters.",
+      "loadError": "Error loading promotions. Please try again.",
+      "table": {
+        "name": "Name",
+        "discountType": "Discount type",
+        "scope": "Scope",
+        "status": "Status",
+        "startAt": "Start",
+        "endAt": "End",
+        "actions": "Actions",
+        "noEndDate": "No end date"
+      },
+      "actions": {
+        "edit": "Edit",
+        "pause": "Pause",
+        "resume": "Resume",
+        "archive": "Archive"
+      },
+      "discountTypes": {
+        "PERCENTAGE": "Percentage",
+        "FIXED_PRICE": "Fixed price",
+        "COMBO_PRICE": "Combo"
+      },
+      "scopes": {
+        "ALL_STORE": "Entire store",
+        "SPECIFIC_PRODUCTS": "Specific products",
+        "BUNDLE": "Product bundle"
+      },
+      "displayStatuses": {
+        "RUNNING": "Running",
+        "SCHEDULED": "Scheduled",
+        "EXPIRED": "Expired",
+        "PAUSED": "Paused",
+        "ARCHIVED": "Archived"
+      },
+      "filters": {
+        "searchPlaceholder": "Search promotions...",
+        "statusAll": "All statuses",
+        "statusActive": "Active",
+        "statusPaused": "Paused",
+        "statusArchived": "Archived"
+      },
+      "form": {
+        "titleCreate": "New promotion",
+        "titleEdit": "Edit promotion",
+        "submitCreate": "Create promotion",
+        "submitEdit": "Save changes",
+        "cancel": "Cancel",
+        "name": "Name",
+        "namePlaceholder": "Enter promotion name",
+        "discountType": "Discount type",
+        "value": "Value",
+        "valuePctPlaceholder": "E.g.: 15 (percentage)",
+        "valueFixedPlaceholder": "E.g.: 1500 (fixed price)",
+        "scope": "Scope",
+        "startAt": "Start date",
+        "endAt": "End date (optional)",
+        "productIds": "Included products",
+        "productIdsPlaceholder": "Select products",
+        "bundleId": "Bundle",
+        "bundleIdPlaceholder": "Select a bundle",
+        "loadingProducts": "Loading products...",
+        "loadingBundles": "Loading bundles...",
+        "pendingCreate": "Creating…",
+        "pendingEdit": "Saving…",
+        "createDescription": "Set up the details of your discount campaign.",
+        "editDescription": "Modify the details of your discount campaign.",
+        "valueLabelPct": "Discount",
+        "valueLabelFixed": "Final price",
+        "valueLabelCombo": "Combo price",
+        "noProductsInStore": "No products found in this store.",
+        "noBundles": "No bundles found.",
+        "noBundlesLink": "Create one in the products section."
+      }
     }
   },
   "billing": {
@@ -2362,6 +2561,19 @@
     "actions": {
       "cancel": "Cancel",
       "confirm": "Confirm"
+    },
+    "mediaSelector": {
+      "avatarTitle": "Change Avatar",
+      "bannerTitle": "Change Banner",
+      "myFilesTab": "My files",
+      "galleryTab": "Gallery",
+      "confirm": "Confirm selection",
+      "avatarLimitWarning": "You have reached the limit of 4 avatars. Delete one before uploading another.",
+      "selectToPreview": "Select an option to preview it",
+      "oauthAvatar": "Profile picture",
+      "loadingFiles": "Loading files...",
+      "noFilesUploaded": "No files uploaded yet",
+      "uploading": "Uploading..."
     }
   },
   "layout": {
@@ -2413,7 +2625,8 @@
       "columnActions": "Actions",
       "noOrders": "No orders",
       "noOrdersDescription": "There are no orders in this store yet. Orders will appear here once created from the POS or storefront.",
-      "noResultsFiltered": "No orders matched the applied filters."
+      "noResultsFiltered": "No orders matched the applied filters.",
+      "errorLoading": "Error loading orders. Please try again."
     },
     "cardRow": {
       "unknownCustomer": "Unknown customer",
@@ -2427,6 +2640,12 @@
     },
     "lifecycleStatus": {
       "OPEN": "Open",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled",
+      "QUOTE": "Quote"
+    },
+    "buyerLifecycleStatus": {
+      "OPEN": "In progress",
       "COMPLETED": "Completed",
       "CANCELLED": "Cancelled",
       "QUOTE": "Quote"
@@ -2462,7 +2681,13 @@
       "switchToGrid": "Switch to card view",
       "switchToRow": "Switch to list view",
       "statusLabel": "Status",
-      "statusAll": "All statuses"
+      "statusAll": "All statuses",
+      "paymentStatusAll": "All payment statuses",
+      "channelAll": "All channels",
+      "paymentStatusLabel": "Payment status",
+      "channelLabel": "Channel",
+      "dateFromLabel": "From",
+      "dateToLabel": "To"
     },
     "detail": {
       "title": "Sale #{number}",
@@ -2568,7 +2793,15 @@
         "markPickedUpSuccess": "Order marked as picked up",
         "markReadySuccess": "Order ready for pickup",
         "directPickUpSuccess": "Order marked as picked up",
-        "markDeliveredSuccess": "Order marked as delivered"
+        "markDeliveredSuccess": "Order marked as delivered",
+        "cancelOrder": "Cancel order",
+        "cancelConfirm": "Confirm cancellation",
+        "makeAvailable": "Make available",
+        "makeAvailableSuccess": "Access made available",
+        "revokeAccess": "Revoke access",
+        "revokeAccessSuccess": "Access revoked",
+        "revokeAccessTitle": "Revoke digital access",
+        "revokeAccessDescription": "This will revoke the customer digital access. They will no longer be able to download the product."
       },
       "addPaymentDescription": "Pending amount: {pending}",
       "lockedAmountHint": "Amount locked — multiple payments are disabled for this store.",
@@ -2589,7 +2822,27 @@
       "aliasUsed": "Alias",
       "aliasMpUsed": "MP Alias",
       "linkUsed": "Link",
-      "referenceUsed": "Ref."
+      "referenceUsed": "Ref.",
+      "cancel": {
+        "description": "Cancelling the order cannot be undone. Select how to handle the inventory.",
+        "reasonLabel": "Reason (optional)",
+        "stockReturnModeLabel": "Stock return",
+        "restockAll": "Return all items to stock",
+        "noRestock": "Do not return to stock"
+      },
+      "datasheet": {
+        "title": "Datasheet",
+        "payment": "PAYMENT",
+        "items": "ITEMS",
+        "customer": "CUSTOMER",
+        "channel": "CHANNEL",
+        "branch": "BRANCH",
+        "total": "Total",
+        "status": "STATUS",
+        "fulfillment": "FULFILLMENT",
+        "products": "{count, plural, one {# product} other {# products}}"
+      },
+      "digitalStatus": "Digital status"
     },
     "paymentMethod": {
       "CASH": "Cash",
@@ -2618,6 +2871,14 @@
       "COMPLETED": "Completed",
       "CANCELLED": "Cancelled",
       "FAILED": "Failed"
+    },
+    "fulfillmentDigitalStatus": {
+      "PENDING": "Pending",
+      "AVAILABLE": "Available",
+      "DELIVERED": "Delivered",
+      "EXPIRED": "Expired",
+      "REVOKED": "Revoked",
+      "COMPLETED": "Completed"
     }
   },
   "products": {
@@ -3352,12 +3613,31 @@
       "description": "Coming soon."
     },
     "success": {
-      "headerFetched": "Profile data loaded successfully"
+      "headerFetched": "Profile data loaded successfully",
+      "avatarUpdated": "Avatar updated successfully",
+      "bannerUpdated": "Banner updated successfully",
+      "accountDeleted": "Your account has been permanently deleted.",
+      "deletionRequested": "Account deletion scheduled. You have 30 days to cancel.",
+      "deletionCancelled": "Account deletion cancelled. Your account is safe.",
+      "deletionStatusFetched": "Deletion status loaded."
     },
     "errors": {
       "notAuthenticated": "You must be logged in to continue",
       "userNotFound": "User not found",
-      "genericError": "An error occurred. Please try again."
+      "genericError": "An error occurred. Please try again.",
+      "avatarUpdateFailed": "Failed to update avatar. Please try again.",
+      "bannerUpdateFailed": "Failed to update banner. Please try again.",
+      "invalidUrl": "A valid URL is required.",
+      "deletionUserNotFound": "User not found. Please log in again.",
+      "deletionInvalidPassword": "Incorrect password. Please try again.",
+      "deletionOtpNotVerified": "OTP verification required. Please verify your email first."
+    },
+    "validation": {
+      "deletion": {
+        "reasonRequired": "A reason is required.",
+        "reasonMinLength": "Reason must be at least 10 characters.",
+        "confirmRequired": "Confirmation is required."
+      }
     },
     "header": {
       "accountTooltip": "Your personal account",
@@ -3390,7 +3670,8 @@
       "help": "Help & Resources",
       "docs": "Docs",
       "feedback": "Feedback",
-      "email": "Email address"
+      "email": "Email address",
+      "dangerZone": "Danger Zone"
     },
     "pageHeader": {
       "profile": "Profile",
@@ -3405,6 +3686,61 @@
       "billing": "Billing",
       "security": "Security",
       "notifications": "Notifications"
+    },
+    "deletionStatus": {
+      "meta": {
+        "title": "Data Deletion Status",
+        "description": "Check the status of your data deletion request."
+      }
+    },
+    "dangerZone": {
+      "title": "Danger Zone",
+      "description": "Deleting your account is irreversible. Your account will be scheduled for deletion and permanently removed after a 30-day grace period.",
+      "deleteButton": "Delete Account",
+      "loadingStatus": "Loading...",
+      "countdown": {
+        "title": "Account deletion scheduled",
+        "days": "days",
+        "hours": "hours",
+        "minutes": "minutes",
+        "seconds": "seconds",
+        "scheduledFor": "Scheduled for deletion on {date}",
+        "alarmAlert": "Critical: account deletion is imminent! Cancel now if you changed your mind.",
+        "processingDeletion": "Processing your account deletion...",
+        "processingSubtext": "This may take a few minutes. You can still cancel if it hasn't been executed yet.",
+        "cancelButton": "Cancel deletion"
+      },
+      "deleteModal": {
+        "title": "Confirm account deletion",
+        "warning": "This action cannot be undone. Your account and all your data will be permanently deleted after the grace period.",
+        "reasonLabel": "Reason for deletion",
+        "reasonPlaceholder": "Briefly explain why you want to delete your account...",
+        "reasonCount": "{count} / {min} characters minimum",
+        "passwordLabel": "Confirm your password",
+        "passwordPlaceholder": "Enter your current password",
+        "emailLabel": "Your email address",
+        "emailPlaceholder": "Enter your email address to receive the code",
+        "otpLabel": "Verification code",
+        "otpPlaceholder": "000000",
+        "otpSent": "Code sent to {email}. Check your inbox.",
+        "gracePeriodInfo": "You will have 30 days to change your mind and cancel the deletion.",
+        "submitButton": "Delete account",
+        "sendOtpButton": "Send verification code",
+        "cancelButton": "Cancel",
+        "loading": "Processing...",
+        "sendingOtp": "Sending...",
+        "verifyingOtp": "Verifying...",
+        "reasonMinLength": "Reason must be at least {min} characters (you entered {count})"
+      },
+      "cancelModal": {
+        "title": "Cancel deletion",
+        "info": "Cancelling will restore your account to normal. You can continue using it as usual.",
+        "reasonLabel": "Reason for cancellation (optional)",
+        "reasonPlaceholder": "What made you change your mind?",
+        "closeButton": "Close",
+        "confirmButton": "Cancel deletion",
+        "loading": "Cancelling..."
+      }
     }
   },
   "reply": {
@@ -3517,7 +3853,15 @@
       "noPrice": "No price",
       "newBadge": "New",
       "saleBadge": "Sale",
-      "descriptionHeading": "Description"
+      "descriptionHeading": "Description",
+      "addToCart": "Add to cart",
+      "noStock": "Out of stock",
+      "loading": "Checking stock...",
+      "selectVariant": "Select a variant",
+      "promoBadge": "Promo: {name}",
+      "originalPrice": "Original price: {price}",
+      "priceNotAvailable": "Price not available",
+      "variantFallbackName": "Variant"
     },
     "products": {
       "heading": "All products",
@@ -3566,6 +3910,166 @@
       "pagination": "Page {page} of {totalPages}",
       "next": "Next",
       "sortBy": "Sort by"
+    },
+    "cart": {
+      "empty": "Your cart is empty",
+      "title": "Your cart",
+      "checkout": "Go to checkout",
+      "remove": "Remove",
+      "quantity": "Quantity",
+      "subtotal": "Subtotal",
+      "itemCount": "{count, plural, one {# item} other {# items}}"
+    },
+    "checkout": {
+      "pageTitle": "Checkout",
+      "optional": "optional",
+      "orderSummary": {
+        "title": "Order summary",
+        "subtotal": "Subtotal",
+        "total": "Total",
+        "surcharge": "Surcharge",
+        "shipping": "Shipping",
+        "shippingFree": "Free"
+      },
+      "customerInfo": {
+        "title": "Your information",
+        "name": "Full name",
+        "email": "Email address",
+        "phone": "Phone number"
+      },
+      "branch": {
+        "title": "Branch",
+        "emptyCart": "Add products to your cart to see available branches.",
+        "disabledTooltip": "Insufficient stock at this branch for one or more cart items."
+      },
+      "fulfillment": {
+        "title": "Fulfillment type",
+        "pickup": "In-store pickup",
+        "delivery": "Home delivery"
+      },
+      "deliveryAddress": {
+        "title": "Delivery address",
+        "street": "Street",
+        "number": "Number",
+        "floor": "Floor / Apt.",
+        "barrio": "Neighborhood",
+        "entreCalles": "Between streets",
+        "city": "City",
+        "province": "Province",
+        "postalCode": "Postal code",
+        "deliveryNotes": "Delivery notes"
+      },
+      "payment": {
+        "title": "Payment method",
+        "selectBranchFirst": "Select a branch to see available payment methods.",
+        "noMethods": "No payment methods available for this branch.",
+        "surcharge": "Surcharge:",
+        "loading": "Processing...",
+        "placeOrder": "Place order",
+        "proceedToPayment": "Proceed to payment"
+      },
+      "confirmationDialog": {
+        "title": "Confirm order",
+        "fallbackContent": "By confirming your purchase, you accept the sales conditions of {storeName} and the applicable return policy.",
+        "acceptButton": "I accept and confirm",
+        "cancelButton": "Cancel"
+      }
+    },
+    "orderTracking": {
+      "notFound": {
+        "title": "Order not found",
+        "description": "We could not find an order with that identifier."
+      },
+      "paymentInstructions": {
+        "title": "Payment instructions",
+        "copyAlias": "Copy alias",
+        "copyCbu": "Copy CBU",
+        "alias": "Alias",
+        "copied": "Copied!",
+        "share": "Share instructions",
+        "bank": "Bank",
+        "accountHolder": "Account holder",
+        "cashDescription": "Pay in cash when picking up or receiving your order.",
+        "cardDescription": "Pay by card when picking up or receiving your order.",
+        "inPersonDescription": "Payment is collected at the time of delivery."
+      },
+      "orderSummary": {
+        "title": "Order",
+        "pickup": "Pickup",
+        "delivery": "Delivery",
+        "total": "Total"
+      },
+      "timeline": {
+        "title": "Order status"
+      },
+      "events": {
+        "CREATED": "Order created",
+        "STATUS_CHANGED": "Status updated",
+        "PAYMENT_UPDATED": "Payment updated",
+        "PAYMENT_METHOD_CHANGED": "Payment method changed",
+        "FULFILLMENT_UPDATED": "Fulfillment updated",
+        "CANCELLED": "Order cancelled",
+        "REFUNDED": "Refund processed",
+        "NOTE_ADDED": "Note added"
+      },
+      "fulfillmentSubStatus": {
+        "IN_PREPARATION": "Preparing your order",
+        "READY_FOR_PICKUP": "Ready for pickup",
+        "PICKED_UP": "Picked up",
+        "AWAITING_COURIER": "Awaiting courier",
+        "IN_TRANSIT": "On the way",
+        "ARRIVING": "Arriving soon",
+        "DELIVERED": "Delivered"
+      },
+      "fulfillmentMainStatus": {
+        "COMPLETED": "Fulfillment completed",
+        "CANCELLED": "Fulfillment cancelled",
+        "IN_PROGRESS": "In progress",
+        "PENDING": "Pending"
+      },
+      "paymentStatusContext": {
+        "PAID": "Payment confirmed",
+        "PARTIAL": "Partial payment registered",
+        "REFUNDED": "Refund processed",
+        "UNPAID": "Payment pending"
+      },
+      "paymentMethodLabel": {
+        "CASH": "Cash",
+        "CARD": "Card",
+        "TRANSFER": "Bank transfer",
+        "MERCADOPAGO": "MercadoPago",
+        "OTHER": "Other method",
+        "ACCOUNT": "Store credit"
+      },
+      "paymentMethodChangedTo": "Method: {method}",
+      "lifecycleStatusContext": {
+        "COMPLETED": "Order completed",
+        "CANCELLED": "Order cancelled",
+        "OPEN": "Order open"
+      },
+      "payment": {
+        "confirmed": "Payment confirmed"
+      },
+      "contact": {
+        "whatsapp": "Contact via WhatsApp",
+        "whatsappGreeting": "Hi! I have a question about my order #{orderNumber}.",
+        "whatsappTotal": "Total"
+      },
+      "fulfillment": {
+        "pickup": "Store pickup",
+        "delivery": "Home delivery"
+      },
+      "status": {
+        "updatedAgo": "Updated {time} ago",
+        "completedAgo": "Order completed {time} ago",
+        "cancelledAgo": "Order cancelled {time} ago",
+        "refundedAgo": "Refund processed {time} ago",
+        "refresh": "Refresh",
+        "refreshing": "Refreshing..."
+      }
+    },
+    "myOrders": {
+      "pageTitle": "My orders"
     }
   },
   "media": {
@@ -3753,7 +4257,10 @@
       "products": "Products",
       "orders": "Orders",
       "operations": "Operations",
+      "promotions": "Promotions",
       "history": "History",
+      "analytics": "Analytics",
+      "settingsNav": "Settings",
       "tabNav": "Tab: My Store (M)",
       "tabSettings": "Tab: Settings (J)",
       "tabHelp": "Tab: Resources",
@@ -3762,7 +4269,9 @@
       "settingsPos": "POS Settings",
       "settingsAlerts": "Alerts",
       "settingsAppearance": "Appearance",
+      "settingsLegal": "Legal",
       "settingsDanger": "Danger Zone",
+      "settingsSave": "Save settings",
       "danger": "Danger zone",
       "support": "Support",
       "productsAll": "All Products",

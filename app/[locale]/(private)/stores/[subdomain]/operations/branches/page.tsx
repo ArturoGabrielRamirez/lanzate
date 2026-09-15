@@ -1,4 +1,3 @@
-import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
@@ -7,7 +6,7 @@ import { ContainerInner } from '@/features/global/components/container';
 import { BranchFilters } from '@/features/stores/components/branch-filters';
 import { BranchListFetcher } from '@/features/stores/components/branch-list-fetcher';
 import { BranchListSkeleton } from '@/features/stores/components/branch-list-skeleton';
-import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
+import { requireStoreAccess } from '@/features/stores/services/require-store-access.service';
 import type { BranchesPageProps } from '@/features/stores/types/branch-listing.types';
 
 import type { Metadata } from 'next';
@@ -31,21 +30,14 @@ export default async function BranchesPage({
 
     const { dbUser } = await requireAuth();
 
-    const store = await getOwnedStoreBySubdomainData(
-        subdomain.toLowerCase(),
-        dbUser.id,
-    );
-
-    if (!store) {
-        notFound();
-    }
+    const accessContext = await requireStoreAccess(subdomain, dbUser.id, 'can_manage_branches');
 
     return (
         <ContainerInner className='grow flex flex-col gap-4'>
-            <BranchFilters storeId={store.id} />
+            <BranchFilters storeId={accessContext.store.id} />
             <Suspense fallback={<BranchListSkeleton />}>
                 <BranchListFetcher
-                    storeId={store.id}
+                    storeId={accessContext.store.id}
                     subdomain={subdomain}
                     searchParams={resolvedSearchParams}
                 />

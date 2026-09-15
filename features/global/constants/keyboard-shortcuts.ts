@@ -75,7 +75,7 @@ export const dashboardShortcuts: ShortcutEntry[] = [
 
 export const storeNavShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
-  { keys: ['1-5'], label: 'Navegar' },
+  { keys: ['1-8'], label: 'Navegar' },
   { keys: ['C'], label: 'Crear prod.' },
   { keys: ['N'], label: 'Venta' },
   H_HINT,
@@ -83,7 +83,7 @@ export const storeNavShortcuts: ShortcutEntry[] = [
 
 export const storeProductsShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
-  { keys: ['1-5'], label: 'Navegar' },
+  { keys: ['1-8'], label: 'Navegar' },
   { keys: ['F'], label: 'Todos' },
   { keys: ['G'], label: 'Categorías' },
   { keys: ['C'], label: 'Crear' },
@@ -92,7 +92,7 @@ export const storeProductsShortcuts: ShortcutEntry[] = [
 
 export const storeOrdersShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
-  { keys: ['1-5'], label: 'Navegar' },
+  { keys: ['1-8'], label: 'Navegar' },
   { keys: ['N'], label: 'Nueva venta' },
   H_HINT,
 ]
@@ -109,7 +109,7 @@ export const orderDetailShortcuts: ShortcutEntry[] = [
 
 export const storeOperationsShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
-  { keys: ['1-5'], label: 'Navegar' },
+  { keys: ['1-8'], label: 'Navegar' },
   { keys: ['S'], label: 'Sucursales' },
   { keys: ['L'], label: 'Empleados' },
   { keys: ['V'], label: 'Proveedores' },
@@ -120,8 +120,8 @@ export const storeOperationsShortcuts: ShortcutEntry[] = [
 
 export const storeSettingsShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'Volver' },
-  { keys: ['1-5'], label: 'Navegar' },
-  { keys: ['G', 'C', 'O', 'Q', 'V', 'Z'], label: 'Sección', separator: '/' },
+  { keys: ['1-8'], label: 'Navegar' },
+  { keys: ['G', 'C', 'O', 'Q', 'V', 'L', 'Z'], label: 'Sección', separator: '/' },
   { keys: ['Ctrl', 'S'], label: 'Guardar', separator: '+' },
   { keys: ['M'], label: 'Mi Tienda' },
   H_HINT,
@@ -583,7 +583,25 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
   },
   {
     keyCombo: '5',
+    descriptionKey: 'shortcuts.store.promotions',
+    category: 'store',
+    conditionText: 'Tab: Navegación',
+  },
+  {
+    keyCombo: '6',
     descriptionKey: 'shortcuts.store.history',
+    category: 'store',
+    conditionText: 'Tab: Navegación',
+  },
+  {
+    keyCombo: '7',
+    descriptionKey: 'shortcuts.store.analytics',
+    category: 'store',
+    conditionText: 'Tab: Navegación',
+  },
+  {
+    keyCombo: '8',
+    descriptionKey: 'shortcuts.store.settingsNav',
     category: 'store',
     conditionText: 'Tab: Navegación',
   },
@@ -636,6 +654,12 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
   {
     keyCombo: 'V',
     descriptionKey: 'shortcuts.store.settingsAppearance',
+    category: 'store',
+    conditionText: 'Tab: Configuración',
+  },
+  {
+    keyCombo: 'L',
+    descriptionKey: 'shortcuts.store.settingsLegal',
     category: 'store',
     conditionText: 'Tab: Configuración',
   },

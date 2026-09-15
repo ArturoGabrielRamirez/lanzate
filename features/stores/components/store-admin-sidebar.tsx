@@ -11,6 +11,7 @@ import {
   MessageCircle,
   MonitorSmartphone,
   Palette,
+  ScrollText,
   Settings2,
   SlidersHorizontal,
   Star,
@@ -20,6 +21,9 @@ import {
 import { useTranslations } from "next-intl";
 import * as React from "react";
 
+import { InviteEmployeeDialog } from "@/features/employees/components/invite-employee-dialog";
+import { InviteEmployeeProvider, useInviteEmployeeContext } from "@/features/employees/components/invite-employee-provider";
+import type { SidebarAccessContext, StoreEmployeePermissions } from "@/features/employees/types/employee.types";
 import { GooeySidebar } from "@/features/global/components/gooey-sidebar/gooey-sidebar";
 import { SidebarSection } from "@/features/global/components/sidebar-section/sidebar-section";
 import { CreateProductFormDialog } from "@/features/products/components/create-form/create-product-form-dialog";
@@ -36,33 +40,64 @@ import {
   getQuickActionButtons,
   getSubNavButtons,
 } from "@/features/stores/constants/store-admin-sidebar.constants";
-import type { StoreAdminSidebarProps } from "@/features/stores/types/components";
+import type { NavBtn } from "@/features/stores/types/sidebar.types";
+import type { InviteEmployeeDialogWrapperProps, StoreAdminSidebarProps } from "@/features/stores/types/components";
 import { usePathname } from "@/i18n/navigation";
+
+/**
+ * Returns true if the user has access to a section.
+ * Owners always have access. Employees must have at least one of the given permissions.
+ * When no accessContext is provided (e.g. during initial load), defaults to showing everything.
+ */
+function canSeeSection(
+  accessContext: SidebarAccessContext | undefined,
+  permissions: (keyof StoreEmployeePermissions)[],
+): boolean {
+  if (!accessContext || accessContext.isOwner) return true;
+  return permissions.some((p) => accessContext.permissions[p]);
+}
 
 export function StoreAdminSidebar({
   subdomain,
   storeId,
+  accessContext,
 }: StoreAdminSidebarProps) {
   return (
     <CreateProductProvider>
       <CreateBranchProvider>
-        <StoreAdminSidebarContent subdomain={subdomain} storeId={storeId} />
-        {storeId && (
-          <>
-            <CreateProductFormDialog storeId={storeId} />
-            <CreateBranchFormDialog storeId={storeId} />
-          </>
-        )}
+        <InviteEmployeeProvider>
+          <StoreAdminSidebarContent subdomain={subdomain} storeId={storeId} accessContext={accessContext} />
+          {storeId && (
+            <>
+              <CreateProductFormDialog storeId={storeId} />
+              <CreateBranchFormDialog storeId={storeId} />
+              <InviteEmployeeDialogWrapper storeId={storeId} subdomain={subdomain} />
+            </>
+          )}
+        </InviteEmployeeProvider>
       </CreateBranchProvider>
     </CreateProductProvider>
   );
 }
 
-function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
+function InviteEmployeeDialogWrapper({ storeId, subdomain }: InviteEmployeeDialogWrapperProps) {
+  const { isOpen, closeDialog } = useInviteEmployeeContext();
+  return (
+    <InviteEmployeeDialog
+      storeId={storeId}
+      subdomain={subdomain}
+      open={isOpen}
+      onOpenChange={(open) => { if (!open) closeDialog(); }}
+    />
+  );
+}
+
+function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAdminSidebarProps) {
   const pathname = usePathname();
   const t = useTranslations("store.sidebar");
   const { openDialog: openProductDialog } = useCreateProductContext();
   const { openDialog: openBranchDialog } = useCreateBranchContext();
+  const { openDialog: openInviteDialog } = useInviteEmployeeContext();
 
   const storeBase =
     pathname.split(`/stores/${subdomain}`)[0] + `/stores/${subdomain}`;
@@ -80,6 +115,23 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
     setActiveTab(activeTabFromRoute);
   }, [activeTabFromRoute]);
 
+  // Permission-based visibility flags
+  const showProducts = canSeeSection(accessContext, [
+    "can_create_products",
+    "can_update_products",
+    "can_manage_stock",
+  ]);
+  const showOrders = canSeeSection(accessContext, [
+    "can_create_orders",
+    "can_update_orders",
+  ]);
+  const showOperations = canSeeSection(accessContext, [
+    "can_manage_branches",
+    "can_manage_employees",
+  ]);
+  const showAnalytics = canSeeSection(accessContext, ["can_view_reports"]);
+  const showSettings = canSeeSection(accessContext, ["can_manage_store"]);
+
   const fixedNavLabels = {
     back: t("back"),
     dashboard: t("dashboard"),
@@ -87,6 +139,8 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
     orders: t("orders"),
     operations: t("operations"),
     history: t("history"),
+    analytics: t("analytics"),
+    promotions: t("promotions"),
     settings: t("settings"),
   };
   const subNavLabels = {
@@ -101,6 +155,7 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
     pos: t("pos"),
     alerts: t("alerts"),
     appearance: t("appearance"),
+    legal: t("legal"),
     danger: t("danger"),
   };
   const actionLabels = {
@@ -114,35 +169,62 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
     exportHistory: t("exportHistory"),
   };
 
-  // Listen for keyboard shortcut events dispatched by StoreKeyboardShortcutsProvider
   React.useEffect(() => {
     const onCreateProduct = () => openProductDialog()
     const onCreateBranch = () => openBranchDialog()
+    const onInviteEmployee = () => openInviteDialog()
     document.addEventListener('store:action:createProduct', onCreateProduct)
     document.addEventListener('store:action:createBranch', onCreateBranch)
+    document.addEventListener('store:action:inviteEmployee', onInviteEmployee)
     return () => {
       document.removeEventListener('store:action:createProduct', onCreateProduct)
       document.removeEventListener('store:action:createBranch', onCreateBranch)
+      document.removeEventListener('store:action:inviteEmployee', onInviteEmployee)
     }
-  }, [openProductDialog, openBranchDialog])
+  }, [openProductDialog, openBranchDialog, openInviteDialog])
 
-  const subNav = getSubNavButtons(storeBase, segment, subsegment, subNavLabels)
-  const quickActions = getQuickActionButtons(storeBase, segment, {
+  // Fixed nav: filter items based on employee permissions
+  // Order: back(0), dashboard(1), products(2), orders(3), operations(4), promotions(5), history(6), analytics(7), settings(8)
+  const allFixedNav = getFixedNavButtons(storesListHref, storeBase, segment, fixedNavLabels);
+  const fixedNav = allFixedNav.filter((_: NavBtn, idx: number) => {
+    if (idx === 2) return showProducts;
+    if (idx === 3) return showOrders;
+    if (idx === 4) return showOperations;
+    if (idx === 7) return showAnalytics;
+    if (idx === 8) return showSettings;
+    return true; // back, dashboard, promotions, history always visible (owners only by route access)
+  });
+
+  // Sub-nav: for operations, filter branches/employees based on permissions
+  const allSubNav = getSubNavButtons(storeBase, segment, subsegment, subNavLabels);
+  const subNav = segment === 'operations'
+    ? allSubNav.filter((_: NavBtn, idx: number) => {
+        // branches(0), employees(1), suppliers(2), purchase-orders(3)
+        if (idx === 0) return canSeeSection(accessContext, ['can_manage_branches']);
+        if (idx === 1) return canSeeSection(accessContext, ['can_manage_employees']);
+        return true;
+      })
+    : allSubNav;
+
+  // Quick actions: filter based on permissions
+  const allQuickActions = getQuickActionButtons(storeBase, segment, {
     onCreateProduct: openProductDialog,
     onCreateBranch: openBranchDialog,
-  }, actionLabels)
+    onInviteEmployee: openInviteDialog,
+  }, actionLabels);
+  const quickActions = allQuickActions.filter((btn: NavBtn) => {
+    if (btn.label === actionLabels.createProduct) return showProducts;
+    if (btn.label === actionLabels.addBranch) return canSeeSection(accessContext, ['can_manage_branches']);
+    if (btn.label === actionLabels.addEmployee) return canSeeSection(accessContext, ['can_manage_employees']);
+    return true;
+  });
 
   const navContent = (
     <div className="p-3 flex flex-col gap-4">
       <SidebarSection
         title={t("myStore")}
         icon={<Store className="size-3.5" />}
-        buttons={getFixedNavButtons(
-          storesListHref,
-          storeBase,
-          segment,
-          fixedNavLabels,
-        )}
+        buttons={fixedNav}
       />
       <AnimatePresence mode="wait">
         {subNav.length > 0 && (
@@ -222,6 +304,13 @@ function StoreAdminSidebarContent({ subdomain }: StoreAdminSidebarProps) {
             href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.APPEARANCE}`,
             active: subsegment === STORE_SETTINGS_SECTIONS.APPEARANCE,
             shortcut: ["V"],
+          },
+          {
+            icon: <ScrollText className="size-4.5" />,
+            label: t("legal"),
+            href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.LEGAL}`,
+            active: subsegment === STORE_SETTINGS_SECTIONS.LEGAL,
+            shortcut: ["L"],
           },
           {
             icon: <Trash2 className="size-4.5" />,

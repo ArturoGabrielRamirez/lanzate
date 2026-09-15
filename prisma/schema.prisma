@@ -184,14 +184,66 @@ enum LegalDocType {
   COOKIES
 }
 
+enum StoreLegalDocType {
+  SALES_TERMS
+
+  @@map("store_legal_doc_type")
+}
+
+// Public profile follow system enum
+enum FollowStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum StoreEmployeeRole {
+  MANAGER
+  EMPLOYEE
+}
+
+enum StoreInvitationStatus {
+  PENDING
+  ACCEPTED
+  CANCELLED
+  EXPIRED
+}
+
 model User {
-  id         String   @id @default(cuid())
-  supabaseId String   @unique @map("supabase_user_id")
-  email      String   @unique
-  username   String
-  createdAt  DateTime @default(now()) @map("created_at")
+  id                   String   @id @default(cuid())
+  supabaseId           String   @unique @map("supabase_user_id")
+  email                String   @unique
+  username             String   @unique
+  createdAt            DateTime @default(now()) @map("created_at")
   updatedAt            DateTime @updatedAt @map("updated_at")
   termsAcceptedVersion Int      @default(0) @map("terms_accepted_version")
+
+  // Profile media URLs
+  avatarUrl String? @map("avatar_url")
+  bannerUrl String? @map("banner_url")
+
+  // Public profile fields
+  displayName       String?  @map("display_name")
+  profileBio        String?  @map("profile_bio") @db.Text
+  location          String?  @map("location")
+  profileIsPublic   Boolean  @default(true) @map("profile_is_public")
+  showActivity      Boolean  @default(true) @map("show_activity")
+  showLocation      Boolean  @default(true) @map("show_location")
+  showLikedProducts Boolean  @default(true) @map("show_liked_products")
+  showComments      Boolean  @default(true) @map("show_comments")
+
+  // Account deletion fields
+  deletionRequestedAt     DateTime? @map("deletion_requested_at")
+  deletionScheduledAt     DateTime? @map("deletion_scheduled_at")
+  deletionReason          String?   @map("deletion_reason")
+  deletionIpAddress       String?   @map("deletion_ip_address")
+  deletionUserAgent       String?   @map("deletion_user_agent")
+  isDeletionCancelled     Boolean   @default(false) @map("is_deletion_cancelled")
+  deletionCancelledAt     DateTime? @map("deletion_cancelled_at")
+  deletionCancelledReason String?   @map("deletion_cancelled_reason")
+  isAnonymized            Boolean   @default(false) @map("is_anonymized")
+  anonymizedAt            DateTime? @map("anonymized_at")
+  accountLockedUntil      DateTime? @map("account_locked_until")
 
   // Relations
   stores              Store[]
@@ -201,9 +253,35 @@ model User {
   reviews             ProductReview[]
   activityLogs        ActivityLog[]
   emailChangeRequests EmailChangeRequest[]
+  deletionLogs        UserDeletionLog[]
+  followedBy          UserFollow[]         @relation("user_following")
+  following           UserFollow[]         @relation("user_follows")
+  productLikes        ProductLike[]
+  storeEmployments    StoreEmployee[]
+  sentInvitations     StoreInvitation[]    @relation("invitation_sender")
 
   @@index([email])
   @@map("users")
+}
+
+// Audit log for all account deletion lifecycle events (REQUEST, CANCEL, EXECUTE).
+model UserDeletionLog {
+  id             String   @id @default(cuid())
+  userId         String   @map("user_id")
+  // action values: REQUEST | CANCEL | EXECUTE
+  action         String
+  reason         String?
+  ipAddress      String?  @map("ip_address")
+  userAgent      String?  @map("user_agent")
+  additionalData Json?    @map("additional_data")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([action])
+  @@map("user_deletion_logs")
 }
 
 model LegalContent {
@@ -217,6 +295,24 @@ model LegalContent {
 
   @@index([docType])
   @@map("legal_contents")
+}
+
+model StoreLegalContent {
+  id          String            @id @default(cuid())
+  storeId     String            @map("store_id")
+  docType     StoreLegalDocType @map("doc_type")
+  content     String            @db.Text
+  version     Int               @default(1)
+  publishedAt DateTime?         @map("published_at")
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+
+  // Relations
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, docType])
+  @@index([storeId])
+  @@map("store_legal_contents")
 }
 
 model ActivityLog {
@@ -336,6 +432,11 @@ model Store {
   checkoutSettings StoreCheckoutSettings?
   posSettings      StorePosSettings?
   alertSettings    StoreAlertSettings?
+  legalContents    StoreLegalContent[]
+  employees        StoreEmployee[]
+  invitations      StoreInvitation[]
+
+  saleEvents       SaleEvent[]
 
   @@index([subdomain])
   @@index([ownerId])
@@ -343,17 +444,18 @@ model Store {
 }
 
 model Branch {
-  id               String   @id @default(cuid())
-  name             String
-  phone            String?
-  email            String?
-  address          String?
-  openingHours     Json?    @map("opening_hours")
-  isMain           Boolean  @default(false) @map("is_main")
-  supportsDelivery Boolean  @default(false) @map("supports_delivery")
-  supportsPickup   Boolean  @default(true) @map("supports_pickup")
-  deliveryFlatRate Decimal? @map("delivery_flat_rate") @db.Decimal(10, 2)
-  storeId          String   @map("store_id")
+  id                String   @id @default(cuid())
+  name              String
+  phone             String?
+  email             String?
+  address           String?
+  openingHours      Json?    @map("opening_hours")
+  isMain            Boolean  @default(false) @map("is_main")
+  supportsDelivery  Boolean  @default(false) @map("supports_delivery")
+  supportsPickup    Boolean  @default(true) @map("supports_pickup")
+  deliveryFlatRate  Decimal? @map("delivery_flat_rate") @db.Decimal(10, 2)
+  deliveryFreeAbove Decimal? @map("delivery_free_above") @db.Decimal(10, 2)
+  storeId           String   @map("store_id")
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
@@ -376,32 +478,32 @@ model Branch {
 // surchargeValue: amount charged as surcharge (% or fixed $, depending on surchargeType).
 // customKey: null for standard methods (enforces one per type); cuid for custom OTHER entries (allows multiples).
 model BranchPaymentMethod {
-  id               String             @id @default(cuid())
-  branchId         String             @map("branch_id")
-  method           OrderPaymentMethod
-  customKey        String?            @map("custom_key") // null = standard, cuid = custom OTHER
-  label            String? // Display name (required for custom methods)
-  isEnabled        Boolean            @default(true) @map("is_enabled")
-  surchargeType    SurchargeType      @default(PERCENTAGE) @map("surcharge_type")
-  surchargeValue   Decimal            @default(0) @map("surcharge_value") @db.Decimal(10, 2)
-  showInStorefront Boolean            @default(true) @map("show_in_storefront")
-  alias            String?
-  cbu              String?
-  bank             String?
-  accountHolder    String?            @map("account_holder")
-  cuit             String?
-  aliasMp          String?            @map("alias_mp")
-  paymentLink      String?            @map("payment_link")
-  internalNote     String?            @map("internal_note")
+  id                    String             @id @default(cuid())
+  branchId              String             @map("branch_id")
+  method                OrderPaymentMethod
+  customKey             String?            @map("custom_key") // null = standard, cuid = custom OTHER
+  label                 String? // Display name (required for custom methods)
+  isEnabled             Boolean            @default(true) @map("is_enabled")
+  surchargeType         SurchargeType      @default(PERCENTAGE) @map("surcharge_type")
+  surchargeValue        Decimal            @default(0) @map("surcharge_value") @db.Decimal(10, 2)
+  showInStorefront      Boolean            @default(true) @map("show_in_storefront")
+  alias                 String?
+  cbu                   String?
+  bank                  String?
+  accountHolder         String?            @map("account_holder")
+  cuit                  String?
+  aliasMp               String?            @map("alias_mp")
+  paymentLink           String?            @map("payment_link")
+  internalNote          String?            @map("internal_note")
   // Advanced fields (payment-methods-advanced spec)
-  cardBrands            String?  @map("card_brands") // JSON array string, e.g. '["VISA","MASTERCARD"]'
-  qrImageUrl            String?  @map("qr_image_url") // Public URL to QR image for MercadoPago
-  posShowCollectionCard Boolean  @default(true) @map("pos_show_collection_card")
-  posShowShareButtons   Boolean  @default(true) @map("pos_show_share_buttons")
-  posShowQr             Boolean  @default(true) @map("pos_show_qr")
-  posShowBrands         Boolean  @default(true) @map("pos_show_brands")
-  createdAt        DateTime           @default(now()) @map("created_at")
-  updatedAt        DateTime           @updatedAt @map("updated_at")
+  cardBrands            String?            @map("card_brands") // JSON array string, e.g. '["VISA","MASTERCARD"]'
+  qrImageUrl            String?            @map("qr_image_url") // Public URL to QR image for MercadoPago
+  posShowCollectionCard Boolean            @default(true) @map("pos_show_collection_card")
+  posShowShareButtons   Boolean            @default(true) @map("pos_show_share_buttons")
+  posShowQr             Boolean            @default(true) @map("pos_show_qr")
+  posShowBrands         Boolean            @default(true) @map("pos_show_brands")
+  createdAt             DateTime           @default(now()) @map("created_at")
+  updatedAt             DateTime           @updatedAt @map("updated_at")
 
   // Relations
   branch Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
@@ -573,6 +675,8 @@ model Product {
   bundleItems     BundleItem[]
   orderItems      OrderItem[]
   reviews         ProductReview[]
+  productLikes    ProductLike[]
+  saleEventProducts SaleEventProduct[]
 
   @@index([storeId])
   @@index([slug])
@@ -686,11 +790,11 @@ model ProductImage {
   isPrimary Boolean @default(false) @map("is_primary")
 
   // Non-destructive crop coordinates (0.0–1.0 fractions). Null = no crop applied.
-  cropX     Float?  @map("crop_x")
-  cropY     Float?  @map("crop_y")
-  cropWidth Float?  @map("crop_width")
+  cropX      Float? @map("crop_x")
+  cropY      Float? @map("crop_y")
+  cropWidth  Float? @map("crop_width")
   cropHeight Float? @map("crop_height")
-  cropScale Float?  @map("crop_scale")
+  cropScale  Float? @map("crop_scale")
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
@@ -763,6 +867,7 @@ model ProductBundle {
   // Relations
   store Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
   items BundleItem[]
+  saleEvents SaleEvent[]
 
   @@index([storeId])
   @@map("product_bundles")
@@ -878,7 +983,7 @@ model Order {
   posDeviceId       String? @map("pos_device_id")
 
   // Actor / cliente (guest-friendly)
-  userId          String  @map("user_id")
+  userId          String? @map("user_id")
   createdByUserId String? @map("created_by_user_id")
   customerUserId  String? @map("customer_user_id")
   storeCustomerId String? @map("store_customer_id") // FK futura a StoreCustomer (cuenta corriente)
@@ -913,7 +1018,7 @@ model Order {
   metadata      Json?
 
   // Relations
-  user               User                   @relation(fields: [userId], references: [id], onDelete: Cascade, name: "order_user")
+  user               User?                  @relation(fields: [userId], references: [id], onDelete: SetNull, name: "order_user")
   store              Store                  @relation(fields: [storeId], references: [id], onDelete: Cascade)
   branch             Branch                 @relation(fields: [branchId], references: [id], onDelete: Cascade)
   items              OrderItem[]
@@ -1244,4 +1349,196 @@ model InventoryReservation {
   @@index([branchId, variantId, createdAt])
   @@index([status])
   @@map("inventory_reservations")
+}
+
+// Public profile follow system — links two users with an optional approval flow.
+// Public profiles (profileIsPublic = true) create records with status = ACCEPTED immediately.
+// Private profiles (profileIsPublic = false) create records with status = PENDING until approved.
+model UserFollow {
+  id          String       @id @default(cuid())
+  followerId  String       @map("follower_id")
+  followingId String       @map("following_id")
+  status      FollowStatus @default(ACCEPTED)
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  // Relations — named to match User.followedBy / User.following relation names
+  follower  User @relation("user_follows", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("user_following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@index([followerId])
+  @@index([followingId])
+  @@index([status])
+  @@map("user_follows")
+}
+
+// Records a user's "like" on a product for the public profile Likes tab.
+// No updatedAt — likes are created or deleted, never updated.
+model ProductLike {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  productId String   @map("product_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([userId])
+  @@index([productId])
+  @@map("product_likes")
+}
+
+model StoreEmployee {
+  id         String            @id @default(cuid())
+  storeId    String            @map("store_id")
+  userId     String            @map("user_id")
+  role       StoreEmployeeRole
+
+  // Granular permissions
+  can_create_orders    Boolean @default(false)
+  can_update_orders    Boolean @default(false)
+  can_create_products  Boolean @default(false)
+  can_update_products  Boolean @default(false)
+  can_manage_stock     Boolean @default(false)
+  can_process_refunds  Boolean @default(false)
+  can_view_reports     Boolean @default(false)
+  can_manage_employees Boolean @default(false)
+  can_manage_branches  Boolean @default(false)
+  can_manage_store     Boolean @default(false)
+
+  // Status and HR fields
+  is_active  Boolean   @default(true)
+  position   String?
+  department String?
+  salary     Float?
+  hired_at   DateTime  @default(now()) @map("hired_at")
+  fired_at   DateTime? @map("fired_at")
+  notes      String?   @db.Text
+
+  // Timestamps
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, userId])
+  @@index([storeId])
+  @@index([userId])
+  @@map("store_employees")
+}
+
+model StoreInvitation {
+  id              String                @id @default(cuid())
+  storeId         String                @map("store_id")
+  invitedByUserId String                @map("invited_by_user_id")
+  email           String
+  role            StoreEmployeeRole
+  token           String                @unique @default(cuid())
+  status          StoreInvitationStatus @default(PENDING)
+  expiresAt       DateTime              @map("expires_at")
+  acceptedAt      DateTime?             @map("accepted_at")
+
+  // Permissions granted at invite time — applied when invitation is accepted
+  can_create_orders   Boolean @default(false)
+  can_update_orders   Boolean @default(false)
+  can_create_products Boolean @default(false)
+  can_update_products Boolean @default(false)
+  can_manage_stock    Boolean @default(false)
+  can_process_refunds Boolean @default(false)
+  can_view_reports    Boolean @default(false)
+  can_manage_employees Boolean @default(false)
+  can_manage_branches Boolean @default(false)
+  can_manage_store    Boolean @default(false)
+
+  // Timestamps
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  store      Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  invitedBy  User  @relation("invitation_sender", fields: [invitedByUserId], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@index([storeId])
+  @@index([email])
+  @@map("store_invitations")
+}
+
+// Sale Events Enums
+
+enum SaleEventDiscountType {
+  PERCENTAGE
+  FIXED_PRICE
+  COMBO_PRICE
+
+  @@map("sale_event_discount_type")
+}
+
+enum SaleEventScope {
+  ALL_STORE
+  SPECIFIC_PRODUCTS
+  BUNDLE
+
+  @@map("sale_event_scope")
+}
+
+enum SaleEventStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+
+  @@map("sale_event_status")
+}
+
+// Sale Events Models
+
+model SaleEvent {
+  id           String                @id @default(cuid())
+  name         String
+  discountType SaleEventDiscountType @map("discount_type")
+  value        Decimal               @db.Decimal(10, 2)
+  scope        SaleEventScope
+  status       SaleEventStatus       @default(ACTIVE)
+  startAt      DateTime              @map("start_at")
+  endAt        DateTime?             @map("end_at")
+  storeId      String                @map("store_id")
+  bundleId     String?               @map("bundle_id")
+
+  // Timestamps
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  store           Store             @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  bundle          ProductBundle?    @relation(fields: [bundleId], references: [id], onDelete: SetNull)
+  saleEventProducts SaleEventProduct[]
+
+  @@index([storeId])
+  @@index([storeId, status])
+  @@index([startAt])
+  @@index([endAt])
+  @@map("sale_events")
+}
+
+model SaleEventProduct {
+  id          String @id @default(cuid())
+  saleEventId String @map("sale_event_id")
+  productId   String @map("product_id")
+
+  // Timestamps
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  saleEvent SaleEvent @relation(fields: [saleEventId], references: [id], onDelete: Cascade)
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([saleEventId, productId])
+  @@index([saleEventId])
+  @@index([productId])
+  @@map("sale_event_products")
 }

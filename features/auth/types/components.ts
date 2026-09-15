@@ -3,6 +3,8 @@
  */
 
 import type { ReactNode } from "react";
+import type { UserIdentity } from "@supabase/supabase-js";
+import type { ClaimableOrder } from "@/features/auth/types/data";
 
 /**
  * AuthCardProps
@@ -83,3 +85,111 @@ export type SecurityPageViewProps = {
  * Lifecycle states for resend-confirmation UI flows.
  */
 export type SendStatus = 'idle' | 'sent' | 'rate-limited';
+
+export interface LoginPageMessageProps {
+  message: string;
+}
+
+export interface LoginPageProps {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ message?: string; redirect?: string }>;
+}
+
+export interface LoginFormProps {
+  redirectTo?: string;
+}
+
+/**
+ * ConnectedAccountsViewProps
+ *
+ * Props for the ConnectedAccountsView presentational component that lists
+ * all linked OAuth and email identities and provides an unlink action for
+ * non-email providers.
+ */
+export type ConnectedAccountsViewProps = {
+  identities: UserIdentity[];
+};
+
+/**
+ * SignupFormProps
+ *
+ * Props for the SignupForm component.
+ * defaultEmail is passed from the signup page when the ?email= query param
+ * contains a valid, sanitized email address (e.g. from the post-checkout banner).
+ */
+export type SignupFormProps = {
+  defaultEmail?: string;
+  redirectTo?: string;
+};
+
+/**
+ * ClaimPageProps
+ *
+ * Props for the claim orders page. The `count` searchParam has been removed —
+ * the page now fetches claimable orders server-side rather than relying on
+ * a count passed via URL.
+ */
+export type ClaimPageProps = {
+  params: Promise<{ locale: string }>
+  searchParams: Promise<{ redirect?: string }>
+}
+
+/**
+ * ClaimableOrderCardProps
+ *
+ * Props for the ClaimableOrderCard component which renders a single
+ * claimable order row with an optional checkbox for selective mode.
+ */
+export type ClaimableOrderCardProps = {
+  order: ClaimableOrder;
+  checked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+};
+
+/**
+ * ClaimOrdersPanelProps
+ *
+ * Props for the ClaimOrdersPanel client component that manages the
+ * three-mode claim flow (default, selective, reject).
+ */
+export type ClaimOrdersPanelProps = {
+  orders: ClaimableOrder[];
+  locale: string;
+};
+
+/**
+ * ClaimedOrdersBannerProps
+ *
+ * Props for the ClaimedOrdersBanner dismissible success banner
+ * shown after a successful claim redirect to /my-orders.
+ */
+export type ClaimedOrdersBannerProps = {
+  claimedCount: number;
+};
+
+/**
+ * MyOrdersPaginatorProps
+ *
+ * Props for the buyer-facing URL-based paginator on /my-orders.
+ */
+export type GlobalBuyerOrderCardProps = {
+  order: import('@/features/auth/types/data').GlobalBuyerOrder;
+  isNew: boolean;
+  isFirst: boolean;
+};
+
+export type MyOrdersPaginatorProps = {
+  currentPage: number;
+  pageSize: number;
+  totalItems: number;
+};
+
+/**
+ * GlobalMyOrdersPageProps
+ *
+ * Props for the global My Orders page at /[locale]/my-orders.
+ */
+export type GlobalMyOrdersPageProps = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ claimed?: string; page?: string; pageSize?: string }>;
+};

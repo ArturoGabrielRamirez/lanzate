@@ -63,6 +63,7 @@ export const CREATE_BRANCH_INITIAL_VALUES: CreateBranchFormState = {
         supportsDelivery: true,
         supportsPickup: true,
         deliveryFlatRate: null,
+        deliveryFreeAbove: null,
     },
     openingHours: {
         isOpen24Hours: false,

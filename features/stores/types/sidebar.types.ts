@@ -7,6 +7,8 @@ export interface FixedNavLabels {
   orders: string
   operations: string
   history: string
+  analytics: string
+  promotions: string
   settings: string
 }
 
@@ -22,6 +24,7 @@ export interface SubNavLabels {
   pos: string
   alerts: string
   appearance: string
+  legal: string
   danger: string
 }
 

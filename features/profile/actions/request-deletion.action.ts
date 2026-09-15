@@ -1,0 +1,161 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { cookies, headers } from 'next/headers';
+import * as yup from 'yup';
+
+import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
+import { requireAuth } from '@/features/auth/utils';
+import { DeletionRequestedEmail } from '@/features/global/components/email-templates/DeletionRequestedEmail';
+import { sendEmail } from '@/features/global/services/email.service';
+import {
+  MIN_DELETION_REASON_LENGTH,
+  OTP_VERIFIED_MARKER,
+  PROFILE_ERROR_MESSAGES,
+  PROFILE_SUCCESS_MESSAGES,
+  PROFILE_VALIDATION_MESSAGES,
+} from '@/features/profile/constants';
+import { DELETION_CONFIG } from '@/features/profile/constants/deletion.constants';
+import { requestDeletionService } from '@/features/profile/services/deletion.service';
+import type { RequestDeletionInput } from '@/features/profile/types/deletion.types';
+import { actionWrapper } from '@/features/global/utils/action-wrapper';
+import { formatSuccess } from '@/features/global/utils/format-response';
+import { createClient } from '@/lib/supabase/server';
+
+// ── Validation schema ─────────────────────────────────────────────────────────
+
+const requestDeletionSchema = yup.object({
+  reason: yup
+    .string()
+    .min(MIN_DELETION_REASON_LENGTH, PROFILE_VALIDATION_MESSAGES.DELETION_REASON_MIN_LENGTH)
+    .required(PROFILE_VALIDATION_MESSAGES.DELETION_REASON_REQUIRED),
+  confirmValue: yup
+    .string()
+    .required(PROFILE_VALIDATION_MESSAGES.DELETION_CONFIRM_REQUIRED),
+});
+
+// ── Action ────────────────────────────────────────────────────────────────────
+
+/**
+ * Request Deletion Server Action
+ *
+ * Schedules the authenticated user's account for deletion.
+ * Enforces an identity confirmation step that differs by auth type:
+ *
+ * Email/password users:
+ *   `confirmValue` must be the correct current password, verified via
+ *   Supabase signInWithPassword before any write occurs.
+ *
+ * OAuth-only users (no password set):
+ *   The OTP verification step is owned by the modal (verifyOtpAction runs
+ *   first). After success the modal passes OTP_VERIFIED_MARKER as
+ *   `confirmValue`. The action checks for this marker so that callers
+ *   cannot bypass the OTP step.
+ *
+ * Flow:
+ * 1. Validate input with Yup (reason min 10 chars, confirmValue required)
+ * 2. requireAuth() — get authUser + dbUser
+ * 3. Determine auth type from user_metadata.has_password / identities
+ * 4. Email/password: reauthenticate via signInWithPassword
+ *    OAuth-only : verify OTP_VERIFIED_MARKER in confirmValue
+ * 5. Read x-forwarded-for and user-agent from request headers
+ * 6. Call requestDeletionService (runs Prisma $transaction)
+ * 7. Revalidate /profile/danger
+ * 8. Return success response
+ *
+ * @param input - reason (≥ 10 chars) and confirmValue (password or OTP marker)
+ * @returns ServerResponse with deletion timestamps or error
+ *
+ * @example
+ * ```ts
+ * // Email/password user:
+ * const result = await requestDeletionAction({
+ *   reason: 'I no longer need this account.',
+ *   confirmValue: 'MyCurrentPassword1'
+ * });
+ *
+ * // OAuth-only user (after verifyOtpAction succeeds):
+ * const result = await requestDeletionAction({
+ *   reason: 'I no longer need this account.',
+ *   confirmValue: OTP_VERIFIED_MARKER
+ * });
+ * ```
+ */
+export async function requestDeletionAction(input: RequestDeletionInput) {
+  return actionWrapper(async () => {
+    // 1. Validate input
+    const { reason, confirmValue } = await requestDeletionSchema.validate(input);
+
+    // 2. Authenticate
+    const { authUser, dbUser } = await requireAuth(PROFILE_ERROR_MESSAGES.NOT_AUTHENTICATED);
+
+    // 3. Determine auth type
+    const hasPassword =
+      authUser.user_metadata?.has_password === true ||
+      (authUser.identities?.some((identity) => identity.provider === 'email') ?? false);
+
+    if (hasPassword) {
+      // 4a. Email/password path: verify the password before scheduling deletion
+      const supabase = await createClient();
+      const { error: reauthError } = await supabase.auth.signInWithPassword({
+        email: authUser.email!,
+        password: confirmValue,
+      });
+
+      if (reauthError) {
+        console.error('[requestDeletionAction] Password verification failed:', reauthError.message);
+        throw new Error(PROFILE_ERROR_MESSAGES.DELETION_INVALID_PASSWORD);
+      }
+    } else {
+      // 4b. OAuth-only path: the modal must have called verifyOtpAction first
+      //     and passes OTP_VERIFIED_MARKER as proof.
+      if (confirmValue !== OTP_VERIFIED_MARKER) {
+        throw new Error(PROFILE_ERROR_MESSAGES.DELETION_OTP_NOT_VERIFIED);
+      }
+    }
+
+    // 5. Read network metadata from request headers
+    const headersList = await headers();
+    const ipAddress =
+      headersList.get('x-forwarded-for') ??
+      headersList.get('x-real-ip') ??
+      '127.0.0.1';
+    const userAgent = headersList.get('user-agent') ?? 'Unknown';
+
+    // 6. Schedule deletion (atomic transaction)
+    const result = await requestDeletionService(dbUser.id, {
+      reason,
+      ipAddress,
+      userAgent,
+    });
+
+    // 7. Revalidate + set deletion_pending cookie for proxy-level access gate
+    revalidatePath('/profile/danger');
+
+    const cookieStore = await cookies();
+    cookieStore.set('deletion_pending', '1', {
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 60 * 60 * 24 * 31,
+    });
+
+    // 8. Fire-and-forget notification email
+    const scheduledDate = result.deletionScheduledAt.toLocaleDateString('es-AR', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    });
+    sendEmail({
+      to: authUser.email!,
+      subject: 'Solicitud de eliminación de cuenta recibida',
+      react: DeletionRequestedEmail({
+        email: authUser.email!,
+        scheduledDate,
+        gracePeriodDays: DELETION_CONFIG.GRACE_PERIOD_DAYS,
+      }),
+    }).catch((e) => console.error('[requestDeletionAction] Email error:', e));
+
+    return formatSuccess(PROFILE_SUCCESS_MESSAGES.DELETION_REQUESTED, result);
+  });
+}

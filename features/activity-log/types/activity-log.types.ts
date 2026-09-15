@@ -29,9 +29,23 @@ export interface ActivityLogEntry extends ActivityLog {
 
 /**
  * Input for the getActivityLogsData function and getActivityLogsAction.
+ *
+ * The `storeId` and `userId` fields are mutually exclusive scope selectors:
+ * - Provide `storeId` to scope the query to a specific store's activity log.
+ * - Provide `userId` to scope the query to a specific user's activity log.
+ * - Existing callers that provide only `storeId` continue to work unchanged.
+ *
+ * The optional `visibilityScope` parameter controls which action types are
+ * returned when querying by `userId`:
+ * - `'owner'`  → all action types (full history for the profile owner)
+ * - `'public'` → only social/purchase action types (for non-owner viewers)
  */
 export interface GetActivityLogsInput {
-  storeId: string;
+  storeId?: string;
+  /** Optional user ID for user-scoped activity log queries on the public profile. */
+  userId?: string;
+  /** Controls which action types are returned for user-scoped queries. */
+  visibilityScope?: 'owner' | 'public';
   search?: string;
   entityType?: string;
   dateFrom?: string;

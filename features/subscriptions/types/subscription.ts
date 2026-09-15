@@ -15,6 +15,7 @@ export interface AccountLimits {
   productAttributes: number;
   productsPerStore: number;
   branchesPerStore: number;
+  employeesPerStore: number;
   aiCallsPerMonth: number;
   aiTokensPerMonth: number;
 }
@@ -48,4 +49,3 @@ export type Subscription = PrismaSubscription;
  * Possible values: FREE, PRO, ENTERPRISE
  */
 export { AccountType };
-

@@ -12,11 +12,11 @@
 
 5. [ ] Shopping Cart & Checkout — Implement customer-facing cart functionality, checkout flow with shipping/billing forms, and order creation. Integrate MercadoPago for payment processing. `L`
 
-6. [ ] Order Management Dashboard — Create merchant dashboard to view, filter, and manage orders. Include order status updates, customer information display, and basic order timeline. `M`
+6. [x] Order Management Dashboard — Create merchant dashboard to view, filter, and manage orders. Include order status updates, customer information display, and basic order timeline. `M`
 
 7. [ ] Multi-Branch Support — Add branch creation and management, assign inventory to specific branches, enable branch-specific order processing and routing. `M`
 
-8. [ ] Employee Management & Permissions — Implement employee invitation system, role-based access control, and permission management for different store functions. `M`
+8. [x] Employee Management & Permissions — Implement employee invitation system, role-based access control, and permission management for different store functions. `M`
 
 9. [ ] Mobile POS with Camera Scanning — Build mobile-optimized POS interface for walk-in sales with camera-based barcode/QR code scanning. Include offline capability and order synchronization. `L`
 
@@ -24,7 +24,7 @@
 
 11. [ ] Customer Order Tracking — Create customer-facing order status page with tracking timeline, shipping updates, and order history. Add order chat for customer-merchant communication. `M`
 
-12. [ ] Analytics & Reporting — Build analytics dashboard with sales trends, top products, category performance, and branch comparisons. Include date range filtering and export functionality. `L`
+12. [x] Analytics & Reporting — Build analytics dashboard with sales trends, top products, category performance, and branch comparisons. Include date range filtering and export functionality. `L`
 
 13. [ ] Category Management — Implement dynamic product categories, category filtering for customers, and category-based analytics. `S`
 

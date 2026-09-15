@@ -2,6 +2,8 @@
 
 import { Prisma } from '@prisma/client'
 
+import { sleep } from '@/features/global/utils/sleep'
+import { getCheckoutSettingsData } from '@/features/stores/data/get-checkout-settings.data'
 import { createStorefrontOrderData } from '@/features/storefront/orders/data/create-storefront-order.data'
 import { getStorefrontOrderResultData } from '@/features/storefront/orders/data/get-storefront-order-result.data'
 import type {
@@ -11,12 +13,21 @@ import type {
 
 const MAX_RETRIES = 5
 
-function sleep(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms))
-}
-
+/**
+ * Create Storefront Order Service
+ *
+ * Wraps the data layer with idempotency (via clientReferenceId) and retry logic
+ * to handle saleNumber unique constraint collisions under concurrent load.
+ *
+ * Fetches store-level checkout settings (shippingFlatRate, shippingFreeAbove) here
+ * so the data layer receives all values via input — keeping the layering clean:
+ * action → service → data → Prisma.
+ *
+ * Accepts null userId for guest (unauthenticated) checkout flows.
+ * The authenticated POS flow (createStorefrontOrderAction) still passes dbUser.id.
+ */
 export async function createStorefrontOrderService(
-  userId: string,
+  userId: string | null,
   input: CreateStorefrontOrderInput
 ): Promise<CreateStorefrontOrderResult> {
   // Idempotency: if the client retries with the same clientReferenceId, return
@@ -26,9 +37,18 @@ export async function createStorefrontOrderService(
     if (existing) return existing
   }
 
+  // Fetch store-level shipping settings once before the retry loop to avoid
+  // redundant DB round-trips on collision retries.
+  const checkoutSettings = await getCheckoutSettingsData(input.storeId)
+
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
     try {
-      return await createStorefrontOrderData({ userId, input })
+      return await createStorefrontOrderData({
+        userId,
+        input,
+        storeShippingFlatRate: checkoutSettings.shippingFlatRate,
+        storeShippingFreeAbove: checkoutSettings.shippingFreeAbove,
+      })
     } catch (error) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -45,4 +65,3 @@ export async function createStorefrontOrderService(
 
   throw new Error('Failed to create storefront order after retries')
 }
-

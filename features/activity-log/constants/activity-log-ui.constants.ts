@@ -19,9 +19,10 @@ export const ACTIVITY_LOG_DEFAULTS = {
 } as const;
 
 export const ENTITY_ROUTES: Record<string, (subdomain: string, entityId: string) => string> = {
-  ORDER: (subdomain, entityId) => `/stores/${subdomain}/orders/${entityId}`,
-  PRODUCT: (subdomain, entityId) => `/stores/${subdomain}/products/${entityId}`,
-  BRANCH: (subdomain, entityId) => `/stores/${subdomain}/operations/branches/${entityId}`,
+  ORDER: (subdomain, entityId) => `/s/${subdomain}/orders/${entityId}`,
+  PRODUCT: (subdomain, entityId) => `/s/${subdomain}/products/${entityId}`,
+  BRANCH: (subdomain, entityId) => `/s/${subdomain}/operations/branches/${entityId}`,
+  EMPLOYEE: (subdomain, entityId) => `/stores/${subdomain}/operations/employees/${entityId}`,
 };
 
 /**
@@ -81,6 +82,12 @@ export const ACTION_LABELS: Record<string, string> = {
   ORDER_COMPLETED: 'Order completed',
   ORDER_CANCELLED: 'Order cancelled',
   ORDER_REFUNDED: 'Order refunded',
+  // Employee
+  EMPLOYEE_INVITED: 'Empleado invitado',
+  EMPLOYEE_ACCEPTED: 'Invitación aceptada',
+  EMPLOYEE_CANCELLED: 'Invitación cancelada',
+  EMPLOYEE_UPDATED: 'Empleado actualizado',
+  EMPLOYEE_REMOVED: 'Empleado removido',
 } as const;
 
 /**
@@ -92,9 +99,9 @@ export const ENTITY_BADGE_CLASS: Record<string, string> = {
   PRODUCT: 'bg-green-100 text-green-700 border-green-200',
   BRANCH: 'bg-orange-100 text-orange-700 border-orange-200',
   USER: 'bg-purple-100 text-purple-700 border-purple-200',
+  EMPLOYEE: 'bg-teal-100 text-teal-700 border-teal-200',
 };
 
 export const FALLBACK_BADGE_CLASS = 'bg-muted text-muted-foreground border-border';
 
 export const ACTIVITY_LOG_SKELETON_ROWS = 5;
-

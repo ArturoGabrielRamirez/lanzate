@@ -116,6 +116,7 @@ export function OrderDetailFulfillment({ fulfillments, subdomain }: OrderDetailF
               status: mainFulfillment.status,
               deliveryStatus: mainFulfillment.deliveryStatus,
               pickupStatus: mainFulfillment.pickupStatus,
+              digitalStatus: mainFulfillment.digitalStatus,
             }}
           />
         </BaseCardFooter>

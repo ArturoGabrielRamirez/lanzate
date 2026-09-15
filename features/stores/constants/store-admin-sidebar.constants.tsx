@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  BarChart2,
   Bell,
   Boxes,
   ClipboardList,
@@ -13,9 +14,11 @@ import {
   Package,
   PackagePlus,
   Palette,
+  ScrollText,
   Settings2,
   ShoppingCart,
   SlidersHorizontal,
+  Tag,
   Tags,
   Trash2,
   Truck,
@@ -70,18 +73,32 @@ export function getFixedNavButtons(
       shortcut: ['4'],
     },
     {
+      icon: <Tag className="size-5" />,
+      label: labels.promotions,
+      href: `${storeBase}/promotions`,
+      active: segment === 'promotions',
+      shortcut: ['5'],
+    },
+    {
       icon: <History className="size-5" />,
       label: labels.history,
       href: `${storeBase}/history`,
       active: segment === 'history',
-      shortcut: ['5'],
+      shortcut: ['6'],
+    },
+    {
+      icon: <BarChart2 className="size-5" />,
+      label: labels.analytics,
+      href: `${storeBase}/analytics`,
+      active: segment === 'analytics',
+      shortcut: ['7'],
     },
     {
       icon: <Settings2 className="size-5" />,
       label: labels.settings,
       href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`,
       active: segment === 'settings',
-      shortcut: ['6'],
+      shortcut: ['8'],
     },
   ]
 }
@@ -148,6 +165,7 @@ export function getSubNavButtons(
         { icon: <MonitorSmartphone className="size-4.5" />, label: labels.pos,        href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.POS}`,        active: subsegment === STORE_SETTINGS_SECTIONS.POS,        shortcut: ['O'] },
         { icon: <Bell className="size-4.5" />,              label: labels.alerts,     href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.ALERTS}`,     active: subsegment === STORE_SETTINGS_SECTIONS.ALERTS,     shortcut: ['Q'] },
         { icon: <Palette className="size-4.5" />,           label: labels.appearance, href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.APPEARANCE}`, active: subsegment === STORE_SETTINGS_SECTIONS.APPEARANCE, shortcut: ['V'] },
+        { icon: <ScrollText className="size-4.5" />,        label: labels.legal,      href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.LEGAL}`,      active: subsegment === STORE_SETTINGS_SECTIONS.LEGAL,      shortcut: ['L'] },
         { icon: <Trash2 className="size-4.5" />,            label: labels.danger,     href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.DANGER}`,     active: subsegment === STORE_SETTINGS_SECTIONS.DANGER,     shortcut: ['Z'] },
       ]
     default:
@@ -161,6 +179,7 @@ export function getQuickActionButtons(
   callbacks: {
     onCreateProduct?: () => void
     onCreateBranch?: () => void
+    onInviteEmployee?: () => void
   } | undefined,
   labels: QuickActionLabels,
 ): NavBtn[] {
@@ -204,7 +223,8 @@ export function getQuickActionButtons(
         {
           icon: <UserPlus className="size-4.5" />,
           label: labels.addEmployee,
-          disabled: true,
+          onClick: callbacks?.onInviteEmployee,
+          shortcut: ['E'],
         },
         {
           icon: <Truck className="size-4.5" />,

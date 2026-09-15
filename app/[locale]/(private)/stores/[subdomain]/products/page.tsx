@@ -1,4 +1,3 @@
-import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
@@ -8,7 +7,7 @@ import { ProductFilters } from '@/features/products/components/product-filters';
 import { ProductListFetcher } from '@/features/products/components/product-list-fetcher';
 import { ProductListSkeleton } from '@/features/products/components/product-list-skeleton';
 import type { ProductListPageProps } from '@/features/products/types';
-import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
+import { requireStoreAccess } from '@/features/stores/services/require-store-access.service';
 
 import type { Metadata } from 'next';
 
@@ -36,24 +35,16 @@ export default async function ProductListPage({
   const { subdomain } = await params;
   const resolvedSearchParams = await searchParams;
 
-  // Auth and store verification stay in the main page to handle notFound/redirects fast
   const { dbUser } = await requireAuth();
 
-  const store = await getOwnedStoreBySubdomainData(
-    subdomain.toLowerCase(),
-    dbUser.id
-  );
-
-  if (!store) {
-    notFound();
-  }
+  const accessContext = await requireStoreAccess(subdomain, dbUser.id, 'can_create_products');
 
   return (
     <ContainerInner className='grow flex flex-col gap-4'>
       <ProductFilters />
       <Suspense fallback={<ProductListSkeleton />}>
         <ProductListFetcher
-          storeId={store.id}
+          storeId={accessContext.store.id}
           subdomain={subdomain}
           searchParams={resolvedSearchParams}
         />

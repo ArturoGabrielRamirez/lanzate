@@ -1,0 +1,1 @@
+Facebook Login (OAuth con Supabase, account linking multi-provider, avatars de todas las redes conectadas) + Open Graph meta tags para storefront (tienda y producto). Facebook app actualmente en modo test — necesitamos un mecanismo para mostrar el botón como 'próximamente' o avisar al usuario si no es cuenta de test, controlado por env var o feature flag.

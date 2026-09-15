@@ -5,6 +5,8 @@
  *
  * Grid container that displays StoreCard components with optional NewStoreCard.
  * Handles empty state with FirstStoreCTA.
+ * Passes the role discriminant from UserStoreItem to each StoreCard so that
+ * stores the user works at (role: 'EMPLOYEE') render with an "Empleado" badge.
  *
  * @example
  * ```tsx
@@ -62,6 +64,7 @@ export function StoresGrid({
           store={store}
           index={index}
           animationDelay={animationDelay}
+          role={store.role}
         />
       ))}
 

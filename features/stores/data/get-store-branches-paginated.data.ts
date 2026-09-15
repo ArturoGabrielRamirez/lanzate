@@ -13,6 +13,7 @@ import type {
     PaginatedBranches,
 } from '@/features/stores/types/branch-listing.types';
 import { prisma } from '@/lib/prisma';
+import type { Decimal } from '@prisma/client/runtime/library';
 
 export async function getStoreBranchesPaginatedData(
     filters: GetBranchesFilters
@@ -56,7 +57,11 @@ export async function getStoreBranchesPaginatedData(
     ]);
 
     return {
-        data,
+        data: data.map((b) => ({
+            ...b,
+            deliveryFlatRate: b.deliveryFlatRate ? Number(b.deliveryFlatRate as unknown as Decimal) : null,
+            deliveryFreeAbove: b.deliveryFreeAbove ? Number(b.deliveryFreeAbove as unknown as Decimal) : null,
+        })),
         total,
         page,
         pageSize,

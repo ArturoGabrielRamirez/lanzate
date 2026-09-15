@@ -1,13 +1,14 @@
-﻿import { Prisma } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 
 import type { PrismaTransactionClient } from '@/features/global/types'
 import { createInventoryReservation } from '@/features/sales/data/create-inventory-reservation.data'
 import { getLastSaleNumberData } from '@/features/sales/data/get-last-sale-number.data'
 import { getVariantPricesData } from '@/features/sales/data/get-variant-prices.data'
-import { sumActiveReservedQuantity } from '@/features/sales/data/sum-active-reserved-quantity.data'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
+import { computeAvailableQuantity } from '@/features/storefront/orders/data/get-available-quantity.data'
 import type {
-  CreateStorefrontOrderInput,
+  ComputeShippingTotalInput,
+  CreateStorefrontOrderDataInput,
   CreateStorefrontOrderResult,
 } from '@/features/storefront/orders/types/create-storefront-order.types'
 import { prisma } from '@/lib/prisma'
@@ -16,9 +17,38 @@ import type { PrismaClient } from '@prisma/client'
 
 const { Decimal, sql } = Prisma
 
-interface CreateStorefrontOrderDataInput {
-  userId: string
-  input: CreateStorefrontOrderInput
+/**
+ * Compute Shipping Total
+ *
+ * Pure function that determines the shipping charge for a storefront order.
+ * Precedence: branch deliveryFlatRate → store shippingFlatRate → 0 (no charge).
+ * Free-threshold precedence: branch deliveryFreeAbove → store shippingFreeAbove → null.
+ *
+ * Returns 0 for PICKUP, DIGITAL, or when effective rate is zero.
+ * Returns 0 when the subtotal meets or exceeds the effective free-shipping threshold.
+ */
+export function computeShippingTotal(params: ComputeShippingTotalInput): number {
+  const {
+    fulfillmentType,
+    subtotal,
+    branchDeliveryFlatRate,
+    branchDeliveryFreeAbove,
+    storeShippingFlatRate,
+    storeShippingFreeAbove,
+  } = params
+
+  // Only DELIVERY orders can incur a shipping charge
+  if (fulfillmentType !== 'DELIVERY') return 0
+
+  const effectiveRate = branchDeliveryFlatRate ?? storeShippingFlatRate ?? 0
+  if (effectiveRate <= 0) return 0
+
+  const effectiveThreshold = branchDeliveryFreeAbove ?? storeShippingFreeAbove ?? null
+
+  // Threshold reached → free shipping
+  if (effectiveThreshold !== null && subtotal >= effectiveThreshold) return 0
+
+  return effectiveRate
 }
 
 async function lockVariantInventoryRow(
@@ -31,31 +61,32 @@ async function lockVariantInventoryRow(
   )
 }
 
+/**
+ * Validates reservable stock for a single variant.
+ * Uses computeAvailableQuantity (from the shared helper) to calculate
+ * available units within the current transaction context.
+ */
 async function validateReservableStock(
   variantId: string,
   branchId: string,
   requestedQuantity: number,
   tx: PrismaTransactionClient | PrismaClient
 ) {
-  const variant = await tx.productVariant.findUnique({
-    where: { id: variantId },
-    include: { product: { select: { trackInventory: true } } },
-  })
-
-  if (!variant) {
-    throw new Error(`Variant not found: ${variantId}`)
-  }
-
-  if (!variant.product.trackInventory) return
-
+  // Lock first so that the read is consistent across concurrent orders
   await lockVariantInventoryRow(variantId, branchId, tx)
 
-  const inventory = await tx.variantInventory.findUnique({
-    where: { variantId_branchId: { variantId, branchId } },
-    select: { quantity: true },
-  })
-  const reserved = await sumActiveReservedQuantity(tx, variantId, branchId)
-  const available = (inventory?.quantity ?? 0) - reserved
+  const available = await computeAvailableQuantity(variantId, branchId, tx)
+
+  // computeAvailableQuantity returns 0 when the variant is not found
+  if (available === 0 && requestedQuantity > 0) {
+    const variantCheck = await tx.productVariant.findUnique({
+      where: { id: variantId },
+      select: { id: true },
+    })
+    if (!variantCheck) {
+      throw new Error(`Variant not found: ${variantId}`)
+    }
+  }
 
   if (available < requestedQuantity) {
     throw new Error(
@@ -69,11 +100,16 @@ async function validateReservableStock(
  *
  * Creates an UNPAID STOREFRONT order and reserves stock for tracked variants.
  * Does NOT deduct VariantInventory until payment capture.
+ * Accepts null userId for guest (unauthenticated) orders.
+ *
+ * Shipping is computed from branch-level delivery settings (fetched within the
+ * transaction) with store-level settings as fallback (passed via params).
+ * Precedence: branch.deliveryFlatRate → storeShippingFlatRate → 0 (no charge).
  */
 export async function createStorefrontOrderData(
   params: CreateStorefrontOrderDataInput
 ): Promise<CreateStorefrontOrderResult> {
-  const { userId, input } = params
+  const { userId, input, storeShippingFlatRate, storeShippingFreeAbove } = params
   const {
     storeId,
     branchId,
@@ -108,7 +144,27 @@ export async function createStorefrontOrderData(
       return sum.add(price.mul(item.quantity))
     }, new Decimal(0))
 
-    const total = subtotal
+    // Fetch branch delivery settings within the transaction to resolve the effective rate
+    const branchDelivery = await tx.branch.findUnique({
+      where: { id: branchId },
+      select: { deliveryFlatRate: true, deliveryFreeAbove: true },
+    })
+
+    const shippingTotalNumber = computeShippingTotal({
+      fulfillmentType: fulfillment.type,
+      subtotal: subtotal.toNumber(),
+      branchDeliveryFlatRate: branchDelivery?.deliveryFlatRate
+        ? branchDelivery.deliveryFlatRate.toNumber()
+        : null,
+      branchDeliveryFreeAbove: branchDelivery?.deliveryFreeAbove
+        ? branchDelivery.deliveryFreeAbove.toNumber()
+        : null,
+      storeShippingFlatRate,
+      storeShippingFreeAbove,
+    })
+
+    const shippingTotal = new Decimal(shippingTotalNumber)
+    const total = subtotal.add(shippingTotal)
 
     const createdOrder = await tx.order.create({
       data: {
@@ -128,6 +184,7 @@ export async function createStorefrontOrderData(
 
         currency: 'ARS',
         subtotal,
+        shippingTotal,
         total,
 
         lifecycleStatus: 'OPEN',
@@ -272,6 +329,3 @@ export async function createStorefrontOrderData(
     paymentStatus: result.paymentStatus,
   }
 }
-
-
-

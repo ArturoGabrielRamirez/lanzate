@@ -79,6 +79,10 @@ export type VariantWithRelations = ProductVariant & {
     quantity: number;
     lowStockThreshold: number;
   }[];
+  /** Resolved effective price from the winning sale event (null when no event applies) */
+  activeEventPrice?: number | null;
+  /** Name of the winning sale event (null when no event applies) */
+  activeEventName?: string | null;
 };
 
 /**

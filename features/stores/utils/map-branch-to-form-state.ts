@@ -57,6 +57,7 @@ export function mapBranchToFormState(branch: BranchForEdit): CreateBranchFormSta
             supportsDelivery: branch.supportsDelivery ?? true,
             supportsPickup: branch.supportsPickup ?? true,
             deliveryFlatRate: branch.deliveryFlatRate ?? null,
+            deliveryFreeAbove: branch.deliveryFreeAbove ?? null,
         },
         openingHours,
         paymentMethods: buildInitialState(

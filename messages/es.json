@@ -203,7 +203,8 @@
         },
         "messages": {
           "success": "Inicio de sesion exitoso. ¡Bienvenido de nuevo!",
-          "loading": "Iniciando sesion..."
+          "loading": "Iniciando sesion...",
+          "accountDeleted": "Tu cuenta fue eliminada exitosamente. Podés crear una nueva cuenta con el mismo correo."
         }
       },
       "social": {
@@ -422,7 +423,8 @@
       "emailChangeNotFound": "No se encontro ninguna solicitud de cambio de correo pendiente.",
       "emailChangeExpired": "La solicitud de cambio de correo ha expirado.",
       "sameEmail": "El nuevo correo debe ser diferente al correo actual.",
-      "emailNotConfirmed": "Tu cuenta no esta confirmada. Revisa tu correo y hacé clic en el enlace de confirmacion."
+      "emailNotConfirmed": "Tu cuenta no esta confirmada. Revisa tu correo y hacé clic en el enlace de confirmacion.",
+      "identityUnlinkFailed": "Error al desconectar la cuenta. Por favor intenta nuevamente."
     },
     "success": {
       "signup": "Te has registrado exitosamente",
@@ -441,7 +443,8 @@
       "emailChangeCompleted": "Correo electronico cambiado exitosamente.",
       "emailChangeResent": "Correos de confirmacion reenviados exitosamente.",
       "resendSignupConfirmation": "Correo de confirmacion enviado. Revisa tu bandeja de entrada.",
-      "loginFirstTime": "¡Bienvenido a Lanzate!"
+      "loginFirstTime": "¡Bienvenido a Lanzate!",
+      "identityUnlinked": "Cuenta desconectada exitosamente"
     },
     "oauthUi": {
       "googleLoading": "Iniciando sesion con Google...",
@@ -450,7 +453,12 @@
       "googleError": "Error al iniciar sesion con Google",
       "noRedirectUrl": "No se recibio la URL de autenticacion",
       "unexpectedError": "Ocurrio un error inesperado",
-      "googleButton": "Continuar con Google"
+      "googleButton": "Continuar con Google",
+      "facebookLoading": "Iniciando sesion con Facebook...",
+      "facebookConnecting": "Conectando con Facebook...",
+      "facebookRedirecting": "Redirigiendo a Facebook...",
+      "facebookError": "Error al iniciar sesion con Facebook",
+      "facebookButton": "Continuar con Facebook"
     },
     "security": {
       "title": "Contraseña",
@@ -567,6 +575,23 @@
         "description": "Tu nuevo correo electronico es:",
         "backToProfile": "Volver al perfil"
       }
+    },
+    "connectedAccounts": {
+      "title": "Cuentas conectadas",
+      "description": "Administra las cuentas sociales vinculadas a tu perfil.",
+      "providers": {
+        "google": "Google",
+        "facebook": "Facebook",
+        "email": "Correo electronico"
+      },
+      "actions": {
+        "unlink": "Desconectar"
+      },
+      "messages": {
+        "unlinkSuccess": "Cuenta desconectada exitosamente",
+        "unlinkLoading": "Desconectando...",
+        "cannotUnlinkLast": "No puedes desconectar tu unico metodo de inicio de sesion"
+      }
     }
   },
   "validation": {
@@ -673,6 +698,27 @@
     "sale": {
       "notAuthenticated": "Debés iniciar sesión para continuar",
       "storeRequired": "Es necesario seleccionar una tienda para continuar"
+    },
+    "employees": {
+      "limitReached": {
+        "free": "Tu plan gratuito permite máximo 1 empleado por tienda. Actualizá a PRO para agregar más.",
+        "pro": "Has alcanzado el límite de empleados para esta tienda."
+      },
+      "notFound": "Empleado no encontrado",
+      "removeFailed": "No se pudo remover al empleado",
+      "updateFailed": "No se pudo actualizar al empleado",
+      "invitationNotFound": "Invitación no encontrada",
+      "invitationAlreadyProcessed": "La invitación ya fue procesada",
+      "invitationExpired": "La invitación ha expirado",
+      "cannotInviteSelf": "El propietario de la tienda no puede aceptar una invitación como empleado",
+      "emailMismatch": "Esta invitación fue enviada a otra dirección de email. Iniciá sesión con la cuenta correcta."
+    },
+    "saleEvents": {
+      "unauthorized": "No tenés permiso para realizar esta acción",
+      "notFound": "Campaña no encontrada",
+      "createFailed": "No se pudo crear la campaña",
+      "updateFailed": "No se pudo actualizar la campaña",
+      "actionFailed": "No se pudo realizar la acción sobre la campaña"
     }
   },
   "success": {
@@ -704,6 +750,23 @@
       "refunded": "Reembolso realizado exitosamente",
       "fetched": "Orden obtenida exitosamente",
       "updated": "Orden actualizada exitosamente"
+    },
+    "employees": {
+      "invitationCancelled": "Invitación cancelada.",
+      "invitationResent": "Invitación reenviada.",
+      "invitationSent": "Invitación enviada exitosamente.",
+      "invitationAccepted": "Invitación aceptada. Ahora eres parte del equipo.",
+      "invitationDeclined": "Invitación rechazada.",
+      "welcomed": "¡Bienvenido al equipo!",
+      "updated": "Empleado actualizado exitosamente.",
+      "removed": "Empleado removido exitosamente."
+    },
+    "saleEvents": {
+      "created": "Campaña creada exitosamente",
+      "updated": "Campaña actualizada exitosamente",
+      "paused": "Campaña pausada",
+      "resumed": "Campaña reactivada",
+      "archived": "Campaña archivada"
     }
   },
   "subscriptions": {
@@ -938,6 +1001,10 @@
             "deliveryRate": {
               "label": "Tarifa de delivery",
               "description": "Costo de delivery específico de esta sucursal (vacío = usa tarifa global)"
+            },
+            "deliveryFreeAbove": {
+              "label": "Mínimo para envío gratis",
+              "description": "Pedidos desde este monto reciben envío gratuito (vacío = sin umbral)"
             }
           },
           "openingHours": {
@@ -1160,10 +1227,17 @@
       "products": "Productos",
       "productCount": "{count} items activos",
       "employees": "Empleados",
+      "employeesSubtitle": "Gestioná tu equipo",
       "comingSoon": "Próximamente",
       "branches": "Sucursales",
       "branchCount": "{count, plural, one {# local} other {# locales}}",
-      "analytics": "Analíticas"
+      "analytics": "Analíticas",
+      "analyticsSubtitle": "Ventas y métricas",
+      "promotions": {
+        "title": "Campañas",
+        "runningCount": "{count, plural, one {# en curso} other {# en curso}}",
+        "empty": "Sin campañas activas"
+      }
     },
     "branches": {
       "limitTooltip": "Alcanzaste el límite de {limit} sucursales para tu plan. Mejorá para agregar más.",
@@ -1351,6 +1425,7 @@
       "payments": "Pagos",
       "pos": "Caja / POS",
       "alerts": "Alertas",
+      "legal": "Legales",
       "danger": "Peligro",
       "help": "Ayuda & Recursos",
       "docs": "Docs",
@@ -1378,10 +1453,17 @@
       "addEmployee": "Agregar Empleado",
       "addSupplier": "Agregar Proveedor",
       "newSupplierOrder": "Nueva orden proveedor",
-      "exportHistory": "Exportar Historial"
+      "exportHistory": "Exportar Historial",
+      "analytics": "Analíticas",
+      "promotions": "Campañas"
     },
     "comingSoon": {
       "default": "Próximamente"
+    },
+    "accessDenied": {
+      "title": "Sin acceso",
+      "description": "No tenés permiso para ver esta sección. Pedile al administrador de {storeName} que te habilite el permiso correspondiente.",
+      "backToDashboard": "Volver al panel"
     },
     "bottomNav": {
       "back": "Atrás",
@@ -1397,7 +1479,8 @@
       "history": "Historial",
       "generalSettings": "General",
       "paymentSettings": "Pagos",
-      "posSettings": "POS"
+      "posSettings": "POS",
+      "legalSettings": "Legal"
     },
     "newStoreCard": {
       "title": "Nueva tienda",
@@ -1469,6 +1552,7 @@
       "orders": "Órdenes",
       "operations": "Operaciones",
       "history": "Historial",
+      "promotions": "Campañas",
       "productDetail": "Detalle de producto",
       "variantDetail": "Detalle de variante",
       "variantTitle": "Variante: {sku}",
@@ -1751,6 +1835,15 @@
           "title": "Eliminar esta tienda",
           "description": "Al eliminar una tienda, todos sus datos incluyendo productos, sucursales, pedidos y archivos multimedia serán eliminados de forma permanente."
         }
+      },
+      "legal": {
+        "title": "Términos de venta",
+        "description": "Publicá los términos y condiciones de venta de tu tienda. Los compradores los verán antes de confirmar su pedido.",
+        "publish": "Publicar",
+        "publishing": "Publicando...",
+        "preview": "Vista previa",
+        "successToast": "Términos publicados exitosamente.",
+        "errorToast": "Error al publicar los términos."
       }
     },
     "branchSetup": {
@@ -2170,6 +2263,141 @@
       "aiComingSoon": "Próximamente",
       "cancel": "Cancelar",
       "continue": "Continuar"
+    },
+    "analytics": {
+      "pageTitle": "Analíticas",
+      "pageDescription": "Resumen de rendimiento de la tienda.",
+      "period": {
+        "7d": "Últimos 7 días",
+        "30d": "Últimos 30 días",
+        "90d": "Últimos 90 días",
+        "1y": "Último año",
+        "all": "Todo el tiempo",
+        "custom": "Personalizado",
+        "dateFrom": "Desde",
+        "dateTo": "Hasta"
+      },
+      "kpi": {
+        "revenue": "Ingresos Totales",
+        "completedOrders": "Órdenes Completadas",
+        "aov": "Ticket Promedio",
+        "completionRate": "Tasa de Completación",
+        "vsLastPeriod": "vs período anterior"
+      },
+      "chart": {
+        "title": "Ventas en el tiempo",
+        "revenue": "Ingresos",
+        "noData": "Sin datos para el período seleccionado",
+        "xAxisDay": "Día",
+        "xAxisWeek": "Semana",
+        "xAxisMonth": "Mes"
+      },
+      "channels": {
+        "title": "Por canal",
+        "POS": "Caja / POS",
+        "STOREFRONT": "Tienda Online",
+        "orderCount": "Órdenes",
+        "revenue": "Ingresos"
+      },
+      "topProducts": {
+        "title": "Productos más vendidos",
+        "revenue": "Ingresos",
+        "units": "unidades",
+        "noProducts": "Sin productos para el período seleccionado"
+      },
+      "filters": {
+        "allBranches": "Todas las sucursales",
+        "branch": "Sucursal",
+        "period": "Período"
+      },
+      "export": {
+        "button": "Exportar Excel",
+        "filename": "analytics"
+      },
+      "trend": {
+        "positive": "Suba",
+        "negative": "Baja",
+        "neutral": "Sin cambio"
+      }
+    },
+    "saleEvents": {
+      "pageTitle": "Campañas",
+      "newButton": "Nueva campaña",
+      "emptyState": "¡Todavía no tenés campañas! Creá una para empezar.",
+      "emptyStateWithFilters": "No se encontraron campañas con los filtros seleccionados.",
+      "loadError": "Error al cargar las campañas. Intentá de nuevo.",
+      "table": {
+        "name": "Nombre",
+        "discountType": "Tipo de descuento",
+        "scope": "Alcance",
+        "status": "Estado",
+        "startAt": "Inicio",
+        "endAt": "Fin",
+        "actions": "Acciones",
+        "noEndDate": "Sin fecha de fin"
+      },
+      "actions": {
+        "edit": "Editar",
+        "pause": "Pausar",
+        "resume": "Reactivar",
+        "archive": "Archivar"
+      },
+      "discountTypes": {
+        "PERCENTAGE": "Porcentaje",
+        "FIXED_PRICE": "Precio fijo",
+        "COMBO_PRICE": "Combo"
+      },
+      "scopes": {
+        "ALL_STORE": "Toda la tienda",
+        "SPECIFIC_PRODUCTS": "Productos específicos",
+        "BUNDLE": "Combo de productos"
+      },
+      "displayStatuses": {
+        "RUNNING": "En curso",
+        "SCHEDULED": "Programado",
+        "EXPIRED": "Vencido",
+        "PAUSED": "Pausado",
+        "ARCHIVED": "Archivado"
+      },
+      "filters": {
+        "searchPlaceholder": "Buscar campañas...",
+        "statusAll": "Todos los estados",
+        "statusActive": "Activo",
+        "statusPaused": "Pausado",
+        "statusArchived": "Archivado"
+      },
+      "form": {
+        "titleCreate": "Nueva campaña",
+        "titleEdit": "Editar campaña",
+        "submitCreate": "Crear campaña",
+        "submitEdit": "Guardar cambios",
+        "cancel": "Cancelar",
+        "name": "Nombre",
+        "namePlaceholder": "Ingresá el nombre de la campaña",
+        "discountType": "Tipo de descuento",
+        "value": "Valor",
+        "valuePctPlaceholder": "Ej: 15 (porcentaje)",
+        "valueFixedPlaceholder": "Ej: 1500 (precio fijo)",
+        "scope": "Alcance",
+        "startAt": "Fecha de inicio",
+        "endAt": "Fecha de fin (opcional)",
+        "productIds": "Productos incluidos",
+        "productIdsPlaceholder": "Seleccioná los productos",
+        "bundleId": "Combo",
+        "bundleIdPlaceholder": "Seleccioná un combo",
+        "loadingProducts": "Cargando productos...",
+        "loadingBundles": "Cargando combos...",
+        "pendingCreate": "Creando…",
+        "pendingEdit": "Guardando…",
+        "createDescription": "Configurá los detalles de tu campaña de descuento.",
+        "editDescription": "Modificá los detalles de tu campaña de descuento.",
+        "valueLabelPct": "Descuento",
+        "valueLabelFixed": "Precio final",
+        "valueLabelCombo": "Precio del combo",
+        "noProductsInStore": "No se encontraron productos en esta tienda.",
+        "noBundles": "No se encontraron combos.",
+        "noBundlesLink": "Creá uno en la sección de productos."
+      }
     }
   },
   "billing": {
@@ -2374,6 +2602,19 @@
     "actions": {
       "cancel": "Cancelar",
       "confirm": "Confirmar"
+    },
+    "mediaSelector": {
+      "avatarTitle": "Cambiar Avatar",
+      "bannerTitle": "Cambiar Banner",
+      "myFilesTab": "Mis archivos",
+      "galleryTab": "Galería",
+      "confirm": "Confirmar selección",
+      "avatarLimitWarning": "Alcanzaste el límite de 4 avatares. Eliminá uno antes de subir otro.",
+      "selectToPreview": "Seleccioná una opción para previsualizarla",
+      "oauthAvatar": "Foto de perfil",
+      "loadingFiles": "Cargando archivos...",
+      "noFilesUploaded": "Todavía no subiste archivos",
+      "uploading": "Subiendo..."
     }
   },
   "layout": {
@@ -2425,7 +2666,8 @@
       "columnActions": "Acciones",
       "noOrders": "Sin órdenes",
       "noOrdersDescription": "Aún no hay órdenes en esta tienda. Las órdenes aparecerán aquí cuando se creen desde el POS o la tienda.",
-      "noResultsFiltered": "No se encontraron órdenes con los filtros aplicados."
+      "noResultsFiltered": "No se encontraron órdenes con los filtros aplicados.",
+      "errorLoading": "Error al cargar las órdenes. Por favor, inténtalo de nuevo."
     },
     "cardRow": {
       "unknownCustomer": "Cliente desconocido",
@@ -2442,6 +2684,12 @@
       "COMPLETED": "Completada",
       "CANCELLED": "Cancelada",
       "QUOTE": "Cotización"
+    },
+    "buyerLifecycleStatus": {
+      "OPEN": "En curso",
+      "COMPLETED": "Completado",
+      "CANCELLED": "Cancelado",
+      "QUOTE": "Presupuesto"
     },
     "paymentStatus": {
       "PAID": "Pagada",
@@ -2474,7 +2722,13 @@
       "switchToGrid": "Ver como tarjetas",
       "switchToRow": "Ver como lista",
       "statusLabel": "Estado",
-      "statusAll": "Todos los estados"
+      "statusAll": "Todos los estados",
+      "paymentStatusAll": "Todos los estados de pago",
+      "channelAll": "Todos los canales",
+      "paymentStatusLabel": "Estado de pago",
+      "channelLabel": "Canal",
+      "dateFromLabel": "Desde",
+      "dateToLabel": "Hasta"
     },
     "detail": {
       "title": "Venta #{number}",
@@ -2581,7 +2835,15 @@
         "notReadySuccess": "Pedido vuelto a preparación",
         "markReadySuccess": "Pedido listo para retirar",
         "directPickUpSuccess": "Pedido marcado como retirado",
-        "markDeliveredSuccess": "Pedido marcado como entregado"
+        "markDeliveredSuccess": "Pedido marcado como entregado",
+        "cancelOrder": "Cancelar orden",
+        "cancelConfirm": "Confirmar cancelación",
+        "makeAvailable": "Publicar acceso",
+        "makeAvailableSuccess": "Acceso publicado",
+        "revokeAccess": "Revocar acceso",
+        "revokeAccessSuccess": "Acceso revocado",
+        "revokeAccessTitle": "Revocar acceso digital",
+        "revokeAccessDescription": "Se revocará el acceso digital del cliente. Ya no podrá descargar el producto."
       },
       "addPaymentDescription": "Monto pendiente: {pending}",
       "lockedAmountHint": "Monto bloqueado — los pagos múltiples están desactivados en esta tienda.",
@@ -2602,7 +2864,27 @@
       "aliasUsed": "Alias",
       "aliasMpUsed": "Alias MP",
       "linkUsed": "Link",
-      "referenceUsed": "Ref."
+      "referenceUsed": "Ref.",
+      "cancel": {
+        "description": "Cancelar la orden no se puede deshacer. Seleccioná cómo manejar el inventario.",
+        "reasonLabel": "Motivo (opcional)",
+        "stockReturnModeLabel": "Devolución de stock",
+        "restockAll": "Devolver todos los artículos al stock",
+        "noRestock": "No devolver al stock"
+      },
+      "datasheet": {
+        "title": "Datasheet",
+        "payment": "PAGO",
+        "items": "ÍTEMS",
+        "customer": "CLIENTE",
+        "channel": "CANAL",
+        "branch": "SUCURSAL",
+        "total": "Total",
+        "status": "ESTADO",
+        "fulfillment": "ENTREGA",
+        "products": "{count, plural, one {# producto} other {# productos}}"
+      },
+      "digitalStatus": "Estado digital"
     },
     "paymentMethod": {
       "CASH": "Efectivo",
@@ -2631,6 +2913,14 @@
       "COMPLETED": "Completado",
       "CANCELLED": "Cancelado",
       "FAILED": "Fallido"
+    },
+    "fulfillmentDigitalStatus": {
+      "PENDING": "Pendiente",
+      "AVAILABLE": "Disponible",
+      "DELIVERED": "Entregado",
+      "EXPIRED": "Vencido",
+      "REVOKED": "Revocado",
+      "COMPLETED": "Completado"
     }
   },
   "products": {
@@ -3364,12 +3654,31 @@
       "description": "Próximamente."
     },
     "success": {
-      "headerFetched": "Datos del perfil cargados exitosamente"
+      "headerFetched": "Datos del perfil cargados exitosamente",
+      "avatarUpdated": "Avatar actualizado exitosamente",
+      "bannerUpdated": "Banner actualizado exitosamente",
+      "accountDeleted": "Tu cuenta ha sido eliminada permanentemente.",
+      "deletionRequested": "Eliminación de cuenta programada. Tenés 30 días para cancelar.",
+      "deletionCancelled": "Eliminación de cuenta cancelada. Tu cuenta está segura.",
+      "deletionStatusFetched": "Estado de eliminación cargado."
     },
     "errors": {
       "notAuthenticated": "Debes iniciar sesion para continuar",
       "userNotFound": "Usuario no encontrado",
-      "genericError": "Ocurrio un error. Por favor intenta nuevamente."
+      "genericError": "Ocurrio un error. Por favor intenta nuevamente.",
+      "avatarUpdateFailed": "Error al actualizar el avatar. Por favor intentá de nuevo.",
+      "bannerUpdateFailed": "Error al actualizar el banner. Por favor intentá de nuevo.",
+      "invalidUrl": "Se requiere una URL válida.",
+      "deletionUserNotFound": "Usuario no encontrado. Por favor iniciá sesión nuevamente.",
+      "deletionInvalidPassword": "Contraseña incorrecta. Por favor intentá de nuevo.",
+      "deletionOtpNotVerified": "Verificación OTP requerida. Por favor verificá tu correo primero."
+    },
+    "validation": {
+      "deletion": {
+        "reasonRequired": "Se requiere un motivo.",
+        "reasonMinLength": "El motivo debe tener al menos 10 caracteres.",
+        "confirmRequired": "La confirmación es requerida."
+      }
     },
     "header": {
       "accountTooltip": "Tu cuenta personal",
@@ -3402,7 +3711,8 @@
       "help": "Ayuda & Recursos",
       "docs": "Docs",
       "feedback": "Feedback",
-      "email": "Correo electronico"
+      "email": "Correo electronico",
+      "dangerZone": "Zona de peligro"
     },
     "pageHeader": {
       "profile": "Perfil",
@@ -3417,6 +3727,61 @@
       "billing": "Facturación",
       "security": "Seguridad",
       "notifications": "Notificaciones"
+    },
+    "deletionStatus": {
+      "meta": {
+        "title": "Estado de eliminación de datos",
+        "description": "Consultá el estado de tu solicitud de eliminación de datos."
+      }
+    },
+    "dangerZone": {
+      "title": "Zona de Peligro",
+      "description": "Eliminar tu cuenta es irreversible. Tu cuenta será programada para eliminación y eliminada permanentemente luego de un período de gracia de 30 días.",
+      "deleteButton": "Eliminar cuenta",
+      "loadingStatus": "Cargando...",
+      "countdown": {
+        "title": "Eliminación de cuenta programada",
+        "days": "días",
+        "hours": "horas",
+        "minutes": "minutos",
+        "seconds": "segundos",
+        "scheduledFor": "Programada para eliminación el {date}",
+        "alarmAlert": "¡Crítico: la eliminación de la cuenta es inminente! Cancelá ahora si cambiaste de opinión.",
+        "processingDeletion": "Procesando la eliminación de tu cuenta...",
+        "processingSubtext": "El proceso puede tardar unos minutos. Podés cancelar si aún no fue ejecutado.",
+        "cancelButton": "Cancelar eliminación"
+      },
+      "deleteModal": {
+        "title": "Confirmar eliminación de cuenta",
+        "warning": "Esta acción no se puede deshacer. Tu cuenta y todos tus datos serán eliminados permanentemente luego del período de gracia.",
+        "reasonLabel": "Motivo de eliminación",
+        "reasonPlaceholder": "Explicá brevemente por qué querés eliminar tu cuenta...",
+        "reasonCount": "{count} / {min} caracteres mínimos",
+        "passwordLabel": "Confirmá tu contraseña",
+        "passwordPlaceholder": "Ingresá tu contraseña actual",
+        "emailLabel": "Tu correo electrónico",
+        "emailPlaceholder": "Ingresá tu correo para recibir el código",
+        "otpLabel": "Código de verificación",
+        "otpPlaceholder": "000000",
+        "otpSent": "Código enviado a {email}. Revisá tu bandeja de entrada.",
+        "gracePeriodInfo": "Tendrás 30 días para cambiar de opinión y cancelar la eliminación.",
+        "submitButton": "Eliminar cuenta",
+        "sendOtpButton": "Enviar código de verificación",
+        "cancelButton": "Cancelar",
+        "loading": "Procesando...",
+        "sendingOtp": "Enviando...",
+        "verifyingOtp": "Verificando...",
+        "reasonMinLength": "El motivo debe tener al menos {min} caracteres (ingresaste {count})"
+      },
+      "cancelModal": {
+        "title": "Cancelar eliminación",
+        "info": "Cancelar restaurará tu cuenta a la normalidad. Podrás seguir usándola como siempre.",
+        "reasonLabel": "Motivo de cancelación (opcional)",
+        "reasonPlaceholder": "¿Qué te hizo cambiar de opinión?",
+        "closeButton": "Cerrar",
+        "confirmButton": "Cancelar eliminación",
+        "loading": "Cancelando..."
+      }
     }
   },
   "reply": {
@@ -3529,7 +3894,15 @@
       "noPrice": "Sin precio",
       "newBadge": "Nuevo",
       "saleBadge": "Oferta",
-      "descriptionHeading": "Descripción"
+      "descriptionHeading": "Descripción",
+      "addToCart": "Agregar al carrito",
+      "noStock": "Sin stock",
+      "loading": "Verificando stock...",
+      "selectVariant": "Seleccioná una variante",
+      "promoBadge": "Promo: {name}",
+      "originalPrice": "Precio original: {price}",
+      "priceNotAvailable": "Precio no disponible",
+      "variantFallbackName": "Variante"
     },
     "products": {
       "heading": "Todos los productos",
@@ -3578,6 +3951,166 @@
       "pagination": "Página {page} de {totalPages}",
       "next": "Siguiente",
       "sortBy": "Ordenar por"
+    },
+    "cart": {
+      "empty": "Tu carrito está vacío",
+      "title": "Tu carrito",
+      "checkout": "Ir al checkout",
+      "remove": "Eliminar",
+      "quantity": "Cantidad",
+      "subtotal": "Subtotal",
+      "itemCount": "{count, plural, one {# artículo} other {# artículos}}"
+    },
+    "checkout": {
+      "pageTitle": "Checkout",
+      "optional": "opcional",
+      "orderSummary": {
+        "title": "Resumen del pedido",
+        "subtotal": "Subtotal",
+        "total": "Total",
+        "surcharge": "Recargo",
+        "shipping": "Envío",
+        "shippingFree": "Gratis"
+      },
+      "customerInfo": {
+        "title": "Información del comprador",
+        "name": "Nombre completo",
+        "email": "Correo electrónico",
+        "phone": "Teléfono"
+      },
+      "branch": {
+        "title": "Sucursal",
+        "emptyCart": "Agregá productos al carrito para ver las sucursales disponibles.",
+        "disabledTooltip": "Stock insuficiente en esta sucursal para uno o más artículos del carrito."
+      },
+      "fulfillment": {
+        "title": "Tipo de entrega",
+        "pickup": "Retiro en sucursal",
+        "delivery": "Envío a domicilio"
+      },
+      "deliveryAddress": {
+        "title": "Dirección de entrega",
+        "street": "Calle",
+        "number": "Número",
+        "floor": "Piso / Depto.",
+        "barrio": "Barrio",
+        "entreCalles": "Entre calles",
+        "city": "Ciudad",
+        "province": "Provincia",
+        "postalCode": "Código postal",
+        "deliveryNotes": "Indicaciones para el repartidor"
+      },
+      "payment": {
+        "title": "Método de pago",
+        "selectBranchFirst": "Seleccioná una sucursal para ver los métodos de pago disponibles.",
+        "noMethods": "No hay métodos de pago disponibles para esta sucursal.",
+        "surcharge": "Recargo:",
+        "loading": "Procesando...",
+        "placeOrder": "Confirmar pedido",
+        "proceedToPayment": "Ir al pago"
+      },
+      "confirmationDialog": {
+        "title": "Confirmar pedido",
+        "fallbackContent": "Al confirmar tu compra aceptás las condiciones de venta de {storeName} y la política de devoluciones vigente.",
+        "acceptButton": "Acepto y confirmo",
+        "cancelButton": "Cancelar"
+      }
+    },
+    "orderTracking": {
+      "notFound": {
+        "title": "Pedido no encontrado",
+        "description": "No pudimos encontrar un pedido con ese identificador."
+      },
+      "paymentInstructions": {
+        "title": "Instrucciones de pago",
+        "copyAlias": "Copiar alias",
+        "copyCbu": "Copiar CBU",
+        "alias": "Alias",
+        "copied": "¡Copiado!",
+        "share": "Compartir instrucciones",
+        "bank": "Banco",
+        "accountHolder": "Titular de la cuenta",
+        "cashDescription": "Pagá en efectivo al retirar o recibir tu pedido.",
+        "cardDescription": "Pagá con tarjeta al retirar o recibir tu pedido.",
+        "inPersonDescription": "El pago se realiza al momento de la entrega."
+      },
+      "orderSummary": {
+        "title": "Pedido",
+        "pickup": "Retiro",
+        "delivery": "Envío",
+        "total": "Total"
+      },
+      "timeline": {
+        "title": "Estado del pedido"
+      },
+      "events": {
+        "CREATED": "Pedido creado",
+        "STATUS_CHANGED": "Estado actualizado",
+        "PAYMENT_UPDATED": "Pago actualizado",
+        "PAYMENT_METHOD_CHANGED": "Método de pago cambiado",
+        "FULFILLMENT_UPDATED": "Entrega actualizada",
+        "CANCELLED": "Pedido cancelado",
+        "REFUNDED": "Reembolso realizado",
+        "NOTE_ADDED": "Nota agregada"
+      },
+      "fulfillmentSubStatus": {
+        "IN_PREPARATION": "Preparando tu pedido",
+        "READY_FOR_PICKUP": "Listo para retirar en tienda",
+        "PICKED_UP": "Retirado por el cliente",
+        "AWAITING_COURIER": "Esperando mensajero",
+        "IN_TRANSIT": "En camino",
+        "ARRIVING": "Llegando",
+        "DELIVERED": "Entregado"
+      },
+      "fulfillmentMainStatus": {
+        "COMPLETED": "Entrega completada",
+        "CANCELLED": "Entrega cancelada",
+        "IN_PROGRESS": "En proceso",
+        "PENDING": "Pendiente"
+      },
+      "paymentStatusContext": {
+        "PAID": "Pago confirmado",
+        "PARTIAL": "Pago parcial registrado",
+        "REFUNDED": "Reembolso procesado",
+        "UNPAID": "Pendiente de pago"
+      },
+      "paymentMethodLabel": {
+        "CASH": "Efectivo",
+        "CARD": "Tarjeta",
+        "TRANSFER": "Transferencia",
+        "MERCADOPAGO": "MercadoPago",
+        "OTHER": "Otro método",
+        "ACCOUNT": "Cuenta corriente"
+      },
+      "paymentMethodChangedTo": "Método: {method}",
+      "lifecycleStatusContext": {
+        "COMPLETED": "Pedido completado",
+        "CANCELLED": "Pedido cancelado",
+        "OPEN": "Pedido abierto"
+      },
+      "payment": {
+        "confirmed": "Pago confirmado"
+      },
+      "contact": {
+        "whatsapp": "Consultar por WhatsApp",
+        "whatsappGreeting": "Hola! Tengo una consulta sobre mi pedido #{orderNumber}.",
+        "whatsappTotal": "Total"
+      },
+      "fulfillment": {
+        "pickup": "Retiro en tienda",
+        "delivery": "Envío a domicilio"
+      },
+      "status": {
+        "updatedAgo": "Actualizado hace {time}",
+        "completedAgo": "Pedido completado hace {time}",
+        "cancelledAgo": "Pedido cancelado hace {time}",
+        "refundedAgo": "Reembolso procesado hace {time}",
+        "refresh": "Actualizar",
+        "refreshing": "Actualizando..."
+      }
+    },
+    "myOrders": {
+      "pageTitle": "Mis pedidos"
     }
   },
   "media": {
@@ -3765,7 +4298,10 @@
       "products": "Productos",
       "orders": "Pedidos",
       "operations": "Operaciones",
+      "promotions": "Campañas",
       "history": "Historial",
+      "analytics": "Analíticas",
+      "settingsNav": "Configuración",
       "tabNav": "Tab: Mi Tienda (M)",
       "tabSettings": "Tab: Ajustes (J)",
       "tabHelp": "Tab: Recursos",
@@ -3774,7 +4310,9 @@
       "settingsPos": "Configuración POS",
       "settingsAlerts": "Alertas",
       "settingsAppearance": "Apariencia",
+      "settingsLegal": "Legal",
       "settingsDanger": "Zona de peligro",
+      "settingsSave": "Guardar ajustes",
       "danger": "Zona de peligro",
       "support": "Soporte",
       "productsAll": "Todos los productos",

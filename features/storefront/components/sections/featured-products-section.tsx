@@ -10,7 +10,6 @@ import { getTranslations } from 'next-intl/server';
 import { getProductsAction } from '@/features/products/actions';
 import { PRODUCT_STATUS_ACTIVE } from '@/features/products/constants';
 import { StorefrontProductGrid } from '@/features/storefront/components/storefront-product-grid';
-import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
 import type { FeaturedProductsSectionProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
 
@@ -68,7 +67,7 @@ export async function FeaturedProductsSection({
             {products.length > 0 && (
                 <div className="mt-8 text-center">
                     <Link
-                        href={STOREFRONT_PRODUCTS_ROUTE}
+                        href={`/s/${storeSubdomain}/products`}
                         className="text-sm font-medium underline underline-offset-4"
                         style={{ color: 'var(--sf-primary)' }}
                     >

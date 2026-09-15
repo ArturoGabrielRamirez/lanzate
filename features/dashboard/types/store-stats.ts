@@ -4,7 +4,7 @@
  * Type definitions for the StoreStats component and related data fetching.
  */
 
-import type { SerializedStore } from '@/features/stores/types';
+import type { UserStoreItem } from '@/features/employees/types/employee.types';
 
 import type { AccountType } from '@prisma/client';
 
@@ -17,7 +17,7 @@ import type { AccountType } from '@prisma/client';
  * @property totalCount - Total number of stores (may be more than stores.length)
  */
 export interface StoreStatsProps {
-  stores: SerializedStore[];
+  stores: UserStoreItem[];
   accountType: AccountType;
   totalCount: number;
 }
@@ -26,7 +26,7 @@ export interface StoreStatsProps {
  * Response from getUserStoresAction
  */
 export interface UserStoresData {
-  stores: SerializedStore[];
+  stores: UserStoreItem[];
   accountType: AccountType;
   totalCount: number;
 }

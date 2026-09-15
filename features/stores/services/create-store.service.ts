@@ -82,6 +82,7 @@ export async function createStoreService(
         supportsDelivery: true,
         supportsPickup: true,
         deliveryFlatRate: null,
+        deliveryFreeAbove: null,
       },
       tx
     );

@@ -51,7 +51,7 @@ export interface StoreWithOwner extends PrismaStore {
  * The subdomain is a Store concept, so this stays in stores/types.
  */
 export interface StorefrontPageProps {
-    params: Promise<{ subdomain: string }>;
+    params: Promise<{ subdomain: string; locale: string }>;
 }
 
 /**
@@ -132,6 +132,8 @@ export interface StoreDetailPageData {
     products: ProductWithRelations[];
     productCount: number;
     branchCount: number;
+    /** Count of truly-running sale events (ACTIVE, startAt <= now, no expired endAt) */
+    runningEventsCount: number;
 }
 
 /**

@@ -106,3 +106,8 @@ export type {
   KeyboardShortcutsHelpProps,
   UseKeyboardShortcutsConfig,
 } from "@/features/global/types/keyboard-shortcuts.types";
+
+export type {
+  PendingFollowRequest,
+  FollowRequestRecord,
+} from "@/features/global/types/follow-request.types";

@@ -1,25 +1,45 @@
 /**
  * Get Activity Logs Data Function
  *
- * Queries the ActivityLog table for a given store with optional filters
- * and offset-based pagination. Returns entries with user relation included
- * plus the total count of matching entries for pagination controls.
+ * Queries the ActivityLog table with optional filters and offset-based pagination.
+ * Supports two query scopes:
  *
- * @param input - storeId, optional filters (search, entityType, dateFrom, dateTo), page, pageSize
+ * Store scope (existing behavior — backward-compatible):
+ *   Pass `storeId` to retrieve the activity log for a specific store.
+ *
+ * User scope (new — used by the public profile Activity tab):
+ *   Pass `userId` to retrieve the activity log for a specific user.
+ *   Pass `visibilityScope` to control which action types are returned:
+ *     - 'owner'  → all action types (full history, profile owner view)
+ *     - 'public' → only social/purchase types (non-owner public view)
+ *   When `visibilityScope` is omitted with `userId`, all action types are returned.
+ *
+ * Returns entries with user relation included plus the total count of matching
+ * entries for pagination controls.
+ *
+ * @param input - scope (storeId or userId), optional filters, visibilityScope, page, pageSize
  * @returns Paginated activity log entries with total count
  *
  * @example
+ * // Store scope (existing callers — unchanged)
  * const result = await getActivityLogsData({
  *   storeId: 'store-123',
  *   page: 1,
  *   pageSize: 20,
- *   entityType: 'ORDER',
- *   dateFrom: '2024-01-01',
- *   dateTo: '2024-01-31',
+ * });
+ *
+ * @example
+ * // User scope — public profile Activity tab (non-owner viewer)
+ * const result = await getActivityLogsData({
+ *   userId: 'user-456',
+ *   visibilityScope: 'public',
+ *   page: 1,
+ *   pageSize: 20,
  * });
  */
 
 import type { GetActivityLogsInput, GetActivityLogsResult } from '@/features/activity-log/types';
+import { PUBLIC_ACTIVITY_TYPES } from '@/features/user-profile/constants';
 import { prisma } from '@/lib/prisma';
 
 import type { Prisma } from '@prisma/client';
@@ -27,10 +47,23 @@ import type { Prisma } from '@prisma/client';
 export async function getActivityLogsData(
   input: GetActivityLogsInput
 ): Promise<GetActivityLogsResult> {
-  const { storeId, search, entityType, dateFrom, dateTo, page, pageSize } = input;
+  const { storeId, userId, visibilityScope, search, entityType, dateFrom, dateTo, page, pageSize } = input;
 
-  // Build where clause — always scoped to the store
-  const where: Prisma.ActivityLogWhereInput = { storeId };
+  // Build where clause — scoped to store or user
+  const where: Prisma.ActivityLogWhereInput = {};
+
+  if (storeId) {
+    where.storeId = storeId;
+  }
+
+  if (userId) {
+    where.userId = userId;
+  }
+
+  // When viewing another user's profile publicly, restrict to non-sensitive action types
+  if (visibilityScope === 'public') {
+    where.action = { in: PUBLIC_ACTIVITY_TYPES };
+  }
 
   // Apply text search across action label and details
   if (search && search.length > 0) {

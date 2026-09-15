@@ -1,6 +1,6 @@
 'use client';
 
-import { Building2, Calendar, Download, Hash, MapPin, Truck } from 'lucide-react';
+import { Building2, Calendar, Download, Hash, MapPin, ShieldCheck, Truck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { BaseCard, BaseCardContent, BaseCardHeader } from '@/features/global/components/base-card';
@@ -107,7 +107,7 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader }: Fulfillm
                   rounded="md"
                   variant="ghost"
                   className="border-0"
-                  icon={<Hash className="h-4 w-4" />} // Hash because it's a number/tracking
+                  icon={<Hash className="h-4 w-4" />}
                   iconVariant="primary"
                   label={t('detail.trackingNumber')}
                   suffix={<Text size="xs" className="font-semibold font-mono">{fulfillment.trackingNumber}</Text>}
@@ -130,6 +130,25 @@ export function FulfillmentCard({ fulfillment, subdomain, hideHeader }: Fulfillm
                   <Text size="xs" className="font-semibold font-mono">
                     {fulfillment.downloadCount}
                     {fulfillment.downloadLimit ? ` / ${fulfillment.downloadLimit}` : ''}
+                  </Text>
+                }
+              />
+            )}
+
+            {fulfillment.type === 'DIGITAL' && fulfillment.digitalStatus != null && (
+              <Item
+                layout="horizontal"
+                size="sm"
+                padding="none"
+                rounded="md"
+                variant="ghost"
+                className="border-0"
+                icon={<ShieldCheck className="h-4 w-4" />}
+                iconVariant="primary"
+                label={t('detail.digitalStatus')}
+                suffix={
+                  <Text size="xs" className="font-semibold">
+                    {t(`fulfillmentDigitalStatus.${fulfillment.digitalStatus}`)}
                   </Text>
                 }
               />

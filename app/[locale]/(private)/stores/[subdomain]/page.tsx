@@ -1,9 +1,9 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { getStoreDetailAction } from '@/features/stores/actions/get-store-detail.action';
+import { AdminPanelSection } from '@/features/stores/components/admin-panel-section';
 import { BranchSetupChecklist } from '@/features/stores/components/branch-setup-checklist';
-import { StoreDetail } from '@/features/stores/components/store-detail';
 import type { StorefrontPageProps } from '@/features/stores/types';
 
 import type { Metadata } from 'next';
@@ -25,28 +25,29 @@ export async function generateMetadata(): Promise<Metadata> {
  * Verifies ownership before showing store data.
  */
 export default async function StoreDetailPage({ params }: StorefrontPageProps) {
-  const { subdomain } = await params;
+  const { subdomain, locale } = await params;
 
   // Auth is handled by the parent layout
 
   // Fetch all store detail page data
   const result = await getStoreDetailAction(subdomain);
 
-  // Handle not found
+  // Layout already guards against no-access users (calls notFound).
+  // If we reach here with an error it means the user is an employee (not owner).
   if (result.hasError || !result.payload) {
-    notFound();
+    redirect(`/${locale}/stores/${subdomain}/orders`);
   }
 
-  const { store, products, productCount, branchCount } = result.payload;
+  const { store, productCount, branchCount, runningEventsCount } = result.payload;
 
   return (
     <div className="flex flex-col gap-4">
       <BranchSetupChecklist storeId={store.id} />
-      <StoreDetail
-        store={store}
-        products={products}
+      <AdminPanelSection
+        subdomain={subdomain}
         productCount={productCount}
         branchCount={branchCount}
+        runningEventsCount={runningEventsCount}
       />
     </div>
   );

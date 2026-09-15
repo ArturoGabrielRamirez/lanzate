@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 
-import { getUserBySupabaseId } from '@/features/auth/data';
+import { getUserBySupabaseId, updateUserData } from '@/features/auth/data';
 import { createUserService } from '@/features/auth/services';
+import { countClaimableOrdersByEmailData } from '@/features/storefront/orders/data/count-claimable-orders-by-email.data';
 import { createClient } from '@/lib/supabase/server';
 
 /**
@@ -17,15 +18,12 @@ import { createClient } from '@/lib/supabase/server';
  * 4. Get authenticated user
  * 5. Check if user exists in database
  * 6. Create database user if first login (auto-generate username)
- * 7. Redirect to /{locale}/dashboard on success
- * 8. Redirect to /{locale}/login with error on failure
+ * 7. Count anonymous orders matching the user's email (cross-store)
+ * 8. If claimable orders exist: redirect to /{locale}/my-orders/claim?count={n}
+ * 9. Otherwise: redirect to accept-terms (first login) or dashboard
  *
  * @param request - The incoming request with OAuth callback params
- * @returns NextResponse with redirect to dashboard or login (with locale preserved)
- *
- * @example
- * Google OAuth redirects to: /auth/callback?code=xxx&locale=en
- * This handler processes the code and redirects to /en/dashboard
+ * @returns NextResponse with redirect to claim page, dashboard, or login
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -113,12 +111,19 @@ export async function GET(request: Request) {
       dbUser = null;
     }
 
+    // Extract display name from OAuth provider metadata (Google sends full_name)
+    const oauthDisplayName =
+      (user.user_metadata?.full_name as string | undefined) ??
+      (user.user_metadata?.name as string | undefined) ??
+      null;
+
     // Create database user if first login (OAuth only — email signup creates the user upfront)
     if (!dbUser && user.email) {
       try {
         await createUserService({
           email: user.email,
           supabaseId: user.id,
+          displayName: oauthDisplayName,
         });
         console.log('Created new database user for OAuth login:', user.email);
       } catch (createError) {
@@ -139,8 +144,37 @@ export async function GET(request: Request) {
       }
     }
 
-    // Redirect based on terms acceptance: new users (dbUser null = just created, termsAcceptedVersion defaults to 0)
-    // and existing users who haven't accepted terms yet both go to accept-terms first.
+    // Sync displayName from OAuth metadata for existing users that don't have one yet
+    if (dbUser && !dbUser.displayName && oauthDisplayName) {
+      updateUserData(dbUser.id, { displayName: oauthDisplayName }).catch((e) =>
+        console.error('[OAuth callback] displayName sync error:', e),
+      );
+    }
+
+    // ── Extract optional post-auth redirect destination ───────────────────
+    const redirectParam = url.searchParams.get('redirect')
+    const safeRedirect = redirectParam?.startsWith('/') ? redirectParam : null
+
+    // ── Check for claimable anonymous orders ──────────────────────────────
+    if (user.email) {
+      const claimableCount = await countClaimableOrdersByEmailData(user.email);
+
+      if (claimableCount > 0) {
+        const claimUrl = new URL(`/${locale}/my-orders/claim`, url.origin);
+        claimUrl.searchParams.set('count', String(claimableCount));
+        if (safeRedirect) claimUrl.searchParams.set('redirect', safeRedirect);
+        return NextResponse.redirect(claimUrl);
+      }
+    }
+
+    // ── Final redirect ────────────────────────────────────────────────────
+    if (safeRedirect) {
+      return NextResponse.redirect(new URL(safeRedirect, url.origin));
+    }
+
+    // Redirect based on terms acceptance: new users (dbUser null = just created,
+    // termsAcceptedVersion defaults to 0) and existing users who haven't accepted
+    // terms yet both go to accept-terms first.
     const needsTerms = !dbUser || dbUser.termsAcceptedVersion === 0;
     const redirectUrl = new URL(`/${locale}/${needsTerms ? 'accept-terms' : 'dashboard'}`, url.origin);
     return NextResponse.redirect(redirectUrl);

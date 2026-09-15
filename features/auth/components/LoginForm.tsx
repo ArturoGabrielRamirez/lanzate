@@ -3,6 +3,7 @@
 import { yupResolver } from "@hookform/resolvers/yup";
 import { LockIcon, MailIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -10,6 +11,7 @@ import { handleLoginAction } from "@/features/auth/actions/handle-login.action";
 import { handleResendSignupConfirmationAction } from "@/features/auth/actions/handle-resend-signup-confirmation.action";
 import { AUTH_ERROR_MESSAGES } from "@/features/auth/constants";
 import { createLoginSchema, type LoginInput } from "@/features/auth/schemas/schemaFactory";
+import type { LoginFormProps } from "@/features/auth/types";
 import { Button } from "@/features/global/components/button/button";
 import { Form } from "@/features/global/components/form";
 import { InputField } from "@/features/global/components/form";
@@ -47,10 +49,12 @@ import { InputField } from "@/features/global/components/form";
  * }
  * ```
  */
-export function LoginForm() {
+export function LoginForm({ redirectTo }: LoginFormProps = {}) {
   const tForm = useTranslations("auth.login.form");
   const tResend = useTranslations("auth.login.resendConfirmation");
   const t = useTranslations();
+  const pathname = usePathname();
+  const locale = pathname.split('/')[1] ?? 'es';
 
   const loginSchema = createLoginSchema();
 
@@ -71,7 +75,7 @@ export function LoginForm() {
    * and toggle the resend-confirmation button accordingly.
    */
   async function handleLogin(data: LoginInput) {
-    const result = await handleLoginAction(data);
+    const result = await handleLoginAction(data, locale);
 
     if (result.message === AUTH_ERROR_MESSAGES.EMAIL_NOT_CONFIRMED) {
       setShowResend(true);
@@ -111,7 +115,7 @@ export function LoginForm() {
       <Form<LoginInput>
         resolver={yupResolver(loginSchema)}
         formAction={handleLogin}
-        successRedirect="/dashboard"
+        successRedirect={redirectTo ?? "/dashboard"}
         successMessage={tForm("messages.success")}
         loadingMessage={tForm("messages.loading")}
         contentButton={tForm("actions.submit")}

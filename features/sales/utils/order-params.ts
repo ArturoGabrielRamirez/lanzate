@@ -3,7 +3,7 @@ import type { GetOrdersFilters } from '@/features/sales/types/order-listing.type
 
 /**
  * Parses search parameters for the order list fetcher.
- * 
+ *
  * Performs safe string-guard checks on every param before use.
  */
 export function parseOrderQueryParams(
@@ -27,6 +27,9 @@ export function parseOrderQueryParams(
     search: get('search') || undefined,
     lifecycleStatus: get('lifecycleStatus') || undefined,
     channel: get('channel') || undefined,
+    paymentStatus: get('paymentStatus') || undefined,
+    dateFrom: get('dateFrom') || undefined,
+    dateTo: get('dateTo') || undefined,
     sortBy,
     sortOrder: sortOrder === 'asc' ? 'asc' : 'desc',
   };

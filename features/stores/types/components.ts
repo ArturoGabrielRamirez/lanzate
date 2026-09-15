@@ -17,6 +17,16 @@ import type { LucideIcon } from 'lucide-react';
 
 export type { SerializedVariant };
 
+export interface StoreAccessDeniedProps {
+  storeName: string;
+  backHref: string;
+}
+
+export interface InviteEmployeeDialogWrapperProps {
+  storeId: string;
+  subdomain: string;
+}
+
 export interface CreateStoreFormProps {
     className?: string;
 }
@@ -43,7 +53,7 @@ export interface StoreDetailProps {
 }
 
 export interface StoresListProps {
-    stores: SerializedStore[];
+    stores: import('@/features/employees/types/employee.types').UserStoreItem[];
     accountType: AccountType;
     totalCount: number;
 }
@@ -89,6 +99,8 @@ export interface AdminPanelSectionProps {
     subdomain: string;
     productCount: number;
     branchCount: number;
+    /** Number of currently running (not scheduled, not expired) sale events */
+    runningEventsCount: number;
 }
 
 export interface AdminCardProps {
@@ -127,7 +139,7 @@ export interface OperationsActionsPanelProps {
 
 export interface SettingsActionsPanelProps {
     storeBase: string;
-    labels: Pick<BottomNavStoreLabels, "history" | "generalSettings" | "paymentSettings" | "posSettings">;
+    labels: Pick<BottomNavStoreLabels, "history" | "generalSettings" | "paymentSettings" | "posSettings" | "legalSettings">;
 }
 
 export interface BuildStoreNavConfigOptions {
@@ -239,6 +251,8 @@ export interface BottomNavStoreLabels {
     generalSettings: string;
     paymentSettings: string;
     posSettings: string;
+    /** Label for the legal settings nav entry */
+    legalSettings: string;
 }
 
 export interface ShareStoreDialogProps {
@@ -272,6 +286,8 @@ export interface BranchSetupChecklistShellProps {
 export interface StoreAdminSidebarProps {
     subdomain: string;
     storeId?: string;
+    /** Optional access context for employee permission-based nav filtering. When absent or isOwner: true, all sections are shown. */
+    accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
 }
 
 export interface PaymentSettingsCardProps {
@@ -383,4 +399,3 @@ export interface PaymentsBranchesSectionProps {
 export interface PosSectionProps {
     storeId: string;
 }
-

@@ -3,7 +3,7 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 
 import signupImage from "@/features/auth/assets/signup-pana.svg";
-import { AuthCard, GoogleAuthButton, SignupForm } from "@/features/auth/components";
+import { AuthCard, FacebookAuthButton, GoogleAuthButton, SignupForm } from "@/features/auth/components";
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Container } from "@/features/global/components/container";
 import { Text } from "@/features/global/components/typography/text/text";
@@ -21,14 +21,33 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/**
+ * Validates that the provided string is a syntactically valid email address.
+ * Never trust raw URL params — validate server-side before passing to any form.
+ */
+function sanitizeEmailParam(email: string | undefined): string | undefined {
+  if (!email) return undefined
+  // Simple RFC-compliant check: local@domain.tld
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  return emailRegex.test(email) ? email : undefined
+}
+
 export default async function SignupPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams?: Promise<{ email?: string; redirect?: string }>;
 }) {
   const { locale } = await params;
   const t = await getTranslations("auth.signup");
   const tNav = await getTranslations("nav");
+
+  // Read and validate the ?email= param — only pass to form if it is a valid email
+  const resolvedSearch = await searchParams
+  const rawEmail = resolvedSearch?.email
+  const defaultEmail = sanitizeEmailParam(rawEmail)
+  const redirectTo = resolvedSearch?.redirect?.startsWith('/') ? resolvedSearch.redirect : undefined
 
   return (
     <div className="self-stretch w-full">
@@ -78,9 +97,6 @@ export default async function SignupPage({
                 <div className="w-full space-y-3">
                   {/* Google OAuth Button */}
                   <div className="relative">
-                    {/* <div className="absolute inset-0 flex items-center">
-                      <span className="w-full border-t" />
-                    </div> */}
                     <div className="relative flex justify-center text-xs uppercase">
                       <Typography variant="muted">
                         {t("social.label")}
@@ -88,6 +104,7 @@ export default async function SignupPage({
                     </div>
                   </div>
                   <GoogleAuthButton locale={locale} />
+                  <FacebookAuthButton locale={locale} />
 
                   {/* Links Section */}
                   <div className="pt-4 space-y-2">
@@ -117,7 +134,7 @@ export default async function SignupPage({
                 </div>
               }
             >
-              <SignupForm />
+              <SignupForm defaultEmail={defaultEmail} redirectTo={redirectTo} />
             </AuthCard>
           </div>
         </div>

@@ -80,6 +80,14 @@ export interface PosOrderItemInput {
    * Items without a group key go to the default fulfillment.
    */
   fulfillmentGroup?: string;
+
+  /**
+   * Resolved sale event effective price — client-provided hint for lineDiscount calculation.
+   * When present, the server uses this as the effective unit price and computes lineDiscount
+   * as (dbPrice - eventPrice) * quantity.
+   * Only used when < dbPrice (server silently ignores if event price >= db price).
+   */
+  eventPrice?: number;
 }
 
 /**
@@ -227,6 +235,8 @@ export interface CreateOrderDataInput {
   saleNumber: number
   subtotal: Prisma.Decimal
   total: Prisma.Decimal
+  /** Sum of all lineDiscount values across items — populated when sale events apply */
+  discountTotal?: Prisma.Decimal
 }
 
 export interface AddOrderPaymentDataInput {

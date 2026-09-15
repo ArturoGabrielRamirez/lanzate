@@ -1,0 +1,1 @@
+account deletion and avatar/banner selection: deferred account deletion with 30-day grace period, cancellation, pg_cron execution, Facebook data deletion callback, pre-loaded avatar selector (DiceBear 30 styles + OAuth reuse + upload), banner selector (8 presets + upload)

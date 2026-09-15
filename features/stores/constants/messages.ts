@@ -96,3 +96,13 @@ export const CHECKOUT_SETTINGS_ERROR_MESSAGES = {
   NOT_FOUND: 'errors.checkoutSettings.notFound',
   UPDATE_FAILED: 'errors.checkoutSettings.updateFailed',
 } as const;
+
+export const STORE_LEGAL_CONTENT_SUCCESS_MESSAGES = {
+  FETCHED: 'success.storeLegalContent.fetched',
+  PUBLISHED: 'success.storeLegalContent.published',
+} as const;
+
+export const STORE_LEGAL_CONTENT_ERROR_MESSAGES = {
+  NOT_FOUND: 'errors.storeLegalContent.notFound',
+  UPDATE_FAILED: 'errors.storeLegalContent.updateFailed',
+} as const;

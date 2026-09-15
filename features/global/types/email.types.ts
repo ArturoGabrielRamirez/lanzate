@@ -69,3 +69,45 @@ export interface ReplyEmailProps {
   replyMessage: string;
   agentName?: string;
 }
+
+/**
+ * Props for the OtpEmail template.
+ * Sent when the user must verify a critical operation via a one-time code.
+ */
+export interface OtpEmailProps {
+  email: string;
+  code: string;
+}
+
+export interface DeletionRequestedEmailProps {
+  email: string;
+  scheduledDate: string;
+  gracePeriodDays: number;
+}
+
+export interface DeletionCancelledEmailProps {
+  email: string;
+}
+
+export interface DeletionExecutedEmailProps {
+  email: string;
+}
+
+export interface OrdersClaimedEmailProps {
+  email: string;
+  orderCount: number;
+}
+
+export interface StoreInvitationAcceptedEmailProps {
+  storeName: string;
+  accepterName: string;
+  role: 'MANAGER' | 'EMPLOYEE';
+  storeUrl: string;
+}
+
+export interface StoreInvitationEmailProps {
+  storeName: string;
+  inviterName: string;
+  role: 'MANAGER' | 'EMPLOYEE';
+  inviteUrl: string;
+}

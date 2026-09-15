@@ -16,3 +16,8 @@ export const BG_DARK = '#1a1a1a';
 export const BORDER_DARK = '#2a2a2a';
 export const LANZATE_URL = 'https://lanzate.app';
 export const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://lanzate.app';
+
+export const EMAIL_ROLE_LABELS: Record<'MANAGER' | 'EMPLOYEE', string> = {
+  MANAGER: 'Encargado (Manager)',
+  EMPLOYEE: 'Empleado',
+};

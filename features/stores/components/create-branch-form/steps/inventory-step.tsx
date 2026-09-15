@@ -40,6 +40,7 @@ export function InventoryStep() {
     const supportsDelivery = watch("supportsDelivery");
     const supportsPickup = watch("supportsPickup");
     const deliveryFlatRate = watch("deliveryFlatRate");
+    const deliveryFreeAbove = watch("deliveryFreeAbove");
 
     const toggles = [
         {
@@ -78,29 +79,56 @@ export function InventoryStep() {
                 ))}
 
                 {supportsDelivery && (
-                    <div className="border-t pt-4">
-                        <div className="flex items-center justify-between gap-4">
-                            <div className="space-y-0.5">
-                                <Text size="sm" className="font-medium">{t("deliveryRate.label")}</Text>
-                                <Text size="xs" className="text-muted-foreground">{t("deliveryRate.description")}</Text>
+                    <>
+                        <div className="border-t pt-4">
+                            <div className="flex items-center justify-between gap-4">
+                                <div className="space-y-0.5">
+                                    <Text size="sm" className="font-medium">{t("deliveryRate.label")}</Text>
+                                    <Text size="xs" className="text-muted-foreground">{t("deliveryRate.description")}</Text>
+                                </div>
+                                <Input
+                                    type="number"
+                                    min={0}
+                                    step={0.01}
+                                    className="w-28 text-right"
+                                    value={deliveryFlatRate ?? ""}
+                                    onChange={(e) =>
+                                        setValue(
+                                            "deliveryFlatRate",
+                                            e.target.value === "" ? null : parseFloat(e.target.value),
+                                            { shouldValidate: true }
+                                        )
+                                    }
+                                    placeholder="—"
+                                />
                             </div>
-                            <Input
-                                type="number"
-                                min={0}
-                                step={0.01}
-                                className="w-28 text-right"
-                                value={deliveryFlatRate ?? ""}
-                                onChange={(e) =>
-                                    setValue(
-                                        "deliveryFlatRate",
-                                        e.target.value === "" ? null : parseFloat(e.target.value),
-                                        { shouldValidate: true }
-                                    )
-                                }
-                                placeholder="—"
-                            />
                         </div>
-                    </div>
+
+                        <div className="border-t pt-4">
+                            <div className="flex items-center justify-between gap-4">
+                                <div className="space-y-0.5">
+                                    <Text size="sm" className="font-medium">{t("deliveryFreeAbove.label")}</Text>
+                                    <Text size="xs" className="text-muted-foreground">{t("deliveryFreeAbove.description")}</Text>
+                                </div>
+                                <Input
+                                    type="number"
+                                    min={0}
+                                    step={0.01}
+                                    className="w-28 text-right"
+                                    value={deliveryFreeAbove ?? ""}
+                                    onChange={(e) =>
+                                        setValue(
+                                            "deliveryFreeAbove",
+                                            e.target.value === "" ? null : parseFloat(e.target.value),
+                                            { shouldValidate: true }
+                                        )
+                                    }
+                                    placeholder="—"
+                                    data-testid="delivery-free-above-input"
+                                />
+                            </div>
+                        </div>
+                    </>
                 )}
             </div>
         </FormProvider>

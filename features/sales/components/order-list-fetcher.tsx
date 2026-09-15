@@ -1,3 +1,5 @@
+import { getTranslations } from 'next-intl/server';
+
 import { getStoreOrdersAction } from '@/features/sales/actions/get-store-orders.action';
 import { OrderListContainer } from '@/features/sales/components/order-list-container';
 import type { OrderListFetcherProps } from '@/features/sales/types/order-listing.types';
@@ -10,10 +12,11 @@ export async function OrderListFetcher({ storeId, subdomain, searchParams }: Ord
   const result = await getStoreOrdersAction({ storeId, ...filters });
 
   if (result.hasError || !result.payload) {
+    const t = await getTranslations();
     return (
       <div className="container mx-auto py-8">
         <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
-          <p className="text-destructive">Error al cargar las órdenes. Por favor, inténtalo de nuevo.</p>
+          <p className="text-destructive">{t('orders.list.errorLoading')}</p>
         </div>
       </div>
     );

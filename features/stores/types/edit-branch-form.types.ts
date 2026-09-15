@@ -45,6 +45,7 @@ export interface BranchForEdit {
     supportsDelivery: boolean;
     supportsPickup: boolean;
     deliveryFlatRate: number | null;
+    deliveryFreeAbove: number | null;
     paymentMethods: BranchPaymentMethodRow[];
 }
 

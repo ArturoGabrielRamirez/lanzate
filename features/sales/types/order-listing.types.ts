@@ -5,6 +5,9 @@ export interface GetOrdersFilters {
   search?: string;
   lifecycleStatus?: string;
   channel?: string;
+  paymentStatus?: string;
+  dateFrom?: string;
+  dateTo?: string;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
 }
@@ -38,4 +41,3 @@ export interface OrderListFetcherProps {
   subdomain: string;
   searchParams: Record<string, string | string[] | undefined>;
 }
-

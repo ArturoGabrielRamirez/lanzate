@@ -4,6 +4,7 @@
  * Props interfaces for store card components used in grids/lists.
  */
 
+import type { UserStoreItem } from '@/features/employees/types/employee.types';
 import type { SerializedStore } from '@/features/stores/types/store';
 
 import type { AccountType } from '@prisma/client';
@@ -18,6 +19,8 @@ export interface StoreCardProps {
   index?: number;
   /** Delay multiplier for animation (default: 0.1) */
   animationDelay?: number;
+  /** Role of the current user in relation to this store */
+  role?: 'OWNER' | 'EMPLOYEE';
 }
 
 /**
@@ -38,8 +41,8 @@ export interface NewStoreCardProps {
  * Props for StoresGrid component
  */
 export interface StoresGridProps {
-  /** Array of stores to display */
-  stores: SerializedStore[];
+  /** Array of stores to display with role discriminant */
+  stores: UserStoreItem[];
   /** User's account type */
   accountType: AccountType;
   /** Total count of stores (may differ from stores.length if paginated) */

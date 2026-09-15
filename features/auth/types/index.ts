@@ -10,7 +10,23 @@ export type {
   AuthUser,
 } from "@/features/auth/types/auth";
 
-export type { AuthCardProps, EditProfileDialogProps, SendStatus } from "@/features/auth/types/components";
+export type {
+  AuthCardProps,
+  EditProfileDialogProps,
+  SendStatus,
+  LoginPageMessageProps,
+  LoginPageProps,
+  LoginFormProps,
+  ConnectedAccountsViewProps,
+  SignupFormProps,
+  ClaimPageProps,
+  ClaimableOrderCardProps,
+  ClaimOrdersPanelProps,
+  ClaimedOrdersBannerProps,
+  GlobalMyOrdersPageProps,
+  GlobalBuyerOrderCardProps,
+  MyOrdersPaginatorProps,
+} from "@/features/auth/types/components";
 
 export * from "@/features/auth/types/types";
 export * from "@/features/auth/types/service";
