@@ -6,6 +6,7 @@ import {
 import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
 import type { DetailsCardProps } from "@/features/global/types/details-card.types";
+import { cn } from "@/features/shadcn/utils/cn";
 
 export function DetailsCard({
   title,
@@ -20,25 +21,42 @@ export function DetailsCard({
   subheaderSlot,
 }: DetailsCardProps) {
   return (
-    <BaseCard rounded="md" size="sm" padding="none" grainy divided className={className}>
+    <BaseCard
+      rounded="md"
+      size="sm"
+      padding="none"
+      grainy
+      divided
+      className={cn("group/card", className)}
+    >
       <BaseCardHeader
-        icon={icon}
+        icon={
+          <span className="opacity-70 transition-opacity group-hover/card:opacity-100">
+            {icon}
+          </span>
+        }
         className="gap-y-0"
-        title={title}
+        title={
+          <span className="opacity-70 transition-opacity group-hover/card:opacity-100">
+            {title}
+          </span>
+        }
         action={badge}
       />
 
       <BaseCardContent className="flex flex-col gap-0 p-0 pb-2">
         {/* Entity title + meta */}
         <div className="flex items-start justify-between gap-2 px-3 pt-2.5 pb-3">
-          <div className="flex flex-col gap-0.5 min-w-0">
-            <Title size="sm">{entityTitle}</Title>
+          <div className="flex flex-col gap-1 min-w-0">
+            <Title size="sm" className="text-2xl sm:text-3xl leading-[0.8]">
+              {entityTitle}
+            </Title>
             {entitySubtitle ? (
-              <Text size="xs" className="text-muted-foreground line-clamp-2">
+              <Text size="xs" className="text-muted-foreground text-base sm:text-lg line-clamp-2">
                 {entitySubtitle}
               </Text>
             ) : (
-              <span className="text-muted-foreground/60 italic text-xs">
+              <span className="text-muted-foreground/60 italic text-base sm:text-lg">
                 Sin descripción
               </span>
             )}

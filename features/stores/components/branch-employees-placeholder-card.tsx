@@ -20,11 +20,19 @@ export async function BranchEmployeesPlaceholderCard() {
       padding="none"
       grainy
       divided
-      className=""
+      className="group"
     >
       <BaseCardHeader
-        icon={<Users className="size-4" />}
-        title={t("sectionTitle")}
+        icon={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            <Users className="size-4" />
+          </span>
+        }
+        title={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            {t("sectionTitle")}
+          </span>
+        }
       />
       <BaseCardContent className="flex flex-col gap-2 grow">
         <Item

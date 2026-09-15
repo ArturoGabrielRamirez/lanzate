@@ -1,10 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/features/global/components/dialog/dialog";
+import { useOpenAtStep } from "@/features/global/hooks/use-open-at-step";
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 import { getBranchForEditAction } from "@/features/stores/actions/get-branch-for-edit.action";
 import { EditBranchFormContent } from "@/features/stores/components/edit-branch-form/edit-branch-form-content";
@@ -121,35 +122,20 @@ export function EditBranchForm({ branchId, storeId, trigger, initialStep }: Edit
 
 /**
  * Opens the provider dialog on mount and syncs its close back to the outer state.
- * If `initialStep` is provided and valid (1-5), navigates directly to that step
- * after the dialog opens.
- *
- * Uses a ref to avoid triggering onClose on initial render (provider starts with isOpen=false).
+ * If `initialStep` is provided and valid (1-6), navigates directly to that step
+ * after the dialog opens. See useOpenAtStep for the shared mechanism.
  */
 function EditFormSync({ onClose, initialStep }: { onClose: () => void; initialStep?: number }) {
     const { isOpen, openDialog, setStep } = useEditBranchContext();
-    const hasOpenedRef = useRef(false);
 
-    useEffect(() => {
-        openDialog();
-
-        if (
-            initialStep !== undefined &&
-            initialStep >= 1 &&
-            initialStep <= EDIT_BRANCH_TOTAL_STEPS
-        ) {
-            setStep(initialStep);
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
-    useEffect(() => {
-        if (isOpen) {
-            hasOpenedRef.current = true;
-        } else if (hasOpenedRef.current) {
-            onClose();
-        }
-    }, [isOpen, onClose]);
+    useOpenAtStep({
+        isOpen,
+        openDialog,
+        setStep,
+        initialStep,
+        totalSteps: EDIT_BRANCH_TOTAL_STEPS,
+        onClose,
+    });
 
     return null;
 }

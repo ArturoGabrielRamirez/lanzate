@@ -41,6 +41,8 @@ export interface EditProductFormProps {
   storeId: string;
   /** Optional trigger element to open the dialog */
   trigger?: React.ReactNode;
+  /** Optional step to open the form on (1-5). Defaults to step 1. */
+  initialStep?: number;
 }
 
 /**

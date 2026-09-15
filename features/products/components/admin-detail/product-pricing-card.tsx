@@ -37,10 +37,18 @@ export function ProductPricingCard({
     variantCount === 0 ? "Sin precio" : isSinglePrice ? "Precio · ARS" : "Rango · ARS";
 
   return (
-    <BaseCard rounded="md" size="sm" padding="none" grainy divided>
+    <BaseCard rounded="md" size="sm" padding="none" grainy divided className="group">
       <BaseCardHeader
-        icon={<Activity className="size-4" />}
-        title="Resumen"
+        icon={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            <Activity className="size-4" />
+          </span>
+        }
+        title={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            Resumen
+          </span>
+        }
         action={
           salesStats?.revenueChangePct != null ? (
             <ProductPricingChangeBadge pct={salesStats.revenueChangePct} />

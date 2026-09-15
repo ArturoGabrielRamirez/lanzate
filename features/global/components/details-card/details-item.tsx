@@ -5,6 +5,7 @@ import { Eye, Pencil } from "lucide-react";
 import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
 import type { DetailsItemProps } from "@/features/global/types/details-card.types";
+import { cn } from "@/features/shadcn/utils/cn";
 
 export function DetailsItem({
   icon,
@@ -13,6 +14,9 @@ export function DetailsItem({
   value,
   viewDetailTooltip = "Ver detalle",
   editTooltip = "Editar",
+  editTrigger,
+  hideEditButton = false,
+  className,
 }: DetailsItemProps) {
   return (
     <Item
@@ -23,12 +27,20 @@ export function DetailsItem({
       variant="ghost"
       hover="primary"
       iconVariant={iconVariant}
-      icon={icon}
-      label={label}
-      className="group pl-0 pr-3"
+      icon={
+        <span className="opacity-70 transition-opacity group-hover/row:opacity-100">
+          {icon}
+        </span>
+      }
+      label={
+        <span className="opacity-70 transition-opacity group-hover/row:opacity-100">
+          {label}
+        </span>
+      }
+      className={cn("group/row pl-0 pr-3 bg-transparent dark:bg-transparent", className)}
       suffix={
         <div className="flex items-center gap-1">
-          <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="flex items-center gap-0.5 opacity-0 group-hover/row:opacity-100 transition-opacity">
             <Button
               size="icon-sm"
               variant="ghost"
@@ -38,17 +50,20 @@ export function DetailsItem({
             >
               <Eye className="size-3.5" />
             </Button>
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              disabled
-              tooltip={editTooltip}
-              className="size-6"
-            >
-              <Pencil className="size-3.5" />
-            </Button>
+            {!hideEditButton &&
+              (editTrigger ?? (
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  disabled
+                  tooltip={editTooltip}
+                  className="size-6"
+                >
+                  <Pencil className="size-3.5" />
+                </Button>
+              ))}
           </div>
-          <div className="text-sm font-medium text-foreground text-right">
+          <div className="text-sm font-medium text-foreground text-right opacity-70 transition-opacity group-hover/row:opacity-100">
             {value}
           </div>
         </div>

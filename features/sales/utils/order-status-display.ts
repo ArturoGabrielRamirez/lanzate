@@ -1,4 +1,4 @@
-type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'info' | 'warning' | 'muted' | 'danger';
+import type { BadgeVariant } from '@/features/global/types/badge.types';
 
 export function lifecycleBadgeVariant(status: string): BadgeVariant {
   switch (status) {

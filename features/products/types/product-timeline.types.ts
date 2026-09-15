@@ -1,10 +1,6 @@
 import type { ItemIconVariant } from "@/features/global/types/item.types";
 
-export type ProductStepType =
-  | "CREATED"
-  | "VARIANTS_ADDED"
-  | "STOCK_AVAILABLE"
-  | "NEEDS_RESTOCK";
+export type ProductStepType = "CREATED" | "STATUS" | "STOCK";
 
 export type IconVariant = ItemIconVariant;
 
@@ -14,6 +10,7 @@ export interface ProductPastItem {
   type: ProductStepType;
   label: string;
   createdAt: string;
+  iconVariant: IconVariant;
 }
 
 export interface ProductFutureItem {
@@ -21,6 +18,7 @@ export interface ProductFutureItem {
   id: string;
   type: ProductStepType;
   label: string;
+  iconVariant: IconVariant;
 }
 
 export type ProductTimelineItem = ProductPastItem | ProductFutureItem;

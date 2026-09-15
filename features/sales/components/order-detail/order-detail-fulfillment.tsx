@@ -57,11 +57,19 @@ export function OrderDetailFulfillment({ fulfillments, subdomain }: OrderDetailF
       padding="none"
       grainy
       divided
-      className={isFulfillmentActive ? 'h-full bg-linear-to-br from-blue-200/60 via-blue-100/30 to-transparent dark:from-blue-950/40 dark:via-blue-950/10' : 'h-full'}
+      className={isFulfillmentActive ? 'group bg-linear-to-br from-blue-200/60 via-blue-100/30 to-transparent dark:from-blue-950/40 dark:via-blue-950/10' : 'group'}
     >
       <BaseCardHeader
-        icon={sectionIcon}
-        title={sectionTitle}
+        icon={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            {sectionIcon}
+          </span>
+        }
+        title={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            {sectionTitle}
+          </span>
+        }
         description={sectionDescription}
         action={
           mainFulfillment && statusVariant && (

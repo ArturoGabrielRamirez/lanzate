@@ -10,3 +10,4 @@ export { mapBranchFormStateToUpdateInput } from '@/features/stores/utils/map-bra
 export { detectOverlaps, groupByDays } from '@/features/stores/utils/opening-hours.utils';
 export { mapPrismaThemeToStoreTheme } from '@/features/stores/utils/map-prisma-theme-to-store-theme';
 export { buildStoreBreadcrumbs } from '@/features/stores/utils/breadcrumbs';
+export { branchOpenBadgeVariant } from '@/features/stores/utils/branch-status-display';

@@ -8,6 +8,7 @@ import type { ActivityLogEntry } from '@/features/activity-log/types';
 import type { Branch } from '@/features/stores/types/branch';
 
 import type { ProductStatus } from '@prisma/client';
+import type { ReactNode } from 'react';
 
 export interface BranchStockSummaryData {
     totalUnits: number;
@@ -61,14 +62,30 @@ export interface BranchDetailContentProps {
     subdomain: string;
 }
 
-export interface BranchLocationCardProps {
+export interface BranchDetailInfoFetcherProps {
+    branch: Branch;
+    storeId: string;
+    subdomain: string;
+}
+
+export interface BranchDetailsCardProps {
+    branch: Branch;
+    storeId: string;
+    subdomain: string;
+    subheaderSlot: ReactNode;
+}
+
+export interface BranchHeroCardProps {
+    branchName: string;
+    address: string | null;
+}
+
+export interface BranchDetailActionsCardProps {
     branch: Branch;
     subdomain: string;
 }
 
 export interface BranchTodayActivityTimelineProps {
-    branchId: string;
-    storeId: string;
     subdomain: string;
     orders: BranchTodayOrder[];
     openingHours: Branch['openingHours'];

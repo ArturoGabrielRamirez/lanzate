@@ -1,9 +1,7 @@
 import {
-  AlertTriangle,
   Archive,
   CheckCircle2,
   FileText,
-  Layers,
   Package,
   PackageCheck,
 } from "lucide-react";
@@ -15,12 +13,11 @@ import type { ReactNode } from "react";
 
 export const PRODUCT_STEP_CONFIG: Record<
   ProductStepType,
-  { icon: ReactNode; iconVariant: IconVariant }
+  { icon: ReactNode }
 > = {
-  CREATED: { icon: <Package className="h-4 w-4" />, iconVariant: "success" },
-  VARIANTS_ADDED: { icon: <Layers className="h-4 w-4" />, iconVariant: "success" },
-  STOCK_AVAILABLE: { icon: <PackageCheck className="h-4 w-4" />, iconVariant: "success" },
-  NEEDS_RESTOCK: { icon: <AlertTriangle className="h-4 w-4" />, iconVariant: "warning" },
+  CREATED: { icon: <Package className="h-4 w-4" /> },
+  STATUS: { icon: <FileText className="h-4 w-4" /> },
+  STOCK: { icon: <PackageCheck className="h-4 w-4" /> },
 };
 
 export const PRODUCT_STATUS_CONFIG: Record<

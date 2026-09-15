@@ -6,10 +6,10 @@ export function DetailsSection({
   children,
 }: DetailsSectionProps) {
   return (
-    <div className="flex flex-col">
+    <div className="group/section flex flex-col">
       {!first && <div className="border-t border-dashed border-border/70" />}
       <div className="px-3 pt-2.5 pb-1">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70">
+        <span className="text-xs font-bold uppercase tracking-widest text-primary opacity-60 transition-opacity group-hover/section:opacity-100">
           {title}
         </span>
       </div>

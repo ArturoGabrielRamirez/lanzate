@@ -47,11 +47,19 @@ export function OrderDetailPaymentsList({ payments, currency, orderId, orderLife
       padding="none"
       grainy
       divided
-      className={canAddPayment ? 'bg-linear-to-br from-blue-200/60 via-blue-100/30 to-transparent dark:from-blue-950/40 dark:via-blue-950/10' : undefined}
+      className={canAddPayment ? 'group bg-linear-to-br from-blue-200/60 via-blue-100/30 to-transparent dark:from-blue-950/40 dark:via-blue-950/10' : 'group'}
     >
       <BaseCardHeader
-        icon={<Receipt className="size-4" />}
-        title={t('detail.paymentsSection')}
+        icon={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            <Receipt className="size-4" />
+          </span>
+        }
+        title={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            {t('detail.paymentsSection')}
+          </span>
+        }
         action={
           orderPaymentStatus ? (
             <Badge variant={paymentBadgeVariant(orderPaymentStatus)} size="sm">

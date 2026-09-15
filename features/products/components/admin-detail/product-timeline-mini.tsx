@@ -35,7 +35,7 @@ export function ProductTimelineMini({ allItems }: ProductTimelineMiniProps) {
                 className={cn(
                   itemIconContainerVariants({
                     size: "sm",
-                    iconVariant: cfg.iconVariant,
+                    iconVariant: item.iconVariant,
                   }),
                   isFuture && (isNextStep ? "opacity-70" : "opacity-30"),
                   "shrink-0",
@@ -52,15 +52,17 @@ export function ProductTimelineMini({ allItems }: ProductTimelineMiniProps) {
                   <motion.div
                     className={cn(
                       "absolute inset-0 rounded-md -z-10",
-                      cfg.iconVariant === "warning"
+                      item.iconVariant === "warning"
                         ? "bg-yellow-500/20"
-                        : cfg.iconVariant === "destructive"
+                        : item.iconVariant === "destructive"
                           ? "bg-red-500/20"
-                          : cfg.iconVariant === "info"
+                          : item.iconVariant === "info"
                             ? "bg-blue-500/20"
-                            : cfg.iconVariant === "primary"
+                            : item.iconVariant === "primary"
                               ? "bg-primary/20"
-                              : "bg-green-500/20",
+                              : item.iconVariant === "muted"
+                                ? "bg-muted-foreground/20"
+                                : "bg-green-500/20",
                     )}
                     animate={{ scale: [1, 1.5, 1], opacity: [0.3, 0, 0.3] }}
                     transition={{

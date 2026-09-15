@@ -18,8 +18,6 @@ export async function BranchTodayActivityFetcher({
 
   return (
     <BranchTodayActivityTimeline
-      branchId={branchId}
-      storeId={storeId}
       subdomain={subdomain}
       orders={orders}
       openingHours={openingHours}
