@@ -9,6 +9,7 @@ export function BranchDetailInfoFetcher({ branch, storeId, subdomain }: BranchDe
   return (
     <BranchDetailsCard
       branch={branch}
+      storeId={storeId}
       subdomain={subdomain}
       subheaderSlot={
         <Suspense fallback={<Skeleton className="mx-3 mb-3 h-10 rounded-lg" />}>

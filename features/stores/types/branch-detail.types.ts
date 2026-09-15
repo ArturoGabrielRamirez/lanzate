@@ -70,6 +70,7 @@ export interface BranchDetailInfoFetcherProps {
 
 export interface BranchDetailsCardProps {
     branch: Branch;
+    storeId: string;
     subdomain: string;
     subheaderSlot: ReactNode;
 }

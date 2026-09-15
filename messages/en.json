@@ -1281,7 +1281,8 @@
           "copyEmail": "Copy email",
           "addressLabel": "Address",
           "phoneLabel": "Phone",
-          "emailLabel": "Email"
+          "emailLabel": "Email",
+          "todayScheduleLabel": "Today's schedule"
         },
         "employees": {
           "sectionTitle": "Employees",

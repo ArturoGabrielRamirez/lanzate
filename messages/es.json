@@ -1293,7 +1293,8 @@
           "copyEmail": "Copiar email",
           "addressLabel": "Dirección",
           "phoneLabel": "Teléfono",
-          "emailLabel": "Email"
+          "emailLabel": "Email",
+          "todayScheduleLabel": "Horario de hoy"
         },
         "employees": {
           "sectionTitle": "Empleados",
