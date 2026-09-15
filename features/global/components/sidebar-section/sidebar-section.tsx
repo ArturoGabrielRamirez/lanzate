@@ -56,7 +56,12 @@ export function SidebarSection({ title, icon, buttons, cols = 4, variant = 'nav'
         animate="show"
       >
         {buttons.map((btn, i) => (
-          <motion.div key={i} variants={itemVariants}>
+          <motion.div key={i} variants={itemVariants} className="relative">
+            {btn.badge && btn.badge > 0 ? (
+              <span className="absolute -top-1 -right-1 z-10 min-w-4 h-4 rounded-full bg-destructive text-destructive-foreground text-[9px] font-bold leading-none flex items-center justify-center px-1 pointer-events-none">
+                {btn.badge > 99 ? '99+' : btn.badge}
+              </span>
+            ) : null}
             {variant === 'actions' ? (
               <Button
                 variant="default"

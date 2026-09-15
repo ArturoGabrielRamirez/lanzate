@@ -134,6 +134,8 @@ export interface StoreDetailPageData {
     branchCount: number;
     /** Count of truly-running sale events (ACTIVE, startAt <= now, no expired endAt) */
     runningEventsCount: number;
+    /** Count of active batches that are expired or near expiry */
+    expiryAlertCount: number;
 }
 
 /**

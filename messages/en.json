@@ -1215,6 +1215,11 @@
         "title": "Promotions",
         "runningCount": "{count, plural, one {# running} other {# running}}",
         "empty": "No active promotions"
+      },
+      "expiry": {
+        "title": "Expiry",
+        "alertCount": "{count, plural, one {# batch expiring} other {# batches expiring}}",
+        "allClear": "All clear"
       }
     },
     "branches": {

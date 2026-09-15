@@ -13,6 +13,7 @@ import { StoreBottomNavRegistrar } from '@/features/stores/components/store-bott
 import { StoreHeaderBar } from '@/features/stores/components/store-header-bar'
 import { StoreKeyboardShortcutsProvider } from '@/features/stores/components/store-keyboard-shortcuts-provider'
 import { StorePageHeader } from '@/features/stores/components/store-page-header'
+import { getExpiryAlertCountData } from '@/features/product-expiry/data'
 import { getStoreAccessContextData } from '@/features/stores/data'
 
 import type { Metadata } from 'next'
@@ -75,6 +76,8 @@ export default async function StoreSubdomainLayout({
     ? { isOwner: true, permissions: null }
     : { isOwner: false, permissions: accessContext.permissions }
 
+  const expiryAlertCount = await getExpiryAlertCountData(storeId)
+
   return (
     <>
       <StoreKeyboardShortcutsProvider subdomain={subdomain} />
@@ -85,7 +88,7 @@ export default async function StoreSubdomainLayout({
         </Suspense>
       </StoreHeaderWrapper>
       <Container as="section" innerClassName="min-h-0 flex-1 gap-4 lg:gap-6 py-2 lg:py-6 grid grid-cols-1 lg:grid-cols-[4fr_8fr] xl:grid-cols-[3fr_8fr] 2xl:grid-cols-[2fr_8fr]" className='grow flex'>
-        <StoreAdminSidebar subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} />
+        <StoreAdminSidebar subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} expiryAlertCount={expiryAlertCount} />
         <div className="min-w-0 flex-1 flex flex-col">
           <StorePageHeader subdomain={subdomain} />
           {children}

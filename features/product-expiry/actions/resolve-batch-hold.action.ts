@@ -40,6 +40,6 @@ export async function resolveBatchHoldAction(
     revalidatePath(`/stores/${subdomain}/operations/expiry`);
     revalidatePath(`/stores/${subdomain}/products`);
 
-    return formatSuccess(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_HOLD_RESOLVED);
+    return formatSuccess(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_HOLD_RESOLVED, {});
   });
 }

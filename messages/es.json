@@ -1251,6 +1251,11 @@
         "title": "Campañas",
         "runningCount": "{count, plural, one {# en curso} other {# en curso}}",
         "empty": "Sin campañas activas"
+      },
+      "expiry": {
+        "title": "Vencimientos",
+        "alertCount": "{count, plural, one {# lote por vencer} other {# lotes por vencer}}",
+        "allClear": "Todo al día"
       }
     },
     "branches": {

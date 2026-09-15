@@ -7,3 +7,4 @@ export { approveBatchAdjustmentData } from '@/features/product-expiry/data/appro
 export { getBatchAdjustmentData } from '@/features/product-expiry/data/get-batch-adjustment.data';
 export { updateBatchQuantityData } from '@/features/product-expiry/data/update-batch-quantity.data';
 export { updateBatchHoldStatusData } from '@/features/product-expiry/data/update-batch-hold-status.data';
+export { getExpiryAlertCountData } from '@/features/product-expiry/data/get-expiry-alert-count.data';
