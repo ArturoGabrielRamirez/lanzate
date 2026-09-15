@@ -111,6 +111,25 @@ export interface UseMultiStepFormOptions<TValues> {
 }
 
 /**
+ * Options for useOpenAtStep — opens a multi-step form's dialog on mount and,
+ * when `initialStep` is a valid step number, jumps directly to it.
+ */
+export interface UseOpenAtStepOptions {
+  /** Current dialog open state, from the multi-step form context */
+  isOpen: boolean;
+  /** Opens the dialog, from the multi-step form context */
+  openDialog: () => void;
+  /** Sets the current step, from the multi-step form context */
+  setStep: Dispatch<SetStateAction<number>>;
+  /** Step to jump to once the dialog opens (1-indexed). Ignored if out of range. */
+  initialStep?: number;
+  /** Total number of steps in the form, used to validate `initialStep` */
+  totalSteps: number;
+  /** Called when the dialog transitions from open to closed */
+  onClose: () => void;
+}
+
+/**
  * Enhanced multi-step form context with additional utilities
  * Returned by useMultiStepForm hook
  */

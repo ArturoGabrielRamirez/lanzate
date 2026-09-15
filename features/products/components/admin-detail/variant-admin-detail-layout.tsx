@@ -1,23 +1,23 @@
 import { Suspense } from "react";
 
-import { ProductAdminImagesFetcher } from "@/features/products/components/admin-detail/product-admin-images-fetcher";
-import { ProductAdminTimelineFetcher } from "@/features/products/components/admin-detail/product-admin-timeline-fetcher";
+import { DetailPageLayout } from "@/features/global/components/detail-page-layout";
 import { ProductAdminVariantsFetcher } from "@/features/products/components/admin-detail/product-admin-variants-fetcher";
 import { ProductAdminImagesSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-images-skeleton";
 import { ProductAdminInfoSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-info-skeleton";
 import { ProductAdminVariantsSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-variants-skeleton";
-import { VariantAdminDetailFetcher } from "@/features/products/components/admin-detail/variant-admin-detail-fetcher";
+import { VariantDetailActionsFetcher } from "@/features/products/components/admin-detail/variant-detail-actions-fetcher";
+import { VariantDetailInfoFetcher } from "@/features/products/components/admin-detail/variant-detail-info-fetcher";
+import { VariantHeroFetcher } from "@/features/products/components/admin-detail/variant-hero-fetcher";
 import type { VariantAdminDetailLayoutProps } from "@/features/products/types/components";
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 
 /**
  * VariantAdminDetailLayout
  *
- * Async server component — main layout for the admin variant detail page.
- * Mirrors the product detail layout:
- *   1. Full-width timeline (parent product status)
- *   2. xl 2-column grid: images left | identity + inventory cards right
- *   3. Full-width variants list (excludes current variant)
+ * Async server component — main layout for the admin variant detail page,
+ * built on the shared DetailPageLayout (left = core variant data card with
+ * the parent product's timeline embedded as subheader; right = stacked
+ * support cards; bottom = sibling variants list).
  */
 export async function VariantAdminDetailLayout({
   variantId,
@@ -25,45 +25,31 @@ export async function VariantAdminDetailLayout({
   subdomain,
 }: VariantAdminDetailLayoutProps) {
   return (
-    <div className="flex flex-col gap-5">
-      {/* Timeline — parent product status */}
-      <Suspense fallback={<Skeleton className="h-14 w-full rounded-xl" />}>
-        <ProductAdminTimelineFetcher
-          productId={productId}
-          subdomain={subdomain}
-          mode="variant"
-        />
-      </Suspense>
-
-      {/* Main grid: product images (left) + variant info cards (right) */}
-      <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_1.4fr] gap-4 xl:gap-6">
-        {/* Left: product images */}
-        <Suspense fallback={<ProductAdminImagesSkeleton />}>
-          <ProductAdminImagesFetcher
-            productId={productId}
-            subdomain={subdomain}
-            mode="variant"
-          />
-        </Suspense>
-
-        {/* Right: identity card + inventory card stacked */}
+    <DetailPageLayout
+      leftColumn={
         <Suspense fallback={<ProductAdminInfoSkeleton />}>
-          <VariantAdminDetailFetcher
-            variantId={variantId}
+          <VariantDetailInfoFetcher variantId={variantId} productId={productId} subdomain={subdomain} />
+        </Suspense>
+      }
+      rightColumn={
+        <>
+          <Suspense fallback={<ProductAdminImagesSkeleton />}>
+            <VariantHeroFetcher productId={productId} subdomain={subdomain} />
+          </Suspense>
+          <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}>
+            <VariantDetailActionsFetcher variantId={variantId} subdomain={subdomain} />
+          </Suspense>
+        </>
+      }
+      bottomSection={
+        <Suspense fallback={<ProductAdminVariantsSkeleton />}>
+          <ProductAdminVariantsFetcher
             productId={productId}
             subdomain={subdomain}
+            excludeVariantId={variantId}
           />
         </Suspense>
-      </div>
-
-      {/* Bottom: all other variants of the same product */}
-      <Suspense fallback={<ProductAdminVariantsSkeleton />}>
-        <ProductAdminVariantsFetcher
-          productId={productId}
-          subdomain={subdomain}
-          excludeVariantId={variantId}
-        />
-      </Suspense>
-    </div>
+      }
+    />
   );
 }

@@ -301,6 +301,8 @@ export interface ProductImageGalleryProps {
   images: ProductImage[];
   productName: string;
   className?: string;
+  /** Aspect ratio for the main image display. Defaults to "square". */
+  aspectRatio?: "square" | "video";
 }
 
 /**
@@ -391,31 +393,6 @@ export interface ProductAdminDetailContentProps {
 }
 
 /**
- * Props for ProductAdminDetailHeader — image gallery + info two-column section
- */
-export interface ProductAdminDetailHeaderProps {
-  product: AdminProductDetail;
-  productId: string;
-  subdomain: string;
-}
-
-/**
- * Props for ProductAdminDetailInfo — right-column product info (client)
- */
-export interface ProductAdminDetailInfoProps {
-  product: AdminProductInfoData;
-  productId: string;
-  subdomain: string;
-}
-
-/**
- * Props for ProductAdminDetailTabs — client component handling tab state
- */
-export interface ProductAdminDetailTabsProps {
-  variantsContent: ReactNode;
-}
-
-/**
  * Props for ProductAdminImagesFetcher — async server component
  */
 export interface ProductAdminImagesFetcherProps {
@@ -492,22 +469,36 @@ export interface ProductVariantsSectionProps {
   subdomain: string;
 }
 
-export interface VariantIdentityCardProps {
+export interface VariantDetailsCardProps {
   variant: AdminVariantDetail;
+  subheaderSlot: ReactNode;
+}
+
+export interface VariantDetailInfoFetcherProps {
+  variantId: string;
   productId: string;
   subdomain: string;
 }
 
-export interface VariantIdentifiersCardProps {
-  variant: Pick<AdminVariantDetail, "sku" | "barcode">;
+export interface VariantHeroFetcherProps {
+  productId: string;
+  subdomain: string;
 }
 
-export interface VariantInventoryCardProps {
+export interface VariantDetailActionsCardProps {
   variant: AdminVariantDetail;
+  subdomain: string;
+}
+
+export interface VariantDetailActionsFetcherProps {
+  variantId: string;
+  subdomain: string;
 }
 
 export interface ProductHeroCardProps {
   product: Pick<AdminProductDetail, "images" | "name">;
+  /** Aspect ratio for the main image display. Defaults to "square". */
+  imageAspectRatio?: "square" | "video";
 }
 
 export interface ProductDetailsCardProps {
@@ -546,14 +537,6 @@ export interface ProductStatusTimelineProps {
   variantCount: number;
   totalStock: number;
   title: string;
-}
-
-/**
- * Props for ProductAdminDetailSections — Attributes, Physical Details, SEO sections (client)
- */
-export interface ProductAdminDetailSectionsProps {
-  product: AdminProductInfoData;
-  productId: string;
 }
 
 /**
@@ -657,15 +640,6 @@ export interface ProductVariantAdminDetailPageProps {
  * Props for VariantAdminDetailLayout — main layout for the variant detail page
  */
 export interface VariantAdminDetailLayoutProps {
-  variantId: string;
-  productId: string;
-  subdomain: string;
-}
-
-/**
- * Props for VariantAdminDetailFetcher — async server component
- */
-export interface VariantAdminDetailFetcherProps {
   variantId: string;
   productId: string;
   subdomain: string;

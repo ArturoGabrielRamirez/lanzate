@@ -25,6 +25,16 @@ export interface DetailsItemProps {
   value: React.ReactNode;
   viewDetailTooltip?: string;
   editTooltip?: string;
+  className?: string;
+  /**
+   * Optional pre-wired edit trigger (e.g. an EditProductForm/EditBranchForm
+   * with a styled Button trigger) rendered in place of the disabled edit
+   * button. Lets callers open the relevant edit flow — at a specific step
+   * when the underlying form is multi-step — directly from this row.
+   */
+  editTrigger?: React.ReactNode;
+  /** Hides the edit button (and its disabled placeholder) entirely for rows with no edit action. */
+  hideEditButton?: boolean;
 }
 
 export interface DetailsSectionProps {
@@ -36,4 +46,8 @@ export interface DetailsSectionProps {
 export interface BadgeOverflowListProps {
   values: string[];
   max?: number;
+}
+
+export interface DetailsCardBadgesProps {
+  children: React.ReactNode;
 }

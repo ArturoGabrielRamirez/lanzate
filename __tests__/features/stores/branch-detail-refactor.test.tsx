@@ -129,11 +129,11 @@ describe('getBranchActivityLogsData', () => {
 
 describe('branch detail cards', () => {
   it('renders a map embed when the branch has an address', async () => {
-    const { BranchLocationCard } = await import('@/features/stores/components/branch-location-card');
+    const { BranchHeroCard } = await import('@/features/stores/components/branch-hero-card');
 
-    const element = await BranchLocationCard({
-      branch: createBranch({ address: 'Corrientes 123, Buenos Aires' }),
-      subdomain: 'demo',
+    const element = await BranchHeroCard({
+      branchName: 'Downtown',
+      address: 'Corrientes 123, Buenos Aires',
     });
 
     const html = renderToStaticMarkup(element);
@@ -141,11 +141,11 @@ describe('branch detail cards', () => {
   });
 
   it('renders the no-address overlay when no address is configured', async () => {
-    const { BranchLocationCard } = await import('@/features/stores/components/branch-location-card');
+    const { BranchHeroCard } = await import('@/features/stores/components/branch-hero-card');
 
-    const element = await BranchLocationCard({
-      branch: createBranch(),
-      subdomain: 'demo',
+    const element = await BranchHeroCard({
+      branchName: 'Downtown',
+      address: null,
     });
 
     const html = renderToStaticMarkup(element);

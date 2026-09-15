@@ -1,0 +1,213 @@
+"use client";
+
+import { ArrowLeftRight, ExternalLink, Pencil, Trash2, Zap } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useOptimistic, useState, useTransition } from "react";
+import { toast } from "sonner";
+
+import { Badge } from "@/features/global/components/badge/badge";
+import {
+  BaseCard,
+  BaseCardContent,
+  BaseCardHeader,
+} from "@/features/global/components/base-card";
+import { Button } from "@/features/global/components/button/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/features/global/components/dialog/dialog";
+import { deleteProductAction } from "@/features/products/actions/delete-product.action";
+import { deleteVariantAction } from "@/features/products/actions/delete-variant.action";
+import { EditProductForm } from "@/features/products/components/edit-form";
+import { TransferInventoryDialog } from "@/features/products/components/inventory/transfer-inventory-dialog";
+import { EditVariantDialog } from "@/features/products/components/variant-form/edit-variant-dialog";
+import {
+  PRODUCT_SUCCESS_MESSAGES,
+  VARIANT_DETAIL_MESSAGES,
+} from "@/features/products/constants";
+import type { VariantDetailActionsCardProps } from "@/features/products/types/components";
+
+export function VariantDetailActionsCard({ variant, subdomain }: VariantDetailActionsCardProps) {
+  const t = useTranslations();
+  const router = useRouter();
+
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const [isDeleteProductOpen, setIsDeleteProductOpen] = useState(false);
+  const [isPendingDelete, startDeleteTransition] = useTransition();
+  const [isOptimisticallyDeleting, setOptimisticDeleting] = useOptimistic(false);
+
+  const { product } = variant;
+  const productHref = `/stores/${subdomain}/products/${product.id}`;
+  const productsHref = `/stores/${subdomain}/products`;
+
+  const isSimpleProductVariant = variant.isLastVariant && variant.attributeValues.length === 0;
+  const deleteLabel = isSimpleProductVariant
+    ? t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_BUTTON)
+    : t(VARIANT_DETAIL_MESSAGES.DELETE_BUTTON);
+
+  function openDeleteDialog() {
+    if (isSimpleProductVariant) setIsDeleteProductOpen(true);
+    else setIsDeleteOpen(true);
+  }
+
+  async function handleDelete() {
+    setIsDeleting(true);
+    const result = await deleteVariantAction(variant.id, subdomain);
+    if (result.hasError) {
+      toast.error(t(result.message));
+      setIsDeleting(false);
+      return;
+    }
+    setIsDeleteOpen(false);
+    if (result.payload?.convertedToSimple) {
+      toast.success(t(PRODUCT_SUCCESS_MESSAGES.CONVERTED_TO_SIMPLE));
+    }
+    router.push(productHref);
+  }
+
+  function handleDeleteProduct() {
+    startDeleteTransition(async () => {
+      setOptimisticDeleting(true);
+      const result = await deleteProductAction(product.id, product.storeId);
+      if (result.hasError) {
+        toast.error(t(result.message));
+        return;
+      }
+      setIsDeleteProductOpen(false);
+      router.push(productsHref);
+    });
+  }
+
+  return (
+    <BaseCard rounded="md" size="sm" padding="none" grainy divided className="group">
+      <BaseCardHeader
+        icon={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            <Zap className="size-4" />
+          </span>
+        }
+        title={
+          <span className="opacity-70 transition-opacity group-hover:opacity-100">
+            {t(VARIANT_DETAIL_MESSAGES.ACTIONS_TITLE)}
+          </span>
+        }
+      />
+      <BaseCardContent className="flex flex-col gap-2">
+        <EditVariantDialog
+          variantId={variant.id}
+          storeId={product.storeId}
+          productId={product.id}
+          trigger={
+            <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<Pencil className="size-3.5" />}>
+              {t(VARIANT_DETAIL_MESSAGES.EDIT_BUTTON)}
+            </Button>
+          }
+        />
+        <TransferInventoryDialog
+          variantId={variant.id}
+          storeId={product.storeId}
+          trigger={
+            <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<ArrowLeftRight className="size-3.5" />}>
+              {t(VARIANT_DETAIL_MESSAGES.TRANSFER_BUTTON)}
+            </Button>
+          }
+        />
+        <Button variant="outline" size="sm" className="justify-start" startIcon={<ExternalLink className="size-3.5" />} asChild>
+          <Link href={productHref}>{t(VARIANT_DETAIL_MESSAGES.VIEW_PRODUCT_BUTTON)}</Link>
+        </Button>
+        <EditProductForm
+          productId={product.id}
+          storeId={product.storeId}
+          trigger={
+            <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<Pencil className="size-3.5" />}>
+              {t(VARIANT_DETAIL_MESSAGES.EDIT_PRODUCT_BUTTON)}
+            </Button>
+          }
+        />
+        <Button
+          variant="destructive"
+          size="sm"
+          className="justify-start"
+          startIcon={<Trash2 className="size-3.5" />}
+          onClick={openDeleteDialog}
+        >
+          {deleteLabel}
+        </Button>
+      </BaseCardContent>
+
+      {/* Eliminar variante / convertir a producto simple */}
+      <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
+        <DialogContent size="sm">
+          <DialogHeader>
+            <DialogTitle>
+              {variant.isLastVariant
+                ? t(VARIANT_DETAIL_MESSAGES.LAST_VARIANT_TITLE)
+                : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_TITLE)}
+            </DialogTitle>
+            <DialogDescription>
+              {variant.isLastVariant
+                ? t(VARIANT_DETAIL_MESSAGES.LAST_VARIANT_DESCRIPTION)
+                : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_DESCRIPTION)}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsDeleteOpen(false)}
+              disabled={isDeleting}
+            >
+              {t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
+            </Button>
+            <Button
+              variant={variant.isLastVariant ? "default" : "destructive"}
+              size="sm"
+              onClick={handleDelete}
+              isLoading={isDeleting}
+            >
+              {variant.isLastVariant
+                ? t(VARIANT_DETAIL_MESSAGES.CONVERT_TO_SIMPLE_ACTION)
+                : t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_ACTION)}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Eliminar producto (caso producto simple) */}
+      <Dialog open={isDeleteProductOpen} onOpenChange={setIsDeleteProductOpen}>
+        <DialogContent size="sm">
+          <DialogHeader>
+            <DialogTitle>{t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_TITLE)}</DialogTitle>
+            <DialogDescription>{t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_DESCRIPTION)}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsDeleteProductOpen(false)}
+              disabled={isPendingDelete || isOptimisticallyDeleting}
+            >
+              {t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
+            </Button>
+            <Button
+              variant="destructive"
+              size="sm"
+              onClick={handleDeleteProduct}
+              isLoading={isPendingDelete || isOptimisticallyDeleting}
+            >
+              {t(VARIANT_DETAIL_MESSAGES.DELETE_CONFIRM_ACTION)}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </BaseCard>
+  );
+}

@@ -15,7 +15,7 @@ export async function ProductAdminImagesFetcher({
 
   return (
     <div className="flex flex-col gap-4">
-      <ProductHeroCard product={result.payload} />
+      <ProductHeroCard product={result.payload} imageAspectRatio="video" />
       <ProductPricingCard product={result.payload} salesStats={null} />
     </div>
   );
