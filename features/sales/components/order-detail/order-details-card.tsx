@@ -78,12 +78,14 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
               {t(`channel.${order.channel}` as Parameters<typeof t>[0])}
             </Badge>
           }
+          hideEditButton
         />
         <DetailsItem
           icon={<Calendar className="size-3.5" />}
           iconVariant="primary"
           label={t("detail.date")}
           value={placedDate}
+          hideEditButton
         />
         {order.branch && (
           <DetailsItem
@@ -91,6 +93,7 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
             iconVariant="primary"
             label={t("detail.branch")}
             value={order.branch.name}
+            hideEditButton
           />
         )}
       </DetailsSection>
@@ -102,6 +105,7 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
           iconVariant={order.customerName ? "primary" : "muted"}
           label={t("detail.customerName")}
           value={order.customerName ?? t("cardRow.unknownCustomer")}
+          hideEditButton
         />
         {order.customerEmail && (
           <DetailsItem
@@ -109,6 +113,7 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
             iconVariant="primary"
             label={t("detail.customerEmail")}
             value={order.customerEmail}
+            hideEditButton
           />
         )}
         {order.customerPhone && (
@@ -117,6 +122,7 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
             iconVariant="primary"
             label={t("detail.customerPhone")}
             value={order.customerPhone}
+            hideEditButton
           />
         )}
       </DetailsSection>
@@ -128,6 +134,7 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
           iconVariant="primary"
           label={t("detail.subtotal")}
           value={formatCurrency(subtotal, "es-AR", currency)}
+          hideEditButton
         />
         {discountTotal > 0 && (
           <DetailsItem
@@ -135,6 +142,7 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
             iconVariant="muted"
             label={t("detail.discount")}
             value={`- ${formatCurrency(discountTotal, "es-AR", currency)}`}
+            hideEditButton
           />
         )}
         {taxTotal > 0 && (
@@ -143,6 +151,7 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
             iconVariant="muted"
             label={t("detail.tax")}
             value={formatCurrency(taxTotal, "es-AR", currency)}
+            hideEditButton
           />
         )}
         {shippingTotal > 0 && (
@@ -151,6 +160,7 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
             iconVariant="muted"
             label={t("detail.shipping")}
             value={formatCurrency(shippingTotal, "es-AR", currency)}
+            hideEditButton
           />
         )}
         {paidTotal > 0 && paidTotal < total && (
@@ -159,6 +169,7 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
             iconVariant="primary"
             label={t("detail.paid")}
             value={formatCurrency(paidTotal, "es-AR", currency)}
+            hideEditButton
           />
         )}
       </DetailsSection>
@@ -170,12 +181,14 @@ export async function OrderDetailsCard({ order, subheaderSlot }: OrderDetailsCar
           iconVariant={fulfillmentStatus === "PENDING" || !fulfillmentStatus ? "muted" : "primary"}
           label={fulfillmentType ? t(`fulfillmentType.${fulfillmentType}` as Parameters<typeof t>[0]) : t("detail.fulfillmentSection")}
           value={fulfillmentStatus ? t(`fulfillmentStatus.${fulfillmentStatus}` as Parameters<typeof t>[0]) : "—"}
+          hideEditButton
         />
         <DetailsItem
           icon={<Package className="size-3.5" />}
           iconVariant="primary"
           label={t("detail.itemsSection")}
           value={`${uniqueProductCount} · ${totalUnits} u.`}
+          hideEditButton
         />
       </DetailsSection>
     </DetailsCard>
