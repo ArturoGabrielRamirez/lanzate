@@ -22,6 +22,7 @@ import { BadgeOverflowList } from "@/features/global/components/details-card/bad
 import { DetailsCard } from "@/features/global/components/details-card/details-card";
 import { DetailsCardBadges } from "@/features/global/components/details-card/details-card-badges";
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
+import { ProductExpiryToggle } from "@/features/products/components/admin-detail/product-expiry-toggle";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { EditProductForm } from "@/features/products/components/edit-form";
@@ -210,6 +211,15 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
           label={t(PRODUCT_UI_MESSAGES.ON_SALE)}
           value={product.isOnSale ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
           editTrigger={editTrigger(5)}
+        />
+      </DetailsSection>
+
+      {/* Expiry tracking — interactive client island */}
+      <DetailsSection title="Vencimiento">
+        <ProductExpiryToggle
+          productId={product.id}
+          initialTracksExpiry={product.tracksExpiry ?? false}
+          initialExpiryAlertDaysOverride={product.expiryAlertDaysOverride ?? null}
         />
       </DetailsSection>
     </DetailsCard>

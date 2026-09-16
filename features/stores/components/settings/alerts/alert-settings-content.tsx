@@ -3,6 +3,7 @@
 import {
   Bell,
   BellOff,
+  CalendarClock,
   Package,
   ShoppingCart,
   TrendingDown,
@@ -339,6 +340,33 @@ export function AlertSettingsContent({
             </div>
           )}
         </div>
+        {/* ── Expiry alert threshold ── */}
+        <Item
+          variant="ghost"
+          rounded="md"
+          padding="md"
+          size="sm"
+          grainy
+          icon={<CalendarClock />}
+          iconVariant="primary"
+          label={t("expiryThreshold.label")}
+          description={t("expiryThreshold.description")}
+          suffix={
+            <Input
+              type="number"
+              min={1}
+              max={90}
+              step={1}
+              className="w-24 text-right"
+              value={form.expiryAlertDaysThreshold}
+              onChange={(e) => {
+                const v = parseInt(e.target.value);
+                set("expiryAlertDaysThreshold", isNaN(v) ? 7 : v);
+              }}
+              disabled={isPending}
+            />
+          }
+        />
       </BaseCardContent>
     </BaseCard>
   );

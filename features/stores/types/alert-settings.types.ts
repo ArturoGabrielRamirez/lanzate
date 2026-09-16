@@ -17,6 +17,8 @@ export interface AlertSettingsRow {
     weeklyReportDay: number;
     orderCancelledEnabled: boolean;
     orderCancelledEmail: string | null;
+    /** Days before expiry date to flag a batch as NEAR_EXPIRY (default: 7) */
+    expiryAlertDaysThreshold: number;
 }
 
 export interface UpdateAlertSettingsInput {
@@ -35,4 +37,6 @@ export interface UpdateAlertSettingsInput {
     weeklyReportDay: number;
     orderCancelledEnabled: boolean;
     orderCancelledEmail: string | null;
+    /** Days before expiry date to flag a batch as NEAR_EXPIRY (default: 7) */
+    expiryAlertDaysThreshold: number;
 }

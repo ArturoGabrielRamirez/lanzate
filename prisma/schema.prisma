@@ -209,6 +209,22 @@ enum StoreInvitationStatus {
   EXPIRED
 }
 
+// Product expiry batch adjustment enums
+enum BatchAdjustmentType {
+  PERDIDA_TOTAL
+  RECLAMO_PROVEEDOR
+  RENOVADO
+}
+
+enum BatchAdjustmentStatus {
+  PENDING
+  APPROVED
+}
+
+enum BatchHoldStatus {
+  PENDING_CREDIT
+}
+
 model User {
   id                   String   @id @default(cuid())
   supabaseId           String   @unique @map("supabase_user_id")
@@ -259,6 +275,8 @@ model User {
   productLikes        ProductLike[]
   storeEmployments    StoreEmployee[]
   sentInvitations     StoreInvitation[]    @relation("invitation_sender")
+  reportedAdjustments BatchAdjustment[]   @relation("adjustment_reporter")
+  approvedAdjustments BatchAdjustment[]   @relation("adjustment_approver")
 
   @@index([email])
   @@map("users")
@@ -437,6 +455,7 @@ model Store {
   invitations      StoreInvitation[]
 
   saleEvents       SaleEvent[]
+  productBatches   ProductBatch[]
 
   @@index([subdomain])
   @@index([ownerId])
@@ -469,6 +488,7 @@ model Branch {
   fulfillments       OrderFulfillment[]     @relation("fulfillment_branch")
   inventoryMovements InventoryMovement[]    @relation("inventory_movement_branch")
   paymentMethods     BranchPaymentMethod[]
+  productBatches     ProductBatch[]
 
   @@index([storeId])
   @@map("branches")
@@ -630,6 +650,9 @@ model StoreAlertSettings {
   orderCancelledEnabled Boolean @default(false) @map("order_cancelled_enabled")
   orderCancelledEmail   String? @map("order_cancelled_email")
 
+  // Expiry alerts threshold (days before expiry to flag batches as NEAR_EXPIRY)
+  expiryAlertDaysThreshold Int @default(7) @map("expiry_alert_days_threshold")
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -651,6 +674,10 @@ model Product {
   isOnSale        Boolean       @default(false) @map("is_on_sale")
   allowPromotions Boolean       @default(true) @map("allow_promotions")
   trackInventory  Boolean       @default(true) @map("track_inventory")
+
+  // Expiry tracking opt-in
+  tracksExpiry            Boolean @default(false) @map("tracks_expiry")
+  expiryAlertDaysOverride Int?    @map("expiry_alert_days_override")
 
   // SEO fields
   seoTitle       String? @map("seo_title") @db.VarChar(60)
@@ -677,6 +704,7 @@ model Product {
   reviews         ProductReview[]
   productLikes    ProductLike[]
   saleEventProducts SaleEventProduct[]
+  productBatches    ProductBatch[]
 
   @@index([storeId])
   @@index([slug])
@@ -740,6 +768,7 @@ model ProductVariant {
   orderItems         OrderItem[]
   reservations       InventoryReservation[]
   inventoryMovements InventoryMovement[]
+  productBatches     ProductBatch[]
 
   @@index([productId])
   @@index([sku])
@@ -1541,4 +1570,94 @@ model SaleEventProduct {
   @@index([saleEventId])
   @@index([productId])
   @@map("sale_event_products")
+}
+
+// ─── Product Expiry — Batch Management ──────────────────────────────────────
+
+/**
+ * ProductBatch
+ *
+ * Represents a discrete stock intake with an expiry date.
+ * A product/variant/branch combination may have multiple active batches.
+ * quantity = 0 means exhausted but kept for audit continuity.
+ */
+model ProductBatch {
+  id        String           @id @default(cuid())
+  storeId   String           @map("store_id")
+  productId String           @map("product_id")
+  variantId String?          @map("variant_id")
+  branchId  String           @map("branch_id")
+
+  // Optional merchant-facing lot code
+  batchCode  String?         @map("batch_code")
+
+  // Stock quantity — 0 means exhausted (kept for audit continuity)
+  quantity   Int
+
+  // Holding status — set when batch enters a pending-credit state
+  holdStatus BatchHoldStatus? @map("hold_status")
+
+  // Expiry and receipt dates
+  expiryDate  DateTime        @map("expiry_date")
+  receivedAt  DateTime        @map("received_at")
+
+  // Timestamps
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  store   Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  product Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  branch  Branch         @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  adjustments    BatchAdjustment[] @relation("adjustment_batch")
+  renewedByBatch BatchAdjustment[] @relation("adjustment_new_batch")
+
+  @@index([storeId])
+  @@index([productId])
+  @@index([variantId])
+  @@index([branchId])
+  @@index([expiryDate])
+  @@map("product_batches")
+}
+
+/**
+ * BatchAdjustment
+ *
+ * Immutable audit record for every write-off outcome.
+ * Created when an employee reports a batch for review.
+ * Finalized (APPROVED) by an owner/admin, executing side effects.
+ */
+model BatchAdjustment {
+  id           String                @id @default(cuid())
+  batchId      String                @map("batch_id")
+  type         BatchAdjustmentType
+  status       BatchAdjustmentStatus @default(PENDING)
+  reportedById String                @map("reported_by_id")
+  approvedById String?               @map("approved_by_id")
+
+  // Reason for the adjustment (required)
+  reason     String
+
+  // Financial impact — required for PERDIDA_TOTAL
+  costAmount Decimal? @map("cost_amount") @db.Decimal(10, 2)
+
+  // Replacement batch — set for RENOVADO after approval
+  newBatchId String? @map("new_batch_id")
+
+  // Timestamps
+  createdAt  DateTime  @default(now()) @map("created_at")
+  approvedAt DateTime? @map("approved_at")
+
+  // Relations
+  batch      ProductBatch  @relation("adjustment_batch", fields: [batchId], references: [id], onDelete: Cascade)
+  newBatch   ProductBatch? @relation("adjustment_new_batch", fields: [newBatchId], references: [id], onDelete: SetNull)
+  reportedBy User          @relation("adjustment_reporter", fields: [reportedById], references: [id])
+  approvedBy User?         @relation("adjustment_approver", fields: [approvedById], references: [id])
+
+  @@index([batchId])
+  @@index([reportedById])
+  @@index([status])
+  @@map("batch_adjustments")
 }

@@ -1,12 +1,16 @@
 import { Package } from "lucide-react";
 import { Suspense } from "react";
 
+import { ProductAdminDetailTabs } from "@/features/products/components/admin-detail/product-admin-detail-tabs";
 import { ProductAdminImagesFetcher } from "@/features/products/components/admin-detail/product-admin-images-fetcher";
 import { ProductAdminInfoFetcher } from "@/features/products/components/admin-detail/product-admin-info-fetcher";
 import { ProductAdminVariantsFetcher } from "@/features/products/components/admin-detail/product-admin-variants-fetcher";
 import { ProductAdminImagesSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-images-skeleton";
 import { ProductAdminInfoSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-info-skeleton";
 import { ProductAdminVariantsSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-variants-skeleton";
+import { BatchProductListFetcher } from "@/features/product-expiry/components/batch-product-list-fetcher";
+import { BatchTabContent } from "@/features/product-expiry/components/batch-tab-content";
+import { BatchListSkeleton } from "@/features/product-expiry/components/batch-list-skeleton";
 import type { ProductAdminDetailContentProps } from "@/features/products/types/components";
 import { StoreDetailPageHeader } from "@/features/stores/components/store-detail-page-header";
 
@@ -17,13 +21,36 @@ import { StoreDetailPageHeader } from "@/features/stores/components/store-detail
  * Shell: header → timeline → 2-col grid (hero | right column) → variants.
  * Each section fetches independently behind its own Suspense boundary.
  */
-export async function ProductAdminDetailContent({
+export function ProductAdminDetailContent({
   productId,
   subdomain,
   locale,
   productName,
   additionalCrumbs,
+  storeId,
+  tracksExpiry,
 }: ProductAdminDetailContentProps) {
+  const variantsContent = (
+    <Suspense fallback={<ProductAdminVariantsSkeleton />}>
+      <ProductAdminVariantsFetcher
+        productId={productId}
+        subdomain={subdomain}
+      />
+    </Suspense>
+  );
+
+  const batchesContent = tracksExpiry ? (
+    <BatchTabContent productId={productId} storeId={storeId} subdomain={subdomain}>
+      <Suspense fallback={<BatchListSkeleton />}>
+        <BatchProductListFetcher
+          productId={productId}
+          storeId={storeId}
+          subdomain={subdomain}
+        />
+      </Suspense>
+    </BatchTabContent>
+  ) : undefined;
+
   return (
     <>
       <StoreDetailPageHeader
@@ -50,12 +77,12 @@ export async function ProductAdminDetailContent({
           </Suspense>
         </div>
 
-        <Suspense fallback={<ProductAdminVariantsSkeleton />}>
-          <ProductAdminVariantsFetcher
-            productId={productId}
-            subdomain={subdomain}
-          />
-        </Suspense>
+        <ProductAdminDetailTabs
+          productId={productId}
+          variantsContent={variantsContent}
+          batchesContent={batchesContent}
+          tracksExpiry={tracksExpiry}
+        />
       </div>
     </>
   );

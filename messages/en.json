@@ -701,6 +701,14 @@
       "createFailed": "Failed to create campaign",
       "updateFailed": "Failed to update campaign",
       "actionFailed": "Failed to perform action on campaign"
+    },
+    "productExpiry": {
+      "unauthorized": "You do not have permission to perform this action",
+      "batchNotFound": "Batch not found",
+      "adjustmentNotFound": "No pending report found for this batch. Use 'Report for review' first to request the adjustment.",
+      "batchAlreadyApproved": "This adjustment has already been approved",
+      "createFailed": "Failed to create batch",
+      "actionFailed": "Failed to perform action on batch"
     }
   },
   "success": {
@@ -731,6 +739,12 @@
       "paused": "Campaign paused",
       "resumed": "Campaign reactivated",
       "archived": "Campaign archived"
+    },
+    "productExpiry": {
+      "batchCreated": "Batch registered successfully",
+      "batchReported": "Batch reported for review",
+      "batchAdjustmentApproved": "Batch adjustment approved",
+      "batchHoldResolved": "Supplier credit registered. Batch returned to normal status."
     }
   },
   "subscriptions": {
@@ -1201,6 +1215,11 @@
         "title": "Promotions",
         "runningCount": "{count, plural, one {# running} other {# running}}",
         "empty": "No active promotions"
+      },
+      "expiry": {
+        "title": "Expiry",
+        "alertCount": "{count, plural, one {# batch expiring} other {# batches expiring}}",
+        "allClear": "All clear"
       }
     },
     "branches": {
@@ -1419,7 +1438,8 @@
       "addSupplier": "Add Supplier",
       "newSupplierOrder": "New supplier order",
       "exportHistory": "Export History",
-      "promotions": "Promotions"
+      "promotions": "Promotions",
+      "expiry": "Expiry"
     },
     "comingSoon": {
       "default": "Coming soon"
@@ -1785,6 +1805,10 @@
             "5": "Friday",
             "6": "Saturday"
           }
+        },
+        "expiryThreshold": {
+          "label": "Expiry alert threshold",
+          "description": "Days before expiry to mark a batch as near-expiry (store default)."
         }
       },
       "danger": {
@@ -2356,6 +2380,178 @@
         "noProductsInStore": "No products found in this store.",
         "noBundles": "No bundles found.",
         "noBundlesLink": "Create one in the products section."
+      }
+    },
+    "productExpiry": {
+      "pageTitle": "Expiry Tracking",
+      "pageDescription": "Monitor inventory batches with expiry dates across all products.",
+      "table": {
+        "product": "Product",
+        "variant": "Variant",
+        "branch": "Branch",
+        "batchCode": "Batch Code",
+        "quantity": "Qty",
+        "expiryDate": "Expiry Date",
+        "receivedAt": "Received",
+        "status": "Status",
+        "actions": "Actions",
+        "showHistory": "View history ({count} closed)",
+        "hideHistory": "Hide history",
+        "closedSection": "Closed batches"
+      },
+      "status": {
+        "EXPIRED": "Expired",
+        "NEAR_EXPIRY": "Expiring Soon",
+        "OK": "OK",
+        "PENDING_CREDIT": "Pending Credit"
+      },
+      "filters": {
+        "allStatuses": "All statuses",
+        "allBranches": "All branches",
+        "allCategories": "All categories",
+        "statusLabel": "Status",
+        "statusAll": "All",
+        "statusExpired": "Expired",
+        "statusNearExpiry": "Near Expiry",
+        "statusOk": "OK"
+      },
+      "actions": {
+        "report": "Report for Review",
+        "editReport": "Edit report",
+        "registerWriteOff": "Register Write-off",
+        "addBatch": "Add Batch",
+        "approve": "Approve adjustment",
+        "viewReport": "View pending report",
+        "viewApproved": "View approved adjustment",
+        "viewClaimApproved": "View supplier claim",
+        "resolveHold": "Credit received",
+        "noPendingReport": "No report on record"
+      },
+      "form": {
+        "createTitle": "Add Batch",
+        "createDescription": "Register a new inventory batch with its expiry date.",
+        "reportTitle": "Report Batch for Review",
+        "reportDescription": "Flag this batch for admin review and specify the adjustment type.",
+        "batchCode": "Batch Code",
+        "batchCodePlaceholder": "e.g. LOT-2026-01 (optional)",
+        "quantity": "Quantity",
+        "quantityPlaceholder": "Number of units",
+        "expiryDate": "Expiry Date",
+        "receivedAt": "Received At",
+        "branch": "Branch",
+        "selectBranch": "Select branch...",
+        "adjustmentType": "Adjustment Type",
+        "reason": "Reason",
+        "reasonPlaceholder": "Describe the reason for this adjustment...",
+        "costAmount": "Cost Amount (ARS)",
+        "costAmountPlaceholder": "0.00",
+        "cancel": "Cancel",
+        "submitCreate": "Register Batch",
+        "submitReport": "Report Batch",
+        "pendingCreate": "Registering...",
+        "pendingReport": "Reporting..."
+      },
+      "adjustmentTypes": {
+        "PERDIDA_TOTAL": "Total Loss",
+        "RECLAMO_PROVEEDOR": "Supplier Claim",
+        "RENOVADO": "Renewed by Supplier"
+      },
+      "emptyState": {
+        "noResults": "No batches found with the selected filters.",
+        "noBatches": "No batches registered yet!",
+        "noBatchesDescription": "Register batches with expiry dates to start tracking inventory."
+      },
+      "tracksExpiry": {
+        "label": "Track Expiry",
+        "description": "Enable expiry date tracking for batches of this product."
+      },
+      "expiryAlertDaysOverride": {
+        "label": "Alert Days Override",
+        "description": "Override the store threshold for this product. Leave empty to use the {days}-day default."
+      },
+      "batchesTab": "Batches & Expiry",
+      "enableState": {
+        "title": "Expiry tracking not enabled",
+        "description": "Enable expiry tracking to register batches and monitor expiry dates for this product.",
+        "cta": "Enable tracking"
+      },
+      "loadError": "Failed to load batches. Please try again.",
+      "viewAdjustment": {
+        "dialogTitle": "Pending Adjustment Report",
+        "dialogDescription": "Review the report details before approving the adjustment.",
+        "dialogTitleApproved": "Approved Adjustment Detail",
+        "dialogDescriptionApproved": "This batch was closed through the following adjustment.",
+        "dialogTitleClaim": "Approved Supplier Claim",
+        "dialogDescriptionClaim": "The claim was approved. The batch remains active while awaiting the supplier credit.",
+        "typeLabel": "Adjustment type",
+        "reasonLabel": "Report reason",
+        "costAmountLabel": "Estimated loss amount",
+        "reportedAtLabel": "Reported on",
+        "approvedAtLabel": "Approved on",
+        "cancel": "Close",
+        "approve": "Approve adjustment"
+      },
+      "report": {
+        "dialogTitle": "Report Batch for Review",
+        "dialogDescription": "Report this batch for admin review. Select the adjustment type and provide a reason.",
+        "dialogTitleEdit": "Edit Pending Report",
+        "dialogDescriptionEdit": "Update the report details before it gets approved.",
+        "typeLabel": "Adjustment type",
+        "typePerdidaTotal": "Total Loss",
+        "typeReclamoProveedor": "Supplier Claim",
+        "typeRenovado": "Renewed by Supplier",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "Describe the reason for this report (min 5 characters)...",
+        "costAmountLabel": "Cost amount (ARS)",
+        "costAmountHint": "Calculated: {qty} u. × {price} = {total}",
+        "cancel": "Cancel",
+        "submit": "Report batch",
+        "reasonTooShort": "Reason must be at least 5 characters.",
+        "costAmountRequired": "Cost amount is required for Total Loss."
+      },
+      "resolveHold": {
+        "dialogTitle": "Register Supplier Credit",
+        "dialogDescription": "Enter how many units were credited. Any uncredited units will be deducted from stock.",
+        "creditedQtyLabel": "Units credited by supplier",
+        "originalQty": "Original quantity",
+        "creditedQty": "Credited",
+        "lostUnits": "Uncredited units",
+        "lostAmount": "Estimated loss amount",
+        "fullCreditNote": "Full credit — stock will not be modified.",
+        "cancel": "Cancel",
+        "submit": "Confirm credit"
+      },
+      "renewal": {
+        "dialogTitle": "Confirm Batch Renewal",
+        "dialogDescription": "The supplier replaced the batch. Enter the quantity and expiry date of the received product.",
+        "originalSummary": "Original batch: {quantity} units",
+        "newQuantityLabel": "New quantity received",
+        "newExpiryDateLabel": "New expiry date",
+        "expiryDateRequired": "The new expiry date is required.",
+        "cancel": "Cancel",
+        "submit": "Approve renewal"
+      },
+      "create": {
+        "dialogTitle": "Add Batch",
+        "dialogDescription": "Register a new inventory batch with its expiry date.",
+        "branchLabel": "Branch",
+        "branchPlaceholder": "Select branch...",
+        "quantityLabel": "Quantity",
+        "quantityRequired": "Quantity must be at least 1.",
+        "expiryDateLabel": "Expiry date",
+        "expiryDateRequired": "Expiry date is required.",
+        "receivedAtLabel": "Received at",
+        "batchCodeLabel": "Batch code (optional)",
+        "batchCodePlaceholder": "e.g. LOT-2026-01",
+        "cancel": "Cancel",
+        "submit": "Register batch",
+        "branchRequired": "Please select a branch."
+      }
+    },
+    "pos": {
+      "expiryWarning": {
+        "expired": "This product has expired batches � verify before selling.",
+        "nearExpiry": "This product has batches expiring soon � check the batch."
       }
     }
   },

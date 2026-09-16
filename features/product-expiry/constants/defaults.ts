@@ -1,0 +1,32 @@
+/**
+ * Product Expiry Default Constants
+ *
+ * Centralized numeric and config defaults for the product-expiry feature.
+ * Single source of truth for threshold values used across data, service, and UI layers.
+ */
+
+import { BatchAdjustmentType } from '@/features/product-expiry/types';
+import type { ExpiryStatus } from '@/features/product-expiry/types';
+
+/** Days ahead used by the sidebar alert badge to count near-expiry batches. */
+export const DEFAULT_ALERT_BADGE_THRESHOLD_DAYS = 30;
+
+/** Days ahead used for per-batch NEAR_EXPIRY status coloring (overridable per product). */
+export const DEFAULT_EXPIRY_THRESHOLD_DAYS = 7;
+
+/** Batch list page size for paginated queries. */
+export const BATCH_PAGE_SIZE = 25;
+
+/** All valid adjustment types for schema validation. */
+export const VALID_ADJUSTMENT_TYPES = [
+  BatchAdjustmentType.PERDIDA_TOTAL,
+  BatchAdjustmentType.RECLAMO_PROVEEDOR,
+  BatchAdjustmentType.RENOVADO,
+] as const;
+
+/** Badge variant map for ExpiryStatus display in the batch table. */
+export const STATUS_BADGE_VARIANT: Record<ExpiryStatus, 'danger' | 'warning' | 'success'> = {
+  EXPIRED: 'danger',
+  NEAR_EXPIRY: 'warning',
+  OK: 'success',
+};

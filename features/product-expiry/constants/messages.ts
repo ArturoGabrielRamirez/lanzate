@@ -1,0 +1,22 @@
+/**
+ * Product Expiry Messages Constants
+ *
+ * Translation keys for product expiry batch operations.
+ * Values are next-intl keys — clients call t(key) to display the translated string.
+ */
+
+export const PRODUCT_EXPIRY_SUCCESS_MESSAGES = {
+  BATCH_CREATED: 'success.productExpiry.batchCreated',
+  BATCH_REPORTED: 'success.productExpiry.batchReported',
+  BATCH_ADJUSTMENT_APPROVED: 'success.productExpiry.batchAdjustmentApproved',
+  BATCH_HOLD_RESOLVED: 'success.productExpiry.batchHoldResolved',
+} as const;
+
+export const PRODUCT_EXPIRY_ERROR_MESSAGES = {
+  UNAUTHORIZED: 'errors.productExpiry.unauthorized',
+  BATCH_NOT_FOUND: 'errors.productExpiry.batchNotFound',
+  ADJUSTMENT_NOT_FOUND: 'errors.productExpiry.adjustmentNotFound',
+  BATCH_ALREADY_APPROVED: 'errors.productExpiry.batchAlreadyApproved',
+  CREATE_FAILED: 'errors.productExpiry.createFailed',
+  ACTION_FAILED: 'errors.productExpiry.actionFailed',
+} as const;

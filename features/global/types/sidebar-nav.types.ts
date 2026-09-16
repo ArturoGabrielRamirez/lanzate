@@ -9,4 +9,6 @@ export interface NavBtn {
   disabled?: boolean
   /** Keyboard shortcut key(s) shown as a corner badge when hint mode is active. */
   shortcut?: string[]
+  /** Count badge shown as a small pill on the nav item icon. */
+  badge?: number
 }

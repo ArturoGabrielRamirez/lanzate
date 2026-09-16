@@ -16,6 +16,7 @@ export function toAlertFormState(s: AlertSettingsRow): AlertFormState {
         weeklyReportDay: s.weeklyReportDay,
         orderCancelledEnabled: s.orderCancelledEnabled,
         orderCancelledEmail: s.orderCancelledEmail,
+        expiryAlertDaysThreshold: s.expiryAlertDaysThreshold,
     };
 }
 
@@ -37,7 +38,7 @@ export function isAlertFormDirty(a: AlertFormState, b: AlertSettingsRow): boolea
         a.weeklyReportEmail !== b.weeklyReportEmail ||
         a.weeklyReportDay !== b.weeklyReportDay ||
         a.orderCancelledEnabled !== b.orderCancelledEnabled ||
-        a.orderCancelledEmail !== b.orderCancelledEmail
+        a.orderCancelledEmail !== b.orderCancelledEmail ||
+        a.expiryAlertDaysThreshold !== b.expiryAlertDaysThreshold
     );
 }
-

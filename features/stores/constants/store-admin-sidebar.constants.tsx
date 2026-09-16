@@ -3,6 +3,7 @@ import {
   BarChart2,
   Bell,
   Boxes,
+  CalendarClock,
   ClipboardList,
   CreditCard,
   Download,
@@ -36,6 +37,7 @@ export function getFixedNavButtons(
   storeBase: string,
   segment: string,
   labels: FixedNavLabels,
+  badges?: { operations?: number },
 ): NavBtn[] {
   return [
     {
@@ -71,6 +73,7 @@ export function getFixedNavButtons(
       href: `${storeBase}/operations/branches`,
       active: segment === 'operations',
       shortcut: ['4'],
+      badge: badges?.operations,
     },
     {
       icon: <Tag className="size-5" />,
@@ -108,6 +111,7 @@ export function getSubNavButtons(
   segment: string,
   subsegment: string,
   labels: SubNavLabels,
+  badges?: { expiry?: number },
 ): NavBtn[] {
   switch (segment) {
     case 'products':
@@ -156,6 +160,14 @@ export function getSubNavButtons(
           href: `${storeBase}/operations/purchase-orders`,
           active: subsegment === 'purchase-orders',
           shortcut: ['U'],
+        },
+        {
+          icon: <CalendarClock className="size-4.5" />,
+          label: labels.expiry,
+          href: `${storeBase}/operations/expiry`,
+          active: subsegment === 'expiry',
+          shortcut: ['E'],
+          badge: badges?.expiry,
         },
       ]
     case 'settings':
@@ -224,7 +236,7 @@ export function getQuickActionButtons(
           icon: <UserPlus className="size-4.5" />,
           label: labels.addEmployee,
           onClick: callbacks?.onInviteEmployee,
-          shortcut: ['E'],
+          shortcut: ['I'],
         },
         {
           icon: <Truck className="size-4.5" />,

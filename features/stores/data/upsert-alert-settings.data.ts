@@ -17,6 +17,7 @@ export async function upsertAlertSettingsData(input: UpdateAlertSettingsInput): 
         weeklyReportDay: input.weeklyReportDay,
         orderCancelledEnabled: input.orderCancelledEnabled,
         orderCancelledEmail: input.orderCancelledEmail,
+        expiryAlertDaysThreshold: input.expiryAlertDaysThreshold,
     };
 
     const settings = await prisma.storeAlertSettings.upsert({
@@ -40,6 +41,7 @@ export async function upsertAlertSettingsData(input: UpdateAlertSettingsInput): 
             weeklyReportDay: true,
             orderCancelledEnabled: true,
             orderCancelledEmail: true,
+            expiryAlertDaysThreshold: true,
         },
     });
 

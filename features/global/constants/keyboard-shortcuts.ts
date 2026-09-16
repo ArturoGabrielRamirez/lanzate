@@ -114,6 +114,7 @@ export const storeOperationsShortcuts: ShortcutEntry[] = [
   { keys: ['L'], label: 'Empleados' },
   { keys: ['V'], label: 'Proveedores' },
   { keys: ['U'], label: 'Órdenes' },
+  { keys: ['E'], label: 'Vencimientos' },
   { keys: ['B'], label: 'Agregar' },
   H_HINT,
 ]
@@ -207,7 +208,7 @@ export const orderListShortcuts: ShortcutEntry[] = [
 
 export const operationsSubListShortcuts: ShortcutEntry[] = [
   { keys: ['↑', '↓'], label: 'Navegar', separator: '/' },
-  { keys: ['E'], label: 'Editar' },
+  { keys: ['E'], label: 'Vencimientos' },
   { keys: ['B'], label: 'Agregar' },
   { keys: [',', '.'], label: 'Páginas', separator: '/' },
   H_HINT,
