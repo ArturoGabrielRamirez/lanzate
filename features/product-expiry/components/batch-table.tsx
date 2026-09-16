@@ -8,17 +8,10 @@ import { useTranslations } from 'next-intl';
 import { Badge } from '@/features/global/components/badge/badge';
 import { DataTable } from '@/features/global/components/table';
 import type { ColumnDef } from '@/features/global/types/data-table';
+import { formatShortDate } from '@/features/global/utils/date-formatting';
 import { STATUS_BADGE_VARIANT } from '@/features/product-expiry/constants';
 import { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
 import type { BatchTableProps, ProductBatchRow } from '@/features/product-expiry/types';
-
-function formatDate(date: Date | string): string {
-  return new Date(date).toLocaleDateString('es-AR', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
-}
 
 export function BatchTable({
   batches,
@@ -82,7 +75,7 @@ export function BatchTable({
       accessor: (row) => row.expiryDate.toString(),
       cell: (_value, row) => (
         <span className="text-sm text-muted-foreground">
-          {formatDate(row.expiryDate)}
+          {formatShortDate(row.expiryDate)}
         </span>
       ),
       sortable: true,
@@ -93,7 +86,7 @@ export function BatchTable({
       accessor: (row) => row.receivedAt.toString(),
       cell: (_value, row) => (
         <span className="text-sm text-muted-foreground">
-          {formatDate(row.receivedAt)}
+          {formatShortDate(row.receivedAt)}
         </span>
       ),
     },

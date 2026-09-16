@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { formatCurrency } from '@/features/global/utils/format-currency';
+import { formatShortDate } from '@/features/global/utils/date-formatting';
 import { approveBatchAdjustmentAction } from '@/features/product-expiry/actions/approve-batch-adjustment.action';
 import {
   PRODUCT_EXPIRY_ERROR_MESSAGES,
@@ -62,17 +63,8 @@ export function ViewAdjustmentDialog({
   const costAmount =
     adjustment.costAmount !== null ? Number(adjustment.costAmount) : null;
 
-  const formatDate = (d: Date | string | null) =>
-    d
-      ? new Date(d as unknown as string).toLocaleDateString('es-AR', {
-          year: 'numeric',
-          month: 'short',
-          day: 'numeric',
-        })
-      : null;
-
-  const reportedAt = formatDate(adjustment.createdAt);
-  const approvedAt = formatDate(adjustment.approvedAt ?? null);
+  const reportedAt = formatShortDate(adjustment.createdAt);
+  const approvedAt = adjustment.approvedAt ? formatShortDate(adjustment.approvedAt) : null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
