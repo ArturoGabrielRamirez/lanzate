@@ -11,10 +11,7 @@ import { BatchListSkeleton } from '@/features/product-expiry/components/batch-li
 
 import type { Metadata } from 'next';
 
-interface ExpiryPageProps {
-  params: Promise<{ subdomain: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
+import type { ExpiryPageProps } from '@/features/product-expiry/types';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('store.sidebar');

@@ -3,7 +3,6 @@ import { getTranslations } from 'next-intl/server'
 import { Suspense } from 'react'
 
 import { requireAuth } from '@/features/auth/utils'
-import type { SidebarAccessContext } from '@/features/employees/types/employee.types'
 import { Container } from '@/features/global/components/container'
 import { StoreHeaderWrapper } from '@/features/layout/components'
 import type { AppLayoutPropsWithParams, LocaleSubdomainParams } from '@/features/layout/types'
@@ -13,7 +12,7 @@ import { StoreBottomNavRegistrar } from '@/features/stores/components/store-bott
 import { StoreHeaderBar } from '@/features/stores/components/store-header-bar'
 import { StoreKeyboardShortcutsProvider } from '@/features/stores/components/store-keyboard-shortcuts-provider'
 import { StorePageHeader } from '@/features/stores/components/store-page-header'
-import { getExpiryAlertCountData } from '@/features/product-expiry/data'
+import { getStoreLayoutDataAction } from '@/features/stores/actions/get-store-layout-data.action'
 import { getStoreAccessContextData } from '@/features/stores/data'
 
 import type { Metadata } from 'next'
@@ -61,22 +60,13 @@ export default async function StoreSubdomainLayout({
 }: AppLayoutPropsWithParams<LocaleSubdomainParams>) {
   const { subdomain } = await params
 
-  const { dbUser } = await requireAuth()
+  const result = await getStoreLayoutDataAction(subdomain)
 
-  const accessContext = await getStoreAccessContextData(subdomain, dbUser.id)
-
-  if (!accessContext) {
+  if (result.hasError || !result.payload) {
     notFound()
   }
 
-  const storeId = accessContext.store.id
-
-  // Construct a serializable version for the client sidebar (strips Store object with Decimal fields)
-  const sidebarAccessContext: SidebarAccessContext = accessContext.isOwner
-    ? { isOwner: true, permissions: null }
-    : { isOwner: false, permissions: accessContext.permissions }
-
-  const expiryAlertCount = await getExpiryAlertCountData(storeId)
+  const { storeId, sidebarAccessContext, expiryAlertCount } = result.payload
 
   return (
     <>

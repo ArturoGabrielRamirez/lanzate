@@ -107,3 +107,10 @@ export interface BatchListSkeletonProps {
 export interface ExpiryWarningChipProps {
   expiryStatus: ExpiryStatus;
 }
+
+// ─── Page Prop Types ──────────────────────────────────────────────────────────
+
+export interface ExpiryPageProps {
+  params: Promise<{ subdomain: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}

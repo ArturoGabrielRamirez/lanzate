@@ -125,6 +125,15 @@ export type ProductWithRelations = Product & {
 };
 
 /**
+ * Data returned by getStoreLayoutDataAction — everything the store subdomain layout needs
+ */
+export interface StoreLayoutData {
+  storeId: string;
+  sidebarAccessContext: import('@/features/employees/types/employee.types').SidebarAccessContext;
+  expiryAlertCount: number;
+}
+
+/**
  * Complete data for the store detail page
  */
 export interface StoreDetailPageData {
