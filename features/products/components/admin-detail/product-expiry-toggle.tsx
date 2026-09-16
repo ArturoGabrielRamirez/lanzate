@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
+import { DEFAULT_EXPIRY_THRESHOLD_DAYS } from '@/features/product-expiry/constants';
 import { updateProductAction } from '@/features/products/actions/update-product.action';
 import type { ProductExpiryToggleProps } from '@/features/products/types/components';
 import { NumberField } from '@/features/global/components/form/number-field';
@@ -76,7 +77,7 @@ export function ProductExpiryToggle({
               {t('expiryAlertDaysOverride.label')}
             </span>
             <span className="text-xs text-muted-foreground">
-              {t('expiryAlertDaysOverride.description')}
+              {t('expiryAlertDaysOverride.description', { days: DEFAULT_EXPIRY_THRESHOLD_DAYS })}
             </span>
           </div>
           {/* Save when focus leaves the entire NumberField group (input + stepper buttons) */}

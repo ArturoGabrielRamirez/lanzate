@@ -2508,7 +2508,7 @@
       },
       "expiryAlertDaysOverride": {
         "label": "Días de alerta (override)",
-        "description": "Sobreescribí el umbral del local para este producto (dejá vacío para usar el valor del local)."
+        "description": "Sobreescribí el umbral del local para este producto. Si lo dejás vacío, se usarán {days} días por defecto."
       },
       "batchesTab": "Lotes y Vencimientos",
       "enableState": {

@@ -2467,7 +2467,7 @@
       },
       "expiryAlertDaysOverride": {
         "label": "Alert Days Override",
-        "description": "Override the store default threshold for this product (leave empty to use store default)."
+        "description": "Override the store threshold for this product. Leave empty to use the {days}-day default."
       },
       "batchesTab": "Batches & Expiry",
       "enableState": {
