@@ -403,3 +403,10 @@ export interface PaymentsBranchesSectionProps {
 export interface PosSectionProps {
     storeId: string;
 }
+
+export interface BranchEditButtonProps {
+    branchId: string;
+    storeId: string;
+    initialStep: number;
+    ctaLabel: string;
+}
