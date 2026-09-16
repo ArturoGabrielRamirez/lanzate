@@ -5,14 +5,8 @@ import { formatSuccess } from '@/features/global/utils/format-response';
 import { getNearestExpiryBatchData } from '@/features/product-expiry/data/get-nearest-expiry-batch.data';
 import { deriveExpiryStatus } from '@/features/product-expiry/utils/derive-expiry-status';
 import { prisma } from '@/features/core';
-import type { ExpiryStatus } from '@/features/product-expiry/types';
-
-const DEFAULT_EXPIRY_THRESHOLD = 7;
-
-export type NearestExpiryBatchResult = {
-  expiryStatus: ExpiryStatus;
-  expiryDate: string;
-} | null;
+import { DEFAULT_EXPIRY_THRESHOLD_DAYS } from '@/features/product-expiry/constants';
+import type { NearestExpiryBatchResult } from '@/features/product-expiry/types';
 
 export async function getNearestExpiryBatchAction(params: {
   variantId: string;
@@ -43,7 +37,7 @@ export async function getNearestExpiryBatchAction(params: {
     const effectiveThreshold =
       variant?.product.expiryAlertDaysOverride ??
       alertSettings?.expiryAlertDaysThreshold ??
-      DEFAULT_EXPIRY_THRESHOLD;
+      DEFAULT_EXPIRY_THRESHOLD_DAYS;
 
     const expiryStatus = deriveExpiryStatus(batch.expiryDate, effectiveThreshold);
 

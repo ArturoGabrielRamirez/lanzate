@@ -7,17 +7,10 @@
  */
 
 import { prisma } from '@/features/core';
+import { DEFAULT_EXPIRY_THRESHOLD_DAYS } from '@/features/product-expiry/constants';
 import { getBatchesByProductData } from '@/features/product-expiry/data/get-batches-by-product.data';
 import { deriveExpiryStatus } from '@/features/product-expiry/utils/derive-expiry-status';
-import type { ProductBatchRow } from '@/features/product-expiry/types';
-
-const DEFAULT_EXPIRY_THRESHOLD = 7;
-
-export interface GetBatchesByProductServiceInput {
-  productId: string;
-  variantId?: string;
-  storeId: string;
-}
+import type { GetBatchesByProductServiceInput, ProductBatchRow } from '@/features/product-expiry/types';
 
 export async function getBatchesByProductService({
   productId,
@@ -39,7 +32,7 @@ export async function getBatchesByProductService({
   const effectiveThreshold =
     product?.expiryAlertDaysOverride ??
     alertSettings?.expiryAlertDaysThreshold ??
-    DEFAULT_EXPIRY_THRESHOLD;
+    DEFAULT_EXPIRY_THRESHOLD_DAYS;
 
   const batches = await getBatchesByProductData({ productId, variantId, storeId });
 

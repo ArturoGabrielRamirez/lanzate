@@ -20,16 +20,8 @@ import { updateBatchQuantityData } from '@/features/product-expiry/data/update-b
 import { updateBatchHoldStatusData } from '@/features/product-expiry/data/update-batch-hold-status.data';
 import { createBatchData } from '@/features/product-expiry/data/create-batch.data';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
+import type { ApproveBatchAdjustmentServiceInput } from '@/features/product-expiry/types';
 import type { PrismaTransactionClient } from '@/features/global/types';
-
-export interface ApproveBatchAdjustmentServiceInput {
-  adjustmentId: string;
-  approvedById: string;
-  isOwnerOrAdmin: boolean;
-  /** RENOVADO only — overrides the original batch values */
-  newExpiryDate?: Date | null;
-  newQuantity?: number | null;
-}
 
 export async function approveBatchAdjustmentService(
   input: ApproveBatchAdjustmentServiceInput,

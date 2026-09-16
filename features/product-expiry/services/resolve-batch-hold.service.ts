@@ -12,13 +12,7 @@ import { prisma } from '@/features/core';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { updateBatchHoldStatusData } from '@/features/product-expiry/data/update-batch-hold-status.data';
 import { updateBatchQuantityData } from '@/features/product-expiry/data/update-batch-quantity.data';
-
-export interface ResolveBatchHoldServiceInput {
-  batchId: string;
-  isOwnerOrAdmin: boolean;
-  /** Units the supplier actually credited. If less than batch quantity, the rest is written off. */
-  creditedQuantity?: number | null;
-}
+import type { ResolveBatchHoldServiceInput } from '@/features/product-expiry/types';
 
 export async function resolveBatchHoldService(
   input: ResolveBatchHoldServiceInput,

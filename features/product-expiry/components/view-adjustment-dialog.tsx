@@ -14,7 +14,7 @@ import {
   PRODUCT_EXPIRY_SUCCESS_MESSAGES,
 } from '@/features/product-expiry/constants/messages';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
-import type { BatchAdjustment } from '@/features/product-expiry/types';
+import type { BatchAdjustment, ViewAdjustmentDialogProps } from '@/features/product-expiry/types';
 import { Button } from '@/features/global/components/button/button';
 import {
   Dialog,
@@ -24,17 +24,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
-
-export interface ViewAdjustmentDialogProps {
-  adjustment: BatchAdjustment;
-  subdomain: string;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  /** When true hides the approve button — used for already-approved adjustments */
-  readOnly?: boolean;
-  /** Override dialog title/description for on-hold supplier claims */
-  variant?: 'claim';
-}
 
 export function ViewAdjustmentDialog({
   adjustment,

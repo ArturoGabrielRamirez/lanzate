@@ -6,23 +6,11 @@
  */
 
 import { prisma } from '@/features/core';
+import { DEFAULT_EXPIRY_THRESHOLD_DAYS } from '@/features/product-expiry/constants';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { createBatchData } from '@/features/product-expiry/data/create-batch.data';
 import { deriveExpiryStatus } from '@/features/product-expiry/utils/derive-expiry-status';
-import type { ProductBatchWithStatus } from '@/features/product-expiry/types';
-
-export interface CreateBatchServiceInput {
-  storeId: string;
-  productId: string;
-  variantId?: string | null;
-  branchId: string;
-  batchCode?: string | null;
-  quantity: number;
-  expiryDate: Date;
-  receivedAt: Date;
-}
-
-const DEFAULT_EXPIRY_THRESHOLD = 7;
+import type { CreateBatchServiceInput, ProductBatchWithStatus } from '@/features/product-expiry/types';
 
 export async function createBatchService(
   input: CreateBatchServiceInput,
@@ -56,7 +44,7 @@ export async function createBatchService(
   const effectiveThreshold =
     product.expiryAlertDaysOverride ??
     alertSettings?.expiryAlertDaysThreshold ??
-    DEFAULT_EXPIRY_THRESHOLD;
+    DEFAULT_EXPIRY_THRESHOLD_DAYS;
 
   const batch = await createBatchData(input);
 

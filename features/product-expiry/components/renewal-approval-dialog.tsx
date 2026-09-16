@@ -12,7 +12,7 @@ import {
   PRODUCT_EXPIRY_ERROR_MESSAGES,
   PRODUCT_EXPIRY_SUCCESS_MESSAGES,
 } from '@/features/product-expiry/constants/messages';
-import type { BatchAdjustment, ProductBatchRow } from '@/features/product-expiry/types';
+import type { BatchAdjustment, ProductBatchRow, RenewalApprovalDialogProps } from '@/features/product-expiry/types';
 import { Button } from '@/features/global/components/button/button';
 import {
   Dialog,
@@ -25,14 +25,6 @@ import {
 import { NumberField } from '@/features/global/components/form/number-field';
 import { Input } from '@/features/shadcn/components/ui/input';
 import { Label } from '@/features/shadcn/components/ui/label';
-
-export interface RenewalApprovalDialogProps {
-  adjustment: BatchAdjustment;
-  batch: ProductBatchRow;
-  subdomain: string;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}
 
 export function RenewalApprovalDialog({
   adjustment,

@@ -9,16 +9,7 @@ import type { BatchAdjustment } from '@prisma/client';
 
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { createBatchAdjustmentData } from '@/features/product-expiry/data/create-batch-adjustment.data';
-import type { BatchAdjustmentType } from '@/features/product-expiry/types';
-
-export interface ReportBatchForReviewInput {
-  batchId: string;
-  type: BatchAdjustmentType;
-  reportedById: string;
-  reason: string;
-  costAmount?: number | null;
-  isOwnerOrHasManageStock: boolean;
-}
+import type { ReportBatchForReviewInput } from '@/features/product-expiry/types';
 
 export async function reportBatchForReviewService(
   input: ReportBatchForReviewInput,

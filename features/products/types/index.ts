@@ -106,6 +106,7 @@ export type {
   ProductDetailContentProps,
   ProductVariantSectionProps,
   ProductActionsProps,
+  ProductExpiryToggleProps,
   RawSearchParams,
 } from '@/features/products/types/components';
 

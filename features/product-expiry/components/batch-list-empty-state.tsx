@@ -8,9 +8,7 @@
 import { CalendarX2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-interface BatchListEmptyStateProps {
-  hasFilters: boolean;
-}
+import type { BatchListEmptyStateProps } from '@/features/product-expiry/types';
 
 export function BatchListEmptyState({ hasFilters }: BatchListEmptyStateProps) {
   const t = useTranslations('store.productExpiry');

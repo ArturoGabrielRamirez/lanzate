@@ -6,13 +6,8 @@
 
 import * as yup from 'yup';
 
+import { VALID_ADJUSTMENT_TYPES } from '@/features/product-expiry/constants';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
-
-const VALID_ADJUSTMENT_TYPES = [
-  BatchAdjustmentType.PERDIDA_TOTAL,
-  BatchAdjustmentType.RECLAMO_PROVEEDOR,
-  BatchAdjustmentType.RENOVADO,
-] as const;
 
 // ─── Create Batch Schema ──────────────────────────────────────────────────────
 

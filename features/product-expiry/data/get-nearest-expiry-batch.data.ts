@@ -10,11 +10,7 @@
 import type { ProductBatch } from '@prisma/client';
 
 import { prisma } from '@/features/core';
-
-export interface GetNearestExpiryBatchParams {
-  variantId: string;
-  branchId: string;
-}
+import type { GetNearestExpiryBatchParams } from '@/features/product-expiry/types';
 
 export async function getNearestExpiryBatchData({
   variantId,

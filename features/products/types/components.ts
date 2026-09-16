@@ -678,3 +678,9 @@ export interface ProductActionsProps {
   inStock: boolean;
   className?: string;
 }
+
+export interface ProductExpiryToggleProps {
+  productId: string;
+  initialTracksExpiry: boolean;
+  initialExpiryAlertDaysOverride: number | null;
+}

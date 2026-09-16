@@ -7,14 +7,9 @@ import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { updateProductAction } from '@/features/products/actions/update-product.action';
+import type { ProductExpiryToggleProps } from '@/features/products/types/components';
 import { NumberField } from '@/features/global/components/form/number-field';
 import { Switch } from '@/features/shadcn/components/ui/switch';
-
-interface ProductExpiryToggleProps {
-  productId: string;
-  initialTracksExpiry: boolean;
-  initialExpiryAlertDaysOverride: number | null;
-}
 
 export function ProductExpiryToggle({
   productId,

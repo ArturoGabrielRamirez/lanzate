@@ -15,12 +15,13 @@
  */
 
 import { updateBatchQuantityData } from '@/features/product-expiry/data/update-batch-quantity.data';
-import type { PrismaTransactionClient } from '@/features/global/types';
+import type { DeductBatchInventoryFifoParams } from '@/features/product-expiry/types';
 
 /**
  * Thrown when the total active batch quantity is insufficient to fulfill
  * the requested deduction. The POS sale is NOT blocked — this is logged
  * as a warning to allow batch state to drift from general inventory.
+ * Kept as class (not factory function) because POS service uses instanceof check.
  */
 export class InsufficientBatchStockError extends Error {
   constructor(
@@ -32,13 +33,6 @@ export class InsufficientBatchStockError extends Error {
     );
     this.name = 'InsufficientBatchStockError';
   }
-}
-
-export interface DeductBatchInventoryFifoParams {
-  variantId: string;
-  branchId: string;
-  quantityToDeduct: number;
-  tx: PrismaTransactionClient;
 }
 
 export async function deductBatchInventoryFifo({

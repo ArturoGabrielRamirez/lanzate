@@ -6,35 +6,20 @@
  */
 
 import { prisma } from '@/features/core';
-import type { ExpiryStatus, ProductBatchWithRelations } from '@/features/product-expiry/types';
-
-const PAGE_SIZE = 25;
-
-export interface GetBatchesByStoreFilters {
-  status?: ExpiryStatus | 'ALL';
-  branchId?: string;
-  categoryId?: string;
-  page?: number;
-}
-
-export interface GetBatchesByStoreParams {
-  storeId: string;
-  filters?: GetBatchesByStoreFilters;
-}
-
-export interface GetBatchesByStoreResult {
-  batches: ProductBatchWithRelations[];
-  total: number;
-  page: number;
-  pageSize: number;
-}
+import { BATCH_PAGE_SIZE } from '@/features/product-expiry/constants';
+import type {
+  GetBatchesByStoreFilters,
+  GetBatchesByStoreParams,
+  GetBatchesByStoreResult,
+  ProductBatchWithRelations,
+} from '@/features/product-expiry/types';
 
 export async function getBatchesByStoreData({
   storeId,
   filters = {},
 }: GetBatchesByStoreParams): Promise<GetBatchesByStoreResult> {
   const { branchId, page = 1 } = filters;
-  const skip = (page - 1) * PAGE_SIZE;
+  const skip = (page - 1) * BATCH_PAGE_SIZE;
 
   const where = {
     storeId,
@@ -65,7 +50,7 @@ export async function getBatchesByStoreData({
         { expiryDate: 'asc' },
         { createdAt: 'desc' },
       ],
-      take: PAGE_SIZE,
+      take: BATCH_PAGE_SIZE,
       skip,
     }),
     prisma.productBatch.count({ where }),
@@ -75,6 +60,6 @@ export async function getBatchesByStoreData({
     batches,
     total,
     page,
-    pageSize: PAGE_SIZE,
+    pageSize: BATCH_PAGE_SIZE,
   };
 }

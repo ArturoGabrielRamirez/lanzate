@@ -14,16 +14,12 @@ import { BatchTable } from '@/features/product-expiry/components/batch-table';
 import { BatchListEmptyState } from '@/features/product-expiry/components/batch-list-empty-state';
 import type { BatchListFetcherProps, ProductBatchRow } from '@/features/product-expiry/types';
 
-interface BatchListFetcherFullProps extends BatchListFetcherProps {
-  isOwnerOrAdmin: boolean;
-}
-
 export async function BatchListFetcher({
   storeId,
   subdomain,
   searchParams,
   isOwnerOrAdmin,
-}: BatchListFetcherFullProps) {
+}: BatchListFetcherProps) {
   const t = await getTranslations('store.productExpiry');
 
   const result = await getBatchesByStoreAction(subdomain, searchParams);

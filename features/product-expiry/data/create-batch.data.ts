@@ -8,20 +8,10 @@ import type { ProductBatch } from '@prisma/client';
 
 import { prisma } from '@/features/core';
 import type { PrismaTransactionClient } from '@/features/global/types';
-
-export interface CreateBatchInput {
-  storeId: string;
-  productId: string;
-  variantId?: string | null;
-  branchId: string;
-  batchCode?: string | null;
-  quantity: number;
-  expiryDate: Date;
-  receivedAt: Date;
-}
+import type { CreateBatchDataInput } from '@/features/product-expiry/types';
 
 export async function createBatchData(
-  input: CreateBatchInput,
+  input: CreateBatchDataInput,
   tx?: PrismaTransactionClient,
 ): Promise<ProductBatch> {
   const client = tx ?? prisma;

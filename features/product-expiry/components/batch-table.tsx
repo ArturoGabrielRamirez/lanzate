@@ -8,8 +8,9 @@ import { useTranslations } from 'next-intl';
 import { Badge } from '@/features/global/components/badge/badge';
 import { DataTable } from '@/features/global/components/table';
 import type { ColumnDef } from '@/features/global/types/data-table';
+import { STATUS_BADGE_VARIANT } from '@/features/product-expiry/constants';
 import { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
-import type { BatchTableProps, ExpiryStatus, ProductBatchRow } from '@/features/product-expiry/types';
+import type { BatchTableProps, ProductBatchRow } from '@/features/product-expiry/types';
 
 function formatDate(date: Date | string): string {
   return new Date(date).toLocaleDateString('es-AR', {
@@ -18,12 +19,6 @@ function formatDate(date: Date | string): string {
     day: 'numeric',
   });
 }
-
-const STATUS_BADGE_VARIANT: Record<ExpiryStatus, 'danger' | 'warning' | 'success'> = {
-  EXPIRED: 'danger',
-  NEAR_EXPIRY: 'warning',
-  OK: 'success',
-};
 
 export function BatchTable({
   batches,

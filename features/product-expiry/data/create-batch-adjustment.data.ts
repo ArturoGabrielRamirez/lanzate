@@ -5,17 +5,10 @@
  * Called when an employee reports a batch for review.
  */
 
-import type { BatchAdjustment, BatchAdjustmentType } from '@prisma/client';
+import type { BatchAdjustment } from '@prisma/client';
 
 import { prisma } from '@/features/core';
-
-export interface CreateBatchAdjustmentInput {
-  batchId: string;
-  type: BatchAdjustmentType;
-  reportedById: string;
-  reason: string;
-  costAmount?: number | null;
-}
+import type { CreateBatchAdjustmentInput } from '@/features/product-expiry/types';
 
 export async function createBatchAdjustmentData(
   input: CreateBatchAdjustmentInput,

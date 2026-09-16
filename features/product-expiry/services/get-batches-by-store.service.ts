@@ -6,24 +6,15 @@
  */
 
 import { prisma } from '@/features/core';
+import { DEFAULT_EXPIRY_THRESHOLD_DAYS } from '@/features/product-expiry/constants';
 import { getBatchesByStoreData } from '@/features/product-expiry/data/get-batches-by-store.data';
-import type { GetBatchesByStoreFilters } from '@/features/product-expiry/data/get-batches-by-store.data';
 import { deriveExpiryStatus } from '@/features/product-expiry/utils/derive-expiry-status';
-import type { ExpiryStatus, ProductBatchRow } from '@/features/product-expiry/types';
-
-const DEFAULT_EXPIRY_THRESHOLD = 7;
-
-export interface GetBatchesByStoreServiceInput {
-  storeId: string;
-  filters?: GetBatchesByStoreFilters;
-}
-
-export interface GetBatchesByStoreServiceResult {
-  batches: ProductBatchRow[];
-  total: number;
-  page: number;
-  pageSize: number;
-}
+import type {
+  ExpiryStatus,
+  GetBatchesByStoreServiceInput,
+  GetBatchesByStoreServiceResult,
+  ProductBatchRow,
+} from '@/features/product-expiry/types';
 
 export async function getBatchesByStoreService({
   storeId,
@@ -35,7 +26,7 @@ export async function getBatchesByStoreService({
     select: { expiryAlertDaysThreshold: true },
   });
 
-  const storeThreshold = alertSettings?.expiryAlertDaysThreshold ?? DEFAULT_EXPIRY_THRESHOLD;
+  const storeThreshold = alertSettings?.expiryAlertDaysThreshold ?? DEFAULT_EXPIRY_THRESHOLD_DAYS;
 
   // Fetch raw batches (pagination applied in data layer)
   const { batches: rawBatches, total, page, pageSize } = await getBatchesByStoreData({

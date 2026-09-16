@@ -1,6 +1,5 @@
 import { prisma } from '@/features/core';
-
-const DEFAULT_THRESHOLD_DAYS = 30;
+import { DEFAULT_ALERT_BADGE_THRESHOLD_DAYS } from '@/features/product-expiry/constants';
 
 export async function getExpiryAlertCountData(storeId: string): Promise<number> {
   const alertSettings = await prisma.storeAlertSettings.findUnique({
@@ -8,7 +7,7 @@ export async function getExpiryAlertCountData(storeId: string): Promise<number> 
     select: { expiryAlertDaysThreshold: true },
   });
 
-  const thresholdDays = alertSettings?.expiryAlertDaysThreshold ?? DEFAULT_THRESHOLD_DAYS;
+  const thresholdDays = alertSettings?.expiryAlertDaysThreshold ?? DEFAULT_ALERT_BADGE_THRESHOLD_DAYS;
 
   const thresholdDate = new Date();
   thresholdDate.setDate(thresholdDate.getDate() + thresholdDays);

@@ -9,16 +9,10 @@ import type { BatchAdjustment } from '@prisma/client';
 
 import { prisma } from '@/features/core';
 import type { PrismaTransactionClient } from '@/features/global/types';
-
-export interface ApproveBatchAdjustmentInput {
-  adjustmentId: string;
-  approvedById: string;
-  approvedAt: Date;
-  newBatchId?: string | null;
-}
+import type { ApproveBatchAdjustmentDataInput } from '@/features/product-expiry/types';
 
 export async function approveBatchAdjustmentData(
-  input: ApproveBatchAdjustmentInput,
+  input: ApproveBatchAdjustmentDataInput,
   tx?: PrismaTransactionClient,
 ): Promise<BatchAdjustment> {
   const client = tx ?? prisma;

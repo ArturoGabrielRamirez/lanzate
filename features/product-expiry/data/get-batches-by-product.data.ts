@@ -6,13 +6,7 @@
  */
 
 import { prisma } from '@/features/core';
-import type { ProductBatchWithRelations } from '@/features/product-expiry/types';
-
-export interface GetBatchesByProductParams {
-  productId: string;
-  variantId?: string;
-  storeId: string;
-}
+import type { GetBatchesByProductParams, ProductBatchWithRelations } from '@/features/product-expiry/types';
 
 export async function getBatchesByProductData({
   productId,

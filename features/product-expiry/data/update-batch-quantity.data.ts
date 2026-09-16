@@ -9,11 +9,7 @@ import type { ProductBatch } from '@prisma/client';
 
 import { prisma } from '@/features/core';
 import type { PrismaTransactionClient } from '@/features/global/types';
-
-export interface UpdateBatchQuantityInput {
-  batchId: string;
-  quantity: number;
-}
+import type { UpdateBatchQuantityInput } from '@/features/product-expiry/types';
 
 export async function updateBatchQuantityData(
   input: UpdateBatchQuantityInput,

@@ -7,7 +7,14 @@
 
 import type { ReactNode } from 'react';
 
-import type { Prisma, ProductBatch, BatchAdjustment } from '@prisma/client';
+import type {
+  Prisma,
+  ProductBatch,
+  BatchAdjustment,
+  BatchAdjustmentType,
+  BatchHoldStatus,
+} from '@prisma/client';
+import type { PrismaTransactionClient } from '@/features/global/types';
 
 // ─── Prisma Type Re-exports ───────────────────────────────────────────────────
 
@@ -98,6 +105,7 @@ export interface BatchListFetcherProps {
   storeId: string;
   subdomain: string;
   searchParams?: Record<string, string | string[] | undefined>;
+  isOwnerOrAdmin: boolean;
 }
 
 export interface BatchListSkeletonProps {
@@ -113,4 +121,186 @@ export interface ExpiryWarningChipProps {
 export interface ExpiryPageProps {
   params: Promise<{ subdomain: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+// ─── Additional Component Prop Types ─────────────────────────────────────────
+
+export interface BatchListEmptyStateProps {
+  hasFilters: boolean;
+}
+
+export interface BatchProductListFetcherProps {
+  productId: string;
+  variantId?: string;
+  subdomain: string;
+  storeId: string;
+  isOwnerOrAdmin?: boolean;
+}
+
+export interface RenewalApprovalDialogProps {
+  adjustment: BatchAdjustment;
+  batch: ProductBatchRow;
+  subdomain: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export interface ResolveBatchHoldDialogProps {
+  batch: ProductBatchRow;
+  subdomain: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export interface ViewAdjustmentDialogProps {
+  adjustment: BatchAdjustment;
+  subdomain: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  readOnly?: boolean;
+  variant?: 'claim';
+}
+
+// ─── Action Result Types ──────────────────────────────────────────────────────
+
+export type NearestExpiryBatchResult = {
+  expiryStatus: ExpiryStatus;
+  expiryDate: string;
+} | null;
+
+// ─── Data Layer Param Types ───────────────────────────────────────────────────
+
+/** Params for approveBatchAdjustmentData (DB write). Different from the schema ApproveBatchAdjustmentInput. */
+export interface ApproveBatchAdjustmentDataInput {
+  adjustmentId: string;
+  approvedById: string;
+  approvedAt: Date;
+  newBatchId?: string | null;
+}
+
+export interface CreateBatchAdjustmentInput {
+  batchId: string;
+  type: BatchAdjustmentType;
+  reportedById: string;
+  reason: string;
+  costAmount?: number | null;
+}
+
+/** Params for createBatchData (DB write). Different from the yup-inferred schema CreateBatchInput. */
+export interface CreateBatchDataInput {
+  storeId: string;
+  productId: string;
+  variantId?: string | null;
+  branchId: string;
+  batchCode?: string | null;
+  quantity: number;
+  expiryDate: Date;
+  receivedAt: Date;
+}
+
+export type BatchAdjustmentWithBatch = Prisma.BatchAdjustmentGetPayload<{
+  include: { batch: true };
+}>;
+
+export interface GetBatchesByProductParams {
+  productId: string;
+  variantId?: string;
+  storeId: string;
+}
+
+export interface GetBatchesByStoreFilters {
+  status?: ExpiryStatus | 'ALL';
+  branchId?: string;
+  categoryId?: string;
+  page?: number;
+}
+
+export interface GetBatchesByStoreParams {
+  storeId: string;
+  filters?: GetBatchesByStoreFilters;
+}
+
+export interface GetBatchesByStoreResult {
+  batches: ProductBatchWithRelations[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface GetNearestExpiryBatchParams {
+  variantId: string;
+  branchId: string;
+}
+
+export interface UpdateBatchHoldStatusInput {
+  batchId: string;
+  holdStatus: BatchHoldStatus | null;
+}
+
+export interface UpdateBatchQuantityInput {
+  batchId: string;
+  quantity: number;
+}
+
+// ─── Service Layer Input/Result Types ─────────────────────────────────────────
+
+export interface ApproveBatchAdjustmentServiceInput {
+  adjustmentId: string;
+  approvedById: string;
+  isOwnerOrAdmin: boolean;
+  newExpiryDate?: Date | null;
+  newQuantity?: number | null;
+}
+
+export interface CreateBatchServiceInput {
+  storeId: string;
+  productId: string;
+  variantId?: string | null;
+  branchId: string;
+  batchCode?: string | null;
+  quantity: number;
+  expiryDate: Date;
+  receivedAt: Date;
+}
+
+export interface GetBatchesByProductServiceInput {
+  productId: string;
+  variantId?: string;
+  storeId: string;
+}
+
+export interface GetBatchesByStoreServiceInput {
+  storeId: string;
+  filters?: GetBatchesByStoreFilters;
+}
+
+export interface GetBatchesByStoreServiceResult {
+  batches: ProductBatchRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface ReportBatchForReviewInput {
+  batchId: string;
+  type: BatchAdjustmentType;
+  reportedById: string;
+  reason: string;
+  costAmount?: number | null;
+  isOwnerOrHasManageStock: boolean;
+}
+
+export interface ResolveBatchHoldServiceInput {
+  batchId: string;
+  isOwnerOrAdmin: boolean;
+  creditedQuantity?: number | null;
+}
+
+// ─── Utility Param Types ──────────────────────────────────────────────────────
+
+export interface DeductBatchInventoryFifoParams {
+  variantId: string;
+  branchId: string;
+  quantityToDeduct: number;
+  tx: PrismaTransactionClient;
 }

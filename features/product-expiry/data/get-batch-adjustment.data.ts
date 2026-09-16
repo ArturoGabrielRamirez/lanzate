@@ -4,13 +4,8 @@
  * Returns a BatchAdjustment with its related batch.
  */
 
-import type { Prisma } from '@prisma/client';
-
 import { prisma } from '@/features/core';
-
-export type BatchAdjustmentWithBatch = Prisma.BatchAdjustmentGetPayload<{
-  include: { batch: true };
-}>;
+import type { BatchAdjustmentWithBatch } from '@/features/product-expiry/types';
 
 export async function getBatchAdjustmentData(
   id: string,

@@ -5,15 +5,11 @@
  * Accepts an optional Prisma transaction client for atomic operations.
  */
 
-import type { BatchHoldStatus, ProductBatch } from '@prisma/client';
+import type { ProductBatch } from '@prisma/client';
 
 import { prisma } from '@/features/core';
 import type { PrismaTransactionClient } from '@/features/global/types';
-
-export interface UpdateBatchHoldStatusInput {
-  batchId: string;
-  holdStatus: BatchHoldStatus | null;
-}
+import type { UpdateBatchHoldStatusInput } from '@/features/product-expiry/types';
 
 export async function updateBatchHoldStatusData(
   input: UpdateBatchHoldStatusInput,
