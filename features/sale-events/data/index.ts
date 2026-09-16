@@ -10,3 +10,5 @@ export { updateSaleEventData } from '@/features/sale-events/data/update-sale-eve
 export { updateSaleEventStatusData } from '@/features/sale-events/data/update-sale-event-status.data';
 export { getStoreBundlesForSelectData } from '@/features/sale-events/data/get-store-bundles-for-select.data';
 export { getRunningEventsForStoreData } from '@/features/sale-events/data/get-running-events-for-store.data';
+export { getSaleEventForFlyerData } from '@/features/sale-events/data/get-sale-event-for-flyer.data';
+export type { SaleEventForFlyer } from '@/features/sale-events/data/get-sale-event-for-flyer.data';

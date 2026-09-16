@@ -718,7 +718,12 @@
       "notFound": "Campaña no encontrada",
       "createFailed": "No se pudo crear la campaña",
       "updateFailed": "No se pudo actualizar la campaña",
-      "actionFailed": "No se pudo realizar la acción sobre la campaña"
+      "actionFailed": "No se pudo realizar la acción sobre la campaña",
+      "flyer": {
+        "generationFailed": "Error al generar el flyer. Intentá de nuevo.",
+        "unauthorized": "No tenés permiso para generar este flyer.",
+        "invalidState": "El evento debe estar activo, programado o pausado para generar un flyer."
+      }
     },
     "productExpiry": {
       "unauthorized": "No tenes permiso para realizar esta accion",
@@ -2424,6 +2429,16 @@
         "bundleSummaryIndividual": "Precio individual",
         "bundleSummaryCombo": "Precio del combo",
         "bundleSummarySavings": "Ahorro"
+      },
+      "flyer": {
+        "title": "Generar flyer",
+        "taglineLabel": "Leyenda",
+        "taglinePlaceholder": "¡Aprovéchalo antes que se agote!",
+        "updateButton": "Actualizar",
+        "downloadButton": "Descargar",
+        "shareButton": "Compartir",
+        "tipText": "Tip: en Instagram Web debés descargar la imagen para subirla a tu feed.",
+        "generateMenuItem": "Generar flyer"
       }
     },
     "productExpiry": {

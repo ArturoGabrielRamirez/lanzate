@@ -16,4 +16,5 @@ export {
 export {
   SALE_EVENT_SUCCESS_MESSAGES,
   SALE_EVENT_ERROR_MESSAGES,
+  SALE_EVENT_FLYER_MESSAGES,
 } from '@/features/sale-events/constants/messages';
