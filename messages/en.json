@@ -2379,7 +2379,10 @@
         "valueLabelCombo": "Combo price",
         "noProductsInStore": "No products found in this store.",
         "noBundles": "No bundles found.",
-        "noBundlesLink": "Create one in the products section."
+        "noBundlesLink": "Create one in the products section.",
+        "bundleSummaryIndividual": "Individual price",
+        "bundleSummaryCombo": "Bundle price",
+        "bundleSummarySavings": "Savings"
       }
     },
     "productExpiry": {

@@ -14,6 +14,8 @@ export type SelectOption = { id: string; name: string; price?: number };
 export interface BundleSelectItem {
   id: string;
   name: string;
+  price: number;
+  individualTotal?: number;
 }
 
 export interface EffectivePriceResult {
@@ -94,6 +96,8 @@ export interface SaleEventFormProps {
   defaultValues?: Partial<import('@/features/sale-events/schemas').CreateSaleEventInput>;
   onSubmit: (data: import('@/features/sale-events/schemas').CreateSaleEventInput) => void;
   isPending?: boolean;
+  /** localStorage key for draft persistence; only pass for create (not edit) */
+  draftKey?: string;
 }
 
 export interface SaleEventsTableProps {

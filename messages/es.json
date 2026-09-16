@@ -2420,7 +2420,10 @@
         "valueLabelCombo": "Precio del combo",
         "noProductsInStore": "No se encontraron productos en esta tienda.",
         "noBundles": "No se encontraron combos.",
-        "noBundlesLink": "Creá uno en la sección de productos."
+        "noBundlesLink": "Creá uno en la sección de productos.",
+        "bundleSummaryIndividual": "Precio individual",
+        "bundleSummaryCombo": "Precio del combo",
+        "bundleSummarySavings": "Ahorro"
       }
     },
     "productExpiry": {
