@@ -89,6 +89,20 @@ export interface EditSaleEventDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+export interface GenerateFlyerDialogProps {
+  event: SaleEventWithProducts;
+  subdomain: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export interface SaleEventDetailSheetProps {
+  event: SaleEventWithProducts;
+  subdomain: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
 export interface SaleEventFormProps {
   storeId: string;
   /** Needed to lazy-load bundles via getStoreBundlesForSelectAction */
