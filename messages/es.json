@@ -3498,7 +3498,7 @@
           "variantPriceTooltip": "El precio de venta de esta variante.",
           "variantStockPlaceholder": "Sin límite",
           "variantStockTooltip": "Las unidades disponibles de esta variante. Déjalo vacío si no quieres llevar control de stock.",
-          "variantPriceRequired": "Al menos una variante debe tener precio para poder continuar."
+          "variantPriceRequired": "Todas las variantes deben tener un precio mayor a 0 para poder continuar."
         },
         "typeSpecific": {
           "physicalLabel": "Producto Físico",

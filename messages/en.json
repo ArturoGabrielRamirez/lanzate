@@ -3457,7 +3457,7 @@
           "variantPriceTooltip": "The selling price for this variant.",
           "variantStockPlaceholder": "Unlimited",
           "variantStockTooltip": "Available units for this variant. Leave empty if you don't want to track stock.",
-          "variantPriceRequired": "At least one variant must have a price to continue."
+          "variantPriceRequired": "All variants must have a price greater than 0 to continue."
         },
         "typeSpecific": {
           "physicalLabel": "Physical Product",

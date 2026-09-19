@@ -70,11 +70,11 @@ export function OptionsVariantsStep() {
     (step, valid) => { if (!hasVariants) setStepValid(step, valid); }
   );
 
-  // Step validity for hasVariants mode
+  // Step validity for hasVariants mode: all variants must have price > 0
   useEffect(() => {
     if (hasVariants) {
-      const hasValidVariant = variantsList.some((v) => v.price > 0);
-      setStepValid(3, hasValidVariant);
+      const allPriced = variantsList.length > 0 && variantsList.every((v) => v.price > 0);
+      setStepValid(3, allPriced);
     }
   }, [hasVariants, variantsList, setStepValid]);
 
@@ -568,7 +568,7 @@ export function OptionsVariantsStep() {
                                 className="w-44"
                               />
                             </td>
-                            <td className="p-3">
+                            <td className={`p-3 ${!variant.price || variant.price <= 0 ? "bg-destructive/5" : ""}`}>
                               <NumberField
                                 value={variant.price}
                                 controlledOnChange={(val) => handleUpdateVariant(variant.id, "price", val ?? 0)}
@@ -601,7 +601,7 @@ export function OptionsVariantsStep() {
                       </tbody>
                     </table>
                   </div>
-                  {!variantsList.some((v) => v.price > 0) && (
+                  {variantsList.some((v) => !v.price || v.price <= 0) && (
                     <div className="flex items-center gap-2 text-sm text-destructive">
                       <AlertCircle className="size-4 shrink-0" />
                       <span>{t("variantPriceRequired")}</span>
