@@ -35,6 +35,17 @@ import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 
 const DEFAULT_TAGLINE = '¡Aprovéchalo antes que se agote!';
 
+function buildFlyerFilename(eventName: string): string {
+  const safe = eventName
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 40);
+  return `flyer-${safe}.png`;
+}
+
 export function GenerateFlyerDialog({
   event,
   subdomain,
@@ -117,7 +128,7 @@ export function GenerateFlyerDialog({
   function handleDownload() {
     if (!previewUrl || !downloadAnchorRef.current) return;
     downloadAnchorRef.current.href = previewUrl;
-    downloadAnchorRef.current.download = `flyer-${event.id}.png`;
+    downloadAnchorRef.current.download = buildFlyerFilename(event.name);
     downloadAnchorRef.current.click();
   }
 
@@ -128,7 +139,7 @@ export function GenerateFlyerDialog({
       return;
     }
 
-    const file = new File([currentBlobRef.current], `flyer-${event.id}.png`, {
+    const file = new File([currentBlobRef.current], buildFlyerFilename(event.name), {
       type: 'image/png',
     });
 
