@@ -1,7 +1,7 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Boxes, DollarSign, Hash, Layers, Package, Plus, ScanLine, Tag, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import { AlertCircle, Boxes, DollarSign, Hash, Layers, Package, Plus, ScanLine, Tag, Trash2, ChevronDown, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useCallback } from "react";
@@ -546,7 +546,7 @@ export function OptionsVariantsStep() {
                         <tr>
                           <th className="text-left p-3">{t("variantColumnVariant")}</th>
                           <th className="text-left p-3">{t("variantColumnSku")}</th>
-                          <th className="text-left p-3">{t("variantColumnPrice")}</th>
+                          <th className="text-left p-3 after:content-['*'] after:text-destructive after:ml-0.5">{t("variantColumnPrice")}</th>
                           <th className="text-left p-3">{t("variantColumnStock")}</th>
                         </tr>
                       </thead>
@@ -601,6 +601,12 @@ export function OptionsVariantsStep() {
                       </tbody>
                     </table>
                   </div>
+                  {!variantsList.some((v) => v.price > 0) && (
+                    <div className="flex items-center gap-2 text-sm text-destructive">
+                      <AlertCircle className="size-4 shrink-0" />
+                      <span>{t("variantPriceRequired")}</span>
+                    </div>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>
