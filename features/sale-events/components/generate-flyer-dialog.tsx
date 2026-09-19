@@ -51,7 +51,8 @@ export function GenerateFlyerDialog({
   const currentBlobRef = useRef<Blob | null>(null);
 
   const methods = useForm<GenerateFlyerInput>({
-    resolver: yupResolver(generateFlyerSchema),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    resolver: yupResolver(generateFlyerSchema) as any,
     defaultValues: { tagline: DEFAULT_TAGLINE },
   });
 

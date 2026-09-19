@@ -171,7 +171,7 @@ export async function POST(
     const tagline = validatedData.tagline ?? DEFAULT_TAGLINE;
     const pngBuffer = await generateFlyerService(fullEvent, store, tagline);
 
-    return new NextResponse(pngBuffer, {
+    return new NextResponse(new Uint8Array(pngBuffer), {
       status: 200,
       headers: {
         'Content-Type': 'image/png',
