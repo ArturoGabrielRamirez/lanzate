@@ -4362,7 +4362,8 @@
       "statusPending": "Pending",
       "setPrimary": "Set as primary",
       "moveUp": "Move up",
-      "moveDown": "Move down"
+      "moveDown": "Move down",
+      "cropImage": "Crop image"
     },
     "canvasEditor": {
       "erase": "Erase",

@@ -4403,7 +4403,8 @@
       "statusPending": "Pendiente",
       "setPrimary": "Establecer como principal",
       "moveUp": "Mover arriba",
-      "moveDown": "Mover abajo"
+      "moveDown": "Mover abajo",
+      "cropImage": "Recortar imagen"
     },
     "canvasEditor": {
       "erase": "Borrar",

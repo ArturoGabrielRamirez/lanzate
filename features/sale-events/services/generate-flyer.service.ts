@@ -70,15 +70,16 @@ export function formatDiscountDisplay(event: SaleEventWithProducts): string {
       ? (event.value as { toNumber: () => number }).toNumber()
       : Number(event.value);
 
+  const formatted = value.toLocaleString('es-AR');
   switch (event.discountType) {
     case SaleEventDiscountType.PERCENTAGE:
       return `${value}% OFF`;
     case SaleEventDiscountType.FIXED_PRICE:
-      return `$ ${value} OFF`;
+      return `$ ${formatted}`;
     case SaleEventDiscountType.COMBO_PRICE:
-      return `$ ${value} (combo)`;
+      return `$ ${formatted}`;
     default:
-      return `${value}`;
+      return `$ ${formatted}`;
   }
 }
 
