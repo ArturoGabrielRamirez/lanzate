@@ -13,25 +13,8 @@ import path from 'node:path';
 
 import React from 'react';
 
-import type { SaleEventWithProducts } from '@/features/sale-events/types';
+import type { FlyerStoreInfo, FlyerStoreTheme, SaleEventWithProducts } from '@/features/sale-events/types';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
-
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-interface StoreTheme {
-  primaryColor: string;
-  backgroundColor: string;
-  textColor: string;
-  borderRadius: string;
-  fontFamily: string;
-}
-
-interface StoreInfo {
-  name: string;
-  subdomain: string;
-  logoUrl: string | null;
-  storeTheme: StoreTheme | null;
-}
 
 // ─── Font loading (cached at module scope — read once per server process) ─────
 
@@ -47,7 +30,7 @@ function getFontBuffer(): Buffer {
 
 // ─── Theme defaults ───────────────────────────────────────────────────────────
 
-const DEFAULT_THEME: StoreTheme = {
+const DEFAULT_THEME: FlyerStoreTheme = {
   primaryColor: '#6366f1',
   backgroundColor: '#ffffff',
   textColor: '#111827',
@@ -142,7 +125,7 @@ async function fetchLogoDataUri(logoUrl: string): Promise<string | null> {
 
 function buildFlyerLayout(
   event: SaleEventWithProducts,
-  store: StoreInfo,
+  store: FlyerStoreInfo,
   tagline: string,
   logoDataUri: string | null,
 ): React.ReactElement {
@@ -367,7 +350,7 @@ function buildFlyerLayout(
 
 export async function generateFlyerService(
   event: SaleEventWithProducts,
-  store: StoreInfo,
+  store: FlyerStoreInfo,
   tagline: string,
 ): Promise<Buffer> {
   // Dynamic imports for ESM-only modules

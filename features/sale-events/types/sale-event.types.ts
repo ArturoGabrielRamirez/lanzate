@@ -16,6 +16,21 @@ export interface FlyerRateLimitEntry {
   resetAt: number;
 }
 
+export interface FlyerStoreTheme {
+  primaryColor: string;
+  backgroundColor: string;
+  textColor: string;
+  borderRadius: string;
+  fontFamily: string;
+}
+
+export interface FlyerStoreInfo {
+  name: string;
+  subdomain: string;
+  logoUrl: string | null;
+  storeTheme: FlyerStoreTheme | null;
+}
+
 export interface BundleSelectItem {
   id: string;
   name: string;

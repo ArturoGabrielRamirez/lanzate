@@ -12,6 +12,8 @@ export type {
   SelectOption,
   BundleSelectItem,
   FlyerRateLimitEntry,
+  FlyerStoreTheme,
+  FlyerStoreInfo,
   EffectivePriceResult,
   RunningEventForPricing,
   SaleEventRowActionsProps,
