@@ -2383,6 +2383,7 @@
         "valueLabelFixed": "Final price",
         "valueLabelCombo": "Combo price",
         "noProductsInStore": "No products found in this store.",
+        "productSearchPlaceholder": "Type to search products",
         "noBundles": "No bundles found.",
         "noBundlesLink": "Create one in the products section.",
         "bundleSummaryIndividual": "Individual price",

@@ -7,6 +7,9 @@
  * Handles all field state via react-hook-form + Yup.
  * Conditionally renders product multi-select or bundle select
  * based on the selected scope, with lazy loading.
+ *
+ * Product search uses useSaleEventProductSearch (debounced, server-side)
+ * instead of loading all products upfront.
  */
 
 import { useEffect, useRef, useState, useTransition } from 'react';
@@ -16,15 +19,16 @@ import { useTranslations } from 'next-intl';
 import { type Resolver, useForm, useWatch } from 'react-hook-form';
 
 import { Link } from '@/i18n/navigation';
-import { getProductsAction } from '@/features/products/actions/get-products.action';
+import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 import { getStoreBundlesForSelectAction } from '@/features/sale-events/actions/get-store-bundles-for-select.action';
 import {
   DISCOUNT_TYPE_LABELS,
   SCOPE_LABELS,
 } from '@/features/sale-events/constants';
+import { useSaleEventProductSearch } from '@/features/sale-events/hooks';
 import { createSaleEventSchema } from '@/features/sale-events/schemas/sale-event.schema';
 import type { CreateSaleEventInput } from '@/features/sale-events/schemas/sale-event.schema';
-import type { BundleSelectItem, SelectOption, SaleEventFormProps } from '@/features/sale-events/types';
+import type { BundleSelectItem, SaleEventFormProps } from '@/features/sale-events/types';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
 
 /** Format a Date (or string/undefined) to the `datetime-local` input format */
@@ -65,10 +69,11 @@ export function SaleEventForm({
   draftKey,
 }: SaleEventFormProps) {
   const t = useTranslations('store.saleEvents');
-  const [products, setProducts] = useState<SelectOption[]>([]);
   const [bundles, setBundles] = useState<BundleSelectItem[]>([]);
-  const [isFetchingProducts, startProductTransition] = useTransition();
   const [isFetchingBundles, startBundleTransition] = useTransition();
+
+  const { query, setQuery, results: productResults, isPending: isSearchPending } =
+    useSaleEventProductSearch(storeId);
 
   const savedDraft = draftKey ? readDraft(draftKey) : null;
 
@@ -121,26 +126,6 @@ export function SaleEventForm({
     saveDraft(draftKey, watchedValues as Partial<CreateSaleEventInput>);
   }, [watchedValues, draftKey]);
 
-  // Load products lazily when scope becomes SPECIFIC_PRODUCTS
-  useEffect(() => {
-    if (scope !== SaleEventScope.SPECIFIC_PRODUCTS) return;
-    if (products.length > 0) return;
-
-    startProductTransition(async () => {
-      const result = await getProductsAction({ storeId, pageSize: 200 });
-      if (!result.hasError && result.payload) {
-        setProducts(result.payload.data.map((p) => {
-          const prices = p.variants.map((v) => v.price).filter((pr) => pr > 0);
-          return {
-            id: p.id,
-            name: p.name,
-            price: prices.length > 0 ? Math.min(...prices) : undefined,
-          };
-        }));
-      }
-    });
-  }, [scope, storeId, products.length]);
-
   // Load bundles lazily when scope becomes BUNDLE
   useEffect(() => {
     if (scope !== SaleEventScope.BUNDLE) return;
@@ -171,6 +156,16 @@ export function SaleEventForm({
     selectedBundle?.individualTotal !== undefined
       ? selectedBundle.individualTotal - selectedBundle.price
       : undefined;
+
+  /** Map ProductListItem[] to SelectOption[] inline for the checkbox list */
+  const productOptions = productResults.map((p) => {
+    const prices = p.variants.map((v) => v.price).filter((pr) => pr > 0);
+    return {
+      id: p.id,
+      name: p.name,
+      price: prices.length > 0 ? Math.min(...prices) : undefined,
+    };
+  });
 
   return (
     <form
@@ -275,39 +270,57 @@ export function SaleEventForm({
           <label className="text-sm font-medium">
             {t('form.productIds')} <span className="text-destructive">*</span>
           </label>
-          {isFetchingProducts ? (
-            <div className="space-y-2">
-              {[...Array(3)].map((_, i) => (
-                <div key={i} className="h-8 animate-pulse rounded-md bg-muted" />
-              ))}
-            </div>
-          ) : products.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
-              {t('form.noProductsInStore')}
+
+          {/* Search input — drives the lazy product search hook */}
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Escribí para buscar productos"
+            className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+
+          {/* Conditional product list rendering */}
+          {query.trim() === '' ? (
+            <p className="text-xs text-muted-foreground px-1">
+              {t('form.productSearchPlaceholder')}
             </p>
+          ) : isSearchPending ? (
+            <div className="space-y-2 pt-1">
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+            </div>
           ) : (
             <div className="max-h-48 overflow-y-auto rounded-md border bg-background p-2 space-y-1">
-              {products.map((product) => (
-                <label
-                  key={product.id}
-                  className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted"
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedProductIds.includes(product.id)}
-                    onChange={() => toggleProductId(product.id)}
-                    className="rounded border-border"
-                  />
-                  <span className="flex-1">{product.name}</span>
-                  {product.price !== undefined && (
-                    <span className="text-xs text-muted-foreground">
-                      ${product.price.toLocaleString('es-AR')}
-                    </span>
-                  )}
-                </label>
-              ))}
+              {productOptions.length === 0 ? (
+                <p className="text-xs text-muted-foreground px-1 py-2">
+                  {t('form.noProductsInStore')}
+                </p>
+              ) : (
+                productOptions.map((product) => (
+                  <label
+                    key={product.id}
+                    className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedProductIds.includes(product.id)}
+                      onChange={() => toggleProductId(product.id)}
+                      className="rounded border-border"
+                    />
+                    <span className="flex-1">{product.name}</span>
+                    {product.price !== undefined && (
+                      <span className="text-xs text-muted-foreground">
+                        ${product.price.toLocaleString('es-AR')}
+                      </span>
+                    )}
+                  </label>
+                ))
+              )}
             </div>
           )}
+
           {errors.productIds && (
             <p className="text-xs text-destructive">
               {(errors.productIds as { message?: string }).message}

@@ -115,15 +115,15 @@ Total Tasks: ~30 sub-tasks across 3 feature areas + test review
 #### Task Group 3: `useSaleEventProductSearch` Hook and Form Update
 **Dependencies:** None (parallel to Task Groups 1 and 2)
 
-- [ ] 3.0 Complete lazy product search in campaign form
-  - [ ] 3.1 Write 2–5 focused tests for the new hook
+- [x] 3.0 Complete lazy product search in campaign form
+  - [x] 3.1 Write 2–5 focused tests for the new hook
     - Test that the hook does NOT call `getProductsAction` when `query.trim().length < 2`
     - Test that the hook calls `getProductsAction` after the debounce delay when `query.trim().length >= 2`
     - Test that `results` is empty when `query` is empty
     - Test that `isPending` is `true` while a transition is in progress
     - Place tests in `features/sale-events/hooks/__tests__/use-sale-event-product-search.test.ts`
     - Use `jest.useFakeTimers()` to control debounce timing, consistent with how `usePosProductSearch` tests are structured (if they exist)
-  - [ ] 3.2 Create `features/sale-events/hooks/use-sale-event-product-search.ts`
+  - [x] 3.2 Create `features/sale-events/hooks/use-sale-event-product-search.ts`
     - Port the debounce pattern from `features/sales/hooks/use-pos-product-search.ts` verbatim, then adapt:
       - Remove `branchId` parameter — this hook takes only `storeId: string`
       - Change threshold from whatever the POS uses to `query.trim().length >= 2`
@@ -134,7 +134,7 @@ Total Tasks: ~30 sub-tasks across 3 feature areas + test review
     - Return signature: `{ query, setQuery, results: ProductListItem[], isPending }`
     - Do NOT import or re-export from `use-pos-product-search`; this is a standalone hook
     - Import `getProductsAction` from `@/features/sale-events/actions/` (or wherever it lives — confirm the import path before writing)
-  - [ ] 3.3 Update `SaleEventForm` in `features/sale-events/components/sale-event-form.tsx`
+  - [x] 3.3 Update `SaleEventForm` in `features/sale-events/components/sale-event-form.tsx`
     - Remove the `useEffect` block at lines ~124–142 that calls `getProductsAction({ storeId, pageSize: 200 })` and sets `availableProducts`
     - Import and instantiate `useSaleEventProductSearch(storeId)` in the form component
     - Keep `selectedProductIds` state and the `toggleProductId` / `setValue('productIds', ...)` multi-select logic entirely intact — only the data-loading mechanism changes
@@ -148,7 +148,7 @@ Total Tasks: ~30 sub-tasks across 3 feature areas + test review
       - When results are available: map `results` (type `ProductListItem[]`) to `SelectOption[]` (id, name, price) inline, consistent with the mapping previously done in the replaced `useEffect`; render the checkbox list as before
     - Already-selected products that are not in the current search results must remain checked: `selectedProductIds` state is independent of `results` — do not clear selections when the query changes
     - Update any TypeScript types touched by this change (e.g., if `availableProducts` state is removed, remove its type annotation)
-  - [ ] 3.4 Verify hook and form integration
+  - [x] 3.4 Verify hook and form integration
     - Confirm the old `useEffect` with `pageSize: 200` is fully removed
     - Confirm no TypeScript errors in `sale-event-form.tsx`
     - Confirm `selectedProductIds` retains checked items across query changes
