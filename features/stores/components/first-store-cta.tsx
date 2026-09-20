@@ -54,8 +54,8 @@ export function FirstStoreCTA({
           variant="ghost"
           icon={<Store />}
           iconSize={isMobile ? 'lg' : '2xl'}
-          iconVariant="outline"
-          size={isMobile ? 'sm' : 'lg'}
+          iconVariant="primary"
+          size={isMobile ? 'sm' : '2xl'}
           label={t('heading')}
           description={t('description')}
           className="opacity-50 group-hover:opacity-100 text-center"
