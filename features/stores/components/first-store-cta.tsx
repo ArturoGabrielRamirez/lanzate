@@ -58,7 +58,7 @@ export function FirstStoreCTA({
           size={isMobile ? 'sm' : '2xl'}
           label={t('heading')}
           description={t('description')}
-          className="opacity-50 group-hover:opacity-100 text-center"
+          className="opacity-50 group-hover:opacity-100 text-center bg-transparent"
         />
         <div className="opacity-50 group-hover:opacity-100">
           <CreateStoreButtonGate

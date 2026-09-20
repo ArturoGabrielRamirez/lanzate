@@ -25,11 +25,15 @@ export const itemIconContainerVariants = cva(
   {
     variants: {
       size: {
-        sm: "h-7 w-7 rounded-md",
-        md: "h-9 w-9 rounded-md",
-        lg: "h-11 w-11 rounded-md",
-        xl: "h-14 w-14 rounded-md",
-        "2xl": "h-18 w-18 rounded-md",
+        sm: "h-7 w-7",
+        md: "h-9 w-9",
+        lg: "h-11 w-11",
+        xl: "h-14 w-14",
+        "2xl": "h-18 w-18",
+      },
+      rounded: {
+        md: "rounded-md",
+        full: "rounded-full",
       },
       iconVariant: {
         default: "bg-muted text-foreground",
@@ -46,6 +50,7 @@ export const itemIconContainerVariants = cva(
     },
     defaultVariants: {
       size: "md",
+      rounded: "md",
       iconVariant: "default",
     },
   },
