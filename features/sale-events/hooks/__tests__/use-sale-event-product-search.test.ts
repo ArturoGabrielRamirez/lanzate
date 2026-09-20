@@ -157,4 +157,48 @@ describe('useSaleEventProductSearch', () => {
 
     expect(mockGetProductsAction).toHaveBeenCalledTimes(1);
   });
+
+  it('results array is populated from getProductsAction response data', async () => {
+    const productIds = ['p1', 'p2', 'p3'];
+    mockGetProductsAction.mockResolvedValue(makeSuccessResult(productIds));
+
+    const { result } = renderHook(() => useSaleEventProductSearch(STORE_ID));
+
+    await act(async () => {
+      result.current.setQuery('mate');
+    });
+
+    await act(async () => {
+      vi.advanceTimersByTime(300);
+      await Promise.resolve();
+    });
+
+    expect(result.current.results).toHaveLength(3);
+    expect(result.current.results.map((r) => r.id)).toEqual(productIds);
+  });
+
+  it('results are cleared immediately when query drops below minimum length', async () => {
+    // First, populate results with a valid query
+    mockGetProductsAction.mockResolvedValue(makeSuccessResult(['p1', 'p2']));
+
+    const { result } = renderHook(() => useSaleEventProductSearch(STORE_ID));
+
+    await act(async () => {
+      result.current.setQuery('ab');
+    });
+
+    await act(async () => {
+      vi.advanceTimersByTime(300);
+      await Promise.resolve();
+    });
+
+    expect(result.current.results).toHaveLength(2);
+
+    // Drop below threshold — results must be cleared synchronously (no debounce)
+    await act(async () => {
+      result.current.setQuery('a');
+    });
+
+    expect(result.current.results).toHaveLength(0);
+  });
 });

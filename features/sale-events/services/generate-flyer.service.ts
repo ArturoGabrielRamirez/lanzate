@@ -124,7 +124,7 @@ async function fetchLogoDataUri(logoUrl: string): Promise<string | null> {
 
 // ─── Flyer JSX Layout ─────────────────────────────────────────────────────────
 
-function buildFlyerLayout(
+export function buildFlyerLayout(
   event: SaleEventWithProducts,
   store: FlyerStoreInfo,
   tagline: string,

@@ -171,25 +171,25 @@ Total Tasks: ~30 sub-tasks across 3 feature areas + test review
 #### Task Group 4: Test Review and Gap Analysis
 **Dependencies:** Task Groups 1, 2, 3
 
-- [ ] 4.0 Review existing tests and fill critical gaps only
-  - [ ] 4.1 Collect and review all tests written in Task Groups 1–3
+- [x] 4.0 Review existing tests and fill critical gaps only
+  - [x] 4.1 Collect and review all tests written in Task Groups 1–3
     - Review the 2–5 tests from Task Group 1 (color utility functions)
     - Review the 2–4 tests from Task Group 2 (`getSaleEventsData` with `expiredEventIds`)
     - Review the 2–5 tests from Task Group 3 (`useSaleEventProductSearch` hook)
     - Total existing feature tests: approximately 6–14 tests
-  - [ ] 4.2 Identify critical gaps for this feature only
+  - [x] 4.2 Identify critical gaps for this feature only
     - Check: is the `SaleEventForm` product search integration (query → results → checkbox render) covered?
     - Check: is the case of already-selected products surviving a query change tested?
     - Check: is the flyer layout output tested (i.e., does a smoke test confirm the layout renders without throwing)?
     - Do NOT assess coverage for the full application test suite
     - Skip edge cases, accessibility, and performance unless business-critical
-  - [ ] 4.3 Add up to 8 additional strategic tests to fill identified gaps
+  - [x] 4.3 Add up to 8 additional strategic tests to fill identified gaps
     - If the form integration (query → results → checkbox render path) is untested, add 1–2 integration tests for `SaleEventForm` using the hook
     - If the selected-product-persistence case is untested, add 1 test
     - If a smoke test for `buildFlyerLayout` output is missing, add 1 test (call it with a dark `primaryColor` and a light one; assert `contentColor` is set correctly)
     - Do NOT write comprehensive coverage; add only the highest-value missing tests
     - Maximum: 8 additional tests total across all three areas
-  - [ ] 4.4 Run all feature-specific tests
+  - [x] 4.4 Run all feature-specific tests
     - Run ONLY the tests from files touched in Task Groups 1–3 and any added in 4.3
     - Expected total: approximately 14–22 tests maximum
     - Do NOT run the full test suite
