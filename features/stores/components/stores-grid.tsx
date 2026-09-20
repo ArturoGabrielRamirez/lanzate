@@ -16,6 +16,7 @@
 
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
+import { cn } from '@/features/shadcn/utils/cn';
 import { FirstStoreCTA } from '@/features/stores/components/first-store-cta';
 import { NewStoreCard } from '@/features/stores/components/new-store-card';
 import { StoreCard } from '@/features/stores/components/store-card';
@@ -56,7 +57,12 @@ export function StoresGrid({
   });
 
   return (
-    <div className="grid gap-4 grid-cols-2 lg:grid-cols-3">
+    <div
+      className={cn(
+        'grid gap-4 grid-cols-2 lg:grid-cols-3',
+        !hasStores && 'flex-1 min-h-0'
+      )}
+    >
       {/* Store Cards */}
       {visibleStores.map((store, index) => (
         <StoreCard
