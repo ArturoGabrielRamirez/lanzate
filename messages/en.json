@@ -29,6 +29,20 @@
       "feedDescription": "Here you'll see all likes, comments and orders from your stores.",
       "storesTitle": "Your Stores",
       "noActivity": "No activity"
+    },
+    "quickTips": {
+      "listProducts": {
+        "title": "List products",
+        "description": "Add photos, prices and stock in minutes."
+      },
+      "trackOrders": {
+        "title": "Track orders",
+        "description": "See every sale and manage fulfillment in one place."
+      },
+      "getPaid": {
+        "title": "Get paid",
+        "description": "Accept Mercado Pago and other methods securely."
+      }
     }
   },
   "stores": "Stores",

@@ -1,15 +1,12 @@
-/* import { GalleryVerticalEnd } from "lucide-react"; */
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { getDashboardDataAction } from "@/features/dashboard/actions";
 import { DashboardHeader } from "@/features/dashboard/components/dashboard-header";
-/* import { SectionHeader } from "@/features/dashboard/components/section-header"; */
+import { DashboardQuickTips } from "@/features/dashboard/components/dashboard-quick-tips";
 import { StoreStatsContainer } from "@/features/dashboard/components/store-stats-container";
 import { StoreStatsSkeleton } from "@/features/dashboard/components/store-stats-skeleton";
-/* import { BaseSurface } from "@/features/global/components/base-surface/base-surface"; */
 import { Container } from "@/features/global/components/container";
-/* import { Item } from "@/features/global/components/item/item"; */
 
 import type { Metadata } from "next";
 
@@ -86,24 +83,8 @@ export default async function DashboardPage() {
         </Suspense>
       </section>
 
-      {/* Activity Feed Section - Empty State */}
-      {/* <section>
-        <SectionHeader title={t("sectionHeader.feedTitle")} />
-        <BaseSurface className="group" grainy>
-          <Item
-            rounded="md"
-            layout="vertical"
-            variant="ghost"
-            icon={<GalleryVerticalEnd />}
-            iconSize="2xl"
-            iconVariant="outline"
-            size="lg"
-            label={t("sectionHeader.noActivity")}
-            description={t("sectionHeader.feedDescription")}
-            className="opacity-50 group-hover:opacity-100"
-          />
-        </BaseSurface>
-      </section> */}
+      {/* Quick Tips */}
+      <DashboardQuickTips />
     </Container>
   );
 }
