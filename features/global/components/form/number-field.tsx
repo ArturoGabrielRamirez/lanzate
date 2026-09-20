@@ -146,7 +146,7 @@ export function NumberField({
             <Minus size={16} strokeWidth={2} aria-hidden="true" />
           </Button>
           {prefix && (
-            <span className="flex select-none items-center pl-2 text-sm text-muted-foreground [&>svg]:size-4">
+            <span className="flex select-none items-center self-stretch bg-input pl-2 pr-1 text-sm text-muted-foreground [&>svg]:size-4">
               {prefix}
             </span>
           )}
@@ -157,8 +157,8 @@ export function NumberField({
             onFocus={onFocus}
             onBlur={onBlur}
             className={cn(
-              "w-full grow bg-input px-3 py-2 tabular-nums text-foreground focus:outline-none",
-              prefix ? "text-left" : "text-center"
+              "w-full grow bg-input py-2 tabular-nums text-foreground focus:outline-none",
+              prefix ? "pl-1 pr-3 text-left" : "px-3 text-center"
             )}
           />
           {suffix && (

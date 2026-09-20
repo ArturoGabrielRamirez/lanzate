@@ -75,7 +75,7 @@ export function SaleEventsTable({
                   href={`/stores/${subdomain}/operations/expiry`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1 text-xs text-primary underline hover:opacity-80"
+                  className="flex items-center gap-1 text-xs text-primary-foreground underline hover:opacity-70"
                 >
                   {t('table.expiredProductsLink')}
                   <ExternalLink className="h-3 w-3" />
