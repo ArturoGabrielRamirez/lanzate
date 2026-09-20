@@ -10,13 +10,8 @@
  */
 
 import { prisma } from '@/features/core';
-import type { SaleEventWithProducts } from '@/features/sale-events/types';
+import type { GetSaleEventsResult, SaleEventWithProducts } from '@/features/sale-events/types';
 import { SaleEventStatus } from '@/features/sale-events/types';
-
-export interface GetSaleEventsResult {
-  events: SaleEventWithProducts[];
-  expiredEventIds: Set<string>;
-}
 
 export async function getSaleEventsData(
   storeId: string,

@@ -11,6 +11,11 @@ import type { Prisma, SaleEvent, SaleEventProduct } from '@prisma/client';
 
 export type SelectOption = { id: string; name: string; price?: number };
 
+export interface GetSaleEventsResult {
+  events: SaleEventWithProducts[];
+  expiredEventIds: Set<string>;
+}
+
 export interface FlyerRateLimitEntry {
   count: number;
   resetAt: number;

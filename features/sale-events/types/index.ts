@@ -8,6 +8,7 @@ export type {
   SaleEvent,
   SaleEventProduct,
   SaleEventWithProducts,
+  GetSaleEventsResult,
   SaleEventDisplayStatus,
   SelectOption,
   BundleSelectItem,
