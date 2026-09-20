@@ -2,6 +2,8 @@
  * Sale Events Types Barrel Export
  */
 
+export type { SaleEventForFlyer } from '@/features/sale-events/data/get-sale-event-for-flyer.data';
+
 export type {
   SaleEvent,
   SaleEventProduct,
