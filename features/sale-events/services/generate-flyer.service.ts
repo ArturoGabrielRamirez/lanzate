@@ -136,11 +136,12 @@ function renderImageGrid(images: string[], width: number, height: number): React
   }
 
   if (images.length === 2) {
+    // Stack vertically: each image ~400×374, much better ratio than side-by-side (196×764)
     return React.createElement(
       'div',
-      { style: { display: 'flex', flexDirection: 'row', gap: GAP, width, height } },
-      React.createElement('img', { src: images[0], width: halfW, height, style: imgStyle }),
-      React.createElement('img', { src: images[1], width: halfW, height, style: imgStyle }),
+      { style: { display: 'flex', flexDirection: 'column', gap: GAP, width, height } },
+      React.createElement('img', { src: images[0], width, height: halfH, style: imgStyle }),
+      React.createElement('img', { src: images[1], width, height: halfH, style: imgStyle }),
     );
   }
 
