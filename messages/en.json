@@ -21,7 +21,15 @@
     "header": {
       "greeting": "Hi, {name}!",
       "welcomeBack": "Welcome back to Lanzate",
-      "welcome": "Welcome to Lanzate"
+      "welcome": "Welcome to Lanzate",
+      "modeToggle": {
+        "selling": "Selling",
+        "buying": "Buying"
+      }
+    },
+    "buying": {
+      "title": "Buying is coming soon",
+      "description": "You'll soon be able to manage your purchases from here."
     },
     "sectionHeader": {
       "viewMore": "View more →",

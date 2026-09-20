@@ -2,10 +2,13 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { getDashboardDataAction } from "@/features/dashboard/actions";
+import { DashboardBuyingPlaceholder } from "@/features/dashboard/components/dashboard-buying-placeholder";
 import { DashboardHeader } from "@/features/dashboard/components/dashboard-header";
+import { DashboardModeContent } from "@/features/dashboard/components/dashboard-mode-content";
 import { DashboardQuickTips } from "@/features/dashboard/components/dashboard-quick-tips";
 import { StoreStatsContainer } from "@/features/dashboard/components/store-stats-container";
 import { StoreStatsSkeleton } from "@/features/dashboard/components/store-stats-skeleton";
+import { DashboardModeProvider } from "@/features/dashboard/providers/dashboard-mode-provider";
 import { Container } from "@/features/global/components/container";
 
 import type { Metadata } from "next";
@@ -73,18 +76,34 @@ export default async function DashboardPage() {
       className="flex flex-col flex-1"
       innerClassName="lg:py-8 flex flex-col gap-2 lg:gap-6 flex-1 min-h-0"
     >
-      {/* Dashboard Header with personalized greeting */}
-      <DashboardHeader userName={userName} userEmail={userEmail} isNewUser={isNewUser} />
+      <DashboardModeProvider>
+        {/* Dashboard Header with personalized greeting */}
+        <DashboardHeader userName={userName} userEmail={userEmail} isNewUser={isNewUser} />
 
-      {/* Store Statistics - Autonomous with Suspense */}
-      <section className="flex flex-col flex-1 min-h-0">
-        <Suspense fallback={<StoreStatsSkeleton />}>
-          <StoreStatsContainer />
-        </Suspense>
-      </section>
+        <DashboardModeContent
+          sellingContent={
+            <>
+              {/* Store Statistics - Autonomous with Suspense */}
+              <section className="flex flex-col flex-1 min-h-0">
+                <Suspense fallback={<StoreStatsSkeleton />}>
+                  <StoreStatsContainer />
+                </Suspense>
+              </section>
 
-      {/* Quick Tips */}
-      <DashboardQuickTips />
+              {/* Quick Tips */}
+              <DashboardQuickTips />
+            </>
+          }
+          buyingContent={
+            <>
+              <DashboardBuyingPlaceholder />
+
+              {/* Quick Tips */}
+              <DashboardQuickTips />
+            </>
+          }
+        />
+      </DashboardModeProvider>
     </Container>
   );
 }

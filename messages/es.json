@@ -25,7 +25,15 @@
     "header": {
       "greeting": "¡Hola, {name}!",
       "welcomeBack": "Bienvenido de vuelta a Lanzate",
-      "welcome": "Bienvenido a Lanzate"
+      "welcome": "Bienvenido a Lanzate",
+      "modeToggle": {
+        "selling": "Vender",
+        "buying": "Comprar"
+      }
+    },
+    "buying": {
+      "title": "Comprar próximamente",
+      "description": "Pronto vas a poder gestionar tus compras desde acá."
     },
     "sectionHeader": {
       "viewMore": "Ver más →",

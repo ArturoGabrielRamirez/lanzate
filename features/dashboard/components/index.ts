@@ -4,7 +4,10 @@
  * Exports all components for the dashboard feature
  */
 
+export { DashboardBuyingPlaceholder } from '@/features/dashboard/components/dashboard-buying-placeholder';
 export { DashboardHeader } from '@/features/dashboard/components/dashboard-header';
+export { DashboardModeContent } from '@/features/dashboard/components/dashboard-mode-content';
+export { DashboardModeToggle } from '@/features/dashboard/components/dashboard-mode-toggle';
 export { DashboardQuickTips } from '@/features/dashboard/components/dashboard-quick-tips';
 export { LogoutButton } from '@/features/dashboard/components/logout-button';
 export { SectionHeader } from '@/features/dashboard/components/section-header';
