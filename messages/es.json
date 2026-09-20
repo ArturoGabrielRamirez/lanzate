@@ -718,7 +718,12 @@
       "notFound": "Campaña no encontrada",
       "createFailed": "No se pudo crear la campaña",
       "updateFailed": "No se pudo actualizar la campaña",
-      "actionFailed": "No se pudo realizar la acción sobre la campaña"
+      "actionFailed": "No se pudo realizar la acción sobre la campaña",
+      "flyer": {
+        "generationFailed": "Error al generar el flyer. Intentá de nuevo.",
+        "unauthorized": "No tenés permiso para generar este flyer.",
+        "invalidState": "El evento debe estar activo, programado o pausado para generar un flyer."
+      }
     },
     "productExpiry": {
       "unauthorized": "No tenes permiso para realizar esta accion",
@@ -2420,7 +2425,20 @@
         "valueLabelCombo": "Precio del combo",
         "noProductsInStore": "No se encontraron productos en esta tienda.",
         "noBundles": "No se encontraron combos.",
-        "noBundlesLink": "Creá uno en la sección de productos."
+        "noBundlesLink": "Creá uno en la sección de productos.",
+        "bundleSummaryIndividual": "Precio individual",
+        "bundleSummaryCombo": "Precio del combo",
+        "bundleSummarySavings": "Ahorro"
+      },
+      "flyer": {
+        "title": "Generar flyer",
+        "taglineLabel": "Leyenda",
+        "taglinePlaceholder": "¡Aprovéchalo antes que se agote!",
+        "updateButton": "Actualizar",
+        "downloadButton": "Descargar",
+        "shareButton": "Compartir",
+        "tipText": "Tip: en Instagram Web debés descargar la imagen para subirla a tu feed.",
+        "generateMenuItem": "Generar flyer"
       }
     },
     "productExpiry": {
@@ -3479,7 +3497,8 @@
           "variantSkuTooltip": "Código único interno para identificar esta variante en tu inventario.",
           "variantPriceTooltip": "El precio de venta de esta variante.",
           "variantStockPlaceholder": "Sin límite",
-          "variantStockTooltip": "Las unidades disponibles de esta variante. Déjalo vacío si no quieres llevar control de stock."
+          "variantStockTooltip": "Las unidades disponibles de esta variante. Déjalo vacío si no quieres llevar control de stock.",
+          "variantPriceRequired": "Todas las variantes deben tener un precio mayor a 0 para poder continuar."
         },
         "typeSpecific": {
           "physicalLabel": "Producto Físico",
@@ -4385,7 +4404,8 @@
       "statusPending": "Pendiente",
       "setPrimary": "Establecer como principal",
       "moveUp": "Mover arriba",
-      "moveDown": "Mover abajo"
+      "moveDown": "Mover abajo",
+      "cropImage": "Recortar imagen"
     },
     "canvasEditor": {
       "erase": "Borrar",

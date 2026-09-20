@@ -9,7 +9,7 @@
  * based on the selected scope, with lazy loading.
  */
 
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useTranslations } from 'next-intl';
@@ -24,7 +24,7 @@ import {
 } from '@/features/sale-events/constants';
 import { createSaleEventSchema } from '@/features/sale-events/schemas/sale-event.schema';
 import type { CreateSaleEventInput } from '@/features/sale-events/schemas/sale-event.schema';
-import type { SelectOption, SaleEventFormProps } from '@/features/sale-events/types';
+import type { BundleSelectItem, SelectOption, SaleEventFormProps } from '@/features/sale-events/types';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
 
 /** Format a Date (or string/undefined) to the `datetime-local` input format */
@@ -35,18 +35,42 @@ function toDatetimeLocal(date?: Date | string | null): string {
   return d.toISOString().slice(0, 16);
 }
 
+function readDraft(key: string): Partial<CreateSaleEventInput> | null {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveDraft(key: string, values: Partial<CreateSaleEventInput>) {
+  try {
+    localStorage.setItem(key, JSON.stringify(values));
+  } catch {}
+}
+
+function clearDraft(key: string) {
+  try {
+    localStorage.removeItem(key);
+  } catch {}
+}
+
 export function SaleEventForm({
   storeId,
   subdomain,
   defaultValues,
   onSubmit,
   isPending = false,
+  draftKey,
 }: SaleEventFormProps) {
   const t = useTranslations('store.saleEvents');
   const [products, setProducts] = useState<SelectOption[]>([]);
-  const [bundles, setBundles] = useState<SelectOption[]>([]);
+  const [bundles, setBundles] = useState<BundleSelectItem[]>([]);
   const [isFetchingProducts, startProductTransition] = useTransition();
   const [isFetchingBundles, startBundleTransition] = useTransition();
+
+  const savedDraft = draftKey ? readDraft(draftKey) : null;
 
   const {
     register,
@@ -66,13 +90,15 @@ export function SaleEventForm({
       endAt: undefined,
       productIds: [],
       bundleId: undefined,
-      ...defaultValues,
+      ...savedDraft,    // draft fills in (lower priority)
+      ...defaultValues, // passed-in values always win (edit mode)
     },
   });
 
   const discountType = useWatch({ control, name: 'discountType' });
   const scope = useWatch({ control, name: 'scope' });
   const selectedProductIds = (useWatch({ control, name: 'productIds' }) ?? []) as string[];
+  const selectedBundleId = useWatch({ control, name: 'bundleId' });
 
   const isPercentage = discountType === SaleEventDiscountType.PERCENTAGE;
 
@@ -82,6 +108,18 @@ export function SaleEventForm({
       : discountType === SaleEventDiscountType.COMBO_PRICE
       ? t('form.valueLabelCombo')
       : t('form.valueLabelFixed');
+
+  // Save draft to localStorage whenever form values change
+  const watchedValues = useWatch({ control });
+  const isFirstRender = useRef(true);
+  useEffect(() => {
+    if (!draftKey) return;
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    saveDraft(draftKey, watchedValues as Partial<CreateSaleEventInput>);
+  }, [watchedValues, draftKey]);
 
   // Load products lazily when scope becomes SPECIFIC_PRODUCTS
   useEffect(() => {
@@ -111,7 +149,7 @@ export function SaleEventForm({
     startBundleTransition(async () => {
       const result = await getStoreBundlesForSelectAction(subdomain);
       if (!result.hasError && result.payload) {
-        setBundles(result.payload as SelectOption[]);
+        setBundles(result.payload as BundleSelectItem[]);
       }
     });
   }, [scope, subdomain, bundles.length]);
@@ -123,10 +161,21 @@ export function SaleEventForm({
     setValue('productIds', updated, { shouldValidate: true });
   }
 
+  function handleFormSubmit(data: CreateSaleEventInput) {
+    if (draftKey) clearDraft(draftKey);
+    onSubmit(data);
+  }
+
+  const selectedBundle = bundles.find((b) => b.id === selectedBundleId);
+  const savings =
+    selectedBundle?.individualTotal !== undefined
+      ? selectedBundle.individualTotal - selectedBundle.price
+      : undefined;
+
   return (
     <form
       id="sale-event-form"
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={handleSubmit(handleFormSubmit)}
       className="space-y-4 py-2"
     >
       {/* Name */}
@@ -286,18 +335,38 @@ export function SaleEventForm({
               </Link>
             </p>
           ) : (
-            <select
-              id="se-bundleId"
-              {...register('bundleId')}
-              className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-            >
-              <option value="">{t('form.bundleIdPlaceholder')}</option>
-              {bundles.map((bundle) => (
-                <option key={bundle.id} value={bundle.id}>
-                  {bundle.name}
-                </option>
-              ))}
-            </select>
+            <>
+              <select
+                id="se-bundleId"
+                {...register('bundleId')}
+                className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              >
+                <option value="">{t('form.bundleIdPlaceholder')}</option>
+                {bundles.map((bundle) => (
+                  <option key={bundle.id} value={bundle.id}>
+                    {bundle.name}
+                  </option>
+                ))}
+              </select>
+              {selectedBundle && selectedBundle.individualTotal !== undefined && (
+                <div className="rounded-md border bg-muted/50 p-3 text-xs space-y-1.5 mt-2">
+                  <div className="flex justify-between text-muted-foreground">
+                    <span>{t('form.bundleSummaryIndividual')}</span>
+                    <span>${selectedBundle.individualTotal.toLocaleString('es-AR')}</span>
+                  </div>
+                  <div className="flex justify-between font-medium">
+                    <span>{t('form.bundleSummaryCombo')}</span>
+                    <span>${selectedBundle.price.toLocaleString('es-AR')}</span>
+                  </div>
+                  {savings !== undefined && savings > 0 && (
+                    <div className="flex justify-between text-green-600 dark:text-green-400 font-medium border-t pt-1.5">
+                      <span>{t('form.bundleSummarySavings')}</span>
+                      <span>-${savings.toLocaleString('es-AR')}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
           )}
           {errors.bundleId && (
             <p className="text-xs text-destructive">{errors.bundleId.message}</p>

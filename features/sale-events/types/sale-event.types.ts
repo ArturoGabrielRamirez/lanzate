@@ -11,9 +11,31 @@ import type { Prisma, SaleEvent, SaleEventProduct } from '@prisma/client';
 
 export type SelectOption = { id: string; name: string; price?: number };
 
+export interface FlyerRateLimitEntry {
+  count: number;
+  resetAt: number;
+}
+
+export interface FlyerStoreTheme {
+  primaryColor: string;
+  backgroundColor: string;
+  textColor: string;
+  borderRadius: string;
+  fontFamily: string;
+}
+
+export interface FlyerStoreInfo {
+  name: string;
+  subdomain: string;
+  logoUrl: string | null;
+  storeTheme: FlyerStoreTheme | null;
+}
+
 export interface BundleSelectItem {
   id: string;
   name: string;
+  price: number;
+  individualTotal?: number;
 }
 
 export interface EffectivePriceResult {
@@ -87,6 +109,20 @@ export interface EditSaleEventDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+export interface GenerateFlyerDialogProps {
+  event: SaleEventWithProducts;
+  subdomain: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export interface SaleEventDetailSheetProps {
+  event: SaleEventWithProducts;
+  subdomain: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
 export interface SaleEventFormProps {
   storeId: string;
   /** Needed to lazy-load bundles via getStoreBundlesForSelectAction */
@@ -94,6 +130,8 @@ export interface SaleEventFormProps {
   defaultValues?: Partial<import('@/features/sale-events/schemas').CreateSaleEventInput>;
   onSubmit: (data: import('@/features/sale-events/schemas').CreateSaleEventInput) => void;
   isPending?: boolean;
+  /** localStorage key for draft persistence; only pass for create (not edit) */
+  draftKey?: string;
 }
 
 export interface SaleEventsTableProps {

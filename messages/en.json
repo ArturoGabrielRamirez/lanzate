@@ -700,7 +700,12 @@
       "notFound": "Campaign not found",
       "createFailed": "Failed to create campaign",
       "updateFailed": "Failed to update campaign",
-      "actionFailed": "Failed to perform action on campaign"
+      "actionFailed": "Failed to perform action on campaign",
+      "flyer": {
+        "generationFailed": "Failed to generate flyer. Please try again.",
+        "unauthorized": "You do not have permission to generate this flyer.",
+        "invalidState": "The event must be active, scheduled, or paused to generate a flyer."
+      }
     },
     "productExpiry": {
       "unauthorized": "You do not have permission to perform this action",
@@ -2379,7 +2384,20 @@
         "valueLabelCombo": "Combo price",
         "noProductsInStore": "No products found in this store.",
         "noBundles": "No bundles found.",
-        "noBundlesLink": "Create one in the products section."
+        "noBundlesLink": "Create one in the products section.",
+        "bundleSummaryIndividual": "Individual price",
+        "bundleSummaryCombo": "Bundle price",
+        "bundleSummarySavings": "Savings"
+      },
+      "flyer": {
+        "title": "Generate flyer",
+        "taglineLabel": "Tagline",
+        "taglinePlaceholder": "Check it out before it runs out!",
+        "updateButton": "Update",
+        "downloadButton": "Download",
+        "shareButton": "Share",
+        "tipText": "Tip: on Instagram Web you need to download the image to upload it to your feed.",
+        "generateMenuItem": "Generate flyer"
       }
     },
     "productExpiry": {
@@ -3438,7 +3456,8 @@
           "variantSkuTooltip": "Unique internal code to identify this variant in your inventory.",
           "variantPriceTooltip": "The selling price for this variant.",
           "variantStockPlaceholder": "Unlimited",
-          "variantStockTooltip": "Available units for this variant. Leave empty if you don't want to track stock."
+          "variantStockTooltip": "Available units for this variant. Leave empty if you don't want to track stock.",
+          "variantPriceRequired": "All variants must have a price greater than 0 to continue."
         },
         "typeSpecific": {
           "physicalLabel": "Physical Product",
@@ -4344,7 +4363,8 @@
       "statusPending": "Pending",
       "setPrimary": "Set as primary",
       "moveUp": "Move up",
-      "moveDown": "Move down"
+      "moveDown": "Move down",
+      "cropImage": "Crop image"
     },
     "canvasEditor": {
       "erase": "Erase",

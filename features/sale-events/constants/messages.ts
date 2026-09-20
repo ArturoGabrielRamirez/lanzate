@@ -20,3 +20,9 @@ export const SALE_EVENT_ERROR_MESSAGES = {
   UPDATE_FAILED: 'errors.saleEvents.updateFailed',
   ACTION_FAILED: 'errors.saleEvents.actionFailed',
 } as const;
+
+export const SALE_EVENT_FLYER_MESSAGES = {
+  FLYER_GENERATION_FAILED: 'errors.saleEvents.flyer.generationFailed',
+  FLYER_UNAUTHORIZED: 'errors.saleEvents.flyer.unauthorized',
+  FLYER_INVALID_STATE: 'errors.saleEvents.flyer.invalidState',
+} as const;

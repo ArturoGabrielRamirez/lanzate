@@ -69,3 +69,13 @@ export const DISPLAY_STATUS_BADGE_CLASSES: Record<SaleEventDisplayStatus, string
   PAUSED: 'bg-yellow-100 text-yellow-700 border-yellow-200',
   ARCHIVED: 'bg-gray-100 text-gray-500 border-gray-200',
 };
+
+/** Default tagline used when none is provided for flyer generation */
+export const FLYER_DEFAULT_TAGLINE = '¡Aprovéchalo antes que se agote!';
+
+/** In-memory rate limit config for flyer generation (requests per window) */
+export const FLYER_RATE_LIMIT_MAX = 10;
+export const FLYER_RATE_LIMIT_WINDOW_MS = 60 * 1000;
+
+/** Display statuses that allow flyer generation */
+export const FLYER_ALLOWED_DISPLAY_STATUSES = new Set(['RUNNING', 'SCHEDULED', 'PAUSED']);

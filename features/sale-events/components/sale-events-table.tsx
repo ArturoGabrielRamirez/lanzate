@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+
 import { useTranslations } from 'next-intl';
 
 import { Badge } from '@/features/global/components/badge/badge';
@@ -9,6 +11,7 @@ import {
   DISCOUNT_TYPE_BADGE_CLASSES,
   SCOPE_BADGE_CLASSES,
 } from '@/features/sale-events/constants';
+import { SaleEventDetailSheet } from '@/features/sale-events/components/sale-event-detail-sheet';
 import { SaleEventRowActions } from '@/features/sale-events/components/sale-event-row-actions';
 import { SaleEventStatusChip } from '@/features/sale-events/components/sale-event-status-chip';
 import type { SaleEventWithProducts, SaleEventsTableProps } from '@/features/sale-events/types';
@@ -25,12 +28,29 @@ function formatDate(date: Date | string): string {
 export function SaleEventsTable({ events, storeId, subdomain }: SaleEventsTableProps) {
   const t = useTranslations('store.saleEvents');
 
+  const [detailSheetOpen, setDetailSheetOpen] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState<SaleEventWithProducts | null>(null);
+
+  function handleEventNameClick(event: SaleEventWithProducts) {
+    setSelectedEvent(event);
+    setDetailSheetOpen(true);
+  }
+
   const columns: ColumnDef<SaleEventWithProducts>[] = [
     {
       id: 'name',
       header: t('table.name'),
       accessor: (row) => row.name,
       sortable: true,
+      cell: (_value, row) => (
+        <button
+          type="button"
+          onClick={() => handleEventNameClick(row)}
+          className="text-left font-medium hover:underline focus-visible:outline-none focus-visible:underline"
+        >
+          {row.name}
+        </button>
+      ),
     },
     {
       id: 'discountType',
@@ -95,10 +115,22 @@ export function SaleEventsTable({ events, storeId, subdomain }: SaleEventsTableP
   ];
 
   return (
-    <DataTable<SaleEventWithProducts>
-      data={events}
-      columns={columns}
-      emptyMessage={t('emptyStateWithFilters')}
-    />
+    <>
+      <DataTable<SaleEventWithProducts>
+        data={events}
+        columns={columns}
+        emptyMessage={t('emptyStateWithFilters')}
+      />
+
+      {/* Detail sheet — single instance at table level to avoid multiple open sheets */}
+      {selectedEvent && (
+        <SaleEventDetailSheet
+          event={selectedEvent}
+          subdomain={subdomain}
+          open={detailSheetOpen}
+          onOpenChange={setDetailSheetOpen}
+        />
+      )}
+    </>
   );
 }
