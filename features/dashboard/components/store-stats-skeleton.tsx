@@ -18,7 +18,7 @@ import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 
 export function StoreStatsSkeleton({ cardCount = DASHBOARD_SKELETON_CARD_COUNT }: StoreStatsSkeletonProps) {
   return (
-    <div>
+    <div className="flex flex-col flex-1 min-h-0">
       {/* Header skeleton */}
       <div className="mb-4 flex items-center justify-between">
         <Skeleton className="h-7 w-36" />
