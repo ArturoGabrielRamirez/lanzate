@@ -15,6 +15,7 @@ import React from 'react';
 
 import type { FlyerStoreInfo, FlyerStoreTheme, SaleEventWithProducts } from '@/features/sale-events/types';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
+import { getContrastTextColor, shiftColorLuminance } from '@/features/sale-events/utils/color-utils';
 
 // ─── Font loading (cached at module scope — read once per server process) ─────
 
@@ -136,8 +137,18 @@ function buildFlyerLayout(
   const eventName = truncateName(event.name);
   const storeUrl = `${store.subdomain}.lanzate.com`;
 
-  // Background color with overlay gradient for legibility
-  const overlayGradient = `linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.05) 40%, rgba(0,0,0,0.12) 80%, rgba(0,0,0,0.4) 100%)`;
+  // Derive accessible text color from primary background using WCAG 2.1 luminance
+  const contentColor = getContrastTextColor(theme.primaryColor);
+
+  // Secondary text uses explicit alpha to convey visual hierarchy without opacity overrides
+  const secondaryColor =
+    contentColor === '#ffffff' ? 'rgba(255,255,255,0.8)' : 'rgba(0,0,0,0.7)';
+
+  // Decorative accent: lighten on dark backgrounds, darken on light backgrounds
+  const accentColor =
+    contentColor === '#ffffff'
+      ? shiftColorLuminance(theme.primaryColor, +40)
+      : shiftColorLuminance(theme.primaryColor, -40);
 
   return React.createElement(
     'div',
@@ -147,22 +158,25 @@ function buildFlyerLayout(
         height: 1080,
         display: 'flex',
         flexDirection: 'column',
-        backgroundColor: theme.backgroundColor,
+        backgroundColor: theme.primaryColor,
         fontFamily: 'Geist',
         position: 'relative',
         overflow: 'hidden',
       },
     },
-    // Overlay gradient for legibility
+    // Decorative accent strip — geometric block below content layer
     React.createElement('div', {
       style: {
         position: 'absolute',
-        inset: 0,
-        background: overlayGradient,
-        zIndex: 1,
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: 200,
+        backgroundColor: accentColor,
+        zIndex: 0,
       },
     }),
-    // Content wrapper above overlay
+    // Content wrapper above decorative layer
     React.createElement(
       'div',
       {
@@ -171,7 +185,7 @@ function buildFlyerLayout(
           inset: 0,
           display: 'flex',
           flexDirection: 'column',
-          zIndex: 2,
+          zIndex: 1,
           padding: 72,
         },
       },
@@ -196,7 +210,7 @@ function buildFlyerLayout(
               style: {
                 borderRadius: 16,
                 objectFit: 'contain',
-                border: `3px solid ${theme.primaryColor}`,
+                border: `3px solid ${contentColor}`,
               },
             })
           : React.createElement(
@@ -206,7 +220,7 @@ function buildFlyerLayout(
                   width: 80,
                   height: 80,
                   borderRadius: 16,
-                  backgroundColor: theme.primaryColor,
+                  backgroundColor: accentColor,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -217,7 +231,7 @@ function buildFlyerLayout(
                 {
                   style: {
                     fontSize: 40,
-                    color: '#ffffff',
+                    color: contentColor,
                     fontWeight: 700,
                   },
                 },
@@ -231,7 +245,7 @@ function buildFlyerLayout(
             style: {
               fontSize: 36,
               fontWeight: 700,
-              color: theme.textColor,
+              color: contentColor,
             },
           },
           store.name,
@@ -244,7 +258,7 @@ function buildFlyerLayout(
           style: {
             fontSize: 48,
             fontWeight: 700,
-            color: theme.textColor,
+            color: contentColor,
             marginBottom: 32,
             lineHeight: 1.2,
           },
@@ -258,7 +272,7 @@ function buildFlyerLayout(
           style: {
             fontSize: 120,
             fontWeight: 900,
-            color: theme.primaryColor,
+            color: contentColor,
             lineHeight: 1,
             marginBottom: 32,
           },
@@ -271,8 +285,7 @@ function buildFlyerLayout(
         {
           style: {
             fontSize: 30,
-            color: theme.textColor,
-            opacity: 0.75,
+            color: secondaryColor,
             marginBottom: scopeLine ? 16 : 24,
           },
         },
@@ -285,8 +298,7 @@ function buildFlyerLayout(
             {
               style: {
                 fontSize: 28,
-                color: theme.textColor,
-                opacity: 0.85,
+                color: secondaryColor,
                 marginBottom: 24,
               },
             },
@@ -302,10 +314,9 @@ function buildFlyerLayout(
             {
               style: {
                 fontSize: 32,
-                color: theme.textColor,
+                color: secondaryColor,
                 fontStyle: 'italic',
                 marginBottom: 24,
-                opacity: 0.9,
               },
             },
             tagline,
@@ -326,7 +337,7 @@ function buildFlyerLayout(
           style: {
             width: 8,
             height: 40,
-            backgroundColor: theme.primaryColor,
+            backgroundColor: contentColor,
             borderRadius: 4,
           },
         }),
@@ -335,8 +346,7 @@ function buildFlyerLayout(
           {
             style: {
               fontSize: 26,
-              color: theme.textColor,
-              opacity: 0.75,
+              color: secondaryColor,
             },
           },
           storeUrl,
