@@ -167,7 +167,6 @@ export async function POST(
         ? fullEvent.saleEventProducts
             .map((sep) => sep.product.images?.[0]?.url)
             .filter((url): url is string => !!url?.trim())
-            .slice(0, 4)
         : [];
     const pngBuffer = await generateFlyerService(fullEvent, store, tagline, productImageUrls);
 
