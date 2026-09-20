@@ -18,6 +18,8 @@ import { useRouter as useIntlRouter, usePathname } from '@/i18n/navigation'
  *   1=Dashboard, 2=Products, 3=Orders, 4=Operations, 5=Promotions, 6=History, 7=Analytics, 8=Settings
  *
  * Tab 2 (help) overrides: 1=Support
+ * Operations sub-sections: S=Sucursales, L=empLeados, V=proVeedores, U=orden compra, E=vEncimiento
+ * Operations quick actions: B=nueva Sucursal, I=Invitar empleado
  *
  * M / J / R switch to the nav / settings / help tab respectively.
  * Settings sub-sections: G=General, C=Cobros, O=POS, Q=Alertas, V=Apariencia, L=Legal, Z=Peligro
@@ -184,6 +186,20 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
     if (segment !== 'operations') return
     e.preventDefault()
     router.push(`${storeBase}/operations/purchase-orders`)
+  }, { enableOnFormTags: false })
+
+  // E — expiry (V[E]ncimiento) (active when in /operations segment)
+  useHotkeys('e', (e) => {
+    if (segment !== 'operations') return
+    e.preventDefault()
+    router.push(`${storeBase}/operations/expiry`)
+  }, { enableOnFormTags: false })
+
+  // I — invite employee ([I]nvitar empleado) (active when in /operations segment)
+  useHotkeys('i', (e) => {
+    if (segment !== 'operations') return
+    e.preventDefault()
+    document.dispatchEvent(new CustomEvent('store:action:inviteEmployee'))
   }, { enableOnFormTags: false })
 
   // ============================================================

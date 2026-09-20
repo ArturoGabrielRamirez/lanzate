@@ -57,6 +57,8 @@ export const productBasicInfoSchema = yup.object({
   isOnSale: yup.boolean().default(false),
   allowPromotions: yup.boolean().default(true),
   trackInventory: yup.boolean().default(true),
+  tracksExpiry: yup.boolean().optional(),
+  expiryAlertDaysOverride: yup.number().integer().min(1).nullable().optional(),
   seoTitle: seoTitleField.optional(),
   seoDescription: seoDescriptionField.optional(),
   urlSlug: urlField.optional(),

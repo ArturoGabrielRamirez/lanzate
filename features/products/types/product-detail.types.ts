@@ -33,6 +33,8 @@ export type AdminProductInfoData = {
   variants: AdminProductVariantInfo[];
   // Configuration flags
   trackInventory: boolean;
+  tracksExpiry: boolean;
+  expiryAlertDaysOverride: number | null;
   allowPromotions: boolean;
   isDigital: boolean;
   // SEO fields

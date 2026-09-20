@@ -390,6 +390,18 @@ export interface ProductAdminDetailContentProps {
   locale: string;
   productName: string;
   additionalCrumbs: BreadcrumbEntry[];
+  storeId: string;
+  tracksExpiry: boolean;
+}
+
+/**
+ * Props for ProductAdminDetailTabs — client component handling tab state
+ */
+export interface ProductAdminDetailTabsProps {
+  variantsContent: ReactNode;
+  batchesContent?: ReactNode;
+  tracksExpiry?: boolean;
+  productId: string;
 }
 
 /**
@@ -665,4 +677,10 @@ export interface ProductActionsProps {
   isDigital: boolean;
   inStock: boolean;
   className?: string;
+}
+
+export interface ProductExpiryToggleProps {
+  productId: string;
+  initialTracksExpiry: boolean;
+  initialExpiryAlertDaysOverride: number | null;
 }

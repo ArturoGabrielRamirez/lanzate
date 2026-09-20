@@ -101,6 +101,8 @@ export interface AdminPanelSectionProps {
     branchCount: number;
     /** Number of currently running (not scheduled, not expired) sale events */
     runningEventsCount: number;
+    /** Count of active batches that are expired or near expiry */
+    expiryAlertCount: number;
 }
 
 export interface AdminCardProps {
@@ -288,6 +290,8 @@ export interface StoreAdminSidebarProps {
     storeId?: string;
     /** Optional access context for employee permission-based nav filtering. When absent or isOwner: true, all sections are shown. */
     accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
+    /** Count of batches that are expired or near expiry, shown as a badge on the operations/expiry nav items. */
+    expiryAlertCount?: number;
 }
 
 export interface PaymentSettingsCardProps {
@@ -398,4 +402,11 @@ export interface PaymentsBranchesSectionProps {
 
 export interface PosSectionProps {
     storeId: string;
+}
+
+export interface BranchEditButtonProps {
+    branchId: string;
+    storeId: string;
+    initialStep: number;
+    ctaLabel: string;
 }

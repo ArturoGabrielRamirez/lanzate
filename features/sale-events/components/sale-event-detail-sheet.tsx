@@ -1,0 +1,142 @@
+'use client';
+
+/**
+ * SaleEventDetailSheet Component
+ *
+ * Dialog (desktop) / Drawer (mobile) that shows read-only details for a
+ * sale event. Contains a "Generar flyer" button that opens GenerateFlyerDialog.
+ *
+ * Receives all data via props — never calls services or data functions directly.
+ */
+
+import { useState } from 'react';
+
+import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
+import { ImageDown } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+
+import { Button } from '@/features/global/components/button/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/features/global/components/dialog/dialog';
+import { GenerateFlyerDialog } from '@/features/sale-events/components/generate-flyer-dialog';
+import { SaleEventStatusChip } from '@/features/sale-events/components/sale-event-status-chip';
+import {
+  DISCOUNT_TYPE_LABELS,
+  SCOPE_LABELS,
+} from '@/features/sale-events/constants';
+import type { SaleEventDetailSheetProps } from '@/features/sale-events/types';
+import { deriveSaleEventDisplayStatus } from '@/features/sale-events/utils';
+
+function formatEventDate(date: Date | string | null): string {
+  if (!date) return '—';
+  return format(new Date(date), "d 'de' MMM yyyy", { locale: es });
+}
+
+export function SaleEventDetailSheet({
+  event,
+  subdomain,
+  open,
+  onOpenChange,
+}: SaleEventDetailSheetProps) {
+  const t = useTranslations('store.saleEvents');
+  const tFlyer = useTranslations('store.saleEvents.flyer');
+  const [flyerOpen, setFlyerOpen] = useState(false);
+
+  const displayStatus = deriveSaleEventDisplayStatus({
+    status: event.status,
+    startAt: event.startAt,
+    endAt: event.endAt,
+  });
+
+  const isFlyerAllowed =
+    displayStatus === 'RUNNING' ||
+    displayStatus === 'SCHEDULED' ||
+    displayStatus === 'PAUSED';
+
+  const value =
+    typeof event.value === 'object' && 'toNumber' in event.value
+      ? (event.value as { toNumber: () => number }).toNumber()
+      : Number(event.value);
+
+  return (
+    <>
+      <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
+        <DialogContent size="md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 flex-wrap">
+              {event.name}
+              <SaleEventStatusChip displayStatus={displayStatus} />
+            </DialogTitle>
+          </DialogHeader>
+
+          {/* Event details */}
+          <div className="flex flex-col gap-4 py-2">
+            {/* Discount */}
+            <div className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                {t('table.discountType')}
+              </span>
+              <span className="text-sm font-semibold">
+                {DISCOUNT_TYPE_LABELS[event.discountType]} — {value}
+                {event.discountType === 'PERCENTAGE' ? '%' : ''}
+              </span>
+            </div>
+
+            {/* Scope */}
+            <div className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                {t('table.scope')}
+              </span>
+              <span className="text-sm">{SCOPE_LABELS[event.scope]}</span>
+            </div>
+
+            {/* Date range */}
+            <div className="flex flex-col gap-1">
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                {t('table.startAt')}
+              </span>
+              <span className="text-sm">{formatEventDate(event.startAt)}</span>
+            </div>
+
+            {event.endAt && (
+              <div className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                  {t('table.endAt')}
+                </span>
+                <span className="text-sm">{formatEventDate(event.endAt)}</span>
+              </div>
+            )}
+
+            {/* Generate flyer button */}
+            {isFlyerAllowed && (
+              <Button
+                type="button"
+                onClick={() => setFlyerOpen(true)}
+                className="w-full mt-2"
+                startIcon={<ImageDown className="size-4" />}
+              >
+                {tFlyer('generateMenuItem')}
+              </Button>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Flyer dialog — rendered outside the sheet to avoid nesting */}
+      {isFlyerAllowed && (
+        <GenerateFlyerDialog
+          event={event}
+          subdomain={subdomain}
+          open={flyerOpen}
+          onOpenChange={setFlyerOpen}
+        />
+      )}
+    </>
+  );
+}

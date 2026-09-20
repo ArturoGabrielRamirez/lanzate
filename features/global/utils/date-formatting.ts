@@ -47,6 +47,25 @@ export function formatAbsoluteDate(
 }
 
 /**
+ * Format a date as a short absolute string (e.g., "15 feb. 2025")
+ * Suitable for tables and compact UI where full month names are too wide.
+ *
+ * @param date - The date to format (Date or ISO string)
+ * @param locale - The locale to use (default: 'es-AR')
+ * @returns Formatted short date string
+ */
+export function formatShortDate(
+  date: Date | string,
+  locale: string = 'es-AR'
+): string {
+  return new Date(date).toLocaleDateString(locale, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
+/**
  * Format a date with time (e.g., "15 de febrero de 2025, 10:30")
  *
  * @param date - The date to format

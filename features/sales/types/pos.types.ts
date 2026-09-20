@@ -1,6 +1,7 @@
 
 import { TERMINAL_PAYMENT_STATUSES } from '@/features/sales/constants/pos-order'
 import type { PosCheckoutMode, PosFulfillmentType } from '@/features/sales/types/order-creation.types'
+import type { ExpiryStatus } from '@/features/product-expiry/types'
 
 import type { Dispatch, SetStateAction } from 'react'
 
@@ -60,6 +61,8 @@ export interface CartItem {
   eventPrice?: number
   /** Display name of the winning sale event */
   activeEventName?: string
+  /** Computed expiry status from the nearest batch — only set when product tracks expiry */
+  expiryStatus?: ExpiryStatus
 }
 
 export interface PosVariantResult {

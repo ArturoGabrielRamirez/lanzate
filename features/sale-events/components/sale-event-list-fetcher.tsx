@@ -27,11 +27,13 @@ export async function SaleEventListFetcher({
     : undefined;
 
   let events: SaleEventWithProducts[] = [];
+  let expiredEventIds = new Set<string>();
   let hasError = false;
 
   try {
     const raw = await getSaleEventsData(storeId, { search, status });
-    events = raw.map((e) => ({ ...e, value: e.value.toNumber() })) as unknown as SaleEventWithProducts[];
+    events = raw.events.map((e) => ({ ...e, value: e.value.toNumber() })) as unknown as SaleEventWithProducts[];
+    expiredEventIds = raw.expiredEventIds;
   } catch {
     hasError = true;
   }
@@ -54,6 +56,7 @@ export async function SaleEventListFetcher({
       storeId={storeId}
       subdomain={subdomain}
       hasFilters={hasFilters}
+      expiredEventIds={expiredEventIds}
     />
   );
 }

@@ -2,13 +2,19 @@
  * Sale Events Types Barrel Export
  */
 
+export type { SaleEventForFlyer } from '@/features/sale-events/data/get-sale-event-for-flyer.data';
+
 export type {
   SaleEvent,
   SaleEventProduct,
   SaleEventWithProducts,
+  GetSaleEventsResult,
   SaleEventDisplayStatus,
   SelectOption,
   BundleSelectItem,
+  FlyerRateLimitEntry,
+  FlyerStoreTheme,
+  FlyerStoreInfo,
   EffectivePriceResult,
   RunningEventForPricing,
   SaleEventRowActionsProps,
@@ -16,7 +22,10 @@ export type {
   SaleEventFiltersProps,
   CreateSaleEventDialogProps,
   EditSaleEventDialogProps,
+  GenerateFlyerDialogProps,
+  SaleEventDetailSheetProps,
   SaleEventFormProps,
+  SelectedProductDetail,
   SaleEventsTableProps,
   SaleEventListFetcherProps,
   SaleEventListContainerProps,

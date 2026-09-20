@@ -52,8 +52,8 @@ const nextConfig: NextConfig = {
   // Transpile packages
   transpilePackages: ["yup", "react-icons"],
 
-  // Exclude WASM-based packages from server/SSR bundles (browser-only)
-  serverExternalPackages: ["onnxruntime-web", "@imgly/background-removal"],
+  // Exclude native modules and WASM-based packages from webpack bundling
+  serverExternalPackages: ["onnxruntime-web", "@imgly/background-removal", "@resvg/resvg-js", "satori"],
 
   // Turbopack configuration (empty to silence warning, Prisma plugin will be added when needed)
   turbopack: {},

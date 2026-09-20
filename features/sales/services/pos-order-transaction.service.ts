@@ -16,6 +16,7 @@ import type { PosOrderInput, PosOrderResult } from '@/features/sales/types'
 import { calculateOrderTotal } from '@/features/sales/utils/calculate-order-total'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { prisma } from '@/lib/prisma'
+import { deductBatchInventoryFifo, InsufficientBatchStockError } from '@/features/product-expiry/utils/deduct-batch-inventory-fifo'
 
 /**
  * Create POS Order Transaction
@@ -163,6 +164,41 @@ export async function createPosOrderTransaction(
         payments: resolvedPayments,
         createdByUserId: userId,
       })
+
+      // FIFO batch deduction: for products that track expiry, deduct from nearest-expiry batch first
+      for (const item of items) {
+        if (!item.variantId) continue
+
+        // Check if variant's product tracks expiry
+        const variant = await tx.productVariant.findUnique({
+          where: { id: item.variantId },
+          select: { product: { select: { tracksExpiry: true } } },
+        })
+
+        if (variant?.product.tracksExpiry === true) {
+          try {
+            await deductBatchInventoryFifo({
+              variantId: item.variantId,
+              branchId,
+              quantityToDeduct: item.quantity,
+              tx,
+            })
+          } catch (err) {
+            if (err instanceof InsufficientBatchStockError) {
+              // Non-fatal: batch state may be out of sync with general inventory.
+              // Log warning but do NOT block the POS sale.
+              console.warn(
+                '[FIFO] Insufficient batch stock for variant',
+                item.variantId,
+                '—',
+                err.message,
+              )
+            } else {
+              throw err
+            }
+          }
+        }
+      }
     }
 
     if (checkoutMode === 'RESERVED') {

@@ -68,6 +68,7 @@ export function CreateSaleEventDialog({
           subdomain={subdomain}
           onSubmit={handleSubmit}
           isPending={isPending}
+          draftKey={`sale-event-draft-${storeId}`}
         />
 
         <DialogFooter>

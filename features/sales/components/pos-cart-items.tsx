@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl'
 import { Button } from '@/features/global/components/button/button'
 import { Item } from '@/features/global/components/item/item'
 import { formatCurrency } from '@/features/global/utils/format-currency'
+import { ExpiryWarningChip } from '@/features/product-expiry/components/expiry-warning-chip'
 import type { PosCartItemsProps } from '@/features/sales/types'
 import { cn } from '@/features/shadcn/utils/cn'
 
@@ -61,6 +62,10 @@ export function PosCartItems({ cartItems, selectedIndex, onSelectIndex, onIncrea
                       <span className="rounded-full bg-orange-500/20 text-orange-600 px-1.5 py-0.5 text-xs font-medium w-fit">
                         {item.activeEventName}
                       </span>
+                    )}
+                    {/* Expiry warning chip — non-blocking, dismissible per item */}
+                    {item.expiryStatus && (
+                      <ExpiryWarningChip expiryStatus={item.expiryStatus} />
                     )}
                   </span>
                 }

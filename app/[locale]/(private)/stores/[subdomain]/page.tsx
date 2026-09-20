@@ -38,7 +38,7 @@ export default async function StoreDetailPage({ params }: StorefrontPageProps) {
     redirect(`/${locale}/stores/${subdomain}/orders`);
   }
 
-  const { store, productCount, branchCount, runningEventsCount } = result.payload;
+  const { store, productCount, branchCount, runningEventsCount, expiryAlertCount } = result.payload;
 
   return (
     <div className="flex flex-col gap-4">
@@ -48,6 +48,7 @@ export default async function StoreDetailPage({ params }: StorefrontPageProps) {
         productCount={productCount}
         branchCount={branchCount}
         runningEventsCount={runningEventsCount}
+        expiryAlertCount={expiryAlertCount}
       />
     </div>
   );

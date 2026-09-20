@@ -17,6 +17,7 @@ export function SaleEventListContainer({
   storeId,
   subdomain,
   hasFilters,
+  expiredEventIds,
 }: SaleEventListContainerProps) {
   if (events.length === 0) {
     return (
@@ -40,5 +41,12 @@ export function SaleEventListContainer({
     );
   }
 
-  return <SaleEventsTable events={events} storeId={storeId} subdomain={subdomain} />;
+  return (
+    <SaleEventsTable
+      events={events}
+      storeId={storeId}
+      subdomain={subdomain}
+      expiredEventIds={expiredEventIds}
+    />
+  );
 }

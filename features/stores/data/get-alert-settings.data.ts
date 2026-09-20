@@ -18,6 +18,7 @@ const ALERT_SELECT = {
     weeklyReportDay: true,
     orderCancelledEnabled: true,
     orderCancelledEmail: true,
+    expiryAlertDaysThreshold: true,
 } as const;
 
 export async function getAlertSettingsData(storeId: string): Promise<AlertSettingsRow> {

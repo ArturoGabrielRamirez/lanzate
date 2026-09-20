@@ -32,6 +32,7 @@ export type {
   BranchCardRowProps,
   BranchStockSummaryProps,
   BranchTopProductsProps,
+  BranchEditButtonProps,
   BottomNavStoreLabels,
 } from '@/features/stores/types/components';
 

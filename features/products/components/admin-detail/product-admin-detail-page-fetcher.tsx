@@ -22,6 +22,8 @@ export async function ProductAdminDetailPageFetcher({
     subdomain,
   );
   const productName = productInfoResult.payload?.name ?? tStore("productDetail");
+  const storeId = productInfoResult.payload?.storeId ?? '';
+  const tracksExpiry = productInfoResult.payload?.tracksExpiry ?? false;
 
   const storeBase = `/${locale}/stores/${subdomain}`;
 
@@ -35,6 +37,8 @@ export async function ProductAdminDetailPageFetcher({
         { label: tStore("products"), href: `${storeBase}/products` },
         { label: tStore("productDetail") },
       ]}
+      storeId={storeId}
+      tracksExpiry={tracksExpiry}
     />
   );
 }

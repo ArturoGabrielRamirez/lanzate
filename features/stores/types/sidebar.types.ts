@@ -19,6 +19,7 @@ export interface SubNavLabels {
   employees: string
   suppliers: string
   supplierOrders: string
+  expiry: string
   general: string
   payments: string
   pos: string

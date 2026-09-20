@@ -18,7 +18,7 @@ import type { AiDataResult, AiSdkUsage, ScanProductResult } from '@/features/pro
  */
 export async function aiCreateProductData(description: string): Promise<AiDataResult<ScanProductResult>> {
   const result = await generateText({
-    model: google('gemini-2.0-flash'),
+    model: google('gemini-3.6-flash'),
     output: Output.object({ schema: scanProductSchema }),
     messages: [
       {

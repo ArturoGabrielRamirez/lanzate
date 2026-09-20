@@ -6,7 +6,7 @@
 
 "use client";
 
-import { BarChart3, Box, MapPin, Tag, Users } from 'lucide-react';
+import { BarChart3, Box, CalendarClock, MapPin, Tag, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { AdminCard } from '@/features/stores/components/admin-card';
@@ -17,12 +17,17 @@ export function AdminPanelSection({
   productCount,
   branchCount,
   runningEventsCount,
+  expiryAlertCount,
 }: AdminPanelSectionProps) {
   const t = useTranslations('store.adminPanel');
 
   const promotionsSubtitle = runningEventsCount > 0
     ? t('promotions.runningCount', { count: runningEventsCount })
     : t('promotions.empty');
+
+  const expirySubtitle = expiryAlertCount > 0
+    ? t('expiry.alertCount', { count: expiryAlertCount })
+    : t('expiry.allClear');
 
   return (
     <section className="space-y-4">
@@ -67,6 +72,13 @@ export function AdminPanelSection({
           title={t('analytics')}
           subtitle={t('analyticsSubtitle')}
           href={`/stores/${subdomain}/analytics`}
+        />
+        <AdminCard
+          icon={CalendarClock}
+          iconClassName={expiryAlertCount > 0 ? 'bg-amber-500' : 'bg-slate-500'}
+          title={t('expiry.title')}
+          subtitle={expirySubtitle}
+          href={`/stores/${subdomain}/operations/expiry`}
         />
       </div>
     </section>

@@ -1,0 +1,90 @@
+/**
+ * Product Expiry Validation Schemas
+ *
+ * Yup schemas for create batch, report batch, and approve adjustment forms.
+ */
+
+import * as yup from 'yup';
+
+import { VALID_ADJUSTMENT_TYPES } from '@/features/product-expiry/constants';
+import { BatchAdjustmentType } from '@/features/product-expiry/types';
+
+// ─── Create Batch Schema ──────────────────────────────────────────────────────
+
+export const createBatchSchema = yup.object({
+  productId: yup.string().required('El producto es obligatorio'),
+
+  variantId: yup.string().optional().nullable(),
+
+  branchId: yup.string().required('La sucursal es obligatoria'),
+
+  batchCode: yup.string().trim().optional().nullable(),
+
+  quantity: yup
+    .number()
+    .required('La cantidad es obligatoria')
+    .integer('La cantidad debe ser un número entero')
+    .min(1, 'La cantidad debe ser mayor a 0'),
+
+  expiryDate: yup
+    .date()
+    .required('La fecha de vencimiento es obligatoria')
+    .typeError('Ingresá una fecha válida'),
+
+  receivedAt: yup
+    .date()
+    .required('La fecha de recepción es obligatoria')
+    .typeError('Ingresá una fecha válida'),
+});
+
+// ─── Report Batch Schema ──────────────────────────────────────────────────────
+
+export const reportBatchSchema = yup.object({
+  batchId: yup.string().required('El lote es obligatorio'),
+
+  type: yup
+    .mixed<BatchAdjustmentType>()
+    .oneOf(VALID_ADJUSTMENT_TYPES, 'Tipo de ajuste inválido')
+    .required('El tipo de ajuste es obligatorio'),
+
+  reason: yup
+    .string()
+    .trim()
+    .required('El motivo es obligatorio')
+    .min(5, 'El motivo debe tener al menos 5 caracteres'),
+
+  costAmount: yup
+    .number()
+    .nullable()
+    .optional()
+    .min(0, 'El monto debe ser mayor o igual a 0')
+    .when('type', {
+      is: BatchAdjustmentType.PERDIDA_TOTAL,
+      then: (schema) =>
+        schema.required('El monto de pérdida es obligatorio para PERDIDA_TOTAL'),
+      otherwise: (schema) => schema.optional().nullable(),
+    }),
+});
+
+// ─── Approve Batch Adjustment Schema ─────────────────────────────────────────
+
+export const approveBatchAdjustmentSchema = yup.object({
+  adjustmentId: yup.string().required('El ajuste es obligatorio'),
+  // RENOVADO only: override the auto-derived values
+  newExpiryDate: yup.date().optional().nullable().typeError('Ingresá una fecha válida'),
+  newQuantity: yup.number().integer().min(1).optional().nullable(),
+});
+
+// ─── Resolve Batch Hold Schema ────────────────────────────────────────────────
+
+export const resolveBatchHoldSchema = yup.object({
+  batchId: yup.string().required('El lote es obligatorio'),
+  creditedQuantity: yup.number().integer().min(1).optional().nullable(),
+});
+
+// ─── Inferred Types ───────────────────────────────────────────────────────────
+
+export type CreateBatchInput = yup.InferType<typeof createBatchSchema>;
+export type ReportBatchInput = yup.InferType<typeof reportBatchSchema>;
+export type ApproveBatchAdjustmentInput = yup.InferType<typeof approveBatchAdjustmentSchema>;
+export type ResolveBatchHoldInput = yup.InferType<typeof resolveBatchHoldSchema>;

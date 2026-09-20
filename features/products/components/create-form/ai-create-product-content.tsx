@@ -115,7 +115,7 @@ export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCre
         </div>
         {description && (
           <p className="max-w-xs text-center text-xs italic text-muted-foreground line-clamp-3">
-            &quote;{description.length > 80 ? `${description.slice(0, 80)}...` : description}&quote;
+            "{description.length > 80 ? `${description.slice(0, 80)}...` : description}"
           </p>
         )}
       </div>

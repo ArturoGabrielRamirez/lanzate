@@ -61,12 +61,13 @@ export function StoreAdminSidebar({
   subdomain,
   storeId,
   accessContext,
+  expiryAlertCount,
 }: StoreAdminSidebarProps) {
   return (
     <CreateProductProvider>
       <CreateBranchProvider>
         <InviteEmployeeProvider>
-          <StoreAdminSidebarContent subdomain={subdomain} storeId={storeId} accessContext={accessContext} />
+          <StoreAdminSidebarContent subdomain={subdomain} storeId={storeId} accessContext={accessContext} expiryAlertCount={expiryAlertCount} />
           {storeId && (
             <>
               <CreateProductFormDialog storeId={storeId} />
@@ -92,7 +93,7 @@ function InviteEmployeeDialogWrapper({ storeId, subdomain }: InviteEmployeeDialo
   );
 }
 
-function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAdminSidebarProps) {
+function StoreAdminSidebarContent({ subdomain, storeId, accessContext, expiryAlertCount }: StoreAdminSidebarProps) {
   const pathname = usePathname();
   const t = useTranslations("store.sidebar");
   const { openDialog: openProductDialog } = useCreateProductContext();
@@ -150,6 +151,7 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
     employees: t("employees"),
     suppliers: t("suppliers"),
     supplierOrders: t("supplierOrders"),
+    expiry: t("expiry"),
     general: t("general"),
     payments: t("payments"),
     pos: t("pos"),
@@ -185,7 +187,7 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
 
   // Fixed nav: filter items based on employee permissions
   // Order: back(0), dashboard(1), products(2), orders(3), operations(4), promotions(5), history(6), analytics(7), settings(8)
-  const allFixedNav = getFixedNavButtons(storesListHref, storeBase, segment, fixedNavLabels);
+  const allFixedNav = getFixedNavButtons(storesListHref, storeBase, segment, fixedNavLabels, { operations: expiryAlertCount });
   const fixedNav = allFixedNav.filter((_: NavBtn, idx: number) => {
     if (idx === 2) return showProducts;
     if (idx === 3) return showOrders;
@@ -196,12 +198,13 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
   });
 
   // Sub-nav: for operations, filter branches/employees based on permissions
-  const allSubNav = getSubNavButtons(storeBase, segment, subsegment, subNavLabels);
+  // Index map: branches(0), employees(1), suppliers(2), purchase-orders(3), expiry(4)
+  const allSubNav = getSubNavButtons(storeBase, segment, subsegment, subNavLabels, { expiry: expiryAlertCount });
   const subNav = segment === 'operations'
     ? allSubNav.filter((_: NavBtn, idx: number) => {
-        // branches(0), employees(1), suppliers(2), purchase-orders(3)
         if (idx === 0) return canSeeSection(accessContext, ['can_manage_branches']);
         if (idx === 1) return canSeeSection(accessContext, ['can_manage_employees']);
+        if (idx === 4) return canSeeSection(accessContext, ['can_manage_stock']);
         return true;
       })
     : allSubNav;

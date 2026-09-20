@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 
-import { Archive, Pause, Pencil, Play } from 'lucide-react';
+import { Archive, ImageDown, MoreHorizontal, Pause, Pencil, Play } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
@@ -11,6 +11,7 @@ import { pauseSaleEventAction } from '@/features/sale-events/actions/pause-sale-
 import { resumeSaleEventAction } from '@/features/sale-events/actions/resume-sale-event.action';
 import { SALE_EVENT_ERROR_MESSAGES, SALE_EVENT_SUCCESS_MESSAGES } from '@/features/sale-events/constants';
 import { EditSaleEventDialog } from '@/features/sale-events/components/edit-sale-event-dialog';
+import { GenerateFlyerDialog } from '@/features/sale-events/components/generate-flyer-dialog';
 import type { SaleEventRowActionsProps } from '@/features/sale-events/types';
 import { deriveSaleEventDisplayStatus } from '@/features/sale-events/utils';
 import { Button } from '@/features/global/components/button/button';
@@ -21,12 +22,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/features/shadcn/components/ui/dropdown-menu';
-import { MoreHorizontal } from 'lucide-react';
 
 export function SaleEventRowActions({ event, storeId, subdomain }: SaleEventRowActionsProps) {
   const t = useTranslations('store.saleEvents');
+  const tFlyer = useTranslations('store.saleEvents.flyer');
   const tGlobal = useTranslations();
   const [editOpen, setEditOpen] = useState(false);
+  const [flyerOpen, setFlyerOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const displayStatus = deriveSaleEventDisplayStatus({
@@ -36,6 +38,10 @@ export function SaleEventRowActions({ event, storeId, subdomain }: SaleEventRowA
   });
 
   const isArchived = displayStatus === 'ARCHIVED';
+  const isFlyerAllowed =
+    displayStatus === 'RUNNING' ||
+    displayStatus === 'SCHEDULED' ||
+    displayStatus === 'PAUSED';
 
   function handlePause() {
     startTransition(async () => {
@@ -90,6 +96,12 @@ export function SaleEventRowActions({ event, storeId, subdomain }: SaleEventRowA
               {t('actions.edit')}
             </DropdownMenuItem>
           )}
+          {isFlyerAllowed && (
+            <DropdownMenuItem onClick={() => setFlyerOpen(true)}>
+              <ImageDown className="size-4 mr-2" />
+              {tFlyer('generateMenuItem')}
+            </DropdownMenuItem>
+          )}
           {(displayStatus === 'RUNNING' || displayStatus === 'SCHEDULED') && (
             <DropdownMenuItem onClick={handlePause} disabled={isPending}>
               <Pause className="size-4 mr-2" />
@@ -124,6 +136,13 @@ export function SaleEventRowActions({ event, storeId, subdomain }: SaleEventRowA
         subdomain={subdomain}
         open={editOpen}
         onOpenChange={setEditOpen}
+      />
+
+      <GenerateFlyerDialog
+        event={event}
+        subdomain={subdomain}
+        open={flyerOpen}
+        onOpenChange={setFlyerOpen}
       />
     </>
   );

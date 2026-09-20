@@ -11,6 +11,7 @@ export * from '@/features/stores/actions/create-store.action';
 export * from '@/features/stores/actions/delete-store.action';
 export * from '@/features/stores/actions/get-store-by-subdomain.action';
 export * from '@/features/stores/actions/get-store-detail.action';
+export * from '@/features/stores/actions/get-store-layout-data.action';
 export * from '@/features/stores/actions/get-store-header.action';
 export * from '@/features/stores/actions/get-store-tax-rate.action';
 export * from '@/features/stores/actions/get-store-public-data.action';

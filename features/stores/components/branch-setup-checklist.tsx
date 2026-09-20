@@ -12,8 +12,8 @@ import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
 import { Typography } from "@/features/global/components/typography/typography/typography";
 import { getMainBranchSetupStatusAction } from "@/features/stores/actions/get-main-branch-setup-status.action";
+import { BranchEditButton } from "@/features/stores/components/branch-edit-button";
 import { BranchSetupChecklistShell } from "@/features/stores/components/branch-setup-checklist-shell";
-import { EditBranchForm } from "@/features/stores/components/edit-branch-form";
 import { EditStoreImagesButton } from "@/features/stores/components/edit-store-images-button";
 import type {
   BranchSetupChecklistProps,
@@ -178,16 +178,11 @@ export async function BranchSetupChecklist({
             </Typography>
           }
           suffix={
-            <EditBranchForm
+            <BranchEditButton
               branchId={branchId}
               storeId={storeId}
               initialStep={item.step}
-              trigger={
-                <Button variant="default">
-                  <Edit />
-                  <span className="hidden md:inline">{ctaLabel}</span>
-                </Button>
-              }
+              ctaLabel={ctaLabel}
             />
           }
         />

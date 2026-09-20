@@ -12,6 +12,7 @@ import {
   getStoreProductsPreviewData,
 } from '@/features/stores/data';
 import { countActiveSaleEventsData } from '@/features/sale-events/data';
+import { getExpiryAlertCountData } from '@/features/product-expiry/data';
 import type { StoreDetailPageData } from '@/features/stores/types/store';
 
 /**
@@ -66,11 +67,12 @@ export async function getStoreDetailAction(subdomain: string) {
       throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
     }
 
-    const [products, productCount, branchCount, runningEventsCount] = await Promise.all([
+    const [products, productCount, branchCount, runningEventsCount, expiryAlertCount] = await Promise.all([
       getStoreProductsPreviewData(store.id, STORE_PRODUCTS_PREVIEW_LIMIT),
       countStoreActiveProductsData(store.id),
       countStoreBranchesData(store.id),
       countActiveSaleEventsData(store.id),
+      getExpiryAlertCountData(store.id),
     ]);
 
     return formatSuccess(STORE_SUCCESS_MESSAGES.DATA_LOADED, {
@@ -79,6 +81,7 @@ export async function getStoreDetailAction(subdomain: string) {
       productCount,
       branchCount,
       runningEventsCount,
+      expiryAlertCount,
     });
   });
 }
