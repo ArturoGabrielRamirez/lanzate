@@ -25,6 +25,7 @@ import { getSaleEventForFlyerData } from '@/features/sale-events/data/get-sale-e
 import { generateFlyerSchema } from '@/features/sale-events/schemas/generate-flyer.schema';
 import { generateFlyerService } from '@/features/sale-events/services/generate-flyer.service';
 import type { FlyerRateLimitEntry } from '@/features/sale-events/types';
+import { SaleEventScope } from '@/features/sale-events/types';
 import { deriveSaleEventDisplayStatus } from '@/features/sale-events/utils';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
@@ -161,7 +162,13 @@ export async function POST(
 
   try {
     const tagline = validatedData.tagline ?? FLYER_DEFAULT_TAGLINE;
-    const pngBuffer = await generateFlyerService(fullEvent, store, tagline);
+    const productImageUrls =
+      fullEvent.scope === SaleEventScope.SPECIFIC_PRODUCTS
+        ? fullEvent.saleEventProducts
+            .map((sep) => sep.product.images?.[0]?.url)
+            .filter((url): url is string => !!url?.trim())
+        : [];
+    const pngBuffer = await generateFlyerService(fullEvent, store, tagline, productImageUrls);
 
     return new NextResponse(new Uint8Array(pngBuffer), {
       status: 200,
@@ -172,7 +179,8 @@ export async function POST(
         Pragma: 'no-cache',
       },
     });
-  } catch {
+  } catch (err) {
+    console.error('[flyer] generation error:', err);
     return NextResponse.json(
       { error: SALE_EVENT_FLYER_MESSAGES.FLYER_GENERATION_FAILED },
       { status: 500 },

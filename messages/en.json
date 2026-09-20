@@ -2322,7 +2322,9 @@
         "startAt": "Start",
         "endAt": "End",
         "actions": "Actions",
-        "noEndDate": "No end date"
+        "noEndDate": "No end date",
+        "expiredProductsWarning": "This campaign includes products with expired stock",
+        "expiredProductsLink": "View expiry records"
       },
       "actions": {
         "edit": "Edit",
@@ -2383,6 +2385,9 @@
         "valueLabelFixed": "Final price",
         "valueLabelCombo": "Combo price",
         "noProductsInStore": "No products found in this store.",
+        "allResultsSelected": "All results are already selected.",
+        "productSearchPlaceholder": "Type to search products",
+        "selectedProductsLabel": "Selected",
         "noBundles": "No bundles found.",
         "noBundlesLink": "Create one in the products section.",
         "bundleSummaryIndividual": "Individual price",

@@ -12,15 +12,32 @@ export async function getSaleEventByIdData(
   id: string,
   storeId: string,
 ): Promise<SaleEventWithProducts | null> {
-  return prisma.saleEvent.findFirst({
+  const raw = await prisma.saleEvent.findFirst({
     where: { id, storeId },
     include: {
       saleEventProducts: {
         include: {
-          product: true,
+          product: {
+            include: {
+              variants: { select: { price: true } },
+            },
+          },
         },
       },
       bundle: true,
     },
   });
+
+  if (!raw) return null;
+
+  return {
+    ...raw,
+    saleEventProducts: raw.saleEventProducts.map((sep) => ({
+      ...sep,
+      product: {
+        ...sep.product,
+        variants: sep.product.variants.map((v) => ({ price: v.price.toNumber() })),
+      },
+    })),
+  } as unknown as SaleEventWithProducts;
 }

@@ -86,6 +86,16 @@ export function EditSaleEventDialog({
           storeId={storeId}
           subdomain={subdomain}
           defaultValues={defaultValues}
+          initialSelectedProducts={event.saleEventProducts.map((sep) => {
+            const prices = sep.product.variants
+              .map((v) => v.price)
+              .filter((p) => p > 0);
+            return {
+              id: sep.productId,
+              name: sep.product.name,
+              price: prices.length > 0 ? Math.min(...prices) : undefined,
+            };
+          })}
           onSubmit={handleSubmit}
           isPending={isPending}
         />

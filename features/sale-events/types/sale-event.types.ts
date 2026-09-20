@@ -11,6 +11,11 @@ import type { Prisma, SaleEvent, SaleEventProduct } from '@prisma/client';
 
 export type SelectOption = { id: string; name: string; price?: number };
 
+export interface GetSaleEventsResult {
+  events: SaleEventWithProducts[];
+  expiredEventIds: Set<string>;
+}
+
 export interface FlyerRateLimitEntry {
   count: number;
   resetAt: number;
@@ -56,16 +61,34 @@ export type { SaleEvent, SaleEventProduct };
 export { SaleEventDiscountType, SaleEventScope, SaleEventStatus } from '@prisma/client';
 
 /**
- * SaleEvent with full relations for admin UI
+ * SaleEvent with full relations for admin UI.
+ * variant.price is serialized to `number` (not Decimal) for client component compatibility.
  */
-export type SaleEventWithProducts = Prisma.SaleEventGetPayload<{
+type _RawSaleEventWithProducts = Prisma.SaleEventGetPayload<{
   include: {
     saleEventProducts: {
-      include: { product: true };
+      include: {
+        product: {
+          include: { variants: { select: { price: true } } };
+        };
+      };
     };
     bundle: true;
   };
 }>;
+
+export type SaleEventWithProducts = Omit<_RawSaleEventWithProducts, 'saleEventProducts'> & {
+  saleEventProducts: Array<
+    Omit<_RawSaleEventWithProducts['saleEventProducts'][number], 'product'> & {
+      product: Omit<
+        _RawSaleEventWithProducts['saleEventProducts'][number]['product'],
+        'variants'
+      > & {
+        variants: { price: number }[];
+      };
+    }
+  >;
+};
 
 /**
  * Computed display status derived from startAt, endAt, and stored status.
@@ -123,6 +146,12 @@ export interface SaleEventDetailSheetProps {
   onOpenChange: (open: boolean) => void;
 }
 
+export interface SelectedProductDetail {
+  id: string;
+  name: string;
+  price?: number;
+}
+
 export interface SaleEventFormProps {
   storeId: string;
   /** Needed to lazy-load bundles via getStoreBundlesForSelectAction */
@@ -132,12 +161,16 @@ export interface SaleEventFormProps {
   isPending?: boolean;
   /** localStorage key for draft persistence; only pass for create (not edit) */
   draftKey?: string;
+  /** Pre-populated product details for edit mode (name + optional price alongside productIds) */
+  initialSelectedProducts?: SelectedProductDetail[];
 }
 
 export interface SaleEventsTableProps {
   events: SaleEventWithProducts[];
   storeId: string;
   subdomain: string;
+  /** Set of event IDs that have at least one expired product batch. */
+  expiredEventIds: Set<string>;
 }
 
 export interface SaleEventListFetcherProps {
@@ -151,6 +184,8 @@ export interface SaleEventListContainerProps {
   storeId: string;
   subdomain: string;
   hasFilters?: boolean;
+  /** Set of event IDs that have at least one expired product batch. */
+  expiredEventIds: Set<string>;
 }
 
 export interface SaleEventsPageContentProps {

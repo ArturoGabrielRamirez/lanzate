@@ -2363,7 +2363,9 @@
         "startAt": "Inicio",
         "endAt": "Fin",
         "actions": "Acciones",
-        "noEndDate": "Sin fecha de fin"
+        "noEndDate": "Sin fecha de fin",
+        "expiredProductsWarning": "Esta campaña incluye productos con stock vencido",
+        "expiredProductsLink": "Ver vencimientos"
       },
       "actions": {
         "edit": "Editar",
@@ -2424,6 +2426,9 @@
         "valueLabelFixed": "Precio final",
         "valueLabelCombo": "Precio del combo",
         "noProductsInStore": "No se encontraron productos en esta tienda.",
+        "allResultsSelected": "Todos los resultados ya están seleccionados.",
+        "productSearchPlaceholder": "Escribí para buscar productos",
+        "selectedProductsLabel": "Seleccionados",
         "noBundles": "No se encontraron combos.",
         "noBundlesLink": "Creá uno en la sección de productos.",
         "bundleSummaryIndividual": "Precio individual",

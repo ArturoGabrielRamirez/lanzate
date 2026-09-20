@@ -20,7 +20,7 @@ export async function getSaleEventsAction(
       throw new Error('errors.store.unauthorized');
     }
 
-    const events = await getSaleEventsData(accessContext.store.id, filters);
+    const { events } = await getSaleEventsData(accessContext.store.id, filters);
 
     // Serialize Decimal and Date fields for safe client transfer
     const serialized = events.map((event) => ({
