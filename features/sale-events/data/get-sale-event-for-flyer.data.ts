@@ -19,7 +19,15 @@ export async function getSaleEventForFlyerData(
     include: {
       saleEventProducts: {
         include: {
-          product: true,
+          product: {
+            include: {
+              images: {
+                where: { isPrimary: true },
+                take: 1,
+                select: { url: true },
+              },
+            },
+          },
         },
       },
       bundle: true,

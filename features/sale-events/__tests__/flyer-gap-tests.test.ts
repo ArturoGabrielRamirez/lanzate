@@ -156,6 +156,7 @@ describe('API route — gap coverage', () => {
         expect.anything(),
         expect.anything(),
         '¡Aprovéchalo antes que se agote!',
+        null, // ALL_STORE scope → no product image URL
       );
     }
   });

@@ -1,12 +1,11 @@
 /**
  * Smoke tests for buildFlyerLayout in generate-flyer.service.ts.
  *
- * Verifies that buildFlyerLayout applies WCAG-derived contentColor correctly:
- *  1. Dark primaryColor (#1a1a2e) → root backgroundColor is that color; all text is white
- *  2. Light primaryColor (#f0f0f0) → root backgroundColor is that color; all text is black
- *
- * Satori, @resvg/resvg-js, and node:fs are mocked so the test runs without the
- * font file, PNG renderer, or SVG engine.
+ * Verifies that buildFlyerLayout produces the fixed Lanzate brand design:
+ *  1. Root backgroundColor is always the Lanzate dark color (#0f172a)
+ *  2. The Lanzate orange (#FF6B4A) appears as the discount text color
+ *  3. With a product image URI, an <img> element is included in the tree
+ *  4. Without a product image, the decorative panel is rendered instead
  */
 
 import { describe, expect, it, vi } from 'vitest';
@@ -49,80 +48,75 @@ function makeEvent(): SaleEventWithProducts {
   } as unknown as SaleEventWithProducts;
 }
 
-function makeStore(primaryColor: string): FlyerStoreInfo {
+function makeStore(): FlyerStoreInfo {
   return {
     name: 'Mi Tienda',
     subdomain: 'mi-tienda',
     logoUrl: null,
-    storeTheme: {
-      primaryColor,
-      backgroundColor: '#ffffff',
-      textColor: '#111827',
-      borderRadius: 'md',
-      fontFamily: 'sans',
-    },
+    storeTheme: null,
   };
 }
 
-/**
- * Recursively collect all `style.color` values from a React element tree.
- * React.createElement returns plain JS objects — we traverse props.children.
- */
-function collectColors(node: unknown): string[] {
+/** Recursively collect all `style.color` and `style.backgroundColor` values from an element tree. */
+function collectStyles(node: unknown, key: string): string[] {
   if (!node || typeof node !== 'object') return [];
   const element = node as Record<string, unknown>;
-  const colors: string[] = [];
+  const values: string[] = [];
 
   const props = element.props as Record<string, unknown> | undefined;
   if (props) {
     const style = props.style as Record<string, unknown> | undefined;
-    if (style?.color && typeof style.color === 'string') {
-      colors.push(style.color);
+    if (style?.[key] && typeof style[key] === 'string') {
+      values.push(style[key] as string);
     }
-
     const children = props.children;
     if (Array.isArray(children)) {
-      children.forEach((child) => colors.push(...collectColors(child)));
+      children.forEach((child) => values.push(...collectStyles(child, key)));
     } else if (children) {
-      colors.push(...collectColors(children));
+      values.push(...collectStyles(children, key));
     }
   }
 
-  return colors;
+  return values;
+}
+
+/** Return true if the element tree contains an img element with the given src. */
+function hasImgWithSrc(node: unknown, src: string): boolean {
+  if (!node || typeof node !== 'object') return false;
+  const element = node as Record<string, unknown>;
+  if (element.type === 'img') {
+    const props = element.props as Record<string, unknown> | undefined;
+    if (props?.src === src) return true;
+  }
+  const props = element.props as Record<string, unknown> | undefined;
+  if (!props) return false;
+  const children = props.children;
+  if (Array.isArray(children)) return children.some((c) => hasImgWithSrc(c, src));
+  return hasImgWithSrc(children, src);
 }
 
 // ─── Tests ────────────────────────────────────────────────────────────────────
 
-describe('buildFlyerLayout — contentColor smoke tests', () => {
-  it('1 — dark primaryColor: root backgroundColor is primaryColor; text colors are white', () => {
-    const darkPrimary = '#1a1a2e';
-    const element = buildFlyerLayout(makeEvent(), makeStore(darkPrimary), '', null);
+describe('buildFlyerLayout — Lanzate brand design smoke tests', () => {
+  it('1 — root backgroundColor is always Lanzate dark (#0f172a)', () => {
+    const element = buildFlyerLayout(makeEvent(), makeStore(), '', null);
     const root = element as unknown as { props: { style: { backgroundColor: string } } };
-
-    // Root uses primaryColor as background
-    expect(root.props.style.backgroundColor).toBe(darkPrimary);
-
-    // All text color values should be white (#ffffff) or white with alpha for secondary hierarchy
-    const colors = collectColors(element);
-    expect(colors.length).toBeGreaterThan(0);
-    colors.forEach((color) => {
-      expect(['#ffffff', 'rgba(255,255,255,0.8)']).toContain(color);
-    });
+    expect(root.props.style.backgroundColor).toBe('#0f172a');
   });
 
-  it('2 — light primaryColor: root backgroundColor is primaryColor; text colors are black', () => {
-    const lightPrimary = '#f0f0f0';
-    const element = buildFlyerLayout(makeEvent(), makeStore(lightPrimary), '', null);
-    const root = element as unknown as { props: { style: { backgroundColor: string } } };
+  it('2 — discount text color is Lanzate orange (#FF6B4A)', () => {
+    const element = buildFlyerLayout(makeEvent(), makeStore(), '', null);
+    const colors = collectStyles(element, 'color');
+    expect(colors).toContain('#FF6B4A');
+  });
 
-    // Root uses primaryColor as background
-    expect(root.props.style.backgroundColor).toBe(lightPrimary);
+  it('3 — with productImageDataUri, an img element with that src appears in the tree', () => {
+    const imgSrc = 'data:image/png;base64,abc123';
+    const element = buildFlyerLayout(makeEvent(), makeStore(), '', null, imgSrc);
+    expect(hasImgWithSrc(element, imgSrc)).toBe(true);
+  });
 
-    // All text color values should be black (#000000) or black with alpha for secondary hierarchy
-    const colors = collectColors(element);
-    expect(colors.length).toBeGreaterThan(0);
-    colors.forEach((color) => {
-      expect(['#000000', 'rgba(0,0,0,0.7)']).toContain(color);
-    });
+  it('4 — without productImageDataUri, layout renders without throwing', () => {
+    expect(() => buildFlyerLayout(makeEvent(), makeStore(), 'Aprovechá la promo', null, null)).not.toThrow();
   });
 });

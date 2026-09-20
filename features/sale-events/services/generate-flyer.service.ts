@@ -13,9 +13,8 @@ import path from 'node:path';
 
 import React from 'react';
 
-import type { FlyerStoreInfo, FlyerStoreTheme, SaleEventWithProducts } from '@/features/sale-events/types';
+import type { FlyerStoreInfo, SaleEventWithProducts } from '@/features/sale-events/types';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
-import { getContrastTextColor, shiftColorLuminance } from '@/features/sale-events/utils/color-utils';
 
 // ─── Font loading (cached at module scope — read once per server process) ─────
 
@@ -29,15 +28,14 @@ function getFontBuffer(): Buffer {
   return fontBuffer;
 }
 
-// ─── Theme defaults ───────────────────────────────────────────────────────────
+// ─── Lanzate brand colors (fixed design) ─────────────────────────────────────
 
-const DEFAULT_THEME: FlyerStoreTheme = {
-  primaryColor: '#6366f1',
-  backgroundColor: '#ffffff',
-  textColor: '#111827',
-  borderRadius: 'md',
-  fontFamily: 'sans',
-};
+const LZ_DARK = '#0f172a';
+const LZ_PANEL = '#1e293b';
+const LZ_ORANGE = '#FF6B4A';
+const LZ_WHITE = '#ffffff';
+const LZ_SECONDARY = 'rgba(255,255,255,0.65)';
+const LZ_MUTED = 'rgba(255,255,255,0.45)';
 
 // ─── Helper: truncate long names ──────────────────────────────────────────────
 
@@ -107,11 +105,11 @@ function formatDateRange(startAt: Date | string, endAt: Date | string | null): s
   return `${start} – ${end}`;
 }
 
-// ─── Helper: fetch logo as base64 data URI ────────────────────────────────────
+// ─── Helper: fetch any remote image as base64 data URI ───────────────────────
 
-async function fetchLogoDataUri(logoUrl: string): Promise<string | null> {
+async function fetchImageDataUri(url: string): Promise<string | null> {
   try {
-    const response = await fetch(logoUrl);
+    const response = await fetch(url);
     if (!response.ok) return null;
     const buffer = await response.arrayBuffer();
     const contentType = response.headers.get('Content-Type') ?? 'image/png';
@@ -122,33 +120,25 @@ async function fetchLogoDataUri(logoUrl: string): Promise<string | null> {
   }
 }
 
-// ─── Flyer JSX Layout ─────────────────────────────────────────────────────────
+// ─── Flyer JSX Layout (Lanzate brand, split design) ──────────────────────────
+//
+// Fixed 1080×1080 layout:
+//   Header (160px): store logo + name  |  lanzate badge
+//   Content (820px): left text (600px) | right image or panel (480px)
+//   Footer  (100px): orange bar + store URL
 
 export function buildFlyerLayout(
   event: SaleEventWithProducts,
   store: FlyerStoreInfo,
   tagline: string,
   logoDataUri: string | null,
+  productImageDataUri: string | null = null,
 ): React.ReactElement {
-  const theme = store.storeTheme ?? DEFAULT_THEME;
   const discountText = formatDiscountDisplay(event);
   const scopeLine = getScopeLineText(event);
   const dateRange = formatDateRange(event.startAt, event.endAt);
   const eventName = truncateName(event.name);
   const storeUrl = `${store.subdomain}.lanzate.com`;
-
-  // Derive accessible text color from primary background using WCAG 2.1 luminance
-  const contentColor = getContrastTextColor(theme.primaryColor);
-
-  // Secondary text uses explicit alpha to convey visual hierarchy without opacity overrides
-  const secondaryColor =
-    contentColor === '#ffffff' ? 'rgba(255,255,255,0.8)' : 'rgba(0,0,0,0.7)';
-
-  // Decorative accent: lighten on dark backgrounds, darken on light backgrounds
-  const accentColor =
-    contentColor === '#ffffff'
-      ? shiftColorLuminance(theme.primaryColor, +40)
-      : shiftColorLuminance(theme.primaryColor, -40);
 
   return React.createElement(
     'div',
@@ -158,69 +148,43 @@ export function buildFlyerLayout(
         height: 1080,
         display: 'flex',
         flexDirection: 'column',
-        backgroundColor: theme.primaryColor,
+        backgroundColor: LZ_DARK,
         fontFamily: 'Geist',
-        position: 'relative',
-        overflow: 'hidden',
       },
     },
-    // Decorative accent strip — geometric block below content layer
-    React.createElement('div', {
-      style: {
-        position: 'absolute',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        height: 200,
-        backgroundColor: accentColor,
-        zIndex: 0,
-      },
-    }),
-    // Content wrapper above decorative layer
+
+    // ── Header (160px) ─────────────────────────────────────────────────────
     React.createElement(
       'div',
       {
         style: {
-          position: 'absolute',
-          inset: 0,
           display: 'flex',
-          flexDirection: 'column',
-          zIndex: 1,
-          padding: 72,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          height: 160,
+          padding: '48px 64px 24px',
         },
       },
-      // ── Header: logo + store name ──────────────────────────────────────────
+      // Left: store logo + name
       React.createElement(
         'div',
-        {
-          style: {
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 20,
-            marginBottom: 48,
-          },
-        },
-        // Logo or fallback letter
+        { style: { display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 20 } },
         logoDataUri
           ? React.createElement('img', {
               src: logoDataUri,
-              width: 80,
-              height: 80,
-              style: {
-                borderRadius: 16,
-                objectFit: 'contain',
-                border: `3px solid ${contentColor}`,
-              },
+              width: 72,
+              height: 72,
+              style: { borderRadius: 14, objectFit: 'contain' },
             })
           : React.createElement(
               'div',
               {
                 style: {
-                  width: 80,
-                  height: 80,
-                  borderRadius: 16,
-                  backgroundColor: accentColor,
+                  width: 72,
+                  height: 72,
+                  borderRadius: 14,
+                  backgroundColor: LZ_ORANGE,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -228,129 +192,152 @@ export function buildFlyerLayout(
               },
               React.createElement(
                 'span',
-                {
-                  style: {
-                    fontSize: 40,
-                    color: contentColor,
-                    fontWeight: 700,
-                  },
-                },
+                { style: { fontSize: 36, color: LZ_WHITE, fontWeight: 700 } },
                 store.name.charAt(0).toUpperCase(),
               ),
             ),
-        // Store name
         React.createElement(
           'span',
-          {
-            style: {
-              fontSize: 36,
-              fontWeight: 700,
-              color: contentColor,
-            },
-          },
+          { style: { fontSize: 32, fontWeight: 700, color: LZ_WHITE } },
           store.name,
         ),
       ),
-      // ── Event name ─────────────────────────────────────────────────────────
+      // Right: Lanzate brand badge
       React.createElement(
         'div',
         {
           style: {
-            fontSize: 48,
-            fontWeight: 700,
-            color: contentColor,
-            marginBottom: 32,
-            lineHeight: 1.2,
+            backgroundColor: 'rgba(255,107,74,0.15)',
+            borderRadius: 100,
+            padding: '8px 20px',
+            border: '1px solid rgba(255,107,74,0.35)',
           },
         },
-        eventName,
-      ),
-      // ── Discount display (large, prominent) ────────────────────────────────
-      React.createElement(
-        'div',
-        {
-          style: {
-            fontSize: 120,
-            fontWeight: 900,
-            color: contentColor,
-            lineHeight: 1,
-            marginBottom: 32,
-          },
-        },
-        discountText,
-      ),
-      // ── Date range ─────────────────────────────────────────────────────────
-      React.createElement(
-        'div',
-        {
-          style: {
-            fontSize: 30,
-            color: secondaryColor,
-            marginBottom: scopeLine ? 16 : 24,
-          },
-        },
-        dateRange,
-      ),
-      // ── Scope line (optional) ──────────────────────────────────────────────
-      scopeLine
-        ? React.createElement(
-            'div',
-            {
-              style: {
-                fontSize: 28,
-                color: secondaryColor,
-                marginBottom: 24,
-              },
-            },
-            scopeLine,
-          )
-        : null,
-      // ── Spacer ─────────────────────────────────────────────────────────────
-      React.createElement('div', { style: { flex: 1 } }),
-      // ── Tagline ────────────────────────────────────────────────────────────
-      tagline
-        ? React.createElement(
-            'div',
-            {
-              style: {
-                fontSize: 32,
-                color: secondaryColor,
-                fontStyle: 'italic',
-                marginBottom: 24,
-              },
-            },
-            tagline,
-          )
-        : null,
-      // ── Footer: accent bar + store URL ─────────────────────────────────────
-      React.createElement(
-        'div',
-        {
-          style: {
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 16,
-          },
-        },
-        React.createElement('div', {
-          style: {
-            width: 8,
-            height: 40,
-            backgroundColor: contentColor,
-            borderRadius: 4,
-          },
-        }),
         React.createElement(
           'span',
-          {
-            style: {
-              fontSize: 26,
-              color: secondaryColor,
-            },
-          },
-          storeUrl,
+          { style: { fontSize: 20, fontWeight: 700, color: LZ_ORANGE } },
+          'lanzate',
         ),
+      ),
+    ),
+
+    // ── Content row (820px) ────────────────────────────────────────────────
+    React.createElement(
+      'div',
+      { style: { display: 'flex', flexDirection: 'row', flex: 1 } },
+
+      // Left panel: text (600px)
+      React.createElement(
+        'div',
+        {
+          style: {
+            width: 600,
+            display: 'flex',
+            flexDirection: 'column',
+            padding: '28px 40px 28px 64px',
+          },
+        },
+        // Event name
+        React.createElement(
+          'div',
+          { style: { fontSize: 40, fontWeight: 700, color: LZ_WHITE, marginBottom: 28, lineHeight: 1.2 } },
+          eventName,
+        ),
+        // Discount — big, Lanzate orange
+        React.createElement(
+          'div',
+          { style: { fontSize: 100, fontWeight: 900, color: LZ_ORANGE, lineHeight: 1, marginBottom: 24 } },
+          discountText,
+        ),
+        // Date range
+        React.createElement(
+          'div',
+          { style: { fontSize: 26, color: LZ_SECONDARY, marginBottom: scopeLine ? 12 : 0 } },
+          dateRange,
+        ),
+        // Scope line (optional)
+        scopeLine
+          ? React.createElement(
+              'div',
+              { style: { fontSize: 24, color: LZ_SECONDARY } },
+              scopeLine,
+            )
+          : null,
+        // Spacer
+        React.createElement('div', { style: { flex: 1 } }),
+        // Tagline
+        tagline
+          ? React.createElement(
+              'div',
+              { style: { fontSize: 24, fontStyle: 'italic', color: LZ_MUTED } },
+              tagline,
+            )
+          : null,
+      ),
+
+      // Right panel: product image or decorative (480px)
+      React.createElement(
+        'div',
+        {
+          style: {
+            width: 480,
+            display: 'flex',
+            alignItems: 'stretch',
+            padding: '28px 56px 28px 24px',
+          },
+        },
+        productImageDataUri
+          ? React.createElement('img', {
+              src: productImageDataUri,
+              width: 400,
+              height: 764,
+              style: { borderRadius: 24, objectFit: 'cover' },
+            })
+          : React.createElement(
+              'div',
+              {
+                style: {
+                  flex: 1,
+                  borderRadius: 24,
+                  backgroundColor: LZ_PANEL,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                },
+              },
+              React.createElement('div', {
+                style: {
+                  width: 120,
+                  height: 120,
+                  borderRadius: 60,
+                  backgroundColor: 'rgba(255,107,74,0.15)',
+                  border: `2px solid rgba(255,107,74,0.35)`,
+                },
+              }),
+            ),
+      ),
+    ),
+
+    // ── Footer (100px) ─────────────────────────────────────────────────────
+    React.createElement(
+      'div',
+      {
+        style: {
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 16,
+          height: 100,
+          padding: '20px 64px 48px',
+        },
+      },
+      React.createElement('div', {
+        style: { width: 6, height: 32, backgroundColor: LZ_ORANGE, borderRadius: 3 },
+      }),
+      React.createElement(
+        'span',
+        { style: { fontSize: 24, color: LZ_SECONDARY } },
+        storeUrl,
       ),
     ),
   );
@@ -362,19 +349,20 @@ export async function generateFlyerService(
   event: SaleEventWithProducts,
   store: FlyerStoreInfo,
   tagline: string,
+  productImageUrl?: string | null,
 ): Promise<Buffer> {
   // Dynamic imports for ESM-only modules
   const { default: satori } = await import('satori');
   const { Resvg } = await import('@resvg/resvg-js');
 
-  // Fetch logo (if any) or fall back to letter placeholder
-  const logoDataUri =
-    store.logoUrl && store.logoUrl.trim() !== ''
-      ? await fetchLogoDataUri(store.logoUrl)
-      : null;
+  // Fetch store logo and product image concurrently
+  const [logoDataUri, productImageDataUri] = await Promise.all([
+    store.logoUrl?.trim() ? fetchImageDataUri(store.logoUrl) : Promise.resolve(null),
+    productImageUrl?.trim() ? fetchImageDataUri(productImageUrl) : Promise.resolve(null),
+  ]);
 
   // Build the JSX layout
-  const element = buildFlyerLayout(event, store, tagline, logoDataUri);
+  const element = buildFlyerLayout(event, store, tagline, logoDataUri, productImageDataUri);
 
   // Render to SVG with Satori
   const svg = await satori(element, {
