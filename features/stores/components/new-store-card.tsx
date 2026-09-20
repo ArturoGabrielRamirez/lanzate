@@ -47,7 +47,7 @@ export function NewStoreCard({
           variant="ghost"
           icon={<Store />}
           iconSize={isMobile ? "lg" : "2xl"}
-          iconVariant="outline"
+          iconVariant="primary"
           size={isMobile ? "sm" : "lg"}
           label={t('title')}
           description={t('subtitle')}

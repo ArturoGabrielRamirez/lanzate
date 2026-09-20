@@ -26,7 +26,7 @@ export function DashboardModeToggle() {
           key={value}
           type="button"
           onClick={() => setMode(value)}
-          className="appearance-none bg-transparent p-0"
+          className="appearance-none bg-transparent p-0 cursor-pointer"
         >
           <Badge variant={mode === value ? 'default' : 'muted'}>
             {t(value)}
