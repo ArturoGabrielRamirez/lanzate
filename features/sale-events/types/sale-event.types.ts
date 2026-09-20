@@ -138,6 +138,8 @@ export interface SaleEventsTableProps {
   events: SaleEventWithProducts[];
   storeId: string;
   subdomain: string;
+  /** Set of event IDs that have at least one expired product batch. */
+  expiredEventIds: Set<string>;
 }
 
 export interface SaleEventListFetcherProps {
@@ -151,6 +153,8 @@ export interface SaleEventListContainerProps {
   storeId: string;
   subdomain: string;
   hasFilters?: boolean;
+  /** Set of event IDs that have at least one expired product batch. */
+  expiredEventIds: Set<string>;
 }
 
 export interface SaleEventsPageContentProps {

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { Badge } from '@/features/global/components/badge/badge';
@@ -25,7 +26,12 @@ function formatDate(date: Date | string): string {
   });
 }
 
-export function SaleEventsTable({ events, storeId, subdomain }: SaleEventsTableProps) {
+export function SaleEventsTable({
+  events,
+  storeId,
+  subdomain,
+  expiredEventIds,
+}: SaleEventsTableProps) {
   const t = useTranslations('store.saleEvents');
 
   const [detailSheetOpen, setDetailSheetOpen] = useState(false);
@@ -43,13 +49,18 @@ export function SaleEventsTable({ events, storeId, subdomain }: SaleEventsTableP
       accessor: (row) => row.name,
       sortable: true,
       cell: (_value, row) => (
-        <button
-          type="button"
-          onClick={() => handleEventNameClick(row)}
-          className="text-left font-medium hover:underline focus-visible:outline-none focus-visible:underline"
-        >
-          {row.name}
-        </button>
+        <span className="inline-flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => handleEventNameClick(row)}
+            className="text-left font-medium hover:underline focus-visible:outline-none focus-visible:underline"
+          >
+            {row.name}
+          </button>
+          {expiredEventIds.has(row.id) && (
+            <AlertTriangle className="ml-1 inline-block h-4 w-4 text-amber-500 shrink-0" />
+          )}
+        </span>
       ),
     },
     {

@@ -1,0 +1,117 @@
+/**
+ * Unit tests for getSaleEventsData — expiredEventIds computation.
+ *
+ * Tests that the function:
+ * 1. Returns expiredEventIds as a Set<string>
+ * 2. Includes an event ID when its products have expired batches
+ * 3. Excludes an event ID when its products have no expired batches
+ * 4. Excludes ALL_STORE events (no linked products) when there are no expired batches
+ *
+ * Prisma is mocked via vi.mock so no real DB connection is required.
+ */
+
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+// ─── Mock @/features/core (prisma) ───────────────────────────────────────────
+
+const mockSaleEventFindMany = vi.fn();
+const mockProductBatchFindMany = vi.fn();
+
+vi.mock('@/features/core', () => ({
+  prisma: {
+    saleEvent: { findMany: (...args: unknown[]) => mockSaleEventFindMany(...args) },
+    productBatch: { findMany: (...args: unknown[]) => mockProductBatchFindMany(...args) },
+  },
+}));
+
+// ─── Import after mock ────────────────────────────────────────────────────────
+
+import { getSaleEventsData } from '@/features/sale-events/data/get-sale-events.data';
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+const STORE_ID = 'store-001';
+
+function makeProduct(id: string) {
+  return { id, name: `Product ${id}`, storeId: STORE_ID };
+}
+
+function makeEvent(id: string, productIds: string[] = []) {
+  return {
+    id,
+    name: `Event ${id}`,
+    storeId: STORE_ID,
+    status: 'ACTIVE',
+    scope: productIds.length > 0 ? 'SPECIFIC_PRODUCTS' : 'ALL_STORE',
+    discountType: 'PERCENTAGE',
+    value: { toNumber: () => 10 },
+    startAt: new Date(),
+    endAt: null,
+    bundleId: null,
+    bundle: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    saleEventProducts: productIds.map((pid) => ({
+      id: `sep-${pid}`,
+      saleEventId: id,
+      productId: pid,
+      product: makeProduct(pid),
+    })),
+  };
+}
+
+function makeExpiredBatch(productId: string) {
+  return { productId };
+}
+
+// ─── Tests ────────────────────────────────────────────────────────────────────
+
+describe('getSaleEventsData — expiredEventIds', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockSaleEventFindMany.mockResolvedValue([]);
+    mockProductBatchFindMany.mockResolvedValue([]);
+  });
+
+  it('1 — returns expiredEventIds as a Set<string>', async () => {
+    mockSaleEventFindMany.mockResolvedValue([makeEvent('event-001', ['product-A'])]);
+    mockProductBatchFindMany.mockResolvedValue([makeExpiredBatch('product-A')]);
+
+    const result = await getSaleEventsData(STORE_ID);
+
+    expect(result.expiredEventIds).toBeInstanceOf(Set);
+  });
+
+  it('2 — event with an expired product appears in expiredEventIds', async () => {
+    const event = makeEvent('event-002', ['product-B', 'product-C']);
+    mockSaleEventFindMany.mockResolvedValue([event]);
+    // product-B has an expired batch; product-C does not
+    mockProductBatchFindMany.mockResolvedValue([makeExpiredBatch('product-B')]);
+
+    const result = await getSaleEventsData(STORE_ID);
+
+    expect(result.expiredEventIds.has('event-002')).toBe(true);
+  });
+
+  it('3 — event with no expired product batches does NOT appear in expiredEventIds', async () => {
+    const event = makeEvent('event-003', ['product-D']);
+    mockSaleEventFindMany.mockResolvedValue([event]);
+    // No expired batches at all
+    mockProductBatchFindMany.mockResolvedValue([]);
+
+    const result = await getSaleEventsData(STORE_ID);
+
+    expect(result.expiredEventIds.has('event-003')).toBe(false);
+  });
+
+  it('4 — ALL_STORE event (no linked products) is excluded when there are no expired batches', async () => {
+    const allStoreEvent = makeEvent('event-004'); // scope ALL_STORE, no products
+    mockSaleEventFindMany.mockResolvedValue([allStoreEvent]);
+    // Even with expired batches in the store, ALL_STORE events have no saleEventProducts to match
+    mockProductBatchFindMany.mockResolvedValue([makeExpiredBatch('product-X')]);
+
+    const result = await getSaleEventsData(STORE_ID);
+
+    expect(result.expiredEventIds.has('event-004')).toBe(false);
+  });
+});

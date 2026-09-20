@@ -69,15 +69,15 @@ Total Tasks: ~30 sub-tasks across 3 feature areas + test review
 #### Task Group 2: Expired-Product Warning Badge
 **Dependencies:** None (parallel to Task Group 1)
 
-- [ ] 2.0 Complete expired-product warning badge
-  - [ ] 2.1 Write 2–4 focused tests for the data layer change
+- [x] 2.0 Complete expired-product warning badge
+  - [x] 2.1 Write 2–4 focused tests for the data layer change
     - Test that `getSaleEventsData` returns `expiredEventIds` as a `Set<string>`
     - Test that an event whose products have expired batches appears in `expiredEventIds`
     - Test that an event with no expired batches does NOT appear in `expiredEventIds`
     - Test that events with scope `ALL_STORE` (no specific products) do not appear in `expiredEventIds` when there are no expired batches
     - Place tests alongside the existing data tests for `getSaleEventsData`
     - Mock Prisma using the project's existing test mock pattern
-  - [ ] 2.2 Update `getSaleEventsData` in `features/sale-events/data/get-sale-events.data.ts`
+  - [x] 2.2 Update `getSaleEventsData` in `features/sale-events/data/get-sale-events.data.ts`
     - Reuse the expired-batch Prisma filter pattern from `features/product-expiry/data/get-expiry-alert-count.data.ts`:
       `storeId`, `quantity > 0`, `expiryDate lte new Date()` — use `new Date()` as the threshold (not a configurable offset)
     - Run the second Prisma query (`prisma.productBatch.findMany`) after (not nested inside) the existing events query, using `select: { productId: true }` to minimize payload
@@ -86,17 +86,17 @@ Total Tasks: ~30 sub-tasks across 3 feature areas + test review
     - This keeps the query count to 2 (events + batches) — do NOT add a per-event sub-query (no N+1)
     - Do NOT add a `hasExpiredProducts` column to any DB schema or model
     - Return `{ events, expiredEventIds }` (named object) from the function, or adjust the return type to a tuple — whichever is consistent with how the existing callers destructure the result
-  - [ ] 2.3 Update `SaleEventsTableProps` and prop threading
+  - [x] 2.3 Update `SaleEventsTableProps` and prop threading
     - In `features/sale-events/types/sale-event.types.ts`, add `expiredEventIds: Set<string>` to `SaleEventsTableProps`
     - In the server component that calls `getSaleEventsData` and renders `SaleEventsTable`, destructure `expiredEventIds` from the updated return value and pass it as a prop
     - In `SaleEventsTable`, receive `expiredEventIds` and thread it down to the column renderer for the `name` cell (via closure or direct prop)
-  - [ ] 2.4 Add the warning badge to the `name` cell in `SaleEventsTable`
+  - [x] 2.4 Add the warning badge to the `name` cell in `SaleEventsTable`
     - Import `AlertTriangle` from `lucide-react`
     - In the `name` cell renderer, render `<AlertTriangle />` inline after the event name button when `expiredEventIds.has(row.original.id)`
     - Style: `className="ml-1 inline-block h-4 w-4 text-amber-500 shrink-0"` (or match the project's warning color convention — check existing uses of `AlertTriangle` in the codebase)
     - No tooltip in V1 (spec explicitly defers this)
     - No changes to the storefront
-  - [ ] 2.5 Verify data and UI integration
+  - [x] 2.5 Verify data and UI integration
     - Run the 2–4 tests written in 2.1 and verify they pass
     - Confirm `SaleEventsTableProps` has the new field and no TypeScript errors
     - Do NOT run the full test suite at this stage
