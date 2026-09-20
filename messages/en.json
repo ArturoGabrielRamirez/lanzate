@@ -2323,7 +2323,8 @@
         "endAt": "End",
         "actions": "Actions",
         "noEndDate": "No end date",
-        "expiredProductsWarning": "This campaign includes products with expired stock"
+        "expiredProductsWarning": "This campaign includes products with expired stock",
+        "expiredProductsLink": "View expiry records"
       },
       "actions": {
         "edit": "Edit",

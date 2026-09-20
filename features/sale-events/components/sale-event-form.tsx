@@ -16,7 +16,9 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useTranslations } from 'next-intl';
-import { type Resolver, useForm, useWatch } from 'react-hook-form';
+import { FormProvider, type Resolver, useForm, useWatch } from 'react-hook-form';
+
+import { NumberField } from '@/features/global/components/form/number-field';
 
 import { Link } from '@/i18n/navigation';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
@@ -81,13 +83,7 @@ export function SaleEventForm({
 
   const savedDraft = draftKey ? readDraft(draftKey) : null;
 
-  const {
-    register,
-    handleSubmit,
-    control,
-    setValue,
-    formState: { errors },
-  } = useForm<CreateSaleEventInput>({
+  const methods = useForm<CreateSaleEventInput>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: yupResolver(createSaleEventSchema) as unknown as Resolver<CreateSaleEventInput>,
     defaultValues: {
@@ -103,6 +99,14 @@ export function SaleEventForm({
       ...defaultValues, // passed-in values always win (edit mode)
     },
   });
+
+  const {
+    register,
+    handleSubmit,
+    control,
+    setValue,
+    formState: { errors },
+  } = methods;
 
   const discountType = useWatch({ control, name: 'discountType' });
   const scope = useWatch({ control, name: 'scope' });
@@ -179,6 +183,7 @@ export function SaleEventForm({
     });
 
   return (
+    <FormProvider {...methods}>
     <form
       id="sale-event-form"
       onSubmit={handleSubmit(handleFormSubmit)}
@@ -223,35 +228,17 @@ export function SaleEventForm({
           )}
         </div>
 
-        <div className="space-y-1">
-          <label htmlFor="se-value" className="text-sm font-medium">
-            {valueLabel} <span className="text-destructive">*</span>
-          </label>
-          <div className="relative">
-            {!isPercentage && (
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground pointer-events-none">
-                $
-              </span>
-            )}
-            <input
-              id="se-value"
-              type="number"
-              step="0.01"
-              min="0"
-              max={isPercentage ? 100 : undefined}
-              {...register('value', { valueAsNumber: true })}
-              className={`w-full rounded-md border bg-background py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring ${isPercentage ? 'pr-7 pl-3' : 'pl-7 pr-3'}`}
-            />
-            {isPercentage && (
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground pointer-events-none">
-                %
-              </span>
-            )}
-          </div>
-          {errors.value && (
-            <p className="text-xs text-destructive">{errors.value.message}</p>
-          )}
-        </div>
+        <NumberField
+          name="value"
+          label={valueLabel}
+          isRequired
+          prefix={!isPercentage ? '$' : undefined}
+          suffix={isPercentage ? '%' : undefined}
+          min={0}
+          max={isPercentage ? 100 : undefined}
+          step={1}
+          allowDecimals={!isPercentage}
+        />
       </div>
 
       {/* Scope */}
@@ -469,5 +456,6 @@ export function SaleEventForm({
         </div>
       </div>
     </form>
+    </FormProvider>
   );
 }

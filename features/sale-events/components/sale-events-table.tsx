@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, ExternalLink } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+
+import { Link } from '@/i18n/navigation';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { DataTable } from '@/features/global/components/table';
@@ -67,8 +69,17 @@ export function SaleEventsTable({
               <TooltipTrigger asChild>
                 <AlertTriangle className="ml-1 inline-block h-4 w-4 text-amber-500 shrink-0 cursor-help" />
               </TooltipTrigger>
-              <TooltipContent>
-                {t('table.expiredProductsWarning')}
+              <TooltipContent className="space-y-1.5">
+                <p>{t('table.expiredProductsWarning')}</p>
+                <Link
+                  href={`/stores/${subdomain}/operations/expiry`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 text-xs text-primary underline hover:opacity-80"
+                >
+                  {t('table.expiredProductsLink')}
+                  <ExternalLink className="h-3 w-3" />
+                </Link>
               </TooltipContent>
             </Tooltip>
           )}

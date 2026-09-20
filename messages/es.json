@@ -2364,7 +2364,8 @@
         "endAt": "Fin",
         "actions": "Acciones",
         "noEndDate": "Sin fecha de fin",
-        "expiredProductsWarning": "Esta campaña incluye productos con stock vencido"
+        "expiredProductsWarning": "Esta campaña incluye productos con stock vencido",
+        "expiredProductsLink": "Ver vencimientos"
       },
       "actions": {
         "edit": "Editar",
