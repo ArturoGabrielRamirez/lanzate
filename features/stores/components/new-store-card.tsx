@@ -51,7 +51,7 @@ export function NewStoreCard({
           size={isMobile ? "sm" : "lg"}
           label={t('title')}
           description={t('subtitle')}
-          className="opacity-50 group-hover:opacity-100"
+          className="opacity-50 group-hover:opacity-100 bg-transparent"
         />
         <div className="opacity-50 group-hover:opacity-100">
           <CreateStoreButtonGate

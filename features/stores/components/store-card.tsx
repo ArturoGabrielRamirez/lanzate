@@ -33,13 +33,13 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 
 import { Avatar } from "@/features/global/components/avatar/avatar";
+import { Badge } from "@/features/global/components/badge/badge";
 import {
   BaseCard,
   BaseCardFooter,
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
-import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts";
@@ -181,7 +181,7 @@ export function StoreCard({
                   src={store.logoUrl ?? undefined}
                   alt={store.name}
                   shape="square"
-                  className="shadow-[2px_2px_5px_rgba(0,0,0,0.5)]"
+                  className="dark:shadow-[2px_2px_5px_rgba(0,0,0,0.5)]"
                 >
                   <Store className="text-primary" />
                 </Avatar>
@@ -294,7 +294,7 @@ export function StoreCard({
               }
               icon={
                 <Avatar
-                  className="max-md:size-16! shadow-[2px_2px_5px_rgba(0,0,0,0.5)]"
+                  className="max-md:size-16! dark:shadow-[2px_2px_10px_rgba(0,0,0,0.6)] shadow-2xl"
                   size="lg"
                   src={store.logoUrl ?? undefined}
                   alt={store.name}
