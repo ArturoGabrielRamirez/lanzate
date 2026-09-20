@@ -23,7 +23,7 @@ export async function scanProductData(
   mimeType: string
 ): Promise<AiDataResult<ScanProductResult>> {
   const result = await generateText({
-    model: google('gemini-2.0-flash'),
+    model: google('gemini-3.6-flash'),
     output: Output.object({ schema: scanProductSchema }),
     messages: [
       {
