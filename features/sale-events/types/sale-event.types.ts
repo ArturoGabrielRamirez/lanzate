@@ -56,22 +56,34 @@ export type { SaleEvent, SaleEventProduct };
 export { SaleEventDiscountType, SaleEventScope, SaleEventStatus } from '@prisma/client';
 
 /**
- * SaleEvent with full relations for admin UI
+ * SaleEvent with full relations for admin UI.
+ * variant.price is serialized to `number` (not Decimal) for client component compatibility.
  */
-export type SaleEventWithProducts = Prisma.SaleEventGetPayload<{
+type _RawSaleEventWithProducts = Prisma.SaleEventGetPayload<{
   include: {
     saleEventProducts: {
       include: {
         product: {
-          include: {
-            variants: { select: { price: true } };
-          };
+          include: { variants: { select: { price: true } } };
         };
       };
     };
     bundle: true;
   };
 }>;
+
+export type SaleEventWithProducts = Omit<_RawSaleEventWithProducts, 'saleEventProducts'> & {
+  saleEventProducts: Array<
+    Omit<_RawSaleEventWithProducts['saleEventProducts'][number], 'product'> & {
+      product: Omit<
+        _RawSaleEventWithProducts['saleEventProducts'][number]['product'],
+        'variants'
+      > & {
+        variants: { price: number }[];
+      };
+    }
+  >;
+};
 
 /**
  * Computed display status derived from startAt, endAt, and stored status.

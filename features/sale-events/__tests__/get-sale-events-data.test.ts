@@ -33,7 +33,7 @@ import { getSaleEventsData } from '@/features/sale-events/data/get-sale-events.d
 const STORE_ID = 'store-001';
 
 function makeProduct(id: string) {
-  return { id, name: `Product ${id}`, storeId: STORE_ID };
+  return { id, name: `Product ${id}`, storeId: STORE_ID, variants: [] };
 }
 
 function makeEvent(id: string, productIds: string[] = []) {

@@ -23,7 +23,7 @@ export async function getSaleEventsData(
   filters?: { search?: string; status?: SaleEventStatus },
 ): Promise<GetSaleEventsResult> {
   // Query 1: fetch events with product and bundle relations
-  const events = await prisma.saleEvent.findMany({
+  const rawEvents = await prisma.saleEvent.findMany({
     where: {
       storeId,
       ...(filters?.search && {
@@ -45,6 +45,18 @@ export async function getSaleEventsData(
     },
     orderBy: { createdAt: 'desc' },
   });
+
+  // Serialize Decimal prices to numbers for client component compatibility
+  const events = rawEvents.map((event) => ({
+    ...event,
+    saleEventProducts: event.saleEventProducts.map((sep) => ({
+      ...sep,
+      product: {
+        ...sep.product,
+        variants: sep.product.variants.map((v) => ({ price: v.price.toNumber() })),
+      },
+    })),
+  })) as unknown as SaleEventWithProducts[];
 
   // Query 2: fetch IDs of products that have at least one expired batch
   // Pattern reused from features/product-expiry/data/get-expiry-alert-count.data.ts

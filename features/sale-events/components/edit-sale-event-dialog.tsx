@@ -88,7 +88,7 @@ export function EditSaleEventDialog({
           defaultValues={defaultValues}
           initialSelectedProducts={event.saleEventProducts.map((sep) => {
             const prices = sep.product.variants
-              .map((v) => v.price.toNumber())
+              .map((v) => v.price)
               .filter((p) => p > 0);
             return {
               id: sep.productId,
