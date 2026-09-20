@@ -315,24 +315,41 @@ export function buildFlyerLayout(
                 style: {
                   flexGrow: 1,
                   borderRadius: 24,
-                  backgroundColor: LZ_PANEL,
+                  backgroundColor: 'rgba(255,107,74,0.07)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
+                  borderWidth: 1,
+                  borderStyle: 'solid',
+                  borderColor: 'rgba(255,107,74,0.18)',
                 },
               },
-              React.createElement('div', {
-                style: {
-                  display: 'flex',
-                  width: 120,
-                  height: 120,
-                  borderRadius: 60,
-                  backgroundColor: 'rgba(255,107,74,0.15)',
-                  borderWidth: 2,
-                  borderStyle: 'solid',
-                  borderColor: 'rgba(255,107,74,0.35)',
-                },
-              }),
+              logoDataUri
+                ? React.createElement('img', {
+                    src: logoDataUri,
+                    width: 260,
+                    height: 260,
+                    style: { borderRadius: 24, objectFit: 'contain' },
+                  })
+                : React.createElement(
+                    'div',
+                    {
+                      style: {
+                        display: 'flex',
+                        width: 200,
+                        height: 200,
+                        borderRadius: 100,
+                        backgroundColor: LZ_ORANGE,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      },
+                    },
+                    React.createElement(
+                      'span',
+                      { style: { fontSize: 96, fontWeight: 700, color: LZ_WHITE } },
+                      store.name.charAt(0).toUpperCase(),
+                    ),
+                  ),
             ),
       ),
     ),
