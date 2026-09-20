@@ -9,6 +9,7 @@ export type {
   SaleEventDisplayStatus,
   SelectOption,
   BundleSelectItem,
+  FlyerRateLimitEntry,
   EffectivePriceResult,
   RunningEventForPricing,
   SaleEventRowActionsProps,

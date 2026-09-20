@@ -14,42 +14,34 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { requireAuth } from '@/features/auth/utils';
-import { SALE_EVENT_FLYER_MESSAGES } from '@/features/sale-events/constants';
+import {
+  FLYER_ALLOWED_DISPLAY_STATUSES,
+  FLYER_DEFAULT_TAGLINE,
+  FLYER_RATE_LIMIT_MAX,
+  FLYER_RATE_LIMIT_WINDOW_MS,
+  SALE_EVENT_FLYER_MESSAGES,
+} from '@/features/sale-events/constants';
 import { getSaleEventForFlyerData } from '@/features/sale-events/data/get-sale-event-for-flyer.data';
 import { generateFlyerSchema } from '@/features/sale-events/schemas/generate-flyer.schema';
 import { generateFlyerService } from '@/features/sale-events/services/generate-flyer.service';
+import type { FlyerRateLimitEntry } from '@/features/sale-events/types';
 import { deriveSaleEventDisplayStatus } from '@/features/sale-events/utils';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
-// ─── Constants ────────────────────────────────────────────────────────────────
-
-const DEFAULT_TAGLINE = '¡Aprovéchalo antes que se agote!';
-const RATE_LIMIT_MAX = 10;
-const RATE_LIMIT_WINDOW_MS = 60 * 1000;
-
-/** Valid display statuses for which flyer generation is allowed */
-const ALLOWED_DISPLAY_STATUSES = new Set(['RUNNING', 'SCHEDULED', 'PAUSED']);
-
 // ─── Per-user rate limiting (module-level, in-memory) ─────────────────────────
 
-interface RateLimitEntry {
-  count: number;
-  resetAt: number;
-}
-
-const flyerRateLimitMap = new Map<string, RateLimitEntry>();
+const flyerRateLimitMap = new Map<string, FlyerRateLimitEntry>();
 
 function checkRateLimit(userId: string): boolean {
   const now = Date.now();
   const entry = flyerRateLimitMap.get(userId);
 
   if (!entry || entry.resetAt < now) {
-    // New window
-    flyerRateLimitMap.set(userId, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    flyerRateLimitMap.set(userId, { count: 1, resetAt: now + FLYER_RATE_LIMIT_WINDOW_MS });
     return true;
   }
 
-  if (entry.count >= RATE_LIMIT_MAX) {
+  if (entry.count >= FLYER_RATE_LIMIT_MAX) {
     return false;
   }
 
@@ -152,7 +144,7 @@ export async function POST(
     endAt: fullEvent.endAt,
   });
 
-  if (!ALLOWED_DISPLAY_STATUSES.has(displayStatus)) {
+  if (!FLYER_ALLOWED_DISPLAY_STATUSES.has(displayStatus)) {
     return NextResponse.json(
       { error: SALE_EVENT_FLYER_MESSAGES.FLYER_INVALID_STATE },
       { status: 400 },
@@ -168,7 +160,7 @@ export async function POST(
   };
 
   try {
-    const tagline = validatedData.tagline ?? DEFAULT_TAGLINE;
+    const tagline = validatedData.tagline ?? FLYER_DEFAULT_TAGLINE;
     const pngBuffer = await generateFlyerService(fullEvent, store, tagline);
 
     return new NextResponse(new Uint8Array(pngBuffer), {
