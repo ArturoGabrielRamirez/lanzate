@@ -68,20 +68,20 @@ describe('formatDiscountDisplay', () => {
     expect(formatDiscountDisplay(event)).toBe('20% OFF');
   });
 
-  it('2 — FIXED_PRICE → "$ 1500 OFF"', () => {
+  it('2 — FIXED_PRICE → "$ 1.500" (formatted final price, no OFF)', () => {
     const event = makeEvent({ discountType: SaleEventDiscountType.FIXED_PRICE, value: { toNumber: () => 1500 } });
     // @ts-expect-error partial mock
-    expect(formatDiscountDisplay(event)).toBe('$ 1500 OFF');
+    expect(formatDiscountDisplay(event)).toBe('$ 1.500');
   });
 
-  it('3 — COMBO_PRICE → "$ 2500 (combo)"', () => {
+  it('3 — COMBO_PRICE → "$ 2.500" (formatted price, no suffix)', () => {
     const event = makeEvent({
       discountType: SaleEventDiscountType.COMBO_PRICE,
       value: { toNumber: () => 2500 },
       bundle: { name: 'Promo Kit', price: { toNumber: () => 2500 } },
     });
     // @ts-expect-error partial mock
-    expect(formatDiscountDisplay(event)).toBe('$ 2500 (combo)');
+    expect(formatDiscountDisplay(event)).toBe('$ 2.500');
   });
 });
 
