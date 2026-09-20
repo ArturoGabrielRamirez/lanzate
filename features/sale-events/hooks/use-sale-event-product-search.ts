@@ -42,7 +42,6 @@ export function useSaleEventProductSearch(storeId: string) {
         const result = await getProductsAction({
           storeId,
           search: query.trim(),
-          status: 'ACTIVE',
           page: 1,
           pageSize: 25,
         });

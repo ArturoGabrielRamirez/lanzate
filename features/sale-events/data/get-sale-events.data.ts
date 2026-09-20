@@ -34,7 +34,11 @@ export async function getSaleEventsData(
     include: {
       saleEventProducts: {
         include: {
-          product: true,
+          product: {
+            include: {
+              variants: { select: { price: true } },
+            },
+          },
         },
       },
       bundle: true,

@@ -177,7 +177,8 @@ export async function POST(
         Pragma: 'no-cache',
       },
     });
-  } catch {
+  } catch (err) {
+    console.error('[flyer] generation error:', err);
     return NextResponse.json(
       { error: SALE_EVENT_FLYER_MESSAGES.FLYER_GENERATION_FAILED },
       { status: 500 },

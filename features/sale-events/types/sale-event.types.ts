@@ -61,7 +61,13 @@ export { SaleEventDiscountType, SaleEventScope, SaleEventStatus } from '@prisma/
 export type SaleEventWithProducts = Prisma.SaleEventGetPayload<{
   include: {
     saleEventProducts: {
-      include: { product: true };
+      include: {
+        product: {
+          include: {
+            variants: { select: { price: true } };
+          };
+        };
+      };
     };
     bundle: true;
   };

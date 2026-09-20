@@ -92,7 +92,6 @@ describe('useSaleEventProductSearch', () => {
     expect(mockGetProductsAction).toHaveBeenCalledWith({
       storeId: STORE_ID,
       search: 'te',
-      status: 'ACTIVE',
       page: 1,
       pageSize: 25,
     });

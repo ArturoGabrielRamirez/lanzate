@@ -2425,6 +2425,7 @@
         "valueLabelFixed": "Precio final",
         "valueLabelCombo": "Precio del combo",
         "noProductsInStore": "No se encontraron productos en esta tienda.",
+        "allResultsSelected": "Todos los resultados ya están seleccionados.",
         "productSearchPlaceholder": "Escribí para buscar productos",
         "selectedProductsLabel": "Seleccionados",
         "noBundles": "No se encontraron combos.",

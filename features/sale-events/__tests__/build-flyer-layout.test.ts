@@ -98,10 +98,10 @@ function hasImgWithSrc(node: unknown, src: string): boolean {
 // ─── Tests ────────────────────────────────────────────────────────────────────
 
 describe('buildFlyerLayout — Lanzate brand design smoke tests', () => {
-  it('1 — root backgroundColor is always Lanzate dark (#0f172a)', () => {
+  it('1 — root backgroundColor is always Lanzate dark (#111111)', () => {
     const element = buildFlyerLayout(makeEvent(), makeStore(), '', null);
     const root = element as unknown as { props: { style: { backgroundColor: string } } };
-    expect(root.props.style.backgroundColor).toBe('#0f172a');
+    expect(root.props.style.backgroundColor).toBe('#111111');
   });
 
   it('2 — discount text color is Lanzate orange (#FF6B4A)', () => {

@@ -30,8 +30,8 @@ function getFontBuffer(): Buffer {
 
 // ─── Lanzate brand colors (fixed design) ─────────────────────────────────────
 
-const LZ_DARK = '#0f172a';
-const LZ_PANEL = '#1e293b';
+const LZ_DARK = '#111111';
+const LZ_PANEL = '#1e1e1e';
 const LZ_ORANGE = '#FF6B4A';
 const LZ_WHITE = '#ffffff';
 const LZ_SECONDARY = 'rgba(255,255,255,0.65)';
@@ -210,6 +210,7 @@ export function buildFlyerLayout(
         'div',
         {
           style: {
+            display: 'flex',
             backgroundColor: 'rgba(255,107,74,0.15)',
             borderRadius: 100,
             paddingTop: 8,
@@ -232,7 +233,7 @@ export function buildFlyerLayout(
     // ── Content row (820px) ────────────────────────────────────────────────
     React.createElement(
       'div',
-      { style: { display: 'flex', flexDirection: 'row', flex: 1 } },
+      { style: { display: 'flex', flexDirection: 'row', flexGrow: 1 } },
 
       // Left panel: text (600px)
       React.createElement(
@@ -251,36 +252,36 @@ export function buildFlyerLayout(
         // Event name
         React.createElement(
           'div',
-          { style: { fontSize: 40, fontWeight: 700, color: LZ_WHITE, marginBottom: 28, lineHeight: 1.2 } },
+          { style: { display: 'flex', fontSize: 40, fontWeight: 700, color: LZ_WHITE, marginBottom: 28 } },
           eventName,
         ),
         // Discount — big, Lanzate orange
         React.createElement(
           'div',
-          { style: { fontSize: 100, fontWeight: 900, color: LZ_ORANGE, lineHeight: 1, marginBottom: 24 } },
+          { style: { display: 'flex', fontSize: 100, fontWeight: 700, color: LZ_ORANGE, lineHeight: 1, marginBottom: 24 } },
           discountText,
         ),
         // Date range
         React.createElement(
           'div',
-          { style: { fontSize: 26, color: LZ_SECONDARY, marginBottom: scopeLine ? 12 : 0 } },
+          { style: { display: 'flex', fontSize: 26, color: LZ_SECONDARY, marginBottom: scopeLine ? 12 : 0 } },
           dateRange,
         ),
         // Scope line (optional)
         scopeLine
           ? React.createElement(
               'div',
-              { style: { fontSize: 24, color: LZ_SECONDARY } },
+              { style: { display: 'flex', fontSize: 24, color: LZ_SECONDARY } },
               scopeLine,
             )
           : null,
         // Spacer
-        React.createElement('div', { style: { flex: 1 } }),
+        React.createElement('div', { style: { display: 'flex', flexGrow: 1 } }),
         // Tagline
         tagline
           ? React.createElement(
               'div',
-              { style: { fontSize: 24, fontStyle: 'italic', color: LZ_MUTED } },
+              { style: { display: 'flex', fontSize: 24, color: LZ_MUTED } },
               tagline,
             )
           : null,
@@ -294,6 +295,7 @@ export function buildFlyerLayout(
             width: 480,
             display: 'flex',
             alignItems: 'stretch',
+            backgroundColor: LZ_PANEL,
             paddingTop: 28,
             paddingRight: 56,
             paddingBottom: 28,
@@ -311,7 +313,7 @@ export function buildFlyerLayout(
               'div',
               {
                 style: {
-                  flex: 1,
+                  flexGrow: 1,
                   borderRadius: 24,
                   backgroundColor: LZ_PANEL,
                   display: 'flex',
@@ -321,6 +323,7 @@ export function buildFlyerLayout(
               },
               React.createElement('div', {
                 style: {
+                  display: 'flex',
                   width: 120,
                   height: 120,
                   borderRadius: 60,
@@ -351,7 +354,7 @@ export function buildFlyerLayout(
         },
       },
       React.createElement('div', {
-        style: { width: 6, height: 32, backgroundColor: LZ_ORANGE, borderRadius: 3 },
+        style: { display: 'flex', width: 6, height: 32, backgroundColor: LZ_ORANGE, borderRadius: 3 },
       }),
       React.createElement(
         'span',

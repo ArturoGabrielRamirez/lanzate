@@ -2384,6 +2384,7 @@
         "valueLabelFixed": "Final price",
         "valueLabelCombo": "Combo price",
         "noProductsInStore": "No products found in this store.",
+        "allResultsSelected": "All results are already selected.",
         "productSearchPlaceholder": "Type to search products",
         "selectedProductsLabel": "Selected",
         "noBundles": "No bundles found.",

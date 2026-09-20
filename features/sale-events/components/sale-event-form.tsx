@@ -167,14 +167,16 @@ export function SaleEventForm({
       : undefined;
 
   /** Map ProductListItem[] to SelectOption[] inline for the checkbox list */
-  const productOptions = productResults.map((p) => {
-    const prices = p.variants.map((v) => v.price).filter((pr) => pr > 0);
-    return {
-      id: p.id,
-      name: p.name,
-      price: prices.length > 0 ? Math.min(...prices) : undefined,
-    };
-  });
+  const productOptions = productResults
+    .filter((p) => p.status !== 'ARCHIVED')
+    .map((p) => {
+      const prices = p.variants.map((v) => v.price).filter((pr) => pr > 0);
+      return {
+        id: p.id,
+        name: p.name,
+        price: prices.length > 0 ? Math.min(...prices) : undefined,
+      };
+    });
 
   return (
     <form
@@ -335,6 +337,10 @@ export function SaleEventForm({
               {productOptions.length === 0 ? (
                 <p className="text-xs text-muted-foreground px-1 py-2">
                   {t('form.noProductsInStore')}
+                </p>
+              ) : productOptions.every((p) => selectedProductIds.includes(p.id)) ? (
+                <p className="text-xs text-muted-foreground px-1 py-2">
+                  {t('form.allResultsSelected')}
                 </p>
               ) : (
                 productOptions
