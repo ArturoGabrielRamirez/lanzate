@@ -120,6 +120,66 @@ async function fetchImageDataUri(url: string): Promise<string | null> {
   }
 }
 
+// ─── Helper: render 1–4 product images as a grid ─────────────────────────────
+
+function renderImageGrid(images: string[], width: number, height: number): React.ReactElement {
+  const GAP = 8;
+  const halfW = Math.floor((width - GAP) / 2);
+  const halfH = Math.floor((height - GAP) / 2);
+  const imgStyle = { borderRadius: 12, objectFit: 'cover' as const };
+
+  if (images.length === 1) {
+    return React.createElement('img', {
+      src: images[0], width, height,
+      style: { borderRadius: 24, objectFit: 'cover' },
+    });
+  }
+
+  if (images.length === 2) {
+    return React.createElement(
+      'div',
+      { style: { display: 'flex', flexDirection: 'row', gap: GAP, width, height } },
+      React.createElement('img', { src: images[0], width: halfW, height, style: imgStyle }),
+      React.createElement('img', { src: images[1], width: halfW, height, style: imgStyle }),
+    );
+  }
+
+  if (images.length === 3) {
+    return React.createElement(
+      'div',
+      { style: { display: 'flex', flexDirection: 'column', gap: GAP, width, height } },
+      React.createElement('img', { src: images[0], width, height: halfH, style: imgStyle }),
+      React.createElement(
+        'div',
+        { style: { display: 'flex', flexDirection: 'row', gap: GAP } },
+        React.createElement('img', { src: images[1], width: halfW, height: halfH, style: imgStyle }),
+        React.createElement('img', { src: images[2], width: halfW, height: halfH, style: imgStyle }),
+      ),
+    );
+  }
+
+  // 4+ images: 2×2 grid (first 4 only)
+  const four = images.slice(0, 4);
+  return React.createElement(
+    'div',
+    { style: { display: 'flex', flexDirection: 'column', gap: GAP, width, height } },
+    React.createElement(
+      'div',
+      { style: { display: 'flex', flexDirection: 'row', gap: GAP } },
+      React.createElement('img', { src: four[0], width: halfW, height: halfH, style: imgStyle }),
+      React.createElement('img', { src: four[1], width: halfW, height: halfH, style: imgStyle }),
+    ),
+    React.createElement(
+      'div',
+      { style: { display: 'flex', flexDirection: 'row', gap: GAP } },
+      React.createElement('img', { src: four[2], width: halfW, height: halfH, style: imgStyle }),
+      four[3]
+        ? React.createElement('img', { src: four[3], width: halfW, height: halfH, style: imgStyle })
+        : React.createElement('div', { style: { display: 'flex', width: halfW, height: halfH } }),
+    ),
+  );
+}
+
 // ─── Flyer JSX Layout (Lanzate brand, split design) ──────────────────────────
 //
 // Fixed 1080×1080 layout:
@@ -132,7 +192,7 @@ export function buildFlyerLayout(
   store: FlyerStoreInfo,
   tagline: string,
   logoDataUri: string | null,
-  productImageDataUri: string | null = null,
+  productImageDataUris: string[] = [],
 ): React.ReactElement {
   const discountText = formatDiscountDisplay(event);
   const scopeLine = getScopeLineText(event);
@@ -302,13 +362,8 @@ export function buildFlyerLayout(
             paddingLeft: 24,
           },
         },
-        productImageDataUri
-          ? React.createElement('img', {
-              src: productImageDataUri,
-              width: 400,
-              height: 764,
-              style: { borderRadius: 24, objectFit: 'cover' },
-            })
+        productImageDataUris.length > 0
+          ? renderImageGrid(productImageDataUris, 400, 764)
           : React.createElement(
               'div',
               {
@@ -388,20 +443,21 @@ export async function generateFlyerService(
   event: SaleEventWithProducts,
   store: FlyerStoreInfo,
   tagline: string,
-  productImageUrl?: string | null,
+  productImageUrls: string[] = [],
 ): Promise<Buffer> {
   // Dynamic imports for ESM-only modules
   const { default: satori } = await import('satori');
   const { Resvg } = await import('@resvg/resvg-js');
 
-  // Fetch store logo and product image concurrently
-  const [logoDataUri, productImageDataUri] = await Promise.all([
+  // Fetch store logo and all product images concurrently
+  const [logoDataUri, ...rawProductUris] = await Promise.all([
     store.logoUrl?.trim() ? fetchImageDataUri(store.logoUrl) : Promise.resolve(null),
-    productImageUrl?.trim() ? fetchImageDataUri(productImageUrl) : Promise.resolve(null),
+    ...productImageUrls.filter((u) => u?.trim()).map((url) => fetchImageDataUri(url)),
   ]);
+  const productImageDataUris = rawProductUris.filter((uri): uri is string => uri !== null);
 
   // Build the JSX layout
-  const element = buildFlyerLayout(event, store, tagline, logoDataUri, productImageDataUri);
+  const element = buildFlyerLayout(event, store, tagline, logoDataUri, productImageDataUris);
 
   // Render to SVG with Satori
   const svg = await satori(element, {

@@ -110,13 +110,13 @@ describe('buildFlyerLayout — Lanzate brand design smoke tests', () => {
     expect(colors).toContain('#FF6B4A');
   });
 
-  it('3 — with productImageDataUri, an img element with that src appears in the tree', () => {
+  it('3 — with productImageDataUris, an img element with that src appears in the tree', () => {
     const imgSrc = 'data:image/png;base64,abc123';
-    const element = buildFlyerLayout(makeEvent(), makeStore(), '', null, imgSrc);
+    const element = buildFlyerLayout(makeEvent(), makeStore(), '', null, [imgSrc]);
     expect(hasImgWithSrc(element, imgSrc)).toBe(true);
   });
 
-  it('4 — without productImageDataUri, layout renders without throwing', () => {
-    expect(() => buildFlyerLayout(makeEvent(), makeStore(), 'Aprovechá la promo', null, null)).not.toThrow();
+  it('4 — without productImageDataUris, layout renders without throwing', () => {
+    expect(() => buildFlyerLayout(makeEvent(), makeStore(), 'Aprovechá la promo', null, [])).not.toThrow();
   });
 });

@@ -162,11 +162,14 @@ export async function POST(
 
   try {
     const tagline = validatedData.tagline ?? FLYER_DEFAULT_TAGLINE;
-    const productImageUrl =
+    const productImageUrls =
       fullEvent.scope === SaleEventScope.SPECIFIC_PRODUCTS
-        ? (fullEvent.saleEventProducts[0]?.product.images?.[0]?.url ?? null)
-        : null;
-    const pngBuffer = await generateFlyerService(fullEvent, store, tagline, productImageUrl);
+        ? fullEvent.saleEventProducts
+            .map((sep) => sep.product.images?.[0]?.url)
+            .filter((url): url is string => !!url?.trim())
+            .slice(0, 4)
+        : [];
+    const pngBuffer = await generateFlyerService(fullEvent, store, tagline, productImageUrls);
 
     return new NextResponse(new Uint8Array(pngBuffer), {
       status: 200,
