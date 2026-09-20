@@ -30,21 +30,10 @@ import {
 } from '@/features/global/components/dialog/dialog';
 import { generateFlyerSchema } from '@/features/sale-events/schemas/generate-flyer.schema';
 import type { GenerateFlyerInput } from '@/features/sale-events/schemas';
+import { FLYER_DEFAULT_TAGLINE } from '@/features/sale-events/constants';
 import type { GenerateFlyerDialogProps } from '@/features/sale-events/types';
+import { buildFlyerFilename } from '@/features/sale-events/utils';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
-
-const DEFAULT_TAGLINE = '¡Aprovéchalo antes que se agote!';
-
-function buildFlyerFilename(eventName: string): string {
-  const safe = eventName
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 40);
-  return `flyer-${safe}.png`;
-}
 
 export function GenerateFlyerDialog({
   event,
@@ -64,7 +53,7 @@ export function GenerateFlyerDialog({
   const methods = useForm<GenerateFlyerInput>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: yupResolver(generateFlyerSchema) as any,
-    defaultValues: { tagline: DEFAULT_TAGLINE },
+    defaultValues: { tagline: FLYER_DEFAULT_TAGLINE },
   });
 
   /** Fetch a new flyer PNG from the API and update the preview URL. */
@@ -83,7 +72,7 @@ export function GenerateFlyerDialog({
         const response = await fetch(`/api/events/${event.id}/flyer`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ tagline: tagline ?? DEFAULT_TAGLINE }),
+          body: JSON.stringify({ tagline: tagline ?? FLYER_DEFAULT_TAGLINE }),
         });
 
         if (!response.ok) {
