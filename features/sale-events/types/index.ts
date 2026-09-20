@@ -24,6 +24,7 @@ export type {
   GenerateFlyerDialogProps,
   SaleEventDetailSheetProps,
   SaleEventFormProps,
+  SelectedProductDetail,
   SaleEventsTableProps,
   SaleEventListFetcherProps,
   SaleEventListContainerProps,

@@ -123,6 +123,12 @@ export interface SaleEventDetailSheetProps {
   onOpenChange: (open: boolean) => void;
 }
 
+export interface SelectedProductDetail {
+  id: string;
+  name: string;
+  price?: number;
+}
+
 export interface SaleEventFormProps {
   storeId: string;
   /** Needed to lazy-load bundles via getStoreBundlesForSelectAction */
@@ -132,6 +138,8 @@ export interface SaleEventFormProps {
   isPending?: boolean;
   /** localStorage key for draft persistence; only pass for create (not edit) */
   draftKey?: string;
+  /** Pre-populated product details for edit mode (name + optional price alongside productIds) */
+  initialSelectedProducts?: SelectedProductDetail[];
 }
 
 export interface SaleEventsTableProps {

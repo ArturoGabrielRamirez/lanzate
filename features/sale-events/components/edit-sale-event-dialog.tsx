@@ -86,6 +86,10 @@ export function EditSaleEventDialog({
           storeId={storeId}
           subdomain={subdomain}
           defaultValues={defaultValues}
+          initialSelectedProducts={event.saleEventProducts.map((sep) => ({
+            id: sep.productId,
+            name: sep.product.name,
+          }))}
           onSubmit={handleSubmit}
           isPending={isPending}
         />

@@ -28,7 +28,7 @@ import {
 import { useSaleEventProductSearch } from '@/features/sale-events/hooks';
 import { createSaleEventSchema } from '@/features/sale-events/schemas/sale-event.schema';
 import type { CreateSaleEventInput } from '@/features/sale-events/schemas/sale-event.schema';
-import type { BundleSelectItem, SaleEventFormProps } from '@/features/sale-events/types';
+import type { BundleSelectItem, SaleEventFormProps, SelectedProductDetail } from '@/features/sale-events/types';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
 
 /** Format a Date (or string/undefined) to the `datetime-local` input format */
@@ -64,6 +64,7 @@ export function SaleEventForm({
   storeId,
   subdomain,
   defaultValues,
+  initialSelectedProducts = [],
   onSubmit,
   isPending = false,
   draftKey,
@@ -71,6 +72,9 @@ export function SaleEventForm({
   const t = useTranslations('store.saleEvents');
   const [bundles, setBundles] = useState<BundleSelectItem[]>([]);
   const [isFetchingBundles, startBundleTransition] = useTransition();
+  const [selectedProductDetails, setSelectedProductDetails] = useState<SelectedProductDetail[]>(
+    initialSelectedProducts,
+  );
 
   const { query, setQuery, results: productResults, isPending: isSearchPending } =
     useSaleEventProductSearch(storeId);
@@ -139,11 +143,16 @@ export function SaleEventForm({
     });
   }, [scope, subdomain, bundles.length]);
 
-  function toggleProductId(productId: string) {
-    const updated = selectedProductIds.includes(productId)
-      ? selectedProductIds.filter((id) => id !== productId)
-      : [...selectedProductIds, productId];
-    setValue('productIds', updated, { shouldValidate: true });
+  function toggleProductId(productId: string, detail?: SelectedProductDetail) {
+    if (selectedProductIds.includes(productId)) {
+      setValue('productIds', selectedProductIds.filter((id) => id !== productId), { shouldValidate: true });
+      setSelectedProductDetails((prev) => prev.filter((p) => p.id !== productId));
+    } else {
+      setValue('productIds', [...selectedProductIds, productId], { shouldValidate: true });
+      if (detail) {
+        setSelectedProductDetails((prev) => [...prev, detail]);
+      }
+    }
   }
 
   function handleFormSubmit(data: CreateSaleEventInput) {
@@ -280,11 +289,41 @@ export function SaleEventForm({
             className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
           />
 
-          {/* Conditional product list rendering */}
+          {/* Persistent selected products — always visible when there are selections */}
+          {selectedProductDetails.length > 0 && (
+            <div className="rounded-md border bg-muted/30 p-2 space-y-1">
+              <p className="text-xs font-medium text-muted-foreground px-1 pb-0.5">
+                {t('form.selectedProductsLabel')} ({selectedProductDetails.length})
+              </p>
+              {selectedProductDetails.map((product) => (
+                <label
+                  key={product.id}
+                  className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted"
+                >
+                  <input
+                    type="checkbox"
+                    checked
+                    onChange={() => toggleProductId(product.id)}
+                    className="rounded border-border"
+                  />
+                  <span className="flex-1">{product.name}</span>
+                  {product.price !== undefined && (
+                    <span className="text-xs text-muted-foreground">
+                      ${product.price.toLocaleString('es-AR')}
+                    </span>
+                  )}
+                </label>
+              ))}
+            </div>
+          )}
+
+          {/* Search results — conditional on query state */}
           {query.trim() === '' ? (
-            <p className="text-xs text-muted-foreground px-1">
-              {t('form.productSearchPlaceholder')}
-            </p>
+            selectedProductDetails.length === 0 && (
+              <p className="text-xs text-muted-foreground px-1">
+                {t('form.productSearchPlaceholder')}
+              </p>
+            )
           ) : isSearchPending ? (
             <div className="space-y-2 pt-1">
               <Skeleton className="h-8 w-full" />
@@ -298,25 +337,27 @@ export function SaleEventForm({
                   {t('form.noProductsInStore')}
                 </p>
               ) : (
-                productOptions.map((product) => (
-                  <label
-                    key={product.id}
-                    className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedProductIds.includes(product.id)}
-                      onChange={() => toggleProductId(product.id)}
-                      className="rounded border-border"
-                    />
-                    <span className="flex-1">{product.name}</span>
-                    {product.price !== undefined && (
-                      <span className="text-xs text-muted-foreground">
-                        ${product.price.toLocaleString('es-AR')}
-                      </span>
-                    )}
-                  </label>
-                ))
+                productOptions
+                  .filter((p) => !selectedProductIds.includes(p.id))
+                  .map((product) => (
+                    <label
+                      key={product.id}
+                      className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-muted"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={false}
+                        onChange={() => toggleProductId(product.id, { id: product.id, name: product.name, price: product.price })}
+                        className="rounded border-border"
+                      />
+                      <span className="flex-1">{product.name}</span>
+                      {product.price !== undefined && (
+                        <span className="text-xs text-muted-foreground">
+                          ${product.price.toLocaleString('es-AR')}
+                        </span>
+                      )}
+                    </label>
+                  ))
               )}
             </div>
           )}

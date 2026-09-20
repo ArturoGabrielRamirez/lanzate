@@ -7,6 +7,11 @@ import { useTranslations } from 'next-intl';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { DataTable } from '@/features/global/components/table';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/features/shadcn/components/ui/tooltip';
 import type { ColumnDef } from '@/features/global/types/data-table';
 import {
   DISCOUNT_TYPE_BADGE_CLASSES,
@@ -58,7 +63,14 @@ export function SaleEventsTable({
             {row.name}
           </button>
           {expiredEventIds.has(row.id) && (
-            <AlertTriangle className="ml-1 inline-block h-4 w-4 text-amber-500 shrink-0" />
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <AlertTriangle className="ml-1 inline-block h-4 w-4 text-amber-500 shrink-0 cursor-help" />
+              </TooltipTrigger>
+              <TooltipContent>
+                {t('table.expiredProductsWarning')}
+              </TooltipContent>
+            </Tooltip>
           )}
         </span>
       ),
