@@ -10,6 +10,10 @@ export type ItemIconVariant = NonNullable<
     VariantProps<typeof itemIconContainerVariants>["iconVariant"]
 >
 
+export type ItemIconRounded = NonNullable<
+    VariantProps<typeof itemIconContainerVariants>["rounded"]
+>
+
 export type ItemLayout = NonNullable<VariantProps<typeof itemVariants>["layout"]>
 
 export type ItemSize = NonNullable<VariantProps<typeof itemVariants>["size"]>
@@ -25,6 +29,7 @@ export interface ItemProps
     meta?: React.ReactNode
     suffix?: React.ReactNode
     iconVariant?: ItemIconVariant
+    iconRounded?: ItemIconRounded
     iconSize?: ItemSize
     labelSize?: ItemSize
     showStatusDot?: boolean

@@ -1,15 +1,15 @@
-import { GalleryVerticalEnd } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { getDashboardDataAction } from "@/features/dashboard/actions";
+import { DashboardBuyingPlaceholder } from "@/features/dashboard/components/dashboard-buying-placeholder";
 import { DashboardHeader } from "@/features/dashboard/components/dashboard-header";
-import { SectionHeader } from "@/features/dashboard/components/section-header";
+import { DashboardModeContent } from "@/features/dashboard/components/dashboard-mode-content";
+import { DashboardQuickTips } from "@/features/dashboard/components/dashboard-quick-tips";
 import { StoreStatsContainer } from "@/features/dashboard/components/store-stats-container";
 import { StoreStatsSkeleton } from "@/features/dashboard/components/store-stats-skeleton";
-import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
+import { DashboardModeProvider } from "@/features/dashboard/providers/dashboard-mode-provider";
 import { Container } from "@/features/global/components/container";
-import { Item } from "@/features/global/components/item/item";
 
 import type { Metadata } from "next";
 
@@ -72,35 +72,38 @@ export default async function DashboardPage() {
   const { userName, userEmail, isNewUser } = result.payload;
 
   return (
-    <Container innerClassName="lg:py-8 flex flex-col gap-2 lg:gap-6">
-      {/* Dashboard Header with personalized greeting */}
-      <DashboardHeader userName={userName} userEmail={userEmail} isNewUser={isNewUser} />
+    <Container
+      className="flex flex-col flex-1"
+      innerClassName="lg:py-8 flex flex-col gap-2 lg:gap-6 flex-1 min-h-0"
+    >
+      <DashboardModeProvider>
+        {/* Dashboard Header with personalized greeting */}
+        <DashboardHeader userName={userName} userEmail={userEmail} isNewUser={isNewUser} />
 
-      {/* Store Statistics - Autonomous with Suspense */}
-      <section>
-        <Suspense fallback={<StoreStatsSkeleton />}>
-          <StoreStatsContainer />
-        </Suspense>
-      </section>
+        <DashboardModeContent
+          sellingContent={
+            <>
+              {/* Store Statistics - Autonomous with Suspense */}
+              <section className="flex flex-col flex-1 min-h-0">
+                <Suspense fallback={<StoreStatsSkeleton />}>
+                  <StoreStatsContainer />
+                </Suspense>
+              </section>
 
-      {/* Activity Feed Section - Empty State */}
-      <section>
-        <SectionHeader title={t("sectionHeader.feedTitle")} />
-        <BaseSurface className="group" grainy>
-          <Item
-            rounded="md"
-            layout="vertical"
-            variant="ghost"
-            icon={<GalleryVerticalEnd />}
-            iconSize="2xl"
-            iconVariant="outline"
-            size="lg"
-            label={t("sectionHeader.noActivity")}
-            description={t("sectionHeader.feedDescription")}
-            className="opacity-50 group-hover:opacity-100"
-          />
-        </BaseSurface>
-      </section>
+              {/* Quick Tips */}
+              <DashboardQuickTips />
+            </>
+          }
+          buyingContent={
+            <>
+              <DashboardBuyingPlaceholder />
+
+              {/* Quick Tips */}
+              <DashboardQuickTips />
+            </>
+          }
+        />
+      </DashboardModeProvider>
     </Container>
   );
 }

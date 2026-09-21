@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 
+import { DashboardModeToggle } from '@/features/dashboard/components/dashboard-mode-toggle';
 import { DASHBOARD_HEADER_ANIMATION_DELAY } from '@/features/dashboard/constants/dashboard.constants';
 import type { DashboardHeaderProps } from '@/features/dashboard/types/store-stats';
 import { Text } from "@/features/global/components/typography/text/text";
@@ -29,13 +30,16 @@ export function DashboardHeader({ userName, userEmail, isNewUser }: DashboardHea
     <motion.header
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
+      className="flex items-center justify-between gap-4"
     >
-      <div>
+      <div className="grow">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
+          className="relative"
         >
-          <Title size="lg" className='border-b-primary/30'>
+          <DashboardModeToggle />
+          <Title size="lg" className='border-b-primary/30 grow'>
             {t('greeting', { name: displayName })}
           </Title>
         </motion.div>
@@ -49,6 +53,7 @@ export function DashboardHeader({ userName, userEmail, isNewUser }: DashboardHea
           </Text>
         </motion.div>
       </div>
+
     </motion.header>
   );
 }

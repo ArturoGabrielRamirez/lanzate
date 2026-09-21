@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 
 import { AccessManagerProvider } from '@/features/access/components';
 import { ROLE_PERMISSION_MAP } from '@/features/access/constants';

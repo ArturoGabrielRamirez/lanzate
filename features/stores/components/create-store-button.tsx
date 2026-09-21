@@ -35,7 +35,7 @@ export function CreateStoreButton({
   return (
     <CreateStoreForm
       trigger={
-        <Button disabled={disabled} className={className} startIcon={<PlusIcon />}>
+        <Button disabled={disabled} className={className} startIcon={<PlusIcon />} size={"lg"}>
           {t("button")}
         </Button>
       }

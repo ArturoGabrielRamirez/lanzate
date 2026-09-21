@@ -25,7 +25,15 @@
     "header": {
       "greeting": "¡Hola, {name}!",
       "welcomeBack": "Bienvenido de vuelta a Lanzate",
-      "welcome": "Bienvenido a Lanzate"
+      "welcome": "Bienvenido a Lanzate",
+      "modeToggle": {
+        "selling": "Vender",
+        "buying": "Comprar"
+      }
+    },
+    "buying": {
+      "title": "Comprar próximamente",
+      "description": "Pronto vas a poder gestionar tus compras desde acá."
     },
     "sectionHeader": {
       "viewMore": "Ver más →",
@@ -33,6 +41,20 @@
       "feedDescription": "Aquí podrás ver todos los likes, comentarios y pedidos de tus tiendas.",
       "storesTitle": "Tus tiendas",
       "noActivity": "Sin actividad"
+    },
+    "quickTips": {
+      "listProducts": {
+        "title": "Publicá productos",
+        "description": "Agregá fotos, precios y stock en minutos."
+      },
+      "trackOrders": {
+        "title": "Seguí tus pedidos",
+        "description": "Mirá cada venta y gestioná el envío en un solo lugar."
+      },
+      "getPaid": {
+        "title": "Cobrá fácil",
+        "description": "Aceptá Mercado Pago y otros medios de forma segura."
+      }
     }
   },
   "stores": "Tiendas",

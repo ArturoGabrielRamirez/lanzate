@@ -49,6 +49,7 @@ function Item({
   description,
   suffix,
   iconVariant = "default",
+  iconRounded = "md",
   iconSize,
   labelSize,
   showStatusDot,
@@ -105,7 +106,11 @@ function Item({
         <div
           data-slot="item-icon"
           className={cn(
-            itemIconContainerVariants({ size: iconSize ?? size, iconVariant }),
+            itemIconContainerVariants({
+              size: iconSize ?? size,
+              iconVariant,
+              rounded: iconRounded,
+            }),
             "relative shrink-0",
           )}
         >

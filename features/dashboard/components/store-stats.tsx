@@ -26,7 +26,7 @@ export function StoreStats({ stores, accountType, totalCount }: StoreStatsProps)
   const hasStores = stores.length > 0;
 
   return (
-    <>
+    <div className="flex flex-col flex-1 min-h-0">
       <SectionHeader
         title={t('storesTitle')}
         count={totalCount}
@@ -38,6 +38,6 @@ export function StoreStats({ stores, accountType, totalCount }: StoreStatsProps)
         totalCount={totalCount}
         mobileLimit={2}
       />
-    </>
+    </div>
   );
 }
