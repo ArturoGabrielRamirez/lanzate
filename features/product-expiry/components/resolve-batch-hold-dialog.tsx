@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { formatCurrency } from '@/features/global/utils/format-currency';
+import { formatNumber } from '@/features/global/utils/format-currency';
 import { resolveBatchHoldAction } from '@/features/product-expiry/actions/resolve-batch-hold.action';
 import { PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import type { ProductBatchRow, ResolveBatchHoldDialogProps } from '@/features/product-expiry/types';
@@ -90,18 +91,18 @@ export function ResolveBatchHoldDialog({
           {/* Summary box */}
           <div className="rounded-lg border bg-muted/40 p-4 flex flex-col gap-2 text-sm">
             <Row label={t('resolveHold.originalQty')}>
-              <span className="tabular-nums">{batch.quantity.toLocaleString('es-AR')}</span>
+              <span className="tabular-nums">{formatNumber(batch.quantity)}</span>
             </Row>
             <Row label={t('resolveHold.creditedQty')}>
               <span className="tabular-nums font-medium text-green-600 dark:text-green-400">
-                {(creditedQty ?? batch.quantity).toLocaleString('es-AR')}
+                {formatNumber(creditedQty ?? batch.quantity)}
               </span>
             </Row>
             {lostUnits > 0 && (
               <>
                 <div className="border-t border-dashed my-1" />
                 <Row label={t('resolveHold.lostUnits')}>
-                  <span className="tabular-nums text-destructive">{lostUnits.toLocaleString('es-AR')}</span>
+                  <span className="tabular-nums text-destructive">{formatNumber(lostUnits)}</span>
                 </Row>
                 {unitValue > 0 && (
                   <Row label={t('resolveHold.lostAmount')}>

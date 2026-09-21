@@ -11,6 +11,7 @@
  * This is a server component — no client-side state needed.
  */
 
+import { formatNumber } from '@/features/global/utils/format-currency'
 import { Badge } from '@/features/shadcn/components/ui/badge'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Card, CardContent } from '@/features/shadcn/components/ui/card'
@@ -27,7 +28,7 @@ export function StorefrontOrderCard({ order, subdomain }: StorefrontOrderCardPro
     day: 'numeric',
   })
 
-  const formattedTotal = `${order.currency} $${order.total.toFixed(2)}`
+  const formattedTotal = `${order.currency} $${formatNumber(order.total, { minimumFractionDigits: 2 })}`
 
   // Build WhatsApp URL — replicating the pattern from order-tracking-client.tsx
   const whatsappUrl = order.branch.phone

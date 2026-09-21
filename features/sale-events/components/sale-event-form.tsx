@@ -19,6 +19,7 @@ import { useTranslations } from 'next-intl';
 import { FormProvider, type Resolver, useForm, useWatch } from 'react-hook-form';
 
 import { NumberField } from '@/features/global/components/form/number-field';
+import { formatNumber } from '@/features/global/utils/format-currency';
 
 import { Link } from '@/i18n/navigation';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
@@ -298,7 +299,7 @@ export function SaleEventForm({
                   <span className="flex-1">{product.name}</span>
                   {product.price !== undefined && (
                     <span className="text-xs text-muted-foreground">
-                      ${product.price.toLocaleString('es-AR')}
+                      ${formatNumber(product.price)}
                     </span>
                   )}
                 </label>
@@ -346,7 +347,7 @@ export function SaleEventForm({
                       <span className="flex-1">{product.name}</span>
                       {product.price !== undefined && (
                         <span className="text-xs text-muted-foreground">
-                          ${product.price.toLocaleString('es-AR')}
+                          ${formatNumber(product.price)}
                         </span>
                       )}
                     </label>
@@ -399,16 +400,16 @@ export function SaleEventForm({
                 <div className="rounded-md border bg-muted/50 p-3 text-xs space-y-1.5 mt-2">
                   <div className="flex justify-between text-muted-foreground">
                     <span>{t('form.bundleSummaryIndividual')}</span>
-                    <span>${selectedBundle.individualTotal.toLocaleString('es-AR')}</span>
+                    <span>${formatNumber(selectedBundle.individualTotal)}</span>
                   </div>
                   <div className="flex justify-between font-medium">
                     <span>{t('form.bundleSummaryCombo')}</span>
-                    <span>${selectedBundle.price.toLocaleString('es-AR')}</span>
+                    <span>${formatNumber(selectedBundle.price)}</span>
                   </div>
                   {savings !== undefined && savings > 0 && (
                     <div className="flex justify-between text-green-600 dark:text-green-400 font-medium border-t pt-1.5">
                       <span>{t('form.bundleSummarySavings')}</span>
-                      <span>-${savings.toLocaleString('es-AR')}</span>
+                      <span>-${formatNumber(savings)}</span>
                     </div>
                   )}
                 </div>

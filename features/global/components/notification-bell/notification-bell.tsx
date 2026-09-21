@@ -117,7 +117,7 @@ function NotificationPanel({ items }: { items: NotificationItem[] }) {
   if (items.length === 0) {
     return (
       <p className="text-sm text-muted-foreground text-center py-4">
-        No tienes notificaciones pendientes.
+        No tenés notificaciones pendientes.
       </p>
     );
   }

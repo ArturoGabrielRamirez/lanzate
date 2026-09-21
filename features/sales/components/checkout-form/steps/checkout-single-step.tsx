@@ -13,6 +13,7 @@ import { useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
 import { Button } from '@/features/global/components/button/button'
+import { formatCurrency } from '@/features/global/utils/format-currency'
 import { InputField, NumberField } from '@/features/global/components/form'
 import { Item } from '@/features/global/components/item/item'
 import { InlineShortcut, ShortcutHint, WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
@@ -463,7 +464,7 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
             label="Total"
             suffix={
               <Typography className={cn('font-semibold text-sm', totalColor)}>
-                ${orderTotal.toFixed(2)}
+                {formatCurrency(orderTotal)}
               </Typography>
             }
           />
@@ -474,9 +475,8 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
       <div className='border-b pb-4 md:pb-6 flex flex-col gap-4'>
         <div className='flex justify-between items-end'>
           <div className='flex items-end justify-center md:justify-start'>
-            <Typography variant="muted" className="mb-0.5 text-base">$</Typography>
             <Typography variant="h1" as="p" className={cn('leading-none', totalColor)}>
-              {orderTotal.toFixed(2)}
+              {formatCurrency(orderTotal)}
             </Typography>
           </div>
           <WithShortcut letter="M">

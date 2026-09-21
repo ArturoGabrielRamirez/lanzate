@@ -53,6 +53,7 @@ import {
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip';
+import { formatCurrency } from '@/features/global/utils/format-currency';
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link, useRouter } from '@/i18n/navigation';
 
@@ -196,7 +197,7 @@ export function ProductCardRow({
           }
           action={
             <span className="shrink-0 text-sm font-semibold whitespace-nowrap">
-              {startingPrice > 0 ? `$${startingPrice.toFixed(2)}` : '—'}
+              {startingPrice > 0 ? formatCurrency(startingPrice) : '—'}
             </span>
           }
           icon={(
@@ -523,11 +524,11 @@ export function ProductCardRow({
                           )}
                           {variant.promotionalPrice ? (
                             <>
-                              <span className="text-muted-foreground line-through">${variant.price.toFixed(2)}</span>
-                              <span className="font-semibold text-destructive">${variant.promotionalPrice.toFixed(2)}</span>
+                              <span className="text-muted-foreground line-through">{formatCurrency(Number(variant.price))}</span>
+                              <span className="font-semibold text-destructive">{formatCurrency(Number(variant.promotionalPrice))}</span>
                             </>
                           ) : (
-                            <span className="font-semibold">${variant.price.toFixed(2)}</span>
+                            <span className="font-semibold">{formatCurrency(Number(variant.price))}</span>
                           )}
                           <TransferInventoryDialog
                             variantId={variant.id}

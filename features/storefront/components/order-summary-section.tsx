@@ -17,6 +17,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/features/shadcn/components/ui/card'
+import { formatNumber } from '@/features/global/utils/format-currency'
 import { Badge } from '@/features/shadcn/components/ui/badge'
 import { Separator } from '@/features/shadcn/components/ui/separator'
 import type { OrderSummarySectionProps } from '@/features/storefront/types/tracking.types'
@@ -50,7 +51,7 @@ export function OrderSummarySection({ data }: OrderSummarySectionProps) {
               <span className="text-muted-foreground">
                 {item.productName} × {item.quantity}
               </span>
-              <span>${item.lineTotal.toFixed(2)}</span>
+              <span>${formatNumber(item.lineTotal, { minimumFractionDigits: 2 })}</span>
             </div>
           ))}
         </div>
@@ -61,7 +62,7 @@ export function OrderSummarySection({ data }: OrderSummarySectionProps) {
         <div className="flex justify-between font-semibold">
           <span>{t('total')}</span>
           <span>
-            {data.currency} ${data.total.toFixed(2)}
+            {data.currency} ${formatNumber(data.total, { minimumFractionDigits: 2 })}
           </span>
         </div>
       </CardContent>

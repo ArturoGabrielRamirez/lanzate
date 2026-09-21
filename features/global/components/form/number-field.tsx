@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import {
   Button,
   Group,
+  I18nProvider,
   Input,
   Label,
   NumberField as AriaNumberField,
@@ -102,6 +103,7 @@ export function NumberField({
     inputRef: React.Ref<HTMLInputElement> | undefined,
     isInvalid: boolean
   ) => (
+    <I18nProvider locale="es-AR">
     <AriaNumberField
       value={currentValue ?? undefined}
       onChange={(val) => {
@@ -191,6 +193,7 @@ export function NumberField({
         )}
       </div>
     </AriaNumberField>
+    </I18nProvider>
   );
 
   if (!isControlledMode) {

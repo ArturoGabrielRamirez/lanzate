@@ -13,6 +13,7 @@ import { useTranslations } from 'next-intl';
 
 import { Button } from "@/features/global/components/button/button";
 import type { CropCoords } from '@/features/global/types/media.types';
+import { formatCurrency } from '@/features/global/utils/format-currency';
 import { getCropStyle } from '@/features/global/utils/media/crop-css';
 import type { ProductCardProps } from '@/features/products/types';
 import { cn } from '@/features/shadcn/utils/cn';
@@ -107,7 +108,7 @@ export function ProductCard({ product, storeSubdomain }: ProductCardProps) {
                   'text-base font-semibold',
                   hasPromotion ? 'text-red-500' : 'text-primary'
                 )}>
-                  ${displayPrice.toFixed(2)}
+                  {formatCurrency(displayPrice)}
                 </p>
               ) : (
                 <p className="text-sm text-muted-foreground">{t("ui.noPrice")}</p>

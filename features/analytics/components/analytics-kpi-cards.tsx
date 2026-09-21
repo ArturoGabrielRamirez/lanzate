@@ -8,7 +8,7 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Item } from '@/features/global/components/item/item';
-import { formatCurrency } from '@/features/global/utils/format-currency';
+import { formatCurrency, formatNumber } from '@/features/global/utils/format-currency';
 
 /**
  * Formats a trend percentage for display.
@@ -19,7 +19,7 @@ function formatTrend(current: number, prior: number): { label: string; positive:
     return { label: '—', positive: null };
   }
   const pct = ((current - prior) / prior) * 100;
-  const label = `${pct > 0 ? '+' : ''}${pct.toFixed(1)}%`;
+  const label = `${pct > 0 ? '+' : ''}${formatNumber(pct, { maximumFractionDigits: 1, minimumFractionDigits: 1 })}%`;
   return { label, positive: pct >= 0 };
 }
 
@@ -51,7 +51,7 @@ export async function AnalyticsKpiCards({ kpis }: AnalyticsKpiCardsProps) {
       key: 'completedOrders',
       icon: <ShoppingBag className="size-4" />,
       title: t('kpi.completedOrders'),
-      value: current.completedOrders.toLocaleString(),
+      value: formatNumber(current.completedOrders),
       trend: ordersTrend,
     },
     {
@@ -65,7 +65,7 @@ export async function AnalyticsKpiCards({ kpis }: AnalyticsKpiCardsProps) {
       key: 'completionRate',
       icon: <Percent className="size-4" />,
       title: t('kpi.completionRate'),
-      value: `${current.completionRate.toFixed(1)}%`,
+      value: `${formatNumber(current.completionRate, { maximumFractionDigits: 1, minimumFractionDigits: 1 })}%`,
       trend: rateTrend,
     },
   ] as const;

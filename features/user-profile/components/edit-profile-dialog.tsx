@@ -84,7 +84,7 @@ export function EditProfileDialog({ user }: EditProfileDialogProps) {
               id="edit-displayName"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="Cómo quieres que te vean"
+              placeholder="Cómo querés que te vean"
               maxLength={100}
               disabled={isPending}
             />

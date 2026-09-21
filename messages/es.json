@@ -18,7 +18,7 @@
       "noStores": "No se encontraron tiendas"
     },
     "errors": {
-      "notAuthenticated": "Debes iniciar sesion para continuar",
+      "notAuthenticated": "Debés iniciar sesion para continuar",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente.",
       "loadingError": "Error al cargar el panel"
     },
@@ -108,8 +108,8 @@
           "description": "Crea tu cuenta para comenzar"
         },
         "links": {
-          "hasAccount": "¿Ya tienes una cuenta?",
-          "needHelp": "¿Necesitas ayuda?",
+          "hasAccount": "¿Ya tenés una cuenta?",
+          "needHelp": "¿Necesitás ayuda?",
           "loginLink": "Iniciar sesion",
           "helpLink": "Contactanos"
         },
@@ -122,29 +122,29 @@
           "email": {
             "label": "Correo electronico",
             "placeholder": "correo@ejemplo.com",
-            "tooltip": "Ingresa la direccion de correo electronico asociada con tu cuenta."
+            "tooltip": "Ingresá la direccion de correo electronico asociada con tu cuenta."
           },
           "username": {
             "label": "Nombre de usuario",
             "placeholder": "Nombre de usuario",
-            "tooltip": "Ingresa el nombre de usuario asociado con tu cuenta."
+            "tooltip": "Ingresá el nombre de usuario asociado con tu cuenta."
           },
           "password": {
             "label": "Contraseña",
             "placeholder": "Contraseña",
-            "tooltip": "Ingresa la contraseña asociada con tu cuenta."
+            "tooltip": "Ingresá la contraseña asociada con tu cuenta."
           },
           "confirmPassword": {
             "label": "Confirmar contraseña",
             "placeholder": "Confirmar contraseña",
-            "tooltip": "Ingresa la contraseña asociada con tu cuenta."
+            "tooltip": "Ingresá la contraseña asociada con tu cuenta."
           }
         },
         "actions": {
           "submit": "Registrarse"
         },
         "messages": {
-          "success": "¡Cuenta creada! Revisa tu correo y confirmá tu cuenta antes de iniciar sesion.",
+          "success": "¡Cuenta creada! Revisá tu correo y confirmá tu cuenta antes de iniciar sesion.",
           "loading": "Registrandote..."
         }
       },
@@ -161,29 +161,29 @@
       },
       "confirmation": {
         "page": {
-          "title": "Revisa tu bandeja de entrada",
+          "title": "Revisá tu bandeja de entrada",
           "description": "Confirma tu correo electronico para completar tu registro"
         },
-        "title": "Revisa tu bandeja de entrada",
+        "title": "Revisá tu bandeja de entrada",
         "description": "Hemos enviado un enlace de confirmacion a tu correo electronico",
-        "instructions": "Por favor revisa tu bandeja de entrada y haz clic en el enlace de confirmacion. Debes confirmar tu correo antes de poder iniciar sesion.",
+        "instructions": "Por favor revisá tu bandeja de entrada y hacé clic en el enlace de confirmacion. Debés confirmar tu correo antes de poder iniciar sesion.",
         "note": {
           "title": "¿No recibiste el correo?",
-          "message": "Revisa tu carpeta de spam o reenvía el correo de confirmación."
+          "message": "Revisá tu carpeta de spam o reenvía el correo de confirmación."
         },
         "actions": {
           "backToLogin": "Volver a iniciar sesion"
         },
         "links": {
-          "needHelp": "¿Necesitas ayuda?",
+          "needHelp": "¿Necesitás ayuda?",
           "helpLink": "Contactanos"
         },
         "resend": {
           "emailPlaceholder": "tu@correo.com",
           "button": "Reenviar correo de confirmacion",
           "cooldown": "Reenviar en {seconds}s",
-          "sent": "Correo enviado. Revisa tu bandeja de entrada o spam.",
-          "rateLimited": "Ya enviamos un correo recientemente. Revisa tu bandeja o spam mientras esperás.",
+          "sent": "Correo enviado. Revisá tu bandeja de entrada o spam.",
+          "rateLimited": "Ya enviamos un correo recientemente. Revisá tu bandeja o spam mientras esperás.",
           "canResendIn": "Podés reenviar en {seconds}s"
         }
       }
@@ -197,8 +197,8 @@
           "description": "Inicia sesion en tu cuenta para continuar"
         },
         "links": {
-          "noAccount": "¿No tienes una cuenta?",
-          "needHelp": "¿Necesitas ayuda?",
+          "noAccount": "¿No tenés una cuenta?",
+          "needHelp": "¿Necesitás ayuda?",
           "signupLink": "Registrarse",
           "helpLink": "Contactanos",
           "resetPassword": "¿Olvidaste tu contraseña?"
@@ -212,12 +212,12 @@
           "email": {
             "label": "Correo electronico",
             "placeholder": "correo@ejemplo.com",
-            "tooltip": "Ingresa tu correo electronico"
+            "tooltip": "Ingresá tu correo electronico"
           },
           "password": {
             "label": "Contraseña",
-            "placeholder": "Ingresa tu contraseña",
-            "tooltip": "Ingresa tu contraseña"
+            "placeholder": "Ingresá tu contraseña",
+            "tooltip": "Ingresá tu contraseña"
           }
         },
         "actions": {
@@ -243,7 +243,7 @@
         "button": "Reenviar correo de confirmacion",
         "sending": "Enviando...",
         "cooldown": "Reenviar en {seconds}s",
-        "sent": "Correo reenviado. Revisa tu bandeja o spam."
+        "sent": "Correo reenviado. Revisá tu bandeja o spam."
       }
     },
     "resetPassword": {
@@ -252,14 +252,14 @@
         "description": "Solicita un enlace para restablecer tu contraseña y recuperar tu cuenta",
         "header": {
           "title": "Restablecer contraseña",
-          "description": "Ingresa tu correo electronico y te enviaremos un enlace para restablecer tu contraseña"
+          "description": "Ingresá tu correo electronico y te enviaremos un enlace para restablecer tu contraseña"
         },
         "links": {
           "rememberedPassword": "¿Recordaste tu contraseña?",
           "loginLink": "Iniciar sesion",
-          "noAccount": "¿No tienes una cuenta?",
+          "noAccount": "¿No tenés una cuenta?",
           "signupLink": "Registrarse",
-          "needHelp": "¿Necesitas ayuda?",
+          "needHelp": "¿Necesitás ayuda?",
           "helpLink": "Contactanos"
         },
         "image": {
@@ -275,7 +275,7 @@
           "email": {
             "label": "Correo electronico",
             "placeholder": "correo@ejemplo.com",
-            "tooltip": "Ingresa el correo electronico asociado a tu cuenta",
+            "tooltip": "Ingresá el correo electronico asociado a tu cuenta",
             "description": "Te enviaremos un enlace para restablecer tu contraseña"
           }
         },
@@ -283,27 +283,27 @@
           "submit": "Enviar enlace de restablecimiento"
         },
         "messages": {
-          "success": "Correo de restablecimiento enviado. Por favor revisa tu bandeja de entrada.",
+          "success": "Correo de restablecimiento enviado. Por favor revisá tu bandeja de entrada.",
           "loading": "Enviando correo..."
         }
       },
       "confirmation": {
         "page": {
-          "title": "Revisa tu correo electronico",
+          "title": "Revisá tu correo electronico",
           "description": "Hemos enviado un enlace de restablecimiento de contraseña a tu correo electronico"
         },
-        "title": "Revisa tu correo electronico",
+        "title": "Revisá tu correo electronico",
         "description": "Hemos enviado un enlace de restablecimiento de contraseña a tu correo electronico",
-        "instructions": "Por favor revisa tu bandeja de entrada y haz clic en el enlace del correo para restablecer tu contraseña. El enlace expirara en 24 horas.",
+        "instructions": "Por favor revisá tu bandeja de entrada y hacé clic en el enlace del correo para restablecer tu contraseña. El enlace expirara en 24 horas.",
         "note": {
           "title": "¿No recibiste el correo?",
-          "message": "Revisa tu carpeta de spam o intenta solicitar un nuevo enlace de restablecimiento de contraseña."
+          "message": "Revisá tu carpeta de spam o intenta solicitar un nuevo enlace de restablecimiento de contraseña."
         },
         "actions": {
           "backToLogin": "Volver a iniciar sesion"
         },
         "links": {
-          "needHelp": "¿Necesitas ayuda?",
+          "needHelp": "¿Necesitás ayuda?",
           "helpLink": "Contactanos"
         }
       }
@@ -311,15 +311,15 @@
     "resetPasswordUpdate": {
       "page": {
         "title": "Crear nueva contraseña",
-        "description": "Ingresa tu nueva contraseña para completar el proceso de restablecimiento",
+        "description": "Ingresá tu nueva contraseña para completar el proceso de restablecimiento",
         "header": {
           "title": "Crear nueva contraseña",
-          "description": "Ingresa una contraseña segura para proteger tu cuenta"
+          "description": "Ingresá una contraseña segura para proteger tu cuenta"
         },
         "links": {
           "rememberedPassword": "¿Recordaste tu contraseña?",
           "loginLink": "Iniciar sesion",
-          "needHelp": "¿Necesitas ayuda?",
+          "needHelp": "¿Necesitás ayuda?",
           "helpLink": "Contactanos"
         },
         "image": {
@@ -343,7 +343,7 @@
           "submit": "Restablecer contraseña"
         },
         "messages": {
-          "success": "Contraseña restablecida exitosamente. Ya puedes iniciar sesion.",
+          "success": "Contraseña restablecida exitosamente. Ya podés iniciar sesion.",
           "loading": "Restableciendo contraseña..."
         }
       },
@@ -416,11 +416,11 @@
         "minLength": "La contraseña debe tener al menos 8 caracteres",
         "uppercase": "Debe contener al menos una letra mayuscula",
         "number": "Debe contener al menos un numero",
-        "confirmRequired": "Debes confirmar la contraseña",
+        "confirmRequired": "Debés confirmar la contraseña",
         "mustMatch": "Las contraseñas no coinciden"
       },
       "profile": {
-        "atLeastOneField": "Debes proporcionar al menos un campo para actualizar"
+        "atLeastOneField": "Debés proporcionar al menos un campo para actualizar"
       }
     },
     "errors": {
@@ -432,39 +432,39 @@
       "invalidEmail": "Formato de correo electronico invalido",
       "invalidToken": "Este enlace es invalido o ha expirado",
       "sessionExpired": "Tu sesion ha expirado. Por favor inicia sesion nuevamente.",
-      "unauthorized": "No tienes autorizacion para realizar esta accion",
+      "unauthorized": "No tenés autorizacion para realizar esta accion",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente.",
       "networkError": "Error de red. Por favor verifica tu conexion.",
       "oauthError": "La autenticacion fallo. Por favor intenta nuevamente.",
       "oauthCancelled": "La autenticacion fue cancelada",
       "emailInUse": "Este correo electronico ya esta en uso",
       "rateLimitExceeded": "Demasiados intentos. Por favor espera antes de intentar nuevamente.",
-      "notAuthenticated": "Debes iniciar sesion para continuar",
+      "notAuthenticated": "Debés iniciar sesion para continuar",
       "noRedirectUrl": "URL de redireccion no encontrada",
-      "emailChangeAlreadyPending": "Ya tienes una solicitud de cambio de correo pendiente.",
+      "emailChangeAlreadyPending": "Ya tenés una solicitud de cambio de correo pendiente.",
       "emailChangeNotFound": "No se encontro ninguna solicitud de cambio de correo pendiente.",
       "emailChangeExpired": "La solicitud de cambio de correo ha expirado.",
       "sameEmail": "El nuevo correo debe ser diferente al correo actual.",
-      "emailNotConfirmed": "Tu cuenta no esta confirmada. Revisa tu correo y hacé clic en el enlace de confirmacion.",
+      "emailNotConfirmed": "Tu cuenta no esta confirmada. Revisá tu correo y hacé clic en el enlace de confirmacion.",
       "identityUnlinkFailed": "Error al desconectar la cuenta. Por favor intenta nuevamente."
     },
     "success": {
       "signup": "Te has registrado exitosamente",
       "login": "Inicio de sesion exitoso. ¡Bienvenido de nuevo!",
       "logout": "Has cerrado sesion exitosamente",
-      "passwordResetRequest": "Correo de restablecimiento enviado. Por favor revisa tu bandeja de entrada.",
-      "passwordReset": "Contraseña restablecida exitosamente. Ya puedes iniciar sesion.",
+      "passwordResetRequest": "Correo de restablecimiento enviado. Por favor revisá tu bandeja de entrada.",
+      "passwordReset": "Contraseña restablecida exitosamente. Ya podés iniciar sesion.",
       "profileUpdate": "Perfil actualizado exitosamente",
       "emailUpdate": "Correo electronico actualizado exitosamente",
       "passwordUpdate": "Contraseña actualizada exitosamente",
       "oauthInitiated": "Redirigiendo al proveedor de autenticacion...",
       "passwordChange": "Contrasena cambiada exitosamente",
-      "passwordSetup": "Contrasena configurada exitosamente. Ahora puedes iniciar sesion con tu email y contrasena.",
-      "emailChangeRequest": "Solicitud de cambio de correo enviada. Revisa tu bandeja de entrada.",
+      "passwordSetup": "Contrasena configurada exitosamente. Ahora podés iniciar sesion con tu email y contrasena.",
+      "emailChangeRequest": "Solicitud de cambio de correo enviada. Revisá tu bandeja de entrada.",
       "emailChangeCancelled": "Cambio de correo cancelado exitosamente.",
       "emailChangeCompleted": "Correo electronico cambiado exitosamente.",
       "emailChangeResent": "Correos de confirmacion reenviados exitosamente.",
-      "resendSignupConfirmation": "Correo de confirmacion enviado. Revisa tu bandeja de entrada.",
+      "resendSignupConfirmation": "Correo de confirmacion enviado. Revisá tu bandeja de entrada.",
       "loginFirstTime": "¡Bienvenido a Lanzate!",
       "identityUnlinked": "Cuenta desconectada exitosamente"
     },
@@ -490,8 +490,8 @@
           "fields": {
             "currentPassword": {
               "label": "Contrasena actual",
-              "placeholder": "Ingresa tu contrasena actual",
-              "tooltip": "Ingresa tu contrasena actual para verificar tu identidad"
+              "placeholder": "Ingresá tu contrasena actual",
+              "tooltip": "Ingresá tu contrasena actual para verificar tu identidad"
             },
             "password": {
               "label": "Nueva contrasena",
@@ -532,7 +532,7 @@
             "submit": "Configurar contrasena"
           },
           "messages": {
-            "success": "Contrasena configurada exitosamente. Ahora puedes iniciar sesion con tu email y contrasena.",
+            "success": "Contrasena configurada exitosamente. Ahora podés iniciar sesion con tu email y contrasena.",
             "loading": "Configurando contrasena..."
           }
         }
@@ -545,25 +545,25 @@
             "newEmail": {
               "label": "Nuevo correo electronico",
               "placeholder": "nuevo@ejemplo.com",
-              "tooltip": "Ingresa la nueva direccion de correo electronico que deseas usar"
+              "tooltip": "Ingresá la nueva direccion de correo electronico que deseas usar"
             },
             "currentPassword": {
               "label": "Contrasena actual",
-              "placeholder": "Ingresa tu contrasena actual",
-              "tooltip": "Ingresa tu contrasena actual para verificar tu identidad"
+              "placeholder": "Ingresá tu contrasena actual",
+              "tooltip": "Ingresá tu contrasena actual para verificar tu identidad"
             }
           },
           "actions": {
             "submit": "Solicitar cambio de correo"
           },
           "messages": {
-            "success": "Solicitud enviada. Revisa ambos correos para confirmar el cambio.",
+            "success": "Solicitud enviada. Revisá ambos correos para confirmar el cambio.",
             "loading": "Solicitando cambio..."
           }
         },
         "pending": {
           "title": "Cambio de correo pendiente",
-          "description": "Se enviaron correos de confirmacion a ambas direcciones. Debes confirmar desde ambas para completar el cambio.",
+          "description": "Se enviaron correos de confirmacion a ambas direcciones. Debés confirmar desde ambas para completar el cambio.",
           "steps": {
             "oldEmail": "Correo actual",
             "newEmail": "Nuevo correo"
@@ -589,7 +589,7 @@
       },
       "first": {
         "title": "¡Email anterior confirmado!",
-        "description": "Revisa tu nuevo correo y confirma el cambio para completarlo.",
+        "description": "Revisá tu nuevo correo y confirma el cambio para completarlo.",
         "hint": "Una vez que confirmes desde tu nuevo correo, el cambio se completara automaticamente."
       },
       "complete": {
@@ -612,7 +612,7 @@
       "messages": {
         "unlinkSuccess": "Cuenta desconectada exitosamente",
         "unlinkLoading": "Desconectando...",
-        "cannotUnlinkLast": "No puedes desconectar tu unico metodo de inicio de sesion"
+        "cannotUnlinkLast": "No podés desconectar tu unico metodo de inicio de sesion"
       }
     }
   },
@@ -689,7 +689,7 @@
         "pro": "Has alcanzado el maximo de 5 tiendas para tu cuenta PRO. Actualiza a ENTERPRISE para tiendas ilimitadas."
       },
       "subdomainTaken": "Este subdominio ya esta en uso. Por favor elige uno diferente.",
-      "notAuthenticated": "Debes iniciar sesion para continuar",
+      "notAuthenticated": "Debés iniciar sesion para continuar",
       "notFound": "Tienda no encontrada",
       "subdomainRequired": "El subdominio es obligatorio",
       "storeIdRequired": "El ID de la tienda es obligatorio",
@@ -790,7 +790,7 @@
       "invitationCancelled": "Invitación cancelada.",
       "invitationResent": "Invitación reenviada.",
       "invitationSent": "Invitación enviada exitosamente.",
-      "invitationAccepted": "Invitación aceptada. Ahora eres parte del equipo.",
+      "invitationAccepted": "Invitación aceptada. Ahora sos parte del equipo.",
       "invitationDeclined": "Invitación rechazada.",
       "welcomed": "¡Bienvenido al equipo!",
       "updated": "Empleado actualizado exitosamente.",
@@ -864,7 +864,7 @@
           "name": {
             "label": "Nombre de la Tienda",
             "placeholder": "Mi Tienda Increible",
-            "tooltip": "Ingresa el nombre de tu tienda"
+            "tooltip": "Ingresá el nombre de tu tienda"
           },
           "description": {
             "label": "Descripcion",
@@ -894,7 +894,7 @@
             "label": "Tienda Pública",
             "description": "Permite que los clientes vean tu catálogo inmediatamente después de creada."
           },
-          "branchSetupHint": "Puedes configurar la direccion y horarios de tu sucursal principal mas tarde desde el panel de tu tienda."
+          "branchSetupHint": "Podés configurar la direccion y horarios de tu sucursal principal mas tarde desde el panel de tu tienda."
         },
         "actions": {
           "submit": "Crear Tienda"
@@ -1016,7 +1016,7 @@
           },
           "address": {
             "title": "Ubicación",
-            "description": "Ingresa la dirección física de esta sucursal",
+            "description": "Ingresá la dirección física de esta sucursal",
             "addressLabel": "Dirección",
             "addressPlaceholder": "Ej: Av. Principal 123, Ciudad",
             "mapTitle": "Marcador de Mapa (Próximamente)",
@@ -2294,7 +2294,7 @@
       },
       "content": {
         "heading": "Nuestra Misión",
-        "paragraph1": "Lanzate nació de una creencia simple: todo emprendedor merece las herramientas para competir. Construimos una plataforma que elimina las barreras técnicas para vender en línea, para que puedas enfocarte en lo que mejor sabes hacer: crear productos increíbles y conectar con tus clientes.",
+        "paragraph1": "Lanzate nació de una creencia simple: todo emprendedor merece las herramientas para competir. Construimos una plataforma que elimina las barreras técnicas para vender en línea, para que puedas enfocarte en lo que mejor sabés hacer: crear productos increíbles y conectar con tus clientes.",
         "paragraph2": "Hoy, miles de vendedores independientes usan Lanzate para gestionar sus tiendas, controlar su inventario y procesar ventas, todo desde un panel intuitivo. Estamos comprometidos a crecer junto a nuestra comunidad, mejorando constantemente y escuchando a quienes confían en nosotros cada día.",
         "cta": "Comenzar"
       }
@@ -2653,7 +2653,7 @@
       "pageTitle": "Historial de Pagos",
       "pageDescription": "Ver los pagos de tu suscripción y descargar facturas",
       "noSubscription": "Sin suscripción activa",
-      "noSubscriptionDescription": "No tienes una suscripción activa. Suscríbete a un plan para ver tu historial de pagos.",
+      "noSubscriptionDescription": "No tenés una suscripción activa. Suscríbete a un plan para ver tu historial de pagos.",
       "noPayments": "Aún no hay pagos",
       "noPaymentsDescription": "Tu historial de pagos aparecerá aquí una vez que realices tu primer pago.",
       "error": "Error al cargar el historial de pagos",
@@ -2670,7 +2670,7 @@
     },
     "errors": {
       "planInvalid": "Plan de suscripcion invalido",
-      "notAuthenticated": "Debes iniciar sesion para continuar",
+      "notAuthenticated": "Debés iniciar sesion para continuar",
       "paymentNotFound": "Pago no encontrado",
       "invoiceNotFound": "Factura no encontrada",
       "subscriptionNotFound": "No se encontro ninguna suscripcion activa",
@@ -3094,7 +3094,7 @@
       "itemsReturned": "Los artículos fueron devueltos al inventario",
       "itemsReturnedDescription": "Restaurar el stock completo cuando los artículos son devueltos",
       "changeMethodDescription": "Cambiando método para {amount}",
-      "dispatchDescription": "Ingresa el transportista y el número de seguimiento para este envío",
+      "dispatchDescription": "Ingresá el transportista y el número de seguimiento para este envío",
       "paymentAmount": "Monto",
       "paymentMethod": "Método de pago",
       "carrier": "Transportista",
@@ -3210,8 +3210,8 @@
     "errors": {
       "genericError": "Ocurrio un error. Por favor intenta nuevamente.",
       "notFound": "Producto no encontrado",
-      "unauthorized": "No tienes autorizacion para realizar esta accion",
-      "notAuthenticated": "Debes iniciar sesion para continuar",
+      "unauthorized": "No tenés autorizacion para realizar esta accion",
+      "notAuthenticated": "Debés iniciar sesion para continuar",
       "storeNotFound": "Tienda no encontrada",
       "branchNotFound": "Sucursal no encontrada",
       "orderItemNotFound": "Articulo de pedido no encontrado",
@@ -3219,7 +3219,7 @@
       "createFailed": "Error al crear el producto",
       "updateFailed": "Error al actualizar el producto",
       "deleteFailed": "Error al eliminar el producto",
-      "deletePermissionDenied": "No tienes permiso para eliminar este producto",
+      "deletePermissionDenied": "No tenés permiso para eliminar este producto",
       "bulkNoSelection": "No hay productos seleccionados",
       "bulkOperationInvalid": "Operacion masiva invalida",
       "bulkOperationFailed": "Error en la operacion masiva",
@@ -3234,8 +3234,8 @@
       "reviewCreateFailed": "Error al enviar la reseña",
       "reviewNotFound": "Reseña no encontrada",
       "reviewAlreadyExists": "Ya has dejado una reseña para este producto",
-      "reviewPurchaseRequired": "Debes comprar el producto antes de dejar una reseña",
-      "reviewUnauthorized": "No tienes autorizacion para modificar esta reseña",
+      "reviewPurchaseRequired": "Debés comprar el producto antes de dejar una reseña",
+      "reviewUnauthorized": "No tenés autorizacion para modificar esta reseña",
       "bundleCreateFailed": "Error al crear el paquete",
       "bundleNotFound": "Paquete no encontrado",
       "bundleMinProducts": "Un paquete debe contener al menos 2 productos",
@@ -3368,6 +3368,7 @@
       "archived": "Archivado"
     },
     "ui": {
+      "products": "Productos",
       "startingAt": "Desde",
       "regularPrice": "Precio Regular",
       "promotionalPrice": "Precio Promocional",
@@ -3420,7 +3421,7 @@
       },
       "validation": {
         "incompleteBasicInfo": "Completa la información básica del producto",
-        "incompleteVariants": "Revisa las opciones y variantes del producto",
+        "incompleteVariants": "Revisá las opciones y variantes del producto",
         "storeNotFound": "No se encontró la tienda"
       },
       "stepIndicator": {
@@ -3452,7 +3453,7 @@
           "nameTooltip": "El nombre de tu producto. Esto es lo que verán los clientes, así que hazlo descriptivo y atractivo.",
           "slugLabel": "URL amigable (slug)",
           "slugPlaceholder": "camiseta-algodon",
-          "slugTooltip": "La parte de la URL que identifica tu producto. Se genera automáticamente a partir del nombre, pero puedes desbloquearlo para editarlo manualmente. Solo letras minúsculas, números y guiones.",
+          "slugTooltip": "La parte de la URL que identifica tu producto. Se genera automáticamente a partir del nombre, pero podés desbloquearlo para editarlo manualmente. Solo letras minúsculas, números y guiones.",
           "slugEditAria": "Editar slug manualmente",
           "slugLockAria": "Bloquear slug",
           "descriptionLabel": "Descripción",
@@ -3524,7 +3525,7 @@
           "variantSkuTooltip": "Código único interno para identificar esta variante en tu inventario.",
           "variantPriceTooltip": "El precio de venta de esta variante.",
           "variantStockPlaceholder": "Sin límite",
-          "variantStockTooltip": "Las unidades disponibles de esta variante. Déjalo vacío si no quieres llevar control de stock.",
+          "variantStockTooltip": "Las unidades disponibles de esta variante. Déjalo vacío si no querés llevar control de stock.",
           "variantPriceRequired": "Todas las variantes deben tener un precio mayor a 0 para poder continuar."
         },
         "typeSpecific": {
@@ -3905,7 +3906,7 @@
       "deletionStatusFetched": "Estado de eliminación cargado."
     },
     "errors": {
-      "notAuthenticated": "Debes iniciar sesion para continuar",
+      "notAuthenticated": "Debés iniciar sesion para continuar",
       "userNotFound": "Usuario no encontrado",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente.",
       "avatarUpdateFailed": "Error al actualizar el avatar. Por favor intentá de nuevo.",
@@ -4039,7 +4040,7 @@
       }
     },
     "features": {
-      "titleBefore": "Todo lo que necesitas,",
+      "titleBefore": "Todo lo que necesitás,",
       "titleHighlight": "listo para usar",
       "titleAfter": "",
       "subtitle": "Inventario, pedidos, pagos y análisis — todo en un solo lugar desde el primer día.",
@@ -4081,7 +4082,7 @@
       "titleBefore": "Hablemos de tu",
       "titleHighlight": "próxima",
       "titleAfter": "gran idea",
-      "subtitle": "¿Tienes preguntas? ¿Quieres una demo? Estamos aquí y respondemos rápido.",
+      "subtitle": "¿Tenés preguntas? ¿Querés una demo? Estamos aquí y respondemos rápido.",
       "overlay": {
         "title": "Contáctanos",
         "subtitle": "hola@lanzate.com — respondemos en menos de 24 horas."
@@ -4637,7 +4638,7 @@
     },
     "content": {
       "heading": "Nuestra Misión",
-      "paragraph1": "Lanzate nació de una creencia simple: todo emprendedor merece las herramientas para competir. Construimos una plataforma que elimina las barreras técnicas para vender en línea, para que puedas enfocarte en lo que mejor sabes hacer: crear productos increíbles y conectar con tus clientes.",
+      "paragraph1": "Lanzate nació de una creencia simple: todo emprendedor merece las herramientas para competir. Construimos una plataforma que elimina las barreras técnicas para vender en línea, para que puedas enfocarte en lo que mejor sabés hacer: crear productos increíbles y conectar con tus clientes.",
       "paragraph2": "Hoy, miles de vendedores independientes usan Lanzate para gestionar sus tiendas, controlar su inventario y procesar ventas, todo desde un panel intuitivo. Estamos comprometidos a crecer junto a nuestra comunidad, mejorando constantemente y escuchando a quienes confían en nosotros cada día.",
       "cta": "Comenzar"
     }

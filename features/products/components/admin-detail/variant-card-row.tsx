@@ -36,6 +36,7 @@ import {
   VARIANT_DETAIL_MESSAGES,
 } from '@/features/products/constants';
 import type { VariantCardRowProps } from '@/features/products/types/components';
+import { formatCurrency } from '@/features/global/utils/format-currency';
 import { getInventoryStatus } from '@/features/products/utils';
 import {
   DropDrawer,
@@ -146,7 +147,7 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
           action={
             isMobile && (
               <Typography variant="large" className="font-bold">
-                ${(variant.promotionalPrice ?? variant.price).toFixed(2)}
+                {formatCurrency(Number(variant.promotionalPrice ?? variant.price))}
               </Typography>
             )
           }
@@ -183,14 +184,14 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
             {variant.promotionalPrice ? (
               <div className="flex flex-col items-center">
                 <span className="text-xs text-muted-foreground line-through">
-                  ${variant.price.toFixed(2)}
+                  {formatCurrency(Number(variant.price))}
                 </span>
                 <span className="text-sm font-semibold text-primary">
-                  ${variant.promotionalPrice.toFixed(2)}
+                  {formatCurrency(Number(variant.promotionalPrice))}
                 </span>
               </div>
             ) : (
-              <span className="text-sm font-semibold">${variant.price.toFixed(2)}</span>
+              <span className="text-sm font-semibold">{formatCurrency(Number(variant.price))}</span>
             )}
           </BaseCardContent>
         )}

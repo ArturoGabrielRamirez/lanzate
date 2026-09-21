@@ -19,3 +19,5 @@ export const KEYBOARD_LOCK_KEYS = [
 ]
 
 export const MODES_WITHOUT_PAYMENT = ['UNPAID', 'QUOTE'] as const
+
+export const CHECKOUT_SUCCESS_DISMISS_MS = 2000

@@ -29,6 +29,7 @@ import type { BillingHistoryTableProps } from '@/features/billing/types/componen
 import { Button } from "@/features/global/components/button/button";
 import { DataTable } from '@/features/global/components/table';
 import type { ColumnDef } from '@/features/global/types/data-table';
+import { formatCurrency } from '@/features/global/utils/format-currency';
 
 /**
  * Formats a date for Argentine locale display
@@ -41,17 +42,6 @@ function formatDate(date: Date | string | null, locale: string): string {
     month: '2-digit',
     year: 'numeric',
   }).format(d);
-}
-
-/**
- * Formats amount as ARS currency
- */
-function formatAmount(amount: number | string, locale: string, currency: string = 'ARS'): string {
-  const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
-  return new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency: currency,
-  }).format(numAmount);
 }
 
 export function BillingHistoryTable({
@@ -98,7 +88,7 @@ export function BillingHistoryTable({
       accessor: (row) => Number(row.amount),
       cell: (value, row) => (
         <span className="font-medium">
-          {formatAmount(value as number, intlLocale, row.currency)}
+          {formatCurrency(value as number, intlLocale, row.currency)}
         </span>
       ),
       sortable: true,

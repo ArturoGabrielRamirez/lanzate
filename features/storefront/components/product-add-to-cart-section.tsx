@@ -17,6 +17,7 @@
 import { useState, useCallback } from 'react'
 import { useTranslations } from 'next-intl'
 
+import { formatNumber } from '@/features/global/utils/format-currency'
 import { VariantSelector } from '@/features/products/components/variant-selector'
 import type { VariantWithRelations } from '@/features/products/types/product-detail.types'
 import { AddToCartButton } from '@/features/storefront/components/add-to-cart-button'
@@ -72,29 +73,29 @@ export function ProductAddToCartSection({
                   {/* Original price crossed out */}
                   <span
                     className="text-lg text-muted-foreground line-through"
-                    aria-label={t('originalPrice', { price: `$${basePrice!.toFixed(2)}` })}
+                    aria-label={t('originalPrice', { price: `$${formatNumber(basePrice!, { minimumFractionDigits: 2 })}` })}
                   >
-                    ${basePrice!.toFixed(2)}
+                    ${formatNumber(basePrice!, { minimumFractionDigits: 2 })}
                   </span>
                   {/* Event price */}
                   <span className="text-3xl font-bold text-primary">
-                    ${selectedVariant.activeEventPrice!.toFixed(2)}
+                    ${formatNumber(selectedVariant.activeEventPrice!, { minimumFractionDigits: 2 })}
                   </span>
                 </div>
               </div>
             ) : (
               <div className="flex items-baseline gap-2">
                 <span className="text-3xl font-bold text-primary">
-                  ${Number(selectedVariant.price).toFixed(2)}
+                  ${formatNumber(Number(selectedVariant.price), { minimumFractionDigits: 2 })}
                 </span>
                 {selectedVariant.promotionalPrice &&
                   Number(selectedVariant.promotionalPrice) < Number(selectedVariant.price) && (
                     <>
                       <span className="text-lg text-muted-foreground line-through">
-                        ${Number(selectedVariant.price).toFixed(2)}
+                        ${formatNumber(Number(selectedVariant.price), { minimumFractionDigits: 2 })}
                       </span>
                       <span className="text-lg font-semibold text-red-500">
-                        ${Number(selectedVariant.promotionalPrice).toFixed(2)}
+                        ${formatNumber(Number(selectedVariant.promotionalPrice), { minimumFractionDigits: 2 })}
                       </span>
                     </>
                   )}

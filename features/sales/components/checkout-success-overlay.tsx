@@ -6,9 +6,10 @@ import { useEffect, useRef } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
 import { useModalShortcutBlock } from '@/features/global/hooks/use-modal-shortcut-block'
+import { formatCurrency } from '@/features/global/utils/format-currency'
+import { CHECKOUT_SUCCESS_DISMISS_MS } from '@/features/sales/constants/pos'
 import type { CheckoutSuccessOverlayProps } from '@/features/sales/types/checkout-form.types'
 
-const AUTO_DISMISS_MS = 2000
 const HEADING_ID = 'checkout-success-title'
 
 export function CheckoutSuccessOverlay({ result, onClose }: CheckoutSuccessOverlayProps) {
@@ -22,7 +23,7 @@ export function CheckoutSuccessOverlay({ result, onClose }: CheckoutSuccessOverl
   }, [])
 
   useEffect(() => {
-    const timer = setTimeout(onClose, AUTO_DISMISS_MS)
+    const timer = setTimeout(onClose, CHECKOUT_SUCCESS_DISMISS_MS)
     return () => clearTimeout(timer)
   }, [onClose])
 
@@ -51,7 +52,7 @@ export function CheckoutSuccessOverlay({ result, onClose }: CheckoutSuccessOverl
             {t('processed')}
           </p>
           <p className="text-sm text-muted-foreground font-mono">
-            #{String(result.saleNumber).padStart(4, '0')} · ${result.total.toFixed(2)}
+            #{String(result.saleNumber).padStart(4, '0')} · {formatCurrency(result.total)}
           </p>
         </div>
       </div>
