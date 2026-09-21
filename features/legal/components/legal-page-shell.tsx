@@ -1,7 +1,7 @@
 'use client';
 
 import { FileText } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer';
 import type { LegalPageShellProps } from '@/features/legal/types/legal-content.types';
@@ -9,6 +9,7 @@ import { parseHeadings } from '@/features/legal/utils/parse-headings';
 
 function LegalPageShell({ title, content, emptyMessage }: LegalPageShellProps) {
     const t = useTranslations('legal.pageShell');
+    const locale = useLocale();
 
     if (!content?.content) {
         return (
@@ -36,7 +37,7 @@ function LegalPageShell({ title, content, emptyMessage }: LegalPageShellProps) {
                 <p className="text-xs text-muted-foreground pl-7">
                     {t('versionLabel')} <strong>{content.version}</strong>
                     {content.publishedAt && (
-                        <> · {t('publishedAtLabel')} <strong>{new Date(content.publishedAt).toLocaleDateString('es-AR', { day: '2-digit', month: 'long', year: 'numeric' })}</strong></>
+                        <> · {t('publishedAtLabel')} <strong>{new Date(content.publishedAt).toLocaleDateString(locale, { day: '2-digit', month: 'long', year: 'numeric' })}</strong></>
                     )}
                 </p>
             </div>
