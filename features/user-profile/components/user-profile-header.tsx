@@ -61,10 +61,13 @@ export function UserProfileHeader({
               (identity) =>
                 identity.provider === 'google' || identity.provider === 'facebook',
             )
-            .map((identity) => ({
-              provider: identity.provider as 'google' | 'facebook',
-              url: (identity.identity_data?.['avatar_url'] as string | undefined) ?? '',
-            }))
+            .map((identity) => {
+              let url = (identity.identity_data?.['avatar_url'] as string | undefined) ?? '';
+              if (url) {
+                url = `/api/oauth-photo?src=${encodeURIComponent(url)}`;
+              }
+              return { provider: identity.provider as 'google' | 'facebook', url };
+            })
             .filter((entry) => Boolean(entry.url));
           setOauthAvatars(mapped);
         }
