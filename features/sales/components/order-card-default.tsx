@@ -40,7 +40,7 @@ export function OrderCardDefault({ order, subdomain }: OrderCardDefaultProps) {
       className="overflow-hidden h-full"
     >
       <BaseCardHeader
-        icon={<Avatar shape="square" alt="Order" fallback={<ShoppingBag className="h-5 w-5 text-muted-foreground" />} />}
+        icon={<Avatar shape="square" alt={tRow('orderIconAlt')} fallback={<ShoppingBag className="h-5 w-5 text-muted-foreground" />} />}
         title={(
           <Link href={detailHref} className="font-mono text-sm font-semibold hover:underline">
             #{String(order.saleNumber).padStart(4, '0')}
@@ -80,7 +80,7 @@ export function OrderCardDefault({ order, subdomain }: OrderCardDefaultProps) {
         <Button
           variant="outline"
           size="icon-sm"
-          aria-label={expanded ? 'Collapse' : 'Expand'}
+          aria-label={expanded ? tRow('collapseAria') : tRow('expandAria')}
           onClick={() => setExpanded((v) => !v)}
         >
           <ChevronDown className={cn('h-4 w-4 transition-transform duration-300', expanded && 'rotate-180')} />

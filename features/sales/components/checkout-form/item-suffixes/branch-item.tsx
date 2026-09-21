@@ -44,7 +44,7 @@ export function BranchItem({ branches }: BranchItemProps) {
       className='py-1 px-1.5'
       iconVariant='primary'
       layout="horizontal"
-      label="Sucursal"
+      label={tCheckout('fulfillment.branchLabel')}
       description={selectedBranch?.name ?? tCheckout('fulfillment.sameBranch')}
       interactive={isMobile}
       onClick={isMobile ? () => setOpen(true) : undefined}

@@ -2071,6 +2071,11 @@
           },
           "order": {
             "modeLabel": "Sale type",
+            "typeLabel": "Order type",
+            "dateLabel": "Date",
+            "timeLabel": "Time",
+            "today": "Today",
+            "modalityLabel": "Modality",
             "notes": "Order notes",
             "noNotes": "None",
             "notesPlaceholder": "Special instructions...",
@@ -2078,6 +2083,7 @@
             "quoteExpiry": "Quote expiry date"
           },
           "customer": {
+            "label": "Customer",
             "title": "Customer details",
             "anonymous": "Anonymous customer",
             "name": "Name",
@@ -2093,6 +2099,7 @@
             "QUOTE": "Quotes don't record payment. Proceed to configure fulfillment."
           },
           "fulfillment": {
+            "branchLabel": "Branch",
             "type": "Fulfillment type",
             "pickup": "Store pickup",
             "delivery": "Home delivery",
@@ -2119,6 +2126,8 @@
               "required": "Street, city and country are required"
             }
           },
+          "paymentItemLabel": "Payment",
+          "loading": "Loading...",
           "confirmView": {
             "summary": "Summary",
             "immediate": "Immediate",
@@ -2914,7 +2923,8 @@
       "viewDetails": "View details",
       "printReceipt": "Print receipt",
       "expandAria": "Expand order details",
-      "collapseAria": "Collapse order details"
+      "collapseAria": "Collapse order details",
+      "orderIconAlt": "Order"
     },
     "lifecycleStatus": {
       "OPEN": "Open",

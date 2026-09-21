@@ -2080,6 +2080,11 @@
           },
           "order": {
             "modeLabel": "Tipo de venta",
+            "typeLabel": "Tipo de orden",
+            "dateLabel": "Fecha",
+            "timeLabel": "Hora",
+            "today": "Hoy",
+            "modalityLabel": "Modalidad",
             "notes": "Notas del pedido",
             "noNotes": "Sin notas",
             "notesPlaceholder": "Instrucciones especiales...",
@@ -2087,6 +2092,7 @@
             "quoteExpiry": "Vencimiento del presupuesto"
           },
           "customer": {
+            "label": "Cliente",
             "title": "Datos del cliente",
             "anonymous": "Cliente anónimo",
             "name": "Nombre",
@@ -2102,6 +2108,7 @@
             "QUOTE": "Los presupuestos no registran pago. Avanzá para configurar la entrega."
           },
           "fulfillment": {
+            "branchLabel": "Sucursal",
             "type": "Tipo de entrega",
             "pickup": "Retiro en local",
             "delivery": "Envío a domicilio",
@@ -2128,6 +2135,8 @@
               "required": "Calle, ciudad y país son obligatorios"
             }
           },
+          "paymentItemLabel": "Pago",
+          "loading": "Cargando...",
           "confirmView": {
             "summary": "Resumen",
             "immediate": "Inmediato",
@@ -2918,7 +2927,8 @@
       "viewDetails": "Ver detalles",
       "printReceipt": "Imprimir comprobante",
       "expandAria": "Expandir detalles del pedido",
-      "collapseAria": "Contraer detalles del pedido"
+      "collapseAria": "Contraer detalles del pedido",
+      "orderIconAlt": "Pedido"
     },
     "lifecycleStatus": {
       "OPEN": "Abierta",
