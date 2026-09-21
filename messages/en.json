@@ -2644,6 +2644,70 @@
       "backToDashboard": "Back to dashboard",
       "description": "You do not have permission to view this section. Ask the {storeName} administrator to grant you the corresponding permission.",
       "title": "Access denied"
+    },
+    "employees": {
+      "pageTitle": "Employees",
+      "activeCount": "{count, plural, one {# active employee} other {# active employees}}",
+      "inviteButton": "Invite employee",
+      "activeSectionTitle": "Active employees",
+      "pendingSectionTitle": "Pending invitations",
+      "editDialog": {
+        "title": "Edit employee",
+        "description": "Update the role, permissions, and data for {name}.",
+        "roleLabel": "Role",
+        "roleEmployee": "Employee",
+        "roleManager": "Manager",
+        "permissionsLabel": "Permissions",
+        "hrDataLabel": "HR data (optional)",
+        "positionLabel": "Position",
+        "positionPlaceholder": "E.g.: Cashier",
+        "departmentLabel": "Department",
+        "departmentPlaceholder": "E.g.: Sales",
+        "salaryLabel": "Salary",
+        "cancel": "Cancel",
+        "savingPending": "Saving…",
+        "save": "Save changes"
+      },
+      "rowActions": {
+        "editAria": "Edit employee",
+        "removeAria": "Remove employee",
+        "removeDialogTitle": "Remove employee?",
+        "removeDialogDescription": "{name} will lose access to the store panel.",
+        "removeConfirm": "Remove"
+      },
+      "inviteDialog": {
+        "title": "Invite employee",
+        "description": "Send an email invitation. The recipient can accept or decline it.",
+        "emailLabel": "Email",
+        "roleLabel": "Role",
+        "roleEmployee": "Employee",
+        "roleManager": "Manager",
+        "permissionsLabel": "Permissions",
+        "permissionsHint": "You can adjust permissions at any time from the employees table.",
+        "cancel": "Cancel",
+        "sendingPending": "Sending…",
+        "send": "Send invitation"
+      },
+      "invitationActions": {
+        "resendAria": "Resend invitation",
+        "resendTooltip": "Resend",
+        "cancelAria": "Cancel invitation",
+        "cancelTooltip": "Cancel",
+        "cancelDialogTitle": "Cancel invitation?",
+        "cancelDialogDescription": "The invitation sent to {email} will be cancelled.",
+        "cancelDialogConfirm": "Cancel invitation",
+        "cancelDialogKeep": "Keep"
+      },
+      "acceptForm": {
+        "collaborationInvitation": "Collaboration invitation",
+        "invitedBy": "Invited by:",
+        "offeredRole": "Offered role:",
+        "acceptDescription": "By accepting, you will have access to the {storeName} admin panel with the assigned permissions.",
+        "acceptingPending": "Accepting…",
+        "accept": "Accept invitation",
+        "decliningPending": "Declining…",
+        "decline": "Decline"
+      }
     }
   },
   "billing": {
@@ -4390,7 +4454,24 @@
       "viewOrder": "View order",
       "whatsappMessage": "Hi, I'm asking about my order #{num} — {total}",
       "loading": "Loading...",
-      "loadMore": "Load more"
+      "loadMore": "Load more",
+      "claimOrders": {
+        "title": "Previous orders found",
+        "count": "{count, plural, one {You have # previous order associated with this email.} other {You have # previous orders associated with this email.}}",
+        "selectCount": "{selected} of {total} selected",
+        "linkingPending": "Linking...",
+        "linkAll": "Link all",
+        "chooseWhich": "Choose which ones",
+        "notMine": "These aren't my orders",
+        "linkSelectedCount": "Link ({count})",
+        "cancel": "Cancel"
+      },
+      "claimedOrdersBanner": {
+        "closeAria": "Close",
+        "message": "{count, plural, one {# order was linked to your account} other {# orders were linked to your account}}",
+        "description": "They appear marked as \"Just linked\" in the list.",
+        "viewOrders": "View linked orders"
+      }
     }
   },
   "media": {

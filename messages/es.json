@@ -2648,6 +2648,70 @@
         "expired": "Este producto tiene lotes vencidos — verificá antes de vender.",
         "nearExpiry": "Este producto tiene lotes próximos a vencer — controlá el lote."
       }
+    },
+    "employees": {
+      "pageTitle": "Empleados",
+      "activeCount": "{count, plural, one {# empleado activo} other {# empleados activos}}",
+      "inviteButton": "Invitar empleado",
+      "activeSectionTitle": "Empleados activos",
+      "pendingSectionTitle": "Invitaciones pendientes",
+      "editDialog": {
+        "title": "Editar empleado",
+        "description": "Actualizá el rol, permisos y datos de {name}.",
+        "roleLabel": "Rol",
+        "roleEmployee": "Empleado",
+        "roleManager": "Encargado (Manager)",
+        "permissionsLabel": "Permisos",
+        "hrDataLabel": "Datos RRHH (opcionales)",
+        "positionLabel": "Puesto",
+        "positionPlaceholder": "Ej: Cajero",
+        "departmentLabel": "Departamento",
+        "departmentPlaceholder": "Ej: Ventas",
+        "salaryLabel": "Salario",
+        "cancel": "Cancelar",
+        "savingPending": "Guardando…",
+        "save": "Guardar cambios"
+      },
+      "rowActions": {
+        "editAria": "Editar empleado",
+        "removeAria": "Remover empleado",
+        "removeDialogTitle": "¿Remover empleado?",
+        "removeDialogDescription": "{name} perderá acceso al panel de la tienda.",
+        "removeConfirm": "Remover"
+      },
+      "inviteDialog": {
+        "title": "Invitar empleado",
+        "description": "Enviá una invitación por email. El destinatario podrá aceptarla o rechazarla.",
+        "emailLabel": "Email",
+        "roleLabel": "Rol",
+        "roleEmployee": "Empleado",
+        "roleManager": "Encargado",
+        "permissionsLabel": "Permisos",
+        "permissionsHint": "Podés ajustar los permisos en cualquier momento desde la tabla de empleados.",
+        "cancel": "Cancelar",
+        "sendingPending": "Enviando…",
+        "send": "Enviar invitación"
+      },
+      "invitationActions": {
+        "resendAria": "Reenviar invitación",
+        "resendTooltip": "Reenviar",
+        "cancelAria": "Cancelar invitación",
+        "cancelTooltip": "Cancelar",
+        "cancelDialogTitle": "¿Cancelar invitación?",
+        "cancelDialogDescription": "Se cancelará la invitación enviada a {email}.",
+        "cancelDialogConfirm": "Cancelar invitación",
+        "cancelDialogKeep": "Mantener"
+      },
+      "acceptForm": {
+        "collaborationInvitation": "Invitación de colaboración",
+        "invitedBy": "Invitado por:",
+        "offeredRole": "Rol ofrecido:",
+        "acceptDescription": "Al aceptar, tendrás acceso al panel de administración de {storeName} con los permisos asignados.",
+        "acceptingPending": "Aceptando…",
+        "accept": "Aceptar invitación",
+        "decliningPending": "Rechazando…",
+        "decline": "Rechazar"
+      }
     }
   },
   "billing": {
@@ -3727,7 +3791,7 @@
       "digital": "Digital",
       "statusLabel": "Estado",
       "inventoryLabel": "Inventario",
-      "notTracked": "No rastreado",
+      "notTracked": "Sin rastreo",
       "promosLabel": "Promos",
       "active": "Activo",
       "featuredLabel": "Destacado",
@@ -3740,7 +3804,6 @@
       "tags": "Etiquetas",
       "noTags": "Sin etiquetas",
       "tracked": "Rastreado",
-      "notTracked": "Sin rastreo",
       "inactive": "Inactivo",
       "yes": "Sí",
       "no": "No",
@@ -4395,7 +4458,24 @@
       "viewOrder": "Ver pedido",
       "whatsappMessage": "Hola, consulto por mi pedido #{num} — {total}",
       "loading": "Cargando...",
-      "loadMore": "Cargar más"
+      "loadMore": "Cargar más",
+      "claimOrders": {
+        "title": "Pedidos anteriores encontrados",
+        "count": "{count, plural, one {Tenés # pedido anterior asociado a este email.} other {Tenés # pedidos anteriores asociados a este email.}}",
+        "selectCount": "{selected} de {total} seleccionados",
+        "linkingPending": "Vinculando...",
+        "linkAll": "Vincular todos",
+        "chooseWhich": "Elegir cuáles",
+        "notMine": "No son mis pedidos",
+        "linkSelectedCount": "Vincular ({count})",
+        "cancel": "Cancelar"
+      },
+      "claimedOrdersBanner": {
+        "closeAria": "Cerrar",
+        "message": "{count, plural, one {Se vinculó # pedido a tu cuenta} other {Se vincularon # pedidos a tu cuenta}}",
+        "description": "Aparecen marcados con \"Recién vinculado\" en la lista.",
+        "viewOrders": "Ver pedidos vinculados"
+      }
     }
   },
   "media": {

@@ -8,11 +8,11 @@
  * Uses Dialog with responsive="drawer-mobile" for mobile support.
  */
 
-import { useEffect, useTransition } from 'react';
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useEffect, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
@@ -23,7 +23,6 @@ import type { InviteEmployeeInput } from '@/features/employees/schemas/employee.
 import { StoreEmployeeRole } from '@/features/employees/types';
 import type { InviteEmployeeDialogProps } from '@/features/employees/types';
 import { Button } from '@/features/global/components/button/button';
-import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import {
   Dialog,
   DialogContent,
@@ -33,6 +32,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
 const PERMISSION_KEYS = Object.keys(PERMISSION_LABELS) as Array<keyof InviteEmployeeInput>;
 
@@ -86,6 +86,8 @@ export function InviteEmployeeDialog({
     });
   }
 
+  const tInvD = useTranslations('store.employees.inviteDialog');
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
@@ -93,17 +95,17 @@ export function InviteEmployeeDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <UserPlus className="size-5" />
-            Invitar empleado
+            {tInvD('title')}
           </DialogTitle>
           <DialogDescription>
-            Enviá una invitación por email. El destinatario podrá aceptarla o rechazarla.
+            {tInvD('description')}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
           <div className="space-y-1">
             <label htmlFor="invite-email" className="text-sm font-medium">
-              Email
+              {tInvD('emailLabel')}
             </label>
             <input
               id="invite-email"
@@ -119,15 +121,15 @@ export function InviteEmployeeDialog({
 
           <div className="space-y-1">
             <label htmlFor="invite-role" className="text-sm font-medium">
-              Rol
+              {tInvD('roleLabel')}
             </label>
             <select
               id="invite-role"
               {...register('role')}
               className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
             >
-              <option value={StoreEmployeeRole.EMPLOYEE}>Empleado</option>
-              <option value={StoreEmployeeRole.MANAGER}>Encargado</option>
+              <option value={StoreEmployeeRole.EMPLOYEE}>{tInvD('roleEmployee')}</option>
+              <option value={StoreEmployeeRole.MANAGER}>{tInvD('roleManager')}</option>
             </select>
             {errors.role && (
               <p className="text-xs text-destructive">{errors.role.message}</p>
@@ -135,7 +137,7 @@ export function InviteEmployeeDialog({
           </div>
 
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">Permisos</legend>
+            <legend className="text-sm font-medium">{tInvD('permissionsLabel')}</legend>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {PERMISSION_KEYS.map((key) => (
                 <label key={key} className="flex cursor-pointer items-center gap-2 text-sm">
@@ -149,7 +151,7 @@ export function InviteEmployeeDialog({
               ))}
             </div>
             <p className="text-xs text-muted-foreground">
-              Podés ajustar los permisos en cualquier momento desde la tabla de empleados.
+              {tInvD('permissionsHint')}
             </p>
           </fieldset>
 
@@ -160,10 +162,10 @@ export function InviteEmployeeDialog({
               onClick={() => onOpenChange?.(false)}
               disabled={isPending}
             >
-              Cancelar
+              {tInvD('cancel')}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? 'Enviando…' : 'Enviar invitación'}
+              {isPending ? tInvD('sendingPending') : tInvD('send')}
             </Button>
           </DialogFooter>
         </form>

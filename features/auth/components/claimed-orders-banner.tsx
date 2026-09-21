@@ -14,18 +14,18 @@
  * Pattern adapted from PostCheckoutBanner.
  */
 
-import { useState } from 'react'
 import { X } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { useState } from 'react'
 
-import { Button } from '@/features/shadcn/components/ui/button'
 import type { ClaimedOrdersBannerProps } from '@/features/auth/types/components'
+import { Button } from '@/features/shadcn/components/ui/button'
 
 export function ClaimedOrdersBanner({ claimedCount }: ClaimedOrdersBannerProps) {
+  const t = useTranslations('storefront.myOrders.claimedOrdersBanner')
   const [dismissed, setDismissed] = useState(false)
 
   if (dismissed) return null
-
-  const orderWord = claimedCount === 1 ? 'pedido' : 'pedidos'
 
   return (
     <div className="relative rounded-lg border bg-card p-4 shadow-sm">
@@ -34,7 +34,7 @@ export function ClaimedOrdersBanner({ claimedCount }: ClaimedOrdersBannerProps) 
         variant="ghost"
         size="icon"
         onClick={() => setDismissed(true)}
-        aria-label="Cerrar"
+        aria-label={t('closeAria')}
         className="absolute right-2 top-2 h-7 w-7 text-muted-foreground hover:text-foreground"
       >
         <X className="h-4 w-4" />
@@ -44,16 +44,16 @@ export function ClaimedOrdersBanner({ claimedCount }: ClaimedOrdersBannerProps) 
         {/* Message */}
         <div className="space-y-0.5">
           <p className="text-sm font-semibold">
-            Se {claimedCount === 1 ? 'vinculó' : 'vincularon'} {claimedCount} {orderWord} a tu cuenta
+            {t('message', { count: claimedCount })}
           </p>
           <p className="text-xs text-muted-foreground">
-            Aparecen marcados con "Recién vinculado" en la lista.
+            {t('description')}
           </p>
         </div>
 
         {/* CTA — scrolls to the order list section */}
         <Button asChild variant="outline" size="sm" className="w-full sm:w-auto sm:flex-shrink-0">
-          <a href="#claimed-top">Ver pedidos vinculados</a>
+          <a href="#claimed-top">{t('viewOrders')}</a>
         </Button>
       </div>
     </div>
