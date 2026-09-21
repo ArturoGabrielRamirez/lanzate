@@ -1,6 +1,7 @@
 'use client';
 
 import { ChevronDown, Eye, FileText } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
@@ -12,19 +13,23 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/features/global/components/dialog/dialog';
-import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer';
 import { publishLegalContentAction } from '@/features/legal/actions/publish-legal-content.action';
-import { parseHeadings } from '@/features/legal/utils/parse-headings';
+import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer';
 import type { LegalDocType, LegalEditFormProps } from '@/features/legal/types/legal-content.types';
+import { parseHeadings } from '@/features/legal/utils/parse-headings';
 import { cn } from '@/features/shadcn/utils/cn';
 
-const DOC_TYPE_LABELS: Record<LegalDocType, string> = {
-    TERMS: 'Términos y Condiciones',
-    PRIVACY: 'Política de Privacidad',
-    COOKIES: 'Política de Cookies',
-};
-
 function LegalEditForm({ initialDocType, initialContents }: LegalEditFormProps) {
+    const tNav = useTranslations('nav');
+    const tLegal = useTranslations('store.settings.legal');
+    const tForm = useTranslations('legal.editForm');
+
+    const DOC_TYPE_LABELS: Record<LegalDocType, string> = {
+        TERMS: tNav('terms'),
+        PRIVACY: tNav('privacy'),
+        COOKIES: tNav('cookies'),
+    };
+
     const [docType, setDocType] = useState<LegalDocType>(initialDocType);
     const [content, setContent] = useState<string>(initialContents[initialDocType] ?? '');
     const [isPending, startTransition] = useTransition();
@@ -58,7 +63,7 @@ function LegalEditForm({ initialDocType, initialContents }: LegalEditFormProps) 
                 toast.error(result.error);
                 return;
             }
-            toast.success('Documento publicado exitosamente.');
+            toast.success(tForm('successToast'));
         });
     }
 
@@ -253,7 +258,7 @@ function LegalEditForm({ initialDocType, initialContents }: LegalEditFormProps) 
                         isLoading={isPending}
                         size="sm"
                     >
-                        {isPending ? 'Publicando...' : 'Publicar'}
+                        {isPending ? tLegal('publishing') : tLegal('publish')}
                     </Button>
                 </div>
             </div>

@@ -1425,7 +1425,13 @@
           "sectionTitle": "Historial de la sucursal",
           "count": "{count} eventos",
           "empty": "La actividad de esta sucursal aparecera aca."
-        }
+        },
+        "channelsAndStatusTitle": "Estado y canales",
+        "channelsLabel": "Canales",
+        "deliveryLabel": "Delivery",
+        "configurationTitle": "Configuración",
+        "channelPickup": "Pickup",
+        "channelDelivery": "Delivery"
       }
     },
     "branch": {
@@ -4779,6 +4785,23 @@
       "paragraph1": "Lanzate nació de una creencia simple: todo emprendedor merece las herramientas para competir. Construimos una plataforma que elimina las barreras técnicas para vender en línea, para que puedas enfocarte en lo que mejor sabés hacer: crear productos increíbles y conectar con tus clientes.",
       "paragraph2": "Hoy, miles de vendedores independientes usan Lanzate para gestionar sus tiendas, controlar su inventario y procesar ventas, todo desde un panel intuitivo. Estamos comprometidos a crecer junto a nuestra comunidad, mejorando constantemente y escuchando a quienes confían en nosotros cada día.",
       "cta": "Comenzar"
+    }
+  },
+  "legal": {
+    "acceptTerms": {
+      "acceptButton": "Acepto los términos y condiciones",
+      "savingPending": "Guardando aceptación...",
+      "saveError": "No se pudo guardar la aceptación. Intentá de nuevo."
+    },
+    "pageShell": {
+      "emptyMessage": "Este documento legal aún no ha sido publicado.",
+      "tocAriaLabel": "Tabla de contenidos",
+      "tocTitle": "Contenidos",
+      "versionLabel": "Versión",
+      "publishedAtLabel": "Publicada el"
+    },
+    "editForm": {
+      "successToast": "Documento publicado exitosamente."
     }
   }
 }
