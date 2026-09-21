@@ -2368,7 +2368,9 @@
       "filters": {
         "allBranches": "Todas las sucursales",
         "branch": "Sucursal",
-        "period": "Período"
+        "period": "Período",
+        "refresh": "Actualizar",
+        "refreshAria": "Actualizar analytics"
       },
       "export": {
         "button": "Exportar Excel",
@@ -2840,7 +2842,8 @@
       "infoAriaLabel": "Información",
       "selectOption": "Seleccionar una opción",
       "selectPlaceholder": "Seleccioná una opción",
-      "noOptions": "No hay opciones disponibles"
+      "noOptions": "No hay opciones disponibles",
+      "submit": "Enviar"
     },
     "copyButton": {
       "copied": "Copiado al portapapeles"
@@ -2899,7 +2902,8 @@
     "table": {
       "expandRow": "Expandir fila",
       "collapseRow": "Colapsar fila",
-      "expandedContent": "Contenido expandido"
+      "expandedContent": "Contenido expandido",
+      "noResults": "Sin resultados"
     },
     "stepper": {
       "step": "Paso {step}"
@@ -2929,6 +2933,18 @@
       "loadingFiles": "Cargando archivos...",
       "noFilesUploaded": "Todavía no subiste archivos",
       "uploading": "Subiendo..."
+    },
+    "contextualMenu": {
+      "edit": "Editar",
+      "delete": "Eliminar"
+    },
+    "notifications": {
+      "title": "Notificaciones",
+      "empty": "No tenés notificaciones pendientes.",
+      "ariaLabel": "Notificaciones",
+      "ariaLabelWithCount": "{count, plural, one {Ver # solicitud pendiente} other {Ver # solicitudes pendientes}}",
+      "actionError": "Ha ocurrido un error. Intentá de nuevo.",
+      "close": "Cerrar"
     }
   },
   "layout": {

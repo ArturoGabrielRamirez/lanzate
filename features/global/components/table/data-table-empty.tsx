@@ -2,6 +2,7 @@
 
 // ** import core packages
 import { FileX } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 // ** import types
 import type { DataTableEmptyProps } from "@/features/global/types/data-table-empty";
@@ -11,11 +12,13 @@ import { TableBody, TableRow, TableCell } from "@/features/shadcn/components/ui/
 import { cn } from "@/features/shadcn/utils/cn";
 
 export function DataTableEmpty({
-  message = "No results.",
+  message,
   columns,
   showIcon = true,
   action
 }: DataTableEmptyProps) {
+  const t = useTranslations('global.table');
+  const displayMessage = message ?? t('noResults');
   return (
     <TableBody>
       <TableRow>
@@ -34,7 +37,7 @@ export function DataTableEmpty({
             )}
 
             <div className="space-y-1">
-              <p className="text-sm font-medium">{message}</p>
+              <p className="text-sm font-medium">{displayMessage}</p>
               {action && (
                 <div className="mt-2">
                   {action}

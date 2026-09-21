@@ -2359,7 +2359,9 @@
       "filters": {
         "allBranches": "All branches",
         "branch": "Branch",
-        "period": "Period"
+        "period": "Period",
+        "refresh": "Refresh",
+        "refreshAria": "Refresh analytics"
       },
       "export": {
         "button": "Export Excel",
@@ -2836,7 +2838,8 @@
       "infoAriaLabel": "Info",
       "selectOption": "Select an option",
       "selectPlaceholder": "Select an option",
-      "noOptions": "No options available"
+      "noOptions": "No options available",
+      "submit": "Submit"
     },
     "copyButton": {
       "copied": "Copied to clipboard"
@@ -2895,7 +2898,8 @@
     "table": {
       "expandRow": "Expand row",
       "collapseRow": "Collapse row",
-      "expandedContent": "Expanded content"
+      "expandedContent": "Expanded content",
+      "noResults": "No results."
     },
     "stepper": {
       "step": "Step {step}"
@@ -2925,6 +2929,18 @@
       "loadingFiles": "Loading files...",
       "noFilesUploaded": "No files uploaded yet",
       "uploading": "Uploading..."
+    },
+    "contextualMenu": {
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "empty": "You have no pending notifications.",
+      "ariaLabel": "Notifications",
+      "ariaLabelWithCount": "{count, plural, one {View # pending request} other {View # pending requests}}",
+      "actionError": "An error occurred. Please try again.",
+      "close": "Close"
     }
   },
   "layout": {

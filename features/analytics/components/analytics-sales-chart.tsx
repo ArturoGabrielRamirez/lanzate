@@ -1,21 +1,22 @@
 "use client";
 
+import { TrendingUp } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Bar, BarChart, Cell, XAxis } from "recharts";
 
-import type { AnalyticsSalesChartProps } from "@/features/analytics/types";
 import { ANALYTICS_SALES_CHART_CONFIG } from "@/features/analytics/constants/analytics-chart.constants";
-import { formatCurrency } from "@/features/global/utils/format-currency";
+import type { AnalyticsSalesChartProps } from "@/features/analytics/types";
 import {
   BaseCard,
   BaseCardContent,
   BaseCardHeader,
 } from "@/features/global/components/base-card";
+import { formatCurrency } from "@/features/global/utils/format-currency";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/features/shadcn/components/ui/chart";
-import { TrendingUp } from "lucide-react";
 
 /**
  * Formats a bucket ISO string into a human-readable X-axis label.
@@ -52,6 +53,7 @@ function formatBucketLabel(bucketIso: string, granularity: 'day' | 'week' | 'mon
  * - ChartTooltip with formatCurrency formatter
  */
 export function AnalyticsSalesChart({ data, granularity }: AnalyticsSalesChartProps) {
+  const t = useTranslations('store.analytics.chart');
   const isEmpty = data.length === 0 || data.every((d) => d.revenue === 0);
   const maxRevenue = isEmpty ? 1 : Math.max(...data.map((d) => d.revenue), 1);
 
@@ -71,7 +73,7 @@ export function AnalyticsSalesChart({ data, granularity }: AnalyticsSalesChartPr
     <BaseCard rounded="md" size="sm" padding="none" grainy divided>
       <BaseCardHeader
         icon={<TrendingUp className="size-4" />}
-        title="Ventas en el tiempo"
+        title={t('title')}
       />
       <BaseCardContent>
         <div className="flex flex-col gap-1 p-4 pt-2">
