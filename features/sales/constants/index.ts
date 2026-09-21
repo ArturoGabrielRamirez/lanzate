@@ -1,4 +1,5 @@
 export * from '@/features/sales/constants/messages'
+export * from '@/features/sales/constants/pos'
 export * from '@/features/sales/constants/checkout-form'
 export * from '@/features/sales/constants/payment-methods'
 export * from '@/features/sales/constants/pos-order'
