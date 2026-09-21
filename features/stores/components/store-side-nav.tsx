@@ -91,13 +91,13 @@ export function StoreSideNav({ subdomain, accessContext, expiryAlertCount }: Sto
   ];
 
   return (
-    <aside className="hidden lg:flex flex-col gap-4 py-2 lg:py-6 lg:pr-6 h-full border-r">
+    <aside className="hidden lg:flex flex-col gap-4 py-2 lg:py-6 h-full border-r">
       <div className="flex flex-col gap-1 ">
         <Text size="xs" className="text-muted-foreground uppercase tracking-wide px-2">
           {t(sectionTitleKey)}
         </Text>
         {sectionItems.length > 0 && (
-          <nav className="flex flex-col gap-1">
+          <nav className="flex flex-col">
             {sectionItems.map((item, i) => (
               <SideNavRow key={i} item={item} />
             ))}
@@ -133,7 +133,7 @@ function SideNavRow({ item }: { item: NavBtn }) {
           ) : undefined
         }
         interactive
-        rounded="lg"
+        rounded="none"
         padding="sm"
         size="sm"
         iconVariant={item.active ? "primary" : "ghost"}
