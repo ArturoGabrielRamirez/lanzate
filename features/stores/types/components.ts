@@ -285,6 +285,12 @@ export interface BranchSetupChecklistShellProps {
     children: React.ReactNode;
 }
 
+export interface StoreTopNavProps {
+    subdomain: string;
+    /** Count of batches that are expired or near expiry, shown as a badge on the operations nav item. */
+    expiryAlertCount?: number;
+}
+
 export interface StoreAdminSidebarProps {
     subdomain: string;
     storeId?: string;
