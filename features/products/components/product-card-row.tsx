@@ -53,7 +53,7 @@ import {
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip';
-import { formatCurrency } from '@/features/global/utils';
+import { formatCurrency } from '@/features/global/utils/format-currency';
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link, useRouter } from '@/i18n/navigation';
 

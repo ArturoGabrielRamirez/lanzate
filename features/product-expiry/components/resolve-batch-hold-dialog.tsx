@@ -8,7 +8,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { formatCurrency } from '@/features/global/utils/format-currency';
-import { formatNumber } from '@/features/global/utils';
+import { formatNumber } from '@/features/global/utils/format-currency';
 import { resolveBatchHoldAction } from '@/features/product-expiry/actions/resolve-batch-hold.action';
 import { PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import type { ProductBatchRow, ResolveBatchHoldDialogProps } from '@/features/product-expiry/types';

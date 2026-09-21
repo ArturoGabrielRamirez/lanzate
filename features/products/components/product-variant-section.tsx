@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react';
 
-import { formatCurrency } from '@/features/global/utils';
+import { formatCurrency } from '@/features/global/utils/format-currency';
 import { VariantSelector } from '@/features/products/components/variant-selector';
 import type { ProductVariantSectionProps } from '@/features/products/types/components';
 import type { VariantWithRelations } from '@/features/products/types/product-detail.types';

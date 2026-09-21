@@ -36,7 +36,7 @@ import {
   VARIANT_DETAIL_MESSAGES,
 } from '@/features/products/constants';
 import type { VariantCardRowProps } from '@/features/products/types/components';
-import { formatCurrency } from '@/features/global/utils';
+import { formatCurrency } from '@/features/global/utils/format-currency';
 import { getInventoryStatus } from '@/features/products/utils';
 import {
   DropDrawer,

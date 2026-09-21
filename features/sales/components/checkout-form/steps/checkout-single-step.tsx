@@ -13,7 +13,7 @@ import { useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
 import { Button } from '@/features/global/components/button/button'
-import { formatCurrency } from '@/features/global/utils'
+import { formatCurrency } from '@/features/global/utils/format-currency'
 import { InputField, NumberField } from '@/features/global/components/form'
 import { Item } from '@/features/global/components/item/item'
 import { InlineShortcut, ShortcutHint, WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'

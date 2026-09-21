@@ -13,7 +13,7 @@ import {
   PRODUCT_EXPIRY_SUCCESS_MESSAGES,
 } from '@/features/product-expiry/constants/messages';
 import type { BatchAdjustment, ProductBatchRow, RenewalApprovalDialogProps } from '@/features/product-expiry/types';
-import { formatNumber } from '@/features/global/utils';
+import { formatNumber } from '@/features/global/utils/format-currency';
 import { Button } from '@/features/global/components/button/button';
 import {
   Dialog,

@@ -19,7 +19,7 @@ import { useTranslations } from 'next-intl';
 import { FormProvider, type Resolver, useForm, useWatch } from 'react-hook-form';
 
 import { NumberField } from '@/features/global/components/form/number-field';
-import { formatNumber } from '@/features/global/utils';
+import { formatNumber } from '@/features/global/utils/format-currency';
 
 import { Link } from '@/i18n/navigation';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';

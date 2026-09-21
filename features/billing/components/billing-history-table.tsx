@@ -29,7 +29,7 @@ import type { BillingHistoryTableProps } from '@/features/billing/types/componen
 import { Button } from "@/features/global/components/button/button";
 import { DataTable } from '@/features/global/components/table';
 import type { ColumnDef } from '@/features/global/types/data-table';
-import { formatCurrency } from '@/features/global/utils';
+import { formatCurrency } from '@/features/global/utils/format-currency';
 
 /**
  * Formats a date for Argentine locale display

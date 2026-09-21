@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
 import { useModalShortcutBlock } from '@/features/global/hooks/use-modal-shortcut-block'
-import { formatCurrency } from '@/features/global/utils'
+import { formatCurrency } from '@/features/global/utils/format-currency'
 import type { CheckoutSuccessOverlayProps } from '@/features/sales/types/checkout-form.types'
 
 const AUTO_DISMISS_MS = 2000

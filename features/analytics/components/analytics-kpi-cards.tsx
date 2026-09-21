@@ -8,7 +8,7 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Item } from '@/features/global/components/item/item';
-import { formatCurrency, formatNumber } from '@/features/global/utils';
+import { formatCurrency, formatNumber } from '@/features/global/utils/format-currency';
 
 /**
  * Formats a trend percentage for display.
