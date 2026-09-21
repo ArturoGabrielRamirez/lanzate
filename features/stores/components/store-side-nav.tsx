@@ -89,7 +89,7 @@ export function StoreSideNav({ subdomain, accessContext, expiryAlertCount }: Sto
   ];
 
   return (
-    <aside className="hidden lg:flex flex-col gap-4 py-2 lg:py-6 lg:pr-6 h-fit border-r">
+    <aside className="hidden lg:flex flex-col gap-4 py-2 lg:py-6 lg:pr-6 h-full border-r">
       <div className="flex flex-col gap-1 ">
         <Text size="xs" className="text-muted-foreground uppercase tracking-wide px-2">
           {t(sectionTitleKey)}
@@ -135,9 +135,9 @@ function SideNavRow({ item }: { item: NavBtn }) {
         padding="sm"
         size="sm"
         iconVariant={item.active ? "primary" : "ghost"}
-        variant={item.active ? "primary" : "outline"}
-        hover="primary"
-        className="w-full"
+        variant={item.active ? "primary" : "ghost"}
+        hover="default"
+        className={item.active ? "w-full bg-primary/20 text-primary" : "w-full"}
       />
     </Link>
   );
