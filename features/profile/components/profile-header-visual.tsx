@@ -60,7 +60,7 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
    * Fetched lazily the first time the avatar dialog is opened, then cached.
    */
   const [oauthAvatars, setOauthAvatars] = useState<
-    Array<{ provider: 'google' | 'facebook'; url: string }>
+    Array<{ provider: 'google' | 'facebook'; url: string; displayUrl?: string }>
   >([]);
   const [oauthFetched, setOauthFetched] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -87,15 +87,12 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
                 identity.provider === 'google' || identity.provider === 'facebook',
             )
             .map((identity) => {
-              let url = (identity.identity_data?.['avatar_url'] as string | undefined) ?? '';
-              // Do NOT modify the URL parameters for Facebook: platform-lookaside URLs are HMAC-
-              // signed and any query param change invalidates the signature, returning a broken image.
-              if (url) {
-                // Both Google and Facebook CDNs block direct <img> loads from unknown origins
-                // via Referer header checks. Route through server-side proxy to bypass this.
-                url = `/api/oauth-photo?src=${encodeURIComponent(url)}`;
-              }
-              return { provider: identity.provider as 'google' | 'facebook', url };
+              const url = (identity.identity_data?.['avatar_url'] as string | undefined) ?? '';
+              // displayUrl routes through the server-side proxy to bypass Referer-based CDN blocks
+              // (Google/Facebook block direct <img> loads from unknown origins).
+              // The original absolute URL is kept in `url` so it is saved correctly to the DB.
+              const displayUrl = url ? `/api/oauth-photo?src=${encodeURIComponent(url)}` : undefined;
+              return { provider: identity.provider as 'google' | 'facebook', url, displayUrl };
             })
             .filter((entry) => Boolean(entry.url));
           setOauthAvatars(mapped);

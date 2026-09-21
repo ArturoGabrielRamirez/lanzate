@@ -226,6 +226,7 @@ export function MediaSelectorDialog({
                         <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
                           <SelectableTile
                             url={avatar.url}
+                            imageSrc={avatar.displayUrl}
                             alt={`${avatar.provider.charAt(0).toUpperCase() + avatar.provider.slice(1)} profile picture`}
                             isSelected={selectedUrl === avatar.url}
                             isAvatar

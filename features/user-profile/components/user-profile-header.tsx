@@ -34,7 +34,7 @@ export function UserProfileHeader({
   const [displayAvatarUrl, setDisplayAvatarUrl] = useState<string | null>(user.avatarUrl ?? null);
   const [displayBannerUrl, setDisplayBannerUrl] = useState<string | null>(user.bannerUrl ?? null);
   const [oauthAvatars, setOauthAvatars] = useState<
-    Array<{ provider: 'google' | 'facebook'; url: string }>
+    Array<{ provider: 'google' | 'facebook'; url: string; displayUrl?: string }>
   >([]);
   const [oauthFetched, setOauthFetched] = useState(false);
   const [, startTransition] = useTransition();
@@ -62,11 +62,9 @@ export function UserProfileHeader({
                 identity.provider === 'google' || identity.provider === 'facebook',
             )
             .map((identity) => {
-              let url = (identity.identity_data?.['avatar_url'] as string | undefined) ?? '';
-              if (url) {
-                url = `/api/oauth-photo?src=${encodeURIComponent(url)}`;
-              }
-              return { provider: identity.provider as 'google' | 'facebook', url };
+              const url = (identity.identity_data?.['avatar_url'] as string | undefined) ?? '';
+              const displayUrl = url ? `/api/oauth-photo?src=${encodeURIComponent(url)}` : undefined;
+              return { provider: identity.provider as 'google' | 'facebook', url, displayUrl };
             })
             .filter((entry) => Boolean(entry.url));
           setOauthAvatars(mapped);

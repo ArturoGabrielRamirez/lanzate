@@ -19,6 +19,8 @@ export type MediaSelectorMode = 'avatar' | 'banner'
 /** Props for the internal SelectableTile sub-component in MediaSelectorDialog. */
 export interface SelectableTileProps {
   url: string
+  /** Optional URL used for the <img> src only — overrides `url` for display without affecting the selection value. */
+  imageSrc?: string
   alt: string
   isSelected: boolean
   isAvatar?: boolean
@@ -51,7 +53,7 @@ export interface MediaSelectorDialogProps {
    * Only relevant when mode === 'avatar'. Shown first in the Gallery tab.
    * Omit or pass an empty array when no OAuth providers are linked.
    */
-  oauthAvatars?: Array<{ provider: 'google' | 'facebook'; url: string }>
+  oauthAvatars?: Array<{ provider: 'google' | 'facebook'; url: string; displayUrl?: string }>
   /**
    * Currently active avatar or banner URL.
    * Highlighted in the grid if it matches an item.

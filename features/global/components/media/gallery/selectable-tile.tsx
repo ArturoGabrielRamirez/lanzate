@@ -7,6 +7,7 @@ import { cn } from '@/features/shadcn/utils/cn';
 
 export function SelectableTile({
   url,
+  imageSrc,
   alt,
   isSelected,
   isAvatar = false,
@@ -30,7 +31,7 @@ export function SelectableTile({
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={url}
+          src={imageSrc ?? url}
           alt={alt}
           className="w-full h-full object-cover bg-muted"
           loading="lazy"
