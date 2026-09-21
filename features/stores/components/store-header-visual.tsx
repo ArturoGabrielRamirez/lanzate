@@ -29,8 +29,8 @@ import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
 import { useMediaManager } from "@/features/global/hooks/media/use-media-manager";
 import { MEDIA_CONFIGS } from "@/features/global/types/media.types";
-import { updateStoreMediaAction } from "@/features/stores/actions/update-store-media.action";
 import type { CropCoords } from "@/features/global/types/media.types";
+import { updateStoreMediaAction } from "@/features/stores/actions/update-store-media.action";
 import { StoreHeaderToolbar } from "@/features/stores/components/store-header-toolbar";
 import { StoreMediaPickerDialog } from "@/features/stores/components/store-media-picker-dialog";
 import type {
@@ -225,7 +225,7 @@ export function StoreHeaderVisual({
       >
         <Title
           size="lg"
-          className="border-none leading-tight pb-0 truncate mb-0"
+          className="border-none leading-none pb-0 truncate mb-0"
         >
           {store.name}
         </Title>
