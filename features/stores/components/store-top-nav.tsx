@@ -1,6 +1,5 @@
 "use client";
 
-import { Settings2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Container } from "@/features/global/components/container";
@@ -43,18 +42,17 @@ export function StoreTopNav({ subdomain, expiryAlertCount }: StoreTopNavProps) {
     { key: "promotions", label: t("promotions"), href: `${storeBase}/promotions`, active: segment === "promotions" },
     { key: "history", label: t("history"), href: `${storeBase}/history`, active: segment === "history" },
     { key: "analytics", label: t("analytics"), href: `${storeBase}/analytics`, active: segment === "analytics" },
+    {
+      key: "settings",
+      label: t("settings"),
+      href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`,
+      active: segment === "settings",
+    },
   ];
-
-  const settingsItem: TopNavItem = {
-    key: "settings",
-    label: t("settings"),
-    href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`,
-    active: segment === "settings",
-  };
 
   return (
     <div className="hidden lg:block border-b border-border/50">
-      <Container innerClassName="flex items-center justify-between gap-4">
+      <Container innerClassName="flex items-center">
         <nav className="flex items-center gap-6 overflow-x-auto">
           {items.map((item) => (
             <Link
@@ -73,17 +71,6 @@ export function StoreTopNav({ subdomain, expiryAlertCount }: StoreTopNavProps) {
             </Link>
           ))}
         </nav>
-        <Link
-          href={settingsItem.href}
-          className={cn(
-            TAB_CLASS,
-            "flex items-center gap-1.5",
-            settingsItem.active ? TAB_ACTIVE_CLASS : TAB_INACTIVE_CLASS,
-          )}
-        >
-          <Settings2 className="size-4" />
-          {settingsItem.label}
-        </Link>
       </Container>
     </div>
   );
