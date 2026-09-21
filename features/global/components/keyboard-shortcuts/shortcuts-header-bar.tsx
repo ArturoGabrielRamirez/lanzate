@@ -2,10 +2,10 @@
 
 import { useTranslations } from 'next-intl'
 
-import { usePathname } from '@/i18n/navigation'
 
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
 import { usePosUiStore } from '@/features/sales/stores/pos-ui-store'
+import { usePathname } from '@/i18n/navigation'
 
 import { MutedKeyGroup } from './muted-key'
 import { resolveShortcuts } from './resolve-shortcuts'
@@ -58,7 +58,7 @@ function ShortcutsHeaderBar() {
             <MutedKeyGroup keys={shortcut.keys} separator={shortcut.separator ?? '+'} />
             {shortcut.label && (
               <span className="text-[9px] text-muted-foreground/35 select-none leading-none max-w-[5rem] overflow-hidden text-ellipsis whitespace-nowrap">
-                {shortcut.label}
+                {t(shortcut.label as Parameters<typeof t>[0])}
               </span>
             )}
           </span>

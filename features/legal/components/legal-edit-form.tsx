@@ -99,7 +99,7 @@ function LegalEditForm({ initialDocType, initialContents }: LegalEditFormProps) 
             {/* Document type selector */}
             <div className="flex flex-col gap-2">
                 <label htmlFor="doc-type-select" className="text-sm font-medium text-foreground">
-                    Documento legal
+                    {tForm('docTypeLabel')}
                 </label>
                 <select
                     id="doc-type-select"
@@ -123,7 +123,7 @@ function LegalEditForm({ initialDocType, initialContents }: LegalEditFormProps) 
                     <div className="w-52 shrink-0 border-r border-input flex flex-col bg-muted/20">
                         <div className="px-3 py-2 border-b border-input/60 shrink-0">
                             <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-                                Secciones
+                                {tForm('sectionsNavHeading')}
                             </p>
                         </div>
                         <div className="overflow-y-auto flex-1 p-1.5 flex flex-col gap-0.5">
@@ -194,7 +194,7 @@ function LegalEditForm({ initialDocType, initialContents }: LegalEditFormProps) 
             {/* Footer: char count + action buttons */}
             <div className="flex items-center justify-between gap-3">
                 <p className="text-xs text-muted-foreground">
-                    {content.length.toLocaleString()} caracteres · Markdown soportado
+                    {tForm('charCount', { count: content.length.toLocaleString() })} · {tForm('markdownSupported')}
                 </p>
 
                 <div className="flex items-center gap-2">
@@ -203,14 +203,14 @@ function LegalEditForm({ initialDocType, initialContents }: LegalEditFormProps) 
                         <DialogTrigger asChild>
                             <Button variant="outline" size="sm" disabled={!content.trim()}>
                                 <Eye className="h-3.5 w-3.5" />
-                                Vista previa
+                                {tForm('previewButton')}
                             </Button>
                         </DialogTrigger>
                         <DialogContent size="full" className="max-h-[90vh] flex flex-col">
                             <DialogHeader>
                                 <DialogTitle className="flex items-center gap-2 text-base">
                                     <FileText className="h-4 w-4 text-primary" />
-                                    {DOC_TYPE_LABELS[docType]} — vista previa
+                                    {tForm('previewDialogTitle', { docType: DOC_TYPE_LABELS[docType] })}
                                 </DialogTitle>
                             </DialogHeader>
 
@@ -220,7 +220,7 @@ function LegalEditForm({ initialDocType, initialContents }: LegalEditFormProps) 
                                     <div className="grid grid-cols-[220px_1fr] gap-10 items-start">
                                         <nav className="sticky top-0 self-start bg-background pt-1 pb-6 z-10">
                                             <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">
-                                                Contenidos
+                                                {tForm('previewTocHeading')}
                                             </p>
                                             <ul className="space-y-1.5">
                                                 {headings.map((h) => (

@@ -94,7 +94,7 @@ function GlobalShortcutsStatusBar() {
             )}
             <ShortcutHint
               keys={shortcut.keys}
-              label={shortcut.label}
+              label={t(shortcut.label as Parameters<typeof t>[0])}
               separator={shortcut.separator}
               variant="outline"
               size="sm"
