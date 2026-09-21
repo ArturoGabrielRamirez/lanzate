@@ -13,6 +13,7 @@ import {
   PRODUCT_EXPIRY_SUCCESS_MESSAGES,
 } from '@/features/product-expiry/constants/messages';
 import type { BatchAdjustment, ProductBatchRow, RenewalApprovalDialogProps } from '@/features/product-expiry/types';
+import { formatNumber } from '@/features/global/utils';
 import { Button } from '@/features/global/components/button/button';
 import {
   Dialog,
@@ -79,7 +80,7 @@ export function RenewalApprovalDialog({
         <div className="flex flex-col gap-4 py-2">
           {/* Summary of original batch */}
           <div className="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">
-            {t('renewal.originalSummary', { quantity: batch.quantity.toLocaleString('es-AR') })}
+            {t('renewal.originalSummary', { quantity: formatNumber(batch.quantity) })}
           </div>
 
           {/* New quantity */}

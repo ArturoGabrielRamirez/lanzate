@@ -41,7 +41,7 @@ export function PrivateProfileCard({
         <div className="flex flex-col gap-1.5">
           <h2 className="text-base font-semibold">Perfil privado</h2>
           <p className="text-sm text-muted-foreground">
-            Este perfil es privado. Para ver el contenido, debes seguir a este usuario y esperar
+            Este perfil es privado. Para ver el contenido, debés seguir a este usuario y esperar
             a que acepte tu solicitud.
           </p>
         </div>

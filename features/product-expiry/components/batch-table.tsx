@@ -9,6 +9,7 @@ import { Badge } from '@/features/global/components/badge/badge';
 import { DataTable } from '@/features/global/components/table';
 import type { ColumnDef } from '@/features/global/types/data-table';
 import { formatShortDate } from '@/features/global/utils/date-formatting';
+import { formatNumber } from '@/features/global/utils';
 import { STATUS_BADGE_VARIANT } from '@/features/product-expiry/constants';
 import { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
 import type { BatchTableProps, ProductBatchRow } from '@/features/product-expiry/types';
@@ -50,7 +51,7 @@ export function BatchTable({
     {
       id: 'quantity',
       header: t('table.quantity'),
-      accessor: (row) => row.quantity.toLocaleString('es-AR'),
+      accessor: (row) => formatNumber(row.quantity),
     },
     {
       id: 'status',

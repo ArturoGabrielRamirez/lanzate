@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
 import { useModalShortcutBlock } from '@/features/global/hooks/use-modal-shortcut-block'
+import { formatCurrency } from '@/features/global/utils'
 import type { CheckoutSuccessOverlayProps } from '@/features/sales/types/checkout-form.types'
 
 const AUTO_DISMISS_MS = 2000
@@ -51,7 +52,7 @@ export function CheckoutSuccessOverlay({ result, onClose }: CheckoutSuccessOverl
             {t('processed')}
           </p>
           <p className="text-sm text-muted-foreground font-mono">
-            #{String(result.saleNumber).padStart(4, '0')} · ${result.total.toFixed(2)}
+            #{String(result.saleNumber).padStart(4, '0')} · {formatCurrency(result.total)}
           </p>
         </div>
       </div>

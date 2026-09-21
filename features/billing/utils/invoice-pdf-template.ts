@@ -12,6 +12,8 @@
  * - Footer: AFIP CAE placeholder
  */
 
+import { formatCurrency } from '@/features/global/utils';
+
 /**
  * Company information for invoice header
  */
@@ -47,17 +49,6 @@ export const PDF_STYLES = {
     line: 5,
   },
 } as const;
-
-/**
- * Format currency in ARS with Argentine locale
- */
-export function formatCurrencyARS(amount: number): string {
-  return new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: 'ARS',
-    minimumFractionDigits: 2,
-  }).format(amount);
-}
 
 /**
  * Format date in Argentine format (DD/MM/YYYY)
@@ -239,7 +230,7 @@ export function drawLineItems(
     .text(`Suscripción ${planName}`, margins.page, itemY)
     .text(getBillingPeriod(payment.paidAt), margins.page + colWidths.description, itemY)
     .text(
-      formatCurrencyARS(invoice.subtotal),
+      formatCurrency(invoice.subtotal),
       margins.page + colWidths.description + colWidths.period,
       itemY,
       { width: colWidths.amount, align: 'right' }
@@ -274,12 +265,12 @@ export function drawTotals(
     .fontSize(fonts.body)
     .fillColor(colors.secondary)
     .text('Subtotal:', rightX, startY)
-    .text(formatCurrencyARS(invoice.subtotal), valueX, startY, { width: 100, align: 'right' });
+    .text(formatCurrency(invoice.subtotal), valueX, startY, { width: 100, align: 'right' });
 
   // IVA
   doc
     .text('IVA (21%):', rightX, startY + 18)
-    .text(formatCurrencyARS(invoice.ivaAmount), valueX, startY + 18, { width: 100, align: 'right' });
+    .text(formatCurrency(invoice.ivaAmount), valueX, startY + 18, { width: 100, align: 'right' });
 
   // Separator
   doc
@@ -293,7 +284,7 @@ export function drawTotals(
     .fontSize(fonts.heading)
     .fillColor(colors.primary)
     .text('TOTAL:', rightX, startY + 48)
-    .text(formatCurrencyARS(invoice.total), valueX, startY + 48, { width: 100, align: 'right' });
+    .text(formatCurrency(invoice.total), valueX, startY + 48, { width: 100, align: 'right' });
 
   doc.y = startY + 80;
 }

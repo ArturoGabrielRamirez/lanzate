@@ -736,6 +736,20 @@
       "batchAlreadyApproved": "This adjustment has already been approved",
       "createFailed": "Failed to create batch",
       "actionFailed": "Failed to perform action on batch"
+    },
+    "employees": {
+      "cannotInviteSelf": "The store owner cannot accept an invitation as an employee",
+      "emailMismatch": "This invitation was sent to a different email address. Sign in with the correct account.",
+      "invitationAlreadyProcessed": "The invitation has already been processed",
+      "invitationExpired": "The invitation has expired",
+      "invitationNotFound": "Invitation not found",
+      "limitReached": {
+        "free": "Your free plan allows a maximum of 1 employee per store. Upgrade to PRO to add more.",
+        "pro": "You have reached the employee limit for this store."
+      },
+      "notFound": "Employee not found",
+      "removeFailed": "Could not remove the employee",
+      "updateFailed": "Could not update the employee"
     }
   },
   "success": {
@@ -772,6 +786,24 @@
       "batchReported": "Batch reported for review",
       "batchAdjustmentApproved": "Batch adjustment approved",
       "batchHoldResolved": "Supplier credit registered. Batch returned to normal status."
+    },
+    "employees": {
+      "invitationAccepted": "Invitation accepted. You are now part of the team.",
+      "invitationCancelled": "Invitation cancelled.",
+      "invitationDeclined": "Invitation declined.",
+      "invitationResent": "Invitation resent.",
+      "invitationSent": "Invitation sent successfully.",
+      "removed": "Employee removed successfully.",
+      "updated": "Employee updated successfully.",
+      "welcomed": "Welcome to the team!"
+    },
+    "order": {
+      "cancelled": "Order cancelled successfully",
+      "checkoutCreated": "Checkout created successfully",
+      "created": "Order created successfully",
+      "fetched": "Order fetched successfully",
+      "refunded": "Refund processed successfully",
+      "updated": "Order updated successfully"
     }
   },
   "subscriptions": {
@@ -2595,9 +2627,14 @@
     },
     "pos": {
       "expiryWarning": {
-        "expired": "This product has expired batches � verify before selling.",
-        "nearExpiry": "This product has batches expiring soon � check the batch."
+        "expired": "This product has expired batches — verify before selling.",
+        "nearExpiry": "This product has batches expiring soon — check the batch."
       }
+    },
+    "accessDenied": {
+      "backToDashboard": "Back to dashboard",
+      "description": "You do not have permission to view this section. Ask the {storeName} administrator to grant you the corresponding permission.",
+      "title": "Access denied"
     }
   },
   "billing": {
@@ -3083,7 +3120,8 @@
         "fulfillment": "FULFILLMENT",
         "products": "{count, plural, one {# product} other {# products}}"
       },
-      "digitalStatus": "Digital status"
+      "digitalStatus": "Digital status",
+      "paymentVia": "via {provider}"
     },
     "paymentMethod": {
       "CASH": "Cash",

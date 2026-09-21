@@ -9,6 +9,7 @@ import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCard, BaseCardContent, BaseCardExpandable, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
 import type { CropCoords } from '@/features/global/types/media.types';
+import { formatCurrency } from '@/features/global/utils';
 import { PRODUCT_STATUS_MESSAGES } from '@/features/products/constants';
 import type { ProductCardDefaultProps } from '@/features/products/types/components';
 import { cn } from '@/features/shadcn/utils/cn';
@@ -80,7 +81,7 @@ export function ProductCardDefault({ product, subdomain }: ProductCardDefaultPro
         description={product.brand || t('products.cardRow.noBrand')}
         action={(
           <span className="text-sm font-semibold">
-            {startingPrice === null ? '—' : `$${startingPrice.toFixed(2)}`}
+            {startingPrice === null ? '—' : formatCurrency(startingPrice)}
           </span>
         )}
       />

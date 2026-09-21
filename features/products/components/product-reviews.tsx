@@ -18,6 +18,7 @@ import { useTranslations } from 'next-intl';
 import { useState, useCallback } from 'react';
 
 import { Button } from "@/features/global/components/button/button";
+import { formatNumber } from "@/features/global/utils";
 import type {
   ProductReviewsProps,
   ReviewSummaryProps
@@ -63,7 +64,7 @@ function ReviewSummary({ averageRating, totalReviews, className = "" }: ReviewSu
       <div className="flex items-center gap-2">
         <StarRating rating={averageRating} />
         <span className="font-medium text-foreground">
-          {averageRating.toFixed(1)}
+          {formatNumber(averageRating, { maximumFractionDigits: 1, minimumFractionDigits: 1 })}
         </span>
       </div>
 

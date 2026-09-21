@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react';
 
+import { formatCurrency } from '@/features/global/utils';
 import { VariantSelector } from '@/features/products/components/variant-selector';
 import type { ProductVariantSectionProps } from '@/features/products/types/components';
 import type { VariantWithRelations } from '@/features/products/types/product-detail.types';
@@ -20,16 +21,16 @@ export function ProductVariantSection({ variants }: ProductVariantSectionProps) 
         {selectedVariant ? (
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-bold text-primary">
-              ${Number(selectedVariant.price).toFixed(2)}
+              {formatCurrency(Number(selectedVariant.price))}
             </span>
             {selectedVariant.promotionalPrice &&
               Number(selectedVariant.promotionalPrice) < Number(selectedVariant.price) && (
               <>
                 <span className="text-lg text-muted-foreground line-through">
-                  ${Number(selectedVariant.price).toFixed(2)}
+                  {formatCurrency(Number(selectedVariant.price))}
                 </span>
                 <span className="text-lg font-semibold text-red-500">
-                  ${Number(selectedVariant.promotionalPrice).toFixed(2)}
+                  {formatCurrency(Number(selectedVariant.promotionalPrice))}
                 </span>
               </>
             )}
