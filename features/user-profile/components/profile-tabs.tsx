@@ -3,6 +3,7 @@
 import { Clock, Heart, Lock, MessageSquare } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
 
 import { ActivityLogCardDefault } from '@/features/activity-log/components/activity-log-card-default';
@@ -29,6 +30,7 @@ import type {
 } from '@/features/user-profile/types';
 
 function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTabProps) {
+  const t = useTranslations('userProfile.tabs');
   const [entries, setEntries] = useState<ActivityLogEntry[]>([]);
   const [isPending, startTransition] = useTransition();
   const [loaded, setLoaded] = useState(false);
@@ -46,7 +48,7 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
       }
       setLoaded(true);
     });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [userId, visibilityScope, canSeeActivity]);
 
   if (!canSeeActivity) {
@@ -55,7 +57,7 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
         <CardContent className="flex flex-col items-center gap-3 py-10">
           <Lock className="h-8 w-8 text-muted-foreground" aria-hidden />
           <p className="text-sm text-muted-foreground text-center">
-            Este usuario ha ocultado su actividad.
+            {t('activityHidden')}
           </p>
         </CardContent>
       </Card>
@@ -82,7 +84,7 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
         <CardContent className="flex flex-col items-center gap-3 py-10">
           <Clock className="h-8 w-8 text-muted-foreground" aria-hidden />
           <p className="text-sm text-muted-foreground text-center">
-            Aún no hay actividad registrada.
+            {t('activityEmpty')}
           </p>
         </CardContent>
       </Card>
@@ -103,6 +105,7 @@ function ProfileActivityTab({ userId, isOwner, showActivity }: ProfileActivityTa
 }
 
 function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTabProps) {
+  const t = useTranslations('userProfile.tabs');
   const [items, setItems] = useState<LikedProductEntry[]>([]);
   const [isPending, startTransition] = useTransition();
   const [loaded, setLoaded] = useState(false);
@@ -119,7 +122,7 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
       }
       setLoaded(true);
     });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [userId, canSeeItems]);
 
   if (!canSeeItems) {
@@ -128,7 +131,7 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
         <CardContent className="flex flex-col items-center gap-3 py-10">
           <Lock className="h-8 w-8 text-muted-foreground" aria-hidden />
           <p className="text-sm text-muted-foreground text-center">
-            Este usuario ha ocultado los productos que le gustan.
+            {t('likesHidden')}
           </p>
         </CardContent>
       </Card>
@@ -155,7 +158,7 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
         <CardContent className="flex flex-col items-center gap-3 py-10">
           <Heart className="h-8 w-8 text-muted-foreground" aria-hidden />
           <p className="text-sm text-muted-foreground text-center">
-            Aún no hay productos marcados como favoritos.
+            {t('likesEmpty')}
           </p>
         </CardContent>
       </Card>
@@ -204,17 +207,18 @@ function ProfileLikesTab({ userId, isOwner, showLikedProducts }: ProfileLikesTab
 }
 
 function CommentsTabPlaceholder() {
+  const t = useTranslations('userProfile.tabs');
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base font-semibold">
           <MessageSquare className="h-5 w-5 text-muted-foreground" aria-hidden />
-          Comentarios
+          {t('comments')}
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-3 py-6">
         <p className="text-sm text-muted-foreground text-center">
-          Próximamente podrás ver los comentarios de este usuario en productos.
+          {t('commentsComingSoon')}
         </p>
       </CardContent>
     </Card>
@@ -227,12 +231,13 @@ export function ProfileTabs({
   showActivity,
   showLikedProducts,
 }: ProfileTabsProps) {
+  const t = useTranslations('userProfile.tabs');
   return (
     <Tabs defaultValue="activity" className="w-full">
       <TabsList className="w-full justify-start">
-        <TabsTrigger value="activity">Actividad</TabsTrigger>
-        <TabsTrigger value="likes">Me gusta</TabsTrigger>
-        <TabsTrigger value="comments">Comentarios</TabsTrigger>
+        <TabsTrigger value="activity">{t('activity')}</TabsTrigger>
+        <TabsTrigger value="likes">{t('likes')}</TabsTrigger>
+        <TabsTrigger value="comments">{t('comments')}</TabsTrigger>
       </TabsList>
 
       <TabsContent value="activity" className="mt-4">

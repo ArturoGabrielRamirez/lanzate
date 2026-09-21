@@ -4931,5 +4931,72 @@
       "previewButton": "Preview",
       "previewDialogTitle": "{docType} — preview"
     }
+  },
+  "userProfile": {
+    "stats": {
+      "followers": "Followers",
+      "following": "Following",
+      "likes": "Likes",
+      "memberSince": "Member since",
+      "viewFollowersAriaLabel": "View {count} followers",
+      "viewFollowingAriaLabel": "View {count} following"
+    },
+    "tabs": {
+      "activity": "Activity",
+      "likes": "Likes",
+      "comments": "Comments",
+      "activityHidden": "This user has hidden their activity.",
+      "activityEmpty": "No activity recorded yet.",
+      "likesHidden": "This user has hidden the products they like.",
+      "likesEmpty": "No liked products yet.",
+      "commentsComingSoon": "You’ll soon be able to see this user’s comments on products."
+    },
+    "header": {
+      "memberSince": "Member since {date}"
+    },
+    "editDialog": {
+      "triggerButton": "Edit profile",
+      "title": "Edit public profile",
+      "displayNameLabel": "Display name",
+      "displayNamePlaceholder": "How you want others to see you",
+      "bioLabel": "Bio",
+      "bioPlaceholder": "Tell us something about you…",
+      "locationLabel": "Location",
+      "locationPlaceholder": "Your city or region",
+      "privacyLabel": "Privacy",
+      "profilePublicLabel": "Public profile",
+      "profilePublicDescription": "Anyone can view your profile. Disable to require approval.",
+      "showActivityLabel": "Show activity",
+      "showActivityDescription": "Other users can see your activity history.",
+      "showLocationLabel": "Show location",
+      "showLocationDescription": "Your location appears on your public profile.",
+      "showLikesLabel": "Show likes",
+      "showLikesDescription": "Other users can see the products you like.",
+      "showCommentsLabel": "Show comments",
+      "showCommentsDescription": "Your comments on products will be visible on your profile.",
+      "cancelButton": "Cancel",
+      "saveButton": "Save changes",
+      "updateError": "Error updating profile.",
+      "successToast": "Profile updated successfully."
+    },
+    "followButton": {
+      "follow": "Follow",
+      "following": "Following",
+      "requestSent": "Request sent",
+      "followError": "Could not follow user.",
+      "unfollowError": "Could not unfollow user."
+    },
+    "followersDrawer": {
+      "title": "Followers",
+      "loading": "Loading…",
+      "empty": "No followers yet.",
+      "closeButton": "Close"
+    },
+    "followingDrawer": {
+      "title": "Following",
+      "loading": "Loading…",
+      "empty": "Not following anyone yet.",
+      "closeButton": "Close"
+    }
   }
 }

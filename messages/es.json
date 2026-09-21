@@ -4931,5 +4931,72 @@
       "previewButton": "Vista previa",
       "previewDialogTitle": "{docType} — vista previa"
     }
+  },
+  "userProfile": {
+    "stats": {
+      "followers": "Seguidores",
+      "following": "Siguiendo",
+      "likes": "Me gusta",
+      "memberSince": "Miembro desde",
+      "viewFollowersAriaLabel": "Ver {count} seguidores",
+      "viewFollowingAriaLabel": "Ver {count} siguiendo"
+    },
+    "tabs": {
+      "activity": "Actividad",
+      "likes": "Me gusta",
+      "comments": "Comentarios",
+      "activityHidden": "Este usuario ha ocultado su actividad.",
+      "activityEmpty": "Aún no hay actividad registrada.",
+      "likesHidden": "Este usuario ha ocultado los productos que le gustan.",
+      "likesEmpty": "Aún no hay productos marcados como favoritos.",
+      "commentsComingSoon": "Próximamente podrás ver los comentarios de este usuario en productos."
+    },
+    "header": {
+      "memberSince": "Miembro desde {date}"
+    },
+    "editDialog": {
+      "triggerButton": "Editar perfil",
+      "title": "Editar perfil público",
+      "displayNameLabel": "Nombre visible",
+      "displayNamePlaceholder": "Cómo querés que te vean",
+      "bioLabel": "Biografía",
+      "bioPlaceholder": "Contanos algo sobre vos…",
+      "locationLabel": "Ubicación",
+      "locationPlaceholder": "Tu ciudad o región",
+      "privacyLabel": "Privacidad",
+      "profilePublicLabel": "Perfil público",
+      "profilePublicDescription": "Cualquier persona puede ver tu perfil. Desactiválo para requerir aprobación.",
+      "showActivityLabel": "Mostrar actividad",
+      "showActivityDescription": "Otros usuarios pueden ver tu historial de actividad.",
+      "showLocationLabel": "Mostrar ubicación",
+      "showLocationDescription": "Tu ubicación aparece en tu perfil público.",
+      "showLikesLabel": "Mostrar me gusta",
+      "showLikesDescription": "Otros usuarios pueden ver los productos que te gustan.",
+      "showCommentsLabel": "Mostrar comentarios",
+      "showCommentsDescription": "Tus comentarios en productos serán visibles en tu perfil.",
+      "cancelButton": "Cancelar",
+      "saveButton": "Guardar cambios",
+      "updateError": "Error al actualizar el perfil.",
+      "successToast": "Perfil actualizado correctamente."
+    },
+    "followButton": {
+      "follow": "Seguir",
+      "following": "Siguiendo",
+      "requestSent": "Solicitud enviada",
+      "followError": "No se pudo seguir al usuario.",
+      "unfollowError": "No se pudo dejar de seguir."
+    },
+    "followersDrawer": {
+      "title": "Seguidores",
+      "loading": "Cargando…",
+      "empty": "Aún no hay seguidores.",
+      "closeButton": "Cerrar"
+    },
+    "followingDrawer": {
+      "title": "Siguiendo",
+      "loading": "Cargando…",
+      "empty": "Aún no sigue a nadie.",
+      "closeButton": "Cerrar"
+    }
   }
 }
