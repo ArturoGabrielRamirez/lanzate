@@ -105,7 +105,7 @@ export function StoreSideNav({ subdomain, accessContext, expiryAlertCount }: Sto
       <div
         className={cn(
           "flex flex-col gap-1",
-          sectionItems.length > 0 && "border-t border-dashed border-border/50 pt-3",
+          sectionItems.length > 0 && "border-t border-border pt-3",
         )}
       >
         {footerItems.map((item, i) => (
@@ -137,7 +137,7 @@ function SideNavRow({ item }: { item: NavBtn }) {
         iconVariant={item.active ? "primary" : "ghost"}
         variant={item.active ? "primary" : "ghost"}
         hover="default"
-        className={item.active ? "w-full bg-primary/20 text-primary" : "w-full"}
+        className={item.active ? "w-full bg-primary/20 text-primary" : "w-full bg-transparent"}
       />
     </Link>
   );
