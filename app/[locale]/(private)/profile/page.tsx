@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 import { getCurrentUserAction } from "@/features/auth/actions/get-current-user.action";
 import { EditProfileDialog } from "@/features/auth/components/edit-profile-dialog";
@@ -46,7 +46,7 @@ export default async function ProfilePage() {
         href="/my-orders"
         className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:bg-accent/50"
       >
-        <span className="text-sm font-medium">Mis pedidos</span>
+        <span className="text-sm font-medium">{tProfile('myOrdersLink')}</span>
         <ArrowRight className="h-4 w-4 text-muted-foreground" />
       </Link>
 
