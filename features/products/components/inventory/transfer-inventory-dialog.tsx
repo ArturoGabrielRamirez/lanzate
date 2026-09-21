@@ -190,7 +190,7 @@ export function TransferInventoryDialog({
                   <ArrowRightLeft className="size-3.5" />
                 </div>
                 <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Transferencia
+                  {t('transferSectionLabel')}
                 </span>
               </div>
 
@@ -214,7 +214,7 @@ export function TransferInventoryDialog({
                     render={({ field, fieldState }) => (
                       <Field data-invalid={fieldState.invalid}>
                         <FieldLabel className="text-xs font-semibold uppercase tracking-wide">
-                          Origen
+                          {t('sourceLabel')}
                         </FieldLabel>
                         {isPendingBranches ? (
                           <Skeleton className="h-11 w-full rounded-xl" />
@@ -290,7 +290,7 @@ export function TransferInventoryDialog({
                     render={({ field, fieldState }) => (
                       <Field data-invalid={fieldState.invalid}>
                         <FieldLabel className="text-xs font-semibold uppercase tracking-wide">
-                          Destino
+                          {t('destinationLabel')}
                         </FieldLabel>
                         {isPendingBranches ? (
                           <Skeleton className="h-11 w-full rounded-xl" />
@@ -318,7 +318,7 @@ export function TransferInventoryDialog({
                                   !sourceBranchId
                                     ? t("selectSourceFirst")
                                     : isOutOfStock
-                                      ? "Sin stock en origen"
+                                      ? t("noStockInSource")
                                       : tGlobal("form.selectOption")
                                 }
                               />
@@ -415,7 +415,7 @@ export function TransferInventoryDialog({
                             {optimisticStock}
                           </motion.p>
                           <p className="mt-1 text-xs text-muted-foreground">
-                            {optimisticStock === 1 ? "unidad" : "unidades"}
+                            {optimisticStock === 1 ? t('unitSingular') : t('unitPlural')}
                           </p>
                         </div>
                       </div>
@@ -438,17 +438,16 @@ export function TransferInventoryDialog({
                         )}
                       >
                         {isOutOfStock
-                          ? "Sin stock para transferir"
+                          ? t('noStockToTransfer')
                           : isLowStock
-                            ? "Stock bajo"
-                            : "Disponible"}
+                            ? t('lowStock')
+                            : t('available')}
                       </Badge>
                     </div>
 
                     {isOutOfStock && (
                       <p className="text-sm font-medium text-destructive">
-                        No hay unidades disponibles en esta sucursal. Elegí otra
-                        sucursal de origen para continuar.
+                        {t('noStockMessage')}
                       </p>
                     )}
                   </div>
@@ -463,7 +462,7 @@ export function TransferInventoryDialog({
                   <Hash className="size-3.5" />
                 </div>
                 <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Cantidad
+                  {t('quantitySectionLabel')}
                 </span>
               </div>
 
@@ -479,7 +478,7 @@ export function TransferInventoryDialog({
                 translateError={(key) => t(key as Parameters<typeof t>[0])}
                 description={
                   isOutOfStock
-                    ? "Sin stock disponible para transferir"
+                    ? t('noStockDescription')
                     : sourceStock > 0
                       ? `máx. ${sourceStock}`
                       : undefined
@@ -502,13 +501,7 @@ export function TransferInventoryDialog({
                   aria-atomic="true"
                 >
                   <p className="text-sm leading-relaxed">
-                    Se {quantity === 1 ? "moverá" : "moverán"}{" "}
-                    <span className="font-semibold text-primary">{quantity}</span>{" "}
-                    {quantity === 1 ? "unidad" : "unidades"} de{" "}
-                    <span className="font-semibold">{getSourceBranchName()}</span> a{" "}
-                    <span className="font-semibold">
-                      {getDestinationBranchName()}
-                    </span>
+                    {t('confirmationText', { quantity, source: getSourceBranchName(), destination: getDestinationBranchName() })}
                   </p>
                 </motion.div>
               )}
