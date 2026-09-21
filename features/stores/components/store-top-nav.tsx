@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 
 import { Container } from "@/features/global/components/container";
+import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
 import { cn } from "@/features/shadcn/utils/cn";
 import { STORE_SETTINGS_SECTIONS } from "@/features/stores/constants/routes";
 import type { StoreTopNavProps } from "@/features/stores/types/components";
@@ -14,6 +15,7 @@ interface TopNavItem {
   href: string;
   active: boolean;
   badge?: number;
+  shortcut: string;
 }
 
 const TAB_CLASS = "shrink-0 whitespace-nowrap border-b-2 px-1 py-3 text-sm font-medium transition-colors";
@@ -29,24 +31,26 @@ export function StoreTopNav({ subdomain, expiryAlertCount }: StoreTopNavProps) {
   const segment = afterBase.replace(/^\//, "").split("/")[0] ?? "";
 
   const items: TopNavItem[] = [
-    { key: "dashboard", label: t("dashboard"), href: storeBase, active: segment === "" },
-    { key: "products", label: t("products"), href: `${storeBase}/products`, active: segment === "products" },
-    { key: "orders", label: t("orders"), href: `${storeBase}/orders`, active: segment === "orders" },
+    { key: "dashboard", label: t("dashboard"), href: storeBase, active: segment === "", shortcut: "1" },
+    { key: "products", label: t("products"), href: `${storeBase}/products`, active: segment === "products", shortcut: "2" },
+    { key: "orders", label: t("orders"), href: `${storeBase}/orders`, active: segment === "orders", shortcut: "3" },
     {
       key: "operations",
       label: t("operations"),
       href: `${storeBase}/operations/branches`,
       active: segment === "operations",
       badge: expiryAlertCount,
+      shortcut: "4",
     },
-    { key: "promotions", label: t("promotions"), href: `${storeBase}/promotions`, active: segment === "promotions" },
-    { key: "history", label: t("history"), href: `${storeBase}/history`, active: segment === "history" },
-    { key: "analytics", label: t("analytics"), href: `${storeBase}/analytics`, active: segment === "analytics" },
+    { key: "promotions", label: t("promotions"), href: `${storeBase}/promotions`, active: segment === "promotions", shortcut: "5" },
+    { key: "history", label: t("history"), href: `${storeBase}/history`, active: segment === "history", shortcut: "6" },
+    { key: "analytics", label: t("analytics"), href: `${storeBase}/analytics`, active: segment === "analytics", shortcut: "7" },
     {
       key: "settings",
       label: t("settings"),
       href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`,
       active: segment === "settings",
+      shortcut: "8",
     },
   ];
 
@@ -67,6 +71,7 @@ export function StoreTopNav({ subdomain, expiryAlertCount }: StoreTopNavProps) {
                     {item.badge > 99 ? "99+" : item.badge}
                   </span>
                 ) : null}
+                <InlineShortcut keys={[item.shortcut]} className="ml-0" />
               </span>
             </Link>
           ))}

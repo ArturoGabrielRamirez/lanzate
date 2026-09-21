@@ -76,6 +76,7 @@ export function StoreSideNav({ subdomain, accessContext, expiryAlertCount }: Sto
       label: t("help"),
       href: `${storeBase}/support`,
       active: HELP_SEGMENTS.includes(segment),
+      shortcut: ["R"],
     },
     ...(segment !== "settings"
       ? [
@@ -83,6 +84,7 @@ export function StoreSideNav({ subdomain, accessContext, expiryAlertCount }: Sto
             icon: <Settings2 className="size-4.5" />,
             label: t("settings"),
             href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`,
+            shortcut: ["J"],
           },
         ]
       : []),
@@ -137,6 +139,7 @@ function SideNavRow({ item }: { item: NavBtn }) {
         iconVariant={item.active ? "primary" : "ghost"}
         variant={item.active ? "primary" : "ghost"}
         hover="default"
+        shortcutKey={item.shortcut?.[0]}
         className={item.active ? "w-full bg-primary/20 text-primary" : "w-full bg-transparent"}
       />
     </Link>
