@@ -1,0 +1,144 @@
+"use client";
+
+import { CircleHelp, Settings2 } from "lucide-react";
+import { useTranslations } from "next-intl";
+
+import type { SidebarAccessContext, StoreEmployeePermissions } from "@/features/employees/types/employee.types";
+import { Item } from "@/features/global/components/item/item";
+import { Text } from "@/features/global/components/typography/text/text";
+import type { NavBtn } from "@/features/global/types/sidebar-nav.types";
+import { cn } from "@/features/shadcn/utils/cn";
+import { STORE_SETTINGS_SECTIONS } from "@/features/stores/constants/routes";
+import { getSubNavButtons } from "@/features/stores/constants/store-admin-sidebar.constants";
+import type { StoreSideNavProps } from "@/features/stores/types/components";
+import { Link, usePathname } from "@/i18n/navigation";
+
+/**
+ * Owners always have access. Employees must have at least one of the given permissions.
+ * When no accessContext is provided (e.g. during initial load), defaults to showing everything.
+ */
+function canSeeSection(
+  accessContext: SidebarAccessContext | undefined,
+  permissions: (keyof StoreEmployeePermissions)[],
+): boolean {
+  if (!accessContext || accessContext.isOwner) return true;
+  return permissions.some((p) => accessContext.permissions[p]);
+}
+
+const HELP_SEGMENTS = ["support", "docs", "feedback"];
+
+export function StoreSideNav({ subdomain, accessContext, expiryAlertCount }: StoreSideNavProps) {
+  const pathname = usePathname();
+  const t = useTranslations("store.sidebar");
+
+  const storeBase = pathname.split(`/stores/${subdomain}`)[0] + `/stores/${subdomain}`;
+  const afterBase = pathname.split(`/stores/${subdomain}`)[1] ?? "";
+  const segments = afterBase.replace(/^\//, "").split("/");
+  const segment = segments[0] ?? "";
+  const subsegment = segments[1] ?? "";
+
+  const subNavLabels = {
+    all: t("all"),
+    categories: t("categories"),
+    branches: t("branches"),
+    employees: t("employees"),
+    suppliers: t("suppliers"),
+    supplierOrders: t("supplierOrders"),
+    expiry: t("expiry"),
+    general: t("general"),
+    payments: t("payments"),
+    pos: t("pos"),
+    alerts: t("alerts"),
+    appearance: t("appearance"),
+    legal: t("legal"),
+    danger: t("danger"),
+  };
+
+  const allSectionItems = getSubNavButtons(storeBase, segment, subsegment, subNavLabels, {
+    expiry: expiryAlertCount,
+  });
+
+  // Operations sub-nav: filter branches/employees/expiry based on employee permissions
+  const sectionItems = segment === "operations"
+    ? allSectionItems.filter((_: NavBtn, idx: number) => {
+        if (idx === 0) return canSeeSection(accessContext, ["can_manage_branches"]);
+        if (idx === 1) return canSeeSection(accessContext, ["can_manage_employees"]);
+        if (idx === 4) return canSeeSection(accessContext, ["can_manage_stock"]);
+        return true;
+      })
+    : allSectionItems;
+
+  const sectionTitleKey = segment === "" ? "dashboard" : segment;
+
+  const footerItems: NavBtn[] = [
+    {
+      icon: <CircleHelp className="size-4.5" />,
+      label: t("help"),
+      href: `${storeBase}/support`,
+      active: HELP_SEGMENTS.includes(segment),
+    },
+    ...(segment !== "settings"
+      ? [
+          {
+            icon: <Settings2 className="size-4.5" />,
+            label: t("settings"),
+            href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`,
+          },
+        ]
+      : []),
+  ];
+
+  return (
+    <aside className="hidden lg:flex flex-col gap-4 py-2 lg:py-6 lg:pr-6 h-fit border-r">
+      <div className="flex flex-col gap-1 ">
+        <Text size="xs" className="text-muted-foreground uppercase tracking-wide px-2">
+          {t(sectionTitleKey)}
+        </Text>
+        {sectionItems.length > 0 && (
+          <nav className="flex flex-col gap-1">
+            {sectionItems.map((item, i) => (
+              <SideNavRow key={i} item={item} />
+            ))}
+          </nav>
+        )}
+      </div>
+      <div
+        className={cn(
+          "flex flex-col gap-1",
+          sectionItems.length > 0 && "border-t border-dashed border-border/50 pt-3",
+        )}
+      >
+        {footerItems.map((item, i) => (
+          <SideNavRow key={i} item={item} />
+        ))}
+      </div>
+    </aside>
+  );
+}
+
+function SideNavRow({ item }: { item: NavBtn }) {
+  return (
+    <Link href={item.href || ""}>
+      <Item
+        layout="horizontal"
+        icon={item.icon}
+        label={item.label}
+        suffix={
+          item.badge && item.badge > 0 ? (
+            <span className="min-w-4 h-4 rounded-full bg-destructive text-destructive-foreground text-[9px] font-bold leading-none flex items-center justify-center px-1">
+              {item.badge > 99 ? "99+" : item.badge}
+            </span>
+          ) : undefined
+        }
+        interactive
+        rounded="lg"
+        padding="sm"
+        size="sm"
+        iconVariant={item.active ? "primary" : "ghost"}
+        variant={item.active ? "primary" : "outline"}
+        hover="primary"
+        className="w-full"
+      />
+    </Link>
+  );
+}
