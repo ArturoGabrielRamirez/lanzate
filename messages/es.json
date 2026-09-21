@@ -1932,7 +1932,23 @@
         "publishing": "Publicando...",
         "preview": "Vista previa",
         "successToast": "Términos publicados exitosamente.",
-        "errorToast": "Error al publicar los términos."
+        "errorToast": "Error al publicar los términos.",
+        "sections": "Secciones",
+        "textareaPlaceholder": "# Términos y Condiciones — markdown soportado",
+        "charCount": "{count} caracteres",
+        "markdownToggle": "Markdown",
+        "previewDialogTitle": "Términos de venta — Vista previa",
+        "previewContents": "Contenidos",
+        "guideTitle": "Referencia Markdown",
+        "guideH2": "Título → aparece en el temario",
+        "guideH3": "Subtítulo → sangría en temario",
+        "guideBold": "negrita",
+        "guideItalic": "cursiva",
+        "guideList": "lista",
+        "guideHr": "separador horizontal",
+        "guideLink": "enlace",
+        "guideTable": "tabla",
+        "guideTableNote": "en la 2ª fila"
       }
     },
     "branchSetup": {

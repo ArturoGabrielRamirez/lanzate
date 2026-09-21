@@ -1923,7 +1923,23 @@
         "publishing": "Publishing...",
         "preview": "Preview",
         "successToast": "Terms published successfully.",
-        "errorToast": "Failed to publish terms."
+        "errorToast": "Failed to publish terms.",
+        "sections": "Sections",
+        "textareaPlaceholder": "# Terms and Conditions — markdown supported",
+        "charCount": "{count} characters",
+        "markdownToggle": "Markdown",
+        "previewDialogTitle": "Sales Terms — Preview",
+        "previewContents": "Contents",
+        "guideTitle": "Markdown Reference",
+        "guideH2": "Title → appears in the table of contents",
+        "guideH3": "Subtitle → indented in table of contents",
+        "guideBold": "bold",
+        "guideItalic": "italic",
+        "guideList": "list",
+        "guideHr": "horizontal divider",
+        "guideLink": "link",
+        "guideTable": "table",
+        "guideTableNote": "in the 2nd row"
       }
     },
     "branchSetup": {
