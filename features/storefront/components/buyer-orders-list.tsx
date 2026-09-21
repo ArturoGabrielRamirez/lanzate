@@ -12,6 +12,7 @@
  */
 
 import { useState, useTransition } from 'react'
+import { useTranslations } from 'next-intl'
 
 import { getBuyerOrdersAction } from '@/features/storefront/orders/actions/get-buyer-orders.action'
 import { StorefrontOrderCard } from '@/features/storefront/components/storefront-order-card'
@@ -25,6 +26,7 @@ export function BuyerOrdersList({
   storeId,
   subdomain,
 }: BuyerOrdersListProps) {
+  const t = useTranslations('storefront.myOrders')
   const [orders, setOrders] = useState<BuyerOrder[]>(initialOrders)
   const [page, setPage] = useState(1)
   const [isPending, startTransition] = useTransition()
@@ -55,7 +57,7 @@ export function BuyerOrdersList({
             onClick={handleLoadMore}
             disabled={isPending}
           >
-            {isPending ? 'Cargando...' : 'Cargar más'}
+            {isPending ? t('loading') : t('loadMore')}
           </Button>
         </div>
       )}

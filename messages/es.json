@@ -4275,7 +4275,8 @@
         "accountHolder": "Titular de la cuenta",
         "cashDescription": "Pagá en efectivo al retirar o recibir tu pedido.",
         "cardDescription": "Pagá con tarjeta al retirar o recibir tu pedido.",
-        "inPersonDescription": "El pago se realiza al momento de la entrega."
+        "inPersonDescription": "El pago se realiza al momento de la entrega.",
+        "qrAlt": "QR de pago"
       },
       "orderSummary": {
         "title": "Pedido",
@@ -4353,7 +4354,13 @@
       }
     },
     "myOrders": {
-      "pageTitle": "Mis pedidos"
+      "pageTitle": "Mis pedidos",
+      "orderNumber": "Pedido #{num}",
+      "contact": "Contactar",
+      "viewOrder": "Ver pedido",
+      "whatsappMessage": "Hola, consulto por mi pedido #{num} — {total}",
+      "loading": "Cargando...",
+      "loadMore": "Cargar más"
     }
   },
   "media": {

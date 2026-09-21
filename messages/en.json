@@ -4271,7 +4271,8 @@
         "accountHolder": "Account holder",
         "cashDescription": "Pay in cash when picking up or receiving your order.",
         "cardDescription": "Pay by card when picking up or receiving your order.",
-        "inPersonDescription": "Payment is collected at the time of delivery."
+        "inPersonDescription": "Payment is collected at the time of delivery.",
+        "qrAlt": "Payment QR code"
       },
       "orderSummary": {
         "title": "Order",
@@ -4349,7 +4350,13 @@
       }
     },
     "myOrders": {
-      "pageTitle": "My orders"
+      "pageTitle": "My orders",
+      "orderNumber": "Order #{num}",
+      "contact": "Contact",
+      "viewOrder": "View order",
+      "whatsappMessage": "Hi, I'm asking about my order #{num} — {total}",
+      "loading": "Loading...",
+      "loadMore": "Load more"
     }
   },
   "media": {
