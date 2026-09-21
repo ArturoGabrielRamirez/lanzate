@@ -4,6 +4,7 @@ import { ChevronDown, ShoppingBag } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
+import type { GlobalBuyerOrderCardProps } from '@/features/auth/types/components'
 import { Avatar } from '@/features/global/components/avatar/avatar'
 import { Badge } from '@/features/global/components/badge/badge'
 import {
@@ -16,12 +17,12 @@ import {
 import { Button } from '@/features/global/components/button/button'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { lifecycleBadgeVariant } from '@/features/sales/utils/order-status-display'
-import type { GlobalBuyerOrderCardProps } from '@/features/auth/types/components'
 import { cn } from '@/features/shadcn/utils/cn'
 
 export function GlobalBuyerOrderCard({ order, isNew, isFirst }: GlobalBuyerOrderCardProps) {
   const [expanded, setExpanded] = useState(false)
   const tOrders = useTranslations('orders')
+  const tMyOrders = useTranslations('storefront.myOrders')
 
   const orderNumber = order.saleNumber.toString().padStart(4, '0')
   const formattedDate = new Date(order.createdAt).toLocaleDateString('es-AR', {
@@ -74,10 +75,10 @@ export function GlobalBuyerOrderCard({ order, isNew, isFirst }: GlobalBuyerOrder
               {order.store.name}{branchLabel}
             </span>
             <span className="text-xs text-muted-foreground shrink-0">
-              · {order.itemCount} {order.itemCount === 1 ? 'producto' : 'productos'}
+              · {tMyOrders('productCount', { count: order.itemCount })}
             </span>
             {isNew && (
-              <Badge variant="info" size="sm">Recién vinculado</Badge>
+              <Badge variant="info" size="sm">{tMyOrders('recentlyLinked')}</Badge>
             )}
           </div>
         }

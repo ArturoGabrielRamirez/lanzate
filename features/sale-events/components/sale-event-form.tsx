@@ -12,17 +12,14 @@
  * instead of loading all products upfront.
  */
 
-import { useEffect, useRef, useState, useTransition } from 'react';
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useTranslations } from 'next-intl';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { FormProvider, type Resolver, useForm, useWatch } from 'react-hook-form';
 
 import { NumberField } from '@/features/global/components/form/number-field';
 import { formatNumber } from '@/features/global/utils/format-currency';
-
-import { Link } from '@/i18n/navigation';
-import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 import { getStoreBundlesForSelectAction } from '@/features/sale-events/actions/get-store-bundles-for-select.action';
 import {
   DISCOUNT_TYPE_LABELS,
@@ -33,6 +30,8 @@ import { createSaleEventSchema } from '@/features/sale-events/schemas/sale-event
 import type { CreateSaleEventInput } from '@/features/sale-events/schemas/sale-event.schema';
 import type { BundleSelectItem, SaleEventFormProps, SelectedProductDetail } from '@/features/sale-events/types';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
+import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
+import { Link } from '@/i18n/navigation';
 
 /** Format a Date (or string/undefined) to the `datetime-local` input format */
 function toDatetimeLocal(date?: Date | string | null): string {
@@ -85,7 +84,7 @@ export function SaleEventForm({
   const savedDraft = draftKey ? readDraft(draftKey) : null;
 
   const methods = useForm<CreateSaleEventInput>({
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+     
     resolver: yupResolver(createSaleEventSchema) as unknown as Resolver<CreateSaleEventInput>,
     defaultValues: {
       name: '',
@@ -275,7 +274,7 @@ export function SaleEventForm({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Escribí para buscar productos"
+            placeholder={t('form.productSearchPlaceholder')}
             className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
           />
 

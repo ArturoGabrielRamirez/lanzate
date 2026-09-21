@@ -1,4 +1,5 @@
 import { AlertTriangle, Building2, Package, XCircle } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
 import {
   BaseCard,
@@ -8,38 +9,39 @@ import {
 import { StatTile } from "@/features/global/components/stat-tile/stat-tile";
 import type { ProductInventoryCardProps } from "@/features/products/types/components";
 
-export function ProductInventoryCard({ product }: ProductInventoryCardProps) {
+export async function ProductInventoryCard({ product }: ProductInventoryCardProps) {
+  const t = await getTranslations('products.inventoryCard');
   return (
     <BaseCard rounded="md" size="sm" padding="none" grainy divided>
       <BaseCardHeader
         icon={<Package className="size-4" />}
-        title="Inventario"
+        title={t('title')}
       />
       <BaseCardContent className="grid grid-cols-2 gap-2 grow">
         <StatTile
           icon={<Package className="size-7" />}
-          label="Stock total"
+          label={t('totalStock')}
           value={product.totalStock}
-          tooltip="Total de unidades disponibles en todas las sucursales"
+          tooltip={t('totalStockTooltip')}
           highlight
         />
         <StatTile
           icon={<Building2 className="size-7" />}
-          label="Sucursales"
+          label={t('branches')}
           value={product.branchCount}
-          tooltip="Número de sucursales con stock registrado"
+          tooltip={t('branchesTooltip')}
         />
         <StatTile
           icon={<AlertTriangle className="size-7" />}
-          label="Stock bajo"
+          label={t('lowStock')}
           value={product.lowStockVariantCount}
-          tooltip="Variantes con stock por debajo del umbral mínimo"
+          tooltip={t('lowStockTooltip')}
         />
         <StatTile
           icon={<XCircle className="size-7" />}
-          label="Sin stock"
+          label={t('noStock')}
           value={product.outOfStockVariantCount}
-          tooltip="Variantes sin unidades disponibles"
+          tooltip={t('noStockTooltip')}
         />
       </BaseCardContent>
     </BaseCard>

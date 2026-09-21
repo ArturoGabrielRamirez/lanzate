@@ -8,6 +8,7 @@
  */
 
 import { User } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { EmployeeRowActions } from '@/features/employees/components/employee-row-actions';
 import { ROLE_BADGE_CLASSES, ROLE_LABELS } from '@/features/employees/constants';
@@ -26,6 +27,7 @@ function formatDate(date: Date): string {
 }
 
 export function EmployeesTable({ employees, storeId: _, subdomain }: EmployeesTableProps) {
+  const tEmployees = useTranslations('store.employees');
   const columns: ColumnDef<StoreEmployeeWithUser>[] = [
     {
       id: 'avatar',
@@ -112,7 +114,7 @@ export function EmployeesTable({ employees, storeId: _, subdomain }: EmployeesTa
     <DataTable<StoreEmployeeWithUser>
       data={employees}
       columns={columns}
-      emptyMessage="No hay empleados activos en esta tienda."
+      emptyMessage={tEmployees('noActiveEmployees')}
     />
   );
 }

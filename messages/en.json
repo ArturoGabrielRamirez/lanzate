@@ -2213,7 +2213,8 @@
           "other": "Other",
           "account": "Account",
           "mercadopago": "MercadoPago"
-        }
+        },
+        "noAddress": "No address"
       }
     },
     "media": {
@@ -2747,6 +2748,42 @@
         "accept": "Accept invitation",
         "decliningPending": "Declining…",
         "decline": "Decline"
+      },
+      "noActiveEmployees": "No active employees in this store.",
+      "noPendingInvitations": "No pending invitations."
+    },
+    "appearance": {
+      "themeCard": {
+        "active": "Active",
+        "activate": "Activate",
+        "edit": "Edit",
+        "duplicate": "Duplicate",
+        "delete": "Delete",
+        "primaryColor": "Primary color",
+        "bgColor": "Background",
+        "textColor": "Text"
+      },
+      "themeEditor": {
+        "titleCreate": "New theme",
+        "titleEdit": "Edit \"{name}\"",
+        "nameLabel": "Theme name",
+        "namePlaceholder": "E.g.: Dark theme, Summer season...",
+        "colorsSection": "Colors",
+        "primaryColorLabel": "Primary color",
+        "bgColorLabel": "Background",
+        "textColorLabel": "Text",
+        "borderRadiusLabel": "Border radius",
+        "fontFamilyLabel": "Typography",
+        "headerLayoutLabel": "Header alignment",
+        "showHeaderLogo": "Show logo in header",
+        "showFooter": "Show footer",
+        "cancelButton": "Cancel",
+        "saveButton": "Save changes",
+        "createButton": "Create theme",
+        "errorSave": "Error saving theme",
+        "errorCreate": "Error creating theme",
+        "successSave": "Theme saved",
+        "successCreate": "Theme created"
       }
     }
   },
@@ -3872,7 +3909,8 @@
       "seoTitle": "SEO Title",
       "seoDescription": "SEO Description",
       "copySlugAria": "Copy slug",
-      "notConfigured": "Not configured"
+      "notConfigured": "Not configured",
+      "expiryTitle": "Expiry"
     },
     "variantDetail": {
       "detailsCardTitle": "Details",
@@ -4038,6 +4076,40 @@
       "cancelButton": "Cancel",
       "success": "Variant updated successfully",
       "error": "Failed to update variant"
+    },
+    "categoriesCard": {
+      "title": "Categories and tags",
+      "emptyLabel": "No categories or tags",
+      "addTagButton": "Add tag",
+      "addCategoryButton": "Add category"
+    },
+    "inventoryCard": {
+      "title": "Inventory",
+      "totalStock": "Total stock",
+      "totalStockTooltip": "Total units available across all branches",
+      "branches": "Branches",
+      "branchesTooltip": "Number of branches with registered stock",
+      "lowStock": "Low stock",
+      "lowStockTooltip": "Variants with stock below the minimum threshold",
+      "noStock": "No stock",
+      "noStockTooltip": "Variants with no available units"
+    },
+    "pricingCard": {
+      "title": "Summary",
+      "salesLast7Days": "Sales last 7 days",
+      "noPrice": "No price",
+      "priceLabel": "Price · ARS",
+      "priceRangeLabel": "Range · ARS",
+      "totalStock": "Total stock",
+      "totalStockTooltip": "Total units available across all branches",
+      "branches": "Branches",
+      "branchesNoStock": "No branches with registered stock",
+      "branchesWithList": "Branches: {names}",
+      "noStock": "No stock",
+      "noStockTooltip": "Variants with no available units",
+      "noVariantsPrice": "No variants with price",
+      "singlePriceTooltip": "All variants have the same price: {price}",
+      "priceRangeTooltip": "Price range across variants: {min} – {max}"
     }
   },
   "profile": {
@@ -4123,6 +4195,21 @@
       "meta": {
         "title": "Data Deletion Status",
         "description": "Check the status of your data deletion request."
+      },
+      "completed": {
+        "title": "Data deleted",
+        "body1": "Your data deletion request has been processed successfully. All your personal information has been anonymized in accordance with GDPR requirements (Art. 17).",
+        "body2": "If you have any questions, you can contact us through the support channels available on our website."
+      },
+      "pending": {
+        "title": "Deletion pending",
+        "body1": "We have received your data deletion request. Your information is scheduled to be anonymized within the established grace period.",
+        "body2": "Once processed, this page will show the status as \"completed\". No further action is required on your part."
+      },
+      "notFound": {
+        "title": "Request not found",
+        "body1": "We could not find a deletion request associated with this confirmation code.",
+        "body2": "If you believe this is an error, please contact our support team with the confirmation code you received."
       }
     },
     "dangerZone": {
@@ -4525,7 +4612,24 @@
         "message": "{count, plural, one {# order was linked to your account} other {# orders were linked to your account}}",
         "description": "They appear marked as \"Just linked\" in the list.",
         "viewOrders": "View linked orders"
-      }
+      },
+      "columnOrder": "Order",
+      "columnStatus": "Status",
+      "columnDate": "Date",
+      "pageHeading": "My orders",
+      "totalOrders": "{count, plural, one {# order} other {# orders}}",
+      "emptyTitle": "You haven't placed any orders yet",
+      "emptyBody": "When you place your first order, it will appear here.",
+      "errorTitle": "Error loading orders",
+      "errorBody": "Try reloading the page.",
+      "recentlyLinked": "Recently linked",
+      "productCount": "{count, plural, one {# product} other {# products}}"
+    },
+    "postCheckout": {
+      "closeAria": "Close",
+      "heading": "Save your purchase history",
+      "body": "Create an account to view all your orders in one place.",
+      "ctaButton": "Create free account"
     }
   },
   "media": {
@@ -4952,7 +5056,12 @@
       "commentsComingSoon": "You’ll soon be able to see this user’s comments on products."
     },
     "header": {
-      "memberSince": "Member since {date}"
+      "memberSince": "Member since {date}",
+      "loginToFollow": "Follow",
+      "acceptFollowRequest": "Accept",
+      "rejectFollowRequest": "Reject",
+      "updateAvatarError": "Error updating avatar.",
+      "updateBannerError": "Error updating banner."
     },
     "editDialog": {
       "triggerButton": "Edit profile",
@@ -4997,6 +5106,14 @@
       "loading": "Loading…",
       "empty": "Not following anyone yet.",
       "closeButton": "Close"
+    },
+    "privateCard": {
+      "title": "Private profile",
+      "body": "This profile is private. To see the content, you must follow this user and wait for them to accept your request.",
+      "sendRequestButton": "Send request",
+      "loginButton": "Log in",
+      "requestError": "Could not send the request. Please try again.",
+      "requestSuccess": "Request sent. The user will need to accept it."
     }
   }
 }

@@ -81,7 +81,7 @@ export function UserProfileHeader({
     startTransition(async () => {
       const result = await updateAvatarAction(url);
       if (result.hasError) {
-        toast.error(result.message ?? 'Error al actualizar el avatar.');
+        toast.error(result.message ?? t('updateAvatarError'));
         setDisplayAvatarUrl(user.avatarUrl ?? null);
       }
     });
@@ -92,7 +92,7 @@ export function UserProfileHeader({
     startTransition(async () => {
       const result = await updateBannerAction(url);
       if (result.hasError) {
-        toast.error(result.message ?? 'Error al actualizar el banner.');
+        toast.error(result.message ?? t('updateBannerError'));
         setDisplayBannerUrl(user.bannerUrl ?? null);
       }
     });
@@ -106,7 +106,7 @@ export function UserProfileHeader({
     href: `/u/${req.follower.username}`,
     actions: [
       {
-        label: 'Aceptar',
+        label: t('acceptFollowRequest'),
         variant: 'default' as const,
         onClick: async () => {
           const result = await acceptFollowRequestAction(req.id);
@@ -114,7 +114,7 @@ export function UserProfileHeader({
         },
       },
       {
-        label: 'Rechazar',
+        label: t('rejectFollowRequest'),
         variant: 'outline' as const,
         onClick: async () => {
           const result = await rejectFollowRequestAction(req.id);
@@ -148,7 +148,7 @@ export function UserProfileHeader({
   ) : (
     <Button variant="default" size="sm" asChild>
       <Link href={`/login?redirect=/u/${user.username}`}>
-        Seguir
+        {t('loginToFollow')}
       </Link>
     </Button>
   );

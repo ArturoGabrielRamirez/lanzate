@@ -7,6 +7,8 @@
  * Row actions: Cancel, Resend.
  */
 
+import { useTranslations } from 'next-intl';
+
 import { InvitationRowActions } from '@/features/employees/components/invitation-row-actions';
 import { ROLE_LABELS } from '@/features/employees/constants';
 import type { PendingInvitationsTableProps, StoreInvitationWithInviter } from '@/features/employees/types';
@@ -23,6 +25,7 @@ function formatDate(date: Date): string {
 }
 
 export function PendingInvitationsTable({ invitations, subdomain }: PendingInvitationsTableProps) {
+  const tEmployees = useTranslations('store.employees');
   const columns: ColumnDef<StoreInvitationWithInviter>[] = [
     {
       id: 'email',
@@ -70,7 +73,7 @@ export function PendingInvitationsTable({ invitations, subdomain }: PendingInvit
     <DataTable<StoreInvitationWithInviter>
       data={invitations}
       columns={columns}
-      emptyMessage="No hay invitaciones pendientes."
+      emptyMessage={tEmployees('noPendingInvitations')}
     />
   );
 }

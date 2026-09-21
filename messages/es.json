@@ -2222,7 +2222,8 @@
           "other": "Otro",
           "account": "Cuenta corriente",
           "mercadopago": "MercadoPago"
-        }
+        },
+        "noAddress": "Sin dirección"
       }
     },
     "media": {
@@ -2751,6 +2752,42 @@
         "accept": "Aceptar invitación",
         "decliningPending": "Rechazando…",
         "decline": "Rechazar"
+      },
+      "noActiveEmployees": "No hay empleados activos en esta tienda.",
+      "noPendingInvitations": "No hay invitaciones pendientes."
+    },
+    "appearance": {
+      "themeCard": {
+        "active": "Activo",
+        "activate": "Activar",
+        "edit": "Editar",
+        "duplicate": "Duplicar",
+        "delete": "Eliminar",
+        "primaryColor": "Color primario",
+        "bgColor": "Fondo",
+        "textColor": "Texto"
+      },
+      "themeEditor": {
+        "titleCreate": "Nuevo tema",
+        "titleEdit": "Editar \"{name}\"",
+        "nameLabel": "Nombre del tema",
+        "namePlaceholder": "Ej: Tema oscuro, Temporada verano...",
+        "colorsSection": "Colores",
+        "primaryColorLabel": "Color primario",
+        "bgColorLabel": "Fondo",
+        "textColorLabel": "Texto",
+        "borderRadiusLabel": "Redondeo de bordes",
+        "fontFamilyLabel": "Tipografía",
+        "headerLayoutLabel": "Alineación del encabezado",
+        "showHeaderLogo": "Mostrar logo en el encabezado",
+        "showFooter": "Mostrar pie de página",
+        "cancelButton": "Cancelar",
+        "saveButton": "Guardar cambios",
+        "createButton": "Crear tema",
+        "errorSave": "Error al guardar el tema",
+        "errorCreate": "Error al crear el tema",
+        "successSave": "Tema guardado",
+        "successCreate": "Tema creado"
       }
     }
   },
@@ -3876,7 +3913,8 @@
       "seoTitle": "Título SEO",
       "seoDescription": "Descripción SEO",
       "copySlugAria": "Copiar slug",
-      "notConfigured": "No configurado"
+      "notConfigured": "No configurado",
+      "expiryTitle": "Vencimiento"
     },
     "variantDetail": {
       "detailsCardTitle": "Detalle",
@@ -4042,6 +4080,40 @@
       "cancelButton": "Cancelar",
       "success": "Variante actualizada exitosamente",
       "error": "Error al actualizar la variante"
+    },
+    "categoriesCard": {
+      "title": "Categorías y etiquetas",
+      "emptyLabel": "Sin categorías ni etiquetas",
+      "addTagButton": "Agregar etiqueta",
+      "addCategoryButton": "Agregar categoría"
+    },
+    "inventoryCard": {
+      "title": "Inventario",
+      "totalStock": "Stock total",
+      "totalStockTooltip": "Total de unidades disponibles en todas las sucursales",
+      "branches": "Sucursales",
+      "branchesTooltip": "Número de sucursales con stock registrado",
+      "lowStock": "Stock bajo",
+      "lowStockTooltip": "Variantes con stock por debajo del umbral mínimo",
+      "noStock": "Sin stock",
+      "noStockTooltip": "Variantes sin unidades disponibles"
+    },
+    "pricingCard": {
+      "title": "Resumen",
+      "salesLast7Days": "Ventas últimos 7 días",
+      "noPrice": "Sin precio",
+      "priceLabel": "Precio · ARS",
+      "priceRangeLabel": "Rango · ARS",
+      "totalStock": "Stock total",
+      "totalStockTooltip": "Total de unidades disponibles en todas las sucursales",
+      "branches": "Sucursales",
+      "branchesNoStock": "Sin sucursales con stock registrado",
+      "branchesWithList": "Sucursales: {names}",
+      "noStock": "Sin stock",
+      "noStockTooltip": "Variantes sin unidades disponibles",
+      "noVariantsPrice": "Sin variantes con precio",
+      "singlePriceTooltip": "Todas las variantes tienen el mismo precio: {price}",
+      "priceRangeTooltip": "Rango de precios entre variantes: {min} – {max}"
     }
   },
   "profile": {
@@ -4127,6 +4199,21 @@
       "meta": {
         "title": "Estado de eliminación de datos",
         "description": "Consultá el estado de tu solicitud de eliminación de datos."
+      },
+      "completed": {
+        "title": "Datos eliminados",
+        "body1": "Tu solicitud de eliminación de datos ha sido procesada correctamente. Toda tu información personal ha sido anonimizada según los requisitos del RGPD (Art. 17).",
+        "body2": "Si tenés alguna pregunta, podés contactarnos a través de los canales de soporte disponibles en nuestro sitio web."
+      },
+      "pending": {
+        "title": "Eliminación pendiente",
+        "body1": "Recibimos tu solicitud de eliminación de datos. Tu información está programada para ser anonimizada dentro del período de gracia establecido.",
+        "body2": "Una vez procesada, esta página mostrará el estado como \"completado\". No es necesario que realices ninguna acción adicional."
+      },
+      "notFound": {
+        "title": "Solicitud no encontrada",
+        "body1": "No encontramos una solicitud de eliminación asociada a este código de confirmación.",
+        "body2": "Si creés que esto es un error, por favor contactá a nuestro equipo de soporte indicando el código de confirmación que recibiste."
       }
     },
     "dangerZone": {
@@ -4529,7 +4616,24 @@
         "message": "{count, plural, one {Se vinculó # pedido a tu cuenta} other {Se vincularon # pedidos a tu cuenta}}",
         "description": "Aparecen marcados con \"Recién vinculado\" en la lista.",
         "viewOrders": "Ver pedidos vinculados"
-      }
+      },
+      "columnOrder": "Pedido",
+      "columnStatus": "Estado",
+      "columnDate": "Fecha",
+      "pageHeading": "Mis pedidos",
+      "totalOrders": "{count, plural, one {# pedido} other {# pedidos}}",
+      "emptyTitle": "Todavía no realizaste ningún pedido",
+      "emptyBody": "Cuando realices tu primer pedido aparecerá aquí.",
+      "errorTitle": "Error al cargar pedidos",
+      "errorBody": "Intentá recargar la página.",
+      "recentlyLinked": "Recién vinculado",
+      "productCount": "{count, plural, one {# producto} other {# productos}}"
+    },
+    "postCheckout": {
+      "closeAria": "Cerrar",
+      "heading": "Guardá tu historial de compras",
+      "body": "Creá una cuenta para ver todos tus pedidos en un solo lugar.",
+      "ctaButton": "Crear cuenta gratis"
     }
   },
   "media": {
@@ -4952,7 +5056,12 @@
       "commentsComingSoon": "Próximamente podrás ver los comentarios de este usuario en productos."
     },
     "header": {
-      "memberSince": "Miembro desde {date}"
+      "memberSince": "Miembro desde {date}",
+      "loginToFollow": "Seguir",
+      "acceptFollowRequest": "Aceptar",
+      "rejectFollowRequest": "Rechazar",
+      "updateAvatarError": "Error al actualizar el avatar.",
+      "updateBannerError": "Error al actualizar el banner."
     },
     "editDialog": {
       "triggerButton": "Editar perfil",
@@ -4997,6 +5106,14 @@
       "loading": "Cargando…",
       "empty": "Aún no sigue a nadie.",
       "closeButton": "Cerrar"
+    },
+    "privateCard": {
+      "title": "Perfil privado",
+      "body": "Este perfil es privado. Para ver el contenido, debés seguir a este usuario y esperar a que acepte tu solicitud.",
+      "sendRequestButton": "Enviar solicitud",
+      "loginButton": "Iniciar sesión",
+      "requestError": "No se pudo enviar la solicitud. Intentá de nuevo.",
+      "requestSuccess": "Solicitud enviada. El usuario deberá aceptarla."
     }
   }
 }
