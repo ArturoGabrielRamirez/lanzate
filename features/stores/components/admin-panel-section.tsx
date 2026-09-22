@@ -31,11 +31,11 @@ export function AdminPanelSection({
 
   return (
     <section className="space-y-4 w-full">
-      <div className="flex items-center justify-between">
+      {/* <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-foreground">
           {t('title')}
         </h2>
-      </div>
+      </div> */}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 xl:grid-cols-2 w-full">
         <AdminCard

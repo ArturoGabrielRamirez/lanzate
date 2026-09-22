@@ -7,11 +7,11 @@ import { useEffect, useOptimistic, useState, useTransition } from 'react';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
-import { modalDepth } from '@/features/global/stores/modal-depth';
 import { InputField } from '@/features/global/components/form';
 import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { ListLayoutToggle } from '@/features/global/components/list-layout-toggle/list-layout-toggle';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
+import { modalDepth } from '@/features/global/stores/modal-depth';
 import type { ListLayout } from '@/features/global/types/list-layout.types';
 import { OrderChannelSelect } from '@/features/sales/components/order-channel-select';
 import { OrderLifecycleStatusSelect } from '@/features/sales/components/order-lifecycle-status-select';
@@ -162,7 +162,7 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
 
   return (
     <div className={cn('flex flex-col gap-4', className)}>
-      <div className="flex gap-3 items-end justify-between">
+      <div className="flex gap-3">
         {/* Left side: Search */}
         <div className="flex flex-1 items-center gap-2">
             <div className="flex-1 md:flex-none md:w-55" data-keyboard-search="orders">
@@ -361,8 +361,8 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
           />
 
           <div className="flex items-end gap-1">
-            <div className="flex flex-col gap-0.5">
-              <span className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/60 px-0.5">
+            <div className="flex flex-col gap-0.5 relative">
+              <span className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/60 px-0.5 absolute -top-3.5 left-0">
                 {t('orders.filters.dateFromLabel')}
               </span>
               <InputField
@@ -378,8 +378,8 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
               />
             </div>
             <span className="text-muted-foreground/50 text-xs pb-2">→</span>
-            <div className="flex flex-col gap-0.5">
-              <span className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/60 px-0.5">
+            <div className="flex flex-col gap-0.5 relative">
+              <span className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/60 px-0.5 absolute -top-3.5 left-0">
                 {t('orders.filters.dateToLabel')}
               </span>
               <InputField
