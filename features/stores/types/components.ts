@@ -107,7 +107,7 @@ export interface AdminPanelSectionProps {
 
 export interface AdminCardProps {
     icon: LucideIcon;
-    iconClassName?: string;
+    iconVariant?: import('@/features/global/types/item.types').ItemIconVariant;
     title: string;
     subtitle: string;
     href?: string;

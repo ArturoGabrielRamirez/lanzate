@@ -91,11 +91,11 @@ export function StoreSideNav({ subdomain, accessContext, expiryAlertCount }: Sto
   ];
 
   return (
-    <aside className="hidden lg:flex flex-col gap-4 py-2 lg:py-6 h-full border-r">
-      <div className="flex flex-col gap-1 ">
-        <Text size="xs" className="text-muted-foreground uppercase tracking-wide px-2">
+    <aside className="hidden lg:flex flex-col h-full border-r">
+      <div className="">
+        {/* <Text size="xs" className="text-muted-foreground uppercase tracking-wide px-2">
           {t(sectionTitleKey)}
-        </Text>
+        </Text> */}
         {sectionItems.length > 0 && (
           <nav className="flex flex-col">
             {sectionItems.map((item, i) => (

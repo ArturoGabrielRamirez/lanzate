@@ -4,16 +4,15 @@
  * Card for the admin panel section showing a feature with icon, title, and subtitle.
  */
 
-
 import { ChevronRight } from 'lucide-react';
 
-import { cn } from '@/features/shadcn/utils/cn';
+import { Item } from '@/features/global/components/item/item';
 import type { AdminCardProps } from '@/features/stores/types';
 import { Link } from '@/i18n/navigation';
 
 export function AdminCard({
   icon: Icon,
-  iconClassName,
+  iconVariant = 'default',
   title,
   subtitle,
   href,
@@ -22,29 +21,20 @@ export function AdminCard({
   const isNavigable = !!href && !disabled;
 
   const content = (
-    <div
-      className={cn(
-        'flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors',
-        isNavigable && 'hover:bg-muted/50 hover:border-border/80 cursor-pointer',
-        disabled && 'opacity-50 cursor-not-allowed'
-      )}
-    >
-      <div
-        className={cn(
-          'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg',
-          iconClassName
-        )}
-      >
-        <Icon className="h-5 w-5 text-white" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="font-medium text-sm text-foreground truncate">{title}</p>
-        <p className="text-xs text-muted-foreground truncate">{subtitle}</p>
-      </div>
-      {isNavigable && (
-        <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-      )}
-    </div>
+    <Item
+      layout="horizontal"
+      variant="default"
+      hover={isNavigable ? 'default' : 'none'}
+      interactive={isNavigable}
+      rounded="md"
+      padding="md"
+      icon={<Icon className="size-5" />}
+      iconVariant={iconVariant}
+      label={title}
+      description={subtitle}
+      suffix={isNavigable ? <ChevronRight className="size-4 shrink-0 text-muted-foreground" /> : undefined}
+      className={disabled ? 'opacity-50 cursor-not-allowed' : undefined}
+    />
   );
 
   if (isNavigable) {

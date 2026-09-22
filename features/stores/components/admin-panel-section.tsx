@@ -30,52 +30,52 @@ export function AdminPanelSection({
     : t('expiry.allClear');
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 w-full">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-foreground">
           {t('title')}
         </h2>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 xl:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 xl:grid-cols-2 w-full">
         <AdminCard
           icon={Box}
-          iconClassName="bg-violet-500"
+          iconVariant="violet"
           title={t('products')}
           subtitle={t('productCount', { count: productCount })}
           href={`/stores/${subdomain}/products`}
         />
         <AdminCard
           icon={Users}
-          iconClassName="bg-pink-500"
+          iconVariant="pink"
           title={t('employees')}
           subtitle={t('employeesSubtitle')}
           href={`/stores/${subdomain}/operations/employees`}
         />
         <AdminCard
           icon={MapPin}
-          iconClassName="bg-emerald-500"
+          iconVariant="emerald"
           title={t('branches')}
           subtitle={t('branchCount', { count: branchCount })}
           href={`/stores/${subdomain}/operations/branches`}
         />
         <AdminCard
           icon={Tag}
-          iconClassName="bg-orange-500"
+          iconVariant="orange"
           title={t('promotions.title')}
           subtitle={promotionsSubtitle}
           href={`/stores/${subdomain}/promotions`}
         />
         <AdminCard
           icon={BarChart3}
-          iconClassName="bg-indigo-500"
+          iconVariant="indigo"
           title={t('analytics')}
           subtitle={t('analyticsSubtitle')}
           href={`/stores/${subdomain}/analytics`}
         />
         <AdminCard
           icon={CalendarClock}
-          iconClassName={expiryAlertCount > 0 ? 'bg-amber-500' : 'bg-slate-500'}
+          iconVariant={expiryAlertCount > 0 ? 'amber' : 'slate'}
           title={t('expiry.title')}
           subtitle={expirySubtitle}
           href={`/stores/${subdomain}/operations/expiry`}
