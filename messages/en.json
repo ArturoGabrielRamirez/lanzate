@@ -2471,7 +2471,9 @@
         "ARCHIVED": "Archived"
       },
       "filters": {
+        "searchLabel": "Search campaigns",
         "searchPlaceholder": "Search promotions...",
+        "searchClearAria": "Clear search",
         "statusAll": "All statuses",
         "statusActive": "Active",
         "statusPaused": "Paused",

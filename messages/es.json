@@ -2480,7 +2480,9 @@
         "ARCHIVED": "Archivado"
       },
       "filters": {
+        "searchLabel": "Buscar campañas",
         "searchPlaceholder": "Buscar campañas...",
+        "searchClearAria": "Limpiar búsqueda",
         "statusAll": "Todos los estados",
         "statusActive": "Activo",
         "statusPaused": "Pausado",

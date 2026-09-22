@@ -117,6 +117,12 @@ export interface SaleEventFiltersProps {
   className?: string;
 }
 
+export interface SaleEventStatusSelectProps {
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
+}
+
 export interface CreateSaleEventDialogProps {
   storeId: string;
   subdomain: string;
