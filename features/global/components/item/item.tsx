@@ -10,6 +10,7 @@ import {
   baseSurfaceVariants,
 } from "@/features/global/components/base-surface/base-surface-variants";
 import {
+  ICON_COLOR_HUES,
   itemDescriptionVariants,
   itemIconContainerVariants,
   itemLabelVariants,
@@ -49,6 +50,7 @@ function Item({
   description,
   suffix,
   iconVariant = "default",
+  iconBgOpacity,
   iconRounded = "md",
   iconSize,
   labelSize,
@@ -66,6 +68,12 @@ function Item({
 }: ItemProps) {
   const isEmpty =
     !children && !icon && !label && !description && !meta && !suffix;
+
+  const iconHue = ICON_COLOR_HUES[iconVariant as keyof typeof ICON_COLOR_HUES];
+  const iconBgStyle =
+    iconHue && iconBgOpacity !== undefined
+      ? { backgroundColor: `color-mix(in oklch, var(--color-${iconHue}-500) ${iconBgOpacity}%, transparent)` }
+      : undefined;
 
   const rootClassName = cn(
     baseSurfaceVariants({ variant, hover }),
@@ -113,6 +121,7 @@ function Item({
             }),
             "relative shrink-0",
           )}
+          style={iconBgStyle}
         >
           {icon}
           {showStatusDot && (

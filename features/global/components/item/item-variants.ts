@@ -66,6 +66,26 @@ export const itemIconContainerVariants = cva(
   },
 );
 
+/**
+ * Maps the palette-based `iconVariant` keys above to their underlying Tailwind
+ * color family, so `iconBgOpacity` can recompute the background at an arbitrary
+ * opacity via `color-mix()` instead of a fixed Tailwind opacity modifier.
+ * Semantic variants (default/primary/secondary/muted/destructive/outline/ghost)
+ * aren't listed here — `iconBgOpacity` has no effect on them.
+ */
+export const ICON_COLOR_HUES = {
+  warning: "yellow",
+  info: "blue",
+  success: "green",
+  violet: "violet",
+  pink: "pink",
+  emerald: "emerald",
+  orange: "orange",
+  indigo: "indigo",
+  amber: "amber",
+  slate: "slate",
+} as const;
+
 export const itemLabelVariants = cva(
   "block font-medium leading-none truncate w-[90%]",
   {

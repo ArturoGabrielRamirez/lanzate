@@ -22,6 +22,7 @@ export function AdminCard({
 
   const content = (
     <Item
+      grainy
       layout="horizontal"
       variant="default"
       hover={isNavigable ? 'default' : 'none'}
@@ -30,6 +31,7 @@ export function AdminCard({
       padding="md"
       icon={<Icon className="size-5" />}
       iconVariant={iconVariant}
+      iconBgOpacity={15}
       label={title}
       description={subtitle}
       suffix={isNavigable ? <ChevronRight className="size-4 shrink-0 text-muted-foreground" /> : undefined}

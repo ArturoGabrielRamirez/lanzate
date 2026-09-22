@@ -1,6 +1,7 @@
 import { type VariantProps } from "class-variance-authority"
 
 import {
+    type ICON_COLOR_HUES,
     type itemIconContainerVariants,
     type itemVariants,
 } from "@/features/global/components/item/item-variants"
@@ -9,6 +10,9 @@ import type { BaseSurfaceProps } from "@/features/global/types/base-surface.type
 export type ItemIconVariant = NonNullable<
     VariantProps<typeof itemIconContainerVariants>["iconVariant"]
 >
+
+/** The subset of `ItemIconVariant` backed by a literal Tailwind color palette, for which `iconBgOpacity` applies. */
+export type ItemIconColorVariant = keyof typeof ICON_COLOR_HUES
 
 export type ItemIconRounded = NonNullable<
     VariantProps<typeof itemIconContainerVariants>["rounded"]
@@ -29,6 +33,8 @@ export interface ItemProps
     meta?: React.ReactNode
     suffix?: React.ReactNode
     iconVariant?: ItemIconVariant
+    /** 0-100 background opacity override, recomputed via `color-mix()`. Only applies when `iconVariant` is one of `ItemIconColorVariant`. */
+    iconBgOpacity?: number
     iconRounded?: ItemIconRounded
     iconSize?: ItemSize
     labelSize?: ItemSize
