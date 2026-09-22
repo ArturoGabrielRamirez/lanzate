@@ -113,9 +113,9 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
           onClose={handleCameraClose}
         />
 
-        <DialogFooter className="flex flex-row gap-2 justify-start">
+        <DialogFooter className="flex flex-row gap-2 justify-between!">
           <Button variant="outline" onClick={onGoBack}>{t("goBack")}</Button>
-          <Button variant="outline" onClick={onCancel}>{t("cancel")}</Button>
+          <Button variant="destructive" onClick={onCancel}>{t("cancel")}</Button>
         </DialogFooter>
       </DialogContent>
     );

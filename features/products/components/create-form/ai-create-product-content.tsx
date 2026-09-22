@@ -82,15 +82,15 @@ export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCre
           </div>
         </div>
 
-        <DialogFooter className="flex justify-between flex-row">
+        <DialogFooter className="flex justify-between! flex-row">
+          <Button variant="outline" onClick={onGoBack}>{t("goBack")}</Button>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={onGoBack}>{t("goBack")}</Button>
-            <Button variant="outline" onClick={onCancel}>{t("cancel")}</Button>
+            <Button variant="destructive" onClick={onCancel}>{t("cancel")}</Button>
+            <Button onClick={handleSubmit} disabled={!isValid}>
+              <Sparkles className="mr-2 size-4" />
+              {t("generate")}
+            </Button>
           </div>
-          <Button onClick={handleSubmit} disabled={!isValid}>
-            <Sparkles className="mr-2 size-4" />
-            {t("generate")}
-          </Button>
         </DialogFooter>
       </DialogContent>
     );

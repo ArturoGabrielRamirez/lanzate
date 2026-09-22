@@ -3793,7 +3793,7 @@
       },
       "scan": {
         "title": "Escanear producto",
-        "description": "Tomá una foto clara del producto para que la IA lo identifique.",
+        "description": "Tomá una foto clara del producto para que la IA lo identifique. Posicioná el objeto y presioná el botón \"Tomar foto\" para capturar la imagen.",
         "goBack": "Volver",
         "cancel": "Cancelar",
         "processingTitle": "Analizando tu producto",

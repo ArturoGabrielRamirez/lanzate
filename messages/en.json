@@ -3789,7 +3789,7 @@
       },
       "scan": {
         "title": "Scan product",
-        "description": "Take a clear photo of the product for the AI to identify it.",
+        "description": "Take a clear photo of the product for the AI to identify it. Position the object and press the \"Take photo\" button to capture the image.",
         "goBack": "Back",
         "cancel": "Cancel",
         "processingTitle": "Analyzing your product",
