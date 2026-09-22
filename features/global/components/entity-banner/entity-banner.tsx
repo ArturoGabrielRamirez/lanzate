@@ -102,10 +102,10 @@ function EntityBanner({
     xl: 128,
   };
   const desktopCompactSizePxMap: Record<AvatarSize, number> = {
-    sm: 24,
-    md: 40,
-    lg: 56,
-    xl: 80,
+    sm: 14,
+    md: 24,
+    lg: 32,
+    xl: 48,
   };
 
   const hasAvatar = showAvatar && (!!avatar || !!avatarSrc || !!avatarFallback);
@@ -181,8 +181,6 @@ function EntityBanner({
           style={{
             width: mobileAvatarPx,
             height: mobileAvatarPx,
-            minWidth: mobileAvatarPx,
-            minHeight: mobileAvatarPx,
           }}
         >
           {avatarEl}
@@ -193,8 +191,6 @@ function EntityBanner({
           style={{
             width: desktopAvatarPx,
             height: desktopAvatarPx,
-            minWidth: desktopAvatarPx,
-            minHeight: desktopAvatarPx,
           }}
         >
           {avatarEl}
