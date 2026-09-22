@@ -151,6 +151,16 @@ export interface EmployeeRowActionsProps {
   subdomain: string;
 }
 
+export interface EmployeeCardRowProps {
+  employee: StoreEmployeeWithUser;
+  subdomain: string;
+}
+
+export interface InvitationCardRowProps {
+  invitation: StoreInvitationWithInviter;
+  subdomain: string;
+}
+
 export interface InvitationErrorPageProps {
   message: string;
 }

@@ -2709,6 +2709,22 @@
       "inviteButton": "Invite employee",
       "activeSectionTitle": "Active employees",
       "pendingSectionTitle": "Pending invitations",
+      "searchLabel": "Search employees",
+      "searchPlaceholder": "Search by name or email...",
+      "clearSearch": "Clear search",
+      "noResultsFiltered": "No employees match your search.",
+      "columns": {
+        "employee": "Employee",
+        "role": "Role",
+        "status": "Status",
+        "hiredAt": "Hire date",
+        "actions": "Actions",
+        "active": "Active",
+        "inactive": "Inactive",
+        "email": "Email",
+        "sent": "Sent",
+        "expires": "Expires"
+      },
       "editDialog": {
         "title": "Edit employee",
         "description": "Update the role, permissions, and data for {name}.",

@@ -2713,6 +2713,22 @@
       "inviteButton": "Invitar empleado",
       "activeSectionTitle": "Empleados activos",
       "pendingSectionTitle": "Invitaciones pendientes",
+      "searchLabel": "Buscar empleados",
+      "searchPlaceholder": "Buscar por nombre o email...",
+      "clearSearch": "Limpiar búsqueda",
+      "noResultsFiltered": "Ningún empleado coincide con la búsqueda.",
+      "columns": {
+        "employee": "Empleado",
+        "role": "Rol",
+        "status": "Estado",
+        "hiredAt": "Fecha de ingreso",
+        "actions": "Acciones",
+        "active": "Activo",
+        "inactive": "Inactivo",
+        "email": "Email",
+        "sent": "Enviada",
+        "expires": "Vence"
+      },
       "editDialog": {
         "title": "Editar empleado",
         "description": "Actualizá el rol, permisos y datos de {name}.",

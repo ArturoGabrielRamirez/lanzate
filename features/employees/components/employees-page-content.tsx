@@ -8,9 +8,9 @@
  * the employees table and pending invitations table.
  */
 
-import { UserPlus } from 'lucide-react';
+import { Search, UserPlus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 
 import { EmployeesTable } from '@/features/employees/components/employees-table';
@@ -18,6 +18,7 @@ import { InviteEmployeeDialog } from '@/features/employees/components/invite-emp
 import { PendingInvitationsTable } from '@/features/employees/components/pending-invitations-table';
 import type { EmployeesPageContentProps } from '@/features/employees/types';
 import { Button } from '@/features/global/components/button/button';
+import { InputField } from '@/features/global/components/form';
 
 export function EmployeesPageContent({
   employees,
@@ -27,15 +28,50 @@ export function EmployeesPageContent({
 }: EmployeesPageContentProps) {
   const t = useTranslations('store.employees');
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [search, setSearch] = useState('');
+
+  const filteredEmployees = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return employees;
+    return employees.filter((employee) => {
+      const name = employee.user.displayName ?? employee.user.username ?? '';
+      return (
+        name.toLowerCase().includes(query) ||
+        employee.user.email.toLowerCase().includes(query)
+      );
+    });
+  }, [employees, search]);
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-semibold">{t('pageTitle')}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t('activeCount', { count: employees.length })}
-          </p>
+      <div className="flex items-center justify-between gap-3">
+        <div className="w-full max-w-xs">
+          <InputField
+            label={t('searchLabel')}
+            ariaLabel={t('searchLabel')}
+            hideLabel
+            placeholder={t('searchPlaceholder')}
+            value={search}
+            inputMode="search"
+            onChange={(e) => setSearch(e.currentTarget.value)}
+            className="bg-card! backdrop-blur-xs"
+            inputClassName="text-xs md:text-xs"
+            startIcon={<Search className="h-4 w-4 text-muted-foreground" />}
+            endIcon={
+              search ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => setSearch('')}
+                  className="h-8 w-8 p-0 hover:bg-transparent"
+                  aria-label={t('clearSearch')}
+                >
+                  <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
+                </Button>
+              ) : undefined
+            }
+          />
         </div>
         <Button
           startIcon={<UserPlus className="size-4" />}
@@ -46,8 +82,14 @@ export function EmployeesPageContent({
       </div>
 
       <section>
-        <h2 className="mb-3 text-sm font-medium text-muted-foreground">{t('activeSectionTitle')}</h2>
-        <EmployeesTable employees={employees} storeId={storeId} subdomain={subdomain} />
+        {/* <h2 className="mb-3 text-sm font-medium text-muted-foreground">{t('activeSectionTitle')}</h2> */}
+        {filteredEmployees.length === 0 && employees.length > 0 ? (
+          <div className="rounded-xl border border-dashed border-border bg-muted/5 py-12 text-center text-sm text-muted-foreground">
+            {t('noResultsFiltered')}
+          </div>
+        ) : (
+          <EmployeesTable employees={filteredEmployees} storeId={storeId} subdomain={subdomain} />
+        )}
       </section>
 
       {invitations.length > 0 && (
