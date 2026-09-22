@@ -1,17 +1,16 @@
 "use client";
 
-import { CircleHelp, Settings2 } from "lucide-react";
+import { ArrowLeft, CircleHelp, Settings2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import type { SidebarAccessContext, StoreEmployeePermissions } from "@/features/employees/types/employee.types";
 import { Item } from "@/features/global/components/item/item";
-import { Text } from "@/features/global/components/typography/text/text";
 import type { NavBtn } from "@/features/global/types/sidebar-nav.types";
 import { cn } from "@/features/shadcn/utils/cn";
 import { STORE_SETTINGS_SECTIONS } from "@/features/stores/constants/routes";
 import { getSubNavButtons } from "@/features/stores/constants/store-admin-sidebar.constants";
 import type { StoreSideNavProps } from "@/features/stores/types/components";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 
 /**
  * Owners always have access. Employees must have at least one of the given permissions.
@@ -29,6 +28,7 @@ const HELP_SEGMENTS = ["support", "docs", "feedback"];
 
 export function StoreSideNav({ subdomain, accessContext, expiryAlertCount }: StoreSideNavProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const t = useTranslations("store.sidebar");
 
   const storeBase = pathname.split(`/stores/${subdomain}`)[0] + `/stores/${subdomain}`;
@@ -68,7 +68,11 @@ export function StoreSideNav({ subdomain, accessContext, expiryAlertCount }: Sto
       })
     : allSectionItems;
 
-  const sectionTitleKey = segment === "" ? "dashboard" : segment;
+  const backItem: NavBtn = {
+    icon: <ArrowLeft className="size-4.5" />,
+    label: t("back"),
+    onClick: () => router.back(),
+  };
 
   const footerItems: NavBtn[] = [
     {
@@ -92,10 +96,10 @@ export function StoreSideNav({ subdomain, accessContext, expiryAlertCount }: Sto
 
   return (
     <aside className="hidden lg:flex flex-col h-full border-r">
+      <div className="flex flex-col">
+        <SideNavRow item={backItem} />
+      </div>
       <div className="">
-        {/* <Text size="xs" className="text-muted-foreground uppercase tracking-wide px-2">
-          {t(sectionTitleKey)}
-        </Text> */}
         {sectionItems.length > 0 && (
           <nav className="flex flex-col">
             {sectionItems.map((item, i) => (
@@ -119,29 +123,34 @@ export function StoreSideNav({ subdomain, accessContext, expiryAlertCount }: Sto
 }
 
 function SideNavRow({ item }: { item: NavBtn }) {
-  return (
-    <Link href={item.href || ""}>
-      <Item
-        layout="horizontal"
-        icon={item.icon}
-        label={item.label}
-        suffix={
-          item.badge && item.badge > 0 ? (
-            <span className="min-w-4 h-4 rounded-full bg-destructive text-destructive-foreground text-[9px] font-bold leading-none flex items-center justify-center px-1">
-              {item.badge > 99 ? "99+" : item.badge}
-            </span>
-          ) : undefined
-        }
-        interactive
-        rounded="none"
-        padding="sm"
-        size="sm"
-        iconVariant={item.active ? "primary" : "ghost"}
-        variant={item.active ? "primary" : "ghost"}
-        hover="default"
-        shortcutKey={item.shortcut?.[0]}
-        className={item.active ? "w-full bg-primary/20 text-primary" : "w-full bg-transparent"}
-      />
-    </Link>
+  const content = (
+    <Item
+      layout="horizontal"
+      icon={item.icon}
+      label={item.label}
+      suffix={
+        item.badge && item.badge > 0 ? (
+          <span className="min-w-4 h-4 rounded-full bg-destructive text-destructive-foreground text-[9px] font-bold leading-none flex items-center justify-center px-1">
+            {item.badge > 99 ? "99+" : item.badge}
+          </span>
+        ) : undefined
+      }
+      onClick={item.onClick}
+      interactive
+      rounded="none"
+      padding="sm"
+      size="sm"
+      iconVariant={item.active ? "primary" : "ghost"}
+      variant={item.active ? "primary" : "ghost"}
+      hover="default"
+      shortcutKey={item.shortcut?.[0]}
+      className={item.active ? "w-full bg-primary/20 text-primary" : "w-full bg-transparent"}
+    />
   );
+
+  if (item.href) {
+    return <Link href={item.href}>{content}</Link>;
+  }
+
+  return content;
 }

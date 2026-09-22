@@ -83,7 +83,7 @@ export default async function StoreSubdomainLayout({
       <Container as="section" innerClassName="min-h-0 gap-4 lg:gap-6  grid grid-cols-1 lg:grid-cols-[4fr_8fr] xl:grid-cols-[3fr_8fr] 2xl:grid-cols-[250px_1fr] grow" className='grow flex'>
         {/* <StoreAdminSidebar subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} expiryAlertCount={expiryAlertCount} /> */}
         <StoreSideNav subdomain={subdomain} accessContext={sidebarAccessContext} expiryAlertCount={expiryAlertCount} />
-        <div className="min-w-0 flex-1 flex flex-col py-2 lg:py-6">
+        <div className="min-w-0 flex-1 flex flex-col py-1.5">
           <StorePageHeader subdomain={subdomain} />
           {children}
         </div>
