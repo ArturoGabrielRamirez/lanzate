@@ -49,7 +49,7 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
       storeId={product.storeId}
       initialStep={step}
       trigger={
-        <Button size="icon-sm" variant="ghost" aria-label={editTooltip} className="size-6">
+        <Button size="icon-sm" variant="ghost" aria-label={editTooltip} tooltip={editTooltip} className="size-6">
           <Pencil className="size-3.5" />
         </Button>
       }
@@ -179,35 +179,35 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
       <DetailsSection title={t(PRODUCT_UI_MESSAGES.STEP_CONFIGURATIONS)}>
         <DetailsItem
           icon={<Warehouse className="size-3.5" />}
-          iconVariant={product.trackInventory ? "primary" : "muted"}
+          iconVariant="muted"
           label={t(PRODUCT_DETAIL_MESSAGES.TRACK_INVENTORY)}
           value={product.trackInventory ? t(PRODUCT_DETAIL_MESSAGES.TRACKED) : t(PRODUCT_DETAIL_MESSAGES.NOT_TRACKED)}
           editTrigger={editTrigger(5)}
         />
         <DetailsItem
           icon={<Percent className="size-3.5" />}
-          iconVariant={product.allowPromotions ? "primary" : "muted"}
+          iconVariant="muted"
           label={t(PRODUCT_DETAIL_MESSAGES.ALLOW_PROMOTIONS)}
           value={product.allowPromotions ? t(PRODUCT_STATUS_MESSAGES.ACTIVE) : t(PRODUCT_DETAIL_MESSAGES.INACTIVE)}
           editTrigger={editTrigger(5)}
         />
         <DetailsItem
           icon={<Star className="size-3.5" />}
-          iconVariant={product.isFeatured ? "primary" : "muted"}
+          iconVariant="muted"
           label={t(PRODUCT_UI_MESSAGES.FEATURED)}
           value={product.isFeatured ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
           editTrigger={editTrigger(5)}
         />
         <DetailsItem
           icon={<Sparkles className="size-3.5" />}
-          iconVariant={product.isNew ? "primary" : "muted"}
+          iconVariant="muted"
           label={t(PRODUCT_UI_MESSAGES.NEW)}
           value={product.isNew ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
           editTrigger={editTrigger(5)}
         />
         <DetailsItem
           icon={<Tag className="size-3.5" />}
-          iconVariant={product.isOnSale ? "primary" : "muted"}
+          iconVariant="muted"
           label={t(PRODUCT_UI_MESSAGES.ON_SALE)}
           value={product.isOnSale ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
           editTrigger={editTrigger(5)}
