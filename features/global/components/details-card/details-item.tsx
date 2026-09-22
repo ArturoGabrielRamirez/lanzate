@@ -6,6 +6,12 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
 import type { DetailsItemProps } from "@/features/global/types/details-card.types";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/features/shadcn/components/ui/tooltip";
 import { cn } from "@/features/shadcn/utils/cn";
 
 export function DetailsItem({
@@ -55,7 +61,16 @@ export function DetailsItem({
               <Eye className="size-3.5" />
             </Button>
             {!hideEditButton &&
-              (editTrigger ?? (
+              (editTrigger ? (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className="inline-flex">{editTrigger}</span>
+                    </TooltipTrigger>
+                    <TooltipContent><p>{editTip}</p></TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              ) : (
                 <Button
                   size="icon-sm"
                   variant="ghost"
