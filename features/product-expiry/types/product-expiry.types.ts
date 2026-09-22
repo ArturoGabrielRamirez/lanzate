@@ -94,6 +94,12 @@ export interface BatchFiltersProps {
   className?: string;
 }
 
+export interface BatchStatusSelectProps {
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
+}
+
 export interface BatchTabContentProps {
   productId: string;
   variantId?: string;
