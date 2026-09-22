@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+
 import {
   BaseCard,
   BaseCardContent,
@@ -8,7 +10,7 @@ import { Title } from "@/features/global/components/typography/title/title";
 import type { DetailsCardProps } from "@/features/global/types/details-card.types";
 import { cn } from "@/features/shadcn/utils/cn";
 
-export function DetailsCard({
+export async function DetailsCard({
   title,
   icon,
   badge,
@@ -20,6 +22,7 @@ export function DetailsCard({
   className,
   subheaderSlot,
 }: DetailsCardProps) {
+  const t = await getTranslations('global.detailsCard');
   return (
     <BaseCard
       rounded="md"
@@ -57,7 +60,7 @@ export function DetailsCard({
               </Text>
             ) : (
               <span className="text-muted-foreground/60 italic text-base sm:text-lg">
-                Sin descripción
+                {t('noDescription')}
               </span>
             )}
           </div>

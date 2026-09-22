@@ -3037,6 +3037,9 @@
     "detailsItem": {
       "viewDetailTooltip": "View detail",
       "editTooltip": "Edit"
+    },
+    "detailsCard": {
+      "noDescription": "No description"
     }
   },
   "layout": {

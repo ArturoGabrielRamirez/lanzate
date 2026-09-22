@@ -65,7 +65,7 @@ export function DetailsItem({
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <span className="inline-flex">{editTrigger}</span>
+                      <span className="inline-flex opacity-50 hover:opacity-100 transition-opacity">{editTrigger}</span>
                     </TooltipTrigger>
                     <TooltipContent><p>{editTip}</p></TooltipContent>
                   </Tooltip>
