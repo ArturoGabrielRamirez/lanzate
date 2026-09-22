@@ -9,9 +9,15 @@ import { useHotkeys } from "react-hotkeys-hook";
 
 import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
+import {
+  itemDescriptionVariants,
+  itemIconContainerVariants,
+  itemLabelVariants,
+} from "@/features/global/components/item/item-variants";
 import { useListKeyboardNav } from "@/features/global/hooks/use-list-keyboard-nav";
 import { modalDepth } from "@/features/global/stores/modal-depth";
 import { isTypingInInput } from "@/features/global/utils/is-typing-in-input";
+import { CreateProductForm } from "@/features/products/components/create-form";
 import { ProductCardDefault } from "@/features/products/components/product-card-default";
 import { ProductCardRow } from "@/features/products/components/product-card-row";
 import { ProductListColumnHeader } from "@/features/products/components/product-list-column-header";
@@ -148,27 +154,42 @@ export function ProductListContainer({
         )}
       >
         {products.length === 0 ? (
-          <>
-            <Item
-              className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
-              variant="default"
-              layout="vertical"
-              icon={<Package className="h-4 w-4" />}
-              label={t(PRODUCT_UI_MESSAGES.NO_PRODUCTS)}
-              description={
-                searchParams.search || searchParams.status
-                  ? t("products.list.noResultsFiltered")
-                  : t(PRODUCT_UI_MESSAGES.NO_PRODUCTS_DESCRIPTION)
-              }
-              iconVariant="primary"
-              size="lg"
-            />
-            {hasActiveFilters && (
-              <Button variant="outline" size="sm" onClick={handleClearFilters}>
-                {t("products.list.clearFilters")}
-              </Button>
-            )}
-          </>
+          <Item
+            className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
+            variant="default"
+            layout="vertical"
+            size="lg"
+          >
+            <div className={itemIconContainerVariants({ size: "lg", iconVariant: "primary", rounded: "md" })}>
+              <Package className="h-4 w-4" />
+            </div>
+            <div className="flex min-w-0 w-full flex-col items-center gap-3">
+              <div className="flex flex-col items-center">
+                <span className={itemLabelVariants({ size: "lg" })}>
+                  {t(PRODUCT_UI_MESSAGES.NO_PRODUCTS)}
+                </span>
+                <span className={cn(itemDescriptionVariants({ size: "lg" }), "mt-0.5")}>
+                  {searchParams.search || searchParams.status
+                    ? t("products.list.noResultsFiltered")
+                    : t(PRODUCT_UI_MESSAGES.NO_PRODUCTS_DESCRIPTION)}
+                </span>
+              </div>
+              {hasActiveFilters ? (
+                <Button variant="outline" size="sm" onClick={handleClearFilters}>
+                  {t("products.list.clearFilters")}
+                </Button>
+              ) : (
+                <CreateProductForm
+                  storeId={storeId}
+                  trigger={
+                    <Button startIcon={<Package className="h-4 w-4" />}>
+                      {t("store.toolbar.createProduct")}
+                    </Button>
+                  }
+                />
+              )}
+            </div>
+          </Item>
         ) : (
           <>
             {layout === "row" && <ProductListColumnHeader />}
