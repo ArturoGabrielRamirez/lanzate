@@ -26,7 +26,7 @@ export function SaleEventListContainer({
   if (events.length === 0) {
     return (
       <Item
-        className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all"
+        className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
         variant="default"
         layout="vertical"
         icon={<Tag className="h-4 w-4" />}

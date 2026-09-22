@@ -16,7 +16,7 @@ export function BatchListEmptyState({ hasFilters }: BatchListEmptyStateProps) {
 
   return (
     <Item
-      className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all"
+      className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
       variant="default"
       layout="vertical"
       icon={<CalendarX2 className="h-4 w-4" />}

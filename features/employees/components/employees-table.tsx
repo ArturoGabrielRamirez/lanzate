@@ -14,20 +14,22 @@ import { useTranslations } from 'next-intl';
 import { EmployeeCardRow } from '@/features/employees/components/employee-card-row';
 import { EmployeeListColumnHeader } from '@/features/employees/components/employee-list-column-header';
 import type { EmployeesTableProps } from '@/features/employees/types';
+import { Item } from '@/features/global/components/item/item';
 
 export function EmployeesTable({ employees, storeId: _storeId, subdomain }: EmployeesTableProps) {
   const t = useTranslations('store.employees');
 
   if (employees.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/5 py-16">
-        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50 ring-1 ring-border shadow-sm">
-          <Users className="h-8 w-8 text-muted-foreground" />
-        </div>
-        <p className="max-w-[400px] text-center text-sm text-muted-foreground leading-relaxed">
-          {t('noActiveEmployees')}
-        </p>
-      </div>
+      <Item
+        className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
+        variant="default"
+        layout="vertical"
+        icon={<Users className="h-4 w-4" />}
+        label={t('noActiveEmployees')}
+        iconVariant="primary"
+        size="lg"
+      />
     );
   }
 

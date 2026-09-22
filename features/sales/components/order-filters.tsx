@@ -425,32 +425,26 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
           </Badge>
         )}
 
-        <div className="flex items-center gap-2 px-1">
-          {hasActiveFilters && !isPending && (
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/10 border border-primary/20 h-6">
-              <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
-                {t('orders.filters.filtered')}
-              </span>
-            </div>
-          )}
+        {(hasActiveFilters || isPending) && (
+          <div className="flex items-center gap-2 px-1">
+            {hasActiveFilters && !isPending && (
+              <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/10 border border-primary/20 h-6">
+                <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
+                  {t('orders.filters.filtered')}
+                </span>
+              </div>
+            )}
 
-          {!hasActiveFilters && !isPending && (
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-muted/20 border border-muted/30 h-6">
-              <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-tighter">
-                {t('orders.filters.total')}
-              </span>
-            </div>
-          )}
-
-          {isPending && (
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 animate-in fade-in duration-300 h-6">
-              <div className="h-1 w-1 rounded-full bg-primary animate-bounce" />
-              <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
-                {t('orders.filters.loading')}
-              </span>
-            </div>
-          )}
-        </div>
+            {isPending && (
+              <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 animate-in fade-in duration-300 h-6">
+                <div className="h-1 w-1 rounded-full bg-primary animate-bounce" />
+                <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">
+                  {t('orders.filters.loading')}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

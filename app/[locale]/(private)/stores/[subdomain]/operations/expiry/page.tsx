@@ -50,7 +50,7 @@ export default async function ExpiryPage({ params, searchParams }: ExpiryPagePro
 
   return (
     <ContainerInner className="grow flex flex-col gap-4">
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6 grow">
         {/* Filters */}
         <BatchFilters />
 

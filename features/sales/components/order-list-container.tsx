@@ -8,6 +8,7 @@ import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from 'nu
 import React, { useTransition } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 
+import { Item } from '@/features/global/components/item/item';
 import { ListPagination } from '@/features/global/components/pagination/list-pagination';
 import { useListKeyboardNav } from '@/features/global/hooks/use-list-keyboard-nav';
 import { modalDepth } from '@/features/global/stores/modal-depth';
@@ -134,19 +135,20 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
         )}
       >
         {orders.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/5 py-24">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50 ring-1 ring-border shadow-sm">
-              <ShoppingBag className="h-8 w-8 text-muted-foreground" />
-            </div>
-            <h3 className="mb-2 text-xl font-semibold tracking-tight">
-              {t('list.noOrders')}
-            </h3>
-            <p className="max-w-100 text-center text-sm text-muted-foreground leading-relaxed">
-              {searchParams.search || searchParams.lifecycleStatus || searchParams.channel
+          <Item
+            className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
+            variant="default"
+            layout="vertical"
+            icon={<ShoppingBag className="h-4 w-4" />}
+            label={t('list.noOrders')}
+            description={
+              searchParams.search || searchParams.lifecycleStatus || searchParams.channel
                 ? t('list.noResultsFiltered')
-                : t('list.noOrdersDescription')}
-            </p>
-          </div>
+                : t('list.noOrdersDescription')
+            }
+            iconVariant="primary"
+            size="lg"
+          />
         ) : (
           <>
             {layout === 'row' && <OrderListColumnHeader />}

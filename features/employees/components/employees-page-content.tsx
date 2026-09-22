@@ -19,6 +19,7 @@ import { PendingInvitationsTable } from '@/features/employees/components/pending
 import type { EmployeesPageContentProps } from '@/features/employees/types';
 import { Button } from '@/features/global/components/button/button';
 import { InputField } from '@/features/global/components/form';
+import { Item } from '@/features/global/components/item/item';
 
 export function EmployeesPageContent({
   employees,
@@ -43,7 +44,7 @@ export function EmployeesPageContent({
   }, [employees, search]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 grow">
       <div className="flex items-center justify-between gap-3">
         <div className="flex-1 md:flex-none md:w-55">
           <InputField
@@ -81,12 +82,18 @@ export function EmployeesPageContent({
         </Button>
       </div>
 
-      <section>
+      <section className="flex flex-col gap-3">
         {/* <h2 className="mb-3 text-sm font-medium text-muted-foreground">{t('activeSectionTitle')}</h2> */}
         {filteredEmployees.length === 0 && employees.length > 0 ? (
-          <div className="rounded-xl border border-dashed border-border bg-muted/5 py-12 text-center text-sm text-muted-foreground">
-            {t('noResultsFiltered')}
-          </div>
+          <Item
+            className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
+            variant="default"
+            layout="vertical"
+            icon={<Search className="h-4 w-4" />}
+            label={t('noResultsFiltered')}
+            iconVariant="primary"
+            size="lg"
+          />
         ) : (
           <EmployeesTable employees={filteredEmployees} storeId={storeId} subdomain={subdomain} />
         )}

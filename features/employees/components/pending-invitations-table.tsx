@@ -14,20 +14,22 @@ import { useTranslations } from 'next-intl';
 import { InvitationCardRow } from '@/features/employees/components/invitation-card-row';
 import { InvitationListColumnHeader } from '@/features/employees/components/invitation-list-column-header';
 import type { PendingInvitationsTableProps } from '@/features/employees/types';
+import { Item } from '@/features/global/components/item/item';
 
 export function PendingInvitationsTable({ invitations, subdomain }: PendingInvitationsTableProps) {
   const t = useTranslations('store.employees');
 
   if (invitations.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/5 py-16">
-        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50 ring-1 ring-border shadow-sm">
-          <Mail className="h-8 w-8 text-muted-foreground" />
-        </div>
-        <p className="max-w-[400px] text-center text-sm text-muted-foreground leading-relaxed">
-          {t('noPendingInvitations')}
-        </p>
-      </div>
+      <Item
+        className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all"
+        variant="default"
+        layout="vertical"
+        icon={<Mail className="h-4 w-4" />}
+        label={t('noPendingInvitations')}
+        iconVariant="primary"
+        size="lg"
+      />
     );
   }
 
