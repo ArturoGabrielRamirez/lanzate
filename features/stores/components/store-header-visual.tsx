@@ -322,31 +322,13 @@ export function StoreHeaderVisual({
           />
         }
         autoCompactOnScroll
-        /* size="base"
-        avatarPosition="inside"
-        avatarSrc={store.logoUrl ?? undefined}
-        avatarAlt={store.name}
-        avatarFallback={initials || <StoreIcon className="h-10 w-10" />}
         coverSrc={store.coverImage ?? undefined}
         coverAlt={`${store.name} cover`}
         coverCropCoords={parseCropCoords(store.bannerCrop) ?? undefined}
         avatarCropCoords={parseCropCoords(store.logoCrop) ?? undefined}
-        actions={
-          <StoreHeaderToolbar
-            store={store}
-            isOwner={isOwner}
-            productId={productId}
-            variantId={variantId}
-            subdomain={subdomain}
-            onEditCover={isOwner ? () => handleOpenPicker("cover") : undefined}
-          />
-        }
-        autoCompactOnScroll
-        compactOnScrollThreshold={compactOnScrollThreshold}
-        innerClassName="container mx-auto"
-        className="rounded-none group"
-        bannerClassName="rounded-none border-x-0 border-t-0"
-        onEditAvatar={isOwner ? () => handleOpenPicker("logo") : undefined} */
+        avatarPosition="inside"
+        size="base"
+        onEditAvatar={isOwner ? () => handleOpenPicker("logo") : undefined}
       />
 
       {/* Re-crop buttons — shown as floating action buttons adjacent to images when owner */}
@@ -384,7 +366,7 @@ export function StoreHeaderVisual({
           open={logoCropDialogOpen}
           onOpenChange={(open) => { setLogoCropDialogOpen(open); if (!open) setPendingLogoCropUrl(null); }}
           imageFile={null}
-          onEditComplete={() => {}}
+          onEditComplete={() => { }}
           imageUrl={pendingLogoCropUrl ?? store.logoUrl ?? ""}
           enableNonDestructiveCrop
           initialCropCoords={pendingLogoCropUrl ? null : parseCropCoords(store.logoCrop)}
@@ -434,7 +416,7 @@ export function StoreHeaderVisual({
           open={bannerCropDialogOpen}
           onOpenChange={(open) => { setBannerCropDialogOpen(open); if (!open) setPendingBannerCropUrl(null); }}
           imageFile={null}
-          onEditComplete={() => {}}
+          onEditComplete={() => { }}
           imageUrl={pendingBannerCropUrl ?? store.coverImage ?? ""}
           enableNonDestructiveCrop
           initialCropCoords={pendingBannerCropUrl ? null : parseCropCoords(store.bannerCrop)}
