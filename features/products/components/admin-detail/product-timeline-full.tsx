@@ -1,6 +1,7 @@
 "use client";
 
 import * as motion from "motion/react-client";
+import { useLocale, useTranslations } from "next-intl";
 
 import { BaseCardContent } from "@/features/global/components/base-card";
 import {
@@ -21,6 +22,8 @@ export function ProductTimelineFull({
   variantCount,
   totalStock,
 }: ProductTimelineFullProps) {
+  const t = useTranslations('products.timeline');
+  const locale = useLocale();
   const lastPastIndex = allItems.reduce(
     (acc, item, idx) => (item.kind === "past" ? idx : acc),
     -1,
@@ -29,7 +32,10 @@ export function ProductTimelineFull({
 
   const statusCfg =
     PRODUCT_STATUS_CONFIG[productStatus] ?? PRODUCT_STATUS_CONFIG["DRAFT"]!;
-  const statusLabel = PRODUCT_STATUS_LABEL[productStatus] ?? "—";
+  const statusLabel =
+    productStatus === "ACTIVE" ? t('labelActive')
+    : productStatus === "ARCHIVED" ? t('labelArchived')
+    : t('labelDraft');
 
   return (
     <div className="grid grid-cols-[160px_1fr]">
@@ -43,7 +49,7 @@ export function ProductTimelineFull({
           icon={statusCfg.icon}
           iconVariant={statusCfg.iconVariant}
           label={statusLabel}
-          description={`${variantCount} variantes · ${totalStock} en stock`}
+          description={t('variantsSummary', { variantCount, totalStock })}
           className="w-full"
         />
       </BaseCardContent>
@@ -65,14 +71,22 @@ export function ProductTimelineFull({
             !isLast && (isFuture || allItems[i + 1]!.kind === "future");
 
           const cfg = PRODUCT_STEP_CONFIG[item.type];
+          const itemLabel =
+            item.type === "CREATED" ? t('labelCreated')
+            : item.type === "STATUS"
+              ? (productStatus === "ACTIVE" ? t('labelActive')
+                : productStatus === "ARCHIVED" ? t('labelArchived')
+                : t('labelDraft'))
+            : item.kind === "past" ? t('labelStockAvailable') : t('labelNoStock');
+
           const description =
             item.type === "CREATED"
               ? item.kind === "past" && item.createdAt
-                ? formatTimelineDate(item.createdAt)
-                : "Pendiente"
+                ? formatTimelineDate(item.createdAt, locale)
+                : t('descPending')
               : item.kind === "past"
-                ? "Al día"
-                : "Pendiente";
+                ? t('descUpToDate')
+                : t('descPending');
 
           return (
             <div
@@ -151,7 +165,7 @@ export function ProductTimelineFull({
               {/* Label + date */}
               <div className="mt-2 px-1 text-center">
                 <span className="block text-xs font-medium leading-tight">
-                  {item.label}
+                  {itemLabel}
                 </span>
                 <span className="block text-[10px] text-muted-foreground mt-0.5 leading-tight">
                   {description}
@@ -165,9 +179,9 @@ export function ProductTimelineFull({
   );
 }
 
-function formatTimelineDate(iso: string): string {
+function formatTimelineDate(iso: string, locale: string): string {
   try {
-    return new Intl.DateTimeFormat("es-AR", {
+    return new Intl.DateTimeFormat(locale, {
       day: "numeric",
       month: "short",
       year: "numeric",

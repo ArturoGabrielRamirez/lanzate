@@ -1,7 +1,7 @@
 "use client";
 
 import { TrendingUp } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Bar, BarChart, Cell, XAxis } from "recharts";
 
 import { ANALYTICS_SALES_CHART_CONFIG } from "@/features/analytics/constants/analytics-chart.constants";
@@ -24,23 +24,26 @@ import {
  * - week: "Sem 1" / "Ene W1"
  * - month: "Ene", "Feb", etc.
  */
-function formatBucketLabel(bucketIso: string, granularity: 'day' | 'week' | 'month'): string {
+function formatBucketLabel(
+  bucketIso: string,
+  granularity: 'day' | 'week' | 'month',
+  locale: string,
+  weekLabel: (n: number) => string,
+): string {
   const date = new Date(bucketIso);
 
   if (granularity === 'day') {
-    const DAYS = ['Do', 'Lu', 'Ma', 'Mié', 'Ju', 'Vi', 'Sá'];
-    return DAYS[date.getUTCDay()] ?? '';
+    return new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(date);
   }
 
   if (granularity === 'month') {
-    const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-    return MONTHS[date.getUTCMonth()] ?? '';
+    return new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }).format(date);
   }
 
-  // Week: "Sem N" from 1-based week number approximation
+  // Week: locale-aware label with 1-based week number
   const startOfYear = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
   const weekNum = Math.ceil(((date.getTime() - startOfYear.getTime()) / 86400000 + 1) / 7);
-  return `S${weekNum}`;
+  return weekLabel(weekNum);
 }
 
 /**
@@ -54,6 +57,7 @@ function formatBucketLabel(bucketIso: string, granularity: 'day' | 'week' | 'mon
  */
 export function AnalyticsSalesChart({ data, granularity }: AnalyticsSalesChartProps) {
   const t = useTranslations('store.analytics.chart');
+  const locale = useLocale();
   const isEmpty = data.length === 0 || data.every((d) => d.revenue === 0);
   const maxRevenue = isEmpty ? 1 : Math.max(...data.map((d) => d.revenue), 1);
 
@@ -66,7 +70,7 @@ export function AnalyticsSalesChart({ data, granularity }: AnalyticsSalesChartPr
       }))
     : data.map((d) => ({
         ...d,
-        label: formatBucketLabel(d.bucket, granularity),
+        label: formatBucketLabel(d.bucket, granularity, locale, (n) => t('weekLabel', { n })),
       }));
 
   return (

@@ -2396,7 +2396,8 @@
         "noData": "No data for the selected period",
         "xAxisDay": "Day",
         "xAxisWeek": "Week",
-        "xAxisMonth": "Month"
+        "xAxisMonth": "Month",
+        "weekLabel": "W{n}"
       },
       "channels": {
         "title": "By channel",
@@ -4126,6 +4127,17 @@
       "noVariantsPrice": "No variants with price",
       "singlePriceTooltip": "All variants have the same price: {price}",
       "priceRangeTooltip": "Price range across variants: {min} – {max}"
+    },
+    "timeline": {
+      "labelCreated": "Product created",
+      "labelActive": "Active",
+      "labelDraft": "Draft",
+      "labelArchived": "Archived",
+      "labelStockAvailable": "Stock available",
+      "labelNoStock": "No stock",
+      "descPending": "Pending",
+      "descUpToDate": "Up to date",
+      "variantsSummary": "{variantCount} variants · {totalStock} in stock"
     }
   },
   "profile": {
