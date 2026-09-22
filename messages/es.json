@@ -3111,8 +3111,9 @@
       "columnTotal": "Total",
       "columnDate": "Fecha",
       "columnActions": "Acciones",
-      "noOrders": "Sin órdenes",
-      "noOrdersDescription": "Aún no hay órdenes en esta tienda. Las órdenes aparecerán aquí cuando se creen desde el POS o la tienda.",
+      "noOrders": "No se encontraron órdenes",
+      "noOrdersDescriptionLine1": "Aún no hay órdenes en esta tienda.",
+      "noOrdersDescriptionLine2": "Las órdenes aparecerán aquí cuando se creen desde el POS o la tienda.",
       "noResultsFiltered": "No se encontraron órdenes con los filtros aplicados.",
       "errorLoading": "Error al cargar las órdenes. Por favor, inténtalo de nuevo."
     },

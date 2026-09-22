@@ -3107,8 +3107,9 @@
       "columnTotal": "Total",
       "columnDate": "Date",
       "columnActions": "Actions",
-      "noOrders": "No orders",
-      "noOrdersDescription": "There are no orders in this store yet. Orders will appear here once created from the POS or storefront.",
+      "noOrders": "No orders found",
+      "noOrdersDescriptionLine1": "There are no orders in this store yet.",
+      "noOrdersDescriptionLine2": "Orders will appear here once created from the POS or storefront.",
       "noResultsFiltered": "No orders matched the applied filters.",
       "errorLoading": "Error loading orders. Please try again."
     },

@@ -142,9 +142,14 @@ export function OrderListContainer({ orders, total, storeId: _storeId, subdomain
             icon={<ShoppingBag className="h-4 w-4" />}
             label={t('list.noOrders')}
             description={
-              searchParams.search || searchParams.lifecycleStatus || searchParams.channel
-                ? t('list.noResultsFiltered')
-                : t('list.noOrdersDescription')
+              searchParams.search || searchParams.lifecycleStatus || searchParams.channel ? (
+                t('list.noResultsFiltered')
+              ) : (
+                <>
+                  <span className="block">{t('list.noOrdersDescriptionLine1')}</span>
+                  <span className="block">{t('list.noOrdersDescriptionLine2')}</span>
+                </>
+              )
             }
             iconVariant="primary"
             size="lg"
