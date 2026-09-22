@@ -1,12 +1,14 @@
 "use client";
 
 import { AnimatePresence, motion, type Variants } from "framer-motion";
+import { Package } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from "nuqs";
 import React, { useState, useTransition } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
 import { Button } from "@/features/global/components/button/button";
+import { Item } from "@/features/global/components/item/item";
 import { useListKeyboardNav } from "@/features/global/hooks/use-list-keyboard-nav";
 import { modalDepth } from "@/features/global/stores/modal-depth";
 import { isTypingInInput } from "@/features/global/utils/is-typing-in-input";
@@ -146,35 +148,27 @@ export function ProductListContainer({
         )}
       >
         {products.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/5 py-24">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50 ring-1 ring-border shadow-sm">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.5}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-8 w-8 text-muted-foreground"
-              >
-                <path d="M3 3h18v18H3zM21 9H3M21 15H3M12 3v18" />
-              </svg>
-            </div>
-            <h3 className="mb-2 text-xl font-semibold tracking-tight">
-              {t(PRODUCT_UI_MESSAGES.NO_PRODUCTS)}
-            </h3>
-            <p className="max-w-[400px] text-center text-sm text-muted-foreground leading-relaxed">
-              {searchParams.search || searchParams.status
-                ? t("products.list.noResultsFiltered")
-                : t(PRODUCT_UI_MESSAGES.NO_PRODUCTS_DESCRIPTION)}
-            </p>
+          <>
+            <Item
+              className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
+              variant="default"
+              layout="vertical"
+              icon={<Package className="h-4 w-4" />}
+              label={t(PRODUCT_UI_MESSAGES.NO_PRODUCTS)}
+              description={
+                searchParams.search || searchParams.status
+                  ? t("products.list.noResultsFiltered")
+                  : t(PRODUCT_UI_MESSAGES.NO_PRODUCTS_DESCRIPTION)
+              }
+              iconVariant="primary"
+              size="lg"
+            />
             {hasActiveFilters && (
-              <Button variant="outline" size="sm" onClick={handleClearFilters} className="mt-6">
+              <Button variant="outline" size="sm" onClick={handleClearFilters}>
                 {t("products.list.clearFilters")}
               </Button>
             )}
-          </div>
+          </>
         ) : (
           <>
             {layout === "row" && <ProductListColumnHeader />}
