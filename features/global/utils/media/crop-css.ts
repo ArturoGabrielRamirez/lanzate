@@ -1,6 +1,7 @@
+import type { CropCoords } from '@/features/global/types/media.types'
+
 import type { CSSProperties } from 'react'
 
-import type { CropCoords } from '@/features/global/types/media.types'
 
 /**
  * getCropStyle — converts stored crop coordinates to CSS properties for the `<img>` element.

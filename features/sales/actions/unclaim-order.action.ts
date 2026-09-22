@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+
 import { requireAuth } from '@/features/auth/utils'
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'

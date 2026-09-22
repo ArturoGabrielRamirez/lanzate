@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
 import type { CookiePanelProps, CookiePrefs, PrefRowProps } from '@/features/global/components/cookie-banner/cookie-banner.types';
-import { Link } from '@/i18n/navigation';
 import { cn } from '@/features/shadcn/utils/cn';
+import { Link } from '@/i18n/navigation';
 
 /**
  * PrefRow — single preference toggle row inside the expandable preferences panel.

@@ -14,9 +14,9 @@
 
 import { describe, expect, it } from 'vitest';
 
+import { USER_PROFILE_ERROR_MESSAGES } from '@/features/user-profile/constants/messages';
 import { editProfileSchema } from '@/features/user-profile/schemas/user-profile.schema';
 import { usernameSchema } from '@/features/user-profile/schemas/user-profile.schema';
-import { USER_PROFILE_ERROR_MESSAGES } from '@/features/user-profile/constants/messages';
 
 // ── Mirrored types ─────────────────────────────────────────────────────────────
 

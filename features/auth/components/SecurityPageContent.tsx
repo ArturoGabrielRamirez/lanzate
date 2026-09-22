@@ -1,5 +1,5 @@
-import { requireAuth } from "@/features/auth/utils";
 import { SecurityPageView } from "@/features/auth/components/SecurityPageView";
+import { requireAuth } from "@/features/auth/utils";
 
 /**
  * SecurityPageContent Component

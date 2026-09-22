@@ -7,7 +7,6 @@ import { useHotkeys } from 'react-hotkeys-hook'
 import { toast } from 'sonner'
 
 import { Button } from '@/features/global/components/button/button'
-import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import {
   DialogContent,
   DialogFooter,
@@ -15,6 +14,7 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
 import { Item } from '@/features/global/components/item/item'
+import { InlineShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { Text } from '@/features/global/components/typography/text/text'
 import { formatCurrency } from '@/features/global/utils/format-currency'
 import { translateMessageKey } from '@/features/global/utils/translate-message-key'
@@ -350,7 +350,7 @@ export function PosCheckoutFormContent({
           <DialogHeader className="px-6 pt-5 pb-4 border-b border-border">
             <DialogTitle>{selectedStore?.name ?? '—'}</DialogTitle>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 justify-center md:justify-start">
-              <Text size="xs">Sin dirección</Text>
+              <Text size="xs">{t('store.sales.pos.noAddress')}</Text>
               <Text size="xs">·</Text>
               <Text size="xs">{today}</Text>
               <Text size="xs">·</Text>

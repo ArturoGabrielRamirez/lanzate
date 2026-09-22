@@ -22,13 +22,14 @@
  */
 
 import crypto from 'crypto';
-import * as yup from 'yup';
-import { describe, expect, it } from 'vitest';
 
-import { calculateDeletionStatus } from '@/features/profile/utils/deletion-calculator';
-import type { UserDeletionStatusData } from '@/features/profile/types/deletion.types';
-import { OTP_VERIFIED_MARKER } from '@/features/profile/constants/deletion.constants';
+import { describe, expect, it } from 'vitest';
+import * as yup from 'yup';
+
 import { BANNER_PRESETS } from '@/features/profile/constants/banner-presets.constants';
+import { OTP_VERIFIED_MARKER } from '@/features/profile/constants/deletion.constants';
+import type { UserDeletionStatusData } from '@/features/profile/types/deletion.types';
+import { calculateDeletionStatus } from '@/features/profile/utils/deletion-calculator';
 
 // ── Inline types ───────────────────────────────────────────────────────────────
 

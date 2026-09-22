@@ -56,7 +56,7 @@ export function UserProfileNotFound() {
 
             {/* Support note */}
             <p className="text-xs text-muted-foreground">
-              ¿Necesitas ayuda?{' '}
+              ¿Necesitás ayuda?{' '}
               <Link
                 href="/support"
                 className="underline underline-offset-2 hover:text-foreground transition-colors"

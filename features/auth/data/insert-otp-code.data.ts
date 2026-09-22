@@ -1,5 +1,5 @@
-import { supabaseAdmin } from '@/features/core';
 import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
+import { supabaseAdmin } from '@/features/core';
 
 export async function insertOtpCodeData(email: string, code: string, expiresAt: Date): Promise<void> {
   const { error } = await supabaseAdmin

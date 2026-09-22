@@ -2,6 +2,17 @@
  * Email Templates Index
  *
  * Exports all branded email templates and the shared design constants.
+ *
+ * Template locations (for voseo audit and future i18n reference):
+ *   - Core transactional templates (audited for voseo in pre-launch polish sprint):
+ *     - WelcomeEmail.tsx       — signup/welcome confirmation
+ *     - PasswordResetEmail.tsx — password recovery
+ *     - OrdersClaimedEmail.tsx — order/purchase confirmation (anonymous order linking)
+ *   - Additional templates (voseo audit deferred post-launch):
+ *     - OtpEmail.tsx, StoreCreatedEmail.tsx, FirstProductEmail.tsx,
+ *       ContactNotificationEmail.tsx, ReplyEmail.tsx,
+ *       StoreInvitationEmail.tsx, StoreInvitationAcceptedEmail.tsx,
+ *       DeletionRequestedEmail.tsx, DeletionCancelledEmail.tsx, DeletionExecutedEmail.tsx
  */
 
 export { WelcomeEmail } from '@/features/global/components/email-templates/WelcomeEmail';

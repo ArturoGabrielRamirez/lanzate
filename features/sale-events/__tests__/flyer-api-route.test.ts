@@ -7,8 +7,8 @@
  * 4. Valid RUNNING event → 200 with Content-Type: image/png
  */
 
-import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
+import { describe, expect, it, vi, beforeEach } from 'vitest';
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────
 

@@ -283,7 +283,7 @@ function MultiVariantTransferDialog({
                   <ArrowRightLeft className="size-3.5" />
                 </div>
                 <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Transferencia
+                  {t('transferSectionLabel')}
                 </span>
               </div>
 
@@ -306,7 +306,7 @@ function MultiVariantTransferDialog({
                     render={({ field, fieldState }) => (
                       <Field data-invalid={fieldState.invalid}>
                         <FieldLabel className="text-xs font-semibold uppercase tracking-wide">
-                          Origen
+                          {t('sourceLabel')}
                         </FieldLabel>
                         {isPendingBranches ? (
                           <Skeleton className="h-11 w-full rounded-xl" />
@@ -391,7 +391,7 @@ function MultiVariantTransferDialog({
                     render={({ field, fieldState }) => (
                       <Field data-invalid={fieldState.invalid}>
                         <FieldLabel className="text-xs font-semibold uppercase tracking-wide">
-                          Destino
+                          {t('destinationLabel')}
                         </FieldLabel>
                         {isPendingBranches ? (
                           <Skeleton className="h-11 w-full rounded-xl" />
@@ -492,7 +492,7 @@ function MultiVariantTransferDialog({
                           {optimisticStock}
                         </motion.p>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          {optimisticStock === 1 ? "unidad" : "unidades"}
+                          {optimisticStock === 1 ? t('unitSingular') : t('unitPlural')}
                         </p>
                       </div>
                     </div>
@@ -505,7 +505,7 @@ function MultiVariantTransferDialog({
                           : "border-2 border-amber-500 text-amber-700 dark:text-amber-400"
                       )}
                     >
-                      {optimisticStock > 0 ? "Disponible" : "Sin stock"}
+                      {optimisticStock > 0 ? t('available') : t('noStock')}
                     </Badge>
                   </div>
                 )}
@@ -519,7 +519,7 @@ function MultiVariantTransferDialog({
                   <Hash className="size-3.5" />
                 </div>
                 <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  Cantidad
+                  {t('quantitySectionLabel')}
                 </span>
               </div>
 
@@ -549,11 +549,7 @@ function MultiVariantTransferDialog({
                 aria-atomic="true"
               >
                 <p className="text-sm leading-relaxed">
-                  Se {quantity === 1 ? "moverá" : "moverán"}{" "}
-                  <span className="font-semibold text-primary">{quantity}</span>{" "}
-                  {quantity === 1 ? "unidad" : "unidades"} de{" "}
-                  <span className="font-semibold">{getSourceBranchName()}</span> a{" "}
-                  <span className="font-semibold">{getDestinationBranchName()}</span>
+                  {t('confirmationText', { quantity, source: getSourceBranchName(), destination: getDestinationBranchName() })}
                 </p>
               </motion.div>
             )}

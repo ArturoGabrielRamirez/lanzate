@@ -1,5 +1,5 @@
-import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import {
@@ -10,8 +10,8 @@ import { ActivityLogFilters } from '@/features/activity-log/components/activity-
 import type { HistoryPageProps } from '@/features/activity-log/types';
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
-import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
+import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
 import type { Metadata } from 'next';
 

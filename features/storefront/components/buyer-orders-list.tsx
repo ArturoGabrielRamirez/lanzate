@@ -11,12 +11,13 @@
  * - Hides the button when all orders have been loaded (orders.length >= total)
  */
 
+import { useTranslations } from 'next-intl'
 import { useState, useTransition } from 'react'
 
-import { getBuyerOrdersAction } from '@/features/storefront/orders/actions/get-buyer-orders.action'
-import { StorefrontOrderCard } from '@/features/storefront/components/storefront-order-card'
-import type { BuyerOrder, BuyerOrdersListProps } from '@/features/storefront/types/buyer-orders.types'
 import { Button } from '@/features/shadcn/components/ui/button'
+import { StorefrontOrderCard } from '@/features/storefront/components/storefront-order-card'
+import { getBuyerOrdersAction } from '@/features/storefront/orders/actions/get-buyer-orders.action'
+import type { BuyerOrder, BuyerOrdersListProps } from '@/features/storefront/types/buyer-orders.types'
 
 export function BuyerOrdersList({
   initialOrders,
@@ -25,6 +26,7 @@ export function BuyerOrdersList({
   storeId,
   subdomain,
 }: BuyerOrdersListProps) {
+  const t = useTranslations('storefront.myOrders')
   const [orders, setOrders] = useState<BuyerOrder[]>(initialOrders)
   const [page, setPage] = useState(1)
   const [isPending, startTransition] = useTransition()
@@ -55,7 +57,7 @@ export function BuyerOrdersList({
             onClick={handleLoadMore}
             disabled={isPending}
           >
-            {isPending ? 'Cargando...' : 'Cargar más'}
+            {isPending ? t('loading') : t('loadMore')}
           </Button>
         </div>
       )}

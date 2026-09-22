@@ -9,8 +9,8 @@
 import { prisma } from '@/features/core';
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS } from '@/features/product-expiry/constants';
 import { getBatchesByProductData } from '@/features/product-expiry/data/get-batches-by-product.data';
-import { deriveExpiryStatus } from '@/features/product-expiry/utils/derive-expiry-status';
 import type { GetBatchesByProductServiceInput, ProductBatchRow } from '@/features/product-expiry/types';
+import { deriveExpiryStatus } from '@/features/product-expiry/utils/derive-expiry-status';
 
 export async function getBatchesByProductService({
   productId,

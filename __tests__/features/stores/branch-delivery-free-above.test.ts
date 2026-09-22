@@ -9,9 +9,9 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
 
-import { branchFulfillmentSchema } from '@/features/stores/schemas/branch.schema';
 import { createBranchData } from '@/features/stores/data';
 import { getBranchForEditData } from '@/features/stores/data';
+import { branchFulfillmentSchema } from '@/features/stores/schemas/branch.schema';
 import { prisma } from '@/lib/prisma';
 
 // ── Database fixtures (shared by test 3 only) ─────────────────────────────────

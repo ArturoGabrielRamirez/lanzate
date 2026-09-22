@@ -1,13 +1,11 @@
 'use client'
 
-import { useEffect, useRef, useState, useTransition } from 'react'
-import { useForm, type Resolver } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { useEffect, useRef, useState, useTransition } from 'react'
+import { useForm, type Resolver } from 'react-hook-form'
 
-import { Button } from '@/features/shadcn/components/ui/button'
-import { Separator } from '@/features/shadcn/components/ui/separator'
 import {
   Dialog,
   DialogContent,
@@ -16,19 +14,21 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer'
+import { Button } from '@/features/shadcn/components/ui/button'
+import { Separator } from '@/features/shadcn/components/ui/separator'
+import { CheckoutBranchSection } from '@/features/storefront/components/checkout-branch-section'
+import { CheckoutCustomerInfoSection } from '@/features/storefront/components/checkout-customer-info-section'
+import { CheckoutDeliveryAddressSection } from '@/features/storefront/components/checkout-delivery-address-section'
+import { CheckoutOrderSummary } from '@/features/storefront/components/checkout-order-summary'
+import { CheckoutPaymentSection } from '@/features/storefront/components/checkout-payment-section'
+import { MpBricksWidget } from '@/features/storefront/components/mp-bricks-widget'
 import { useCart } from '@/features/storefront/context/cart-context'
 import { createGuestStorefrontOrderAction } from '@/features/storefront/orders/actions/create-guest-storefront-order.action'
 import { getStorefrontBranchesAction } from '@/features/storefront/orders/actions/get-storefront-branches.action'
 import { getStorefrontPaymentMethodsAction } from '@/features/storefront/orders/actions/get-storefront-payment-methods.action'
 import { checkoutUiSchema } from '@/features/storefront/orders/schemas/checkout-ui.schema'
-import { CheckoutBranchSection } from '@/features/storefront/components/checkout-branch-section'
-import { CheckoutCustomerInfoSection } from '@/features/storefront/components/checkout-customer-info-section'
-import { CheckoutDeliveryAddressSection } from '@/features/storefront/components/checkout-delivery-address-section'
-import { CheckoutPaymentSection } from '@/features/storefront/components/checkout-payment-section'
-import { CheckoutOrderSummary } from '@/features/storefront/components/checkout-order-summary'
-import { MpBricksWidget } from '@/features/storefront/components/mp-bricks-widget'
-import type { CheckoutFormProps } from '@/features/storefront/types/checkout.types'
 import type { CheckoutUiValues } from '@/features/storefront/orders/schemas/checkout-ui.schema'
+import type { CheckoutFormProps } from '@/features/storefront/types/checkout.types'
 import type { StorefrontBranch, StorefrontPaymentMethod } from '@/features/storefront/types/storefront-branches.types'
 
 function buildFulfillmentInput(values: CheckoutUiValues) {

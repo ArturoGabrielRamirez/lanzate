@@ -1,9 +1,9 @@
+import { USER_PROFILE_ERROR_MESSAGES } from '@/features/user-profile/constants';
 import {
   deleteFollowData,
   getFollowStatusData,
   getUserProfileStatusData,
 } from '@/features/user-profile/data';
-import { USER_PROFILE_ERROR_MESSAGES } from '@/features/user-profile/constants';
 
 export async function unfollowUserService(
   followerId: string,

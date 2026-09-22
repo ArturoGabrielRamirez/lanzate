@@ -6,10 +6,10 @@ import { requireAuth } from '@/features/auth/utils';
 import { getStoreEmployeeByIdData } from '@/features/employees/data/get-store-employee-by-id.data';
 import { editEmployeeSchema } from '@/features/employees/schemas/employee.schema';
 import { editEmployeeService } from '@/features/employees/services/employee-management.service';
+import type { StoreEmployee } from '@/features/employees/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 
-import type { StoreEmployee } from '@/features/employees/types';
 
 export async function editEmployeeAction(
   employeeId: string,

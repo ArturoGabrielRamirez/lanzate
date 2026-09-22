@@ -1,12 +1,11 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { useEffect, useState, useTransition } from 'react';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import { Button } from '@/features/global/components/button/button';
-import { getFollowingAction } from '@/features/user-profile/actions/get-following.action';
-import type { FollowUserEntry, StatsDrawerProps } from '@/features/user-profile/types';
 import {
   Drawer,
   DrawerClose,
@@ -14,8 +13,11 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@/features/shadcn/components/ui/drawer';
+import { getFollowingAction } from '@/features/user-profile/actions/get-following.action';
+import type { FollowUserEntry, StatsDrawerProps } from '@/features/user-profile/types';
 
 export function FollowingDrawer({ userId, open, onOpenChange }: StatsDrawerProps) {
+  const t = useTranslations('userProfile.followingDrawer');
   const [following, setFollowing] = useState<FollowUserEntry[]>([]);
   const [isPending, startTransition] = useTransition();
 
@@ -33,14 +35,14 @@ export function FollowingDrawer({ userId, open, onOpenChange }: StatsDrawerProps
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent>
         <DrawerHeader>
-          <DrawerTitle>Siguiendo</DrawerTitle>
+          <DrawerTitle>{t('title')}</DrawerTitle>
         </DrawerHeader>
         <div className="px-4 pb-6">
           {isPending ? (
-            <p className="text-sm text-muted-foreground text-center py-6">Cargando…</p>
+            <p className="text-sm text-muted-foreground text-center py-6">{t('loading')}</p>
           ) : following.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-6">
-              Aún no sigue a nadie.
+              {t('empty')}
             </p>
           ) : (
             <ul className="flex flex-col divide-y divide-border">
@@ -69,7 +71,7 @@ export function FollowingDrawer({ userId, open, onOpenChange }: StatsDrawerProps
           )}
           <DrawerClose asChild>
             <Button variant="outline" className="w-full mt-4">
-              Cerrar
+              {t('closeButton')}
             </Button>
           </DrawerClose>
         </div>

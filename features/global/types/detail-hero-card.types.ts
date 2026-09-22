@@ -1,7 +1,8 @@
-import type * as React from 'react';
 
 import type { BaseCardSize } from '@/features/global/types/base-card.types';
 import type { ItemProps } from '@/features/global/types/item.types';
+
+import type * as React from 'react';
 
 export interface DetailHeroCardProps {
   divided?: boolean;

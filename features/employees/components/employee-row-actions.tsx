@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useTransition } from 'react';
 
 import { Pencil, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { removeEmployeeAction } from '@/features/employees/actions/remove-employee.action';
@@ -33,6 +33,8 @@ export function EmployeeRowActions({ employee, subdomain }: EmployeeRowActionsPr
     });
   }
 
+  const tRow = useTranslations('store.employees.rowActions');
+
   return (
     <>
       <div className="flex items-center gap-1">
@@ -40,7 +42,7 @@ export function EmployeeRowActions({ employee, subdomain }: EmployeeRowActionsPr
           size="icon-xs"
           variant="ghost"
           onClick={() => setEditOpen(true)}
-          aria-label="Editar empleado"
+          aria-label={tRow('editAria')}
         >
           <Pencil className="size-3.5" />
         </Button>
@@ -50,7 +52,7 @@ export function EmployeeRowActions({ employee, subdomain }: EmployeeRowActionsPr
           className="text-destructive hover:text-destructive"
           onClick={() => setConfirmOpen(true)}
           disabled={isPending}
-          aria-label="Remover empleado"
+          aria-label={tRow('removeAria')}
         >
           <Trash2 className="size-3.5" />
         </Button>
@@ -59,9 +61,9 @@ export function EmployeeRowActions({ employee, subdomain }: EmployeeRowActionsPr
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title="¿Remover empleado?"
-        description={`${employeeName} perderá acceso al panel de la tienda.`}
-        confirmLabel="Remover"
+        title={tRow('removeDialogTitle')}
+        description={tRow('removeDialogDescription', { name: employeeName })}
+        confirmLabel={tRow('removeConfirm')}
         variant="destructive"
         isPending={isPending}
         onConfirm={handleConfirmRemove}

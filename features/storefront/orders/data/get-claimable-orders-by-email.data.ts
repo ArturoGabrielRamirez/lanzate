@@ -1,5 +1,5 @@
-import { prisma } from '@/lib/prisma'
 import type { ClaimableOrder } from '@/features/auth/types'
+import { prisma } from '@/lib/prisma'
 
 /**
  * Fetch all anonymous orders associated with a given email.

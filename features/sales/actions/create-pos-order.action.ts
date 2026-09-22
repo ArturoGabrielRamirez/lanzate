@@ -12,10 +12,10 @@ import {
   ORDER_ERROR_MESSAGES,
   ORDER_SUCCESS_MESSAGES,
 } from '@/features/sales/constants/messages'
+import { snapshotPaymentAliasData } from '@/features/sales/data/snapshot-payment-alias.data'
 import { posOrderSchema } from '@/features/sales/schemas/order-creation.schema'
 import { createPosOrderService } from '@/features/sales/services/create-pos-order.service'
 import type { PosOrderInput, PosOrderResult } from '@/features/sales/types'
-import { snapshotPaymentAliasData } from '@/features/sales/data/snapshot-payment-alias.data'
 import { getBranchPaymentMethodsData } from '@/features/stores/data/get-branch-payment-methods.data'
 
 /**

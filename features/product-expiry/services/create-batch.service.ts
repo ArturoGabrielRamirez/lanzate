@@ -9,8 +9,8 @@ import { prisma } from '@/features/core';
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS } from '@/features/product-expiry/constants';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { createBatchData } from '@/features/product-expiry/data/create-batch.data';
-import { deriveExpiryStatus } from '@/features/product-expiry/utils/derive-expiry-status';
 import type { CreateBatchServiceInput, ProductBatchWithStatus } from '@/features/product-expiry/types';
+import { deriveExpiryStatus } from '@/features/product-expiry/utils/derive-expiry-status';
 
 export async function createBatchService(
   input: CreateBatchServiceInput,

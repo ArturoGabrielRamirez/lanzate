@@ -8,8 +8,6 @@ import React, { useOptimistic, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Avatar } from '@/features/global/components/avatar/avatar';
-import type { CropCoords } from '@/features/global/types/media.types';
-import type { ProductImage } from '@prisma/client';
 import { Badge } from '@/features/global/components/badge/badge';
 import {
   BaseCard,
@@ -20,7 +18,6 @@ import {
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
 import { CopyButton } from '@/features/global/components/button/copy-button';
-import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import {
   Dialog,
   DialogContent,
@@ -30,6 +27,9 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
 import { Item } from '@/features/global/components/item/item';
+import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
+import type { CropCoords } from '@/features/global/types/media.types';
+import { formatCurrency } from '@/features/global/utils/format-currency';
 import { deleteProductAction } from '@/features/products/actions/delete-product.action';
 import { duplicateProductAction } from '@/features/products/actions/duplicate-product.action';
 import { EditProductForm } from '@/features/products/components/edit-form/edit-product-form';
@@ -55,6 +55,8 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip';
 import { cn } from '@/features/shadcn/utils/cn';
 import { Link, useRouter } from '@/i18n/navigation';
+
+import type { ProductImage } from '@prisma/client';
 
 
 /**
@@ -196,7 +198,7 @@ export function ProductCardRow({
           }
           action={
             <span className="shrink-0 text-sm font-semibold whitespace-nowrap">
-              {startingPrice > 0 ? `$${startingPrice.toFixed(2)}` : '—'}
+              {startingPrice > 0 ? formatCurrency(startingPrice) : '—'}
             </span>
           }
           icon={(
@@ -523,11 +525,11 @@ export function ProductCardRow({
                           )}
                           {variant.promotionalPrice ? (
                             <>
-                              <span className="text-muted-foreground line-through">${variant.price.toFixed(2)}</span>
-                              <span className="font-semibold text-destructive">${variant.promotionalPrice.toFixed(2)}</span>
+                              <span className="text-muted-foreground line-through">{formatCurrency(Number(variant.price))}</span>
+                              <span className="font-semibold text-destructive">{formatCurrency(Number(variant.promotionalPrice))}</span>
                             </>
                           ) : (
-                            <span className="font-semibold">${variant.price.toFixed(2)}</span>
+                            <span className="font-semibold">{formatCurrency(Number(variant.price))}</span>
                           )}
                           <TransferInventoryDialog
                             variantId={variant.id}

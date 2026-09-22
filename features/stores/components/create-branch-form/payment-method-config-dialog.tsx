@@ -100,7 +100,7 @@ export function PaymentMethodConfigDialog({
     useEffect(() => {
         const uploadedUrl = qrManager.items.find((i) => i.status === 'uploaded')?.url ?? null;
         handleChange({ qrImageUrl: uploadedUrl });
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+         
     }, [qrManager.items]);
 
     return (

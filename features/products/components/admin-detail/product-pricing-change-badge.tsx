@@ -1,5 +1,6 @@
 import { TrendingDown, TrendingUp } from "lucide-react";
 
+import { formatNumber } from "@/features/global/utils";
 import type { ProductPricingChangeBadgeProps } from "@/features/products/types/components";
 import { cn } from "@/features/shadcn/utils/cn";
 
@@ -18,7 +19,7 @@ export function ProductPricingChangeBadge({
     >
       <Icon className="h-3 w-3" />
       {positive ? "+" : ""}
-      {pct.toFixed(1)}%
+      {formatNumber(pct, { maximumFractionDigits: 1, minimumFractionDigits: 1 })}%
     </span>
   );
 }

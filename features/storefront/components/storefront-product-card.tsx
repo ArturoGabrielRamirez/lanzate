@@ -7,6 +7,7 @@ import {
     BaseCard,
     BaseCardHeader,
 } from '@/features/global/components/base-card/base-card';
+import { formatNumber } from '@/features/global/utils/format-currency';
 import type { StorefrontProductCardProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
 
@@ -42,10 +43,11 @@ export function StorefrontProductCard({
     // Show event price when available, else fall back to base price
     const hasEventPrice = eventPrice !== null && eventPrice !== undefined;
 
+    const priceOptions = { minimumFractionDigits: 2 };
     const displayPrice = hasEventPrice
-        ? `${t('startingAt')} $${eventPrice!.toFixed(2)}`
+        ? `${t('startingAt')} $${formatNumber(eventPrice!, priceOptions)}`
         : lowestPrice !== null
-            ? `${t('startingAt')} $${lowestPrice.toFixed(2)}`
+            ? `${t('startingAt')} $${formatNumber(lowestPrice, priceOptions)}`
             : t('noPrice');
 
     return (
@@ -114,9 +116,9 @@ export function StorefrontProductCard({
                             {hasEventPrice && lowestPrice !== null && (
                                 <span
                                     className="text-xs line-through text-muted-foreground"
-                                    aria-label={t('originalPrice', { price: `$${lowestPrice.toFixed(2)}` })}
+                                    aria-label={t('originalPrice', { price: `$${formatNumber(lowestPrice, priceOptions)}` })}
                                 >
-                                    ${lowestPrice.toFixed(2)}
+                                    ${formatNumber(lowestPrice, priceOptions)}
                                 </span>
                             )}
                             <span

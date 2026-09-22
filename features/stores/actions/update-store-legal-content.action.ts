@@ -20,9 +20,9 @@
  * @param content - The markdown content for the sales terms
  * @returns ServerResponse with the updated StoreLegalContent record
  */
+import { StoreLegalDocType } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 
-import { StoreLegalDocType } from '@prisma/client';
 
 import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';

@@ -9,12 +9,12 @@
  * Receives all data via props — never calls services or data functions directly.
  */
 
-import { useState } from 'react';
 
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { ImageDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
 import {

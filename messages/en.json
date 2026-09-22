@@ -410,7 +410,39 @@
         "emailLabel": "Email",
         "userIdLabel": "User ID",
         "accountCreatedLabel": "Account Created",
-        "errorLoadingMembership": "Error loading membership information"
+        "errorLoadingMembership": "Error loading membership information",
+        "myOrdersLink": "My orders"
+      },
+      "publicSection": {
+        "cardTitle": "Public profile",
+        "cardDescription": "Manage how you appear to other users on Lanzate.",
+        "displayNameLabel": "Display name",
+        "displayNamePlaceholder": "Your public name",
+        "displayNameHint": "If left empty, your username will be shown.",
+        "usernameLabel": "Username",
+        "usernameChecking": "Checking…",
+        "usernameTaken": "This username is already in use.",
+        "usernameCheckError": "Error checking availability. Try again.",
+        "usernameHint": "Letters, numbers and underscores only. 3 to 30 characters.",
+        "bioLabel": "Bio",
+        "bioPlaceholder": "Tell us something about you…",
+        "locationLabel": "Location",
+        "privacyTitle": "Privacy",
+        "privacyDescription": "Control which parts of your profile are visible to others.",
+        "profilePublicLabel": "Public profile",
+        "profilePublicDescription": "Visitors can view your full profile without needing to follow you.",
+        "showActivityLabel": "Show activity",
+        "showActivityDescription": "Other users can see your public activity history.",
+        "showLocationLabel": "Show location",
+        "showLocationDescription": "Your location appears on your public profile.",
+        "showLikedProductsLabel": "Show liked products",
+        "showLikedProductsDescription": "Others can see the tab of products you liked.",
+        "showCommentsLabel": "Show comments",
+        "showCommentsDescription": "Others can see your product comments when available.",
+        "updateError": "Could not update profile. Try again.",
+        "usernameUpdateError": "Could not update username. Try again.",
+        "successToast": "Public profile updated successfully.",
+        "saveButton": "Save changes"
       },
       "editDialog": {
         "title": "Edit Profile",
@@ -736,6 +768,20 @@
       "batchAlreadyApproved": "This adjustment has already been approved",
       "createFailed": "Failed to create batch",
       "actionFailed": "Failed to perform action on batch"
+    },
+    "employees": {
+      "cannotInviteSelf": "The store owner cannot accept an invitation as an employee",
+      "emailMismatch": "This invitation was sent to a different email address. Sign in with the correct account.",
+      "invitationAlreadyProcessed": "The invitation has already been processed",
+      "invitationExpired": "The invitation has expired",
+      "invitationNotFound": "Invitation not found",
+      "limitReached": {
+        "free": "Your free plan allows a maximum of 1 employee per store. Upgrade to PRO to add more.",
+        "pro": "You have reached the employee limit for this store."
+      },
+      "notFound": "Employee not found",
+      "removeFailed": "Could not remove the employee",
+      "updateFailed": "Could not update the employee"
     }
   },
   "success": {
@@ -772,6 +818,24 @@
       "batchReported": "Batch reported for review",
       "batchAdjustmentApproved": "Batch adjustment approved",
       "batchHoldResolved": "Supplier credit registered. Batch returned to normal status."
+    },
+    "employees": {
+      "invitationAccepted": "Invitation accepted. You are now part of the team.",
+      "invitationCancelled": "Invitation cancelled.",
+      "invitationDeclined": "Invitation declined.",
+      "invitationResent": "Invitation resent.",
+      "invitationSent": "Invitation sent successfully.",
+      "removed": "Employee removed successfully.",
+      "updated": "Employee updated successfully.",
+      "welcomed": "Welcome to the team!"
+    },
+    "order": {
+      "cancelled": "Order cancelled successfully",
+      "checkoutCreated": "Checkout created successfully",
+      "created": "Order created successfully",
+      "fetched": "Order fetched successfully",
+      "refunded": "Refund processed successfully",
+      "updated": "Order updated successfully"
     }
   },
   "subscriptions": {
@@ -1389,7 +1453,13 @@
           "sectionTitle": "Branch history",
           "count": "{count} events",
           "empty": "Activity for this branch will appear here."
-        }
+        },
+        "channelsAndStatusTitle": "Status and channels",
+        "channelsLabel": "Channels",
+        "deliveryLabel": "Delivery",
+        "configurationTitle": "Configuration",
+        "channelPickup": "Pickup",
+        "channelDelivery": "Delivery"
       }
     },
     "branch": {
@@ -1853,7 +1923,23 @@
         "publishing": "Publishing...",
         "preview": "Preview",
         "successToast": "Terms published successfully.",
-        "errorToast": "Failed to publish terms."
+        "errorToast": "Failed to publish terms.",
+        "sections": "Sections",
+        "textareaPlaceholder": "# Terms and Conditions — markdown supported",
+        "charCount": "{count} characters",
+        "markdownToggle": "Markdown",
+        "previewDialogTitle": "Sales Terms — Preview",
+        "previewContents": "Contents",
+        "guideTitle": "Markdown Reference",
+        "guideH2": "Title → appears in the table of contents",
+        "guideH3": "Subtitle → indented in table of contents",
+        "guideBold": "bold",
+        "guideItalic": "italic",
+        "guideList": "list",
+        "guideHr": "horizontal divider",
+        "guideLink": "link",
+        "guideTable": "table",
+        "guideTableNote": "in the 2nd row"
       }
     },
     "branchSetup": {
@@ -2039,6 +2125,11 @@
           },
           "order": {
             "modeLabel": "Sale type",
+            "typeLabel": "Order type",
+            "dateLabel": "Date",
+            "timeLabel": "Time",
+            "today": "Today",
+            "modalityLabel": "Modality",
             "notes": "Order notes",
             "noNotes": "None",
             "notesPlaceholder": "Special instructions...",
@@ -2046,6 +2137,7 @@
             "quoteExpiry": "Quote expiry date"
           },
           "customer": {
+            "label": "Customer",
             "title": "Customer details",
             "anonymous": "Anonymous customer",
             "name": "Name",
@@ -2061,6 +2153,7 @@
             "QUOTE": "Quotes don't record payment. Proceed to configure fulfillment."
           },
           "fulfillment": {
+            "branchLabel": "Branch",
             "type": "Fulfillment type",
             "pickup": "Store pickup",
             "delivery": "Home delivery",
@@ -2087,6 +2180,8 @@
               "required": "Street, city and country are required"
             }
           },
+          "paymentItemLabel": "Payment",
+          "loading": "Loading...",
           "confirmView": {
             "summary": "Summary",
             "immediate": "Immediate",
@@ -2134,7 +2229,8 @@
           "other": "Other",
           "account": "Account",
           "mercadopago": "MercadoPago"
-        }
+        },
+        "noAddress": "No address"
       }
     },
     "media": {
@@ -2300,7 +2396,8 @@
         "noData": "No data for the selected period",
         "xAxisDay": "Day",
         "xAxisWeek": "Week",
-        "xAxisMonth": "Month"
+        "xAxisMonth": "Month",
+        "weekLabel": "W{n}"
       },
       "channels": {
         "title": "By channel",
@@ -2318,7 +2415,9 @@
       "filters": {
         "allBranches": "All branches",
         "branch": "Branch",
-        "period": "Period"
+        "period": "Period",
+        "refresh": "Refresh",
+        "refreshAria": "Refresh analytics"
       },
       "export": {
         "button": "Export Excel",
@@ -2595,8 +2694,113 @@
     },
     "pos": {
       "expiryWarning": {
-        "expired": "This product has expired batches � verify before selling.",
-        "nearExpiry": "This product has batches expiring soon � check the batch."
+        "expired": "This product has expired batches — verify before selling.",
+        "nearExpiry": "This product has batches expiring soon — check the batch."
+      }
+    },
+    "accessDenied": {
+      "backToDashboard": "Back to dashboard",
+      "description": "You do not have permission to view this section. Ask the {storeName} administrator to grant you the corresponding permission.",
+      "title": "Access denied"
+    },
+    "employees": {
+      "pageTitle": "Employees",
+      "activeCount": "{count, plural, one {# active employee} other {# active employees}}",
+      "inviteButton": "Invite employee",
+      "activeSectionTitle": "Active employees",
+      "pendingSectionTitle": "Pending invitations",
+      "editDialog": {
+        "title": "Edit employee",
+        "description": "Update the role, permissions, and data for {name}.",
+        "roleLabel": "Role",
+        "roleEmployee": "Employee",
+        "roleManager": "Manager",
+        "permissionsLabel": "Permissions",
+        "hrDataLabel": "HR data (optional)",
+        "positionLabel": "Position",
+        "positionPlaceholder": "E.g.: Cashier",
+        "departmentLabel": "Department",
+        "departmentPlaceholder": "E.g.: Sales",
+        "salaryLabel": "Salary",
+        "cancel": "Cancel",
+        "savingPending": "Saving…",
+        "save": "Save changes"
+      },
+      "rowActions": {
+        "editAria": "Edit employee",
+        "removeAria": "Remove employee",
+        "removeDialogTitle": "Remove employee?",
+        "removeDialogDescription": "{name} will lose access to the store panel.",
+        "removeConfirm": "Remove"
+      },
+      "inviteDialog": {
+        "title": "Invite employee",
+        "description": "Send an email invitation. The recipient can accept or decline it.",
+        "emailLabel": "Email",
+        "roleLabel": "Role",
+        "roleEmployee": "Employee",
+        "roleManager": "Manager",
+        "permissionsLabel": "Permissions",
+        "permissionsHint": "You can adjust permissions at any time from the employees table.",
+        "cancel": "Cancel",
+        "sendingPending": "Sending…",
+        "send": "Send invitation"
+      },
+      "invitationActions": {
+        "resendAria": "Resend invitation",
+        "resendTooltip": "Resend",
+        "cancelAria": "Cancel invitation",
+        "cancelTooltip": "Cancel",
+        "cancelDialogTitle": "Cancel invitation?",
+        "cancelDialogDescription": "The invitation sent to {email} will be cancelled.",
+        "cancelDialogConfirm": "Cancel invitation",
+        "cancelDialogKeep": "Keep"
+      },
+      "acceptForm": {
+        "collaborationInvitation": "Collaboration invitation",
+        "invitedBy": "Invited by:",
+        "offeredRole": "Offered role:",
+        "acceptDescription": "By accepting, you will have access to the {storeName} admin panel with the assigned permissions.",
+        "acceptingPending": "Accepting…",
+        "accept": "Accept invitation",
+        "decliningPending": "Declining…",
+        "decline": "Decline"
+      },
+      "noActiveEmployees": "No active employees in this store.",
+      "noPendingInvitations": "No pending invitations."
+    },
+    "appearance": {
+      "themeCard": {
+        "active": "Active",
+        "activate": "Activate",
+        "edit": "Edit",
+        "duplicate": "Duplicate",
+        "delete": "Delete",
+        "primaryColor": "Primary color",
+        "bgColor": "Background",
+        "textColor": "Text"
+      },
+      "themeEditor": {
+        "titleCreate": "New theme",
+        "titleEdit": "Edit \"{name}\"",
+        "nameLabel": "Theme name",
+        "namePlaceholder": "E.g.: Dark theme, Summer season...",
+        "colorsSection": "Colors",
+        "primaryColorLabel": "Primary color",
+        "bgColorLabel": "Background",
+        "textColorLabel": "Text",
+        "borderRadiusLabel": "Border radius",
+        "fontFamilyLabel": "Typography",
+        "headerLayoutLabel": "Header alignment",
+        "showHeaderLogo": "Show logo in header",
+        "showFooter": "Show footer",
+        "cancelButton": "Cancel",
+        "saveButton": "Save changes",
+        "createButton": "Create theme",
+        "errorSave": "Error saving theme",
+        "errorCreate": "Error creating theme",
+        "successSave": "Theme saved",
+        "successCreate": "Theme created"
       }
     }
   },
@@ -2726,7 +2930,8 @@
       "infoAriaLabel": "Info",
       "selectOption": "Select an option",
       "selectPlaceholder": "Select an option",
-      "noOptions": "No options available"
+      "noOptions": "No options available",
+      "submit": "Submit"
     },
     "copyButton": {
       "copied": "Copied to clipboard"
@@ -2785,7 +2990,8 @@
     "table": {
       "expandRow": "Expand row",
       "collapseRow": "Collapse row",
-      "expandedContent": "Expanded content"
+      "expandedContent": "Expanded content",
+      "noResults": "No results."
     },
     "stepper": {
       "step": "Step {step}"
@@ -2815,6 +3021,25 @@
       "loadingFiles": "Loading files...",
       "noFilesUploaded": "No files uploaded yet",
       "uploading": "Uploading..."
+    },
+    "contextualMenu": {
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "empty": "You have no pending notifications.",
+      "ariaLabel": "Notifications",
+      "ariaLabelWithCount": "{count, plural, one {View # pending request} other {View # pending requests}}",
+      "actionError": "An error occurred. Please try again.",
+      "close": "Close"
+    },
+    "detailsItem": {
+      "viewDetailTooltip": "View detail",
+      "editTooltip": "Edit"
+    },
+    "detailsCard": {
+      "noDescription": "No description"
     }
   },
   "layout": {
@@ -2877,7 +3102,8 @@
       "viewDetails": "View details",
       "printReceipt": "Print receipt",
       "expandAria": "Expand order details",
-      "collapseAria": "Collapse order details"
+      "collapseAria": "Collapse order details",
+      "orderIconAlt": "Order"
     },
     "lifecycleStatus": {
       "OPEN": "Open",
@@ -3083,7 +3309,8 @@
         "fulfillment": "FULFILLMENT",
         "products": "{count, plural, one {# product} other {# products}}"
       },
-      "digitalStatus": "Digital status"
+      "digitalStatus": "Digital status",
+      "paymentVia": "via {provider}"
     },
     "paymentMethod": {
       "CASH": "Cash",
@@ -3301,10 +3528,24 @@
       "transfer": {
         "title": "Transfer Inventory",
         "description": "Move stock between branches",
+        "transferSectionLabel": "Transfer",
+        "sourceLabel": "Source",
+        "destinationLabel": "Destination",
         "sourceBranch": "From Branch",
         "destinationBranch": "To Branch",
         "quantity": "Quantity to Transfer",
+        "quantitySectionLabel": "Quantity",
         "availableStock": "Available: {count} units",
+        "unitSingular": "unit",
+        "unitPlural": "units",
+        "available": "Available",
+        "lowStock": "Low stock",
+        "noStockToTransfer": "No stock to transfer",
+        "noStock": "No stock",
+        "noStockInSource": "No stock at source",
+        "noStockMessage": "No units available at this branch. Choose another source branch to continue.",
+        "noStockDescription": "No stock available to transfer",
+        "confirmationText": "{quantity, plural, one {# unit will be moved} other {# units will be moved}} from {source} to {destination}",
         "insufficientStock": "Not enough stock at source branch",
         "sameBranchError": "Source and destination must be different",
         "transferButton": "Transfer Stock",
@@ -3655,6 +3896,16 @@
       "productActivityTitle": "Product's activity",
       "variantActivityTitle": "Product variant's activity",
       "totalStock": "Total Stock",
+      "unitCount": "{count} units",
+      "datasheetTitle": "Datasheet",
+      "noDescription": "No description",
+      "digital": "Digital",
+      "statusLabel": "Status",
+      "inventoryLabel": "Inventory",
+      "promosLabel": "Promos",
+      "active": "Active",
+      "featuredLabel": "Featured",
+      "newLabel": "New",
       "identityTitle": "Identity",
       "variantsPricingTitle": "Variants & Pricing",
       "categoriesTagsTitle": "Categories & Tags",
@@ -3682,7 +3933,8 @@
       "seoTitle": "SEO Title",
       "seoDescription": "SEO Description",
       "copySlugAria": "Copy slug",
-      "notConfigured": "Not configured"
+      "notConfigured": "Not configured",
+      "expiryTitle": "Expiry"
     },
     "variantDetail": {
       "detailsCardTitle": "Details",
@@ -3848,6 +4100,51 @@
       "cancelButton": "Cancel",
       "success": "Variant updated successfully",
       "error": "Failed to update variant"
+    },
+    "categoriesCard": {
+      "title": "Categories and tags",
+      "emptyLabel": "No categories or tags",
+      "addTagButton": "Add tag",
+      "addCategoryButton": "Add category"
+    },
+    "inventoryCard": {
+      "title": "Inventory",
+      "totalStock": "Total stock",
+      "totalStockTooltip": "Total units available across all branches",
+      "branches": "Branches",
+      "branchesTooltip": "Number of branches with registered stock",
+      "lowStock": "Low stock",
+      "lowStockTooltip": "Variants with stock below the minimum threshold",
+      "noStock": "No stock",
+      "noStockTooltip": "Variants with no available units"
+    },
+    "pricingCard": {
+      "title": "Summary",
+      "salesLast7Days": "Sales last 7 days",
+      "noPrice": "No price",
+      "priceLabel": "Price · ARS",
+      "priceRangeLabel": "Range · ARS",
+      "totalStock": "Total stock",
+      "totalStockTooltip": "Total units available across all branches",
+      "branches": "Branches",
+      "branchesNoStock": "No branches with registered stock",
+      "branchesWithList": "Branches: {names}",
+      "noStock": "No stock",
+      "noStockTooltip": "Variants with no available units",
+      "noVariantsPrice": "No variants with price",
+      "singlePriceTooltip": "All variants have the same price: {price}",
+      "priceRangeTooltip": "Price range across variants: {min} – {max}"
+    },
+    "timeline": {
+      "labelCreated": "Product created",
+      "labelActive": "Active",
+      "labelDraft": "Draft",
+      "labelArchived": "Archived",
+      "labelStockAvailable": "Stock available",
+      "labelNoStock": "No stock",
+      "descPending": "Pending",
+      "descUpToDate": "Up to date",
+      "variantsSummary": "{variantCount} variants · {totalStock} in stock"
     }
   },
   "profile": {
@@ -3933,6 +4230,21 @@
       "meta": {
         "title": "Data Deletion Status",
         "description": "Check the status of your data deletion request."
+      },
+      "completed": {
+        "title": "Data deleted",
+        "body1": "Your data deletion request has been processed successfully. All your personal information has been anonymized in accordance with GDPR requirements (Art. 17).",
+        "body2": "If you have any questions, you can contact us through the support channels available on our website."
+      },
+      "pending": {
+        "title": "Deletion pending",
+        "body1": "We have received your data deletion request. Your information is scheduled to be anonymized within the established grace period.",
+        "body2": "Once processed, this page will show the status as \"completed\". No further action is required on your part."
+      },
+      "notFound": {
+        "title": "Request not found",
+        "body1": "We could not find a deletion request associated with this confirmation code.",
+        "body2": "If you believe this is an error, please contact our support team with the confirmation code you received."
       }
     },
     "dangerZone": {
@@ -4233,7 +4545,8 @@
         "accountHolder": "Account holder",
         "cashDescription": "Pay in cash when picking up or receiving your order.",
         "cardDescription": "Pay by card when picking up or receiving your order.",
-        "inPersonDescription": "Payment is collected at the time of delivery."
+        "inPersonDescription": "Payment is collected at the time of delivery.",
+        "qrAlt": "Payment QR code"
       },
       "orderSummary": {
         "title": "Order",
@@ -4311,7 +4624,47 @@
       }
     },
     "myOrders": {
-      "pageTitle": "My orders"
+      "pageTitle": "My orders",
+      "orderNumber": "Order #{num}",
+      "contact": "Contact",
+      "viewOrder": "View order",
+      "whatsappMessage": "Hi, I'm asking about my order #{num} — {total}",
+      "loading": "Loading...",
+      "loadMore": "Load more",
+      "claimOrders": {
+        "title": "Previous orders found",
+        "count": "{count, plural, one {You have # previous order associated with this email.} other {You have # previous orders associated with this email.}}",
+        "selectCount": "{selected} of {total} selected",
+        "linkingPending": "Linking...",
+        "linkAll": "Link all",
+        "chooseWhich": "Choose which ones",
+        "notMine": "These aren't my orders",
+        "linkSelectedCount": "Link ({count})",
+        "cancel": "Cancel"
+      },
+      "claimedOrdersBanner": {
+        "closeAria": "Close",
+        "message": "{count, plural, one {# order was linked to your account} other {# orders were linked to your account}}",
+        "description": "They appear marked as \"Just linked\" in the list.",
+        "viewOrders": "View linked orders"
+      },
+      "columnOrder": "Order",
+      "columnStatus": "Status",
+      "columnDate": "Date",
+      "pageHeading": "My orders",
+      "totalOrders": "{count, plural, one {# order} other {# orders}}",
+      "emptyTitle": "You haven't placed any orders yet",
+      "emptyBody": "When you place your first order, it will appear here.",
+      "errorTitle": "Error loading orders",
+      "errorBody": "Try reloading the page.",
+      "recentlyLinked": "Recently linked",
+      "productCount": "{count, plural, one {# product} other {# products}}"
+    },
+    "postCheckout": {
+      "closeAria": "Close",
+      "heading": "Save your purchase history",
+      "body": "Create an account to view all your orders in one place.",
+      "ctaButton": "Create free account"
     }
   },
   "media": {
@@ -4550,8 +4903,97 @@
     "help": {
       "title": "Keyboard Shortcuts",
       "label": "Help",
-      "inputWarning": "Single-letter shortcuts are automatically disabled while typing in text inputs. Press Esc to exit the field."
-    }
+      "inputWarning": "Single-letter shortcuts are automatically disabled while typing in text inputs. Press Esc to exit the field.",
+      "categoryHints": {
+        "global": "Always active",
+        "dashboard": "Dashboard only",
+        "pos": "New sale only",
+        "profile": "Profile only",
+        "store": "Store only"
+      }
+    },
+    "statusBar": {
+      "help": "Help",
+      "confirm": "Confirm",
+      "mode": "Mode",
+      "orderType": "Order type",
+      "addPayment": "Add payment",
+      "removePayment": "Remove payment",
+      "navPayments": "Nav. payments",
+      "field": "Field",
+      "cancel": "Cancel",
+      "navigate": "Navigate",
+      "add": "Add",
+      "back": "Back",
+      "search": "Search",
+      "charge": "Charge",
+      "quantityUp": "Qty +",
+      "quantityDown": "Qty -",
+      "delete": "Delete",
+      "void": "Void",
+      "store": "Store",
+      "branch": "Branch",
+      "fullscreen": "Screen",
+      "scanner": "Camera",
+      "openStore": "Open store",
+      "newSale": "New sale",
+      "createProduct": "Create prod.",
+      "sale": "Sale",
+      "all": "All",
+      "categories": "Categories",
+      "create": "Create",
+      "payment": "Payment",
+      "dispatch": "Dispatch",
+      "refund": "Refund",
+      "print": "Print",
+      "backToOrders": "Back to orders",
+      "copyRef": "Copy ref.",
+      "branches": "Branches",
+      "employees": "Employees",
+      "suppliers": "Suppliers",
+      "orders": "Orders",
+      "expiry": "Expiry",
+      "section": "Section",
+      "save": "Save",
+      "myStore": "My Store",
+      "support": "Support",
+      "edit": "Edit",
+      "myPlan": "My plan",
+      "history": "History",
+      "avatar": "Avatar",
+      "banner": "Banner",
+      "config": "Config.",
+      "resources": "Resources",
+      "nav": "Nav.",
+      "email": "Email",
+      "password": "Password",
+      "newStore": "New store",
+      "viewDetail": "View detail",
+      "filter": "Filter",
+      "pages": "Pages"
+    },
+    "conditions": {
+      "withCartItems": "With cart items",
+      "withSearchResults": "With search results",
+      "noActiveSearch": "No active search",
+      "inCheckoutForm": "In checkout form",
+      "tabProfile": "Tab: Profile",
+      "tabSecurity": "Tab: Security",
+      "tabBilling": "Tab: Billing",
+      "tabNav": "Tab: Navigation",
+      "tabSettings": "Tab: Settings",
+      "tabResources": "Tab: Resources",
+      "sectionProducts": "Section: Products",
+      "sectionOperations": "Section: Operations",
+      "sectionHistory": "Section: History",
+      "dashboardOrProducts": "Dashboard / Products",
+      "ordersListAndDetail": "Orders (list and detail)",
+      "orderList": "Order list",
+      "orderDetail": "Order detail",
+      "productForm": "Product form",
+      "branchForm": "Branch form"
+    },
+    "comingSoon": "Coming soon"
   },
   "form": {
     "successDefault": "Operation successful!",
@@ -4604,5 +5046,112 @@
       "paragraph2": "Today, thousands of independent sellers use Lanzate to run their stores, manage inventory, and process sales — all from a single, intuitive dashboard. We're committed to growing alongside our community, constantly improving and listening to the people who trust us with their business every day.",
       "cta": "Get Started"
     }
+  },
+  "legal": {
+    "acceptTerms": {
+      "acceptButton": "I accept the terms and conditions",
+      "savingPending": "Saving acceptance...",
+      "saveError": "Could not save the acceptance. Please try again."
+    },
+    "pageShell": {
+      "emptyMessage": "This legal document has not been published yet.",
+      "tocAriaLabel": "Table of contents",
+      "tocTitle": "Contents",
+      "versionLabel": "Version",
+      "publishedAtLabel": "Published on"
+    },
+    "editForm": {
+      "successToast": "Document published successfully.",
+      "docTypeLabel": "Legal document",
+      "sectionsNavHeading": "Sections",
+      "previewTocHeading": "Contents",
+      "charCount": "{count} characters",
+      "markdownSupported": "Markdown supported",
+      "previewButton": "Preview",
+      "previewDialogTitle": "{docType} — preview"
+    }
+  },
+  "userProfile": {
+    "stats": {
+      "followers": "Followers",
+      "following": "Following",
+      "likes": "Likes",
+      "memberSince": "Member since",
+      "viewFollowersAriaLabel": "View {count} followers",
+      "viewFollowingAriaLabel": "View {count} following"
+    },
+    "tabs": {
+      "activity": "Activity",
+      "likes": "Likes",
+      "comments": "Comments",
+      "activityHidden": "This user has hidden their activity.",
+      "activityEmpty": "No activity recorded yet.",
+      "likesHidden": "This user has hidden the products they like.",
+      "likesEmpty": "No liked products yet.",
+      "commentsComingSoon": "You’ll soon be able to see this user’s comments on products."
+    },
+    "header": {
+      "memberSince": "Member since {date}",
+      "loginToFollow": "Follow",
+      "acceptFollowRequest": "Accept",
+      "rejectFollowRequest": "Reject",
+      "updateAvatarError": "Error updating avatar.",
+      "updateBannerError": "Error updating banner."
+    },
+    "editDialog": {
+      "triggerButton": "Edit profile",
+      "title": "Edit public profile",
+      "displayNameLabel": "Display name",
+      "displayNamePlaceholder": "How you want others to see you",
+      "bioLabel": "Bio",
+      "bioPlaceholder": "Tell us something about you…",
+      "locationLabel": "Location",
+      "locationPlaceholder": "Your city or region",
+      "privacyLabel": "Privacy",
+      "profilePublicLabel": "Public profile",
+      "profilePublicDescription": "Anyone can view your profile. Disable to require approval.",
+      "showActivityLabel": "Show activity",
+      "showActivityDescription": "Other users can see your activity history.",
+      "showLocationLabel": "Show location",
+      "showLocationDescription": "Your location appears on your public profile.",
+      "showLikesLabel": "Show likes",
+      "showLikesDescription": "Other users can see the products you like.",
+      "showCommentsLabel": "Show comments",
+      "showCommentsDescription": "Your comments on products will be visible on your profile.",
+      "cancelButton": "Cancel",
+      "saveButton": "Save changes",
+      "updateError": "Error updating profile.",
+      "successToast": "Profile updated successfully."
+    },
+    "followButton": {
+      "follow": "Follow",
+      "following": "Following",
+      "requestSent": "Request sent",
+      "followError": "Could not follow user.",
+      "unfollowError": "Could not unfollow user."
+    },
+    "followersDrawer": {
+      "title": "Followers",
+      "loading": "Loading…",
+      "empty": "No followers yet.",
+      "closeButton": "Close"
+    },
+    "followingDrawer": {
+      "title": "Following",
+      "loading": "Loading…",
+      "empty": "Not following anyone yet.",
+      "closeButton": "Close"
+    },
+    "privateCard": {
+      "title": "Private profile",
+      "body": "This profile is private. To see the content, you must follow this user and wait for them to accept your request.",
+      "sendRequestButton": "Send request",
+      "loginButton": "Log in",
+      "requestError": "Could not send the request. Please try again.",
+      "requestSuccess": "Request sent. The user will need to accept it."
+    }
+  },
+  "activityLog": {
+    "viewDetailTooltip": "View detail"
   }
 }

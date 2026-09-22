@@ -5,8 +5,8 @@ import { useTranslations } from "next-intl";
 import { SiWhatsapp } from "react-icons/si";
 
 import { CopyButton } from "@/features/global/components/button/copy-button";
-import { Button } from "@/features/shadcn/components/ui/button";
 import type { PaymentCollectionCardProps } from "@/features/sales/types/checkout-form.types";
+import { Button } from "@/features/shadcn/components/ui/button";
 
 /**
  * PaymentCollectionCard

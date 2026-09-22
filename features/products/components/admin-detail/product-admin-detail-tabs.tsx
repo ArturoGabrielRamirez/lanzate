@@ -6,8 +6,8 @@ import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { updateProductAction } from '@/features/products/actions/update-product.action';
 import { Button } from '@/features/global/components/button/button';
+import { updateProductAction } from '@/features/products/actions/update-product.action';
 import { PRODUCT_DETAIL_MESSAGES } from '@/features/products/constants';
 import type { ProductAdminDetailTabsProps } from '@/features/products/types/components';
 import {

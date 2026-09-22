@@ -1,16 +1,17 @@
 'use client';
 
-import { useState } from 'react';
 
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { DataTable } from '@/features/global/components/table';
 import type { ColumnDef } from '@/features/global/types/data-table';
 import { formatShortDate } from '@/features/global/utils/date-formatting';
-import { STATUS_BADGE_VARIANT } from '@/features/product-expiry/constants';
+import { formatNumber } from '@/features/global/utils/format-currency';
 import { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
+import { STATUS_BADGE_VARIANT } from '@/features/product-expiry/constants';
 import type { BatchTableProps, ProductBatchRow } from '@/features/product-expiry/types';
 
 export function BatchTable({
@@ -50,7 +51,7 @@ export function BatchTable({
     {
       id: 'quantity',
       header: t('table.quantity'),
-      accessor: (row) => row.quantity.toLocaleString('es-AR'),
+      accessor: (row) => formatNumber(row.quantity),
     },
     {
       id: 'status',

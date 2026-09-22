@@ -4,9 +4,9 @@
  * Tests critical business logic: limit enforcement, expiry checks, and soft-delete.
  * Uses pure function testing without hitting the database.
  */
+import { StoreInvitationStatus } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
 
-import { StoreInvitationStatus } from '@prisma/client';
 
 function simulateSendInvitationLimitCheck(
   accountType: 'FREE' | 'PRO' | 'ENTERPRISE',

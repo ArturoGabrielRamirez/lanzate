@@ -2,6 +2,7 @@
 
 import { formatDistanceToNow } from 'date-fns';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { ACTION_LABELS } from '@/features/activity-log/constants';
@@ -22,6 +23,7 @@ import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
 
 export function ActivityLogCardDefault({ entry, subdomain }: ActivityLogEntryCardDefaultProps) {
+  const t = useTranslations('activityLog');
   const displayName = entry.user.username;
   const avatarFallback = displayName?.[0] ?? entry.user.email[0] ?? '?';
   const actionLabel = ACTION_LABELS[entry.action] ?? entry.action;
@@ -72,7 +74,7 @@ export function ActivityLogCardDefault({ entry, subdomain }: ActivityLogEntryCar
       </BaseCardExpandable>
       <BaseCardFooter align="end">
         {entityHref && (
-          <Button variant="outline" size="icon-sm" aria-label="Ver detalle" tooltip="Ver detalle" asChild>
+          <Button variant="outline" size="icon-sm" aria-label={t('viewDetailTooltip')} tooltip={t('viewDetailTooltip')} asChild>
             <Link href={entityHref}>
               <ArrowUpRight className="h-4 w-4" />
             </Link>

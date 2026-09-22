@@ -5,9 +5,10 @@
  * Derived from Prisma types — no manually duplicated interfaces.
  */
 
+import type { SerializedStore } from '@/features/stores/types/store';
+
 import type { Prisma, Store, StoreEmployee, StoreEmployeeRole, StoreInvitation } from '@prisma/client';
 
-import type { SerializedStore } from '@/features/stores/types/store';
 
 export type { StoreEmployee, StoreInvitation, Store };
 export { StoreEmployeeRole, StoreInvitationStatus } from '@prisma/client';

@@ -16,9 +16,9 @@ import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { cancelDeletionAction } from '@/features/profile/actions/cancel-deletion.action';
 import type { CancelDeletionModalProps } from '@/features/profile/types/deletion.types';
-import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { Button } from '@/features/shadcn/components/ui/button';
 import {
   Dialog,

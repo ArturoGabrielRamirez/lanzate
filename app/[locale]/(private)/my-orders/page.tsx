@@ -1,22 +1,25 @@
 import { Package } from 'lucide-react'
+import { getTranslations } from 'next-intl/server'
 import { redirect } from 'next/navigation'
 
 import { getGlobalBuyerOrdersAction } from '@/features/auth/actions/get-global-buyer-orders.action'
-import { MY_ORDERS_DEFAULT_PAGE_SIZE } from '@/features/auth/constants'
 import { ClaimedOrdersBanner } from '@/features/auth/components/claimed-orders-banner'
 import { GlobalBuyerOrderCard } from '@/features/auth/components/global-buyer-order-card'
 import { MyOrdersPaginator } from '@/features/auth/components/my-orders-paginator'
+import { MY_ORDERS_DEFAULT_PAGE_SIZE } from '@/features/auth/constants'
 import type { GlobalMyOrdersPageProps } from '@/features/auth/types'
 import { Container } from '@/features/global/components/container/container'
 import { createClient } from '@/lib/supabase/server'
 
 
 export async function generateMetadata() {
-  return { title: 'Mis pedidos' }
+  const t = await getTranslations('storefront.myOrders');
+  return { title: t('pageHeading') }
 }
 
 export default async function GlobalMyOrdersPage({ params, searchParams }: GlobalMyOrdersPageProps) {
   const { locale } = await params
+  const t = await getTranslations('storefront.myOrders')
 
   const supabase = await createClient()
   const {
@@ -55,7 +58,7 @@ export default async function GlobalMyOrdersPage({ params, searchParams }: Globa
             {initial}
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="text-xl font-bold tracking-tight">Mis pedidos</h1>
+            <h1 className="text-xl font-bold tracking-tight">{t('pageHeading')}</h1>
             <p className="truncate text-sm text-muted-foreground">
               {displayName}
               {user.email && displayName !== user.email && <> · {user.email}</>}
@@ -63,7 +66,7 @@ export default async function GlobalMyOrdersPage({ params, searchParams }: Globa
           </div>
           {total > 0 && (
             <span className="shrink-0 text-sm text-muted-foreground">
-              {total} pedido{total !== 1 ? 's' : ''}
+              {t('totalOrders', { count: total })}
             </span>
           )}
         </div>
@@ -74,16 +77,16 @@ export default async function GlobalMyOrdersPage({ params, searchParams }: Globa
         {/* ── Order list ───────────────────────────────────────────────── */}
         <section id="orders-list">
           {result.hasError ? (
-            <ErrorState />
+            <ErrorState title={t('errorTitle')} body={t('errorBody')} />
           ) : !result.payload || result.payload.orders.length === 0 ? (
-            <EmptyState />
+            <EmptyState title={t('emptyTitle')} body={t('emptyBody')} />
           ) : (
             <div className="space-y-4">
               {/* Column headers — desktop only */}
               <div className="grid grid-cols-[2fr_1fr_1fr] px-4 text-xs font-medium uppercase tracking-wide text-muted-foreground max-md:hidden">
-                <span>Pedido</span>
-                <span className="text-center">Estado</span>
-                <span>Fecha</span>
+                <span>{t('columnOrder')}</span>
+                <span className="text-center">{t('columnStatus')}</span>
+                <span>{t('columnDate')}</span>
               </div>
 
               {/* Rows */}
@@ -112,24 +115,22 @@ export default async function GlobalMyOrdersPage({ params, searchParams }: Globa
   )
 }
 
-function EmptyState() {
+function EmptyState({ title, body }: { title: string; body: string }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-16 text-center">
       <Package className="mb-4 h-10 w-10 text-muted-foreground/40" />
-      <p className="text-sm font-medium">Todavía no realizaste ningún pedido</p>
-      <p className="mt-1 text-xs text-muted-foreground">
-        Cuando realices tu primer pedido aparecerá aquí.
-      </p>
+      <p className="text-sm font-medium">{title}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{body}</p>
     </div>
   )
 }
 
-function ErrorState() {
+function ErrorState({ title, body }: { title: string; body: string }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-16 text-center">
       <Package className="mb-4 h-10 w-10 text-muted-foreground/40" />
-      <p className="text-sm font-medium">Error al cargar pedidos</p>
-      <p className="mt-1 text-xs text-muted-foreground">Intentá recargar la página.</p>
+      <p className="text-sm font-medium">{title}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{body}</p>
     </div>
   )
 }

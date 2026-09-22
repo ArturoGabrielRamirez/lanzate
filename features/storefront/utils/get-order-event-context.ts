@@ -1,6 +1,7 @@
+import type { OrderTrackingEvent } from '@/features/storefront/types/tracking.types'
+
 import type { useTranslations } from 'next-intl'
 
-import type { OrderTrackingEvent } from '@/features/storefront/types/tracking.types'
 
 type Translator = ReturnType<typeof useTranslations<'storefront.orderTracking'>>
 

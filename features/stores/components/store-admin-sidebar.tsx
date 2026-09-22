@@ -40,8 +40,8 @@ import {
   getQuickActionButtons,
   getSubNavButtons,
 } from "@/features/stores/constants/store-admin-sidebar.constants";
-import type { NavBtn } from "@/features/stores/types/sidebar.types";
 import type { InviteEmployeeDialogWrapperProps, StoreAdminSidebarProps } from "@/features/stores/types/components";
+import type { NavBtn } from "@/features/stores/types/sidebar.types";
 import { usePathname } from "@/i18n/navigation";
 
 /**

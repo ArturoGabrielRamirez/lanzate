@@ -8,9 +8,9 @@
  * @param userId - The database User ID (not supabaseId)
  * @returns Array of store items with role: 'OWNER' | 'EMPLOYEE'
  */
+import type { UserStoreItem } from '@/features/employees/types/employee.types';
 import { prisma } from '@/lib/prisma';
 
-import type { UserStoreItem } from '@/features/employees/types/employee.types';
 
 export async function findUserStoresData(userId: string): Promise<UserStoreItem[]> {
   const [ownedStores, employeeStores] = await Promise.all([

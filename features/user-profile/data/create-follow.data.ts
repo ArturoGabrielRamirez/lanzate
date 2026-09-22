@@ -13,10 +13,11 @@
  * @throws Prisma P2002 when a follow record already exists for this pair
  */
 
-import type { UserFollow } from '@prisma/client';
 
 import { prisma } from '@/features/core';
 import type { FollowStatus } from '@/features/user-profile/types';
+
+import type { UserFollow } from '@prisma/client';
 
 export async function createFollowData(
   followerId: string,

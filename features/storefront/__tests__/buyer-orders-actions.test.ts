@@ -50,9 +50,9 @@ vi.mock('next/navigation', () => ({
   redirect: vi.fn(),
 }))
 
-import { getBuyerOrdersData } from '@/features/storefront/orders/data/get-buyer-orders.data'
-import { getBuyerOrdersAction } from '@/features/storefront/orders/actions/get-buyer-orders.action'
 import { claimAnonymousOrdersAction } from '@/features/auth/actions/claim-anonymous-orders.action'
+import { getBuyerOrdersAction } from '@/features/storefront/orders/actions/get-buyer-orders.action'
+import { getBuyerOrdersData } from '@/features/storefront/orders/data/get-buyer-orders.data'
 
 // ── Typed mocks ───────────────────────────────────────────────────────────────
 

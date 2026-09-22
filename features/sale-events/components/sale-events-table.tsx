@@ -1,29 +1,29 @@
 'use client';
 
-import { useState } from 'react';
 
 import { AlertTriangle, ExternalLink } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 
-import { Link } from '@/i18n/navigation';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { DataTable } from '@/features/global/components/table';
+import type { ColumnDef } from '@/features/global/types/data-table';
+import { SaleEventDetailSheet } from '@/features/sale-events/components/sale-event-detail-sheet';
+import { SaleEventRowActions } from '@/features/sale-events/components/sale-event-row-actions';
+import { SaleEventStatusChip } from '@/features/sale-events/components/sale-event-status-chip';
+import {
+  DISCOUNT_TYPE_BADGE_CLASSES,
+  SCOPE_BADGE_CLASSES,
+} from '@/features/sale-events/constants';
+import type { SaleEventWithProducts, SaleEventsTableProps } from '@/features/sale-events/types';
+import { deriveSaleEventDisplayStatus } from '@/features/sale-events/utils';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/features/shadcn/components/ui/tooltip';
-import type { ColumnDef } from '@/features/global/types/data-table';
-import {
-  DISCOUNT_TYPE_BADGE_CLASSES,
-  SCOPE_BADGE_CLASSES,
-} from '@/features/sale-events/constants';
-import { SaleEventDetailSheet } from '@/features/sale-events/components/sale-event-detail-sheet';
-import { SaleEventRowActions } from '@/features/sale-events/components/sale-event-row-actions';
-import { SaleEventStatusChip } from '@/features/sale-events/components/sale-event-status-chip';
-import type { SaleEventWithProducts, SaleEventsTableProps } from '@/features/sale-events/types';
-import { deriveSaleEventDisplayStatus } from '@/features/sale-events/utils';
+import { Link } from '@/i18n/navigation';
 
 function formatDate(date: Date | string): string {
   return new Date(date).toLocaleDateString('es-AR', {

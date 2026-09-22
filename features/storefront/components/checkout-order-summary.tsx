@@ -12,6 +12,7 @@
 import { useTranslations } from 'next-intl'
 
 import { Badge } from '@/features/global/components/badge/badge'
+import { formatNumber } from '@/features/global/utils/format-currency'
 import {
   Card,
   CardContent,
@@ -82,7 +83,7 @@ export function CheckoutOrderSummary({
                 <span className="text-xs">× {item.quantity}</span>
               </span>
               <span className="shrink-0 font-medium">
-                ${(item.unitPrice * item.quantity).toFixed(2)}
+                ${formatNumber(item.unitPrice * item.quantity, { minimumFractionDigits: 2 })}
               </span>
             </div>
           ))}
@@ -93,7 +94,7 @@ export function CheckoutOrderSummary({
         {/* Subtotal */}
         <div className="flex justify-between text-sm">
           <span className="text-muted-foreground">{t('orderSummary.subtotal')}</span>
-          <span>${subtotal.toFixed(2)}</span>
+          <span>${formatNumber(subtotal, { minimumFractionDigits: 2 })}</span>
         </div>
 
         {/* Shipping — always visible, three display states */}
@@ -104,12 +105,12 @@ export function CheckoutOrderSummary({
               <span>{t('orderSummary.shippingFree')}</span>
             )}
             {shippingDisplayState === 'charge' && (
-              <span>${shippingFlatRate!.toFixed(2)}</span>
+              <span>${formatNumber(shippingFlatRate!, { minimumFractionDigits: 2 })}</span>
             )}
             {shippingDisplayState === 'threshold-reached' && (
               <>
                 <span className="line-through text-muted-foreground">
-                  ${shippingFlatRate!.toFixed(2)}
+                  ${formatNumber(shippingFlatRate!, { minimumFractionDigits: 2 })}
                 </span>
                 <Badge variant="success" size="sm">
                   {t('orderSummary.shippingFree')}
@@ -125,8 +126,8 @@ export function CheckoutOrderSummary({
             <span className="text-muted-foreground">{t('payment.surcharge')}</span>
             <span>
               {surchargeType === 'PERCENTAGE'
-                ? `+${surchargeValue}% ($${surchargeAmount.toFixed(2)})`
-                : `+$${surchargeAmount.toFixed(2)}`}
+                ? `+${surchargeValue}% ($${formatNumber(surchargeAmount, { minimumFractionDigits: 2 })})`
+                : `+$${formatNumber(surchargeAmount, { minimumFractionDigits: 2 })}`}
             </span>
           </div>
         )}
@@ -136,7 +137,7 @@ export function CheckoutOrderSummary({
         {/* Grand total */}
         <div className="flex justify-between font-semibold">
           <span>{t('orderSummary.total')}</span>
-          <span>${grandTotal.toFixed(2)}</span>
+          <span>${formatNumber(grandTotal, { minimumFractionDigits: 2 })}</span>
         </div>
       </CardContent>
     </Card>

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useTransition } from "react";
 import {
@@ -19,6 +18,7 @@ import type { ServerResponse } from "@/features/global/types/action-wrapper.type
 import { FormProps } from "@/features/global/types/form";
 import { safeTranslate, translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { cn } from "@/features/shadcn/utils/cn";
+import { useRouter } from "@/i18n/navigation";
 
 // Sentinel class: distinguishes expected business errors (hasError:true from actions)
 // from truly unexpected thrown exceptions. Only the latter should be console.error'd.

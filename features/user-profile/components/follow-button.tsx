@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useOptimistic, useTransition } from 'react';
 import { toast } from 'sonner';
 
@@ -13,6 +14,7 @@ export function FollowButton({
   currentStatus,
   followerCount,
 }: FollowButtonProps) {
+  const t = useTranslations('userProfile.followButton');
   const [, startTransition] = useTransition();
 
   const [optimisticState, setOptimisticState] = useOptimistic<FollowState, Partial<FollowState>>(
@@ -26,7 +28,7 @@ export function FollowButton({
       const result = await followUserAction(followingId);
       if (result.hasError) {
         setOptimisticState({ status: currentStatus, followerCount });
-        toast.error(result.message ?? 'No se pudo seguir al usuario.');
+        toast.error(result.message ?? t('followError'));
       }
     });
   }
@@ -40,7 +42,7 @@ export function FollowButton({
       const result = await unfollowUserAction(followingId);
       if (result.hasError) {
         setOptimisticState({ status: currentStatus, followerCount });
-        toast.error(result.message ?? 'No se pudo dejar de seguir.');
+        toast.error(result.message ?? t('unfollowError'));
       }
     });
   }
@@ -48,7 +50,7 @@ export function FollowButton({
   if (optimisticState.status === 'PENDING') {
     return (
       <Button variant="outline" size="sm" disabled>
-        Solicitud enviada
+        {t('requestSent')}
       </Button>
     );
   }
@@ -56,7 +58,7 @@ export function FollowButton({
   if (optimisticState.status === 'ACCEPTED') {
     return (
       <Button variant="outline" size="sm" onClick={handleUnfollow}>
-        Siguiendo
+        {t('following')}
       </Button>
     );
   }
@@ -64,7 +66,7 @@ export function FollowButton({
   // status === null → not following
   return (
     <Button variant="default" size="sm" onClick={handleFollow}>
-      Seguir
+      {t('follow')}
     </Button>
   );
 }

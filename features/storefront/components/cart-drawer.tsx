@@ -13,10 +13,11 @@
  * - Empty state when cart is empty
  */
 
-import Image from 'next/image'
 import { Minus, Plus, Trash2 } from 'lucide-react'
+import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 
+import { formatNumber } from '@/features/global/utils/format-currency'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Separator } from '@/features/shadcn/components/ui/separator'
 import {
@@ -25,8 +26,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/features/shadcn/components/ui/sheet'
-import { useCart } from '@/features/storefront/context/cart-context'
 import { CART_MAX_QUANTITY } from '@/features/storefront/constants'
+import { useCart } from '@/features/storefront/context/cart-context'
 import type { CartDrawerProps } from '@/features/storefront/types/cart.types'
 import { Link } from '@/i18n/navigation'
 
@@ -89,7 +90,7 @@ export function CartDrawer({ subdomain }: CartDrawerProps) {
                         </div>
 
                         <span className="text-xs text-muted-foreground">
-                          ${item.unitPrice.toFixed(2)}
+                          ${formatNumber(item.unitPrice, { minimumFractionDigits: 2 })}
                         </span>
 
                         {/* Quantity stepper */}
@@ -117,7 +118,7 @@ export function CartDrawer({ subdomain }: CartDrawerProps) {
                           </Button>
 
                           <span className="ml-auto text-sm font-medium">
-                            ${lineTotal.toFixed(2)}
+                            ${formatNumber(lineTotal, { minimumFractionDigits: 2 })}
                           </span>
                         </div>
                       </div>
@@ -131,7 +132,7 @@ export function CartDrawer({ subdomain }: CartDrawerProps) {
             <div className="border-t px-6 py-4 space-y-4">
               <div className="flex items-center justify-between text-sm font-semibold">
                 <span>{t('subtotal')}</span>
-                <span>${subtotal.toFixed(2)}</span>
+                <span>${formatNumber(subtotal, { minimumFractionDigits: 2 })}</span>
               </div>
               <Separator />
               <Button

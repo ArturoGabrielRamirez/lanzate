@@ -4,8 +4,8 @@
  * Placeholder rows shown while the sale event list RSC fetcher is loading.
  */
 
-import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 import type { SaleEventListSkeletonProps } from '@/features/sale-events/types';
+import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 
 export function SaleEventListSkeleton({ count = 4 }: SaleEventListSkeletonProps) {
   return (

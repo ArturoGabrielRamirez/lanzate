@@ -9,6 +9,7 @@ import { Badge } from '@/features/global/components/badge/badge';
 import { BaseCard, BaseCardContent, BaseCardExpandable, BaseCardFooter, BaseCardHeader } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
 import type { CropCoords } from '@/features/global/types/media.types';
+import { formatCurrency } from '@/features/global/utils/format-currency';
 import { PRODUCT_STATUS_MESSAGES } from '@/features/products/constants';
 import type { ProductCardDefaultProps } from '@/features/products/types/components';
 import { cn } from '@/features/shadcn/utils/cn';
@@ -80,7 +81,7 @@ export function ProductCardDefault({ product, subdomain }: ProductCardDefaultPro
         description={product.brand || t('products.cardRow.noBrand')}
         action={(
           <span className="text-sm font-semibold">
-            {startingPrice === null ? '—' : `$${startingPrice.toFixed(2)}`}
+            {startingPrice === null ? '—' : formatCurrency(startingPrice)}
           </span>
         )}
       />
@@ -91,8 +92,8 @@ export function ProductCardDefault({ product, subdomain }: ProductCardDefaultPro
       </BaseCardContent>
       <BaseCardExpandable>
         <div className="flex items-center justify-between px-4 py-3 border-t border-border/50 text-xs text-muted-foreground">
-          <span>{product.variants.length} variants</span>
-          <span>{totalStock} units</span>
+          <span>{t('products.cardRow.variantsCount', { count: product.variants.length })}</span>
+          <span>{t('products.detail.unitCount', { count: totalStock })}</span>
         </div>
       </BaseCardExpandable>
       <BaseCardFooter align="end">
@@ -104,7 +105,7 @@ export function ProductCardDefault({ product, subdomain }: ProductCardDefaultPro
         <Button
           variant="outline"
           size="icon-sm"
-          aria-label={expanded ? 'Collapse' : 'Expand'}
+          aria-label={expanded ? t('products.cardRow.collapseAria') : t('products.cardRow.expandAria')}
           onClick={() => setExpanded((v) => !v)}
         >
           <ChevronDown className={cn('h-4 w-4 transition-transform duration-300', expanded && 'rotate-180')} />

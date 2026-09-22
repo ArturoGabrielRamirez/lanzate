@@ -1,16 +1,16 @@
 "use client";
 
+import { RefreshCw } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { parseAsString, useQueryStates } from 'nuqs';
 import { useTransition } from 'react';
-import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
-import { RefreshCw } from 'lucide-react';
 
-import type { AnalyticsFiltersProps, AnalyticsPeriodPreset } from '@/features/analytics/types';
 import {
   ANALYTICS_ALL_BRANCHES_VALUE,
   ANALYTICS_PERIOD_PRESETS,
 } from '@/features/analytics/constants/analytics-chart.constants';
+import type { AnalyticsFiltersProps, AnalyticsPeriodPreset } from '@/features/analytics/types';
 import { Button } from '@/features/global/components/button/button';
 import {
   Select,
@@ -171,11 +171,11 @@ export function AnalyticsFilters({ branches, action }: AnalyticsFiltersProps) {
         size="sm"
         onClick={handleRefresh}
         disabled={isPending}
-        aria-label="Actualizar analytics"
+        aria-label={t('filters.refreshAria')}
         className="shrink-0 gap-1.5"
       >
         <RefreshCw className={cn('size-3.5', isPending && 'animate-spin')} />
-        Actualizar
+        {t('filters.refresh')}
       </Button>
 
       {action && <div className="shrink-0">{action}</div>}

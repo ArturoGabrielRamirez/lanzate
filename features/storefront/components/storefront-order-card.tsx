@@ -11,14 +11,20 @@
  * This is a server component — no client-side state needed.
  */
 
+'use client'
+
+import { useTranslations } from 'next-intl'
+
+import { formatNumber } from '@/features/global/utils/format-currency'
 import { Badge } from '@/features/shadcn/components/ui/badge'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Card, CardContent } from '@/features/shadcn/components/ui/card'
-import type { StorefrontOrderCardProps } from '@/features/storefront/types/buyer-orders.types'
 import { WhatsAppIcon } from '@/features/storefront/components/whatsapp-icon'
+import type { StorefrontOrderCardProps } from '@/features/storefront/types/buyer-orders.types'
 import { Link } from '@/i18n/navigation'
 
 export function StorefrontOrderCard({ order, subdomain }: StorefrontOrderCardProps) {
+  const t = useTranslations('storefront.myOrders')
   const orderNumber = order.saleNumber.toString().padStart(4, '0')
 
   const formattedDate = new Date(order.createdAt).toLocaleDateString('es-AR', {
@@ -27,13 +33,13 @@ export function StorefrontOrderCard({ order, subdomain }: StorefrontOrderCardPro
     day: 'numeric',
   })
 
-  const formattedTotal = `${order.currency} $${order.total.toFixed(2)}`
+  const formattedTotal = `${order.currency} $${formatNumber(order.total, { minimumFractionDigits: 2 })}`
 
   // Build WhatsApp URL — replicating the pattern from order-tracking-client.tsx
   const whatsappUrl = order.branch.phone
     ? (() => {
         const phone = order.branch.phone.replace(/\D/g, '')
-        const message = `Hola, consulto por mi pedido #${orderNumber} — ${formattedTotal}`
+        const message = t('whatsappMessage', { num: orderNumber, total: formattedTotal })
         return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
       })()
     : null
@@ -45,7 +51,7 @@ export function StorefrontOrderCard({ order, subdomain }: StorefrontOrderCardPro
           {/* Order info */}
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="font-semibold">Pedido #{orderNumber}</span>
+              <span className="font-semibold">{t('orderNumber', { num: orderNumber })}</span>
               <Badge variant="secondary">{order.lifecycleStatus}</Badge>
             </div>
             <p className="text-sm text-muted-foreground">{formattedDate}</p>
@@ -64,14 +70,14 @@ export function StorefrontOrderCard({ order, subdomain }: StorefrontOrderCardPro
                 className="inline-flex items-center gap-1.5 rounded-md border border-green-500/40 bg-green-500/5 px-3 py-1.5 text-xs font-medium text-green-700 transition-colors hover:bg-green-500/10 dark:text-green-400"
               >
                 <WhatsAppIcon className="h-3.5 w-3.5" />
-                Contactar
+                {t('contact')}
               </a>
             )}
 
             {/* Ver pedido */}
             <Button asChild variant="outline" size="sm">
               <Link href={`/s/${subdomain}/orders/${order.id}`}>
-                Ver pedido
+                {t('viewOrder')}
               </Link>
             </Button>
           </div>

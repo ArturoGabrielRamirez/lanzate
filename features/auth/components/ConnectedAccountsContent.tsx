@@ -1,5 +1,5 @@
-import { requireAuth } from "@/features/auth/utils";
 import { ConnectedAccountsView } from "@/features/auth/components/ConnectedAccountsView";
+import { requireAuth } from "@/features/auth/utils";
 
 /**
  * ConnectedAccountsContent Component

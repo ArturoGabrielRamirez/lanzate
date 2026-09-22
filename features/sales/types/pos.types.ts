@@ -1,7 +1,7 @@
 
+import type { ExpiryStatus } from '@/features/product-expiry/types'
 import { TERMINAL_PAYMENT_STATUSES } from '@/features/sales/constants/pos-order'
 import type { PosCheckoutMode, PosFulfillmentType } from '@/features/sales/types/order-creation.types'
-import type { ExpiryStatus } from '@/features/product-expiry/types'
 
 import type { Dispatch, SetStateAction } from 'react'
 

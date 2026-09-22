@@ -2,12 +2,12 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { requireAuth } from '@/features/auth/utils';
+import { EmployeesPageContent } from '@/features/employees/components/employees-page-content';
 import { getStoreEmployeesData } from '@/features/employees/data/get-store-employees.data';
 import { getStoreInvitationsData } from '@/features/employees/data/get-store-invitations.data';
-import { EmployeesPageContent } from '@/features/employees/components/employees-page-content';
+import type { EmployeesPageProps } from '@/features/employees/types';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
-import type { EmployeesPageProps } from '@/features/employees/types';
 import type { Metadata } from 'next';
 
 export async function generateMetadata(): Promise<Metadata> {

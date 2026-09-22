@@ -8,8 +8,8 @@
 import { renderHook, act } from '@testing-library/react'
 import { describe, it, expect, beforeEach } from 'bun:test'
 
-import { modalDepth } from '@/features/global/stores/modal-depth'
 import { useModalShortcutBlock } from '@/features/global/hooks/use-modal-shortcut-block'
+import { modalDepth } from '@/features/global/stores/modal-depth'
 
 beforeEach(() => {
   while (modalDepth.get() > 0) modalDepth.pop()

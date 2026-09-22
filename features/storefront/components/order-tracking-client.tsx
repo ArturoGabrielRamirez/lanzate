@@ -12,18 +12,19 @@
  *   have a customerEmail, inviting the buyer to create an account
  */
 
-import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import { RefreshCw, CheckCircle2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 
+import { formatNumber } from '@/features/global/utils/format-currency'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton'
-import { getStorefrontOrderTrackingAction } from '@/features/storefront/orders/actions/get-storefront-order-tracking.action'
-import { PaymentInstructionsCard } from '@/features/storefront/components/payment-instructions-card'
-import { OrderSummarySection } from '@/features/storefront/components/order-summary-section'
 import { OrderStatusTimeline } from '@/features/storefront/components/order-status-timeline'
+import { OrderSummarySection } from '@/features/storefront/components/order-summary-section'
+import { PaymentInstructionsCard } from '@/features/storefront/components/payment-instructions-card'
 import { PostCheckoutBanner } from '@/features/storefront/components/post-checkout-banner'
 import { WhatsAppIcon } from '@/features/storefront/components/whatsapp-icon'
+import { getStorefrontOrderTrackingAction } from '@/features/storefront/orders/actions/get-storefront-order-tracking.action'
 import type { OrderTrackingClientProps, OrderTrackingData } from '@/features/storefront/types/tracking.types'
 
 const TERMINAL_STATUSES = new Set(['COMPLETED', 'CANCELLED'])
@@ -117,7 +118,7 @@ export function OrderTrackingClient({ initialData, subdomain }: OrderTrackingCli
         const lines = [
           t('contact.whatsappGreeting', { orderNumber: orderNum }),
           itemsList,
-          `${t('contact.whatsappTotal')}: ${data.currency} $${data.total.toFixed(2)}`,
+          `${t('contact.whatsappTotal')}: ${data.currency} $${formatNumber(data.total, { minimumFractionDigits: 2 })}`,
           fulfillmentLabel,
         ]
           .filter(Boolean)
@@ -223,14 +224,14 @@ function OrderSummarySectionClient({ data }: { data: OrderTrackingData }) {
             <span className="text-muted-foreground">
               {item.productName} × {item.quantity}
             </span>
-            <span>${item.lineTotal.toFixed(2)}</span>
+            <span>${formatNumber(item.lineTotal, { minimumFractionDigits: 2 })}</span>
           </div>
         ))}
       </div>
 
       <div className="flex justify-between border-t pt-2 font-semibold">
         <span>{t('total')}</span>
-        <span>{data.currency} ${data.total.toFixed(2)}</span>
+        <span>{data.currency} ${formatNumber(data.total, { minimumFractionDigits: 2 })}</span>
       </div>
     </div>
   )
@@ -262,7 +263,7 @@ function PaymentConfirmationCard({ payments, currency, t }: PaymentConfirmationC
           <div key={idx} className="flex items-center justify-between text-sm">
             <span className="text-muted-foreground">{methodLabel}</span>
             <span className="font-medium">
-              {currency} ${p.amount.toFixed(2)}
+              {currency} ${formatNumber(p.amount, { minimumFractionDigits: 2 })}
             </span>
           </div>
         )

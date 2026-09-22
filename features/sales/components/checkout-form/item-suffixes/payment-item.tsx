@@ -117,7 +117,7 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels, multiplePa
       icon={<PaymentIcon size={16} />}
       iconVariant='primary'
       layout="horizontal"
-      label="Pago"
+      label={tPay('checkout.paymentItemLabel')}
       description={suffixLabel}
       interactive={isMobile && activeMethods.length > 0}
       onClick={isMobile && activeMethods.length > 0 ? () => setOpen(true) : undefined}
@@ -141,7 +141,7 @@ export function PaymentItem({ cartTotal, activeMethods, methodLabels, multiplePa
                       variant="ghost"
                       size="md"
                       className="text-muted-foreground animate-pulse"
-                      label="Cargando..."
+                      label={tPay('checkout.loading')}
                     />
                   ) : activeMethods.map((method) => {
                     const isActive = values.payments.length === 1 && values.payments[0].method === method

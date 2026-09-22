@@ -9,9 +9,10 @@
  * They are never defined inline.
  */
 
+import type { buttonVariants } from '@/features/shadcn/components/ui/button';
+
 import type { VariantProps } from 'class-variance-authority';
 
-import type { buttonVariants } from '@/features/shadcn/components/ui/button';
 
 // ---------------------------------------------------------------------------
 // ButtonVariant — derived from shadcn button cva so callers use the same set

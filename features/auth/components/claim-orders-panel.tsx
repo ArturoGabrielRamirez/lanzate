@@ -10,9 +10,10 @@
  *   "Vincular seleccionados" (disabled when none checked), "Cancelar"
  */
 
-import { useState, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
 import { Link2, ListChecks, XCircle } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
+import { useState, useTransition } from 'react'
 
 import { claimAnonymousOrdersAction } from '@/features/auth/actions/claim-anonymous-orders.action'
 import { claimSelectedOrdersAction } from '@/features/auth/actions/claim-selected-orders.action'
@@ -23,6 +24,7 @@ import { Button } from '@/features/global/components/button/button'
 type ClaimMode = 'default' | 'selective'
 
 export function ClaimOrdersPanel({ orders, locale }: ClaimOrdersPanelProps) {
+  const t = useTranslations('storefront.myOrders.claimOrders')
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [mode, setMode] = useState<ClaimMode>('default')
@@ -59,8 +61,6 @@ export function ClaimOrdersPanel({ orders, locale }: ClaimOrdersPanelProps) {
     router.push(`/${locale}/dashboard`)
   }
 
-  const orderWord = orders.length === 1 ? 'pedido anterior' : 'pedidos anteriores'
-
   return (
     <div className="mx-auto grid max-w-4xl grid-cols-1 gap-6 lg:grid-cols-[1fr_280px]">
 
@@ -79,17 +79,13 @@ export function ClaimOrdersPanel({ orders, locale }: ClaimOrdersPanelProps) {
       {/* ── Right: sticky action panel ────────────────────────────────── */}
       <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 lg:sticky lg:top-20 lg:self-start">
         <div className="space-y-1">
-          <h1 className="text-lg font-bold leading-tight">Pedidos anteriores encontrados</h1>
+          <h1 className="text-lg font-bold leading-tight">{t('title')}</h1>
           <p className="text-sm text-muted-foreground">
-            Tenés{' '}
-            <span className="font-semibold text-foreground">
-              {orders.length} {orderWord}
-            </span>{' '}
-            asociados a este email.
+            {t('count', { count: orders.length })}
           </p>
           {mode === 'selective' && (
             <p className="text-xs text-muted-foreground">
-              {selectedIds.size} de {orders.length} seleccionados
+              {t('selectCount', { selected: selectedIds.size, total: orders.length })}
             </p>
           )}
         </div>
@@ -104,7 +100,7 @@ export function ClaimOrdersPanel({ orders, locale }: ClaimOrdersPanelProps) {
                 isLoading={isPending}
               >
                 <Link2 className="h-4 w-4 shrink-0" />
-                {isPending ? 'Vinculando...' : 'Vincular todos'}
+                {isPending ? t('linkingPending') : t('linkAll')}
               </Button>
               <Button
                 variant="outline"
@@ -113,7 +109,7 @@ export function ClaimOrdersPanel({ orders, locale }: ClaimOrdersPanelProps) {
                 disabled={isPending}
               >
                 <ListChecks className="h-4 w-4 shrink-0" />
-                Elegir cuáles
+                {t('chooseWhich')}
               </Button>
               <Button
                 variant="ghost"
@@ -122,7 +118,7 @@ export function ClaimOrdersPanel({ orders, locale }: ClaimOrdersPanelProps) {
                 disabled={isPending}
               >
                 <XCircle className="h-4 w-4 shrink-0" />
-                No son mis pedidos
+                {t('notMine')}
               </Button>
             </>
           ) : (
@@ -134,7 +130,7 @@ export function ClaimOrdersPanel({ orders, locale }: ClaimOrdersPanelProps) {
                 isLoading={isPending}
               >
                 <Link2 className="h-4 w-4 shrink-0" />
-                {isPending ? 'Vinculando...' : `Vincular (${selectedIds.size})`}
+                {isPending ? t('linkingPending') : t('linkSelectedCount', { count: selectedIds.size })}
               </Button>
               <Button
                 variant="outline"
@@ -142,7 +138,7 @@ export function ClaimOrdersPanel({ orders, locale }: ClaimOrdersPanelProps) {
                 onClick={cancelSelectiveMode}
                 disabled={isPending}
               >
-                Cancelar
+                {t('cancel')}
               </Button>
             </>
           )}

@@ -1,6 +1,6 @@
+import { StoreLegalDocType } from '@prisma/client';
 import { getTranslations } from 'next-intl/server';
 
-import { StoreLegalDocType } from '@prisma/client';
 
 import { requireAuth } from '@/features/auth/utils';
 import { StoreLegalEditForm } from '@/features/stores/components/settings/legal/store-legal-edit-form';

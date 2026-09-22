@@ -11,10 +11,11 @@
  *  - Real-time countdown
  */
 
-import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 import { DangerZoneContainer } from '@/features/profile/components/danger-zone-container';
+
+import type { Metadata } from 'next';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('profile.dangerZone');

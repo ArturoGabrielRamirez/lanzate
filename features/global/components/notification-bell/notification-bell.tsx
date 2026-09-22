@@ -23,6 +23,7 @@
 
 import { Bell } from 'lucide-react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
 
@@ -57,6 +58,7 @@ import { cn } from '@/features/shadcn/utils/cn';
 // ---------------------------------------------------------------------------
 
 function NotificationItemRow({ item }: { item: NotificationItem }) {
+  const t = useTranslations('global.notifications');
   const [isPending, startTransition] = useTransition();
   const avatarFallback = item.label.replace('@', '').charAt(0).toUpperCase();
 
@@ -65,7 +67,7 @@ function NotificationItemRow({ item }: { item: NotificationItem }) {
       try {
         await action.onClick();
       } catch {
-        toast.error('Ha ocurrido un error. Inténtalo de nuevo.');
+        toast.error(t('actionError'));
       }
     });
   }
@@ -114,10 +116,11 @@ function NotificationItemRow({ item }: { item: NotificationItem }) {
 // ---------------------------------------------------------------------------
 
 function NotificationPanel({ items }: { items: NotificationItem[] }) {
+  const t = useTranslations('global.notifications');
   if (items.length === 0) {
     return (
       <p className="text-sm text-muted-foreground text-center py-4">
-        No tienes notificaciones pendientes.
+        {t('empty')}
       </p>
     );
   }
@@ -161,10 +164,10 @@ function BellIcon({ count }: { count: number }) {
 // ---------------------------------------------------------------------------
 
 export function NotificationBell({ items, count }: NotificationBellProps) {
-  const ariaLabel =
-    count > 0
-      ? `Ver ${count} solicitud${count === 1 ? '' : 'es'} pendiente${count === 1 ? '' : 's'}`
-      : 'Notificaciones';
+  const t = useTranslations('global.notifications');
+  const ariaLabel = count > 0
+    ? t('ariaLabelWithCount', { count })
+    : t('ariaLabel');
 
   return (
     <>
@@ -177,7 +180,7 @@ export function NotificationBell({ items, count }: NotificationBellProps) {
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-80 p-3" align="end">
-            <h3 className="text-sm font-semibold mb-2 text-foreground">Notificaciones</h3>
+            <h3 className="text-sm font-semibold mb-2 text-foreground">{t('title')}</h3>
             <NotificationPanel items={items} />
           </PopoverContent>
         </Popover>
@@ -193,13 +196,13 @@ export function NotificationBell({ items, count }: NotificationBellProps) {
           </DrawerTrigger>
           <DrawerContent>
             <DrawerHeader className="pb-2">
-              <DrawerTitle>Notificaciones</DrawerTitle>
+              <DrawerTitle>{t('title')}</DrawerTitle>
             </DrawerHeader>
             <div className="px-4 pb-6">
               <NotificationPanel items={items} />
               <DrawerClose asChild>
                 <Button variant="outline" className="w-full mt-4">
-                  Cerrar
+                  {t('close')}
                 </Button>
               </DrawerClose>
             </div>

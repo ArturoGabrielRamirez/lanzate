@@ -34,8 +34,8 @@ import { useDeletionPoll } from '@/features/profile/hooks/use-deletion-poll';
 import type { DeletionStatus } from '@/features/profile/types/deletion.types';
 import { Button } from '@/features/shadcn/components/ui/button';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
-import { createClient } from '@/lib/supabase/client';
 import { useRouter } from '@/i18n/navigation';
+import { createClient } from '@/lib/supabase/client';
 
 const REDIRECT_DELAY_MS = 3_000;
 

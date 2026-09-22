@@ -7,10 +7,10 @@ import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from "nu
 import React, { useEffect, useState, useTransition } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
+import { ListPagination } from "@/features/global/components/pagination/list-pagination";
 import { useListKeyboardNav } from "@/features/global/hooks/use-list-keyboard-nav";
 import { modalDepth } from "@/features/global/stores/modal-depth";
 import { isTypingInInput } from "@/features/global/utils/is-typing-in-input";
-import { ListPagination } from "@/features/global/components/pagination/list-pagination";
 import { cn } from "@/features/shadcn/utils/cn";
 import { BranchCardDefault } from "@/features/stores/components/branch-card-default";
 import { BranchCardRow } from "@/features/stores/components/branch-card-row";

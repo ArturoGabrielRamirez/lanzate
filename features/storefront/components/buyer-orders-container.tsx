@@ -13,8 +13,8 @@
 
 import { Package } from 'lucide-react'
 
-import { getBuyerOrdersAction } from '@/features/storefront/orders/actions/get-buyer-orders.action'
 import { BuyerOrdersList } from '@/features/storefront/components/buyer-orders-list'
+import { getBuyerOrdersAction } from '@/features/storefront/orders/actions/get-buyer-orders.action'
 import type { BuyerOrdersContainerProps } from '@/features/storefront/types/buyer-orders.types'
 
 export async function BuyerOrdersContainer({ storeId, subdomain, userId }: BuyerOrdersContainerProps) {

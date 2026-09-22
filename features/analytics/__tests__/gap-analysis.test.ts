@@ -13,8 +13,6 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { computePeriodDates } from '@/features/analytics/utils/compute-period-dates';
-import { resolveChartGranularity } from '@/features/analytics/utils/resolve-chart-granularity';
 import { getAnalyticsSchema } from '@/features/analytics/schemas/get-analytics.schema';
 import type {
   AnalyticsChartBucket,
@@ -23,6 +21,8 @@ import type {
   AnalyticsKpisResult,
   AnalyticsTopProduct,
 } from '@/features/analytics/types';
+import { computePeriodDates } from '@/features/analytics/utils/compute-period-dates';
+import { resolveChartGranularity } from '@/features/analytics/utils/resolve-chart-granularity';
 
 // ─── Integration: computePeriodDates + correct prior-period window ─────────────
 

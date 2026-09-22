@@ -1,6 +1,6 @@
+import type { GeneralSettingsFormState } from '@/features/stores/types/general-settings.types';
 import { prisma } from '@/lib/prisma';
 
-import type { GeneralSettingsFormState } from '@/features/stores/types/general-settings.types';
 
 export async function getStoreGeneralSettingsData(storeId: string): Promise<GeneralSettingsFormState | null> {
   const store = await prisma.store.findUnique({

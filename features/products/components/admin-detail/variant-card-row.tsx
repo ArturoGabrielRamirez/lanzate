@@ -26,6 +26,7 @@ import {
 } from '@/features/global/components/dialog/dialog';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
+import { formatCurrency } from '@/features/global/utils/format-currency';
 import { deleteProductBySubdomainAction } from '@/features/products/actions/delete-product-by-subdomain.action';
 import { deleteVariantAction } from '@/features/products/actions/delete-variant.action';
 import { EditVariantDialog } from '@/features/products/components/variant-form/edit-variant-dialog';
@@ -146,7 +147,7 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
           action={
             isMobile && (
               <Typography variant="large" className="font-bold">
-                ${(variant.promotionalPrice ?? variant.price).toFixed(2)}
+                {formatCurrency(Number(variant.promotionalPrice ?? variant.price))}
               </Typography>
             )
           }
@@ -183,14 +184,14 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
             {variant.promotionalPrice ? (
               <div className="flex flex-col items-center">
                 <span className="text-xs text-muted-foreground line-through">
-                  ${variant.price.toFixed(2)}
+                  {formatCurrency(Number(variant.price))}
                 </span>
                 <span className="text-sm font-semibold text-primary">
-                  ${variant.promotionalPrice.toFixed(2)}
+                  {formatCurrency(Number(variant.promotionalPrice))}
                 </span>
               </div>
             ) : (
-              <span className="text-sm font-semibold">${variant.price.toFixed(2)}</span>
+              <span className="text-sm font-semibold">{formatCurrency(Number(variant.price))}</span>
             )}
           </BaseCardContent>
         )}

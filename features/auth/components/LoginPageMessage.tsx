@@ -1,8 +1,8 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
-import { useTranslations } from 'next-intl';
 
 import type { LoginPageMessageProps } from '@/features/auth/types';
 

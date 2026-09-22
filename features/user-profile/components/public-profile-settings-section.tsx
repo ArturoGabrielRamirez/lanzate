@@ -17,14 +17,10 @@
  * - updateUsernameAction        — called only when the username was changed
  */
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { checkUsernameAvailabilityAction } from '@/features/user-profile/actions/check-username-availability.action';
-import { updatePublicProfileAction } from '@/features/user-profile/actions/update-public-profile.action';
-import { updateUsernameAction } from '@/features/user-profile/actions/update-username.action';
-import { PrivacyToggleRow } from '@/features/user-profile/components/privacy-toggle-row';
-import type { PublicProfileSettingsSectionProps } from '@/features/user-profile/types';
 import { Button } from '@/features/global/components/button/button';
 import {
   Card,
@@ -36,6 +32,11 @@ import {
 import { Input } from '@/features/shadcn/components/ui/input';
 import { Label } from '@/features/shadcn/components/ui/label';
 import { Textarea } from '@/features/shadcn/components/ui/textarea';
+import { checkUsernameAvailabilityAction } from '@/features/user-profile/actions/check-username-availability.action';
+import { updatePublicProfileAction } from '@/features/user-profile/actions/update-public-profile.action';
+import { updateUsernameAction } from '@/features/user-profile/actions/update-username.action';
+import { PrivacyToggleRow } from '@/features/user-profile/components/privacy-toggle-row';
+import type { PublicProfileSettingsSectionProps } from '@/features/user-profile/types';
 
 export function PublicProfileSettingsSection({
   initialDisplayName,
@@ -48,6 +49,8 @@ export function PublicProfileSettingsSection({
   initialShowLikedProducts,
   initialShowComments,
 }: PublicProfileSettingsSectionProps) {
+  const t = useTranslations('auth.profile.publicSection');
+
   // ── Form field state ──────────────────────────────────────────────────────
 
   const [displayName, setDisplayName] = useState(initialDisplayName ?? '');
@@ -106,13 +109,13 @@ export function PublicProfileSettingsSection({
         const result = await checkUsernameAvailabilityAction(username);
 
         if (result.hasError) {
-          setUsernameError('Este nombre de usuario ya está en uso.');
+          setUsernameError(t('usernameTaken'));
         } else {
           setUsernameError(null);
         }
       } catch {
         // Network or unexpected errors: surface a generic inline message
-        setUsernameError('Error al verificar disponibilidad. Inténtalo de nuevo.');
+        setUsernameError(t('usernameCheckError'));
       } finally {
         setIsCheckingUsername(false);
       }
@@ -145,7 +148,7 @@ export function PublicProfileSettingsSection({
       });
 
       if (profileResult.hasError) {
-        toast.error('No se pudo actualizar el perfil. Inténtalo de nuevo.');
+        toast.error(t('updateError'));
         return;
       }
 
@@ -154,12 +157,12 @@ export function PublicProfileSettingsSection({
         const usernameResult = await updateUsernameAction(username);
 
         if (usernameResult.hasError) {
-          toast.error('No se pudo actualizar el nombre de usuario. Inténtalo de nuevo.');
+          toast.error(t('usernameUpdateError'));
           return;
         }
       }
 
-      toast.success('Perfil público actualizado correctamente.');
+      toast.success(t('successToast'));
     });
   }
 
@@ -168,10 +171,8 @@ export function PublicProfileSettingsSection({
   return (
     <Card className="rounded-lg border border-border bg-card shadow-sm">
       <CardHeader>
-        <CardTitle className="text-lg">Perfil público</CardTitle>
-        <CardDescription>
-          Administra cómo apareces ante otros usuarios en Lanzate.
-        </CardDescription>
+        <CardTitle className="text-lg">{t('cardTitle')}</CardTitle>
+        <CardDescription>{t('cardDescription')}</CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-6">
@@ -179,22 +180,22 @@ export function PublicProfileSettingsSection({
         <div className="space-y-4">
           {/* displayName */}
           <div className="space-y-1.5">
-            <Label htmlFor="public-display-name">Nombre a mostrar</Label>
+            <Label htmlFor="public-display-name">{t('displayNameLabel')}</Label>
             <Input
               id="public-display-name"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="Tu nombre público"
+              placeholder={t('displayNamePlaceholder')}
               maxLength={100}
             />
             <p className="text-xs text-muted-foreground">
-              Si no lo completas, se mostrará tu nombre de usuario.
+              {t('displayNameHint')}
             </p>
           </div>
 
           {/* username */}
           <div className="space-y-1.5">
-            <Label htmlFor="public-username">Nombre de usuario</Label>
+            <Label htmlFor="public-username">{t('usernameLabel')}</Label>
             <div className="relative">
               <Input
                 id="public-username"
@@ -209,7 +210,7 @@ export function PublicProfileSettingsSection({
               />
               {isCheckingUsername && (
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                  Verificando…
+                  {t('usernameChecking')}
                 </span>
               )}
             </div>
@@ -219,7 +220,7 @@ export function PublicProfileSettingsSection({
               </p>
             ) : (
               <p id="username-hint" className="text-xs text-muted-foreground">
-                Solo letras, números y guiones bajos. Entre 3 y 30 caracteres.
+                {t('usernameHint')}
               </p>
             )}
           </div>
@@ -227,7 +228,7 @@ export function PublicProfileSettingsSection({
           {/* profileBio */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label htmlFor="public-profile-bio">Biografía</Label>
+              <Label htmlFor="public-profile-bio">{t('bioLabel')}</Label>
               <span className="text-xs text-muted-foreground" aria-live="polite">
                 {profileBio.length} / 500
               </span>
@@ -236,7 +237,7 @@ export function PublicProfileSettingsSection({
               id="public-profile-bio"
               value={profileBio}
               onChange={(e) => setProfileBio(e.target.value)}
-              placeholder="Cuéntanos algo sobre ti…"
+              placeholder={t('bioPlaceholder')}
               maxLength={500}
               rows={3}
             />
@@ -244,7 +245,7 @@ export function PublicProfileSettingsSection({
 
           {/* location */}
           <div className="space-y-1.5">
-            <Label htmlFor="public-location">Ubicación</Label>
+            <Label htmlFor="public-location">{t('locationLabel')}</Label>
             <Input
               id="public-location"
               value={location}
@@ -258,44 +259,44 @@ export function PublicProfileSettingsSection({
         {/* ── Privacy toggles ──────────────────────────────────────────────── */}
         <div className="border-t border-border pt-4 space-y-4">
           <div>
-            <h4 className="text-sm font-medium text-foreground">Privacidad</h4>
+            <h4 className="text-sm font-medium text-foreground">{t('privacyTitle')}</h4>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Controla qué partes de tu perfil son visibles para otros usuarios.
+              {t('privacyDescription')}
             </p>
           </div>
 
           <PrivacyToggleRow
             id="settings-profileIsPublic"
-            label="Perfil público"
-            description="Los visitantes pueden ver tu perfil completo sin necesidad de seguirte."
+            label={t('profilePublicLabel')}
+            description={t('profilePublicDescription')}
             checked={profileIsPublic}
             onCheckedChange={setProfileIsPublic}
           />
           <PrivacyToggleRow
             id="settings-showActivity"
-            label="Mostrar actividad"
-            description="Otros usuarios pueden ver tu historial de actividad pública."
+            label={t('showActivityLabel')}
+            description={t('showActivityDescription')}
             checked={showActivity}
             onCheckedChange={setShowActivity}
           />
           <PrivacyToggleRow
             id="settings-showLocation"
-            label="Mostrar ubicación"
-            description="Tu ubicación aparece visible en tu perfil público."
+            label={t('showLocationLabel')}
+            description={t('showLocationDescription')}
             checked={showLocation}
             onCheckedChange={setShowLocation}
           />
           <PrivacyToggleRow
             id="settings-showLikedProducts"
-            label="Mostrar productos favoritos"
-            description="Otros pueden ver la pestaña de productos que te gustaron."
+            label={t('showLikedProductsLabel')}
+            description={t('showLikedProductsDescription')}
             checked={showLikedProducts}
             onCheckedChange={setShowLikedProducts}
           />
           <PrivacyToggleRow
             id="settings-showComments"
-            label="Mostrar comentarios"
-            description="Otros pueden ver tus comentarios en productos cuando esté disponible."
+            label={t('showCommentsLabel')}
+            description={t('showCommentsDescription')}
             checked={showComments}
             onCheckedChange={setShowComments}
           />
@@ -309,7 +310,7 @@ export function PublicProfileSettingsSection({
             disabled={isSubmitDisabled}
             isLoading={isPending}
           >
-            Guardar cambios
+            {t('saveButton')}
           </Button>
         </div>
       </CardContent>

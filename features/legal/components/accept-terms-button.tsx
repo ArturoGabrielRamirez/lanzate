@@ -1,14 +1,16 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { useRouter } from '@/i18n/navigation';
 import { Button } from '@/features/global/components/button/button';
 import { acceptTermsAction } from '@/features/legal/actions/accept-terms.action';
 import type { AcceptTermsButtonProps } from '@/features/legal/types/legal-content.types';
+import { useRouter } from '@/i18n/navigation';
 
 function AcceptTermsButton(_props: AcceptTermsButtonProps) {
+    const t = useTranslations('legal.acceptTerms');
     const router = useRouter();
     const [isPending, startTransition] = useTransition();
 
@@ -16,7 +18,7 @@ function AcceptTermsButton(_props: AcceptTermsButtonProps) {
         startTransition(async () => {
             const result = await acceptTermsAction();
             if (result?.hasError) {
-                toast.error('No se pudo guardar la aceptación. Intentá de nuevo.');
+                toast.error(t('saveError'));
                 return;
             }
             router.push('/dashboard');
@@ -31,7 +33,7 @@ function AcceptTermsButton(_props: AcceptTermsButtonProps) {
             className="w-full md:w-auto"
             size="lg"
         >
-            {isPending ? 'Guardando aceptación...' : 'Acepto los términos y condiciones'}
+            {isPending ? t('savingPending') : t('acceptButton')}
         </Button>
     );
 }

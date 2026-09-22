@@ -1,17 +1,23 @@
+'use client';
+
 import { FileText } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer';
-import { parseHeadings } from '@/features/legal/utils/parse-headings';
 import type { LegalPageShellProps } from '@/features/legal/types/legal-content.types';
+import { parseHeadings } from '@/features/legal/utils/parse-headings';
 
 function LegalPageShell({ title, content, emptyMessage }: LegalPageShellProps) {
+    const t = useTranslations('legal.pageShell');
+    const locale = useLocale();
+
     if (!content?.content) {
         return (
             <section className="container mx-auto px-4 pt-20 md:pt-24 w-full">
                 <div className="flex flex-col gap-4 py-16 items-center text-center">
                     <FileText className="h-10 w-10 text-muted-foreground/40" />
                     <p className="text-muted-foreground text-sm">
-                        {emptyMessage ?? 'Este documento legal aún no ha sido publicado.'}
+                        {emptyMessage ?? t('emptyMessage')}
                     </p>
                 </div>
             </section>
@@ -29,9 +35,9 @@ function LegalPageShell({ title, content, emptyMessage }: LegalPageShellProps) {
                     <h1 className="text-2xl font-bold uppercase tracking-wide">{title}</h1>
                 </div>
                 <p className="text-xs text-muted-foreground pl-7">
-                    Versión <strong>{content.version}</strong>
+                    {t('versionLabel')} <strong>{content.version}</strong>
                     {content.publishedAt && (
-                        <> · Publicada el <strong>{new Date(content.publishedAt).toLocaleDateString('es-AR', { day: '2-digit', month: 'long', year: 'numeric' })}</strong></>
+                        <> · {t('publishedAtLabel')} <strong>{new Date(content.publishedAt).toLocaleDateString(locale, { day: '2-digit', month: 'long', year: 'numeric' })}</strong></>
                     )}
                 </p>
             </div>
@@ -40,9 +46,9 @@ function LegalPageShell({ title, content, emptyMessage }: LegalPageShellProps) {
                 /* Two-column layout: sticky TOC + content */
                 <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-10 items-start">
                     {/* Sticky TOC */}
-                    <nav aria-label="Tabla de contenidos" className="hidden lg:block sticky top-24 self-start">
+                    <nav aria-label={t('tocAriaLabel')} className="hidden lg:block sticky top-24 self-start">
                         <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">
-                            Contenidos
+                            {t('tocTitle')}
                         </p>
                         <ul className="space-y-1">
                             {headings.map((h) => (

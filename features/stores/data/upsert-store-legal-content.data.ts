@@ -8,10 +8,11 @@
  * @param input - Upsert input containing storeId, docType, content, version, publishedAt
  * @returns The upserted StoreLegalContent record
  */
+import type { UpsertStoreLegalContentInput } from '@/features/stores/types/store-legal-content.types';
+import { prisma } from '@/lib/prisma';
+
 import type { StoreLegalContent } from '@prisma/client';
 
-import { prisma } from '@/lib/prisma';
-import type { UpsertStoreLegalContentInput } from '@/features/stores/types/store-legal-content.types';
 
 export async function upsertStoreLegalContentData(
     input: UpsertStoreLegalContentInput,

@@ -15,8 +15,9 @@
 import { render, fireEvent, cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it, mock } from 'bun:test';
 
-import type { CreateBranchFormState } from '@/features/stores/types/create-branch-form.types';
+import { OpeningHoursStep } from '@/features/stores/components/create-branch-form/steps/opening-hours-step';
 import type { TimeSlotGroup } from '@/features/stores/types/branch';
+import type { CreateBranchFormState } from '@/features/stores/types/create-branch-form.types';
 
 // ── Translation mock ──────────────────────────────────────────────────────────
 mock.module('next-intl', () => ({
@@ -172,7 +173,6 @@ mock.module(
 // The Switch from shadcn is fine as-is.
 
 // Imports must come AFTER mock.module calls.
-import { OpeningHoursStep } from '@/features/stores/components/create-branch-form/steps/opening-hours-step';
 
 afterEach(() => {
     cleanup();

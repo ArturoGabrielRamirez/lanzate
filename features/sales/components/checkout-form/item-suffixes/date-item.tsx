@@ -1,6 +1,7 @@
 "use client"
 
 import { Calendar as CalendarIcon } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useRef, useMemo, useState, useEffect } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
@@ -21,6 +22,7 @@ const today = new Date()
 today.setHours(0, 0, 0, 0)
 
 export function DateItem() {
+  const tCheckout = useTranslations('store.sales.pos.checkout')
   const { values, setValues } = usePosCheckoutContext()
   const isMobile = useIsMobile()
   const [hovered, setHovered] = useState(false)
@@ -96,9 +98,9 @@ export function DateItem() {
       className='py-1 px-1.5'
       icon={<CalendarIcon size={16} />}
       layout="horizontal"
-      label="Fecha"
+      label={tCheckout('order.dateLabel')}
       iconVariant='primary'
-      description={values.scheduledFor ? formatScheduledFor(values.scheduledFor) : 'Hoy'}
+      description={values.scheduledFor ? formatScheduledFor(values.scheduledFor) : tCheckout('order.today')}
       interactive={isMobile}
       onClick={isMobile ? () => setOpen(true) : undefined}
       onMouseEnter={() => setHovered(true)}
@@ -144,7 +146,7 @@ export function DateItem() {
                 <div className="flex w-full items-center gap-2 border-t pt-3 px-1">
                   <CalendarIcon size={14} className="text-muted-foreground shrink-0" />
                   <label className="text-xs text-muted-foreground uppercase tracking-widest shrink-0">
-                    Hora
+                    {tCheckout('order.timeLabel')}
                   </label>
                   <input
                     ref={timeInputRef}

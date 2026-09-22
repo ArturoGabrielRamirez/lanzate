@@ -8,10 +8,10 @@
  * with copy-to-clipboard buttons and a native Web Share button on mobile.
  */
 
-import { useState, useEffect } from 'react'
-import Image from 'next/image'
 import { Copy, Share2 } from 'lucide-react'
+import Image from 'next/image'
 import { useTranslations } from 'next-intl'
+import { useState, useEffect } from 'react'
 
 import { Button } from '@/features/shadcn/components/ui/button'
 import {
@@ -153,7 +153,7 @@ export function PaymentInstructionsCard({ paymentMethod }: PaymentInstructionsCa
             <div className="flex justify-center">
               <Image
                 src={paymentMethod.qrImageUrl}
-                alt="QR de pago"
+                alt={t('qrAlt')}
                 width={200}
                 height={200}
                 className="rounded-lg border"

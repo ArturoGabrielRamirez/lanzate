@@ -1,4 +1,5 @@
 import { Edit, Trash2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import type { ComponentType } from 'react';
 
@@ -51,18 +52,20 @@ export function useContextualMenu(
   context: MenuContext,
   options: EditDeleteOptions = {},
 ): ContextualMenuItem[] {
+  const t = useTranslations('global.contextualMenu');
+
   switch (context) {
     case 'product-detail':
       return [
         {
-          label: 'Edit',
+          label: t('edit'),
           icon: Edit,
           onSelect: options.onEdit ?? (() => {}),
           disabled: options.editDisabled ?? true, // Disabled by default (not implemented)
           variant: 'default',
         },
         {
-          label: 'Delete',
+          label: t('delete'),
           icon: Trash2,
           onSelect: options.onDelete ?? (() => {}),
           disabled: options.deleteDisabled ?? false,
@@ -73,14 +76,14 @@ export function useContextualMenu(
     case 'variant-detail':
       return [
         {
-          label: 'Edit',
+          label: t('edit'),
           icon: Edit,
           onSelect: options.onEdit ?? (() => {}),
           disabled: options.editDisabled ?? true,
           variant: 'default',
         },
         {
-          label: 'Delete',
+          label: t('delete'),
           icon: Trash2,
           onSelect: options.onDelete ?? (() => {}),
           disabled: options.deleteDisabled ?? false,

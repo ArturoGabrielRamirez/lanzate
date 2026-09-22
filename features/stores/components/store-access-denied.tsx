@@ -1,6 +1,6 @@
 import { ShieldOff } from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 
 import { Button } from '@/features/global/components/button/button';
 import { Item } from '@/features/global/components/item/item';

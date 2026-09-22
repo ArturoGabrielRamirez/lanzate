@@ -6,6 +6,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react'
+import { Info } from 'lucide-react'
 import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useRef, useTransition } from 'react'
@@ -13,10 +14,12 @@ import { useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 
 import { Button } from '@/features/global/components/button/button'
+import { CopyButton } from '@/features/global/components/button/copy-button'
 import { InputField, NumberField } from '@/features/global/components/form'
 import { Item } from '@/features/global/components/item/item'
 import { InlineShortcut, ShortcutHint, WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint'
 import { Typography } from '@/features/global/components/typography/typography/typography'
+import { formatCurrency } from '@/features/global/utils/format-currency'
 import { BalanceBar } from '@/features/sales/components/checkout-form/balance-bar'
 import { AddressItem } from '@/features/sales/components/checkout-form/item-suffixes/address-item'
 import { BranchItem } from '@/features/sales/components/checkout-form/item-suffixes/branch-item'
@@ -24,11 +27,8 @@ import { CustomerItem } from '@/features/sales/components/checkout-form/item-suf
 import { DateItem } from '@/features/sales/components/checkout-form/item-suffixes/date-item'
 import { ModalityItem } from '@/features/sales/components/checkout-form/item-suffixes/modality-item'
 import { NotesItem } from '@/features/sales/components/checkout-form/item-suffixes/notes-item'
-import { Info } from 'lucide-react'
 import { PaymentItem } from '@/features/sales/components/checkout-form/item-suffixes/payment-item'
 import { PaymentCollectionCard } from '@/features/sales/components/checkout-form/payment-collection-card'
-import { CopyButton } from '@/features/global/components/button/copy-button'
-import { Popover, PopoverContent, PopoverTrigger } from '@/features/shadcn/components/ui/popover'
 import { usePosCheckoutContext } from '@/features/sales/components/checkout-form/pos-checkout-provider'
 import {
   ALL_CHECKOUT_MODES,
@@ -49,6 +49,7 @@ import {
   DropDrawerItem,
   DropDrawerTrigger,
 } from '@/features/shadcn/components/ui/dropdrawer'
+import { Popover, PopoverContent, PopoverTrigger } from '@/features/shadcn/components/ui/popover'
 import {
   Select,
   SelectContent,
@@ -401,7 +402,7 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
             icon={<CurrentModeIcon size={16} />}
             iconVariant='primary'
             layout="horizontal"
-            label="Tipo de orden"
+            label={tCheckout('order.typeLabel')}
             description={tCheckout(`modes.${values.checkoutMode}.label`)}
           />
           <PaymentItem cartTotal={cartTotal} activeMethods={activeMethods} methodLabels={methodLabels} multiplePaymentsEnabled={multiplePaymentsEnabled} isLoadingMethods={branchPaymentMethods === null} />
@@ -460,10 +461,10 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
             icon={<DollarSign size={16} />}
             iconVariant='primary'
             layout="horizontal"
-            label="Total"
+            label={tCheckout('total')}
             suffix={
               <Typography className={cn('font-semibold text-sm', totalColor)}>
-                ${orderTotal.toFixed(2)}
+                {formatCurrency(orderTotal)}
               </Typography>
             }
           />
@@ -474,9 +475,8 @@ export function CheckoutSingleStep({ cartTotal, shippingTotal, storeId, showDeli
       <div className='border-b pb-4 md:pb-6 flex flex-col gap-4'>
         <div className='flex justify-between items-end'>
           <div className='flex items-end justify-center md:justify-start'>
-            <Typography variant="muted" className="mb-0.5 text-base">$</Typography>
             <Typography variant="h1" as="p" className={cn('leading-none', totalColor)}>
-              {orderTotal.toFixed(2)}
+              {formatCurrency(orderTotal)}
             </Typography>
           </div>
           <WithShortcut letter="M">

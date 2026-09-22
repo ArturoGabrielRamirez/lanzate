@@ -3,13 +3,13 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
+import { actionWrapper } from '@/features/global/utils/action-wrapper';
+import { formatError, formatSuccess } from '@/features/global/utils/format-response';
 import { LANZATE_AGENTS } from '@/features/layout/constants/lanzate-agents';
 import { LEGAL_MESSAGES } from '@/features/legal/constants/messages';
 import { getLegalContentData } from '@/features/legal/data/get-legal-content.data';
 import { publishLegalContentSchema } from '@/features/legal/schemas/publish-legal-content.schema';
 import { publishLegalContentService } from '@/features/legal/services/publish-legal-content.service';
-import { actionWrapper } from '@/features/global/utils/action-wrapper';
-import { formatError, formatSuccess } from '@/features/global/utils/format-response';
 import type { PublishLegalContentInput } from '@/features/legal/types/legal-content.types';
 
 export async function publishLegalContentAction(input: PublishLegalContentInput) {

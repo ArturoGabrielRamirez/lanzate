@@ -10,8 +10,8 @@
 import { getTranslations } from 'next-intl/server';
 
 import { getBatchesByStoreAction } from '@/features/product-expiry/actions/get-batches-by-store.action';
-import { BatchTable } from '@/features/product-expiry/components/batch-table';
 import { BatchListEmptyState } from '@/features/product-expiry/components/batch-list-empty-state';
+import { BatchTable } from '@/features/product-expiry/components/batch-table';
 import type { BatchListFetcherProps, ProductBatchRow } from '@/features/product-expiry/types';
 
 export async function BatchListFetcher({

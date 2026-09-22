@@ -6,8 +6,8 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { toAlertFormState, isAlertFormDirty } from '@/features/stores/utils/alert-settings.utils';
 import type { AlertSettingsRow } from '@/features/stores/types/alert-settings.types';
+import { toAlertFormState, isAlertFormDirty } from '@/features/stores/utils/alert-settings.utils';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

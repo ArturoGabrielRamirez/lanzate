@@ -4,11 +4,11 @@
  * These tests verify the access context logic by testing the pure
  * discriminant mapping without hitting a real database.
  */
+import { StoreEmployeeRole } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
 
 import type { StoreAccessContext } from '@/features/employees/types/employee.types';
 
-import { StoreEmployeeRole } from '@prisma/client';
 
 function buildAccessContext(
   scenario: 'owner' | 'employee' | 'none',

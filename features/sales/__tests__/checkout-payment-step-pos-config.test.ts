@@ -10,8 +10,8 @@
  * - TRANSFER hasAny guard includes cuit
  * - toggleBrand preserves order of remaining items
  */
-import { describe, expect, it } from 'vitest';
 import { OrderPaymentMethod, SurchargeType } from '@prisma/client';
+import { describe, expect, it } from 'vitest';
 
 import type { PosPaymentMethodRow, PosMethodConfig } from '../types/checkout-form.types';
 

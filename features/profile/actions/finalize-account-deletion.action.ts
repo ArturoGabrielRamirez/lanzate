@@ -5,9 +5,9 @@ import { cookies } from 'next/headers';
 import { deleteAuthUserData } from '@/features/auth/data/delete-auth-user.data';
 import { DeletionExecutedEmail } from '@/features/global/components/email-templates/DeletionExecutedEmail';
 import { sendEmail } from '@/features/global/services/email.service';
-import { createClient } from '@/lib/supabase/server';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { createClient } from '@/lib/supabase/server';
 
 /**
  * Finalize Account Deletion Server Action

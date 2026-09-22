@@ -5,11 +5,12 @@
  * Supports an optional transaction client for use within atomic operations.
  */
 
-import type { BatchAdjustment } from '@prisma/client';
 
 import { prisma } from '@/features/core';
 import type { PrismaTransactionClient } from '@/features/global/types';
 import type { ApproveBatchAdjustmentDataInput } from '@/features/product-expiry/types';
+
+import type { BatchAdjustment } from '@prisma/client';
 
 export async function approveBatchAdjustmentData(
   input: ApproveBatchAdjustmentDataInput,

@@ -10,9 +10,10 @@
  * @returns The existing UserFollow record, or null
  */
 
+import { prisma } from '@/features/core';
+
 import type { UserFollow } from '@prisma/client';
 
-import { prisma } from '@/features/core';
 
 export async function getFollowStatusData(
   followerId: string,

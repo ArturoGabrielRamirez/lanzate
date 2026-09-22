@@ -8,17 +8,11 @@
  * costAmount is conditionally required for PERDIDA_TOTAL.
  */
 
-import { useEffect, useState, useTransition } from 'react';
-
 import { AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useEffect, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { formatCurrency } from '@/features/global/utils/format-currency';
-import { reportBatchForReviewAction } from '@/features/product-expiry/actions/report-batch-for-review.action';
-import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
-import { BatchAdjustmentType } from '@/features/product-expiry/types';
-import type { ReportBatchDialogProps } from '@/features/product-expiry/types';
 import { Button } from '@/features/global/components/button/button';
 import {
   Dialog,
@@ -28,6 +22,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { formatCurrency, formatNumber } from '@/features/global/utils/format-currency';
+import { reportBatchForReviewAction } from '@/features/product-expiry/actions/report-batch-for-review.action';
+import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
+import { BatchAdjustmentType } from '@/features/product-expiry/types';
+import type { ReportBatchDialogProps } from '@/features/product-expiry/types';
 import { Input } from '@/features/shadcn/components/ui/input';
 import { Label } from '@/features/shadcn/components/ui/label';
 import { Textarea } from '@/features/shadcn/components/ui/textarea';
@@ -186,7 +185,7 @@ export function ReportBatchDialog({
               {suggestedAmount > 0 && (
                 <p className="text-xs text-muted-foreground">
                   {t('report.costAmountHint', {
-                    qty: batch.quantity.toLocaleString('es-AR'),
+                    qty: formatNumber(batch.quantity),
                     price: formatCurrency(unitValue),
                     total: formatCurrency(suggestedAmount),
                   })}

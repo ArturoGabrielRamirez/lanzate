@@ -22,12 +22,12 @@ import { Container } from '@/features/global/components/container';
 import { getProductBySlugAction } from '@/features/products/actions';
 import { ProductImageGallery } from '@/features/products/components/product-image-gallery';
 import { ProductReviews } from '@/features/products/components/product-reviews';
-import { ROOT_DOMAIN } from '@/features/subdomain/constants/domains';
-import { ProductAddToCartSection } from '@/features/storefront/components/product-add-to-cart-section';
-import { getStoreMainBranchData } from '@/features/storefront/orders/data/get-store-main-branch.data';
-import { resolveEffectivePrice } from '@/features/sale-events/services/resolve-effective-price.service';
 import type { ProductDetailPageProps } from '@/features/products/types/components';
 import type { VariantWithRelations } from '@/features/products/types/product-detail.types';
+import { resolveEffectivePrice } from '@/features/sale-events/services/resolve-effective-price.service';
+import { ProductAddToCartSection } from '@/features/storefront/components/product-add-to-cart-section';
+import { getStoreMainBranchData } from '@/features/storefront/orders/data/get-store-main-branch.data';
+import { ROOT_DOMAIN } from '@/features/subdomain/constants/domains';
 
 import type { Metadata } from 'next';
 

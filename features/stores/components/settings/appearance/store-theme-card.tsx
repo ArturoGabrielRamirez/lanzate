@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Copy, Loader, Palette, Pencil, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { BaseCard, BaseCardContent, BaseCardHeader } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
@@ -16,6 +17,7 @@ export function StoreThemeCard({
     onDuplicate,
     onDelete,
 }: ThemeCardProps) {
+    const t = useTranslations('store.appearance.themeCard');
     return (
         <BaseCard
             size="sm"
@@ -31,17 +33,17 @@ export function StoreThemeCard({
                         <div
                             className="size-4 rounded-full border border-border/50 shadow-sm"
                             style={{ backgroundColor: theme.primaryColor }}
-                            title="Color primario"
+                            title={t('primaryColor')}
                         />
                         <div
                             className="size-4 rounded-full border border-border/50 shadow-sm"
                             style={{ backgroundColor: theme.backgroundColor }}
-                            title="Fondo"
+                            title={t('bgColor')}
                         />
                         <div
                             className="size-4 rounded-full border border-border/50 shadow-sm"
                             style={{ backgroundColor: theme.textColor }}
-                            title="Texto"
+                            title={t('textColor')}
                         />
                     </div>
                 }
@@ -51,7 +53,7 @@ export function StoreThemeCard({
                     theme.isActive ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
                             <Check className="size-3" />
-                            Activo
+                            {t('active')}
                         </span>
                     ) : undefined
                 }
@@ -70,7 +72,7 @@ export function StoreThemeCard({
                         ) : (
                             <Palette className="size-3" />
                         )}
-                        Activar
+                        {t('activate')}
                     </Button>
                 )}
                 <Button
@@ -80,7 +82,7 @@ export function StoreThemeCard({
                     onClick={() => onEdit(theme)}
                 >
                     <Pencil className="size-3" />
-                    Editar
+                    {t('edit')}
                 </Button>
                 <Button
                     size="sm"
@@ -89,7 +91,7 @@ export function StoreThemeCard({
                     onClick={() => onDuplicate(theme)}
                 >
                     <Copy className="size-3" />
-                    Duplicar
+                    {t('duplicate')}
                 </Button>
                 <Button
                     size="sm"
@@ -103,7 +105,7 @@ export function StoreThemeCard({
                     ) : (
                         <Trash2 className="size-3" />
                     )}
-                    Eliminar
+                    {t('delete')}
                 </Button>
             </BaseCardContent>
         </BaseCard>
