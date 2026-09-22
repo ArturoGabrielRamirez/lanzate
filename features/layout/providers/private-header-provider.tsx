@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import {
   PRIVATE_HEADER_AUTO_HIDE_DELAY_MS,
@@ -27,6 +27,9 @@ import type {
  *   The timer resets on every upward tick so it never fires mid-scroll.
  * - Near the top of the page (within PRIVATE_HEADER_TOP_OFFSET_PX) the
  *   header is always forced visible.
+ * - If the page mounts already scrolled past PRIVATE_HEADER_TOP_OFFSET_PX
+ *   (e.g. browser scroll restoration on back/forward navigation), the
+ *   header starts hidden instead of flashing visible first.
  */
 export function PrivateHeaderProvider({ children }: PrivateHeaderProviderProps) {
   const [isVisible, setIsVisible] = useState(true);
@@ -48,8 +51,13 @@ export function PrivateHeaderProvider({ children }: PrivateHeaderProviderProps) 
     }, PRIVATE_HEADER_AUTO_HIDE_DELAY_MS);
   }, [clearHideTimer]);
 
-  useEffect(() => {
-    lastScrollY.current = window.scrollY;
+  useLayoutEffect(() => {
+    const initialScrollY = window.scrollY;
+    lastScrollY.current = initialScrollY;
+
+    if (initialScrollY > PRIVATE_HEADER_TOP_OFFSET_PX) {
+      setIsVisible(false);
+    }
 
     const computeVisibility = () => {
       const currentScrollY = window.scrollY;
