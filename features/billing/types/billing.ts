@@ -96,12 +96,21 @@ export interface PaginatedPayments {
 }
 
 /**
- * MercadoPago subscription data for updating subscription
+ * MercadoPago subscription data for updating subscription.
+ *
+ * The optional `accountType` and `pendingAccountType` fields support
+ * plan promotion when a webhook AUTHORIZED event arrives:
+ * - set `accountType` to the newly confirmed plan
+ * - set `pendingAccountType: null` to clear the pending upgrade
  */
 export interface MercadopagoSubscriptionData {
   mercadopagoPreapprovalId: string;
   status: 'PENDING' | 'AUTHORIZED' | 'PAUSED' | 'CANCELLED';
   nextBillingDate?: Date;
+  /** Promote subscription to this plan (written only when provided). */
+  accountType?: AccountType;
+  /** Clear or set the pending upgrade target (written only when provided; explicit null clears the field). */
+  pendingAccountType?: AccountType | null;
 }
 
 /**

@@ -1,5 +1,7 @@
 'use server';
 
+import { getLocale } from 'next-intl/server';
+
 import { requireAuth } from '@/features/auth/utils';
 import { BILLING_ERROR_MESSAGES, BILLING_SUCCESS_MESSAGES } from '@/features/billing/constants';
 import { createSubscriptionCheckout } from '@/features/billing/services/create-subscription-checkout.service';
@@ -19,8 +21,9 @@ import { isPaidPlan, type PaidPlan } from '@/features/subscriptions/config';
  * Flow:
  * 1. Validate target plan is valid (PRO or ENTERPRISE)
  * 2. Get current authenticated user from Supabase
- * 3. Call service to create MercadoPago PreApproval
- * 4. Return checkout URL
+ * 3. Obtain current locale for the back_url
+ * 4. Call service to create MercadoPago PreApproval and persist preapprovalId + pendingAccountType
+ * 5. Return checkout URL
  *
  * @param targetPlan - The plan to upgrade to (PRO or ENTERPRISE)
  * @returns ServerResponse with the MercadoPago checkout URL
@@ -47,7 +50,9 @@ export async function createSubscriptionCheckoutAction(
       throw new Error(BILLING_ERROR_MESSAGES.NOT_AUTHENTICATED);
     }
 
-    const checkoutUrl = await createSubscriptionCheckout(targetPlan, user.email);
+    const locale = await getLocale();
+
+    const checkoutUrl = await createSubscriptionCheckout(targetPlan, user.email, dbUser.id, locale);
 
     fireLog({
       userId: dbUser.id,

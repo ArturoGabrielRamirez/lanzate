@@ -482,3 +482,68 @@ describe('PlanChangeLog Data Functions', () => {
     }
   });
 });
+
+describe('Subscription pendingAccountType Field', () => {
+  /**
+   * Task Group 1 — Tests for the pendingAccountType field added to the Subscription model.
+   * These tests verify the database migration was applied correctly and the field behaves
+   * as expected: nullable by default and able to store a valid AccountType value.
+   */
+
+  it('should allow creating a Subscription with pendingAccountType set to a valid AccountType', async () => {
+    const uniqueEmail = 'pending-type-set-test@example.com';
+    const uniqueSupabaseId = 'pending-type-set-supabase-id';
+
+    const user = await prisma.user.create({
+      data: {
+        email: uniqueEmail,
+        username: 'pendingtypesetuser',
+        supabaseId: uniqueSupabaseId,
+      },
+    });
+
+    const subscription = await prisma.subscription.create({
+      data: {
+        userId: user.id,
+        accountType: 'FREE',
+        status: 'PENDING',
+        pendingAccountType: 'PRO',
+      },
+    });
+
+    expect(subscription.pendingAccountType).toBe('PRO');
+    expect(subscription.accountType).toBe('FREE');
+
+    // Clean up
+    await prisma.subscription.delete({ where: { id: subscription.id } });
+    await prisma.user.delete({ where: { id: user.id } });
+  });
+
+  it('should allow creating a Subscription with pendingAccountType as null (default state)', async () => {
+    const uniqueEmail = 'pending-type-null-test@example.com';
+    const uniqueSupabaseId = 'pending-type-null-supabase-id';
+
+    const user = await prisma.user.create({
+      data: {
+        email: uniqueEmail,
+        username: 'pendingtypnulluser',
+        supabaseId: uniqueSupabaseId,
+      },
+    });
+
+    const subscription = await prisma.subscription.create({
+      data: {
+        userId: user.id,
+        accountType: 'FREE',
+        status: 'PENDING',
+        // pendingAccountType not provided — should default to null
+      },
+    });
+
+    expect(subscription.pendingAccountType).toBeNull();
+
+    // Clean up
+    await prisma.subscription.delete({ where: { id: subscription.id } });
+    await prisma.user.delete({ where: { id: user.id } });
+  });
+});

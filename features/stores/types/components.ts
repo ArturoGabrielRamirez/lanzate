@@ -178,6 +178,10 @@ export interface BranchListFetcherProps {
 export interface BranchFiltersProps {
     className?: string;
     storeId?: string;
+    /** Account type for gate limit checking */
+    accountType?: AccountType;
+    /** Current branch count for gate limit checking */
+    currentBranchCount?: number;
 }
 
 export interface BranchCardRowProps {

@@ -4,29 +4,27 @@
  * EmployeesPageContent Component
  *
  * Client component wrapper for the employees admin page.
- * Manages the InviteEmployeeDialog open state and renders
- * the employees table and pending invitations table.
+ * Renders the InviteEmployeeButtonGate (which includes access control based on
+ * account limits), plus the employees table and pending invitations table.
  */
 
-import { UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
-
 
 import { EmployeesTable } from '@/features/employees/components/employees-table';
-import { InviteEmployeeDialog } from '@/features/employees/components/invite-employee-dialog';
+import { InviteEmployeeButtonGate } from '@/features/employees/components/invite-employee-button-gate';
 import { PendingInvitationsTable } from '@/features/employees/components/pending-invitations-table';
 import type { EmployeesPageContentProps } from '@/features/employees/types';
-import { Button } from '@/features/global/components/button/button';
 
 export function EmployeesPageContent({
   employees,
   invitations,
   storeId,
   subdomain,
+  accountType,
 }: EmployeesPageContentProps) {
   const t = useTranslations('store.employees');
-  const [inviteOpen, setInviteOpen] = useState(false);
+
+  const currentEmployeeCount = employees.length + invitations.length;
 
   return (
     <div className="flex flex-col gap-6">
@@ -37,12 +35,12 @@ export function EmployeesPageContent({
             {t('activeCount', { count: employees.length })}
           </p>
         </div>
-        <Button
-          startIcon={<UserPlus className="size-4" />}
-          onClick={() => setInviteOpen(true)}
-        >
-          {t('inviteButton')}
-        </Button>
+        <InviteEmployeeButtonGate
+          currentEmployeeCount={currentEmployeeCount}
+          accountType={accountType}
+          storeId={storeId}
+          subdomain={subdomain}
+        />
       </div>
 
       <section>
@@ -62,13 +60,6 @@ export function EmployeesPageContent({
           />
         </section>
       )}
-
-      <InviteEmployeeDialog
-        storeId={storeId}
-        subdomain={subdomain}
-        open={inviteOpen}
-        onOpenChange={setInviteOpen}
-      />
     </div>
   );
 }

@@ -389,6 +389,7 @@ model Subscription {
   mercadopagoPreapprovalId String?            @map("mercadopago_preapproval_id")
   status                   SubscriptionStatus @default(PENDING)
   nextBillingDate          DateTime?          @map("next_billing_date")
+  pendingAccountType       AccountType?       @map("pending_account_type")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
