@@ -41,6 +41,7 @@ export function Stepper({
   onFinalStepCompleted,
   onExitFlow,
   onCancel,
+  onDestructiveCancel,
   steps,
   orientation = "horizontal",
   showIndicators = true,
@@ -206,6 +207,7 @@ export function Stepper({
             onNext={handleNext}
             onComplete={handleComplete}
             onCancel={onCancel}
+            onDestructiveCancel={onDestructiveCancel}
             canGoBack={currentStep > 1 || !!onExitFlow}
             canGoNext={stepValidation[currentStep] !== false}
             isLastStep={isLastStep}

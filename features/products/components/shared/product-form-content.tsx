@@ -22,6 +22,8 @@ import type { ProductFormContentProps } from "@/features/products/types/componen
 export function ProductFormContent({
   entityId,
   onExitFlow,
+  onCancelFlow,
+  onDestructiveCancel,
   onComplete,
   isSubmitting,
   navigationLabels,
@@ -30,6 +32,7 @@ export function ProductFormContent({
   const { step, setStep, isStepValid, closeDialog } = useCreateProductContext();
 
   const handleExitFlow = onExitFlow ?? closeDialog;
+  const handleCancelFlow = onCancelFlow ?? closeDialog;
 
   return (
     <>
@@ -41,7 +44,8 @@ export function ProductFormContent({
           onStepChange={setStep}
           onFinalStepCompleted={onComplete}
           onExitFlow={handleExitFlow}
-          onCancel={closeDialog}
+          onCancel={handleCancelFlow}
+          onDestructiveCancel={onDestructiveCancel}
           stepValidation={isStepValid}
           allowStepClick
           renderStepIndicator={(props) => <CustomStepIndicator {...props} />}
@@ -50,6 +54,7 @@ export function ProductFormContent({
             nextButtonText: navigationLabels.next,
             completeButtonText: isSubmitting ? navigationLabels.submitting : navigationLabels.submit,
             cancelButtonText: navigationLabels.cancel,
+            destructiveCancelButtonText: navigationLabels.destructiveCancel,
             showBackOnFirstStep: true,
             exitFlowTooltip: navigationLabels.exitTooltip,
           }}

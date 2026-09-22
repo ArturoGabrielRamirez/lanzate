@@ -66,6 +66,8 @@ export interface StepperNavigationConfig {
   nextButtonText?: string;
   completeButtonText?: string;
   cancelButtonText?: string;
+  /** Label for the destructive cancel button shown next to Next/Complete. Defaults to cancelButtonText. */
+  destructiveCancelButtonText?: string;
   showBackOnFirstStep?: boolean;
   exitFlowTooltip?: string;
 }
@@ -86,6 +88,8 @@ export interface StepperProps extends HTMLAttributes<HTMLDivElement> {
   onExitFlow?: () => void;
   /** Callback for the cancel button (closes the flow entirely) */
   onCancel?: () => void;
+  /** Callback for the destructive cancel button shown next to Next/Complete, on every step */
+  onDestructiveCancel?: () => void;
   /** Step configurations for labels, icons, etc. */
   steps?: StepConfig[];
   /** Orientation of the stepper */
@@ -162,6 +166,7 @@ export interface StepNavigationProps {
   onNext: () => void;
   onComplete: () => void;
   onCancel?: () => void;
+  onDestructiveCancel?: () => void;
   canGoBack: boolean;
   canGoNext: boolean;
   isLastStep: boolean;

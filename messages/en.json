@@ -3636,7 +3636,8 @@
         "next": "Next",
         "creating": "Creating...",
         "submit": "Create Product",
-        "cancel": "Back to menu"
+        "cancel": "Back to menu",
+        "cancelFlow": "Cancel"
       },
       "validation": {
         "incompleteBasicInfo": "Please complete the product's basic information",
@@ -3745,7 +3746,8 @@
           "variantPriceTooltip": "The selling price for this variant.",
           "variantStockPlaceholder": "Unlimited",
           "variantStockTooltip": "Available units for this variant. Leave empty if you don't want to track stock.",
-          "variantPriceRequired": "All variants must have a price greater than 0 to continue."
+          "variantPriceRequired": "All variants must have a price greater than 0 to continue.",
+          "removeVariant": "Remove variant"
         },
         "typeSpecific": {
           "physicalLabel": "Physical Product",

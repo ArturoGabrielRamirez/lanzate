@@ -2,6 +2,7 @@
 
 import {
   AlertCircle,
+  ArrowLeft,
   CheckCircle2,
   Loader2,
   RotateCcw,
@@ -114,7 +115,10 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
         />
 
         <DialogFooter className="flex flex-row gap-2 justify-between!">
-          <Button variant="outline" onClick={onGoBack}>{t("goBack")}</Button>
+          <Button variant="outline" onClick={onGoBack}>
+            <ArrowLeft className="mr-2 size-4" />
+            {t("goBack")}
+          </Button>
           <Button variant="destructive" onClick={onCancel}>{t("cancel")}</Button>
         </DialogFooter>
       </DialogContent>

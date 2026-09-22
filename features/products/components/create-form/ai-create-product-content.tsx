@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, Loader2, Sparkles } from "lucide-react";
+import { AlertCircle, ArrowLeft, Loader2, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
@@ -83,7 +83,10 @@ export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCre
         </div>
 
         <DialogFooter className="flex justify-between! flex-row">
-          <Button variant="outline" onClick={onGoBack}>{t("goBack")}</Button>
+          <Button variant="outline" onClick={onGoBack}>
+            <ArrowLeft className="mr-2 size-4" />
+            {t("goBack")}
+          </Button>
           <div className="flex gap-2">
             <Button variant="destructive" onClick={onCancel}>{t("cancel")}</Button>
             <Button onClick={handleSubmit} disabled={!isValid}>

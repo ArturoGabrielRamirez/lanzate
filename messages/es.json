@@ -3636,11 +3636,12 @@
     },
     "create": {
       "navigation": {
-        "back": "Anterior",
+        "back": "Volver",
         "next": "Siguiente",
         "creating": "Creando...",
         "submit": "Crear Producto",
-        "cancel": "Volver al menú"
+        "cancel": "Volver al menú",
+        "cancelFlow": "Cancelar"
       },
       "validation": {
         "incompleteBasicInfo": "Completa la información básica del producto",
@@ -3749,7 +3750,8 @@
           "variantPriceTooltip": "El precio de venta de esta variante.",
           "variantStockPlaceholder": "Sin límite",
           "variantStockTooltip": "Las unidades disponibles de esta variante. Déjalo vacío si no querés llevar control de stock.",
-          "variantPriceRequired": "Todas las variantes deben tener un precio mayor a 0 para poder continuar."
+          "variantPriceRequired": "Todas las variantes deben tener un precio mayor a 0 para poder continuar.",
+          "removeVariant": "Eliminar variante"
         },
         "typeSpecific": {
           "physicalLabel": "Producto Físico",

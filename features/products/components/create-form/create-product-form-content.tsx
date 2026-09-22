@@ -20,7 +20,7 @@ import { mapFormStateToActionInput } from "@/features/products/utils";
  *
  * Thin wrapper over ProductFormContent. Owns the submit logic (createProductAction).
  */
-export function CreateProductFormContent({ storeId, onGoBack }: CreateProductFormContentProps) {
+export function CreateProductFormContent({ storeId, onGoBack, onCancel }: CreateProductFormContentProps) {
   const t = useTranslations();
   const {
     step,
@@ -104,6 +104,8 @@ export function CreateProductFormContent({ storeId, onGoBack }: CreateProductFor
       <ProductFormContent
         entityId={storeId}
         onExitFlow={onGoBack}
+        onCancelFlow={onGoBack}
+        onDestructiveCancel={onCancel}
         onComplete={handleComplete}
         isSubmitting={isSubmitting}
         navigationLabels={{
@@ -113,6 +115,7 @@ export function CreateProductFormContent({ storeId, onGoBack }: CreateProductFor
           submitting: t("products.create.navigation.creating"),
           cancel: t("products.create.navigation.cancel"),
           exitTooltip: t("products.create.navigation.cancel"),
+          destructiveCancel: t("products.create.navigation.cancelFlow"),
         }}
         headerComponent={<CreateProductDialogHeader />}
       />
