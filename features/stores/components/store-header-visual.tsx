@@ -225,7 +225,7 @@ export function StoreHeaderVisual({
       >
         <Title
           size="lg"
-          className="border-none leading-tight pb-0 truncate mb-0"
+          className="border-none leading-none pb-0 truncate mb-0"
         >
           {store.name}
         </Title>

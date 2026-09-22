@@ -37,7 +37,7 @@ export function BranchSetupChecklistShell({
 
   return (
     <BaseCard
-      variant="default"
+      variant="info"
       padding="none"
       rounded="md"
       size="sm"

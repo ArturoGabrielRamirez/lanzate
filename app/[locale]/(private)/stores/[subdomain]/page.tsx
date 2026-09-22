@@ -1,4 +1,4 @@
-import { notFound, redirect } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { getStoreDetailAction } from '@/features/stores/actions/get-store-detail.action';
@@ -41,8 +41,7 @@ export default async function StoreDetailPage({ params }: StorefrontPageProps) {
   const { store, productCount, branchCount, runningEventsCount, expiryAlertCount } = result.payload;
 
   return (
-    <div className="flex flex-col gap-4">
-      <BranchSetupChecklist storeId={store.id} />
+    <div className="flex gap-4">
       <AdminPanelSection
         subdomain={subdomain}
         productCount={productCount}
@@ -50,6 +49,7 @@ export default async function StoreDetailPage({ params }: StorefrontPageProps) {
         runningEventsCount={runningEventsCount}
         expiryAlertCount={expiryAlertCount}
       />
+      <BranchSetupChecklist storeId={store.id} />
     </div>
   );
 }

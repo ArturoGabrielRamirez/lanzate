@@ -107,7 +107,7 @@ export interface AdminPanelSectionProps {
 
 export interface AdminCardProps {
     icon: LucideIcon;
-    iconClassName?: string;
+    iconVariant?: import('@/features/global/types/item.types').ItemIconVariant;
     title: string;
     subtitle: string;
     href?: string;
@@ -283,6 +283,20 @@ export interface BranchSetupChecklistShellProps {
         dismiss: string;
     };
     children: React.ReactNode;
+}
+
+export interface StoreTopNavProps {
+    subdomain: string;
+    /** Count of batches that are expired or near expiry, shown as a badge on the operations nav item. */
+    expiryAlertCount?: number;
+}
+
+export interface StoreSideNavProps {
+    subdomain: string;
+    /** Optional access context for employee permission-based nav filtering. When absent or isOwner: true, all sections are shown. */
+    accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
+    /** Count of batches that are expired or near expiry, shown as a badge on the expiry sub-nav item. */
+    expiryAlertCount?: number;
 }
 
 export interface StoreAdminSidebarProps {

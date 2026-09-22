@@ -8,11 +8,13 @@ import { StoreHeaderWrapper } from '@/features/layout/components'
 import type { AppLayoutPropsWithParams, LocaleSubdomainParams } from '@/features/layout/types'
 import { getStoreLayoutDataAction } from '@/features/stores/actions/get-store-layout-data.action'
 import { StoreHeaderSkeleton } from '@/features/stores/components'
-import { StoreAdminSidebar } from '@/features/stores/components/store-admin-sidebar'
-import { StoreBottomNavRegistrar } from '@/features/stores/components/store-bottom-nav-registrar'
+/* import { StoreAdminSidebar } from '@/features/stores/components/store-admin-sidebar'
+ */import { StoreBottomNavRegistrar } from '@/features/stores/components/store-bottom-nav-registrar'
 import { StoreHeaderBar } from '@/features/stores/components/store-header-bar'
 import { StoreKeyboardShortcutsProvider } from '@/features/stores/components/store-keyboard-shortcuts-provider'
 import { StorePageHeader } from '@/features/stores/components/store-page-header'
+import { StoreSideNav } from '@/features/stores/components/store-side-nav'
+import { StoreTopNav } from '@/features/stores/components/store-top-nav'
 import { getStoreAccessContextData } from '@/features/stores/data'
 
 import type { Metadata } from 'next'
@@ -77,9 +79,11 @@ export default async function StoreSubdomainLayout({
           {subdomain && <StoreHeaderBar subdomain={subdomain} />}
         </Suspense>
       </StoreHeaderWrapper>
-      <Container as="section" innerClassName="min-h-0 flex-1 gap-4 lg:gap-6 py-2 lg:py-6 grid grid-cols-1 lg:grid-cols-[4fr_8fr] xl:grid-cols-[3fr_8fr] 2xl:grid-cols-[2fr_8fr]" className='grow flex'>
-        <StoreAdminSidebar subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} expiryAlertCount={expiryAlertCount} />
-        <div className="min-w-0 flex-1 flex flex-col">
+      <StoreTopNav subdomain={subdomain} expiryAlertCount={expiryAlertCount} />
+      <Container as="section" innerClassName="min-h-0 gap-4 lg:gap-6  grid grid-cols-1 lg:grid-cols-[4fr_8fr] xl:grid-cols-[3fr_8fr] 2xl:grid-cols-[250px_1fr] grow" className='grow flex'>
+        {/* <StoreAdminSidebar subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} expiryAlertCount={expiryAlertCount} /> */}
+        <StoreSideNav subdomain={subdomain} accessContext={sidebarAccessContext} expiryAlertCount={expiryAlertCount} />
+        <div className="min-w-0 flex-1 flex flex-col py-1.5">
           <StorePageHeader subdomain={subdomain} />
           {children}
         </div>
