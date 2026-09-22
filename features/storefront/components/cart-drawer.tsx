@@ -13,10 +13,11 @@
  * - Empty state when cart is empty
  */
 
-import Image from 'next/image'
 import { Minus, Plus, Trash2 } from 'lucide-react'
+import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 
+import { formatNumber } from '@/features/global/utils/format-currency'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Separator } from '@/features/shadcn/components/ui/separator'
 import {
@@ -25,9 +26,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/features/shadcn/components/ui/sheet'
-import { formatNumber } from '@/features/global/utils/format-currency'
-import { useCart } from '@/features/storefront/context/cart-context'
 import { CART_MAX_QUANTITY } from '@/features/storefront/constants'
+import { useCart } from '@/features/storefront/context/cart-context'
 import type { CartDrawerProps } from '@/features/storefront/types/cart.types'
 import { Link } from '@/i18n/navigation'
 

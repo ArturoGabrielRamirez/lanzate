@@ -19,7 +19,7 @@ export function useListKeyboardNav<T>({
   onSelectRef.current = onSelect
 
   // Reset selection whenever items reference changes
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   useEffect(() => { setSelectedIndex(null) }, [items])
 
   // Scroll selected row into view after index change

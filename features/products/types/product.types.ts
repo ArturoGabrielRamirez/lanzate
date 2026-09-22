@@ -5,11 +5,11 @@
  * Uses Prisma types directly for consistency and type safety.
  */
 
+import type { CropCoords } from '@/features/global/types/media.types';
 import type {
   ProductBasicInfoInput,
 } from '@/features/products/schemas/index';
 
-import type { CropCoords } from '@/features/global/types/media.types';
 
 import type {
   Product,

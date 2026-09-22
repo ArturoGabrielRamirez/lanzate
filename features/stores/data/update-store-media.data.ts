@@ -10,9 +10,9 @@
  */
 import { Prisma } from '@prisma/client';
 
+import type { CropCoords } from '@/features/global/types/media.types';
 import { prisma } from '@/lib/prisma';
 
-import type { CropCoords } from '@/features/global/types/media.types';
 
 import type { Store } from '@prisma/client';
 

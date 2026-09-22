@@ -19,6 +19,8 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
+import { actionWrapper } from '@/features/global/utils/action-wrapper';
+import { formatSuccess } from '@/features/global/utils/format-response';
 import {
   USER_PROFILE_ERROR_MESSAGES,
   USER_PROFILE_SUCCESS_MESSAGES,
@@ -26,8 +28,6 @@ import {
 import { editProfileSchema } from '@/features/user-profile/schemas';
 import { updatePublicProfileService } from '@/features/user-profile/services';
 import type { EditProfileInput } from '@/features/user-profile/types';
-import { actionWrapper } from '@/features/global/utils/action-wrapper';
-import { formatSuccess } from '@/features/global/utils/format-response';
 
 export async function updatePublicProfileAction(formData: Partial<EditProfileInput>) {
   return actionWrapper<void>(async () => {

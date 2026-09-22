@@ -12,6 +12,7 @@
  */
 
 import { describe, it, expect } from 'bun:test'
+
 import { formatNumber } from '@/features/global/utils/format-currency'
 
 /** Replicates the trend label construction in analytics-kpi-cards.tsx */

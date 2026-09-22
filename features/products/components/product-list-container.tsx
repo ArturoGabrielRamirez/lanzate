@@ -6,10 +6,10 @@ import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from "nu
 import React, { useState, useTransition } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
+import { Button } from "@/features/global/components/button/button";
 import { useListKeyboardNav } from "@/features/global/hooks/use-list-keyboard-nav";
 import { modalDepth } from "@/features/global/stores/modal-depth";
 import { isTypingInInput } from "@/features/global/utils/is-typing-in-input";
-import { Button } from "@/features/global/components/button/button";
 import { ProductCardDefault } from "@/features/products/components/product-card-default";
 import { ProductCardRow } from "@/features/products/components/product-card-row";
 import { ProductListColumnHeader } from "@/features/products/components/product-list-column-header";

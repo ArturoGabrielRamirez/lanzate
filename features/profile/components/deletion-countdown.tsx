@@ -12,14 +12,13 @@
 'use client';
 
 import { AlertTriangle, Loader2 } from 'lucide-react';
-import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-
 import { useLocale } from 'next-intl';
+import { useEffect } from 'react';
 
-import { Button } from '@/features/shadcn/components/ui/button';
 import { useCountdown } from '@/features/profile/hooks/use-countdown';
 import type { DeletionCountdownProps, DeletionUrgencyLevel, TimeBlockProps } from '@/features/profile/types/deletion.types';
+import { Button } from '@/features/shadcn/components/ui/button';
 
 // ── Colour helpers ────────────────────────────────────────────────────────────
 

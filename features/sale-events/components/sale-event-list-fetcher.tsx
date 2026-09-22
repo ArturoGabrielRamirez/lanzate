@@ -9,8 +9,8 @@
 
 import { getTranslations } from 'next-intl/server';
 
-import { getSaleEventsData } from '@/features/sale-events/data';
 import { SaleEventListContainer } from '@/features/sale-events/components/sale-event-list-container';
+import { getSaleEventsData } from '@/features/sale-events/data';
 import type { SaleEventListFetcherProps, SaleEventWithProducts } from '@/features/sale-events/types';
 import { SaleEventStatus } from '@/features/sale-events/types';
 

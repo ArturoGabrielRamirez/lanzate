@@ -6,8 +6,8 @@
  */
 
 import { getBatchesByProductAction } from '@/features/product-expiry/actions/get-batches-by-product.action';
-import { BatchTable } from '@/features/product-expiry/components/batch-table';
 import { BatchListEmptyState } from '@/features/product-expiry/components/batch-list-empty-state';
+import { BatchTable } from '@/features/product-expiry/components/batch-table';
 import type { BatchProductListFetcherProps, ProductBatchRow } from '@/features/product-expiry/types';
 
 export async function BatchProductListFetcher({

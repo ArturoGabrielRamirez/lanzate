@@ -8,8 +8,8 @@ import * as React from "react"
 import { dialogContentVariants } from "@/features/global/components/dialog/dialog-variants"
 import { DialogContext } from "@/features/global/contexts/dialog-context"
 import { useDialogContext } from "@/features/global/hooks/use-dialog-context"
-import { useModalShortcutBlock } from "@/features/global/hooks/use-modal-shortcut-block"
 import { useIsMobile } from "@/features/global/hooks/use-mobile"
+import { useModalShortcutBlock } from "@/features/global/hooks/use-modal-shortcut-block"
 import type {
     DialogCloseProps,
     DialogContentProps,

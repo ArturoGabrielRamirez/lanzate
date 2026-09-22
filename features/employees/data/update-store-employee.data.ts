@@ -6,9 +6,9 @@
  */
 
 import { prisma } from '@/features/core';
+import type { StoreEmployee } from '@/features/employees/types';
 import type { EditEmployeePayload } from '@/features/employees/types/employee.types';
 
-import type { StoreEmployee } from '@/features/employees/types';
 
 export async function updateStoreEmployeeData(
   id: string,

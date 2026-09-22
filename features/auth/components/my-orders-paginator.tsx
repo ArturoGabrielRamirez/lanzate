@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useEffect } from 'react'
 
 import { MY_ORDERS_DEFAULT_PAGE_SIZE } from '@/features/auth/constants'
 import type { MyOrdersPaginatorProps } from '@/features/auth/types/components'

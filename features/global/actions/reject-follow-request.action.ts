@@ -3,12 +3,12 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
-import { actionWrapper } from '@/features/global/utils/action-wrapper';
-import { formatSuccess } from '@/features/global/utils/format-response';
 import {
   getFollowRequestData,
   rejectFollowRequestData,
 } from '@/features/global/data/manage-follow-request.data';
+import { actionWrapper } from '@/features/global/utils/action-wrapper';
+import { formatSuccess } from '@/features/global/utils/format-response';
 
 const REJECT_ERROR_NOT_AUTHENTICATED = 'global.errors.notAuthenticated';
 const REJECT_ERROR_NOT_FOUND = 'global.errors.followRequestNotFound';

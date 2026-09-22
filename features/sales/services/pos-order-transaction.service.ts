@@ -3,6 +3,7 @@
 import { Prisma } from '@prisma/client'
 
 import type { PrismaTransactionClient } from '@/features/global/types'
+import { deductBatchInventoryFifo, InsufficientBatchStockError } from '@/features/product-expiry/utils/deduct-batch-inventory-fifo'
 import { ORDER_ERROR_MESSAGES, ORDER_VALIDATION_MESSAGES } from '@/features/sales/constants/messages'
 import { addOrderPaymentData } from '@/features/sales/data/add-order-payment.data'
 import { createOrderFulfillmentsData } from '@/features/sales/data/create-order-fulfillments.data'
@@ -16,7 +17,6 @@ import type { PosOrderInput, PosOrderResult } from '@/features/sales/types'
 import { calculateOrderTotal } from '@/features/sales/utils/calculate-order-total'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { prisma } from '@/lib/prisma'
-import { deductBatchInventoryFifo, InsufficientBatchStockError } from '@/features/product-expiry/utils/deduct-batch-inventory-fifo'
 
 /**
  * Create POS Order Transaction

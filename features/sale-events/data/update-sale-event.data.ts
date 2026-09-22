@@ -10,8 +10,8 @@
  */
 
 import { prisma } from '@/features/core';
-import { SaleEventScope } from '@/features/sale-events/types';
 import type { EditSaleEventInput } from '@/features/sale-events/schemas';
+import { SaleEventScope } from '@/features/sale-events/types';
 
 import type { SaleEvent } from '@prisma/client';
 

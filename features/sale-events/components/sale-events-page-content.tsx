@@ -1,14 +1,14 @@
 'use client';
 
-import { useState } from 'react';
-
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 
+
+import { Button } from '@/features/global/components/button/button';
 import { CreateSaleEventDialog } from '@/features/sale-events/components/create-sale-event-dialog';
 import { SaleEventFilters } from '@/features/sale-events/components/sale-event-filters';
 import type { SaleEventsPageContentProps } from '@/features/sale-events/types';
-import { Button } from '@/features/global/components/button/button';
 
 export function SaleEventsPageContent({
   storeId,

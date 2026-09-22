@@ -19,8 +19,8 @@ import { formatNumber } from '@/features/global/utils/format-currency'
 import { Badge } from '@/features/shadcn/components/ui/badge'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Card, CardContent } from '@/features/shadcn/components/ui/card'
-import type { StorefrontOrderCardProps } from '@/features/storefront/types/buyer-orders.types'
 import { WhatsAppIcon } from '@/features/storefront/components/whatsapp-icon'
+import type { StorefrontOrderCardProps } from '@/features/storefront/types/buyer-orders.types'
 import { Link } from '@/i18n/navigation'
 
 export function StorefrontOrderCard({ order, subdomain }: StorefrontOrderCardProps) {

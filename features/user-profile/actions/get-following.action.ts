@@ -10,10 +10,10 @@
  * @returns ServerResponse with array of FollowUserEntry
  */
 
-import { getFollowingData } from '@/features/user-profile/data';
-import type { FollowUserEntry } from '@/features/user-profile/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { getFollowingData } from '@/features/user-profile/data';
+import type { FollowUserEntry } from '@/features/user-profile/types';
 
 export async function getFollowingAction(userId: string) {
   return actionWrapper<FollowUserEntry[]>(async () => {

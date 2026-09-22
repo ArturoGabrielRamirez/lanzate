@@ -9,10 +9,11 @@
  * All Decimal fields are serialized to number before returning.
  */
 
+import { Prisma } from '@prisma/client';
+
 import type { AnalyticsChartBucket, GetAnalyticsChartParams, RawAnalyticsChartRow } from '@/features/analytics/types';
 import { prisma } from '@/lib/prisma';
 
-import { Prisma } from '@prisma/client';
 
 /**
  * Fetches revenue grouped by the requested time granularity.

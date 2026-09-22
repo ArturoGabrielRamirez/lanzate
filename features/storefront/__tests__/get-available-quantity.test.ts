@@ -22,9 +22,9 @@ vi.mock('@/features/sales/data/sum-active-reserved-quantity.data', () => ({
   sumActiveReservedQuantity: vi.fn(),
 }))
 
-import { prisma } from '@/lib/prisma'
 import { sumActiveReservedQuantity } from '@/features/sales/data/sum-active-reserved-quantity.data'
 import { getAvailableQuantityData } from '@/features/storefront/orders/data/get-available-quantity.data'
+import { prisma } from '@/lib/prisma'
 
 const mockPrisma = prisma as {
   $transaction: ReturnType<typeof vi.fn>

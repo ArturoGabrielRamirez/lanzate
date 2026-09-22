@@ -7,11 +7,11 @@ import { useEffect, useOptimistic, useState, useTransition } from 'react';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
-import { modalDepth } from '@/features/global/stores/modal-depth';
 import { InputField } from '@/features/global/components/form';
 import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { ListLayoutToggle } from '@/features/global/components/list-layout-toggle/list-layout-toggle';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
+import { modalDepth } from '@/features/global/stores/modal-depth';
 import type { ListLayout } from '@/features/global/types/list-layout.types';
 import { OrderChannelSelect } from '@/features/sales/components/order-channel-select';
 import { OrderLifecycleStatusSelect } from '@/features/sales/components/order-lifecycle-status-select';

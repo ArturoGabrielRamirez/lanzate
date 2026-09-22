@@ -14,8 +14,8 @@
  * in the primary color and the original price is shown with line-through.
  */
 
-import { useState, useCallback } from 'react'
 import { useTranslations } from 'next-intl'
+import { useState, useCallback } from 'react'
 
 import { formatNumber } from '@/features/global/utils/format-currency'
 import { VariantSelector } from '@/features/products/components/variant-selector'

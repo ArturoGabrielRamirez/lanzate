@@ -11,8 +11,8 @@
 
 import { describe, it, expect } from 'bun:test';
 
-import { isMissingRequired } from '@/features/stores/utils/branch-payment-methods.utils';
 import type { BranchPaymentMethodConfig } from '@/features/stores/types/branch-payment-methods.types';
+import { isMissingRequired } from '@/features/stores/utils/branch-payment-methods.utils';
 
 // -------------------------------------------------------------------
 // Alias pill display logic (mirrors alias-pill.tsx and payment-methods-step.tsx)

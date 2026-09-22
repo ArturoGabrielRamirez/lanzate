@@ -20,8 +20,8 @@ import { getTranslations } from 'next-intl/server';
 
 import { SectionRenderer } from '@/features/storefront/components/sections/section-renderer';
 import { getStorePublicDataAction } from '@/features/stores/actions';
-import { ROOT_DOMAIN } from '@/features/subdomain/constants/domains';
 import type { StorefrontPageProps } from '@/features/stores/types';
+import { ROOT_DOMAIN } from '@/features/subdomain/constants/domains';
 
 import type { Metadata } from 'next';
 

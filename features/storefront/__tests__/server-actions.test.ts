@@ -60,16 +60,16 @@ vi.mock('mercadopago', () => ({
   }),
 }))
 
-import { prisma } from '@/lib/prisma'
-import { createStorefrontOrderService } from '@/features/storefront/orders/services/create-storefront-order.service'
-import { getAvailableQuantityData } from '@/features/storefront/orders/data/get-available-quantity.data'
-import { findPendingMpOrderPaymentData } from '@/features/storefront/orders/data/find-pending-mp-order-payment.data'
-import { createMpOrderPaymentData } from '@/features/storefront/orders/data/create-mp-order-payment.data'
 
 import { createGuestStorefrontOrderAction } from '@/features/storefront/orders/actions/create-guest-storefront-order.action'
+import { createMpBricksPreferenceAction } from '@/features/storefront/orders/actions/create-mp-bricks-preference.action'
 import { getStorefrontBranchesAction } from '@/features/storefront/orders/actions/get-storefront-branches.action'
 import { getStorefrontOrderTrackingAction } from '@/features/storefront/orders/actions/get-storefront-order-tracking.action'
-import { createMpBricksPreferenceAction } from '@/features/storefront/orders/actions/create-mp-bricks-preference.action'
+import { createMpOrderPaymentData } from '@/features/storefront/orders/data/create-mp-order-payment.data'
+import { findPendingMpOrderPaymentData } from '@/features/storefront/orders/data/find-pending-mp-order-payment.data'
+import { getAvailableQuantityData } from '@/features/storefront/orders/data/get-available-quantity.data'
+import { createStorefrontOrderService } from '@/features/storefront/orders/services/create-storefront-order.service'
+import { prisma } from '@/lib/prisma'
 
 // ── Typed mocks ───────────────────────────────────────────────────────────────
 

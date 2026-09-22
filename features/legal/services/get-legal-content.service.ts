@@ -7,9 +7,10 @@
  * @param docType - The type of legal document to fetch
  * @returns The LegalContent record or null if not yet published
  */
+import { getLegalContentData } from '@/features/legal/data/get-legal-content.data';
+
 import type { LegalDocType } from '@prisma/client';
 
-import { getLegalContentData } from '@/features/legal/data/get-legal-content.data';
 
 export async function getLegalContentService(docType: LegalDocType) {
     return getLegalContentData(docType);

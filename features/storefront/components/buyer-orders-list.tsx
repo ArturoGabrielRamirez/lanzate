@@ -11,13 +11,13 @@
  * - Hides the button when all orders have been loaded (orders.length >= total)
  */
 
-import { useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
+import { useState, useTransition } from 'react'
 
-import { getBuyerOrdersAction } from '@/features/storefront/orders/actions/get-buyer-orders.action'
-import { StorefrontOrderCard } from '@/features/storefront/components/storefront-order-card'
-import type { BuyerOrder, BuyerOrdersListProps } from '@/features/storefront/types/buyer-orders.types'
 import { Button } from '@/features/shadcn/components/ui/button'
+import { StorefrontOrderCard } from '@/features/storefront/components/storefront-order-card'
+import { getBuyerOrdersAction } from '@/features/storefront/orders/actions/get-buyer-orders.action'
+import type { BuyerOrder, BuyerOrdersListProps } from '@/features/storefront/types/buyer-orders.types'
 
 export function BuyerOrdersList({
   initialOrders,

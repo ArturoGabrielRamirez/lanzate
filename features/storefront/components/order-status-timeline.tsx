@@ -8,13 +8,13 @@
  * understands what actually changed (not just "Entrega actualizada").
  */
 
-import { useTranslations } from 'next-intl'
 import { CheckCircle2, Circle } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
 import { TimelineCard } from '@/features/global/components/timeline'
 import { ORDER_EVENT_TYPE_KEYS, type EventTypeKey } from '@/features/storefront/constants/order-events.constants'
-import { getOrderEventContext } from '@/features/storefront/utils/get-order-event-context'
 import type { OrderStatusTimelineProps } from '@/features/storefront/types/tracking.types'
+import { getOrderEventContext } from '@/features/storefront/utils/get-order-event-context'
 
 function isKnownEventType(type: string): type is EventTypeKey {
   return (ORDER_EVENT_TYPE_KEYS as readonly string[]).includes(type)

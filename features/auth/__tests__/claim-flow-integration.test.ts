@@ -10,6 +10,7 @@
  * - unclaimOrderData store-scope guard
  */
 import { describe, expect, it } from 'vitest'
+
 import type { ClaimableOrder } from '@/features/auth/types'
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────

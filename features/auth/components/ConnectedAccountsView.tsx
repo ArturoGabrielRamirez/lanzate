@@ -1,6 +1,5 @@
 "use client";
 
-import type { UserIdentity } from "@supabase/supabase-js";
 import { Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -12,6 +11,8 @@ import type { ConnectedAccountsViewProps } from "@/features/auth/types/component
 import { Button } from "@/features/global/components/button/button";
 import { FacebookLogo } from "@/features/global/components/icons";
 import { GoogleLogo } from "@/features/global/components/icons";
+
+import type { UserIdentity } from "@supabase/supabase-js";
 
 /**
  * ConnectedAccountsView Component

@@ -3,6 +3,8 @@
 import { cookies } from 'next/headers';
 
 import { requireAuth } from '@/features/auth/utils';
+import { actionWrapper } from '@/features/global/utils/action-wrapper';
+import { formatSuccess } from '@/features/global/utils/format-response';
 import {
   PROFILE_ERROR_MESSAGES,
   PROFILE_SUCCESS_MESSAGES,
@@ -10,8 +12,6 @@ import {
 import { getUserForDeletionData } from '@/features/profile/data/get-user-for-deletion.data';
 import type { DeletionStatus } from '@/features/profile/types/deletion.types';
 import { calculateDeletionStatus } from '@/features/profile/utils/deletion-calculator';
-import { actionWrapper } from '@/features/global/utils/action-wrapper';
-import { formatSuccess } from '@/features/global/utils/format-response';
 
 /**
  * Get Deletion Status Server Action

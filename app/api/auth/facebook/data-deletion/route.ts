@@ -18,6 +18,7 @@
  */
 
 import crypto from 'crypto';
+
 import { NextResponse } from 'next/server';
 
 import { getDbUserByFacebookIdData } from '@/features/auth/data/get-db-user-by-facebook-id.data';

@@ -13,8 +13,8 @@
  * 8.  getScopeLineText — SPECIFIC_PRODUCTS exactly 3 → joined (not "seleccionados")
  */
 
-import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
+import { describe, expect, it, vi, beforeEach } from 'vitest';
 
 // ─── Mocks for API route gap tests ────────────────────────────────────────────
 

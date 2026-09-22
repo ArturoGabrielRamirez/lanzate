@@ -7,14 +7,14 @@ import * as yup from 'yup';
 import { requireAuth } from '@/features/auth/utils';
 import { DeletionCancelledEmail } from '@/features/global/components/email-templates/DeletionCancelledEmail';
 import { sendEmail } from '@/features/global/services/email.service';
+import { actionWrapper } from '@/features/global/utils/action-wrapper';
+import { formatSuccess } from '@/features/global/utils/format-response';
 import {
   PROFILE_ERROR_MESSAGES,
   PROFILE_SUCCESS_MESSAGES,
 } from '@/features/profile/constants';
 import { cancelDeletionService } from '@/features/profile/services/deletion.service';
 import type { CancelDeletionInput } from '@/features/profile/types/deletion.types';
-import { actionWrapper } from '@/features/global/utils/action-wrapper';
-import { formatSuccess } from '@/features/global/utils/format-response';
 
 // ── Validation schema ─────────────────────────────────────────────────────────
 

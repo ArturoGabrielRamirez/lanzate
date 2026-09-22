@@ -9,8 +9,8 @@
 import { renderHook } from '@testing-library/react'
 import { describe, it, expect, mock, beforeEach, afterEach } from 'bun:test'
 
-import { modalDepth } from '@/features/global/stores/modal-depth'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
+import { modalDepth } from '@/features/global/stores/modal-depth'
 import { StoreKeyboardShortcutsProvider } from '@/features/stores/components/store-keyboard-shortcuts-provider'
 
 // ── Hotkey registry mock ─────────────────────────────────────────────────────

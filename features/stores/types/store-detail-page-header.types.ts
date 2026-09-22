@@ -1,4 +1,5 @@
 import type { BreadcrumbEntry } from '@/features/global/types/page-header.types';
+
 import type * as React from 'react';
 
 export interface StoreDetailPageHeaderProps {

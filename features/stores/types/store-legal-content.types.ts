@@ -7,8 +7,9 @@
  * All component prop types related to T&C components go here — never inline.
  */
 
-import type { StoreLegalContent } from '@prisma/client';
 import { StoreLegalDocType } from '@prisma/client';
+
+import type { StoreLegalContent } from '@prisma/client';
 
 // Re-export Prisma types for use across the feature
 export type { StoreLegalContent };

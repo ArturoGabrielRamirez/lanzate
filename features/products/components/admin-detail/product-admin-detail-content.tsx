@@ -1,6 +1,9 @@
 import { Package } from "lucide-react";
 import { Suspense } from "react";
 
+import { BatchListSkeleton } from "@/features/product-expiry/components/batch-list-skeleton";
+import { BatchProductListFetcher } from "@/features/product-expiry/components/batch-product-list-fetcher";
+import { BatchTabContent } from "@/features/product-expiry/components/batch-tab-content";
 import { ProductAdminDetailTabs } from "@/features/products/components/admin-detail/product-admin-detail-tabs";
 import { ProductAdminImagesFetcher } from "@/features/products/components/admin-detail/product-admin-images-fetcher";
 import { ProductAdminInfoFetcher } from "@/features/products/components/admin-detail/product-admin-info-fetcher";
@@ -8,9 +11,6 @@ import { ProductAdminVariantsFetcher } from "@/features/products/components/admi
 import { ProductAdminImagesSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-images-skeleton";
 import { ProductAdminInfoSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-info-skeleton";
 import { ProductAdminVariantsSkeleton } from "@/features/products/components/admin-detail/skeletons/product-admin-variants-skeleton";
-import { BatchProductListFetcher } from "@/features/product-expiry/components/batch-product-list-fetcher";
-import { BatchTabContent } from "@/features/product-expiry/components/batch-tab-content";
-import { BatchListSkeleton } from "@/features/product-expiry/components/batch-list-skeleton";
 import type { ProductAdminDetailContentProps } from "@/features/products/types/components";
 import { StoreDetailPageHeader } from "@/features/stores/components/store-detail-page-header";
 

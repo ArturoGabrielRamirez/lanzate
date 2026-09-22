@@ -16,8 +16,8 @@ import type {
   CheckoutPaymentStepProps,
   PosMethodConfig,
 } from '@/features/sales/types/checkout-form.types'
-import { toPosPaymentMethods } from '@/features/sales/utils/to-pos-payment-methods'
 import { resolveMethodLabels, resolvePaymentMethods } from '@/features/sales/utils/resolve-payment-methods'
+import { toPosPaymentMethods } from '@/features/sales/utils/to-pos-payment-methods'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Input } from '@/features/shadcn/components/ui/input'
 import { cn } from '@/features/shadcn/utils/cn'

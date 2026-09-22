@@ -1,11 +1,12 @@
-import type { UserFollow } from '@prisma/client';
-
+import { USER_PROFILE_ERROR_MESSAGES } from '@/features/user-profile/constants';
 import {
   createFollowData,
   getFollowStatusData,
   getUserProfileStatusData,
 } from '@/features/user-profile/data';
-import { USER_PROFILE_ERROR_MESSAGES } from '@/features/user-profile/constants';
+
+import type { UserFollow } from '@prisma/client';
+
 
 export async function followUserService(
   followerId: string,

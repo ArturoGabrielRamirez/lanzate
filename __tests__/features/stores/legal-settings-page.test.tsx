@@ -39,8 +39,9 @@ mock.module(
 );
 
 // ── Import after mocks ────────────────────────────────────────────────────────
-import { StoreLegalEditForm } from '@/features/stores/components/settings/legal/store-legal-edit-form';
 import { toast } from 'sonner';
+
+import { StoreLegalEditForm } from '@/features/stores/components/settings/legal/store-legal-edit-form';
 
 // ── Teardown ──────────────────────────────────────────────────────────────────
 afterEach(() => {

@@ -13,11 +13,11 @@
  * @throws Error when the username is already taken by another user
  */
 
+import { USER_PROFILE_ERROR_MESSAGES } from '@/features/user-profile/constants';
 import {
   checkUsernameAvailabilityData,
   updateUsernameData,
 } from '@/features/user-profile/data';
-import { USER_PROFILE_ERROR_MESSAGES } from '@/features/user-profile/constants';
 
 export async function updateUsernameService(userId: string, username: string): Promise<void> {
   const isAvailable = await checkUsernameAvailabilityData(username, userId);

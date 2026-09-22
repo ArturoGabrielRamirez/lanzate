@@ -10,16 +10,13 @@
  * receivedAt (required, defaults to today), branchId (required — select from store branches).
  */
 
-import { useEffect, useState, useTransition } from 'react';
 
 import { Boxes } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useEffect, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { createBatchAction } from '@/features/product-expiry/actions/create-batch.action';
-import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
-import type { CreateBatchDialogProps } from '@/features/product-expiry/types';
 import { Button } from '@/features/global/components/button/button';
 import {
   Dialog,
@@ -30,6 +27,9 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
 import { NumberField } from '@/features/global/components/form/number-field';
+import { createBatchAction } from '@/features/product-expiry/actions/create-batch.action';
+import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
+import type { CreateBatchDialogProps } from '@/features/product-expiry/types';
 import { Input } from '@/features/shadcn/components/ui/input';
 import { Label } from '@/features/shadcn/components/ui/label';
 import { getBranchesAction } from '@/features/stores/actions/get-branches.action';

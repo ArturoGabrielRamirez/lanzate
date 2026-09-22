@@ -1,12 +1,12 @@
 'use server';
 
 import { requireAuth } from '@/features/auth/utils';
+import type { SidebarAccessContext } from '@/features/employees/types/employee.types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { getExpiryAlertCountData } from '@/features/product-expiry/data';
 import { STORE_ERROR_MESSAGES } from '@/features/stores/constants';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
-import type { SidebarAccessContext } from '@/features/employees/types/employee.types';
 import type { StoreLayoutData } from '@/features/stores/types/store';
 
 export async function getStoreLayoutDataAction(subdomain: string) {

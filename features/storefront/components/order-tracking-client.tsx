@@ -12,19 +12,19 @@
  *   have a customerEmail, inviting the buyer to create an account
  */
 
-import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import { RefreshCw, CheckCircle2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 
+import { formatNumber } from '@/features/global/utils/format-currency'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton'
-import { formatNumber } from '@/features/global/utils/format-currency'
-import { getStorefrontOrderTrackingAction } from '@/features/storefront/orders/actions/get-storefront-order-tracking.action'
-import { PaymentInstructionsCard } from '@/features/storefront/components/payment-instructions-card'
-import { OrderSummarySection } from '@/features/storefront/components/order-summary-section'
 import { OrderStatusTimeline } from '@/features/storefront/components/order-status-timeline'
+import { OrderSummarySection } from '@/features/storefront/components/order-summary-section'
+import { PaymentInstructionsCard } from '@/features/storefront/components/payment-instructions-card'
 import { PostCheckoutBanner } from '@/features/storefront/components/post-checkout-banner'
 import { WhatsAppIcon } from '@/features/storefront/components/whatsapp-icon'
+import { getStorefrontOrderTrackingAction } from '@/features/storefront/orders/actions/get-storefront-order-tracking.action'
 import type { OrderTrackingClientProps, OrderTrackingData } from '@/features/storefront/types/tracking.types'
 
 const TERMINAL_STATUSES = new Set(['COMPLETED', 'CANCELLED'])

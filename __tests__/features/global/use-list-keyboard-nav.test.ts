@@ -8,8 +8,8 @@
 import { renderHook, act } from '@testing-library/react'
 import { describe, it, expect, mock, beforeEach } from 'bun:test'
 
-import { modalDepth } from '@/features/global/stores/modal-depth'
 import { useListKeyboardNav } from '@/features/global/hooks/use-list-keyboard-nav'
+import { modalDepth } from '@/features/global/stores/modal-depth'
 
 // Replace on each render (simulates how react-hotkeys-hook updates handlers)
 const mockHotkeys: Record<string, (e: { preventDefault: () => void }) => void> = {}

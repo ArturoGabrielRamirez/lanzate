@@ -14,8 +14,8 @@
  * 4. On Bricks onSubmit success: redirects to /s/[subdomain]/orders/[orderId]
  */
 
-import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
 
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton'
 import { createMpBricksPreferenceAction } from '@/features/storefront/orders/actions/create-mp-bricks-preference.action'

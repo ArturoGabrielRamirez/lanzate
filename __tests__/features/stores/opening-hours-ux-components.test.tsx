@@ -44,7 +44,7 @@ mock.module('next-intl', () => ({
 
 // Stub out the wheel picker library so we don't depend on its CSS / DOM in tests.
 mock.module('@/features/shadcn/components/wheel-picker', () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const React = require('react') as typeof import('react');
     return {
         WheelPickerWrapper: ({ children }: { children: React.ReactNode }) =>

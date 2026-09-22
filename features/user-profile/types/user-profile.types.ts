@@ -1,5 +1,6 @@
-import type { Prisma, User, UserFollow } from '@prisma/client';
 import type { PendingFollowRequest } from '@/features/global/types';
+
+import type { Prisma, User, UserFollow } from '@prisma/client';
 
 export type { FollowStatus, UserFollow } from '@prisma/client';
 

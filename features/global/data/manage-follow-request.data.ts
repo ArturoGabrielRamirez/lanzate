@@ -1,5 +1,6 @@
 import { prisma } from '@/features/core';
 import type { FollowRequestRecord } from '@/features/global/types/follow-request.types';
+
 import type { UserFollow } from '@prisma/client';
 
 export async function getFollowRequestData(followId: string): Promise<FollowRequestRecord | null> {

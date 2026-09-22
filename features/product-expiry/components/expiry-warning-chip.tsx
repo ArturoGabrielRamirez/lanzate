@@ -10,10 +10,10 @@
  * Cashier can proceed with the sale without interacting with this chip.
  */
 
-import { useState } from 'react';
 
 import { AlertTriangle, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 
 import type { ExpiryWarningChipProps } from '@/features/product-expiry/types';
 import { cn } from '@/features/shadcn/utils/cn';

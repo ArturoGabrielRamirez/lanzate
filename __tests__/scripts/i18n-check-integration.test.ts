@@ -13,8 +13,9 @@
  *      mojibake detection false-positives in the key-parity check.
  */
 
-import { describe, it, expect } from 'bun:test'
 import path from 'node:path'
+
+import { describe, it, expect } from 'bun:test'
 
 // __tests__/scripts/ is 2 levels deep from the repo root
 const REPO_ROOT = path.resolve(import.meta.dir, '../..')

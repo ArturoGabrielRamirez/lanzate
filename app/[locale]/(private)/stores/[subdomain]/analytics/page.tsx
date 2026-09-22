@@ -1,8 +1,7 @@
-import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
-import { requireAuth } from '@/features/auth/utils';
 import {
   AnalyticsChannelBreakdown,
   AnalyticsCsvExport,
@@ -11,17 +10,18 @@ import {
   AnalyticsSalesChart,
   AnalyticsTopProducts,
 } from '@/features/analytics/components';
-import type { AnalyticsPageProps } from '@/features/analytics/types';
 import { getAnalyticsChannelBreakdownData } from '@/features/analytics/data/get-analytics-channel-breakdown.data';
 import { getAnalyticsChartData } from '@/features/analytics/data/get-analytics-chart.data';
 import { getAnalyticsKpisData } from '@/features/analytics/data/get-analytics-kpis.data';
 import { getAnalyticsTopProductsData } from '@/features/analytics/data/get-analytics-top-products.data';
+import type { AnalyticsPageProps } from '@/features/analytics/types';
 import { computePeriodDates } from '@/features/analytics/utils/compute-period-dates';
 import { resolveChartGranularity } from '@/features/analytics/utils/resolve-chart-granularity';
+import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
-import { getStoreBranchesData } from '@/features/stores/data/get-store-branches.data';
-import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
+import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
+import { getStoreBranchesData } from '@/features/stores/data/get-store-branches.data';
 
 import type { Metadata } from 'next';
 

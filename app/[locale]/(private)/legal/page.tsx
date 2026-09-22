@@ -7,10 +7,10 @@ import { Text } from '@/features/global/components/typography/text/text';
 import { Title } from '@/features/global/components/typography/title/title';
 import { Typography } from '@/features/global/components/typography/typography/typography';
 import { GlowOrbs } from '@/features/landing/components/glow-orbs';
+import { LANZATE_AGENTS } from '@/features/layout/constants/lanzate-agents';
 import { LegalEditForm } from '@/features/legal/components/legal-edit-form';
 import { getLegalContentService } from '@/features/legal/services/get-legal-content.service';
 import type { LegalDocType } from '@/features/legal/types/legal-content.types';
-import { LANZATE_AGENTS } from '@/features/layout/constants/lanzate-agents';
 
 export default async function LegalPage() {
     const { dbUser } = await requireAuth();

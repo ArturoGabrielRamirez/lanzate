@@ -24,9 +24,9 @@ vi.mock('@/lib/prisma', () => ({
   },
 }))
 
-import { prisma } from '@/lib/prisma'
 import { getBuyerOrdersData } from '@/features/storefront/orders/data/get-buyer-orders.data'
 import { getStorefrontOrderTrackingData } from '@/features/storefront/orders/data/get-storefront-order-tracking.data'
+import { prisma } from '@/lib/prisma'
 
 // ── Typed mocks ───────────────────────────────────────────────────────────────
 

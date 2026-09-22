@@ -1,20 +1,19 @@
 'use client';
 
-import { useState, useTransition } from 'react';
-
 import { Archive, ImageDown, MoreHorizontal, Pause, Pencil, Play } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
+import { Button } from '@/features/global/components/button/button';
 import { archiveSaleEventAction } from '@/features/sale-events/actions/archive-sale-event.action';
 import { pauseSaleEventAction } from '@/features/sale-events/actions/pause-sale-event.action';
 import { resumeSaleEventAction } from '@/features/sale-events/actions/resume-sale-event.action';
-import { SALE_EVENT_ERROR_MESSAGES, SALE_EVENT_SUCCESS_MESSAGES } from '@/features/sale-events/constants';
 import { EditSaleEventDialog } from '@/features/sale-events/components/edit-sale-event-dialog';
 import { GenerateFlyerDialog } from '@/features/sale-events/components/generate-flyer-dialog';
+import { SALE_EVENT_ERROR_MESSAGES, SALE_EVENT_SUCCESS_MESSAGES } from '@/features/sale-events/constants';
 import type { SaleEventRowActionsProps } from '@/features/sale-events/types';
 import { deriveSaleEventDisplayStatus } from '@/features/sale-events/utils';
-import { Button } from '@/features/global/components/button/button';
 import {
   DropdownMenu,
   DropdownMenuContent,

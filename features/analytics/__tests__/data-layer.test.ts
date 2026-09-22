@@ -6,8 +6,8 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { resolveChartGranularity } from '@/features/analytics/utils/resolve-chart-granularity';
 import { computePeriodDates } from '@/features/analytics/utils/compute-period-dates';
+import { resolveChartGranularity } from '@/features/analytics/utils/resolve-chart-granularity';
 
 // ─── resolveChartGranularity ──────────────────────────────────────────────────
 

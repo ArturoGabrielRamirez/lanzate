@@ -5,8 +5,8 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { Button } from "@/features/global/components/button/button";
+import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { Switch } from "@/features/shadcn/components/ui/switch";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
 import { ScheduleCard } from "@/features/stores/components/create-branch-form/schedule-card";

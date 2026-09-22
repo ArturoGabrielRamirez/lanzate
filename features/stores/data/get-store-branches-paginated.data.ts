@@ -13,6 +13,7 @@ import type {
     PaginatedBranches,
 } from '@/features/stores/types/branch-listing.types';
 import { prisma } from '@/lib/prisma';
+
 import type { Decimal } from '@prisma/client/runtime/library';
 
 export async function getStoreBranchesPaginatedData(

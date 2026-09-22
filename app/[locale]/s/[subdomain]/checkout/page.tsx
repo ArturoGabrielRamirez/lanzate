@@ -9,16 +9,16 @@
  * No auth required — storefront guest checkout is fully public.
  */
 
+import { StoreLegalDocType } from '@prisma/client'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { StoreLegalDocType } from '@prisma/client'
 
 import { Container } from '@/features/global/components/container'
 import { CheckoutForm } from '@/features/storefront/components/checkout-form'
+import type { CheckoutPageParams } from '@/features/storefront/types/checkout.types'
 import { getStorePublicDataAction } from '@/features/stores/actions'
 import { getCheckoutSettingsData } from '@/features/stores/data/get-checkout-settings.data'
 import { getStoreLegalContentData } from '@/features/stores/data/get-store-legal-content.data'
-import type { CheckoutPageParams } from '@/features/storefront/types/checkout.types'
 
 export async function generateMetadata({
   params,

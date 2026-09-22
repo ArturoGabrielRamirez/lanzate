@@ -15,10 +15,10 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from "@/features/shadcn/components/ui/tooltip";
-import { PaymentMethodConfigDialog } from "@/features/stores/components/create-branch-form/payment-method-config-dialog";
 import { AliasPill } from "@/features/stores/components/alias-pill";
-import { MissingConfigBadge } from "@/features/stores/components/missing-config-badge";
 import { useCreateBranchContext } from "@/features/stores/components/create-branch-form/create-branch-provider";
+import { PaymentMethodConfigDialog } from "@/features/stores/components/create-branch-form/payment-method-config-dialog";
+import { MissingConfigBadge } from "@/features/stores/components/missing-config-badge";
 import { METHOD_META } from "@/features/stores/constants/branch-payment-methods.constants";
 import type { BranchPaymentMethodConfig } from "@/features/stores/types/branch-payment-methods.types";
 import {

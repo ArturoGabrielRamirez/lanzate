@@ -9,8 +9,8 @@
 import { renderHook } from '@testing-library/react'
 import { describe, it, expect, mock, beforeEach } from 'bun:test'
 
-import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 import { KEYBOARD_SHORTCUTS } from '@/features/global/constants/keyboard-shortcuts'
+import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts'
 
 const mockHotkeys: Record<string, (e: { preventDefault: () => void }) => void> = {}
 mock.module('react-hotkeys-hook', () => ({

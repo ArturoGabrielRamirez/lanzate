@@ -12,6 +12,7 @@
 import { useTranslations } from 'next-intl'
 
 import { Badge } from '@/features/global/components/badge/badge'
+import { formatNumber } from '@/features/global/utils/format-currency'
 import {
   Card,
   CardContent,
@@ -19,7 +20,6 @@ import {
   CardTitle,
 } from '@/features/shadcn/components/ui/card'
 import { Separator } from '@/features/shadcn/components/ui/separator'
-import { formatNumber } from '@/features/global/utils/format-currency'
 import { useCart } from '@/features/storefront/context/cart-context'
 import type { CheckoutOrderSummaryProps } from '@/features/storefront/types/checkout.types'
 

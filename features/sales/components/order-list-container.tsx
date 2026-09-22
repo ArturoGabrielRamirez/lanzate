@@ -3,17 +3,17 @@
 import { AnimatePresence, motion, type Variants } from 'framer-motion';
 import { ShoppingBag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useLocale } from 'next-intl';
 import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from 'nuqs';
 import React, { useTransition } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 
+import { ListPagination } from '@/features/global/components/pagination/list-pagination';
 import { useListKeyboardNav } from '@/features/global/hooks/use-list-keyboard-nav';
 import { modalDepth } from '@/features/global/stores/modal-depth';
 import { isTypingInInput } from '@/features/global/utils/is-typing-in-input';
-import { ListPagination } from '@/features/global/components/pagination/list-pagination';
 import { OrderCardDefault } from '@/features/sales/components/order-card-default';
 import { OrderCardRow } from '@/features/sales/components/order-card-row';
-import { useLocale } from 'next-intl';
 import { OrderListColumnHeader } from '@/features/sales/components/order-list-column-header';
 import {
   ORDER_DEFAULT_PAGE_SIZE,

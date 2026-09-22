@@ -10,9 +10,10 @@
  * @throws Prisma P2025 when no follow record exists for this pair
  */
 
+import { prisma } from '@/features/core';
+
 import type { UserFollow } from '@prisma/client';
 
-import { prisma } from '@/features/core';
 
 export async function deleteFollowData(
   followerId: string,
