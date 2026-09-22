@@ -74,17 +74,15 @@ export default async function StoreSubdomainLayout({
     <>
       <StoreKeyboardShortcutsProvider subdomain={subdomain} />
       <StoreBottomNavRegistrar subdomain={subdomain} storeId={storeId} />
-      {/* <StoreHeaderWrapper>
-        <Suspense fallback={<StoreHeaderSkeleton />}>
-          {subdomain && <StoreHeaderBar subdomain={subdomain} />}
-        </Suspense>
-      </StoreHeaderWrapper> */}
-      <header className="border-b border-border/50 py-4 sticky top-0">
-        <div className="container mx-auto">
-          soy el header
-        </div>
-      </header>
-      <StoreTopNav subdomain={subdomain} expiryAlertCount={expiryAlertCount} />
+      <div className="sticky top-0 z-10 bg-background/20 backdrop-blur-sm border-b border-border/50">
+        <StoreHeaderWrapper>
+          <Suspense fallback={<StoreHeaderSkeleton />}>
+            {subdomain && <StoreHeaderBar subdomain={subdomain} />}
+          </Suspense>
+        </StoreHeaderWrapper>
+        
+        <StoreTopNav subdomain={subdomain} expiryAlertCount={expiryAlertCount} />
+      </div>
       <Container as="section" innerClassName="min-h-0 gap-4 lg:gap-6  grid grid-cols-1 lg:grid-cols-[4fr_8fr] xl:grid-cols-[3fr_8fr] 2xl:grid-cols-[250px_1fr] grow" className='grow flex'>
         {/* <StoreAdminSidebar subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} expiryAlertCount={expiryAlertCount} /> */}
         <StoreSideNav subdomain={subdomain} accessContext={sidebarAccessContext} expiryAlertCount={expiryAlertCount} />
