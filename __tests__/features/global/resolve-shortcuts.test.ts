@@ -7,6 +7,7 @@
 
 import { describe, it, expect } from 'bun:test'
 
+import { resolveShortcuts } from '@/features/global/components/keyboard-shortcuts/resolve-shortcuts'
 import {
   operationsSubListShortcuts,
   orderDetailShortcuts,
@@ -14,7 +15,6 @@ import {
   productListShortcuts,
   storeOperationsShortcuts,
 } from '@/features/global/constants/keyboard-shortcuts'
-import { resolveShortcuts } from '@/features/global/components/keyboard-shortcuts/resolve-shortcuts'
 
 const pos = {
   isCheckoutOpen: false,

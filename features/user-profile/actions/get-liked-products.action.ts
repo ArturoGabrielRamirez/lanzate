@@ -13,10 +13,10 @@
  * @returns ServerResponse with array of LikedProductEntry or error
  */
 
-import { getLikedProductsData } from '@/features/user-profile/data';
-import type { LikedProductEntry } from '@/features/user-profile/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { getLikedProductsData } from '@/features/user-profile/data';
+import type { LikedProductEntry } from '@/features/user-profile/types';
 
 export async function getLikedProductsAction(userId: string) {
   return actionWrapper<LikedProductEntry[]>(async () => {

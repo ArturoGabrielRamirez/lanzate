@@ -8,18 +8,18 @@
  * Route: /[locale]/(public)/invite/[token]
  */
 
+import { StoreInvitationStatus } from '@prisma/client';
 import { redirect } from 'next/navigation';
 
 import { findUserByEmailData, getUserBySupabaseId } from '@/features/auth/data';
-import { getStoreInvitationByTokenData } from '@/features/employees/data/get-store-invitation-by-token.data';
 import { InvitationAcceptForm } from '@/features/employees/components/invitation-accept-form';
 import { InvitationErrorPage } from '@/features/employees/components/invitation-error-page';
+import { getStoreInvitationByTokenData } from '@/features/employees/data/get-store-invitation-by-token.data';
+import type { InvitePageProps } from '@/features/employees/types';
 import { createClient } from '@/lib/supabase/server';
 
-import { StoreInvitationStatus } from '@prisma/client';
 import type { Metadata } from 'next';
 
-import type { InvitePageProps } from '@/features/employees/types';
 
 export async function generateMetadata({ params }: InvitePageProps): Promise<Metadata> {
   const { token } = await params;

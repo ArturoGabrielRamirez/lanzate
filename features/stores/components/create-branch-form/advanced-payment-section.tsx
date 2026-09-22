@@ -4,13 +4,13 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { Field, FieldDescription, FieldLabel } from "@/features/shadcn/components/ui/field";
-import { Textarea } from "@/features/shadcn/components/ui/textarea";
 import {
     Collapsible,
     CollapsibleContent,
     CollapsibleTrigger,
 } from "@/features/shadcn/components/ui/collapsible";
+import { Field, FieldDescription, FieldLabel } from "@/features/shadcn/components/ui/field";
+import { Textarea } from "@/features/shadcn/components/ui/textarea";
 import { SurchargeField } from "@/features/stores/components/create-branch-form/surcharge-field";
 import type { AdvancedSectionProps } from "@/features/stores/types/branch-payment-methods.types";
 

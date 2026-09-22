@@ -7,8 +7,8 @@
  * - QR image condition: showQr + data.qrImageUrl presence
  * - Brand badges condition: showBrands + non-empty cardBrands
  */
-import { describe, expect, it } from 'vitest';
 import { OrderPaymentMethod, SurchargeType } from '@prisma/client';
+import { describe, expect, it } from 'vitest';
 
 import type { PosPaymentMethodRow } from '../types/checkout-form.types';
 import type { PosMethodConfig } from '../types/checkout-form.types';

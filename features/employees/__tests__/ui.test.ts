@@ -4,11 +4,11 @@
  * Tests permission defaults, table rendering behavior,
  * and dialog auto-populate logic.
  */
+import { StoreEmployeeRole } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
 
 import { EMPLOYEE_PERMISSION_DEFAULTS } from '@/features/employees/constants/employee-defaults.constants';
 
-import { StoreEmployeeRole } from '@prisma/client';
 
 describe('InviteEmployeeDialog — permission defaults on role change', () => {
   it('pre-populates MANAGER defaults with all permissions ON when MANAGER role is selected', () => {

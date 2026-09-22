@@ -36,13 +36,14 @@ import {
   DialogTitle,
 } from "@/features/global/components/dialog/dialog";
 import { MetaItem } from "@/features/global/components/meta-item";
-import { Title } from "@/features/global/components/typography/title/title";
 import { Text } from "@/features/global/components/typography/text/text";
+import { Title } from "@/features/global/components/typography/title/title";
 import { deleteProductBySubdomainAction } from "@/features/products/actions/delete-product-by-subdomain.action";
 import { updateProductAction } from "@/features/products/actions/update-product.action";
 import {
   PRODUCT_CARD_ROW_MESSAGES,
   PRODUCT_ERROR_MESSAGES,
+  PRODUCT_STATUS_MESSAGES,
   VARIANT_DETAIL_MESSAGES,
 } from "@/features/products/constants";
 import type { ProductIdentityCardProps } from "@/features/products/types/components";
@@ -108,19 +109,14 @@ export function ProductIdentityCard({
     });
   }
 
-  const statusLabel =
-    product.status === "ACTIVE"
-      ? "Activo"
-      : product.status === "DRAFT"
-        ? "Borrador"
-        : "Archivado";
+  const statusLabel = t(PRODUCT_STATUS_MESSAGES[product.status as keyof typeof PRODUCT_STATUS_MESSAGES]);
 
   return (
     <BaseCard rounded="md" size="sm" padding="none" grainy divided>
       <BaseCardHeader
         icon={<File className="size-4" />}
         className="gap-y-0"
-        title="Datasheet"
+        title={t('products.detail.datasheetTitle')}
         action={
           <Badge variant="outline" size="sm">
             {statusLabel}
@@ -139,13 +135,13 @@ export function ProductIdentityCard({
               </Text>
             ) : (
               <span className="text-muted-foreground/60 italic text-xs">
-                Sin descripción
+                {t('products.detail.noDescription')}
               </span>
             )}
           </div>
           <div className="shrink-0 flex flex-col items-end gap-px">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground leading-none">
-              Total Stock
+              {t('products.detail.totalStock')}
             </span>
             <span className="text-sm font-bold text-foreground">
               {product.totalStock} u.
@@ -159,7 +155,7 @@ export function ProductIdentityCard({
             {product.attributes.map((attr) => (
               <div key={attr.id} className="flex flex-col gap-1.5">
                 <Text size="2xs" className="text-muted-foreground">
-                  {attr.name} · {attr.values.length} variantes
+                  {attr.name} · {t('products.cardRow.variantsCount', { count: attr.values.length })}
                 </Text>
                 <div className="flex flex-wrap gap-1.5">
                   {attr.values.map((val) => (
@@ -178,8 +174,8 @@ export function ProductIdentityCard({
           {/* Row 1: TIPO | ESTADO */}
           <div className="flex">
             <MetaItem
-              keyLabel="Tipo"
-              value={product.isDigital ? "Digital" : "Físico"}
+              keyLabel={t('products.detail.type')}
+              value={product.isDigital ? t('products.detail.digital') : t('products.detail.physical')}
               icon={
                 product.isDigital ? (
                   <Globe className="h-3.5 w-3.5" />
@@ -191,14 +187,8 @@ export function ProductIdentityCard({
             />
             <div className="w-px self-stretch bg-border shrink-0" />
             <MetaItem
-              keyLabel="Estado"
-              value={
-                product.status === "ACTIVE"
-                  ? "Activo"
-                  : product.status === "DRAFT"
-                    ? "Borrador"
-                    : "Archivado"
-              }
+              keyLabel={t('products.detail.statusLabel')}
+              value={t(PRODUCT_STATUS_MESSAGES[product.status as keyof typeof PRODUCT_STATUS_MESSAGES])}
               icon={
                 product.status === "ACTIVE" ? (
                   <CheckCircle2 className="h-3.5 w-3.5" />
@@ -215,16 +205,16 @@ export function ProductIdentityCard({
           {/* Row 2: INVENTARIO | PROMOS */}
           <div className="flex">
             <MetaItem
-              keyLabel="Inventario"
-              value={product.trackInventory ? "Rastreado" : "No rastreado"}
+              keyLabel={t('products.detail.inventoryLabel')}
+              value={product.trackInventory ? t('products.detail.tracked') : t('products.detail.notTracked')}
               icon={<Package className="h-3.5 w-3.5" />}
               iconVariant={product.trackInventory ? "primary" : "muted"}
               showCheck={product.trackInventory}
             />
             <div className="w-px self-stretch bg-border shrink-0" />
             <MetaItem
-              keyLabel="Promos"
-              value={product.allowPromotions ? "Activo" : "Inactivo"}
+              keyLabel={t('products.detail.promosLabel')}
+              value={product.allowPromotions ? t('products.detail.active') : t('products.detail.inactive')}
               icon={<Percent className="h-3.5 w-3.5" />}
               iconVariant={product.allowPromotions ? "primary" : "muted"}
               showCheck={product.allowPromotions}
@@ -233,16 +223,16 @@ export function ProductIdentityCard({
           {/* Row 3: DESTACADO | NUEVO */}
           <div className="flex">
             <MetaItem
-              keyLabel="Destacado"
-              value={product.isFeatured ? "Activo" : "Inactivo"}
+              keyLabel={t('products.detail.featuredLabel')}
+              value={product.isFeatured ? t('products.detail.active') : t('products.detail.inactive')}
               icon={<Star className="h-3.5 w-3.5" />}
               iconVariant={product.isFeatured ? "primary" : "muted"}
               showCheck={product.isFeatured}
             />
             <div className="w-px self-stretch bg-border shrink-0" />
             <MetaItem
-              keyLabel="Nuevo"
-              value={product.isNew ? "Activo" : "Inactivo"}
+              keyLabel={t('products.detail.newLabel')}
+              value={product.isNew ? t('products.detail.active') : t('products.detail.inactive')}
               icon={<Sparkles className="h-3.5 w-3.5" />}
               iconVariant={product.isNew ? "primary" : "muted"}
               showCheck={product.isNew}

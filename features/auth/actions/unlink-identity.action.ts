@@ -2,7 +2,6 @@
 
 import { revalidatePath } from 'next/cache';
 
-import type { UserIdentity } from '@supabase/supabase-js';
 
 import {
   AUTH_ERROR_MESSAGES,
@@ -11,6 +10,8 @@ import {
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { createClient } from '@/lib/supabase/server';
+
+import type { UserIdentity } from '@supabase/supabase-js';
 
 /**
  * Unlink Identity Server Action

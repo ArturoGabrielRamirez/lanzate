@@ -15,8 +15,8 @@ import {
 } from '@/features/global/components/dialog/dialog';
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer';
 import { parseHeadings } from '@/features/legal/utils/parse-headings';
-import { updateStoreLegalContentAction } from '@/features/stores/actions/update-store-legal-content.action';
 import { cn } from '@/features/shadcn/utils/cn';
+import { updateStoreLegalContentAction } from '@/features/stores/actions/update-store-legal-content.action';
 import type { StoreLegalEditFormProps } from '@/features/stores/types/store-legal-content.types';
 
 function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps) {
@@ -82,7 +82,7 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
                     <div className="w-52 shrink-0 border-r border-input flex flex-col bg-muted/20">
                         <div className="px-3 py-2 border-b border-input/60 shrink-0">
                             <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-                                Secciones
+                                {t('sections')}
                             </p>
                         </div>
                         <div className="overflow-y-auto flex-1 p-1.5 flex flex-col gap-0.5">
@@ -143,7 +143,7 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
                     data-testid="legal-content-textarea"
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
-                    placeholder="# Términos y Condiciones — markdown soportado"
+                    placeholder={t('textareaPlaceholder')}
                     className="flex-1 h-full bg-transparent px-3 py-2 text-sm font-mono placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 resize-none"
                     disabled={isPending}
                 />
@@ -152,7 +152,7 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
             {/* Footer: char count + action buttons */}
             <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground">{content.length.toLocaleString()} caracteres</span>
+                    <span className="text-xs text-muted-foreground">{t('charCount', { count: content.length })}</span>
                     <button
                         type="button"
                         onClick={() => setShowGuide((v) => !v)}
@@ -163,7 +163,7 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
                                 : 'border-border text-muted-foreground hover:border-primary/40 hover:text-primary',
                         )}
                     >
-                        Markdown
+                        {t('markdownToggle')}
                         <ChevronDown className={cn('h-3 w-3 transition-transform duration-200', showGuide && 'rotate-180')} />
                     </button>
                 </div>
@@ -181,7 +181,7 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
                             <DialogHeader>
                                 <DialogTitle className="flex items-center gap-2 text-base">
                                     <FileText className="h-4 w-4 text-primary" />
-                                    {t('title')} — vista previa
+                                    {t('previewDialogTitle')}
                                 </DialogTitle>
                             </DialogHeader>
 
@@ -191,7 +191,7 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
                                     <div className="grid grid-cols-[220px_1fr] gap-10 items-start">
                                         <nav className="sticky top-0 self-start bg-background pt-1 pb-6 z-10">
                                             <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">
-                                                Contenidos
+                                                {t('previewContents')}
                                             </p>
                                             <ul className="space-y-1.5">
                                                 {headings.map((h) => (
@@ -235,17 +235,17 @@ function StoreLegalEditForm({ storeId, initialContent }: StoreLegalEditFormProps
             </div>
             {showGuide && (
                 <div className="border border-border/60 rounded-md p-3 flex flex-col gap-1.5 bg-muted/20">
-                    <p className="text-xs font-semibold text-foreground">Referencia Markdown</p>
+                    <p className="text-xs font-semibold text-foreground">{t('guideTitle')}</p>
                     <div className="flex flex-col gap-1 text-xs text-muted-foreground">
-                        <span><code className="text-primary font-mono">##</code> Título → aparece en el temario</span>
-                        <span><code className="text-primary font-mono">###</code> Subtítulo → sangría en temario</span>
-                        <span><code className="text-primary font-mono">**texto**</code> → <strong className="text-foreground">negrita</strong></span>
-                        <span><code className="text-primary font-mono">*texto*</code> → <em>cursiva</em></span>
-                        <span><code className="text-primary font-mono">- item</code> → lista</span>
-                        <span><code className="text-primary font-mono">---</code> → separador horizontal</span>
-                        <span><code className="text-primary font-mono">[texto](url)</code> → enlace</span>
-                        <span><code className="text-primary font-mono">{'| Col | Col |'}</code> → tabla</span>
-                        <span className="text-muted-foreground/60 pl-2">+ <code className="font-mono">{'|---|---|'}</code> en la 2ª fila</span>
+                        <span><code className="text-primary font-mono">##</code> {t('guideH2')}</span>
+                        <span><code className="text-primary font-mono">###</code> {t('guideH3')}</span>
+                        <span><code className="text-primary font-mono">**texto**</code> → <strong className="text-foreground">{t('guideBold')}</strong></span>
+                        <span><code className="text-primary font-mono">*texto*</code> → <em>{t('guideItalic')}</em></span>
+                        <span><code className="text-primary font-mono">- item</code> → {t('guideList')}</span>
+                        <span><code className="text-primary font-mono">---</code> → {t('guideHr')}</span>
+                        <span><code className="text-primary font-mono">[texto](url)</code> → {t('guideLink')}</span>
+                        <span><code className="text-primary font-mono">{'| Col | Col |'}</code> → {t('guideTable')}</span>
+                        <span className="text-muted-foreground/60 pl-2">+ <code className="font-mono">{'|---|---|'}</code> {t('guideTableNote')}</span>
                     </div>
                 </div>
             )}

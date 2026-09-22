@@ -4,8 +4,8 @@
  * Tests the pure business logic of CardBrandSelector and PosVisibilitySection
  * without needing a DOM (these test the toggle/visibility decision rules).
  */
-import { describe, expect, it } from 'vitest';
 import { OrderPaymentMethod, SurchargeType } from '@prisma/client';
+import { describe, expect, it } from 'vitest';
 
 import type { BranchPaymentMethodConfig } from '../types/branch-payment-methods.types';
 

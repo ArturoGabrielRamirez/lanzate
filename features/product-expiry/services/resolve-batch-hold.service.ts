@@ -6,13 +6,14 @@
  * Only owner or admin can perform this operation.
  */
 
-import type { ProductBatch } from '@prisma/client';
 
 import { prisma } from '@/features/core';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { updateBatchHoldStatusData } from '@/features/product-expiry/data/update-batch-hold-status.data';
 import { updateBatchQuantityData } from '@/features/product-expiry/data/update-batch-quantity.data';
 import type { ResolveBatchHoldServiceInput } from '@/features/product-expiry/types';
+
+import type { ProductBatch } from '@prisma/client';
 
 export async function resolveBatchHoldService(
   input: ResolveBatchHoldServiceInput,

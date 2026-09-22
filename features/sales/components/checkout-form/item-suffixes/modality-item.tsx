@@ -52,7 +52,7 @@ export function ModalityItem() {
       className='py-1 px-1.5'
       iconVariant='primary'
       layout="horizontal"
-      label="Modalidad"
+      label={tCheckout('order.modalityLabel')}
       description={current ? tCheckout(current.labelKey as Parameters<typeof tCheckout>[0]) : '—'}
       interactive={isMobile}
       onClick={isMobile ? () => setOpen(true) : undefined}

@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 
-import type { ClaimPageProps } from '@/features/auth/types'
 import { ClaimOrdersPanel } from '@/features/auth/components/claim-orders-panel'
+import type { ClaimPageProps } from '@/features/auth/types'
 import { Container } from '@/features/global/components/container/container'
 import { getClaimableOrdersByEmailData } from '@/features/storefront/orders/data/get-claimable-orders-by-email.data'
 import { createClient } from '@/lib/supabase/server'

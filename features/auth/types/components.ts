@@ -2,9 +2,10 @@
  * Authentication Component Prop Types
  */
 
-import type { ReactNode } from "react";
-import type { UserIdentity } from "@supabase/supabase-js";
 import type { ClaimableOrder } from "@/features/auth/types/data";
+
+import type { UserIdentity } from "@supabase/supabase-js";
+import type { ReactNode } from "react";
 
 /**
  * AuthCardProps

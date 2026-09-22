@@ -370,7 +370,39 @@
         "emailLabel": "Correo electrónico",
         "userIdLabel": "ID de usuario",
         "accountCreatedLabel": "Cuenta creada",
-        "errorLoadingMembership": "Error al cargar la información de membresía"
+        "errorLoadingMembership": "Error al cargar la información de membresía",
+        "myOrdersLink": "Mis pedidos"
+      },
+      "publicSection": {
+        "cardTitle": "Perfil público",
+        "cardDescription": "Administrá cómo aparecés ante otros usuarios en Lanzate.",
+        "displayNameLabel": "Nombre a mostrar",
+        "displayNamePlaceholder": "Tu nombre público",
+        "displayNameHint": "Si no lo completás, se mostrará tu nombre de usuario.",
+        "usernameLabel": "Nombre de usuario",
+        "usernameChecking": "Verificando…",
+        "usernameTaken": "Este nombre de usuario ya está en uso.",
+        "usernameCheckError": "Error al verificar disponibilidad. Intentá de nuevo.",
+        "usernameHint": "Solo letras, números y guiones bajos. Entre 3 y 30 caracteres.",
+        "bioLabel": "Biografía",
+        "bioPlaceholder": "Contanos algo sobre vos…",
+        "locationLabel": "Ubicación",
+        "privacyTitle": "Privacidad",
+        "privacyDescription": "Controlá qué partes de tu perfil son visibles para otros usuarios.",
+        "profilePublicLabel": "Perfil público",
+        "profilePublicDescription": "Los visitantes pueden ver tu perfil completo sin necesidad de seguirte.",
+        "showActivityLabel": "Mostrar actividad",
+        "showActivityDescription": "Otros usuarios pueden ver tu historial de actividad pública.",
+        "showLocationLabel": "Mostrar ubicación",
+        "showLocationDescription": "Tu ubicación aparece visible en tu perfil público.",
+        "showLikedProductsLabel": "Mostrar productos favoritos",
+        "showLikedProductsDescription": "Otros pueden ver la pestaña de productos que te gustaron.",
+        "showCommentsLabel": "Mostrar comentarios",
+        "showCommentsDescription": "Otros pueden ver tus comentarios en productos cuando esté disponible.",
+        "updateError": "No se pudo actualizar el perfil. Intentá de nuevo.",
+        "usernameUpdateError": "No se pudo actualizar el nombre de usuario. Intentá de nuevo.",
+        "successToast": "Perfil público actualizado correctamente.",
+        "saveButton": "Guardar cambios"
       },
       "editDialog": {
         "title": "Editar perfil",
@@ -1425,7 +1457,13 @@
           "sectionTitle": "Historial de la sucursal",
           "count": "{count} eventos",
           "empty": "La actividad de esta sucursal aparecera aca."
-        }
+        },
+        "channelsAndStatusTitle": "Estado y canales",
+        "channelsLabel": "Canales",
+        "deliveryLabel": "Delivery",
+        "configurationTitle": "Configuración",
+        "channelPickup": "Pickup",
+        "channelDelivery": "Delivery"
       }
     },
     "branch": {
@@ -1894,7 +1932,23 @@
         "publishing": "Publicando...",
         "preview": "Vista previa",
         "successToast": "Términos publicados exitosamente.",
-        "errorToast": "Error al publicar los términos."
+        "errorToast": "Error al publicar los términos.",
+        "sections": "Secciones",
+        "textareaPlaceholder": "# Términos y Condiciones — markdown soportado",
+        "charCount": "{count} caracteres",
+        "markdownToggle": "Markdown",
+        "previewDialogTitle": "Términos de venta — Vista previa",
+        "previewContents": "Contenidos",
+        "guideTitle": "Referencia Markdown",
+        "guideH2": "Título → aparece en el temario",
+        "guideH3": "Subtítulo → sangría en temario",
+        "guideBold": "negrita",
+        "guideItalic": "cursiva",
+        "guideList": "lista",
+        "guideHr": "separador horizontal",
+        "guideLink": "enlace",
+        "guideTable": "tabla",
+        "guideTableNote": "en la 2ª fila"
       }
     },
     "branchSetup": {
@@ -2080,6 +2134,11 @@
           },
           "order": {
             "modeLabel": "Tipo de venta",
+            "typeLabel": "Tipo de orden",
+            "dateLabel": "Fecha",
+            "timeLabel": "Hora",
+            "today": "Hoy",
+            "modalityLabel": "Modalidad",
             "notes": "Notas del pedido",
             "noNotes": "Sin notas",
             "notesPlaceholder": "Instrucciones especiales...",
@@ -2087,6 +2146,7 @@
             "quoteExpiry": "Vencimiento del presupuesto"
           },
           "customer": {
+            "label": "Cliente",
             "title": "Datos del cliente",
             "anonymous": "Cliente anónimo",
             "name": "Nombre",
@@ -2102,6 +2162,7 @@
             "QUOTE": "Los presupuestos no registran pago. Avanzá para configurar la entrega."
           },
           "fulfillment": {
+            "branchLabel": "Sucursal",
             "type": "Tipo de entrega",
             "pickup": "Retiro en local",
             "delivery": "Envío a domicilio",
@@ -2128,6 +2189,8 @@
               "required": "Calle, ciudad y país son obligatorios"
             }
           },
+          "paymentItemLabel": "Pago",
+          "loading": "Cargando...",
           "confirmView": {
             "summary": "Resumen",
             "immediate": "Inmediato",
@@ -2175,7 +2238,8 @@
           "other": "Otro",
           "account": "Cuenta corriente",
           "mercadopago": "MercadoPago"
-        }
+        },
+        "noAddress": "Sin dirección"
       }
     },
     "media": {
@@ -2341,7 +2405,8 @@
         "noData": "Sin datos para el período seleccionado",
         "xAxisDay": "Día",
         "xAxisWeek": "Semana",
-        "xAxisMonth": "Mes"
+        "xAxisMonth": "Mes",
+        "weekLabel": "S{n}"
       },
       "channels": {
         "title": "Por canal",
@@ -2359,7 +2424,9 @@
       "filters": {
         "allBranches": "Todas las sucursales",
         "branch": "Sucursal",
-        "period": "Período"
+        "period": "Período",
+        "refresh": "Actualizar",
+        "refreshAria": "Actualizar analytics"
       },
       "export": {
         "button": "Exportar Excel",
@@ -2639,6 +2706,106 @@
         "expired": "Este producto tiene lotes vencidos — verificá antes de vender.",
         "nearExpiry": "Este producto tiene lotes próximos a vencer — controlá el lote."
       }
+    },
+    "employees": {
+      "pageTitle": "Empleados",
+      "activeCount": "{count, plural, one {# empleado activo} other {# empleados activos}}",
+      "inviteButton": "Invitar empleado",
+      "activeSectionTitle": "Empleados activos",
+      "pendingSectionTitle": "Invitaciones pendientes",
+      "editDialog": {
+        "title": "Editar empleado",
+        "description": "Actualizá el rol, permisos y datos de {name}.",
+        "roleLabel": "Rol",
+        "roleEmployee": "Empleado",
+        "roleManager": "Encargado (Manager)",
+        "permissionsLabel": "Permisos",
+        "hrDataLabel": "Datos RRHH (opcionales)",
+        "positionLabel": "Puesto",
+        "positionPlaceholder": "Ej: Cajero",
+        "departmentLabel": "Departamento",
+        "departmentPlaceholder": "Ej: Ventas",
+        "salaryLabel": "Salario",
+        "cancel": "Cancelar",
+        "savingPending": "Guardando…",
+        "save": "Guardar cambios"
+      },
+      "rowActions": {
+        "editAria": "Editar empleado",
+        "removeAria": "Remover empleado",
+        "removeDialogTitle": "¿Remover empleado?",
+        "removeDialogDescription": "{name} perderá acceso al panel de la tienda.",
+        "removeConfirm": "Remover"
+      },
+      "inviteDialog": {
+        "title": "Invitar empleado",
+        "description": "Enviá una invitación por email. El destinatario podrá aceptarla o rechazarla.",
+        "emailLabel": "Email",
+        "roleLabel": "Rol",
+        "roleEmployee": "Empleado",
+        "roleManager": "Encargado",
+        "permissionsLabel": "Permisos",
+        "permissionsHint": "Podés ajustar los permisos en cualquier momento desde la tabla de empleados.",
+        "cancel": "Cancelar",
+        "sendingPending": "Enviando…",
+        "send": "Enviar invitación"
+      },
+      "invitationActions": {
+        "resendAria": "Reenviar invitación",
+        "resendTooltip": "Reenviar",
+        "cancelAria": "Cancelar invitación",
+        "cancelTooltip": "Cancelar",
+        "cancelDialogTitle": "¿Cancelar invitación?",
+        "cancelDialogDescription": "Se cancelará la invitación enviada a {email}.",
+        "cancelDialogConfirm": "Cancelar invitación",
+        "cancelDialogKeep": "Mantener"
+      },
+      "acceptForm": {
+        "collaborationInvitation": "Invitación de colaboración",
+        "invitedBy": "Invitado por:",
+        "offeredRole": "Rol ofrecido:",
+        "acceptDescription": "Al aceptar, tendrás acceso al panel de administración de {storeName} con los permisos asignados.",
+        "acceptingPending": "Aceptando…",
+        "accept": "Aceptar invitación",
+        "decliningPending": "Rechazando…",
+        "decline": "Rechazar"
+      },
+      "noActiveEmployees": "No hay empleados activos en esta tienda.",
+      "noPendingInvitations": "No hay invitaciones pendientes."
+    },
+    "appearance": {
+      "themeCard": {
+        "active": "Activo",
+        "activate": "Activar",
+        "edit": "Editar",
+        "duplicate": "Duplicar",
+        "delete": "Eliminar",
+        "primaryColor": "Color primario",
+        "bgColor": "Fondo",
+        "textColor": "Texto"
+      },
+      "themeEditor": {
+        "titleCreate": "Nuevo tema",
+        "titleEdit": "Editar \"{name}\"",
+        "nameLabel": "Nombre del tema",
+        "namePlaceholder": "Ej: Tema oscuro, Temporada verano...",
+        "colorsSection": "Colores",
+        "primaryColorLabel": "Color primario",
+        "bgColorLabel": "Fondo",
+        "textColorLabel": "Texto",
+        "borderRadiusLabel": "Redondeo de bordes",
+        "fontFamilyLabel": "Tipografía",
+        "headerLayoutLabel": "Alineación del encabezado",
+        "showHeaderLogo": "Mostrar logo en el encabezado",
+        "showFooter": "Mostrar pie de página",
+        "cancelButton": "Cancelar",
+        "saveButton": "Guardar cambios",
+        "createButton": "Crear tema",
+        "errorSave": "Error al guardar el tema",
+        "errorCreate": "Error al crear el tema",
+        "successSave": "Tema guardado",
+        "successCreate": "Tema creado"
+      }
     }
   },
   "billing": {
@@ -2767,7 +2934,8 @@
       "infoAriaLabel": "Información",
       "selectOption": "Seleccionar una opción",
       "selectPlaceholder": "Seleccioná una opción",
-      "noOptions": "No hay opciones disponibles"
+      "noOptions": "No hay opciones disponibles",
+      "submit": "Enviar"
     },
     "copyButton": {
       "copied": "Copiado al portapapeles"
@@ -2826,7 +2994,8 @@
     "table": {
       "expandRow": "Expandir fila",
       "collapseRow": "Colapsar fila",
-      "expandedContent": "Contenido expandido"
+      "expandedContent": "Contenido expandido",
+      "noResults": "Sin resultados"
     },
     "stepper": {
       "step": "Paso {step}"
@@ -2856,6 +3025,25 @@
       "loadingFiles": "Cargando archivos...",
       "noFilesUploaded": "Todavía no subiste archivos",
       "uploading": "Subiendo..."
+    },
+    "contextualMenu": {
+      "edit": "Editar",
+      "delete": "Eliminar"
+    },
+    "notifications": {
+      "title": "Notificaciones",
+      "empty": "No tenés notificaciones pendientes.",
+      "ariaLabel": "Notificaciones",
+      "ariaLabelWithCount": "{count, plural, one {Ver # solicitud pendiente} other {Ver # solicitudes pendientes}}",
+      "actionError": "Ha ocurrido un error. Intentá de nuevo.",
+      "close": "Cerrar"
+    },
+    "detailsItem": {
+      "viewDetailTooltip": "Ver detalle",
+      "editTooltip": "Editar"
+    },
+    "detailsCard": {
+      "noDescription": "Sin descripción"
     }
   },
   "layout": {
@@ -2918,7 +3106,8 @@
       "viewDetails": "Ver detalles",
       "printReceipt": "Imprimir comprobante",
       "expandAria": "Expandir detalles del pedido",
-      "collapseAria": "Contraer detalles del pedido"
+      "collapseAria": "Contraer detalles del pedido",
+      "orderIconAlt": "Pedido"
     },
     "lifecycleStatus": {
       "OPEN": "Abierta",
@@ -3343,16 +3532,30 @@
       "transfer": {
         "title": "Transferir Inventario",
         "description": "Mover stock entre sucursales",
+        "transferSectionLabel": "Transferencia",
+        "sourceLabel": "Origen",
+        "destinationLabel": "Destino",
         "sourceBranch": "Desde Sucursal",
         "destinationBranch": "Hacia Sucursal",
         "quantity": "Cantidad a Transferir",
+        "quantitySectionLabel": "Cantidad",
         "availableStock": "Disponible: {count} unidades",
+        "unitSingular": "unidad",
+        "unitPlural": "unidades",
+        "available": "Disponible",
+        "lowStock": "Stock bajo",
+        "noStockToTransfer": "Sin stock para transferir",
+        "noStock": "Sin stock",
+        "noStockInSource": "Sin stock en origen",
+        "noStockMessage": "No hay unidades disponibles en esta sucursal. Elegí otra sucursal de origen para continuar.",
+        "noStockDescription": "Sin stock disponible para transferir",
+        "confirmationText": "{quantity, plural, one {Se moverá # unidad} other {Se moverán # unidades}} de {source} a {destination}",
         "insufficientStock": "No hay suficiente stock en la sucursal origen",
         "sameBranchError": "El origen y destino deben ser diferentes",
         "transferButton": "Transferir Stock",
         "transferSuccess": "Stock transferido exitosamente",
         "transferFailed": "Error al transferir stock",
-        "selectSourceFirst": "Selecciona la sucursal origen primero",
+        "selectSourceFirst": "Seleccioná la sucursal origen primero",
         "validation": {
           "sourceBranchRequired": "La sucursal origen es obligatoria",
           "destinationBranchRequired": "La sucursal destino es obligatoria",
@@ -3697,6 +3900,17 @@
       "productActivityTitle": "Actividad del producto",
       "variantActivityTitle": "Actividad de la variante",
       "totalStock": "Stock total",
+      "unitCount": "{count} unidades",
+      "datasheetTitle": "Ficha técnica",
+      "noDescription": "Sin descripción",
+      "digital": "Digital",
+      "statusLabel": "Estado",
+      "inventoryLabel": "Inventario",
+      "notTracked": "Sin rastreo",
+      "promosLabel": "Promos",
+      "active": "Activo",
+      "featuredLabel": "Destacado",
+      "newLabel": "Nuevo",
       "identityTitle": "Identidad",
       "variantsPricingTitle": "Variantes y precios",
       "categoriesTagsTitle": "Categorías y etiquetas",
@@ -3705,7 +3919,6 @@
       "tags": "Etiquetas",
       "noTags": "Sin etiquetas",
       "tracked": "Rastreado",
-      "notTracked": "Sin rastreo",
       "inactive": "Inactivo",
       "yes": "Sí",
       "no": "No",
@@ -3724,7 +3937,8 @@
       "seoTitle": "Título SEO",
       "seoDescription": "Descripción SEO",
       "copySlugAria": "Copiar slug",
-      "notConfigured": "No configurado"
+      "notConfigured": "No configurado",
+      "expiryTitle": "Vencimiento"
     },
     "variantDetail": {
       "detailsCardTitle": "Detalle",
@@ -3890,6 +4104,51 @@
       "cancelButton": "Cancelar",
       "success": "Variante actualizada exitosamente",
       "error": "Error al actualizar la variante"
+    },
+    "categoriesCard": {
+      "title": "Categorías y etiquetas",
+      "emptyLabel": "Sin categorías ni etiquetas",
+      "addTagButton": "Agregar etiqueta",
+      "addCategoryButton": "Agregar categoría"
+    },
+    "inventoryCard": {
+      "title": "Inventario",
+      "totalStock": "Stock total",
+      "totalStockTooltip": "Total de unidades disponibles en todas las sucursales",
+      "branches": "Sucursales",
+      "branchesTooltip": "Número de sucursales con stock registrado",
+      "lowStock": "Stock bajo",
+      "lowStockTooltip": "Variantes con stock por debajo del umbral mínimo",
+      "noStock": "Sin stock",
+      "noStockTooltip": "Variantes sin unidades disponibles"
+    },
+    "pricingCard": {
+      "title": "Resumen",
+      "salesLast7Days": "Ventas últimos 7 días",
+      "noPrice": "Sin precio",
+      "priceLabel": "Precio · ARS",
+      "priceRangeLabel": "Rango · ARS",
+      "totalStock": "Stock total",
+      "totalStockTooltip": "Total de unidades disponibles en todas las sucursales",
+      "branches": "Sucursales",
+      "branchesNoStock": "Sin sucursales con stock registrado",
+      "branchesWithList": "Sucursales: {names}",
+      "noStock": "Sin stock",
+      "noStockTooltip": "Variantes sin unidades disponibles",
+      "noVariantsPrice": "Sin variantes con precio",
+      "singlePriceTooltip": "Todas las variantes tienen el mismo precio: {price}",
+      "priceRangeTooltip": "Rango de precios entre variantes: {min} – {max}"
+    },
+    "timeline": {
+      "labelCreated": "Producto creado",
+      "labelActive": "Activo",
+      "labelDraft": "Borrador",
+      "labelArchived": "Archivado",
+      "labelStockAvailable": "Stock disponible",
+      "labelNoStock": "Sin stock",
+      "descPending": "Pendiente",
+      "descUpToDate": "Al día",
+      "variantsSummary": "{variantCount} variantes · {totalStock} en stock"
     }
   },
   "profile": {
@@ -3975,6 +4234,21 @@
       "meta": {
         "title": "Estado de eliminación de datos",
         "description": "Consultá el estado de tu solicitud de eliminación de datos."
+      },
+      "completed": {
+        "title": "Datos eliminados",
+        "body1": "Tu solicitud de eliminación de datos ha sido procesada correctamente. Toda tu información personal ha sido anonimizada según los requisitos del RGPD (Art. 17).",
+        "body2": "Si tenés alguna pregunta, podés contactarnos a través de los canales de soporte disponibles en nuestro sitio web."
+      },
+      "pending": {
+        "title": "Eliminación pendiente",
+        "body1": "Recibimos tu solicitud de eliminación de datos. Tu información está programada para ser anonimizada dentro del período de gracia establecido.",
+        "body2": "Una vez procesada, esta página mostrará el estado como \"completado\". No es necesario que realices ninguna acción adicional."
+      },
+      "notFound": {
+        "title": "Solicitud no encontrada",
+        "body1": "No encontramos una solicitud de eliminación asociada a este código de confirmación.",
+        "body2": "Si creés que esto es un error, por favor contactá a nuestro equipo de soporte indicando el código de confirmación que recibiste."
       }
     },
     "dangerZone": {
@@ -4275,7 +4549,8 @@
         "accountHolder": "Titular de la cuenta",
         "cashDescription": "Pagá en efectivo al retirar o recibir tu pedido.",
         "cardDescription": "Pagá con tarjeta al retirar o recibir tu pedido.",
-        "inPersonDescription": "El pago se realiza al momento de la entrega."
+        "inPersonDescription": "El pago se realiza al momento de la entrega.",
+        "qrAlt": "QR de pago"
       },
       "orderSummary": {
         "title": "Pedido",
@@ -4353,7 +4628,47 @@
       }
     },
     "myOrders": {
-      "pageTitle": "Mis pedidos"
+      "pageTitle": "Mis pedidos",
+      "orderNumber": "Pedido #{num}",
+      "contact": "Contactar",
+      "viewOrder": "Ver pedido",
+      "whatsappMessage": "Hola, consulto por mi pedido #{num} — {total}",
+      "loading": "Cargando...",
+      "loadMore": "Cargar más",
+      "claimOrders": {
+        "title": "Pedidos anteriores encontrados",
+        "count": "{count, plural, one {Tenés # pedido anterior asociado a este email.} other {Tenés # pedidos anteriores asociados a este email.}}",
+        "selectCount": "{selected} de {total} seleccionados",
+        "linkingPending": "Vinculando...",
+        "linkAll": "Vincular todos",
+        "chooseWhich": "Elegir cuáles",
+        "notMine": "No son mis pedidos",
+        "linkSelectedCount": "Vincular ({count})",
+        "cancel": "Cancelar"
+      },
+      "claimedOrdersBanner": {
+        "closeAria": "Cerrar",
+        "message": "{count, plural, one {Se vinculó # pedido a tu cuenta} other {Se vincularon # pedidos a tu cuenta}}",
+        "description": "Aparecen marcados con \"Recién vinculado\" en la lista.",
+        "viewOrders": "Ver pedidos vinculados"
+      },
+      "columnOrder": "Pedido",
+      "columnStatus": "Estado",
+      "columnDate": "Fecha",
+      "pageHeading": "Mis pedidos",
+      "totalOrders": "{count, plural, one {# pedido} other {# pedidos}}",
+      "emptyTitle": "Todavía no realizaste ningún pedido",
+      "emptyBody": "Cuando realices tu primer pedido aparecerá aquí.",
+      "errorTitle": "Error al cargar pedidos",
+      "errorBody": "Intentá recargar la página.",
+      "recentlyLinked": "Recién vinculado",
+      "productCount": "{count, plural, one {# producto} other {# productos}}"
+    },
+    "postCheckout": {
+      "closeAria": "Cerrar",
+      "heading": "Guardá tu historial de compras",
+      "body": "Creá una cuenta para ver todos tus pedidos en un solo lugar.",
+      "ctaButton": "Crear cuenta gratis"
     }
   },
   "media": {
@@ -4592,8 +4907,97 @@
     "help": {
       "title": "Atajos de Teclado",
       "label": "Ayuda",
-      "inputWarning": "Los atajos de una sola letra se desactivan automáticamente cuando estás escribiendo en un campo de texto para no interferir con tu escritura. Presiona Esc para salir del campo."
-    }
+      "inputWarning": "Los atajos de una sola letra se desactivan automáticamente cuando estás escribiendo en un campo de texto para no interferir con tu escritura. Presiona Esc para salir del campo.",
+      "categoryHints": {
+        "global": "Siempre activo",
+        "dashboard": "Solo en Dashboard",
+        "pos": "Solo en Nueva Venta",
+        "profile": "Solo en Perfil",
+        "store": "Solo en Tienda"
+      }
+    },
+    "statusBar": {
+      "help": "Ayuda",
+      "confirm": "Confirmar",
+      "mode": "Modo",
+      "orderType": "Tipo orden",
+      "addPayment": "Agregar pago",
+      "removePayment": "Quitar pago",
+      "navPayments": "Nav. pagos",
+      "field": "Campo",
+      "cancel": "Cancelar",
+      "navigate": "Navegar",
+      "add": "Agregar",
+      "back": "Volver",
+      "search": "Buscar",
+      "charge": "Cobrar",
+      "quantityUp": "Cant. +",
+      "quantityDown": "Cant. -",
+      "delete": "Eliminar",
+      "void": "Anular",
+      "store": "Tienda",
+      "branch": "Sucursal",
+      "fullscreen": "Pantalla",
+      "scanner": "Cámara",
+      "openStore": "Abrir tienda",
+      "newSale": "Nueva venta",
+      "createProduct": "Crear prod.",
+      "sale": "Venta",
+      "all": "Todos",
+      "categories": "Categorías",
+      "create": "Crear",
+      "payment": "Pago",
+      "dispatch": "Enviar",
+      "refund": "Reembolso",
+      "print": "Imprimir",
+      "backToOrders": "Volver a pedidos",
+      "copyRef": "Copiar referencia",
+      "branches": "Sucursales",
+      "employees": "Empleados",
+      "suppliers": "Proveedores",
+      "orders": "Órdenes",
+      "expiry": "Vencimientos",
+      "section": "Sección",
+      "save": "Guardar",
+      "myStore": "Mi Tienda",
+      "support": "Soporte",
+      "edit": "Editar",
+      "myPlan": "Mi plan",
+      "history": "Historial",
+      "avatar": "Avatar",
+      "banner": "Banner",
+      "config": "Config.",
+      "resources": "Recursos",
+      "nav": "Nav.",
+      "email": "Email",
+      "password": "Contraseña",
+      "newStore": "Nueva tienda",
+      "viewDetail": "Ver detalle",
+      "filter": "Filtrar",
+      "pages": "Páginas"
+    },
+    "conditions": {
+      "withCartItems": "Con items en carrito",
+      "withSearchResults": "Con resultados de búsqueda",
+      "noActiveSearch": "Sin búsqueda activa",
+      "inCheckoutForm": "En formulario de cobro",
+      "tabProfile": "Tab: Perfil",
+      "tabSecurity": "Tab: Seguridad",
+      "tabBilling": "Tab: Facturación",
+      "tabNav": "Tab: Navegación",
+      "tabSettings": "Tab: Configuración",
+      "tabResources": "Tab: Recursos",
+      "sectionProducts": "Sección: Productos",
+      "sectionOperations": "Sección: Operaciones",
+      "sectionHistory": "Sección: Historial",
+      "dashboardOrProducts": "Dashboard / Productos",
+      "ordersListAndDetail": "Pedidos (lista y detalle)",
+      "orderList": "Lista de pedidos",
+      "orderDetail": "Detalle de pedido",
+      "productForm": "Formulario de producto",
+      "branchForm": "Formulario de sucursal"
+    },
+    "comingSoon": "Próximamente"
   },
   "cookie": {
     "title": "Usamos cookies",
@@ -4642,5 +5046,112 @@
       "paragraph2": "Hoy, miles de vendedores independientes usan Lanzate para gestionar sus tiendas, controlar su inventario y procesar ventas, todo desde un panel intuitivo. Estamos comprometidos a crecer junto a nuestra comunidad, mejorando constantemente y escuchando a quienes confían en nosotros cada día.",
       "cta": "Comenzar"
     }
+  },
+  "legal": {
+    "acceptTerms": {
+      "acceptButton": "Acepto los términos y condiciones",
+      "savingPending": "Guardando aceptación...",
+      "saveError": "No se pudo guardar la aceptación. Intentá de nuevo."
+    },
+    "pageShell": {
+      "emptyMessage": "Este documento legal aún no ha sido publicado.",
+      "tocAriaLabel": "Tabla de contenidos",
+      "tocTitle": "Contenidos",
+      "versionLabel": "Versión",
+      "publishedAtLabel": "Publicada el"
+    },
+    "editForm": {
+      "successToast": "Documento publicado exitosamente.",
+      "docTypeLabel": "Documento legal",
+      "sectionsNavHeading": "Secciones",
+      "previewTocHeading": "Contenidos",
+      "charCount": "{count} caracteres",
+      "markdownSupported": "Markdown soportado",
+      "previewButton": "Vista previa",
+      "previewDialogTitle": "{docType} — vista previa"
+    }
+  },
+  "userProfile": {
+    "stats": {
+      "followers": "Seguidores",
+      "following": "Siguiendo",
+      "likes": "Me gusta",
+      "memberSince": "Miembro desde",
+      "viewFollowersAriaLabel": "Ver {count} seguidores",
+      "viewFollowingAriaLabel": "Ver {count} siguiendo"
+    },
+    "tabs": {
+      "activity": "Actividad",
+      "likes": "Me gusta",
+      "comments": "Comentarios",
+      "activityHidden": "Este usuario ha ocultado su actividad.",
+      "activityEmpty": "Aún no hay actividad registrada.",
+      "likesHidden": "Este usuario ha ocultado los productos que le gustan.",
+      "likesEmpty": "Aún no hay productos marcados como favoritos.",
+      "commentsComingSoon": "Próximamente podrás ver los comentarios de este usuario en productos."
+    },
+    "header": {
+      "memberSince": "Miembro desde {date}",
+      "loginToFollow": "Seguir",
+      "acceptFollowRequest": "Aceptar",
+      "rejectFollowRequest": "Rechazar",
+      "updateAvatarError": "Error al actualizar el avatar.",
+      "updateBannerError": "Error al actualizar el banner."
+    },
+    "editDialog": {
+      "triggerButton": "Editar perfil",
+      "title": "Editar perfil público",
+      "displayNameLabel": "Nombre visible",
+      "displayNamePlaceholder": "Cómo querés que te vean",
+      "bioLabel": "Biografía",
+      "bioPlaceholder": "Contanos algo sobre vos…",
+      "locationLabel": "Ubicación",
+      "locationPlaceholder": "Tu ciudad o región",
+      "privacyLabel": "Privacidad",
+      "profilePublicLabel": "Perfil público",
+      "profilePublicDescription": "Cualquier persona puede ver tu perfil. Desactiválo para requerir aprobación.",
+      "showActivityLabel": "Mostrar actividad",
+      "showActivityDescription": "Otros usuarios pueden ver tu historial de actividad.",
+      "showLocationLabel": "Mostrar ubicación",
+      "showLocationDescription": "Tu ubicación aparece en tu perfil público.",
+      "showLikesLabel": "Mostrar me gusta",
+      "showLikesDescription": "Otros usuarios pueden ver los productos que te gustan.",
+      "showCommentsLabel": "Mostrar comentarios",
+      "showCommentsDescription": "Tus comentarios en productos serán visibles en tu perfil.",
+      "cancelButton": "Cancelar",
+      "saveButton": "Guardar cambios",
+      "updateError": "Error al actualizar el perfil.",
+      "successToast": "Perfil actualizado correctamente."
+    },
+    "followButton": {
+      "follow": "Seguir",
+      "following": "Siguiendo",
+      "requestSent": "Solicitud enviada",
+      "followError": "No se pudo seguir al usuario.",
+      "unfollowError": "No se pudo dejar de seguir."
+    },
+    "followersDrawer": {
+      "title": "Seguidores",
+      "loading": "Cargando…",
+      "empty": "Aún no hay seguidores.",
+      "closeButton": "Cerrar"
+    },
+    "followingDrawer": {
+      "title": "Siguiendo",
+      "loading": "Cargando…",
+      "empty": "Aún no sigue a nadie.",
+      "closeButton": "Cerrar"
+    },
+    "privateCard": {
+      "title": "Perfil privado",
+      "body": "Este perfil es privado. Para ver el contenido, debés seguir a este usuario y esperar a que acepte tu solicitud.",
+      "sendRequestButton": "Enviar solicitud",
+      "loginButton": "Iniciar sesión",
+      "requestError": "No se pudo enviar la solicitud. Intentá de nuevo.",
+      "requestSuccess": "Solicitud enviada. El usuario deberá aceptarla."
+    }
+  },
+  "activityLog": {
+    "viewDetailTooltip": "Ver detalle"
   }
 }

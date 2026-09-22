@@ -7,10 +7,11 @@
  * Used by POS to display expiry warnings.
  */
 
-import type { ProductBatch } from '@prisma/client';
 
 import { prisma } from '@/features/core';
 import type { GetNearestExpiryBatchParams } from '@/features/product-expiry/types';
+
+import type { ProductBatch } from '@prisma/client';
 
 export async function getNearestExpiryBatchData({
   variantId,

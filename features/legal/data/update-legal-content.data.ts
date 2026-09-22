@@ -10,9 +10,10 @@
  * @param publishedAt - The publish timestamp
  * @returns The upserted LegalContent record
  */
+import { prisma } from '@/lib/prisma';
+
 import type { LegalDocType } from '@prisma/client';
 
-import { prisma } from '@/lib/prisma';
 
 export async function updateLegalContentData(
     docType: LegalDocType,

@@ -25,10 +25,10 @@ import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { sendOtpAction, verifyOtpAction } from '@/features/auth/actions';
-import { MIN_DELETION_REASON_LENGTH, OTP_VERIFIED_MARKER } from '@/features/profile/constants';
-import { requestDeletionAction } from '@/features/profile/actions/request-deletion.action';
-import type { DeleteConfirmationModalProps, DeleteModalStep } from '@/features/profile/types/deletion.types';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
+import { requestDeletionAction } from '@/features/profile/actions/request-deletion.action';
+import { MIN_DELETION_REASON_LENGTH, OTP_VERIFIED_MARKER } from '@/features/profile/constants';
+import type { DeleteConfirmationModalProps, DeleteModalStep } from '@/features/profile/types/deletion.types';
 import { Button } from '@/features/shadcn/components/ui/button';
 import {
   Dialog,

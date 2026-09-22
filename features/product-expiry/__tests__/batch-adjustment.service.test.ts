@@ -60,7 +60,7 @@ function simulateApproval(
     approvedAt: new Date(),
   };
 
-  let updatedBatch = { ...batch };
+  const updatedBatch = { ...batch };
 
   if (adjustment.type === BatchAdjustmentType.PERDIDA_TOTAL) {
     updatedBatch.quantity = 0;

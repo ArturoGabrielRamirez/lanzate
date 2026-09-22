@@ -5,6 +5,7 @@
  * without relying on DOM or React rendering.
  */
 import { describe, expect, it } from 'vitest'
+
 import type { ClaimableOrder } from '@/features/auth/types'
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────

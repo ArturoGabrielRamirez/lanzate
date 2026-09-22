@@ -8,6 +8,8 @@ import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
 import { requireAuth } from '@/features/auth/utils';
 import { DeletionRequestedEmail } from '@/features/global/components/email-templates/DeletionRequestedEmail';
 import { sendEmail } from '@/features/global/services/email.service';
+import { actionWrapper } from '@/features/global/utils/action-wrapper';
+import { formatSuccess } from '@/features/global/utils/format-response';
 import {
   MIN_DELETION_REASON_LENGTH,
   OTP_VERIFIED_MARKER,
@@ -18,8 +20,6 @@ import {
 import { DELETION_CONFIG } from '@/features/profile/constants/deletion.constants';
 import { requestDeletionService } from '@/features/profile/services/deletion.service';
 import type { RequestDeletionInput } from '@/features/profile/types/deletion.types';
-import { actionWrapper } from '@/features/global/utils/action-wrapper';
-import { formatSuccess } from '@/features/global/utils/format-response';
 import { createClient } from '@/lib/supabase/server';
 
 // ── Validation schema ─────────────────────────────────────────────────────────

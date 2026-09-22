@@ -8,8 +8,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { getAnalyticsSchema } from '@/features/analytics/schemas/get-analytics.schema';
-import { resolveChartGranularity } from '@/features/analytics/utils/resolve-chart-granularity';
 import { computePeriodDates } from '@/features/analytics/utils/compute-period-dates';
+import { resolveChartGranularity } from '@/features/analytics/utils/resolve-chart-granularity';
 import type { ServerResponse } from '@/features/global/types';
 
 // ─── Yup schema validation ────────────────────────────────────────────────────

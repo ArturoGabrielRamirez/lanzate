@@ -14,8 +14,8 @@ import { BackgroundRemoverView } from '@/features/global/components/media/editor
 import { CropView } from '@/features/global/components/media/editor/crop-view'
 import { NonDestructiveCropView } from '@/features/global/components/media/editor/non-destructive-crop-view'
 import type { CropCoords, ImageEditorDialogProps } from '@/features/global/types/media.types'
-import { cn } from '@/features/shadcn/utils/cn'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/shadcn/components/ui/tabs'
+import { cn } from '@/features/shadcn/utils/cn'
 
 /**
  * ImageEditorDialog — combined crop + background removal editor in a responsive dialog.

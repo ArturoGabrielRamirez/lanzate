@@ -1,16 +1,17 @@
+import { StoreInvitationStatus, type StoreEmployee } from '@prisma/client';
+import React from 'react';
+
 import { getStoreInvitationByTokenData } from '@/features/employees/data/get-store-invitation-by-token.data';
+import { getUserBasicInfoData } from '@/features/employees/data/get-user-basic-info.data';
 import { insertStoreEmployeeData } from '@/features/employees/data/insert-store-employee.data';
 import { cancelStoreInvitationData } from '@/features/employees/data/update-store-invitation.data';
 import { acceptStoreInvitationData } from '@/features/employees/data/update-store-invitation.data';
-import { getUserBasicInfoData } from '@/features/employees/data/get-user-basic-info.data';
-import { StoreInvitationAcceptedEmail } from '@/features/global/components/email-templates/StoreInvitationAcceptedEmail';
 import { APP_URL } from '@/features/global/components/email-templates/constants';
+import { StoreInvitationAcceptedEmail } from '@/features/global/components/email-templates/StoreInvitationAcceptedEmail';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { sendEmail } from '@/features/global/services/email.service';
 
-import { StoreInvitationStatus, type StoreEmployee } from '@prisma/client';
-import React from 'react';
 
 export async function acceptInvitationService(
   token: string,

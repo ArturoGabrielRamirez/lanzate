@@ -1,24 +1,25 @@
 'use client';
 
 import { User as UserIcon } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { getCurrentUserAction } from '@/features/auth/actions';
+import { acceptFollowRequestAction } from '@/features/global/actions/accept-follow-request.action';
+import { rejectFollowRequestAction } from '@/features/global/actions/reject-follow-request.action';
+import { Button } from '@/features/global/components/button/button';
 import { EntityBanner } from '@/features/global/components/entity-banner/entity-banner';
 import { MediaSelectorDialog } from '@/features/global/components/media/media-selector-dialog';
 import { NotificationBell } from '@/features/global/components/notification-bell/notification-bell';
-import { Button } from '@/features/global/components/button/button';
+import type { NotificationItem } from '@/features/global/components/notification-bell/notification-bell.types';
 import { Text } from '@/features/global/components/typography/text/text';
-import { acceptFollowRequestAction } from '@/features/global/actions/accept-follow-request.action';
-import { rejectFollowRequestAction } from '@/features/global/actions/reject-follow-request.action';
 import { formatAbsoluteDate } from '@/features/global/utils/date-formatting';
 import { updateAvatarAction } from '@/features/profile/actions/update-avatar.action';
 import { updateBannerAction } from '@/features/profile/actions/update-banner.action';
 import { EditProfileDialog } from '@/features/user-profile/components/edit-profile-dialog';
 import { FollowButton } from '@/features/user-profile/components/follow-button';
 import type { UserProfileHeaderProps } from '@/features/user-profile/types';
-import type { NotificationItem } from '@/features/global/components/notification-bell/notification-bell.types';
 import { Link } from '@/i18n/navigation';
 
 export function UserProfileHeader({
@@ -37,6 +38,7 @@ export function UserProfileHeader({
     Array<{ provider: 'google' | 'facebook'; url: string; displayUrl?: string }>
   >([]);
   const [oauthFetched, setOauthFetched] = useState(false);
+  const t = useTranslations('userProfile.header');
   const [, startTransition] = useTransition();
 
   const displayName = user.displayName ?? user.username;
@@ -79,7 +81,7 @@ export function UserProfileHeader({
     startTransition(async () => {
       const result = await updateAvatarAction(url);
       if (result.hasError) {
-        toast.error(result.message ?? 'Error al actualizar el avatar.');
+        toast.error(result.message ?? t('updateAvatarError'));
         setDisplayAvatarUrl(user.avatarUrl ?? null);
       }
     });
@@ -90,7 +92,7 @@ export function UserProfileHeader({
     startTransition(async () => {
       const result = await updateBannerAction(url);
       if (result.hasError) {
-        toast.error(result.message ?? 'Error al actualizar el banner.');
+        toast.error(result.message ?? t('updateBannerError'));
         setDisplayBannerUrl(user.bannerUrl ?? null);
       }
     });
@@ -104,7 +106,7 @@ export function UserProfileHeader({
     href: `/u/${req.follower.username}`,
     actions: [
       {
-        label: 'Aceptar',
+        label: t('acceptFollowRequest'),
         variant: 'default' as const,
         onClick: async () => {
           const result = await acceptFollowRequestAction(req.id);
@@ -112,7 +114,7 @@ export function UserProfileHeader({
         },
       },
       {
-        label: 'Rechazar',
+        label: t('rejectFollowRequest'),
         variant: 'outline' as const,
         onClick: async () => {
           const result = await rejectFollowRequestAction(req.id);
@@ -146,7 +148,7 @@ export function UserProfileHeader({
   ) : (
     <Button variant="default" size="sm" asChild>
       <Link href={`/login?redirect=/u/${user.username}`}>
-        Seguir
+        {t('loginToFollow')}
       </Link>
     </Button>
   );
@@ -192,13 +194,13 @@ export function UserProfileHeader({
             {user.location}
           </Text>
           <Text size="xs" className="text-muted-foreground">
-            Miembro desde {memberSince}
+            {t('memberSince', { date: memberSince })}
           </Text>
         </div>
       ) : (
         <div className="container mx-auto px-4 pt-3 pb-1">
           <Text size="xs" className="text-muted-foreground">
-            Miembro desde {memberSince}
+            {t('memberSince', { date: memberSince })}
           </Text>
         </div>
       )}

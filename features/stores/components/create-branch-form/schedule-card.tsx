@@ -2,7 +2,6 @@
 
 import { AlertTriangle, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { KeyboardEvent, MouseEvent } from "react";
 import { useState } from "react";
 
 import { Button } from "@/features/global/components/button/button";
@@ -14,6 +13,8 @@ import {
 } from "@/features/shadcn/components/ui/tooltip";
 import { cn } from "@/features/shadcn/utils/cn";
 import type { ScheduleCardProps } from "@/features/stores/types/branch";
+
+import type { KeyboardEvent, MouseEvent } from "react";
 
 /**
  * Compact, single-row representation of a schedule group.

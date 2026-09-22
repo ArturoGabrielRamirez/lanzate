@@ -8,10 +8,11 @@
  * @param docType - The type of legal document (e.g. SALES_TERMS)
  * @returns The StoreLegalContent record or null if not yet published
  */
-import type { StoreLegalContent } from '@prisma/client';
 import { StoreLegalDocType } from '@prisma/client';
 
 import { prisma } from '@/lib/prisma';
+
+import type { StoreLegalContent } from '@prisma/client';
 
 export async function getStoreLegalContentData(
     storeId: string,

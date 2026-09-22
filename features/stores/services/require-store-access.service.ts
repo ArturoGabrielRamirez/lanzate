@@ -16,11 +16,11 @@
 
 import { notFound } from 'next/navigation';
 
-import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 import type {
   StoreAccessContext,
   StoreEmployeePermissions,
 } from '@/features/employees/types/employee.types';
+import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
 export async function requireStoreAccess(
   subdomain: string,

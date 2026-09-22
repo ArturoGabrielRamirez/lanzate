@@ -3,13 +3,13 @@
 import { Prisma } from '@prisma/client'
 
 import { sleep } from '@/features/global/utils/sleep'
-import { getCheckoutSettingsData } from '@/features/stores/data/get-checkout-settings.data'
 import { createStorefrontOrderData } from '@/features/storefront/orders/data/create-storefront-order.data'
 import { getStorefrontOrderResultData } from '@/features/storefront/orders/data/get-storefront-order-result.data'
 import type {
   CreateStorefrontOrderInput,
   CreateStorefrontOrderResult,
 } from '@/features/storefront/orders/types/create-storefront-order.types'
+import { getCheckoutSettingsData } from '@/features/stores/data/get-checkout-settings.data'
 
 const MAX_RETRIES = 5
 

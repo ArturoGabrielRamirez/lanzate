@@ -11,14 +11,14 @@
 
 import { useTranslations } from 'next-intl'
 
+import { formatNumber } from '@/features/global/utils/format-currency'
+import { Badge } from '@/features/shadcn/components/ui/badge'
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from '@/features/shadcn/components/ui/card'
-import { formatNumber } from '@/features/global/utils/format-currency'
-import { Badge } from '@/features/shadcn/components/ui/badge'
 import { Separator } from '@/features/shadcn/components/ui/separator'
 import type { OrderSummarySectionProps } from '@/features/storefront/types/tracking.types'
 

@@ -3,8 +3,8 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
-import { slugify } from '@/features/legal/utils/parse-headings';
 import type { MarkdownRendererProps } from '@/features/legal/types/legal-content.types';
+import { slugify } from '@/features/legal/utils/parse-headings';
 
 function MarkdownRenderer({ content, idPrefix = '' }: MarkdownRendererProps) {
     return (

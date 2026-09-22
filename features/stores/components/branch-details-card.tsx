@@ -45,8 +45,8 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
   const openNow = isOpenNow(todaySchedule);
 
   const channels: string[] = [];
-  if (branch.supportsPickup) channels.push("Pickup");
-  if (branch.supportsDelivery) channels.push("Delivery");
+  if (branch.supportsPickup) channels.push(tDetail("channelPickup"));
+  if (branch.supportsDelivery) channels.push(tDetail("channelDelivery"));
   const channelsLabel = channels.length > 0 ? channels.join(" · ") : "—";
 
   const todayScheduleLabel = hours?.isOpen24Hours
@@ -133,7 +133,7 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
       </DetailsSection>
 
       {/* Estado y canales */}
-      <DetailsSection title="Estado y canales">
+      <DetailsSection title={tDetail("channelsAndStatusTitle")}>
         <DetailsItem
           icon={<Clock className="size-3.5" />}
           iconVariant="primary"
@@ -144,7 +144,7 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
         <DetailsItem
           icon={<LayoutGrid className="size-3.5" />}
           iconVariant="primary"
-          label="Canales"
+          label={tDetail("channelsLabel")}
           value={channelsLabel}
           editTrigger={editTrigger(4)}
         />
@@ -152,7 +152,7 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
           <DetailsItem
             icon={<Truck className="size-3.5" />}
             iconVariant="primary"
-            label="Delivery"
+            label={tDetail("deliveryLabel")}
             value={formatCurrency(Number(branch.deliveryFlatRate))}
             editTrigger={editTrigger(4)}
           />
@@ -185,7 +185,7 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
       </DetailsSection>
 
       {/* Configuración */}
-      <DetailsSection title="Configuración">
+      <DetailsSection title={tDetail("configurationTitle")}>
         <DetailsItem
           icon={<CreditCard className="size-3.5" />}
           iconVariant={paymentMethods.length > 0 ? "primary" : "muted"}

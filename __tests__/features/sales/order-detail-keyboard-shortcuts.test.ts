@@ -8,8 +8,8 @@
 import { renderHook } from '@testing-library/react'
 import { describe, it, expect, mock, beforeEach } from 'bun:test'
 
-import { modalDepth } from '@/features/global/stores/modal-depth'
 import { useKeyboardShortcutsStore } from '@/features/global/stores/keyboard-shortcuts-store'
+import { modalDepth } from '@/features/global/stores/modal-depth'
 import { OrderDetailKeyboardShortcutsProvider } from '@/features/sales/components/order-detail/order-detail-keyboard-shortcuts-provider'
 
 const mockHotkeys: Record<string, ((e: { preventDefault: () => void }) => void)[]> = {}

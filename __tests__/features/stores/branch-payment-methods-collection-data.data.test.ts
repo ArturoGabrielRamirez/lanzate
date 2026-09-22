@@ -9,8 +9,9 @@
  * Each test run generates unique IDs to prevent cross-run DB state contamination.
  */
 
-import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
 import { randomUUID } from 'crypto';
+
+import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
 
 import { getBranchPaymentMethodsData } from '@/features/stores/data/get-branch-payment-methods.data';
 import { updateBranchPaymentMethodsData } from '@/features/stores/data/update-branch-payment-methods.data';

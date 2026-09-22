@@ -1,5 +1,5 @@
-import { prisma } from '@/lib/prisma'
 import type { GlobalBuyerOrder, PaginatedGlobalOrders } from '@/features/auth/types'
+import { prisma } from '@/lib/prisma'
 
 /**
  * Fetch a paginated slice of orders for an authenticated buyer across all stores.

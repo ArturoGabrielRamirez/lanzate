@@ -1,8 +1,8 @@
 import { Badge } from "@/features/global/components/badge/badge";
-import { METHOD_META } from "@/features/stores/constants/branch-payment-methods.constants";
 import { MissingConfigBadge } from "@/features/stores/components/missing-config-badge";
-import { isMissingRequired } from "@/features/stores/utils/branch-payment-methods.utils";
+import { METHOD_META } from "@/features/stores/constants/branch-payment-methods.constants";
 import type { PaymentMethodBadgeProps } from "@/features/stores/types/branch-payment-methods.types";
+import { isMissingRequired } from "@/features/stores/utils/branch-payment-methods.utils";
 
 export function PaymentMethodBadge({
   method,

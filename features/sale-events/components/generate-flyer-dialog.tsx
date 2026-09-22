@@ -11,15 +11,14 @@
  * Supports custom tagline input (max 50 chars), download, and Web Share API.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Download, ImageDown, Share2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 
 import { Button } from '@/features/global/components/button/button';
-import { InputField } from '@/features/global/components/form/input-field';
 import {
   Dialog,
   DialogContent,
@@ -28,9 +27,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
-import { generateFlyerSchema } from '@/features/sale-events/schemas/generate-flyer.schema';
-import type { GenerateFlyerInput } from '@/features/sale-events/schemas';
+import { InputField } from '@/features/global/components/form/input-field';
 import { FLYER_DEFAULT_TAGLINE } from '@/features/sale-events/constants';
+import type { GenerateFlyerInput } from '@/features/sale-events/schemas';
+import { generateFlyerSchema } from '@/features/sale-events/schemas/generate-flyer.schema';
 import type { GenerateFlyerDialogProps } from '@/features/sale-events/types';
 import { buildFlyerFilename } from '@/features/sale-events/utils';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';

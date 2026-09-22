@@ -9,8 +9,8 @@ import { render } from '@testing-library/react'
 import { describe, it, expect, mock, beforeEach } from 'bun:test'
 
 import { modalDepth } from '@/features/global/stores/modal-depth'
-import { buttonVariants } from '@/features/shadcn/components/ui/button'
 import { CheckoutSuccessOverlay } from '@/features/sales/components/checkout-success-overlay'
+import { buttonVariants } from '@/features/shadcn/components/ui/button'
 
 mock.module('react-hotkeys-hook', () => ({
   useHotkeys: mock(),

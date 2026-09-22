@@ -82,17 +82,17 @@ export async function BranchDetailHeader({ branch, subdomain }: BranchDetailHead
                     <div className="group flex items-center gap-1.5 text-sm text-muted-foreground">
                         <MapPin className="size-3.5 shrink-0" />
                         <span>{branch.address ?? t("noAddress")}</span>
-                        <CopyButton value={branch.address} className="opacity-0 group-hover:opacity-100 transition-opacity" aria-label="Copy address" />
+                        <CopyButton value={branch.address} className="opacity-0 group-hover:opacity-100 transition-opacity" aria-label={tDetail("location.copyAddress")} />
                     </div>
                     <div className="group flex items-center gap-1.5 text-sm text-muted-foreground">
                         <Phone className="size-3.5 shrink-0" />
                         <span>{branch.phone ?? t("noPhone")}</span>
-                        <CopyButton value={branch.phone} className="opacity-0 group-hover:opacity-100 transition-opacity" aria-label="Copy phone" />
+                        <CopyButton value={branch.phone} className="opacity-0 group-hover:opacity-100 transition-opacity" aria-label={tDetail("location.copyPhone")} />
                     </div>
                     <div className="group flex items-center gap-1.5 text-sm text-muted-foreground">
                         <Mail className="size-3.5 shrink-0" />
                         <span>{branch.email ?? t("noEmail")}</span>
-                        <CopyButton value={branch.email} className="opacity-0 group-hover:opacity-100 transition-opacity" aria-label="Copy email" />
+                        <CopyButton value={branch.email} className="opacity-0 group-hover:opacity-100 transition-opacity" aria-label={tDetail("location.copyEmail")} />
                     </div>
                 </div>
 
@@ -107,7 +107,7 @@ export async function BranchDetailHeader({ branch, subdomain }: BranchDetailHead
                         </div>
                     </div>
                 )}
-                <Suspense fallback={"Loading..."}>
+                <Suspense fallback={null}>
                     <BranchTopProducts branchId={branch.id} subdomain={subdomain} limit={10} />
                 </Suspense>
             </BaseCardContent>

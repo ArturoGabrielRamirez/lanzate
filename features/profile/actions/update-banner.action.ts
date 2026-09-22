@@ -4,13 +4,13 @@ import { revalidatePath } from 'next/cache';
 import * as yup from 'yup';
 
 import { requireAuth } from '@/features/auth/utils';
-import { updateUserBannerData } from '@/features/profile/data/update-user-banner.data';
+import { actionWrapper } from '@/features/global/utils/action-wrapper';
+import { formatSuccess } from '@/features/global/utils/format-response';
 import {
   PROFILE_ERROR_MESSAGES,
   PROFILE_SUCCESS_MESSAGES,
 } from '@/features/profile/constants';
-import { actionWrapper } from '@/features/global/utils/action-wrapper';
-import { formatSuccess } from '@/features/global/utils/format-response';
+import { updateUserBannerData } from '@/features/profile/data/update-user-banner.data';
 
 const updateBannerSchema = yup.object({
   bannerUrl: yup

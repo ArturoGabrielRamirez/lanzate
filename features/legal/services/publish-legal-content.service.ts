@@ -8,10 +8,11 @@
  * @param content - The new content text
  * @returns The updated LegalContent record
  */
-import type { LegalDocType } from '@prisma/client';
 
 import { getLegalContentData } from '@/features/legal/data/get-legal-content.data';
 import { updateLegalContentData } from '@/features/legal/data/update-legal-content.data';
+
+import type { LegalDocType } from '@prisma/client';
 
 export async function publishLegalContentService(docType: LegalDocType, content: string) {
     const existing = await getLegalContentData(docType);

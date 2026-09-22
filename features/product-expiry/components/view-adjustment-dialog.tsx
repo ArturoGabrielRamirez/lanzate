@@ -1,21 +1,11 @@
 'use client';
 
-import { useTransition } from 'react';
-
 import { ClipboardCheck } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { formatCurrency } from '@/features/global/utils/format-currency';
-import { formatShortDate } from '@/features/global/utils/date-formatting';
-import { approveBatchAdjustmentAction } from '@/features/product-expiry/actions/approve-batch-adjustment.action';
-import {
-  PRODUCT_EXPIRY_ERROR_MESSAGES,
-  PRODUCT_EXPIRY_SUCCESS_MESSAGES,
-} from '@/features/product-expiry/constants/messages';
-import { BatchAdjustmentType } from '@/features/product-expiry/types';
-import type { BatchAdjustment, ViewAdjustmentDialogProps } from '@/features/product-expiry/types';
 import { Button } from '@/features/global/components/button/button';
 import {
   Dialog,
@@ -25,6 +15,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { formatShortDate } from '@/features/global/utils/date-formatting';
+import { formatCurrency } from '@/features/global/utils/format-currency';
+import { approveBatchAdjustmentAction } from '@/features/product-expiry/actions/approve-batch-adjustment.action';
+import {
+  PRODUCT_EXPIRY_ERROR_MESSAGES,
+  PRODUCT_EXPIRY_SUCCESS_MESSAGES,
+} from '@/features/product-expiry/constants/messages';
+import { BatchAdjustmentType } from '@/features/product-expiry/types';
+import type { BatchAdjustment, ViewAdjustmentDialogProps } from '@/features/product-expiry/types';
 
 export function ViewAdjustmentDialog({
   adjustment,

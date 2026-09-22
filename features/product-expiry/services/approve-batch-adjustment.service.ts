@@ -10,18 +10,19 @@
  * BatchAdjustment records are immutable after approval — never re-approved.
  */
 
-import type { BatchAdjustment } from '@prisma/client';
 
 import { prisma } from '@/features/core';
+import type { PrismaTransactionClient } from '@/features/global/types';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { approveBatchAdjustmentData } from '@/features/product-expiry/data/approve-batch-adjustment.data';
-import { getBatchAdjustmentData } from '@/features/product-expiry/data/get-batch-adjustment.data';
-import { updateBatchQuantityData } from '@/features/product-expiry/data/update-batch-quantity.data';
-import { updateBatchHoldStatusData } from '@/features/product-expiry/data/update-batch-hold-status.data';
 import { createBatchData } from '@/features/product-expiry/data/create-batch.data';
+import { getBatchAdjustmentData } from '@/features/product-expiry/data/get-batch-adjustment.data';
+import { updateBatchHoldStatusData } from '@/features/product-expiry/data/update-batch-hold-status.data';
+import { updateBatchQuantityData } from '@/features/product-expiry/data/update-batch-quantity.data';
 import { BatchAdjustmentType } from '@/features/product-expiry/types';
 import type { ApproveBatchAdjustmentServiceInput } from '@/features/product-expiry/types';
-import type { PrismaTransactionClient } from '@/features/global/types';
+
+import type { BatchAdjustment } from '@prisma/client';
 
 export async function approveBatchAdjustmentService(
   input: ApproveBatchAdjustmentServiceInput,

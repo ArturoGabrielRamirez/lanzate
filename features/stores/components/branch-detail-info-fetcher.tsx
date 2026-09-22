@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 
+import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 import { BranchDetailsCard } from "@/features/stores/components/branch-details-card";
 import { BranchTodayActivityFetcher } from "@/features/stores/components/branch-today-activity-fetcher";
 import type { BranchDetailInfoFetcherProps } from "@/features/stores/types/branch-detail.types";
-import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 
 export function BranchDetailInfoFetcher({ branch, storeId, subdomain }: BranchDetailInfoFetcherProps) {
   return (

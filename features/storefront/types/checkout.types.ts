@@ -5,10 +5,11 @@
  * All component prop types live here (never inline).
  */
 
-import type { UseFormRegister, FieldErrors } from 'react-hook-form'
 
 import type { CheckoutUiValues } from '@/features/storefront/orders/schemas/checkout-ui.schema'
 import type { StorefrontBranch, StorefrontPaymentMethod } from '@/features/storefront/types/storefront-branches.types'
+
+import type { UseFormRegister, FieldErrors } from 'react-hook-form'
 
 export type CheckoutPageParams = {
   locale: string

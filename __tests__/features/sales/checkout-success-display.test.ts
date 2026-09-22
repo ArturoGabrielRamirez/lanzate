@@ -12,6 +12,7 @@
  */
 
 import { describe, it, expect } from 'bun:test'
+
 import { formatCurrency } from '@/features/global/utils/format-currency'
 
 /** ARS with es-AR locale uses non-breaking space between symbol and number */

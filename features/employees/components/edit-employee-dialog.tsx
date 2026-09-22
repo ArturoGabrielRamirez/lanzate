@@ -8,11 +8,11 @@
  * Uses Dialog with responsive="drawer-mobile".
  */
 
-import { useTransition } from 'react';
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
@@ -22,7 +22,6 @@ import { editEmployeeSchema } from '@/features/employees/schemas/employee.schema
 import { StoreEmployeeRole } from '@/features/employees/types';
 import type { EditEmployeeDialogProps } from '@/features/employees/types/employee.types';
 import { Button } from '@/features/global/components/button/button';
-import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import {
   Dialog,
   DialogContent,
@@ -31,6 +30,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
 export function EditEmployeeDialog({ employee, open, onOpenChange }: EditEmployeeDialogProps) {
   const t = useTranslations();
@@ -80,31 +80,33 @@ export function EditEmployeeDialog({ employee, open, onOpenChange }: EditEmploye
     });
   }
 
+  const tEmp = useTranslations('store.employees.editDialog');
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange} responsive="drawer-mobile">
       <DialogContent size="md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Pencil className="size-5" />
-            Editar empleado
+            {tEmp('title')}
           </DialogTitle>
           <DialogDescription>
-            Actualizá el rol, permisos y datos de {employeeName}.
+            {tEmp('description', { name: employeeName })}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
           <div className="space-y-1">
             <label htmlFor="edit-role" className="text-sm font-medium">
-              Rol
+              {tEmp('roleLabel')}
             </label>
             <select
               id="edit-role"
               {...register('role')}
               className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
             >
-              <option value={StoreEmployeeRole.EMPLOYEE}>Empleado</option>
-              <option value={StoreEmployeeRole.MANAGER}>Encargado (Manager)</option>
+              <option value={StoreEmployeeRole.EMPLOYEE}>{tEmp('roleEmployee')}</option>
+              <option value={StoreEmployeeRole.MANAGER}>{tEmp('roleManager')}</option>
             </select>
             {errors.role && (
               <p className="text-xs text-destructive">{String(errors.role.message)}</p>
@@ -112,7 +114,7 @@ export function EditEmployeeDialog({ employee, open, onOpenChange }: EditEmploye
           </div>
 
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">Permisos</legend>
+            <legend className="text-sm font-medium">{tEmp('permissionsLabel')}</legend>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {PERMISSION_KEYS.map((key) => (
                 <label key={key} className="flex cursor-pointer items-center gap-2 text-sm">
@@ -129,18 +131,18 @@ export function EditEmployeeDialog({ employee, open, onOpenChange }: EditEmploye
           </fieldset>
 
           <div className="space-y-3">
-            <h4 className="text-sm font-medium">Datos RRHH (opcionales)</h4>
+            <h4 className="text-sm font-medium">{tEmp('hrDataLabel')}</h4>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label htmlFor="edit-position" className="text-xs font-medium text-muted-foreground">
-                  Puesto
+                  {tEmp('positionLabel')}
                 </label>
                 <input
                   id="edit-position"
                   type="text"
                   {...register('position')}
                   className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                  placeholder="Ej: Cajero"
+                  placeholder={tEmp('positionPlaceholder')}
                 />
               </div>
               <div className="space-y-1">
@@ -148,20 +150,20 @@ export function EditEmployeeDialog({ employee, open, onOpenChange }: EditEmploye
                   htmlFor="edit-department"
                   className="text-xs font-medium text-muted-foreground"
                 >
-                  Departamento
+                  {tEmp('departmentLabel')}
                 </label>
                 <input
                   id="edit-department"
                   type="text"
                   {...register('department')}
                   className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-                  placeholder="Ej: Ventas"
+                  placeholder={tEmp('departmentPlaceholder')}
                 />
               </div>
             </div>
             <div className="space-y-1">
               <label htmlFor="edit-salary" className="text-xs font-medium text-muted-foreground">
-                Salario
+                {tEmp('salaryLabel')}
               </label>
               <input
                 id="edit-salary"
@@ -182,10 +184,10 @@ export function EditEmployeeDialog({ employee, open, onOpenChange }: EditEmploye
               onClick={() => onOpenChange?.(false)}
               disabled={isPending}
             >
-              Cancelar
+              {tEmp('cancel')}
             </Button>
             <Button type="submit" disabled={isPending}>
-              {isPending ? 'Guardando…' : 'Guardar cambios'}
+              {isPending ? tEmp('savingPending') : tEmp('save')}
             </Button>
           </DialogFooter>
         </form>

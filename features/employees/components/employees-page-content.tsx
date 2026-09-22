@@ -8,9 +8,10 @@
  * the employees table and pending invitations table.
  */
 
+import { UserPlus } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
-import { UserPlus } from 'lucide-react';
 
 import { EmployeesTable } from '@/features/employees/components/employees-table';
 import { InviteEmployeeDialog } from '@/features/employees/components/invite-employee-dialog';
@@ -24,35 +25,35 @@ export function EmployeesPageContent({
   storeId,
   subdomain,
 }: EmployeesPageContentProps) {
+  const t = useTranslations('store.employees');
   const [inviteOpen, setInviteOpen] = useState(false);
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold">Empleados</h1>
+          <h1 className="text-xl font-semibold">{t('pageTitle')}</h1>
           <p className="text-sm text-muted-foreground">
-            {employees.length} empleado{employees.length !== 1 ? 's' : ''} activo
-            {employees.length !== 1 ? 's' : ''}
+            {t('activeCount', { count: employees.length })}
           </p>
         </div>
         <Button
           startIcon={<UserPlus className="size-4" />}
           onClick={() => setInviteOpen(true)}
         >
-          Invitar empleado
+          {t('inviteButton')}
         </Button>
       </div>
 
       <section>
-        <h2 className="mb-3 text-sm font-medium text-muted-foreground">Empleados activos</h2>
+        <h2 className="mb-3 text-sm font-medium text-muted-foreground">{t('activeSectionTitle')}</h2>
         <EmployeesTable employees={employees} storeId={storeId} subdomain={subdomain} />
       </section>
 
       {invitations.length > 0 && (
         <section>
           <h2 className="mb-3 text-sm font-medium text-muted-foreground">
-            Invitaciones pendientes
+            {t('pendingSectionTitle')}
           </h2>
           <PendingInvitationsTable
             invitations={invitations}

@@ -5,7 +5,7 @@
  * Derived from Prisma types — no manually duplicated interfaces.
  */
 
-import type { ReactNode } from 'react';
+import type { PrismaTransactionClient } from '@/features/global/types';
 
 import type {
   Prisma,
@@ -14,7 +14,8 @@ import type {
   BatchAdjustmentType,
   BatchHoldStatus,
 } from '@prisma/client';
-import type { PrismaTransactionClient } from '@/features/global/types';
+import type { ReactNode } from 'react';
+
 
 // ─── Prisma Type Re-exports ───────────────────────────────────────────────────
 

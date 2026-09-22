@@ -17,13 +17,13 @@
 import { ShoppingCart, Loader2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useTransition } from 'react'
+import { useState } from 'react'
 
 import { Badge } from '@/features/shadcn/components/ui/badge'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { useCart } from '@/features/storefront/context/cart-context'
 import { getVariantAvailabilityAction } from '@/features/storefront/orders/actions/get-variant-availability.action'
 import type { AddToCartButtonProps } from '@/features/storefront/types/cart.types'
-import { useState } from 'react'
 
 export function AddToCartButton({ variant, branchId, storeId: _storeId }: AddToCartButtonProps) {
   const { addItem } = useCart()

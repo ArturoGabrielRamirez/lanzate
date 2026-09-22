@@ -5,6 +5,9 @@
  * Enforces account limits, sends emails, and logs activity.
  */
 
+import { AccountType, type StoreInvitation } from '@prisma/client';
+import React from 'react';
+
 import { countStoreEmployeesData } from '@/features/employees/data/count-store-employees.data';
 import { insertStoreInvitationData } from '@/features/employees/data/insert-store-invitation.data';
 import {
@@ -12,16 +15,14 @@ import {
   resendStoreInvitationData,
 } from '@/features/employees/data/update-store-invitation.data';
 import type { InviteEmployeePayload } from '@/features/employees/types/employee.types';
+import { APP_URL } from '@/features/global/components/email-templates/constants';
 import { StoreInvitationEmail } from '@/features/global/components/email-templates/StoreInvitationEmail';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { sendEmail } from '@/features/global/services/email.service';
-import { APP_URL } from '@/features/global/components/email-templates/constants';
 import { hasReachedEmployeesPerStoreLimit } from '@/features/subscriptions/config';
 import { getUserSubscriptionData } from '@/features/subscriptions/data';
 
-import { AccountType, type StoreInvitation } from '@prisma/client';
-import React from 'react';
 
 export async function sendInvitationService(
   storeId: string,

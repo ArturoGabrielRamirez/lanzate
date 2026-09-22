@@ -1,14 +1,14 @@
 import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
+import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
-import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
-import { SaleEventsPageContent } from '@/features/sale-events/components/sale-events-page-content';
 import { SaleEventListFetcher } from '@/features/sale-events/components/sale-event-list-fetcher';
 import { SaleEventListSkeleton } from '@/features/sale-events/components/sale-event-list-skeleton';
+import { SaleEventsPageContent } from '@/features/sale-events/components/sale-events-page-content';
 import type { PromotionsPageProps } from '@/features/sale-events/types';
+import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
 import type { Metadata } from 'next';
 

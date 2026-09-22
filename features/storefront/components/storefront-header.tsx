@@ -20,19 +20,20 @@
  * - 'right'    → content right-aligned
  */
 
-import Image from 'next/image';
 import { UserRound } from 'lucide-react';
+import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 
+import { getUserBySupabaseId } from '@/features/auth/data';
 import { Button } from '@/features/shadcn/components/ui/button';
 import { CartDrawer } from '@/features/storefront/components/cart-drawer';
 import { CartHeaderButton } from '@/features/storefront/components/cart-header-button';
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
 import type { StorefrontHeaderProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
-import type { User } from '@supabase/supabase-js';
-import { getUserBySupabaseId } from '@/features/auth/data';
 import { createClient } from '@/lib/supabase/server';
+
+import type { User } from '@supabase/supabase-js';
 
 export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) {
   const t = await getTranslations('storefront.header');

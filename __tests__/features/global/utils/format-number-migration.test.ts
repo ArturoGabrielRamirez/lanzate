@@ -7,6 +7,7 @@
  */
 
 import { describe, it, expect } from 'bun:test'
+
 import { formatNumber } from '@/features/global/utils/format-currency'
 
 describe('formatNumber — quantity display', () => {

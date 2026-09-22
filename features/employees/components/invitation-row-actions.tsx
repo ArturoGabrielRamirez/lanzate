@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useTransition } from 'react';
 
 import { RefreshCw, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { cancelInvitationAction } from '@/features/employees/actions/cancel-invitation.action';
@@ -42,6 +42,8 @@ export function InvitationRowActions({ invitation, subdomain }: InvitationRowAct
     });
   }
 
+  const tInv = useTranslations('store.employees.invitationActions');
+
   return (
     <>
       <div className="flex items-center gap-1">
@@ -50,8 +52,8 @@ export function InvitationRowActions({ invitation, subdomain }: InvitationRowAct
           variant="ghost"
           onClick={handleResend}
           disabled={isPendingResend || isPendingCancel}
-          aria-label="Reenviar invitación"
-          tooltip="Reenviar"
+          aria-label={tInv('resendAria')}
+          tooltip={tInv('resendTooltip')}
         >
           <RefreshCw className="size-3.5" />
         </Button>
@@ -61,8 +63,8 @@ export function InvitationRowActions({ invitation, subdomain }: InvitationRowAct
           className="text-destructive hover:text-destructive"
           onClick={() => setConfirmOpen(true)}
           disabled={isPendingCancel || isPendingResend}
-          aria-label="Cancelar invitación"
-          tooltip="Cancelar"
+          aria-label={tInv('cancelAria')}
+          tooltip={tInv('cancelTooltip')}
         >
           <X className="size-3.5" />
         </Button>
@@ -70,10 +72,10 @@ export function InvitationRowActions({ invitation, subdomain }: InvitationRowAct
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title="¿Cancelar invitación?"
-        description={`Se cancelará la invitación enviada a ${invitation.email}.`}
-        confirmLabel="Cancelar invitación"
-        cancelLabel="Mantener"
+        title={tInv('cancelDialogTitle')}
+        description={tInv('cancelDialogDescription', { email: invitation.email })}
+        confirmLabel={tInv('cancelDialogConfirm')}
+        cancelLabel={tInv('cancelDialogKeep')}
         variant="destructive"
         isPending={isPendingCancel}
         onConfirm={handleConfirmCancel}

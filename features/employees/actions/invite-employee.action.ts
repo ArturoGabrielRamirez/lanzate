@@ -6,10 +6,10 @@ import { requireAuth } from '@/features/auth/utils';
 import { getStoreForInvitationData } from '@/features/employees/data/get-store-for-invitation.data';
 import { inviteEmployeeSchema } from '@/features/employees/schemas/employee.schema';
 import { sendInvitationService } from '@/features/employees/services/invitation.service';
+import type { StoreInvitation } from '@/features/employees/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 
-import type { StoreInvitation } from '@/features/employees/types';
 
 export async function inviteEmployeeAction(
   storeId: string,

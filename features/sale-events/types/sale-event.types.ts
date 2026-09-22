@@ -5,9 +5,9 @@
  * Derived from Prisma types — no manually duplicated interfaces.
  */
 
+import type { Prisma, SaleEvent, SaleEventProduct } from '@prisma/client';
 import type { ReactNode } from 'react';
 
-import type { Prisma, SaleEvent, SaleEventProduct } from '@prisma/client';
 
 export type SelectOption = { id: string; name: string; price?: number };
 

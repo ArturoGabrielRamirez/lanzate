@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useRef } from 'react'
 
-import { CATEGORY_LABEL, KEYBOARD_SHORTCUTS } from '@/features/global/constants/keyboard-shortcuts'
+import { KEYBOARD_SHORTCUTS } from '@/features/global/constants/keyboard-shortcuts'
 import type { CategoryHeadingProps, KeyboardShortcutsHelpProps, ShortcutCategory, ShortcutDefinition, ShortcutListProps } from '@/features/global/types/keyboard-shortcuts.types'
 import { Badge } from '@/features/shadcn/components/ui/badge'
 import {
@@ -25,6 +25,21 @@ function KeyboardShortcutsHelp({ open, onOpenChange, context }: KeyboardShortcut
   const t = useTranslations()
   const pathname = usePathname()
   const bodyRef = useRef<HTMLDivElement>(null)
+
+  const categoryHints: Record<ShortcutCategory, string> = {
+    global: t('shortcuts.help.categoryHints.global'),
+    dashboard: t('shortcuts.help.categoryHints.dashboard'),
+    pos: t('shortcuts.help.categoryHints.pos'),
+    profile: t('shortcuts.help.categoryHints.profile'),
+    store: t('shortcuts.help.categoryHints.store'),
+  }
+  const categoryNames: Record<ShortcutCategory, string> = {
+    global: t('shortcuts.categories.global'),
+    dashboard: t('shortcuts.categories.dashboard'),
+    pos: t('shortcuts.categories.pos'),
+    profile: t('shortcuts.categories.profile'),
+    store: t('shortcuts.categories.store'),
+  }
 
   const activeContext = context ?? detectContext(pathname)
 
@@ -68,14 +83,14 @@ function KeyboardShortcutsHelp({ open, onOpenChange, context }: KeyboardShortcut
 
             {/* Left column: Global shortcuts */}
             <div className="p-6 flex flex-col gap-4">
-              <CategoryHeading label={CATEGORY_LABEL.global} hint="Siempre activo" />
+              <CategoryHeading label={categoryHints.global} hint={categoryNames.global} />
               <ShortcutList shortcuts={globalShortcuts} t={t} columns={1} />
             </div>
 
             {/* Right column: Context shortcuts (2-col sub-grid) */}
             {activeContext && contextShortcuts.length > 0 && (
               <div className="p-6 flex flex-col gap-4">
-                <CategoryHeading label={CATEGORY_LABEL[activeContext]} hint={activeContext} />
+                <CategoryHeading label={categoryHints[activeContext]} hint={categoryNames[activeContext]} />
                 <ShortcutList shortcuts={contextShortcuts} t={t} columns={2} />
               </div>
             )}
@@ -117,7 +132,7 @@ function ShortcutList({
             </span>
             {shortcut.conditionText && (
               <span className="text-xs text-muted-foreground/50 leading-snug">
-                {shortcut.conditionText}
+                {t(('shortcuts.' + shortcut.conditionText) as Parameters<typeof t>[0])}
               </span>
             )}
           </div>
@@ -125,7 +140,7 @@ function ShortcutList({
           <div className="flex items-center gap-0.5 shrink-0 mt-0.5">
             {shortcut.comingSoon ? (
               <Badge variant="secondary" className="text-xs">
-                Próximamente
+                {t('shortcuts.comingSoon')}
               </Badge>
             ) : (
               splitKeyCombo(shortcut.keyCombo).map((key, ki) => (

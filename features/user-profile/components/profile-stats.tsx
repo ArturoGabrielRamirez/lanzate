@@ -1,6 +1,7 @@
 'use client';
 
 import { Calendar, Heart, UserCheck, Users } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { StatTile } from '@/features/global/components/stat-tile/stat-tile';
@@ -17,10 +18,12 @@ export function ProfileStats({
   likeCount,
   memberSince,
 }: ProfileStatsProps) {
+  const t = useTranslations('userProfile.stats');
+  const locale = useLocale();
   const [followersOpen, setFollowersOpen] = useState(false);
   const [followingOpen, setFollowingOpen] = useState(false);
 
-  const memberSinceStr = formatAbsoluteDate(memberSince, 'es');
+  const memberSinceStr = formatAbsoluteDate(memberSince, locale);
 
   return (
     <div className="flex flex-col gap-2">
@@ -29,11 +32,11 @@ export function ProfileStats({
         type="button"
         onClick={() => setFollowersOpen(true)}
         className="text-left w-full min-h-[44px] rounded-lg hover:opacity-80 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label={`Ver ${followerCount} seguidores`}
+        aria-label={t('viewFollowersAriaLabel', { count: followerCount })}
       >
         <StatTile
           icon={<Users className="h-5 w-5" />}
-          label="Seguidores"
+          label={t('followers')}
           value={followerCount}
           className="pointer-events-none"
         />
@@ -44,11 +47,11 @@ export function ProfileStats({
         type="button"
         onClick={() => setFollowingOpen(true)}
         className="text-left w-full min-h-[44px] rounded-lg hover:opacity-80 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label={`Ver ${followingCount} siguiendo`}
+        aria-label={t('viewFollowingAriaLabel', { count: followingCount })}
       >
         <StatTile
           icon={<UserCheck className="h-5 w-5" />}
-          label="Siguiendo"
+          label={t('following')}
           value={followingCount}
           className="pointer-events-none"
         />
@@ -57,14 +60,14 @@ export function ProfileStats({
       {/* Me gusta — static */}
       <StatTile
         icon={<Heart className="h-5 w-5" />}
-        label="Me gusta"
+        label={t('likes')}
         value={likeCount}
       />
 
       {/* Miembro desde — static */}
       <StatTile
         icon={<Calendar className="h-5 w-5" />}
-        label="Miembro desde"
+        label={t('memberSince')}
         value={memberSinceStr}
       />
 

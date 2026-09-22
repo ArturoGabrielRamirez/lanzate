@@ -1,8 +1,8 @@
 'use server'
 
-import { requireAuth } from '@/features/auth/utils/require-auth'
 import { getGlobalBuyerOrdersData } from '@/features/auth/data/get-global-buyer-orders.data'
 import type { PaginatedGlobalOrders } from '@/features/auth/types'
+import { requireAuth } from '@/features/auth/utils/require-auth'
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'

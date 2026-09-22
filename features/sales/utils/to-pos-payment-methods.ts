@@ -1,5 +1,5 @@
-import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types';
 import type { PosPaymentMethodRow } from '@/features/sales/types/checkout-form.types';
+import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types';
 
 export type { PosPaymentMethodRow };
 

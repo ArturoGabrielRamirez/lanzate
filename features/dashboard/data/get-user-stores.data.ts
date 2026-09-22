@@ -10,9 +10,9 @@
  * @returns User with stores and account type, or null if not found
  */
 
+import type { UserStoreItem } from '@/features/employees/types/employee.types';
 import { DEFAULT_ACCOUNT_TYPE } from '@/features/subscriptions/config';
 import { prisma } from '@/lib/prisma';
-import type { UserStoreItem } from '@/features/employees/types/employee.types';
 
 export async function getUserStoresData(supabaseId: string, limit?: number) {
   try {

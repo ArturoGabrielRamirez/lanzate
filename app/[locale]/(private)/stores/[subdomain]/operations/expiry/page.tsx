@@ -1,17 +1,16 @@
 import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
+import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
-import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 import { BatchFilters } from '@/features/product-expiry/components/batch-filters';
 import { BatchListFetcher } from '@/features/product-expiry/components/batch-list-fetcher';
 import { BatchListSkeleton } from '@/features/product-expiry/components/batch-list-skeleton';
+import type { ExpiryPageProps } from '@/features/product-expiry/types';
+import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
 import type { Metadata } from 'next';
-
-import type { ExpiryPageProps } from '@/features/product-expiry/types';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('store.sidebar');

@@ -2,6 +2,7 @@
 
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Loader } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -34,6 +35,7 @@ export function StoreThemeEditorDialog({
     onSuccess,
 }: StoreThemeEditorDialogProps) {
     const [isPending, startTransition] = useTransition();
+    const t = useTranslations('store.appearance.themeEditor');
     const isEditing = !!theme;
 
     const methods = useForm<ThemeFormValues>({
@@ -84,11 +86,11 @@ export function StoreThemeEditorDialog({
                     : await createStoreThemeAction(subdomain, values);
 
             if (result.hasError || !result.payload) {
-                toast.error(isEditing ? "Error al guardar el tema" : "Error al crear el tema");
+                toast.error(isEditing ? t('errorSave') : t('errorCreate'));
                 return;
             }
 
-            toast.success(isEditing ? "Tema guardado" : "Tema creado");
+            toast.success(isEditing ? t('successSave') : t('successCreate'));
             onSuccess(result.payload as StoreTheme);
             onOpenChange(false);
         });
@@ -99,7 +101,7 @@ export function StoreThemeEditorDialog({
             <DialogContent size="md" className="overflow-hidden flex flex-col max-h-[90vh]">
                 <DialogHeader className="px-4 pt-4 pb-2 shrink-0">
                     <DialogTitle>
-                        {isEditing ? `Editar "${theme?.name}"` : "Nuevo tema"}
+                        {isEditing ? t('titleEdit', { name: theme?.name }) : t('titleCreate')}
                     </DialogTitle>
                 </DialogHeader>
 
@@ -112,46 +114,46 @@ export function StoreThemeEditorDialog({
                         >
                             <InputField
                                 name="name"
-                                label="Nombre del tema"
-                                placeholder="Ej: Tema oscuro, Temporada verano..."
+                                label={t('nameLabel')}
+                                placeholder={t('namePlaceholder')}
                                 isRequired
                             />
 
                             <div className="space-y-3">
-                                <p className="text-sm font-medium">Colores</p>
+                                <p className="text-sm font-medium">{t('colorsSection')}</p>
                                 <div className="space-y-2 rounded-lg border border-border p-3">
-                                    <StoreThemeColorField name="primaryColor" label="Color primario" />
-                                    <StoreThemeColorField name="backgroundColor" label="Fondo" />
-                                    <StoreThemeColorField name="textColor" label="Texto" />
+                                    <StoreThemeColorField name="primaryColor" label={t('primaryColorLabel')} />
+                                    <StoreThemeColorField name="backgroundColor" label={t('bgColorLabel')} />
+                                    <StoreThemeColorField name="textColor" label={t('textColorLabel')} />
                                 </div>
                             </div>
 
                             <SelectField
                                 name="borderRadius"
-                                label="Redondeo de bordes"
+                                label={t('borderRadiusLabel')}
                                 options={THEME_BORDER_RADIUS_OPTIONS}
                             />
 
                             <SelectField
                                 name="fontFamily"
-                                label="Tipografía"
+                                label={t('fontFamilyLabel')}
                                 options={THEME_FONT_FAMILY_OPTIONS}
                             />
 
                             <SelectField
                                 name="headerLayout"
-                                label="Alineación del encabezado"
+                                label={t('headerLayoutLabel')}
                                 options={THEME_HEADER_LAYOUT_OPTIONS}
                             />
 
                             <div className="space-y-3 rounded-lg border border-border p-3">
                                 <SwitchField
                                     name="showHeaderLogo"
-                                    label="Mostrar logo en el encabezado"
+                                    label={t('showHeaderLogo')}
                                 />
                                 <SwitchField
                                     name="showFooter"
-                                    label="Mostrar pie de página"
+                                    label={t('showFooter')}
                                 />
                             </div>
                         </form>
@@ -160,7 +162,7 @@ export function StoreThemeEditorDialog({
 
                 <div className="shrink-0 flex justify-end gap-2 border-t border-border px-4 py-3">
                     <Button variant="outline" onClick={() => handleOpenChange(false)}>
-                        Cancelar
+                        {t('cancelButton')}
                     </Button>
                     <Button
                         type="submit"
@@ -168,7 +170,7 @@ export function StoreThemeEditorDialog({
                         disabled={isPending}
                     >
                         {isPending && <Loader className="size-4 animate-spin" />}
-                        {isEditing ? "Guardar cambios" : "Crear tema"}
+                        {isEditing ? t('saveButton') : t('createButton')}
                     </Button>
                 </div>
             </DialogContent>

@@ -1,5 +1,5 @@
-import { supabaseAdmin } from '@/features/core';
 import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
+import { supabaseAdmin } from '@/features/core';
 
 /**
  * Validates and consumes a one-time password code in a single operation.

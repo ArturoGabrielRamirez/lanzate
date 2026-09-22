@@ -4,8 +4,8 @@
  * Placeholder rows shown while the batch list RSC fetcher is loading.
  */
 
-import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 import type { BatchListSkeletonProps } from '@/features/product-expiry/types';
+import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
 
 export function BatchListSkeleton({ count = 5 }: BatchListSkeletonProps) {
   return (

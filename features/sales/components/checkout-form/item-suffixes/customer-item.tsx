@@ -46,7 +46,7 @@ export function CustomerItem() {
       icon={<User size={16} />}
       className='py-1 px-1.5'
       layout="horizontal"
-      label="Cliente"
+      label={tCheckout('customer.label')}
       description={displayName}
       interactive={isMobile}
       onClick={isMobile ? () => setOpen(true) : undefined}

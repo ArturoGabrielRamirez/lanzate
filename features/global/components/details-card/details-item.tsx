@@ -1,10 +1,17 @@
 "use client";
 
 import { Eye, Pencil } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
 import type { DetailsItemProps } from "@/features/global/types/details-card.types";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/features/shadcn/components/ui/tooltip";
 import { cn } from "@/features/shadcn/utils/cn";
 
 export function DetailsItem({
@@ -12,12 +19,15 @@ export function DetailsItem({
   iconVariant = "primary",
   label,
   value,
-  viewDetailTooltip = "Ver detalle",
-  editTooltip = "Editar",
+  viewDetailTooltip,
+  editTooltip,
   editTrigger,
   hideEditButton = false,
   className,
 }: DetailsItemProps) {
+  const t = useTranslations('global.detailsItem');
+  const viewTip = viewDetailTooltip ?? t('viewDetailTooltip');
+  const editTip = editTooltip ?? t('editTooltip');
   return (
     <Item
       layout="horizontal"
@@ -45,18 +55,27 @@ export function DetailsItem({
               size="icon-sm"
               variant="ghost"
               disabled
-              tooltip={viewDetailTooltip}
+              tooltip={viewTip}
               className="size-6"
             >
               <Eye className="size-3.5" />
             </Button>
             {!hideEditButton &&
-              (editTrigger ?? (
+              (editTrigger ? (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className="inline-flex opacity-50 hover:opacity-100 transition-opacity">{editTrigger}</span>
+                    </TooltipTrigger>
+                    <TooltipContent><p>{editTip}</p></TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              ) : (
                 <Button
                   size="icon-sm"
                   variant="ghost"
                   disabled
-                  tooltip={editTooltip}
+                  tooltip={editTip}
                   className="size-6"
                 >
                   <Pencil className="size-3.5" />

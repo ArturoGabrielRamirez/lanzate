@@ -17,13 +17,15 @@
  * has its own dismiss state — dismiss survives page refreshes.
  */
 
-import { useState } from 'react'
 import { X } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { useState } from 'react'
 
 import { Button } from '@/features/shadcn/components/ui/button'
 import type { PostCheckoutBannerProps } from '@/features/storefront/types/buyer-orders.types'
 
 export function PostCheckoutBanner({ orderId, customerEmail, subdomain }: PostCheckoutBannerProps) {
+  const t = useTranslations('storefront.postCheckout')
   const dismissKey = `lanzate_banner_dismissed_${orderId}`
 
   // Read localStorage during state initialization to avoid a flash of the banner
@@ -48,7 +50,7 @@ export function PostCheckoutBanner({ orderId, customerEmail, subdomain }: PostCh
       {/* Dismiss button */}
       <button
         onClick={handleDismiss}
-        aria-label="Cerrar"
+        aria-label={t('closeAria')}
         className="absolute right-3 top-3 text-muted-foreground transition-colors hover:text-foreground"
       >
         <X className="h-4 w-4" />
@@ -57,15 +59,15 @@ export function PostCheckoutBanner({ orderId, customerEmail, subdomain }: PostCh
       <div className="flex flex-col gap-3 pr-6 sm:flex-row sm:items-center sm:justify-between">
         {/* Message */}
         <div className="space-y-0.5">
-          <p className="text-sm font-semibold">Guardá tu historial de compras</p>
+          <p className="text-sm font-semibold">{t('heading')}</p>
           <p className="text-xs text-muted-foreground">
-            Creá una cuenta para ver todos tus pedidos en un solo lugar.
+            {t('body')}
           </p>
         </div>
 
         {/* CTA */}
         <Button asChild size="sm" className="w-full sm:w-auto sm:flex-shrink-0">
-          <a href={signupHref}>Crear cuenta gratis</a>
+          <a href={signupHref}>{t('ctaButton')}</a>
         </Button>
       </div>
     </div>

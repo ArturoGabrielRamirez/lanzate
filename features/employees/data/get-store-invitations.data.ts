@@ -8,9 +8,9 @@
  */
 
 import { prisma } from '@/features/core';
+import { StoreInvitationStatus } from '@/features/employees/types';
 import type { StoreInvitationWithInviter } from '@/features/employees/types/employee.types';
 
-import { StoreInvitationStatus } from '@/features/employees/types';
 
 export async function getStoreInvitationsData(
   storeId: string,

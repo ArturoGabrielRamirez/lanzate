@@ -12,10 +12,10 @@
 
 import { describe, expect, it } from 'vitest';
 
+import type { UserDeletionStatusData } from '@/features/profile/types/deletion.types';
 import {
   calculateDeletionStatus,
 } from '@/features/profile/utils/deletion-calculator';
-import type { UserDeletionStatusData } from '@/features/profile/types/deletion.types';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

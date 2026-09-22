@@ -7,17 +7,11 @@
  * Delegates form rendering to SaleEventForm and calls createSaleEventAction on submit.
  */
 
-import { useTransition } from 'react';
-
 import { Tag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { createSaleEventAction } from '@/features/sale-events/actions/create-sale-event.action';
-import { SALE_EVENT_ERROR_MESSAGES, SALE_EVENT_SUCCESS_MESSAGES } from '@/features/sale-events/constants';
-import { SaleEventForm } from '@/features/sale-events/components/sale-event-form';
-import type { CreateSaleEventDialogProps } from '@/features/sale-events/types';
-import type { CreateSaleEventInput } from '@/features/sale-events/schemas';
 import { Button } from '@/features/global/components/button/button';
 import {
   Dialog,
@@ -27,6 +21,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog';
+import { createSaleEventAction } from '@/features/sale-events/actions/create-sale-event.action';
+import { SaleEventForm } from '@/features/sale-events/components/sale-event-form';
+import { SALE_EVENT_ERROR_MESSAGES, SALE_EVENT_SUCCESS_MESSAGES } from '@/features/sale-events/constants';
+import type { CreateSaleEventInput } from '@/features/sale-events/schemas';
+import type { CreateSaleEventDialogProps } from '@/features/sale-events/types';
 
 export function CreateSaleEventDialog({
   storeId,

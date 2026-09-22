@@ -9,9 +9,10 @@
  * EMPLOYEE — only can_create_orders and can_update_orders ON
  */
 
+import { StoreEmployeeRole } from '@prisma/client';
+
 import type { StoreEmployeePermissions } from '@/features/employees/types/employee.types';
 
-import { StoreEmployeeRole } from '@prisma/client';
 
 export const EMPLOYEE_PERMISSION_DEFAULTS: Record<StoreEmployeeRole, StoreEmployeePermissions> = {
   [StoreEmployeeRole.MANAGER]: {

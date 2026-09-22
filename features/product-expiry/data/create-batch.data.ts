@@ -4,11 +4,12 @@
  * Creates a new ProductBatch row in the database.
  */
 
-import type { ProductBatch } from '@prisma/client';
 
 import { prisma } from '@/features/core';
 import type { PrismaTransactionClient } from '@/features/global/types';
 import type { CreateBatchDataInput } from '@/features/product-expiry/types';
+
+import type { ProductBatch } from '@prisma/client';
 
 export async function createBatchData(
   input: CreateBatchDataInput,

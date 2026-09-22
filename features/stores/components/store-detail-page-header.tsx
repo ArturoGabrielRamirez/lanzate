@@ -1,8 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 
 import { PageHeader } from '@/features/global/components/page-header/page-header';
-import { buildStoreBreadcrumbs } from '@/features/stores/utils/breadcrumbs';
 import type { StoreDetailPageHeaderProps } from '@/features/stores/types/store-detail-page-header.types';
+import { buildStoreBreadcrumbs } from '@/features/stores/utils/breadcrumbs';
 
 export async function StoreDetailPageHeader({
   locale,

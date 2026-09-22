@@ -10,7 +10,6 @@
  */
 
 import { prisma } from '@/features/core';
-
 import { StoreInvitationStatus } from '@/features/employees/types';
 
 export async function countStoreEmployeesData(storeId: string): Promise<number> {

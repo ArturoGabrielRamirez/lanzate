@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
+import { useEffect, useState, useTransition } from 'react';
 
 import { handleResendSignupConfirmationAction } from '@/features/auth/actions/handle-resend-signup-confirmation.action';
 import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';

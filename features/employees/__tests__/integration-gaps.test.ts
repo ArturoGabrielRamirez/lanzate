@@ -9,9 +9,9 @@
  *   - FREE-plan limit counts both active employees + pending invitations
  */
 
+import { StoreInvitationStatus } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
 
-import { StoreInvitationStatus } from '@prisma/client';
 import type {
   SidebarAccessContext,
   StoreEmployeePermissions,

@@ -1,6 +1,7 @@
+import type { ItemIconVariant } from "@/features/global/types/item.types";
+
 import type React from "react";
 
-import type { ItemIconVariant } from "@/features/global/types/item.types";
 
 export type DotColor = "success" | "warning" | "info" | "error";
 
