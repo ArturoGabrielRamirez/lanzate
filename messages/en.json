@@ -3033,6 +3033,10 @@
       "ariaLabelWithCount": "{count, plural, one {View # pending request} other {View # pending requests}}",
       "actionError": "An error occurred. Please try again.",
       "close": "Close"
+    },
+    "detailsItem": {
+      "viewDetailTooltip": "View detail",
+      "editTooltip": "Edit"
     }
   },
   "layout": {
@@ -5143,5 +5147,8 @@
       "requestError": "Could not send the request. Please try again.",
       "requestSuccess": "Request sent. The user will need to accept it."
     }
+  },
+  "activityLog": {
+    "viewDetailTooltip": "View detail"
   }
 }

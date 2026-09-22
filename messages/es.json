@@ -3037,6 +3037,10 @@
       "ariaLabelWithCount": "{count, plural, one {Ver # solicitud pendiente} other {Ver # solicitudes pendientes}}",
       "actionError": "Ha ocurrido un error. Intentá de nuevo.",
       "close": "Cerrar"
+    },
+    "detailsItem": {
+      "viewDetailTooltip": "Ver detalle",
+      "editTooltip": "Editar"
     }
   },
   "layout": {
@@ -5143,5 +5147,8 @@
       "requestError": "No se pudo enviar la solicitud. Intentá de nuevo.",
       "requestSuccess": "Solicitud enviada. El usuario deberá aceptarla."
     }
+  },
+  "activityLog": {
+    "viewDetailTooltip": "Ver detalle"
   }
 }

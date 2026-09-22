@@ -2,6 +2,7 @@
 
 import { formatDistanceToNow } from 'date-fns';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { ACTION_LABELS } from '@/features/activity-log/constants';
@@ -28,6 +29,7 @@ import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
 
 export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardProps) {
+  const t = useTranslations('activityLog');
   const [expanded, setExpanded] = useState(false);
   const displayName = entry.user.username;
   const avatarFallback = displayName?.[0] ?? entry.user.email[0] ?? '?';
@@ -134,8 +136,8 @@ export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardPro
             size="icon-sm"
             variant="outline"
             data-row-interactive="true"
-            aria-label="Ver detalle"
-            tooltip="Ver detalle"
+            aria-label={t('viewDetailTooltip')}
+            tooltip={t('viewDetailTooltip')}
             onClick={(e) => e.stopPropagation()}
             asChild
           >

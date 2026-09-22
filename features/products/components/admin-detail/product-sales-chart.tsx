@@ -1,6 +1,7 @@
 "use client";
 
 import { Bar, BarChart, Cell } from "recharts";
+import { useLocale } from "next-intl";
 
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { PRODUCT_SALES_CHART_CONFIG } from "@/features/products/constants";
@@ -13,7 +14,8 @@ import {
 } from "@/features/shadcn/components/ui/chart";
 
 export function ProductSalesChart({ data }: ProductSalesChartProps) {
-  const { chartData, isEmpty, maxRevenue } = buildProductSalesChartData(data);
+  const locale = useLocale();
+  const { chartData, isEmpty, maxRevenue } = buildProductSalesChartData(data, locale);
 
   return (
     <div className="flex flex-col gap-1">
