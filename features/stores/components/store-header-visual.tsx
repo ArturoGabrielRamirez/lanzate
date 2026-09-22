@@ -302,7 +302,27 @@ export function StoreHeaderVisual({
       )}
 
       <EntityBanner
-        size="base"
+        bannerClassName="rounded-none"
+        className="rounded-none group"
+        innerClassName="rounded-none mx-auto container"
+        contentClassName="rounded-none"
+        titleNode={titleNode}
+        descriptionNode={descriptionNode}
+        avatarSrc={store.logoUrl ?? undefined}
+        avatarAlt={store.name}
+        avatarFallback={initials || <StoreIcon className="h-10 w-10" />}
+        actions={
+          <StoreHeaderToolbar
+            store={store}
+            isOwner={isOwner}
+            productId={productId}
+            variantId={variantId}
+            subdomain={subdomain}
+            onEditCover={isOwner ? () => handleOpenPicker("cover") : undefined}
+          />
+        }
+        autoCompactOnScroll
+        /* size="base"
         avatarPosition="inside"
         avatarSrc={store.logoUrl ?? undefined}
         avatarAlt={store.name}
@@ -311,8 +331,6 @@ export function StoreHeaderVisual({
         coverAlt={`${store.name} cover`}
         coverCropCoords={parseCropCoords(store.bannerCrop) ?? undefined}
         avatarCropCoords={parseCropCoords(store.logoCrop) ?? undefined}
-        titleNode={titleNode}
-        descriptionNode={descriptionNode}
         actions={
           <StoreHeaderToolbar
             store={store}
@@ -328,7 +346,7 @@ export function StoreHeaderVisual({
         innerClassName="container mx-auto"
         className="rounded-none group"
         bannerClassName="rounded-none border-x-0 border-t-0"
-        onEditAvatar={isOwner ? () => handleOpenPicker("logo") : undefined}
+        onEditAvatar={isOwner ? () => handleOpenPicker("logo") : undefined} */
       />
 
       {/* Re-crop buttons — shown as floating action buttons adjacent to images when owner */}
