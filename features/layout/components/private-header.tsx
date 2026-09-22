@@ -10,11 +10,12 @@
  */
 
 import { PrivateHeaderNav } from '@/features/layout/components/private-header-nav';
+import { PrivateHeaderShell } from '@/features/layout/components/private-header-shell';
 
 export async function PrivateHeader() {
   return (
-    <header className="sticky top-0 z-50 bg-background/20 backdrop-blur-sm">
+    <PrivateHeaderShell>
       <PrivateHeaderNav />
-    </header>
+    </PrivateHeaderShell>
   );
 }

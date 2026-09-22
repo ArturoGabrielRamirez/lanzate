@@ -23,6 +23,8 @@ export type {
     PrivateHeaderProps,
     StoreHeaderWrapperProps,
     ProfileHeaderWrapperProps,
+    PrivateHeaderProviderProps,
+    PrivateHeaderContextValue,
 } from '@/features/layout/types/private-header.types';
 
 export type {

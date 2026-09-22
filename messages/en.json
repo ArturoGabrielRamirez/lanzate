@@ -2959,7 +2959,8 @@
       "invalidData": "Invalid data provided",
       "unexpected": "An unexpected error occurred",
       "stepNotValid": "Step is not valid",
-      "hookMisuseBottomNav": "useBottomNav must be used within a BottomNavProvider"
+      "hookMisuseBottomNav": "useBottomNav must be used within a BottomNavProvider",
+      "hookMisusePrivateHeader": "usePrivateHeader must be used within a PrivateHeaderProvider"
     },
     "prisma": {
       "uniqueConstraint": "A record with this {field} already exists",

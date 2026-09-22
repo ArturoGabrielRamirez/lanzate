@@ -2963,7 +2963,8 @@
       "invalidData": "Los datos ingresados no son válidos",
       "unexpected": "Ocurrió un error inesperado",
       "stepNotValid": "El paso no es válido",
-      "hookMisuseBottomNav": "useBottomNav debe usarse dentro de un BottomNavProvider"
+      "hookMisuseBottomNav": "useBottomNav debe usarse dentro de un BottomNavProvider",
+      "hookMisusePrivateHeader": "usePrivateHeader debe usarse dentro de un PrivateHeaderProvider"
     },
     "prisma": {
       "uniqueConstraint": "Ya existe un registro con este {field}",
