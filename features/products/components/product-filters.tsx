@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, X, Filter, Package } from "lucide-react";
+import { Search, X, Filter, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   parseAsInteger,
@@ -330,7 +330,7 @@ export function ProductFilters({ className = "", storeId }: ProductFiltersProps)
             <CreateProductForm
               storeId={storeId}
               trigger={
-                <Button size="sm" className="h-9" startIcon={<Package className="h-4 w-4" />}>
+                <Button size="sm" className="h-9" startIcon={<Plus className="h-4 w-4" />}>
                   {t("store.toolbar.createProduct")}
                 </Button>
               }
