@@ -8,7 +8,7 @@
  * the employees table and pending invitations table.
  */
 
-import { Search, UserPlus, X } from 'lucide-react';
+import { Plus, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
@@ -75,7 +75,9 @@ export function EmployeesPageContent({
           />
         </div>
         <Button
-          startIcon={<UserPlus className="size-4" />}
+          size="sm"
+          className="h-9"
+          startIcon={<Plus className="h-4 w-4" />}
           onClick={() => setInviteOpen(true)}
         >
           {t('inviteButton')}
