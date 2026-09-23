@@ -86,6 +86,11 @@ export const productMediaSchema = yup.object({
 
 /**
  * Product Variant Schema
+ *
+ * Physical (weight/dimensions) and digital (download file) fields are all
+ * optional/nullable — they're null for variants of a multi-variant product
+ * (set later on the variant detail page) and populated for the single
+ * implicit variant of a simple product (from the create wizard's type-specific step).
  */
 export const productVariantSchema = yup.object({
   sku: skuField.required(V.SKU_REQUIRED),
@@ -96,6 +101,36 @@ export const productVariantSchema = yup.object({
   attributeValueIds: yup.array()
     .of(yup.string().required(V.ATTRIBUTE_VALUE_REQUIRED))
     .min(1, V.VARIANT_ATTRIBUTE_REQUIRED),
+
+  // Physical
+  weight: yup.number().positive(V.DIMENSION_POSITIVE).nullable().optional(),
+  weightUnit: yup.mixed<'kg' | 'lb' | 'g' | 'oz'>()
+    .oneOf(['kg', 'lb', 'g', 'oz'], V.WEIGHT_UNIT_INVALID)
+    .nullable()
+    .optional(),
+  width: yup.number().positive(V.DIMENSION_POSITIVE).nullable().optional(),
+  widthUnit: yup.mixed<'cm' | 'in' | 'm'>()
+    .oneOf(['cm', 'in', 'm'], V.LENGTH_UNIT_INVALID)
+    .nullable()
+    .optional(),
+  height: yup.number().positive(V.DIMENSION_POSITIVE).nullable().optional(),
+  heightUnit: yup.mixed<'cm' | 'in' | 'm'>()
+    .oneOf(['cm', 'in', 'm'], V.LENGTH_UNIT_INVALID)
+    .nullable()
+    .optional(),
+  depth: yup.number().positive(V.DIMENSION_POSITIVE).nullable().optional(),
+  depthUnit: yup.mixed<'cm' | 'in' | 'm'>()
+    .oneOf(['cm', 'in', 'm'], V.LENGTH_UNIT_INVALID)
+    .nullable()
+    .optional(),
+
+  // Digital
+  downloadUrl: urlField.nullable().optional(),
+  fileName: yup.string().max(255).nullable().optional(),
+  fileType: yup.string().matches(/^[a-z0-9\/]+$/, V.FILE_TYPE_INVALID).nullable().optional(),
+  fileSize: yup.number().positive(V.DIMENSION_POSITIVE).nullable().optional(),
+  expirationDate: yup.date().nullable().optional(),
+  downloadLimit: yup.number().integer().min(1).nullable().optional(),
 });
 
 /**

@@ -59,6 +59,10 @@ export interface CreateProductVariantForm {
   stock: number | null;
   attributeValueIds: string[];
   attributeCombination: string;
+  /** Null when the product has variants — set later on the variant detail page. */
+  physical: CreateProductPhysicalConfig | null;
+  /** Null when the product has variants — set later on the variant detail page. */
+  digital: CreateProductDigitalConfig | null;
 }
 
 /**

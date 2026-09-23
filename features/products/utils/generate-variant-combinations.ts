@@ -54,5 +54,8 @@ export function generateVariantCombinations(
     stock: null,
     attributeValueIds: combo.map((v) => v.id),
     attributeCombination: combo.map((v) => v.value).join(" / "),
+    // Physical/digital data is set later, per variant, on the variant detail page.
+    physical: null,
+    digital: null,
   }));
 }

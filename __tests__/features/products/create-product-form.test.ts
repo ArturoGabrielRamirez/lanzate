@@ -228,7 +228,7 @@ describe('mapFormStateToActionInput', () => {
     expect(result.basicInfo.seoTitle).toBe('Camiseta SEO');
   });
 
-  it('should map digital product configuration when isDigital is true', () => {
+  it('should attach digital product configuration to the implicit variant when isDigital is true', () => {
     const expirationDate = new Date('2026-12-31');
     const formState: CreateProductFormState = {
       ...CREATE_PRODUCT_INITIAL_VALUES,
@@ -267,13 +267,19 @@ describe('mapFormStateToActionInput', () => {
     expect(result.basicInfo.isDigital).toBe(true);
     expect(result.basicInfo.trackInventory).toBe(false);
     expect(result.basicInfo.isNew).toBe(true);
-    expect(result.digitalProduct).toBeDefined();
-    expect(result.digitalProduct!.downloadUrl).toBe('https://example.com/ebook.pdf');
-    expect(result.digitalProduct!.fileName).toBe('ebook.pdf');
-    expect(result.digitalProduct!.fileType).toBe('PDF');
-    expect(result.digitalProduct!.fileSize).toBe(15.5);
-    expect(result.digitalProduct!.expirationDate).toEqual(expirationDate);
-    expect(result.digitalProduct!.downloadLimit).toBe(3);
+
+    // No product-level digitalProduct/physicalProduct — data lives on the variant now
+    expect(result.digitalProduct).toBeUndefined();
+    expect(result.physicalProduct).toBeUndefined();
+
+    expect(result.variants).toHaveLength(1);
+    const variant = result.variants![0];
+    expect(variant.downloadUrl).toBe('https://example.com/ebook.pdf');
+    expect(variant.fileName).toBe('ebook.pdf');
+    expect(variant.fileType).toBe('PDF');
+    expect(variant.fileSize).toBe(15.5);
+    expect(variant.expirationDate).toEqual(expirationDate);
+    expect(variant.downloadLimit).toBe(3);
   });
 
   it('should exclude disabled variants from the action input', () => {

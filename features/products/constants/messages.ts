@@ -260,6 +260,11 @@ export const PRODUCT_VALIDATION_MESSAGES = {
   FILE_SIZE_REQUIRED: 'products.validation.fileSizeRequired',
   FILE_TYPE_INVALID: 'products.validation.fileTypeInvalid',
 
+  // Per-variant physical dimension validation
+  DIMENSION_POSITIVE: 'products.validation.dimensionPositive',
+  WEIGHT_UNIT_INVALID: 'products.validation.weightUnitInvalid',
+  LENGTH_UNIT_INVALID: 'products.validation.lengthUnitInvalid',
+
   // Bundle validation
   BUNDLE_NAME_REQUIRED: 'products.validation.bundleNameRequired',
   BUNDLE_PRICE_REQUIRED: 'products.validation.bundlePriceRequired',

@@ -80,6 +80,9 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
           stock: null, // per-branch, not on the variant record
           attributeValueIds: attrValueIds,
           attributeCombination: combination,
+          // Edited later, per variant, on the variant detail page — not reconstructed here.
+          physical: null,
+          digital: null,
         };
       })
     : [];

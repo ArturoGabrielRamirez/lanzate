@@ -116,6 +116,24 @@ export interface VariantInput {
   attributeValueIds?: string[];
   barcode?: string;
   initialStock?: number;
+
+  // Physical (per-variant; omitted for digital products or variants without data yet)
+  weight?: number;
+  weightUnit?: string;
+  width?: number;
+  widthUnit?: string;
+  height?: number;
+  heightUnit?: string;
+  depth?: number;
+  depthUnit?: string;
+
+  // Digital (per-variant; omitted for physical products or variants without data yet)
+  downloadUrl?: string;
+  fileName?: string;
+  fileType?: string;
+  fileSize?: number;
+  expirationDate?: Date;
+  downloadLimit?: number;
 }
 
 export interface ImageInput {
