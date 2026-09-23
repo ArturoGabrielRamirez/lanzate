@@ -10,6 +10,10 @@
  * - subscription_preapproval.updated handles authorized status
  * - subscription_preapproval.updated handles cancelled status
  * - Webhook returns 200 immediately for all notification types
+ * - updateSubscriptionMercadopagoData persists accountType when provided (Task Group 2)
+ * - updateSubscriptionMercadopagoData clears pendingAccountType when set to null (Task Group 2)
+ * - handleSubscriptionPreapprovalUpdated promotes accountType on AUTHORIZED (Task Group 2)
+ * - handleSubscriptionPreapprovalUpdated skips gracefully when pendingAccountType is null (Task Group 2)
  *
  * Note: These tests mock the MercadoPago API responses to avoid external calls.
  */
@@ -420,5 +424,188 @@ describe('Webhook Handler - Response Handling', () => {
     // Should still return 200 to acknowledge receipt
     const response = await POST(unknownRequest);
     expect(response.status).toBe(200);
+  });
+});
+
+/**
+ * Task Group 2 — Backend Service Fixes
+ *
+ * Four focused tests verifying the upgrade flow is no longer silently broken:
+ * 1. updateSubscriptionMercadopagoData persists accountType when provided
+ * 2. updateSubscriptionMercadopagoData clears pendingAccountType when set to null
+ * 3. handleSubscriptionPreapprovalUpdated promotes accountType on AUTHORIZED
+ * 4. handleSubscriptionPreapprovalUpdated skips gracefully when pendingAccountType is null
+ */
+
+describe('Backend Service Fixes - updateSubscriptionMercadopagoData', () => {
+  it('should persist accountType when provided in mpData', async () => {
+    // Set subscription to a known state
+    await prisma.subscription.update({
+      where: { id: testSubscriptionId },
+      data: { accountType: 'FREE', status: 'PENDING', pendingAccountType: null },
+    });
+
+    const { updateSubscriptionMercadopagoData } = await import(
+      '@/features/billing/data'
+    );
+
+    await updateSubscriptionMercadopagoData(testSubscriptionId, {
+      mercadopagoPreapprovalId: testMercadopagoPreapprovalId,
+      status: 'AUTHORIZED',
+      accountType: 'PRO',
+    });
+
+    const updated = await prisma.subscription.findUnique({
+      where: { id: testSubscriptionId },
+    });
+
+    expect(updated?.accountType).toBe('PRO');
+    expect(updated?.status).toBe('AUTHORIZED');
+
+    // Restore
+    await prisma.subscription.update({
+      where: { id: testSubscriptionId },
+      data: { accountType: 'PRO', status: 'AUTHORIZED' },
+    });
+  });
+
+  it('should clear pendingAccountType when explicitly set to null', async () => {
+    // Set a pending upgrade on the subscription
+    await prisma.subscription.update({
+      where: { id: testSubscriptionId },
+      data: { pendingAccountType: 'ENTERPRISE', status: 'PENDING' },
+    });
+
+    const { updateSubscriptionMercadopagoData } = await import(
+      '@/features/billing/data'
+    );
+
+    await updateSubscriptionMercadopagoData(testSubscriptionId, {
+      mercadopagoPreapprovalId: testMercadopagoPreapprovalId,
+      status: 'AUTHORIZED',
+      pendingAccountType: null,
+    });
+
+    const updated = await prisma.subscription.findUnique({
+      where: { id: testSubscriptionId },
+    });
+
+    // pendingAccountType must be cleared (null)
+    expect(updated?.pendingAccountType).toBeNull();
+    expect(updated?.status).toBe('AUTHORIZED');
+
+    // Restore
+    await prisma.subscription.update({
+      where: { id: testSubscriptionId },
+      data: { status: 'AUTHORIZED', pendingAccountType: null },
+    });
+  });
+});
+
+describe('Backend Service Fixes - handleSubscriptionPreapprovalUpdated plan promotion', () => {
+  it('should promote accountType and clear pendingAccountType when status is AUTHORIZED', async () => {
+    // Set up subscription with pendingAccountType = ENTERPRISE and current plan = PRO
+    await prisma.subscription.update({
+      where: { id: testSubscriptionId },
+      data: {
+        accountType: 'PRO',
+        pendingAccountType: 'ENTERPRISE',
+        status: 'PENDING',
+      },
+    });
+
+    // Clean up any prior plan change logs to avoid interference
+    await prisma.planChangeLog.deleteMany({
+      where: { subscriptionId: testSubscriptionId },
+    });
+
+    const { handleSubscriptionPreapprovalUpdated } = await import(
+      '@/features/billing/services'
+    );
+
+    await handleSubscriptionPreapprovalUpdated(testMercadopagoPreapprovalId, {
+      preapprovalData: {
+        id: testMercadopagoPreapprovalId,
+        status: 'authorized',
+        next_payment_date: '2026-03-10T10:00:00.000-03:00',
+      },
+    });
+
+    const promoted = await prisma.subscription.findUnique({
+      where: { id: testSubscriptionId },
+    });
+
+    // Plan was promoted
+    expect(promoted?.accountType).toBe('ENTERPRISE');
+    // Pending field was cleared
+    expect(promoted?.pendingAccountType).toBeNull();
+    expect(promoted?.status).toBe('AUTHORIZED');
+
+    // A PlanChangeLog record must have been created
+    const logs = await prisma.planChangeLog.findMany({
+      where: { subscriptionId: testSubscriptionId },
+    });
+    expect(logs.length).toBeGreaterThanOrEqual(1);
+    const promotionLog = logs.find((l) => l.previousPlan === 'PRO' && l.newPlan === 'ENTERPRISE');
+    expect(promotionLog).toBeDefined();
+    expect(promotionLog?.initiatorType).toBe('SYSTEM');
+    expect(promotionLog?.initiatorId).toBeNull();
+
+    // Restore
+    await prisma.planChangeLog.deleteMany({ where: { subscriptionId: testSubscriptionId } });
+    await prisma.subscription.update({
+      where: { id: testSubscriptionId },
+      data: { accountType: 'PRO', pendingAccountType: null, status: 'AUTHORIZED' },
+    });
+  });
+
+  it('should log a warning and skip promotion when AUTHORIZED but pendingAccountType is null', async () => {
+    // Set up subscription with no pending upgrade
+    await prisma.subscription.update({
+      where: { id: testSubscriptionId },
+      data: {
+        accountType: 'PRO',
+        pendingAccountType: null,
+        status: 'PENDING',
+      },
+    });
+
+    await prisma.planChangeLog.deleteMany({
+      where: { subscriptionId: testSubscriptionId },
+    });
+
+    const { handleSubscriptionPreapprovalUpdated } = await import(
+      '@/features/billing/services'
+    );
+
+    // Should not throw — webhook must stay responsive (direct await; if it throws the test fails)
+    await handleSubscriptionPreapprovalUpdated(testMercadopagoPreapprovalId, {
+      preapprovalData: {
+        id: testMercadopagoPreapprovalId,
+        status: 'authorized',
+        next_payment_date: '2026-03-10T10:00:00.000-03:00',
+      },
+    });
+
+    const updated = await prisma.subscription.findUnique({
+      where: { id: testSubscriptionId },
+    });
+
+    // accountType must remain unchanged (no promotion happened)
+    expect(updated?.accountType).toBe('PRO');
+    // Status still updated to AUTHORIZED
+    expect(updated?.status).toBe('AUTHORIZED');
+
+    // No PlanChangeLog should have been created
+    const logs = await prisma.planChangeLog.findMany({
+      where: { subscriptionId: testSubscriptionId },
+    });
+    expect(logs.length).toBe(0);
+
+    // Restore
+    await prisma.subscription.update({
+      where: { id: testSubscriptionId },
+      data: { status: 'AUTHORIZED' },
+    });
   });
 });

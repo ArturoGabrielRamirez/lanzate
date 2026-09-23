@@ -2,12 +2,14 @@ import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
+import { getSubscriptionByUserEmailData } from '@/features/billing/data/getSubscriptionByUserEmail.data';
 import { ContainerInner } from '@/features/global/components/container';
 import { ProductFilters } from '@/features/products/components/product-filters';
 import { ProductListFetcher } from '@/features/products/components/product-list-fetcher';
 import { ProductListSkeleton } from '@/features/products/components/product-list-skeleton';
 import type { ProductListPageProps } from '@/features/products/types';
 import { requireStoreAccess } from '@/features/stores/services/require-store-access.service';
+import { DEFAULT_ACCOUNT_TYPE } from '@/features/subscriptions/config';
 
 import type { Metadata } from 'next';
 
@@ -27,6 +29,9 @@ export async function generateMetadata(): Promise<Metadata> {
  * Server component that displays the product listing dashboard for a store.
  * Now uses a nested server component (ProductListFetcher) wrapped in Suspense
  * to provide a smooth loading experience with Skeletons.
+ *
+ * Fetches subscription data to pass accountType to AddProductButtonGate
+ * for limit enforcement.
  */
 export default async function ProductListPage({
   params,
@@ -37,7 +42,12 @@ export default async function ProductListPage({
 
   const { dbUser } = await requireAuth();
 
-  const accessContext = await requireStoreAccess(subdomain, dbUser.id, 'can_create_products');
+  const [accessContext, subscription] = await Promise.all([
+    requireStoreAccess(subdomain, dbUser.id, 'can_create_products'),
+    getSubscriptionByUserEmailData(dbUser.email),
+  ]);
+
+  const accountType = subscription?.accountType ?? DEFAULT_ACCOUNT_TYPE;
 
   return (
     <ContainerInner className='grow flex flex-col gap-4'>
@@ -47,6 +57,7 @@ export default async function ProductListPage({
           storeId={accessContext.store.id}
           subdomain={subdomain}
           searchParams={resolvedSearchParams}
+          accountType={accountType}
         />
       </Suspense>
     </ContainerInner>

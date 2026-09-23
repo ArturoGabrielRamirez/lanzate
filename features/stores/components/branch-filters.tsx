@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Filter, LayoutGrid, LayoutList, Plus, Search, X } from "lucide-react";
+import { ChevronDown, Filter, LayoutGrid, LayoutList, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from "nuqs";
 import { useEffect, useOptimistic, useState, useTransition } from "react";
@@ -25,11 +25,12 @@ import {
     DropdownMenuTrigger,
 } from "@/features/shadcn/components/ui/dropdown-menu";
 import { cn } from "@/features/shadcn/utils/cn";
-import { CreateBranchFormDialog } from "@/features/stores/components/create-branch-form/create-branch-form-dialog";
-import { CreateBranchProvider } from "@/features/stores/components/create-branch-form/create-branch-provider";
+import { AddBranchButtonGate } from "@/features/stores/components/add-branch-button-gate";
 import { BRANCH_DEFAULT_SORT, getBranchSortOptions } from "@/features/stores/constants";
 
-export function BranchFilters({ className = "", storeId }: { className?: string; storeId?: string }) {
+import type { AccountType } from "@prisma/client";
+
+export function BranchFilters({ className = "", storeId, accountType, currentBranchCount }: { className?: string; storeId?: string; accountType?: AccountType; currentBranchCount?: number }) {
     const t = useTranslations("store.branchFilters");
     const tSort = useTranslations("store.branchSort");
     const sortOptions = getBranchSortOptions(tSort);
@@ -159,18 +160,13 @@ export function BranchFilters({ className = "", storeId }: { className?: string;
                             )}
                         </Button>
 
-                        {storeId && (
-                            <CreateBranchProvider>
-                                <CreateBranchFormDialog
-                                    storeId={storeId}
-                                    trigger={
-                                        <Button variant="default" size="sm" className="h-9 gap-1.5 px-3 lg:hidden">
-                                            <Plus className="h-4 w-4" />
-                                            <span className="text-xs font-medium">{t("addBranch")}</span>
-                                        </Button>
-                                    }
-                                />
-                            </CreateBranchProvider>
+                        {storeId && accountType !== undefined && currentBranchCount !== undefined && (
+                            <AddBranchButtonGate
+                                storeId={storeId}
+                                accountType={accountType}
+                                currentBranchCount={currentBranchCount}
+                                className="h-9 gap-1.5 px-3 lg:hidden"
+                            />
                         )}
 
                         <div className="md:hidden">

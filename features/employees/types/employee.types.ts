@@ -7,7 +7,7 @@
 
 import type { SerializedStore } from '@/features/stores/types/store';
 
-import type { Prisma, Store, StoreEmployee, StoreEmployeeRole, StoreInvitation } from '@prisma/client';
+import type { AccountType, Prisma, Store, StoreEmployee, StoreEmployeeRole, StoreInvitation } from '@prisma/client';
 
 
 export type { StoreEmployee, StoreInvitation, Store };
@@ -144,6 +144,8 @@ export interface EmployeesPageContentProps {
   invitations: StoreInvitationWithInviter[];
   storeId: string;
   subdomain: string;
+  /** Account type for employee invitation gate limit checking */
+  accountType: AccountType;
 }
 
 export interface EmployeeRowActionsProps {

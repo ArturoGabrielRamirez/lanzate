@@ -718,7 +718,7 @@
     "store": {
       "limitReached": {
         "free": "Has alcanzado el maximo de 2 tiendas para tu cuenta GRATUITA. Actualiza a PRO para hasta 5 tiendas.",
-        "pro": "Has alcanzado el maximo de 5 tiendas para tu cuenta PRO. Actualiza a ENTERPRISE para tiendas ilimitadas."
+        "pro": "Has alcanzado el maximo de 5 tiendas para tu cuenta PRO. Actualiza a ENTERPRISE para hasta 10 tiendas."
       },
       "subdomainTaken": "Este subdominio ya esta en uso. Por favor elige uno diferente.",
       "notAuthenticated": "Debés iniciar sesion para continuar",
@@ -730,7 +730,7 @@
     "branch": {
       "limitReached": {
         "free": "Has alcanzado el limite de sucursales para tu cuenta GRATUITA. Actualiza a PRO para mas sucursales.",
-        "pro": "Has alcanzado el limite de sucursales para tu cuenta PRO. Actualiza a ENTERPRISE para sucursales ilimitadas.",
+        "pro": "Has alcanzado el limite de sucursales para tu cuenta PRO. Actualiza a ENTERPRISE para hasta 50 sucursales.",
         "exceeded": "Alcanzaste el límite de sucursales de tu plan."
       },
       "mainAlreadyExists": "Ya existe una sucursal principal para esta tienda",
@@ -889,7 +889,7 @@
       },
       "upgradeTooltip": {
         "free": "Actualiza a PRO para mas tiendas",
-        "pro": "Actualiza a ENTERPRISE para tiendas ilimitadas"
+        "pro": "Actualiza a ENTERPRISE para hasta 10 tiendas"
       },
       "form": {
         "fields": {
@@ -2806,6 +2806,13 @@
         "successSave": "Tema guardado",
         "successCreate": "Tema creado"
       }
+    },
+    "createBranch": {
+      "button": "Agregar sucursal",
+      "upgradeTooltip": {
+        "free": "Actualizá a PRO para agregar más sucursales",
+        "pro": "Actualizá a ENTERPRISE para hasta 50 sucursales"
+      }
     }
   },
   "billing": {
@@ -2826,7 +2833,8 @@
       "error": "Error al cargar el historial de pagos",
       "errorDescription": "No pudimos cargar tu historial de pagos. Por favor, intenta de nuevo más tarde.",
       "showingPayments": "Mostrando {count} de {total} pagos",
-      "pagination": "Página {page} de {totalPages}"
+      "pagination": "Página {page} de {totalPages}",
+      "emptyMessage": "No hay pagos registrados todavía"
     },
     "success": {
       "checkoutCreated": "Sesion de pago creada exitosamente",
@@ -2912,6 +2920,38 @@
     },
     "breadcrumb": {
       "profile": "Perfil"
+    },
+    "planComparison": {
+      "title": "Elegí tu plan",
+      "subtitle": "Seleccioná el plan que mejor se adapte a tu negocio",
+      "currentPlanBadge": "Plan actual",
+      "limitRows": {
+        "stores": "Tiendas",
+        "productsPerStore": "Productos por tienda",
+        "branchesPerStore": "Sucursales por tienda",
+        "employeesPerStore": "Empleados por tienda",
+        "aiCallsPerMonth": "Consultas IA por mes",
+        "aiTokensPerMonth": "Tokens IA por mes"
+      },
+      "standardSupportFeature": "Soporte estándar",
+      "prioritySupportFeature": "Soporte prioritario",
+      "analyticsFeature": "Analíticas",
+      "free": "Gratis"
+    },
+    "postPaymentBanner": {
+      "processing": {
+        "title": "Pago en proceso",
+        "description": "Tu pago está siendo procesado. Te notificaremos cuando se confirme."
+      },
+      "approved": {
+        "title": "Pago aprobado",
+        "description": "Tu suscripción fue activada exitosamente. ¡Bienvenido!"
+      },
+      "rejected": {
+        "title": "Pago rechazado",
+        "description": "Tu pago no pudo ser procesado. Por favor, intentá nuevamente o usá otro método de pago."
+      },
+      "dismiss": "Cerrar"
     }
   },
   "global": {
@@ -5153,5 +5193,23 @@
   },
   "activityLog": {
     "viewDetailTooltip": "Ver detalle"
+  },
+  "product": {
+    "create": {
+      "button": "Agregar producto",
+      "upgradeTooltip": {
+        "free": "Actualizá a PRO para agregar más productos",
+        "pro": "Actualizá a ENTERPRISE para hasta 20.000 productos"
+      }
+    }
+  },
+  "employees": {
+    "invite": {
+      "button": "Invitar empleado",
+      "upgradeTooltip": {
+        "free": "Actualizá a PRO para invitar más empleados",
+        "pro": "Actualizá a ENTERPRISE para hasta 100 empleados"
+      }
+    }
   }
 }

@@ -31,5 +31,8 @@ export { StoreTabs } from "@/features/stores/components/store-tabs";
 // Branch components
 export { CreateBranchForm } from "@/features/stores/components/create-branch-form";
 
+// Gate components
+export { AddBranchButtonGate } from "@/features/stores/components/add-branch-button-gate";
+
 // Empty state
 export { StoreComingSoon } from "@/features/stores/components/store-coming-soon";

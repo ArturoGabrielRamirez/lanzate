@@ -23,3 +23,6 @@ export {
   CreateProductProvider,
   useCreateProductContext,
 } from '@/features/products/components/create-form';
+
+// Gate components
+export { AddProductButtonGate } from '@/features/products/components/add-product-button-gate';

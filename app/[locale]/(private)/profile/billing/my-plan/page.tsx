@@ -1,38 +1,35 @@
 import { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { getUserSubscriptionStatusAction } from '@/features/billing/actions';
-import {
-  SubscriptionStatusCard,
-} from '@/features/billing/components';
-import { StoreComingSoon } from '@/features/stores/components/store-coming-soon';
+import { requireAuth } from '@/features/auth/utils';
+import { BillingPageHeader } from '@/features/billing/components/billing-page-header';
+import { PlanComparisonGrid } from '@/features/billing/components/plan-comparison-grid';
+import { getSubscriptionByUserEmailData } from '@/features/billing/data';
+import { DEFAULT_ACCOUNT_TYPE } from '@/features/subscriptions/config';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('billing.card');
+  const t = await getTranslations('billing.planComparison');
   return {
     title: t('title'),
   };
 }
 
 export default async function MyPlanPage() {
-  const t = await getTranslations('billing.card');
-  const subscriptionResult = await getUserSubscriptionStatusAction();
+  const t = await getTranslations('billing.planComparison');
 
-  if (subscriptionResult.hasError || !subscriptionResult.payload) {
-    return (
-      <StoreComingSoon
-        title={t('title')}
-        description={t('notAvailable')}
-      />
-    );
-  }
+  const { dbUser: user } = await requireAuth();
+
+  const subscription = await getSubscriptionByUserEmailData(user.email);
+  const currentAccountType = subscription?.accountType ?? DEFAULT_ACCOUNT_TYPE;
 
   return (
     <div className="space-y-6">
-      <SubscriptionStatusCard
-        subscriptionStatus={subscriptionResult.payload}
-        className="rounded-lg border border-border bg-card p-6 shadow-sm"
+      <BillingPageHeader
+        title={t('title')}
+        subtitle={t('subtitle')}
       />
+
+      <PlanComparisonGrid currentAccountType={currentAccountType} />
     </div>
   );
 }

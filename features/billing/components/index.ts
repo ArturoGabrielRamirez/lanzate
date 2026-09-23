@@ -11,3 +11,6 @@ export { PaymentStatusBadge } from '@/features/billing/components/payment-status
 export { BillingFilters } from '@/features/billing/components/billing-filters';
 export { BillingPageHeader } from '@/features/billing/components/billing-page-header';
 export { MembershipSummaryCard } from '@/features/billing/components/membership-summary-card';
+export { PostPaymentBanner } from '@/features/billing/components/post-payment-banner';
+export { PlanCard } from '@/features/billing/components/plan-card';
+export { PlanComparisonGrid } from '@/features/billing/components/plan-comparison-grid';

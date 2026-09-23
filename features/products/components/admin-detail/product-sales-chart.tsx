@@ -1,7 +1,7 @@
 "use client";
 
-import { Bar, BarChart, Cell } from "recharts";
 import { useLocale } from "next-intl";
+import { Bar, BarChart, Cell } from "recharts";
 
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { PRODUCT_SALES_CHART_CONFIG } from "@/features/products/constants";
