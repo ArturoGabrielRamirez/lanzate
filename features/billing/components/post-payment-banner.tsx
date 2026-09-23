@@ -55,13 +55,18 @@ export function PostPaymentBanner({ className }: { className?: string }) {
   const [dismissed, setDismissed] = useState(false);
 
   const collectionStatus = searchParams.get('collection_status');
+  // For subscription preapprovals, MP redirects with preapproval_id instead of collection_status
+  const preapprovalId = searchParams.get('preapproval_id');
+
+  // Treat a preapproval redirect as approved (subscription pending first charge)
+  const effectiveStatus = collectionStatus ?? (preapprovalId ? 'approved' : null);
 
   // Render nothing when the param is absent or already dismissed
-  if (!collectionStatus || dismissed) {
+  if (!effectiveStatus || dismissed) {
     return null;
   }
 
-  const { variant, titleKey, descriptionKey } = resolveStatus(collectionStatus);
+  const { variant, titleKey, descriptionKey } = resolveStatus(effectiveStatus);
 
   return (
     <Alert variant={variant} className={cn('relative', className)}>

@@ -86,7 +86,7 @@ export async function PlanCard({ plan, currentAccountType }: PlanCardProps) {
         </p>
       </CardHeader>
 
-      <CardContent className="space-y-4">
+      <CardContent className="flex flex-col space-y-4">
         {/* Resource limits */}
         <ul className="space-y-2 text-sm">
           <li className="flex items-center justify-between">
@@ -147,7 +147,7 @@ export async function PlanCard({ plan, currentAccountType }: PlanCardProps) {
         </div>
 
         {/* CTA area */}
-        <div className="pt-2">
+        <div className="mt-auto pt-2">
           {isCurrentPlan ? (
             <Badge
               variant="outline"

@@ -63,7 +63,7 @@ export async function createSubscriptionCheckout(
         transaction_amount: planPrice,
         currency_id: planCurrency,
       },
-      payer_email: userEmail,
+      payer_email: process.env.MP_PAYER_EMAIL_OVERRIDE ?? userEmail,
       status: 'pending',
       external_reference: userEmail,
     },
