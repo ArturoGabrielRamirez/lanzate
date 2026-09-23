@@ -1,13 +1,22 @@
 import {
   AlertTriangle,
+  ArrowLeftRight,
+  ArrowUpDown,
+  Box,
   Building2,
+  CalendarX,
+  Download,
   DollarSign,
+  FileText,
+  HardDrive,
   Hash,
   Layers,
+  Link,
   Package,
   Pencil,
   Percent,
   Tag,
+  Weight,
   XCircle,
 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
@@ -19,6 +28,7 @@ import { DetailsCard } from "@/features/global/components/details-card/details-c
 import { DetailsCardBadges } from "@/features/global/components/details-card/details-card-badges";
 import { DetailsItem } from "@/features/global/components/details-card/details-item";
 import { DetailsSection } from "@/features/global/components/details-card/details-section";
+import { formatShortDate } from "@/features/global/utils/date-formatting";
 import { formatCurrency } from "@/features/global/utils/format-currency";
 import { EditVariantDialog } from "@/features/products/components/variant-form/edit-variant-dialog";
 import {
@@ -134,6 +144,100 @@ export async function VariantDetailsCard({ variant, subheaderSlot }: VariantDeta
           />
         )}
       </DetailsSection>
+
+      {/* Físico o Archivo digital, según el tipo de producto */}
+      {variant.product.isDigital ? (
+        <DetailsSection title={t("products.editVariant.digitalSectionTitle")}>
+          <DetailsItem
+            icon={<Link className="size-3.5" />}
+            iconVariant={variant.downloadUrl ? "primary" : "muted"}
+            label={t("products.create.steps.typeSpecific.downloadUrlLabel")}
+            value={variant.downloadUrl ?? t(VARIANT_DETAIL_MESSAGES.NOT_SET)}
+            editTrigger={editTrigger()}
+          />
+          <DetailsItem
+            icon={<FileText className="size-3.5" />}
+            iconVariant={variant.fileName ? "primary" : "muted"}
+            label={t("products.create.steps.typeSpecific.fileNameLabel")}
+            value={variant.fileName ?? t(VARIANT_DETAIL_MESSAGES.NOT_SET)}
+            editTrigger={editTrigger()}
+          />
+          {variant.fileSize != null && (
+            <DetailsItem
+              icon={<HardDrive className="size-3.5" />}
+              iconVariant="primary"
+              label={t("products.create.steps.typeSpecific.fileSizeLabel")}
+              value={`${variant.fileSize} MB`}
+              editTrigger={editTrigger()}
+            />
+          )}
+          {variant.expirationDate && (
+            <DetailsItem
+              icon={<CalendarX className="size-3.5" />}
+              iconVariant="primary"
+              label={t("products.create.steps.typeSpecific.expirationDateLabel")}
+              value={formatShortDate(variant.expirationDate)}
+              editTrigger={editTrigger()}
+            />
+          )}
+          {variant.downloadLimit != null && (
+            <DetailsItem
+              icon={<Download className="size-3.5" />}
+              iconVariant="primary"
+              label={t("products.create.steps.typeSpecific.downloadLimitLabel")}
+              value={`${variant.downloadLimit}`}
+              editTrigger={editTrigger()}
+            />
+          )}
+        </DetailsSection>
+      ) : (
+        <DetailsSection title={t("products.editVariant.physicalSectionTitle")}>
+          <DetailsItem
+            icon={<Weight className="size-3.5" />}
+            iconVariant={variant.weight != null ? "primary" : "muted"}
+            label={t("products.create.steps.typeSpecific.weightLabel")}
+            value={
+              variant.weight != null
+                ? `${variant.weight} ${variant.weightUnit ?? ""}`
+                : t(VARIANT_DETAIL_MESSAGES.NOT_SET)
+            }
+            editTrigger={editTrigger()}
+          />
+          <DetailsItem
+            icon={<ArrowLeftRight className="size-3.5" />}
+            iconVariant={variant.width != null ? "primary" : "muted"}
+            label={t("products.create.steps.typeSpecific.widthLabel")}
+            value={
+              variant.width != null
+                ? `${variant.width} ${variant.widthUnit ?? ""}`
+                : t(VARIANT_DETAIL_MESSAGES.NOT_SET)
+            }
+            editTrigger={editTrigger()}
+          />
+          <DetailsItem
+            icon={<ArrowUpDown className="size-3.5" />}
+            iconVariant={variant.height != null ? "primary" : "muted"}
+            label={t("products.create.steps.typeSpecific.heightLabel")}
+            value={
+              variant.height != null
+                ? `${variant.height} ${variant.heightUnit ?? ""}`
+                : t(VARIANT_DETAIL_MESSAGES.NOT_SET)
+            }
+            editTrigger={editTrigger()}
+          />
+          <DetailsItem
+            icon={<Box className="size-3.5" />}
+            iconVariant={variant.depth != null ? "primary" : "muted"}
+            label={t("products.create.steps.typeSpecific.depthLabel")}
+            value={
+              variant.depth != null
+                ? `${variant.depth} ${variant.depthUnit ?? ""}`
+                : t(VARIANT_DETAIL_MESSAGES.NOT_SET)
+            }
+            editTrigger={editTrigger()}
+          />
+        </DetailsSection>
+      )}
 
       {/* Atributos */}
       {variant.attributeValues.length > 0 && (

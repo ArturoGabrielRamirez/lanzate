@@ -96,6 +96,57 @@ export const skuField = yup
   .max(50, V.SKU_MAX_LENGTH);
 
 /**
+ * Per-variant physical dimension fields
+ */
+
+export const dimensionField = yup
+  .number()
+  .typeError(V.DIMENSION_POSITIVE)
+  .positive(V.DIMENSION_POSITIVE)
+  .nullable()
+  .optional();
+
+export const weightUnitField = yup
+  .mixed<'kg' | 'lb' | 'g' | 'oz'>()
+  .oneOf(['kg', 'lb', 'g', 'oz'], V.WEIGHT_UNIT_INVALID)
+  .nullable()
+  .optional();
+
+export const lengthUnitField = yup
+  .mixed<'cm' | 'in' | 'm'>()
+  .oneOf(['cm', 'in', 'm'], V.LENGTH_UNIT_INVALID)
+  .nullable()
+  .optional();
+
+/**
+ * Per-variant digital file fields
+ */
+
+export const fileNameField = yup.string().max(255).nullable().optional();
+
+export const fileTypeField = yup
+  .string()
+  .matches(/^[a-z0-9\/]+$/, V.FILE_TYPE_INVALID)
+  .nullable()
+  .optional();
+
+export const fileSizeField = yup
+  .number()
+  .typeError(V.DIMENSION_POSITIVE)
+  .positive(V.DIMENSION_POSITIVE)
+  .nullable()
+  .optional();
+
+export const expirationDateField = yup.date().nullable().optional();
+
+export const downloadLimitField = yup
+  .number()
+  .integer()
+  .min(1)
+  .nullable()
+  .optional();
+
+/**
  * Quantity and inventory fields
  */
 

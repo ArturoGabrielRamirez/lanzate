@@ -40,6 +40,14 @@ import {
   reviewTitleField,
   reviewBodyField,
   attributeTypeField,
+  dimensionField,
+  weightUnitField,
+  lengthUnitField,
+  fileNameField,
+  fileTypeField,
+  fileSizeField,
+  expirationDateField,
+  downloadLimitField,
 } from '@/features/products/schemas/productFields';
 
 /**
@@ -103,34 +111,22 @@ export const productVariantSchema = yup.object({
     .min(1, V.VARIANT_ATTRIBUTE_REQUIRED),
 
   // Physical
-  weight: yup.number().positive(V.DIMENSION_POSITIVE).nullable().optional(),
-  weightUnit: yup.mixed<'kg' | 'lb' | 'g' | 'oz'>()
-    .oneOf(['kg', 'lb', 'g', 'oz'], V.WEIGHT_UNIT_INVALID)
-    .nullable()
-    .optional(),
-  width: yup.number().positive(V.DIMENSION_POSITIVE).nullable().optional(),
-  widthUnit: yup.mixed<'cm' | 'in' | 'm'>()
-    .oneOf(['cm', 'in', 'm'], V.LENGTH_UNIT_INVALID)
-    .nullable()
-    .optional(),
-  height: yup.number().positive(V.DIMENSION_POSITIVE).nullable().optional(),
-  heightUnit: yup.mixed<'cm' | 'in' | 'm'>()
-    .oneOf(['cm', 'in', 'm'], V.LENGTH_UNIT_INVALID)
-    .nullable()
-    .optional(),
-  depth: yup.number().positive(V.DIMENSION_POSITIVE).nullable().optional(),
-  depthUnit: yup.mixed<'cm' | 'in' | 'm'>()
-    .oneOf(['cm', 'in', 'm'], V.LENGTH_UNIT_INVALID)
-    .nullable()
-    .optional(),
+  weight: dimensionField,
+  weightUnit: weightUnitField,
+  width: dimensionField,
+  widthUnit: lengthUnitField,
+  height: dimensionField,
+  heightUnit: lengthUnitField,
+  depth: dimensionField,
+  depthUnit: lengthUnitField,
 
   // Digital
   downloadUrl: urlField.nullable().optional(),
-  fileName: yup.string().max(255).nullable().optional(),
-  fileType: yup.string().matches(/^[a-z0-9\/]+$/, V.FILE_TYPE_INVALID).nullable().optional(),
-  fileSize: yup.number().positive(V.DIMENSION_POSITIVE).nullable().optional(),
-  expirationDate: yup.date().nullable().optional(),
-  downloadLimit: yup.number().integer().min(1).nullable().optional(),
+  fileName: fileNameField,
+  fileType: fileTypeField,
+  fileSize: fileSizeField,
+  expirationDate: expirationDateField,
+  downloadLimit: downloadLimitField,
 });
 
 /**
