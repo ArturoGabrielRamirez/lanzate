@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, X, Filter } from "lucide-react";
+import { Search, X, Filter, Package } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   parseAsInteger,
@@ -16,6 +16,7 @@ import { InputField } from "@/features/global/components/form";
 import { ListLayoutToggle } from "@/features/global/components/list-layout-toggle/list-layout-toggle";
 import { DEBOUNCE_SEARCH } from "@/features/global/constants";
 import type { ListLayout } from "@/features/global/types/list-layout.types";
+import { CreateProductForm } from "@/features/products/components/create-form";
 import { ProductSortSelect } from "@/features/products/components/product-sort-select";
 import { ProductStatusSelect } from "@/features/products/components/product-status-select";
 import { PRODUCT_DEFAULT_SORT } from "@/features/products/constants";
@@ -30,7 +31,12 @@ import {
 } from "@/features/shadcn/components/ui/drawer";
 import { cn } from "@/features/shadcn/utils/cn";
 
-export function ProductFilters({ className = "" }: { className?: string }) {
+interface ProductFiltersProps {
+  className?: string;
+  storeId?: string;
+}
+
+export function ProductFilters({ className = "", storeId }: ProductFiltersProps) {
   const t = useTranslations();
   const [isPending, startTransition] = useTransition();
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
@@ -320,6 +326,16 @@ export function ProductFilters({ className = "" }: { className?: string }) {
             onChange={handleSortChange}
             className="h-9 text-[11px] w-37.5"
           />
+          {storeId && (
+            <CreateProductForm
+              storeId={storeId}
+              trigger={
+                <Button size="sm" className="h-9" startIcon={<Package className="h-4 w-4" />}>
+                  {t("store.toolbar.createProduct")}
+                </Button>
+              }
+            />
+          )}
         </div>
       </div>
     </div>

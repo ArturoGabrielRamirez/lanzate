@@ -41,7 +41,7 @@ export default async function ProductListPage({
 
   return (
     <ContainerInner className='grow flex flex-col gap-4'>
-      <ProductFilters />
+      <ProductFilters storeId={accessContext.store.id} />
       <Suspense fallback={<ProductListSkeleton />}>
         <ProductListFetcher
           storeId={accessContext.store.id}
