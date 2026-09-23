@@ -756,6 +756,24 @@ model ProductVariant {
   barcode          String?
   productId        String   @map("product_id")
 
+  // Physical (per-variant; null for digital products or unset variants)
+  weight     Float?
+  weightUnit String? @map("weight_unit") @db.VarChar(5)
+  width      Float?
+  widthUnit  String? @map("width_unit") @db.VarChar(5)
+  height     Float?
+  heightUnit String? @map("height_unit") @db.VarChar(5)
+  depth      Float?
+  depthUnit  String? @map("depth_unit") @db.VarChar(5)
+
+  // Digital (per-variant; null for physical products or unset variants)
+  downloadUrl    String?   @map("download_url")
+  fileName       String?   @map("file_name")
+  fileType       String?   @map("file_type")
+  fileSize       Int?      @map("file_size")
+  expirationDate DateTime? @map("expiration_date")
+  downloadLimit  Int?      @map("download_limit")
+
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
