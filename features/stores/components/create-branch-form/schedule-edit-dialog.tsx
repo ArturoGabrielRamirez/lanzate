@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
@@ -370,9 +370,10 @@ export function ScheduleEditDialog({
 
                 <DialogFooter>
                     <Button
-                        variant="outline"
+                        variant="destructive"
                         onClick={handleCancel}
                         type="button"
+                        startIcon={<ArrowLeft className="size-4" />}
                     >
                         {tGlobal("cancel")}
                     </Button>

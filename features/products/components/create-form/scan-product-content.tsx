@@ -166,12 +166,12 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
       ...(result.brand ? [{ icon: <Building2 className="size-4" />, label: t("fieldBrand"), value: result.brand }] : []),
       ...(result.estimatedPrice != null
         ? [
-            {
-              icon: <DollarSign className="size-4" />,
-              label: t("fieldEstimatedPrice"),
-              value: `$${result.estimatedPrice.toLocaleString("es-AR")}`,
-            },
-          ]
+          {
+            icon: <DollarSign className="size-4" />,
+            label: t("fieldEstimatedPrice"),
+            value: `$${result.estimatedPrice.toLocaleString("es-AR")}`,
+          },
+        ]
         : []),
     ];
 
@@ -223,7 +223,7 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
               <RotateCcw className="mr-2 size-4" />
               {t("retry")}
             </Button>
-            <Button variant="outline" onClick={onCancel}>{t("cancel")}</Button>
+            <Button variant="destructive" onClick={onCancel}>{t("cancel")}</Button>
           </div>
           <Button onClick={() => onComplete(result)}>
             {t("confirm")}

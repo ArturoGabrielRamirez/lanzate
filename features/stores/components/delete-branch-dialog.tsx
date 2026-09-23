@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Loader2, ShieldAlert, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Loader2, ShieldAlert, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -119,9 +119,10 @@ export function DeleteBranchDialog({
 
                 <DialogFooter className="px-4 pb-4 gap-2">
                     <Button
-                        variant="outline"
+                        variant="destructive"
                         onClick={() => handleOpenChange(false)}
                         disabled={isPending}
+                        startIcon={<ArrowLeft className="size-4" />}
                     >
                         {t("deleteBranchDialog.cancel")}
                     </Button>

@@ -2,6 +2,7 @@
 
 import { yupResolver } from "@hookform/resolvers/yup";
 import {
+  ArrowLeft,
   ArrowLeftRight,
   ArrowUpDown,
   Box,
@@ -410,10 +411,11 @@ export function EditVariantForm({
           <div className="flex items-center justify-end gap-2 pt-2">
             <Button
               type="button"
-              variant="outline"
+              variant="destructive"
               size="sm"
               onClick={onCancel}
               disabled={isPending}
+              startIcon={<ArrowLeft className="size-3.5" />}
             >
               {t("cancelButton")}
             </Button>

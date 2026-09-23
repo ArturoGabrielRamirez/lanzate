@@ -80,7 +80,7 @@ export function StepNavigation({
           )}
           {showCancelButton && (
             <Button
-              variant="outline"
+              variant="destructive"
               onClick={onCancel}
               disabled={isSubmitting}
             >

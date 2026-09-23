@@ -1,6 +1,7 @@
 'use client'
 
-import { Check, X } from 'lucide-react'
+import { ArrowLeft, Check } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useState, useRef, useCallback } from 'react'
 import ReactCrop, {
   centerCrop,
@@ -77,6 +78,8 @@ export function NonDestructiveCropView({
   onComplete,
   onCancel,
 }: NonDestructiveCropViewProps) {
+  const t = useTranslations('media.cropView')
+  const tGlobal = useTranslations('global.actions')
   const imgRef = useRef<HTMLImageElement>(null)
   const [crop, setCrop] = useState<Crop | undefined>(
     initialCoords ? coordsToPercentCrop(initialCoords) : undefined,
@@ -130,9 +133,9 @@ export function NonDestructiveCropView({
 
       {/* Confirm / Cancel */}
       <div className="flex items-center justify-end gap-2 pt-2 border-t shrink-0">
-        <Button variant="outline" onClick={onCancel} type="button">
-          <X className="w-4 h-4 mr-1" />
-          Cancelar
+        <Button variant="destructive" onClick={onCancel} type="button">
+          <ArrowLeft className="w-4 h-4 mr-1" />
+          {t('cancel')}
         </Button>
         <Button
           onClick={handleConfirm}
@@ -140,7 +143,7 @@ export function NonDestructiveCropView({
           disabled={!completedCrop || completedCrop.width === 0}
         >
           <Check className="w-4 h-4 mr-1" />
-          Confirmar
+          {tGlobal('confirm')}
         </Button>
       </div>
     </div>

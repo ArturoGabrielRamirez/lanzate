@@ -2,6 +2,7 @@
 
 import {
   Archive,
+  ArrowLeft,
   CalendarClock,
   CheckCircle2,
   Clock,
@@ -322,10 +323,11 @@ export function ProductIdentityCard({
           </DialogHeader>
           <DialogFooter>
             <Button
-              variant="outline"
+              variant="destructive"
               size="sm"
               onClick={() => setIsDeleteOpen(false)}
               disabled={isPendingDelete || isOptimisticallyDeleting}
+              startIcon={<ArrowLeft className="size-3.5" />}
             >
               {t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_CANCEL)}
             </Button>

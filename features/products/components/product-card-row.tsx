@@ -2,7 +2,7 @@
 
 import { Duplicate } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowRightLeft, ArrowUpRight, ChevronDown, Edit2, MoreHorizontal, Package, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRightLeft, ArrowUpRight, ChevronDown, Edit2, MoreHorizontal, Package, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useOptimistic, useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -579,6 +579,7 @@ export function ProductCardRow({
               size="sm"
               onClick={() => setIsDeleteOpen(false)}
               disabled={isPendingDelete || isOptimisticallyDeleting}
+              startIcon={<ArrowLeft className="size-3.5" />}
             >
               {t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_CANCEL)}
             </Button>
@@ -606,6 +607,7 @@ export function ProductCardRow({
               size="sm"
               onClick={() => setIsDuplicateOpen(false)}
               disabled={isPendingDuplicate || isOptimisticallyDuplicating}
+              startIcon={<ArrowLeft className="size-3.5" />}
             >
               {t(PRODUCT_CARD_ROW_MESSAGES.DUPLICATE_CONFIRM_CANCEL)}
             </Button>

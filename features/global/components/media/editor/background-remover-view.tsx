@@ -1,6 +1,6 @@
 'use client'
 
-import { Sparkles, AlertCircle, Loader2 } from 'lucide-react'
+import { ArrowLeft, Sparkles, AlertCircle, Loader2 } from 'lucide-react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { useState, useEffect, useCallback } from 'react'
@@ -98,7 +98,7 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
             </div>
           )}
           <div className="flex items-center justify-end gap-2 shrink-0">
-            <Button variant="outline" onClick={onCancel}>
+            <Button variant="destructive" onClick={onCancel} startIcon={<ArrowLeft className="w-4 h-4" />}>
               {t('cancel')}
             </Button>
             <Button onClick={handleRemoveBackground}>
@@ -227,7 +227,12 @@ export function BackgroundRemoverView({ file, onComplete, onCancel }: Background
 
           {/* Actions */}
           <div className="flex items-center justify-end gap-2 pt-2 border-t">
-            <Button variant="outline" onClick={onCancel} disabled={isExporting}>
+            <Button
+              variant="outline"
+              onClick={onCancel}
+              disabled={isExporting}
+              startIcon={<ArrowLeft className="w-4 h-4" />}
+            >
               {t('cancel')}
             </Button>
             <Button onClick={handleConfirm} disabled={isExporting || !editor.canvasInitialized}>

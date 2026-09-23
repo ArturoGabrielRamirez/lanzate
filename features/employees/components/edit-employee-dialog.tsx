@@ -10,7 +10,7 @@
 
 
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Pencil } from 'lucide-react';
+import { ArrowLeft, Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
@@ -180,9 +180,10 @@ export function EditEmployeeDialog({ employee, open, onOpenChange }: EditEmploye
           <DialogFooter>
             <Button
               type="button"
-              variant="ghost"
+              variant="destructive"
               onClick={() => onOpenChange?.(false)}
               disabled={isPending}
+              startIcon={<ArrowLeft className="size-4" />}
             >
               {tEmp('cancel')}
             </Button>
