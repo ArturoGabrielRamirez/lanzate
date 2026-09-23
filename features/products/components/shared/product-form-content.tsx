@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 
 import { Stepper, Step } from "@/features/global/components/stepper";
 import { CustomStepIndicator } from "@/features/products/components/create-form/custom-step-indicator";
@@ -29,10 +30,23 @@ export function ProductFormContent({
   navigationLabels,
   headerComponent,
 }: ProductFormContentProps) {
-  const { step, setStep, isStepValid, closeDialog } = useCreateProductContext();
+  const { step, setStep, isStepValid, closeDialog, values } = useCreateProductContext();
 
   const handleExitFlow = onExitFlow ?? closeDialog;
   const handleCancelFlow = onCancelFlow ?? closeDialog;
+
+  // TypeSpecificStep (step 4) only applies to products without variants —
+  // physical/digital fields are set per-variant afterward, on the variant detail page.
+  const hasVariants = values.variants.hasVariants;
+  const hiddenSteps = hasVariants ? [4] : [];
+
+  // Safety net: normal navigation always skips step 4 when hasVariants, but
+  // guard against ever landing there directly (e.g. a future setStep(4) call).
+  useEffect(() => {
+    if (hasVariants && step === 4) {
+      setStep(5);
+    }
+  }, [hasVariants, step, setStep]);
 
   return (
     <>
@@ -46,6 +60,7 @@ export function ProductFormContent({
           onExitFlow={handleExitFlow}
           onCancel={handleCancelFlow}
           onDestructiveCancel={onDestructiveCancel}
+          hiddenSteps={hiddenSteps}
           stepValidation={isStepValid}
           allowStepClick
           renderStepIndicator={(props) => <CustomStepIndicator {...props} />}

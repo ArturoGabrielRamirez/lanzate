@@ -92,6 +92,8 @@ export interface StepperProps extends HTMLAttributes<HTMLDivElement> {
   onDestructiveCancel?: () => void;
   /** Step configurations for labels, icons, etc. */
   steps?: StepConfig[];
+  /** Step numbers (1-indexed) to skip entirely — hidden from the indicator row, jumped over by Next/Back */
+  hiddenSteps?: number[];
   /** Orientation of the stepper */
   orientation?: StepperOrientation;
   /** Whether to show step indicators */

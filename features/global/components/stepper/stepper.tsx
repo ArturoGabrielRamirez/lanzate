@@ -8,6 +8,7 @@ import { StepIndicator } from "@/features/global/components/stepper/step-indicat
 import { StepNavigation } from "@/features/global/components/stepper/step-navigation";
 import "@/features/global/components/stepper/stepper.css";
 import type { StepperProps, StepStatus } from "@/features/global/types";
+import { getNextVisibleStep } from "@/features/global/utils/step-navigation";
 import { Separator } from "@/features/shadcn/components/ui/separator";
 import { cn } from "@/features/shadcn/utils/cn";
 
@@ -43,6 +44,7 @@ export function Stepper({
   onCancel,
   onDestructiveCancel,
   steps,
+  hiddenSteps = [],
   orientation = "horizontal",
   showIndicators = true,
   showConnectors = true,
@@ -91,26 +93,29 @@ export function Stepper({
   );
 
   /**
-   * Handle back navigation
+   * Handle back navigation — skips over hiddenSteps
    */
   const handleBack = useCallback(() => {
-    if (currentStep > 1) {
+    const prev = getNextVisibleStep(currentStep, -1, totalSteps, hiddenSteps);
+    if (prev >= 1) {
       setDirection(1);
-      onStepChange?.(currentStep - 1);
+      onStepChange?.(prev);
     } else if (onExitFlow) {
       onExitFlow();
     }
-  }, [currentStep, onStepChange, onExitFlow]);
+  }, [currentStep, totalSteps, hiddenSteps, onStepChange, onExitFlow]);
 
   /**
-   * Handle next navigation
+   * Handle next navigation — skips over hiddenSteps
    */
   const handleNext = useCallback(() => {
-    if (!isLastStep && stepValidation[currentStep] !== false) {
+    if (isLastStep || stepValidation[currentStep] === false) return;
+    const next = getNextVisibleStep(currentStep, 1, totalSteps, hiddenSteps);
+    if (next <= totalSteps) {
       setDirection(-1);
-      onStepChange?.(currentStep + 1);
+      onStepChange?.(next);
     }
-  }, [isLastStep, currentStep, stepValidation, onStepChange]);
+  }, [isLastStep, currentStep, totalSteps, hiddenSteps, stepValidation, onStepChange]);
 
   /**
    * Handle form completion
@@ -125,7 +130,14 @@ export function Stepper({
   /**
    * Render step indicators with optional connectors
    */
-  const renderIndicators = () => (
+  const renderIndicators = () => {
+    const hiddenStepsSet = new Set(hiddenSteps);
+    const visibleStepNumbers = Array.from(
+      { length: totalSteps },
+      (_, index) => index + 1
+    ).filter((stepNumber) => !hiddenStepsSet.has(stepNumber));
+
+    return (
     <div
       className={cn(
         "step-indicator-row",
@@ -133,11 +145,10 @@ export function Stepper({
         classNames.indicatorContainer
       )}
     >
-      {stepsArray.map((_, index) => {
-        const stepNumber = index + 1;
+      {visibleStepNumbers.map((stepNumber, index) => {
         const status = getStepStatus(stepNumber);
-        const config = steps?.[index];
-        const isNotLastStep = index < totalSteps - 1;
+        const config = steps?.[stepNumber - 1];
+        const isNotLastStep = index < visibleStepNumbers.length - 1;
 
         return (
           <Fragment key={stepNumber}>
@@ -172,7 +183,8 @@ export function Stepper({
         );
       })}
     </div>
-  );
+    );
+  };
 
   return (
     <div className={cn("stepper-root", classNames.root, className)} {...rest}>
