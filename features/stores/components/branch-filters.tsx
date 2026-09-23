@@ -164,7 +164,7 @@ export function BranchFilters({ className = "", storeId }: { className?: string;
                                 <CreateBranchFormDialog
                                     storeId={storeId}
                                     trigger={
-                                        <Button variant="default" size="sm" className="h-9 gap-1.5 px-3 lg:hidden">
+                                        <Button variant="default" size="sm" className="h-9 gap-1.5 px-3 md:hidden">
                                             <Plus className="h-4 w-4" />
                                             <span className="text-xs font-medium">{t("addBranch")}</span>
                                         </Button>
@@ -310,6 +310,20 @@ export function BranchFilters({ className = "", storeId }: { className?: string;
                             ))}
                         </DropdownMenuContent>
                     </DropdownMenu>
+
+                    {storeId && (
+                        <CreateBranchProvider>
+                            <CreateBranchFormDialog
+                                storeId={storeId}
+                                trigger={
+                                    <Button variant="default" size="sm" className="h-9 gap-1.5 px-3">
+                                        <Plus className="h-4 w-4" />
+                                        <span className="text-xs font-medium">{t("addBranch")}</span>
+                                    </Button>
+                                }
+                            />
+                        </CreateBranchProvider>
+                    )}
                 </div>
             </div>
         </div>

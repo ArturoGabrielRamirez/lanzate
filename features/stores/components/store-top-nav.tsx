@@ -55,7 +55,7 @@ export function StoreTopNav({ subdomain, expiryAlertCount }: StoreTopNavProps) {
   ];
 
   return (
-    <div className="hidden lg:block border-b">
+    <div className="hidden lg:block border-b bg-card dark:bg-sidebar-primary-foreground">
       <Container innerClassName="flex items-center">
         <nav className="flex items-center gap-6 overflow-x-auto">
           {items.map((item) => (
