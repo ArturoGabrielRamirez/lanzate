@@ -718,7 +718,7 @@
     "store": {
       "limitReached": {
         "free": "Has alcanzado el maximo de 2 tiendas para tu cuenta GRATUITA. Actualiza a PRO para hasta 5 tiendas.",
-        "pro": "Has alcanzado el maximo de 5 tiendas para tu cuenta PRO. Actualiza a ENTERPRISE para tiendas ilimitadas."
+        "pro": "Has alcanzado el maximo de 5 tiendas para tu cuenta PRO. Actualiza a ENTERPRISE para hasta 10 tiendas."
       },
       "subdomainTaken": "Este subdominio ya esta en uso. Por favor elige uno diferente.",
       "notAuthenticated": "Debés iniciar sesion para continuar",
@@ -730,7 +730,7 @@
     "branch": {
       "limitReached": {
         "free": "Has alcanzado el limite de sucursales para tu cuenta GRATUITA. Actualiza a PRO para mas sucursales.",
-        "pro": "Has alcanzado el limite de sucursales para tu cuenta PRO. Actualiza a ENTERPRISE para sucursales ilimitadas.",
+        "pro": "Has alcanzado el limite de sucursales para tu cuenta PRO. Actualiza a ENTERPRISE para hasta 50 sucursales.",
         "exceeded": "Alcanzaste el límite de sucursales de tu plan."
       },
       "mainAlreadyExists": "Ya existe una sucursal principal para esta tienda",
@@ -889,7 +889,7 @@
       },
       "upgradeTooltip": {
         "free": "Actualiza a PRO para mas tiendas",
-        "pro": "Actualiza a ENTERPRISE para tiendas ilimitadas"
+        "pro": "Actualiza a ENTERPRISE para hasta 10 tiendas"
       },
       "form": {
         "fields": {
@@ -2811,7 +2811,7 @@
       "button": "Agregar sucursal",
       "upgradeTooltip": {
         "free": "Actualizá a PRO para agregar más sucursales",
-        "pro": "Actualizá a ENTERPRISE para sucursales ilimitadas"
+        "pro": "Actualizá a ENTERPRISE para hasta 50 sucursales"
       }
     }
   },
@@ -5199,7 +5199,7 @@
       "button": "Agregar producto",
       "upgradeTooltip": {
         "free": "Actualizá a PRO para agregar más productos",
-        "pro": "Actualizá a ENTERPRISE para productos ilimitados"
+        "pro": "Actualizá a ENTERPRISE para hasta 20.000 productos"
       }
     }
   },
@@ -5208,7 +5208,7 @@
       "button": "Invitar empleado",
       "upgradeTooltip": {
         "free": "Actualizá a PRO para invitar más empleados",
-        "pro": "Actualizá a ENTERPRISE para empleados ilimitados"
+        "pro": "Actualizá a ENTERPRISE para hasta 100 empleados"
       }
     }
   }

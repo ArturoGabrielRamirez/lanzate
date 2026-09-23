@@ -13,6 +13,7 @@ import {
 } from '@/features/billing/components';
 import { getSubscriptionByUserEmailData } from '@/features/billing/data';
 import type { SubscriptionStatus } from '@/features/billing/types/billing';
+import { ACCOUNT_TYPES } from '@/features/subscriptions/config';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('billing.history');
@@ -33,7 +34,7 @@ export default async function BillingPage() {
   if (!subscription) {
     // FREE path: synthesize a FREE subscription status and show empty history
     const freeStatus: SubscriptionStatus = {
-      planType: 'FREE',
+      planType: ACCOUNT_TYPES.FREE,
       status: 'PENDING',
       nextBillingDate: null,
       mercadopagoId: null,
