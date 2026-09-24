@@ -5274,5 +5274,23 @@
       "ORDER": "Orden",
       "EMPLOYEE": "Empleado"
     }
+  },
+  "product": {
+    "create": {
+      "button": "Agregar producto",
+      "upgradeTooltip": {
+        "free": "Actualizá a PRO para agregar más productos",
+        "pro": "Actualizá a ENTERPRISE para productos ilimitados"
+      }
+    }
+  },
+  "employees": {
+    "invite": {
+      "button": "Invitar empleado",
+      "upgradeTooltip": {
+        "free": "Actualizá a PRO para invitar más empleados",
+        "pro": "Actualizá a ENTERPRISE para empleados ilimitados"
+      }
+    }
   }
 }

@@ -56,7 +56,7 @@ export async function ProductListFetcher({
 
     return (
         <div className="flex flex-col gap-3">
-            {accountType && (
+            {/* {accountType && (
                 <div className="flex justify-end">
                     <AddProductButtonGate
                         currentProductCount={productsResult.payload.totalAll}
@@ -64,7 +64,7 @@ export async function ProductListFetcher({
                         storeId={storeId}
                     />
                 </div>
-            )}
+            )} */}
             <ProductListContainer
                 products={productsResult.payload.data}
                 total={productsResult.payload.total}
