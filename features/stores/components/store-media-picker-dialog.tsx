@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, FolderOpen, Pencil, Sparkles } from "lucide-react";
+import { ArrowLeft, Camera, FolderOpen, Pencil, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -93,7 +93,11 @@ export function StoreMediaPickerDialog({
                 </div>
 
                 <DialogFooter className="flex flex-row justify-between">
-                    <Button variant="outline" onClick={() => onOpenChange(false)}>
+                    <Button
+                        variant="destructive"
+                        onClick={() => onOpenChange(false)}
+                        startIcon={<ArrowLeft className="size-4" />}
+                    >
                         {t("cancel")}
                     </Button>
                     <Button onClick={handleContinue}>

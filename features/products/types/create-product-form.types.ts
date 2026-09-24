@@ -59,6 +59,10 @@ export interface CreateProductVariantForm {
   stock: number | null;
   attributeValueIds: string[];
   attributeCombination: string;
+  /** Null when the product has variants — set later on the variant detail page. */
+  physical: CreateProductPhysicalConfig | null;
+  /** Null when the product has variants — set later on the variant detail page. */
+  digital: CreateProductDigitalConfig | null;
 }
 
 /**
@@ -186,6 +190,8 @@ export interface CreateProductFormContentProps {
   storeId: string;
   /** Callback to go back to the method selection menu (used on step 1) */
   onGoBack: () => void;
+  /** Callback to close the popup entirely */
+  onCancel: () => void;
 }
 
 /**

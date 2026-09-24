@@ -7,18 +7,20 @@
  * Uses nuqs for URL state — status filter + debounced search.
  */
 
-import { Search } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { parseAsString, useQueryStates } from 'nuqs';
 import { useEffect, useState, useTransition } from 'react';
 
+import { Button } from '@/features/global/components/button/button';
 import { InputField } from '@/features/global/components/form';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
+import { SaleEventStatusSelect } from '@/features/sale-events/components/sale-event-status-select';
 import type { SaleEventFiltersProps } from '@/features/sale-events/types';
 import { cn } from '@/features/shadcn/utils/cn';
 
 export function SaleEventFilters({ className }: SaleEventFiltersProps) {
-  const t = useTranslations('store.saleEvents');
+  const t = useTranslations('store.saleEvents.filters');
   const [isPending, startTransition] = useTransition();
 
   const [params, setParams] = useQueryStates(
@@ -49,36 +51,51 @@ export function SaleEventFilters({ className }: SaleEventFiltersProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [localSearch]);
 
+  const handleStatusChange = (newStatus: string) => {
+    startTransition(() => {
+      void setParams({ status: newStatus });
+    });
+  };
+
   return (
-    <div className={cn('flex flex-col gap-3 sm:flex-row sm:items-center', className)}>
-      {/* Search */}
-      <div className="relative flex-1 max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
-        <input
-          type="text"
+    <div className={cn('flex w-full flex-col gap-3 sm:flex-row sm:items-center', className)}>
+      <div className="flex-1 md:flex-none md:w-55">
+        <InputField
+          label={t('searchLabel')}
+          ariaLabel={t('searchLabel')}
+          hideLabel
+          placeholder={t('searchPlaceholder')}
           value={localSearch}
-          onChange={(e) => setLocalSearch(e.target.value)}
-          placeholder={t('filters.searchPlaceholder')}
-          className="w-full rounded-md border bg-background pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          inputMode="search"
+          onChange={(e) => setLocalSearch(e.currentTarget.value)}
+          className="bg-card! backdrop-blur-xs"
+          inputClassName="text-xs md:text-xs"
+          startIcon={
+            <Search
+              className={cn(
+                'h-4 w-4 text-muted-foreground transition-colors',
+                isPending && 'text-primary animate-pulse',
+              )}
+            />
+          }
+          endIcon={
+            localSearch ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setLocalSearch('')}
+                className="h-8 w-8 p-0 hover:bg-transparent"
+                aria-label={t('searchClearAria')}
+              >
+                <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
+              </Button>
+            ) : undefined
+          }
         />
       </div>
 
-      {/* Status filter */}
-      <select
-        value={params.status}
-        onChange={(e) => {
-          startTransition(() => {
-            void setParams({ status: e.target.value });
-          });
-        }}
-        disabled={isPending}
-        className="rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-      >
-        <option value="">{t('filters.statusAll')}</option>
-        <option value="ACTIVE">{t('filters.statusActive')}</option>
-        <option value="PAUSED">{t('filters.statusPaused')}</option>
-        <option value="ARCHIVED">{t('filters.statusArchived')}</option>
-      </select>
+      <SaleEventStatusSelect value={params.status} onChange={handleStatusChange} className="md:w-37.5" />
     </div>
   );
 }

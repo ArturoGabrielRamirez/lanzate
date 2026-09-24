@@ -1599,7 +1599,7 @@
       "searchPlaceholder": "Search branches...",
       "clearSearch": "Clear search",
       "openFilters": "Open filters",
-      "filter": "Filter",
+      "filter": "Filters",
       "filtersTitle": "Filters",
       "closeFilters": "Close filters",
       "activeFilterCount": "{count, plural, one {# active filter} other {# active filters}}",
@@ -2471,7 +2471,9 @@
         "ARCHIVED": "Archived"
       },
       "filters": {
+        "searchLabel": "Search campaigns",
         "searchPlaceholder": "Search promotions...",
+        "searchClearAria": "Clear search",
         "statusAll": "All statuses",
         "statusActive": "Active",
         "statusPaused": "Paused",
@@ -2709,6 +2711,22 @@
       "inviteButton": "Invite employee",
       "activeSectionTitle": "Active employees",
       "pendingSectionTitle": "Pending invitations",
+      "searchLabel": "Search employees",
+      "searchPlaceholder": "Search by name or email...",
+      "clearSearch": "Clear search",
+      "noResultsFiltered": "No employees match your search.",
+      "columns": {
+        "employee": "Employee",
+        "role": "Role",
+        "status": "Status",
+        "hiredAt": "Hire date",
+        "actions": "Actions",
+        "active": "Active",
+        "inactive": "Inactive",
+        "email": "Email",
+        "sent": "Sent",
+        "expires": "Expires"
+      },
       "editDialog": {
         "title": "Edit employee",
         "description": "Update the role, permissions, and data for {name}.",
@@ -2981,7 +2999,8 @@
       "invalidData": "Invalid data provided",
       "unexpected": "An unexpected error occurred",
       "stepNotValid": "Step is not valid",
-      "hookMisuseBottomNav": "useBottomNav must be used within a BottomNavProvider"
+      "hookMisuseBottomNav": "useBottomNav must be used within a BottomNavProvider",
+      "hookMisusePrivateHeader": "usePrivateHeader must be used within a PrivateHeaderProvider"
     },
     "prisma": {
       "uniqueConstraint": "A record with this {field} already exists",
@@ -3129,8 +3148,9 @@
       "columnTotal": "Total",
       "columnDate": "Date",
       "columnActions": "Actions",
-      "noOrders": "No orders",
-      "noOrdersDescription": "There are no orders in this store yet. Orders will appear here once created from the POS or storefront.",
+      "noOrders": "No orders found",
+      "noOrdersDescriptionLine1": "There are no orders in this store yet.",
+      "noOrdersDescriptionLine2": "Orders will appear here once created from the POS or storefront.",
       "noResultsFiltered": "No orders matched the applied filters.",
       "errorLoading": "Error loading orders. Please try again."
     },
@@ -3537,6 +3557,9 @@
       "digitalFieldsRequired": "Digital product fields are required",
       "fileSizeRequired": "File size is required",
       "fileTypeInvalid": "Invalid file type",
+      "dimensionPositive": "Must be a number greater than zero",
+      "weightUnitInvalid": "Invalid weight unit",
+      "lengthUnitInvalid": "Invalid measurement unit",
       "bundleNameRequired": "Bundle name is required",
       "bundlePriceRequired": "Bundle price is required",
       "bundleMinItems": "A bundle must contain at least 2 items",
@@ -3656,7 +3679,8 @@
         "next": "Next",
         "creating": "Creating...",
         "submit": "Create Product",
-        "cancel": "Back to menu"
+        "cancel": "Back to menu",
+        "cancelFlow": "Cancel"
       },
       "validation": {
         "incompleteBasicInfo": "Please complete the product's basic information",
@@ -3765,7 +3789,8 @@
           "variantPriceTooltip": "The selling price for this variant.",
           "variantStockPlaceholder": "Unlimited",
           "variantStockTooltip": "Available units for this variant. Leave empty if you don't want to track stock.",
-          "variantPriceRequired": "All variants must have a price greater than 0 to continue."
+          "variantPriceRequired": "All variants must have a price greater than 0 to continue.",
+          "removeVariant": "Remove variant"
         },
         "typeSpecific": {
           "physicalLabel": "Physical Product",
@@ -3809,7 +3834,7 @@
       },
       "scan": {
         "title": "Scan product",
-        "description": "Take a clear photo of the product for the AI to identify it.",
+        "description": "Take a clear photo of the product for the AI to identify it. Position the object and press the \"Take photo\" button to capture the image.",
         "goBack": "Back",
         "cancel": "Cancel",
         "processingTitle": "Analyzing your product",
@@ -4008,6 +4033,9 @@
       "deleteProductButton": "Delete product",
       "deleteProductTitle": "Delete product?",
       "deleteProductDescription": "This action cannot be undone. The product and all its data will be permanently deleted.",
+      "physicalTitle": "Physical",
+      "digitalTitle": "Digital file",
+      "notSet": "Not set",
       "pricingTitle": "Pricing",
       "priceLabel": "Price",
       "promotionalPriceLabel": "Promo",
@@ -4023,7 +4051,7 @@
       "searchPlaceholder": "Search...",
       "searchClearAria": "Clear search",
       "filterButtonAria": "Open filters",
-      "filterButton": "Filter",
+      "filterButton": "Filters",
       "filterTitle": "Filters",
       "filterCloseAria": "Close filters",
       "filterClear": "Clear filters",
@@ -4139,7 +4167,24 @@
       "saveButton": "Save Changes",
       "cancelButton": "Cancel",
       "success": "Variant updated successfully",
-      "error": "Failed to update variant"
+      "error": "Failed to update variant",
+      "physicalSectionTitle": "Physical",
+      "digitalSectionTitle": "Digital file",
+      "weightLabel": "Weight",
+      "widthLabel": "Width",
+      "heightLabel": "Height",
+      "depthLabel": "Depth",
+      "downloadUrlLabel": "Download URL",
+      "downloadUrlPlaceholder": "https://...",
+      "fileNameLabel": "File name",
+      "fileNamePlaceholder": "my-file.pdf",
+      "fileTypeLabel": "File type",
+      "fileTypePlaceholder": "PDF, ZIP, MP3...",
+      "fileSizeLabel": "File size",
+      "expirationDateLabel": "Expiration date",
+      "downloadLimitLabel": "Download limit",
+      "downloadLimitPlaceholder": "No limit",
+      "downloadLimitDescription": "Maximum number of times the buyer can download the file."
     },
     "categoriesCard": {
       "title": "Categories and tags",
@@ -5192,24 +5237,42 @@
     }
   },
   "activityLog": {
-    "viewDetailTooltip": "View detail"
-  },
-  "product": {
-    "create": {
-      "button": "Add product",
-      "upgradeTooltip": {
-        "free": "Upgrade to PRO to add more products",
-        "pro": "Upgrade to ENTERPRISE for unlimited products"
-      }
-    }
-  },
-  "employees": {
-    "invite": {
-      "button": "Invite employee",
-      "upgradeTooltip": {
-        "free": "Upgrade to PRO to invite more employees",
-        "pro": "Upgrade to ENTERPRISE for unlimited employees"
-      }
+    "viewDetailTooltip": "View detail",
+    "filters": {
+      "searchLabel": "Search activity",
+      "searchPlaceholder": "Search activity...",
+      "searchClearAria": "Clear search",
+      "switchToGrid": "Switch to card view",
+      "switchToRow": "Switch to list view",
+      "filterButton": "Filters",
+      "filterButtonAria": "Open filters",
+      "filterTitle": "Filters",
+      "filterNone": "No filters applied",
+      "activeFilter": "{count} active filter",
+      "activeFilters": "{count} active filters",
+      "filterClear": "Clear filters",
+      "filterClearShort": "Clear",
+      "filterApply": "Done",
+      "filtered": "Filtered",
+      "total": "Total",
+      "loading": "Loading",
+      "typeLabel": "Type",
+      "allTypes": "All types",
+      "dateFromLabel": "Date from",
+      "dateToLabel": "Date to"
+    },
+    "entityTypes": {
+      "USER": "User",
+      "STORE": "Store",
+      "BRANCH": "Branch",
+      "PRODUCT": "Product",
+      "VARIANT": "Variant",
+      "BUNDLE": "Bundle",
+      "SUBSCRIPTION": "Subscription",
+      "MEDIA": "Media",
+      "REVIEW": "Review",
+      "ORDER": "Order",
+      "EMPLOYEE": "Employee"
     }
   }
 }

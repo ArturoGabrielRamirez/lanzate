@@ -7,17 +7,17 @@ import { useEffect, useOptimistic, useState, useTransition } from "react";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/features/global/components/dialog/dialog";
 import { InputField } from "@/features/global/components/form";
 import { DEBOUNCE_SEARCH } from "@/features/global/constants";
-import {
-    Drawer,
-    DrawerClose,
-    DrawerContent,
-    DrawerFooter,
-    DrawerHeader,
-    DrawerTitle,
-    DrawerTrigger,
-} from "@/features/shadcn/components/ui/drawer";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -160,86 +160,89 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
                             )}
                         </Button>
 
-                        {storeId && accountType !== undefined && currentBranchCount !== undefined && (
-                            <AddBranchButtonGate
-                                storeId={storeId}
-                                accountType={accountType}
-                                currentBranchCount={currentBranchCount}
-                                className="h-9 gap-1.5 px-3 lg:hidden"
-                            />
+                        {storeId && (
+                            <CreateBranchProvider>
+                                <CreateBranchFormDialog
+                                    storeId={storeId}
+                                    trigger={
+                                        <Button variant="default" size="sm" className="h-9 gap-1.5 px-3 md:hidden">
+                                            <Plus className="h-4 w-4" />
+                                            <span className="text-xs font-medium">{t("addBranch")}</span>
+                                        </Button>
+                                    }
+                                />
+                            </CreateBranchProvider>
                         )}
 
-                        <div className="md:hidden">
-                            <Drawer open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>
-                                <DrawerTrigger asChild>
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        className="relative h-9 gap-2 px-3"
-                                        aria-label={t("openFilters")}
-                                    >
-                                        <Filter className="h-4 w-4" />
-                                        <span className="text-xs font-medium">{t("filter")}</span>
-                                        {hasActiveFilters ? (
-                                            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
-                                                {activeFiltersCount}
-                                            </span>
-                                        ) : null}
-                                    </Button>
-                                </DrawerTrigger>
+                        <Dialog responsive="drawer-mobile" open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>
+                            <DialogTrigger asChild>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="relative h-9 gap-2 px-3"
+                                    aria-label={t("openFilters")}
+                                >
+                                    <Filter className="h-4 w-4" />
+                                    <span className="text-xs font-medium">{t("filter")}</span>
+                                    {hasActiveFilters ? (
+                                        <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                                            {activeFiltersCount}
+                                        </span>
+                                    ) : null}
+                                </Button>
+                            </DialogTrigger>
 
-                                <DrawerContent className="pb-4">
-                                    <DrawerHeader className="p-0">
-                                        <DrawerTitle className="flex flex-col px-4 py-2 text-sm font-medium text-muted-foreground">
-                                            <span className="font-semibold text-foreground">
-                                                {t("filtersTitle")}
-                                            </span>
-                                            <span className="text-xs text-muted-foreground">
-                                                {hasActiveFilters
-                                                    ? t("activeFilterCount", { count: activeFiltersCount })
-                                                    : t("noFilters")}
-                                            </span>
-                                        </DrawerTitle>
-                                    </DrawerHeader>
+                            <DialogContent size="sm" className="pb-4">
+                                <DialogHeader className="p-0">
+                                    <DialogTitle className="flex flex-col px-4 py-2 text-sm font-medium text-muted-foreground md:px-0 md:py-0">
+                                        <span className="font-semibold text-foreground">
+                                            {t("filtersTitle")}
+                                        </span>
+                                        <span className="text-xs text-muted-foreground">
+                                            {hasActiveFilters
+                                                ? t("activeFilterCount", { count: activeFiltersCount })
+                                                : t("noFilters")}
+                                        </span>
+                                    </DialogTitle>
+                                </DialogHeader>
 
-                                    <div className="flex flex-col gap-3 px-4">
-                                        <div className="flex flex-col gap-1.5">
-                                            <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
-                                                {t("sortSection")}
-                                            </div>
-                                            <DropdownMenu>
-                                                <DropdownMenuTrigger asChild>
-                                                    <Button variant="outline" className="h-9 text-[11px] w-full justify-between">
-                                                        <span className="truncate">{currentSortOption?.label ?? t("sortBy")}</span>
-                                                        <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
-                                                    </Button>
-                                                </DropdownMenuTrigger>
-                                                <DropdownMenuContent align="end" className="w-44">
-                                                    {sortOptions.map((option) => (
-                                                        <DropdownMenuItem
-                                                            key={option.value}
-                                                            onClick={() => handleSortChange(option.value)}
-                                                            className={optimisticSort === option.value ? "bg-accent text-accent-foreground" : ""}
-                                                        >
-                                                            {option.label}
-                                                        </DropdownMenuItem>
-                                                    ))}
-                                                </DropdownMenuContent>
-                                            </DropdownMenu>
+                                <div className="flex flex-col gap-3 px-4 md:px-0">
+                                    <div className="flex flex-col gap-1.5">
+                                        <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                                            {t("sortSection")}
                                         </div>
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button variant="outline" className="h-9 text-[11px] w-full justify-between">
+                                                    <span className="truncate">{currentSortOption?.label ?? t("sortBy")}</span>
+                                                    <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end" className="w-44">
+                                                {sortOptions.map((option) => (
+                                                    <DropdownMenuItem
+                                                        key={option.value}
+                                                        onClick={() => handleSortChange(option.value)}
+                                                        className={optimisticSort === option.value ? "bg-accent text-accent-foreground" : ""}
+                                                    >
+                                                        {option.label}
+                                                    </DropdownMenuItem>
+                                                ))}
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
                                     </div>
+                                </div>
 
-                                    <DrawerFooter className="px-4">
-                                        <Button variant="outline" onClick={handleClearFilters} disabled={!hasActiveFilters || isPending}>
-                                            {t("clearFilters")}
-                                        </Button>
-                                        <DrawerClose asChild>
-                                            <Button disabled={isPending}>{t("done")}</Button>
-                                        </DrawerClose>
-                                    </DrawerFooter>
-                                </DrawerContent>
-                            </Drawer>
-                        </div>
+                                <DialogFooter className="px-4 md:px-0">
+                                    <Button variant="outline" onClick={handleClearFilters} disabled={!hasActiveFilters || isPending}>
+                                        {t("clearFilters")}
+                                    </Button>
+                                    <DialogClose asChild>
+                                        <Button disabled={isPending}>{t("done")}</Button>
+                                    </DialogClose>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
                     </div>
 
                     <div className="hidden md:flex items-center gap-2">
@@ -285,28 +288,22 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
                     </div>
                 </div>
 
-                {/* Right: sort */}
-                <div className="hidden md:flex flex-wrap items-center gap-2">
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="outline" className="h-9 text-[11px] w-37.5 justify-between">
-                                <span className="truncate">{currentSortOption?.label ?? t("sortBy")}</span>
-                                <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-44">
-                            {sortOptions.map((option) => (
-                                <DropdownMenuItem
-                                    key={option.value}
-                                    onClick={() => handleSortChange(option.value)}
-                                    className={optimisticSort === option.value ? "bg-accent text-accent-foreground" : ""}
-                                >
-                                    {option.label}
-                                </DropdownMenuItem>
-                            ))}
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                </div>
+                {/* Right: create branch (desktop) */}
+                {storeId && (
+                    <div className="hidden md:flex items-center gap-2">
+                        <CreateBranchProvider>
+                            <CreateBranchFormDialog
+                                storeId={storeId}
+                                trigger={
+                                    <Button variant="default" size="sm" className="h-9 gap-1.5 px-3">
+                                        <Plus className="h-4 w-4" />
+                                        <span className="text-xs font-medium">{t("addBranch")}</span>
+                                    </Button>
+                                }
+                            />
+                        </CreateBranchProvider>
+                    </div>
+                )}
             </div>
         </div>
     );

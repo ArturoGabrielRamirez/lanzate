@@ -1,13 +1,12 @@
 "use client";
 
-import { ArrowLeftRight, ExternalLink, Pencil, Trash2, Zap } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, ExternalLink, Pencil, Trash2, Zap } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { Badge } from "@/features/global/components/badge/badge";
 import {
   BaseCard,
   BaseCardContent,
@@ -160,10 +159,11 @@ export function VariantDetailActionsCard({ variant, subdomain }: VariantDetailAc
           </DialogHeader>
           <DialogFooter>
             <Button
-              variant="outline"
+              variant="destructive"
               size="sm"
               onClick={() => setIsDeleteOpen(false)}
               disabled={isDeleting}
+              startIcon={<ArrowLeft className="size-3.5" />}
             >
               {t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
             </Button>
@@ -194,6 +194,7 @@ export function VariantDetailActionsCard({ variant, subdomain }: VariantDetailAc
               size="sm"
               onClick={() => setIsDeleteProductOpen(false)}
               disabled={isPendingDelete || isOptimisticallyDeleting}
+              startIcon={<ArrowLeft className="size-3.5" />}
             >
               {t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
             </Button>

@@ -308,7 +308,7 @@ export interface StoreAdminSidebarProps {
     storeId?: string;
     /** Optional access context for employee permission-based nav filtering. When absent or isOwner: true, all sections are shown. */
     accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
-    /** Count of batches that are expired or near expiry, shown as a badge on the operations/expiry nav items. */
+    /** Count of batches that are expired or near expiry, shown as a badge on the products/expiry nav items. */
     expiryAlertCount?: number;
 }
 

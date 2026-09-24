@@ -19,18 +19,17 @@ export function SaleEventsPageContent({
   const t = useTranslations('store.saleEvents');
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex justify-end">
+    <div className="flex flex-col gap-6 grow">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <SaleEventFilters className="flex-1" />
         <Button
           startIcon={<Plus className="size-4" />}
           onClick={() => setCreateOpen(true)}
+          className="shrink-0"
         >
           {t('newButton')}
         </Button>
       </div>
-
-      {/* Filters */}
-      <SaleEventFilters />
 
       {/* RSC list subtree — Suspense + SaleEventListFetcher from page.tsx */}
       {children}

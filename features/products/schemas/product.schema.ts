@@ -40,6 +40,14 @@ import {
   reviewTitleField,
   reviewBodyField,
   attributeTypeField,
+  dimensionField,
+  weightUnitField,
+  lengthUnitField,
+  fileNameField,
+  fileTypeField,
+  fileSizeField,
+  expirationDateField,
+  downloadLimitField,
 } from '@/features/products/schemas/productFields';
 
 /**
@@ -86,6 +94,11 @@ export const productMediaSchema = yup.object({
 
 /**
  * Product Variant Schema
+ *
+ * Physical (weight/dimensions) and digital (download file) fields are all
+ * optional/nullable — they're null for variants of a multi-variant product
+ * (set later on the variant detail page) and populated for the single
+ * implicit variant of a simple product (from the create wizard's type-specific step).
  */
 export const productVariantSchema = yup.object({
   sku: skuField.required(V.SKU_REQUIRED),
@@ -96,6 +109,24 @@ export const productVariantSchema = yup.object({
   attributeValueIds: yup.array()
     .of(yup.string().required(V.ATTRIBUTE_VALUE_REQUIRED))
     .min(1, V.VARIANT_ATTRIBUTE_REQUIRED),
+
+  // Physical
+  weight: dimensionField,
+  weightUnit: weightUnitField,
+  width: dimensionField,
+  widthUnit: lengthUnitField,
+  height: dimensionField,
+  heightUnit: lengthUnitField,
+  depth: dimensionField,
+  depthUnit: lengthUnitField,
+
+  // Digital
+  downloadUrl: urlField.nullable().optional(),
+  fileName: fileNameField,
+  fileType: fileTypeField,
+  fileSize: fileSizeField,
+  expirationDate: expirationDateField,
+  downloadLimit: downloadLimitField,
 });
 
 /**

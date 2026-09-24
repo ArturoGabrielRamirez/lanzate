@@ -30,12 +30,12 @@ export const entityBannerWrapperVariants = cva("relative w-full", {
 })
 
 export const entityBannerShellVariants = cva(
-    "relative flex flex-col justify-end overflow-visible rounded-2xl bg-gradient-to-br to-primary/10 via-card from-background shadow-sm transition-[min-height,padding] duration-200 ease-out",
+    "relative flex flex-col justify-end overflow-visible rounded-2xl shadow-sm transition-[padding] duration-200 ease-out",
     {
         variants: {
             size: {
-                base: "min-h-40 px-4 pb-3 pt-4 sm:px-6 sm:pb-4 sm:pt-4",
-                lg: "min-h-48 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-5",
+                base: "px-4 pb-4 pt-4 sm:px-6 sm:pb-4 sm:pt-4",
+                lg: "px-5 pb-5 pt-5 sm:px-7 sm:pb-5 sm:pt-5",
             },
             compact: {
                 true: "",
@@ -46,12 +46,12 @@ export const entityBannerShellVariants = cva(
             {
                 size: "base",
                 compact: true,
-                className: "min-h-28 px-4 pb-2 pt-2 sm:px-5 sm:pb-3 sm:pt-2",
+                className: "px-4 pb-2 pt-2 sm:px-5 sm:pb-3 sm:pt-3",
             },
             {
                 size: "lg",
                 compact: true,
-                className: "min-h-36 px-4 pb-2 pt-3 sm:px-6 sm:pb-3 sm:pt-3",
+                className: "px-4 pb-3 pt-3 sm:px-6 sm:pb-3 sm:pt-3",
             },
         ],
         defaultVariants: {

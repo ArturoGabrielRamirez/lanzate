@@ -145,6 +145,25 @@ export type AdminVariantDetail = {
   cost: number | null;
   totalStock: number;
   isLastVariant: boolean;
+
+  // Physical
+  weight: number | null;
+  weightUnit: string | null;
+  width: number | null;
+  widthUnit: string | null;
+  height: number | null;
+  heightUnit: string | null;
+  depth: number | null;
+  depthUnit: string | null;
+
+  // Digital
+  downloadUrl: string | null;
+  fileName: string | null;
+  fileType: string | null;
+  fileSize: number | null;
+  expirationDate: Date | null;
+  downloadLimit: number | null;
+
   inventory: {
     branchId: string;
     branchName: string;

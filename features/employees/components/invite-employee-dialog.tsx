@@ -10,7 +10,7 @@
 
 
 import { yupResolver } from '@hookform/resolvers/yup';
-import { UserPlus } from 'lucide-react';
+import { ArrowLeft, UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
@@ -158,9 +158,10 @@ export function InviteEmployeeDialog({
           <DialogFooter>
             <Button
               type="button"
-              variant="ghost"
+              variant="destructive"
               onClick={() => onOpenChange?.(false)}
               disabled={isPending}
+              startIcon={<ArrowLeft className="size-4" />}
             >
               {tInvD('cancel')}
             </Button>

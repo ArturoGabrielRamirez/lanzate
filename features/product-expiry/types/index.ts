@@ -10,6 +10,7 @@ export type {
   ReportBatchDialogProps,
   BatchTableProps,
   BatchFiltersProps,
+  BatchStatusSelectProps,
   BatchTabContentProps,
   BatchListFetcherProps,
   BatchListSkeletonProps,

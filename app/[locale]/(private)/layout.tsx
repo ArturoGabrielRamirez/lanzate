@@ -10,6 +10,7 @@ import { KeyboardShortcutsProvider } from '@/features/global/components/keyboard
 import { MainContent } from '@/features/global/components/layout/main-content';
 import { BottomNavProvider } from '@/features/global/providers/bottom-nav-provider';
 import { DefaultBottomNavRegistrar, PrivateHeader } from '@/features/layout/components';
+import { PrivateHeaderProvider } from '@/features/layout/providers/private-header-provider';
 import type { AppLayoutPropsWithParams, LocaleParams } from '@/features/layout/types';
 import { getLegalContentService } from '@/features/legal/services/get-legal-content.service';
 import { TooltipProvider } from '@/features/shadcn/components/ui/tooltip';
@@ -89,14 +90,16 @@ export default async function PrivateLayout({
     <AccessManagerProvider user={userSession} rolePermissionMap={ROLE_PERMISSION_MAP}>
       <TooltipProvider>
         <BottomNavProvider>
-          <DefaultBottomNavRegistrar />
-          <PrivateHeader />
-          <MainContent>
-            <div className="absolute inset-0 bg-grid-pattern mask-radial-from-20% mask-radial-to-80% pointer-events-none" />
-            {children}
-          </MainContent>
-          <BottomNavBar />
-          <KeyboardShortcutsProvider />
+          <PrivateHeaderProvider>
+            <DefaultBottomNavRegistrar />
+            <PrivateHeader />
+            <MainContent>
+              <div className="absolute inset-0 bg-grid-pattern mask-radial-from-20% mask-radial-to-80% pointer-events-none" />
+              {children}
+            </MainContent>
+            <BottomNavBar />
+            <KeyboardShortcutsProvider />
+          </PrivateHeaderProvider>
         </BottomNavProvider>
       </TooltipProvider>
     </AccessManagerProvider>

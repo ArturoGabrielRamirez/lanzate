@@ -1,12 +1,22 @@
 "use client";
 
 import { Filter, Search, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from 'nuqs';
 import { useEffect, useOptimistic, useState, useTransition } from 'react';
 
 import { ACTIVITY_LOG_DEFAULTS } from '@/features/activity-log/constants';
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/features/global/components/dialog/dialog';
 import { InputField } from '@/features/global/components/form';
 import { ListLayoutToggle } from '@/features/global/components/list-layout-toggle/list-layout-toggle';
 import { DEBOUNCE_SEARCH } from '@/features/global/constants';
@@ -22,16 +32,20 @@ import { cn } from '@/features/shadcn/utils/cn';
 
 const ALL_ENTITY_TYPES_VALUE = '__all__';
 
-const ENTITY_TYPE_OPTIONS = [
-  { label: 'All types', value: ALL_ENTITY_TYPES_VALUE },
-  ...Object.values(ENTITY_TYPES).map((type) => ({
-    label: type.charAt(0) + type.slice(1).toLowerCase(),
-    value: type,
-  })),
-];
-
 export function ActivityLogFilters({ className = '' }: { className?: string }) {
+  const t = useTranslations('activityLog.filters');
+  const tEntity = useTranslations('activityLog.entityTypes');
+
+  const ENTITY_TYPE_OPTIONS = [
+    { label: t('allTypes'), value: ALL_ENTITY_TYPES_VALUE },
+    ...Object.values(ENTITY_TYPES).map((type) => ({
+      label: tEntity(type),
+      value: type,
+    })),
+  ];
+
   const [isPending, startTransition] = useTransition();
+  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
 
   const [params, setParams] = useQueryStates(
     {
@@ -101,6 +115,7 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
       setOptimisticEntityType('');
       void setParams({ search: '', entityType: '', dateFrom: '', dateTo: '', page: 1 });
     });
+    setIsMobileFiltersOpen(false);
   };
 
   const activeFiltersCount = [
@@ -120,10 +135,10 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
           <div className="flex w-full items-center gap-2">
             <div className="flex-1 md:flex-none md:w-55">
               <InputField
-                label="Search activity"
-                ariaLabel="Search activity"
+                label={t('searchLabel')}
+                ariaLabel={t('searchLabel')}
                 hideLabel
-                placeholder="Search activity..."
+                placeholder={t('searchPlaceholder')}
                 value={localSearch}
                 inputMode="search"
                 onChange={(e) => setLocalSearch(e.currentTarget.value)}
@@ -145,7 +160,7 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
                       size="icon-sm"
                       onClick={() => setLocalSearch('')}
                       className="h-8 w-8 p-0 hover:bg-transparent"
-                      aria-label="Clear search"
+                      aria-label={t('searchClearAria')}
                     >
                       <X className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground" />
                     </Button>
@@ -156,9 +171,105 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
             <ListLayoutToggle
               layout={layout as 'row' | 'grid'}
               onLayoutChange={(l) => void setLayoutParam(l)}
-              switchToGridLabel="Switch to card view"
-              switchToRowLabel="Switch to list view"
+              switchToGridLabel={t('switchToGrid')}
+              switchToRowLabel={t('switchToRow')}
             />
+
+            {/* Filters popup — bottom drawer on mobile, centered dialog on desktop */}
+            <Dialog responsive="drawer-mobile" open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="relative h-9 gap-2 px-3"
+                  aria-label={t('filterButtonAria')}
+                >
+                  <Filter className="h-4 w-4" />
+                  <span className="text-xs font-medium">{t('filterButton')}</span>
+                  {hasActiveFilters ? (
+                    <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                      {activeFiltersCount}
+                    </span>
+                  ) : null}
+                </Button>
+              </DialogTrigger>
+
+              <DialogContent size="sm" className="pb-4">
+                <DialogHeader className="p-0">
+                  <DialogTitle className="flex flex-col px-4 py-2 text-sm font-medium text-muted-foreground md:px-0 md:py-0">
+                    <span className="font-semibold text-foreground">{t('filterTitle')}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {hasActiveFilters
+                        ? activeFiltersCount === 1
+                          ? t('activeFilter', { count: activeFiltersCount })
+                          : t('activeFilters', { count: activeFiltersCount })
+                        : t('filterNone')}
+                    </span>
+                  </DialogTitle>
+                </DialogHeader>
+
+                <div className="flex flex-col gap-3 px-4 md:px-0">
+                  <div className="flex flex-col gap-1.5">
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                      {t('typeLabel')}
+                    </div>
+                    <Select
+                      value={optimisticEntityType === '' ? ALL_ENTITY_TYPES_VALUE : optimisticEntityType}
+                      onValueChange={handleEntityTypeChange}
+                      disabled={isPending}
+                    >
+                      <SelectTrigger className="h-9 text-[11px] w-full">
+                        <SelectValue placeholder={t('allTypes')} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {ENTITY_TYPE_OPTIONS.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                      {t('dateFromLabel')}
+                    </div>
+                    <input
+                      type="date"
+                      value={params.dateFrom}
+                      onChange={(e) => handleDateFromChange(e.target.value)}
+                      disabled={isPending}
+                      aria-label={t('dateFromLabel')}
+                      className="h-9 rounded-md border border-input bg-card px-3 text-[11px] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                      {t('dateToLabel')}
+                    </div>
+                    <input
+                      type="date"
+                      value={params.dateTo}
+                      onChange={(e) => handleDateToChange(e.target.value)}
+                      disabled={isPending}
+                      aria-label={t('dateToLabel')}
+                      className="h-9 rounded-md border border-input bg-card px-3 text-[11px] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
+                    />
+                  </div>
+                </div>
+
+                <DialogFooter className="px-4 md:px-0">
+                  <Button variant="outline" onClick={handleClearFilters} disabled={!hasActiveFilters || isPending}>
+                    {t('filterClear')}
+                  </Button>
+                  <DialogClose asChild>
+                    <Button disabled={isPending}>{t('filterApply')}</Button>
+                  </DialogClose>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
 
           {/* Desktop: active filter badge + status indicator */}
@@ -171,18 +282,18 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
                 <Filter className="h-3 w-3" />
                 <span className="hidden sm:inline whitespace-nowrap">
                   {activeFiltersCount === 1
-                    ? `${activeFiltersCount} filter`
-                    : `${activeFiltersCount} filters`}
+                    ? t('activeFilter', { count: activeFiltersCount })
+                    : t('activeFilters', { count: activeFiltersCount })}
                 </span>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={handleClearFilters}
                   className="h-auto px-1 py-0.5 ml-1 hover:bg-primary/20 rounded text-xs"
-                  aria-label="Clear all filters"
+                  aria-label={t('filterClear')}
                 >
                   <X className="h-3 w-3 mr-1" />
-                  Clear
+                  {t('filterClearShort')}
                 </Button>
               </Badge>
             )}
@@ -190,60 +301,22 @@ export function ActivityLogFilters({ className = '' }: { className?: string }) {
             <div className="flex items-center gap-2 px-1">
               {hasActiveFilters && !isPending && (
                 <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/10 border border-primary/20 h-6">
-                  <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">Filtered</span>
+                  <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">{t('filtered')}</span>
                 </div>
               )}
               {!hasActiveFilters && !isPending && (
                 <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-muted/20 border border-muted/30 h-6">
-                  <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-tighter">Total</span>
+                  <span className="text-[9px] font-bold uppercase text-muted-foreground tracking-tighter">{t('total')}</span>
                 </div>
               )}
               {isPending && (
                 <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-primary/5 border border-primary/10 animate-in fade-in duration-300 h-6">
                   <div className="h-1 w-1 rounded-full bg-primary animate-bounce" />
-                  <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">Loading</span>
+                  <span className="text-[9px] font-bold uppercase text-primary tracking-tighter">{t('loading')}</span>
                 </div>
               )}
             </div>
           </div>
-        </div>
-
-        {/* Right: EntityType + date selectors (desktop) */}
-        <div className="hidden md:flex items-center gap-2">
-          <Select
-            value={optimisticEntityType === '' ? ALL_ENTITY_TYPES_VALUE : optimisticEntityType}
-            onValueChange={handleEntityTypeChange}
-            disabled={isPending}
-          >
-            <SelectTrigger className="h-9 text-[11px] w-36 border-primary text-primary">
-              <SelectValue placeholder="All types" />
-            </SelectTrigger>
-            <SelectContent>
-              {ENTITY_TYPE_OPTIONS.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <input
-            type="date"
-            value={params.dateFrom}
-            onChange={(e) => handleDateFromChange(e.target.value)}
-            disabled={isPending}
-            aria-label="Date from"
-            className="h-9 rounded-md border border-primary bg-card px-3 text-[11px] text-primary disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
-          />
-
-          <input
-            type="date"
-            value={params.dateTo}
-            onChange={(e) => handleDateToChange(e.target.value)}
-            disabled={isPending}
-            aria-label="Date to"
-            className="h-9 rounded-md border border-primary bg-card px-3 text-[11px] text-primary disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-ring"
-          />
         </div>
       </div>
     </div>

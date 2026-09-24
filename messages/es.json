@@ -1608,7 +1608,7 @@
       "searchPlaceholder": "Buscar sucursales...",
       "clearSearch": "Limpiar búsqueda",
       "openFilters": "Abrir filtros",
-      "filter": "Filtrar",
+      "filter": "Filtros",
       "filtersTitle": "Filtros",
       "closeFilters": "Cerrar filtros",
       "activeFilterCount": "{count, plural, one {# filtro activo} other {# filtros activos}}",
@@ -2480,7 +2480,9 @@
         "ARCHIVED": "Archivado"
       },
       "filters": {
+        "searchLabel": "Buscar campañas",
         "searchPlaceholder": "Buscar campañas...",
+        "searchClearAria": "Limpiar búsqueda",
         "statusAll": "Todos los estados",
         "statusActive": "Activo",
         "statusPaused": "Pausado",
@@ -2713,6 +2715,22 @@
       "inviteButton": "Invitar empleado",
       "activeSectionTitle": "Empleados activos",
       "pendingSectionTitle": "Invitaciones pendientes",
+      "searchLabel": "Buscar empleados",
+      "searchPlaceholder": "Buscar por nombre o email...",
+      "clearSearch": "Limpiar búsqueda",
+      "noResultsFiltered": "Ningún empleado coincide con la búsqueda.",
+      "columns": {
+        "employee": "Empleado",
+        "role": "Rol",
+        "status": "Estado",
+        "hiredAt": "Fecha de ingreso",
+        "actions": "Acciones",
+        "active": "Activo",
+        "inactive": "Inactivo",
+        "email": "Email",
+        "sent": "Enviada",
+        "expires": "Vence"
+      },
       "editDialog": {
         "title": "Editar empleado",
         "description": "Actualizá el rol, permisos y datos de {name}.",
@@ -2985,7 +3003,8 @@
       "invalidData": "Los datos ingresados no son válidos",
       "unexpected": "Ocurrió un error inesperado",
       "stepNotValid": "El paso no es válido",
-      "hookMisuseBottomNav": "useBottomNav debe usarse dentro de un BottomNavProvider"
+      "hookMisuseBottomNav": "useBottomNav debe usarse dentro de un BottomNavProvider",
+      "hookMisusePrivateHeader": "usePrivateHeader debe usarse dentro de un PrivateHeaderProvider"
     },
     "prisma": {
       "uniqueConstraint": "Ya existe un registro con este {field}",
@@ -3133,8 +3152,9 @@
       "columnTotal": "Total",
       "columnDate": "Fecha",
       "columnActions": "Acciones",
-      "noOrders": "Sin órdenes",
-      "noOrdersDescription": "Aún no hay órdenes en esta tienda. Las órdenes aparecerán aquí cuando se creen desde el POS o la tienda.",
+      "noOrders": "No se encontraron órdenes",
+      "noOrdersDescriptionLine1": "Aún no hay órdenes en esta tienda.",
+      "noOrdersDescriptionLine2": "Las órdenes aparecerán aquí cuando se creen desde el POS o la tienda.",
       "noResultsFiltered": "No se encontraron órdenes con los filtros aplicados.",
       "errorLoading": "Error al cargar las órdenes. Por favor, inténtalo de nuevo."
     },
@@ -3541,6 +3561,9 @@
       "digitalFieldsRequired": "Los campos del producto digital son obligatorios",
       "fileSizeRequired": "El tamaño del archivo es obligatorio",
       "fileTypeInvalid": "Tipo de archivo invalido",
+      "dimensionPositive": "Debe ser un número mayor a cero",
+      "weightUnitInvalid": "Unidad de peso invalida",
+      "lengthUnitInvalid": "Unidad de medida invalida",
       "bundleNameRequired": "El nombre del paquete es obligatorio",
       "bundlePriceRequired": "El precio del paquete es obligatorio",
       "bundleMinItems": "Un paquete debe contener al menos 2 articulos",
@@ -3656,11 +3679,12 @@
     },
     "create": {
       "navigation": {
-        "back": "Anterior",
+        "back": "Volver",
         "next": "Siguiente",
         "creating": "Creando...",
         "submit": "Crear Producto",
-        "cancel": "Volver al menú"
+        "cancel": "Volver al menú",
+        "cancelFlow": "Cancelar"
       },
       "validation": {
         "incompleteBasicInfo": "Completa la información básica del producto",
@@ -3769,7 +3793,8 @@
           "variantPriceTooltip": "El precio de venta de esta variante.",
           "variantStockPlaceholder": "Sin límite",
           "variantStockTooltip": "Las unidades disponibles de esta variante. Déjalo vacío si no querés llevar control de stock.",
-          "variantPriceRequired": "Todas las variantes deben tener un precio mayor a 0 para poder continuar."
+          "variantPriceRequired": "Todas las variantes deben tener un precio mayor a 0 para poder continuar.",
+          "removeVariant": "Eliminar variante"
         },
         "typeSpecific": {
           "physicalLabel": "Producto Físico",
@@ -3813,7 +3838,7 @@
       },
       "scan": {
         "title": "Escanear producto",
-        "description": "Tomá una foto clara del producto para que la IA lo identifique.",
+        "description": "Tomá una foto clara del producto para que la IA lo identifique. Posicioná el objeto y presioná el botón \"Tomar foto\" para capturar la imagen.",
         "goBack": "Volver",
         "cancel": "Cancelar",
         "processingTitle": "Analizando tu producto",
@@ -4012,6 +4037,9 @@
       "deleteProductButton": "Eliminar producto",
       "deleteProductTitle": "¿Eliminar producto?",
       "deleteProductDescription": "Esta acción no se puede deshacer. El producto y todos sus datos serán eliminados permanentemente.",
+      "physicalTitle": "Físico",
+      "digitalTitle": "Archivo digital",
+      "notSet": "No definido",
       "pricingTitle": "Precios",
       "priceLabel": "Precio",
       "promotionalPriceLabel": "Promo",
@@ -4027,7 +4055,7 @@
       "searchPlaceholder": "Buscar...",
       "searchClearAria": "Limpiar búsqueda",
       "filterButtonAria": "Abrir filtros",
-      "filterButton": "Filtrar",
+      "filterButton": "Filtros",
       "filterTitle": "Filtros",
       "filterCloseAria": "Cerrar filtros",
       "filterClear": "Limpiar filtros",
@@ -4143,7 +4171,24 @@
       "saveButton": "Guardar Cambios",
       "cancelButton": "Cancelar",
       "success": "Variante actualizada exitosamente",
-      "error": "Error al actualizar la variante"
+      "error": "Error al actualizar la variante",
+      "physicalSectionTitle": "Físico",
+      "digitalSectionTitle": "Archivo digital",
+      "weightLabel": "Peso",
+      "widthLabel": "Ancho",
+      "heightLabel": "Alto",
+      "depthLabel": "Profundidad",
+      "downloadUrlLabel": "URL de descarga",
+      "downloadUrlPlaceholder": "https://...",
+      "fileNameLabel": "Nombre del archivo",
+      "fileNamePlaceholder": "mi-archivo.pdf",
+      "fileTypeLabel": "Tipo de archivo",
+      "fileTypePlaceholder": "PDF, ZIP, MP3...",
+      "fileSizeLabel": "Tamaño del archivo",
+      "expirationDateLabel": "Fecha de expiración",
+      "downloadLimitLabel": "Límite de descargas",
+      "downloadLimitPlaceholder": "Sin límite",
+      "downloadLimitDescription": "Número máximo de veces que el comprador puede descargar el archivo."
     },
     "categoriesCard": {
       "title": "Categorías y etiquetas",
@@ -5192,24 +5237,42 @@
     }
   },
   "activityLog": {
-    "viewDetailTooltip": "Ver detalle"
-  },
-  "product": {
-    "create": {
-      "button": "Agregar producto",
-      "upgradeTooltip": {
-        "free": "Actualizá a PRO para agregar más productos",
-        "pro": "Actualizá a ENTERPRISE para hasta 20.000 productos"
-      }
-    }
-  },
-  "employees": {
-    "invite": {
-      "button": "Invitar empleado",
-      "upgradeTooltip": {
-        "free": "Actualizá a PRO para invitar más empleados",
-        "pro": "Actualizá a ENTERPRISE para hasta 100 empleados"
-      }
+    "viewDetailTooltip": "Ver detalle",
+    "filters": {
+      "searchLabel": "Buscar actividad",
+      "searchPlaceholder": "Buscar actividad...",
+      "searchClearAria": "Limpiar búsqueda",
+      "switchToGrid": "Ver como tarjetas",
+      "switchToRow": "Ver como lista",
+      "filterButton": "Filtros",
+      "filterButtonAria": "Abrir filtros",
+      "filterTitle": "Filtros",
+      "filterNone": "Sin filtros aplicados",
+      "activeFilter": "{count} filtro activo",
+      "activeFilters": "{count} filtros activos",
+      "filterClear": "Limpiar filtros",
+      "filterClearShort": "Limpiar",
+      "filterApply": "Listo",
+      "filtered": "Filtrado",
+      "total": "Total",
+      "loading": "Cargando",
+      "typeLabel": "Tipo",
+      "allTypes": "Todos los tipos",
+      "dateFromLabel": "Desde",
+      "dateToLabel": "Hasta"
+    },
+    "entityTypes": {
+      "USER": "Usuario",
+      "STORE": "Tienda",
+      "BRANCH": "Sucursal",
+      "PRODUCT": "Producto",
+      "VARIANT": "Variante",
+      "BUNDLE": "Paquete",
+      "SUBSCRIPTION": "Suscripción",
+      "MEDIA": "Multimedia",
+      "REVIEW": "Reseña",
+      "ORDER": "Orden",
+      "EMPLOYEE": "Empleado"
     }
   }
 }

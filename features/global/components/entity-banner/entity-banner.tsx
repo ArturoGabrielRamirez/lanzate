@@ -91,14 +91,6 @@ function EntityBanner({
     }
   });
 
-  // Shell min-height: base 160→112, lg 192→144
-  const [expandedMinH, compactMinH] = size === "base" ? [140, 80] : [192, 112];
-  const shellMinHeight = useTransform(
-    progress,
-    [0, 1],
-    [expandedMinH, compactMinH],
-  );
-
   // Mobile avatar px: 56→32
   const mobileAvatarPx = useTransform(progress, [0, 1], [56, 32]);
 
@@ -110,10 +102,10 @@ function EntityBanner({
     xl: 128,
   };
   const desktopCompactSizePxMap: Record<AvatarSize, number> = {
-    sm: 24,
-    md: 40,
-    lg: 56,
-    xl: 80,
+    sm: 14,
+    md: 24,
+    lg: 32,
+    xl: 48,
   };
 
   const hasAvatar = showAvatar && (!!avatar || !!avatarSrc || !!avatarFallback);
@@ -189,8 +181,6 @@ function EntityBanner({
           style={{
             width: mobileAvatarPx,
             height: mobileAvatarPx,
-            minWidth: mobileAvatarPx,
-            minHeight: mobileAvatarPx,
           }}
         >
           {avatarEl}
@@ -201,8 +191,6 @@ function EntityBanner({
           style={{
             width: desktopAvatarPx,
             height: desktopAvatarPx,
-            minWidth: desktopAvatarPx,
-            minHeight: desktopAvatarPx,
           }}
         >
           {avatarEl}
@@ -255,11 +243,10 @@ function EntityBanner({
       {...props}
     >
       <motion.div
-        style={autoCompactOnScroll ? { minHeight: shellMinHeight } : undefined}
         className={cn(
           entityBannerShellVariants({ size, compact: isScrollCompact }),
-          bannerClassName,
           "overflow-hidden rounded-b-2xl",
+          bannerClassName,
           onEditCover && "group/cover",
         )}
       >

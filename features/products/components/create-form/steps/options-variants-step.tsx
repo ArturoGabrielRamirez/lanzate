@@ -243,6 +243,19 @@ export function OptionsVariantsStep() {
   };
 
   /**
+   * Remove a single variant combination from the list
+   */
+  const handleRemoveVariant = (variantId: string) => {
+    const updatedVariants = variantsList.filter((v) => v.id !== variantId);
+    setValues({
+      variants: {
+        ...variants,
+        variants: updatedVariants,
+      },
+    });
+  };
+
+  /**
    * Toggle option expanded state
    */
   const toggleOptionExpanded = (optionId: string) => {
@@ -424,7 +437,7 @@ export function OptionsVariantsStep() {
                     >
                       <div className="border rounded-lg">
                         <CollapsibleTrigger asChild>
-                          <div className="flex items-center justify-between px-4 py-2.5 cursor-pointer hover:bg-muted/50">
+                          <div className="flex items-center justify-between px-2 py-1 cursor-pointer hover:bg-muted/50">
                             <div className="flex items-center gap-3">
                               {expandedOptions.has(option.id) ? (
                                 <ChevronUp className="h-4 w-4" />
@@ -545,9 +558,9 @@ export function OptionsVariantsStep() {
                       <thead className="bg-muted">
                         <tr>
                           <th className="text-left p-3">{t("variantColumnVariant")}</th>
-                          <th className="text-left p-3">{t("variantColumnSku")}</th>
                           <th className="text-left p-3 after:content-['*'] after:text-destructive after:ml-0.5">{t("variantColumnPrice")}</th>
                           <th className="text-left p-3">{t("variantColumnStock")}</th>
+                          <th className="p-3" />
                         </tr>
                       </thead>
                       <tbody className="divide-y">
@@ -555,18 +568,6 @@ export function OptionsVariantsStep() {
                           <tr key={variant.id}>
                             <td className="p-3 font-medium">
                               {variant.attributeCombination}
-                            </td>
-                            <td className="p-3">
-                              <InputField
-                                value={variant.sku}
-                                onChange={(e) => handleUpdateVariant(variant.id, "sku", e.target.value)}
-                                label={t("variantColumnSku")}
-                                placeholder={t("variantSkuPlaceholder")}
-                                startIcon={<Hash />}
-                                tooltip={t("variantSkuTooltip")}
-                                hideLabel
-                                className="w-44"
-                              />
                             </td>
                             <td className={`p-3 ${!variant.price || variant.price <= 0 ? "bg-destructive/5" : ""}`}>
                               <NumberField
@@ -595,6 +596,18 @@ export function OptionsVariantsStep() {
                                 min={0}
                                 className="w-40"
                               />
+                            </td>
+                            <td className="p-3">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                tooltip={t("removeVariant")}
+                                aria-label={t("removeVariant")}
+                                onClick={() => handleRemoveVariant(variant.id)}
+                              >
+                                <Trash2 className="h-4 w-4 text-destructive" />
+                              </Button>
                             </td>
                           </tr>
                         ))}

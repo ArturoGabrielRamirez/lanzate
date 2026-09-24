@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, MoreHorizontal, Package, Pencil, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, MoreHorizontal, Package, Pencil, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useOptimistic, useState, useTransition } from 'react';
@@ -330,10 +330,11 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
           </DialogHeader>
           <DialogFooter>
             <Button
-              variant="outline"
+              variant="destructive"
               size="sm"
               onClick={() => setIsDeleteOpen(false)}
               disabled={isPendingDelete || isOptimisticallyDeleting}
+              startIcon={<ArrowLeft className="size-3.5" />}
             >
               {deleteCancel}
             </Button>

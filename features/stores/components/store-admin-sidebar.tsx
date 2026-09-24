@@ -187,7 +187,7 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext, expiryAle
 
   // Fixed nav: filter items based on employee permissions
   // Order: back(0), dashboard(1), products(2), orders(3), operations(4), promotions(5), history(6), analytics(7), settings(8)
-  const allFixedNav = getFixedNavButtons(storesListHref, storeBase, segment, fixedNavLabels, { operations: expiryAlertCount });
+  const allFixedNav = getFixedNavButtons(storesListHref, storeBase, segment, fixedNavLabels, { products: expiryAlertCount });
   const fixedNav = allFixedNav.filter((_: NavBtn, idx: number) => {
     if (idx === 2) return showProducts;
     if (idx === 3) return showOrders;
@@ -198,13 +198,18 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext, expiryAle
   });
 
   // Sub-nav: for operations, filter branches/employees based on permissions
-  // Index map: branches(0), employees(1), suppliers(2), purchase-orders(3), expiry(4)
+  // Index map (operations): branches(0), employees(1), suppliers(2), purchase-orders(3)
+  // Index map (products): all(0), categories(1), expiry(2)
   const allSubNav = getSubNavButtons(storeBase, segment, subsegment, subNavLabels, { expiry: expiryAlertCount });
   const subNav = segment === 'operations'
     ? allSubNav.filter((_: NavBtn, idx: number) => {
         if (idx === 0) return canSeeSection(accessContext, ['can_manage_branches']);
         if (idx === 1) return canSeeSection(accessContext, ['can_manage_employees']);
-        if (idx === 4) return canSeeSection(accessContext, ['can_manage_stock']);
+        return true;
+      })
+    : segment === 'products'
+    ? allSubNav.filter((_: NavBtn, idx: number) => {
+        if (idx === 2) return canSeeSection(accessContext, ['can_manage_stock']);
         return true;
       })
     : allSubNav;

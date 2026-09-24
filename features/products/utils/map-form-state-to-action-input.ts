@@ -23,7 +23,8 @@ import type {
  * - Mapping options to AttributeInput[]
  * - Mapping variants to VariantInput[] (filtering enabled, auto-generating SKU)
  * - Mapping images to ImageInput[], including non-destructive cropCoords when present
- * - Mapping digital product configuration
+ * - Attaching physical/digital fields to the single implicit variant of a
+ *   simple product (real variants get them later, per variant, after creation)
  * - Merging configuration flags into basicInfo
  *
  * @param values - The complete form state from all steps
@@ -47,6 +48,36 @@ export function mapFormStateToActionInput(
       }))
     : [];
 
+  // Physical/digital fields are always attached to the variant, never to the
+  // product — the single implicit variant of a simple product gets them from
+  // the wizard's type-specific step; real variants get them later, per variant,
+  // on the variant detail page (so they start out unset here).
+  const physicalFields =
+    !configurations.isDigital && configurations.physical
+      ? {
+          weight: configurations.physical.weight ?? undefined,
+          weightUnit: configurations.physical.weightUnit,
+          width: configurations.physical.width ?? undefined,
+          widthUnit: configurations.physical.widthUnit,
+          height: configurations.physical.height ?? undefined,
+          heightUnit: configurations.physical.heightUnit,
+          depth: configurations.physical.depth ?? undefined,
+          depthUnit: configurations.physical.depthUnit,
+        }
+      : {};
+
+  const digitalFields =
+    configurations.isDigital && configurations.digital
+      ? {
+          downloadUrl: configurations.digital.downloadUrl,
+          fileName: configurations.digital.fileName,
+          fileType: configurations.digital.fileType,
+          fileSize: configurations.digital.fileSize,
+          expirationDate: configurations.digital.expirationDate ?? undefined,
+          downloadLimit: configurations.digital.downloadLimit ?? undefined,
+        }
+      : {};
+
   // Map variants
   const variantInputs: VariantInput[] = variants.hasVariants
     ? variants.variants
@@ -62,6 +93,8 @@ export function mapFormStateToActionInput(
           price: variants.simpleVariant.price,
           barcode: variants.simpleVariant.barcode || undefined,
           initialStock: variants.simpleVariant.stock ?? undefined,
+          ...physicalFields,
+          ...digitalFields,
         },
       ];
 
@@ -77,21 +110,6 @@ export function mapFormStateToActionInput(
       isPrimary: img.isPrimary,
       cropCoords: img.cropCoords ?? null,
     }));
-
-  // Map physical product config
-  const physicalProduct =
-    !configurations.isDigital && configurations.physical
-      ? {
-          weight: configurations.physical.weight ?? undefined,
-          weightUnit: configurations.physical.weightUnit,
-          width: configurations.physical.width ?? undefined,
-          widthUnit: configurations.physical.widthUnit,
-          height: configurations.physical.height ?? undefined,
-          heightUnit: configurations.physical.heightUnit,
-          depth: configurations.physical.depth ?? undefined,
-          depthUnit: configurations.physical.depthUnit,
-        }
-      : undefined;
 
   // Build basic info with configuration flags
   const actionInput: CreateFullProductInput = {
@@ -116,18 +134,6 @@ export function mapFormStateToActionInput(
     attributes: attributes.length > 0 ? attributes : undefined,
     variants: variantInputs.length > 0 ? variantInputs : undefined,
     images: images.length > 0 ? images : undefined,
-    digitalProduct:
-      configurations.isDigital && configurations.digital
-        ? {
-          downloadUrl: configurations.digital.downloadUrl,
-          fileName: configurations.digital.fileName,
-          fileType: configurations.digital.fileType,
-          fileSize: configurations.digital.fileSize,
-          expirationDate: configurations.digital.expirationDate ?? undefined,
-          downloadLimit: configurations.digital.downloadLimit ?? undefined,
-        }
-        : undefined,
-    physicalProduct,
   };
 
   return actionInput;

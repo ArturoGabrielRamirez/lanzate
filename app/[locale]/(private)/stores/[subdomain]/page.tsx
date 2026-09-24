@@ -41,7 +41,7 @@ export default async function StoreDetailPage({ params }: StorefrontPageProps) {
   const { store, productCount, branchCount, runningEventsCount, expiryAlertCount } = result.payload;
 
   return (
-    <div className="flex gap-4">
+    <div className="flex flex-col-reverse md:flex-row gap-4">
       <AdminPanelSection
         subdomain={subdomain}
         productCount={productCount}

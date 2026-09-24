@@ -302,17 +302,15 @@ export function StoreHeaderVisual({
       )}
 
       <EntityBanner
-        size="base"
-        avatarPosition="inside"
+        bannerClassName="rounded-none"
+        className="rounded-none group"
+        innerClassName="rounded-none mx-auto container"
+        contentClassName="rounded-none"
+        titleNode={titleNode}
+        descriptionNode={descriptionNode}
         avatarSrc={store.logoUrl ?? undefined}
         avatarAlt={store.name}
         avatarFallback={initials || <StoreIcon className="h-10 w-10" />}
-        coverSrc={store.coverImage ?? undefined}
-        coverAlt={`${store.name} cover`}
-        coverCropCoords={parseCropCoords(store.bannerCrop) ?? undefined}
-        avatarCropCoords={parseCropCoords(store.logoCrop) ?? undefined}
-        titleNode={titleNode}
-        descriptionNode={descriptionNode}
         actions={
           <StoreHeaderToolbar
             store={store}
@@ -324,10 +322,12 @@ export function StoreHeaderVisual({
           />
         }
         autoCompactOnScroll
-        compactOnScrollThreshold={compactOnScrollThreshold}
-        innerClassName="container mx-auto"
-        className="rounded-none group"
-        bannerClassName="rounded-none border-x-0 border-t-0"
+        coverSrc={store.coverImage ?? undefined}
+        coverAlt={`${store.name} cover`}
+        coverCropCoords={parseCropCoords(store.bannerCrop) ?? undefined}
+        avatarCropCoords={parseCropCoords(store.logoCrop) ?? undefined}
+        avatarPosition="inside"
+        size="base"
         onEditAvatar={isOwner ? () => handleOpenPicker("logo") : undefined}
       />
 
@@ -366,7 +366,7 @@ export function StoreHeaderVisual({
           open={logoCropDialogOpen}
           onOpenChange={(open) => { setLogoCropDialogOpen(open); if (!open) setPendingLogoCropUrl(null); }}
           imageFile={null}
-          onEditComplete={() => {}}
+          onEditComplete={() => { }}
           imageUrl={pendingLogoCropUrl ?? store.logoUrl ?? ""}
           enableNonDestructiveCrop
           initialCropCoords={pendingLogoCropUrl ? null : parseCropCoords(store.logoCrop)}
@@ -416,7 +416,7 @@ export function StoreHeaderVisual({
           open={bannerCropDialogOpen}
           onOpenChange={(open) => { setBannerCropDialogOpen(open); if (!open) setPendingBannerCropUrl(null); }}
           imageFile={null}
-          onEditComplete={() => {}}
+          onEditComplete={() => { }}
           imageUrl={pendingBannerCropUrl ?? store.coverImage ?? ""}
           enableNonDestructiveCrop
           initialCropCoords={pendingBannerCropUrl ? null : parseCropCoords(store.bannerCrop)}

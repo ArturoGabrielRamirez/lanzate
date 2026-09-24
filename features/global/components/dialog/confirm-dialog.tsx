@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/features/global/components/button/button";
@@ -51,6 +52,7 @@ export function ConfirmDialog({
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={isPending}
+            startIcon={<ArrowLeft className="size-4" />}
           >
             {cancelLabel ?? tGlobal("actions.cancel")}
           </Button>

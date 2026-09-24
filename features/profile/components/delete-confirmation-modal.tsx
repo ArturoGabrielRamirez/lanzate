@@ -19,7 +19,7 @@
 
 'use client';
 
-import { AlertTriangle, Info } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Info } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -255,11 +255,12 @@ export function DeleteConfirmationModal({
               {/* Actions */}
               <div className="flex gap-3 pt-1">
                 <Button
-                  variant="outline"
+                  variant="destructive"
                   className="flex-1"
                   onClick={() => handleOpenChange(false)}
                   disabled={isPending}
                 >
+                  <ArrowLeft className="mr-2 size-4" />
                   {t('cancelButton')}
                 </Button>
                 <Button
@@ -309,6 +310,7 @@ export function DeleteConfirmationModal({
                   onClick={() => setStep('form')}
                   disabled={isPending}
                 >
+                  <ArrowLeft className="mr-2 size-4" />
                   {t('cancelButton')}
                 </Button>
                 <Button

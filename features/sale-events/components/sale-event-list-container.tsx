@@ -8,7 +8,9 @@
  */
 
 import { Tag } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
+import { Item } from '@/features/global/components/item/item';
 import { SaleEventsTable } from '@/features/sale-events/components/sale-events-table';
 import type { SaleEventListContainerProps } from '@/features/sale-events/types';
 
@@ -19,25 +21,19 @@ export function SaleEventListContainer({
   hasFilters,
   expiredEventIds,
 }: SaleEventListContainerProps) {
+  const t = useTranslations('store.saleEvents');
+
   if (events.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed bg-muted/30 py-16 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-orange-100">
-          <Tag className="size-7 text-orange-500" />
-        </div>
-        <div className="space-y-1">
-          <p className="font-medium text-foreground">
-            {hasFilters
-              ? 'No se encontraron campañas con los filtros seleccionados.'
-              : '¡Todavía no tenés campañas!'}
-          </p>
-          {!hasFilters && (
-            <p className="text-sm text-muted-foreground">
-              Creá una campaña para empezar a ofrecer descuentos.
-            </p>
-          )}
-        </div>
-      </div>
+      <Item
+        className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
+        variant="default"
+        layout="vertical"
+        icon={<Tag className="h-4 w-4" />}
+        label={hasFilters ? t('emptyStateWithFilters') : t('emptyState')}
+        iconVariant="primary"
+        size="lg"
+      />
     );
   }
 

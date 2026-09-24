@@ -12,6 +12,9 @@ export async function getVariantForEditData(variantId: string): Promise<VariantF
   const variant = await prisma.productVariant.findUnique({
     where: { id: variantId },
     include: {
+      product: {
+        select: { isDigital: true },
+      },
       attributeValues: {
         include: {
           attributeValue: {
@@ -39,5 +42,20 @@ export async function getVariantForEditData(variantId: string): Promise<VariantF
     cost: variant.cost?.toNumber() ?? null,
     barcode: variant.barcode,
     attributeCombination,
+    isDigital: variant.product.isDigital,
+    weight: variant.weight,
+    weightUnit: variant.weightUnit as VariantForEdit['weightUnit'],
+    width: variant.width,
+    widthUnit: variant.widthUnit as VariantForEdit['widthUnit'],
+    height: variant.height,
+    heightUnit: variant.heightUnit as VariantForEdit['heightUnit'],
+    depth: variant.depth,
+    depthUnit: variant.depthUnit as VariantForEdit['depthUnit'],
+    downloadUrl: variant.downloadUrl,
+    fileName: variant.fileName,
+    fileType: variant.fileType,
+    fileSize: variant.fileSize,
+    expirationDate: variant.expirationDate,
+    downloadLimit: variant.downloadLimit,
   };
 }

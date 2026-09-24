@@ -47,7 +47,7 @@ export function BranchSetupChecklistShell({
       expanded={expanded}
       onExpandedChange={setExpanded}
     >
-      <BaseCardHeader title={title} description={description} />
+      <BaseCardHeader title={title} description={description}/>
       <BaseCardExpandable
         className={cn(!expanded ? "border-none" : "border-t")}
       >

@@ -46,3 +46,23 @@ export interface StoreHeaderWrapperProps {
 export interface ProfileHeaderWrapperProps {
   children: ReactNode;
 }
+
+/**
+ * Props for PrivateHeaderProvider component
+ */
+export interface PrivateHeaderProviderProps {
+  children: ReactNode;
+}
+
+/**
+ * Context value exposing whether the private header is currently visible
+ * (deployed) or hidden (scrolled away). Consumed by the header itself to
+ * drive its show/hide animation, and by other parts of the app that need
+ * to react to the header's visibility (e.g. adjust spacing or sync UI).
+ */
+export interface PrivateHeaderContextValue {
+  /** Whether the header is currently visible on screen */
+  isVisible: boolean;
+  /** Manually override visibility (e.g. force-show from elsewhere) */
+  setVisible: (visible: boolean) => void;
+}

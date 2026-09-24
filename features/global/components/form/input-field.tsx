@@ -119,7 +119,7 @@ export function InputField({
             {isRequired && <span className="text-red-500">*</span>}
           </FieldLabel>
         )}
-        <InputGroup className={cn("bg-card", disabled && "bg-card/50 cursor-not-allowed", className)}>
+        <InputGroup className={cn( disabled && "bg-card/50 cursor-not-allowed", className, "bg-card!")}>
           {startIcon && <InputGroupAddon>{startIcon}</InputGroupAddon>}
           {startText && <InputGroupText className="pl-2">{startText}</InputGroupText>}
           <InputGroupInput
@@ -211,6 +211,7 @@ export function InputField({
                 onBlur={field.onBlur}
                 ref={field.ref as React.Ref<HTMLTextAreaElement>}
                 className={cn(
+                  "bg-card",
                   readOnly && "cursor-pointer focus-visible:ring-0",
                   inputClassName,
                   className
@@ -227,7 +228,7 @@ export function InputField({
             ) : (
               <InputGroup
                 className={cn(
-                  "bg-background",
+                  "bg-card",
                   disabled && "bg-background/50 cursor-not-allowed",
                   className
                 )}

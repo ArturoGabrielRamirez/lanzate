@@ -23,6 +23,7 @@ export function StepNavigation({
   onNext,
   onComplete,
   onCancel,
+  onDestructiveCancel,
   canGoBack,
   canGoNext,
   isLastStep,
@@ -36,6 +37,7 @@ export function StepNavigation({
     nextButtonText,
     completeButtonText,
     cancelButtonText,
+    destructiveCancelButtonText,
     showBackOnFirstStep = true,
     exitFlowTooltip,
     backButtonProps = {},
@@ -46,10 +48,12 @@ export function StepNavigation({
   const resolvedComplete = completeButtonText ?? t('complete');
   const resolvedCancel   = cancelButtonText   ?? t('cancel');
   const resolvedExit     = exitFlowTooltip    ?? t('exitTooltip');
+  const resolvedDestructiveCancel = destructiveCancelButtonText ?? resolvedCancel;
 
   const isFirstStep = currentStep === 1;
   const showBackButton = showBackOnFirstStep || !isFirstStep;
-  const showLeftGroup = showBackButton || !!onCancel;
+  const showCancelButton = !!onCancel && !isFirstStep;
+  const showLeftGroup = showBackButton || showCancelButton;
 
   return (
     <div className={cn("step-navigation pb-2", className)}>
@@ -74,9 +78,9 @@ export function StepNavigation({
               </TooltipContent>
             </Tooltip>
           )}
-          {onCancel && (
+          {showCancelButton && (
             <Button
-              variant="outline"
+              variant="destructive"
               onClick={onCancel}
               disabled={isSubmitting}
             >
@@ -88,41 +92,53 @@ export function StepNavigation({
         <div />
       )}
 
-      {/* Next/Complete button */}
-      <Tooltip>
-        <TooltipTrigger asChild>
+      {/* Right group: destructive Cancel + Next/Complete */}
+      <div className="flex gap-2">
+        {onDestructiveCancel && (
           <Button
-            variant="default"
-            onClick={isLastStep ? onComplete : onNext}
-            disabled={!canGoNext || isSubmitting}
-            {...nextButtonProps}
+            variant="destructive"
+            onClick={onDestructiveCancel}
+            disabled={isSubmitting}
           >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {t('processing')}
-              </>
-            ) : isLastStep ? (
-              <>
-                {resolvedComplete}
-                <Check className="ml-2 h-4 w-4" />
-              </>
-            ) : (
-              <>
-                {resolvedNext}
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </>
-            )}
+            {resolvedDestructiveCancel}
           </Button>
-        </TooltipTrigger>
-        <TooltipContent>
-          {!canGoNext
-            ? t('fillRequired')
-            : isLastStep
-              ? t('finish')
-              : t('nextTooltip')}
-        </TooltipContent>
-      </Tooltip>
+        )}
+
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="default"
+              onClick={isLastStep ? onComplete : onNext}
+              disabled={!canGoNext || isSubmitting}
+              {...nextButtonProps}
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  {t('processing')}
+                </>
+              ) : isLastStep ? (
+                <>
+                  {resolvedComplete}
+                  <Check className="ml-2 h-4 w-4" />
+                </>
+              ) : (
+                <>
+                  {resolvedNext}
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </>
+              )}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            {!canGoNext
+              ? t('fillRequired')
+              : isLastStep
+                ? t('finish')
+                : t('nextTooltip')}
+          </TooltipContent>
+        </Tooltip>
+      </div>
     </div>
   );
 }

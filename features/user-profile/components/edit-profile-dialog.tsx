@@ -1,6 +1,6 @@
 'use client';
 
-import { Pencil } from 'lucide-react';
+import { ArrowLeft, Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useTransition, useState } from 'react';
 import { toast } from 'sonner';
@@ -166,7 +166,13 @@ export function EditProfileDialog({ user }: EditProfileDialogProps) {
           </div>
 
           <DialogFooter className="pt-2">
-            <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isPending}>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => setOpen(false)}
+              disabled={isPending}
+              startIcon={<ArrowLeft className="size-4" />}
+            >
               {t('cancelButton')}
             </Button>
             <Button type="submit" disabled={isPending || bioOverLimit} isLoading={isPending}>

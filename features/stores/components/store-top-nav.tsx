@@ -32,14 +32,20 @@ export function StoreTopNav({ subdomain, expiryAlertCount }: StoreTopNavProps) {
 
   const items: TopNavItem[] = [
     { key: "dashboard", label: t("dashboard"), href: storeBase, active: segment === "", shortcut: "1" },
-    { key: "products", label: t("products"), href: `${storeBase}/products`, active: segment === "products", shortcut: "2" },
+    {
+      key: "products",
+      label: t("products"),
+      href: `${storeBase}/products`,
+      active: segment === "products",
+      badge: expiryAlertCount,
+      shortcut: "2",
+    },
     { key: "orders", label: t("orders"), href: `${storeBase}/orders`, active: segment === "orders", shortcut: "3" },
     {
       key: "operations",
       label: t("operations"),
       href: `${storeBase}/operations/branches`,
       active: segment === "operations",
-      badge: expiryAlertCount,
       shortcut: "4",
     },
     { key: "promotions", label: t("promotions"), href: `${storeBase}/promotions`, active: segment === "promotions", shortcut: "5" },
@@ -55,7 +61,7 @@ export function StoreTopNav({ subdomain, expiryAlertCount }: StoreTopNavProps) {
   ];
 
   return (
-    <div className="hidden lg:block border-b">
+    <div className="hidden lg:block border-b bg-card dark:bg-sidebar-primary-foreground shadow-md dark:shadow-2xl">
       <Container innerClassName="flex items-center">
         <nav className="flex items-center gap-6 overflow-x-auto">
           {items.map((item) => (

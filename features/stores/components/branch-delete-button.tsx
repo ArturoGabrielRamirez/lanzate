@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { ArrowLeft, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -122,10 +122,11 @@ export function BranchDeleteButton({
           </DialogHeader>
           <DialogFooter>
             <Button
-              variant="outline"
+              variant="destructive"
               size="sm"
               onClick={() => setIsConfirmOpen(false)}
               disabled={isPending}
+              startIcon={<ArrowLeft className="size-3.5" />}
             >
               {t("confirmDeleteCancel")}
             </Button>
@@ -173,6 +174,7 @@ export function BranchDeleteButton({
               size="sm"
               onClick={() => setIsTransferOpen(false)}
               disabled={isPending}
+              startIcon={<ArrowLeft className="size-3.5" />}
             >
               {t("transferMainCancel")}
             </Button>

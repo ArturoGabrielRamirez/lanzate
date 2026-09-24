@@ -260,6 +260,11 @@ export const PRODUCT_VALIDATION_MESSAGES = {
   FILE_SIZE_REQUIRED: 'products.validation.fileSizeRequired',
   FILE_TYPE_INVALID: 'products.validation.fileTypeInvalid',
 
+  // Per-variant physical dimension validation
+  DIMENSION_POSITIVE: 'products.validation.dimensionPositive',
+  WEIGHT_UNIT_INVALID: 'products.validation.weightUnitInvalid',
+  LENGTH_UNIT_INVALID: 'products.validation.lengthUnitInvalid',
+
   // Bundle validation
   BUNDLE_NAME_REQUIRED: 'products.validation.bundleNameRequired',
   BUNDLE_PRICE_REQUIRED: 'products.validation.bundlePriceRequired',
@@ -520,6 +525,9 @@ export const VARIANT_DETAIL_MESSAGES = {
   DELETE_PRODUCT_BUTTON: 'products.variantDetail.deleteProductButton',
   DELETE_PRODUCT_TITLE: 'products.variantDetail.deleteProductTitle',
   DELETE_PRODUCT_DESCRIPTION: 'products.variantDetail.deleteProductDescription',
+  PHYSICAL_TITLE: 'products.variantDetail.physicalTitle',
+  DIGITAL_TITLE: 'products.variantDetail.digitalTitle',
+  NOT_SET: 'products.variantDetail.notSet',
   PRICING_TITLE: 'products.variantDetail.pricingTitle',
   PRICE_LABEL: 'products.variantDetail.priceLabel',
   PROMOTIONAL_PRICE_LABEL: 'products.variantDetail.promotionalPriceLabel',

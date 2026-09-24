@@ -1,6 +1,6 @@
 'use client'
 
-import { Check, X, Loader2, ZoomIn, ZoomOut, Minimize2, Maximize2, Lock, Unlock } from 'lucide-react'
+import { ArrowLeft, Check, Loader2, ZoomIn, ZoomOut, Minimize2, Maximize2, Lock, Unlock } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState, useRef, useCallback, useEffect } from 'react'
 import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop'
@@ -305,8 +305,8 @@ export function CropView({
 
       {/* Actions */}
       <div className="flex items-center justify-end gap-2 pt-2 border-t">
-        <Button variant="outline" onClick={onCancel} disabled={isProcessing}>
-          <X className="w-4 h-4 mr-1" />
+        <Button variant="destructive" onClick={onCancel} disabled={isProcessing}>
+          <ArrowLeft className="w-4 h-4 mr-1" />
           {t('cancel')}
         </Button>
         <Button onClick={cropImage} disabled={isProcessing || !completedCrop}>

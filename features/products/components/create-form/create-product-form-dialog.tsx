@@ -129,7 +129,11 @@ export function CreateProductFormDialog({
       )}
 
       {phase === "form" && (
-        <CreateProductFormContent storeId={storeId} onGoBack={() => setPhase("method")} />
+        <CreateProductFormContent
+          storeId={storeId}
+          onGoBack={() => setPhase("method")}
+          onCancel={handleCancel}
+        />
       )}
     </Dialog>
   );

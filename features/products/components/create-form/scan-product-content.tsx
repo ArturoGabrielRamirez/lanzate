@@ -2,6 +2,7 @@
 
 import {
   AlertCircle,
+  ArrowLeft,
   CheckCircle2,
   Loader2,
   RotateCcw,
@@ -113,9 +114,12 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
           onClose={handleCameraClose}
         />
 
-        <DialogFooter className="flex flex-row gap-2 justify-start">
-          <Button variant="outline" onClick={onGoBack}>{t("goBack")}</Button>
-          <Button variant="outline" onClick={onCancel}>{t("cancel")}</Button>
+        <DialogFooter className="flex flex-row gap-2 justify-between!">
+          <Button variant="outline" onClick={onGoBack}>
+            <ArrowLeft className="mr-2 size-4" />
+            {t("goBack")}
+          </Button>
+          <Button variant="destructive" onClick={onCancel}>{t("cancel")}</Button>
         </DialogFooter>
       </DialogContent>
     );
@@ -162,12 +166,12 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
       ...(result.brand ? [{ icon: <Building2 className="size-4" />, label: t("fieldBrand"), value: result.brand }] : []),
       ...(result.estimatedPrice != null
         ? [
-            {
-              icon: <DollarSign className="size-4" />,
-              label: t("fieldEstimatedPrice"),
-              value: `$${result.estimatedPrice.toLocaleString("es-AR")}`,
-            },
-          ]
+          {
+            icon: <DollarSign className="size-4" />,
+            label: t("fieldEstimatedPrice"),
+            value: `$${result.estimatedPrice.toLocaleString("es-AR")}`,
+          },
+        ]
         : []),
     ];
 
@@ -219,7 +223,7 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
               <RotateCcw className="mr-2 size-4" />
               {t("retry")}
             </Button>
-            <Button variant="outline" onClick={onCancel}>{t("cancel")}</Button>
+            <Button variant="destructive" onClick={onCancel}>{t("cancel")}</Button>
           </div>
           <Button onClick={() => onComplete(result)}>
             {t("confirm")}

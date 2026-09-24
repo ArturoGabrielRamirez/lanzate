@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, Loader2, Sparkles } from "lucide-react";
+import { AlertCircle, ArrowLeft, Loader2, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
@@ -71,7 +71,7 @@ export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCre
             placeholder={t("placeholder")}
             rows={5}
             maxLength={MAX_DESCRIPTION_LENGTH}
-            className="resize-none"
+            className="resize-none bg-card"
             autoFocus
           />
 
@@ -82,15 +82,18 @@ export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCre
           </div>
         </div>
 
-        <DialogFooter className="flex justify-between flex-row">
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={onGoBack}>{t("goBack")}</Button>
-            <Button variant="outline" onClick={onCancel}>{t("cancel")}</Button>
-          </div>
-          <Button onClick={handleSubmit} disabled={!isValid}>
-            <Sparkles className="mr-2 size-4" />
-            {t("generate")}
+        <DialogFooter className="flex justify-between! flex-row">
+          <Button variant="outline" onClick={onGoBack}>
+            <ArrowLeft className="mr-2 size-4" />
+            {t("goBack")}
           </Button>
+          <div className="flex gap-2">
+            <Button variant="destructive" onClick={onCancel}>{t("cancel")}</Button>
+            <Button onClick={handleSubmit} disabled={!isValid}>
+              <Sparkles className="mr-2 size-4" />
+              {t("generate")}
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     );
@@ -115,7 +118,7 @@ export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCre
         </div>
         {description && (
           <p className="max-w-xs text-center text-xs italic text-muted-foreground line-clamp-3">
-            "{description.length > 80 ? `${description.slice(0, 80)}...` : description}"
+            &quot;{description.length > 80 ? `${description.slice(0, 80)}...` : description}&quot;
           </p>
         )}
       </div>

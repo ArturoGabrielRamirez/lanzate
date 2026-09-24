@@ -1,7 +1,7 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Loader } from "lucide-react";
+import { ArrowLeft, Loader } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { FormProvider, useForm } from "react-hook-form";
@@ -161,7 +161,11 @@ export function StoreThemeEditorDialog({
                 </div>
 
                 <div className="shrink-0 flex justify-end gap-2 border-t border-border px-4 py-3">
-                    <Button variant="outline" onClick={() => handleOpenChange(false)}>
+                    <Button
+                        variant="destructive"
+                        onClick={() => handleOpenChange(false)}
+                        startIcon={<ArrowLeft className="size-4" />}
+                    >
                         {t('cancelButton')}
                     </Button>
                     <Button

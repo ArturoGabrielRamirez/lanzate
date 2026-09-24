@@ -10,7 +10,6 @@ import { getTranslations } from "next-intl/server";
 
 import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
-import { Typography } from "@/features/global/components/typography/typography/typography";
 import { getMainBranchSetupStatusAction } from "@/features/stores/actions/get-main-branch-setup-status.action";
 import { BranchEditButton } from "@/features/stores/components/branch-edit-button";
 import { BranchSetupChecklistShell } from "@/features/stores/components/branch-setup-checklist-shell";
@@ -115,7 +114,7 @@ export async function BranchSetupChecklist({
       {!hasImages && (
         <Item
           layout="horizontal"
-          size="md"
+          size="sm"
           padding="sm"
           variant="info"
           rounded="md"
@@ -123,19 +122,15 @@ export async function BranchSetupChecklist({
           iconVariant="info"
           iconSize="xl"
           label={t("items.images.label")}
-          description={
-            <Typography className="line-clamp-2" variant="muted">
-              {t("items.images.description")}
-            </Typography>
-          }
+          description={t("items.images.description")}
           suffix={
-            <div className="flex flex-col gap-1 sm:flex-row sm:gap-2">
+            <div className="flex flex-col gap-1 sm:gap-2">
               <EditStoreImagesButton
                 storeId={storeId}
                 mediaType="logo"
                 currentImageUrl={logoUrl}
                 trigger={
-                  <Button size="lg" variant="outline">
+                  <Button size="xs" variant="outline">
                     <ImageIcon />
                     <span className="hidden md:inline">
                       {t("items.images.logoBtn")}
@@ -148,7 +143,7 @@ export async function BranchSetupChecklist({
                 mediaType="cover"
                 currentImageUrl={coverImage}
                 trigger={
-                  <Button size="lg" variant="default">
+                  <Button size="xs" variant="default">
                     <Edit />
                     <span className="hidden md:inline">
                       {t("items.images.coverBtn")}
@@ -164,7 +159,7 @@ export async function BranchSetupChecklist({
         <Item
           key={item.step}
           layout="horizontal"
-          size="md"
+          size="sm"
           padding="sm"
           variant="info"
           rounded="md"
@@ -172,11 +167,7 @@ export async function BranchSetupChecklist({
           iconVariant="info"
           iconSize="xl"
           label={item.label}
-          description={
-            <Typography className="line-clamp-2" variant="muted">
-              {item.description}
-            </Typography>
-          }
+          description={item.description}
           suffix={
             <BranchEditButton
               branchId={branchId}
