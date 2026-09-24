@@ -180,21 +180,21 @@ Phases: Phase 1 (Backend), Phase 2 (UI + Mascot), Phase 3 (Write Tools), Phase 3
 #### Task Group 4: Eviction Background Job
 **Dependencies:** Task Group 1 and 2 (constants for retention days)
 
-- [ ] 4.0 Complete the conversation eviction background job
-  - [ ] 4.1 Create eviction service in `features/ai-assistant/services/evict-conversations.service.ts`
+- [x] 4.0 Complete the conversation eviction background job
+  - [x] 4.1 Create eviction service in `features/ai-assistant/services/evict-conversations.service.ts`
     - Accepts `{ planType: string }` (or runs for all plans in one pass)
     - Looks up `RETENTION_DAYS[planType]` from constants
     - Calls `listEvictableConversationsData` to get candidates
     - Calls `deleteConversationData` for each candidate in FIFO order
     - Returns count of evicted conversations (for logging)
-  - [ ] 4.2 Create the eviction cron Route Handler at `app/api/ai/evict/route.ts`
+  - [x] 4.2 Create the eviction cron Route Handler at `app/api/ai/evict/route.ts`
     - `export async function POST(request: Request)`
     - Authenticate using an internal secret header (`x-internal-secret`) compared against `process.env.AI_EVICTION_SECRET`; return 401 if mismatch
     - Call `evictConversationsService` for all plan types
     - Return `Response.json({ evicted: count })` on success
     - Manual try/catch error handling (no `actionWrapper` — Route Handler)
-  - [ ] 4.3 Add `AI_EVICTION_SECRET` to `.env.example` with a placeholder value
-  - [ ] 4.4 Document the eviction endpoint in a comment at the top of the route file
+  - [x] 4.3 Add `AI_EVICTION_SECRET` to `.env.example` with a placeholder value
+  - [x] 4.4 Document the eviction endpoint in a comment at the top of the route file
     - Note: call `POST /api/ai/evict` with `x-internal-secret: <secret>` header from a Vercel Cron Job or external scheduler (e.g., daily at 03:00 UTC)
 
 **Acceptance Criteria:**
