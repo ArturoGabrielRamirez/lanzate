@@ -9,7 +9,7 @@ export function getStoreSegmentConfig(
     "": { title: t("dashboard"), label: "" },
     products: { title: t("products"), label: t("products") },
     orders: { title: t("orders"), label: t("orders") },
-    operations: { title: t("operations"), label: t("operations") },
+    operations: { title: t("myStore"), label: t("myStore") },
     history: { title: t("history"), label: t("history") },
     promotions: { title: t("promotions"), label: t("promotions") },
   };

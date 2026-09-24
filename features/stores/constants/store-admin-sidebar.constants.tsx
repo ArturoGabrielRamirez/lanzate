@@ -142,6 +142,13 @@ export function getSubNavButtons(
     case 'operations':
       return [
         {
+          icon: <LayoutDashboard className="size-4.5" />,
+          label: labels.home,
+          href: `${storeBase}/operations`,
+          active: subsegment === '',
+          shortcut: ['H'],
+        },
+        {
           icon: <MapPin className="size-4.5" />,
           label: labels.branches,
           href: `${storeBase}/operations/branches`,

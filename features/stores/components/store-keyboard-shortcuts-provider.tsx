@@ -14,12 +14,12 @@ import { useRouter as useIntlRouter, usePathname } from '@/i18n/navigation'
  *
  * Client wrapper that registers store-specific shortcuts for navigation.
  *
- * Numbers 1–8 navigate main sections from any tab:
- *   1=Dashboard, 2=Products, 3=Orders, 4=Operations, 5=Promotions, 6=History, 7=Analytics, 8=Settings
+ * Numbers 1–7 navigate main sections from any tab:
+ *   1=Mi Tienda, 2=Products, 3=Orders, 4=Promotions, 5=History, 6=Analytics, 7=Settings
  *
  * Tab 2 (help) overrides: 1=Support
  * Products sub-sections: F=todos, G=cate[G]orías, E=vEncimiento
- * Operations sub-sections: S=Sucursales, L=empLeados, V=proVeedores, U=orden compra
+ * Operations (Mi Tienda) sub-sections: H=Inicio, S=Sucursales, L=empLeados, V=proVeedores, U=orden compra
  * Operations quick actions: B=nueva Sucursal, I=Invitar empleado
  *
  * M / J / R switch to the nav / settings / help tab respectively.
@@ -42,7 +42,7 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
     : ['support', 'docs', 'feedback'].includes(segment) ? 2
     : 0
 
-  // Numbers 1–8: always navigate the main-level sections regardless of active tab.
+  // Numbers 1–7: always navigate the main-level sections regardless of active tab.
   // Settings sub-sections use letter keys below so the numeric hierarchy is preserved
   // from any sidebar tab.
   useKeyboardShortcuts({
@@ -50,7 +50,7 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
     onSectionChange: (num) => {
       const s = STORE_SETTINGS_SECTIONS
       const mainRoutes: Record<number, string> = {
-        1: '', 2: '/products', 3: '/orders', 4: '/operations/branches', 5: '/promotions', 6: '/history', 7: '/analytics', 8: `/settings/${s.GENERAL}`,
+        1: '/operations', 2: '/products', 3: '/orders', 4: '/promotions', 5: '/history', 6: '/analytics', 7: `/settings/${s.GENERAL}`,
       }
       const routes: Record<number, Record<number, string>> = {
         0: mainRoutes,
@@ -122,7 +122,7 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
   // M — switch to main nav tab (Mi Tienda)
   useHotkeys('m', (e) => {
     e.preventDefault()
-    router.push(storeBase)
+    router.push(`${storeBase}/operations`)
   }, { enableOnFormTags: false })
 
   // J — switch to settings tab (aJustes) → lands on General
@@ -168,6 +168,13 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
   // Operations sub-navigation (active when in /operations segment)
   // ============================================================
 
+  // H — Inicio (Home)
+  useHotkeys('h', (e) => {
+    if (segment !== 'operations') return
+    e.preventDefault()
+    router.push(`${storeBase}/operations`)
+  }, { enableOnFormTags: false })
+
   // S — branches ([S]ucursales)
   useHotkeys('s', (e) => {
     if (segment !== 'operations') return
@@ -207,9 +214,10 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
   // Quick actions via custom events (picked up by StoreAdminSidebar)
   // ============================================================
 
-  // C — create product (Dashboard and Products segments)
+  // C — create product (Inicio and Products segments)
   useHotkeys('c', (e) => {
-    if (segment !== '' && segment !== 'products') return
+    const isInicio = segment === 'operations' && (segments[1] ?? '') === ''
+    if (!isInicio && segment !== 'products') return
     e.preventDefault()
     document.dispatchEvent(new CustomEvent('store:action:createProduct'))
   }, { enableOnFormTags: false })

@@ -136,7 +136,7 @@ export interface ProductsActionsPanelProps {
 
 export interface OperationsActionsPanelProps {
     storeBase: string;
-    labels: Pick<BottomNavStoreLabels, "branches" | "suppliers" | "supplierOrders">;
+    labels: Pick<BottomNavStoreLabels, "home" | "branches" | "suppliers" | "supplierOrders">;
 }
 
 export interface SettingsActionsPanelProps {
@@ -245,6 +245,8 @@ export interface StoreHeaderToolbarProps {
 export interface BottomNavStoreLabels {
     back: string;
     general: string;
+    home: string;
+    myStore: string;
     products: string;
     orders: string;
     operations: string;

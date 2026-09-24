@@ -38,6 +38,7 @@ export function StoreSideNav({ subdomain, accessContext, expiryAlertCount }: Sto
   const subsegment = segments[1] ?? "";
 
   const subNavLabels = {
+    home: t("home"),
     all: t("all"),
     categories: t("categories"),
     branches: t("branches"),
@@ -58,12 +59,13 @@ export function StoreSideNav({ subdomain, accessContext, expiryAlertCount }: Sto
     expiry: expiryAlertCount,
   });
 
-  // Operations sub-nav: filter branches/employees based on employee permissions
+  // Operations sub-nav: Inicio is owner-only; branches/employees filtered by employee permissions
   // Products sub-nav: filter expiry based on employee permissions
   const sectionItems = segment === "operations"
     ? allSectionItems.filter((_: NavBtn, idx: number) => {
-        if (idx === 0) return canSeeSection(accessContext, ["can_manage_branches"]);
-        if (idx === 1) return canSeeSection(accessContext, ["can_manage_employees"]);
+        if (idx === 0) return !accessContext || accessContext.isOwner;
+        if (idx === 1) return canSeeSection(accessContext, ["can_manage_branches"]);
+        if (idx === 2) return canSeeSection(accessContext, ["can_manage_employees"]);
         return true;
       })
     : segment === "products"

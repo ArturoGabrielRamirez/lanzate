@@ -3,6 +3,7 @@
 import {
   Building01Icon,
   ContainerTruck01Icon,
+  Home01Icon,
   Invoice01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -20,12 +21,28 @@ import { Link } from "@/i18n/navigation";
 export function OperationsActionsPanel({ storeBase, labels }: OperationsActionsPanelProps) {
   const pathname = usePathname();
   const { setActivePanel } = useBottomNav();
+  const onHome = pathname === `${storeBase}/operations`;
   const onBranches = pathname.includes(`${storeBase}/operations/branches`);
   const onSuppliers = pathname.includes(`${storeBase}/operations/suppliers`);
   const onPurchaseOrders = pathname.includes(`${storeBase}/operations/purchase-orders`);
 
   return (
     <div className="space-y-0.5 p-1.5 py-0.5">
+      <Link
+        href={`${storeBase}/operations`}
+        onClick={() => setActivePanel(null)}
+        className={cn(BOTTOM_NAV_PANEL_SHARED_HOVER, onHome && BOTTOM_NAV_PANEL_ACTIVE)}
+      >
+        <HugeiconsIcon
+          icon={Home01Icon}
+          size={18}
+          className={cn(
+            "transition-all duration-75",
+            onHome ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"
+          )}
+        />
+        <span>{labels.home}</span>
+      </Link>
       <Link
         href={`${storeBase}/operations/branches`}
         onClick={() => setActivePanel(null)}

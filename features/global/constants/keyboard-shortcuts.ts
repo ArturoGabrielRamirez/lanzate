@@ -75,7 +75,7 @@ export const dashboardShortcuts: ShortcutEntry[] = [
 
 export const storeNavShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
-  { keys: ['1-8'], label: 'statusBar.navigate' },
+  { keys: ['1-7'], label: 'statusBar.navigate' },
   { keys: ['C'], label: 'statusBar.createProduct' },
   { keys: ['N'], label: 'statusBar.sale' },
   H_HINT,
@@ -83,7 +83,7 @@ export const storeNavShortcuts: ShortcutEntry[] = [
 
 export const storeProductsShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
-  { keys: ['1-8'], label: 'statusBar.navigate' },
+  { keys: ['1-7'], label: 'statusBar.navigate' },
   { keys: ['F'], label: 'statusBar.all' },
   { keys: ['G'], label: 'statusBar.categories' },
   { keys: ['C'], label: 'statusBar.create' },
@@ -92,7 +92,7 @@ export const storeProductsShortcuts: ShortcutEntry[] = [
 
 export const storeOrdersShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
-  { keys: ['1-8'], label: 'statusBar.navigate' },
+  { keys: ['1-7'], label: 'statusBar.navigate' },
   { keys: ['N'], label: 'statusBar.newSale' },
   H_HINT,
 ]
@@ -109,7 +109,8 @@ export const orderDetailShortcuts: ShortcutEntry[] = [
 
 export const storeOperationsShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
-  { keys: ['1-8'], label: 'statusBar.navigate' },
+  { keys: ['1-7'], label: 'statusBar.navigate' },
+  { keys: ['H'], label: 'statusBar.home' },
   { keys: ['S'], label: 'statusBar.branches' },
   { keys: ['L'], label: 'statusBar.employees' },
   { keys: ['V'], label: 'statusBar.suppliers' },
@@ -121,7 +122,7 @@ export const storeOperationsShortcuts: ShortcutEntry[] = [
 
 export const storeSettingsShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
-  { keys: ['1-8'], label: 'statusBar.navigate' },
+  { keys: ['1-7'], label: 'statusBar.navigate' },
   { keys: ['G', 'C', 'O', 'Q', 'V', 'L', 'Z'], label: 'statusBar.section', separator: '/' },
   { keys: ['Ctrl', 'S'], label: 'statusBar.save', separator: '+' },
   { keys: ['M'], label: 'statusBar.myStore' },
@@ -560,7 +561,7 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
   // Tab 0 — main navigation
   {
     keyCombo: '1',
-    descriptionKey: 'shortcuts.store.dashboard',
+    descriptionKey: 'shortcuts.store.myStore',
     category: 'store',
     conditionText: 'conditions.tabNav',
   },
@@ -578,30 +579,24 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
   },
   {
     keyCombo: '4',
-    descriptionKey: 'shortcuts.store.operations',
-    category: 'store',
-    conditionText: 'conditions.tabNav',
-  },
-  {
-    keyCombo: '5',
     descriptionKey: 'shortcuts.store.promotions',
     category: 'store',
     conditionText: 'conditions.tabNav',
   },
   {
-    keyCombo: '6',
+    keyCombo: '5',
     descriptionKey: 'shortcuts.store.history',
     category: 'store',
     conditionText: 'conditions.tabNav',
   },
   {
-    keyCombo: '7',
+    keyCombo: '6',
     descriptionKey: 'shortcuts.store.analytics',
     category: 'store',
     conditionText: 'conditions.tabNav',
   },
   {
-    keyCombo: '8',
+    keyCombo: '7',
     descriptionKey: 'shortcuts.store.settingsNav',
     category: 'store',
     conditionText: 'conditions.tabNav',
@@ -714,6 +709,12 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
   // ============================================================
   // Store — Operations sub-navigation (active when in /operations)
   // ============================================================
+  {
+    keyCombo: 'H',
+    descriptionKey: 'shortcuts.store.operationsHome',
+    category: 'store',
+    conditionText: 'conditions.sectionOperations',
+  },
   {
     keyCombo: 'S',
     descriptionKey: 'shortcuts.store.operationsBranches',
