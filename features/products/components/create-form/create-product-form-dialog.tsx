@@ -87,7 +87,7 @@ export function CreateProductFormDialog({
           variants: hasVariants ? generateVariantCombinations(options) : [],
           simpleVariant: {
             ...init.variants.simpleVariant,
-            price: hasVariants ? 0 : (result.estimatedPrice ?? 0),
+            price: hasVariants ? null : (result.estimatedPrice ?? null),
           },
         },
       });

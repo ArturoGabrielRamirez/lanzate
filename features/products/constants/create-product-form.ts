@@ -55,7 +55,7 @@ export const CREATE_PRODUCT_INITIAL_VALUES: CreateProductFormState = {
     options: [],
     variants: [],
     simpleVariant: {
-      price: 0,
+      price: null,
       stock: null,
       barcode: "",
       sku: "",

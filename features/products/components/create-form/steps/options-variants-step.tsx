@@ -59,7 +59,7 @@ export function OptionsVariantsStep() {
     defaultValues: simpleVariant,
     mode: "onChange",
   });
-  const { control, formState: { isValid: simpleVariantIsValid } } = simpleVariantMethods;
+  const { control, trigger, formState: { isValid: simpleVariantIsValid } } = simpleVariantMethods;
 
   // Sync simple variant values and validation → context (only when !hasVariants)
   useFormStepSync(
@@ -69,6 +69,14 @@ export function OptionsVariantsStep() {
     (data) => setValues({ variants: { ...variants, simpleVariant: data } }),
     (step, valid) => { if (!hasVariants) setStepValid(step, valid); }
   );
+
+  // Force an initial validation pass so an empty/invalid price shows its error
+  // immediately on arrival — RHF's mode:"onChange" never validates on mount.
+  useEffect(() => {
+    if (!hasVariants) {
+      trigger("price");
+    }
+  }, [hasVariants, trigger]);
 
   // Step validity for hasVariants mode: all variants must have price > 0
   useEffect(() => {
