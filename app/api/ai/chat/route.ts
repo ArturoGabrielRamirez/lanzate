@@ -15,7 +15,7 @@
  * 6. Persist user message to AiMessage BEFORE calling the model
  * 7. Load conversation history for context window
  * 8. Build system prompt with store context and active locale
- * 9. Call streamText with AI read tools and return the streaming response
+ * 9. Call streamText with AI read + write tools and return the streaming response
  * 10. onFinish: persist assistant message, increment quota counter, track tokens
  *
  * Error responses are structured JSON with a `code` field for client-side handling.
@@ -31,7 +31,7 @@ import { findOrCreateConversationData } from '@/features/ai-assistant/data/find-
 import { getConversationMessagesData } from '@/features/ai-assistant/data/get-conversation-messages.data';
 import { incrementCallsUsedData } from '@/features/ai-assistant/data/increment-calls-used.data';
 import { aiChatRequestSchema } from '@/features/ai-assistant/schemas/ai-chat-request.schema';
-import { buildReadTools } from '@/features/ai-assistant/services/ai-tools.service';
+import { buildReadTools, buildWriteTools } from '@/features/ai-assistant/services/ai-tools.service';
 import { buildSystemPromptService } from '@/features/ai-assistant/services/build-system-prompt.service';
 import { checkQuotaService } from '@/features/ai-assistant/services/check-quota.service';
 import { trackTokenUsageService } from '@/features/ai-assistant/services/track-token-usage.service';
@@ -95,7 +95,7 @@ export async function POST(request: Request): Promise<Response> {
       );
     }
 
-    let validatedBody: { conversationId?: string; message: string; storeId: string };
+    let validatedBody: { message: string; storeId: string };
     try {
       validatedBody = await aiChatRequestSchema.validate(rawBody, {
         abortEarly: true,
@@ -109,7 +109,7 @@ export async function POST(request: Request): Promise<Response> {
       );
     }
 
-    const { conversationId: requestedConversationId, message, storeId } = validatedBody;
+    const { message, storeId } = validatedBody;
 
     // 3. Verify the storeId belongs to the authenticated user
     const store = await prisma.store.findFirst({
@@ -178,9 +178,6 @@ export async function POST(request: Request): Promise<Response> {
     );
 
     // Map stored messages to the format expected by streamText
-    // Exclude the just-appended user message (last item) to avoid duplication —
-    // streamText accepts the full messages array including the new user message,
-    // but since we already appended it and load it from DB, we pass the full history.
     const modelMessages = toModelMessages(historyMessages);
 
     // 8. Build system prompt
@@ -191,12 +188,12 @@ export async function POST(request: Request): Promise<Response> {
       locale,
     });
 
-    // 9. Call streamText with AI read tools
+    // 9. Call streamText with both read and write AI tools
     const result = streamText({
       model: google(process.env.AI_MODEL_ID ?? 'gemini-2.0-flash'),
       system: systemPrompt,
       messages: modelMessages,
-      tools: buildReadTools(storeId),
+      tools: { ...buildReadTools(storeId), ...buildWriteTools(storeId) },
       maxSteps: 5,
       onFinish: async ({ text, totalUsage }) => {
         // Persist assistant response

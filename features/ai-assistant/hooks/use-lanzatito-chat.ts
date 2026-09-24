@@ -13,8 +13,14 @@
  * relevant types:
  * - `text-delta`: append delta to the current assistant message
  * - `tool-input-available`: a tool call is starting → set mascotState 'buscando'
+ * - `tool-result`: a tool finished executing — check for artifact markers
  * - `finish`: stream completed → set mascotState 'listo'
  * - `error`: stream error → set mascotState 'error'
+ *
+ * Artifact extraction (Task 7.6):
+ * When a `tool-result` chunk arrives with `result.artifact === 'product_card'`,
+ * the hook extracts `result.product` and attaches it to the current assistant
+ * message so ChatMessageList can render a ProductCardArtifact below the text.
  *
  * Mascot state machine:
  * - 'pensando'  — user submitted; waiting for first token
@@ -30,6 +36,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getQuotaStatusAction } from '@/features/ai-assistant/actions/get-quota-status.action';
 import { AI_CHAT_ROUTE } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import type {
+  AiProductData,
   ChatMessage,
   MascotState,
   QuotaStatus,
@@ -49,6 +56,17 @@ interface ToolInputChunk {
   [key: string]: unknown;
 }
 
+interface ToolResultChunk {
+  type: 'tool-result';
+  toolCallId: string;
+  result: {
+    success?: boolean;
+    artifact?: string;
+    product?: AiProductData;
+    [key: string]: unknown;
+  };
+}
+
 interface FinishChunk {
   type: 'finish';
   [key: string]: unknown;
@@ -59,7 +77,13 @@ interface ErrorChunk {
   errorText: string;
 }
 
-type UIMessageChunk = TextDeltaChunk | ToolInputChunk | FinishChunk | ErrorChunk | { type: string; [key: string]: unknown };
+type UIMessageChunk =
+  | TextDeltaChunk
+  | ToolInputChunk
+  | ToolResultChunk
+  | FinishChunk
+  | ErrorChunk
+  | { type: string; [key: string]: unknown };
 
 // ---------------------------------------------------------------------------
 // Hook params and return type
@@ -233,6 +257,24 @@ export function useLanzatitoChat({
                   case 'tool-input-available': {
                     // A tool call is starting — switch mascot to 'buscando'
                     setMascotState('buscando');
+                    break;
+                  }
+                  case 'tool-result': {
+                    // A tool finished — check for product_card artifact marker
+                    const toolResult = chunk as ToolResultChunk;
+                    if (
+                      toolResult.result?.artifact === 'product_card' &&
+                      toolResult.result?.product
+                    ) {
+                      const product = toolResult.result.product as AiProductData;
+                      setMessages((prev) =>
+                        prev.map((m) =>
+                          m.id === assistantId
+                            ? { ...m, artifact: { type: 'product_card', product } }
+                            : m
+                        )
+                      );
+                    }
                     break;
                   }
                   case 'finish': {

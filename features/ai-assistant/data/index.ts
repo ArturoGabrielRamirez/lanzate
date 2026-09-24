@@ -22,5 +22,9 @@ export { listProductsForAiData } from '@/features/ai-assistant/data/list-product
 export { listBranchesForAiData } from '@/features/ai-assistant/data/list-branches-for-ai.data';
 export { getStatsForAiData } from '@/features/ai-assistant/data/get-stats-for-ai.data';
 
+// AI write tool data functions
+export { createProductFromAiData } from '@/features/ai-assistant/data/create-product-from-ai.data';
+export { updateProductFromAiData } from '@/features/ai-assistant/data/update-product-from-ai.data';
+
 // Layout integration helpers
 export { getFirstStoreIdData } from '@/features/ai-assistant/data/get-first-store-id.data';

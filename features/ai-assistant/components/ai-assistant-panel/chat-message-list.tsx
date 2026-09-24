@@ -10,12 +10,16 @@
  * - Assistant messages: left-aligned, plain text with line-break support
  * - Streaming: blinking cursor appended at the end of the last assistant message
  *   while `isLoading` is true
+ * - Artifact: when an assistant message has `artifact.type === 'product_card'`,
+ *   a ProductCardArtifact is rendered below the text bubble with a slide-up entry
+ *   animation (via Framer Motion inside ProductCardArtifact).
  *
  * Auto-scrolls to the bottom when new messages arrive.
  */
 
 import { useEffect, useRef } from 'react';
 
+import { ProductCardArtifact } from '@/features/ai-assistant/components/ai-assistant-panel/product-card-artifact';
 import type { ChatMessageListProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { cn } from '@/features/shadcn/utils/cn';
 
@@ -51,37 +55,46 @@ export function ChatMessageList({ messages, isLoading }: ChatMessageListProps) {
           : '';
 
         return (
-          <div
-            key={message.id}
-            className={cn(
-              'flex',
-              isUser ? 'justify-end' : 'justify-start',
-            )}
-          >
+          <div key={message.id} className="flex flex-col">
+            {/* Message bubble */}
             <div
               className={cn(
-                'max-w-[80%] rounded-2xl px-3 py-2 text-sm break-words',
-                isUser
-                  ? 'bg-primary text-primary-foreground rounded-br-sm'
-                  : 'bg-muted text-foreground rounded-bl-sm',
+                'flex',
+                isUser ? 'justify-end' : 'justify-start',
               )}
             >
-              {/* Render text with line-break support */}
-              {textContent.split('\n').map((line, lineIndex) => (
-                <span key={lineIndex}>
-                  {line}
-                  {lineIndex < textContent.split('\n').length - 1 && <br />}
-                </span>
-              ))}
+              <div
+                className={cn(
+                  'max-w-[80%] rounded-2xl px-3 py-2 text-sm break-words',
+                  isUser
+                    ? 'bg-primary text-primary-foreground rounded-br-sm'
+                    : 'bg-muted text-foreground rounded-bl-sm',
+                )}
+              >
+                {/* Render text with line-break support */}
+                {textContent.split('\n').map((line, lineIndex) => (
+                  <span key={lineIndex}>
+                    {line}
+                    {lineIndex < textContent.split('\n').length - 1 && <br />}
+                  </span>
+                ))}
 
-              {/* Blinking cursor at the end of the last assistant message while streaming */}
-              {isLastAssistant && isLoading && (
-                <span
-                  className="inline-block w-0.5 h-3.5 bg-current ml-0.5 align-middle animate-pulse"
-                  aria-hidden="true"
-                />
-              )}
+                {/* Blinking cursor at the end of the last assistant message while streaming */}
+                {isLastAssistant && isLoading && (
+                  <span
+                    className="inline-block w-0.5 h-3.5 bg-current ml-0.5 align-middle animate-pulse"
+                    aria-hidden="true"
+                  />
+                )}
+              </div>
             </div>
+
+            {/* Product card artifact — rendered below the assistant text bubble */}
+            {!isUser && message.artifact?.type === 'product_card' && (
+              <div className="mt-1 px-1">
+                <ProductCardArtifact product={message.artifact.product} />
+              </div>
+            )}
           </div>
         );
       })}

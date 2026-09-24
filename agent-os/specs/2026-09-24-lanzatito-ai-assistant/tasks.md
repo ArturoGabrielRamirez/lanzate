@@ -372,16 +372,16 @@ Phases: Phase 1 (Backend), Phase 2 (UI + Mascot), Phase 3 (Write Tools), Phase 3
 #### Task Group 7: Write Tools and Product Card Confirmation
 **Dependencies:** Task Groups 3 and 6
 
-- [ ] 7.0 Complete AI write tools and product card confirmation animation
-  - [ ] 7.1 Write 2–5 focused tests for write tools
+- [x] 7.0 Complete AI write tools and product card confirmation animation
+  - [x] 7.1 Write 2–5 focused tests for write tools
     - Test: `create_product` tool's `execute` function creates a product when given valid `name`, `price`, `stock`, and the product belongs to the correct store
     - Test: `create_product` tool's `execute` function returns an error when the store authorization check fails (storeId mismatch)
     - Test: `edit_product` tool's `execute` function applies partial updates and verifies only the specified fields changed
     - Skip testing the confirmation card animation (visual, not unit-testable)
-  - [ ] 7.2 Create the write tool data functions under `features/ai-assistant/data/`
+  - [x] 7.2 Create the write tool data functions under `features/ai-assistant/data/`
     - `create-product-from-ai.data.ts` — delegates to the existing product creation data/service layer in `features/products/`; do not duplicate product creation logic; accept `{ storeId, name, price, stock, category?, description? }` and return the created product
     - `update-product-from-ai.data.ts` — fetches the existing product by `productId`, verifies it belongs to `storeId`, merges provided fields, persists via Prisma update; return the updated product
-  - [ ] 7.3 Extend `ai-tools.service.ts` with write tool definitions
+  - [x] 7.3 Extend `ai-tools.service.ts` with write tool definitions
     - `create_product`: Zod schema with `name` (string), `price` (number positive), `stock` (int nonnegative), `category` (string optional), `description` (string optional)
       - `execute`: calls `createProductFromAiData`; on success, returns a structured response `{ success: true, product: {...}, artifact: 'product_card' }` — the `artifact` field signals the panel to render the confirmation card
       - After successful creation, call `revalidatePath` for the products list route (e.g., `/(private)/products`)
@@ -389,21 +389,21 @@ Phases: Phase 1 (Backend), Phase 2 (UI + Mascot), Phase 3 (Write Tools), Phase 3
       - `execute`: calls `updateProductFromAiData`; same structured response pattern with `artifact: 'product_card'`
       - After successful edit, call `revalidatePath` for the product detail route
     - Export updated `buildWriteTools(storeId: string)` factory; compose with `buildReadTools` in the Route Handler
-  - [ ] 7.4 Update the Route Handler at `app/api/ai/chat/route.ts` to include write tools
+  - [x] 7.4 Update the Route Handler at `app/api/ai/chat/route.ts` to include write tools
     - Replace `buildReadTools(storeId)` with `{ ...buildReadTools(storeId), ...buildWriteTools(storeId) }` in the `tools` passed to `streamText`
     - No other Route Handler changes needed
-  - [ ] 7.5 Create the product card confirmation component in `features/ai-assistant/components/ai-assistant-panel/product-card-artifact.tsx`
+  - [x] 7.5 Create the product card confirmation component in `features/ai-assistant/components/ai-assistant-panel/product-card-artifact.tsx`
     - `"use client"`
     - Wraps the existing `ProductCard` from `features/products/components/product-card.tsx` in a `motion.div`
     - Entry animation: `initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: 'easeOut' }}`
     - Do NOT modify `ProductCard` itself — wrap only
     - Rendered inline in the chat thread below the assistant's text response when the assistant message contains `artifact: 'product_card'`
     - Props: `{ product: Product }` — use the existing `Product` type from `features/products/types/`
-  - [ ] 7.6 Update `ChatMessageList` (from step 6.4) to detect and render product card artifacts
+  - [x] 7.6 Update `ChatMessageList` (from step 6.4) to detect and render product card artifacts
     - After rendering an assistant message's text content, check if the parsed message data includes `artifact: 'product_card'`
     - If yes, render `<ProductCardArtifact product={...} />` below the text bubble
     - The artifact data is extracted from the structured JSON the tool's `execute` returns (transmitted via the Vercel AI SDK data stream)
-  - [ ] 7.7 Ensure write tool tests pass
+  - [x] 7.7 Ensure write tool tests pass
     - Run ONLY the 2–5 tests from step 7.1
 
 **Acceptance Criteria:**

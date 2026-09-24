@@ -77,17 +77,43 @@ export interface LanzatitoMascotProps {
 }
 
 // ---------------------------------------------------------------------------
+// AI Write Tool Types
+// ---------------------------------------------------------------------------
+
+/**
+ * Minimal product data returned by the AI write tools (create_product /
+ * edit_product) and embedded in the `artifact` field of an assistant message.
+ * Kept flat so the ProductCardArtifact component can render without additional
+ * database fetches.
+ *
+ * Note: `category` maps to Product.brand in the database (same convention used
+ * by listProductsForAiData).
+ */
+export interface AiProductData {
+  id: string;
+  name: string;
+  price: number;
+  stock: number;
+  category?: string;
+}
+
+// ---------------------------------------------------------------------------
 // Chat Panel Component Types
 // ---------------------------------------------------------------------------
 
 /**
  * A single chat message displayed in the panel.
- * Kept minimal — only the fields the UI needs to render a bubble.
+ * artifact is set when an AI write tool returns a product_card marker —
+ * the ChatMessageList renders a ProductCardArtifact below the text bubble.
  */
 export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
+  artifact?: {
+    type: 'product_card';
+    product: AiProductData;
+  };
 }
 
 /**
