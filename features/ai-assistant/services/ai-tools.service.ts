@@ -89,6 +89,23 @@ export function buildReadTools(storeId: string) {
  * @param storeId - The authenticated user's active store ID
  * @returns Record of write tool definitions ready to merge with read tools
  */
+const createProductSchema = z.object({
+  name: z.string().describe('The product name.'),
+  price: z.number().positive().describe('The product price in the store currency.'),
+  stock: z.number().int().nonnegative().describe('Initial stock quantity.'),
+  category: z.string().optional().describe('Optional product category or brand.'),
+  description: z.string().optional().describe('Optional product description.'),
+});
+
+const editProductSchema = z.object({
+  productId: z.string().describe('The ID of the product to edit.'),
+  name: z.string().optional().describe('New product name.'),
+  price: z.number().positive().optional().describe('New product price.'),
+  stock: z.number().int().nonnegative().optional().describe('New stock quantity.'),
+  category: z.string().optional().describe('New product category or brand.'),
+  description: z.string().optional().describe('New product description.'),
+});
+
 export function buildWriteTools(storeId: string) {
   return {
     /**
@@ -98,38 +115,16 @@ export function buildWriteTools(storeId: string) {
     create_product: tool({
       description:
         'Creates a new product in the store with the given name, price, stock, and optional category and description. Returns the created product.',
-      parameters: z.object({
-        name: z.string().describe('The product name.'),
-        price: z.number().positive().describe('The product price in the store currency.'),
-        stock: z
-          .number()
-          .int()
-          .nonnegative()
-          .describe('Initial stock quantity.'),
-        category: z
-          .string()
-          .optional()
-          .describe('Optional product category or brand.'),
-        description: z
-          .string()
-          .optional()
-          .describe('Optional product description.'),
-      }),
-      execute: async (params: {
-        name: string;
-        price: number;
-        stock: number;
-        category?: string;
-        description?: string;
-      }) => {
+      parameters: createProductSchema,
+      execute: async ({ name, price, stock, category, description }: z.infer<typeof createProductSchema>) => {
         try {
           const product = await createProductFromAiData({
             storeId,
-            name: params.name,
-            price: params.price,
-            stock: params.stock,
-            category: params.category,
-            description: params.description,
+            name,
+            price,
+            stock,
+            category,
+            description,
           });
 
           // Revalidate the stores layout so the products page reflects the new product
@@ -157,46 +152,17 @@ export function buildWriteTools(storeId: string) {
     edit_product: tool({
       description:
         'Edits an existing product by productId. Only the fields you provide will be updated. Returns the updated product.',
-      parameters: z.object({
-        productId: z.string().describe('The ID of the product to edit.'),
-        name: z.string().optional().describe('New product name.'),
-        price: z
-          .number()
-          .positive()
-          .optional()
-          .describe('New product price.'),
-        stock: z
-          .number()
-          .int()
-          .nonnegative()
-          .optional()
-          .describe('New stock quantity.'),
-        category: z
-          .string()
-          .optional()
-          .describe('New product category or brand.'),
-        description: z
-          .string()
-          .optional()
-          .describe('New product description.'),
-      }),
-      execute: async (params: {
-        productId: string;
-        name?: string;
-        price?: number;
-        stock?: number;
-        category?: string;
-        description?: string;
-      }) => {
+      parameters: editProductSchema,
+      execute: async ({ productId, name, price, stock, category, description }: z.infer<typeof editProductSchema>) => {
         try {
           const product = await updateProductFromAiData({
             storeId,
-            productId: params.productId,
-            name: params.name,
-            price: params.price,
-            stock: params.stock,
-            category: params.category,
-            description: params.description,
+            productId,
+            name,
+            price,
+            stock,
+            category,
+            description,
           });
 
           // Revalidate the stores layout so the products page reflects the edit

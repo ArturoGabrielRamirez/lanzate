@@ -14,6 +14,8 @@
  * @param storeId - The store to compute stats for
  * @returns Business metrics object
  */
+import { OrderLifecycleStatus } from '@prisma/client';
+
 import { prisma } from '@/lib/prisma';
 
 export interface AiTopProduct {
@@ -43,7 +45,10 @@ export async function getStatsForAiData(
   priorPeriodStart.setDate(priorPeriodStart.getDate() - 60);
 
   // Countable order statuses (exclude QUOTE and CANCELLED)
-  const countableStatuses = ['OPEN', 'COMPLETED'] as const;
+  const countableStatuses: OrderLifecycleStatus[] = [
+    OrderLifecycleStatus.OPEN,
+    OrderLifecycleStatus.COMPLETED,
+  ];
 
   // Fetch current period orders and prior period revenue in parallel
   const [currentOrders, priorOrders] = await Promise.all([
