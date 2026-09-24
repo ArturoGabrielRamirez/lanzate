@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation';
 import { AccessManagerProvider } from '@/features/access/components';
 import { ROLE_PERMISSION_MAP } from '@/features/access/constants';
 import type { UserSession } from '@/features/access/types/access';
+import { AiAssistantPanel } from '@/features/ai-assistant/components/ai-assistant-panel';
+import { getFirstStoreIdData } from '@/features/ai-assistant/data';
 import { requireAuth } from '@/features/auth/utils';
 import { BottomNavBar } from '@/features/global/components/bottom-nav';
 import { KeyboardShortcutsProvider } from '@/features/global/components/keyboard-shortcuts';
@@ -37,6 +39,7 @@ export const metadata: Metadata = {
  * - Renders PrivateHeader navigation
  * - Re-acceptance gate: redirects to /accept-terms if user's termsAcceptedVersion
  *   is older than the currently published Terms version
+ * - Renders AiAssistantPanel (Lanzatito) on all authenticated admin pages
  */
 export default async function PrivateLayout({
   children,
@@ -78,6 +81,10 @@ export default async function PrivateLayout({
   const subscription = await getUserSubscriptionData(dbUser.id);
   const accountType = subscription?.accountType ?? DEFAULT_ACCOUNT_TYPE;
 
+  // Fetch the user's first owned store to provide a default store context
+  // for the Lanzatito AI assistant panel on all admin pages.
+  const defaultStoreId = await getFirstStoreIdData(dbUser.id);
+
   // Build user session for AccessManagerProvider
   const userSession: UserSession = {
     id: dbUser.id,
@@ -99,6 +106,12 @@ export default async function PrivateLayout({
             </MainContent>
             <BottomNavBar />
             <KeyboardShortcutsProvider />
+            {/* Lanzatito AI assistant — fixed floating panel on all admin pages */}
+            <AiAssistantPanel
+              storeId={defaultStoreId}
+              userId={dbUser.id}
+              planType={accountType}
+            />
           </PrivateHeaderProvider>
         </BottomNavProvider>
       </TooltipProvider>

@@ -283,50 +283,50 @@ Phases: Phase 1 (Backend), Phase 2 (UI + Mascot), Phase 3 (Write Tools), Phase 3
 #### Task Group 6: Chat Panel UI and Layout Integration
 **Dependencies:** Task Groups 2, 3, and 5
 
-- [ ] 6.0 Complete the floating chat panel and layout integration
-  - [ ] 6.1 Write 2–6 focused tests for the chat panel
+- [x] 6.0 Complete the floating chat panel and layout integration
+  - [x] 6.1 Write 2–6 focused tests for the chat panel
     - Test: `AiAssistantPanel` renders the trigger button without crashing
     - Test: clicking the trigger button toggles panel open/closed (check aria-expanded or visible content)
     - Test: submitting a message with Enter key dispatches the expected fetch call (mock `fetch`)
     - Test: Shift+Enter in the textarea inserts a newline without submitting
     - Skip testing streaming incremental rendering (too complex for unit tests)
-  - [ ] 6.2 Create the custom `useLanzatitoPanel` hook in `features/ai-assistant/hooks/use-lanzatito-panel.ts`
+  - [x] 6.2 Create the custom `useLanzatitoPanel` hook in `features/ai-assistant/hooks/use-lanzatito-panel.ts`
     - `"use client"` hook (file-level directive at top of file, not in function body)
     - Manages `isOpen: boolean` state
     - On mount via `useLayoutEffect`: reads `localStorage.getItem(PANEL_LOCALSTORAGE_KEY)` and sets initial state to avoid flicker
       - Reference pattern: `features/layout/providers/private-header-provider.tsx`
     - On every open/close change: writes `localStorage.setItem(PANEL_LOCALSTORAGE_KEY, ...)` as a side effect
     - Returns `{ isOpen, open, close, toggle }`
-  - [ ] 6.3 Create the `useLanzatitoChat` hook in `features/ai-assistant/hooks/use-lanzatito-chat.ts`
+  - [x] 6.3 Create the `useLanzatitoChat` hook in `features/ai-assistant/hooks/use-lanzatito-chat.ts`
     - `"use client"` hook
     - Manages: `messages` array (hydrated on mount via `loadConversationHistoryAction`), `conversationId`, `mascotState: MascotState`, `isStreaming: boolean`, `quotaStatus: QuotaStatus | null`
     - Fetches quota on mount via `getQuotaStatusAction`
     - `sendMessage(text: string)`: sets `mascotState` to `'pensando'`, calls `fetch(AI_CHAT_ROUTE, { method: 'POST', body: ... })`, reads the `ReadableStream` incrementally, appends streamed chunks to the assistant message in local state, sets `mascotState` to `'buscando'` when a tool-call chunk is detected (via Vercel AI SDK stream data protocol), sets `mascotState` to `'listo'` when the stream finishes, sets `mascotState` to `'error'` on network or 4xx/5xx error
     - Increments local `quotaStatus.used` optimistically on send; re-fetches actual quota on stream completion
     - Returns `{ messages, conversationId, mascotState, isStreaming, quotaStatus, sendMessage, startNewConversation }`
-  - [ ] 6.4 Create the chat message list component in `features/ai-assistant/components/ai-assistant-panel/chat-message-list.tsx`
+  - [x] 6.4 Create the chat message list component in `features/ai-assistant/components/ai-assistant-panel/chat-message-list.tsx`
     - `"use client"`
     - Renders a scrollable list of `AiMessage` objects
     - User messages: right-aligned bubble using Tailwind utility classes and the existing design system palette (do not add custom colors)
     - Assistant messages: left-aligned; render markdown text (use existing markdown renderer if available, otherwise plain text with line-break support)
     - Streaming assistant message: displays incrementally as chunks arrive; show a blinking cursor at the end while `isStreaming` is true
     - Props interface in `features/ai-assistant/types/ai-assistant.types.ts`
-  - [ ] 6.5 Create the panel input component in `features/ai-assistant/components/ai-assistant-panel/chat-input.tsx`
+  - [x] 6.5 Create the panel input component in `features/ai-assistant/components/ai-assistant-panel/chat-input.tsx`
     - `"use client"`
     - A shadcn/ui `Textarea` (from `@/features/shadcn/ui/textarea`) with controlled value
     - `onKeyDown`: submit on Enter (without Shift modifier); insert newline on Shift+Enter
     - Disabled when `isStreaming` is true or when quota is exhausted
     - Props: `{ onSubmit: (text: string) => void; disabled?: boolean }` — defined in types file
-  - [ ] 6.6 Create the quota counter display in `features/ai-assistant/components/ai-assistant-panel/quota-counter.tsx`
+  - [x] 6.6 Create the quota counter display in `features/ai-assistant/components/ai-assistant-panel/quota-counter.tsx`
     - `"use client"`
     - Renders the i18n string `t('aiAssistant.quotaRemaining', { remaining: quotaStatus.remaining })` — e.g., "12 mensajes restantes este mes"
     - Hidden when `quotaStatus` is null (loading) or `quotaStatus.limit === 0`
     - Props: `{ quotaStatus: QuotaStatus | null }` — defined in types file
-  - [ ] 6.7 Create the three panel view states in `features/ai-assistant/components/ai-assistant-panel/panel-views/`
+  - [x] 6.7 Create the three panel view states in `features/ai-assistant/components/ai-assistant-panel/panel-views/`
     - `chat-thread-view.tsx`: `ChatMessageList` + `QuotaCounter` + `ChatInput` stacked; uses `useLanzatitoChat`
     - `quota-exhausted-view.tsx`: Lanzatito in `error` state, i18n message explaining quota is exhausted, link/button to view plan (no specific route requirement — use `#` as placeholder if billing route is unknown)
     - `conversation-full-view.tsx`: Lanzatito in `listo` state, i18n message explaining the 100-message cap, a "Iniciar nueva conversación" button that calls `startNewConversation`
-  - [ ] 6.8 Create the main `AiAssistantPanel` component in `features/ai-assistant/components/ai-assistant-panel/ai-assistant-panel.tsx`
+  - [x] 6.8 Create the main `AiAssistantPanel` component in `features/ai-assistant/components/ai-assistant-panel/ai-assistant-panel.tsx`
     - `"use client"`
     - Uses `useLanzatitoPanel` for open/close state
     - Trigger button: fixed position, bottom-right, above mobile bottom nav — reference z-index layering from `features/global/components/notification-bell/notification-bell.tsx`; use the same Tailwind `z-*` class already used by the notification bell
@@ -339,16 +339,16 @@ Phases: Phase 1 (Backend), Phase 2 (UI + Mascot), Phase 3 (Write Tools), Phase 3
     - Responsive: on mobile (< 768 px), the panel fills the bottom portion of the viewport (drawer style); on desktop, it is a fixed-width panel (320–380 px) anchored bottom-right
       - Reference the Popover (desktop) / Drawer (mobile) pattern in `notification-bell.tsx` for the responsive container
     - Props interface: none (self-contained); export as named export
-  - [ ] 6.9 Add i18n strings to `messages/es.json` and `messages/en.json` under the `aiAssistant` namespace key
+  - [x] 6.9 Add i18n strings to `messages/es.json` and `messages/en.json` under the `aiAssistant` namespace key
     - Keys required (minimum): `title`, `inputPlaceholder`, `quotaRemaining`, `quotaExhausted`, `quotaExhaustedDescription`, `conversationFull`, `conversationFullDescription`, `startNewConversation`, `thinking`, `searching`, `done`, `error`, `sendButton`, `closePanel`
     - Spanish strings: natural, friendly tone matching the app's voice
     - English strings: equivalent friendly translations
-  - [ ] 6.10 Integrate `AiAssistantPanel` into the private layout
+  - [x] 6.10 Integrate `AiAssistantPanel` into the private layout
     - Locate the private layout file (same level as `NotificationBell`) — likely `features/layout/components/private-layout.tsx` or `app/[locale]/(private)/layout.tsx`
     - Import and render `<AiAssistantPanel />` alongside `<NotificationBell />`
     - Confirm it does NOT appear on any public storefront route
-  - [ ] 6.11 Export all panel components from `features/ai-assistant/components/ai-assistant-panel/index.ts`
-  - [ ] 6.12 Ensure chat panel tests pass
+  - [x] 6.11 Export all panel components from `features/ai-assistant/components/ai-assistant-panel/index.ts`
+  - [x] 6.12 Ensure chat panel tests pass
     - Run ONLY the 2–6 tests written in step 6.1
 
 **Acceptance Criteria:**

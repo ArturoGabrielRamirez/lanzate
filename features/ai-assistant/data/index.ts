@@ -21,3 +21,6 @@ export { incrementTokensUsedData } from '@/features/ai-assistant/data/increment-
 export { listProductsForAiData } from '@/features/ai-assistant/data/list-products-for-ai.data';
 export { listBranchesForAiData } from '@/features/ai-assistant/data/list-branches-for-ai.data';
 export { getStatsForAiData } from '@/features/ai-assistant/data/get-stats-for-ai.data';
+
+// Layout integration helpers
+export { getFirstStoreIdData } from '@/features/ai-assistant/data/get-first-store-id.data';

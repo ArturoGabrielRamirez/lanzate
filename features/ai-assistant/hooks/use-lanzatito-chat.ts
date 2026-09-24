@@ -1,0 +1,296 @@
+"use client";
+
+/**
+ * useLanzatitoChat Hook
+ *
+ * Custom streaming chat hook for the Lanzatito AI assistant.
+ *
+ * Since the AI SDK React hooks package (@ai-sdk/react) is not installed,
+ * this hook implements streaming consumption directly using the Fetch API and
+ * the AI SDK v6 UIMessageStream JSON protocol emitted by `toUIMessageStreamResponse()`.
+ *
+ * The stream sends newline-delimited JSON objects (UIMessageChunk) with these
+ * relevant types:
+ * - `text-delta`: append delta to the current assistant message
+ * - `tool-input-available`: a tool call is starting → set mascotState 'buscando'
+ * - `finish`: stream completed → set mascotState 'listo'
+ * - `error`: stream error → set mascotState 'error'
+ *
+ * Mascot state machine:
+ * - 'pensando'  — user submitted; waiting for first token
+ * - 'buscando'  — tool-input-available chunk detected
+ * - 'listo'     — stream finished cleanly
+ * - 'error'     — network failure, non-2xx response, or stream error chunk
+ *
+ * Quota is fetched on mount and re-fetched after each message stream completes.
+ */
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { getQuotaStatusAction } from '@/features/ai-assistant/actions/get-quota-status.action';
+import { AI_CHAT_ROUTE } from '@/features/ai-assistant/constants/ai-assistant.constants';
+import type {
+  ChatMessage,
+  MascotState,
+  QuotaStatus,
+} from '@/features/ai-assistant/types/ai-assistant.types';
+
+// ---------------------------------------------------------------------------
+// Minimal UIMessageChunk typings — subset needed for client-side rendering
+// ---------------------------------------------------------------------------
+interface TextDeltaChunk {
+  type: 'text-delta';
+  id: string;
+  delta: string;
+}
+
+interface ToolInputChunk {
+  type: 'tool-input-available';
+  [key: string]: unknown;
+}
+
+interface FinishChunk {
+  type: 'finish';
+  [key: string]: unknown;
+}
+
+interface ErrorChunk {
+  type: 'error';
+  errorText: string;
+}
+
+type UIMessageChunk = TextDeltaChunk | ToolInputChunk | FinishChunk | ErrorChunk | { type: string; [key: string]: unknown };
+
+// ---------------------------------------------------------------------------
+// Hook params and return type
+// ---------------------------------------------------------------------------
+
+interface UseLanzatitoChatParams {
+  storeId: string;
+  userId: string;
+  planType: string;
+}
+
+interface UseLanzatitoChatResult {
+  messages: ChatMessage[];
+  mascotState: MascotState;
+  isLoading: boolean;
+  quotaStatus: QuotaStatus | null;
+  sendMessage: (text: string) => void;
+  startNewConversation: () => void;
+}
+
+// ---------------------------------------------------------------------------
+// Hook implementation
+// ---------------------------------------------------------------------------
+
+export function useLanzatitoChat({
+  storeId,
+  userId,
+  planType,
+}: UseLanzatitoChatParams): UseLanzatitoChatResult {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [mascotState, setMascotState] = useState<MascotState>('listo');
+  const [isLoading, setIsLoading] = useState(false);
+  const [quotaStatus, setQuotaStatus] = useState<QuotaStatus | null>(null);
+
+  // Refs to hold current values for use inside async callbacks without stale closures
+  const userIdRef = useRef(userId);
+  const planTypeRef = useRef(planType);
+  userIdRef.current = userId;
+  planTypeRef.current = planType;
+
+  // Abort controller for cancelling in-flight requests
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  const fetchQuota = useCallback(async () => {
+    const result = await getQuotaStatusAction({
+      userId: userIdRef.current,
+      planType: planTypeRef.current,
+    });
+    if (!result.hasError && result.payload) {
+      setQuotaStatus(result.payload);
+    }
+  }, []);
+
+  // Fetch quota on mount (only if userId is provided)
+  useEffect(() => {
+    if (userId) {
+      fetchQuota();
+    }
+  }, [userId, fetchQuota]);
+
+  // ---------------------------------------------------------------------------
+  // sendMessage — appends user message and streams the assistant reply
+  // ---------------------------------------------------------------------------
+
+  const sendMessage = useCallback(
+    (text: string) => {
+      if (!text.trim() || isLoading) return;
+
+      // Cancel any in-flight request before starting a new one
+      abortControllerRef.current?.abort();
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+
+      const userMessage: ChatMessage = {
+        id: `user-${Date.now()}`,
+        role: 'user',
+        content: text,
+      };
+
+      // Create a placeholder assistant message that will be updated by the stream
+      const assistantId = `assistant-${Date.now()}`;
+      const assistantMessage: ChatMessage = {
+        id: assistantId,
+        role: 'assistant',
+        content: '',
+      };
+
+      setMessages((prev) => [...prev, userMessage, assistantMessage]);
+      setMascotState('pensando');
+      setIsLoading(true);
+
+      // Optimistically decrement quota remaining
+      setQuotaStatus((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          used: prev.used + 1,
+          remaining: Math.max(0, prev.remaining - 1),
+          allowed: prev.remaining - 1 > 0,
+        };
+      });
+
+      // Stream the response from the route handler
+      async function streamResponse() {
+        try {
+          const response = await fetch(AI_CHAT_ROUTE, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: text, storeId }),
+            signal: controller.signal,
+          });
+
+          // Handle non-streaming error responses (quota exceeded, conversation full, etc.)
+          if (!response.ok) {
+            const errorData = await response.json() as { code?: string; message?: string };
+            console.error('AI chat error:', errorData);
+            setMascotState('error');
+            // Update the assistant placeholder with a user-facing error note
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId
+                  ? { ...m, content: errorData.message ?? 'Error al procesar tu mensaje.' }
+                  : m
+              )
+            );
+            setIsLoading(false);
+            fetchQuota();
+            return;
+          }
+
+          // Read the UI message stream
+          const reader = response.body?.getReader();
+          if (!reader) {
+            setMascotState('error');
+            setIsLoading(false);
+            return;
+          }
+
+          const decoder = new TextDecoder();
+          let buffer = '';
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+
+            // Process complete lines (newline-delimited JSON chunks)
+            const lines = buffer.split('\n');
+            buffer = lines.pop() ?? '';
+
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed) continue;
+
+              try {
+                const chunk = JSON.parse(trimmed) as UIMessageChunk;
+
+                switch (chunk.type) {
+                  case 'text-delta': {
+                    const delta = (chunk as TextDeltaChunk).delta;
+                    setMessages((prev) =>
+                      prev.map((m) =>
+                        m.id === assistantId
+                          ? { ...m, content: m.content + delta }
+                          : m
+                      )
+                    );
+                    break;
+                  }
+                  case 'tool-input-available': {
+                    // A tool call is starting — switch mascot to 'buscando'
+                    setMascotState('buscando');
+                    break;
+                  }
+                  case 'finish': {
+                    setMascotState('listo');
+                    break;
+                  }
+                  case 'error': {
+                    const errorText = (chunk as ErrorChunk).errorText;
+                    console.error('Stream error chunk:', errorText);
+                    setMascotState('error');
+                    break;
+                  }
+                  default:
+                    // Ignore unknown chunk types (reasoning, etc.)
+                    break;
+                }
+              } catch {
+                // Ignore malformed JSON lines (e.g. keep-alive pings)
+              }
+            }
+          }
+
+          setMascotState((prev) => (prev === 'buscando' || prev === 'pensando' ? 'listo' : prev));
+        } catch (err) {
+          if (err instanceof DOMException && err.name === 'AbortError') {
+            // Request was cancelled — do not update error state
+            return;
+          }
+          console.error('AI chat fetch error:', err);
+          setMascotState('error');
+        } finally {
+          setIsLoading(false);
+          fetchQuota();
+        }
+      }
+
+      void streamResponse();
+    },
+    [isLoading, storeId, fetchQuota]
+  );
+
+  // ---------------------------------------------------------------------------
+  // startNewConversation — clears messages and resets state
+  // ---------------------------------------------------------------------------
+
+  const startNewConversation = useCallback(() => {
+    abortControllerRef.current?.abort();
+    setMessages([]);
+    setMascotState('listo');
+    setIsLoading(false);
+  }, []);
+
+  return {
+    messages,
+    mascotState,
+    isLoading,
+    quotaStatus,
+    sendMessage,
+    startNewConversation,
+  };
+}

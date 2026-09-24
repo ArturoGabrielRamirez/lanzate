@@ -75,3 +75,60 @@ export interface LanzatitoMascotProps {
   state: MascotState;
   size?: number;
 }
+
+// ---------------------------------------------------------------------------
+// Chat Panel Component Types
+// ---------------------------------------------------------------------------
+
+/**
+ * A single chat message displayed in the panel.
+ * Kept minimal — only the fields the UI needs to render a bubble.
+ */
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+/**
+ * Props for the ChatMessageList component.
+ * Renders a scrollable list of user and assistant messages.
+ */
+export interface ChatMessageListProps {
+  messages: ChatMessage[];
+  isLoading: boolean;
+}
+
+/**
+ * Props for the ChatInput component.
+ * Enter submits; Shift+Enter inserts a newline.
+ */
+export interface ChatInputProps {
+  onSubmit: (text: string) => void;
+  disabled?: boolean;
+}
+
+/**
+ * Props for the QuotaCounter display component.
+ * Hidden when quotaStatus is null or the plan has no limit.
+ */
+export interface QuotaCounterProps {
+  quotaStatus: QuotaStatus | null;
+}
+
+/**
+ * Props for the AiAssistantPanel component.
+ * storeId is the currently active store; null when the user has no stores yet.
+ */
+export interface AiAssistantPanelProps {
+  storeId: string | null;
+  userId: string;
+  planType: string;
+}
+
+/**
+ * Props for the ConversationFullView component.
+ */
+export interface ConversationFullViewProps {
+  onStartNew: () => void;
+}
