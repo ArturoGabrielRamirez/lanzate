@@ -148,8 +148,6 @@ export interface ProductListFetcherProps {
   storeId: string;
   subdomain: string;
   searchParams: RawSearchParams;
-  /** Optional account type for gate limit checking */
-  accountType?: AccountType;
 }
 
 /**
@@ -259,6 +257,11 @@ export interface ProductGridProps {
  */
 export interface ProductFiltersProps {
   className?: string;
+  storeId?: string;
+  /** Optional account type for AddProductButtonGate limit checking */
+  accountType?: AccountType;
+  /** Optional current product count for AddProductButtonGate limit checking */
+  currentProductCount?: number;
 }
 
 /**
