@@ -57,11 +57,21 @@ export const itemIconContainerVariants = cva(
         amber: "bg-amber-500/50 text-amber-600 dark:text-amber-400",
         slate: "bg-slate-500/50 text-slate-600 dark:text-slate-400",
       },
+      // Mirrors the parent Item's `hover` prop (see baseSurfaceVariants) so the
+      // icon follows the same hover treatment as the rest of the row — requires
+      // the Item root to carry the `group` class, which it does by default.
+      hover: {
+        none: "",
+        default: "",
+        muted: "",
+        primary: "group-hover:border group-hover:border-primary/30 group-hover:bg-primary/10 group-hover:text-primary",
+      },
     },
     defaultVariants: {
       size: "md",
       rounded: "md",
       iconVariant: "default",
+      hover: "none",
     },
   },
 );

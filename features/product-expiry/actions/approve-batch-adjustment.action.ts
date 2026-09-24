@@ -40,7 +40,7 @@ export async function approveBatchAdjustmentAction(
       newQuantity: validatedData.newQuantity ?? null,
     });
 
-    revalidatePath(`/stores/${subdomain}/operations/expiry`);
+    revalidatePath(`/stores/${subdomain}/products/expiry`);
     revalidatePath(`/stores/${subdomain}/products`);
 
     return formatSuccess(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_ADJUSTMENT_APPROVED, {

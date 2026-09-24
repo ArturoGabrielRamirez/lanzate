@@ -21,14 +21,14 @@ import { ProductSortSelect } from "@/features/products/components/product-sort-s
 import { ProductStatusSelect } from "@/features/products/components/product-status-select";
 import { PRODUCT_DEFAULT_SORT } from "@/features/products/constants";
 import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/features/shadcn/components/ui/drawer";
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/features/global/components/dialog/dialog";
 import { cn } from "@/features/shadcn/utils/cn";
 
 interface ProductFiltersProps {

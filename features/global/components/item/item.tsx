@@ -76,6 +76,7 @@ function Item({
       : undefined;
 
   const rootClassName = cn(
+    "group",
     baseSurfaceVariants({ variant, hover }),
     baseSurfaceSizeVariants({ padding, rounded }),
     itemVariants({ layout, size }),
@@ -118,6 +119,7 @@ function Item({
               size: iconSize ?? size,
               iconVariant,
               rounded: iconRounded,
+              hover,
             }),
             "relative shrink-0",
           )}

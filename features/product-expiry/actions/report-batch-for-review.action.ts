@@ -41,7 +41,7 @@ export async function reportBatchForReviewAction(
       isOwnerOrHasManageStock,
     });
 
-    revalidatePath(`/stores/${subdomain}/operations/expiry`);
+    revalidatePath(`/stores/${subdomain}/products/expiry`);
 
     return formatSuccess(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_REPORTED, {
       ...adjustment,

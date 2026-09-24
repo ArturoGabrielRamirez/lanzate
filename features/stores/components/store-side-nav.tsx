@@ -58,12 +58,17 @@ export function StoreSideNav({ subdomain, accessContext, expiryAlertCount }: Sto
     expiry: expiryAlertCount,
   });
 
-  // Operations sub-nav: filter branches/employees/expiry based on employee permissions
+  // Operations sub-nav: filter branches/employees based on employee permissions
+  // Products sub-nav: filter expiry based on employee permissions
   const sectionItems = segment === "operations"
     ? allSectionItems.filter((_: NavBtn, idx: number) => {
         if (idx === 0) return canSeeSection(accessContext, ["can_manage_branches"]);
         if (idx === 1) return canSeeSection(accessContext, ["can_manage_employees"]);
-        if (idx === 4) return canSeeSection(accessContext, ["can_manage_stock"]);
+        return true;
+      })
+    : segment === "products"
+    ? allSectionItems.filter((_: NavBtn, idx: number) => {
+        if (idx === 2) return canSeeSection(accessContext, ["can_manage_stock"]);
         return true;
       })
     : allSectionItems;
@@ -95,7 +100,7 @@ export function StoreSideNav({ subdomain, accessContext, expiryAlertCount }: Sto
   ];
 
   return (
-    <aside className="hidden lg:flex flex-col h-full border-r">
+    <aside className="hidden lg:flex flex-col h-full border-r border-l bg-muted z-20 shadow dark:shadow-2xl">
       <div className="flex flex-col">
         <SideNavRow item={backItem} />
       </div>
@@ -142,9 +147,9 @@ function SideNavRow({ item }: { item: NavBtn }) {
       size="sm"
       iconVariant={item.active ? "primary" : "ghost"}
       variant={item.active ? "primary" : "ghost"}
-      hover="default"
+      hover="primary"
       shortcutKey={item.shortcut?.[0]}
-      className={item.active ? "w-full bg-primary/20 text-primary" : "w-full bg-transparent"}
+      className={item.active ? "w-full bg-primary/20 text-primary" : "w-full bg-transparent text-muted-foreground"}
     />
   );
 
