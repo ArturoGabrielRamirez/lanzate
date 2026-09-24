@@ -210,18 +210,18 @@ Phases: Phase 1 (Backend), Phase 2 (UI + Mascot), Phase 3 (Write Tools), Phase 3
 #### Task Group 5: Lanzatito Mascot SVG Component with Animations
 **Dependencies:** None (can be developed in parallel with Task Groups 1–4)
 
-- [ ] 5.0 Complete the Lanzatito animated mascot SVG component
-  - [ ] 5.1 Write 2–5 focused tests for the mascot component
+- [x] 5.0 Complete the Lanzatito animated mascot SVG component
+  - [x] 5.1 Write 2–5 focused tests for the mascot component
     - Test: mascot renders without crashing for each of the four `MascotState` values (`pensando`, `buscando`, `error`, `listo`)
     - Test: the correct iris color class/attribute is applied for each state (spot-check `listo` = green, `error` = red/pink)
     - Skip snapshot tests; use accessible query or data-testid attribute checks
-  - [ ] 5.2 Create the base static SVG rocket body in `features/ai-assistant/components/lanzatito-mascot/lanzatito-body.tsx`
+  - [x] 5.2 Create the base static SVG rocket body in `features/ai-assistant/components/lanzatito-mascot/lanzatito-body.tsx`
     - A Server-compatible (no hooks) pure SVG component: orange/red outline (`stroke="#E86A2E"`), white body fill, symmetric triangular fins, tapered nose cone, orange flame thruster
     - Export exact path data derived from the `lanzatito_ojo_unico.png` reference sheet proportions
     - The body, fins, and nose cone paths are static — they never animate
     - The flame path is a separate named element so it can receive a `fill` prop for the `error` state recolor
     - Props interface in `features/ai-assistant/types/ai-assistant.types.ts`: `LanzatitoBodyProps { flameColor?: string }`
-  - [ ] 5.3 Create the animated eye element in `features/ai-assistant/components/lanzatito-mascot/lanzatito-eye.tsx`
+  - [x] 5.3 Create the animated eye element in `features/ai-assistant/components/lanzatito-mascot/lanzatito-eye.tsx`
     - `"use client"` — uses Framer Motion `motion.circle`/`motion.ellipse`
     - Three concentric SVG elements with Framer Motion `animate` prop:
       - Iris ring: `stroke` and `fill` interpolated from state color via Framer Motion (not CSS transitions)
@@ -230,14 +230,14 @@ Phases: Phase 1 (Backend), Phase 2 (UI + Mascot), Phase 3 (Write Tools), Phase 3
       - White highlight spot: small static white circle in upper-right quadrant of the iris; no animation needed
     - Props: `{ state: MascotState }` (from `features/ai-assistant/types`)
     - Use Framer Motion `animate={{ stroke: irisColor, fill: irisColor }}` with `transition={{ duration: 0.35, ease: 'easeOut' }}`
-  - [ ] 5.4 Create the animated brow and mouth in `features/ai-assistant/components/lanzatito-mascot/lanzatito-expression.tsx`
+  - [x] 5.4 Create the animated brow and mouth in `features/ai-assistant/components/lanzatito-mascot/lanzatito-expression.tsx`
     - `"use client"` — uses Framer Motion `motion.path`
     - Brow: a short SVG arc path above the eye; animate `rotate` transform
       - `pensando` / `buscando`: flat arc (0°), `error`: rotated inward-downward (negative angle toward center), `listo`: rotated upward (positive angle, arching happy)
     - Mouth: a short SVG curve path below the eye; animate `d` attribute (path morphing) OR use `scaleY` + `translateY` trick to avoid complex path interpolation
       - `pensando`: neutral dash (slight flat curve), `buscando`: neutral dash, `error`: downward frown, `listo`: upward smile
     - Props: `{ state: MascotState }`
-  - [ ] 5.5 Create state overlay components in `features/ai-assistant/components/lanzatito-mascot/lanzatito-overlays.tsx`
+  - [x] 5.5 Create state overlay components in `features/ai-assistant/components/lanzatito-mascot/lanzatito-overlays.tsx`
     - `"use client"` — uses Framer Motion `AnimatePresence` + `motion.g`/`motion.div`
     - Four conditional overlays, each wrapped in `AnimatePresence` with `initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}`:
       - `pensando`: three ascending blue circles (SVG `<circle>` elements), staggered entry via `transition.delay`; positioned upper-left of the body
@@ -245,21 +245,21 @@ Phases: Phase 1 (Backend), Phase 2 (UI + Mascot), Phase 3 (Write Tools), Phase 3
       - `listo`: two four-pointed SVG sparkle stars, one left and one right of the body, staggered entry
       - `error`: no overlay element; the `error` state visual change is entirely in eye color, expression, and flame recolor — no additive overlay needed
     - Props: `{ state: MascotState }`
-  - [ ] 5.6 Create the body animation wrapper in `features/ai-assistant/components/lanzatito-mascot/lanzatito-body-motion.tsx`
+  - [x] 5.6 Create the body animation wrapper in `features/ai-assistant/components/lanzatito-mascot/lanzatito-body-motion.tsx`
     - `"use client"` — wraps the static `LanzatitoBody` SVG in a `motion.div`
     - Idle float/bob: continuous `animate={{ y: [0, -6, 0] }}` with `transition={{ repeat: Infinity, duration: 2.8, ease: 'easeInOut' }}`
     - Thinking tilt (`pensando`): add `rotate: -4` to the idle animation when state is `pensando`; return to `rotate: 0` for other states
     - Response pulse (`listo`): add a `scale: [1, 1.06, 1]` keyframe in the animate object when state is `listo`; single pulse, not looping
     - All animation via Framer Motion `animate` prop only — no `@keyframes`, no CSS animation, no geometric SVG redraw
     - Props: `{ state: MascotState; flameColor?: string }`
-  - [ ] 5.7 Compose the final mascot component in `features/ai-assistant/components/lanzatito-mascot/lanzatito-mascot.tsx`
+  - [x] 5.7 Compose the final mascot component in `features/ai-assistant/components/lanzatito-mascot/lanzatito-mascot.tsx`
     - `"use client"`
     - Composes `LanzatitoBodyMotion`, `LanzatitoEye`, `LanzatitoExpression`, `LanzatitoOverlays` inside a single `<svg viewBox>` or a positioned `<div>` container
     - Derives `flameColor` from state: `error` = `#FF4444`, all others = `#FF9500` (standard orange)
     - Props interface `LanzatitoMascotProps { state: MascotState; size?: number }` in `features/ai-assistant/types`
     - Exports `LanzatitoMascot` as named export
-  - [ ] 5.8 Export all mascot components from `features/ai-assistant/components/lanzatito-mascot/index.ts`
-  - [ ] 5.9 Ensure mascot tests pass
+  - [x] 5.8 Export all mascot components from `features/ai-assistant/components/lanzatito-mascot/index.ts`
+  - [x] 5.9 Ensure mascot tests pass
     - Run ONLY the 2–5 tests from step 5.1
 
 **Visual Reference:** `planning/visuals/lanzatito_ojo_unico.png`

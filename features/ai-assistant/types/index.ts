@@ -10,4 +10,6 @@ export type {
   AiChatErrorResponse,
   QuotaStatus,
   ConversationContext,
+  LanzatitoBodyProps,
+  LanzatitoMascotProps,
 } from '@/features/ai-assistant/types/ai-assistant.types';

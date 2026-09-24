@@ -58,3 +58,20 @@ export interface ConversationContext {
   messageCount: number;
   isAtSoftCap: boolean;
 }
+
+/**
+ * Props for the static LanzatitoBody SVG component.
+ * flameColor defaults to the standard orange; set to red for the error state.
+ */
+export interface LanzatitoBodyProps {
+  flameColor?: string;
+}
+
+/**
+ * Props for the top-level LanzatitoMascot composed component.
+ * size controls the rendered pixel dimensions (width and height).
+ */
+export interface LanzatitoMascotProps {
+  state: MascotState;
+  size?: number;
+}
