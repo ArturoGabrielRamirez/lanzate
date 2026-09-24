@@ -83,7 +83,7 @@ export function EmployeesPageContent({
         />
       </div>
 
-      <section className="flex flex-col gap-3">
+      <section className="flex flex-1 flex-col gap-3">
         {/* <h2 className="mb-3 text-sm font-medium text-muted-foreground">{t('activeSectionTitle')}</h2> */}
         {filteredEmployees.length === 0 && employees.length > 0 ? (
           <Item
