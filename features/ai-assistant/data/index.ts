@@ -16,3 +16,8 @@ export { deleteConversationData } from '@/features/ai-assistant/data/delete-conv
 export { getAiUsageData } from '@/features/ai-assistant/data/get-ai-usage.data';
 export { incrementCallsUsedData } from '@/features/ai-assistant/data/increment-calls-used.data';
 export { incrementTokensUsedData } from '@/features/ai-assistant/data/increment-tokens-used.data';
+
+// AI read tool data functions
+export { listProductsForAiData } from '@/features/ai-assistant/data/list-products-for-ai.data';
+export { listBranchesForAiData } from '@/features/ai-assistant/data/list-branches-for-ai.data';
+export { getStatsForAiData } from '@/features/ai-assistant/data/get-stats-for-ai.data';

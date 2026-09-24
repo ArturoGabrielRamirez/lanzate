@@ -10,8 +10,8 @@
  * @param userId - The ID of the user whose call count to increment
  * @returns The updated AiUsage record
  */
-import { prisma } from '@/lib/prisma';
 import { getCurrentPeriodStart } from '@/features/ai-assistant/utils/period-start';
+import { prisma } from '@/lib/prisma';
 
 import type { AiUsage } from '@prisma/client';
 

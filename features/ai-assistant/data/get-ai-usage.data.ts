@@ -8,8 +8,8 @@
  * @param userId - The ID of the user whose usage to retrieve
  * @returns The AiUsage record for the current period
  */
-import { prisma } from '@/lib/prisma';
 import { getCurrentPeriodStart } from '@/features/ai-assistant/utils/period-start';
+import { prisma } from '@/lib/prisma';
 
 import type { AiUsage } from '@prisma/client';
 

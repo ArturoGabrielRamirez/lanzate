@@ -16,9 +16,9 @@
  * const { evicted } = await evictConversationsService();
  * console.log(`Evicted ${evicted} conversations`);
  */
-import { listEvictableConversationsData } from '@/features/ai-assistant/data/list-evictable-conversations.data';
-import { deleteConversationData } from '@/features/ai-assistant/data/delete-conversation.data';
 import { RETENTION_DAYS } from '@/features/ai-assistant/constants/ai-assistant.constants';
+import { deleteConversationData } from '@/features/ai-assistant/data/delete-conversation.data';
+import { listEvictableConversationsData } from '@/features/ai-assistant/data/list-evictable-conversations.data';
 
 export async function evictConversationsService(): Promise<{ evicted: number }> {
   let totalEvicted = 0;

@@ -18,8 +18,8 @@
  * const status = await checkQuotaService({ userId: 'user-123', planType: 'FREE' });
  * if (!status.allowed) return Response.json({ code: 'QUOTA_EXCEEDED' }, { status: 429 });
  */
-import { getAiUsageData } from '@/features/ai-assistant/data/get-ai-usage.data';
 import { QUOTA_LIMITS } from '@/features/ai-assistant/constants/ai-assistant.constants';
+import { getAiUsageData } from '@/features/ai-assistant/data/get-ai-usage.data';
 import type { QuotaStatus } from '@/features/ai-assistant/types/ai-assistant.types';
 
 interface CheckQuotaParams {

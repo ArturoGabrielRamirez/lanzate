@@ -12,11 +12,11 @@
 
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'bun:test';
 
-import { checkQuotaService } from '@/features/ai-assistant/services/check-quota.service';
+import { QUOTA_LIMITS } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { getAiUsageData } from '@/features/ai-assistant/data/get-ai-usage.data';
 import { incrementCallsUsedData } from '@/features/ai-assistant/data/increment-calls-used.data';
+import { checkQuotaService } from '@/features/ai-assistant/services/check-quota.service';
 import { getCurrentPeriodStart } from '@/features/ai-assistant/utils/period-start';
-import { QUOTA_LIMITS } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { prisma } from '@/lib/prisma';
 
 // Unique identifiers to prevent conflicts with other test runs

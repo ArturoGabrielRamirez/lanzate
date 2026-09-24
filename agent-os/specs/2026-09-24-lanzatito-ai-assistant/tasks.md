@@ -115,32 +115,32 @@ Phases: Phase 1 (Backend), Phase 2 (UI + Mascot), Phase 3 (Write Tools), Phase 3
 #### Task Group 3: Streaming Route Handler and AI Read Tools
 **Dependencies:** Task Groups 1 and 2
 
-- [ ] 3.0 Complete streaming Route Handler and Phase 1 AI read tools
-  - [ ] 3.1 Write 2–6 focused tests for the Route Handler and read tools
+- [x] 3.0 Complete streaming Route Handler and Phase 1 AI read tools
+  - [x] 3.1 Write 2–6 focused tests for the Route Handler and read tools
     - Test: `POST /api/ai/chat` with an unauthenticated request returns 401
     - Test: `POST /api/ai/chat` when quota is exhausted returns 429 with `code: 'QUOTA_EXCEEDED'`
     - Test: `POST /api/ai/chat` when conversation is at soft cap returns 422 with `code: 'CONVERSATION_FULL'`
     - Test: `buildSystemPrompt` service returns a string containing the store name and locale
     - Skip testing the full streaming response in integration tests (too heavy); stub `streamText` in unit tests
-  - [ ] 3.2 Create Yup validation schema for the chat request in `features/ai-assistant/schemas/ai-chat-request.schema.ts`
+  - [x] 3.2 Create Yup validation schema for the chat request in `features/ai-assistant/schemas/ai-chat-request.schema.ts`
     - Validates: `conversationId` (string optional), `message` (string required, min 1, max 4000), `storeId` (string required, cuid)
     - Export inferred type `AiChatRequestInput` from the schema
-  - [ ] 3.3 Create system prompt builder service in `features/ai-assistant/services/build-system-prompt.service.ts`
+  - [x] 3.3 Create system prompt builder service in `features/ai-assistant/services/build-system-prompt.service.ts`
     - Accepts `{ storeName: string; storeId: string; locale: 'es' | 'en' }`
     - Returns a complete system prompt string containing: Lanzatito persona description, store name, store ID, language instruction (respond in the locale's language)
     - Persona text: friendly, concise, helpful store assistant; always refers to itself as Lanzatito
-  - [ ] 3.4 Create read tool data functions under `features/ai-assistant/data/`
+  - [x] 3.4 Create read tool data functions under `features/ai-assistant/data/`
     - `list-products-for-ai.data.ts` — fetch up to 50 active products for a storeId (name, price, stock, category); reuse existing Prisma `product` model; no new schema changes
     - `list-branches-for-ai.data.ts` — fetch all branches for a storeId (name, address, isActive)
     - `get-stats-for-ai.data.ts` — compute: revenue last 30 days, total order count in that period, top 3–5 products by order line quantity, percentage change vs the prior 30-day period; leverage existing order/orderLine Prisma models
-  - [ ] 3.5 Define AI read tool objects in `features/ai-assistant/services/ai-tools.service.ts`
+  - [x] 3.5 Define AI read tool objects in `features/ai-assistant/services/ai-tools.service.ts`
     - Use Vercel AI SDK v4 `tool()` helper with a Zod parameter schema and `execute` function for each tool
     - `list_products`: no required parameters (storeId injected via closure); calls `listProductsForAiData`
     - `list_branches`: no required parameters; calls `listBranchesForAiData`
     - `get_stats`: no required parameters; calls `getStatsForAiData`
     - The `storeId` is captured in the closure from the Route Handler — tools never accept storeId as a user-provided parameter
     - Export `buildReadTools(storeId: string)` factory function
-  - [ ] 3.6 Create the streaming Route Handler at `app/api/ai/chat/route.ts`
+  - [x] 3.6 Create the streaming Route Handler at `app/api/ai/chat/route.ts`
     - `export async function POST(request: Request)`
     - Authentication: validate Supabase Auth session; return 401 JSON if unauthenticated
     - Parse and validate body with the Yup schema from step 3.2; return 400 on validation failure
@@ -152,17 +152,17 @@ Phases: Phase 1 (Backend), Phase 2 (UI + Mascot), Phase 3 (Write Tools), Phase 3
     - Build system prompt: call `buildSystemPromptService`
     - Call `streamText` from `@ai-sdk/google` using model from `process.env.AI_MODEL_ID`; pass tools from `buildReadTools(storeId)`; include `onFinish` callback
     - `onFinish` callback: call `appendMessageData` with `role: 'ASSISTANT'` and the full text; call `incrementCallsUsedData`; call `trackTokenUsageService` with response usage tokens (fire-and-forget)
-    - Return `result.toDataStreamResponse()` for Vercel AI SDK client compatibility
+    - Return `result.toUIMessageStreamResponse()` for Vercel AI SDK v6 client compatibility (equivalent to `toDataStreamResponse()` in v4)
     - Error handling: manual try/catch returning `Response.json({ code: 'INTERNAL_ERROR', message: '...' }, { status: 500 })`
     - Do NOT use `actionWrapper` here — Route Handlers return `Response` directly
-  - [ ] 3.7 Create non-streaming server actions in `features/ai-assistant/actions/`
+  - [x] 3.7 Create non-streaming server actions in `features/ai-assistant/actions/`
     - `load-conversation-history.action.ts` — wrapped with `actionWrapper`; accepts `{ conversationId: string }`; calls `getConversationMessagesData`; returns message array for initial hydration of the chat panel
     - `get-quota-status.action.ts` — wrapped with `actionWrapper`; accepts `{ userId: string; planType: string }`; calls `checkQuotaService`; returns `QuotaStatus`
     - Export both from `features/ai-assistant/actions/index.ts`
-  - [ ] 3.8 Add `AI_MODEL_ID` environment variable
-    - Add to `.env.example` with value `google/gemini-2.0-flash` as the suggested default
+  - [x] 3.8 Add `AI_MODEL_ID` environment variable
+    - Add to `.env.example` with value `gemini-2.0-flash` as the suggested default
     - Document in a comment that any `@ai-sdk/google` compatible model ID is accepted
-  - [ ] 3.9 Ensure Route Handler and read tool tests pass
+  - [x] 3.9 Ensure Route Handler and read tool tests pass
     - Run ONLY the 2–6 tests written in 3.1
 
 **Acceptance Criteria:**
