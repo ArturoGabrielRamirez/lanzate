@@ -83,6 +83,7 @@ export function StepNavigation({
               variant="destructive"
               onClick={onCancel}
               disabled={isSubmitting}
+              startIcon={<ArrowLeft className="h-4 w-4" />}
             >
               {resolvedCancel}
             </Button>
@@ -99,6 +100,7 @@ export function StepNavigation({
             variant="destructive"
             onClick={onDestructiveCancel}
             disabled={isSubmitting}
+            startIcon={<ArrowLeft className="h-4 w-4" />}
           >
             {resolvedDestructiveCancel}
           </Button>

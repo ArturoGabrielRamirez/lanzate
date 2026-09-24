@@ -1489,6 +1489,7 @@
         "actions": {
           "submit": "Guardar cambios",
           "cancel": "Cancelar",
+          "cancelFlow": "Cancelar",
           "updating": "Guardando...",
           "back": "Atrás",
           "next": "Siguiente"

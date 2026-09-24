@@ -1485,6 +1485,7 @@
         "actions": {
           "submit": "Save changes",
           "cancel": "Cancel",
+          "cancelFlow": "Cancel",
           "updating": "Saving...",
           "back": "Back",
           "next": "Next"
