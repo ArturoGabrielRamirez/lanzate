@@ -2820,6 +2820,13 @@
         "successSave": "Theme saved",
         "successCreate": "Theme created"
       }
+    },
+    "createBranch": {
+      "button": "Add branch",
+      "upgradeTooltip": {
+        "free": "Upgrade to PRO to add more branches",
+        "pro": "Upgrade to ENTERPRISE for unlimited branches"
+      }
     }
   },
   "billing": {
@@ -2840,7 +2847,8 @@
       "error": "Error loading payment history",
       "errorDescription": "We couldn't load your payment history. Please try again later.",
       "showingPayments": "Showing {count} of {total} payments",
-      "pagination": "Page {page} of {totalPages}"
+      "pagination": "Page {page} of {totalPages}",
+      "emptyMessage": "No payments recorded yet"
     },
     "success": {
       "checkoutCreated": "Checkout session created successfully",
@@ -2926,6 +2934,38 @@
     },
     "breadcrumb": {
       "profile": "Profile"
+    },
+    "planComparison": {
+      "title": "Choose your plan",
+      "subtitle": "Select the plan that best fits your business",
+      "currentPlanBadge": "Current plan",
+      "limitRows": {
+        "stores": "Stores",
+        "productsPerStore": "Products per store",
+        "branchesPerStore": "Branches per store",
+        "employeesPerStore": "Employees per store",
+        "aiCallsPerMonth": "AI queries per month",
+        "aiTokensPerMonth": "AI tokens per month"
+      },
+      "standardSupportFeature": "Standard support",
+      "prioritySupportFeature": "Priority support",
+      "analyticsFeature": "Analytics",
+      "free": "Free"
+    },
+    "postPaymentBanner": {
+      "processing": {
+        "title": "Payment processing",
+        "description": "Your payment is being processed. We will notify you once it is confirmed."
+      },
+      "approved": {
+        "title": "Payment approved",
+        "description": "Your subscription was activated successfully. Welcome!"
+      },
+      "rejected": {
+        "title": "Payment rejected",
+        "description": "Your payment could not be processed. Please try again or use a different payment method."
+      },
+      "dismiss": "Dismiss"
     }
   },
   "global": {

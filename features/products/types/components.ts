@@ -31,6 +31,7 @@ import type {
 } from "@/features/products/types/product.types";
 
 import type {
+  AccountType,
   AttributeType,
   Product,
   ProductImage,
@@ -147,6 +148,8 @@ export interface ProductListFetcherProps {
   storeId: string;
   subdomain: string;
   searchParams: RawSearchParams;
+  /** Optional account type for gate limit checking */
+  accountType?: AccountType;
 }
 
 /**

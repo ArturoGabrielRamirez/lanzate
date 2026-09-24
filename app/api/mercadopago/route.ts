@@ -55,8 +55,15 @@ export async function POST(request: Request): Promise<Response> {
 async function processWebhookAsync(body: WebhookNotification): Promise<void> {
   const { type, action, data } = body;
 
-  // Determine the notification type from action or type field
-  const notificationType = action || type;
+  // Determine the notification type from action or type field.
+  // MP sends either a full event name in action (e.g. "payment.created") or
+  // a simple verb in action + entity in type (e.g. action:"updated", type:"subscription_preapproval").
+  // Combine them into "type.action" when action is a simple verb (no dot).
+  const notificationType = action?.includes('.')
+    ? action
+    : type && action
+      ? `${type}.${action}`
+      : action || type;
 
   switch (notificationType) {
     case 'payment.created':

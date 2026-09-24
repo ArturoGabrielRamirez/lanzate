@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Filter, LayoutGrid, LayoutList, Plus, Search, X } from "lucide-react";
+import { ChevronDown, Filter, LayoutGrid, LayoutList, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from "nuqs";
 import { useEffect, useOptimistic, useState, useTransition } from "react";
@@ -25,11 +25,12 @@ import {
     DropdownMenuTrigger,
 } from "@/features/shadcn/components/ui/dropdown-menu";
 import { cn } from "@/features/shadcn/utils/cn";
-import { CreateBranchFormDialog } from "@/features/stores/components/create-branch-form/create-branch-form-dialog";
-import { CreateBranchProvider } from "@/features/stores/components/create-branch-form/create-branch-provider";
+import { AddBranchButtonGate } from "@/features/stores/components/add-branch-button-gate";
 import { BRANCH_DEFAULT_SORT, getBranchSortOptions } from "@/features/stores/constants";
 
-export function BranchFilters({ className = "", storeId }: { className?: string; storeId?: string }) {
+import type { AccountType } from "@prisma/client";
+
+export function BranchFilters({ className = "", storeId, accountType, currentBranchCount }: { className?: string; storeId?: string; accountType?: AccountType; currentBranchCount?: number }) {
     const t = useTranslations("store.branchFilters");
     const tSort = useTranslations("store.branchSort");
     const sortOptions = getBranchSortOptions(tSort);

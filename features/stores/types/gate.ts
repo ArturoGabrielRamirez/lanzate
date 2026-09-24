@@ -13,3 +13,19 @@ export interface CreateStoreButtonGateProps {
   /** Optional className for styling customization */
   className?: string;
 }
+
+/**
+ * Props for AddBranchButtonGate component
+ *
+ * Wraps the branch creation button with access control based on account limits.
+ */
+export interface AddBranchButtonGateProps {
+  /** Current number of branches in the store */
+  currentBranchCount: number;
+  /** User's account type (FREE, PRO, ENTERPRISE) */
+  accountType: AccountType;
+  /** Store ID to create branch in */
+  storeId: string;
+  /** Optional className for styling customization */
+  className?: string;
+}

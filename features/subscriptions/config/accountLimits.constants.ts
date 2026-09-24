@@ -19,35 +19,38 @@ export type { AccountLimits };
  * @example
  * import { ACCOUNT_LIMITS } from '@/features/subscriptions/config';
  *
- * const storeLimit = ACCOUNT_LIMITS.FREE.stores; // 2
- * const attrLimit = ACCOUNT_LIMITS.FREE.productAttributes; // 5
- * const isUnlimited = ACCOUNT_LIMITS.ENTERPRISE.stores === Infinity; // true
+ * const storeLimit = ACCOUNT_LIMITS.FREE.stores; // 1
+ * const attrLimit = ACCOUNT_LIMITS.FREE.productAttributes; // 3
+ * const proStores = ACCOUNT_LIMITS.PRO.stores; // 3
  */
 export const ACCOUNT_LIMITS: Record<AccountType, AccountLimits> = {
+  // Emprendedor que arranca: 1 tienda, catálogo chico, equipo mínimo
   FREE: {
-    stores: 2,
-    productAttributes: 5,
-    productsPerStore: 1000,
-    branchesPerStore: 3,
-    employeesPerStore: 1,
-    aiCallsPerMonth: 20,
-    aiTokensPerMonth: 100_000,
+    stores: 1,
+    productAttributes: 3,
+    productsPerStore: 50,
+    branchesPerStore: 2,
+    employeesPerStore: 3,
+    aiCallsPerMonth: 10,
+    aiTokensPerMonth: 50_000,
   },
+  // Comercio establecido: múltiples sedes, catálogo amplio, equipo real
   PRO: {
-    stores: 5,
-    productAttributes: 50,
-    productsPerStore: 10_000,
+    stores: 3,
+    productAttributes: 15,
+    productsPerStore: 2_000,
     branchesPerStore: 10,
-    employeesPerStore: Infinity,
+    employeesPerStore: 20,
     aiCallsPerMonth: 200,
     aiTokensPerMonth: 1_000_000,
   },
+  // Cadena / franquicia: escala multi-tienda con volumen alto
   ENTERPRISE: {
-    stores: Infinity,
-    productAttributes: Infinity,
-    productsPerStore: Infinity,
-    branchesPerStore: Infinity,
-    employeesPerStore: Infinity,
+    stores: 10,
+    productAttributes: 50,
+    productsPerStore: 20_000,
+    branchesPerStore: 50,
+    employeesPerStore: 100,
     aiCallsPerMonth: 2_000,
     aiTokensPerMonth: 10_000_000,
   },

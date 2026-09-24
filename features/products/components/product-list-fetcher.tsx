@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 
 import { getProductsAction } from '@/features/products/actions';
+import { AddProductButtonGate } from '@/features/products/components/add-product-button-gate';
 import { ProductListContainer } from '@/features/products/components/product-list-container';
 import type { ProductListFetcherProps } from '@/features/products/types';
 import { parseProductQueryParams } from '@/features/products/utils';
@@ -14,11 +15,15 @@ import { parseProductQueryParams } from '@/features/products/utils';
  * Designed to be wrapped in a <Suspense> boundary in the parent page so
  * the store ownership check (requireAuth + getOwnedStoreBySubdomainData)
  * can resolve first while this component streams in independently.
+ *
+ * When accountType is provided, renders AddProductButtonGate above the list
+ * using the totalAll count (unfiltered) for limit checks.
  */
 export async function ProductListFetcher({
     storeId,
     subdomain,
     searchParams,
+    accountType,
 }: ProductListFetcherProps) {
     const t = await getTranslations('products.fetcher');
 
@@ -50,12 +55,23 @@ export async function ProductListFetcher({
     }
 
     return (
-        <ProductListContainer
-            products={productsResult.payload.data}
-            total={productsResult.payload.total}
-            totalAll={productsResult.payload.totalAll}
-            storeId={storeId}
-            subdomain={subdomain}
-        />
+        <div className="flex flex-col gap-3">
+            {accountType && (
+                <div className="flex justify-end">
+                    <AddProductButtonGate
+                        currentProductCount={productsResult.payload.totalAll}
+                        accountType={accountType}
+                        storeId={storeId}
+                    />
+                </div>
+            )}
+            <ProductListContainer
+                products={productsResult.payload.data}
+                total={productsResult.payload.total}
+                totalAll={productsResult.payload.totalAll}
+                storeId={storeId}
+                subdomain={subdomain}
+            />
+        </div>
     );
 }

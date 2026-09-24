@@ -172,3 +172,6 @@ export type {
   VariantForEdit,
   UpdateVariantInput,
 } from '@/features/products/types/edit-variant-form.types';
+
+// Gate types
+export type { AddProductButtonGateProps } from '@/features/products/types/gate';
