@@ -11,3 +11,8 @@ export { appendMessageData } from '@/features/ai-assistant/data/append-message.d
 export { closeConversationData } from '@/features/ai-assistant/data/close-conversation.data';
 export { listEvictableConversationsData } from '@/features/ai-assistant/data/list-evictable-conversations.data';
 export { deleteConversationData } from '@/features/ai-assistant/data/delete-conversation.data';
+
+// Quota data functions
+export { getAiUsageData } from '@/features/ai-assistant/data/get-ai-usage.data';
+export { incrementCallsUsedData } from '@/features/ai-assistant/data/increment-calls-used.data';
+export { incrementTokensUsedData } from '@/features/ai-assistant/data/increment-tokens-used.data';

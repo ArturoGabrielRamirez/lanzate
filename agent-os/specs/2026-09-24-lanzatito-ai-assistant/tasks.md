@@ -65,20 +65,20 @@ Phases: Phase 1 (Backend), Phase 2 (UI + Mascot), Phase 3 (Write Tools), Phase 3
 #### Task Group 2: Types, Constants, and Quota Infrastructure
 **Dependencies:** Task Group 1
 
-- [ ] 2.0 Complete types, constants, and quota data/service layer
-  - [ ] 2.1 Write 2–5 focused tests for quota enforcement logic
+- [x] 2.0 Complete types, constants, and quota data/service layer
+  - [x] 2.1 Write 2–5 focused tests for quota enforcement logic
     - Test: `checkQuotaService` returns `allowed: true` when `callsUsed` is below the plan limit
     - Test: `checkQuotaService` returns `allowed: false` when `callsUsed` equals the plan limit (FREE = 20)
     - Test: `incrementCallsUsedService` upserts an `AiUsage` record for the current month's `periodStart` and increments `callsUsed` by 1
     - Skip testing token tracking (internal only, no UX impact)
-  - [ ] 2.2 Define all feature types in `features/ai-assistant/types/ai-assistant.types.ts`
+  - [x] 2.2 Define all feature types in `features/ai-assistant/types/ai-assistant.types.ts`
     - `MascotState`: `'pensando' | 'buscando' | 'error' | 'listo'`
     - `AiChatRequest`: `{ conversationId?: string; message: string; storeId: string }`
     - `AiChatErrorResponse`: `{ code: 'QUOTA_EXCEEDED' | 'CONVERSATION_FULL' | 'UNAUTHORIZED' | 'INTERNAL_ERROR'; message: string }`
     - `QuotaStatus`: `{ allowed: boolean; used: number; limit: number; remaining: number }`
     - `ConversationContext`: `{ conversationId: string; messageCount: number; isAtSoftCap: boolean }`
     - Export all types from `features/ai-assistant/types/index.ts`
-  - [ ] 2.3 Define constants in `features/ai-assistant/constants/ai-assistant.constants.ts`
+  - [x] 2.3 Define constants in `features/ai-assistant/constants/ai-assistant.constants.ts`
     - `QUOTA_LIMITS`: `{ FREE: 20, PRO: 100, ENTERPRISE: 1000 }`
     - `CONTEXT_WINDOW_SIZE`: `15` (messages passed to model)
     - `CONVERSATION_SOFT_CAP`: `100` (messages per conversation)
@@ -87,20 +87,20 @@ Phases: Phase 1 (Backend), Phase 2 (UI + Mascot), Phase 3 (Write Tools), Phase 3
     - `PANEL_LOCALSTORAGE_KEY`: `'lanzatito_panel_open'`
     - `AI_CHAT_ROUTE`: `'/api/ai/chat'`
     - Export from `features/ai-assistant/constants/index.ts`
-  - [ ] 2.4 Create quota data functions under `features/ai-assistant/data/`
+  - [x] 2.4 Create quota data functions under `features/ai-assistant/data/`
     - `get-ai-usage.data.ts` — find or upsert the `AiUsage` record for (userId, current month `periodStart`); return the record
     - `increment-calls-used.data.ts` — atomically increment `callsUsed` by 1 on the current period record using Prisma `update` with `increment`
     - `increment-tokens-used.data.ts` — atomically increment `tokensUsed` by the given count on the current period record (used in `onFinish` callback only)
     - `periodStart` helper: pure function `getCurrentPeriodStart(): Date` — returns the first day of the current UTC month at midnight
-  - [ ] 2.5 Create quota service in `features/ai-assistant/services/check-quota.service.ts`
+  - [x] 2.5 Create quota service in `features/ai-assistant/services/check-quota.service.ts`
     - Accepts `{ userId: string; planType: string }` 
     - Calls `getAiUsageData` to get current usage
     - Looks up the limit from `QUOTA_LIMITS` by plan
     - Returns `QuotaStatus`
-  - [ ] 2.6 Create token tracking service in `features/ai-assistant/services/track-token-usage.service.ts`
+  - [x] 2.6 Create token tracking service in `features/ai-assistant/services/track-token-usage.service.ts`
     - Accepts `{ userId: string; tokensUsed: number }`
     - Calls `incrementTokensUsedData`; fire-and-forget (no return value needed in the Route Handler)
-  - [ ] 2.7 Ensure quota infrastructure tests pass
+  - [x] 2.7 Ensure quota infrastructure tests pass
     - Run ONLY the 2–5 tests written in 2.1
 
 **Acceptance Criteria:**
