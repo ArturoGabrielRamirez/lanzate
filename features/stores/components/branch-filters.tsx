@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Filter, LayoutGrid, LayoutList, Plus, Search, X } from "lucide-react";
+import { ChevronDown, Filter, LayoutGrid, LayoutList, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { parseAsInteger, parseAsString, useQueryState, useQueryStates } from "nuqs";
 import { useEffect, useOptimistic, useState, useTransition } from "react";
@@ -26,7 +26,6 @@ import {
 } from "@/features/shadcn/components/ui/dropdown-menu";
 import { cn } from "@/features/shadcn/utils/cn";
 import { AddBranchButtonGate } from "@/features/stores/components/add-branch-button-gate";
-import { CreateBranchFormDialog, CreateBranchProvider } from "@/features/stores/components/create-branch-form";
 import { BRANCH_DEFAULT_SORT, getBranchSortOptions } from "@/features/stores/constants";
 
 import type { AccountType } from "@prisma/client";
@@ -161,18 +160,13 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
                             )}
                         </Button>
 
-                        {storeId && (
-                            <CreateBranchProvider>
-                                <CreateBranchFormDialog
-                                    storeId={storeId}
-                                    trigger={
-                                        <Button variant="default" size="sm" className="h-9 gap-1.5 px-3 md:hidden">
-                                            <Plus className="h-4 w-4" />
-                                            <span className="text-xs font-medium">{t("addBranch")}</span>
-                                        </Button>
-                                    }
-                                />
-                            </CreateBranchProvider>
+                        {storeId && accountType !== undefined && currentBranchCount !== undefined && (
+                            <AddBranchButtonGate
+                                storeId={storeId}
+                                accountType={accountType}
+                                currentBranchCount={currentBranchCount}
+                                className="h-9 gap-1.5 px-3 md:hidden"
+                            />
                         )}
 
                         <Dialog responsive="drawer-mobile" open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>
@@ -290,19 +284,14 @@ export function BranchFilters({ className = "", storeId, accountType, currentBra
                 </div>
 
                 {/* Right: create branch (desktop) */}
-                {storeId && (
+                {storeId && accountType !== undefined && currentBranchCount !== undefined && (
                     <div className="hidden md:flex items-center gap-2">
-                        <CreateBranchProvider>
-                            <CreateBranchFormDialog
-                                storeId={storeId}
-                                trigger={
-                                    <Button variant="default" size="sm" className="h-9 gap-1.5 px-3">
-                                        <Plus className="h-4 w-4" />
-                                        <span className="text-xs font-medium">{t("addBranch")}</span>
-                                    </Button>
-                                }
-                            />
-                        </CreateBranchProvider>
+                        <AddBranchButtonGate
+                            storeId={storeId}
+                            accountType={accountType}
+                            currentBranchCount={currentBranchCount}
+                            className="h-9 gap-1.5 px-3"
+                        />
                     </div>
                 )}
             </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, X, Filter, Plus } from "lucide-react";
+import { Search, X, Filter } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   parseAsInteger,
@@ -25,18 +25,22 @@ import { InputField } from "@/features/global/components/form";
 import { ListLayoutToggle } from "@/features/global/components/list-layout-toggle/list-layout-toggle";
 import { DEBOUNCE_SEARCH } from "@/features/global/constants";
 import type { ListLayout } from "@/features/global/types/list-layout.types";
-import { CreateProductForm } from "@/features/products/components/create-form";
+import { AddProductButtonGate } from "@/features/products/components/add-product-button-gate";
 import { ProductSortSelect } from "@/features/products/components/product-sort-select";
 import { ProductStatusSelect } from "@/features/products/components/product-status-select";
 import { PRODUCT_DEFAULT_SORT } from "@/features/products/constants";
 import { cn } from "@/features/shadcn/utils/cn";
 
+import type { AccountType } from "@prisma/client";
+
 interface ProductFiltersProps {
   className?: string;
   storeId?: string;
+  accountType?: AccountType;
+  currentProductCount?: number;
 }
 
-export function ProductFilters({ className = "", storeId }: ProductFiltersProps) {
+export function ProductFilters({ className = "", storeId, accountType, currentProductCount }: ProductFiltersProps) {
   const t = useTranslations();
   const [isPending, startTransition] = useTransition();
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
@@ -314,15 +318,13 @@ export function ProductFilters({ className = "", storeId }: ProductFiltersProps)
           </div>
         </div>
 
-        {storeId && (
+        {storeId && accountType !== undefined && currentProductCount !== undefined && (
           <div className="hidden md:flex items-center gap-2">
-            <CreateProductForm
+            <AddProductButtonGate
               storeId={storeId}
-              trigger={
-                <Button size="sm" className="h-9" startIcon={<Plus className="h-4 w-4" />}>
-                  {t("store.toolbar.createProduct")}
-                </Button>
-              }
+              accountType={accountType}
+              currentProductCount={currentProductCount}
+              className="h-9"
             />
           </div>
         )}

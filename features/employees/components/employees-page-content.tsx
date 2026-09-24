@@ -8,7 +8,7 @@
  * account limits), plus the employees table and pending invitations table.
  */
 
-import { Plus, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
@@ -29,7 +29,6 @@ export function EmployeesPageContent({
   accountType,
 }: EmployeesPageContentProps) {
   const t = useTranslations('store.employees');
-  const [inviteOpen, setInviteOpen] = useState(false);
   const [search, setSearch] = useState('');
 
   const filteredEmployees = useMemo(() => {
@@ -75,14 +74,13 @@ export function EmployeesPageContent({
             }
           />
         </div>
-        <Button
-          size="sm"
+        <InviteEmployeeButtonGate
+          storeId={storeId}
+          subdomain={subdomain}
+          accountType={accountType}
+          currentEmployeeCount={employees.length + invitations.length}
           className="h-9"
-          startIcon={<Plus className="h-4 w-4" />}
-          onClick={() => setInviteOpen(true)}
-        >
-          {t('inviteButton')}
-        </Button>
+        />
       </div>
 
       <section className="flex flex-col gap-3">

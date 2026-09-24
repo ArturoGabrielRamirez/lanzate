@@ -8,6 +8,7 @@ import { ProductFilters } from '@/features/products/components/product-filters';
 import { ProductListFetcher } from '@/features/products/components/product-list-fetcher';
 import { ProductListSkeleton } from '@/features/products/components/product-list-skeleton';
 import type { ProductListPageProps } from '@/features/products/types';
+import { countStoreProductsData } from '@/features/stores/data';
 import { requireStoreAccess } from '@/features/stores/services/require-store-access.service';
 import { DEFAULT_ACCOUNT_TYPE } from '@/features/subscriptions/config';
 
@@ -42,22 +43,28 @@ export default async function ProductListPage({
 
   const { dbUser } = await requireAuth();
 
-  const [accessContext, subscription] = await Promise.all([
-    requireStoreAccess(subdomain, dbUser.id, 'can_create_products'),
+  const accessContext = await requireStoreAccess(subdomain, dbUser.id, 'can_create_products');
+  const storeId = accessContext.store.id;
+
+  const [subscription, currentProductCount] = await Promise.all([
     getSubscriptionByUserEmailData(dbUser.email),
+    countStoreProductsData(storeId),
   ]);
 
   const accountType = subscription?.accountType ?? DEFAULT_ACCOUNT_TYPE;
 
   return (
     <ContainerInner className='grow flex flex-col gap-4'>
-      <ProductFilters storeId={accessContext.store.id} />
+      <ProductFilters
+        storeId={storeId}
+        accountType={accountType}
+        currentProductCount={currentProductCount}
+      />
       <Suspense fallback={<ProductListSkeleton />}>
         <ProductListFetcher
-          storeId={accessContext.store.id}
+          storeId={storeId}
           subdomain={subdomain}
           searchParams={resolvedSearchParams}
-          accountType={accountType}
         />
       </Suspense>
     </ContainerInner>
