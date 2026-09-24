@@ -12,14 +12,6 @@ import { useState, useEffect, useTransition, useOptimistic } from "react";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
-import { InputField } from "@/features/global/components/form";
-import { ListLayoutToggle } from "@/features/global/components/list-layout-toggle/list-layout-toggle";
-import { DEBOUNCE_SEARCH } from "@/features/global/constants";
-import type { ListLayout } from "@/features/global/types/list-layout.types";
-import { CreateProductForm } from "@/features/products/components/create-form";
-import { ProductSortSelect } from "@/features/products/components/product-sort-select";
-import { ProductStatusSelect } from "@/features/products/components/product-status-select";
-import { PRODUCT_DEFAULT_SORT } from "@/features/products/constants";
 import {
   Dialog,
   DialogClose,
@@ -29,6 +21,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/features/global/components/dialog/dialog";
+import { InputField } from "@/features/global/components/form";
+import { ListLayoutToggle } from "@/features/global/components/list-layout-toggle/list-layout-toggle";
+import { DEBOUNCE_SEARCH } from "@/features/global/constants";
+import type { ListLayout } from "@/features/global/types/list-layout.types";
+import { CreateProductForm } from "@/features/products/components/create-form";
+import { ProductSortSelect } from "@/features/products/components/product-sort-select";
+import { ProductStatusSelect } from "@/features/products/components/product-status-select";
+import { PRODUCT_DEFAULT_SORT } from "@/features/products/constants";
 import { cn } from "@/features/shadcn/utils/cn";
 
 interface ProductFiltersProps {
@@ -176,90 +176,89 @@ export function ProductFilters({ className = "", storeId }: ProductFiltersProps)
               switchToRowLabel={t("products.filters.switchToRow")}
             />
 
-            <div className="md:hidden">
-              <Drawer
-                open={isMobileFiltersOpen}
-                onOpenChange={setIsMobileFiltersOpen}
-              >
-                <DrawerTrigger asChild>
+            <Dialog
+              responsive="drawer-mobile"
+              open={isMobileFiltersOpen}
+              onOpenChange={setIsMobileFiltersOpen}
+            >
+              <DialogTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="relative h-9 gap-2 px-3"
+                  aria-label={t("products.filters.filterButtonAria")}
+                >
+                  <Filter className="h-4 w-4" />
+                  <span className="text-xs font-medium">
+                    {t("products.filters.filterButton")}
+                  </span>
+                  {hasActiveFilters ? (
+                    <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                      {activeFiltersCount}
+                    </span>
+                  ) : null}
+                </Button>
+              </DialogTrigger>
+
+              <DialogContent size="sm" className="pb-4">
+                <DialogHeader className="p-0">
+                  <DialogTitle className="flex flex-col px-4 py-2 text-sm font-medium text-muted-foreground md:px-0 md:py-0">
+                    <span className="font-semibold text-foreground">
+                      {t("products.filters.filterTitle")}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {hasActiveFilters
+                        ? activeFiltersCount === 1
+                          ? t("products.filters.activeFilter", {
+                              count: activeFiltersCount,
+                            })
+                          : t("products.filters.activeFilters", {
+                              count: activeFiltersCount,
+                            })
+                        : t("products.filters.filterNone")}
+                    </span>
+                  </DialogTitle>
+                </DialogHeader>
+
+                <div className="flex flex-col gap-3 px-4 md:px-0">
+                  <div className="flex flex-col gap-1.5">
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                      {t("products.filters.statusLabel")}
+                    </div>
+                    <ProductStatusSelect
+                      value={optimisticStatus}
+                      onChange={handleStatusChange}
+                      className="h-9 text-[11px] w-full"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                      {t("products.filters.sortLabel")}
+                    </div>
+                    <ProductSortSelect
+                      value={optimisticSort}
+                      onChange={handleSortChange}
+                      className="h-9 text-[11px] w-full"
+                    />
+                  </div>
+                </div>
+
+                <DialogFooter className="px-4 md:px-0">
                   <Button
                     variant="outline"
-                    size="sm"
-                    className="relative h-9 gap-2 px-3"
-                    aria-label={t("products.filters.filterButtonAria")}
+                    onClick={handleClearFilters}
+                    disabled={!hasActiveFilters || isPending}
                   >
-                    <Filter className="h-4 w-4" />
-                    <span className="text-xs font-medium">
-                      {t("products.filters.filterButton")}
-                    </span>
-                    {hasActiveFilters ? (
-                      <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
-                        {activeFiltersCount}
-                      </span>
-                    ) : null}
+                    {t("products.filters.filterClear")}
                   </Button>
-                </DrawerTrigger>
-
-                <DrawerContent className="pb-4">
-                  <DrawerHeader className="p-0">
-                    <DrawerTitle className="flex flex-col px-4 py-2 text-sm font-medium text-muted-foreground">
-                      <span className="font-semibold text-foreground">
-                        {t("products.filters.filterTitle")}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {hasActiveFilters
-                          ? activeFiltersCount === 1
-                            ? t("products.filters.activeFilter", {
-                                count: activeFiltersCount,
-                              })
-                            : t("products.filters.activeFilters", {
-                                count: activeFiltersCount,
-                              })
-                          : t("products.filters.filterNone")}
-                      </span>
-                    </DrawerTitle>
-                  </DrawerHeader>
-
-                  <div className="flex flex-col gap-3 px-4">
-                    <div className="flex flex-col gap-1.5">
-                      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
-                        {t("products.filters.statusLabel")}
-                      </div>
-                      <ProductStatusSelect
-                        value={optimisticStatus}
-                        onChange={handleStatusChange}
-                        className="h-9 text-[11px] w-full"
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1.5">
-                      <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
-                        {t("products.filters.sortLabel")}
-                      </div>
-                      <ProductSortSelect
-                        value={optimisticSort}
-                        onChange={handleSortChange}
-                        className="h-9 text-[11px] w-full"
-                      />
-                    </div>
-                  </div>
-
-                  <DrawerFooter className="px-4">
-                    <Button
-                      variant="outline"
-                      onClick={handleClearFilters}
-                      disabled={!hasActiveFilters || isPending}
-                    >
-                      {t("products.filters.filterClear")}
+                  <DialogClose asChild>
+                    <Button disabled={isPending}>
+                      {t("products.filters.filterApply")}
                     </Button>
-                    <DrawerClose asChild>
-                      <Button disabled={isPending}>
-                        {t("products.filters.filterApply")}
-                      </Button>
-                    </DrawerClose>
-                  </DrawerFooter>
-                </DrawerContent>
-              </Drawer>
-            </div>
+                  </DialogClose>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
 
           <div className="hidden md:flex items-center gap-2">
@@ -315,18 +314,8 @@ export function ProductFilters({ className = "", storeId }: ProductFiltersProps)
           </div>
         </div>
 
-        <div className="hidden md:flex flex-wrap items-center gap-2">
-          <ProductStatusSelect
-            value={optimisticStatus}
-            onChange={handleStatusChange}
-            className="h-9 text-[11px] w-35"
-          />
-          <ProductSortSelect
-            value={optimisticSort}
-            onChange={handleSortChange}
-            className="h-9 text-[11px] w-37.5"
-          />
-          {storeId && (
+        {storeId && (
+          <div className="hidden md:flex items-center gap-2">
             <CreateProductForm
               storeId={storeId}
               trigger={
@@ -335,8 +324,8 @@ export function ProductFilters({ className = "", storeId }: ProductFiltersProps)
                 </Button>
               }
             />
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

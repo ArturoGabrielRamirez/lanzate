@@ -1,6 +1,6 @@
 import { Package } from 'lucide-react'
-import { getTranslations } from 'next-intl/server'
 import { redirect } from 'next/navigation'
+import { getTranslations } from 'next-intl/server'
 
 import { getGlobalBuyerOrdersAction } from '@/features/auth/actions/get-global-buyer-orders.action'
 import { ClaimedOrdersBanner } from '@/features/auth/components/claimed-orders-banner'
