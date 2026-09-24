@@ -1599,7 +1599,7 @@
       "searchPlaceholder": "Search branches...",
       "clearSearch": "Clear search",
       "openFilters": "Open filters",
-      "filter": "Filter",
+      "filter": "Filters",
       "filtersTitle": "Filters",
       "closeFilters": "Close filters",
       "activeFilterCount": "{count, plural, one {# active filter} other {# active filters}}",
@@ -4011,7 +4011,7 @@
       "searchPlaceholder": "Search...",
       "searchClearAria": "Clear search",
       "filterButtonAria": "Open filters",
-      "filterButton": "Filter",
+      "filterButton": "Filters",
       "filterTitle": "Filters",
       "filterCloseAria": "Close filters",
       "filterClear": "Clear filters",
@@ -5197,6 +5197,42 @@
     }
   },
   "activityLog": {
-    "viewDetailTooltip": "View detail"
+    "viewDetailTooltip": "View detail",
+    "filters": {
+      "searchLabel": "Search activity",
+      "searchPlaceholder": "Search activity...",
+      "searchClearAria": "Clear search",
+      "switchToGrid": "Switch to card view",
+      "switchToRow": "Switch to list view",
+      "filterButton": "Filters",
+      "filterButtonAria": "Open filters",
+      "filterTitle": "Filters",
+      "filterNone": "No filters applied",
+      "activeFilter": "{count} active filter",
+      "activeFilters": "{count} active filters",
+      "filterClear": "Clear filters",
+      "filterClearShort": "Clear",
+      "filterApply": "Done",
+      "filtered": "Filtered",
+      "total": "Total",
+      "loading": "Loading",
+      "typeLabel": "Type",
+      "allTypes": "All types",
+      "dateFromLabel": "Date from",
+      "dateToLabel": "Date to"
+    },
+    "entityTypes": {
+      "USER": "User",
+      "STORE": "Store",
+      "BRANCH": "Branch",
+      "PRODUCT": "Product",
+      "VARIANT": "Variant",
+      "BUNDLE": "Bundle",
+      "SUBSCRIPTION": "Subscription",
+      "MEDIA": "Media",
+      "REVIEW": "Review",
+      "ORDER": "Order",
+      "EMPLOYEE": "Employee"
+    }
   }
 }

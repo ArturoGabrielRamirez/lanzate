@@ -7,6 +7,15 @@ import { useEffect, useOptimistic, useState, useTransition } from 'react';
 
 import { Badge } from '@/features/global/components/badge/badge';
 import { Button } from '@/features/global/components/button/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/features/global/components/dialog/dialog';
 import { InputField } from '@/features/global/components/form';
 import { WithShortcut } from '@/features/global/components/keyboard-shortcuts/shortcut-hint';
 import { ListLayoutToggle } from '@/features/global/components/list-layout-toggle/list-layout-toggle';
@@ -18,22 +27,12 @@ import { OrderLifecycleStatusSelect } from '@/features/sales/components/order-li
 import { OrderPaymentStatusSelect } from '@/features/sales/components/order-payment-status-select';
 import { ORDER_DEFAULT_SORT } from '@/features/sales/constants';
 import type { OrderFiltersProps } from '@/features/sales/types/components';
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from '@/features/shadcn/components/ui/drawer';
 import { cn } from '@/features/shadcn/utils/cn';
 
 export function OrderFilters({ className = '' }: OrderFiltersProps) {
   const t = useTranslations();
   const [isPending, startTransition] = useTransition();
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   // Filter params — shallow: false triggers server re-fetch
   const [params, setParams] = useQueryStates(
@@ -135,20 +134,20 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
   ].filter(Boolean).length;
   const hasActiveFilters = activeFiltersCount > 0;
 
-  // F shortcut — open desktop status filter dropdown
+  // F shortcut — open the filters popup
   useEffect(() => {
-    const handler = () => setIsFilterOpen(true);
+    const handler = () => setIsMobileFiltersOpen(true);
     document.addEventListener('orders:openFilter', handler);
     return () => document.removeEventListener('orders:openFilter', handler);
   }, []);
 
-  // Block list navigation shortcuts while the filter dropdown is open
+  // Block list navigation shortcuts while the filters popup is open
   useEffect(() => {
-    if (isFilterOpen) {
+    if (isMobileFiltersOpen) {
       modalDepth.push();
       return () => { modalDepth.pop(); };
     }
-  }, [isFilterOpen]);
+  }, [isMobileFiltersOpen]);
 
   // B shortcut — focus search input (buscar)
   useEffect(() => {
@@ -210,10 +209,10 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
               switchToRowLabel={t('orders.filters.switchToRow')}
             />
 
-            {/* Mobile: Filters Drawer button */}
-            <div className="md:hidden">
-              <Drawer open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>
-                <DrawerTrigger asChild>
+            {/* Filters popup — bottom drawer on mobile, centered dialog on desktop */}
+            <WithShortcut letter="F">
+              <Dialog responsive="drawer-mobile" open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>
+                <DialogTrigger asChild>
                   <Button
                     variant="outline"
                     size="sm"
@@ -228,11 +227,11 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                       </span>
                     ) : null}
                   </Button>
-                </DrawerTrigger>
+                </DialogTrigger>
 
-                <DrawerContent className="pb-4">
-                  <DrawerHeader className="p-0">
-                    <DrawerTitle className="flex flex-col px-4 py-2 text-sm font-medium text-muted-foreground">
+                <DialogContent size="sm" className="pb-4">
+                  <DialogHeader className="p-0">
+                    <DialogTitle className="flex flex-col px-4 py-2 text-sm font-medium text-muted-foreground md:px-0 md:py-0">
                       <span className="font-semibold text-foreground">
                         {t('orders.filters.filterTitle')}
                       </span>
@@ -243,10 +242,10 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                             : t('orders.filters.activeFilters', { count: activeFiltersCount })
                           : t('orders.filters.filterNone')}
                       </span>
-                    </DrawerTitle>
-                  </DrawerHeader>
+                    </DialogTitle>
+                  </DialogHeader>
 
-                  <div className="flex flex-col gap-3 px-4">
+                  <div className="flex flex-col gap-3 px-4 md:px-0">
                     {/* Lifecycle status */}
                     <div className="flex flex-col gap-1.5">
                       <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
@@ -320,81 +319,17 @@ export function OrderFilters({ className = '' }: OrderFiltersProps) {
                     </div>
                   </div>
 
-                  <DrawerFooter className="px-4">
+                  <DialogFooter className="px-4 md:px-0">
                     <Button variant="outline" onClick={handleClearFilters} disabled={!hasActiveFilters || isPending}>
                       {t('orders.filters.filterClear')}
                     </Button>
-                    <DrawerClose asChild>
+                    <DialogClose asChild>
                       <Button disabled={isPending}>{t('orders.filters.filterApply')}</Button>
-                    </DrawerClose>
-                  </DrawerFooter>
-                </DrawerContent>
-              </Drawer>
-            </div>
-        </div>
-
-        {/* Right side: filter dropdowns + date range (desktop only) */}
-        <div className="hidden md:flex items-end gap-2">
-          <WithShortcut letter="F">
-            <OrderLifecycleStatusSelect
-              value={optimisticStatus}
-              onChange={handleStatusChange}
-              className="h-9 text-[11px] w-44"
-              open={isFilterOpen}
-              onOpenChange={(open) => {
-                setIsFilterOpen(open);
-                if (!open) queueMicrotask(() => (document.activeElement as HTMLElement)?.blur());
-              }}
-            />
-          </WithShortcut>
-
-          <OrderPaymentStatusSelect
-            value={params.paymentStatus}
-            onChange={handlePaymentStatusChange}
-            className="h-9 text-[11px] w-44"
-          />
-
-          <OrderChannelSelect
-            value={params.channel}
-            onChange={handleChannelChange}
-            className="h-9 text-[11px] w-36"
-          />
-
-          <div className="flex items-end gap-1">
-            <div className="flex flex-col gap-0.5 relative">
-              <span className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/60 px-0.5 absolute -top-3.5 left-0">
-                {t('orders.filters.dateFromLabel')}
-              </span>
-              <InputField
-                label={t('orders.filters.dateFromLabel')}
-                placeholder=""
-                hideLabel
-                type="date"
-                value={params.dateFrom}
-                onChange={(e) =>
-                  void setParams({ dateFrom: e.currentTarget.value, page: 1 })
-                }
-                className="h-9 text-[11px] w-32"
-              />
-            </div>
-            <span className="text-muted-foreground/50 text-xs pb-2">→</span>
-            <div className="flex flex-col gap-0.5 relative">
-              <span className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/60 px-0.5 absolute -top-3.5 left-0">
-                {t('orders.filters.dateToLabel')}
-              </span>
-              <InputField
-                label={t('orders.filters.dateToLabel')}
-                placeholder=""
-                hideLabel
-                type="date"
-                value={params.dateTo}
-                onChange={(e) =>
-                  void setParams({ dateTo: e.currentTarget.value, page: 1 })
-                }
-                className="h-9 text-[11px] w-32"
-              />
-            </div>
-          </div>
+                    </DialogClose>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </WithShortcut>
         </div>
       </div>
 
