@@ -2,7 +2,6 @@
 
 import {
   Archive,
-  ArrowLeft,
   CalendarClock,
   CheckCircle2,
   Clock,
@@ -28,6 +27,7 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
   Dialog,
   DialogContent,
@@ -322,15 +322,12 @@ export function ProductIdentityCard({
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button
-              variant="destructive"
+            <CancelButton
               size="sm"
               onClick={() => setIsDeleteOpen(false)}
               disabled={isPendingDelete || isOptimisticallyDeleting}
-              startIcon={<ArrowLeft className="size-3.5" />}
-            >
-              {t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_CANCEL)}
-            </Button>
+              label={t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_CANCEL)}
+            />
             <Button
               variant="destructive"
               size="sm"

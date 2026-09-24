@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowLeft, Camera, FolderOpen, Pencil, Sparkles } from "lucide-react";
+import { Camera, FolderOpen, Pencil, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
+import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
     DialogContent,
     DialogDescription,
@@ -93,13 +94,10 @@ export function StoreMediaPickerDialog({
                 </div>
 
                 <DialogFooter className="flex flex-row justify-between">
-                    <Button
-                        variant="destructive"
+                    <CancelButton
                         onClick={() => onOpenChange(false)}
-                        startIcon={<ArrowLeft className="size-4" />}
-                    >
-                        {t("cancel")}
-                    </Button>
+                        label={t("cancel")}
+                    />
                     <Button onClick={handleContinue}>
                         {t("continue")}
                     </Button>

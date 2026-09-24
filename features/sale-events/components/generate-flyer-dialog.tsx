@@ -19,6 +19,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 
 import { Button } from '@/features/global/components/button/button';
+import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogContent,
@@ -221,6 +222,11 @@ export function GenerateFlyerDialog({
         <a ref={downloadAnchorRef} className="hidden" aria-hidden="true" />
 
         <DialogFooter>
+          <CancelButton
+            type="button"
+            onClick={() => handleClose(false)}
+            disabled={isLoading}
+          />
           <Button
             type="button"
             variant="outline"

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowLeftRight, ExternalLink, Pencil, Trash2, Zap } from "lucide-react";
+import { ArrowLeftRight, ExternalLink, Pencil, Trash2, Zap } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -13,6 +13,7 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
   Dialog,
   DialogContent,
@@ -158,15 +159,12 @@ export function VariantDetailActionsCard({ variant, subdomain }: VariantDetailAc
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button
-              variant="destructive"
+            <CancelButton
               size="sm"
               onClick={() => setIsDeleteOpen(false)}
               disabled={isDeleting}
-              startIcon={<ArrowLeft className="size-3.5" />}
-            >
-              {t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
-            </Button>
+              label={t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
+            />
             <Button
               variant={variant.isLastVariant ? "default" : "destructive"}
               size="sm"
@@ -189,15 +187,12 @@ export function VariantDetailActionsCard({ variant, subdomain }: VariantDetailAc
             <DialogDescription>{t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_DESCRIPTION)}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button
-              variant="outline"
+            <CancelButton
               size="sm"
               onClick={() => setIsDeleteProductOpen(false)}
               disabled={isPendingDelete || isOptimisticallyDeleting}
-              startIcon={<ArrowLeft className="size-3.5" />}
-            >
-              {t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
-            </Button>
+              label={t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
+            />
             <Button
               variant="destructive"
               size="sm"

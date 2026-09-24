@@ -25,6 +25,7 @@ import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { sendOtpAction, verifyOtpAction } from '@/features/auth/actions';
+import { CancelButton } from '@/features/global/components/button/cancel-button';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { requestDeletionAction } from '@/features/profile/actions/request-deletion.action';
 import { MIN_DELETION_REASON_LENGTH, OTP_VERIFIED_MARKER } from '@/features/profile/constants';
@@ -254,15 +255,12 @@ export function DeleteConfirmationModal({
 
               {/* Actions */}
               <div className="flex gap-3 pt-1">
-                <Button
-                  variant="destructive"
+                <CancelButton
                   className="flex-1"
                   onClick={() => handleOpenChange(false)}
                   disabled={isPending}
-                >
-                  <ArrowLeft className="mr-2 size-4" />
-                  {t('cancelButton')}
-                </Button>
+                  label={t('cancelButton')}
+                />
                 <Button
                   variant="destructive"
                   className="flex-1"

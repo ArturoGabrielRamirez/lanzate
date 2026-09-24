@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, MoreHorizontal, Package, Pencil, Trash2 } from 'lucide-react';
+import { ArrowRight, MoreHorizontal, Package, Pencil, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useOptimistic, useState, useTransition } from 'react';
@@ -15,6 +15,7 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { CancelButton } from '@/features/global/components/button/cancel-button';
 import { CopyButton } from '@/features/global/components/button/copy-button';
 import {
   Dialog,
@@ -329,15 +330,12 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
             <DialogDescription>{deleteDescription}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button
-              variant="destructive"
+            <CancelButton
               size="sm"
               onClick={() => setIsDeleteOpen(false)}
               disabled={isPendingDelete || isOptimisticallyDeleting}
-              startIcon={<ArrowLeft className="size-3.5" />}
-            >
-              {deleteCancel}
-            </Button>
+              label={deleteCancel}
+            />
             <Button
               variant="destructive"
               size="sm"

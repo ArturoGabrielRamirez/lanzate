@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { useForm, type Resolver } from 'react-hook-form'
 
+import { CancelButton } from '@/features/global/components/button/cancel-button'
 import {
   Dialog,
   DialogContent,
@@ -330,13 +331,11 @@ export function CheckoutForm({
           )}
 
           <DialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button
-              variant="outline"
+            <CancelButton
               onClick={() => setConfirmOpen(false)}
               disabled={isPending}
-            >
-              {t('confirmationDialog.cancelButton')}
-            </Button>
+              label={t('confirmationDialog.cancelButton')}
+            />
             <Button
               onClick={handleConfirmAccept}
               disabled={isPending}

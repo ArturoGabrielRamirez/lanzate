@@ -8,12 +8,12 @@ import {
   Package,
   Truck,
   UserRound,
-  X,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useHotkeys } from 'react-hotkeys-hook'
 
 import { Button } from '@/features/global/components/button/button'
+import { CancelButton } from '@/features/global/components/button/cancel-button'
 import {
   DialogFooter,
   DialogHeader,
@@ -147,16 +147,13 @@ export function CheckoutConfirmView({
       </div>
 
       <DialogFooter className="p-3 pt-0 lg:pb-4 lg:px-6 max-md:grid max-md:grid-cols-2">
-        <Button
+        <CancelButton
           type="button"
           size="lg"
-          variant="outline"
           onClick={onBack}
-          startIcon={<X />}
-        >
-          {tCheckout('confirmView.edit')}
-          <InlineShortcut keys={['Esc']} />
-        </Button>
+          label={tCheckout('confirmView.edit')}
+          endIcon={<InlineShortcut keys={['Esc']} />}
+        />
         <Button
           type="button"
           size="lg"

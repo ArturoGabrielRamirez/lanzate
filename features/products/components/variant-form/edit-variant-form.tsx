@@ -2,7 +2,6 @@
 
 import { yupResolver } from "@hookform/resolvers/yup";
 import {
-  ArrowLeft,
   ArrowLeftRight,
   ArrowUpDown,
   Box,
@@ -24,6 +23,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/features/global/components/badge/badge";
 import { Button } from "@/features/global/components/button/button";
+import { CancelButton } from "@/features/global/components/button/cancel-button";
 import { Container } from "@/features/global/components/container";
 import { InputField, NumberField } from "@/features/global/components/form";
 import { BarcodeScannerButton } from "@/features/global/components/media/camera/barcode-scanner-button";
@@ -409,16 +409,13 @@ export function EditVariantForm({
 
           {/* Actions */}
           <div className="flex items-center justify-end gap-2 pt-2">
-            <Button
+            <CancelButton
               type="button"
-              variant="destructive"
               size="sm"
               onClick={onCancel}
               disabled={isPending}
-              startIcon={<ArrowLeft className="size-3.5" />}
-            >
-              {t("cancelButton")}
-            </Button>
+              label={t("cancelButton")}
+            />
             <Button type="submit" size="sm" isLoading={isPending}>
               {t("saveButton")}
             </Button>

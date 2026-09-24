@@ -7,6 +7,7 @@ import { useEffect, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
+import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogContent,
@@ -119,14 +120,12 @@ export function ResolveBatchHoldDialog({
         </div>
 
         <DialogFooter>
-          <Button
+          <CancelButton
             type="button"
-            variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={isPending}
-          >
-            {t('resolveHold.cancel')}
-          </Button>
+            label={t('resolveHold.cancel')}
+          />
           <Button type="button" onClick={handleSubmit} isLoading={isPending}>
             {t('resolveHold.submit')}
           </Button>

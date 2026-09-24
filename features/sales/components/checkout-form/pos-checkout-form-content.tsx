@@ -1,12 +1,13 @@
 "use client"
 
-import { CheckCircle2, X } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { startTransition, useCallback, useEffect, useMemo, useState } from 'react'
 import { useHotkeys } from 'react-hotkeys-hook'
 import { toast } from 'sonner'
 
 import { Button } from '@/features/global/components/button/button'
+import { CancelButton } from '@/features/global/components/button/cancel-button'
 import {
   DialogContent,
   DialogFooter,
@@ -391,17 +392,14 @@ export function PosCheckoutFormContent({
               />
             )}
             <div className="grid grid-cols-2 gap-2 max-md:grid-cols-2 w-full">
-              <Button
+              <CancelButton
                 type="button"
                 size="lg"
-                variant="destructive"
                 onClick={closeDialog}
-                startIcon={<X />}
                 className="justify-between"
-              >
-                {t('global.stepNavigation.cancel') || 'Cancelar'}
-                <InlineShortcut keys={['Esc']} />
-              </Button>
+                label={t('global.stepNavigation.cancel') || 'Cancelar'}
+                endIcon={<InlineShortcut keys={['Esc']} />}
+              />
 
               <Button
                 type="button"

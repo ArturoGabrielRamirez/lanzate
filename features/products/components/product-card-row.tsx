@@ -2,7 +2,7 @@
 
 import { Duplicate } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowLeft, ArrowRightLeft, ArrowUpRight, ChevronDown, Edit2, MoreHorizontal, Package, Trash2 } from 'lucide-react';
+import { ArrowRightLeft, ArrowUpRight, ChevronDown, Edit2, MoreHorizontal, Package, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useOptimistic, useState, useTransition } from 'react';
 import { toast } from 'sonner';
@@ -17,6 +17,7 @@ import {
   BaseCardHeader,
 } from '@/features/global/components/base-card';
 import { Button } from '@/features/global/components/button/button';
+import { CancelButton } from '@/features/global/components/button/cancel-button';
 import { CopyButton } from '@/features/global/components/button/copy-button';
 import {
   Dialog,
@@ -574,15 +575,12 @@ export function ProductCardRow({
             <DialogDescription>{t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_DESCRIPTION)}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button
-              variant="outline"
+            <CancelButton
               size="sm"
               onClick={() => setIsDeleteOpen(false)}
               disabled={isPendingDelete || isOptimisticallyDeleting}
-              startIcon={<ArrowLeft className="size-3.5" />}
-            >
-              {t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_CANCEL)}
-            </Button>
+              label={t(PRODUCT_CARD_ROW_MESSAGES.DELETE_CONFIRM_CANCEL)}
+            />
             <Button
               variant="destructive"
               size="sm"
@@ -602,15 +600,12 @@ export function ProductCardRow({
             <DialogDescription>{t(PRODUCT_CARD_ROW_MESSAGES.DUPLICATE_CONFIRM_DESCRIPTION)}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button
-              variant="outline"
+            <CancelButton
               size="sm"
               onClick={() => setIsDuplicateOpen(false)}
               disabled={isPendingDuplicate || isOptimisticallyDuplicating}
-              startIcon={<ArrowLeft className="size-3.5" />}
-            >
-              {t(PRODUCT_CARD_ROW_MESSAGES.DUPLICATE_CONFIRM_CANCEL)}
-            </Button>
+              label={t(PRODUCT_CARD_ROW_MESSAGES.DUPLICATE_CONFIRM_CANCEL)}
+            />
             <Button
               size="sm"
               onClick={handleDuplicate}

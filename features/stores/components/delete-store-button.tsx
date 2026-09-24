@@ -1,12 +1,13 @@
 'use client';
 
-import { ArrowLeft, Loader2, Trash2 } from 'lucide-react';
+import { Loader2, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from "@/features/global/components/button/button";
+import { CancelButton } from "@/features/global/components/button/cancel-button";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import {
   Dialog,
@@ -116,14 +117,11 @@ export function DeleteStoreButton({ store }: DeleteStoreButtonProps) {
           />
         </div>
         <DialogFooter className="gap-2 sm:gap-0">
-          <Button
-            variant="destructive"
+          <CancelButton
             onClick={() => handleOpenChange(false)}
             disabled={isPending}
-            startIcon={<ArrowLeft className="size-4" />}
-          >
-            {t('dialog.cancel')}
-          </Button>
+            label={t('dialog.cancel')}
+          />
           <Button
             variant="destructive"
             onClick={handleDelete}

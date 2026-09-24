@@ -18,6 +18,7 @@ import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/features/global/components/button/button";
+import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
   Dialog,
   DialogContent,
@@ -362,9 +363,7 @@ export function StoreHeaderToolbar({
             <DialogDescription>{t("deleteProductDescription")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" size="sm" onClick={() => setIsDeleteProductOpen(false)}>
-              {t("cancel")}
-            </Button>
+            <CancelButton size="sm" onClick={() => setIsDeleteProductOpen(false)} label={t("cancel")} />
             <Button variant="destructive" size="sm" onClick={confirmDeleteProduct} isLoading={isPendingDelete}>
               {t("delete")}
             </Button>
@@ -380,9 +379,7 @@ export function StoreHeaderToolbar({
             <DialogDescription>{t("deleteVariantDescription")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" size="sm" onClick={() => setIsDeleteVariantOpen(false)}>
-              {t("cancel")}
-            </Button>
+            <CancelButton size="sm" onClick={() => setIsDeleteVariantOpen(false)} label={t("cancel")} />
             <Button variant="destructive" size="sm" onClick={confirmDeleteVariant} isLoading={isPendingDeleteVariant}>
               {t("delete")}
             </Button>

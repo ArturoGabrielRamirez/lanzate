@@ -10,7 +10,7 @@
 
 
 import { yupResolver } from '@hookform/resolvers/yup';
-import { ArrowLeft, Pencil } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
@@ -22,6 +22,7 @@ import { editEmployeeSchema } from '@/features/employees/schemas/employee.schema
 import { StoreEmployeeRole } from '@/features/employees/types';
 import type { EditEmployeeDialogProps } from '@/features/employees/types/employee.types';
 import { Button } from '@/features/global/components/button/button';
+import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogContent,
@@ -178,15 +179,12 @@ export function EditEmployeeDialog({ employee, open, onOpenChange }: EditEmploye
           </div>
 
           <DialogFooter>
-            <Button
+            <CancelButton
               type="button"
-              variant="destructive"
               onClick={() => onOpenChange?.(false)}
               disabled={isPending}
-              startIcon={<ArrowLeft className="size-4" />}
-            >
-              {tEmp('cancel')}
-            </Button>
+              label={tEmp('cancel')}
+            />
             <Button type="submit" disabled={isPending}>
               {isPending ? tEmp('savingPending') : tEmp('save')}
             </Button>

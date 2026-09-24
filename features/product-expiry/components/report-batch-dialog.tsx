@@ -14,6 +14,7 @@ import { useEffect, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
+import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogContent,
@@ -196,14 +197,12 @@ export function ReportBatchDialog({
         </div>
 
         <DialogFooter>
-          <Button
+          <CancelButton
             type="button"
-            variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={isPending}
-          >
-            {t('report.cancel')}
-          </Button>
+            label={t('report.cancel')}
+          />
           <Button
             type="button"
             onClick={handleSubmit}

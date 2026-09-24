@@ -10,7 +10,7 @@
 
 
 import { yupResolver } from '@hookform/resolvers/yup';
-import { ArrowLeft, UserPlus } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
@@ -23,6 +23,7 @@ import type { InviteEmployeeInput } from '@/features/employees/schemas/employee.
 import { StoreEmployeeRole } from '@/features/employees/types';
 import type { InviteEmployeeDialogProps } from '@/features/employees/types';
 import { Button } from '@/features/global/components/button/button';
+import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogContent,
@@ -156,15 +157,12 @@ export function InviteEmployeeDialog({
           </fieldset>
 
           <DialogFooter>
-            <Button
+            <CancelButton
               type="button"
-              variant="destructive"
               onClick={() => onOpenChange?.(false)}
               disabled={isPending}
-              startIcon={<ArrowLeft className="size-4" />}
-            >
-              {tInvD('cancel')}
-            </Button>
+              label={tInvD('cancel')}
+            />
             <Button type="submit" disabled={isPending}>
               {isPending ? tInvD('sendingPending') : tInvD('send')}
             </Button>

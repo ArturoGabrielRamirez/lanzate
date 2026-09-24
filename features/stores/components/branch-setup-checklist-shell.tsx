@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, X } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useState, useEffect } from "react";
 
 import {
@@ -11,6 +11,7 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { CancelButton } from "@/features/global/components/button/cancel-button";
 import { cn } from "@/features/shadcn/utils/cn";
 import { BRANCH_SETUP_CHECKLIST_DISMISSED_KEY } from "@/features/stores/constants";
 import type { BranchSetupChecklistShellProps } from "@/features/stores/types/components";
@@ -56,10 +57,9 @@ export function BranchSetupChecklistShell({
         </BaseCardContent>
       </BaseCardExpandable>
       <BaseCardFooter align="end">
-        <Button variant="destructive" onClick={handleDismiss}>
-          <X />
+        <CancelButton onClick={handleDismiss}>
           <span className="hidden md:inline">{labels.dismiss}</span>
-        </Button>
+        </CancelButton>
         <Button variant="outline" onClick={() => setExpanded((prev) => !prev)}>
           <ChevronDown
             className={cn(
