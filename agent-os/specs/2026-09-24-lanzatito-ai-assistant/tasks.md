@@ -446,8 +446,8 @@ Phases: Phase 1 (Backend), Phase 2 (UI + Mascot), Phase 3 (Write Tools), Phase 3
 #### Task Group 9: Test Review and Gap Analysis
 **Dependencies:** Task Groups 1–7
 
-- [ ] 9.0 Review existing feature tests and fill critical gaps
-  - [ ] 9.1 Review all tests written in Task Groups 1–7
+- [x] 9.0 Review existing feature tests and fill critical gaps
+  - [x] 9.1 Review all tests written in Task Groups 1–7
     - Review 2–6 tests from Group 1 (conversation data layer)
     - Review 2–5 tests from Group 2 (quota enforcement)
     - Review 2–6 tests from Group 3 (Route Handler + read tools)
@@ -455,11 +455,11 @@ Phases: Phase 1 (Backend), Phase 2 (UI + Mascot), Phase 3 (Write Tools), Phase 3
     - Review 2–6 tests from Group 6 (chat panel UI)
     - Review 2–5 tests from Group 7 (write tools)
     - Approximate total existing tests: 12–33 tests
-  - [ ] 9.2 Identify critical coverage gaps for this feature only
+  - [x] 9.2 Identify critical coverage gaps for this feature only
     - Focus on: end-to-end user workflows (send message → quota decrement → message persisted), cross-group integration points, and the three panel view transitions
     - Do NOT assess gaps in unrelated features or the full application test suite
     - Skip: edge cases for i18n string formatting, visual/animation assertions, performance benchmarks
-  - [ ] 9.3 Write up to 10 additional strategic tests to fill identified critical gaps
+  - [x] 9.3 Write up to 10 additional strategic tests to fill identified critical gaps
     - Suggested candidates (adapt based on actual gap analysis):
       - Integration: authenticated user sends a message → `AiUsage.callsUsed` incremented by 1 (end-to-end through Route Handler mock)
       - Integration: quota at limit → Route Handler returns 429 → chat panel renders quota-exhausted view
@@ -467,7 +467,7 @@ Phases: Phase 1 (Backend), Phase 2 (UI + Mascot), Phase 3 (Write Tools), Phase 3
       - Unit: `getCurrentPeriodStart()` returns midnight UTC on the 1st of the current month for any given date
       - Unit: `evictConversationsService` respects plan retention days and evicts in FIFO order
     - Do NOT add more than 10 new tests in this task group
-  - [ ] 9.4 Run all feature-specific tests
+  - [x] 9.4 Run all feature-specific tests
     - Run ONLY tests in `__tests__/features/ai-assistant/` (plus any relevant test for updated shared files)
     - Expected total: approximately 22–43 tests
     - Do NOT run the entire application test suite
