@@ -19,22 +19,14 @@ import { Form } from "@/features/global/components/form/Form";
 import { NumberField } from "@/features/global/components/form/number-field";
 import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { transferInventoryAction } from "@/features/products/actions/transfer-inventory.action";
-import { BranchSelectField } from "@/features/products/components/inventory/branch-select-field";
 import { StockAvailabilityCard } from "@/features/products/components/inventory/stock-availability-card";
 import { TransferConfirmationSummary } from "@/features/products/components/inventory/transfer-confirmation-summary";
 import { TransferInventoryDialog } from "@/features/products/components/inventory/transfer-inventory-dialog";
+import { TransferOptionField } from "@/features/products/components/inventory/transfer-option-field";
 import { useInventoryTransferForm } from "@/features/products/hooks/use-inventory-transfer-form";
 import { inventoryTransferSchema } from "@/features/products/schemas/product.schema";
 import type { InventoryTransferInput, ProductListItem } from "@/features/products/types";
 import { ProductTransferButtonProps } from "@/features/products/types/components";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/features/shadcn/components/ui/select";
-import { cn } from "@/features/shadcn/utils/cn";
 
 /**
  * ProductTransferButton
@@ -186,35 +178,18 @@ function MultiVariantTransferDialog({
 
         {/* Variant selector */}
         <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <div className="flex size-6 items-center justify-center rounded-lg bg-muted/50">
-              <ArrowRightLeft className="size-3.5" />
-            </div>
-            <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              {tDialog("variantLabel")}
-            </span>
-          </div>
-          <Select value={selectedVariantId} onValueChange={setSelectedVariantId}>
-            <SelectTrigger
-              className={cn(
-                "h-11 rounded-xl border-2 transition-all duration-200",
-                "hover:border-primary/50 hover:shadow-md",
-                "focus:ring-4 focus:ring-primary/10"
-              )}
-            >
-              <SelectValue placeholder={tDialog("selectVariantPlaceholder")} />
-            </SelectTrigger>
-            <SelectContent>
-              {product.variants.map((variant) => (
-                <SelectItem key={variant.id} value={variant.id}>
-                  {getVariantLabel(variant)}
-                  <span className="ml-2 text-xs text-muted-foreground">
-                    ({variant.totalStock} uds.)
-                  </span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <TransferOptionField
+            label={tDialog("variantLabel")}
+            value={selectedVariantId}
+            onChange={setSelectedVariantId}
+            options={product.variants.map((variant) => ({
+              id: variant.id,
+              label: getVariantLabel(variant),
+              hint: `${variant.totalStock} uds.`,
+            }))}
+            placeholder={tDialog("selectVariantPlaceholder")}
+            showHint
+          />
         </div>
 
         {selectedVariantId && (
@@ -262,11 +237,11 @@ function MultiVariantTransferDialog({
                     name="sourceBranchId"
                     control={control}
                     render={({ field, fieldState }) => (
-                      <BranchSelectField
+                      <TransferOptionField
                         label={t('sourceLabel')}
                         value={field.value}
                         onChange={field.onChange}
-                        branches={branches}
+                        options={branches.map((b) => ({ id: b.id, label: b.name, hint: b.address ?? undefined }))}
                         placeholder={
                           branches.length === 0
                             ? tGlobal("form.noOptions")
@@ -276,7 +251,7 @@ function MultiVariantTransferDialog({
                         disabled={branches.length === 0}
                         invalid={fieldState.invalid}
                         errorMessage={fieldState.error?.message ? t(fieldState.error.message as Parameters<typeof t>[0]) : undefined}
-                        showAddress
+                        showHint
                       />
                     )}
                   />
@@ -317,11 +292,13 @@ function MultiVariantTransferDialog({
                     name="destinationBranchId"
                     control={control}
                     render={({ field, fieldState }) => (
-                      <BranchSelectField
+                      <TransferOptionField
                         label={t('destinationLabel')}
                         value={field.value}
                         onChange={field.onChange}
-                        branches={branches.filter((b) => b.id !== sourceBranchId)}
+                        options={branches
+                          .filter((b) => b.id !== sourceBranchId)
+                          .map((b) => ({ id: b.id, label: b.name }))}
                         placeholder={
                           !sourceBranchId
                             ? t("selectSourceFirst")

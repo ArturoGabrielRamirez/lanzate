@@ -3596,8 +3596,13 @@
       "loadError": "Error loading inventory",
       "transfer": {
         "title": "Transfer Inventory",
+        "titleFromBranch": "Transfer from {branchName}",
         "description": "Move stock between branches",
         "transferSectionLabel": "Transfer",
+        "variantSectionLabel": "What to transfer",
+        "variantLabel": "Variant",
+        "selectVariantPlaceholder": "Select a variant",
+        "noVariantsWithStock": "No variants with stock at this branch",
         "sourceLabel": "Source",
         "destinationLabel": "Destination",
         "sourceBranch": "From Branch",

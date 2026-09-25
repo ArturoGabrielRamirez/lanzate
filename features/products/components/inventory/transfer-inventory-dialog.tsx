@@ -20,9 +20,9 @@ import { Form } from "@/features/global/components/form/Form";
 import { NumberField } from "@/features/global/components/form/number-field";
 import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
 import { transferInventoryAction } from "@/features/products/actions/transfer-inventory.action";
-import { BranchSelectField } from "@/features/products/components/inventory/branch-select-field";
 import { StockAvailabilityCard } from "@/features/products/components/inventory/stock-availability-card";
 import { TransferConfirmationSummary } from "@/features/products/components/inventory/transfer-confirmation-summary";
+import { TransferOptionField } from "@/features/products/components/inventory/transfer-option-field";
 import { useInventoryTransferForm } from "@/features/products/hooks/use-inventory-transfer-form";
 import { inventoryTransferSchema } from "@/features/products/schemas/product.schema";
 import type {
@@ -145,17 +145,17 @@ export function TransferInventoryDialog({
                     name="sourceBranchId"
                     control={control}
                     render={({ field, fieldState }) => (
-                      <BranchSelectField
+                      <TransferOptionField
                         label={t('sourceLabel')}
                         value={field.value}
                         onChange={field.onChange}
-                        branches={branches}
+                        options={branches.map((b) => ({ id: b.id, label: b.name, hint: b.address ?? undefined }))}
                         placeholder={branches.length === 0 ? tGlobal("form.noOptions") : tGlobal("form.selectOption")}
                         loading={isPendingBranches}
                         disabled={branches.length === 0}
                         invalid={fieldState.invalid}
                         errorMessage={fieldState.error?.message ? t(fieldState.error.message as Parameters<typeof t>[0]) : undefined}
-                        showAddress
+                        showHint
                       />
                     )}
                   />
@@ -197,11 +197,13 @@ export function TransferInventoryDialog({
                     name="destinationBranchId"
                     control={control}
                     render={({ field, fieldState }) => (
-                      <BranchSelectField
+                      <TransferOptionField
                         label={t('destinationLabel')}
                         value={field.value}
                         onChange={field.onChange}
-                        branches={branches.filter((b) => b.id !== sourceBranchId)}
+                        options={branches
+                          .filter((b) => b.id !== sourceBranchId)
+                          .map((b) => ({ id: b.id, label: b.name }))}
                         placeholder={
                           !sourceBranchId
                             ? t("selectSourceFirst")

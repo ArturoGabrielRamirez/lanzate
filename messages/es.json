@@ -3600,8 +3600,13 @@
       "loadError": "Error al cargar el inventario",
       "transfer": {
         "title": "Transferir Inventario",
+        "titleFromBranch": "Transferir desde {branchName}",
         "description": "Mover stock entre sucursales",
         "transferSectionLabel": "Transferencia",
+        "variantSectionLabel": "Qué transferir",
+        "variantLabel": "Variante",
+        "selectVariantPlaceholder": "Selecciona una variante",
+        "noVariantsWithStock": "No hay variantes con stock en esta sucursal",
         "sourceLabel": "Origen",
         "destinationLabel": "Destino",
         "sourceBranch": "Desde Sucursal",

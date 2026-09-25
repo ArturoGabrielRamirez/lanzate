@@ -17,8 +17,8 @@ import { Form } from "@/features/global/components/form/Form";
 import { NumberField } from "@/features/global/components/form/number-field";
 import { getStoreInventoryAction } from "@/features/products/actions/get-store-inventory.action";
 import { transferInventoryAction } from "@/features/products/actions/transfer-inventory.action";
-import { BranchSelectField } from "@/features/products/components/inventory/branch-select-field";
 import { StockAvailabilityCard } from "@/features/products/components/inventory/stock-availability-card";
+import { TransferOptionField } from "@/features/products/components/inventory/transfer-option-field";
 import { inventoryTransferSchema } from "@/features/products/schemas/product.schema";
 import type { InventoryTransferInput, VariantWithInventory } from "@/features/products/types";
 import { Field, FieldLabel } from "@/features/shadcn/components/ui/field";
@@ -182,11 +182,11 @@ export function BranchTransferDialog({
               name="destinationBranchId"
               control={control}
               render={({ field, fieldState }) => (
-                <BranchSelectField
+                <TransferOptionField
                   label={t("destinationBranch")}
                   value={field.value}
                   onChange={field.onChange}
-                  branches={branches}
+                  options={branches.map((b) => ({ id: b.id, label: b.name }))}
                   placeholder={branches.length === 0 ? tGlobal("form.noOptions") : tGlobal("form.selectOption")}
                   disabled={branches.length === 0}
                   invalid={fieldState.invalid}
