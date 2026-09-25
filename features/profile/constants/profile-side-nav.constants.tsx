@@ -1,0 +1,91 @@
+import {
+  Activity,
+  Bell,
+  Mail,
+  KeyRound,
+  Package,
+  CreditCard,
+  Smartphone,
+} from 'lucide-react'
+
+import type { NavBtn } from '@/features/global/types/sidebar-nav.types'
+
+export interface ProfileSubNavLabels {
+  myPlan: string
+  paymentHistory: string
+  password: string
+  email: string
+  sessions: string
+  general: string
+}
+
+export function getProfileSubNavButtons(
+  profileBase: string,
+  segment: string,
+  subsegment: string,
+  labels: ProfileSubNavLabels,
+): NavBtn[] {
+  switch (segment) {
+    case 'billing':
+      return [
+        {
+          icon: <Package className="size-4.5" />,
+          label: labels.myPlan,
+          href: `${profileBase}/billing/my-plan`,
+          active: subsegment === 'my-plan',
+          shortcut: ['S'],
+        },
+        {
+          icon: <CreditCard className="size-4.5" />,
+          label: labels.paymentHistory,
+          href: `${profileBase}/billing`,
+          active: subsegment === '',
+          shortcut: ['F'],
+        },
+      ]
+    case 'security':
+      return [
+        {
+          icon: <KeyRound className="size-4.5" />,
+          label: labels.password,
+          href: `${profileBase}/security/password`,
+          active: subsegment === 'password',
+          shortcut: ['K'],
+        },
+        {
+          icon: <Mail className="size-4.5" />,
+          label: labels.email,
+          href: `${profileBase}/security/email`,
+          active: subsegment === 'email',
+          shortcut: ['O'],
+        },
+        {
+          icon: <Smartphone className="size-4.5" />,
+          label: '2FA',
+          disabled: true,
+        },
+        {
+          icon: <Activity className="size-4.5" />,
+          label: labels.sessions,
+          disabled: true,
+        },
+      ]
+    case 'notifications':
+      return [
+        {
+          icon: <Bell className="size-4.5" />,
+          label: labels.general,
+          href: `${profileBase}/notifications`,
+          active: subsegment === '',
+          shortcut: ['G'],
+        },
+        {
+          icon: <Mail className="size-4.5" />,
+          label: 'Email',
+          disabled: true,
+        },
+      ]
+    default:
+      return []
+  }
+}
