@@ -2,7 +2,7 @@
 
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslations } from "next-intl";
-import { startTransition, useEffect, useState, useTransition, useOptimistic } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import {
@@ -17,13 +17,11 @@ import { Form } from "@/features/global/components/form/Form";
 import { NumberField } from "@/features/global/components/form/number-field";
 import { getStoreInventoryAction } from "@/features/products/actions/get-store-inventory.action";
 import { transferInventoryAction } from "@/features/products/actions/transfer-inventory.action";
+import { BranchSelectField } from "@/features/products/components/inventory/branch-select-field";
+import { StockAvailabilityCard } from "@/features/products/components/inventory/stock-availability-card";
 import { inventoryTransferSchema } from "@/features/products/schemas/product.schema";
 import type { InventoryTransferInput, VariantWithInventory } from "@/features/products/types";
-import {
-  Field,
-  FieldError,
-  FieldLabel,
-} from "@/features/shadcn/components/ui/field";
+import { Field, FieldLabel } from "@/features/shadcn/components/ui/field";
 import {
   Select,
   SelectContent,
@@ -62,7 +60,6 @@ export function BranchTransferDialog({
   const [selectedVariantId, setSelectedVariantId] = useState("");
   const [sourceStock, setSourceStock] = useState(0);
   const [isPendingData, startDataTransition] = useTransition();
-  const [optimisticStock, setOptimisticStock] = useOptimistic(sourceStock);
 
   // Single useForm instance — passed to <Form methods={...}> so both share the same form state
   const methods = useForm<InventoryTransferInput>({
@@ -96,13 +93,13 @@ export function BranchTransferDialog({
   // Update source stock when selected variant changes
   useEffect(() => {
     if (!selectedVariantId) {
-      startTransition(() => { setSourceStock(0); setOptimisticStock(0); });
+      setSourceStock(0);
       return;
     }
     const variant = variants.find((v) => v.id === selectedVariantId);
     const stock = variant?.inventory.find((inv) => inv.branchId === branchId)?.quantity ?? 0;
-    startTransition(() => { setSourceStock(stock); setOptimisticStock(stock); });
-  }, [selectedVariantId, variants, branchId, setOptimisticStock]);
+    setSourceStock(stock);
+  }, [selectedVariantId, variants, branchId]);
 
   const handleOpenChange = (open: boolean) => {
     setIsOpen(open);
@@ -177,49 +174,26 @@ export function BranchTransferDialog({
             className="gap-4"
             submitButton={true}
           >
+            {/* Available stock at the fixed source branch */}
+            <StockAvailabilityCard stock={sourceStock} isLoading={isPendingData} />
+
             {/* Destination Branch */}
             <Controller
               name="destinationBranchId"
               control={control}
               render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel>
-                    {t("destinationBranch")}
-                    <span className="ml-0.5 text-red-500">*</span>
-                  </FieldLabel>
-                  {isPendingData ? (
-                    <Skeleton className="h-9 w-full" />
-                  ) : (
-                    <Select
-                      value={field.value}
-                      onValueChange={field.onChange}
-                      disabled={branches.length === 0}
-                    >
-                      <SelectTrigger className={fieldState.invalid ? "border-destructive" : undefined}>
-                        <SelectValue placeholder={branches.length === 0 ? tGlobal("form.noOptions") : tGlobal("form.selectOption")} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {branches.map((b) => (
-                          <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                  {fieldState.invalid && (
-                    <FieldError errors={[{ message: fieldState.error?.message ? tTransfer(fieldState.error.message as Parameters<typeof tTransfer>[0]) : undefined }]} />
-                  )}
-                </Field>
+                <BranchSelectField
+                  label={t("destinationBranch")}
+                  value={field.value}
+                  onChange={field.onChange}
+                  branches={branches}
+                  placeholder={branches.length === 0 ? tGlobal("form.noOptions") : tGlobal("form.selectOption")}
+                  disabled={branches.length === 0}
+                  invalid={fieldState.invalid}
+                  errorMessage={fieldState.error?.message ? tTransfer(fieldState.error.message as Parameters<typeof tTransfer>[0]) : undefined}
+                />
               )}
             />
-
-            {/* Available stock */}
-            {destinationBranchId && (
-              <div className="rounded-lg border bg-muted/50 p-3">
-                <p className={`text-sm font-medium ${optimisticStock > 0 ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>
-                  {tTransfer("availableStock", { count: optimisticStock })}
-                </p>
-              </div>
-            )}
 
             {/* Quantity */}
             <NumberField

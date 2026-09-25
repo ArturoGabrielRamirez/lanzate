@@ -2,16 +2,9 @@
 
 import { yupResolver } from "@hookform/resolvers/yup";
 import { motion } from "framer-motion";
-import {
-  ArrowRight,
-  ArrowRightLeft,
-  CheckCircle2,
-  AlertCircle,
-  Package2,
-  Hash,
-} from "lucide-react";
+import { ArrowRight, ArrowRightLeft, Hash } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState, useTransition, useOptimistic } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import {
@@ -25,18 +18,15 @@ import {
 import { Form } from "@/features/global/components/form/Form";
 import { NumberField } from "@/features/global/components/form/number-field";
 import { useReducedMotion } from "@/features/global/hooks/use-reduced-motion";
-import { getInventoryAction } from "@/features/products/actions/get-inventory.action";
 import { transferInventoryAction } from "@/features/products/actions/transfer-inventory.action";
+import { BranchSelectField } from "@/features/products/components/inventory/branch-select-field";
+import { StockAvailabilityCard } from "@/features/products/components/inventory/stock-availability-card";
+import { TransferConfirmationSummary } from "@/features/products/components/inventory/transfer-confirmation-summary";
 import { TransferInventoryDialog } from "@/features/products/components/inventory/transfer-inventory-dialog";
+import { useInventoryTransferForm } from "@/features/products/hooks/use-inventory-transfer-form";
 import { inventoryTransferSchema } from "@/features/products/schemas/product.schema";
 import type { InventoryTransferInput, ProductListItem } from "@/features/products/types";
 import { ProductTransferButtonProps } from "@/features/products/types/components";
-import { Badge } from "@/features/shadcn/components/ui/badge";
-import {
-  Field,
-  FieldError,
-  FieldLabel,
-} from "@/features/shadcn/components/ui/field";
 import {
   Select,
   SelectContent,
@@ -44,10 +34,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/features/shadcn/components/ui/select";
-import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 import { cn } from "@/features/shadcn/utils/cn";
-import { getStoreBranchesAction } from "@/features/stores/actions/get-store-branches.action";
-import type { SerializedBranch } from "@/features/stores/types/branch";
 
 /**
  * ProductTransferButton
@@ -117,11 +104,6 @@ function MultiVariantTransferDialog({
     controlledOnOpenChange?.(val);
   };
   const [selectedVariantId, setSelectedVariantId] = useState<string>("");
-  const [branches, setBranches] = useState<SerializedBranch[]>([]);
-  const [sourceStock, setSourceStock] = useState<number>(0);
-  const [isPendingBranches, startBranchTransition] = useTransition();
-  const [isPendingStock, startStockTransition] = useTransition();
-  const [optimisticStock, setOptimisticStock] = useOptimistic(sourceStock);
 
   const methods = useForm<InventoryTransferInput>({
     resolver: yupResolver(inventoryTransferSchema),
@@ -132,58 +114,40 @@ function MultiVariantTransferDialog({
       quantity: 1,
     },
   });
-  const { control, watch, reset } = methods;
+  const { control, reset } = methods;
 
-  const sourceBranchId = watch("sourceBranchId");
-  const destinationBranchId = watch("destinationBranchId");
-  const quantity = watch("quantity");
+  const {
+    branches,
+    isPendingBranches,
+    sourceBranchId,
+    destinationBranchId,
+    quantity,
+    sourceStock,
+    optimisticStock,
+    isPendingStock,
+    isOutOfStock,
+  } = useInventoryTransferForm({
+    storeId,
+    isOpen,
+    variantId: selectedVariantId || null,
+    methods,
+  });
 
   const getSourceBranchName = () =>
     branches.find((b) => b.id === sourceBranchId)?.name ?? "";
   const getDestinationBranchName = () =>
     branches.find((b) => b.id === destinationBranchId)?.name ?? "";
 
-  // Fetch branches when dialog opens
+  // Reset the whole form when the variant selection changes
   useEffect(() => {
-    if (!isOpen) return;
-    startBranchTransition(async () => {
-      const result = await getStoreBranchesAction(storeId);
-      if (!result.hasError && result.payload) {
-        setBranches(result.payload);
-      }
-    });
-  }, [storeId, isOpen]);
-
-  // Update stock when source branch or variant changes
-  useEffect(() => {
-    if (!sourceBranchId || !selectedVariantId) {
-      startStockTransition(() => {
-        setSourceStock(0);
-        setOptimisticStock(0);
-      });
-      return;
-    }
-    startStockTransition(async () => {
-      const result = await getInventoryAction(selectedVariantId, sourceBranchId);
-      const newStock = result.payload?.quantity ?? 0;
-      setOptimisticStock(newStock);
-      setSourceStock(newStock);
-    });
-  }, [sourceBranchId, selectedVariantId]);
-
-  // Reset destination if it matches new source
-  useEffect(() => {
-    const currentDestination = methods.getValues("destinationBranchId");
-    if (currentDestination && currentDestination === sourceBranchId) {
-      methods.setValue("destinationBranchId", "", { shouldValidate: true });
-    }
-  }, [sourceBranchId, methods]);
+    reset({ sourceBranchId: "", destinationBranchId: "", quantity: 1 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedVariantId]);
 
   const handleOpenChange = (open: boolean) => {
     setIsOpen(open);
     if (!open) {
       setSelectedVariantId("");
-      setSourceStock(0);
       reset();
     }
   };
@@ -230,14 +194,7 @@ function MultiVariantTransferDialog({
               {tDialog("variantLabel")}
             </span>
           </div>
-          <Select
-            value={selectedVariantId}
-            onValueChange={(val) => {
-              setSelectedVariantId(val);
-              setSourceStock(0);
-              reset({ sourceBranchId: "", destinationBranchId: "", quantity: 1 });
-            }}
-          >
+          <Select value={selectedVariantId} onValueChange={setSelectedVariantId}>
             <SelectTrigger
               className={cn(
                 "h-11 rounded-xl border-2 transition-all duration-200",
@@ -275,6 +232,7 @@ function MultiVariantTransferDialog({
             onSuccess={handleSuccess}
             className="gap-4"
             submitButton={true}
+            disabled={isOutOfStock}
           >
             {/* Transfer Direction Section */}
             <div className="space-y-3">
@@ -304,52 +262,22 @@ function MultiVariantTransferDialog({
                     name="sourceBranchId"
                     control={control}
                     render={({ field, fieldState }) => (
-                      <Field data-invalid={fieldState.invalid}>
-                        <FieldLabel className="text-xs font-semibold uppercase tracking-wide">
-                          {t('sourceLabel')}
-                        </FieldLabel>
-                        {isPendingBranches ? (
-                          <Skeleton className="h-11 w-full rounded-xl" />
-                        ) : (
-                          <Select
-                            value={field.value}
-                            onValueChange={field.onChange}
-                            disabled={branches.length === 0}
-                          >
-                            <SelectTrigger
-                              className={cn(
-                                "h-11 rounded-xl border-2 transition-all duration-200",
-                                "hover:border-primary/50 hover:shadow-md",
-                                "focus:ring-4 focus:ring-primary/10",
-                                fieldState.invalid && "border-destructive"
-                              )}
-                            >
-                              <SelectValue
-                                placeholder={
-                                  branches.length === 0
-                                    ? tGlobal("form.noOptions")
-                                    : tGlobal("form.selectOption")
-                                }
-                              />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {branches.map((b) => (
-                                <SelectItem key={b.id} value={b.id}>
-                                  {b.name}
-                                  {b.address && (
-                                    <span className="ml-2 text-xs text-muted-foreground">
-                                      ({b.address})
-                                    </span>
-                                  )}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        )}
-                        {fieldState.invalid && (
-                          <FieldError errors={[{ message: fieldState.error?.message ? t(fieldState.error.message as Parameters<typeof t>[0]) : undefined }]} />
-                        )}
-                      </Field>
+                      <BranchSelectField
+                        label={t('sourceLabel')}
+                        value={field.value}
+                        onChange={field.onChange}
+                        branches={branches}
+                        placeholder={
+                          branches.length === 0
+                            ? tGlobal("form.noOptions")
+                            : tGlobal("form.selectOption")
+                        }
+                        loading={isPendingBranches}
+                        disabled={branches.length === 0}
+                        invalid={fieldState.invalid}
+                        errorMessage={fieldState.error?.message ? t(fieldState.error.message as Parameters<typeof t>[0]) : undefined}
+                        showAddress
+                      />
                     )}
                   />
                 </motion.div>
@@ -389,49 +317,23 @@ function MultiVariantTransferDialog({
                     name="destinationBranchId"
                     control={control}
                     render={({ field, fieldState }) => (
-                      <Field data-invalid={fieldState.invalid}>
-                        <FieldLabel className="text-xs font-semibold uppercase tracking-wide">
-                          {t('destinationLabel')}
-                        </FieldLabel>
-                        {isPendingBranches ? (
-                          <Skeleton className="h-11 w-full rounded-xl" />
-                        ) : (
-                          <Select
-                            value={field.value}
-                            onValueChange={field.onChange}
-                            disabled={!sourceBranchId || branches.length === 0}
-                          >
-                            <SelectTrigger
-                              className={cn(
-                                "h-11 rounded-xl border-2 transition-all duration-200",
-                                "hover:border-primary/50 hover:shadow-md",
-                                "focus:ring-4 focus:ring-primary/10",
-                                fieldState.invalid && "border-destructive"
-                              )}
-                            >
-                              <SelectValue
-                                placeholder={
-                                  !sourceBranchId
-                                    ? t("selectSourceFirst")
-                                    : tGlobal("form.selectOption")
-                                }
-                              />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {branches
-                                .filter((b) => b.id !== sourceBranchId)
-                                .map((b) => (
-                                  <SelectItem key={b.id} value={b.id}>
-                                    {b.name}
-                                  </SelectItem>
-                                ))}
-                            </SelectContent>
-                          </Select>
-                        )}
-                        {fieldState.invalid && (
-                          <FieldError errors={[{ message: fieldState.error?.message ? t(fieldState.error.message as Parameters<typeof t>[0]) : undefined }]} />
-                        )}
-                      </Field>
+                      <BranchSelectField
+                        label={t('destinationLabel')}
+                        value={field.value}
+                        onChange={field.onChange}
+                        branches={branches.filter((b) => b.id !== sourceBranchId)}
+                        placeholder={
+                          !sourceBranchId
+                            ? t("selectSourceFirst")
+                            : isOutOfStock
+                              ? t("noStockInSource")
+                              : tGlobal("form.selectOption")
+                        }
+                        loading={isPendingBranches}
+                        disabled={!sourceBranchId || branches.length === 0 || isPendingStock || isOutOfStock}
+                        invalid={fieldState.invalid}
+                        errorMessage={fieldState.error?.message ? t(fieldState.error.message as Parameters<typeof t>[0]) : undefined}
+                      />
                     )}
                   />
                 </motion.div>
@@ -440,76 +342,7 @@ function MultiVariantTransferDialog({
 
             {/* Stock Availability Card */}
             {sourceBranchId && (
-              <motion.div
-                initial={prefersReducedMotion ? {} : { opacity: 0, height: 0 }}
-                animate={prefersReducedMotion ? {} : { opacity: 1, height: "auto" }}
-                exit={prefersReducedMotion ? {} : { opacity: 0, height: 0 }}
-                className={cn(
-                  "overflow-hidden rounded-xl border-2 p-4 transition-all duration-300",
-                  optimisticStock > 0
-                    ? "border-emerald-200 bg-linear-to-br from-emerald-50/50 to-emerald-100/30 dark:border-emerald-900/50 dark:from-emerald-950/20 dark:to-emerald-900/10"
-                    : "border-amber-200 bg-linear-to-br from-amber-50/50 to-amber-100/30 dark:border-amber-900/50 dark:from-amber-950/20 dark:to-amber-900/10"
-                )}
-              >
-                {isPendingStock ? (
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-10 items-center justify-center rounded-xl bg-muted/50">
-                      <Package2 className="size-5 animate-spin text-muted-foreground" />
-                    </div>
-                    <Skeleton className="h-6 w-32" />
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={cn(
-                          "flex size-10 items-center justify-center rounded-xl",
-                          optimisticStock > 0
-                            ? "bg-emerald-500 text-white"
-                            : "border-2 border-amber-500 bg-transparent text-amber-600 dark:text-amber-400"
-                        )}
-                      >
-                        {optimisticStock > 0 ? (
-                          <CheckCircle2 className="size-5" />
-                        ) : (
-                          <AlertCircle className="size-5" />
-                        )}
-                      </div>
-
-                      <div>
-                        <motion.p
-                          key={optimisticStock}
-                          initial={prefersReducedMotion ? {} : { scale: 1.2, opacity: 0 }}
-                          animate={prefersReducedMotion ? {} : { scale: 1, opacity: 1 }}
-                          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                          className={cn(
-                            "text-2xl font-bold tabular-nums leading-none",
-                            optimisticStock > 0
-                              ? "text-emerald-700 dark:text-emerald-400"
-                              : "text-amber-700 dark:text-amber-400"
-                          )}
-                        >
-                          {optimisticStock}
-                        </motion.p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {optimisticStock === 1 ? t('unitSingular') : t('unitPlural')}
-                        </p>
-                      </div>
-                    </div>
-
-                    <Badge
-                      variant={optimisticStock > 0 ? "default" : "outline"}
-                      className={cn(
-                        optimisticStock > 0
-                          ? "bg-emerald-500 text-white hover:bg-emerald-600"
-                          : "border-2 border-amber-500 text-amber-700 dark:text-amber-400"
-                      )}
-                    >
-                      {optimisticStock > 0 ? t('available') : t('noStock')}
-                    </Badge>
-                  </div>
-                )}
-              </motion.div>
+              <StockAvailabilityCard stock={optimisticStock} isLoading={isPendingStock} />
             )}
 
             {/* Quantity */}
@@ -531,27 +364,26 @@ function MultiVariantTransferDialog({
                 step={1}
                 allowDecimals={false}
                 isRequired={true}
-                disabled={!sourceBranchId || sourceStock === 0}
-                description={sourceStock > 0 ? `máx. ${sourceStock}` : undefined}
+                disabled={!sourceBranchId || isPendingStock || isOutOfStock}
+                description={
+                  isOutOfStock
+                    ? t('noStockDescription')
+                    : sourceStock > 0
+                      ? `máx. ${sourceStock}`
+                      : undefined
+                }
                 className="[&_input]:h-11 [&_input]:rounded-xl [&_input]:border-2"
                 translateError={(key) => t(key as Parameters<typeof t>[0])}
               />
             </div>
 
             {/* Transfer confirmation summary */}
-            {sourceBranchId && destinationBranchId && quantity > 0 && (
-              <motion.div
-                initial={prefersReducedMotion ? {} : { opacity: 0, y: -10 }}
-                animate={prefersReducedMotion ? {} : { opacity: 1, y: 0 }}
-                className="rounded-lg border-2 border-primary/20 bg-linear-to-br from-primary/5 to-primary/10 p-3.5"
-                role="status"
-                aria-live="polite"
-                aria-atomic="true"
-              >
-                <p className="text-sm leading-relaxed">
-                  {t('confirmationText', { quantity, source: getSourceBranchName(), destination: getDestinationBranchName() })}
-                </p>
-              </motion.div>
+            {sourceBranchId && destinationBranchId && quantity > 0 && !isOutOfStock && (
+              <TransferConfirmationSummary
+                quantity={quantity}
+                source={getSourceBranchName()}
+                destination={getDestinationBranchName()}
+              />
             )}
           </Form>
         )}

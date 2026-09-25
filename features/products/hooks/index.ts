@@ -5,3 +5,4 @@
  */
 
 export { useCreateProductContext } from '@/features/products/hooks/use-create-product-context';
+export { useInventoryTransferForm } from '@/features/products/hooks/use-inventory-transfer-form';
