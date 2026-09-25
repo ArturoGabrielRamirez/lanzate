@@ -34,8 +34,7 @@ import { formatCurrency } from '@/features/global/utils/format-currency';
 import { deleteProductAction } from '@/features/products/actions/delete-product.action';
 import { duplicateProductAction } from '@/features/products/actions/duplicate-product.action';
 import { EditProductForm } from '@/features/products/components/edit-form/edit-product-form';
-import { ProductTransferButton } from '@/features/products/components/inventory/product-transfer-button';
-import { TransferInventoryDialog } from '@/features/products/components/inventory/transfer-inventory-dialog';
+import { TransferStockDialog } from '@/features/products/components/inventory/transfer-stock-dialog';
 import {
   INVENTORY_STATUS_MESSAGES,
   PRODUCT_CARD_ROW_MESSAGES,
@@ -532,8 +531,8 @@ export function ProductCardRow({
                           ) : (
                             <span className="font-semibold">{formatCurrency(Number(variant.price))}</span>
                           )}
-                          <TransferInventoryDialog
-                            variantId={variant.id}
+                          <TransferStockDialog
+                            context={{ type: "variant", variantId: variant.id, variantLabel: variant.sku }}
                             storeId={storeId}
                             trigger={
                               <Button
@@ -561,12 +560,14 @@ export function ProductCardRow({
         </BaseCardExpandable>
       </BaseCard>
 
-      <ProductTransferButton
-        product={product}
-        storeId={storeId}
-        open={transferOpen}
-        onOpenChange={setTransferOpen}
-      />
+      {product.variants.length > 0 && (
+        <TransferStockDialog
+          context={{ type: "product", product }}
+          storeId={storeId}
+          open={transferOpen}
+          onOpenChange={setTransferOpen}
+        />
+      )}
 
       <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
         <DialogContent>

@@ -231,6 +231,7 @@ export interface StoreSegmentConfig {
 export interface StoreHeaderToolbarVariantContext {
     isLastVariant: boolean;
     isSimpleProductVariant: boolean;
+    sku: string;
 }
 
 export interface StoreHeaderToolbarProps {

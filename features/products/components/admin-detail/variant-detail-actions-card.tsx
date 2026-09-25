@@ -25,7 +25,7 @@ import {
 import { deleteProductAction } from "@/features/products/actions/delete-product.action";
 import { deleteVariantAction } from "@/features/products/actions/delete-variant.action";
 import { EditProductForm } from "@/features/products/components/edit-form";
-import { TransferInventoryDialog } from "@/features/products/components/inventory/transfer-inventory-dialog";
+import { TransferStockDialog } from "@/features/products/components/inventory/transfer-stock-dialog";
 import { EditVariantDialog } from "@/features/products/components/variant-form/edit-variant-dialog";
 import {
   PRODUCT_SUCCESS_MESSAGES,
@@ -111,8 +111,8 @@ export function VariantDetailActionsCard({ variant, subdomain }: VariantDetailAc
             </Button>
           }
         />
-        <TransferInventoryDialog
-          variantId={variant.id}
+        <TransferStockDialog
+          context={{ type: "variant", variantId: variant.id, variantLabel: variant.sku }}
           storeId={product.storeId}
           trigger={
             <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<ArrowLeftRight className="size-3.5" />}>
