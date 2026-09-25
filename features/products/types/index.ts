@@ -153,7 +153,6 @@ export type {
 
 // Inventory Transfer types
 export type {
-  TransferInventoryDialogProps,
   InventoryTransferInput,
   InventoryTransferActionInput,
 } from '@/features/products/types/inventory-transfer.types';

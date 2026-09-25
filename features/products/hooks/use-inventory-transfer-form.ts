@@ -38,8 +38,7 @@ interface UseInventoryTransferFormResult {
  * Shared data plumbing for stock-transfer forms: loads the store's branches,
  * looks up the source stock whenever variant/source branch change, keeps
  * destination from colliding with source, and clears dependent fields when
- * the source turns out to have no stock. Extracted from what was previously
- * copy-pasted across TransferInventoryDialog and MultiVariantTransferDialog.
+ * the source turns out to have no stock. Used by TransferStockDialog.
  */
 export function useInventoryTransferForm({
   storeId,

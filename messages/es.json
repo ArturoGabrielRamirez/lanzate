@@ -1664,20 +1664,6 @@
     "branchFetcher": {
       "loadError": "Error al cargar las sucursales. Por favor intenta nuevamente."
     },
-    "branchTransferDialog": {
-      "title": "Transferir desde {branchName}",
-      "description": "Selecciona una variante y sucursal destino",
-      "variantLabel": "Producto / Variante",
-      "selectVariantPlaceholder": "Seleccionar una variante",
-      "destinationBranch": "Sucursal destino",
-      "quantity": "Cantidad a transferir",
-      "availableStock": "Disponible: {count} unidades",
-      "transfer": "Transferir stock",
-      "cancel": "Cancelar",
-      "noVariantsWithStock": "Sin stock disponible en esta sucursal",
-      "transferSuccess": "Stock transferido exitosamente",
-      "loadingInventory": "Cargando..."
-    },
     "settings": {
       "appearance": {
         "title": "Apariencia",
@@ -4121,13 +4107,6 @@
       "lowStock": "✓ Solo quedan {quantity} unidades",
       "inStock": "✓ En stock ({quantity} unidades disponibles)",
       "outOfStock": "✗ Sin stock"
-    },
-    "productTransferDialog": {
-      "title": "Transferir stock",
-      "description": "Mover stock entre sucursales",
-      "variantLabel": "Variante",
-      "selectVariantPlaceholder": "Seleccionar una variante",
-      "noVariantsWithStock": "No hay variantes con stock disponible"
     },
     "edit": {
       "dialogHeader": {

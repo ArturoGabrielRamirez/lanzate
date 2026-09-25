@@ -1655,20 +1655,6 @@
     "branchFetcher": {
       "loadError": "Error loading branches. Please try again."
     },
-    "branchTransferDialog": {
-      "title": "Transfer from {branchName}",
-      "description": "Select a product variant and destination branch",
-      "variantLabel": "Product / Variant",
-      "selectVariantPlaceholder": "Select a variant",
-      "destinationBranch": "To Branch",
-      "quantity": "Quantity to Transfer",
-      "availableStock": "Available: {count} units",
-      "transfer": "Transfer Stock",
-      "cancel": "Cancel",
-      "noVariantsWithStock": "No variants with stock at this branch",
-      "transferSuccess": "Stock transferred successfully",
-      "loadingInventory": "Loading..."
-    },
     "settings": {
       "appearance": {
         "title": "Appearance",
@@ -4117,13 +4103,6 @@
       "lowStock": "✓ Only {quantity} units left",
       "inStock": "✓ In stock ({quantity} units available)",
       "outOfStock": "✗ Out of stock"
-    },
-    "productTransferDialog": {
-      "title": "Transfer Stock",
-      "description": "Move stock between branches",
-      "variantLabel": "Variant",
-      "selectVariantPlaceholder": "Select a variant",
-      "noVariantsWithStock": "No variants with stock available"
     },
     "edit": {
       "dialogHeader": {
