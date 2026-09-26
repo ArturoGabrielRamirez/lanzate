@@ -211,14 +211,18 @@ export function useLanzatitoChat({
 
           // Handle non-streaming error responses (quota exceeded, conversation full, etc.)
           if (!response.ok) {
-            const errorData = await response.json() as { code?: string; message?: string };
-            console.error('AI chat error:', errorData);
+            let errorMessage = 'Error al procesar tu mensaje.';
+            try {
+              const errorData = await response.json() as { code?: string; message?: string };
+              if (errorData.message) errorMessage = errorData.message;
+            } catch {
+              // Empty or non-JSON error body — use generic message
+            }
             setMascotState('error');
-            // Update the assistant placeholder with a user-facing error note
             setMessages((prev) =>
               prev.map((m) =>
                 m.id === assistantId
-                  ? { ...m, content: errorData.message ?? 'Error al procesar tu mensaje.' }
+                  ? { ...m, content: errorMessage }
                   : m
               )
             );

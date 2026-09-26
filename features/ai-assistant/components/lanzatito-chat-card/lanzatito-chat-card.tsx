@@ -131,17 +131,15 @@ export function LanzatitoChatCard({
                   <Sparkles className="h-3.5 w-3.5 text-primary" />
                   Lanzatito
                 </span>
-                {messages.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={startNewConversation}
-                    className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded"
-                    aria-label="Nueva conversación"
-                    title="Nueva conversación"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={startNewConversation}
+                  className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded"
+                  aria-label="Nueva conversación"
+                  title="Nueva conversación"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
                 <button
                   type="button"
                   onClick={() => setIsExpanded(false)}

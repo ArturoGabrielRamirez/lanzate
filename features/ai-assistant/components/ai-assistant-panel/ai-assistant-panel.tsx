@@ -209,7 +209,7 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
                 <PanelHeaderContent
                   mascotState={displayState}
                   title={panelTitle}
-                  hasMessages={messages.length > 0}
+                  hasMessages
                   onNewConversation={startNewConversation}
                 />
                 {renderPanelContent()}
@@ -232,7 +232,7 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
                 <PanelHeaderContent
                   mascotState={displayState}
                   title={panelTitle}
-                  hasMessages={messages.length > 0}
+                  hasMessages
                   onNewConversation={startNewConversation}
                 />
               </DrawerHeader>
