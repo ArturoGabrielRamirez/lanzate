@@ -194,18 +194,35 @@ export async function POST(request: Request): Promise<Response> {
       messages: modelMessages,
       tools: { ...buildReadTools(storeId), ...buildWriteTools(storeId) },
       maxSteps: 3,
-      onFinish: async ({ text, totalUsage }) => {
-        // Persist assistant response
+      onFinish: async ({ text, steps, finishReason, totalUsage }) => {
+        // When Gemini skips text generation after a tool call, `text` is empty.
+        // Fall back to the last tool result so the conversation history stored
+        // in DB matches what the client showed via the client-side fallback.
+        let contentToStore = text;
+        if (!contentToStore && steps.length > 0) {
+          const lastStep = steps[steps.length - 1];
+          for (const toolResult of lastStep.toolResults ?? []) {
+            const output = toolResult.result as unknown;
+            if (typeof output === 'string') {
+              contentToStore = output;
+            } else if (output && typeof output === 'object') {
+              const obj = output as Record<string, unknown>;
+              if (typeof obj.summary === 'string') contentToStore = obj.summary;
+            }
+          }
+        }
+
         await appendMessageData({
           conversationId,
           role: 'ASSISTANT' as AiMessageRole,
-          content: text,
+          content: contentToStore,
         });
 
-        // Increment the call counter for quota tracking
-        await incrementCallsUsedData(dbUserId);
+        // Only count quota on successful completions (not on error finishes)
+        if (finishReason !== 'error') {
+          await incrementCallsUsedData(dbUserId);
+        }
 
-        // Fire-and-forget token usage tracking (internal cost monitoring only)
         if (totalUsage?.totalTokens != null) {
           trackTokenUsageService({
             userId: dbUserId,

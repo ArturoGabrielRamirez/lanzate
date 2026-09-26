@@ -313,11 +313,16 @@ export function useLanzatitoChat({
                     break;
                   }
                   case 'error': {
+                    const errText = (chunk as ErrorChunk).errorText ?? '';
+                    const isRateLimit = /quota|rate|429|exhausted|limit/i.test(errText);
+                    const errorContent = isRateLimit
+                      ? 'Demasiadas consultas seguidas. Esperá unos segundos e intentá de nuevo.'
+                      : 'El servicio de IA no está disponible en este momento. Intentá de nuevo en unos segundos.';
                     setMascotState('error');
                     setMessages((prev) =>
                       prev.map((m) =>
                         m.id === assistantId && !m.content
-                          ? { ...m, content: 'El servicio de IA no está disponible en este momento. Intentá de nuevo en unos segundos.' }
+                          ? { ...m, content: errorContent }
                           : m
                       )
                     );
