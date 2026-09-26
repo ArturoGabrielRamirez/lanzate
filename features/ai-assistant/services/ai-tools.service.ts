@@ -40,10 +40,17 @@ export function buildReadTools(storeId: string) {
      */
     list_products: tool({
       description:
-        'Lists the active products in the store with their names, prices, stock levels, and categories. After receiving results, always write a human-readable summary for the user.',
+        'Lists the active products in the store. Returns a preformatted text list — use it directly in your response to the user.',
       parameters: z.object({}),
       execute: async () => {
-        return listProductsForAiData(storeId);
+        const items = await listProductsForAiData(storeId);
+        if (items.length === 0) return 'Esta tienda no tiene productos activos cargados.';
+        const lines = items.map((p, i) => {
+          const price = p.price !== null ? `$${p.price}` : 'sin precio definido';
+          const cat = p.category ? ` [${p.category}]` : '';
+          return `${i + 1}. ${p.name}${cat} — ${price} — stock: ${p.stock} unidades — id: ${p.id}`;
+        });
+        return `Productos activos (${items.length}):\n${lines.join('\n')}`;
       },
     }),
 
@@ -53,10 +60,17 @@ export function buildReadTools(storeId: string) {
      */
     list_branches: tool({
       description:
-        'Lists all branches (physical locations) of the store with their names, addresses, and main-branch status. After receiving results, always write a human-readable summary for the user.',
+        'Lists all branches (physical locations) of the store. Returns a preformatted text list — use it directly in your response to the user.',
       parameters: z.object({}),
       execute: async () => {
-        return listBranchesForAiData(storeId);
+        const branches = await listBranchesForAiData(storeId);
+        if (branches.length === 0) return 'Esta tienda no tiene sucursales registradas.';
+        const lines = branches.map((b, i) => {
+          const main = b.isMain ? ' (sucursal principal)' : '';
+          const addr = b.address ?? 'sin dirección registrada';
+          return `${i + 1}. ${b.name}${main} — ${addr} — id: ${b.id}`;
+        });
+        return `Sucursales (${branches.length}):\n${lines.join('\n')}`;
       },
     }),
 
@@ -67,10 +81,25 @@ export function buildReadTools(storeId: string) {
      */
     get_stats: tool({
       description:
-        'Returns store statistics: revenue last 30 days, order count, top products by sales volume, and revenue change vs the prior period. After receiving results, always write a human-readable summary for the user.',
+        'Returns store statistics for the last 30 days. Returns a preformatted text summary — use it directly in your response to the user.',
       parameters: z.object({}),
       execute: async () => {
-        return getStatsForAiData(storeId);
+        const s = await getStatsForAiData(storeId);
+        const change =
+          s.revenueChangePercent !== null
+            ? `${s.revenueChangePercent >= 0 ? '+' : ''}${s.revenueChangePercent}% vs los 30 días anteriores`
+            : 'sin datos del período anterior';
+        const topList =
+          s.topProducts.length > 0
+            ? s.topProducts
+                .map((p, i) => `  ${i + 1}. ${p.name} — ${p.unitsSold} unidades vendidas`)
+                .join('\n')
+            : '  Sin ventas registradas en este período';
+        return `Estadísticas de los últimos 30 días:
+- Ingresos: $${s.revenueLast30Days.toFixed(2)}
+- Pedidos: ${s.orderCountLast30Days}
+- Variación de ingresos: ${change}
+- Productos más vendidos:\n${topList}`;
       },
     }),
   };
