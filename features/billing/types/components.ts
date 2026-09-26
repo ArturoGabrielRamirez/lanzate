@@ -23,7 +23,7 @@ export interface BillingPageHeaderProps {
  * Props for the billing history page at /[locale]/profile/billing.
  */
 export type BillingPageProps = {
-  searchParams: Promise<{ page?: string; pageSize?: string }>;
+  searchParams: Promise<{ page?: string; pageSize?: string; status?: string }>;
 };
 
 /**

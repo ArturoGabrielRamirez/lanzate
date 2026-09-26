@@ -13,17 +13,20 @@
  */
 
 import { useTranslations } from 'next-intl';
-import { useQueryState } from 'nuqs';
+import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 
 import { BILLING_PAYMENT_STATUS_FILTER_VALUES } from '@/features/billing/constants/billing-filters.constants';
 import { FilterButtons } from '@/features/global/components/filter-buttons';
 
 export function BillingFilters() {
   const t = useTranslations('billing.filters');
-  const [status, setStatus] = useQueryState('status', {
-    defaultValue: '',
-    shallow: false,
-  });
+  const [{ status }, setParams] = useQueryStates(
+    {
+      status: parseAsString.withDefault(''),
+      page: parseAsInteger.withDefault(1),
+    },
+    { shallow: false },
+  );
 
   const filterOptions = [
     { label: t('all'), value: BILLING_PAYMENT_STATUS_FILTER_VALUES[0] },
@@ -42,7 +45,9 @@ export function BillingFilters() {
           options={filterOptions}
           paramName="status"
           value={status}
-          onChange={(value) => setStatus(value as string)}
+          // Reset to page 1 whenever the status filter changes, mirroring OrderFilters,
+          // so switching filters can't strand the user on an out-of-range page.
+          onChange={(value) => setParams({ status: value as string, page: 1 })}
         />
       </div>
     </div>

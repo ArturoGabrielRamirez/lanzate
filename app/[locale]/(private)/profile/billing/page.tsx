@@ -12,9 +12,10 @@ import {
   MembershipSummaryCard,
   PostPaymentBanner,
 } from '@/features/billing/components';
+import { BILLING_PAYMENT_STATUS_FILTER_VALUES } from '@/features/billing/constants/billing-filters.constants';
 import { BILLING_DEFAULT_PAGE_SIZE } from '@/features/billing/constants/invoice.constants';
 import { getSubscriptionByUserEmailData } from '@/features/billing/data';
-import type { SubscriptionStatus } from '@/features/billing/types/billing';
+import type { PaymentStatus, SubscriptionStatus } from '@/features/billing/types/billing';
 import type { BillingPageProps } from '@/features/billing/types/components';
 /* import { ACCOUNT_TYPES } from '@/features/subscriptions/config'; */
 
@@ -32,13 +33,18 @@ export default async function BillingPage({ searchParams }: BillingPageProps) {
 
   const { dbUser: user } = await requireAuth();
 
-  const { page: pageParam, pageSize: pageSizeParam } = await searchParams;
+  const { page: pageParam, pageSize: pageSizeParam, status: statusParam } = await searchParams;
 
   const pageRaw = parseInt(pageParam ?? '1', 10);
   const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1;
 
   const pageSizeRaw = parseInt(pageSizeParam ?? String(BILLING_DEFAULT_PAGE_SIZE), 10);
   const pageSize = [5, 10, 20, 50, 100].includes(pageSizeRaw) ? pageSizeRaw : BILLING_DEFAULT_PAGE_SIZE;
+
+  const status =
+    statusParam && (BILLING_PAYMENT_STATUS_FILTER_VALUES as readonly string[]).includes(statusParam)
+      ? (statusParam as PaymentStatus)
+      : undefined;
 
   const subscription = await getSubscriptionByUserEmailData(user.email);
 
@@ -89,6 +95,7 @@ export default async function BillingPage({ searchParams }: BillingPageProps) {
   const billingResult = await getBillingHistoryAction(subscription.id, {
     page,
     pageSize,
+    status,
   });
 
   if (billingResult.hasError || !billingResult.payload) {
