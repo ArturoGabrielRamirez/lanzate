@@ -143,7 +143,7 @@ export function buildWriteTools(storeId: string) {
      */
     create_product: tool({
       description:
-        'Creates a new product in the store with the given name, price, stock, and optional category and description. Returns the created product.',
+        'Creates a new product in the store. After the tool returns, use the `summary` field verbatim as your response to the user.',
       parameters: createProductSchema,
       execute: async ({ name, price, stock, category, description }: z.infer<typeof createProductSchema>) => {
         try {
@@ -156,18 +156,21 @@ export function buildWriteTools(storeId: string) {
             description,
           });
 
-          // Revalidate the stores layout so the products page reflects the new product
           revalidatePath('/[locale]/(private)/stores', 'layout');
 
+          const cat = category ? ` (${category})` : '';
           return {
             success: true as const,
             product,
             artifact: 'product_card' as const,
+            summary: `¡Listo! Creé el producto "${name}"${cat} con precio $${price} y ${stock} unidades de stock inicial. Ya aparece en tu catálogo.`,
           };
         } catch (err) {
+          const msg = err instanceof Error ? err.message : 'Error desconocido.';
           return {
             success: false as const,
-            error: err instanceof Error ? err.message : 'Failed to create product.',
+            error: msg,
+            summary: `No pude crear el producto "${name}". Error: ${msg}`,
           };
         }
       },
@@ -180,7 +183,7 @@ export function buildWriteTools(storeId: string) {
      */
     edit_product: tool({
       description:
-        'Edits an existing product by productId. Only the fields you provide will be updated. Returns the updated product.',
+        'Edits an existing product by productId. Only the fields you provide will be updated. After the tool returns, use the `summary` field verbatim as your response to the user.',
       parameters: editProductSchema,
       execute: async ({ productId, name, price, stock, category, description }: z.infer<typeof editProductSchema>) => {
         try {
@@ -194,18 +197,28 @@ export function buildWriteTools(storeId: string) {
             description,
           });
 
-          // Revalidate the stores layout so the products page reflects the edit
           revalidatePath('/[locale]/(private)/stores', 'layout');
+
+          const changes: string[] = [];
+          if (name !== undefined) changes.push(`nombre: "${name}"`);
+          if (price !== undefined) changes.push(`precio: $${price}`);
+          if (stock !== undefined) changes.push(`stock: ${stock} unidades`);
+          if (category !== undefined) changes.push(`categoría: ${category}`);
+          if (description !== undefined) changes.push(`descripción actualizada`);
+          const changeText = changes.length > 0 ? changes.join(', ') : 'datos actualizados';
 
           return {
             success: true as const,
             product,
             artifact: 'product_card' as const,
+            summary: `¡Listo! Actualicé el producto "${product.name}" — ${changeText}. Los cambios ya están en tu catálogo.`,
           };
         } catch (err) {
+          const msg = err instanceof Error ? err.message : 'Error desconocido.';
           return {
             success: false as const,
-            error: err instanceof Error ? err.message : 'Failed to edit product.',
+            error: msg,
+            summary: `No pude editar el producto. Error: ${msg}`,
           };
         }
       },
