@@ -48,19 +48,17 @@ export default async function BillingPage() {
           <PostPaymentBanner />
         </Suspense>
 
-        <BillingPageHeader
+        <BillingHistoryTable
+          payments={[]}
+          emptyMessage={tHistory('emptyMessage')}
+        />
+        {/* <BillingPageHeader
           title={t('pageTitle')}
           subtitle={t('pageDescription')}
-        />
+        /> */}
 
         <MembershipSummaryCard subscriptionStatus={freeStatus} />
 
-        <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
-          <BillingHistoryTable
-            payments={[]}
-            emptyMessage={tHistory('emptyMessage')}
-          />
-        </div>
       </div>
     );
   }
@@ -86,10 +84,10 @@ export default async function BillingPage() {
           <PostPaymentBanner />
         </Suspense>
 
-        {/* <BillingPageHeader
+        <BillingPageHeader
           title={t('pageTitle')}
           subtitle={t('pageDescription')}
-        /> */}
+        />
 
         <MembershipSummaryCard subscriptionStatus={errorStatus} />
 
@@ -132,12 +130,10 @@ export default async function BillingPage() {
 
       <BillingFilters />
 
-      <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
-        <BillingHistoryTable
-          payments={payments}
-          emptyMessage={tHistory('emptyMessage')}
-        />
-      </div>
+      <BillingHistoryTable
+        payments={payments}
+        emptyMessage={tHistory('emptyMessage')}
+      />
 
       {totalPages > 1 && (
         <div className="text-center text-sm text-muted-foreground">

@@ -2901,7 +2901,9 @@
       "statusHeader": "Estado",
       "actionsHeader": "Acciones",
       "downloadInvoice": "Descargar factura",
-      "noPayments": "No hay pagos registrados"
+      "noPayments": "No hay pagos registrados",
+      "expandAria": "Mostrar detalles",
+      "collapseAria": "Ocultar detalles"
     },
     "paymentStatus": {
       "approved": "Aprobado",

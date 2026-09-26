@@ -2897,7 +2897,9 @@
       "statusHeader": "Status",
       "actionsHeader": "Actions",
       "downloadInvoice": "Download invoice",
-      "noPayments": "No payments recorded"
+      "noPayments": "No payments recorded",
+      "expandAria": "Show details",
+      "collapseAria": "Hide details"
     },
     "paymentStatus": {
       "approved": "Approved",
