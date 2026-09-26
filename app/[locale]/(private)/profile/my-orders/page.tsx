@@ -5,9 +5,11 @@ import { getTranslations } from 'next-intl/server'
 import { getGlobalBuyerOrdersAction } from '@/features/auth/actions/get-global-buyer-orders.action'
 import { ClaimedOrdersBanner } from '@/features/auth/components/claimed-orders-banner'
 import { GlobalBuyerOrderCard } from '@/features/auth/components/global-buyer-order-card'
+import { GlobalBuyerOrdersColumnHeader } from '@/features/auth/components/global-buyer-orders-column-header'
 import { MyOrdersPaginator } from '@/features/auth/components/my-orders-paginator'
 import { MY_ORDERS_DEFAULT_PAGE_SIZE } from '@/features/auth/constants'
 import type { GlobalMyOrdersPageProps } from '@/features/auth/types'
+import { Item } from '@/features/global/components/item/item'
 import { createClient } from '@/lib/supabase/server'
 
 
@@ -50,7 +52,7 @@ export default async function GlobalMyOrdersPage({ params, searchParams }: Globa
   return (
     <div className="space-y-6">
       {/* ── Page header ──────────────────────────────────────────────── */}
-      <div className="flex items-center gap-4">
+      {/* <div className="flex items-center gap-4">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
           {initial}
         </div>
@@ -66,7 +68,7 @@ export default async function GlobalMyOrdersPage({ params, searchParams }: Globa
             {t('totalOrders', { count: total })}
           </span>
         )}
-      </div>
+      </div> */}
 
       {/* ── Post-claim banner ─────────────────────────────────────────── */}
       {claimedCount > 0 && <ClaimedOrdersBanner claimedCount={claimedCount} />}
@@ -79,23 +81,20 @@ export default async function GlobalMyOrdersPage({ params, searchParams }: Globa
           <EmptyState title={t('emptyTitle')} body={t('emptyBody')} />
         ) : (
           <div className="space-y-4">
-            {/* Column headers — desktop only */}
-            <div className="grid grid-cols-[2fr_1fr_1fr] px-4 text-xs font-medium uppercase tracking-wide text-muted-foreground max-md:hidden">
-              <span>{t('columnOrder')}</span>
-              <span className="text-center">{t('columnStatus')}</span>
-              <span>{t('columnDate')}</span>
-            </div>
+            <div className="space-y-1.5">
 
-            {/* Rows */}
-            <div className="flex flex-col gap-1.5">
-              {result.payload.orders.map((order, index) => (
-                <GlobalBuyerOrderCard
-                  key={order.id}
-                  order={order}
-                  isNew={claimedCount > 0 && index < claimedCount}
-                  isFirst={index === 0 && claimedCount > 0}
-                />
-              ))}
+              <GlobalBuyerOrdersColumnHeader />
+              {/* Rows */}
+              <div className="flex flex-col gap-2">
+                {result.payload.orders.map((order, index) => (
+                  <GlobalBuyerOrderCard
+                    key={order.id}
+                    order={order}
+                    isNew={claimedCount > 0 && index < claimedCount}
+                    isFirst={index === 0 && claimedCount > 0}
+                  />
+                ))}
+              </div>
             </div>
 
             <MyOrdersPaginator
@@ -112,20 +111,30 @@ export default async function GlobalMyOrdersPage({ params, searchParams }: Globa
 
 function EmptyState({ title, body }: { title: string; body: string }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-16 text-center">
-      <Package className="mb-4 h-10 w-10 text-muted-foreground/40" />
-      <p className="text-sm font-medium">{title}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{body}</p>
-    </div>
+    <Item
+      className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
+      variant="default"
+      layout="vertical"
+      icon={<Package className="h-4 w-4" />}
+      iconVariant="primary"
+      label={title}
+      description={body}
+      size="lg"
+    />
   )
 }
 
 function ErrorState({ title, body }: { title: string; body: string }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-16 text-center">
-      <Package className="mb-4 h-10 w-10 text-muted-foreground/40" />
-      <p className="text-sm font-medium">{title}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{body}</p>
-    </div>
+    <Item
+      className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
+      variant="default"
+      layout="vertical"
+      icon={<Package className="h-4 w-4" />}
+      iconVariant="destructive"
+      label={title}
+      description={body}
+      size="lg"
+    />
   )
 }
