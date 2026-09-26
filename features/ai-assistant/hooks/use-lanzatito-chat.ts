@@ -60,12 +60,8 @@ interface ToolInputChunk {
 interface ToolOutputChunk {
   type: 'tool-output-available';
   toolCallId: string;
-  output: {
-    success?: boolean;
-    artifact?: string;
-    product?: AiProductData;
-    [key: string]: unknown;
-  };
+  // output can be a plain string (read tools) or an object with summary/artifact (write tools)
+  output: unknown;
 }
 
 interface FinishChunk {
@@ -127,6 +123,10 @@ export function useLanzatitoChat({
 
   // Abort controller for cancelling in-flight requests
   const abortControllerRef = useRef<AbortController | null>(null);
+
+  // Captures the last tool result text so it can be shown when the model
+  // generates no follow-up text (Gemini Flash known issue with tool calls)
+  const toolResultTextRef = useRef<string>('');
 
   const fetchQuota = useCallback(async () => {
     const result = await getQuotaStatusAction({
@@ -282,18 +282,29 @@ export function useLanzatitoChat({
                     break;
                   }
                   case 'tool-output-available': {
-                    // A tool finished — check for product_card artifact marker
                     const toolOutput = chunk as ToolOutputChunk;
                     const output = toolOutput.output;
-                    if (output?.artifact === 'product_card' && output?.product) {
-                      const product = output.product as AiProductData;
-                      setMessages((prev) =>
-                        prev.map((m) =>
-                          m.id === assistantId
-                            ? { ...m, artifact: { type: 'product_card', product } }
-                            : m
-                        )
-                      );
+
+                    // Capture text from tool result for use as fallback when
+                    // the model doesn't generate follow-up text (Gemini issue)
+                    if (typeof output === 'string' && output) {
+                      toolResultTextRef.current = output;
+                    } else if (output !== null && typeof output === 'object') {
+                      const obj = output as Record<string, unknown>;
+                      if (typeof obj.summary === 'string' && obj.summary) {
+                        toolResultTextRef.current = obj.summary;
+                      }
+                      // Detect product_card artifact marker
+                      if (obj.artifact === 'product_card' && obj.product) {
+                        const product = obj.product as AiProductData;
+                        setMessages((prev) =>
+                          prev.map((m) =>
+                            m.id === assistantId
+                              ? { ...m, artifact: { type: 'product_card', product } }
+                              : m
+                          )
+                        );
+                      }
                     }
                     break;
                   }
@@ -324,14 +335,19 @@ export function useLanzatitoChat({
 
           setMascotState((prev) => (prev === 'searching' || prev === 'thinking' ? 'ready' : prev));
 
-          // If the stream finished but the assistant message is still empty
-          // (e.g. model made tool calls without generating any text), show a fallback
+          // If the model generated no text, fall back to the tool result text
+          // (Gemini Flash often skips text generation after tool calls)
+          const toolText = toolResultTextRef.current;
+          toolResultTextRef.current = '';
+
           setMessages((prev) =>
-            prev.map((m) =>
-              m.id === assistantId && !m.content
-                ? { ...m, content: 'No pude generar una respuesta. Si el problema persiste, iniciá una nueva conversación con el botón ↺ del encabezado.' }
-                : m
-            )
+            prev.map((m) => {
+              if (m.id !== assistantId || m.content) return m;
+              return {
+                ...m,
+                content: toolText || 'No pude generar una respuesta. Si el problema persiste, iniciá una nueva conversación con el botón ↺ del encabezado.',
+              };
+            })
           );
         } catch (err) {
           if (err instanceof DOMException && err.name === 'AbortError') return;
