@@ -34,6 +34,7 @@ export function ProfileTopNav() {
     { key: "security", label: t("security"), href: `${profileBase}/security`, active: segment === "security", shortcut: "3" },
     { key: "notifications", label: t("notifications"), href: `${profileBase}/notifications`, active: segment === "notifications", shortcut: "4" },
     { key: "danger", label: t("dangerZone"), href: `${profileBase}/danger`, active: segment === "danger", shortcut: "5" },
+    { key: "settings", label: t("settings"), href: `${profileBase}/settings`, active: segment === "settings", shortcut: "6" },
   ];
 
   return (

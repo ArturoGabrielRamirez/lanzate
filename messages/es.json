@@ -4289,14 +4289,16 @@
       "docs": "Docs",
       "feedback": "Feedback",
       "email": "Correo electronico",
-      "dangerZone": "Zona de peligro"
+      "dangerZone": "Zona de peligro",
+      "settings": "Configuración"
     },
     "pageHeader": {
       "profile": "Perfil",
       "billing": "Facturación",
       "security": "Seguridad",
       "password": "Contraseña",
-      "email": "Correo electrónico"
+      "email": "Correo electrónico",
+      "settings": "Configuración"
     },
     "bottomNav": {
       "back": "Volver",

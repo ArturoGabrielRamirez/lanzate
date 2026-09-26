@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, BookOpen, CircleHelp, Clock, Globe, Palette, Star, SunMoon } from "lucide-react";
+import { ArrowLeft, BookOpen, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Item } from "@/features/global/components/item/item";
@@ -9,8 +9,6 @@ import { PROFILE_LEADING_SLASH_REGEX } from "@/features/profile/constants";
 import { getProfileSubNavButtons } from "@/features/profile/constants/profile-side-nav.constants";
 import { cn } from "@/features/shadcn/utils/cn";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-
-const HELP_SEGMENTS = ["support", "docs", "feedback"];
 
 export function ProfileSideNav() {
   const pathname = usePathname();
@@ -30,6 +28,10 @@ export function ProfileSideNav() {
     email: t("email"),
     sessions: t("sessions"),
     general: t("general"),
+    appearance: t("appearance"),
+    theme: t("theme"),
+    timezone: t("timezone"),
+    language: t("language"),
   };
 
   const sectionItems = getProfileSubNavButtons(profileBase, segment, subsegment, subNavLabels);
@@ -42,17 +44,12 @@ export function ProfileSideNav() {
 
   const footerItems: NavBtn[] = [
     {
-      icon: <CircleHelp className="size-4.5" />,
-      label: t("help"),
-      href: `${profileBase}/support`,
-      active: HELP_SEGMENTS.includes(segment),
+      icon: <BookOpen className="size-4.5" />,
+      label: t("docs"),
+      href: `${profileBase}/docs`,
+      active: segment === "docs",
       shortcut: ["R"],
     },
-    { icon: <Palette className="size-4.5" />, label: t("appearance"), disabled: true },
-    { icon: <Globe className="size-4.5" />, label: t("language"), disabled: true },
-    { icon: <Clock className="size-4.5" />, label: t("timezone"), disabled: true },
-    { icon: <SunMoon className="size-4.5" />, label: t("theme"), disabled: true },
-    { icon: <BookOpen className="size-4.5" />, label: t("docs"), disabled: true },
     { icon: <Star className="size-4.5" />, label: t("feedback"), disabled: true },
   ];
 

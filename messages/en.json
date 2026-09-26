@@ -4285,14 +4285,16 @@
       "docs": "Docs",
       "feedback": "Feedback",
       "email": "Email address",
-      "dangerZone": "Danger Zone"
+      "dangerZone": "Danger Zone",
+      "settings": "Settings"
     },
     "pageHeader": {
       "profile": "Profile",
       "billing": "Billing",
       "security": "Security",
       "password": "Password",
-      "email": "Email"
+      "email": "Email",
+      "settings": "Settings"
     },
     "bottomNav": {
       "back": "Back",

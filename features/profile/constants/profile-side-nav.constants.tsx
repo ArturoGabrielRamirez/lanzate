@@ -1,11 +1,15 @@
 import {
   Activity,
   Bell,
+  Clock,
+  Globe,
   Mail,
   KeyRound,
   Package,
+  Palette,
   CreditCard,
   Smartphone,
+  SunMoon,
 } from 'lucide-react'
 
 import type { NavBtn } from '@/features/global/types/sidebar-nav.types'
@@ -17,6 +21,10 @@ export interface ProfileSubNavLabels {
   email: string
   sessions: string
   general: string
+  appearance: string
+  theme: string
+  timezone: string
+  language: string
 }
 
 export function getProfileSubNavButtons(
@@ -82,6 +90,29 @@ export function getProfileSubNavButtons(
         {
           icon: <Mail className="size-4.5" />,
           label: 'Email',
+          disabled: true,
+        },
+      ]
+    case 'settings':
+      return [
+        {
+          icon: <Palette className="size-4.5" />,
+          label: labels.appearance,
+          disabled: true,
+        },
+        {
+          icon: <SunMoon className="size-4.5" />,
+          label: labels.theme,
+          disabled: true,
+        },
+        {
+          icon: <Clock className="size-4.5" />,
+          label: labels.timezone,
+          disabled: true,
+        },
+        {
+          icon: <Globe className="size-4.5" />,
+          label: labels.language,
           disabled: true,
         },
       ]
