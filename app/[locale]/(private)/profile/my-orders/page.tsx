@@ -44,45 +44,25 @@ export default async function GlobalMyOrdersPage({ params, searchParams }: Globa
 
   const result = await getGlobalBuyerOrdersAction(page, pageSize)
 
-  const meta = user.user_metadata as Record<string, string> | undefined
-  const displayName = meta?.full_name ?? meta?.name ?? user.email ?? 'Vos'
-  const initial = displayName.charAt(0).toUpperCase()
+  //const meta = user.user_metadata as Record<string, string> | undefined
+  //const displayName = meta?.full_name ?? meta?.name ?? user.email ?? 'Vos'
+  //const initial = displayName.charAt(0).toUpperCase()
   const total = result.payload?.total ?? 0
 
   return (
-    <div className="space-y-6">
-      {/* ── Page header ──────────────────────────────────────────────── */}
-      {/* <div className="flex items-center gap-4">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-          {initial}
-        </div>
-        <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-bold tracking-tight">{t('pageHeading')}</h1>
-          <p className="truncate text-sm text-muted-foreground">
-            {displayName}
-            {user.email && displayName !== user.email && <> · {user.email}</>}
-          </p>
-        </div>
-        {total > 0 && (
-          <span className="shrink-0 text-sm text-muted-foreground">
-            {t('totalOrders', { count: total })}
-          </span>
-        )}
-      </div> */}
-
+    <div className="flex grow min-h-0 flex-col gap-6">
       {/* ── Post-claim banner ─────────────────────────────────────────── */}
       {claimedCount > 0 && <ClaimedOrdersBanner claimedCount={claimedCount} />}
 
       {/* ── Order list ───────────────────────────────────────────────── */}
-      <section id="orders-list">
+      <section id="orders-list" className="flex flex-1 min-h-0 flex-col gap-4">
         {result.hasError ? (
           <ErrorState title={t('errorTitle')} body={t('errorBody')} />
         ) : !result.payload || result.payload.orders.length === 0 ? (
           <EmptyState title={t('emptyTitle')} body={t('emptyBody')} />
         ) : (
-          <div className="space-y-4">
-            <div className="space-y-1.5">
-
+          <>
+            <div className="flex-1 min-h-0 space-y-1.5">
               <GlobalBuyerOrdersColumnHeader />
               {/* Rows */}
               <div className="flex flex-col gap-2">
@@ -102,7 +82,7 @@ export default async function GlobalMyOrdersPage({ params, searchParams }: Globa
               pageSize={pageSize}
               totalItems={total}
             />
-          </div>
+          </>
         )}
       </section>
     </div>

@@ -18,6 +18,24 @@ export interface BillingPageHeaderProps {
 }
 
 /**
+ * BillingPageProps
+ *
+ * Props for the billing history page at /[locale]/profile/billing.
+ */
+export type BillingPageProps = {
+  searchParams: Promise<{ page?: string; pageSize?: string }>;
+};
+
+/**
+ * Props for the BillingHistoryPaginator component
+ */
+export type BillingHistoryPaginatorProps = {
+  currentPage: number;
+  pageSize: number;
+  totalItems: number;
+};
+
+/**
  * Props for the PaymentStatusBadge component
  */
 export interface PaymentStatusBadgeProps {

@@ -6,13 +6,16 @@ import { requireAuth } from '@/features/auth/utils';
 import { getBillingHistoryAction } from '@/features/billing/actions';
 import {
   BillingFilters,
+  BillingHistoryPaginator,
   BillingHistoryTable,
   BillingPageHeader,
   MembershipSummaryCard,
   PostPaymentBanner,
 } from '@/features/billing/components';
+import { BILLING_DEFAULT_PAGE_SIZE } from '@/features/billing/constants/invoice.constants';
 import { getSubscriptionByUserEmailData } from '@/features/billing/data';
 import type { SubscriptionStatus } from '@/features/billing/types/billing';
+import type { BillingPageProps } from '@/features/billing/types/components';
 /* import { ACCOUNT_TYPES } from '@/features/subscriptions/config'; */
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function BillingPage() {
+export default async function BillingPage({ searchParams }: BillingPageProps) {
   const t = await getTranslations('billing.history');
   const tHistory = await getTranslations('billing.history');
 
@@ -42,7 +45,7 @@ export default async function BillingPage() {
     }; */
 
     return (
-      <div className="space-y-6">
+      <div className="flex grow min-h-0 flex-col gap-6">
         {/* Post-payment banner — self-hides when collection_status param is absent */}
         <Suspense fallback={null}>
           <PostPaymentBanner />
@@ -50,10 +53,12 @@ export default async function BillingPage() {
 
         <BillingFilters />
 
-        <BillingHistoryTable
-          payments={[]}
-          emptyMessage={tHistory('emptyMessage')}
-        />
+        <div className="flex flex-1 min-h-0 flex-col">
+          <BillingHistoryTable
+            payments={[]}
+            emptyMessage={tHistory('emptyMessage')}
+          />
+        </div>
         {/* <BillingPageHeader
           title={t('pageTitle')}
           subtitle={t('pageDescription')}
@@ -65,9 +70,17 @@ export default async function BillingPage() {
     );
   }
 
+  const { page: pageParam, pageSize: pageSizeParam } = await searchParams;
+
+  const pageRaw = parseInt(pageParam ?? '1', 10);
+  const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1;
+
+  const pageSizeRaw = parseInt(pageSizeParam ?? String(BILLING_DEFAULT_PAGE_SIZE), 10);
+  const pageSize = [5, 10, 20, 50, 100].includes(pageSizeRaw) ? pageSizeRaw : BILLING_DEFAULT_PAGE_SIZE;
+
   const billingResult = await getBillingHistoryAction(subscription.id, {
-    page: 1,
-    pageSize: 10,
+    page,
+    pageSize,
   });
 
   if (billingResult.hasError || !billingResult.payload) {
@@ -106,7 +119,7 @@ export default async function BillingPage() {
   }
 
   // PRO / ENTERPRISE path: full billing history
-  const { data: payments, page, totalPages } = billingResult.payload;
+  const { data: payments, total } = billingResult.payload;
 
   const subscriptionStatus: SubscriptionStatus = {
     planType: subscription.accountType,
@@ -117,7 +130,7 @@ export default async function BillingPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="flex grow min-h-0 flex-col gap-6">
       {/* Post-payment banner — self-hides when collection_status param is absent */}
       <Suspense fallback={null}>
         <PostPaymentBanner />
@@ -132,16 +145,18 @@ export default async function BillingPage() {
 
       <BillingFilters />
 
-      <BillingHistoryTable
-        payments={payments}
-        emptyMessage={tHistory('emptyMessage')}
-      />
+      <div className="flex flex-1 min-h-0 flex-col">
+        <BillingHistoryTable
+          payments={payments}
+          emptyMessage={tHistory('emptyMessage')}
+        />
+      </div>
 
-      {totalPages > 1 && (
-        <div className="text-center text-sm text-muted-foreground">
-          {t('pagination', { page, totalPages })}
-        </div>
-      )}
+      <BillingHistoryPaginator
+        currentPage={page}
+        pageSize={pageSize}
+        totalItems={total}
+      />
     </div>
   );
 }
