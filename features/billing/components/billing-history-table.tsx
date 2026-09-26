@@ -19,23 +19,26 @@ import { useTranslations } from 'next-intl';
 import { BillingHistoryColumnHeader } from '@/features/billing/components/billing-history-column-header';
 import { PaymentCardRow } from '@/features/billing/components/payment-card-row';
 import type { BillingHistoryTableProps } from '@/features/billing/types/components';
+import { Item } from '@/features/global/components/item/item';
 
 export function BillingHistoryTable({
   payments,
   emptyMessage,
 }: BillingHistoryTableProps) {
-  const t = useTranslations('billing.table');
+  const tHistory = useTranslations('billing.history');
 
   if (payments.length === 0) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/5 py-16">
-        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50 ring-1 ring-border shadow-sm">
-          <Receipt className="h-8 w-8 text-muted-foreground" />
-        </div>
-        <p className="text-sm text-muted-foreground">
-          {emptyMessage ?? t('noPayments')}
-        </p>
-      </div>
+      <Item
+        className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all grow justify-center"
+        variant="default"
+        layout="vertical"
+        icon={<Receipt className="h-4 w-4" />}
+        iconVariant="primary"
+        label={emptyMessage ?? tHistory('noPayments')}
+        description={tHistory('noPaymentsDescription')}
+        size="lg"
+      />
     );
   }
 

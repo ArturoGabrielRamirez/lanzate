@@ -13,7 +13,7 @@ import {
 } from '@/features/billing/components';
 import { getSubscriptionByUserEmailData } from '@/features/billing/data';
 import type { SubscriptionStatus } from '@/features/billing/types/billing';
-import { ACCOUNT_TYPES } from '@/features/subscriptions/config';
+/* import { ACCOUNT_TYPES } from '@/features/subscriptions/config'; */
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('billing.history');
@@ -33,13 +33,13 @@ export default async function BillingPage() {
 
   if (!subscription) {
     // FREE path: synthesize a FREE subscription status and show empty history
-    const freeStatus: SubscriptionStatus = {
+    /* const freeStatus: SubscriptionStatus = {
       planType: ACCOUNT_TYPES.FREE,
       status: 'PENDING',
       nextBillingDate: null,
       mercadopagoId: null,
       lastPayment: null,
-    };
+    }; */
 
     return (
       <div className="space-y-6">
@@ -47,6 +47,8 @@ export default async function BillingPage() {
         <Suspense fallback={null}>
           <PostPaymentBanner />
         </Suspense>
+
+        <BillingFilters />
 
         <BillingHistoryTable
           payments={[]}
@@ -57,7 +59,7 @@ export default async function BillingPage() {
           subtitle={t('pageDescription')}
         /> */}
 
-        <MembershipSummaryCard subscriptionStatus={freeStatus} />
+        {/* <MembershipSummaryCard subscriptionStatus={freeStatus} /> */}
 
       </div>
     );
