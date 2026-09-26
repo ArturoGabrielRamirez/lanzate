@@ -13,6 +13,9 @@ const SUB_SEGMENT_LABELS: Record<string, Record<string, string>> = {
     password: 'password',
     email: 'email',
   },
+  settings: {
+    notifications: 'notifications',
+  },
 }
 
 export function ProfilePageHeader() {

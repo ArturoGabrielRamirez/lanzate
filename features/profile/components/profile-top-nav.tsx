@@ -32,10 +32,9 @@ export function ProfileTopNav() {
     { key: "profile", label: t("myProfile"), href: profileBase, active: segment === "", shortcut: "1" },
     { key: "billing", label: t("billing"), href: `${profileBase}/billing`, active: segment === "billing", shortcut: "2" },
     { key: "security", label: t("security"), href: `${profileBase}/security`, active: segment === "security", shortcut: "3" },
-    { key: "notifications", label: t("notifications"), href: `${profileBase}/notifications`, active: segment === "notifications", shortcut: "4" },
-    { key: "danger", label: t("dangerZone"), href: `${profileBase}/danger`, active: segment === "danger", shortcut: "5" },
-    { key: "settings", label: t("settings"), href: `${profileBase}/settings`, active: segment === "settings", shortcut: "6" },
-    { key: "my-orders", label: t("myOrders"), href: `${profileBase}/my-orders`, active: segment === "my-orders", shortcut: "7" },
+    { key: "danger", label: t("dangerZone"), href: `${profileBase}/danger`, active: segment === "danger", shortcut: "4" },
+    { key: "settings", label: t("settings"), href: `${profileBase}/settings`, active: segment === "settings", shortcut: "5" },
+    { key: "my-orders", label: t("myOrders"), href: `${profileBase}/my-orders`, active: segment === "my-orders", shortcut: "6" },
   ];
 
   return (

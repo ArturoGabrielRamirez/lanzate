@@ -25,10 +25,9 @@ export function ProfileKeyboardShortcutsProvider() {
   let activeTab = '1'
   if (segment === 'billing') activeTab = '2'
   if (segment === 'security') activeTab = '3'
-  if (segment === 'notifications') activeTab = '4'
-  if (segment === 'danger') activeTab = '5'
-  if (segment === 'settings') activeTab = '6'
-  if (segment === 'my-orders') activeTab = '7'
+  if (segment === 'danger') activeTab = '4'
+  if (segment === 'settings') activeTab = '5'
+  if (segment === 'my-orders') activeTab = '6'
 
   // 0 — go back (mirrors ProfileSideNav's "Volver" row)
   useHotkeys('0', (e) => {
@@ -61,10 +60,9 @@ export function ProfileKeyboardShortcutsProvider() {
         1: '',
         2: '/billing',
         3: '/security',
-        4: '/notifications',
-        5: '/danger',
-        6: '/settings',
-        7: '/my-orders'
+        4: '/danger',
+        5: '/settings',
+        6: '/my-orders'
       }
       router.push(`${profileBase}${paths[num]}`)
     },

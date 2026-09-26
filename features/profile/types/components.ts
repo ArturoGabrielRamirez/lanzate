@@ -11,7 +11,7 @@ export interface ProfileBottomNavLabels {
   myProfile: string;
   billing: string;
   security: string;
-  notifications: string;
+  settings: string;
 }
 
 export interface ProfileSegmentConfig {

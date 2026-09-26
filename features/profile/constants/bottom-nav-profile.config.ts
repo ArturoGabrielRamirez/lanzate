@@ -1,7 +1,7 @@
 import {
   ArrowLeft01Icon,
   CreditCardIcon,
-  Notification01Icon,
+  Settings01Icon,
   ShieldKeyIcon,
   UserEdit01Icon,
 } from "@hugeicons/core-free-icons";
@@ -58,11 +58,11 @@ export function buildProfileNavConfig(
         active: segment === "security",
       },
       {
-        id: "profile-notifications",
-        icon: Notification01Icon,
-        label: labels.notifications,
-        href: `${profileBase}/notifications`,
-        active: segment === "notifications",
+        id: "profile-settings",
+        icon: Settings01Icon,
+        label: labels.settings,
+        href: `${profileBase}/settings`,
+        active: segment === "settings",
       },
     ],
   };

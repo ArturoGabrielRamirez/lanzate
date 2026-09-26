@@ -27,11 +27,11 @@ export function ProfileSideNav() {
     password: t("password"),
     email: t("email"),
     sessions: t("sessions"),
-    general: t("general"),
     appearance: t("appearance"),
     theme: t("theme"),
     timezone: t("timezone"),
     language: t("language"),
+    notifications: t("notifications"),
   };
 
   const sectionItems = getProfileSubNavButtons(profileBase, segment, subsegment, subNavLabels);

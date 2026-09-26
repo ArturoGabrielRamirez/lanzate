@@ -20,11 +20,11 @@ export interface ProfileSubNavLabels {
   password: string
   email: string
   sessions: string
-  general: string
   appearance: string
   theme: string
   timezone: string
   language: string
+  notifications: string
 }
 
 export function getProfileSubNavButtons(
@@ -78,21 +78,6 @@ export function getProfileSubNavButtons(
           disabled: true,
         },
       ]
-    case 'notifications':
-      return [
-        {
-          icon: <Bell className="size-4.5" />,
-          label: labels.general,
-          href: `${profileBase}/notifications`,
-          active: subsegment === '',
-          shortcut: ['G'],
-        },
-        {
-          icon: <Mail className="size-4.5" />,
-          label: 'Email',
-          disabled: true,
-        },
-      ]
     case 'settings':
       return [
         {
@@ -114,6 +99,13 @@ export function getProfileSubNavButtons(
           icon: <Globe className="size-4.5" />,
           label: labels.language,
           disabled: true,
+        },
+        {
+          icon: <Bell className="size-4.5" />,
+          label: labels.notifications,
+          href: `${profileBase}/settings/notifications`,
+          active: subsegment === 'notifications',
+          shortcut: ['G'],
         },
       ]
     default:

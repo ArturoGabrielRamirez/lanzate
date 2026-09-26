@@ -4300,14 +4300,15 @@
       "password": "Contraseña",
       "email": "Correo electrónico",
       "settings": "Configuración",
-      "myOrders": "Mis pedidos"
+      "myOrders": "Mis pedidos",
+      "notifications": "Notificaciones"
     },
     "bottomNav": {
       "back": "Volver",
       "myProfile": "Mi perfil",
       "billing": "Facturación",
       "security": "Seguridad",
-      "notifications": "Notificaciones"
+      "settings": "Configuración"
     },
     "deletionStatus": {
       "meta": {
