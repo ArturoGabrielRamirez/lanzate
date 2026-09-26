@@ -86,10 +86,10 @@ export default async function BillingPage() {
           <PostPaymentBanner />
         </Suspense>
 
-        <BillingPageHeader
+        {/* <BillingPageHeader
           title={t('pageTitle')}
           subtitle={t('pageDescription')}
-        />
+        /> */}
 
         <MembershipSummaryCard subscriptionStatus={errorStatus} />
 

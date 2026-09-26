@@ -25,6 +25,12 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
 
 import { getCurrentUserAction } from '@/features/auth/actions';
+import {
+  BaseCard,
+  BaseCardContent,
+  BaseCardFooter,
+  BaseCardHeader,
+} from '@/features/global/components/base-card';
 import { finalizeAccountDeletionAction } from '@/features/profile/actions/finalize-account-deletion.action';
 import { getDeletionStatusAction } from '@/features/profile/actions/get-deletion-status.action';
 import { CancelDeletionModal } from '@/features/profile/components/cancel-deletion-modal';
@@ -154,24 +160,28 @@ export function DangerZoneContainer() {
   // ── Default — no pending deletion ───────────────────────────────────────────
 
   return (
-    <div className="max-w-lg space-y-6">
-      <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-6 space-y-4">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-destructive">
-          <AlertTriangle className="size-5" />
-          {t('title')}
-        </h2>
+    <div className="space-y-6">
+      <BaseCard variant="destructive" rounded="md" size="lg">
+        <BaseCardHeader
+          icon={<AlertTriangle className="size-5 text-destructive" />}
+          title={<span className="text-destructive">{t('title')}</span>}
+        />
 
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          {t('description')}
-        </p>
+        <BaseCardContent className="border-t border-destructive/30">
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            {t('description')}
+          </p>
+        </BaseCardContent>
 
-        <Button
-          variant="destructive"
-          onClick={() => setDeleteModalOpen(true)}
-        >
-          {t('deleteButton')}
-        </Button>
-      </div>
+        <BaseCardFooter align="end" divided className="border-destructive/30">
+          <Button
+            variant="destructive"
+            onClick={() => setDeleteModalOpen(true)}
+          >
+            {t('deleteButton')}
+          </Button>
+        </BaseCardFooter>
+      </BaseCard>
 
       <DeleteConfirmationModal
         open={deleteModalOpen}
