@@ -318,6 +318,16 @@ export function useLanzatitoChat({
           }
 
           setMascotState((prev) => (prev === 'searching' || prev === 'thinking' ? 'ready' : prev));
+
+          // If the stream finished but the assistant message is still empty
+          // (e.g. model made tool calls without generating any text), show a fallback
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantId && !m.content
+                ? { ...m, content: 'Procesé tu consulta pero no generé una respuesta. Intentá de nuevo o reformulá la pregunta.' }
+                : m
+            )
+          );
         } catch (err) {
           if (err instanceof DOMException && err.name === 'AbortError') return;
           setMascotState('error');
