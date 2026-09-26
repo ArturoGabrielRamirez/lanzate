@@ -71,48 +71,41 @@ export function ConnectedAccountsView({ identities }: ConnectedAccountsViewProps
   };
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h2 className="text-lg font-semibold">{t("title")}</h2>
-        <p className="text-sm text-muted-foreground">{t("description")}</p>
-      </div>
+    <ul className="space-y-3">
+      {identities.map((identity) => {
+        const isEmail = identity.provider === "email";
+        const isThisButtonPending = isPending && pendingIdentityId === identity.id;
+        const isUnlinkDisabled = isOnlyIdentity || isPending;
 
-      <ul className="space-y-3">
-        {identities.map((identity) => {
-          const isEmail = identity.provider === "email";
-          const isThisButtonPending = isPending && pendingIdentityId === identity.id;
-          const isUnlinkDisabled = isOnlyIdentity || isPending;
+        return (
+          <li
+            key={identity.id}
+            className="flex items-center justify-between gap-4 rounded-lg border p-3"
+          >
+            <div className="flex items-center gap-3">
+              {getProviderIcon(identity.provider)}
+              <span className="text-sm font-medium">
+                {getProviderDisplayName(identity.provider)}
+              </span>
+            </div>
 
-          return (
-            <li
-              key={identity.id}
-              className="flex items-center justify-between gap-4 rounded-lg border p-3"
-            >
-              <div className="flex items-center gap-3">
-                {getProviderIcon(identity.provider)}
-                <span className="text-sm font-medium">
-                  {getProviderDisplayName(identity.provider)}
-                </span>
-              </div>
-
-              {!isEmail && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={isUnlinkDisabled}
-                  onClick={() => handleUnlink(identity)}
-                  title={isOnlyIdentity ? t("messages.cannotUnlinkLast") : undefined}
-                >
-                  {isThisButtonPending
-                    ? t("messages.unlinkLoading")
-                    : t("actions.unlink")}
-                </Button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+            {!isEmail && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isUnlinkDisabled}
+                onClick={() => handleUnlink(identity)}
+                title={isOnlyIdentity ? t("messages.cannotUnlinkLast") : undefined}
+              >
+                {isThisButtonPending
+                  ? t("messages.unlinkLoading")
+                  : t("actions.unlink")}
+              </Button>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
