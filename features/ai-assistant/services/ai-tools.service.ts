@@ -40,7 +40,7 @@ export function buildReadTools(storeId: string) {
      */
     list_products: tool({
       description:
-        'Lists the active products in the store with their names, prices, stock levels, and categories.',
+        'Lists the active products in the store with their names, prices, stock levels, and categories. After receiving results, always write a human-readable summary for the user.',
       parameters: z.object({}),
       execute: async () => {
         return listProductsForAiData(storeId);
@@ -53,7 +53,7 @@ export function buildReadTools(storeId: string) {
      */
     list_branches: tool({
       description:
-        'Lists all branches (physical locations) of the store with their names, addresses, and main-branch status.',
+        'Lists all branches (physical locations) of the store with their names, addresses, and main-branch status. After receiving results, always write a human-readable summary for the user.',
       parameters: z.object({}),
       execute: async () => {
         return listBranchesForAiData(storeId);
@@ -67,7 +67,7 @@ export function buildReadTools(storeId: string) {
      */
     get_stats: tool({
       description:
-        'Returns store statistics: revenue last 30 days, order count, top products by sales volume, and revenue change vs the prior period.',
+        'Returns store statistics: revenue last 30 days, order count, top products by sales volume, and revenue change vs the prior period. After receiving results, always write a human-readable summary for the user.',
       parameters: z.object({}),
       execute: async () => {
         return getStatsForAiData(storeId);

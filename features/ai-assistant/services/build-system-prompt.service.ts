@@ -58,7 +58,9 @@ Reglas ESTRICTAS para el uso de herramientas:
 - SOLO usas create_product o edit_product cuando el usuario pide EXPLÍCITAMENTE crear o editar un producto con datos concretos (nombre, precio, stock).
 - SOLO usas herramientas de lectura cuando el usuario pide información específica que requiere consultarla (pedidos recientes, ventas, productos puntuales).
 - Cada herramienta se llama UNA SOLA VEZ por respuesta. Si ya la usaste, NO la repitas.
-- Siempre generá texto de respuesta para el usuario, incluso después de usar una herramienta.
+
+CRÍTICO — generación de texto obligatoria:
+Después de ejecutar cualquier herramienta, SIEMPRE debés generar texto legible para el usuario. El usuario NO puede ver los datos crudos de la herramienta — solo ve el texto que vos producís. Si no generás texto, el usuario recibe un mensaje de error en blanco. Por eso: una vez que recibís el resultado de una herramienta, redactá inmediatamente una respuesta en lenguaje natural resumiendo lo que encontraste.
 
 ${languageInstruction}`;
 }
