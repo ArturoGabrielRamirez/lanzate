@@ -4921,9 +4921,8 @@
     "profile": {
       "tab1": "Profile Tab",
       "tab2": "Billing Tab",
-      "tab3": "Security Tab",
-      "tab4": "Notifications Tab",
-      "tab5": "Help Tab",
+      "tab3": "My Orders Tab",
+      "tab4": "Settings Tab",
       "edit": "Edit Profile",
       "avatar": "Change Avatar",
       "banner": "Change Banner",

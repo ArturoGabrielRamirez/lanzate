@@ -29,11 +29,10 @@ export function ProfileTopNav() {
   const segment = afterBase.replace(PROFILE_LEADING_SLASH_REGEX, "").split("/")[0] ?? "";
 
   const items: TopNavItem[] = [
-    { key: "profile", label: t("myProfile"), href: profileBase, active: segment === "" || segment === "account" || segment === "danger", shortcut: "1" },
+    { key: "profile", label: t("myProfile"), href: profileBase, active: segment === "" || segment === "account" || segment === "password" || segment === "email" || segment === "danger", shortcut: "1" },
     { key: "billing", label: t("myPlan"), href: `${profileBase}/billing`, active: segment === "billing", shortcut: "2" },
     { key: "my-orders", label: t("myOrders"), href: `${profileBase}/my-orders`, active: segment === "my-orders", shortcut: "3" },
-    { key: "security", label: t("security"), href: `${profileBase}/security`, active: segment === "security", shortcut: "4" },
-    { key: "settings", label: t("settings"), href: `${profileBase}/settings`, active: segment === "settings", shortcut: "5" },
+    { key: "settings", label: t("settings"), href: `${profileBase}/settings`, active: segment === "settings", shortcut: "4" },
   ];
 
   return (

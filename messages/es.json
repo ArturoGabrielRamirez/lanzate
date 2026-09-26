@@ -4925,9 +4925,8 @@
     "profile": {
       "tab1": "Pestaña Perfil",
       "tab2": "Pestaña Facturación",
-      "tab3": "Pestaña Seguridad",
-      "tab4": "Pestaña Notificaciones",
-      "tab5": "Pestaña Ayuda",
+      "tab3": "Pestaña Mis pedidos",
+      "tab4": "Pestaña Configuración",
       "edit": "Editar perfil",
       "avatar": "Cambiar avatar",
       "banner": "Cambiar banner",

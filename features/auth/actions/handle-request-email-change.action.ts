@@ -40,7 +40,7 @@ export async function handleRequestEmailChangeAction(input: EmailChangeInput) {
       supabase,
     });
 
-    revalidatePath('/profile/security/email');
+    revalidatePath('/profile/email');
 
     fireLog({
       userId: dbUser.id,

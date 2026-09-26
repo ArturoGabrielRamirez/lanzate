@@ -48,7 +48,7 @@ export async function unlinkIdentityAction(identity: UserIdentity) {
       throw new Error(AUTH_ERROR_MESSAGES.IDENTITY_UNLINK_FAILED);
     }
 
-    revalidatePath('/profile/security/password');
+    revalidatePath('/profile/password');
 
     return formatSuccess(AUTH_SUCCESS_MESSAGES.IDENTITY_UNLINKED, null);
   });

@@ -30,7 +30,7 @@ import { formatSuccess } from '@/features/global/utils/format-response';
  * 3. If none found: throw EMAIL_CHANGE_NOT_FOUND error
  * 4. Mark request as cancelled (set cancelledAt = now)
  * 5. Fire-and-forget: log EMAIL_CHANGE_CANCELLED activity
- * 6. Revalidate /profile/security/email path
+ * 6. Revalidate /profile/email path
  * 7. Return success response
  *
  * @returns ServerResponse indicating success or error
@@ -63,7 +63,7 @@ export async function handleCancelEmailChangeAction() {
       entityId: dbUser.id,
     });
 
-    revalidatePath('/profile/security/email');
+    revalidatePath('/profile/email');
 
     return formatSuccess(AUTH_SUCCESS_MESSAGES.EMAIL_CHANGE_CANCELLED, null);
   });

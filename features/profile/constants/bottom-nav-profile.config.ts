@@ -2,7 +2,6 @@ import {
   ArrowLeft01Icon,
   CreditCardIcon,
   Settings01Icon,
-  ShieldKeyIcon,
   UserEdit01Icon,
 } from "@hugeicons/core-free-icons";
 
@@ -49,13 +48,6 @@ export function buildProfileNavConfig(
         label: labels.billing,
         href: `${profileBase}/billing`,
         active: segment === "billing",
-      },
-      {
-        id: "profile-security",
-        icon: ShieldKeyIcon,
-        label: labels.security,
-        href: `${profileBase}/security`,
-        active: segment === "security",
       },
       {
         id: "profile-settings",

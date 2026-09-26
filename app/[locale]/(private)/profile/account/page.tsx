@@ -2,11 +2,9 @@ import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { getCurrentUserAction } from "@/features/auth/actions/get-current-user.action";
-import { EditProfileDialog } from "@/features/auth/components/edit-profile-dialog";
 import {
   BaseCard,
   BaseCardContent,
-  BaseCardFooter,
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 
@@ -43,7 +41,7 @@ export default async function ProfileAccountPage() {
       <BaseCardHeader title={tProfile('header.title')} description={tProfile('header.description')} />
 
       <BaseCardContent className="space-y-4">
-        <div className="flex justify-between border-b border-border pb-3">
+        <div className="flex justify-between">
           <span className="text-sm font-medium text-muted-foreground">
             {tProfile('emailLabel')}
           </span>
@@ -51,7 +49,7 @@ export default async function ProfileAccountPage() {
             {user.email}
           </span>
         </div>
-        <div className="flex justify-between border-b border-border pb-3">
+        <div className="flex justify-between">
           <span className="text-sm font-medium text-muted-foreground">
             {tProfile('userIdLabel')}
           </span>
@@ -68,10 +66,6 @@ export default async function ProfileAccountPage() {
           </span>
         </div>
       </BaseCardContent>
-
-      <BaseCardFooter align="end">
-        <EditProfileDialog email={user.email} />
-      </BaseCardFooter>
     </BaseCard>
   );
 }

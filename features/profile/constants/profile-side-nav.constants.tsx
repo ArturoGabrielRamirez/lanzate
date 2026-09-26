@@ -1,5 +1,4 @@
 import {
-  Activity,
   Bell,
   Clock,
   Globe,
@@ -9,7 +8,6 @@ import {
   Package,
   Palette,
   CreditCard,
-  Smartphone,
   SunMoon,
   TriangleAlert,
   User,
@@ -24,7 +22,6 @@ export interface ProfileSubNavLabels {
   paymentHistory: string
   password: string
   email: string
-  sessions: string
   appearance: string
   theme: string
   timezone: string
@@ -42,6 +39,8 @@ export function getProfileSubNavButtons(
   switch (segment) {
     case '':
     case 'account':
+    case 'password':
+    case 'email':
     case 'danger':
       return [
         {
@@ -57,6 +56,20 @@ export function getProfileSubNavButtons(
           href: `${profileBase}/account`,
           active: segment === 'account',
           shortcut: ['C'],
+        },
+        {
+          icon: <KeyRound className="size-4.5" />,
+          label: labels.password,
+          href: `${profileBase}/password`,
+          active: segment === 'password',
+          shortcut: ['K'],
+        },
+        {
+          icon: <Mail className="size-4.5" />,
+          label: labels.email,
+          href: `${profileBase}/email`,
+          active: segment === 'email',
+          shortcut: ['O'],
         },
         {
           icon: <TriangleAlert className="size-4.5" />,
@@ -81,33 +94,6 @@ export function getProfileSubNavButtons(
           href: `${profileBase}/billing`,
           active: subsegment === '',
           shortcut: ['F'],
-        },
-      ]
-    case 'security':
-      return [
-        {
-          icon: <KeyRound className="size-4.5" />,
-          label: labels.password,
-          href: `${profileBase}/security/password`,
-          active: subsegment === 'password',
-          shortcut: ['K'],
-        },
-        {
-          icon: <Mail className="size-4.5" />,
-          label: labels.email,
-          href: `${profileBase}/security/email`,
-          active: subsegment === 'email',
-          shortcut: ['O'],
-        },
-        {
-          icon: <Smartphone className="size-4.5" />,
-          label: '2FA',
-          disabled: true,
-        },
-        {
-          icon: <Activity className="size-4.5" />,
-          label: labels.sessions,
-          disabled: true,
         },
       ]
     case 'settings':

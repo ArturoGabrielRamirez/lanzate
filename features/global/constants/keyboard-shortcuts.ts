@@ -139,8 +139,7 @@ export const storeHelpShortcuts: ShortcutEntry[] = [
 // Profile — tab 2: billing sub-nav
 export const profileBillingShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
-  { keys: ['1-5'], label: 'statusBar.navigate' },
-  { keys: ['E'], label: 'statusBar.edit' },
+  { keys: ['1-4'], label: 'statusBar.navigate' },
   { keys: ['S'], label: 'statusBar.myPlan' },
   { keys: ['F'], label: 'statusBar.history' },
   H_HINT,
@@ -149,8 +148,7 @@ export const profileBillingShortcuts: ShortcutEntry[] = [
 // Profile — tab 1: main profile
 export const profileMainShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
-  { keys: ['1-5'], label: 'statusBar.navigate' },
-  { keys: ['E'], label: 'statusBar.edit' },
+  { keys: ['1-4'], label: 'statusBar.navigate' },
   { keys: ['A'], label: 'statusBar.avatar' },
   { keys: ['B'], label: 'statusBar.banner' },
   { keys: ['C'], label: 'statusBar.config' },
@@ -158,11 +156,10 @@ export const profileMainShortcuts: ShortcutEntry[] = [
   H_HINT,
 ]
 
-// Profile — tab 3: security (O = email, K = password)
+// Profile — tab 1 sub-pages: password / email (O = email, K = password)
 export const profileSecurityShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
-  { keys: ['1-5'], label: 'statusBar.navigate' },
-  { keys: ['E'], label: 'statusBar.edit' },
+  { keys: ['1-4'], label: 'statusBar.navigate' },
   { keys: ['O'], label: 'statusBar.email' },
   { keys: ['K'], label: 'statusBar.password' },
   { keys: ['C'], label: 'statusBar.config' },
@@ -173,8 +170,7 @@ export const profileSecurityShortcuts: ShortcutEntry[] = [
 // Profile — all other tabs (notifications, support)
 export const profileDefaultShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
-  { keys: ['1-5'], label: 'statusBar.navigate' },
-  { keys: ['E'], label: 'statusBar.edit' },
+  { keys: ['1-4'], label: 'statusBar.navigate' },
   { keys: ['M'], label: 'statusBar.nav' },
   { keys: ['C'], label: 'statusBar.config' },
   { keys: ['R'], label: 'statusBar.resources' },
@@ -509,16 +505,6 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     category: 'profile',
   },
   {
-    keyCombo: '5',
-    descriptionKey: 'shortcuts.profile.tab5',
-    category: 'profile',
-  },
-  {
-    keyCombo: 'E',
-    descriptionKey: 'shortcuts.profile.edit',
-    category: 'profile',
-  },
-  {
     keyCombo: 'A',
     descriptionKey: 'shortcuts.profile.avatar',
     category: 'profile',
@@ -534,13 +520,13 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     keyCombo: 'O',
     descriptionKey: 'shortcuts.profile.email',
     category: 'profile',
-    conditionText: 'conditions.tabSecurity',
+    conditionText: 'conditions.tabProfile',
   },
   {
     keyCombo: 'K',
     descriptionKey: 'shortcuts.profile.password',
     category: 'profile',
-    conditionText: 'conditions.tabSecurity',
+    conditionText: 'conditions.tabProfile',
   },
   {
     keyCombo: 'S',

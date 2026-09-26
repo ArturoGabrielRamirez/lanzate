@@ -18,12 +18,12 @@ export async function handleCheckEmailChangeStatusAction() {
     const result = await checkEmailChangeStatusService(authUser, dbUser);
 
     if (result.status === 'completed') {
-      revalidatePath('/profile/security/email');
+      revalidatePath('/profile/email');
       return formatSuccess(AUTH_SUCCESS_MESSAGES.EMAIL_CHANGE_COMPLETED, null);
     }
 
     if (result.status === 'expired') {
-      revalidatePath('/profile/security/email');
+      revalidatePath('/profile/email');
       return formatSuccess(AUTH_ERROR_MESSAGES.EMAIL_CHANGE_EXPIRED, null);
     }
 

@@ -165,7 +165,7 @@ export function ProfileHeaderVisual({ user }: ProfileHeaderVisualProps) {
           coverSrc={displayBannerUrl ?? undefined}
           titleNode={titleNode}
           descriptionNode={descriptionNode}
-          actions={<ProfileHeaderToolbar email={user.email} />}
+          actions={<ProfileHeaderToolbar />}
           onEditAvatar={handleEditAvatar}
           onEditCover={() => setBannerDialogOpen(true)}
           autoCompactOnScroll

@@ -91,20 +91,6 @@ describe('handleResetPasswordRequestAction - anti-enumeration logging', () => {
   });
 });
 
-describe('updateProfileAction - activity log integration', () => {
-  it('should return an error when user is not authenticated (no session)', async () => {
-    const { updateProfileAction } = await import('@/features/auth/actions/update-profile.action');
-
-    // Without a valid session, requireAuth throws and actionWrapper catches it
-    const result = await updateProfileAction({
-      email: 'newemail@example.com',
-    });
-
-    expect(result.hasError).toBe(true);
-    expect(result.payload).toBeNull();
-  });
-});
-
 describe('insertActivityLog fire-and-forget safety', () => {
   it('should not throw when called with valid params and a try/catch wrapping void', async () => {
     let logError: unknown = null;

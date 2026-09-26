@@ -28,7 +28,6 @@ export function ProfileSideNav() {
     paymentHistory: t("paymentHistory"),
     password: t("password"),
     email: t("email"),
-    sessions: t("sessions"),
     appearance: t("appearance"),
     theme: t("theme"),
     timezone: t("timezone"),

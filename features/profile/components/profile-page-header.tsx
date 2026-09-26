@@ -9,10 +9,6 @@ import { PROFILE_LEADING_SLASH_REGEX } from "@/features/profile/constants"
 import { getProfileSegmentConfig } from "@/features/profile/constants/profile-page-header.constants"
 
 const SUB_SEGMENT_LABELS: Record<string, Record<string, string>> = {
-  security: {
-    password: 'password',
-    email: 'email',
-  },
   settings: {
     notifications: 'notifications',
   },

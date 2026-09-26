@@ -23,10 +23,6 @@ export interface ProfileHeaderVisualProps {
   user: UserWithStores;
 }
 
-export interface ProfileHeaderToolbarProps {
-  email: string;
-}
-
 export interface SecurityPageProps {
   params: Promise<{ locale: string }>;
 }
