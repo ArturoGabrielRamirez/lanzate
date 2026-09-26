@@ -34,6 +34,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getQuotaStatusAction } from '@/features/ai-assistant/actions/get-quota-status.action';
+import { resetConversationAction } from '@/features/ai-assistant/actions/reset-conversation.action';
 import { AI_CHAT_ROUTE } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import type {
   AiProductData,
@@ -362,7 +363,12 @@ export function useLanzatitoChat({
     setMessages([]);
     setMascotState('ready');
     setIsLoading(false);
-  }, []);
+    // Close the server-side conversation so the next message starts fresh.
+    // Fire-and-forget: UI resets instantly; DB update happens async.
+    if (storeId) {
+      void resetConversationAction({ storeId });
+    }
+  }, [storeId]);
 
   return {
     messages,
