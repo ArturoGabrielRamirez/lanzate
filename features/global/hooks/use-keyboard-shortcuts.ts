@@ -384,22 +384,22 @@ export function useKeyboardShortcuts({
     { enableOnFormTags: false }
   )
 
-  // O — change email (tab 3: security) — correo ends in O
+  // O — change email (tab 4: security) — correo ends in O
   useHotkeys(
     'o',
     (e) => {
-      if (!isInProfile || activeProfileTab !== '3') return
+      if (!isInProfile || activeProfileTab !== '4') return
       e.preventDefault()
       onEmail?.()
     },
     { enableOnFormTags: false }
   )
 
-  // K — change password (tab 3: security) — K for "klave" (key)
+  // K — change password (tab 4: security) — K for "klave" (key)
   useHotkeys(
     'k',
     (e) => {
-      if (!isInProfile || activeProfileTab !== '3') return
+      if (!isInProfile || activeProfileTab !== '4') return
       e.preventDefault()
       onPassword?.()
     },

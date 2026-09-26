@@ -24,9 +24,9 @@ export function ProfileKeyboardShortcutsProvider() {
 
   let activeTab = '1'
   if (segment === 'billing') activeTab = '2'
-  if (segment === 'security') activeTab = '3'
-  if (segment === 'settings') activeTab = '4'
-  if (segment === 'my-orders') activeTab = '5'
+  if (segment === 'my-orders') activeTab = '3'
+  if (segment === 'security') activeTab = '4'
+  if (segment === 'settings') activeTab = '5'
   // 'danger' has no tab of its own — it's a sub-option under "Mi perfil" (tab 1)
 
   // 0 — go back (mirrors ProfileSideNav's "Volver" row)
@@ -50,7 +50,7 @@ export function ProfileKeyboardShortcutsProvider() {
   }, { enableOnFormTags: false })
 
   // Security sub-nav K (password) / O (email) is handled by useKeyboardShortcuts
-  // below via onPassword/onEmail, gated on activeProfileTab === '3'.
+  // below via onPassword/onEmail, gated on activeProfileTab === '4'.
 
   useKeyboardShortcuts({
     isInProfile: true,
@@ -59,9 +59,9 @@ export function ProfileKeyboardShortcutsProvider() {
       const paths: Record<number, string> = {
         1: '',
         2: '/billing',
-        3: '/security',
-        4: '/settings',
-        5: '/my-orders'
+        3: '/my-orders',
+        4: '/security',
+        5: '/settings'
       }
       router.push(`${profileBase}${paths[num]}`)
     },
