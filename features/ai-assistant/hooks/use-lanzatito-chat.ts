@@ -324,7 +324,7 @@ export function useLanzatitoChat({
           setMessages((prev) =>
             prev.map((m) =>
               m.id === assistantId && !m.content
-                ? { ...m, content: 'Procesé tu consulta pero no generé una respuesta. Intentá de nuevo o reformulá la pregunta.' }
+                ? { ...m, content: 'No pude generar una respuesta. Si el problema persiste, iniciá una nueva conversación con el botón ↺ del encabezado.' }
                 : m
             )
           );

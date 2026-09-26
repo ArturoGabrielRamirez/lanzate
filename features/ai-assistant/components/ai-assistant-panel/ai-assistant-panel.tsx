@@ -18,7 +18,7 @@
 import { useEffect, useState } from 'react';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
+import { RotateCcw, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
 
@@ -51,15 +51,28 @@ const panelVariants = {
 interface PanelHeaderContentProps {
   mascotState: MascotState;
   title: string;
+  hasMessages?: boolean;
+  onNewConversation?: () => void;
 }
 
-function PanelHeaderContent({ mascotState, title }: PanelHeaderContentProps) {
+function PanelHeaderContent({ mascotState, title, hasMessages, onNewConversation }: PanelHeaderContentProps) {
   return (
     <div className="flex items-center gap-3 px-3 py-2 border-b border-border shrink-0">
       <LanzatitoMascot state={mascotState} size={56} />
       <span className="font-semibold text-sm text-foreground flex-1">
         {title}
       </span>
+      {hasMessages && onNewConversation && (
+        <button
+          type="button"
+          onClick={onNewConversation}
+          className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded"
+          aria-label="Nueva conversación"
+          title="Nueva conversación"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+        </button>
+      )}
     </div>
   );
 }
@@ -193,7 +206,12 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
                 )}
                 data-testid="ai-panel-desktop"
               >
-                <PanelHeaderContent mascotState={displayState} title={panelTitle} />
+                <PanelHeaderContent
+                  mascotState={displayState}
+                  title={panelTitle}
+                  hasMessages={messages.length > 0}
+                  onNewConversation={startNewConversation}
+                />
                 {renderPanelContent()}
               </motion.div>
             )}
@@ -211,7 +229,12 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
             >
               <DrawerHeader className="pb-0 shrink-0">
                 <DrawerTitle className="sr-only">{panelTitle}</DrawerTitle>
-                <PanelHeaderContent mascotState={displayState} title={panelTitle} />
+                <PanelHeaderContent
+                  mascotState={displayState}
+                  title={panelTitle}
+                  hasMessages={messages.length > 0}
+                  onNewConversation={startNewConversation}
+                />
               </DrawerHeader>
               <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
                 {renderPanelContent()}
