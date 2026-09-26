@@ -56,13 +56,13 @@ export default async function GlobalMyOrdersPage({ params, searchParams }: Globa
 
       {/* ── Order list ───────────────────────────────────────────────── */}
       <section id="orders-list" className="flex flex-1 min-h-0 flex-col gap-4">
-        {result.hasError ? (
-          <ErrorState title={t('errorTitle')} body={t('errorBody')} />
-        ) : !result.payload || result.payload.orders.length === 0 ? (
-          <EmptyState title={t('emptyTitle')} body={t('emptyBody')} />
-        ) : (
-          <>
-            <div className="flex-1 min-h-0 space-y-1.5">
+        <div className="flex flex-1 min-h-0 flex-col">
+          {result.hasError ? (
+            <ErrorState title={t('errorTitle')} body={t('errorBody')} />
+          ) : !result.payload || result.payload.orders.length === 0 ? (
+            <EmptyState title={t('emptyTitle')} body={t('emptyBody')} />
+          ) : (
+            <div className="space-y-1.5">
               <GlobalBuyerOrdersColumnHeader />
               {/* Rows */}
               <div className="flex flex-col gap-2">
@@ -76,14 +76,14 @@ export default async function GlobalMyOrdersPage({ params, searchParams }: Globa
                 ))}
               </div>
             </div>
+          )}
+        </div>
 
-            <MyOrdersPaginator
-              currentPage={page}
-              pageSize={pageSize}
-              totalItems={total}
-            />
-          </>
-        )}
+        <MyOrdersPaginator
+          currentPage={page}
+          pageSize={pageSize}
+          totalItems={total}
+        />
       </section>
     </div>
   )

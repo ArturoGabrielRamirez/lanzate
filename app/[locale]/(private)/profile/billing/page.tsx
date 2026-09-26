@@ -32,6 +32,14 @@ export default async function BillingPage({ searchParams }: BillingPageProps) {
 
   const { dbUser: user } = await requireAuth();
 
+  const { page: pageParam, pageSize: pageSizeParam } = await searchParams;
+
+  const pageRaw = parseInt(pageParam ?? '1', 10);
+  const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1;
+
+  const pageSizeRaw = parseInt(pageSizeParam ?? String(BILLING_DEFAULT_PAGE_SIZE), 10);
+  const pageSize = [5, 10, 20, 50, 100].includes(pageSizeRaw) ? pageSizeRaw : BILLING_DEFAULT_PAGE_SIZE;
+
   const subscription = await getSubscriptionByUserEmailData(user.email);
 
   if (!subscription) {
@@ -53,10 +61,18 @@ export default async function BillingPage({ searchParams }: BillingPageProps) {
 
         <BillingFilters />
 
-        <div className="flex flex-1 min-h-0 flex-col">
-          <BillingHistoryTable
-            payments={[]}
-            emptyMessage={tHistory('emptyMessage')}
+        <div className="flex flex-1 min-h-0 flex-col gap-4">
+          <div className="flex flex-1 min-h-0 flex-col">
+            <BillingHistoryTable
+              payments={[]}
+              emptyMessage={tHistory('emptyMessage')}
+            />
+          </div>
+
+          <BillingHistoryPaginator
+            currentPage={page}
+            pageSize={pageSize}
+            totalItems={0}
           />
         </div>
         {/* <BillingPageHeader
@@ -69,14 +85,6 @@ export default async function BillingPage({ searchParams }: BillingPageProps) {
       </div>
     );
   }
-
-  const { page: pageParam, pageSize: pageSizeParam } = await searchParams;
-
-  const pageRaw = parseInt(pageParam ?? '1', 10);
-  const page = Number.isFinite(pageRaw) && pageRaw > 0 ? pageRaw : 1;
-
-  const pageSizeRaw = parseInt(pageSizeParam ?? String(BILLING_DEFAULT_PAGE_SIZE), 10);
-  const pageSize = [5, 10, 20, 50, 100].includes(pageSizeRaw) ? pageSizeRaw : BILLING_DEFAULT_PAGE_SIZE;
 
   const billingResult = await getBillingHistoryAction(subscription.id, {
     page,
