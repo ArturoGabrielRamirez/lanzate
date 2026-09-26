@@ -19,7 +19,7 @@ import { createClient } from '@/lib/supabase/server';
  * 5. Check if user exists in database
  * 6. Create database user if first login (auto-generate username)
  * 7. Count anonymous orders matching the user's email (cross-store)
- * 8. If claimable orders exist: redirect to /{locale}/my-orders/claim?count={n}
+ * 8. If claimable orders exist: redirect to /{locale}/profile/my-orders/claim?count={n}
  * 9. Otherwise: redirect to accept-terms (first login) or dashboard
  *
  * @param request - The incoming request with OAuth callback params
@@ -160,7 +160,7 @@ export async function GET(request: Request) {
       const claimableCount = await countClaimableOrdersByEmailData(user.email);
 
       if (claimableCount > 0) {
-        const claimUrl = new URL(`/${locale}/my-orders/claim`, url.origin);
+        const claimUrl = new URL(`/${locale}/profile/my-orders/claim`, url.origin);
         claimUrl.searchParams.set('count', String(claimableCount));
         if (safeRedirect) claimUrl.searchParams.set('redirect', safeRedirect);
         return NextResponse.redirect(claimUrl);

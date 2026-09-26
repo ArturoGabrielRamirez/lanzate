@@ -8,5 +8,6 @@ export function getProfileSegmentConfig(t: (key: string) => string): Record<stri
     billing:  { title: t('billing'),  label: t('billing')  },
     security: { title: t('security'), label: t('security') },
     settings: { title: t('settings'), label: t('settings') },
+    "my-orders": { title: t('myOrders'), label: t('myOrders') },
   }
 }

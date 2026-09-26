@@ -3,7 +3,7 @@
 /**
  * ClaimedOrdersBanner
  *
- * Dismissible success banner shown at the top of /my-orders after a
+ * Dismissible success banner shown at the top of /profile/my-orders after a
  * successful claim redirect (?claimed=N).
  *
  * Behavior:

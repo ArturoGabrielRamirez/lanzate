@@ -361,6 +361,16 @@ export function useKeyboardShortcuts({
     { enableOnFormTags: false }
   )
 
+  useHotkeys(
+    '7',
+    (e) => {
+      if (!isInProfile) return
+      e.preventDefault()
+      onTabChange?.(7)
+    },
+    { enableOnFormTags: false }
+  )
+
   // E — edit profile (any profile section)
   useHotkeys(
     'e',

@@ -4290,7 +4290,8 @@
       "feedback": "Feedback",
       "email": "Correo electronico",
       "dangerZone": "Zona de peligro",
-      "settings": "Configuración"
+      "settings": "Configuración",
+      "myOrders": "Mis pedidos"
     },
     "pageHeader": {
       "profile": "Perfil",
@@ -4298,7 +4299,8 @@
       "security": "Seguridad",
       "password": "Contraseña",
       "email": "Correo electrónico",
-      "settings": "Configuración"
+      "settings": "Configuración",
+      "myOrders": "Mis pedidos"
     },
     "bottomNav": {
       "back": "Volver",

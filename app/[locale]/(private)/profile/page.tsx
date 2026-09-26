@@ -43,7 +43,7 @@ export default async function ProfilePage() {
     <div className="space-y-6">
       {/* ── Mis pedidos quick link ───────────────────────────────────────── */}
       <Link
-        href="/my-orders"
+        href="/profile/my-orders"
         className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:bg-accent/50"
       >
         <span className="text-sm font-medium">{tProfile('myOrdersLink')}</span>

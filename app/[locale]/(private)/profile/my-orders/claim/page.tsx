@@ -2,7 +2,6 @@ import { redirect } from 'next/navigation'
 
 import { ClaimOrdersPanel } from '@/features/auth/components/claim-orders-panel'
 import type { ClaimPageProps } from '@/features/auth/types'
-import { Container } from '@/features/global/components/container/container'
 import { getClaimableOrdersByEmailData } from '@/features/storefront/orders/data/get-claimable-orders-by-email.data'
 import { createClient } from '@/lib/supabase/server'
 
@@ -25,12 +24,9 @@ export default async function ClaimOrdersPage({ params }: ClaimPageProps) {
   const orders = await getClaimableOrdersByEmailData(user.email ?? '')
 
   if (orders.length === 0) {
-    redirect(`/${locale}/my-orders`)
+    redirect(`/${locale}/profile/my-orders`)
   }
 
-  return (
-    <Container innerClassName="py-8 md:py-12">
-      <ClaimOrdersPanel orders={orders} locale={locale} />
-    </Container>
-  )
+  return <ClaimOrdersPanel orders={orders} locale={locale} />
+
 }

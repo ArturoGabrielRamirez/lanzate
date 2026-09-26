@@ -4286,7 +4286,8 @@
       "feedback": "Feedback",
       "email": "Email address",
       "dangerZone": "Danger Zone",
-      "settings": "Settings"
+      "settings": "Settings",
+      "myOrders": "My orders"
     },
     "pageHeader": {
       "profile": "Profile",
@@ -4294,7 +4295,8 @@
       "security": "Security",
       "password": "Password",
       "email": "Email",
-      "settings": "Settings"
+      "settings": "Settings",
+      "myOrders": "My orders"
     },
     "bottomNav": {
       "back": "Back",

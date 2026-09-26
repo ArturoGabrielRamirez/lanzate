@@ -104,13 +104,13 @@ describe('claim-all flow', () => {
     expect(db.find((o) => o.id === 'o3')?.userId).toBe('other') // unchanged
   })
 
-  it('claimAnonymousOrdersAction redirect would go to /my-orders?claimed=N', () => {
+  it('claimAnonymousOrdersAction redirect would go to /profile/my-orders?claimed=N', () => {
     // Mirrors the updated redirect logic in the action
     const count = 3
     const locale = 'es'
-    const redirectTarget = `/${locale}/my-orders?claimed=${count}`
+    const redirectTarget = `/${locale}/profile/my-orders?claimed=${count}`
 
-    expect(redirectTarget).toBe('/es/my-orders?claimed=3')
+    expect(redirectTarget).toBe('/es/profile/my-orders?claimed=3')
     expect(redirectTarget).not.toContain('/dashboard')
   })
 })
