@@ -8,8 +8,10 @@ import { getStatusBadgeVariant } from '@/features/billing/utils/subscription-sta
 import {
   BaseCard,
   BaseCardContent,
+  BaseCardFooter,
   BaseCardHeader,
 } from '@/features/global/components/base-card';
+import { Button } from '@/features/global/components/button/button';
 import { Badge } from '@/features/shadcn/components/ui/badge';
 import { Link } from '@/i18n/navigation';
 
@@ -28,7 +30,7 @@ export function MembershipSummaryCard({ subscriptionStatus, className }: Subscri
   const statusLabel = STATUS_TRANSLATION_KEYS[status] ? tStatus(STATUS_TRANSLATION_KEYS[status]) : status;
 
   return (
-    <BaseCard variant="default" rounded="md" size="lg" className={className}>
+    <BaseCard variant="default" rounded="md" size="lg" divided className={className}>
       <BaseCardHeader
         icon={<CreditCard className="size-5" />}
         title={tCard('title')}
@@ -46,17 +48,16 @@ export function MembershipSummaryCard({ subscriptionStatus, className }: Subscri
               {statusLabel}
             </Badge>
           </div>
-
-          <div className="pt-3 border-t border-border">
-            <Link
-              href="/profile/billing/my-plan"
-              className="text-sm text-primary hover:underline"
-            >
-              {tCard('viewPlanLink')}
-            </Link>
-          </div>
         </div>
       </BaseCardContent>
+
+      <BaseCardFooter align="end">
+        <Link href="/profile/billing/my-plan">
+          <Button variant="link" size="sm" className="pr-0">
+            {tCard('viewPlanLink')}
+          </Button>
+        </Link>
+      </BaseCardFooter>
     </BaseCard>
   );
 }

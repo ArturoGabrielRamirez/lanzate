@@ -4,13 +4,11 @@ import { getTranslations } from "next-intl/server";
 import { getCurrentUserAction } from "@/features/auth/actions/get-current-user.action";
 import { EditProfileDialog } from "@/features/auth/components/edit-profile-dialog";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/features/shadcn/components/ui/card";
+  BaseCard,
+  BaseCardContent,
+  BaseCardFooter,
+  BaseCardHeader,
+} from "@/features/global/components/base-card";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("auth.profile.page");
@@ -41,13 +39,10 @@ export default async function ProfileAccountPage() {
   const { user } = userResult.payload;
 
   return (
-    <Card className="rounded-lg border border-border bg-card shadow-sm">
-      <CardHeader>
-        <CardTitle className="text-lg">{tProfile('header.title')}</CardTitle>
-        <CardDescription>{tProfile('header.description')}</CardDescription>
-      </CardHeader>
+    <BaseCard variant="default" rounded="md" size="lg" divided>
+      <BaseCardHeader title={tProfile('header.title')} description={tProfile('header.description')} />
 
-      <CardContent className="space-y-4">
+      <BaseCardContent className="space-y-4">
         <div className="flex justify-between border-b border-border pb-3">
           <span className="text-sm font-medium text-muted-foreground">
             {tProfile('emailLabel')}
@@ -72,11 +67,11 @@ export default async function ProfileAccountPage() {
             {new Date(user.createdAt).toLocaleDateString()}
           </span>
         </div>
-      </CardContent>
+      </BaseCardContent>
 
-      <CardFooter className="justify-end border-t border-border">
+      <BaseCardFooter align="end">
         <EditProfileDialog email={user.email} />
-      </CardFooter>
-    </Card>
+      </BaseCardFooter>
+    </BaseCard>
   );
 }
