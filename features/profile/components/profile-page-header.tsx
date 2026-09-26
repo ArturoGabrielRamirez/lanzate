@@ -56,5 +56,5 @@ export function ProfilePageHeader() {
     ]
   }
 
-  return <PageHeader title={title} breadcrumbs={breadcrumbs} />
+  return <PageHeader title={title} breadcrumbs={breadcrumbs} titleSize="xs" titleClassName="text-muted-foreground" />
 }

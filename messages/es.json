@@ -4291,7 +4291,8 @@
       "email": "Correo electronico",
       "dangerZone": "Zona de peligro",
       "settings": "Configuración",
-      "myOrders": "Mis pedidos"
+      "myOrders": "Mis pedidos",
+      "myAccount": "Mi cuenta"
     },
     "pageHeader": {
       "profile": "Perfil",
@@ -4302,7 +4303,8 @@
       "settings": "Configuración",
       "myOrders": "Mis pedidos",
       "notifications": "Notificaciones",
-      "dangerZone": "Zona de peligro"
+      "dangerZone": "Zona de peligro",
+      "myAccount": "Mi cuenta"
     },
     "bottomNav": {
       "back": "Volver",

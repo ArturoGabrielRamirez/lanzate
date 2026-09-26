@@ -23,6 +23,7 @@ export function ProfileSideNav() {
 
   const subNavLabels = {
     myProfile: t("myProfile"),
+    myAccount: t("myAccount"),
     myPlan: t("myPlan"),
     paymentHistory: t("paymentHistory"),
     password: t("password"),

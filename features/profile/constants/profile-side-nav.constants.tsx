@@ -3,6 +3,7 @@ import {
   Bell,
   Clock,
   Globe,
+  IdCard,
   Mail,
   KeyRound,
   Package,
@@ -18,6 +19,7 @@ import type { NavBtn } from '@/features/global/types/sidebar-nav.types'
 
 export interface ProfileSubNavLabels {
   myProfile: string
+  myAccount: string
   myPlan: string
   paymentHistory: string
   password: string
@@ -39,6 +41,7 @@ export function getProfileSubNavButtons(
 ): NavBtn[] {
   switch (segment) {
     case '':
+    case 'account':
     case 'danger':
       return [
         {
@@ -47,6 +50,13 @@ export function getProfileSubNavButtons(
           href: profileBase,
           active: segment === '',
           shortcut: ['P'],
+        },
+        {
+          icon: <IdCard className="size-4.5" />,
+          label: labels.myAccount,
+          href: `${profileBase}/account`,
+          active: segment === 'account',
+          shortcut: ['C'],
         },
         {
           icon: <TriangleAlert className="size-4.5" />,

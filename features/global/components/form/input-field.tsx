@@ -119,56 +119,73 @@ export function InputField({
             {isRequired && <span className="text-red-500">*</span>}
           </FieldLabel>
         )}
-        <InputGroup className={cn( disabled && "bg-card/50 cursor-not-allowed", className, "bg-card!")}>
-          {startIcon && <InputGroupAddon>{startIcon}</InputGroupAddon>}
-          {startText && <InputGroupText className="pl-2">{startText}</InputGroupText>}
-          <InputGroupInput
+        {isTextarea ? (
+          <Textarea
             placeholder={placeholder}
             value={value ?? ""}
-            type={showPassword ? "text" : type}
             aria-label={resolvedAriaLabel}
             disabled={disabled}
             readOnly={readOnly}
-            inputMode={inputMode}
             maxLength={maxLength}
             autoFocus={autoFocus}
             onChange={onChange}
-            className={inputClassName}
+            className={cn("bg-card", inputClassName)}
+            style={minHeight ? { minHeight } : undefined}
+            rows={rows}
             tabIndex={readOnly ? -1 : 0}
           />
-          {endText && <InputGroupText className="pr-2">{endText}</InputGroupText>}
-          {endIcon && <InputGroupAddon align="inline-end">{endIcon}</InputGroupAddon>}
-          {type === "password" && (
-            <InputGroupAddon align="inline-end">
-              <InputGroupButton
-                variant="ghost"
-                aria-label={t("global.form.togglePasswordVisibility")}
-                size="icon-xs"
-                onClick={handleTogglePasswordVisibility}
-              >
-                {!showPassword ? <EyeIcon /> : <EyeOffIcon />}
-              </InputGroupButton>
-            </InputGroupAddon>
-          )}
-          {tooltip && (
-            <InputGroupAddon align="inline-end">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <InputGroupButton
-                    variant="ghost"
-                    aria-label={t("global.form.infoAriaLabel")}
-                    size="icon-xs"
-                  >
-                    <InfoIcon />
-                  </InputGroupButton>
-                </TooltipTrigger>
-                <TooltipContent className="max-w-xs">
-                  <p>{tooltip}</p>
-                </TooltipContent>
-              </Tooltip>
-            </InputGroupAddon>
-          )}
-        </InputGroup>
+        ) : (
+          <InputGroup className={cn( disabled && "bg-card/50 cursor-not-allowed", className, "bg-card!")}>
+            {startIcon && <InputGroupAddon>{startIcon}</InputGroupAddon>}
+            {startText && <InputGroupText className="pl-2">{startText}</InputGroupText>}
+            <InputGroupInput
+              placeholder={placeholder}
+              value={value ?? ""}
+              type={showPassword ? "text" : type}
+              aria-label={resolvedAriaLabel}
+              disabled={disabled}
+              readOnly={readOnly}
+              inputMode={inputMode}
+              maxLength={maxLength}
+              autoFocus={autoFocus}
+              onChange={onChange}
+              className={inputClassName}
+              tabIndex={readOnly ? -1 : 0}
+            />
+            {endText && <InputGroupText className="pr-2">{endText}</InputGroupText>}
+            {endIcon && <InputGroupAddon align="inline-end">{endIcon}</InputGroupAddon>}
+            {type === "password" && (
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton
+                  variant="ghost"
+                  aria-label={t("global.form.togglePasswordVisibility")}
+                  size="icon-xs"
+                  onClick={handleTogglePasswordVisibility}
+                >
+                  {!showPassword ? <EyeIcon /> : <EyeOffIcon />}
+                </InputGroupButton>
+              </InputGroupAddon>
+            )}
+            {tooltip && (
+              <InputGroupAddon align="inline-end">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <InputGroupButton
+                      variant="ghost"
+                      aria-label={t("global.form.infoAriaLabel")}
+                      size="icon-xs"
+                    >
+                      <InfoIcon />
+                    </InputGroupButton>
+                  </TooltipTrigger>
+                  <TooltipContent className="max-w-xs">
+                    <p>{tooltip}</p>
+                  </TooltipContent>
+                </Tooltip>
+              </InputGroupAddon>
+            )}
+          </InputGroup>
+        )}
         {description && <FieldDescription>{description}</FieldDescription>}
       </Field>
     );
