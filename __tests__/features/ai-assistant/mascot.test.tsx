@@ -39,7 +39,7 @@ mock.module('framer-motion', () => ({
 // Import after mocking framer-motion
 import { LanzatitoMascot } from '@/features/ai-assistant/components/lanzatito-mascot/lanzatito-mascot';
 
-const ALL_STATES: MascotState[] = ['pensando', 'buscando', 'error', 'listo'];
+const ALL_STATES: MascotState[] = ['thinking', 'searching', 'error', 'ready'];
 
 describe('LanzatitoMascot', () => {
   /**
@@ -74,8 +74,8 @@ describe('LanzatitoMascot', () => {
    * Test: iris element renders with the correct fill for `listo` state (green).
    * Uses data-testid="lanzatito-iris" placed on the iris motion.circle in LanzatitoEye.
    */
-  it('applies the green iris color for the listo state', () => {
-    const { container } = render(<LanzatitoMascot state="listo" />);
+  it('applies the green iris color for the ready state', () => {
+    const { container } = render(<LanzatitoMascot state="ready" />);
 
     // Since framer-motion is mocked, the animate prop doesn't apply; instead
     // we verify the iris element is present and trust the component maps state → color.
@@ -109,8 +109,8 @@ describe('LanzatitoMascot', () => {
   /**
    * Test: the flame element receives the default orange color for non-error states.
    */
-  it('passes the default orange flame color for the listo state', () => {
-    const { container } = render(<LanzatitoMascot state="listo" />);
+  it('passes the default orange flame color for the ready state', () => {
+    const { container } = render(<LanzatitoMascot state="ready" />);
 
     const flame = container.querySelector('[data-testid="lanzatito-flame"]');
     expect(flame).toBeTruthy();

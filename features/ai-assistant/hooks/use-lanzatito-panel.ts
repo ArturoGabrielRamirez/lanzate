@@ -3,16 +3,15 @@
 /**
  * useLanzatitoPanel Hook
  *
- * Manages the open/closed state of the Lanzatito AI assistant panel,
- * persisting it to localStorage to survive page refreshes.
+ * Manages the open/closed state of the Lanzatito AI assistant panel.
+ * Persists to localStorage so the state survives page refreshes.
  *
- * Reads the persisted state on mount via `useLayoutEffect` to avoid
- * a flash of the wrong initial state (same pattern as private-header-provider.tsx).
- *
- * Returns `{ isOpen, open, close, toggle }` for controlled usage by AiAssistantPanel.
+ * Multiple instances (AiAssistantPanel + LanzatitoChatCard) stay in sync via
+ * a custom DOM event ('lanzatito:panel'). The broadcast is deferred with
+ * queueMicrotask to avoid React's "setState during render" warning.
  */
 
-import { useCallback, useLayoutEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 
 import { PANEL_LOCALSTORAGE_KEY } from '@/features/ai-assistant/constants/ai-assistant.constants';
 
@@ -23,50 +22,56 @@ interface UseLanzatitoPanelResult {
   toggle: () => void;
 }
 
+const SYNC_EVENT = 'lanzatito:panel';
+
+function persist(value: boolean) {
+  try {
+    localStorage.setItem(PANEL_LOCALSTORAGE_KEY, String(value));
+  } catch {}
+}
+
+function broadcast(value: boolean) {
+  // Defer to next microtask to avoid React's "setState during render" warning
+  // when another component is listening via a custom event handler.
+  queueMicrotask(() => {
+    window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: { open: value } }));
+  });
+}
+
 export function useLanzatitoPanel(): UseLanzatitoPanelResult {
   const [isOpen, setIsOpen] = useState(false);
 
-  // Read the persisted open/closed state on mount without causing a flicker.
-  // useLayoutEffect fires synchronously after DOM mutations but before the browser
-  // paints, so the initial state is applied before the user sees the panel.
   useLayoutEffect(() => {
     try {
-      const stored = localStorage.getItem(PANEL_LOCALSTORAGE_KEY);
-      if (stored === 'true') {
-        setIsOpen(true);
-      }
-    } catch {
-      // localStorage may not be available (e.g. in incognito with strict settings)
-      // Fall back to the default closed state silently.
-    }
+      if (localStorage.getItem(PANEL_LOCALSTORAGE_KEY) === 'true') setIsOpen(true);
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    const handler = (e: CustomEvent<{ open: boolean }>) => {
+      setIsOpen(e.detail.open);
+    };
+    window.addEventListener(SYNC_EVENT, handler as EventListener);
+    return () => window.removeEventListener(SYNC_EVENT, handler as EventListener);
   }, []);
 
   const open = useCallback(() => {
     setIsOpen(true);
-    try {
-      localStorage.setItem(PANEL_LOCALSTORAGE_KEY, 'true');
-    } catch {
-      // Ignore storage errors
-    }
+    persist(true);
+    broadcast(true);
   }, []);
 
   const close = useCallback(() => {
     setIsOpen(false);
-    try {
-      localStorage.setItem(PANEL_LOCALSTORAGE_KEY, 'false');
-    } catch {
-      // Ignore storage errors
-    }
+    persist(false);
+    broadcast(false);
   }, []);
 
   const toggle = useCallback(() => {
     setIsOpen((prev) => {
       const next = !prev;
-      try {
-        localStorage.setItem(PANEL_LOCALSTORAGE_KEY, String(next));
-      } catch {
-        // Ignore storage errors
-      }
+      persist(next);
+      broadcast(next);
       return next;
     });
   }, []);

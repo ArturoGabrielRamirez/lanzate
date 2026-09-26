@@ -42,14 +42,13 @@ import type { AiMessage, AiMessageRole } from '@prisma/client';
 
 
 /**
- * Derives the app locale from the Accept-Language request header.
- * Defaults to 'es' (the application's primary locale) if no match is found.
+ * Derives the app locale from the Referer URL (the Next.js route contains /en/ or /es/).
+ * Defaults to 'es' — do NOT use Accept-Language as that reflects the browser's OS
+ * locale, not the locale the user actually chose inside the app.
  */
 function deriveLocale(request: Request): 'es' | 'en' {
-  const acceptLanguage = request.headers.get('accept-language') ?? '';
-  if (acceptLanguage.toLowerCase().startsWith('en')) {
-    return 'en';
-  }
+  const referer = request.headers.get('referer') ?? '';
+  if (/\/en\//.test(referer)) return 'en';
   return 'es';
 }
 
@@ -190,11 +189,11 @@ export async function POST(request: Request): Promise<Response> {
 
     // 9. Call streamText with both read and write AI tools
     const result = streamText({
-      model: google(process.env.AI_MODEL_ID ?? 'gemini-2.0-flash'),
+      model: google(process.env.AI_MODEL_ID ?? 'gemini-3.8-flash'),
       system: systemPrompt,
       messages: modelMessages,
       tools: { ...buildReadTools(storeId), ...buildWriteTools(storeId) },
-      maxSteps: 5,
+      maxSteps: 3,
       onFinish: async ({ text, totalUsage }) => {
         // Persist assistant response
         await appendMessageData({

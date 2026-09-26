@@ -23,9 +23,9 @@
  * message so ChatMessageList can render a ProductCardArtifact below the text.
  *
  * Mascot state machine:
- * - 'pensando'  — user submitted; waiting for first token
- * - 'buscando'  — tool-input-available chunk detected
- * - 'listo'     — stream finished cleanly
+ * - 'thinking'  — user submitted; waiting for first token
+ * - 'searching' — tool-input-available chunk detected
+ * - 'ready'     — stream finished cleanly
  * - 'error'     — network failure, non-2xx response, or stream error chunk
  *
  * Quota is fetched on mount and re-fetched after each message stream completes.
@@ -56,10 +56,10 @@ interface ToolInputChunk {
   [key: string]: unknown;
 }
 
-interface ToolResultChunk {
-  type: 'tool-result';
+interface ToolOutputChunk {
+  type: 'tool-output-available';
   toolCallId: string;
-  result: {
+  output: {
     success?: boolean;
     artifact?: string;
     product?: AiProductData;
@@ -80,7 +80,7 @@ interface ErrorChunk {
 type UIMessageChunk =
   | TextDeltaChunk
   | ToolInputChunk
-  | ToolResultChunk
+  | ToolOutputChunk
   | FinishChunk
   | ErrorChunk
   | { type: string; [key: string]: unknown };
@@ -114,7 +114,7 @@ export function useLanzatitoChat({
   planType,
 }: UseLanzatitoChatParams): UseLanzatitoChatResult {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [mascotState, setMascotState] = useState<MascotState>('listo');
+  const [mascotState, setMascotState] = useState<MascotState>('ready');
   const [isLoading, setIsLoading] = useState(false);
   const [quotaStatus, setQuotaStatus] = useState<QuotaStatus | null>(null);
 
@@ -152,6 +152,19 @@ export function useLanzatitoChat({
     (text: string) => {
       if (!text.trim() || isLoading) return;
 
+      // Block immediately if quota is exhausted — no request needed
+      if (quotaStatus !== null && !quotaStatus.allowed) {
+        const userMsg: ChatMessage = { id: `user-${Date.now()}`, role: 'user', content: text };
+        const blockedMsg: ChatMessage = {
+          id: `assistant-${Date.now()}`,
+          role: 'assistant',
+          content: 'Alcanzaste el límite de mensajes de tu plan este mes. Para seguir usando Lanzatito, actualizá tu plan desde la sección de perfil.',
+        };
+        setMessages((prev) => [...prev, userMsg, blockedMsg]);
+        setMascotState('error');
+        return;
+      }
+
       // Cancel any in-flight request before starting a new one
       abortControllerRef.current?.abort();
       const controller = new AbortController();
@@ -172,7 +185,7 @@ export function useLanzatitoChat({
       };
 
       setMessages((prev) => [...prev, userMessage, assistantMessage]);
-      setMascotState('pensando');
+      setMascotState('thinking');
       setIsLoading(true);
 
       // Optimistically decrement quota remaining
@@ -231,16 +244,21 @@ export function useLanzatitoChat({
 
             buffer += decoder.decode(value, { stream: true });
 
-            // Process complete lines (newline-delimited JSON chunks)
+            // Process complete lines.
+            // toUIMessageStreamResponse() emits SSE format: "data: {...}\n\n"
+            // Each line we care about starts with "data: "; others are ignored.
             const lines = buffer.split('\n');
             buffer = lines.pop() ?? '';
 
             for (const line of lines) {
               const trimmed = line.trim();
-              if (!trimmed) continue;
+              if (!trimmed.startsWith('data: ')) continue;
+
+              const jsonPart = trimmed.slice(6); // strip "data: "
+              if (jsonPart === '[DONE]') continue; // flush sentinel
 
               try {
-                const chunk = JSON.parse(trimmed) as UIMessageChunk;
+                const chunk = JSON.parse(jsonPart) as UIMessageChunk;
 
                 switch (chunk.type) {
                   case 'text-delta': {
@@ -255,18 +273,15 @@ export function useLanzatitoChat({
                     break;
                   }
                   case 'tool-input-available': {
-                    // A tool call is starting — switch mascot to 'buscando'
-                    setMascotState('buscando');
+                    setMascotState('searching');
                     break;
                   }
-                  case 'tool-result': {
+                  case 'tool-output-available': {
                     // A tool finished — check for product_card artifact marker
-                    const toolResult = chunk as ToolResultChunk;
-                    if (
-                      toolResult.result?.artifact === 'product_card' &&
-                      toolResult.result?.product
-                    ) {
-                      const product = toolResult.result.product as AiProductData;
+                    const toolOutput = chunk as ToolOutputChunk;
+                    const output = toolOutput.output;
+                    if (output?.artifact === 'product_card' && output?.product) {
+                      const product = output.product as AiProductData;
                       setMessages((prev) =>
                         prev.map((m) =>
                           m.id === assistantId
@@ -278,13 +293,18 @@ export function useLanzatitoChat({
                     break;
                   }
                   case 'finish': {
-                    setMascotState('listo');
+                    setMascotState('ready');
                     break;
                   }
                   case 'error': {
-                    const errorText = (chunk as ErrorChunk).errorText;
-                    console.error('Stream error chunk:', errorText);
                     setMascotState('error');
+                    setMessages((prev) =>
+                      prev.map((m) =>
+                        m.id === assistantId && !m.content
+                          ? { ...m, content: 'El servicio de IA no está disponible en este momento. Intentá de nuevo en unos segundos.' }
+                          : m
+                      )
+                    );
                     break;
                   }
                   default:
@@ -297,14 +317,17 @@ export function useLanzatitoChat({
             }
           }
 
-          setMascotState((prev) => (prev === 'buscando' || prev === 'pensando' ? 'listo' : prev));
+          setMascotState((prev) => (prev === 'searching' || prev === 'thinking' ? 'ready' : prev));
         } catch (err) {
-          if (err instanceof DOMException && err.name === 'AbortError') {
-            // Request was cancelled — do not update error state
-            return;
-          }
-          console.error('AI chat fetch error:', err);
+          if (err instanceof DOMException && err.name === 'AbortError') return;
           setMascotState('error');
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantId && !m.content
+                ? { ...m, content: 'No se pudo conectar con el servidor. Intentá de nuevo.' }
+                : m
+            )
+          );
         } finally {
           setIsLoading(false);
           fetchQuota();
@@ -313,7 +336,7 @@ export function useLanzatitoChat({
 
       void streamResponse();
     },
-    [isLoading, storeId, fetchQuota]
+    [isLoading, quotaStatus, storeId, fetchQuota]
   );
 
   // ---------------------------------------------------------------------------
@@ -323,7 +346,7 @@ export function useLanzatitoChat({
   const startNewConversation = useCallback(() => {
     abortControllerRef.current?.abort();
     setMessages([]);
-    setMascotState('listo');
+    setMascotState('ready');
     setIsLoading(false);
   }, []);
 

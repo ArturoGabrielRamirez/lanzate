@@ -53,4 +53,12 @@ export interface StoresGridProps {
   showNewStoreCard?: boolean;
   /** Max cards to show on mobile (to avoid multi-row layout) */
   mobileLimit?: number;
+  /** Show the Lanzatito AI card as the last item in the grid (dashboard only) */
+  showLanzatitoCard?: boolean;
+  /** Store ID for the Lanzatito inline chat card (first owned store) */
+  lanzatitoStoreId?: string;
+  /** Store subdomain for the Lanzatito inline chat card (used for product links) */
+  lanzatitoStoreSubdomain?: string;
+  /** DB user ID for the Lanzatito inline chat card quota checks */
+  lanzatitoUserId?: string;
 }

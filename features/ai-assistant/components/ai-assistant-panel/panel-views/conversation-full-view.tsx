@@ -19,7 +19,7 @@ export function ConversationFullView({ onStartNew }: ConversationFullViewProps) 
 
   return (
     <div className="flex flex-col items-center justify-center flex-1 gap-4 p-6 text-center">
-      <LanzatitoMascot state="listo" size={80} />
+      <LanzatitoMascot state="ready" size={80} />
 
       <div className="space-y-2">
         <p className="font-semibold text-sm text-foreground">

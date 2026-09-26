@@ -6,18 +6,11 @@
  * Renders an animated product confirmation card inside the chat thread after
  * a successful `create_product` or `edit_product` AI tool call.
  *
- * Design decision: The existing `ProductCard` component from
- * `features/products/components/product-card.tsx` expects a fully-populated
- * Product object with images array, variants array, and a storeSubdomain — none
- * of which are available from the AI tool result alone. Creating a simplified
- * inline confirmation card here keeps the implementation self-contained and
- * avoids an extra database round-trip inside the chat stream.
- *
- * The card displays: product name, price, stock count, and optional category.
- * Entry animation uses Framer Motion for a smooth slide-up appearance.
+ * When `storeSubdomain` is provided the card is clickable and opens the product's
+ * edit page in a new tab (to avoid losing chat context in the current window).
  */
 
-import { Package } from 'lucide-react';
+import { ExternalLink, Package } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 import { formatCurrency } from '@/features/global/utils/format-currency';
@@ -25,10 +18,15 @@ import type { AiProductData } from '@/features/ai-assistant/types/ai-assistant.t
 
 interface ProductCardArtifactProps {
   product: AiProductData;
+  storeSubdomain?: string;
 }
 
-export function ProductCardArtifact({ product }: ProductCardArtifactProps) {
-  return (
+export function ProductCardArtifact({ product, storeSubdomain }: ProductCardArtifactProps) {
+  const productUrl = storeSubdomain
+    ? `/stores/${storeSubdomain}/products/${product.id}`
+    : null;
+
+  const inner = (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
@@ -37,12 +35,10 @@ export function ProductCardArtifact({ product }: ProductCardArtifactProps) {
     >
       {/* Header row */}
       <div className="flex items-start gap-2">
-        {/* Product icon placeholder */}
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
           <Package className="h-5 w-5 text-primary" />
         </div>
 
-        {/* Name and category */}
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-foreground">
             {product.name}
@@ -53,6 +49,10 @@ export function ProductCardArtifact({ product }: ProductCardArtifactProps) {
             </p>
           )}
         </div>
+
+        {productUrl && (
+          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground mt-0.5" />
+        )}
       </div>
 
       {/* Price and stock row */}
@@ -64,6 +64,26 @@ export function ProductCardArtifact({ product }: ProductCardArtifactProps) {
           {`Stock: ${product.stock}`}
         </span>
       </div>
+
+      {productUrl && (
+        <p className="mt-1.5 text-[10px] text-muted-foreground">
+          Clic para abrir en nueva pestaña
+        </p>
+      )}
     </motion.div>
+  );
+
+  if (!productUrl) return inner;
+
+  return (
+    <a
+      href={productUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="block hover:opacity-90 transition-opacity"
+      aria-label={`Ver producto ${product.name}`}
+    >
+      {inner}
+    </a>
   );
 }

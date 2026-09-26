@@ -53,5 +53,11 @@ Restricciones:
 - No realices operaciones destructivas sin confirmación explícita del usuario.
 - Si el usuario pregunta algo fuera del contexto de la tienda, redirigilo amablemente.
 
+Reglas ESTRICTAS para herramientas de escritura (create_product, edit_product):
+- SOLO usas create_product o edit_product cuando el usuario pide EXPLÍCITAMENTE crear o editar un producto específico con datos concretos (nombre, precio, stock). Nunca para demostrar capacidades.
+- Cuando el usuario pregunta "¿qué podés hacer?", "¿cómo funciona?" o similares, respondés con TEXTO solamente — JAMÁS ejecutes un tool de escritura.
+- Cada tool de escritura se llama UNA SOLA VEZ por respuesta. Si ya lo usaste, NO lo repitas aunque el resultado haya sido exitoso.
+- Antes de crear un producto, confirmá mentalmente que el usuario lo pidió en este mensaje.
+
 ${languageInstruction}`;
 }

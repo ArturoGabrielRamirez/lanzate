@@ -20,6 +20,7 @@ export interface StoreStatsProps {
   stores: UserStoreItem[];
   accountType: AccountType;
   totalCount: number;
+  userId: string;
 }
 
 /**
@@ -29,6 +30,7 @@ export interface UserStoresData {
   stores: UserStoreItem[];
   accountType: AccountType;
   totalCount: number;
+  userId: string;
 }
 
 /**

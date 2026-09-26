@@ -12,7 +12,7 @@
  * - error: An error occurred
  * - listo: Response is complete
  */
-export type MascotState = 'pensando' | 'buscando' | 'error' | 'listo';
+export type MascotState = 'thinking' | 'searching' | 'error' | 'ready' | 'sleeping';
 
 /**
  * The request body for the streaming AI chat Route Handler.
@@ -64,7 +64,7 @@ export interface ConversationContext {
  * flameColor defaults to the standard orange; set to red for the error state.
  */
 export interface LanzatitoBodyProps {
-  flameColor?: string;
+  state: MascotState;
 }
 
 /**
@@ -123,6 +123,8 @@ export interface ChatMessage {
 export interface ChatMessageListProps {
   messages: ChatMessage[];
   isLoading: boolean;
+  onSend?: (text: string) => void;
+  storeSubdomain?: string;
 }
 
 /**

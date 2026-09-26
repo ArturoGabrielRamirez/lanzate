@@ -6,10 +6,10 @@
  * Renders a scrollable list of chat messages from the Vercel AI SDK `useChat` hook.
  *
  * Layout:
+ * - Empty state: mascot + welcome text + 4 suggestion chips that send on click
  * - User messages: right-aligned bubble using the design system's primary palette
- * - Assistant messages: left-aligned, plain text with line-break support
- * - Streaming: blinking cursor appended at the end of the last assistant message
- *   while `isLoading` is true
+ * - Assistant messages: left-aligned, rendered with react-markdown (bold, lists, code)
+ * - Streaming: blinking cursor appended after the last assistant message while loading
  * - Artifact: when an assistant message has `artifact.type === 'product_card'`,
  *   a ProductCardArtifact is rendered below the text bubble with a slide-up entry
  *   animation (via Framer Motion inside ProductCardArtifact).
@@ -19,24 +19,45 @@
 
 import { useEffect, useRef } from 'react';
 
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+
 import { ProductCardArtifact } from '@/features/ai-assistant/components/ai-assistant-panel/product-card-artifact';
 import type { ChatMessageListProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { cn } from '@/features/shadcn/utils/cn';
 
-export function ChatMessageList({ messages, isLoading }: ChatMessageListProps) {
+const SUGGESTION_CHIPS = [
+  '¿Cuánto vendí en los últimos 30 días?',
+  'Quiero crear un producto nuevo',
+  '¿Cuáles son mis últimos pedidos?',
+  '¿Cuáles son mis productos más vendidos?',
+] as const;
+
+export function ChatMessageList({ messages, isLoading, onSend, storeSubdomain }: ChatMessageListProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll to the latest message whenever the message list updates
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
   if (messages.length === 0) {
     return (
-      <div className="flex-1 flex items-center justify-center p-4">
-        <p className="text-sm text-muted-foreground text-center">
-          {'¡Hola! Soy Lanzatito. ¿En qué te puedo ayudar?'}
-        </p>
+      <div className="flex-1 flex flex-col items-center justify-center p-4 gap-3 overflow-y-auto">
+        <p className="text-xs text-muted-foreground text-center">¿En qué te puedo ayudar hoy?</p>
+        {onSend && (
+          <div className="w-full flex flex-col gap-2">
+            {SUGGESTION_CHIPS.map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                onClick={() => onSend(chip)}
+                className="w-full text-left text-xs text-foreground/80 bg-muted hover:bg-muted/70 border border-border/60 rounded-lg px-3 py-2 transition-colors leading-snug"
+              >
+                {chip}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     );
   }
@@ -45,11 +66,8 @@ export function ChatMessageList({ messages, isLoading }: ChatMessageListProps) {
     <div className="flex-1 overflow-y-auto p-3 space-y-3 min-h-0">
       {messages.map((message, index) => {
         const isUser = message.role === 'user';
-        const isLastAssistant =
-          !isUser && index === messages.length - 1;
+        const isLastAssistant = !isUser && index === messages.length - 1;
 
-        // Extract text content from the message
-        // AI SDK v6 messages can have content as string or parts array
         const textContent = typeof message.content === 'string'
           ? message.content
           : '';
@@ -57,12 +75,7 @@ export function ChatMessageList({ messages, isLoading }: ChatMessageListProps) {
         return (
           <div key={message.id} className="flex flex-col">
             {/* Message bubble */}
-            <div
-              className={cn(
-                'flex',
-                isUser ? 'justify-end' : 'justify-start',
-              )}
-            >
+            <div className={cn('flex', isUser ? 'justify-end' : 'justify-start')}>
               <div
                 className={cn(
                   'max-w-[80%] rounded-2xl px-3 py-2 text-sm break-words',
@@ -71,15 +84,39 @@ export function ChatMessageList({ messages, isLoading }: ChatMessageListProps) {
                     : 'bg-muted text-foreground rounded-bl-sm',
                 )}
               >
-                {/* Render text with line-break support */}
-                {textContent.split('\n').map((line, lineIndex) => (
-                  <span key={lineIndex}>
-                    {line}
-                    {lineIndex < textContent.split('\n').length - 1 && <br />}
-                  </span>
-                ))}
+                {isUser ? (
+                  textContent.split('\n').map((line, lineIndex) => (
+                    <span key={lineIndex}>
+                      {line}
+                      {lineIndex < textContent.split('\n').length - 1 && <br />}
+                    </span>
+                  ))
+                ) : (
+                  <ReactMarkdown
+                    remarkPlugins={[remarkGfm]}
+                    components={{
+                      p: ({ children }) => <p className="mb-1 last:mb-0 leading-relaxed">{children}</p>,
+                      strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
+                      em: ({ children }) => <em className="italic">{children}</em>,
+                      ul: ({ children }) => <ul className="list-disc list-inside space-y-0.5 my-1 pl-1">{children}</ul>,
+                      ol: ({ children }) => <ol className="list-decimal list-inside space-y-0.5 my-1 pl-1">{children}</ol>,
+                      li: ({ children }) => <li className="leading-snug">{children}</li>,
+                      h1: ({ children }) => <h1 className="font-semibold text-sm mt-1.5 mb-0.5 first:mt-0">{children}</h1>,
+                      h2: ({ children }) => <h2 className="font-semibold text-sm mt-1.5 mb-0.5 first:mt-0">{children}</h2>,
+                      h3: ({ children }) => <h3 className="font-[500] text-sm mt-1 mb-0.5 first:mt-0">{children}</h3>,
+                      code: ({ children, className: codeClass }) => {
+                        const isBlock = Boolean(codeClass?.includes('language-'));
+                        return isBlock
+                          ? <pre className="bg-black/20 rounded p-2 my-1 text-xs overflow-x-auto"><code>{children}</code></pre>
+                          : <code className="bg-black/20 rounded px-1 py-0.5 text-xs font-mono">{children}</code>;
+                      },
+                    }}
+                  >
+                    {textContent}
+                  </ReactMarkdown>
+                )}
 
-                {/* Blinking cursor at the end of the last assistant message while streaming */}
+                {/* Blinking cursor while streaming */}
                 {isLastAssistant && isLoading && (
                   <span
                     className="inline-block w-0.5 h-3.5 bg-current ml-0.5 align-middle animate-pulse"
@@ -89,17 +126,19 @@ export function ChatMessageList({ messages, isLoading }: ChatMessageListProps) {
               </div>
             </div>
 
-            {/* Product card artifact — rendered below the assistant text bubble */}
+            {/* Product card artifact */}
             {!isUser && message.artifact?.type === 'product_card' && (
               <div className="mt-1 px-1">
-                <ProductCardArtifact product={message.artifact.product} />
+                <ProductCardArtifact
+                  product={message.artifact.product}
+                  storeSubdomain={storeSubdomain}
+                />
               </div>
             )}
           </div>
         );
       })}
 
-      {/* Invisible anchor element to scroll into view on new messages */}
       <div ref={bottomRef} />
     </div>
   );

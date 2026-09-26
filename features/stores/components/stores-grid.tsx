@@ -14,6 +14,7 @@
  * ```
  */
 
+import { LanzatitoChatCard } from '@/features/ai-assistant/components/lanzatito-chat-card/lanzatito-chat-card';
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { cn } from '@/features/shadcn/utils/cn';
@@ -31,6 +32,10 @@ export function StoresGrid({
   animationDelay = DEFAULT_ANIMATION_DELAY,
   showNewStoreCard = true,
   mobileLimit,
+  showLanzatitoCard = false,
+  lanzatitoStoreId = '',
+  lanzatitoStoreSubdomain = '',
+  lanzatitoUserId = '',
 }: StoresGridProps) {
   const hasStores = stores.length > 0;
   const isMobile = useIsMobile();
@@ -81,6 +86,18 @@ export function StoresGrid({
           accountType={accountType}
           index={stores.length}
           animationDelay={animationDelay}
+        />
+      )}
+
+      {/* Lanzatito Chat Card — shown on dashboard when hasStores */}
+      {hasStores && showLanzatitoCard && (
+        <LanzatitoChatCard
+          index={stores.length + (showNewCard ? 1 : 0)}
+          animationDelay={animationDelay}
+          storeId={lanzatitoStoreId}
+          storeSubdomain={lanzatitoStoreSubdomain}
+          userId={lanzatitoUserId}
+          planType={accountType}
         />
       )}
 

@@ -1,21 +1,12 @@
 "use client";
 
 /**
- * LanzatitoEye — Animated Eye Element
+ * LanzatitoEye — Animated Single Eye
  *
- * Client component. Renders three concentric SVG elements inside the eye socket:
- *   1. Iris ring  — color interpolated via Framer Motion `animate` (stroke + fill)
- *   2. Pupil dot  — color shifts for error; cy shifts down for buscando
- *   3. Highlight  — static small white circle in upper-right quadrant
- *
- * All animations use the Framer Motion `animate` prop on SVG attributes only.
- * No CSS transitions, no keyframes.
- *
- * Iris color map:
- *   pensando → #60BFFF (light blue)
- *   buscando → #3A9FE0 (deeper blue)
- *   error    → #FF6B7A (red/pink)
- *   listo    → #4ADE80 (green)
+ * sleeping: closed eyelid (arch, gray)
+ * thinking/searching → #38bdf8 (sky blue)
+ * error              → #ef4444 (red)
+ * ready              → #22c55e (green)
  */
 
 import { motion } from 'framer-motion';
@@ -26,68 +17,65 @@ interface LanzatitoEyeProps {
   state: MascotState;
 }
 
-/** Maps each mascot state to its iris ring color. */
-const IRIS_COLORS: Record<MascotState, string> = {
-  pensando: '#60BFFF',
-  buscando: '#3A9FE0',
-  error: '#FF6B7A',
-  listo: '#4ADE80',
+const EYE_COLOR: Record<MascotState, string> = {
+  thinking: '#38bdf8',
+  searching: '#38bdf8',
+  error: '#ef4444',
+  ready: '#22c55e',
+  sleeping: '#94a3b8',
 };
 
-/** Pupil color: red in error state, near-black otherwise. */
-const PUPIL_COLORS: Record<MascotState, string> = {
-  pensando: '#1A1A2E',
-  buscando: '#1A1A2E',
-  error: '#CC2233',
-  listo: '#1A1A2E',
+const DARK_COLOR: Record<MascotState, string> = {
+  thinking: '#0c4a6e',
+  searching: '#0c4a6e',
+  error: '#7f1d1d',
+  ready: '#14532d',
+  sleeping: '#475569',
 };
 
-/**
- * Pupil vertical center: shifted down for buscando (looking downward gaze).
- * Values are absolute SVG coordinates within the viewBox.
- */
-const PUPIL_CY: Record<MascotState, number> = {
-  pensando: 62,
-  buscando: 66,
-  error: 62,
-  listo: 62,
-};
+const PUPIL_CX: Record<MascotState, number> = { thinking: 50, searching: 54, error: 50, ready: 50, sleeping: 50 };
+const PUPIL_CY: Record<MascotState, number> = { thinking: 59, searching: 61, error: 63, ready: 62, sleeping: 62 };
+const PUPIL_R:  Record<MascotState, number> = { thinking: 4.5, searching: 4.5, error: 3.2, ready: 5, sleeping: 4 };
+const DARK_R:   Record<MascotState, number> = { thinking: 1.8, searching: 1.8, error: 1.3, ready: 2, sleeping: 1.5 };
 
-const TRANSITION = { duration: 0.35, ease: 'easeOut' } as const;
+const T = { duration: 0.35, ease: 'easeOut' } as const;
 
 export function LanzatitoEye({ state }: LanzatitoEyeProps) {
-  const irisColor = IRIS_COLORS[state];
-  const pupilColor = PUPIL_COLORS[state];
-  const pupilCy = PUPIL_CY[state];
+  if (state === 'sleeping') {
+    return (
+      <motion.path
+        d="M38,62 Q50,68 62,62"
+        fill="none"
+        animate={{ stroke: '#94a3b8' }}
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        transition={{ duration: 0.6, ease: 'easeOut' }}
+        data-testid="lanzatito-iris"
+      />
+    );
+  }
+
+  const color = EYE_COLOR[state];
+  const dark  = DARK_COLOR[state];
+  const cx = PUPIL_CX[state];
+  const cy = PUPIL_CY[state];
+  const r  = PUPIL_R[state];
+  const dr = DARK_R[state];
 
   return (
     <>
-      {/* Iris ring — primary expressive element, color interpolated by Framer Motion */}
-      <motion.circle
-        cx="50"
-        cy="62"
-        r="14"
-        animate={{ stroke: irisColor, fill: irisColor }}
-        transition={TRANSITION}
-        data-testid="lanzatito-iris"
-      />
-
-      {/* Pupil dot */}
-      <motion.circle
-        cx="50"
-        animate={{ cy: pupilCy, fill: pupilColor }}
-        r="5.5"
-        transition={TRANSITION}
-      />
-
-      {/* Static white highlight spot — upper-right quadrant of iris */}
-      <circle
-        cx="57"
-        cy="55"
-        r="2.5"
-        fill="white"
-        opacity="0.9"
-      />
+      <motion.circle cx="50" cy="62" r="15" animate={{ fill: color }} transition={T} opacity="0.25" data-testid="lanzatito-glow" />
+      <motion.circle cx="50" cy="62" r="12" fill="none" animate={{ stroke: color }} strokeWidth="2" transition={T} data-testid="lanzatito-iris" />
+      <motion.circle initial={{ cx, cy, r, fill: color }} animate={{ cx, cy, r, fill: color }} transition={T} />
+      <motion.circle initial={{ cx, cy, r: dr, fill: dark }} animate={{ cx, cy, r: dr, fill: dark }} transition={T} />
+      {state !== 'error' && (
+        <motion.circle
+          initial={{ cx: cx - 1.3, cy: cy - 1.3, r: state === 'ready' ? 1 : 0.9 }}
+          animate={{ cx: cx - 1.3, cy: cy - 1.3, r: state === 'ready' ? 1 : 0.9 }}
+          fill="white"
+          transition={T}
+        />
+      )}
     </>
   );
 }
