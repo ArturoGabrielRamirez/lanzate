@@ -4301,7 +4301,8 @@
       "email": "Correo electrónico",
       "settings": "Configuración",
       "myOrders": "Mis pedidos",
-      "notifications": "Notificaciones"
+      "notifications": "Notificaciones",
+      "dangerZone": "Zona de peligro"
     },
     "bottomNav": {
       "back": "Volver",

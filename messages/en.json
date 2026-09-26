@@ -4297,7 +4297,8 @@
       "email": "Email",
       "settings": "Settings",
       "myOrders": "My orders",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "dangerZone": "Danger Zone"
     },
     "bottomNav": {
       "back": "Back",

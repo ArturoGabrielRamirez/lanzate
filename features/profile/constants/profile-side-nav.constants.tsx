@@ -10,6 +10,7 @@ import {
   CreditCard,
   Smartphone,
   SunMoon,
+  TriangleAlert,
 } from 'lucide-react'
 
 import type { NavBtn } from '@/features/global/types/sidebar-nav.types'
@@ -25,6 +26,7 @@ export interface ProfileSubNavLabels {
   timezone: string
   language: string
   notifications: string
+  dangerZone: string
 }
 
 export function getProfileSubNavButtons(
@@ -34,6 +36,17 @@ export function getProfileSubNavButtons(
   labels: ProfileSubNavLabels,
 ): NavBtn[] {
   switch (segment) {
+    case '':
+    case 'danger':
+      return [
+        {
+          icon: <TriangleAlert className="size-4.5" />,
+          label: labels.dangerZone,
+          href: `${profileBase}/danger`,
+          active: segment === 'danger',
+          shortcut: ['D'],
+        },
+      ]
     case 'billing':
       return [
         {

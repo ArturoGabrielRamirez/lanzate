@@ -32,6 +32,7 @@ export function ProfileSideNav() {
     timezone: t("timezone"),
     language: t("language"),
     notifications: t("notifications"),
+    dangerZone: t("dangerZone"),
   };
 
   const sectionItems = getProfileSubNavButtons(profileBase, segment, subsegment, subNavLabels);
