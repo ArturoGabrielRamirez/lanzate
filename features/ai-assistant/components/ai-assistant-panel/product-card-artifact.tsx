@@ -12,6 +12,7 @@
 
 import { ExternalLink, Package } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useLocale } from 'next-intl';
 
 import { formatCurrency } from '@/features/global/utils/format-currency';
 import type { AiProductData } from '@/features/ai-assistant/types/ai-assistant.types';
@@ -22,8 +23,9 @@ interface ProductCardArtifactProps {
 }
 
 export function ProductCardArtifact({ product, storeSubdomain }: ProductCardArtifactProps) {
+  const locale = useLocale();
   const productUrl = storeSubdomain
-    ? `/stores/${storeSubdomain}/products/${product.id}`
+    ? `/${locale}/stores/${storeSubdomain}/products/${product.id}`
     : null;
 
   const inner = (
