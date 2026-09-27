@@ -69,7 +69,7 @@ export function buildReadTools(storeId: string, onResult?: ToolResultCallback) {
         const lines = filtered.map((p, i) => {
           const price = p.price !== null ? `$${p.price}` : 'sin precio definido';
           const cat = p.category ? ` [${p.category}]` : '';
-          return `${i + 1}. ${p.name}${cat} — ${price} — stock: ${p.stock} unidades — id: ${p.id}`;
+          return `${i + 1}. ${p.name}${cat} — ${price} — stock: ${p.stock} unidades — productId: "${p.id}"`;
         });
         const label = name_filter
           ? `Productos que coinciden con "${name_filter}" (${filtered.length}):`
@@ -98,7 +98,7 @@ export function buildReadTools(storeId: string, onResult?: ToolResultCallback) {
         const lines = branches.map((b, i) => {
           const main = b.isMain ? ' (sucursal principal)' : '';
           const addr = b.address ?? 'sin dirección registrada';
-          return `${i + 1}. ${b.name}${main} — ${addr} — id: ${b.id}`;
+          return `${i + 1}. ${b.name}${main} — ${addr} — branchId: "${b.id}"`;
         });
         const result = `Sucursales (${branches.length}):\n${lines.join('\n')}`;
         onResult?.('list_branches', result);
@@ -224,6 +224,13 @@ export function buildWriteTools(storeId: string, onResult?: ToolResultCallback) 
         'Edits an existing product by productId. Only the fields you provide will be updated. After the tool returns, use the `summary` field verbatim as your response to the user.',
       parameters: editProductSchema,
       execute: async ({ productId, name, price, stock, category, description }: z.infer<typeof editProductSchema>) => {
+        // Guard: productId can arrive as undefined if the model omits it despite
+        // the required Zod schema (AI SDK v6 may pass unvalidated raw params).
+        if (!productId || typeof productId !== 'string') {
+          const summary = 'Para editar un producto necesito su productId. Buscalo en la lista de productos y pasá el valor exacto del campo productId.';
+          onResult?.('edit_product', summary);
+          return { success: false as const, error: 'productId requerido', summary };
+        }
         try {
           const product = await updateProductFromAiData({
             storeId,
