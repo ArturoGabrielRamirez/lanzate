@@ -40,17 +40,34 @@ export function buildReadTools(storeId: string) {
      */
     list_products: tool({
       description:
-        'Lists the active products in the store. Returns a preformatted text list — use it directly in your response to the user.',
-      parameters: z.object({}),
-      execute: async () => {
+        'Lists active products in the store. Pass `name_filter` to search by product name (case-insensitive partial match) — use it when the user mentions a specific product name so you only see the relevant matches. Omit it to get all products. Returns a preformatted text list.',
+      parameters: z.object({
+        name_filter: z
+          .string()
+          .optional()
+          .describe('Optional partial product name to filter results (e.g. "encendedor").'),
+      }),
+      execute: async ({ name_filter }: { name_filter?: string }) => {
         const items = await listProductsForAiData(storeId);
-        if (items.length === 0) return 'Esta tienda no tiene productos activos cargados.';
-        const lines = items.map((p, i) => {
+        const filtered = name_filter
+          ? items.filter((p) =>
+              p.name.toLowerCase().includes(name_filter.toLowerCase())
+            )
+          : items;
+        if (filtered.length === 0) {
+          return name_filter
+            ? `No encontré productos que coincidan con "${name_filter}".`
+            : 'Esta tienda no tiene productos activos cargados.';
+        }
+        const lines = filtered.map((p, i) => {
           const price = p.price !== null ? `$${p.price}` : 'sin precio definido';
           const cat = p.category ? ` [${p.category}]` : '';
           return `${i + 1}. ${p.name}${cat} — ${price} — stock: ${p.stock} unidades — id: ${p.id}`;
         });
-        return `Productos activos (${items.length}):\n${lines.join('\n')}`;
+        const label = name_filter
+          ? `Productos que coinciden con "${name_filter}" (${filtered.length}):`
+          : `Productos activos (${filtered.length}):`;
+        return `${label}\n${lines.join('\n')}`;
       },
     }),
 

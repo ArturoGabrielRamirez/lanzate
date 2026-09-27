@@ -200,14 +200,29 @@ export async function POST(request: Request): Promise<Response> {
         // in DB matches what the client showed via the client-side fallback.
         let contentToStore = text;
         if (!contentToStore && steps.length > 0) {
-          const lastStep = steps[steps.length - 1];
-          for (const toolResult of lastStep.toolResults ?? []) {
-            const output = toolResult.result as unknown;
-            if (typeof output === 'string') {
-              contentToStore = output;
-            } else if (output && typeof output === 'object') {
-              const obj = output as Record<string, unknown>;
-              if (typeof obj.summary === 'string') contentToStore = obj.summary;
+          // Search ALL steps (not just the last) — Gemini often adds an empty
+          // final step after a tool call, so steps[last].toolResults is empty.
+          outer: for (let i = steps.length - 1; i >= 0; i--) {
+            for (const toolResult of (steps[i].toolResults ?? [])) {
+              const output = toolResult.result as unknown;
+              if (typeof output === 'string' && output) {
+                // Prefix with context so the model recognises on the next turn
+                // that it already fetched this data and doesn't re-call the tool.
+                const prefixMap: Record<string, string> = {
+                  list_products: 'Consulté la lista de productos de la tienda:',
+                  list_branches: 'Consulté las sucursales de la tienda:',
+                  get_stats: 'Obtuve las estadísticas de la tienda:',
+                };
+                const prefix = prefixMap[toolResult.toolName] ?? 'Resultado de la herramienta:';
+                contentToStore = `${prefix}\n\n${output}`;
+                break outer;
+              } else if (output && typeof output === 'object') {
+                const obj = output as Record<string, unknown>;
+                if (typeof obj.summary === 'string' && obj.summary) {
+                  contentToStore = obj.summary;
+                  break outer;
+                }
+              }
             }
           }
         }
