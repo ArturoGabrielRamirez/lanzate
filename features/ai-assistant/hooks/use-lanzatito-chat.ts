@@ -128,6 +128,9 @@ export function useLanzatitoChat({
   // generates no follow-up text (Gemini Flash known issue with tool calls)
   const toolResultTextRef = useRef<string>('');
 
+  // Tracks when 'searching' state started so we can enforce a minimum visible duration
+  const searchingStartRef = useRef<number>(0);
+
   const fetchQuota = useCallback(async () => {
     const result = await getQuotaStatusAction({
       userId: userIdRef.current,
@@ -278,6 +281,7 @@ export function useLanzatitoChat({
                     break;
                   }
                   case 'tool-input-available': {
+                    searchingStartRef.current = Date.now();
                     setMascotState('searching');
                     break;
                   }
@@ -309,7 +313,7 @@ export function useLanzatitoChat({
                     break;
                   }
                   case 'finish': {
-                    setMascotState('ready');
+                    // State transition handled post-loop to enforce minimum searching duration
                     break;
                   }
                   case 'error': {
@@ -336,6 +340,17 @@ export function useLanzatitoChat({
                 // Ignore malformed JSON lines (e.g. keep-alive pings)
               }
             }
+          }
+
+          // Ensure 'searching' animation is visible for at least 1200ms
+          // (tools execute fast so without this the animation barely flashes)
+          if (searchingStartRef.current > 0) {
+            const elapsed = Date.now() - searchingStartRef.current;
+            const remaining = Math.max(0, 1200 - elapsed);
+            if (remaining > 0) {
+              await new Promise<void>((resolve) => setTimeout(resolve, remaining));
+            }
+            searchingStartRef.current = 0;
           }
 
           setMascotState((prev) => (prev === 'searching' || prev === 'thinking' ? 'ready' : prev));

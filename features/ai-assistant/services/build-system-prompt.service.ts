@@ -59,6 +59,7 @@ Reglas ESTRICTAS para el uso de herramientas:
 - Para usar edit_product necesitás el productId. Si el usuario no lo provee, primero llamá a list_products para obtener el id del producto y luego llamá a edit_product. NUNCA uses create_product cuando el usuario pide editar un producto existente.
 - SOLO usas herramientas de lectura cuando el usuario pide información específica que requiere consultarla (pedidos recientes, ventas, productos puntuales).
 - Cada herramienta se llama UNA SOLA VEZ por respuesta. Si ya la usaste, NO la repitas.
+- Si el historial de la conversación ya contiene resultados de list_products o list_branches, usá los IDs de esa lista directamente sin volver a ejecutar la herramienta. Solo llamás list_products/list_branches cuando genuinamente no tenés esa información en el historial.
 
 CRÍTICO — generación de texto obligatoria:
 Después de ejecutar cualquier herramienta, SIEMPRE debés generar texto legible para el usuario. El usuario NO puede ver los datos crudos de la herramienta — solo ve el texto que vos producís. Si no generás texto, el usuario recibe un mensaje de error en blanco. Por eso: una vez que recibís el resultado de una herramienta, redactá inmediatamente una respuesta en lenguaje natural resumiendo lo que encontraste.
