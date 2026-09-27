@@ -189,9 +189,11 @@ export async function POST(request: Request): Promise<Response> {
 
     // 9. Call streamText with both read and write AI tools
     //
-    // `capturedToolContent` is set in onStepFinish when Gemini skips text
-    // generation after a tool call (known Gemini Flash behaviour). onFinish
-    // uses it as the DB content so the next turn has the data in context.
+    // `capturedToolContent` is filled by the ToolResultCallback passed to the
+    // tool builders. Each tool's execute() calls it synchronously before
+    // returning, guaranteeing the value is set by the time onFinish fires.
+    // This replaces the unreliable onStepFinish approach (toolResults was
+    // consistently empty in AI SDK v6 with Gemini).
     let capturedToolContent = '';
 
     const prefixMap: Record<string, string> = {
@@ -200,32 +202,18 @@ export async function POST(request: Request): Promise<Response> {
       get_stats: 'Obtuve las estadísticas de la tienda:',
     };
 
+    const onToolResult = (toolName: string, content: string) => {
+      if (capturedToolContent) return; // keep first tool result only
+      const prefix = prefixMap[toolName];
+      capturedToolContent = prefix ? `${prefix}\n\n${content}` : content;
+    };
+
     const result = streamText({
       model: google(process.env.AI_MODEL_ID ?? 'gemini-3.8-flash'),
       system: systemPrompt,
       messages: modelMessages,
-      tools: { ...buildReadTools(storeId), ...buildWriteTools(storeId) },
+      tools: { ...buildReadTools(storeId, onToolResult), ...buildWriteTools(storeId, onToolResult) },
       maxSteps: 3,
-      onStepFinish: ({ toolResults }) => {
-        // Capture the first non-empty tool result so onFinish can persist it
-        // even when the model generates no follow-up text.
-        if (capturedToolContent) return;
-        for (const tr of toolResults) {
-          const output = tr.result as unknown;
-          if (typeof output === 'string' && output) {
-            const prefix = prefixMap[tr.toolName as string] ?? 'Resultado de la herramienta:';
-            capturedToolContent = `${prefix}\n\n${output}`;
-            return;
-          }
-          if (output && typeof output === 'object') {
-            const obj = output as Record<string, unknown>;
-            if (typeof obj.summary === 'string' && obj.summary) {
-              capturedToolContent = obj.summary;
-              return;
-            }
-          }
-        }
-      },
       onFinish: async ({ text, finishReason, totalUsage }) => {
         const contentToStore = text || capturedToolContent;
 

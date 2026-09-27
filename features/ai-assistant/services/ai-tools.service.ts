@@ -32,7 +32,12 @@ import { updateProductFromAiData } from '@/features/ai-assistant/data/update-pro
  * @param storeId - The authenticated user's active store ID
  * @returns Record of tool definitions ready to pass to `streamText`
  */
-export function buildReadTools(storeId: string) {
+// Callback invoked inside each tool's execute so the route handler can
+// capture the result for DB storage without relying on SDK-version-specific
+// onStepFinish behaviour (which proved unreliable with AI SDK v6 + Gemini).
+export type ToolResultCallback = (toolName: string, content: string) => void;
+
+export function buildReadTools(storeId: string, onResult?: ToolResultCallback) {
   return {
     /**
      * Lists up to 50 active products for the current store.
@@ -55,9 +60,11 @@ export function buildReadTools(storeId: string) {
             )
           : items;
         if (filtered.length === 0) {
-          return name_filter
+          const result = name_filter
             ? `No encontré productos que coincidan con "${name_filter}".`
             : 'Esta tienda no tiene productos activos cargados.';
+          onResult?.('list_products', result);
+          return result;
         }
         const lines = filtered.map((p, i) => {
           const price = p.price !== null ? `$${p.price}` : 'sin precio definido';
@@ -67,7 +74,9 @@ export function buildReadTools(storeId: string) {
         const label = name_filter
           ? `Productos que coinciden con "${name_filter}" (${filtered.length}):`
           : `Productos activos (${filtered.length}):`;
-        return `${label}\n${lines.join('\n')}`;
+        const result = `${label}\n${lines.join('\n')}`;
+        onResult?.('list_products', result);
+        return result;
       },
     }),
 
@@ -81,13 +90,19 @@ export function buildReadTools(storeId: string) {
       parameters: z.object({}),
       execute: async () => {
         const branches = await listBranchesForAiData(storeId);
-        if (branches.length === 0) return 'Esta tienda no tiene sucursales registradas.';
+        if (branches.length === 0) {
+          const result = 'Esta tienda no tiene sucursales registradas.';
+          onResult?.('list_branches', result);
+          return result;
+        }
         const lines = branches.map((b, i) => {
           const main = b.isMain ? ' (sucursal principal)' : '';
           const addr = b.address ?? 'sin dirección registrada';
           return `${i + 1}. ${b.name}${main} — ${addr} — id: ${b.id}`;
         });
-        return `Sucursales (${branches.length}):\n${lines.join('\n')}`;
+        const result = `Sucursales (${branches.length}):\n${lines.join('\n')}`;
+        onResult?.('list_branches', result);
+        return result;
       },
     }),
 
@@ -112,11 +127,13 @@ export function buildReadTools(storeId: string) {
                 .map((p, i) => `  ${i + 1}. ${p.name} — ${p.unitsSold} unidades vendidas`)
                 .join('\n')
             : '  Sin ventas registradas en este período';
-        return `Estadísticas de los últimos 30 días:
+        const result = `Estadísticas de los últimos 30 días:
 - Ingresos: $${s.revenueLast30Days.toFixed(2)}
 - Pedidos: ${s.orderCountLast30Days}
 - Variación de ingresos: ${change}
 - Productos más vendidos:\n${topList}`;
+        onResult?.('get_stats', result);
+        return result;
       },
     }),
   };
@@ -152,7 +169,7 @@ const editProductSchema = z.object({
   description: z.string().optional().describe('New product description.'),
 });
 
-export function buildWriteTools(storeId: string) {
+export function buildWriteTools(storeId: string, onResult?: ToolResultCallback) {
   return {
     /**
      * Creates a new product in the store with a default variant and inventory.
@@ -176,18 +193,22 @@ export function buildWriteTools(storeId: string) {
           revalidatePath('/[locale]/(private)/stores', 'layout');
 
           const cat = category ? ` (${category})` : '';
+          const summary = `¡Listo! Creé el producto "${name}"${cat} con precio $${price} y ${stock} unidades de stock inicial. Ya aparece en tu catálogo.`;
+          onResult?.('create_product', summary);
           return {
             success: true as const,
             product,
             artifact: 'product_card' as const,
-            summary: `¡Listo! Creé el producto "${name}"${cat} con precio $${price} y ${stock} unidades de stock inicial. Ya aparece en tu catálogo.`,
+            summary,
           };
         } catch (err) {
           const msg = err instanceof Error ? err.message : 'Error desconocido.';
+          const summary = `No pude crear el producto "${name}". Error: ${msg}`;
+          onResult?.('create_product', summary);
           return {
             success: false as const,
             error: msg,
-            summary: `No pude crear el producto "${name}". Error: ${msg}`,
+            summary,
           };
         }
       },
@@ -223,19 +244,22 @@ export function buildWriteTools(storeId: string) {
           if (category !== undefined) changes.push(`categoría: ${category}`);
           if (description !== undefined) changes.push(`descripción actualizada`);
           const changeText = changes.length > 0 ? changes.join(', ') : 'datos actualizados';
-
+          const summary = `¡Listo! Actualicé el producto "${product.name}" — ${changeText}. Los cambios ya están en tu catálogo.`;
+          onResult?.('edit_product', summary);
           return {
             success: true as const,
             product,
             artifact: 'product_card' as const,
-            summary: `¡Listo! Actualicé el producto "${product.name}" — ${changeText}. Los cambios ya están en tu catálogo.`,
+            summary,
           };
         } catch (err) {
           const msg = err instanceof Error ? err.message : 'Error desconocido.';
+          const summary = `No pude editar el producto. Error: ${msg}`;
+          onResult?.('edit_product', summary);
           return {
             success: false as const,
             error: msg,
-            summary: `No pude editar el producto. Error: ${msg}`,
+            summary,
           };
         }
       },
