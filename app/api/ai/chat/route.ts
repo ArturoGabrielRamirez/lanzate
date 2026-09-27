@@ -188,44 +188,46 @@ export async function POST(request: Request): Promise<Response> {
     });
 
     // 9. Call streamText with both read and write AI tools
+    //
+    // `capturedToolContent` is set in onStepFinish when Gemini skips text
+    // generation after a tool call (known Gemini Flash behaviour). onFinish
+    // uses it as the DB content so the next turn has the data in context.
+    let capturedToolContent = '';
+
+    const prefixMap: Record<string, string> = {
+      list_products: 'Consulté la lista de productos de la tienda:',
+      list_branches: 'Consulté las sucursales de la tienda:',
+      get_stats: 'Obtuve las estadísticas de la tienda:',
+    };
+
     const result = streamText({
       model: google(process.env.AI_MODEL_ID ?? 'gemini-3.8-flash'),
       system: systemPrompt,
       messages: modelMessages,
       tools: { ...buildReadTools(storeId), ...buildWriteTools(storeId) },
       maxSteps: 3,
-      onFinish: async ({ text, steps, finishReason, totalUsage }) => {
-        // When Gemini skips text generation after a tool call, `text` is empty.
-        // Fall back to the last tool result so the conversation history stored
-        // in DB matches what the client showed via the client-side fallback.
-        let contentToStore = text;
-        if (!contentToStore && steps.length > 0) {
-          // Search ALL steps (not just the last) — Gemini often adds an empty
-          // final step after a tool call, so steps[last].toolResults is empty.
-          outer: for (let i = steps.length - 1; i >= 0; i--) {
-            for (const toolResult of (steps[i].toolResults ?? [])) {
-              const output = toolResult.result as unknown;
-              if (typeof output === 'string' && output) {
-                // Prefix with context so the model recognises on the next turn
-                // that it already fetched this data and doesn't re-call the tool.
-                const prefixMap: Record<string, string> = {
-                  list_products: 'Consulté la lista de productos de la tienda:',
-                  list_branches: 'Consulté las sucursales de la tienda:',
-                  get_stats: 'Obtuve las estadísticas de la tienda:',
-                };
-                const prefix = prefixMap[toolResult.toolName] ?? 'Resultado de la herramienta:';
-                contentToStore = `${prefix}\n\n${output}`;
-                break outer;
-              } else if (output && typeof output === 'object') {
-                const obj = output as Record<string, unknown>;
-                if (typeof obj.summary === 'string' && obj.summary) {
-                  contentToStore = obj.summary;
-                  break outer;
-                }
-              }
+      onStepFinish: ({ toolResults }) => {
+        // Capture the first non-empty tool result so onFinish can persist it
+        // even when the model generates no follow-up text.
+        if (capturedToolContent) return;
+        for (const tr of toolResults) {
+          const output = tr.result as unknown;
+          if (typeof output === 'string' && output) {
+            const prefix = prefixMap[tr.toolName as string] ?? 'Resultado de la herramienta:';
+            capturedToolContent = `${prefix}\n\n${output}`;
+            return;
+          }
+          if (output && typeof output === 'object') {
+            const obj = output as Record<string, unknown>;
+            if (typeof obj.summary === 'string' && obj.summary) {
+              capturedToolContent = obj.summary;
+              return;
             }
           }
         }
+      },
+      onFinish: async ({ text, finishReason, totalUsage }) => {
+        const contentToStore = text || capturedToolContent;
 
         await appendMessageData({
           conversationId,
