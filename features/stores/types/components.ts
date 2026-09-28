@@ -136,7 +136,7 @@ export interface ProductsActionsPanelProps {
 
 export interface OperationsActionsPanelProps {
     storeBase: string;
-    labels: Pick<BottomNavStoreLabels, "branches" | "suppliers" | "supplierOrders">;
+    labels: Pick<BottomNavStoreLabels, "home" | "branches" | "suppliers" | "supplierOrders">;
 }
 
 export interface SettingsActionsPanelProps {
@@ -202,18 +202,6 @@ export interface BranchTopProductsProps {
     showHeader?: boolean;
 }
 
-export interface BranchTransferDialogProps {
-    branchId: string;
-    branchName: string;
-    storeId: string;
-    /** Trigger element (uncontrolled mode only) */
-    trigger?: React.ReactNode;
-    onTransferComplete?: () => void;
-    /** Controlled open state — when provided, DialogTrigger is not rendered */
-    open?: boolean;
-    onOpenChange?: (open: boolean) => void;
-}
-
 export interface CreateStoreFormDialogProps {
     /** Custom trigger button */
     trigger?: React.ReactNode;
@@ -231,6 +219,7 @@ export interface StoreSegmentConfig {
 export interface StoreHeaderToolbarVariantContext {
     isLastVariant: boolean;
     isSimpleProductVariant: boolean;
+    sku: string;
 }
 
 export interface StoreHeaderToolbarProps {
@@ -245,6 +234,8 @@ export interface StoreHeaderToolbarProps {
 export interface BottomNavStoreLabels {
     back: string;
     general: string;
+    home: string;
+    myStore: string;
     products: string;
     orders: string;
     operations: string;

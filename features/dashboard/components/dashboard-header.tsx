@@ -32,16 +32,17 @@ export function DashboardHeader({ userName, userEmail, isNewUser }: DashboardHea
       animate={{ opacity: 1 }}
       className="flex items-center justify-between gap-4"
     >
-      <div className="grow">
+      <div className="grow truncate">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative"
+          className="relative flex"
         >
-          <DashboardModeToggle />
-          <Title size="lg" className='border-b-primary/30 grow'>
+          <Title size="lg" className='grow truncate border-none'>
             {t('greeting', { name: displayName })}
           </Title>
+          <DashboardModeToggle />
+          <div className='h-1'></div>
         </motion.div>
         <motion.div
           initial={{ opacity: 0, y: 20 }}

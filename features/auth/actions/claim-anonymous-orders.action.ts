@@ -21,7 +21,7 @@ import { claimAnonymousOrdersByEmailData } from '@/features/storefront/orders/da
  * 1. Require a valid auth session via requireAuth
  * 2. Run a single updateMany to atomically claim all matching orders
  * 3. Fire-and-forget: send a confirmation email with the order count
- * 4. Redirect to /my-orders?claimed=N (the global cross-store My Orders page)
+ * 4. Redirect to /profile/my-orders?claimed=N (the global cross-store My Orders page)
  *
  * This action runs ONLY for authenticated users. The atomic updateMany
  * guarantees all matching orders are claimed in a single DB round-trip.
@@ -43,7 +43,7 @@ export async function claimAnonymousOrdersAction(redirectTo?: string): Promise<S
 
     const locale = await getLocale()
     const safeRedirect = redirectTo?.startsWith('/') ? redirectTo : null
-    redirect(safeRedirect ?? `/${locale}/my-orders?claimed=${count}`)
+    redirect(safeRedirect ?? `/${locale}/profile/my-orders?claimed=${count}`)
 
     // redirect() throws and is re-thrown by actionWrapper — the return below
     // is unreachable but satisfies the TypeScript return type.

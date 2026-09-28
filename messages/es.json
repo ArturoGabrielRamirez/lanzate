@@ -1489,6 +1489,7 @@
         "actions": {
           "submit": "Guardar cambios",
           "cancel": "Cancelar",
+          "cancelFlow": "Cancelar",
           "updating": "Guardando...",
           "back": "Atrás",
           "next": "Siguiente"
@@ -1516,6 +1517,7 @@
       "support": "Soporte",
       "feedback": "Feedback",
       "back": "Volver",
+      "home": "Inicio",
       "dashboard": "Dashboard",
       "products": "Productos",
       "orders": "Órdenes",
@@ -1553,6 +1555,8 @@
     "bottomNav": {
       "back": "Atrás",
       "general": "General",
+      "home": "Inicio",
+      "myStore": "Mi Tienda",
       "products": "Productos",
       "orders": "Órdenes",
       "operations": "Operaciones",
@@ -1633,6 +1637,7 @@
     },
     "storePageHeader": {
       "dashboard": "Dashboard",
+      "myStore": "Mi Tienda",
       "products": "Productos",
       "orders": "Órdenes",
       "operations": "Operaciones",
@@ -1651,26 +1656,13 @@
       "settingsAppearance": "Apariencia",
       "settingsDanger": "Zona de peligro",
       "categories": "Categorías",
+      "expiry": "Vencimiento",
       "employees": "Empleados",
       "suppliers": "Proveedores",
       "purchaseOrders": "Órdenes de compra"
     },
     "branchFetcher": {
       "loadError": "Error al cargar las sucursales. Por favor intenta nuevamente."
-    },
-    "branchTransferDialog": {
-      "title": "Transferir desde {branchName}",
-      "description": "Selecciona una variante y sucursal destino",
-      "variantLabel": "Producto / Variante",
-      "selectVariantPlaceholder": "Seleccionar una variante",
-      "destinationBranch": "Sucursal destino",
-      "quantity": "Cantidad a transferir",
-      "availableStock": "Disponible: {count} unidades",
-      "transfer": "Transferir stock",
-      "cancel": "Cancelar",
-      "noVariantsWithStock": "Sin stock disponible en esta sucursal",
-      "transferSuccess": "Stock transferido exitosamente",
-      "loadingInventory": "Cargando..."
     },
     "settings": {
       "appearance": {
@@ -2909,7 +2901,9 @@
       "statusHeader": "Estado",
       "actionsHeader": "Acciones",
       "downloadInvoice": "Descargar factura",
-      "noPayments": "No hay pagos registrados"
+      "noPayments": "No hay pagos registrados",
+      "expandAria": "Mostrar detalles",
+      "collapseAria": "Ocultar detalles"
     },
     "paymentStatus": {
       "approved": "Aprobado",
@@ -3594,8 +3588,13 @@
       "loadError": "Error al cargar el inventario",
       "transfer": {
         "title": "Transferir Inventario",
+        "titleFromBranch": "Transferir desde {branchName}",
         "description": "Mover stock entre sucursales",
         "transferSectionLabel": "Transferencia",
+        "variantSectionLabel": "Qué transferir",
+        "variantLabel": "Variante",
+        "selectVariantPlaceholder": "Selecciona una variante",
+        "noVariantsWithStock": "No hay variantes con stock en esta sucursal",
         "sourceLabel": "Origen",
         "destinationLabel": "Destino",
         "sourceBranch": "Desde Sucursal",
@@ -4111,13 +4110,6 @@
       "inStock": "✓ En stock ({quantity} unidades disponibles)",
       "outOfStock": "✗ Sin stock"
     },
-    "productTransferDialog": {
-      "title": "Transferir stock",
-      "description": "Mover stock entre sucursales",
-      "variantLabel": "Variante",
-      "selectVariantPlaceholder": "Seleccionar una variante",
-      "noVariantsWithStock": "No hay variantes con stock disponible"
-    },
     "edit": {
       "dialogHeader": {
         "1": {
@@ -4299,21 +4291,29 @@
       "docs": "Docs",
       "feedback": "Feedback",
       "email": "Correo electronico",
-      "dangerZone": "Zona de peligro"
+      "dangerZone": "Zona de peligro",
+      "settings": "Configuración",
+      "myOrders": "Mis pedidos",
+      "myAccount": "Mi cuenta"
     },
     "pageHeader": {
       "profile": "Perfil",
       "billing": "Facturación",
       "security": "Seguridad",
       "password": "Contraseña",
-      "email": "Correo electrónico"
+      "email": "Correo electrónico",
+      "settings": "Configuración",
+      "myOrders": "Mis pedidos",
+      "notifications": "Notificaciones",
+      "dangerZone": "Zona de peligro",
+      "myAccount": "Mi cuenta"
     },
     "bottomNav": {
       "back": "Volver",
       "myProfile": "Mi perfil",
       "billing": "Facturación",
       "security": "Seguridad",
-      "notifications": "Notificaciones"
+      "settings": "Configuración"
     },
     "deletionStatus": {
       "meta": {
@@ -4925,9 +4925,8 @@
     "profile": {
       "tab1": "Pestaña Perfil",
       "tab2": "Pestaña Facturación",
-      "tab3": "Pestaña Seguridad",
-      "tab4": "Pestaña Notificaciones",
-      "tab5": "Pestaña Ayuda",
+      "tab3": "Pestaña Mis pedidos",
+      "tab4": "Pestaña Configuración",
       "edit": "Editar perfil",
       "avatar": "Cambiar avatar",
       "banner": "Cambiar banner",
@@ -4939,6 +4938,8 @@
     "store": {
       "back": "Volver a tiendas",
       "dashboard": "Dashboard",
+      "myStore": "Mi Tienda",
+      "operationsHome": "Inicio",
       "products": "Productos",
       "orders": "Pedidos",
       "operations": "Operaciones",
@@ -5048,6 +5049,7 @@
       "section": "Sección",
       "save": "Guardar",
       "myStore": "Mi Tienda",
+      "home": "Inicio",
       "support": "Soporte",
       "edit": "Editar",
       "myPlan": "Mi plan",
@@ -5078,7 +5080,7 @@
       "sectionProducts": "Sección: Productos",
       "sectionOperations": "Sección: Operaciones",
       "sectionHistory": "Sección: Historial",
-      "dashboardOrProducts": "Dashboard / Productos",
+      "dashboardOrProducts": "Inicio / Productos",
       "ordersListAndDetail": "Pedidos (lista y detalle)",
       "orderList": "Lista de pedidos",
       "orderDetail": "Detalle de pedido",
@@ -5143,6 +5145,7 @@
       "saveError": "No se pudo guardar la aceptación. Intentá de nuevo."
     },
     "pageShell": {
+      "emptyTitle": "Sin contenido publicado",
       "emptyMessage": "Este documento legal aún no ha sido publicado.",
       "tocAriaLabel": "Tabla de contenidos",
       "tocTitle": "Contenidos",

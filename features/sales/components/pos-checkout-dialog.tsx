@@ -5,6 +5,7 @@ import { nanoid } from 'nanoid'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { CancelButton } from '@/features/global/components/button/cancel-button'
 import {
   Dialog,
   DialogContent,
@@ -199,9 +200,7 @@ export function PosCheckoutDialog({
         )}
 
         <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {t('global.stepNavigation.cancel')}
-          </Button>
+          <CancelButton onClick={() => onOpenChange(false)} label={t('global.stepNavigation.cancel')} />
           <Button
             disabled={!canConfirm}
             onClick={handleConfirm}

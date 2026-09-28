@@ -8,6 +8,7 @@ import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
+import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogContent,
@@ -108,14 +109,12 @@ export function RenewalApprovalDialog({
         </div>
 
         <DialogFooter>
-          <Button
+          <CancelButton
             type="button"
-            variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={isPending}
-          >
-            {t('renewal.cancel')}
-          </Button>
+            label={t('renewal.cancel')}
+          />
           <Button type="button" onClick={handleApprove} isLoading={isPending}>
             {t('renewal.submit')}
           </Button>

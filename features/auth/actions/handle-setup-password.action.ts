@@ -32,7 +32,7 @@ export type SetupPasswordInput = ResetPasswordInput;
  * 2. Call requireAuth() to get the authenticated user
  * 3. Update password via Supabase Auth updateUser method (adds email identity)
  * 4. Fire-and-forget: log PASSWORD_SETUP activity
- * 5. Revalidate /profile/security path
+ * 5. Revalidate /profile/password path
  * 6. Return success response
  *
  * @param input - Setup password form data (password, confirmPassword)
@@ -78,7 +78,7 @@ export async function handleSetupPasswordAction(input: SetupPasswordInput) {
       entityId: dbUser.id,
     });
 
-    revalidatePath('/profile/security');
+    revalidatePath('/profile/password');
 
     return formatSuccess(AUTH_SUCCESS_MESSAGES.PASSWORD_SETUP, null);
   });

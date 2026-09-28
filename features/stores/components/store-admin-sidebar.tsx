@@ -145,6 +145,7 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext, expiryAle
     settings: t("settings"),
   };
   const subNavLabels = {
+    home: t("home"),
     all: t("all"),
     categories: t("categories"),
     branches: t("branches"),

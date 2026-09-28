@@ -29,7 +29,7 @@ import { createClient } from '@/lib/supabase/server';
  * 3. Reauthenticate: verify currentPassword via signInWithPassword
  * 4. Update password via Supabase Auth updateUser method
  * 5. Fire-and-forget: log PASSWORD_CHANGE activity
- * 6. Revalidate /profile/security path
+ * 6. Revalidate /profile/password path
  * 7. Return success response
  *
  * Security Note:
@@ -90,7 +90,7 @@ export async function handleChangePasswordAction(input: ChangePasswordInput) {
       entityId: dbUser.id,
     });
 
-    revalidatePath('/profile/security');
+    revalidatePath('/profile/password');
 
     return formatSuccess(AUTH_SUCCESS_MESSAGES.PASSWORD_CHANGE, null);
   });

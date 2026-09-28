@@ -18,6 +18,7 @@ import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/features/global/components/button/button";
+import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
   Dialog,
   DialogContent,
@@ -32,7 +33,7 @@ import { deleteVariantAction } from "@/features/products/actions/delete-variant.
 import { getVariantAdminDetailAction } from "@/features/products/actions/get-variant-admin-detail.action";
 import { CreateProductForm } from "@/features/products/components/create-form";
 import { EditProductForm } from "@/features/products/components/edit-form/edit-product-form";
-import { TransferInventoryDialog } from "@/features/products/components/inventory/transfer-inventory-dialog";
+import { TransferStockDialog } from "@/features/products/components/inventory/transfer-stock-dialog";
 import { EditVariantDialog } from "@/features/products/components/variant-form/edit-variant-dialog";
 import { PRODUCT_SUCCESS_MESSAGES } from "@/features/products/constants";
 import {
@@ -87,6 +88,7 @@ export function StoreHeaderToolbar({
         setVariantCtx({
           isLastVariant: v.isLastVariant,
           isSimpleProductVariant: v.isLastVariant && v.attributeValues.length === 0,
+          sku: v.sku,
         });
       }
     });
@@ -290,8 +292,8 @@ export function StoreHeaderToolbar({
                       </DropDrawerItem>
                     }
                   />
-                  <TransferInventoryDialog
-                    variantId={variantId!}
+                  <TransferStockDialog
+                    context={{ type: "variant", variantId: variantId!, variantLabel: variantCtx?.sku ?? "" }}
                     storeId={store.id}
                     onTransferComplete={() => router.refresh()}
                     trigger={
@@ -362,9 +364,7 @@ export function StoreHeaderToolbar({
             <DialogDescription>{t("deleteProductDescription")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" size="sm" onClick={() => setIsDeleteProductOpen(false)}>
-              {t("cancel")}
-            </Button>
+            <CancelButton size="sm" onClick={() => setIsDeleteProductOpen(false)} label={t("cancel")} />
             <Button variant="destructive" size="sm" onClick={confirmDeleteProduct} isLoading={isPendingDelete}>
               {t("delete")}
             </Button>
@@ -380,9 +380,7 @@ export function StoreHeaderToolbar({
             <DialogDescription>{t("deleteVariantDescription")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" size="sm" onClick={() => setIsDeleteVariantOpen(false)}>
-              {t("cancel")}
-            </Button>
+            <CancelButton size="sm" onClick={() => setIsDeleteVariantOpen(false)} label={t("cancel")} />
             <Button variant="destructive" size="sm" onClick={confirmDeleteVariant} isLoading={isPendingDeleteVariant}>
               {t("delete")}
             </Button>

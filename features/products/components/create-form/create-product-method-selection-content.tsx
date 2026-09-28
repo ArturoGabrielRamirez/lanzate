@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { AccessGate } from "@/features/access/components";
 import { ACCESS_PERMISSIONS } from "@/features/access/constants";
 import { Button } from "@/features/global/components/button/button";
+import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
   DialogContent,
   DialogDescription,
@@ -138,9 +139,7 @@ export function CreateProductMethodSelectionContent({
       </div>
 
       <DialogFooter className="flex justify-between flex-row">
-        <Button variant="destructive" onClick={onCancel}>
-          {t("cancel")}
-        </Button>
+        <CancelButton onClick={onCancel} label={t("cancel")} />
         <Button onClick={() => onContinue(selectedMethod)}>
           {t("continue")}
         </Button>

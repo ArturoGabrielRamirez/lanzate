@@ -57,7 +57,7 @@ export function GenericStepIndicator({
       padding="sm"
       rounded="md"
       className={cn(
-        "min-w-0",
+        "min-w-0 bg-transparent",
         !isActive && "px-0.5 md:px-2",
         isClickable && "cursor-pointer",
         disabled && "cursor-not-allowed opacity-50",

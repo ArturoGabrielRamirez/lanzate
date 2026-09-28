@@ -27,7 +27,7 @@ export function ProfileBottomNavRegistrar() {
           myProfile: t("myProfile"),
           billing: t("billing"),
           security: t("security"),
-          notifications: t("notifications"),
+          settings: t("settings"),
         },
       })
     );

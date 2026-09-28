@@ -55,7 +55,6 @@ export function useKeyboardShortcuts({
 
   // Profile callbacks
   onTabChange,
-  onEdit,
   onAvatar,
   onBanner,
   onEmail,
@@ -299,7 +298,7 @@ export function useKeyboardShortcuts({
   // NOTE: V, P are comingSoon — intentionally NOT registered.
 
   // ============================================================
-  // Profile — number keys 1-5 for tab navigation
+  // Profile — number keys 1-4 for tab navigation
   // ============================================================
   useHotkeys(
     '1',
@@ -341,27 +340,6 @@ export function useKeyboardShortcuts({
     { enableOnFormTags: false }
   )
 
-  useHotkeys(
-    '5',
-    (e) => {
-      if (!isInProfile) return
-      e.preventDefault()
-      onTabChange?.(5)
-    },
-    { enableOnFormTags: false }
-  )
-
-  // E — edit profile (any profile section)
-  useHotkeys(
-    'e',
-    (e) => {
-      if (!isInProfile) return
-      e.preventDefault()
-      onEdit?.()
-    },
-    { enableOnFormTags: false }
-  )
-
   // A — change avatar (tab 1 only)
   useHotkeys(
     'a',
@@ -384,22 +362,22 @@ export function useKeyboardShortcuts({
     { enableOnFormTags: false }
   )
 
-  // O — change email (tab 3: security) — correo ends in O
+  // O — change email (tab 1: mi perfil group) — correo ends in O
   useHotkeys(
     'o',
     (e) => {
-      if (!isInProfile || activeProfileTab !== '3') return
+      if (!isInProfile || activeProfileTab !== '1') return
       e.preventDefault()
       onEmail?.()
     },
     { enableOnFormTags: false }
   )
 
-  // K — change password (tab 3: security) — K for "klave" (key)
+  // K — change password (tab 1: mi perfil group) — K for "klave" (key)
   useHotkeys(
     'k',
     (e) => {
-      if (!isInProfile || activeProfileTab !== '3') return
+      if (!isInProfile || activeProfileTab !== '1') return
       e.preventDefault()
       onPassword?.()
     },

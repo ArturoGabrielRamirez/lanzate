@@ -1,35 +1,20 @@
 import { redirect } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
 
 import { getStoreDetailAction } from '@/features/stores/actions/get-store-detail.action';
-import { AdminPanelSection } from '@/features/stores/components/admin-panel-section';
-import { BranchSetupChecklist } from '@/features/stores/components/branch-setup-checklist';
 import type { StorefrontPageProps } from '@/features/stores/types';
 
-import type { Metadata } from 'next';
-
-export async function generateMetadata(): Promise<Metadata> {
-  const tTitle = await getTranslations('store.storePageHeader');
-  const tDesc = await getTranslations('store.meta.dashboard');
-
-  return {
-    title: tTitle('dashboard'),
-    description: tDesc('description'),
-  };
-}
-
 /**
- * Store Detail Page
+ * Store Root Page
  *
- * Displays detailed information about a store owned by the user.
- * Verifies ownership before showing store data.
+ * Thin redirect gate: owners land on the "Mi Tienda" overview (Inicio),
+ * employees land on Orders — same split that existed before this page's
+ * content moved into /operations.
  */
-export default async function StoreDetailPage({ params }: StorefrontPageProps) {
+export default async function StoreRootPage({ params }: StorefrontPageProps) {
   const { subdomain, locale } = await params;
 
   // Auth is handled by the parent layout
 
-  // Fetch all store detail page data
   const result = await getStoreDetailAction(subdomain);
 
   // Layout already guards against no-access users (calls notFound).
@@ -38,18 +23,5 @@ export default async function StoreDetailPage({ params }: StorefrontPageProps) {
     redirect(`/${locale}/stores/${subdomain}/orders`);
   }
 
-  const { store, productCount, branchCount, runningEventsCount, expiryAlertCount } = result.payload;
-
-  return (
-    <div className="flex flex-col-reverse md:flex-row gap-4">
-      <AdminPanelSection
-        subdomain={subdomain}
-        productCount={productCount}
-        branchCount={branchCount}
-        runningEventsCount={runningEventsCount}
-        expiryAlertCount={expiryAlertCount}
-      />
-      <BranchSetupChecklist storeId={store.id} />
-    </div>
-  );
+  redirect(`/${locale}/stores/${subdomain}/operations`);
 }

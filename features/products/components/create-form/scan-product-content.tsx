@@ -16,6 +16,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 
 import { Button } from "@/features/global/components/button/button";
+import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
   DialogContent,
   DialogDescription,
@@ -119,7 +120,7 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
             <ArrowLeft className="mr-2 size-4" />
             {t("goBack")}
           </Button>
-          <Button variant="destructive" onClick={onCancel}>{t("cancel")}</Button>
+          <CancelButton onClick={onCancel} label={t("cancel")} />
         </DialogFooter>
       </DialogContent>
     );
@@ -223,7 +224,7 @@ export function ScanProductContent({ onComplete, onGoBack, onCancel }: ScanProdu
               <RotateCcw className="mr-2 size-4" />
               {t("retry")}
             </Button>
-            <Button variant="destructive" onClick={onCancel}>{t("cancel")}</Button>
+            <CancelButton onClick={onCancel} label={t("cancel")} />
           </div>
           <Button onClick={() => onComplete(result)}>
             {t("confirm")}

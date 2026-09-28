@@ -12,7 +12,6 @@ export { handleResetPasswordAction } from "@/features/auth/actions/handle-reset-
 export { handleGoogleLoginAction } from "@/features/auth/actions/handle-google-login.action";
 export { handleFacebookLoginAction } from "@/features/auth/actions/handle-facebook-login.action";
 export { getCurrentUserAction } from "@/features/auth/actions/get-current-user.action";
-export { updateProfileAction } from "@/features/auth/actions/update-profile.action";
 export { handleChangePasswordAction } from "@/features/auth/actions/handle-change-password.action";
 export { handleSetupPasswordAction } from "@/features/auth/actions/handle-setup-password.action";
 export { handleRequestEmailChangeAction } from "@/features/auth/actions/handle-request-email-change.action";

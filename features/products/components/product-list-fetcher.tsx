@@ -50,7 +50,7 @@ export async function ProductListFetcher({
     }
 
     return (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 grow">
             <ProductListContainer
                 products={productsResult.payload.data}
                 total={productsResult.payload.total}

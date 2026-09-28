@@ -36,8 +36,6 @@ export function MyOrdersPaginator({ currentPage, pageSize, totalItems }: MyOrder
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [currentPage, pageSize, totalPages, pathname, searchParams])
 
-  if (totalPages <= 1) return null
-
   function handlePageChange(page: number) {
     router.push(buildUrl(page, pageSize))
   }

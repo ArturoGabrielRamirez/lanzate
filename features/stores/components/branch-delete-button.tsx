@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/features/global/components/button/button";
+import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
   Dialog,
   DialogContent,
@@ -121,15 +122,12 @@ export function BranchDeleteButton({
             <DialogDescription>{t("confirmDeleteDescription")}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button
-              variant="destructive"
+            <CancelButton
               size="sm"
               onClick={() => setIsConfirmOpen(false)}
               disabled={isPending}
-              startIcon={<ArrowLeft className="size-3.5" />}
-            >
-              {t("confirmDeleteCancel")}
-            </Button>
+              label={t("confirmDeleteCancel")}
+            />
             <Button
               variant="destructive"
               size="sm"
@@ -169,15 +167,12 @@ export function BranchDeleteButton({
             </Select>
           </div>
           <DialogFooter>
-            <Button
-              variant="outline"
+            <CancelButton
               size="sm"
               onClick={() => setIsTransferOpen(false)}
               disabled={isPending}
-              startIcon={<ArrowLeft className="size-3.5" />}
-            >
-              {t("transferMainCancel")}
-            </Button>
+              label={t("transferMainCancel")}
+            />
             <Button
               variant="destructive"
               size="sm"

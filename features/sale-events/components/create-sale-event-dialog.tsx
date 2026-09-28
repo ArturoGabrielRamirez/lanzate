@@ -13,6 +13,7 @@ import { useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
+import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogContent,
@@ -71,14 +72,12 @@ export function CreateSaleEventDialog({
         />
 
         <DialogFooter>
-          <Button
+          <CancelButton
             type="button"
-            variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={isPending}
-          >
-            {t('form.cancel')}
-          </Button>
+            label={t('form.cancel')}
+          />
           <Button
             type="submit"
             form="sale-event-form"

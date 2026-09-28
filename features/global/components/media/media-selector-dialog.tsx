@@ -9,6 +9,7 @@ import { deleteMediaAction } from '@/features/global/actions/media/delete-media.
 import { getUserMediaAction } from '@/features/global/actions/media/get-user-media.action';
 import { uploadMediaAction } from '@/features/global/actions/media/upload-media.action';
 import { Button } from '@/features/global/components/button/button';
+import { CancelButton } from '@/features/global/components/button/cancel-button';
 import { MediaUploadZone } from '@/features/global/components/media/gallery/media-upload-zone';
 import { SelectableTile } from '@/features/global/components/media/gallery/selectable-tile';
 import { AVATAR_UPLOAD_LIMIT, DICEBEAR_STYLES } from '@/features/global/constants/dicebear.constants';
@@ -295,17 +296,24 @@ export function MediaSelectorDialog({
             </span>
           )}
 
-          <Button
-            type="button"
-            onClick={handleConfirm}
-            disabled={!selectedUrl || isPending}
-            className="shrink-0"
-          >
-            {isPending ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : null}
-            {t('confirm')}
-          </Button>
+          <div className="flex shrink-0 items-center gap-2">
+            <CancelButton
+              type="button"
+              onClick={() => onOpenChange(false)}
+              disabled={isPending}
+            />
+            <Button
+              type="button"
+              onClick={handleConfirm}
+              disabled={!selectedUrl || isPending}
+              className="shrink-0"
+            >
+              {isPending ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : null}
+              {t('confirm')}
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>

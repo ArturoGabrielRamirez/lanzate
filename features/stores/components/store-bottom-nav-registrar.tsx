@@ -26,6 +26,8 @@ export function StoreBottomNavRegistrar({
         labels: {
           back: t('back'),
           general: t('general'),
+          home: t('home'),
+          myStore: t('myStore'),
           products: t('products'),
           orders: t('orders'),
           operations: t('operations'),

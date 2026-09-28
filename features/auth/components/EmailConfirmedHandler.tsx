@@ -89,7 +89,7 @@ export function EmailConfirmedHandler() {
         <p className="text-sm text-muted-foreground">{t("complete.description")}</p>
       </div>
       <Link
-        href="/profile/security/email"
+        href="/profile/email"
         className="text-sm font-medium text-primary hover:underline"
       >
         {t("complete.backToProfile")}

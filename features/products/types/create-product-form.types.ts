@@ -68,9 +68,15 @@ export interface CreateProductVariantForm {
 /**
  * Simple product variant (no options/attributes)
  *
- * Inferred from simpleVariantSchema.
+ * Inferred from simpleVariantSchema, with `price` widened to `number | null`:
+ * the schema keeps `.nullable().required(...)` so Yup still rejects `null` at
+ * validation time, but Yup's `InferType` narrows a `.required()` field back to
+ * non-nullable — which doesn't match the draft form state, where price starts
+ * out empty (`null`) until the user types a value.
  */
-export type CreateProductSimpleVariant = InferType<typeof simpleVariantSchema>;
+export type CreateProductSimpleVariant = Omit<InferType<typeof simpleVariantSchema>, "price"> & {
+  price: number | null;
+};
 
 /**
  * Variants Step Data

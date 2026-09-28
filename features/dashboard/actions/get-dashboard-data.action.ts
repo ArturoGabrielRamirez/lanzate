@@ -44,7 +44,7 @@ export async function getDashboardDataAction() {
     const subscription = await getUserSubscriptionData(dbUser.id);
     const accountType = subscription?.accountType ?? AccountType.FREE;
 
-    const userName = user.user_metadata?.name || user.user_metadata?.full_name || null;
+    const userName = dbUser.displayName || user.user_metadata?.name || user.user_metadata?.full_name || null;
     const userEmail = user.email || 'User';
     const storesCount = userData?.stores?.length || 0;
     const isNewUserFlag = isNewUser(dbUser.createdAt);

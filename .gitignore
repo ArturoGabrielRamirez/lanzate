@@ -38,6 +38,9 @@ bun-debug.log*
 .env.production
 .env.test
 
+scripts/screenshots/.auth/
+scripts/screenshots/output/
+
 # vercel
 .vercel
 

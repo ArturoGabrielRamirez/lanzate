@@ -186,7 +186,6 @@ export interface UseKeyboardShortcutsConfig {
 
   // ---- Profile callbacks ----
   onTabChange?: (tab: number) => void
-  onEdit?: () => void
   onAvatar?: () => void
   onBanner?: () => void
   onEmail?: () => void

@@ -1,11 +1,12 @@
 "use client";
 
-import { AlertTriangle, ArrowLeft } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Button } from "@/features/global/components/button/button";
+import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
     Dialog,
     DialogContent,
@@ -369,14 +370,11 @@ export function ScheduleEditDialog({
                 </div>
 
                 <DialogFooter>
-                    <Button
-                        variant="destructive"
+                    <CancelButton
                         onClick={handleCancel}
                         type="button"
-                        startIcon={<ArrowLeft className="size-4" />}
-                    >
-                        {tGlobal("cancel")}
-                    </Button>
+                        label={tGlobal("cancel")}
+                    />
                     <Button
                         variant="default"
                         onClick={handleSave}

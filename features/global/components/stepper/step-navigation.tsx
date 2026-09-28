@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/features/global/components/button/button";
+import { CancelButton } from "@/features/global/components/button/cancel-button";
 import type { StepNavigationProps } from "@/features/global/types";
 import {
   Tooltip,
@@ -79,13 +80,11 @@ export function StepNavigation({
             </Tooltip>
           )}
           {showCancelButton && (
-            <Button
-              variant="destructive"
+            <CancelButton
               onClick={onCancel}
               disabled={isSubmitting}
-            >
-              {resolvedCancel}
-            </Button>
+              label={resolvedCancel}
+            />
           )}
         </div>
       ) : (
@@ -95,13 +94,11 @@ export function StepNavigation({
       {/* Right group: destructive Cancel + Next/Complete */}
       <div className="flex gap-2">
         {onDestructiveCancel && (
-          <Button
-            variant="destructive"
+          <CancelButton
             onClick={onDestructiveCancel}
             disabled={isSubmitting}
-          >
-            {resolvedDestructiveCancel}
-          </Button>
+            label={resolvedDestructiveCancel}
+          />
         )}
 
         <Tooltip>

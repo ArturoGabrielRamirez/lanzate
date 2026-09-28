@@ -1,5 +1,4 @@
 import {
-  GearsIcon,
   Home01Icon,
   Package01Icon,
   Settings01Icon,
@@ -27,11 +26,14 @@ export function buildStoreNavConfig(
   return {
     primaryItems: [
       {
-        id: "store-overview",
+        id: "store-operations",
         icon: Home01Icon,
-        label: labels.general,
-        href: storeBase,
-        active: segment === "",
+        label: labels.myStore,
+        active: segment === "operations",
+        panel: {
+          key: "operations-actions",
+          content: <OperationsActionsPanel storeBase={storeBase} labels={labels} />,
+        },
       },
       {
         id: "store-products",
@@ -49,16 +51,6 @@ export function buildStoreNavConfig(
         label: labels.orders,
         href: `${storeBase}/orders`,
         active: segment === "orders",
-      },
-      {
-        id: "store-operations",
-        icon: GearsIcon,
-        label: labels.operations,
-        active: segment === "operations",
-        panel: {
-          key: "operations-actions",
-          content: <OperationsActionsPanel storeBase={storeBase} labels={labels} />,
-        },
       },
       {
         id: "store-settings",

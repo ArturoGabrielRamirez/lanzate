@@ -1,4 +1,4 @@
-export type { NavBtn, ProfileHeaderVisualProps, ProfileHeaderToolbarProps, ProfileBottomNavLabels, ProfileSegmentConfig } from '@/features/profile/types/components';
+export type { NavBtn, ProfileHeaderVisualProps, ProfileBottomNavLabels, ProfileSegmentConfig } from '@/features/profile/types/components';
 export type { AvatarSource, BannerSource, MediaSelectorMode, MediaSelectorDialogProps, SelectableTileProps } from '@/features/profile/types/media-selector.types';
 export type {
   DeletionStatus,

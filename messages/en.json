@@ -1485,6 +1485,7 @@
         "actions": {
           "submit": "Save changes",
           "cancel": "Cancel",
+          "cancelFlow": "Cancel",
           "updating": "Saving...",
           "back": "Back",
           "next": "Next"
@@ -1512,6 +1513,7 @@
       "support": "Support",
       "feedback": "Feedback",
       "back": "Back",
+      "home": "Home",
       "dashboard": "Dashboard",
       "products": "Products",
       "orders": "Orders",
@@ -1544,6 +1546,8 @@
     "bottomNav": {
       "back": "Back",
       "general": "General",
+      "home": "Home",
+      "myStore": "My Store",
       "products": "Products",
       "orders": "Orders",
       "operations": "Operations",
@@ -1624,6 +1628,7 @@
     },
     "storePageHeader": {
       "dashboard": "Dashboard",
+      "myStore": "My Store",
       "products": "Products",
       "orders": "Orders",
       "operations": "Operations",
@@ -1642,26 +1647,13 @@
       "settingsAppearance": "Appearance",
       "settingsDanger": "Danger zone",
       "categories": "Categories",
+      "expiry": "Expiry",
       "employees": "Employees",
       "suppliers": "Suppliers",
       "purchaseOrders": "Purchase Orders"
     },
     "branchFetcher": {
       "loadError": "Error loading branches. Please try again."
-    },
-    "branchTransferDialog": {
-      "title": "Transfer from {branchName}",
-      "description": "Select a product variant and destination branch",
-      "variantLabel": "Product / Variant",
-      "selectVariantPlaceholder": "Select a variant",
-      "destinationBranch": "To Branch",
-      "quantity": "Quantity to Transfer",
-      "availableStock": "Available: {count} units",
-      "transfer": "Transfer Stock",
-      "cancel": "Cancel",
-      "noVariantsWithStock": "No variants with stock at this branch",
-      "transferSuccess": "Stock transferred successfully",
-      "loadingInventory": "Loading..."
     },
     "settings": {
       "appearance": {
@@ -2905,7 +2897,9 @@
       "statusHeader": "Status",
       "actionsHeader": "Actions",
       "downloadInvoice": "Download invoice",
-      "noPayments": "No payments recorded"
+      "noPayments": "No payments recorded",
+      "expandAria": "Show details",
+      "collapseAria": "Hide details"
     },
     "paymentStatus": {
       "approved": "Approved",
@@ -3590,8 +3584,13 @@
       "loadError": "Error loading inventory",
       "transfer": {
         "title": "Transfer Inventory",
+        "titleFromBranch": "Transfer from {branchName}",
         "description": "Move stock between branches",
         "transferSectionLabel": "Transfer",
+        "variantSectionLabel": "What to transfer",
+        "variantLabel": "Variant",
+        "selectVariantPlaceholder": "Select a variant",
+        "noVariantsWithStock": "No variants with stock at this branch",
         "sourceLabel": "Source",
         "destinationLabel": "Destination",
         "sourceBranch": "From Branch",
@@ -4107,13 +4106,6 @@
       "inStock": "✓ In stock ({quantity} units available)",
       "outOfStock": "✗ Out of stock"
     },
-    "productTransferDialog": {
-      "title": "Transfer Stock",
-      "description": "Move stock between branches",
-      "variantLabel": "Variant",
-      "selectVariantPlaceholder": "Select a variant",
-      "noVariantsWithStock": "No variants with stock available"
-    },
     "edit": {
       "dialogHeader": {
         "1": {
@@ -4295,21 +4287,29 @@
       "docs": "Docs",
       "feedback": "Feedback",
       "email": "Email address",
-      "dangerZone": "Danger Zone"
+      "dangerZone": "Danger Zone",
+      "settings": "Settings",
+      "myOrders": "My orders",
+      "myAccount": "My account"
     },
     "pageHeader": {
       "profile": "Profile",
       "billing": "Billing",
       "security": "Security",
       "password": "Password",
-      "email": "Email"
+      "email": "Email",
+      "settings": "Settings",
+      "myOrders": "My orders",
+      "notifications": "Notifications",
+      "dangerZone": "Danger Zone",
+      "myAccount": "My account"
     },
     "bottomNav": {
       "back": "Back",
       "myProfile": "My profile",
       "billing": "Billing",
       "security": "Security",
-      "notifications": "Notifications"
+      "settings": "Settings"
     },
     "deletionStatus": {
       "meta": {
@@ -4921,9 +4921,8 @@
     "profile": {
       "tab1": "Profile Tab",
       "tab2": "Billing Tab",
-      "tab3": "Security Tab",
-      "tab4": "Notifications Tab",
-      "tab5": "Help Tab",
+      "tab3": "My Orders Tab",
+      "tab4": "Settings Tab",
       "edit": "Edit Profile",
       "avatar": "Change Avatar",
       "banner": "Change Banner",
@@ -4935,6 +4934,8 @@
     "store": {
       "back": "Back to stores",
       "dashboard": "Dashboard",
+      "myStore": "My Store",
+      "operationsHome": "Home",
       "products": "Products",
       "orders": "Orders",
       "operations": "Operations",
@@ -5044,6 +5045,7 @@
       "section": "Section",
       "save": "Save",
       "myStore": "My Store",
+      "home": "Home",
       "support": "Support",
       "edit": "Edit",
       "myPlan": "My plan",
@@ -5074,7 +5076,7 @@
       "sectionProducts": "Section: Products",
       "sectionOperations": "Section: Operations",
       "sectionHistory": "Section: History",
-      "dashboardOrProducts": "Dashboard / Products",
+      "dashboardOrProducts": "Home / Products",
       "ordersListAndDetail": "Orders (list and detail)",
       "orderList": "Order list",
       "orderDetail": "Order detail",
@@ -5143,6 +5145,7 @@
       "saveError": "Could not save the acceptance. Please try again."
     },
     "pageShell": {
+      "emptyTitle": "No content published",
       "emptyMessage": "This legal document has not been published yet.",
       "tocAriaLabel": "Table of contents",
       "tocTitle": "Contents",

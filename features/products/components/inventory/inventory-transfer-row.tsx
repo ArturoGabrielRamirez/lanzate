@@ -14,7 +14,7 @@ import {
   BaseCardFooter,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
-import { TransferInventoryDialog } from "@/features/products/components/inventory/transfer-inventory-dialog";
+import { TransferStockDialog } from "@/features/products/components/inventory/transfer-stock-dialog";
 import type { InventoryTransferRowProps } from "@/features/products/types";
 import { cn } from "@/features/shadcn/utils/cn";
 
@@ -133,8 +133,8 @@ export function InventoryTransferRow({
         {/* Column N+2: Actions */}
         <BaseCardFooter className="md:justify-end justify-start">
           {branches.length > 1 ? (
-            <TransferInventoryDialog
-              variantId={variant.id}
+            <TransferStockDialog
+              context={{ type: "variant", variantId: variant.id, variantLabel: variant.sku ?? "" }}
               storeId={storeId}
               onTransferComplete={handleTransferComplete}
               trigger={

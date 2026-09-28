@@ -7,6 +7,7 @@ import { useTransition } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/features/global/components/button/button';
+import { CancelButton } from '@/features/global/components/button/cancel-button';
 import {
   Dialog,
   DialogContent,
@@ -117,14 +118,23 @@ export function ViewAdjustmentDialog({
         </div>
 
         <DialogFooter>
-          <Button
-            type="button"
-            variant={readOnly ? 'default' : 'ghost'}
-            onClick={() => onOpenChange(false)}
-            disabled={isPending}
-          >
-            {t('viewAdjustment.cancel')}
-          </Button>
+          {readOnly ? (
+            <Button
+              type="button"
+              variant="default"
+              onClick={() => onOpenChange(false)}
+              disabled={isPending}
+            >
+              {t('viewAdjustment.cancel')}
+            </Button>
+          ) : (
+            <CancelButton
+              type="button"
+              onClick={() => onOpenChange(false)}
+              disabled={isPending}
+              label={t('viewAdjustment.cancel')}
+            />
+          )}
           {!readOnly && (
             <Button
               type="button"

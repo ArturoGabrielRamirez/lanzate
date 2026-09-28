@@ -24,16 +24,15 @@ export function ProfileKeyboardShortcutsProvider() {
 
   let activeTab = '1'
   if (segment === 'billing') activeTab = '2'
-  if (segment === 'security') activeTab = '3'
-  if (segment === 'notifications') activeTab = '4'
-  if (segment === 'support') activeTab = '5'
+  if (segment === 'my-orders') activeTab = '3'
+  if (segment === 'settings') activeTab = '4'
+  // 'danger', 'password' and 'email' have no tab of their own — they're
+  // sub-options under "Mi perfil" (tab 1)
 
-  const dashboardHref = pathname.split('/profile')[0] + '/dashboard'
-
-  // 0 — back to dashboard
+  // 0 — go back (mirrors ProfileSideNav's "Volver" row)
   useHotkeys('0', (e) => {
     e.preventDefault()
-    router.push(dashboardHref)
+    router.back()
   }, { enableOnFormTags: false })
 
   // Billing sub-nav (only on /profile/billing segment)
@@ -50,6 +49,9 @@ export function ProfileKeyboardShortcutsProvider() {
     router.push(`${profileBase}/billing`)
   }, { enableOnFormTags: false })
 
+  // Password/email sub-nav K (password) / O (email) is handled by useKeyboardShortcuts
+  // below via onPassword/onEmail, gated on activeProfileTab === '1' (Mi perfil group).
+
   useKeyboardShortcuts({
     isInProfile: true,
     activeProfileTab: activeTab,
@@ -57,19 +59,17 @@ export function ProfileKeyboardShortcutsProvider() {
       const paths: Record<number, string> = {
         1: '',
         2: '/billing',
-        3: '/security',
-        4: '/notifications',
-        5: '/support'
+        3: '/my-orders',
+        4: '/settings'
       }
       router.push(`${profileBase}${paths[num]}`)
     },
-    // specific actions E, A, B, M, P trigger edit / avatar / etc.
+    // specific actions A, B, M, P trigger avatar / banner / etc.
     // For now, they fire events that we can capture inside profile pages
-    onEdit: () => document.dispatchEvent(new CustomEvent('shortcuts:profile:edit')),
     onAvatar: () => document.dispatchEvent(new CustomEvent('shortcuts:profile:avatar')),
     onBanner: () => document.dispatchEvent(new CustomEvent('shortcuts:profile:banner')),
-    onEmail: () => router.push(`${profileBase}/security/email`),
-    onPassword: () => router.push(`${profileBase}/security/password`),
+    onEmail: () => router.push(`${profileBase}/email`),
+    onPassword: () => router.push(`${profileBase}/password`),
   })
 
   return null

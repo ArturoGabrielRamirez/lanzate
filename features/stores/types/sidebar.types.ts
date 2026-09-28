@@ -13,6 +13,7 @@ export interface FixedNavLabels {
 }
 
 export interface SubNavLabels {
+  home: string
   all: string
   categories: string
   branches: string

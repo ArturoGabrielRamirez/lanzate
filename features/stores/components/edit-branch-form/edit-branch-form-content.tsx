@@ -131,6 +131,7 @@ export function EditBranchFormContent({ branchId, storeId }: EditBranchFormConte
                     onStepChange={setStep}
                     onFinalStepCompleted={handleComplete}
                     onExitFlow={handleExitFlow}
+                    onDestructiveCancel={handleExitFlow}
                     stepValidation={isStepValid}
                     allowStepClick
                     renderStepIndicator={(props) => <CustomStepIndicator {...props} />}
@@ -142,6 +143,7 @@ export function EditBranchFormContent({ branchId, storeId }: EditBranchFormConte
                             : t("store.branch.edit.actions.submit"),
                         showBackOnFirstStep: true,
                         exitFlowTooltip: t("store.branch.edit.actions.cancel"),
+                        destructiveCancelButtonText: t("store.branch.edit.actions.cancelFlow"),
                     }}
                     classNames={{
                         root: "h-full",

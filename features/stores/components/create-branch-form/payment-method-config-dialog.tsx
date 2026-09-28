@@ -1,11 +1,11 @@
 "use client";
 
 import { OrderPaymentMethod, SurchargeType } from "@prisma/client";
-import { ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/features/global/components/button/button";
+import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
     Dialog,
     DialogContent,
@@ -190,14 +190,11 @@ export function PaymentMethodConfigDialog({
                 </div>
 
                 <DialogFooter>
-                    <Button
-                        variant="destructive"
+                    <CancelButton
                         onClick={handleCancel}
                         type="button"
-                        startIcon={<ArrowLeft className="size-4" />}
-                    >
-                        {tGlobal("cancel")}
-                    </Button>
+                        label={tGlobal("cancel")}
+                    />
                     <Button variant="default" onClick={handleSave} type="button">
                         {tGlobal("confirm")}
                     </Button>

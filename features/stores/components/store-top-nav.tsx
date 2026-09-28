@@ -31,7 +31,13 @@ export function StoreTopNav({ subdomain, expiryAlertCount }: StoreTopNavProps) {
   const segment = afterBase.replace(/^\//, "").split("/")[0] ?? "";
 
   const items: TopNavItem[] = [
-    { key: "dashboard", label: t("dashboard"), href: storeBase, active: segment === "", shortcut: "1" },
+    {
+      key: "operations",
+      label: t("myStore"),
+      href: `${storeBase}/operations`,
+      active: segment === "operations",
+      shortcut: "1",
+    },
     {
       key: "products",
       label: t("products"),
@@ -41,22 +47,15 @@ export function StoreTopNav({ subdomain, expiryAlertCount }: StoreTopNavProps) {
       shortcut: "2",
     },
     { key: "orders", label: t("orders"), href: `${storeBase}/orders`, active: segment === "orders", shortcut: "3" },
-    {
-      key: "operations",
-      label: t("operations"),
-      href: `${storeBase}/operations/branches`,
-      active: segment === "operations",
-      shortcut: "4",
-    },
-    { key: "promotions", label: t("promotions"), href: `${storeBase}/promotions`, active: segment === "promotions", shortcut: "5" },
-    { key: "history", label: t("history"), href: `${storeBase}/history`, active: segment === "history", shortcut: "6" },
-    { key: "analytics", label: t("analytics"), href: `${storeBase}/analytics`, active: segment === "analytics", shortcut: "7" },
+    { key: "promotions", label: t("promotions"), href: `${storeBase}/promotions`, active: segment === "promotions", shortcut: "4" },
+    { key: "history", label: t("history"), href: `${storeBase}/history`, active: segment === "history", shortcut: "5" },
+    { key: "analytics", label: t("analytics"), href: `${storeBase}/analytics`, active: segment === "analytics", shortcut: "6" },
     {
       key: "settings",
       label: t("settings"),
       href: `${storeBase}/settings/${STORE_SETTINGS_SECTIONS.GENERAL}`,
       active: segment === "settings",
-      shortcut: "8",
+      shortcut: "7",
     },
   ];
 

@@ -17,7 +17,7 @@ mock.module('next/navigation', () => ({
     push: mock(() => {}),
     refresh: mock(() => {}),
   }),
-  usePathname: () => '/profile/security',
+  usePathname: () => '/profile/password',
 }));
 
 // Mock @/i18n/navigation to avoid "invariant expected app router to be mounted" errors
@@ -27,7 +27,7 @@ mock.module('@/i18n/navigation', () => ({
     push: mock(() => {}),
     refresh: mock(() => {}),
   }),
-  usePathname: () => '/profile/security',
+  usePathname: () => '/profile/password',
   Link: ({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) =>
     React.createElement('a', { href, className }, children),
   redirect: mock(() => {}),

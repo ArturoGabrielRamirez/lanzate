@@ -162,7 +162,7 @@ export type ClaimOrdersPanelProps = {
  * ClaimedOrdersBannerProps
  *
  * Props for the ClaimedOrdersBanner dismissible success banner
- * shown after a successful claim redirect to /my-orders.
+ * shown after a successful claim redirect to /profile/my-orders.
  */
 export type ClaimedOrdersBannerProps = {
   claimedCount: number;
@@ -171,7 +171,7 @@ export type ClaimedOrdersBannerProps = {
 /**
  * MyOrdersPaginatorProps
  *
- * Props for the buyer-facing URL-based paginator on /my-orders.
+ * Props for the buyer-facing URL-based paginator on /profile/my-orders.
  */
 export type GlobalBuyerOrderCardProps = {
   order: import('@/features/auth/types/data').GlobalBuyerOrder;
@@ -188,7 +188,7 @@ export type MyOrdersPaginatorProps = {
 /**
  * GlobalMyOrdersPageProps
  *
- * Props for the global My Orders page at /[locale]/my-orders.
+ * Props for the global My Orders page at /[locale]/profile/my-orders.
  */
 export type GlobalMyOrdersPageProps = {
   params: Promise<{ locale: string }>;

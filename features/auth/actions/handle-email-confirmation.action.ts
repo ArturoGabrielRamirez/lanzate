@@ -30,10 +30,10 @@ import { formatSuccess } from '@/features/global/utils/format-response';
  *    a. Mark newEmailConfirmed + completed on the request
  *    b. Update dbUser.email in the database to match the new Supabase email
  *    c. Fire-and-forget: log EMAIL_CHANGE_COMPLETED activity
- *    d. Revalidate /profile/security/email
+ *    d. Revalidate /profile/email
  * 5. Else (first confirmation — old email link clicked):
  *    a. Mark oldEmailConfirmed on the request
- *    b. Revalidate /profile/security/email
+ *    b. Revalidate /profile/email
  * 6. Return success response
  *
  * @param input - Object with isComplete boolean determined by the client
@@ -73,7 +73,7 @@ export async function handleEmailConfirmationAction(input: { isComplete: boolean
         entityId: dbUser.id,
       });
 
-      revalidatePath('/profile/security/email');
+      revalidatePath('/profile/email');
 
       return formatSuccess(AUTH_SUCCESS_MESSAGES.EMAIL_CHANGE_COMPLETED, null);
     }
@@ -81,7 +81,7 @@ export async function handleEmailConfirmationAction(input: { isComplete: boolean
     // First confirmation — old email link was clicked
     await markOldEmailConfirmed(activeRequest.id);
 
-    revalidatePath('/profile/security/email');
+    revalidatePath('/profile/email');
 
     return formatSuccess(AUTH_SUCCESS_MESSAGES.EMAIL_CHANGE_REQUEST, null);
   });

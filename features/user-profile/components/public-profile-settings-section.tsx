@@ -21,17 +21,14 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
-import { Button } from '@/features/global/components/button/button';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/features/shadcn/components/ui/card';
-import { Input } from '@/features/shadcn/components/ui/input';
-import { Label } from '@/features/shadcn/components/ui/label';
-import { Textarea } from '@/features/shadcn/components/ui/textarea';
+  BaseCard,
+  BaseCardContent,
+  BaseCardFooter,
+  BaseCardHeader,
+} from '@/features/global/components/base-card';
+import { Button } from '@/features/global/components/button/button';
+import { InputField } from '@/features/global/components/form/input-field';
 import { checkUsernameAvailabilityAction } from '@/features/user-profile/actions/check-username-availability.action';
 import { updatePublicProfileAction } from '@/features/user-profile/actions/update-public-profile.action';
 import { updateUsernameAction } from '@/features/user-profile/actions/update-username.action';
@@ -169,151 +166,119 @@ export function PublicProfileSettingsSection({
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <Card className="rounded-lg border border-border bg-card shadow-sm">
-      <CardHeader>
-        <CardTitle className="text-lg">{t('cardTitle')}</CardTitle>
-        <CardDescription>{t('cardDescription')}</CardDescription>
-      </CardHeader>
+    <BaseCard variant="default" rounded="md" size="lg" divided>
+      <BaseCardHeader title={t('cardTitle')} description={t('cardDescription')} />
 
-      <CardContent className="space-y-6">
-        {/* ── Identity fields ──────────────────────────────────────────────── */}
-        <div className="space-y-4">
-          {/* displayName */}
-          <div className="space-y-1.5">
-            <Label htmlFor="public-display-name">{t('displayNameLabel')}</Label>
-            <Input
-              id="public-display-name"
+      <BaseCardContent className="space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+          {/* ── Identity fields ────────────────────────────────────────────── */}
+          <div className="space-y-4">
+            {/* displayName */}
+            <InputField
+              label={t('displayNameLabel')}
+              placeholder={t('displayNamePlaceholder')}
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              placeholder={t('displayNamePlaceholder')}
               maxLength={100}
+              description={t('displayNameHint')}
             />
-            <p className="text-xs text-muted-foreground">
-              {t('displayNameHint')}
-            </p>
-          </div>
 
-          {/* username */}
-          <div className="space-y-1.5">
-            <Label htmlFor="public-username">{t('usernameLabel')}</Label>
-            <div className="relative">
-              <Input
-                id="public-username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="tunombredeusuario"
-                maxLength={30}
-                aria-invalid={usernameError !== null}
-                aria-describedby={
-                  usernameError ? 'username-error' : 'username-hint'
-                }
-              />
-              {isCheckingUsername && (
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                  {t('usernameChecking')}
-                </span>
-              )}
-            </div>
-            {usernameError ? (
-              <p id="username-error" className="text-xs text-destructive">
-                {usernameError}
-              </p>
-            ) : (
-              <p id="username-hint" className="text-xs text-muted-foreground">
-                {t('usernameHint')}
-              </p>
-            )}
-          </div>
+            {/* username */}
+            <InputField
+              label={t('usernameLabel')}
+              placeholder="tunombredeusuario"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              maxLength={30}
+              endText={isCheckingUsername ? t('usernameChecking') : undefined}
+              description={
+                usernameError
+                  ? <span className="text-destructive">{usernameError}</span>
+                  : t('usernameHint')
+              }
+            />
 
-          {/* profileBio */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="public-profile-bio">{t('bioLabel')}</Label>
-              <span className="text-xs text-muted-foreground" aria-live="polite">
-                {profileBio.length} / 500
-              </span>
-            </div>
-            <Textarea
-              id="public-profile-bio"
+            {/* profileBio */}
+            <InputField
+              as="textarea"
+              label={t('bioLabel')}
+              placeholder={t('bioPlaceholder')}
               value={profileBio}
               onChange={(e) => setProfileBio(e.target.value)}
-              placeholder={t('bioPlaceholder')}
               maxLength={500}
               rows={3}
+              description={`${profileBio.length} / 500`}
             />
-          </div>
 
-          {/* location */}
-          <div className="space-y-1.5">
-            <Label htmlFor="public-location">{t('locationLabel')}</Label>
-            <Input
-              id="public-location"
+            {/* location */}
+            <InputField
+              label={t('locationLabel')}
+              placeholder="Ciudad, País"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              placeholder="Ciudad, País"
               maxLength={100}
             />
           </div>
-        </div>
 
-        {/* ── Privacy toggles ──────────────────────────────────────────────── */}
-        <div className="border-t border-border pt-4 space-y-4">
-          <div>
-            <h4 className="text-sm font-medium text-foreground">{t('privacyTitle')}</h4>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {t('privacyDescription')}
-            </p>
+          {/* ── Privacy toggles ────────────────────────────────────────────── */}
+          <div className="space-y-4 border-t border-border pt-4 lg:border-t-0 lg:border-l lg:pl-8 lg:pt-0">
+            {/* <div>
+              <h4 className="text-sm font-medium text-foreground">{t('privacyTitle')}</h4>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {t('privacyDescription')}
+              </p>
+            </div> */}
+
+            <PrivacyToggleRow
+              id="settings-profileIsPublic"
+              label={t('profilePublicLabel')}
+              description={t('profilePublicDescription')}
+              checked={profileIsPublic}
+              onCheckedChange={setProfileIsPublic}
+            />
+            <PrivacyToggleRow
+              id="settings-showActivity"
+              label={t('showActivityLabel')}
+              description={t('showActivityDescription')}
+              checked={showActivity}
+              onCheckedChange={setShowActivity}
+            />
+            <PrivacyToggleRow
+              id="settings-showLocation"
+              label={t('showLocationLabel')}
+              description={t('showLocationDescription')}
+              checked={showLocation}
+              onCheckedChange={setShowLocation}
+            />
+            <PrivacyToggleRow
+              id="settings-showLikedProducts"
+              label={t('showLikedProductsLabel')}
+              description={t('showLikedProductsDescription')}
+              checked={showLikedProducts}
+              onCheckedChange={setShowLikedProducts}
+            />
+            <PrivacyToggleRow
+              id="settings-showComments"
+              label={t('showCommentsLabel')}
+              description={t('showCommentsDescription')}
+              checked={showComments}
+              onCheckedChange={setShowComments}
+            />
           </div>
-
-          <PrivacyToggleRow
-            id="settings-profileIsPublic"
-            label={t('profilePublicLabel')}
-            description={t('profilePublicDescription')}
-            checked={profileIsPublic}
-            onCheckedChange={setProfileIsPublic}
-          />
-          <PrivacyToggleRow
-            id="settings-showActivity"
-            label={t('showActivityLabel')}
-            description={t('showActivityDescription')}
-            checked={showActivity}
-            onCheckedChange={setShowActivity}
-          />
-          <PrivacyToggleRow
-            id="settings-showLocation"
-            label={t('showLocationLabel')}
-            description={t('showLocationDescription')}
-            checked={showLocation}
-            onCheckedChange={setShowLocation}
-          />
-          <PrivacyToggleRow
-            id="settings-showLikedProducts"
-            label={t('showLikedProductsLabel')}
-            description={t('showLikedProductsDescription')}
-            checked={showLikedProducts}
-            onCheckedChange={setShowLikedProducts}
-          />
-          <PrivacyToggleRow
-            id="settings-showComments"
-            label={t('showCommentsLabel')}
-            description={t('showCommentsDescription')}
-            checked={showComments}
-            onCheckedChange={setShowComments}
-          />
         </div>
+      </BaseCardContent>
 
-        {/* ── Submit ───────────────────────────────────────────────────────── */}
-        <div className="flex justify-end border-t border-border pt-4">
-          <Button
-            type="button"
-            onClick={handleSubmit}
-            disabled={isSubmitDisabled}
-            isLoading={isPending}
-          >
-            {t('saveButton')}
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+      {/* ── Submit ───────────────────────────────────────────────────────── */}
+      <BaseCardFooter align="end">
+        <Button
+          type="button"
+          onClick={handleSubmit}
+          disabled={isSubmitDisabled}
+          isLoading={isPending}
+        >
+          {t('saveButton')}
+        </Button>
+      </BaseCardFooter>
+    </BaseCard>
   );
 }

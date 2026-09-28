@@ -7,6 +7,7 @@
 export { SubscriptionStatusCard } from '@/features/billing/components/subscription-status-card';
 export { SubscriptionUpgradeButton } from '@/features/billing/components/subscription-upgrade-button';
 export { BillingHistoryTable } from '@/features/billing/components/billing-history-table';
+export { BillingHistoryPaginator } from '@/features/billing/components/billing-history-paginator';
 export { PaymentStatusBadge } from '@/features/billing/components/payment-status-badge';
 export { BillingFilters } from '@/features/billing/components/billing-filters';
 export { BillingPageHeader } from '@/features/billing/components/billing-page-header';

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowLeftRight, ExternalLink, Pencil, Trash2, Zap } from "lucide-react";
+import { ArrowLeftRight, ExternalLink, Pencil, Trash2, Zap } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -13,6 +13,7 @@ import {
   BaseCardHeader,
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
+import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
   Dialog,
   DialogContent,
@@ -24,7 +25,7 @@ import {
 import { deleteProductAction } from "@/features/products/actions/delete-product.action";
 import { deleteVariantAction } from "@/features/products/actions/delete-variant.action";
 import { EditProductForm } from "@/features/products/components/edit-form";
-import { TransferInventoryDialog } from "@/features/products/components/inventory/transfer-inventory-dialog";
+import { TransferStockDialog } from "@/features/products/components/inventory/transfer-stock-dialog";
 import { EditVariantDialog } from "@/features/products/components/variant-form/edit-variant-dialog";
 import {
   PRODUCT_SUCCESS_MESSAGES,
@@ -110,8 +111,8 @@ export function VariantDetailActionsCard({ variant, subdomain }: VariantDetailAc
             </Button>
           }
         />
-        <TransferInventoryDialog
-          variantId={variant.id}
+        <TransferStockDialog
+          context={{ type: "variant", variantId: variant.id, variantLabel: variant.sku }}
           storeId={product.storeId}
           trigger={
             <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<ArrowLeftRight className="size-3.5" />}>
@@ -158,15 +159,12 @@ export function VariantDetailActionsCard({ variant, subdomain }: VariantDetailAc
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button
-              variant="destructive"
+            <CancelButton
               size="sm"
               onClick={() => setIsDeleteOpen(false)}
               disabled={isDeleting}
-              startIcon={<ArrowLeft className="size-3.5" />}
-            >
-              {t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
-            </Button>
+              label={t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
+            />
             <Button
               variant={variant.isLastVariant ? "default" : "destructive"}
               size="sm"
@@ -189,15 +187,12 @@ export function VariantDetailActionsCard({ variant, subdomain }: VariantDetailAc
             <DialogDescription>{t(VARIANT_DETAIL_MESSAGES.DELETE_PRODUCT_DESCRIPTION)}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button
-              variant="outline"
+            <CancelButton
               size="sm"
               onClick={() => setIsDeleteProductOpen(false)}
               disabled={isPendingDelete || isOptimisticallyDeleting}
-              startIcon={<ArrowLeft className="size-3.5" />}
-            >
-              {t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
-            </Button>
+              label={t(VARIANT_DETAIL_MESSAGES.DELETE_CANCEL)}
+            />
             <Button
               variant="destructive"
               size="sm"

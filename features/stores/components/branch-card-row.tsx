@@ -16,6 +16,7 @@ import {
 import { Button } from "@/features/global/components/button/button";
 import { WithShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
 import { Typography } from "@/features/global/components/typography/typography/typography";
+import { TransferStockDialog } from "@/features/products/components/inventory/transfer-stock-dialog";
 import {
     DropDrawer,
     DropDrawerContent,
@@ -26,7 +27,6 @@ import {
     DropDrawerTrigger,
 } from "@/features/shadcn/components/ui/dropdrawer";
 import { cn } from "@/features/shadcn/utils/cn";
-import { BranchTransferDialog } from "@/features/stores/components/branch-transfer-dialog";
 import { DeleteBranchDialog } from "@/features/stores/components/delete-branch-dialog";
 import { EditBranchForm } from "@/features/stores/components/edit-branch-form";
 import { OpeningHoursCardDisplay } from "@/features/stores/components/opening-hours-card-display";
@@ -307,9 +307,8 @@ export function BranchCardRow({ branch, storeId, subdomain }: BranchCardRowProps
                 </BaseCardExpandable>
             </BaseCard>
 
-            <BranchTransferDialog
-                branchId={branch.id}
-                branchName={branch.name}
+            <TransferStockDialog
+                context={{ type: "branch", branchId: branch.id, branchName: branch.name }}
                 storeId={storeId}
                 open={transferOpen}
                 onOpenChange={setTransferOpen}

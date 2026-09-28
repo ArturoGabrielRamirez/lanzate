@@ -108,6 +108,7 @@ function BaseCardHeader({
     title,
     description,
     action,
+    actionClassName,
     meta,
     children,
     ref,
@@ -122,6 +123,7 @@ function BaseCardHeader({
             data-slot="base-card-header"
             className={cn(
                 baseCardSectionPaddingVariants({ size }),
+                "relative",
                 // Column mode: css grid for action slot
                 !isRow && "grid auto-rows-min gap-y-1",
                 !isRow && (action ? "grid-cols-[1fr_auto]" : "grid-cols-1"),
@@ -158,7 +160,10 @@ function BaseCardHeader({
                         )}
                     </div>
                     {action && (
-                        <div data-slot="base-card-action" className="shrink-0">
+                        <div
+                            data-slot="base-card-action"
+                            className={cn("shrink-0", actionClassName)}
+                        >
                             {action}
                         </div>
                     )}
@@ -204,7 +209,10 @@ function BaseCardHeader({
                     {action && (
                         <div
                             data-slot="base-card-action"
-                            className="col-start-2 row-span-2 row-start-1 self-start justify-self-end"
+                            className={cn(
+                                "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
+                                actionClassName
+                            )}
                         >
                             {action}
                         </div>

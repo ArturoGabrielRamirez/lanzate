@@ -1,23 +1,55 @@
-import { redirect } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
+import { redirect } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 
-import type { Metadata } from 'next'
+import { getStoreDetailAction } from '@/features/stores/actions/get-store-detail.action';
+import { AdminPanelSection } from '@/features/stores/components/admin-panel-section';
+import { BranchSetupChecklist } from '@/features/stores/components/branch-setup-checklist';
+import type { StorefrontPageProps } from '@/features/stores/types';
 
-interface OperationsPageProps {
-  params: Promise<{ subdomain: string; locale: string }>
-}
+import type { Metadata } from 'next';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const tTitle = await getTranslations('store.storePageHeader')
-  const tDesc = await getTranslations('store.meta.branches')
+  const tTitle = await getTranslations('store.storePageHeader');
+  const tDesc = await getTranslations('store.meta.dashboard');
 
   return {
-    title: tTitle('operations'),
+    title: tTitle('myStore'),
     description: tDesc('description'),
-  }
+  };
 }
 
-export default async function OperationsPage({ params }: OperationsPageProps) {
-  const { subdomain, locale } = await params
-  redirect(`/${locale}/stores/${subdomain}/operations/branches`)
+/**
+ * Mi Tienda — Inicio
+ *
+ * Owner-only overview (store stats + branch setup checklist), the former
+ * store root page. Employees who navigate here directly are sent to
+ * Sucursales instead, preserving Operaciones' pre-merge behavior for them.
+ */
+export default async function OperationsPage({ params }: StorefrontPageProps) {
+  const { subdomain, locale } = await params;
+
+  // Auth is handled by the parent layout
+
+  const result = await getStoreDetailAction(subdomain);
+
+  // Layout already guards against no-access users (calls notFound).
+  // If we reach here with an error it means the user is an employee (not owner).
+  if (result.hasError || !result.payload) {
+    redirect(`/${locale}/stores/${subdomain}/operations/branches`);
+  }
+
+  const { store, productCount, branchCount, runningEventsCount, expiryAlertCount } = result.payload;
+
+  return (
+    <div className="flex flex-col-reverse md:flex-row gap-4">
+      <AdminPanelSection
+        subdomain={subdomain}
+        productCount={productCount}
+        branchCount={branchCount}
+        runningEventsCount={runningEventsCount}
+        expiryAlertCount={expiryAlertCount}
+      />
+      <BranchSetupChecklist storeId={store.id} />
+    </div>
+  );
 }

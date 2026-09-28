@@ -93,7 +93,7 @@ export async function handleLoginAction(input: LoginInput, locale = 'es') {
     // outside actionWrapper so Next.js handles it cleanly without a toast error.
     const claimableCount = await countClaimableOrdersByEmailData(authData.user.email!);
     if (claimableCount > 0) {
-      claimRedirect = `/${locale}/my-orders/claim`;
+      claimRedirect = `/${locale}/profile/my-orders/claim`;
     }
 
     const loginMessage = isNewUser(dbUser.createdAt)

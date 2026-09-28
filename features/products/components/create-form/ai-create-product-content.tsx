@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
 import { Button } from "@/features/global/components/button/button";
+import { CancelButton } from "@/features/global/components/button/cancel-button";
 import {
   DialogContent,
   DialogDescription,
@@ -88,7 +89,7 @@ export function AiCreateProductContent({ onComplete, onGoBack, onCancel }: AiCre
             {t("goBack")}
           </Button>
           <div className="flex gap-2">
-            <Button variant="destructive" onClick={onCancel}>{t("cancel")}</Button>
+            <CancelButton onClick={onCancel} label={t("cancel")} />
             <Button onClick={handleSubmit} disabled={!isValid}>
               <Sparkles className="mr-2 size-4" />
               {t("generate")}

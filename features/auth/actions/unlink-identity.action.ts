@@ -23,7 +23,7 @@ import type { UserIdentity } from '@supabase/supabase-js';
  * 1. Create Supabase client
  * 2. Call supabase.auth.unlinkIdentity with the provided identity
  * 3. On error: log and throw IDENTITY_UNLINK_FAILED
- * 4. Revalidate the security password page so the identity list refreshes
+ * 4. Revalidate the account page so the identity list refreshes
  * 5. Return success response
  *
  * @param identity - The Supabase UserIdentity object to unlink
@@ -48,7 +48,7 @@ export async function unlinkIdentityAction(identity: UserIdentity) {
       throw new Error(AUTH_ERROR_MESSAGES.IDENTITY_UNLINK_FAILED);
     }
 
-    revalidatePath('/profile/security/password');
+    revalidatePath('/profile/account');
 
     return formatSuccess(AUTH_SUCCESS_MESSAGES.IDENTITY_UNLINKED, null);
   });

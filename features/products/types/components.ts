@@ -175,24 +175,6 @@ export interface InventoryTransferRowProps {
 }
 
 /**
- * Props for ProductTransferButton component
- *
- * Handles stock transfer for a product row.
- * Single-variant products delegate to TransferInventoryDialog directly.
- * Multi-variant products show a variant selector dialog first.
- */
-export interface ProductTransferButtonProps {
-  product: ProductListItem;
-  storeId: string;
-  /** Trigger element (uncontrolled mode only) */
-  trigger?: React.ReactNode;
-  onTransferComplete?: () => void;
-  /** Controlled open state — when provided, DialogTrigger is not rendered */
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-}
-
-/**
  * Props for ProductCardDefault component
  *
  * Card (grid mode) for displaying a product summary.

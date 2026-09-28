@@ -35,7 +35,7 @@ function resolveShortcuts(pathname: string, pos: PosState): ShortcutEntry[] | nu
   if (pathname.includes('/profile')) {
     const afterProfile = pathname.split('/profile')[1] ?? ''
     const segment = afterProfile.replace(/^\//, '').split('/')[0] ?? ''
-    if (segment === 'security') return profileSecurityShortcuts
+    if (segment === 'password' || segment === 'email') return profileSecurityShortcuts
     if (segment === 'billing') return profileBillingShortcuts
     if (segment === '' || !segment) return profileMainShortcuts
     return profileDefaultShortcuts

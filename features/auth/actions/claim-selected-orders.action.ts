@@ -24,7 +24,7 @@ import { claimSelectedOrdersByIdsData } from '@/features/storefront/orders/data/
  * 2. Validate that orderIds is a non-empty array
  * 3. Run updateMany with the email + userId=null double-filter
  * 4. Fire-and-forget: send the same claim confirmation email
- * 5. Redirect to /my-orders?claimed=N with the actual count
+ * 5. Redirect to /profile/my-orders?claimed=N with the actual count
  */
 export async function claimSelectedOrdersAction(
   orderIds: string[]
@@ -48,7 +48,7 @@ export async function claimSelectedOrdersAction(
     }
 
     const locale = await getLocale()
-    redirect(`/${locale}/my-orders?claimed=${count}`)
+    redirect(`/${locale}/profile/my-orders?claimed=${count}`)
 
     // redirect() throws and is re-thrown by actionWrapper — the return below
     // is unreachable but satisfies the TypeScript return type.

@@ -34,6 +34,8 @@ export type {
 
 export type {
   BillingPageHeaderProps,
+  BillingPageProps,
+  BillingHistoryPaginatorProps,
   PaymentStatusBadgeProps,
   BillingHistoryTableProps,
   SubscriptionStatusCardProps,

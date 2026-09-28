@@ -5,8 +5,14 @@ import { useTranslations } from 'next-intl';
 
 import type { SubscriptionStatusCardProps } from '@/features/billing/types/components';
 import { getStatusBadgeVariant } from '@/features/billing/utils/subscription-status-card.utils';
+import {
+  BaseCard,
+  BaseCardContent,
+  BaseCardFooter,
+  BaseCardHeader,
+} from '@/features/global/components/base-card';
+import { Button } from '@/features/global/components/button/button';
 import { Badge } from '@/features/shadcn/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/features/shadcn/components/ui/card';
 import { Link } from '@/i18n/navigation';
 
 const STATUS_TRANSLATION_KEYS: Record<string, string> = {
@@ -24,14 +30,12 @@ export function MembershipSummaryCard({ subscriptionStatus, className }: Subscri
   const statusLabel = STATUS_TRANSLATION_KEYS[status] ? tStatus(STATUS_TRANSLATION_KEYS[status]) : status;
 
   return (
-    <Card className={className}>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
-          <CreditCard className="size-5" />
-          {tCard('title')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
+    <BaseCard variant="default" rounded="md" size="lg" divided className={className}>
+      <BaseCardHeader
+        icon={<CreditCard className="size-5" />}
+        title={tCard('title')}
+      />
+      <BaseCardContent>
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-sm text-muted-foreground">{tCard('planLabel')}</span>
@@ -44,17 +48,16 @@ export function MembershipSummaryCard({ subscriptionStatus, className }: Subscri
               {statusLabel}
             </Badge>
           </div>
-
-          <div className="pt-3 border-t">
-            <Link
-              href="/profile/billing/my-plan"
-              className="text-sm text-primary hover:underline"
-            >
-              {tCard('viewPlanLink')}
-            </Link>
-          </div>
         </div>
-      </CardContent>
-    </Card>
+      </BaseCardContent>
+
+      <BaseCardFooter align="end">
+        <Link href="/profile/billing/my-plan">
+          <Button variant="link" size="sm" className="pr-0">
+            {tCard('viewPlanLink')}
+          </Button>
+        </Link>
+      </BaseCardFooter>
+    </BaseCard>
   );
 }

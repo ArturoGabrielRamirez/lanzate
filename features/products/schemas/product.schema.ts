@@ -133,7 +133,7 @@ export const productVariantSchema = yup.object({
  * Simple Variant Schema (product without attribute variants)
  */
 export const simpleVariantSchema = yup.object({
-  price: priceField.required(V.PRICE_REQUIRED),
+  price: priceField.nullable().required(V.PRICE_REQUIRED),
   stock: quantityField.nullable().optional(),
   sku: yup.string().optional(),
   barcode: yup.string().optional(),
