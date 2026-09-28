@@ -35,8 +35,9 @@ import { buildReadTools, buildWriteTools } from '@/features/ai-assistant/service
 import { buildSystemPromptService } from '@/features/ai-assistant/services/build-system-prompt.service';
 import { checkQuotaService } from '@/features/ai-assistant/services/check-quota.service';
 import { trackTokenUsageService } from '@/features/ai-assistant/services/track-token-usage.service';
+import { getSubscriptionByUserIdData } from '@/features/billing/data/getSubscriptionByUserId.data';
 import { requireAuth } from '@/features/auth/utils';
-import { prisma } from '@/lib/prisma';
+import { getOwnedStoreByIdData } from '@/features/stores/data/get-owned-store-by-id.data';
 
 import type { AiMessage, AiMessageRole } from '@prisma/client';
 
@@ -111,10 +112,7 @@ export async function POST(request: Request): Promise<Response> {
     const { message, storeId } = validatedBody;
 
     // 3. Verify the storeId belongs to the authenticated user
-    const store = await prisma.store.findFirst({
-      where: { id: storeId, ownerId: dbUserId },
-      select: { id: true, name: true },
-    });
+    const store = await getOwnedStoreByIdData(storeId, dbUserId);
 
     if (!store) {
       return Response.json(
@@ -125,10 +123,7 @@ export async function POST(request: Request): Promise<Response> {
 
     // 4. Check message quota for the current billing period
     // Retrieve the user's plan type from their subscription (default FREE)
-    const subscription = await prisma.subscription.findFirst({
-      where: { userId: dbUserId },
-      select: { accountType: true },
-    });
+    const subscription = await getSubscriptionByUserIdData(dbUserId);
     const planType = subscription?.accountType ?? 'FREE';
 
     const quotaStatus = await checkQuotaService({ userId: dbUserId, planType });
