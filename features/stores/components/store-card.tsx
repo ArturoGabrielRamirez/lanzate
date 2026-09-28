@@ -206,6 +206,11 @@ export function StoreCard({
                 </div>
               }
             />
+            <Link
+              href={`/stores/${store.subdomain}`}
+              className="absolute inset-0 z-1"
+              aria-label={store.name}
+            />
           </BaseSurface>
           {storeMenuContent}
         </DropDrawer>
@@ -215,7 +220,7 @@ export function StoreCard({
             size="sm"
             hover="default"
             rounded="md"
-            className="grow justify-between dark:shadow-2xl"
+            className="group grow justify-between dark:shadow-2xl"
             padding="none"
           >
             <BaseCardHeader
@@ -238,58 +243,66 @@ export function StoreCard({
               description={store.description}
               action={
                 <div className="hidden md:flex gap-1 relative z-20">
-                  <Button
-                    size="icon-xs"
-                    variant="outline"
-                    asChild
-                    tooltip={t("goToStorefront")}
-                  >
-                    <Link
-                      href={`/s/${store.subdomain}`}
-                      aria-label={t("goToStorefront")}
+                  <span className="inline-flex opacity-0 -translate-y-1 scale-90 pointer-events-none transition-all duration-200 ease-out delay-[180ms] group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100 group-hover:pointer-events-auto group-hover:delay-[0ms] group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:scale-100 group-focus-within:pointer-events-auto group-focus-within:delay-[0ms]">
+                    <Button
+                      size="icon-xs"
+                      variant="outline"
+                      asChild
+                      tooltip={t("goToStorefront")}
                     >
-                      <ExternalLink className="h-4 w-4" />
-                    </Link>
-                  </Button>
-                  <Button
-                    size="icon-xs"
-                    variant="outline"
-                    asChild
-                    tooltip={t("goToSales")}
-                  >
-                    <Link
-                      href={`/stores/${store.subdomain}/orders`}
-                      aria-label={t("goToSales")}
+                      <Link
+                        href={`/s/${store.subdomain}`}
+                        aria-label={t("goToStorefront")}
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                      </Link>
+                    </Button>
+                  </span>
+                  <span className="inline-flex opacity-0 -translate-y-1 scale-90 pointer-events-none transition-all duration-200 ease-out delay-[120ms] group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100 group-hover:pointer-events-auto group-hover:delay-[60ms] group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:scale-100 group-focus-within:pointer-events-auto group-focus-within:delay-[0ms]">
+                    <Button
+                      size="icon-xs"
+                      variant="outline"
+                      asChild
+                      tooltip={t("goToSales")}
                     >
-                      <ShoppingCart className="h-4 w-4" />
-                    </Link>
-                  </Button>
-                  <Button
-                    size="icon-xs"
-                    variant="outline"
-                    asChild
-                    tooltip={t("goToProducts")}
-                  >
-                    <Link
-                      href={`/stores/${store.subdomain}/products`}
-                      aria-label={t("goToProducts")}
+                      <Link
+                        href={`/stores/${store.subdomain}/orders`}
+                        aria-label={t("goToSales")}
+                      >
+                        <ShoppingCart className="h-4 w-4" />
+                      </Link>
+                    </Button>
+                  </span>
+                  <span className="inline-flex opacity-0 -translate-y-1 scale-90 pointer-events-none transition-all duration-200 ease-out delay-[60ms] group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100 group-hover:pointer-events-auto group-hover:delay-[120ms] group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:scale-100 group-focus-within:pointer-events-auto group-focus-within:delay-[0ms]">
+                    <Button
+                      size="icon-xs"
+                      variant="outline"
+                      asChild
+                      tooltip={t("goToProducts")}
                     >
-                      <Package className="h-4 w-4" />
-                    </Link>
-                  </Button>
-                  <Button
-                    size="icon-xs"
-                    variant="outline"
-                    asChild
-                    tooltip={t("goToSettings")}
-                  >
-                    <Link
-                      href={getStoreSettingsPath(store.subdomain)}
-                      aria-label={t("goToSettings")}
+                      <Link
+                        href={`/stores/${store.subdomain}/products`}
+                        aria-label={t("goToProducts")}
+                      >
+                        <Package className="h-4 w-4" />
+                      </Link>
+                    </Button>
+                  </span>
+                  <span className="inline-flex opacity-0 -translate-y-1 scale-90 pointer-events-none transition-all duration-200 ease-out delay-[0ms] group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100 group-hover:pointer-events-auto group-hover:delay-[180ms] group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:scale-100 group-focus-within:pointer-events-auto group-focus-within:delay-[0ms]">
+                    <Button
+                      size="icon-xs"
+                      variant="outline"
+                      asChild
+                      tooltip={t("goToSettings")}
                     >
-                      <Settings className="h-4 w-4" />
-                    </Link>
-                  </Button>
+                      <Link
+                        href={getStoreSettingsPath(store.subdomain)}
+                        aria-label={t("goToSettings")}
+                      >
+                        <Settings className="h-4 w-4" />
+                      </Link>
+                    </Button>
+                  </span>
                 </div>
               }
               icon={
