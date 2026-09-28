@@ -11,6 +11,7 @@
  *   4. LanzatitoExpression — brow + mouth
  */
 
+import { MASCOT_NAME } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { LanzatitoBodyMotion } from '@/features/ai-assistant/components/lanzatito-mascot/lanzatito-body-motion';
 import { LanzatitoExpression } from '@/features/ai-assistant/components/lanzatito-mascot/lanzatito-expression';
 import { LanzatitoEye } from '@/features/ai-assistant/components/lanzatito-mascot/lanzatito-eye';
@@ -29,7 +30,7 @@ export function LanzatitoMascot({ state, size = 80 }: LanzatitoMascotProps) {
         width={size}
         height={size}
         overflow="visible"
-        aria-label={`Navi — estado: ${state}`}
+        aria-label={`${MASCOT_NAME} — estado: ${state}`}
         role="img"
       >
         <LanzatitoOverlays state={state} />

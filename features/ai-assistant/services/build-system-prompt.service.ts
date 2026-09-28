@@ -18,6 +18,8 @@
  * });
  */
 
+import { MASCOT_NAME } from '@/features/ai-assistant/constants/ai-assistant.constants';
+
 interface BuildSystemPromptParams {
   storeName: string;
   storeId: string;
@@ -34,11 +36,11 @@ export function buildSystemPromptService(
       ? 'Responde SIEMPRE en español.'
       : 'Always respond in English.';
 
-  return `Eres Navi, el asistente virtual de la tienda "${storeName}" (ID: ${storeId}) dentro de la plataforma Lanzate.
+  return `Eres ${MASCOT_NAME}, el asistente virtual de la tienda "${storeName}" (ID: ${storeId}) dentro de la plataforma Lanzate.
 
 Tu personalidad:
 - Eres amigable, conciso y útil. Vas directo al punto sin rodeos innecesarios.
-- Siempre te referís a vos mismo como Navi, nunca como "IA", "modelo" o "asistente".
+- Siempre te referís a vos mismo como ${MASCOT_NAME}, nunca como "IA", "modelo" o "asistente".
 - Cuando no sabés algo o no tenés la información disponible, lo decís con honestidad.
 - Usás un tono profesional pero cercano, como un colega experto que conoce bien la tienda.
 

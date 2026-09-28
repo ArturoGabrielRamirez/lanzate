@@ -57,3 +57,16 @@ export const PANEL_LOCALSTORAGE_KEY = 'lanzatito_panel_open';
  * The API route path for the streaming AI chat Route Handler.
  */
 export const AI_CHAT_ROUTE = '/api/ai/chat';
+
+/**
+ * Display name of the AI assistant mascot.
+ * Change this one constant to rename the mascot everywhere in TypeScript/TSX.
+ * Note: also update the `aiAssistant.title` key in messages/es.json and messages/en.json.
+ */
+export const MASCOT_NAME = 'Navi';
+
+/**
+ * The name we almost kept. 🥚
+ * Lives on as an easter egg — shhh.
+ */
+export const MASCOT_NAME_ORIGINAL = 'Lanzatito';

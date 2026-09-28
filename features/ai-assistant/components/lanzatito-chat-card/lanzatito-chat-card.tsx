@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { RotateCcw, Sparkles, X } from 'lucide-react';
 
+import { MASCOT_NAME } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { ChatThreadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/chat-thread-view';
 import { LanzatitoMascot } from '@/features/ai-assistant/components/lanzatito-mascot/lanzatito-mascot';
 import { useLanzatitoBubble } from '@/features/ai-assistant/hooks/use-lanzatito-bubble';
@@ -96,13 +97,13 @@ export function LanzatitoChatCard({
         interactive={!isExpanded}
         onClick={!isExpanded ? () => setIsExpanded(true) : undefined}
         role={!isExpanded ? 'button' : undefined}
-        aria-label={!isExpanded ? 'Abrir Navi — asistente IA' : undefined}
+        aria-label={!isExpanded ? `Abrir ${MASCOT_NAME} — asistente IA` : undefined}
       >
         <LanzatitoMascot state="ready" size={72} />
         <div className="flex flex-col items-center gap-0.5 text-center px-2">
           <span className="font-semibold text-sm text-foreground flex items-center gap-1">
             <Sparkles className="h-3.5 w-3.5 text-primary" />
-            Navi
+            {MASCOT_NAME}
           </span>
           <span className="text-xs text-muted-foreground leading-snug">
             Consultame lo que necesitás
@@ -129,7 +130,7 @@ export function LanzatitoChatCard({
                 <LanzatitoMascot state={mascotState} size={52} />
                 <span className="font-semibold text-sm text-foreground flex-1 flex items-center gap-1">
                   <Sparkles className="h-3.5 w-3.5 text-primary" />
-                  Navi
+                  {MASCOT_NAME}
                 </span>
                 <button
                   type="button"
