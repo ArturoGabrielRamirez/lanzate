@@ -1,15 +1,12 @@
 'use server';
 
 import { closeConversationData } from '@/features/ai-assistant/data/close-conversation.data';
+import type { ResetConversationParams } from '@/features/ai-assistant/types/ai-assistant.types';
 import { requireAuth } from '@/features/auth/utils';
 import type { ServerResponse } from '@/features/global/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { prisma } from '@/lib/prisma';
-
-interface ResetConversationParams {
-  storeId: string;
-}
 
 /**
  * Closes the active AI conversation for the current user + store.

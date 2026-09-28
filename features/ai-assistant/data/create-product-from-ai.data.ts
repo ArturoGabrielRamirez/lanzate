@@ -19,20 +19,10 @@
  * @returns A flat `AiProductData` object ready for the tool result payload
  */
 
+import type { AiProductData, CreateProductFromAiInput } from '@/features/ai-assistant/types/ai-assistant.types';
 import { slugify } from '@/features/global/utils/slugify';
 import { LOW_STOCK_DEFAULT_THRESHOLD } from '@/features/products/constants';
 import { prisma } from '@/lib/prisma';
-
-import type { AiProductData } from '@/features/ai-assistant/types/ai-assistant.types';
-
-export interface CreateProductFromAiInput {
-  storeId: string;
-  name: string;
-  price: number;
-  stock: number;
-  category?: string;
-  description?: string;
-}
 
 export async function createProductFromAiData(
   input: CreateProductFromAiInput

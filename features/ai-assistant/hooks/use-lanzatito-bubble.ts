@@ -10,26 +10,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-const BUBBLE_DELAY_MS = 45_000; // 45 seconds idle before showing
-const AUTO_DISMISS_MS = 8_000;  // auto-hide after 8 seconds
-const STORAGE_KEY = 'lanzatito-bubble-dismissed';
-
-const MESSAGES = [
-  '¿Tenés alguna duda sobre tu tienda?',
-  '¿Querés cargar un producto nuevo? ¡Te ayudo!',
-  'Podés consultarme sobre tus ventas y métricas.',
-  '¿Necesitás ayuda con tus órdenes?',
-  '¿Configuraste tu sucursal? ¡Puedo guiarte!',
-] as const;
-
-interface UseLanzatitoBubbleResult {
-  isVisible: boolean;
-  message: string;
-  neverShow: boolean;
-  dismiss: () => void;
-  dismissForever: () => void;
-  restoreMessages: () => void;
-}
+import { BUBBLE_DELAY_MS, AUTO_DISMISS_MS, BUBBLE_STORAGE_KEY, BUBBLE_MESSAGES } from '@/features/ai-assistant/constants/ai-assistant.constants';
+import type { UseLanzatitoBubbleResult } from '@/features/ai-assistant/types/ai-assistant.types';
 
 export function useLanzatitoBubble(isPanelOpen: boolean): UseLanzatitoBubbleResult {
   const [isVisible, setIsVisible] = useState(false);
@@ -40,7 +22,7 @@ export function useLanzatitoBubble(isPanelOpen: boolean): UseLanzatitoBubbleResu
   // Read localStorage on mount
   useEffect(() => {
     try {
-      if (localStorage.getItem(STORAGE_KEY) === 'true') setNeverShow(true);
+      if (localStorage.getItem(BUBBLE_STORAGE_KEY) === 'true') setNeverShow(true);
     } catch {}
   }, []);
 
@@ -52,8 +34,8 @@ export function useLanzatitoBubble(isPanelOpen: boolean): UseLanzatitoBubbleResu
     }
 
     const timer = setTimeout(() => {
-      const idx = Math.floor(Math.random() * MESSAGES.length);
-      setMessage(MESSAGES[idx]);
+      const idx = Math.floor(Math.random() * BUBBLE_MESSAGES.length);
+      setMessage(BUBBLE_MESSAGES[idx]);
       setIsVisible(true);
     }, BUBBLE_DELAY_MS);
 
@@ -73,7 +55,7 @@ export function useLanzatitoBubble(isPanelOpen: boolean): UseLanzatitoBubbleResu
 
   const dismissForever = useCallback(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, 'true');
+      localStorage.setItem(BUBBLE_STORAGE_KEY, 'true');
     } catch {}
     setNeverShow(true);
     setIsVisible(false);
@@ -81,7 +63,7 @@ export function useLanzatitoBubble(isPanelOpen: boolean): UseLanzatitoBubbleResu
 
   const restoreMessages = useCallback(() => {
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(BUBBLE_STORAGE_KEY);
     } catch {}
     setNeverShow(false);
   }, []);

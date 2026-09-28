@@ -5,6 +5,8 @@
  * All types are exported from this file and re-exported from the types index.
  */
 
+import type { AiMessage, AiMessageRole } from '@prisma/client';
+
 /**
  * The four animated states of the Lanzatito mascot.
  * - pensando: Thinking / waiting for AI response
@@ -167,4 +169,146 @@ export interface ConversationFullViewProps {
 export interface GetQuotaStatusParams {
   userId: string;
   planType: string;
+}
+
+// ---------------------------------------------------------------------------
+// Action Params & Results
+// ---------------------------------------------------------------------------
+
+export interface LoadConversationHistoryParams {
+  conversationId: string;
+}
+
+export interface LoadConversationHistoryResult {
+  messages: AiMessage[];
+  totalCount: number;
+  isAtSoftCap: boolean;
+}
+
+export interface ResetConversationParams {
+  storeId: string;
+}
+
+// ---------------------------------------------------------------------------
+// Service Params
+// ---------------------------------------------------------------------------
+
+export interface CheckQuotaParams {
+  userId: string;
+  planType: string;
+}
+
+export interface TrackTokenUsageParams {
+  userId: string;
+  tokensUsed: number;
+}
+
+// ---------------------------------------------------------------------------
+// Data Layer Params & Results
+// ---------------------------------------------------------------------------
+
+export interface GetConversationMessagesOptions {
+  limit?: number;
+  softCapLimit?: number;
+}
+
+export interface GetConversationMessagesResult {
+  messages: AiMessage[];
+  totalCount: number;
+  isAtSoftCap: boolean;
+}
+
+export interface AppendMessageInput {
+  conversationId: string;
+  role: AiMessageRole;
+  content: string;
+  imageUrls?: string[];
+}
+
+export interface AiTopProduct {
+  productId: string;
+  name: string;
+  unitsSold: number;
+}
+
+export interface AiStoreStats {
+  revenueLast30Days: number;
+  orderCountLast30Days: number;
+  topProducts: AiTopProduct[];
+  revenueChangePercent: number | null;
+}
+
+export interface AiProductItem {
+  id: string;
+  name: string;
+  price: number | null;
+  stock: number;
+  category: string | null;
+}
+
+export interface AiBranchItem {
+  id: string;
+  name: string;
+  address: string | null;
+  isMain: boolean;
+}
+
+export interface CreateProductFromAiInput {
+  storeId: string;
+  name: string;
+  price: number;
+  stock: number;
+  category?: string;
+  description?: string;
+}
+
+export interface UpdateProductFromAiInput {
+  storeId: string;
+  productId: string;
+  name?: string;
+  price?: number;
+  stock?: number;
+  category?: string;
+  description?: string;
+}
+
+// ---------------------------------------------------------------------------
+// Hook Return Types
+// ---------------------------------------------------------------------------
+
+export interface UseLanzatitoBubbleResult {
+  isVisible: boolean;
+  message: string;
+  neverShow: boolean;
+  dismiss: () => void;
+  dismissForever: () => void;
+  restoreMessages: () => void;
+}
+
+export interface UseLanzatitoPanelResult {
+  isOpen: boolean;
+  open: () => void;
+  close: () => void;
+  toggle: () => void;
+}
+
+// ---------------------------------------------------------------------------
+// Additional Component Props
+// ---------------------------------------------------------------------------
+
+export interface LanzatitoBubbleProps {
+  isVisible: boolean;
+  message: string;
+  onDismiss: () => void;
+  onDismissForever: () => void;
+}
+
+export interface ChatThreadViewProps {
+  messages: ChatMessage[];
+  isLoading: boolean;
+  quotaStatus: QuotaStatus | null;
+  onSend: (text: string) => void;
+  storeSubdomain?: string;
+  bubbleDismissedForever?: boolean;
+  onRestoreBubble?: () => void;
 }

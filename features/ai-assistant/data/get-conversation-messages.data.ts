@@ -10,20 +10,8 @@
  * @param options.softCapLimit - The cap threshold for isAtSoftCap (default: 100)
  * @returns Messages ordered by createdAt ASC, total count, and soft-cap flag
  */
+import type { GetConversationMessagesOptions, GetConversationMessagesResult } from '@/features/ai-assistant/types/ai-assistant.types';
 import { prisma } from '@/lib/prisma';
-
-import type { AiMessage } from '@prisma/client';
-
-interface GetConversationMessagesOptions {
-  limit?: number;
-  softCapLimit?: number;
-}
-
-interface GetConversationMessagesResult {
-  messages: AiMessage[];
-  totalCount: number;
-  isAtSoftCap: boolean;
-}
 
 export async function getConversationMessagesData(
   conversationId: string,

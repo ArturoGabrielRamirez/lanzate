@@ -12,17 +12,7 @@
 import { ChatInput } from '@/features/ai-assistant/components/ai-assistant-panel/chat-input';
 import { ChatMessageList } from '@/features/ai-assistant/components/ai-assistant-panel/chat-message-list';
 import { QuotaCounter } from '@/features/ai-assistant/components/ai-assistant-panel/quota-counter';
-import type { QuotaStatus, ChatMessage } from '@/features/ai-assistant/types/ai-assistant.types';
-
-interface ChatThreadViewProps {
-  messages: ChatMessage[];
-  isLoading: boolean;
-  quotaStatus: QuotaStatus | null;
-  onSend: (text: string) => void;
-  storeSubdomain?: string;
-  bubbleDismissedForever?: boolean;
-  onRestoreBubble?: () => void;
-}
+import type { ChatThreadViewProps } from '@/features/ai-assistant/types/ai-assistant.types';
 
 export function ChatThreadView({
   messages,

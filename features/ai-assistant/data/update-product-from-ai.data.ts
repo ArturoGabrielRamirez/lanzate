@@ -20,19 +20,8 @@
  * @returns Flat `AiProductData` reflecting the post-update state
  */
 
+import type { AiProductData, UpdateProductFromAiInput } from '@/features/ai-assistant/types/ai-assistant.types';
 import { prisma } from '@/lib/prisma';
-
-import type { AiProductData } from '@/features/ai-assistant/types/ai-assistant.types';
-
-export interface UpdateProductFromAiInput {
-  storeId: string;
-  productId: string;
-  name?: string;
-  price?: number;
-  stock?: number;
-  category?: string;
-  description?: string;
-}
 
 export async function updateProductFromAiData(
   input: UpdateProductFromAiInput

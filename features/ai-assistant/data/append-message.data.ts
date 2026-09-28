@@ -11,16 +11,10 @@
  * @param input.imageUrls - Optional array of Supabase image URL references
  * @returns The created AiMessage record
  */
+import type { AppendMessageInput } from '@/features/ai-assistant/types/ai-assistant.types';
 import { prisma } from '@/lib/prisma';
 
-import type { AiMessage, AiMessageRole } from '@prisma/client';
-
-interface AppendMessageInput {
-  conversationId: string;
-  role: AiMessageRole;
-  content: string;
-  imageUrls?: string[];
-}
+import type { AiMessage } from '@prisma/client';
 
 export async function appendMessageData(
   input: AppendMessageInput

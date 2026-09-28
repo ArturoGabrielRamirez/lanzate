@@ -16,11 +16,7 @@
  * trackTokenUsageService({ userId, tokensUsed: usage.totalTokens });
  */
 import { incrementTokensUsedData } from '@/features/ai-assistant/data/increment-tokens-used.data';
-
-interface TrackTokenUsageParams {
-  userId: string;
-  tokensUsed: number;
-}
+import type { TrackTokenUsageParams } from '@/features/ai-assistant/types/ai-assistant.types';
 
 export async function trackTokenUsageService(
   params: TrackTokenUsageParams

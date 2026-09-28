@@ -59,6 +59,47 @@ export const PANEL_LOCALSTORAGE_KEY = 'lanzatito_panel_open';
 export const AI_CHAT_ROUTE = '/api/ai/chat';
 
 /**
+ * localStorage key for persisting the bubble "never show" preference.
+ */
+export const BUBBLE_STORAGE_KEY = 'lanzatito-bubble-dismissed';
+
+/**
+ * Milliseconds to wait after the panel closes before showing the proactive bubble.
+ */
+export const BUBBLE_DELAY_MS = 45_000;
+
+/**
+ * Milliseconds before the proactive bubble auto-dismisses.
+ */
+export const AUTO_DISMISS_MS = 8_000;
+
+/**
+ * Proactive bubble messages shown when the user is idle with the panel closed.
+ */
+export const BUBBLE_MESSAGES = [
+  '¿Tenés alguna duda sobre tu tienda?',
+  '¿Querés cargar un producto nuevo? ¡Te ayudo!',
+  'Podés consultarme sobre tus ventas y métricas.',
+  '¿Necesitás ayuda con tus órdenes?',
+  '¿Configuraste tu sucursal? ¡Puedo guiarte!',
+] as const;
+
+/**
+ * DOM custom event name used to sync panel open/closed state across instances.
+ */
+export const PANEL_SYNC_EVENT = 'lanzatito:panel';
+
+/**
+ * Suggestion chips shown in the empty chat state.
+ */
+export const SUGGESTION_CHIPS = [
+  '¿Cuánto vendí en los últimos 30 días?',
+  'Quiero crear un producto nuevo',
+  '¿Cuáles son mis últimos pedidos?',
+  '¿Cuáles son mis productos más vendidos?',
+] as const;
+
+/**
  * Display name of the AI assistant mascot.
  * Change this one constant to rename the mascot everywhere in TypeScript/TSX.
  * Note: also update the `aiAssistant.title` key in messages/es.json and messages/en.json.

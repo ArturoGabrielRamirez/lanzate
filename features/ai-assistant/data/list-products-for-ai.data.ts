@@ -9,15 +9,8 @@
  * @param storeId - The store to fetch products from
  * @returns Array of simplified product objects (name, price, stock, category)
  */
+import type { AiProductItem } from '@/features/ai-assistant/types/ai-assistant.types';
 import { prisma } from '@/lib/prisma';
-
-export interface AiProductItem {
-  id: string;
-  name: string;
-  price: number | null;
-  stock: number;
-  category: string | null;
-}
 
 export async function listProductsForAiData(
   storeId: string

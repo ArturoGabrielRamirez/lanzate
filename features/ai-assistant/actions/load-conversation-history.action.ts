@@ -21,21 +21,10 @@
 
 import { CONTEXT_WINDOW_SIZE } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { getConversationMessagesData } from '@/features/ai-assistant/data/get-conversation-messages.data';
+import type { LoadConversationHistoryParams, LoadConversationHistoryResult } from '@/features/ai-assistant/types/ai-assistant.types';
 import type { ServerResponse } from '@/features/global/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-
-import type { AiMessage } from '@prisma/client';
-
-interface LoadConversationHistoryParams {
-  conversationId: string;
-}
-
-interface LoadConversationHistoryResult {
-  messages: AiMessage[];
-  totalCount: number;
-  isAtSoftCap: boolean;
-}
 
 export async function loadConversationHistoryAction(
   params: LoadConversationHistoryParams

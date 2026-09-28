@@ -7,14 +7,8 @@
  * @param storeId - The store to fetch branches from
  * @returns Array of simplified branch objects (name, address, isActive)
  */
+import type { AiBranchItem } from '@/features/ai-assistant/types/ai-assistant.types';
 import { prisma } from '@/lib/prisma';
-
-export interface AiBranchItem {
-  id: string;
-  name: string;
-  address: string | null;
-  isMain: boolean;
-}
 
 export async function listBranchesForAiData(
   storeId: string

@@ -15,12 +15,7 @@ import { X } from 'lucide-react';
 
 import { AnimatePresence, motion } from 'framer-motion';
 
-interface LanzatitoBubbleProps {
-  isVisible: boolean;
-  message: string;
-  onDismiss: () => void;
-  onDismissForever: () => void;
-}
+import type { LanzatitoBubbleProps } from '@/features/ai-assistant/types/ai-assistant.types';
 
 export function LanzatitoBubble({
   isVisible,

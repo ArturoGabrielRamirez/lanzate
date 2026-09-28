@@ -13,16 +13,8 @@
 
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 
-import { PANEL_LOCALSTORAGE_KEY } from '@/features/ai-assistant/constants/ai-assistant.constants';
-
-interface UseLanzatitoPanelResult {
-  isOpen: boolean;
-  open: () => void;
-  close: () => void;
-  toggle: () => void;
-}
-
-const SYNC_EVENT = 'lanzatito:panel';
+import { PANEL_LOCALSTORAGE_KEY, PANEL_SYNC_EVENT } from '@/features/ai-assistant/constants/ai-assistant.constants';
+import type { UseLanzatitoPanelResult } from '@/features/ai-assistant/types/ai-assistant.types';
 
 function persist(value: boolean) {
   try {
@@ -34,7 +26,7 @@ function broadcast(value: boolean) {
   // Defer to next microtask to avoid React's "setState during render" warning
   // when another component is listening via a custom event handler.
   queueMicrotask(() => {
-    window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: { open: value } }));
+    window.dispatchEvent(new CustomEvent(PANEL_SYNC_EVENT, { detail: { open: value } }));
   });
 }
 
@@ -51,8 +43,8 @@ export function useLanzatitoPanel(): UseLanzatitoPanelResult {
     const handler = (e: CustomEvent<{ open: boolean }>) => {
       setIsOpen(e.detail.open);
     };
-    window.addEventListener(SYNC_EVENT, handler as EventListener);
-    return () => window.removeEventListener(SYNC_EVENT, handler as EventListener);
+    window.addEventListener(PANEL_SYNC_EVENT, handler as EventListener);
+    return () => window.removeEventListener(PANEL_SYNC_EVENT, handler as EventListener);
   }, []);
 
   const open = useCallback(() => {

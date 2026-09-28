@@ -22,16 +22,10 @@ import { useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
+import { SUGGESTION_CHIPS } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { ProductCardArtifact } from '@/features/ai-assistant/components/ai-assistant-panel/product-card-artifact';
 import type { ChatMessageListProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { cn } from '@/features/shadcn/utils/cn';
-
-const SUGGESTION_CHIPS = [
-  '¿Cuánto vendí en los últimos 30 días?',
-  'Quiero crear un producto nuevo',
-  '¿Cuáles son mis últimos pedidos?',
-  '¿Cuáles son mis productos más vendidos?',
-] as const;
 
 export function ChatMessageList({ messages, isLoading, onSend, storeSubdomain }: ChatMessageListProps) {
   const bottomRef = useRef<HTMLDivElement>(null);

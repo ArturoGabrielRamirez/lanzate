@@ -20,12 +20,7 @@
  */
 import { QUOTA_LIMITS } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { getAiUsageData } from '@/features/ai-assistant/data/get-ai-usage.data';
-import type { QuotaStatus } from '@/features/ai-assistant/types/ai-assistant.types';
-
-interface CheckQuotaParams {
-  userId: string;
-  planType: string;
-}
+import type { CheckQuotaParams, QuotaStatus } from '@/features/ai-assistant/types/ai-assistant.types';
 
 export async function checkQuotaService(
   params: CheckQuotaParams

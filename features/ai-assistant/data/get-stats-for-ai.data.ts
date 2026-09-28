@@ -14,22 +14,10 @@
  * @param storeId - The store to compute stats for
  * @returns Business metrics object
  */
+import type { AiStoreStats, AiTopProduct } from '@/features/ai-assistant/types/ai-assistant.types';
 import { OrderLifecycleStatus } from '@prisma/client';
 
 import { prisma } from '@/lib/prisma';
-
-export interface AiTopProduct {
-  productId: string;
-  name: string;
-  unitsSold: number;
-}
-
-export interface AiStoreStats {
-  revenueLast30Days: number;
-  orderCountLast30Days: number;
-  topProducts: AiTopProduct[];
-  revenueChangePercent: number | null;
-}
 
 export async function getStatsForAiData(
   storeId: string
