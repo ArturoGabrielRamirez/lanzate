@@ -9,7 +9,11 @@ const AUTH_FILE = 'scripts/screenshots/.auth/user.json';
 const OUT_DIR = 'scripts/screenshots/output';
 
 const VIEWPORTS = {
-  mobile: { ...devices['iPhone 13'] },
+  // devices['iPhone 13'] trae viewport 390x664 (664 = alto de pantalla 844
+  // menos la barra de Safari). Para capturas no hay barra real que descontar,
+  // así que usamos el alto completo de pantalla (844) — si no, secciones con
+  // h-screen/100vh recortan contenido que "no entra" en los 664px.
+  mobile: { ...devices['iPhone 13'], viewport: { width: 390, height: 844 } },
   laptop: { viewport: { width: 1366, height: 768 } },
   desktop: { viewport: { width: 1920, height: 1080 } },
 } as const;
@@ -45,16 +49,23 @@ async function capture(routes: string[], useAuth: boolean) {
         const dir = `${OUT_DIR}/${viewportName}/${locale}`;
         await mkdir(dir, { recursive: true });
 
-        // domcontentloaded, no networkidle: varias páginas (ej. /profile)
-        // tienen polling/realtime de fondo que nunca deja la red "quieta".
-        await page.goto(url, { waitUntil: 'domcontentloaded' });
-        // La mayoría de las animaciones de entrada (framer-motion) del proyecto
-        // terminan en ~0.5-0.8s (delay + duration). No todas respetan
-        // prefers-reduced-motion, así que este wait fijo es el que realmente
-        // asegura que terminen antes del screenshot.
-        await page.waitForTimeout(1000);
-        await page.screenshot({ path: `${dir}/${safeName}.png`, fullPage: true });
-        console.log(`✓ [${viewportName}] ${url}`);
+        try {
+          // domcontentloaded, no networkidle: varias páginas (ej. /profile)
+          // tienen polling/realtime de fondo que nunca deja la red "quieta".
+          // Timeout generoso: la primera visita a una ruta todavía no
+          // compilada por Turbopack puede tardar bastante (ver /profile/billing).
+          await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+          // La mayoría de las animaciones de entrada (framer-motion) del proyecto
+          // terminan en ~0.5-0.8s (delay + duration). No todas respetan
+          // prefers-reduced-motion, así que este wait fijo es el que realmente
+          // asegura que terminen antes del screenshot.
+          await page.waitForTimeout(1000);
+          await page.screenshot({ path: `${dir}/${safeName}.png`, fullPage: true });
+          console.log(`✓ [${viewportName}] ${url}`);
+        } catch (err) {
+          // Una página lenta/rota no debe tirar abajo el resto de la corrida.
+          console.error(`✗ [${viewportName}] ${url}:`, (err as Error).message);
+        }
       }
     }
 

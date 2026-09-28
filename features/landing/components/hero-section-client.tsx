@@ -113,7 +113,7 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta }: HeroSe
             </motion.div>
           </AnimatePresence>
 
-          <BaseSurface grainy className="h-full p-6 md:p-12 dark:bg-zinc-900/60 bg-zinc-900/5 backdrop-blur-2xl border-white/10 relative w-full md:hidden">
+          <BaseSurface grainy className="h-full p-6 md:p-12 dark:bg-zinc-900/60 bg-zinc-900/5 backdrop-blur-2xl border-white/10 relative w-full md:hidden ">
             <div className="relative h-full overflow-hidden flex flex-col justify-end">
               <AnimatePresence mode="wait">
                 {(!section.content || section.imageWithContent) && (
