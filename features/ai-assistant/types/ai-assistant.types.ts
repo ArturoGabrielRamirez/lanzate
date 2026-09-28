@@ -160,3 +160,11 @@ export interface AiAssistantPanelProps {
 export interface ConversationFullViewProps {
   onStartNew: () => void;
 }
+
+/**
+ * Params for the getQuotaStatusAction server action.
+ */
+export interface GetQuotaStatusParams {
+  userId: string;
+  planType: string;
+}

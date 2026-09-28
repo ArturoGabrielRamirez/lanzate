@@ -23,15 +23,10 @@
  */
 
 import { checkQuotaService } from '@/features/ai-assistant/services/check-quota.service';
-import type { QuotaStatus } from '@/features/ai-assistant/types/ai-assistant.types';
+import type { GetQuotaStatusParams, QuotaStatus } from '@/features/ai-assistant/types/ai-assistant.types';
 import type { ServerResponse } from '@/features/global/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-
-interface GetQuotaStatusParams {
-  userId: string;
-  planType: string;
-}
 
 export async function getQuotaStatusAction(
   params: GetQuotaStatusParams
