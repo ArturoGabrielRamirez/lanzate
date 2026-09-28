@@ -18,9 +18,9 @@
  *      (FREE=7, PRO=30, ENTERPRISE=90)
  *
  * Component — panel view transitions (happy-dom, framer-motion mocked):
- *   7. QuotaExhaustedView renders LanzatitoMascot with data-state="error"
+ *   7. QuotaExhaustedView renders NaviMascot with data-state="error"
  *   8. QuotaExhaustedView renders a link pointing to the billing/upgrade path
- *   9. ConversationFullView renders LanzatitoMascot with data-state="listo"
+ *   9. ConversationFullView renders NaviMascot with data-state="listo"
  *  10. ConversationFullView calls onStartNew when the button is clicked
  */
 
@@ -329,12 +329,12 @@ describe('evictConversationsService', () => {
 
 describe('QuotaExhaustedView', () => {
   /**
-   * Test 7: QuotaExhaustedView renders LanzatitoMascot in the "error" state.
+   * Test 7: QuotaExhaustedView renders NaviMascot in the "error" state.
    *
    * When a user's monthly quota is exhausted the panel must show the mascot
    * in the error state to communicate the blocked condition visually.
    */
-  it('renders LanzatitoMascot with data-state="error"', () => {
+  it('renders NaviMascot with data-state="error"', () => {
     const { container } = render(<QuotaExhaustedView />);
 
     const mascot = container.querySelector('[data-testid="lanzatito-mascot"]');
@@ -358,12 +358,12 @@ describe('QuotaExhaustedView', () => {
 
 describe('ConversationFullView', () => {
   /**
-   * Test 9: ConversationFullView renders LanzatitoMascot in the "listo" state.
+   * Test 9: ConversationFullView renders NaviMascot in the "listo" state.
    *
    * Reaching the 100-message soft cap is a positive completion event, so the
    * mascot shows the done/happy state rather than error.
    */
-  it('renders LanzatitoMascot with data-state="listo"', () => {
+  it('renders NaviMascot with data-state="listo"', () => {
     const { container } = render(<ConversationFullView onStartNew={() => {}} />);
 
     const mascot = container.querySelector('[data-testid="lanzatito-mascot"]');

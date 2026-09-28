@@ -107,7 +107,7 @@ mock.module('@/features/shadcn/components/ui/drawer', () => ({
 }));
 
 // ---------------------------------------------------------------------------
-// Mock the server action used by useLanzatitoChat (prevents DB calls)
+// Mock the server action used by useNaviChat (prevents DB calls)
 // ---------------------------------------------------------------------------
 mock.module('@/features/ai-assistant/actions/get-quota-status.action', () => ({
   getQuotaStatusAction: async () => ({

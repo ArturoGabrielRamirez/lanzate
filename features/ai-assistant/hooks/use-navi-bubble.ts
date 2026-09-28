@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * useLanzatitoBubble — Proactive Speech Bubble Hook
+ * useNaviBubble — Proactive Speech Bubble Hook
  *
  * After BUBBLE_DELAY_MS of the panel being closed, shows a proactive message bubble.
  * Persists "no mostrar más" to localStorage so dismissed users never see it again.
@@ -11,9 +11,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { BUBBLE_DELAY_MS, AUTO_DISMISS_MS, BUBBLE_STORAGE_KEY, BUBBLE_MESSAGES } from '@/features/ai-assistant/constants/ai-assistant.constants';
-import type { UseLanzatitoBubbleResult } from '@/features/ai-assistant/types/ai-assistant.types';
+import type { UseNaviBubbleResult } from '@/features/ai-assistant/types/ai-assistant.types';
 
-export function useLanzatitoBubble(isPanelOpen: boolean): UseLanzatitoBubbleResult {
+export function useNaviBubble(isPanelOpen: boolean): UseNaviBubbleResult {
   const [isVisible, setIsVisible] = useState(false);
   const [message, setMessage] = useState<string>(BUBBLE_MESSAGES[0]);
   const [neverShow, setNeverShow] = useState(false);

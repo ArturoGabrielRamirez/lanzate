@@ -62,18 +62,18 @@ export interface ConversationContext {
 }
 
 /**
- * Props for the static LanzatitoBody SVG component.
+ * Props for the static NaviBody SVG component.
  * flameColor defaults to the standard orange; set to red for the error state.
  */
-export interface LanzatitoBodyProps {
+export interface NaviBodyProps {
   state: MascotState;
 }
 
 /**
- * Props for the top-level LanzatitoMascot composed component.
+ * Props for the top-level NaviMascot composed component.
  * size controls the rendered pixel dimensions (width and height).
  */
-export interface LanzatitoMascotProps {
+export interface NaviMascotProps {
   state: MascotState;
   size?: number;
 }
@@ -121,13 +121,13 @@ export type UIMessageChunk =
 // Hook Params & Returns (extended)
 // ---------------------------------------------------------------------------
 
-export interface UseLanzatitoChatParams {
+export interface UseNaviChatParams {
   storeId: string;
   userId: string;
   planType: string;
 }
 
-export interface UseLanzatitoChatResult {
+export interface UseNaviChatResult {
   messages: ChatMessage[];
   mascotState: MascotState;
   isLoading: boolean;
@@ -136,21 +136,21 @@ export interface UseLanzatitoChatResult {
   startNewConversation: () => void;
 }
 
-export interface LanzatitoBodyMotionProps {
+export interface NaviBodyMotionProps {
   state: MascotState;
 }
 
-export interface LanzatitoExpressionProps {
+export interface NaviExpressionProps {
   state: MascotState;
 }
 
 export type SearchingMouth = 'circle' | 'smirk';
 
-export interface LanzatitoEyeProps {
+export interface NaviEyeProps {
   state: MascotState;
 }
 
-export interface LanzatitoOverlaysProps {
+export interface NaviOverlaysProps {
   state: MascotState;
 }
 
@@ -352,7 +352,7 @@ export interface UpdateProductFromAiInput {
 // Hook Return Types
 // ---------------------------------------------------------------------------
 
-export interface UseLanzatitoBubbleResult {
+export interface UseNaviBubbleResult {
   isVisible: boolean;
   message: string;
   neverShow: boolean;
@@ -361,7 +361,7 @@ export interface UseLanzatitoBubbleResult {
   restoreMessages: () => void;
 }
 
-export interface UseLanzatitoPanelResult {
+export interface UseNaviPanelResult {
   isOpen: boolean;
   open: () => void;
   close: () => void;
@@ -372,7 +372,7 @@ export interface UseLanzatitoPanelResult {
 // Additional Component Props
 // ---------------------------------------------------------------------------
 
-export interface LanzatitoBubbleProps {
+export interface NaviBubbleProps {
   isVisible: boolean;
   message: string;
   onDismiss: () => void;
@@ -401,7 +401,7 @@ export interface ProductCardArtifactProps {
   storeSubdomain?: string;
 }
 
-export interface LanzatitoChatCardProps {
+export interface NaviChatCardProps {
   index: number;
   storeId: string;
   storeSubdomain?: string;

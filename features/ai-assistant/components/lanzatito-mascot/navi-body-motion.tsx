@@ -2,10 +2,10 @@
 
 import { motion } from 'framer-motion';
 
-import { LanzatitoBody } from '@/features/ai-assistant/components/lanzatito-mascot/lanzatito-body';
-import type { LanzatitoBodyMotionProps } from '@/features/ai-assistant/types/ai-assistant.types';
+import { NaviBody } from '@/features/ai-assistant/components/lanzatito-mascot/navi-body';
+import type { NaviBodyMotionProps } from '@/features/ai-assistant/types/ai-assistant.types';
 
-export function LanzatitoBodyMotion({ state }: LanzatitoBodyMotionProps) {
+export function NaviBodyMotion({ state }: NaviBodyMotionProps) {
   const isSleeping = state === 'sleeping';
   const rotate = state === 'thinking' ? -4 : isSleeping ? 3 : 0;
   const floatY = isSleeping ? [0, -3, 0] : [0, -6, 0];
@@ -24,7 +24,7 @@ export function LanzatitoBodyMotion({ state }: LanzatitoBodyMotionProps) {
       }}
       style={{ originX: '50px', originY: '67px' }}
     >
-      <LanzatitoBody state={state} />
+      <NaviBody state={state} />
     </motion.g>
   );
 }

@@ -2,6 +2,10 @@ import { NextResponse } from 'next/server';
 
 import { getUserBySupabaseId, updateUserData } from '@/features/auth/data';
 import { createUserService } from '@/features/auth/services';
+import { WelcomeEmail } from '@/features/global/components/email-templates';
+import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { sendEmail } from '@/features/global/services/email.service';
+import { fireLog } from '@/features/global/utils/fire-log';
 import { countClaimableOrdersByEmailData } from '@/features/storefront/orders/data/count-claimable-orders-by-email.data';
 import { createClient } from '@/lib/supabase/server';
 
@@ -120,12 +124,26 @@ export async function GET(request: Request) {
     // Create database user if first login (OAuth only — email signup creates the user upfront)
     if (!dbUser && user.email) {
       try {
-        await createUserService({
+        const newDbUser = await createUserService({
           email: user.email,
           supabaseId: user.id,
           displayName: oauthDisplayName,
         });
         console.log('Created new database user for OAuth login:', user.email);
+
+        // Fire-and-forget: mirror the same events as email/password signup
+        sendEmail({
+          to: user.email,
+          subject: '¡Bienvenido a Lanzate!',
+          react: WelcomeEmail({ email: user.email }),
+        }).catch((e) => console.error('[OAuth callback] Welcome email error:', e));
+
+        fireLog({
+          userId: newDbUser.id,
+          action: ACTIVITY_ACTIONS.USER_SIGNUP,
+          entityType: ENTITY_TYPES.USER,
+          entityId: newDbUser.id,
+        });
       } catch (createError) {
         console.error('Error creating database user:', createError);
 

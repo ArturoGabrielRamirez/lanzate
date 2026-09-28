@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * LanzatitoOverlays — State-specific Animated Decorations
+ * NaviOverlays — State-specific Animated Decorations
  *
  * sleeping  → ascending Z letters (gray) upper-right
  * thinking  → three ascending blue thought-bubbles upper-right
@@ -17,7 +17,7 @@ import {
   MASCOT_OVERLAY_TRANSITION,
   MASCOT_OVERLAY_VISIBLE,
 } from '@/features/ai-assistant/constants/ai-assistant.constants';
-import type { LanzatitoOverlaysProps } from '@/features/ai-assistant/types/ai-assistant.types';
+import type { NaviOverlaysProps } from '@/features/ai-assistant/types/ai-assistant.types';
 
 function ZShape({ x, cy, s }: { x: number; cy: number; s: number }) {
   return (
@@ -76,7 +76,7 @@ function ReadySparkles() {
   );
 }
 
-export function LanzatitoOverlays({ state }: LanzatitoOverlaysProps) {
+export function NaviOverlays({ state }: NaviOverlaysProps) {
   return (
     <AnimatePresence>
       {state === 'sleeping'  && <SleepingZs />}

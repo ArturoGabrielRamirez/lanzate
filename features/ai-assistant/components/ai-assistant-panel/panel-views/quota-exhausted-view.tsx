@@ -10,7 +10,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { LanzatitoMascot } from '@/features/ai-assistant/components/lanzatito-mascot/lanzatito-mascot';
+import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
 import { Button } from '@/features/global/components/button/button';
 import { Link } from '@/i18n/navigation';
 
@@ -19,7 +19,7 @@ export function QuotaExhaustedView() {
 
   return (
     <div className="flex flex-col items-center justify-center flex-1 gap-4 p-6 text-center">
-      <LanzatitoMascot state="error" size={80} />
+      <NaviMascot state="error" size={80} />
 
       <div className="space-y-2">
         <p className="font-semibold text-sm text-foreground">

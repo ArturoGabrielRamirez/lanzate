@@ -1,13 +1,13 @@
 /**
  * Lanzatito Mascot — Barrel Exports
  *
- * Exports all mascot sub-components and the top-level LanzatitoMascot
+ * Exports all mascot sub-components and the top-level NaviMascot
  * composed component. Import from this index rather than individual files.
  */
 
-export { LanzatitoBody } from '@/features/ai-assistant/components/lanzatito-mascot/lanzatito-body';
-export { LanzatitoBodyMotion } from '@/features/ai-assistant/components/lanzatito-mascot/lanzatito-body-motion';
-export { LanzatitoExpression } from '@/features/ai-assistant/components/lanzatito-mascot/lanzatito-expression';
-export { LanzatitoEye } from '@/features/ai-assistant/components/lanzatito-mascot/lanzatito-eye';
-export { LanzatitoMascot } from '@/features/ai-assistant/components/lanzatito-mascot/lanzatito-mascot';
-export { LanzatitoOverlays } from '@/features/ai-assistant/components/lanzatito-mascot/lanzatito-overlays';
+export { NaviBody } from '@/features/ai-assistant/components/lanzatito-mascot/navi-body';
+export { NaviBodyMotion } from '@/features/ai-assistant/components/lanzatito-mascot/navi-body-motion';
+export { NaviExpression } from '@/features/ai-assistant/components/lanzatito-mascot/navi-expression';
+export { NaviEye } from '@/features/ai-assistant/components/lanzatito-mascot/navi-eye';
+export { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
+export { NaviOverlays } from '@/features/ai-assistant/components/lanzatito-mascot/navi-overlays';

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * LanzatitoChatCard — Inline Dashboard Chat Widget
+ * NaviChatCard — Inline Dashboard Chat Widget
  *
  * Lives as the third card in the stores grid. The article is always
  * `position: relative` so the absolutely-positioned chat panel always has
@@ -19,32 +19,32 @@ import { RotateCcw, Sparkles, X } from 'lucide-react';
 
 import { MASCOT_NAME } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { ChatThreadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/chat-thread-view';
-import { LanzatitoMascot } from '@/features/ai-assistant/components/lanzatito-mascot/lanzatito-mascot';
-import { useLanzatitoBubble } from '@/features/ai-assistant/hooks/use-lanzatito-bubble';
-import { useLanzatitoChat } from '@/features/ai-assistant/hooks/use-lanzatito-chat';
-import type { LanzatitoChatCardProps } from '@/features/ai-assistant/types/ai-assistant.types';
+import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
+import { useNaviBubble } from '@/features/ai-assistant/hooks/use-navi-bubble';
+import { useNaviChat } from '@/features/ai-assistant/hooks/use-navi-chat';
+import type { NaviChatCardProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { cn } from '@/features/shadcn/utils/cn';
 
-export function LanzatitoChatCard({
+export function NaviChatCard({
   index,
   storeId,
   storeSubdomain = '',
   userId,
   planType,
   animationDelay = 0.05,
-}: LanzatitoChatCardProps) {
+}: NaviChatCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [panelHeight, setPanelHeight] = useState(400);
   const cardRef = useRef<HTMLElement>(null);
 
-  const { messages, mascotState, isLoading, quotaStatus, sendMessage, startNewConversation } = useLanzatitoChat({
+  const { messages, mascotState, isLoading, quotaStatus, sendMessage, startNewConversation } = useNaviChat({
     storeId,
     userId,
     planType,
   });
 
-  const { neverShow: bubbleNeverShow, restoreMessages: restoreBubble } = useLanzatitoBubble(isExpanded);
+  const { neverShow: bubbleNeverShow, restoreMessages: restoreBubble } = useNaviBubble(isExpanded);
 
   useEffect(() => {
     if (!isExpanded) return;
@@ -89,7 +89,7 @@ export function LanzatitoChatCard({
         role={!isExpanded ? 'button' : undefined}
         aria-label={!isExpanded ? `Abrir ${MASCOT_NAME} — asistente IA` : undefined}
       >
-        <LanzatitoMascot state="ready" size={72} />
+        <NaviMascot state="ready" size={72} />
         <div className="flex flex-col items-center gap-0.5 text-center px-2">
           <span className="font-semibold text-sm text-foreground flex items-center gap-1">
             <Sparkles className="h-3.5 w-3.5 text-primary" />
@@ -117,7 +117,7 @@ export function LanzatitoChatCard({
             <BaseSurface className="w-full h-full flex flex-col overflow-hidden">
               {/* Header */}
               <div className="flex items-center gap-3 px-3 py-2.5 border-b border-border shrink-0">
-                <LanzatitoMascot state={mascotState} size={52} />
+                <NaviMascot state={mascotState} size={52} />
                 <span className="font-semibold text-sm text-foreground flex-1 flex items-center gap-1">
                   <Sparkles className="h-3.5 w-3.5 text-primary" />
                   {MASCOT_NAME}

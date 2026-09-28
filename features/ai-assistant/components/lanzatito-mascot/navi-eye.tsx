@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * LanzatitoEye — Animated Single Eye
+ * NaviEye — Animated Single Eye
  *
  * sleeping: closed eyelid (arch, gray)
  * thinking/searching → #38bdf8 (sky blue)
@@ -20,9 +20,9 @@ import {
   MASCOT_PUPIL_CY,
   MASCOT_PUPIL_R,
 } from '@/features/ai-assistant/constants/ai-assistant.constants';
-import type { LanzatitoEyeProps } from '@/features/ai-assistant/types/ai-assistant.types';
+import type { NaviEyeProps } from '@/features/ai-assistant/types/ai-assistant.types';
 
-export function LanzatitoEye({ state }: LanzatitoEyeProps) {
+export function NaviEye({ state }: NaviEyeProps) {
   if (state === 'sleeping') {
     return (
       <motion.path
