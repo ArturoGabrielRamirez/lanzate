@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * LanzatitoBubble — Proactive Speech Bubble
+ * NaviBubble — Proactive Speech Bubble
  *
  * Floats above the trigger button with a contextual message.
  * Has an X close button and a "No mostrar más" link with a confirm step
@@ -15,14 +15,14 @@ import { X } from 'lucide-react';
 
 import { AnimatePresence, motion } from 'framer-motion';
 
-import type { LanzatitoBubbleProps } from '@/features/ai-assistant/types/ai-assistant.types';
+import type { NaviBubbleProps } from '@/features/ai-assistant/types/ai-assistant.types';
 
-export function LanzatitoBubble({
+export function NaviBubble({
   isVisible,
   message,
   onDismiss,
   onDismissForever,
-}: LanzatitoBubbleProps) {
+}: NaviBubbleProps) {
   const [confirming, setConfirming] = useState(false);
 
   const handleDismissForever = () => {

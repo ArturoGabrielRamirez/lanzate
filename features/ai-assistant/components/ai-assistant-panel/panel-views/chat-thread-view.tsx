@@ -6,7 +6,7 @@
  * The main chat interface: messages list + quota counter + input.
  * Shown when the user is within quota and the conversation has not hit the soft cap.
  *
- * Uses `useLanzatitoChat` internally for all streaming and state management.
+ * Uses `useNaviChat` internally for all streaming and state management.
  */
 
 import { ChatInput } from '@/features/ai-assistant/components/ai-assistant-panel/chat-input';

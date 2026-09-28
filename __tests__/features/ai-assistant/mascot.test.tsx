@@ -1,5 +1,5 @@
 /**
- * LanzatitoMascot Component Tests
+ * NaviMascot Component Tests
  *
  * Verifies the critical rendering behavior of the Lanzatito mascot:
  * - Renders without crashing for each of the four MascotState values
@@ -37,11 +37,11 @@ mock.module('framer-motion', () => ({
 }));
 
 // Import after mocking framer-motion
-import { LanzatitoMascot } from '@/features/ai-assistant/components/lanzatito-mascot/lanzatito-mascot';
+import { NaviMascot } from '@/features/ai-assistant/components/navi-mascot/navi-mascot';
 
 const ALL_STATES: MascotState[] = ['thinking', 'searching', 'error', 'ready'];
 
-describe('LanzatitoMascot', () => {
+describe('NaviMascot', () => {
   /**
    * Test: mascot renders without crashing for each of the four MascotState values.
    * Verifies that switching between all states produces a mounted DOM node.
@@ -49,7 +49,7 @@ describe('LanzatitoMascot', () => {
   it.each(ALL_STATES)(
     'renders without crashing for state "%s"',
     (state) => {
-      const { container } = render(<LanzatitoMascot state={state} />);
+      const { container } = render(<NaviMascot state={state} />);
 
       const mascot = container.querySelector('[data-testid="lanzatito-mascot"]');
       expect(mascot).toBeTruthy();
@@ -63,7 +63,7 @@ describe('LanzatitoMascot', () => {
   it.each(ALL_STATES)(
     'sets data-state="%s" on the root element',
     (state) => {
-      const { container } = render(<LanzatitoMascot state={state} />);
+      const { container } = render(<NaviMascot state={state} />);
 
       const mascot = container.querySelector('[data-testid="lanzatito-mascot"]');
       expect(mascot?.getAttribute('data-state')).toBe(state);
@@ -72,10 +72,10 @@ describe('LanzatitoMascot', () => {
 
   /**
    * Test: iris element renders with the correct fill for `listo` state (green).
-   * Uses data-testid="lanzatito-iris" placed on the iris motion.circle in LanzatitoEye.
+   * Uses data-testid="lanzatito-iris" placed on the iris motion.circle in NaviEye.
    */
   it('applies the green iris color for the ready state', () => {
-    const { container } = render(<LanzatitoMascot state="ready" />);
+    const { container } = render(<NaviMascot state="ready" />);
 
     // Since framer-motion is mocked, the animate prop doesn't apply; instead
     // we verify the iris element is present and trust the component maps state → color.
@@ -88,7 +88,7 @@ describe('LanzatitoMascot', () => {
    * Confirms the iris is always present regardless of state.
    */
   it('renders the iris element for the error state', () => {
-    const { container } = render(<LanzatitoMascot state="error" />);
+    const { container } = render(<NaviMascot state="error" />);
 
     const iris = container.querySelector('[data-testid="lanzatito-iris"]');
     expect(iris).toBeTruthy();
@@ -96,10 +96,10 @@ describe('LanzatitoMascot', () => {
 
   /**
    * Test: the flame element is present and receives the red flame color for error state.
-   * The LanzatitoBody receives flameColor="#FF4444" when state is error.
+   * The NaviBody receives flameColor="#FF4444" when state is error.
    */
   it('passes the red flame color to the body for the error state', () => {
-    const { container } = render(<LanzatitoMascot state="error" />);
+    const { container } = render(<NaviMascot state="error" />);
 
     const flame = container.querySelector('[data-testid="lanzatito-flame"]');
     expect(flame).toBeTruthy();
@@ -110,7 +110,7 @@ describe('LanzatitoMascot', () => {
    * Test: the flame element receives the default orange color for non-error states.
    */
   it('passes the default orange flame color for the ready state', () => {
-    const { container } = render(<LanzatitoMascot state="ready" />);
+    const { container } = render(<NaviMascot state="ready" />);
 
     const flame = container.querySelector('[data-testid="lanzatito-flame"]');
     expect(flame).toBeTruthy();

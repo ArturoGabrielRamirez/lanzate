@@ -10,7 +10,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { LanzatitoMascot } from '@/features/ai-assistant/components/lanzatito-mascot/lanzatito-mascot';
+import { NaviMascot } from '@/features/ai-assistant/components/navi-mascot/navi-mascot';
 import type { ConversationFullViewProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { Button } from '@/features/global/components/button/button';
 
@@ -19,7 +19,7 @@ export function ConversationFullView({ onStartNew }: ConversationFullViewProps) 
 
   return (
     <div className="flex flex-col items-center justify-center flex-1 gap-4 p-6 text-center">
-      <LanzatitoMascot state="ready" size={80} />
+      <NaviMascot state="ready" size={80} />
 
       <div className="space-y-2">
         <p className="font-semibold text-sm text-foreground">

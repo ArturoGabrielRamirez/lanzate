@@ -1,5 +1,5 @@
 /**
- * LanzatitoBody — Static SVG Rocket Body
+ * NaviBody — Static SVG Rocket Body
  *
  * sleeping: tiny flickering flame
  * error:    jagged red flame
@@ -8,9 +8,9 @@
  */
 
 import { MASCOT_STROKE_COLOR } from '@/features/ai-assistant/constants/ai-assistant.constants';
-import type { LanzatitoBodyProps } from '@/features/ai-assistant/types/ai-assistant.types';
+import type { NaviBodyProps } from '@/features/ai-assistant/types/ai-assistant.types';
 
-export function LanzatitoBody({ state }: LanzatitoBodyProps) {
+export function NaviBody({ state }: NaviBodyProps) {
   return (
     <>
       <path d="M30,84 L14,106 L30,106 Z" fill="none" stroke={MASCOT_STROKE_COLOR} strokeWidth="2" strokeLinejoin="round" />

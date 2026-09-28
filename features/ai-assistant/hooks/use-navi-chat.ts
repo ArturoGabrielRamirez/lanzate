@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * useLanzatitoChat Hook
+ * useNaviChat Hook
  *
  * Custom streaming chat hook for the Lanzatito AI assistant.
  *
@@ -45,8 +45,8 @@ import type {
   TextDeltaChunk,
   ToolOutputChunk,
   UIMessageChunk,
-  UseLanzatitoChatParams,
-  UseLanzatitoChatResult,
+  UseNaviChatParams,
+  UseNaviChatResult,
 } from '@/features/ai-assistant/types/ai-assistant.types';
 
 // ---------------------------------------------------------------------------
@@ -75,11 +75,11 @@ function saveMessages(storeId: string, messages: ChatMessage[]) {
   }
 }
 
-export function useLanzatitoChat({
+export function useNaviChat({
   storeId,
   userId,
   planType,
-}: UseLanzatitoChatParams): UseLanzatitoChatResult {
+}: UseNaviChatParams): UseNaviChatResult {
   const [messages, setMessages] = useState<ChatMessage[]>(() => loadMessages(storeId));
   const [mascotState, setMascotState] = useState<MascotState>('ready');
   const [isLoading, setIsLoading] = useState(false);
@@ -137,7 +137,7 @@ export function useLanzatitoChat({
         const blockedMsg: ChatMessage = {
           id: `assistant-${Date.now()}`,
           role: 'assistant',
-          content: 'Alcanzaste el límite de mensajes de tu plan este mes. Para seguir usando Lanzatito, actualizá tu plan desde la sección de perfil.',
+          content: 'Alcanzaste el límite de mensajes de tu plan este mes. Para seguir usando Navi, actualizá tu plan desde la sección de perfil.',
         };
         setMessages((prev) => [...prev, userMsg, blockedMsg]);
         setMascotState('error');

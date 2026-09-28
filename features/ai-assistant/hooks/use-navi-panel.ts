@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * useLanzatitoPanel Hook
+ * useNaviPanel Hook
  *
  * Manages the open/closed state of the Lanzatito AI assistant panel.
  * Persists to localStorage so the state survives page refreshes.
  *
- * Multiple instances (AiAssistantPanel + LanzatitoChatCard) stay in sync via
+ * Multiple instances (AiAssistantPanel + NaviChatCard) stay in sync via
  * a custom DOM event ('lanzatito:panel'). The broadcast is deferred with
  * queueMicrotask to avoid React's "setState during render" warning.
  */
@@ -14,7 +14,7 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 
 import { PANEL_LOCALSTORAGE_KEY, PANEL_SYNC_EVENT } from '@/features/ai-assistant/constants/ai-assistant.constants';
-import type { UseLanzatitoPanelResult } from '@/features/ai-assistant/types/ai-assistant.types';
+import type { UseNaviPanelResult } from '@/features/ai-assistant/types/ai-assistant.types';
 
 function persist(value: boolean) {
   try {
@@ -30,7 +30,7 @@ function broadcast(value: boolean) {
   });
 }
 
-export function useLanzatitoPanel(): UseLanzatitoPanelResult {
+export function useNaviPanel(): UseNaviPanelResult {
   const [isOpen, setIsOpen] = useState(false);
 
   useLayoutEffect(() => {

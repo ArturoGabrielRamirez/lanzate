@@ -40,7 +40,7 @@ export function StoreStats({ stores, accountType, totalCount, userId }: StoreSta
         accountType={accountType}
         totalCount={totalCount}
         mobileLimit={2}
-        showLanzatitoCard
+        showNaviCard
         lanzatitoStoreId={lanzatitoStoreId}
         lanzatitoStoreSubdomain={lanzatitoStoreSubdomain}
         lanzatitoUserId={userId}

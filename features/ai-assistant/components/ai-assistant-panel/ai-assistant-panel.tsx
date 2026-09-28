@@ -22,14 +22,14 @@ import { RotateCcw, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
 
-import { LanzatitoBubble } from '@/features/ai-assistant/components/lanzatito-bubble/lanzatito-bubble';
+import { NaviBubble } from '@/features/ai-assistant/components/navi-bubble/navi-bubble';
 import { ChatThreadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/chat-thread-view';
 import { ConversationFullView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-full-view';
 import { QuotaExhaustedView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/quota-exhausted-view';
-import { LanzatitoMascot } from '@/features/ai-assistant/components/lanzatito-mascot/lanzatito-mascot';
-import { useLanzatitoBubble } from '@/features/ai-assistant/hooks/use-lanzatito-bubble';
-import { useLanzatitoChat } from '@/features/ai-assistant/hooks/use-lanzatito-chat';
-import { useLanzatitoPanel } from '@/features/ai-assistant/hooks/use-lanzatito-panel';
+import { NaviMascot } from '@/features/ai-assistant/components/navi-mascot/navi-mascot';
+import { useNaviBubble } from '@/features/ai-assistant/hooks/use-navi-bubble';
+import { useNaviChat } from '@/features/ai-assistant/hooks/use-navi-chat';
+import { useNaviPanel } from '@/features/ai-assistant/hooks/use-navi-panel';
 import { AI_PANEL_VARIANTS, IDLE_TIMEOUT_MS } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import type { AiAssistantPanelProps, MascotState, PanelHeaderContentProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
@@ -44,7 +44,7 @@ import { cn } from '@/features/shadcn/utils/cn';
 function PanelHeaderContent({ mascotState, title, hasMessages, onNewConversation }: PanelHeaderContentProps) {
   return (
     <div className="flex items-center gap-3 px-3 py-2 border-b border-border shrink-0">
-      <LanzatitoMascot state={mascotState} size={56} />
+      <NaviMascot state={mascotState} size={56} />
       <span className="font-semibold text-sm text-foreground flex-1">
         {title}
       </span>
@@ -65,7 +65,7 @@ function PanelHeaderContent({ mascotState, title, hasMessages, onNewConversation
 
 export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanelProps) {
   const t = useTranslations('aiAssistant');
-  const { isOpen, toggle, close } = useLanzatitoPanel();
+  const { isOpen, toggle, close } = useNaviPanel();
   const isMobile = useIsMobile();
   const pathname = usePathname();
   // On the dashboard, the embedded card is the entry point — suppress the floating trigger/bubble
@@ -78,7 +78,7 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
     quotaStatus,
     sendMessage,
     startNewConversation,
-  } = useLanzatitoChat({
+  } = useNaviChat({
     storeId: storeId ?? '',
     userId,
     planType,
@@ -109,7 +109,7 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
     dismiss: dismissBubble,
     dismissForever,
     restoreMessages: restoreBubble,
-  } = useLanzatitoBubble(isOpen);
+  } = useNaviBubble(isOpen);
 
   // ── View logic ────────────────────────────────────────────────────────────
   const quotaExhausted = quotaStatus !== null && !quotaStatus.allowed;
@@ -135,7 +135,7 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
     <>
       {/* Proactive speech bubble — hidden on dashboard (card is the entry point there) */}
       {!isDashboard && (
-        <LanzatitoBubble
+        <NaviBubble
           isVisible={bubbleVisible}
           message={bubbleMessage}
           onDismiss={dismissBubble}
@@ -165,7 +165,7 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
         {isOpen ? (
           <X className="h-5 w-5 text-foreground" aria-hidden="true" />
         ) : (
-          <LanzatitoMascot state={displayState} size={54} />
+          <NaviMascot state={displayState} size={54} />
         )}
       </button>}
 

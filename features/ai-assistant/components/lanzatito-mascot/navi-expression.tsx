@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * LanzatitoExpression — Per-state Brow and Mouth
+ * NaviExpression — Per-state Brow and Mouth
  *
  * sleeping: droopy gray brow + tiny content smile
  * searching: alternates :O circle ↔ / smirk every 1.5s
@@ -15,7 +15,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 
 import { MASCOT_BROW_COLOR, MASCOT_EXPRESSION_FADE } from '@/features/ai-assistant/constants/ai-assistant.constants';
-import type { LanzatitoExpressionProps, MascotState, SearchingMouth } from '@/features/ai-assistant/types/ai-assistant.types';
+import type { NaviExpressionProps, MascotState, SearchingMouth } from '@/features/ai-assistant/types/ai-assistant.types';
 
 function Brow({ state }: { state: MascotState }) {
   const stroke = MASCOT_BROW_COLOR[state];
@@ -64,7 +64,7 @@ function Mouth({ state, searchingVariant }: { state: MascotState; searchingVaria
   return <line x1="46" y1="81" x2="54" y2="81" stroke={stroke} strokeWidth={sw} strokeLinecap="round" />;
 }
 
-export function LanzatitoExpression({ state }: LanzatitoExpressionProps) {
+export function NaviExpression({ state }: NaviExpressionProps) {
   const [searchingVariant, setSearchingVariant] = useState<SearchingMouth>('circle');
 
   useEffect(() => {
