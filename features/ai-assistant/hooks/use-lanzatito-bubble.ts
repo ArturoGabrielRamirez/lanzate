@@ -15,7 +15,7 @@ import type { UseLanzatitoBubbleResult } from '@/features/ai-assistant/types/ai-
 
 export function useLanzatitoBubble(isPanelOpen: boolean): UseLanzatitoBubbleResult {
   const [isVisible, setIsVisible] = useState(false);
-  const [message, setMessage] = useState<string>(MESSAGES[0]);
+  const [message, setMessage] = useState<string>(BUBBLE_MESSAGES[0]);
   const [neverShow, setNeverShow] = useState(false);
   const autoDismissRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 

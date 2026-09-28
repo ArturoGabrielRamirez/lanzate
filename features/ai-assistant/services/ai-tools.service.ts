@@ -18,6 +18,7 @@ import { revalidatePath } from 'next/cache';
 import { tool } from 'ai';
 import { z } from 'zod';
 
+import { createProductSchema, editProductSchema } from '@/features/ai-assistant/schemas/ai-tools.schema';
 import { getStatsForAiData } from '@/features/ai-assistant/data/get-stats-for-ai.data';
 import { listBranchesForAiData } from '@/features/ai-assistant/data/list-branches-for-ai.data';
 import { listProductsForAiData } from '@/features/ai-assistant/data/list-products-for-ai.data';
@@ -164,23 +165,6 @@ export function buildReadTools(storeId: string, onResult?: ToolResultCallback) {
  * @param storeId - The authenticated user's active store ID
  * @returns Record of write tool definitions ready to merge with read tools
  */
-const createProductSchema = z.object({
-  name: z.string().describe('The product name.'),
-  price: z.number().positive().describe('The product price in the store currency.'),
-  stock: z.number().int().nonnegative().describe('Initial stock quantity.'),
-  category: z.string().optional().describe('Optional product category or brand.'),
-  description: z.string().optional().describe('Optional product description.'),
-});
-
-const editProductSchema = z.object({
-  productId: z.string().describe('The ID of the product to edit.'),
-  name: z.string().optional().describe('New product name.'),
-  price: z.number().positive().optional().describe('New product price.'),
-  stock: z.number().int().nonnegative().optional().describe('New stock quantity.'),
-  category: z.string().optional().describe('New product category or brand.'),
-  description: z.string().optional().describe('New product description.'),
-});
-
 export function buildWriteTools(storeId: string, onResult?: ToolResultCallback) {
   return {
     /**

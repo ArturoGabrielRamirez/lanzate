@@ -22,19 +22,9 @@ import { ChatThreadView } from '@/features/ai-assistant/components/ai-assistant-
 import { LanzatitoMascot } from '@/features/ai-assistant/components/lanzatito-mascot/lanzatito-mascot';
 import { useLanzatitoBubble } from '@/features/ai-assistant/hooks/use-lanzatito-bubble';
 import { useLanzatitoChat } from '@/features/ai-assistant/hooks/use-lanzatito-chat';
+import type { LanzatitoChatCardProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { cn } from '@/features/shadcn/utils/cn';
-
-import type { AccountType } from '@prisma/client';
-
-interface LanzatitoChatCardProps {
-  index: number;
-  storeId: string;
-  storeSubdomain?: string;
-  userId: string;
-  planType: AccountType;
-  animationDelay?: number;
-}
 
 export function LanzatitoChatCard({
   index,

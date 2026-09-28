@@ -1,3 +1,5 @@
+import type { MascotState } from '@/features/ai-assistant/types/ai-assistant.types';
+
 /**
  * AI Assistant Feature Constants
  *
@@ -111,3 +113,75 @@ export const MASCOT_NAME = 'Navi';
  * Lives on as an easter egg — shhh.
  */
 export const MASCOT_NAME_ORIGINAL = 'Lanzatito';
+
+// ---------------------------------------------------------------------------
+// Panel animation
+// ---------------------------------------------------------------------------
+
+/**
+ * Milliseconds of inactivity (panel closed) before the mascot enters `sleeping`.
+ */
+export const IDLE_TIMEOUT_MS = 2 * 60 * 1000;
+
+/**
+ * Framer Motion variants for the floating AI assistant panel enter/exit.
+ */
+export const AI_PANEL_VARIANTS = {
+  hidden:  { opacity: 0, scale: 0.92, y: 16 },
+  visible: { opacity: 1, scale: 1,    y: 0  },
+  exit:    { opacity: 0, scale: 0.92, y: 16 },
+} as const;
+
+// ---------------------------------------------------------------------------
+// Mascot SVG rendering constants
+// ---------------------------------------------------------------------------
+
+/** Primary stroke color used across the mascot SVG (rocket body, fins, etc.). */
+export const MASCOT_STROKE_COLOR = '#f2673f';
+
+/** Eye fill color per mascot state. */
+export const MASCOT_EYE_COLOR: Record<MascotState, string> = {
+  thinking:  '#38bdf8',
+  searching: '#38bdf8',
+  error:     '#ef4444',
+  ready:     '#22c55e',
+  sleeping:  '#94a3b8',
+};
+
+/** Dark pupil/iris inner color per mascot state. */
+export const MASCOT_EYE_DARK_COLOR: Record<MascotState, string> = {
+  thinking:  '#0c4a6e',
+  searching: '#0c4a6e',
+  error:     '#7f1d1d',
+  ready:     '#14532d',
+  sleeping:  '#475569',
+};
+
+export const MASCOT_PUPIL_CX: Record<MascotState, number> = { thinking: 50, searching: 54, error: 50, ready: 50, sleeping: 50 };
+export const MASCOT_PUPIL_CY: Record<MascotState, number> = { thinking: 59, searching: 61, error: 63, ready: 62, sleeping: 62 };
+export const MASCOT_PUPIL_R:  Record<MascotState, number> = { thinking: 4.5, searching: 4.5, error: 3.2, ready: 5,   sleeping: 4   };
+export const MASCOT_DARK_R:   Record<MascotState, number> = { thinking: 1.8, searching: 1.8, error: 1.3, ready: 2,   sleeping: 1.5 };
+
+/** Framer Motion transition for eye color/position animations. */
+export const MASCOT_EYE_TRANSITION = { duration: 0.35, ease: 'easeOut' } as const;
+
+/** Brow color per mascot state. */
+export const MASCOT_BROW_COLOR: Record<MascotState, string> = {
+  thinking:  '#38bdf8',
+  searching: '#38bdf8',
+  error:     '#ef4444',
+  ready:     '#22c55e',
+  sleeping:  '#94a3b8',
+};
+
+/** Framer Motion transition for expression (brow + mouth) fade in/out. */
+export const MASCOT_EXPRESSION_FADE = { duration: 0.2, ease: 'easeOut' } as const;
+
+/** Framer Motion transition for overlay enter/exit. */
+export const MASCOT_OVERLAY_TRANSITION = { duration: 0.3, ease: 'easeOut' } as const;
+
+/** Overlay initial / exit state (hidden below). */
+export const MASCOT_OVERLAY_HIDDEN = { opacity: 0, y: 8 } as const;
+
+/** Overlay visible state. */
+export const MASCOT_OVERLAY_VISIBLE = { opacity: 1, y: 0 } as const;

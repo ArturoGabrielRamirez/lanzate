@@ -11,34 +11,16 @@
 
 import { motion } from 'framer-motion';
 
-import type { MascotState } from '@/features/ai-assistant/types/ai-assistant.types';
-
-interface LanzatitoEyeProps {
-  state: MascotState;
-}
-
-const EYE_COLOR: Record<MascotState, string> = {
-  thinking: '#38bdf8',
-  searching: '#38bdf8',
-  error: '#ef4444',
-  ready: '#22c55e',
-  sleeping: '#94a3b8',
-};
-
-const DARK_COLOR: Record<MascotState, string> = {
-  thinking: '#0c4a6e',
-  searching: '#0c4a6e',
-  error: '#7f1d1d',
-  ready: '#14532d',
-  sleeping: '#475569',
-};
-
-const PUPIL_CX: Record<MascotState, number> = { thinking: 50, searching: 54, error: 50, ready: 50, sleeping: 50 };
-const PUPIL_CY: Record<MascotState, number> = { thinking: 59, searching: 61, error: 63, ready: 62, sleeping: 62 };
-const PUPIL_R:  Record<MascotState, number> = { thinking: 4.5, searching: 4.5, error: 3.2, ready: 5, sleeping: 4 };
-const DARK_R:   Record<MascotState, number> = { thinking: 1.8, searching: 1.8, error: 1.3, ready: 2, sleeping: 1.5 };
-
-const T = { duration: 0.35, ease: 'easeOut' } as const;
+import {
+  MASCOT_DARK_R,
+  MASCOT_EYE_COLOR,
+  MASCOT_EYE_DARK_COLOR,
+  MASCOT_EYE_TRANSITION,
+  MASCOT_PUPIL_CX,
+  MASCOT_PUPIL_CY,
+  MASCOT_PUPIL_R,
+} from '@/features/ai-assistant/constants/ai-assistant.constants';
+import type { LanzatitoEyeProps } from '@/features/ai-assistant/types/ai-assistant.types';
 
 export function LanzatitoEye({ state }: LanzatitoEyeProps) {
   if (state === 'sleeping') {
@@ -55,25 +37,25 @@ export function LanzatitoEye({ state }: LanzatitoEyeProps) {
     );
   }
 
-  const color = EYE_COLOR[state];
-  const dark  = DARK_COLOR[state];
-  const cx = PUPIL_CX[state];
-  const cy = PUPIL_CY[state];
-  const r  = PUPIL_R[state];
-  const dr = DARK_R[state];
+  const color = MASCOT_EYE_COLOR[state];
+  const dark  = MASCOT_EYE_DARK_COLOR[state];
+  const cx = MASCOT_PUPIL_CX[state];
+  const cy = MASCOT_PUPIL_CY[state];
+  const r  = MASCOT_PUPIL_R[state];
+  const dr = MASCOT_DARK_R[state];
 
   return (
     <>
-      <motion.circle cx="50" cy="62" r="15" animate={{ fill: color }} transition={T} opacity="0.25" data-testid="lanzatito-glow" />
-      <motion.circle cx="50" cy="62" r="12" fill="none" animate={{ stroke: color }} strokeWidth="2" transition={T} data-testid="lanzatito-iris" />
-      <motion.circle initial={{ cx, cy, r, fill: color }} animate={{ cx, cy, r, fill: color }} transition={T} />
-      <motion.circle initial={{ cx, cy, r: dr, fill: dark }} animate={{ cx, cy, r: dr, fill: dark }} transition={T} />
+      <motion.circle cx="50" cy="62" r="15" animate={{ fill: color }} transition={MASCOT_EYE_TRANSITION} opacity="0.25" data-testid="lanzatito-glow" />
+      <motion.circle cx="50" cy="62" r="12" fill="none" animate={{ stroke: color }} strokeWidth="2" transition={MASCOT_EYE_TRANSITION} data-testid="lanzatito-iris" />
+      <motion.circle initial={{ cx, cy, r, fill: color }} animate={{ cx, cy, r, fill: color }} transition={MASCOT_EYE_TRANSITION} />
+      <motion.circle initial={{ cx, cy, r: dr, fill: dark }} animate={{ cx, cy, r: dr, fill: dark }} transition={MASCOT_EYE_TRANSITION} />
       {state !== 'error' && (
         <motion.circle
           initial={{ cx: cx - 1.3, cy: cy - 1.3, r: state === 'ready' ? 1 : 0.9 }}
           animate={{ cx: cx - 1.3, cy: cy - 1.3, r: state === 'ready' ? 1 : 0.9 }}
           fill="white"
-          transition={T}
+          transition={MASCOT_EYE_TRANSITION}
         />
       )}
     </>

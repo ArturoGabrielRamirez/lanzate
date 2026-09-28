@@ -12,16 +12,12 @@
 
 import { AnimatePresence, motion } from 'framer-motion';
 
-import type { MascotState } from '@/features/ai-assistant/types/ai-assistant.types';
-
-interface LanzatitoOverlaysProps {
-  state: MascotState;
-}
-
-const T = { duration: 0.3, ease: 'easeOut' } as const;
-const IN   = { opacity: 0, y: 8 };
-const SHOW = { opacity: 1, y: 0 };
-const OUT  = { opacity: 0, y: 8 };
+import {
+  MASCOT_OVERLAY_HIDDEN,
+  MASCOT_OVERLAY_TRANSITION,
+  MASCOT_OVERLAY_VISIBLE,
+} from '@/features/ai-assistant/constants/ai-assistant.constants';
+import type { LanzatitoOverlaysProps } from '@/features/ai-assistant/types/ai-assistant.types';
 
 function ZShape({ x, cy, s }: { x: number; cy: number; s: number }) {
   return (
@@ -34,7 +30,7 @@ function ZShape({ x, cy, s }: { x: number; cy: number; s: number }) {
 
 function SleepingZs() {
   return (
-    <motion.g key="sleeping" initial={IN} animate={SHOW} exit={OUT} transition={T} data-testid="overlay-sleeping">
+    <motion.g key="sleeping" initial={MASCOT_OVERLAY_HIDDEN} animate={MASCOT_OVERLAY_VISIBLE} exit={MASCOT_OVERLAY_HIDDEN} transition={MASCOT_OVERLAY_TRANSITION} data-testid="overlay-sleeping">
       {[
         { x: 66, cy: 30, s: 3, delay: 0 },
         { x: 73, cy: 18, s: 4, delay: 0.5 },
@@ -50,7 +46,7 @@ function SleepingZs() {
 
 function ThinkingBubbles() {
   return (
-    <motion.g key="thinking" initial={IN} animate={SHOW} exit={OUT} transition={T} data-testid="overlay-thinking">
+    <motion.g key="thinking" initial={MASCOT_OVERLAY_HIDDEN} animate={MASCOT_OVERLAY_VISIBLE} exit={MASCOT_OVERLAY_HIDDEN} transition={MASCOT_OVERLAY_TRANSITION} data-testid="overlay-thinking">
       {[
         { cx: 70, cy: 22, r: 2.5, delay: 0 },
         { cx: 77, cy: 14, r: 3.5, delay: 0.2 },
@@ -64,7 +60,7 @@ function ThinkingBubbles() {
 
 function SearchingGlass() {
   return (
-    <motion.g key="searching" initial={IN} animate={SHOW} exit={OUT} transition={T} data-testid="overlay-searching">
+    <motion.g key="searching" initial={MASCOT_OVERLAY_HIDDEN} animate={MASCOT_OVERLAY_VISIBLE} exit={MASCOT_OVERLAY_HIDDEN} transition={MASCOT_OVERLAY_TRANSITION} data-testid="overlay-searching">
       <circle cx="94" cy="68" r="9" fill="none" stroke="#f2673f" strokeWidth="3" />
       <line x1="100" y1="74" x2="109" y2="83" stroke="#f2673f" strokeWidth="3" strokeLinecap="round" />
     </motion.g>
@@ -73,7 +69,7 @@ function SearchingGlass() {
 
 function ReadySparkles() {
   return (
-    <motion.g key="ready" initial={IN} animate={SHOW} exit={OUT} transition={T} data-testid="overlay-ready">
+    <motion.g key="ready" initial={MASCOT_OVERLAY_HIDDEN} animate={MASCOT_OVERLAY_VISIBLE} exit={MASCOT_OVERLAY_HIDDEN} transition={MASCOT_OVERLAY_TRANSITION} data-testid="overlay-ready">
       <motion.path d="M16,48 l1.8,3.6 3.6,0.9 -3.6,0.9 -1.8,3.6 -1.8,-3.6 -3.6,-0.9 3.6,-0.9 Z" fill="#22c55e" initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3, delay: 0.05 }} />
       <motion.path d="M86,88 l1.3,2.6 2.6,0.9 -2.6,0.9 -1.3,2.6 -1.3,-2.6 -2.6,-0.9 2.6,-0.9 Z" fill="#22c55e" initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.3, delay: 0.15 }} />
     </motion.g>

@@ -7,15 +7,14 @@
  * default:  normal flame (thinking / searching)
  */
 
+import { MASCOT_STROKE_COLOR } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import type { LanzatitoBodyProps } from '@/features/ai-assistant/types/ai-assistant.types';
-
-const STROKE = '#f2673f';
 
 export function LanzatitoBody({ state }: LanzatitoBodyProps) {
   return (
     <>
-      <path d="M30,84 L14,106 L30,106 Z" fill="none" stroke={STROKE} strokeWidth="2" strokeLinejoin="round" />
-      <path d="M70,84 L86,106 L70,106 Z" fill="none" stroke={STROKE} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M30,84 L14,106 L30,106 Z" fill="none" stroke={MASCOT_STROKE_COLOR} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M70,84 L86,106 L70,106 Z" fill="none" stroke={MASCOT_STROKE_COLOR} strokeWidth="2" strokeLinejoin="round" />
 
       {state === 'sleeping' ? (
         <path d="M47,116 Q50,120 53,116 Z" fill="#fb923c" opacity="0.5" />
@@ -30,7 +29,7 @@ export function LanzatitoBody({ state }: LanzatitoBodyProps) {
       <path
         d="M50,18 C64,40 70,62 70,84 L70,106 Q70,116 60,116 L40,116 Q30,116 30,106 L30,84 C30,62 36,40 50,18 Z"
         fill="white"
-        stroke={STROKE}
+        stroke={MASCOT_STROKE_COLOR}
         strokeWidth="2.5"
         strokeLinejoin="round"
       />

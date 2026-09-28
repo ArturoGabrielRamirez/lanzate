@@ -5,7 +5,7 @@
  * All types are exported from this file and re-exported from the types index.
  */
 
-import type { AiMessage, AiMessageRole } from '@prisma/client';
+import type { AccountType, AiMessage, AiMessageRole } from '@prisma/client';
 
 /**
  * The four animated states of the Lanzatito mascot.
@@ -76,6 +76,24 @@ export interface LanzatitoBodyProps {
 export interface LanzatitoMascotProps {
   state: MascotState;
   size?: number;
+}
+
+export interface LanzatitoBodyMotionProps {
+  state: MascotState;
+}
+
+export interface LanzatitoExpressionProps {
+  state: MascotState;
+}
+
+export type SearchingMouth = 'circle' | 'smirk';
+
+export interface LanzatitoEyeProps {
+  state: MascotState;
+}
+
+export interface LanzatitoOverlaysProps {
+  state: MascotState;
 }
 
 // ---------------------------------------------------------------------------
@@ -311,4 +329,35 @@ export interface ChatThreadViewProps {
   storeSubdomain?: string;
   bubbleDismissedForever?: boolean;
   onRestoreBubble?: () => void;
+}
+
+export interface PanelHeaderContentProps {
+  mascotState: MascotState;
+  title: string;
+  hasMessages?: boolean;
+  onNewConversation?: () => void;
+}
+
+export interface ProductCardArtifactProps {
+  product: AiProductData;
+  storeSubdomain?: string;
+}
+
+export interface LanzatitoChatCardProps {
+  index: number;
+  storeId: string;
+  storeSubdomain?: string;
+  userId: string;
+  planType: AccountType;
+  animationDelay?: number;
+}
+
+// ---------------------------------------------------------------------------
+// Service Params (extended)
+// ---------------------------------------------------------------------------
+
+export interface BuildSystemPromptParams {
+  storeName: string;
+  storeId: string;
+  locale: 'es' | 'en';
 }

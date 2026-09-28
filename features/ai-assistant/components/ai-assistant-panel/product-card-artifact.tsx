@@ -15,12 +15,7 @@ import { motion } from 'framer-motion';
 import { useLocale } from 'next-intl';
 
 import { formatCurrency } from '@/features/global/utils/format-currency';
-import type { AiProductData } from '@/features/ai-assistant/types/ai-assistant.types';
-
-interface ProductCardArtifactProps {
-  product: AiProductData;
-  storeSubdomain?: string;
-}
+import type { ProductCardArtifactProps } from '@/features/ai-assistant/types/ai-assistant.types';
 
 export function ProductCardArtifact({ product, storeSubdomain }: ProductCardArtifactProps) {
   const locale = useLocale();

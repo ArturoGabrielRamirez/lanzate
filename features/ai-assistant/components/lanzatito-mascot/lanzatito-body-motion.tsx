@@ -3,11 +3,7 @@
 import { motion } from 'framer-motion';
 
 import { LanzatitoBody } from '@/features/ai-assistant/components/lanzatito-mascot/lanzatito-body';
-import type { MascotState } from '@/features/ai-assistant/types/ai-assistant.types';
-
-interface LanzatitoBodyMotionProps {
-  state: MascotState;
-}
+import type { LanzatitoBodyMotionProps } from '@/features/ai-assistant/types/ai-assistant.types';
 
 export function LanzatitoBodyMotion({ state }: LanzatitoBodyMotionProps) {
   const isSleeping = state === 'sleeping';

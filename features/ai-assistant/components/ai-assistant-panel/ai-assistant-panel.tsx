@@ -30,7 +30,8 @@ import { LanzatitoMascot } from '@/features/ai-assistant/components/lanzatito-ma
 import { useLanzatitoBubble } from '@/features/ai-assistant/hooks/use-lanzatito-bubble';
 import { useLanzatitoChat } from '@/features/ai-assistant/hooks/use-lanzatito-chat';
 import { useLanzatitoPanel } from '@/features/ai-assistant/hooks/use-lanzatito-panel';
-import type { AiAssistantPanelProps, MascotState } from '@/features/ai-assistant/types/ai-assistant.types';
+import { AI_PANEL_VARIANTS, IDLE_TIMEOUT_MS } from '@/features/ai-assistant/constants/ai-assistant.constants';
+import type { AiAssistantPanelProps, MascotState, PanelHeaderContentProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import {
   Drawer,
@@ -39,21 +40,6 @@ import {
   DrawerTitle,
 } from '@/features/shadcn/components/ui/drawer';
 import { cn } from '@/features/shadcn/utils/cn';
-
-const IDLE_TIMEOUT_MS = 2 * 60 * 1000; // 2 minutes
-
-const panelVariants = {
-  hidden: { opacity: 0, scale: 0.92, y: 16 },
-  visible: { opacity: 1, scale: 1, y: 0 },
-  exit: { opacity: 0, scale: 0.92, y: 16 },
-};
-
-interface PanelHeaderContentProps {
-  mascotState: MascotState;
-  title: string;
-  hasMessages?: boolean;
-  onNewConversation?: () => void;
-}
 
 function PanelHeaderContent({ mascotState, title, hasMessages, onNewConversation }: PanelHeaderContentProps) {
   return (
@@ -190,7 +176,7 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
             {isOpen && (
               <motion.div
                 key="ai-panel-desktop"
-                variants={panelVariants}
+                variants={AI_PANEL_VARIANTS}
                 initial="hidden"
                 animate="visible"
                 exit="exit"

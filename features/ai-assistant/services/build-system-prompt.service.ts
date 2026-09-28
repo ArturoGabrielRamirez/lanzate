@@ -19,12 +19,7 @@
  */
 
 import { MASCOT_NAME } from '@/features/ai-assistant/constants/ai-assistant.constants';
-
-interface BuildSystemPromptParams {
-  storeName: string;
-  storeId: string;
-  locale: 'es' | 'en';
-}
+import type { BuildSystemPromptParams } from '@/features/ai-assistant/types/ai-assistant.types';
 
 export function buildSystemPromptService(
   params: BuildSystemPromptParams

@@ -14,26 +14,11 @@ import { useEffect, useState } from 'react';
 
 import { AnimatePresence, motion } from 'framer-motion';
 
-import type { MascotState } from '@/features/ai-assistant/types/ai-assistant.types';
-
-interface LanzatitoExpressionProps {
-  state: MascotState;
-}
-
-const BROW_COLOR: Record<MascotState, string> = {
-  thinking: '#38bdf8',
-  searching: '#38bdf8',
-  error: '#ef4444',
-  ready: '#22c55e',
-  sleeping: '#94a3b8',
-};
-
-const FADE = { duration: 0.2, ease: 'easeOut' } as const;
-
-type SearchingMouth = 'circle' | 'smirk';
+import { MASCOT_BROW_COLOR, MASCOT_EXPRESSION_FADE } from '@/features/ai-assistant/constants/ai-assistant.constants';
+import type { LanzatitoExpressionProps, MascotState, SearchingMouth } from '@/features/ai-assistant/types/ai-assistant.types';
 
 function Brow({ state }: { state: MascotState }) {
-  const stroke = BROW_COLOR[state];
+  const stroke = MASCOT_BROW_COLOR[state];
   const sw = '2';
 
   if (state === 'sleeping') {
@@ -95,7 +80,7 @@ export function LanzatitoExpression({ state }: LanzatitoExpressionProps) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={FADE}
+        transition={MASCOT_EXPRESSION_FADE}
         data-testid={`lanzatito-expression-${state}`}
       >
         <Brow state={state} />
