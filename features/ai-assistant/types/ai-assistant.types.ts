@@ -78,6 +78,64 @@ export interface LanzatitoMascotProps {
   size?: number;
 }
 
+// ---------------------------------------------------------------------------
+// Streaming protocol chunk types (UIMessageStream from AI SDK v6)
+// ---------------------------------------------------------------------------
+
+export interface TextDeltaChunk {
+  type: 'text-delta';
+  id: string;
+  delta: string;
+}
+
+export interface ToolInputChunk {
+  type: 'tool-input-available';
+  [key: string]: unknown;
+}
+
+export interface ToolOutputChunk {
+  type: 'tool-output-available';
+  toolCallId: string;
+  output: unknown;
+}
+
+export interface FinishChunk {
+  type: 'finish';
+  [key: string]: unknown;
+}
+
+export interface ErrorChunk {
+  type: 'error';
+  errorText: string;
+}
+
+export type UIMessageChunk =
+  | TextDeltaChunk
+  | ToolInputChunk
+  | ToolOutputChunk
+  | FinishChunk
+  | ErrorChunk
+  | { type: string; [key: string]: unknown };
+
+// ---------------------------------------------------------------------------
+// Hook Params & Returns (extended)
+// ---------------------------------------------------------------------------
+
+export interface UseLanzatitoChatParams {
+  storeId: string;
+  userId: string;
+  planType: string;
+}
+
+export interface UseLanzatitoChatResult {
+  messages: ChatMessage[];
+  mascotState: MascotState;
+  isLoading: boolean;
+  quotaStatus: QuotaStatus | null;
+  sendMessage: (text: string) => void;
+  startNewConversation: () => void;
+}
+
 export interface LanzatitoBodyMotionProps {
   state: MascotState;
 }

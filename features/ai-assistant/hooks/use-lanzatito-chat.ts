@@ -39,67 +39,15 @@ import { AI_CHAT_ROUTE } from '@/features/ai-assistant/constants/ai-assistant.co
 import type {
   AiProductData,
   ChatMessage,
+  ErrorChunk,
   MascotState,
   QuotaStatus,
+  TextDeltaChunk,
+  ToolOutputChunk,
+  UIMessageChunk,
+  UseLanzatitoChatParams,
+  UseLanzatitoChatResult,
 } from '@/features/ai-assistant/types/ai-assistant.types';
-
-// ---------------------------------------------------------------------------
-// Minimal UIMessageChunk typings — subset needed for client-side rendering
-// ---------------------------------------------------------------------------
-interface TextDeltaChunk {
-  type: 'text-delta';
-  id: string;
-  delta: string;
-}
-
-interface ToolInputChunk {
-  type: 'tool-input-available';
-  [key: string]: unknown;
-}
-
-interface ToolOutputChunk {
-  type: 'tool-output-available';
-  toolCallId: string;
-  // output can be a plain string (read tools) or an object with summary/artifact (write tools)
-  output: unknown;
-}
-
-interface FinishChunk {
-  type: 'finish';
-  [key: string]: unknown;
-}
-
-interface ErrorChunk {
-  type: 'error';
-  errorText: string;
-}
-
-type UIMessageChunk =
-  | TextDeltaChunk
-  | ToolInputChunk
-  | ToolOutputChunk
-  | FinishChunk
-  | ErrorChunk
-  | { type: string; [key: string]: unknown };
-
-// ---------------------------------------------------------------------------
-// Hook params and return type
-// ---------------------------------------------------------------------------
-
-interface UseLanzatitoChatParams {
-  storeId: string;
-  userId: string;
-  planType: string;
-}
-
-interface UseLanzatitoChatResult {
-  messages: ChatMessage[];
-  mascotState: MascotState;
-  isLoading: boolean;
-  quotaStatus: QuotaStatus | null;
-  sendMessage: (text: string) => void;
-  startNewConversation: () => void;
-}
 
 // ---------------------------------------------------------------------------
 // Hook implementation

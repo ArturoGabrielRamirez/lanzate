@@ -6,6 +6,14 @@
 
 export type {
   MascotState,
+  TextDeltaChunk,
+  ToolInputChunk,
+  ToolOutputChunk,
+  FinishChunk,
+  ErrorChunk,
+  UIMessageChunk,
+  UseLanzatitoChatParams,
+  UseLanzatitoChatResult,
   AiChatRequest,
   AiChatErrorResponse,
   QuotaStatus,
