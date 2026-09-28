@@ -17,13 +17,40 @@ import { Typography } from '@/features/global/components/typography/typography/t
 import { GlowOrbs } from '@/features/landing/components/glow-orbs';
 import type { HeroSectionClientProps, SectionContent } from '@/features/landing/types/hero-section.types';
 import { LAYOUT_ABOUT_ROUTE } from '@/features/layout/constants/routes';
+import { cn } from '@/features/shadcn/utils/cn';
 import { Link } from '@/i18n/navigation';
+
+const AUTO_ADVANCE_MS = 4000;
 
 export function HeroSectionClient({ sections, primaryCta, secondaryCta }: HeroSectionClientProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [autoAdvanceProgress, setAutoAdvanceProgress] = useState(0);
   const isThrottled = useRef(false);
   const touchStartY = useRef(0);
+
+  useEffect(() => {
+    let rafId: number;
+    let startTime: number | null = null;
+
+    const tick = (timestamp: number) => {
+      if (startTime === null) startTime = timestamp;
+      const progress = Math.min((timestamp - startTime) / AUTO_ADVANCE_MS, 1);
+      setAutoAdvanceProgress(progress);
+
+      if (progress >= 1) {
+        setActiveIndex((prev) => (prev + 1) % sections.length);
+        return;
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    setAutoAdvanceProgress(0);
+    rafId = requestAnimationFrame(tick);
+
+    return () => cancelAnimationFrame(rafId);
+  }, [activeIndex, sections.length]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -65,6 +92,35 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta }: HeroSe
   };
 
   const section: SectionContent = sections[activeIndex];
+
+  const renderIndicators = (dotClassName?: string) =>
+    sections.map((s, i) => {
+      const isActive = i === activeIndex;
+      return (
+        <div key={s.id} className="relative w-2.5 h-2.5">
+          <Badge
+            shape="circle"
+            size="sm"
+            variant="outline"
+            onClick={() => setActiveIndex(i)}
+            className={cn('cursor-pointer w-2.5 h-2.5', dotClassName)}
+            role="button"
+            tabIndex={0}
+            aria-label={s.id}
+            tooltip={s.overlay.title}
+          />
+          {isActive && (
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 rounded-full pointer-events-none"
+              style={{
+                background: `conic-gradient(var(--primary) ${autoAdvanceProgress * 360}deg, transparent ${autoAdvanceProgress * 360}deg)`,
+              }}
+            />
+          )}
+        </div>
+      );
+    });
 
   return (
     <div
@@ -151,20 +207,7 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta }: HeroSe
 
             {/* SECTION INDICATORS */}
             <div className="absolute z-10 flex flex-col gap-2 top-8 right-8 md:top-12 md:right-12">
-              {sections.map((s, i) => (
-                <Badge
-                  key={s.id}
-                  shape="circle"
-                  size="sm"
-                  variant={i === activeIndex ? 'default' : 'outline'}
-                  onClick={() => setActiveIndex(i)}
-                  className="cursor-pointer w-2.5 h-2.5"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={s.id}
-                  tooltip={s.overlay.title}
-                />
-              ))}
+              {renderIndicators()}
             </div>
 
             <div className="absolute z-10 max-w-[calc(100%-3rem)] md:max-w-md flex flex-col items-start bottom-12 text-white pointer-events-none">
@@ -278,20 +321,7 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta }: HeroSe
 
           {/* SECTION INDICATORS */}
           <div className="absolute z-10 flex flex-col gap-2 top-12 right-12">
-            {sections.map((s, i) => (
-              <Badge
-                key={s.id}
-                shape="circle"
-                size="sm"
-                variant={i === activeIndex ? 'default' : 'outline'}
-                onClick={() => setActiveIndex(i)}
-                className="cursor-pointer w-2.5 h-2.5 border-primary/30"
-                role="button"
-                tabIndex={0}
-                aria-label={s.id}
-                tooltip={s.overlay.title}
-              />
-            ))}
+            {renderIndicators('border-primary/30')}
           </div>
 
           <div className="absolute z-10 max-w-[calc(100%-3rem)] md:max-w-md flex flex-col items-start bottom-12 text-white pointer-events-none">
