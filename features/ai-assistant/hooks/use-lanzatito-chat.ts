@@ -105,12 +105,34 @@ interface UseLanzatitoChatResult {
 // Hook implementation
 // ---------------------------------------------------------------------------
 
+function storageKey(storeId: string) {
+  return `lanzatito_chat_${storeId}`;
+}
+
+function loadMessages(storeId: string): ChatMessage[] {
+  try {
+    const raw = sessionStorage.getItem(storageKey(storeId));
+    if (!raw) return [];
+    return JSON.parse(raw) as ChatMessage[];
+  } catch {
+    return [];
+  }
+}
+
+function saveMessages(storeId: string, messages: ChatMessage[]) {
+  try {
+    sessionStorage.setItem(storageKey(storeId), JSON.stringify(messages));
+  } catch {
+    // sessionStorage unavailable (private browsing, storage full) — silently skip
+  }
+}
+
 export function useLanzatitoChat({
   storeId,
   userId,
   planType,
 }: UseLanzatitoChatParams): UseLanzatitoChatResult {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => loadMessages(storeId));
   const [mascotState, setMascotState] = useState<MascotState>('ready');
   const [isLoading, setIsLoading] = useState(false);
   const [quotaStatus, setQuotaStatus] = useState<QuotaStatus | null>(null);
@@ -140,6 +162,11 @@ export function useLanzatitoChat({
       setQuotaStatus(result.payload);
     }
   }, []);
+
+  // Persist messages to sessionStorage so they survive route changes within the same session
+  useEffect(() => {
+    saveMessages(storeId, messages);
+  }, [storeId, messages]);
 
   // Fetch quota on mount (only if userId is provided)
   useEffect(() => {
@@ -399,6 +426,7 @@ export function useLanzatitoChat({
     setMessages([]);
     setMascotState('ready');
     setIsLoading(false);
+    try { sessionStorage.removeItem(storageKey(storeId)); } catch { /* ignore */ }
     // Close the server-side conversation so the next message starts fresh.
     // Fire-and-forget: UI resets instantly; DB update happens async.
     if (storeId) {

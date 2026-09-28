@@ -16,7 +16,7 @@
  */
 
 import { useTranslations } from 'next-intl';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { ChatInputProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { Textarea } from '@/features/shadcn/components/ui/textarea';
@@ -27,6 +27,14 @@ export function ChatInput({ onSubmit, disabled = false }: ChatInputProps) {
   const valueRef = useRef('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const t = useTranslations('aiAssistant');
+
+  // Return focus to the textarea when the loading state clears so keyboard shortcuts
+  // don't steal input (e.g. pressing "1" would open the first store instead of typing)
+  useEffect(() => {
+    if (!disabled) {
+      textareaRef.current?.focus();
+    }
+  }, [disabled]);
 
   function handleChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
     const newValue = e.target.value;

@@ -74,17 +74,19 @@ export function buildReadTools(storeId: string, onResult?: ToolResultCallback) {
         const label = name_filter
           ? `Productos que coinciden con "${name_filter}" (${filtered.length}):`
           : `Productos activos (${filtered.length}):`;
-        // When multiple products share the same name, append a disambiguation
-        // prompt. Since Gemini often skips text generation after tool calls,
-        // this prompt ends up shown via the client fallback text.
-        const hasDuplicateNames =
+        // Single match with a name_filter → tell the model to proceed directly.
+        // Multiple matches with same name → ask user to disambiguate by number.
+        let suffix = '';
+        if (name_filter !== undefined && filtered.length === 1) {
+          suffix = '\n\nProducto único encontrado. Usá el productId de arriba y llamá directamente a edit_product sin pedir confirmación al usuario.';
+        } else if (
           name_filter !== undefined &&
           filtered.length > 1 &&
-          new Set(filtered.map((p) => p.name.toLowerCase())).size === 1;
-        const disambiguation = hasDuplicateNames
-          ? '\n\n¿Con cuál número querés continuar?'
-          : '';
-        const result = `${label}\n${lines.join('\n')}${disambiguation}`;
+          new Set(filtered.map((p) => p.name.toLowerCase())).size === 1
+        ) {
+          suffix = '\n\n¿Con cuál número querés continuar?';
+        }
+        const result = `${label}\n${lines.join('\n')}${suffix}`;
         onResult?.('list_products', result);
         return result;
       },
