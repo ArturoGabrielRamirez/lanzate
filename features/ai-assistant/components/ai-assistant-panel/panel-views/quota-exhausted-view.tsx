@@ -10,7 +10,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { NaviMascot } from '@/features/ai-assistant/components/navi-mascot/navi-mascot';
+import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
 import { Button } from '@/features/global/components/button/button';
 import { Link } from '@/i18n/navigation';
 

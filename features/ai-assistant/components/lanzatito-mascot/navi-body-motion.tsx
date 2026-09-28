@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 
-import { NaviBody } from '@/features/ai-assistant/components/navi-mascot/navi-body';
+import { NaviBody } from '@/features/ai-assistant/components/lanzatito-mascot/navi-body';
 import type { NaviBodyMotionProps } from '@/features/ai-assistant/types/ai-assistant.types';
 
 export function NaviBodyMotion({ state }: NaviBodyMotionProps) {

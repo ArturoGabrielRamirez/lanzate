@@ -12,10 +12,10 @@
  */
 
 import { MASCOT_NAME } from '@/features/ai-assistant/constants/ai-assistant.constants';
-import { NaviBodyMotion } from '@/features/ai-assistant/components/navi-mascot/navi-body-motion';
-import { NaviExpression } from '@/features/ai-assistant/components/navi-mascot/navi-expression';
-import { NaviEye } from '@/features/ai-assistant/components/navi-mascot/navi-eye';
-import { NaviOverlays } from '@/features/ai-assistant/components/navi-mascot/navi-overlays';
+import { NaviBodyMotion } from '@/features/ai-assistant/components/lanzatito-mascot/navi-body-motion';
+import { NaviExpression } from '@/features/ai-assistant/components/lanzatito-mascot/navi-expression';
+import { NaviEye } from '@/features/ai-assistant/components/lanzatito-mascot/navi-eye';
+import { NaviOverlays } from '@/features/ai-assistant/components/lanzatito-mascot/navi-overlays';
 import type { NaviMascotProps } from '@/features/ai-assistant/types/ai-assistant.types';
 
 export function NaviMascot({ state, size = 80 }: NaviMascotProps) {

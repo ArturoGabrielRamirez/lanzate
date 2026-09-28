@@ -37,7 +37,7 @@ mock.module('framer-motion', () => ({
 }));
 
 // Import after mocking framer-motion
-import { NaviMascot } from '@/features/ai-assistant/components/navi-mascot/navi-mascot';
+import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
 
 const ALL_STATES: MascotState[] = ['thinking', 'searching', 'error', 'ready'];
 

@@ -22,11 +22,11 @@ import { RotateCcw, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
 
-import { NaviBubble } from '@/features/ai-assistant/components/navi-bubble/navi-bubble';
+import { NaviBubble } from '@/features/ai-assistant/components/lanzatito-bubble/navi-bubble';
 import { ChatThreadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/chat-thread-view';
 import { ConversationFullView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-full-view';
 import { QuotaExhaustedView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/quota-exhausted-view';
-import { NaviMascot } from '@/features/ai-assistant/components/navi-mascot/navi-mascot';
+import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
 import { useNaviBubble } from '@/features/ai-assistant/hooks/use-navi-bubble';
 import { useNaviChat } from '@/features/ai-assistant/hooks/use-navi-chat';
 import { useNaviPanel } from '@/features/ai-assistant/hooks/use-navi-panel';

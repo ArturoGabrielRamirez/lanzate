@@ -10,7 +10,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { NaviMascot } from '@/features/ai-assistant/components/navi-mascot/navi-mascot';
+import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
 import type { ConversationFullViewProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { Button } from '@/features/global/components/button/button';
 

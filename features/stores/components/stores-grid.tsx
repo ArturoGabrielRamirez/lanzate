@@ -14,7 +14,7 @@
  * ```
  */
 
-import { NaviChatCard } from '@/features/ai-assistant/components/navi-chat-card/navi-chat-card';
+import { NaviChatCard } from '@/features/ai-assistant/components/lanzatito-chat-card/navi-chat-card';
 import { useKeyboardShortcuts } from '@/features/global/hooks/use-keyboard-shortcuts';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import { cn } from '@/features/shadcn/utils/cn';
