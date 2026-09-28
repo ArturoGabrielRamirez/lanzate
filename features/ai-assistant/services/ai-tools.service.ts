@@ -18,7 +18,7 @@ import { revalidatePath } from 'next/cache';
 import { tool } from 'ai';
 import { z } from 'zod';
 
-import { createProductSchema, editProductSchema } from '@/features/ai-assistant/schemas/ai-tools.schema';
+import { createProductSchema, editProductSchema, listProductsSchema } from '@/features/ai-assistant/schemas/ai-tools.schema';
 import { getStatsForAiData } from '@/features/ai-assistant/data/get-stats-for-ai.data';
 import { listBranchesForAiData } from '@/features/ai-assistant/data/list-branches-for-ai.data';
 import { listProductsForAiData } from '@/features/ai-assistant/data/list-products-for-ai.data';
@@ -47,13 +47,8 @@ export function buildReadTools(storeId: string, onResult?: ToolResultCallback) {
     list_products: tool({
       description:
         'Lists active products in the store. Pass `name_filter` to search by product name (case-insensitive partial match) — use it when the user mentions a specific product name so you only see the relevant matches. Omit it to get all products. Returns a preformatted text list.',
-      parameters: z.object({
-        name_filter: z
-          .string()
-          .optional()
-          .describe('Optional partial product name to filter results (e.g. "encendedor").'),
-      }),
-      execute: async ({ name_filter }: { name_filter?: string }) => {
+      parameters: listProductsSchema,
+      execute: async ({ name_filter }: z.infer<typeof listProductsSchema>) => {
         const items = await listProductsForAiData(storeId);
         const filtered = name_filter
           ? items.filter((p) =>

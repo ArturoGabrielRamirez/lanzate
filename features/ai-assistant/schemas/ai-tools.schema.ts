@@ -8,6 +8,13 @@
 
 import { z } from 'zod';
 
+export const listProductsSchema = z.object({
+  name_filter: z
+    .string()
+    .optional()
+    .describe('Optional partial product name to filter results (e.g. "encendedor").'),
+});
+
 export const createProductSchema = z.object({
   name: z.string().describe('The product name.'),
   price: z.number().positive().describe('The product price in the store currency.'),
