@@ -225,8 +225,8 @@ export function StoreCard({
           >
             <BaseCardHeader
               title={
-                <div className="flex flex-wrap items-center gap-2">
-                  <Title size="sm">{store.name}</Title>
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <Title size="sm" className="min-w-0 truncate">{store.name}</Title>
                   {isEmployee && (
                     <Badge variant="info" size="sm">
                       Empleado
@@ -241,8 +241,9 @@ export function StoreCard({
                 </div>
               }
               description={store.description}
+              actionClassName="absolute right-3 top-2.5 z-20"
               action={
-                <div className="hidden md:flex gap-1 relative z-20">
+                <div className="hidden md:flex gap-1">
                   <span className="inline-flex opacity-0 -translate-y-1 scale-90 pointer-events-none transition-all duration-200 ease-out delay-[180ms] group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100 group-hover:pointer-events-auto group-hover:delay-[0ms] group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:scale-100 group-focus-within:pointer-events-auto group-focus-within:delay-[0ms]">
                     <Button
                       size="icon-xs"

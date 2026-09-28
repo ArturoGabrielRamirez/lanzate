@@ -43,6 +43,8 @@ export interface BaseCardHeaderProps
     title?: React.ReactNode
     description?: React.ReactNode
     action?: React.ReactNode
+    /** Overrides the action slot's wrapper classes (default: reserves grid space, top-right aligned). Pass e.g. `"absolute right-3 top-3"` to overlay it instead of reserving layout space. */
+    actionClassName?: string
     meta?: React.ReactNode
     ref?: React.Ref<HTMLDivElement>
 }
