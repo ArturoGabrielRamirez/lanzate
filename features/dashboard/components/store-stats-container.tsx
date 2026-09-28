@@ -19,17 +19,19 @@ export async function StoreStatsContainer() {
         stores={[]}
         accountType={DEFAULT_ACCOUNT_TYPE}
         totalCount={0}
+        userId=""
       />
     );
   }
 
-  const { stores, accountType, totalCount } = result.payload;
+  const { stores, accountType, totalCount, userId } = result.payload;
 
   return (
     <StoreStats
       stores={stores}
       accountType={accountType}
       totalCount={totalCount}
+      userId={userId}
     />
   );
 }

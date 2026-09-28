@@ -42,7 +42,7 @@ export async function getUserStoresAction(
   limit: number | undefined = DASHBOARD_STORE_LIMIT
 ): Promise<ServerResponse<UserStoresData>> {
   return actionWrapper(async () => {
-    const { authUser: user } = await requireAuth(DASHBOARD_ERROR_MESSAGES.NOT_AUTHENTICATED);
+    const { authUser: user, dbUser } = await requireAuth(DASHBOARD_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
     const data = await getUserStoresData(user.id, limit);
 
@@ -51,9 +51,10 @@ export async function getUserStoresAction(
         stores: [],
         accountType: DEFAULT_ACCOUNT_TYPE,
         totalCount: 0,
+        userId: dbUser.id,
       });
     }
 
-    return formatSuccess(DASHBOARD_SUCCESS_MESSAGES.STORES_FETCHED, data);
+    return formatSuccess(DASHBOARD_SUCCESS_MESSAGES.STORES_FETCHED, { ...data, userId: dbUser.id });
   });
 }

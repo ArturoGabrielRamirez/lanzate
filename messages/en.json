@@ -4970,6 +4970,9 @@
       "exportHistory": "Export History",
       "productFormSubmit": "Save product",
       "branchFormSubmit": "Save branch",
+      "orderDetailAddPayment": "Register order payment",
+      "orderDetailDispatch": "Dispatch order",
+      "orderDetailRefund": "Refund order",
       "orderDetailBack": "Back to orders",
       "orderDetailCopy": "Copy order reference",
       "orderPrint": "Print order receipt",
@@ -5129,6 +5132,7 @@
       "heading": "Our Mission",
       "paragraph1": "Lanzate was born from a simple belief: every entrepreneur deserves the tools to compete. We built a platform that removes the technical barriers to selling online — so you can focus on what you do best: creating great products and connecting with your customers.",
       "paragraph2": "Today, thousands of independent sellers use Lanzate to run their stores, manage inventory, and process sales — all from a single, intuitive dashboard. We're committed to growing alongside our community, constantly improving and listening to the people who trust us with their business every day.",
+      "paragraph3": "Along the way, we also added Navi — our rocket mascot and AI assistant. Internally we called her Lanzatito, a name we loved from the very first sketch, but the world knows her as Navi. If you ever call her by her secret name... she might just surprise you. 🥚",
       "cta": "Get Started"
     }
   },
@@ -5292,5 +5296,22 @@
         "pro": "Upgrade to ENTERPRISE for unlimited employees"
       }
     }
+  },
+  "aiAssistant": {
+    "title": "Navi",
+    "inputPlaceholder": "Type your question...",
+    "quotaRemaining": "{remaining} messages remaining this month",
+    "quotaExhausted": "Quota reached!",
+    "quotaExhaustedDescription": "You have used all your messages for this month. Upgrade your plan to keep chatting with Navi.",
+    "conversationFull": "Conversation full",
+    "conversationFullDescription": "This conversation has reached its message limit. Start a new one to continue.",
+    "startNewConversation": "Start new conversation",
+    "thinking": "Thinking...",
+    "searching": "Looking up your store data...",
+    "done": "Done!",
+    "error": "Something went wrong",
+    "sendButton": "Send",
+    "closePanel": "Close panel",
+    "upgradeButton": "View plans"
   }
 }

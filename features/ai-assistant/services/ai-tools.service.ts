@@ -1,0 +1,266 @@
+/**
+ * AI Tools Service
+ *
+ * Defines the read-only and write AI tools available to Lanzatito using the
+ * Vercel AI SDK v4 `tool()` helper. Each tool uses a Zod parameter schema and
+ * an `execute` function that calls the appropriate data layer function.
+ *
+ * The `storeId` is captured via closure from the Route Handler — it is NEVER
+ * accepted as a user-provided parameter to prevent cross-store data access.
+ *
+ * Usage:
+ *   const tools = { ...buildReadTools(storeId), ...buildWriteTools(storeId) };
+ *   const result = await streamText({ ..., tools, maxSteps: 5 });
+ */
+
+import { revalidatePath } from 'next/cache';
+
+import { tool } from 'ai';
+import { z } from 'zod';
+
+import { createProductSchema, editProductSchema, listProductsSchema } from '@/features/ai-assistant/schemas/ai-tools.schema';
+import { getStatsForAiData } from '@/features/ai-assistant/data/get-stats-for-ai.data';
+import { listBranchesForAiData } from '@/features/ai-assistant/data/list-branches-for-ai.data';
+import { listProductsForAiData } from '@/features/ai-assistant/data/list-products-for-ai.data';
+import { createProductFromAiData } from '@/features/ai-assistant/data/create-product-from-ai.data';
+import { updateProductFromAiData } from '@/features/ai-assistant/data/update-product-from-ai.data';
+
+/**
+ * Factory function that builds the read-only AI tools for a specific store.
+ * The storeId is captured in the closure so tools can never be called for a
+ * different store than the one the authenticated user belongs to.
+ *
+ * @param storeId - The authenticated user's active store ID
+ * @returns Record of tool definitions ready to pass to `streamText`
+ */
+// Callback invoked inside each tool's execute so the route handler can
+// capture the result for DB storage without relying on SDK-version-specific
+// onStepFinish behaviour (which proved unreliable with AI SDK v6 + Gemini).
+export type ToolResultCallback = (toolName: string, content: string) => void;
+
+export function buildReadTools(storeId: string, onResult?: ToolResultCallback) {
+  return {
+    /**
+     * Lists up to 50 active products for the current store.
+     * Returns product name, price (min variant price), total stock, and category.
+     */
+    list_products: tool({
+      description:
+        'Lists active products in the store. Pass `name_filter` to search by product name (case-insensitive partial match) — use it when the user mentions a specific product name so you only see the relevant matches. Omit it to get all products. Returns a preformatted text list.',
+      parameters: listProductsSchema,
+      execute: async ({ name_filter }: z.infer<typeof listProductsSchema>) => {
+        const items = await listProductsForAiData(storeId);
+        const filtered = name_filter
+          ? items.filter((p) =>
+              p.name.toLowerCase().includes(name_filter.toLowerCase())
+            )
+          : items;
+        if (filtered.length === 0) {
+          const result = name_filter
+            ? `No encontré productos que coincidan con "${name_filter}".`
+            : 'Esta tienda no tiene productos activos cargados.';
+          onResult?.('list_products', result);
+          return result;
+        }
+        const lines = filtered.map((p, i) => {
+          const price = p.price !== null ? `$${p.price}` : 'sin precio definido';
+          const cat = p.category ? ` [${p.category}]` : '';
+          return `${i + 1}. ${p.name}${cat} — ${price} — stock: ${p.stock} unidades — productId: "${p.id}"`;
+        });
+        const label = name_filter
+          ? `Productos que coinciden con "${name_filter}" (${filtered.length}):`
+          : `Productos activos (${filtered.length}):`;
+        // Single match with a name_filter → tell the model to proceed directly.
+        // Multiple matches with same name → ask user to disambiguate by number.
+        let suffix = '';
+        if (name_filter !== undefined && filtered.length === 1) {
+          suffix = '\n\nProducto único encontrado. Usá el productId de arriba y llamá directamente a edit_product sin pedir confirmación al usuario.';
+        } else if (
+          name_filter !== undefined &&
+          filtered.length > 1 &&
+          new Set(filtered.map((p) => p.name.toLowerCase())).size === 1
+        ) {
+          suffix = '\n\n¿Con cuál número querés continuar?';
+        }
+        const result = `${label}\n${lines.join('\n')}${suffix}`;
+        onResult?.('list_products', result);
+        return result;
+      },
+    }),
+
+    /**
+     * Lists all branches (physical locations) for the current store.
+     * Returns branch name, address, and whether it is the main branch.
+     */
+    list_branches: tool({
+      description:
+        'Lists all branches (physical locations) of the store. Returns a preformatted text list — use it directly in your response to the user.',
+      parameters: z.object({}),
+      execute: async () => {
+        const branches = await listBranchesForAiData(storeId);
+        if (branches.length === 0) {
+          const result = 'Esta tienda no tiene sucursales registradas.';
+          onResult?.('list_branches', result);
+          return result;
+        }
+        const lines = branches.map((b, i) => {
+          const main = b.isMain ? ' (sucursal principal)' : '';
+          const addr = b.address ?? 'sin dirección registrada';
+          return `${i + 1}. ${b.name}${main} — ${addr} — branchId: "${b.id}"`;
+        });
+        const result = `Sucursales (${branches.length}):\n${lines.join('\n')}`;
+        onResult?.('list_branches', result);
+        return result;
+      },
+    }),
+
+    /**
+     * Returns key business statistics for the current store:
+     * revenue and order count for the last 30 days, top products by units sold,
+     * and revenue percentage change vs the prior 30-day period.
+     */
+    get_stats: tool({
+      description:
+        'Returns store statistics for the last 30 days. Returns a preformatted text summary — use it directly in your response to the user.',
+      parameters: z.object({}),
+      execute: async () => {
+        const s = await getStatsForAiData(storeId);
+        const change =
+          s.revenueChangePercent !== null
+            ? `${s.revenueChangePercent >= 0 ? '+' : ''}${s.revenueChangePercent}% vs los 30 días anteriores`
+            : 'sin datos del período anterior';
+        const topList =
+          s.topProducts.length > 0
+            ? s.topProducts
+                .map((p, i) => `  ${i + 1}. ${p.name} — ${p.unitsSold} unidades vendidas`)
+                .join('\n')
+            : '  Sin ventas registradas en este período';
+        const result = `Estadísticas de los últimos 30 días:
+- Ingresos: $${s.revenueLast30Days.toFixed(2)}
+- Pedidos: ${s.orderCountLast30Days}
+- Variación de ingresos: ${change}
+- Productos más vendidos:\n${topList}`;
+        onResult?.('get_stats', result);
+        return result;
+      },
+    }),
+  };
+}
+
+/**
+ * Factory function that builds the write AI tools for a specific store.
+ * Write tools create or modify data in the database. The storeId is captured
+ * in the closure to enforce store authorization — tools cannot write data
+ * belonging to a different store.
+ *
+ * Each successful result includes an `artifact` field set to `'product_card'`.
+ * The chat client detects this marker and renders a ProductCardArtifact below
+ * the assistant message text.
+ *
+ * @param storeId - The authenticated user's active store ID
+ * @returns Record of write tool definitions ready to merge with read tools
+ */
+export function buildWriteTools(storeId: string, onResult?: ToolResultCallback) {
+  return {
+    /**
+     * Creates a new product in the store with a default variant and inventory.
+     * Returns the created product data plus an artifact marker for the UI.
+     */
+    create_product: tool({
+      description:
+        'Creates a new product in the store. After the tool returns, use the `summary` field verbatim as your response to the user.',
+      parameters: createProductSchema,
+      execute: async ({ name, price, stock, category, description }: z.infer<typeof createProductSchema>) => {
+        try {
+          const product = await createProductFromAiData({
+            storeId,
+            name,
+            price,
+            stock,
+            category,
+            description,
+          });
+
+          revalidatePath('/[locale]/(private)/stores', 'layout');
+
+          const cat = category ? ` (${category})` : '';
+          const summary = `¡Listo! Creé el producto "${name}"${cat} con precio $${price} y ${stock} unidades de stock inicial. Ya aparece en tu catálogo.`;
+          onResult?.('create_product', summary);
+          return {
+            success: true as const,
+            product,
+            artifact: 'product_card' as const,
+            summary,
+          };
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : 'Error desconocido.';
+          const summary = `No pude crear el producto "${name}". Error: ${msg}`;
+          onResult?.('create_product', summary);
+          return {
+            success: false as const,
+            error: msg,
+            summary,
+          };
+        }
+      },
+    }),
+
+    /**
+     * Edits an existing product in the store.
+     * Only the provided fields are updated — omitted fields remain unchanged.
+     * Returns the updated product data plus an artifact marker for the UI.
+     */
+    edit_product: tool({
+      description:
+        'Edits an existing product by productId. Only the fields you provide will be updated. After the tool returns, use the `summary` field verbatim as your response to the user.',
+      parameters: editProductSchema,
+      execute: async ({ productId, name, price, stock, category, description }: z.infer<typeof editProductSchema>) => {
+        // Guard: productId can arrive as undefined if the model omits it despite
+        // the required Zod schema (AI SDK v6 may pass unvalidated raw params).
+        if (!productId || typeof productId !== 'string') {
+          const summary = 'Para editar un producto necesito su productId. Buscalo en la lista de productos y pasá el valor exacto del campo productId.';
+          onResult?.('edit_product', summary);
+          return { success: false as const, error: 'productId requerido', summary };
+        }
+        try {
+          const product = await updateProductFromAiData({
+            storeId,
+            productId,
+            name,
+            price,
+            stock,
+            category,
+            description,
+          });
+
+          revalidatePath('/[locale]/(private)/stores', 'layout');
+
+          const changes: string[] = [];
+          if (name !== undefined) changes.push(`nombre: "${name}"`);
+          if (price !== undefined) changes.push(`precio: $${price}`);
+          if (stock !== undefined) changes.push(`stock: ${stock} unidades`);
+          if (category !== undefined) changes.push(`categoría: ${category}`);
+          if (description !== undefined) changes.push(`descripción actualizada`);
+          const changeText = changes.length > 0 ? changes.join(', ') : 'datos actualizados';
+          const summary = `¡Listo! Actualicé el producto "${product.name}" — ${changeText}. Los cambios ya están en tu catálogo.`;
+          onResult?.('edit_product', summary);
+          return {
+            success: true as const,
+            product,
+            artifact: 'product_card' as const,
+            summary,
+          };
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : 'Error desconocido.';
+          const summary = `No pude editar el producto. Error: ${msg}`;
+          onResult?.('edit_product', summary);
+          return {
+            success: false as const,
+            error: msg,
+            summary,
+          };
+        }
+      },
+    }),
+  };
+}

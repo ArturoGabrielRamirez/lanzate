@@ -74,6 +74,9 @@ export default async function AboutPage() {
               <Typography variant="p" className="text-muted-foreground">
                 {t("content.paragraph2")}
               </Typography>
+              <Typography variant="p" className="text-muted-foreground">
+                {t("content.paragraph3")}
+              </Typography>
               <Button size="lg" variant="default" canGlow endIcon={<ArrowRight />} asChild>
                 <Link href={AUTH_DASHBOARD_ROUTE}>{t("content.cta")}</Link>
               </Button>

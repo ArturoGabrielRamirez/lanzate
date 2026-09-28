@@ -21,9 +21,12 @@ import { DASHBOARD_STORES_ROUTE } from '@/features/dashboard/constants/routes';
 import type { StoreStatsProps } from '@/features/dashboard/types';
 import { StoresGrid } from '@/features/stores/components';
 
-export function StoreStats({ stores, accountType, totalCount }: StoreStatsProps) {
+export function StoreStats({ stores, accountType, totalCount, userId }: StoreStatsProps) {
   const t = useTranslations('dashboard.sectionHeader');
   const hasStores = stores.length > 0;
+  const lanzatitoStore = stores.find((s) => s.role === 'OWNER') ?? stores[0];
+  const lanzatitoStoreId = lanzatitoStore?.id ?? '';
+  const lanzatitoStoreSubdomain = lanzatitoStore?.subdomain ?? '';
 
   return (
     <div className="flex flex-col flex-1 min-h-0">
@@ -37,6 +40,10 @@ export function StoreStats({ stores, accountType, totalCount }: StoreStatsProps)
         accountType={accountType}
         totalCount={totalCount}
         mobileLimit={2}
+        showLanzatitoCard
+        lanzatitoStoreId={lanzatitoStoreId}
+        lanzatitoStoreSubdomain={lanzatitoStoreSubdomain}
+        lanzatitoUserId={userId}
       />
     </div>
   );

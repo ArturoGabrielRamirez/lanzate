@@ -225,6 +225,15 @@ enum BatchHoldStatus {
   PENDING_CREDIT
 }
 
+// AI Assistant message role enum
+enum AiMessageRole {
+  USER
+  ASSISTANT
+  TOOL
+
+  @@map("ai_message_role")
+}
+
 model User {
   id                   String   @id @default(cuid())
   supabaseId           String   @unique @map("supabase_user_id")
@@ -277,6 +286,7 @@ model User {
   sentInvitations     StoreInvitation[]    @relation("invitation_sender")
   reportedAdjustments BatchAdjustment[]   @relation("adjustment_reporter")
   approvedAdjustments BatchAdjustment[]   @relation("adjustment_approver")
+  aiConversations     AiConversation[]
 
   @@index([email])
   @@map("users")
@@ -457,6 +467,7 @@ model Store {
 
   saleEvents       SaleEvent[]
   productBatches   ProductBatch[]
+  aiConversations  AiConversation[]
 
   @@index([subdomain])
   @@index([ownerId])
@@ -1679,4 +1690,54 @@ model BatchAdjustment {
   @@index([reportedById])
   @@index([status])
   @@map("batch_adjustments")
+}
+
+// ─── AI Assistant — Conversation and Message Persistence ──────────────────────
+
+/**
+ * AiConversation
+ *
+ * Tracks a chat session between a user and Lanzatito for a specific store.
+ * closedAt is set by the eviction job when the conversation becomes inactive.
+ * All messages belong to one conversation; conversations are never partially deleted.
+ */
+model AiConversation {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  storeId   String    @map("store_id")
+  closedAt  DateTime? @map("closed_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  store    Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  messages AiMessage[]
+
+  @@index([userId])
+  @@index([storeId])
+  @@map("ai_conversations")
+}
+
+/**
+ * AiMessage
+ *
+ * Append-only record for each turn in an AI conversation.
+ * Messages are never individually deleted — only entire conversations are evicted.
+ * imageUrls holds Supabase URL references; no binary storage is introduced here.
+ */
+model AiMessage {
+  id             String        @id @default(cuid())
+  conversationId String        @map("conversation_id")
+  role           AiMessageRole
+  content        String        @db.Text
+  imageUrls      String[]      @map("image_urls")
+  createdAt      DateTime      @default(now()) @map("created_at")
+
+  // Relation — cascade ensures messages are removed when the conversation is deleted
+  conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@index([createdAt])
+  @@map("ai_messages")
 }
