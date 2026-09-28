@@ -5141,6 +5141,7 @@
       "saveError": "Could not save the acceptance. Please try again."
     },
     "pageShell": {
+      "emptyTitle": "No content published",
       "emptyMessage": "This legal document has not been published yet.",
       "tocAriaLabel": "Table of contents",
       "tocTitle": "Contents",

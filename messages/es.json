@@ -5141,6 +5141,7 @@
       "saveError": "No se pudo guardar la aceptación. Intentá de nuevo."
     },
     "pageShell": {
+      "emptyTitle": "Sin contenido publicado",
       "emptyMessage": "Este documento legal aún no ha sido publicado.",
       "tocAriaLabel": "Tabla de contenidos",
       "tocTitle": "Contenidos",

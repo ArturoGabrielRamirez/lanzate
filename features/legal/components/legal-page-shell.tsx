@@ -3,6 +3,7 @@
 import { FileText } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { Item } from '@/features/global/components/item/item';
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer';
 import type { LegalPageShellProps } from '@/features/legal/types/legal-content.types';
 import { parseHeadings } from '@/features/legal/utils/parse-headings';
@@ -14,12 +15,16 @@ function LegalPageShell({ title, content, emptyMessage }: LegalPageShellProps) {
     if (!content?.content) {
         return (
             <section className="container mx-auto px-4 pt-20 md:pt-24 w-full">
-                <div className="flex flex-col gap-4 py-16 items-center text-center">
-                    <FileText className="h-10 w-10 text-muted-foreground/40" />
-                    <p className="text-muted-foreground text-sm">
-                        {emptyMessage ?? t('emptyMessage')}
-                    </p>
-                </div>
+                <Item
+                    className="flex flex-col gap-2 border-dashed opacity-50 hover:opacity-100 transition-all"
+                    variant="default"
+                    layout="vertical"
+                    icon={<FileText className="h-4 w-4" />}
+                    label={t('emptyTitle')}
+                    description={emptyMessage ?? t('emptyMessage')}
+                    iconVariant="primary"
+                    size="lg"
+                />
             </section>
         );
     }
