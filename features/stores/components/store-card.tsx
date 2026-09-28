@@ -241,9 +241,24 @@ export function StoreCard({
                 </div>
               }
               description={store.description}
-              actionClassName="absolute right-3 top-2.5 z-20"
+              actionClassName="absolute right-3 top-1 z-20"
               action={
-                <div className="hidden md:flex gap-1">
+                <div className="hidden md:block relative">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -left-14 inset-y-0 right-0 opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100 group-focus-within:opacity-100"
+                  >
+                    <div className="absolute inset-0 bg-accent mask-l-from-65%" />
+                    <div
+                      className="absolute inset-0 opacity-[0.65] mix-blend-overlay mask-l-from-65% dark:opacity-[0.12] dark:mix-blend-normal"
+                      style={{
+                        backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E")`,
+                        backgroundRepeat: "repeat",
+                        backgroundSize: "200px 200px",
+                      }}
+                    />
+                  </div>
+                  <div className="relative flex gap-1">
                   <span className="inline-flex opacity-0 -translate-y-1 scale-90 pointer-events-none transition-all duration-200 ease-out delay-[180ms] group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100 group-hover:pointer-events-auto group-hover:delay-[0ms] group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:scale-100 group-focus-within:pointer-events-auto group-focus-within:delay-[0ms]">
                     <Button
                       size="icon-xs"
@@ -304,6 +319,7 @@ export function StoreCard({
                       </Link>
                     </Button>
                   </span>
+                  </div>
                 </div>
               }
               icon={
