@@ -33,9 +33,10 @@ export function DashboardQuickTips() {
         <Item
           key={key}
           layout="vertical"
-          variant="outline"
+          variant="secondary"
+          grainy
           hover="default"
-          className="group items-start text-left opacity-70 transition-opacity hover:opacity-100 bg-transparent"
+          className="group items-start text-left opacity-50 transition-all hover:opacity-100 hover:scale-[1.025] hover:-translate-y-1 hover:shadow bg-card"
         >
           <div
             className={cn(
