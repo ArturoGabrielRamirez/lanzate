@@ -5297,11 +5297,11 @@
     }
   },
   "aiAssistant": {
-    "title": "Lanzatito",
+    "title": "Navi",
     "inputPlaceholder": "Type your question...",
     "quotaRemaining": "{remaining} messages remaining this month",
     "quotaExhausted": "Quota reached!",
-    "quotaExhaustedDescription": "You have used all your messages for this month. Upgrade your plan to keep chatting with Lanzatito.",
+    "quotaExhaustedDescription": "You have used all your messages for this month. Upgrade your plan to keep chatting with Navi.",
     "conversationFull": "Conversation full",
     "conversationFullDescription": "This conversation has reached its message limit. Start a new one to continue.",
     "startNewConversation": "Start new conversation",

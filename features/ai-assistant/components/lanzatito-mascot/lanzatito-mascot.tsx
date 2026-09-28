@@ -29,7 +29,7 @@ export function LanzatitoMascot({ state, size = 80 }: LanzatitoMascotProps) {
         width={size}
         height={size}
         overflow="visible"
-        aria-label={`Lanzatito — estado: ${state}`}
+        aria-label={`Navi — estado: ${state}`}
         role="img"
       >
         <LanzatitoOverlays state={state} />

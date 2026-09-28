@@ -28,7 +28,7 @@ describe('buildSystemPromptService', () => {
     expect(typeof prompt).toBe('string');
     expect(prompt).toContain('Mi Tienda Test');
     expect(prompt).toContain('store-123');
-    expect(prompt).toContain('Lanzatito');
+    expect(prompt).toContain('Navi');
     // Spanish locale instruction
     expect(prompt).toContain('español');
   });
@@ -43,7 +43,7 @@ describe('buildSystemPromptService', () => {
     expect(typeof prompt).toBe('string');
     expect(prompt).toContain('My Test Store');
     expect(prompt).toContain('store-456');
-    expect(prompt).toContain('Lanzatito');
+    expect(prompt).toContain('Navi');
     // English locale instruction
     expect(prompt).toContain('English');
   });

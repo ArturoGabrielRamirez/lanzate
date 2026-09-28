@@ -5297,11 +5297,11 @@
     }
   },
   "aiAssistant": {
-    "title": "Lanzatito",
+    "title": "Navi",
     "inputPlaceholder": "Escribí tu consulta...",
     "quotaRemaining": "{remaining} mensajes restantes este mes",
     "quotaExhausted": "¡Llegaste al límite!",
-    "quotaExhaustedDescription": "Usaste todos tus mensajes de este mes. Actualizá tu plan para seguir chateando con Lanzatito.",
+    "quotaExhaustedDescription": "Usaste todos tus mensajes de este mes. Actualizá tu plan para seguir chateando con Navi.",
     "conversationFull": "Conversación completa",
     "conversationFullDescription": "Esta conversación alcanzó el máximo de mensajes. Iniciá una nueva para seguir.",
     "startNewConversation": "Iniciar nueva conversación",
