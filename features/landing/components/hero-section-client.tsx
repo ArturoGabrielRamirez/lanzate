@@ -56,7 +56,10 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta }: HeroSe
     const el = containerRef.current;
     if (!el) return;
 
+    const desktopQuery = window.matchMedia('(min-width: 768px)');
+
     const handleWheel = (e: WheelEvent) => {
+      if (!desktopQuery.matches) return;
       e.preventDefault();
       if (isThrottled.current) return;
       isThrottled.current = true;
@@ -93,6 +96,50 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta }: HeroSe
 
   const section: SectionContent = sections[activeIndex];
 
+  const renderMobileCard = (s: SectionContent, index: number) => (
+    <BaseSurface
+      key={s.id}
+      grainy
+      className="h-[26rem] p-6 dark:bg-zinc-900/60 bg-zinc-900/5 backdrop-blur-2xl border-white/10 relative w-full md:hidden"
+    >
+      <div className="relative h-full overflow-hidden flex flex-col justify-end">
+        {(!s.content || s.imageWithContent) && (
+          <figure
+            aria-hidden="true"
+            className="absolute bottom-0 right-0 opacity-30 mask-[linear-gradient(to_right,transparent,black_40%),linear-gradient(to_top,transparent,black_40%)] mask-intersect"
+          >
+            <Image src={s.image} alt="" className="drop-shadow-md" priority={index === 0} />
+          </figure>
+        )}
+
+        {s.content && (
+          <div className="absolute inset-0 flex items-start justify-center">
+            {s.content}
+          </div>
+        )}
+
+        <GlowOrbs />
+      </div>
+
+      <div className="absolute z-10 max-w-[calc(100%-3rem)] flex flex-col items-start bottom-6 text-white pointer-events-none">
+        <Title size="md" className="border-none mb-0 pb-0">
+          {s.overlay.title}
+        </Title>
+        <Typography variant="muted" className="opacity-50">
+          {s.overlay.subtitle}
+        </Typography>
+        {s.overlay.body && (
+          <Typography variant="muted" className="mt-2 opacity-40">
+            {s.overlay.body}
+          </Typography>
+        )}
+        {s.overlay.action && (
+          <div className="mt-3 pointer-events-auto">{s.overlay.action}</div>
+        )}
+      </div>
+    </BaseSurface>
+  );
+
   const renderIndicators = (dotClassName?: string) =>
     sections.map((s, i) => {
       const isActive = i === activeIndex;
@@ -123,12 +170,7 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta }: HeroSe
     });
 
   return (
-    <div
-      ref={containerRef}
-      className="self-stretch w-full"
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-    >
+    <div ref={containerRef} className="self-stretch w-full">
       <Container
         as="section"
         innerClassName="flex flex-col-reverse gap-6 md:grid md:grid-cols-[1fr_2fr] lg:grid-cols-[auto_1fr] md:gap-12 items-end"
@@ -169,106 +211,6 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta }: HeroSe
             </motion.div>
           </AnimatePresence>
 
-          <BaseSurface grainy className="h-full p-6 md:p-12 dark:bg-zinc-900/60 bg-zinc-900/5 backdrop-blur-2xl border-white/10 relative w-full md:hidden ">
-            <div className="relative h-full overflow-hidden flex flex-col justify-end">
-              <AnimatePresence mode="wait">
-                {(!section.content || section.imageWithContent) && (
-                  <motion.figure
-                    key={`img-${section.id}`}
-                    aria-hidden="true"
-                    className="absolute bottom-0 right-0 mask-[linear-gradient(to_right,transparent,black_40%),linear-gradient(to_top,transparent,black_40%)] mask-intersect"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 0.3 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.4, ease: 'easeInOut' }}
-                  >
-                    <Image src={section.image} alt="" className="drop-shadow-md" priority />
-                  </motion.figure>
-                )}
-              </AnimatePresence>
-
-              <AnimatePresence mode="wait">
-                {section.content && (
-                  <motion.div
-                    key={`content-${section.id}`}
-                    className="absolute inset-0 flex items-start justify-center"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.4, ease: 'easeInOut' }}
-                  >
-                    {section.content}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              <GlowOrbs />
-            </div>
-
-            {/* SECTION INDICATORS */}
-            <div className="absolute z-10 flex flex-col gap-2 top-8 right-8 md:top-12 md:right-12">
-              {renderIndicators()}
-            </div>
-
-            <div className="absolute z-10 max-w-[calc(100%-3rem)] md:max-w-md flex flex-col items-start bottom-12 text-white pointer-events-none">
-              <AnimatePresence mode="wait">
-                <motion.div key={`overlay-${section.id}`}>
-                  <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -30 }}
-                    transition={{ duration: 0.25, ease: 'easeOut', delay: 0 }}
-                  >
-                    <Title size="lg" className="border-none mb-0 pb-0 md:block hidden">
-                      {section.overlay.title}
-                    </Title>
-                    <Title size="md" className="border-none mb-0 pb-0 md:hidden">
-                      {section.overlay.title}
-                    </Title>
-                  </motion.div>
-
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -20 }}
-                    transition={{ duration: 0.25, ease: 'easeOut', delay: 0.1 }}
-                  >
-                    <Typography variant="large" className="opacity-50 hidden md:block">
-                      {section.overlay.subtitle}
-                    </Typography>
-                    <Typography variant="muted" className="opacity-50 md:hidden">
-                      {section.overlay.subtitle}
-                    </Typography>
-                  </motion.div>
-
-                  {section.overlay.body && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 14 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -14 }}
-                      transition={{ duration: 0.25, ease: 'easeOut', delay: 0.2 }}
-                    >
-                      <Typography variant="lead" className="opacity-40 mt-2 hidden md:block">
-                        {section.overlay.body}
-                      </Typography>
-                    </motion.div>
-                  )}
-
-                  {section.overlay.action && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 14 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -14 }}
-                      transition={{ duration: 0.25, ease: 'easeOut' as const, delay: 0.25 }}
-                    >
-                      <div className="mt-3 pointer-events-auto">{section.overlay.action}</div>
-                    </motion.div>
-                  )}
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </BaseSurface>
-
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <Button size="lg" variant="default" canGlow>
               <Link href={AUTH_DASHBOARD_ROUTE} className="flex items-center gap-2">
@@ -280,10 +222,20 @@ export function HeroSectionClient({ sections, primaryCta, secondaryCta }: HeroSe
               <Link href={LAYOUT_ABOUT_ROUTE}>{secondaryCta}</Link>
             </Button>
           </div>
+
+          {/* MOBILE SECTION CARDS - static list, one per section, page scrolls normally */}
+          <div className="flex flex-col gap-6 w-full md:hidden">
+            {sections.map((s, i) => renderMobileCard(s, i))}
+          </div>
         </div>
 
         {/* RIGHT COLUMN */}
-        <BaseSurface grainy className="h-full p-6 md:p-12 bg-card/10 backdrop-blur-2xl relative w-full hidden md:block dark:shadow-2xl shadow-xl">
+        <BaseSurface
+          grainy
+          className="h-full p-6 md:p-12 bg-card/10 backdrop-blur-2xl relative w-full hidden md:block dark:shadow-2xl shadow-xl"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
           <div className="relative h-full overflow-hidden flex flex-col justify-end">
             <AnimatePresence mode="wait">
               {(!section.content || section.imageWithContent) && (
