@@ -20,7 +20,7 @@ export function DashboardModeToggle() {
   const { mode, setMode } = useDashboardMode();
 
   return (
-    <div className="flex items-center gap-2 relative right-0 -top-1">
+    <div className="flex items-center gap-2 relative right-0 -top-1 ml-10">
       {DASHBOARD_MODES.map((value) => (
         <button
           key={value}
