@@ -16,7 +16,12 @@ export function StorefrontProductGrid({
     if (products.length === 0) {
         return (
             <div className="flex flex-col items-center justify-center py-16 text-center">
-                <p className="text-base text-muted-foreground">{emptyMessage}</p>
+                <p
+                    className="text-base"
+                    style={{ color: 'color-mix(in srgb, var(--sf-text) 55%, transparent)' }}
+                >
+                    {emptyMessage}
+                </p>
             </div>
         );
     }

@@ -19,9 +19,9 @@ import { useTranslations } from 'next-intl';
 import { parseAsInteger, parseAsString, useQueryStates } from 'nuqs';
 import { useTransition } from 'react';
 
-import { Button } from '@/features/global/components/button/button';
 import { PRODUCT_DEFAULT_SORT } from '@/features/products/constants';
 import { getProductSortOptions } from '@/features/products/constants/product-sort.constants';
+import { Button } from '@/features/shadcn/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -86,7 +86,10 @@ export function StorefrontProductListContainer({
             <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
                 {/* Search input */}
                 <div className="relative flex-1 sm:max-w-xs">
-                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+                    <Search
+                        className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 pointer-events-none"
+                        style={{ color: 'color-mix(in srgb, var(--sf-text) 50%, transparent)' }}
+                    />
                     <Input
                         type="search"
                         placeholder={t('searchPlaceholder')}
@@ -98,6 +101,10 @@ export function StorefrontProductListContainer({
                             (window as typeof window & { _sfSearchTimeout?: ReturnType<typeof setTimeout> })._sfSearchTimeout = setTimeout(() => handleSearchChange(val), STOREFRONT_SEARCH_DEBOUNCE_MS);
                         }}
                         className="pl-10"
+                        style={{
+                            color: 'var(--sf-text)',
+                            borderColor: 'color-mix(in srgb, var(--sf-text) 20%, transparent)',
+                        }}
                         aria-label={t('searchLabel')}
                     />
                 </div>
@@ -106,7 +113,14 @@ export function StorefrontProductListContainer({
                     {/* Sort dropdown */}
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button variant="outline" className="justify-between gap-2 min-w-[160px]">
+                            <Button
+                                variant="outline"
+                                className="justify-between gap-2 min-w-[160px]"
+                                style={{
+                                    borderColor: 'var(--sf-primary)',
+                                    color: 'var(--sf-primary)',
+                                }}
+                            >
                                 <span className="truncate">{currentSortLabel}</span>
                                 <ChevronDown className="h-4 w-4 shrink-0" />
                             </Button>
@@ -131,6 +145,7 @@ export function StorefrontProductListContainer({
                             size="sm"
                             onClick={handleClearFilters}
                             aria-label={t('clearFilters')}
+                            style={{ color: 'var(--sf-text)' }}
                         >
                             <X className="h-4 w-4" />
                             <span className="ml-1 text-xs">{t('clear')}</span>
@@ -139,7 +154,10 @@ export function StorefrontProductListContainer({
                 </div>
 
                 {/* Result count */}
-                <p className="text-sm text-muted-foreground sm:ml-auto">
+                <p
+                    className="text-sm sm:ml-auto"
+                    style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}
+                >
                     {t('resultCount', { count: totalCount })}
                 </p>
             </div>
@@ -159,11 +177,15 @@ export function StorefrontProductListContainer({
                         size="sm"
                         disabled={page <= 1}
                         onClick={() => handlePageChange(page - 1)}
+                        style={{ color: 'var(--sf-text)' }}
                     >
                         {t('previous')}
                     </Button>
 
-                    <span className="text-sm text-muted-foreground">
+                    <span
+                        className="text-sm"
+                        style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}
+                    >
                         {t('pagination', { page, totalPages })}
                     </span>
 
@@ -172,6 +194,7 @@ export function StorefrontProductListContainer({
                         size="sm"
                         disabled={page >= totalPages}
                         onClick={() => handlePageChange(page + 1)}
+                        style={{ color: 'var(--sf-text)' }}
                     >
                         {t('next')}
                     </Button>
