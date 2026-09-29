@@ -12,12 +12,12 @@
  * URL: /[locale]/deletion-status?id=<confirmation_code>
  */
 
-import { CheckCircle, Clock, HelpCircle } from 'lucide-react';
+import { CheckCircle2, Clock, HelpCircle } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 
+import { AuthCard } from '@/features/auth/components';
 import { Container } from '@/features/global/components/container';
-import { Title } from '@/features/global/components/typography/title/title';
-import { Typography } from '@/features/global/components/typography/typography/typography';
+import { Item } from '@/features/global/components/item/item';
 import { getDeletionStateByCodeData } from '@/features/profile/data/get-deletion-state-by-code.data';
 import type { DeletionStatusPageProps } from '@/features/profile/types/deletion.types';
 
@@ -42,46 +42,48 @@ export default async function DeletionStatusPage({ searchParams }: DeletionStatu
 
   const state = id ? await getDeletionStateByCodeData(id) : 'not-found';
 
+  const content = {
+    completed: {
+      icon: <CheckCircle2 className="h-5 w-5" aria-hidden="true" />,
+      iconVariant: 'success' as const,
+      title: t('completed.title'),
+      body1: t('completed.body1'),
+      body2: t('completed.body2'),
+    },
+    pending: {
+      icon: <Clock className="h-5 w-5" aria-hidden="true" />,
+      iconVariant: 'warning' as const,
+      title: t('pending.title'),
+      body1: t('pending.body1'),
+      body2: t('pending.body2'),
+    },
+    'not-found': {
+      icon: <HelpCircle className="h-5 w-5" aria-hidden="true" />,
+      iconVariant: 'muted' as const,
+      title: t('notFound.title'),
+      body1: t('notFound.body1'),
+      body2: t('notFound.body2'),
+    },
+  }[state];
+
   return (
-    <div className="w-full self-stretch flex items-center justify-center">
-      <Container as="section" innerClassName="py-12 flex flex-col items-center text-center max-w-lg">
-        {state === 'completed' && (
-          <div className="flex flex-col items-center gap-6">
-            <CheckCircle className="h-16 w-16 text-green-500" aria-hidden="true" />
-            <Title size="md">{t('completed.title')}</Title>
-            <Typography variant="p" className="text-muted-foreground">
-              {t('completed.body1')}
-            </Typography>
-            <Typography variant="p" className="text-muted-foreground">
-              {t('completed.body2')}
-            </Typography>
-          </div>
-        )}
-        {state === 'pending' && (
-          <div className="flex flex-col items-center gap-6">
-            <Clock className="h-16 w-16 text-yellow-500" aria-hidden="true" />
-            <Title size="md">{t('pending.title')}</Title>
-            <Typography variant="p" className="text-muted-foreground">
-              {t('pending.body1')}
-            </Typography>
-            <Typography variant="p" className="text-muted-foreground">
-              {t('pending.body2')}
-            </Typography>
-          </div>
-        )}
-        {state === 'not-found' && (
-          <div className="flex flex-col items-center gap-6">
-            <HelpCircle className="h-16 w-16 text-muted-foreground" aria-hidden="true" />
-            <Title size="md">{t('notFound.title')}</Title>
-            <Typography variant="p" className="text-muted-foreground">
-              {t('notFound.body1')}
-            </Typography>
-            <Typography variant="p" className="text-muted-foreground">
-              {t('notFound.body2')}
-            </Typography>
-          </div>
-        )}
-      </Container>
-    </div>
+    <Container innerClassName="py-8 md:py-12">
+      <Item
+        className="flex flex-col gap-2 py-6"
+        variant="default"
+        layout="vertical"
+        size="lg"
+        icon={content.icon}
+        iconVariant={content.iconVariant}
+        iconRounded="full"
+        label={content.title}
+        description={
+          <>
+            {content.body1}
+            <span className="block pt-1 text-muted-foreground/80">{content.body2}</span>
+          </>
+        }
+      />
+    </Container>
   );
 }

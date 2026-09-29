@@ -7,6 +7,7 @@ import { useEffect } from "react";
 
 import type { EmailConfirmedHandlerState } from "@/features/auth/types/components";
 import { Item } from "@/features/global/components/item/item";
+import { Button } from "@/features/shadcn/components/ui/button";
 import { Link } from "@/i18n/navigation";
 
 /**
@@ -64,7 +65,17 @@ export function EmailConfirmedHandler() {
         iconVariant="destructive"
         iconRounded="full"
         label={t("error.title")}
-        description={t("error.invalidToken")}
+        description={
+          <>
+            {t("error.invalidToken")}
+            <span className="block pt-1 text-muted-foreground/80">
+              {t("error.retryHint")}
+            </span>
+            <Button asChild className="mt-3">
+              <Link href="/profile/email">{t("error.retryButton")}</Link>
+            </Button>
+          </>
+        }
         role="alert"
       />
     );

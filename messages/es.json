@@ -618,7 +618,9 @@
       "error": {
         "title": "Enlace de confirmacion invalido",
         "invalidToken": "El enlace de confirmacion no es valido o ha expirado.",
-        "expiredLink": "El enlace de confirmacion expiro. Por favor solicita un nuevo cambio de correo."
+        "expiredLink": "El enlace de confirmacion expiro. Por favor solicita un nuevo cambio de correo.",
+        "retryHint": "Podes volver a intentar la operacion solicitando un nuevo cambio de correo desde tu perfil.",
+        "retryButton": "Ir a configuracion de email"
       },
       "first": {
         "title": "¡Email anterior confirmado!",

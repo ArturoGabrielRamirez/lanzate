@@ -614,7 +614,9 @@
       "error": {
         "title": "Confirmation link invalid",
         "invalidToken": "The confirmation link is invalid or has expired.",
-        "expiredLink": "The confirmation link has expired. Please request a new email change."
+        "expiredLink": "The confirmation link has expired. Please request a new email change.",
+        "retryHint": "You can retry the operation by requesting a new email change from your profile.",
+        "retryButton": "Go to email settings"
       },
       "first": {
         "title": "Previous email confirmed!",
