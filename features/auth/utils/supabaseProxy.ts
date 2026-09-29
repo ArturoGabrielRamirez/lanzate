@@ -12,7 +12,7 @@
  */
 
 import { createServerClient } from '@supabase/ssr';
-import { NextRequest } from 'next/server';
+import { type NextRequest } from 'next/server';
 
 /**
  * Create a lightweight Supabase client for proxy use

@@ -3,8 +3,8 @@
 import { createContext, useContext, useState, useCallback } from "react"
 
 import { useStep } from "@/features/shadcn/hooks/use-step"
-import { CreateStoreFormType } from "@/features/stores/schemas"
-import { CreateStoreContextType } from "@/features/stores/types"
+import { type CreateStoreFormType } from "@/features/stores/schemas"
+import { type CreateStoreContextType } from "@/features/stores/types"
 
 const CreateStoreContext = createContext<CreateStoreContextType | null>(null)
 

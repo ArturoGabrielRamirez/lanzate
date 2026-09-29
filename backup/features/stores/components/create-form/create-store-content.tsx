@@ -7,7 +7,7 @@ import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/f
 import { createStoreAction } from "@/features/stores/actions"
 import { CreateStoreForm } from "@/features/stores/components/create-form/create-store-form"
 import { useCreateStoreContext } from "@/features/stores/components/create-form/create-store-provider"
-import { CreateStoreFormType } from "@/features/stores/schemas"
+import { type CreateStoreFormType } from "@/features/stores/schemas"
 
 export function CreateStoreContent({ userId }: { userId: number }) {
 

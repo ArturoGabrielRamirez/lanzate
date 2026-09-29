@@ -11,7 +11,7 @@
  *           no cache headers — generated fresh per request
  */
 
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 
 import { requireAuth } from '@/features/auth/utils';
 import {

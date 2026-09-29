@@ -1,4 +1,4 @@
-import { EmailInfoProps } from "@/features/auth/types"
+import { type EmailInfoProps } from "@/features/auth/types"
 
 export function EmailInfo({ targetEmail/* , lastResendInfo  */}: EmailInfoProps) {
     return (

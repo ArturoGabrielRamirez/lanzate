@@ -5,7 +5,7 @@ import { Camera } from 'lucide-react'
 import { MediaSelector } from '@/features/global/components/media-selector'
 import { UPLOAD_TYPES } from '@/features/global/types/media'
 import { Button } from '@/features/shadcn/components/ui/button'
-import { StoreLogoEditorProps } from '@/features/stores/types'
+import { type StoreLogoEditorProps } from '@/features/stores/types'
 
 export function StoreLogoEditor({
   currentLogo,

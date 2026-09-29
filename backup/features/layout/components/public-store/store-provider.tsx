@@ -2,8 +2,8 @@
 
 import { createContext, useContext, useState } from "react"
 
-import { StoreProviderProps } from "@/features/layout/types/types"
-import { StoreContextType } from "@/features/stores/types"
+import { type StoreProviderProps } from "@/features/layout/types/types"
+import { type StoreContextType } from "@/features/stores/types"
 
 const StoreContext = createContext<StoreContextType>({
     displayType: "grid",

@@ -2,7 +2,7 @@
 
 import { CheckCircle, Clock, ArrowRight } from "lucide-react"
 
-import { EmailStepProgressProps } from "@/features/auth/types"
+import { type EmailStepProgressProps } from "@/features/auth/types"
 
 function EmailStepProgress({ status, initialOldEmail, newEmail }: EmailStepProgressProps) {
     const getStepStatus = () => {

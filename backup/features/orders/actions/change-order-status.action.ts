@@ -6,7 +6,7 @@ import { getUserInfo } from "@/features/global/actions/get-user-info.action"
 import { insertLogEntry } from "@/features/global/data/insert-log-entry.data"
 import { actionWrapper, formatSuccessResponse } from "@/features/global/utils"
 import { updateOrderStatusData } from "@/features/orders/data/update-order-status.data"
-import { ChangeOrderStatusData } from "@/features/orders/types"
+import { type ChangeOrderStatusData } from "@/features/orders/types"
 
 export async function changeOrderStatusAction(orderId: number, data: ChangeOrderStatusData, slug: string) {
     return actionWrapper(async () => {

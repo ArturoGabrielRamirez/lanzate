@@ -1,7 +1,7 @@
 'use server'
 
 import { getCurrentUserAction } from '@/features/auth/actions'
-import { InsertUserParams } from '@/features/auth/types'
+import { type InsertUserParams } from '@/features/auth/types'
 import { detectOAuthProvider } from "@/features/auth/utils/detect-provider"
 import { prisma } from '@/utils/prisma'
 

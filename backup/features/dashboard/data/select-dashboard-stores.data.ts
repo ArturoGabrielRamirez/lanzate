@@ -1,6 +1,6 @@
 "use server"
 
-import { DashboardStore } from "@/features/dashboard/types"
+import { type DashboardStore } from "@/features/dashboard/types"
 import { prisma } from "@/utils/prisma"
 
 

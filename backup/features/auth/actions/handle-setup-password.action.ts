@@ -1,7 +1,7 @@
 "use server"
 
 import { createPasswordData, getCurrentUserData } from "@/features/auth/data"
-import { NewPassword } from "@/features/auth/types"
+import { type NewPassword } from "@/features/auth/types"
 import { actionWrapper } from "@/features/global/utils"
 
 export async function handleSetupPasswordAction({ newPassword, confirmNewPassword }: NewPassword) {

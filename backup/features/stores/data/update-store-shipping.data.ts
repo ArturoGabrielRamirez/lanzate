@@ -1,6 +1,6 @@
 "use server"
 
-import { ProcessedShippingMethod } from "@/features/stores/types"
+import { type ProcessedShippingMethod } from "@/features/stores/types"
 import { prisma } from "@/utils/prisma"
 
 export async function updateStoreShippingData(slug: string, methods: ProcessedShippingMethod[]) {

@@ -1,4 +1,4 @@
-import { LandingSectionTitleProps } from "@/features/global/types/types"
+import { type LandingSectionTitleProps } from "@/features/global/types/types"
 import { cn } from "@/lib/utils"
 
 function LandingSectionTitle({ children, className }: LandingSectionTitleProps) {

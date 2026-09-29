@@ -1,13 +1,13 @@
 "use client"
 
-import { OrderTrackingStatus } from "@prisma/client"
+import { type OrderTrackingStatus } from "@prisma/client"
 import { Clock, Package, CheckCircle2, Truck } from "lucide-react"
 import { useTransition } from "react"
 import { toast } from "sonner"
 
 import { finalizeOrderAction } from "@/features/orders/actions/finalize-order.action"
 import { updateOrderTrackingAction } from "@/features/orders/actions/update-order-tracking.action"
-import { OrderActionButtonsProps } from "@/features/orders/types"
+import { type OrderActionButtonsProps } from "@/features/orders/types"
 import { Button } from "@/features/shadcn/components/ui/button"
 
 function OrderActionButtons({ order }: OrderActionButtonsProps) {

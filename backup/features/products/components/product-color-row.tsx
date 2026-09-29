@@ -1,6 +1,6 @@
 "use client"
 
-import Color, { ColorLike } from "color"
+import Color, { type ColorLike } from "color"
 import { X } from "lucide-react"
 import { useEffect, useState } from "react"
 

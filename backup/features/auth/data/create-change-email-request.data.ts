@@ -1,6 +1,6 @@
 "use server"
 
-import { CreateChangeEmailRequestParams } from "@/features/auth/types"
+import { type CreateChangeEmailRequestParams } from "@/features/auth/types"
 import { prisma } from "@/utils/prisma"
 
 export async function createChangeEmailRequestData({ userId, oldEmail, newEmail, expiresAt, emailConfirmed }: CreateChangeEmailRequestParams) {

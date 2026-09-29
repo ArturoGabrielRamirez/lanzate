@@ -1,6 +1,6 @@
 "use server"
 
-import { CreateResetPasswordDataParams } from "@/features/auth/types"
+import { type CreateResetPasswordDataParams } from "@/features/auth/types"
 import { createServerSideClient } from "@/utils/supabase/server"
 
 export async function createResetPasswordData({ baseUrl, email }: CreateResetPasswordDataParams) {

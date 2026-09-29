@@ -1,6 +1,6 @@
 'use client';
 
-import { BrandLogoProps } from '@/features/header/types';
+import { type BrandLogoProps } from '@/features/header/types';
 import { Link } from '@/i18n/naviation';
 import { cn } from '@/lib/utils';
 

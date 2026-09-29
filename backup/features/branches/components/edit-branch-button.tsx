@@ -6,7 +6,7 @@ import { useState } from "react"
 
 import { editBranchAction } from "@/features/branches/actions"
 import { branchUpdatePayloadSchema/* , branchUpdateSchema */ } from "@/features/branches/schemas"
-import { EditBranchButtonProps } from "@/features/branches/types"
+import { type EditBranchButtonProps } from "@/features/branches/types"
 import { ButtonWithPopup } from "@/features/global/components/button-with-popup"
 import InputField from "@/features/global/components/form/input"
 /* import { Checkbox } from "@/features/shadcn/components/ui/checkbox" */

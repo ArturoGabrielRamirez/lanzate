@@ -1,6 +1,6 @@
 "use client"
 
-import { OrderMessage } from "@prisma/client"
+import { type OrderMessage } from "@prisma/client"
 import { createContext, useContext } from "react"
 
 type User = {

@@ -1,13 +1,13 @@
 "use client"
 
-import { EmployeeRole } from "@prisma/client"
+import { type EmployeeRole } from "@prisma/client"
 import { Pencil } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
 
 import { editEmployeeAction } from "@/features/employees/actions/edit-employee.action"
 /* import { employeeUpdateSchema } from "@/features/employees/schemas/employee-schema" */
-import { EditEmployeeButtonProps, EditEmployeePayload } from "@/features/employees/types"
+import { type EditEmployeeButtonProps, type EditEmployeePayload } from "@/features/employees/types"
 import { ButtonWithPopup } from "@/features/global/components/button-with-popup"
 import { InputField } from "@/features/global/components/form/input-field"
 /* import { Checkbox } from "@/features/shadcn/components/ui/checkbox" */

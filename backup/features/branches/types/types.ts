@@ -1,4 +1,4 @@
-import { Branch } from "@prisma/client"//TODO: No se si es esta.
+import { type Branch } from "@prisma/client"//TODO: No se si es esta.
 
 export type CreateBranchButtonProps = {
     storeId: number

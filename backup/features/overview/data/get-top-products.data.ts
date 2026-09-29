@@ -1,6 +1,6 @@
 "use server"
 
-import { TopProductData } from "@/features/overview/types/types"
+import { type TopProductData } from "@/features/overview/types/types"
 import { prisma } from "@/utils/prisma"
 
 export async function getTopProductsData(storeId: number, limit: number = 5) {

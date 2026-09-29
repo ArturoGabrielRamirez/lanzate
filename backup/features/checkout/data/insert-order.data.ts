@@ -1,6 +1,6 @@
 "use server"
 
-import { InsertOrderProps } from "@/features/checkout/types/types"
+import { type InsertOrderProps } from "@/features/checkout/types/types"
 import { getUserInfo } from "@/features/global/actions/get-user-info.action"
 import { insertLogEntry } from "@/features/global/data/insert-log-entry.data"
 import { actionWrapper } from "@/features/global/utils"

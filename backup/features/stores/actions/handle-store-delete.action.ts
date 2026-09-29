@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache"
 
 import { createStorageService } from "@/features/global/services/storage"
-import { UPLOAD_TYPES, DeleteResult } from "@/features/global/types/media"
+import { UPLOAD_TYPES, type DeleteResult } from "@/features/global/types/media"
 import { actionWrapper, formatErrorResponse, formatSuccessResponse } from "@/features/global/utils"
 import { getStoragePath } from "@/features/global/utils/media/get-storege-path"
 import { prisma } from "@/utils/prisma"

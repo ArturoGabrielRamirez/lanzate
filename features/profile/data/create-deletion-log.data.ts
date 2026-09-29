@@ -6,7 +6,7 @@
  * layer creates the log inside a Prisma $transaction.
  */
 
-import { Prisma } from '@prisma/client';
+import { type Prisma } from '@prisma/client';
 
 import { prisma } from '@/features/core';
 import type { CreateDeletionLogInput } from '@/features/profile/types/deletion.types';

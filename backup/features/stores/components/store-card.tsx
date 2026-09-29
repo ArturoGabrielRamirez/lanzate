@@ -12,7 +12,7 @@ import { IconButton } from "@/features/shadcn/components/shadcn-io/icon-button"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/features/shadcn/components/ui/card"
 import { deleteStoreAction } from "@/features/stores/actions"
 import { StoreCardLogo } from "@/features/stores/components"
-import { StoreCardComponentProps } from "@/features/stores/types"
+import { type StoreCardComponentProps } from "@/features/stores/types"
 import { Link, useRouter } from "@/i18n/naviation"
 
 

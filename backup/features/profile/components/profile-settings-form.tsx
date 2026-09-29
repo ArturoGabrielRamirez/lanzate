@@ -5,7 +5,7 @@ import CheckboxField from '@/features/global/components/form/checkbox-field'
 import InputField from '@/features/global/components/form/input'
 import { updateProfileSettingsAction } from '@/features/profile/actions/update-profile-settings.action'
 import { profileConfigSchema } from '@/features/profile/schemas'
-import { ProfileSettingsFormProps } from '@/features/profile/types'
+import { type ProfileSettingsFormProps } from '@/features/profile/types'
 
 function ProfileSettingsForm({ user }: ProfileSettingsFormProps) {
     return (

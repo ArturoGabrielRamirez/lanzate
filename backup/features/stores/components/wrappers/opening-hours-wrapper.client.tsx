@@ -9,7 +9,7 @@ import { updateStoreOpeningHoursAction } from "@/features/stores/actions/update-
 import { useCreateStoreContext } from "@/features/stores/components/create-form/create-store-provider"
 import { OpeningHoursClientWrapper } from "@/features/stores/components/wrappers/opening-hours-client-wrapper"
 import { OpeningHoursFormActions } from "@/features/stores/components/wrappers/opening-hours-form-actions"
-import { settingsSchema, SettingsFormType } from "@/features/stores/schemas"
+import { settingsSchema, type SettingsFormType } from "@/features/stores/schemas"
 
 type OpeningHoursFormWrapperProps = {
     data: SettingsFormType["settings"] | null

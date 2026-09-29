@@ -2,14 +2,14 @@
 
 import { Box, CloudDownload, Wrench } from "lucide-react"
 import { useCallback, useEffect } from "react"
-import { Selection } from "react-aria-components"
+import { type Selection } from "react-aria-components"
 import { useFormContext } from "react-hook-form"
 
 import { useCreateProductContext } from "@/features/products/components/create-form/create-product-provider"
 import { DigitalPanel } from "@/features/products/components/create-form/digital-panel"
 import { FisicalPanel } from "@/features/products/components/create-form/fisical-panel"
 import { ServicePanel } from "@/features/products/components/create-form/service-panel"
-import { CreateProductFormType, ProductType } from "@/features/products/schemas/create-product-form-schema"
+import { type CreateProductFormType, ProductType } from "@/features/products/schemas/create-product-form-schema"
 import { ChoiceBox, ChoiceBoxItem, ChoiceBoxLabel, ChoiceBoxDescription } from "@/features/shadcn/components/ui/choice-box"
 import { Label } from "@/features/shadcn/components/ui/label"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip"

@@ -4,7 +4,7 @@ import { Download } from "lucide-react"
 import { useTranslations } from "next-intl"
 import * as XLSX from "xlsx-js-style"
 
-import { ExportOrdersButtonProps } from "@/features/orders/types"
+import { type ExportOrdersButtonProps } from "@/features/orders/types"
 import { Button } from "@/features/shadcn/components/ui/button"
 
 function ExportOrdersButton({ data }: ExportOrdersButtonProps) {

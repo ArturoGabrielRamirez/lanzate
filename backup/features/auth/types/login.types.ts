@@ -1,6 +1,6 @@
-import { InferType } from "yup"
+import { type InferType } from "yup"
 
-import { loginFormSchema } from "@/features/auth/schemas"
+import { type loginFormSchema } from "@/features/auth/schemas"
 
 export interface LoginPageProps {
     searchParams: Promise<{

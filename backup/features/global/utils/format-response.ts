@@ -1,4 +1,4 @@
-import { ServerError, ServerResponse, ServerSuccess } from "@/features/global/types";
+import { type ServerError, type ServerResponse, type ServerSuccess } from "@/features/global/types";
 
 export function formatResponse<T>(message: string, payload: T, error: boolean): ServerResponse<T> {
     return {

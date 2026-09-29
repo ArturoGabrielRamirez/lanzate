@@ -1,7 +1,7 @@
 import { BannerSection } from '@/features/profile/components/banner-section'
 import { ProfileAvatar } from '@/features/profile/components/profile-avatar-memo'
 import { ProfileInfo } from '@/features/profile/components/profile-info'
-import { ProfileBannerMobileProps } from '@/features/profile/types'
+import { type ProfileBannerMobileProps } from '@/features/profile/types'
 
 function ProfileBannerMobile({
   user,

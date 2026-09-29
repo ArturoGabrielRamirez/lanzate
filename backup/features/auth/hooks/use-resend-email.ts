@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { toast } from "sonner"
 
 import { resendEmailService } from '@/features/auth/services/resend-email-services'
-import { LastResendInfo, UseResendEmailProps } from '@/features/auth/types'
+import { type LastResendInfo, type UseResendEmailProps } from '@/features/auth/types'
 
 export function useResendEmail({ email, type, emailChangeStatus }: UseResendEmailProps) {
     const [isResending, setIsResending] = useState(false);

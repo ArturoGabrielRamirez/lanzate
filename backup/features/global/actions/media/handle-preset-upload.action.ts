@@ -1,7 +1,7 @@
 "use server"
 
 import { updateUserAvatarData, updateUserBannerData } from "@/features/auth/data"
-import { PresetRequest, UPLOAD_TYPES, UploadResult } from "@/features/global/types/media"
+import { type PresetRequest, UPLOAD_TYPES, type UploadResult } from "@/features/global/types/media"
 import { actionWrapper, formatSuccessResponse } from "@/features/global/utils"
 
 export async function handlePresetUploadAction(

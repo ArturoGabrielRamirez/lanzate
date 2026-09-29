@@ -5,7 +5,7 @@ import { getUserInfo } from "@/features/global/actions"
 import { PageContainer } from "@/features/layout/components"
 import { getStoreBasicsBySlugAction } from "@/features/stores/actions"
 import { SectionContainer, StoreHeaderServer, StoreHeaderSkeleton/* , StoreHeaderTinyWidgets */, StoreNavigation } from "@/features/stores/components"
-import { StoreDetailsLayoutProps } from "@/features/stores/types"
+import { type StoreDetailsLayoutProps } from "@/features/stores/types"
 import { redirect } from "@/i18n/naviation"
 
 

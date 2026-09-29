@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useFormContext, Controller, useForm } from "react-hook-form";
 
-import { InputFieldProps } from "@/features/global/types/form";
+import { type InputFieldProps } from "@/features/global/types/form";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import {
   Field,

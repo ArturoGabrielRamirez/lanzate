@@ -1,7 +1,7 @@
 "use client"
 
 import { yupResolver } from "@hookform/resolvers/yup"
-import { BranchShippingMethod } from "@prisma/client"
+import { type BranchShippingMethod } from "@prisma/client"
 import { useState, useTransition } from "react"
 import { toast } from "sonner"
 
@@ -9,7 +9,7 @@ import { Form } from "@/features/global/components/form/form"
 import { updateStoreShippingAction } from "@/features/stores/actions/update-store-shipping.action"
 import { ShippingClientWrapper } from "@/features/stores/components/wrappers/shipping-client-wrapper"
 import { ShippingFormActions } from "@/features/stores/components/wrappers/shipping-form-actions"
-import { shippingSchema, ShippingFormType } from "@/features/stores/schemas"
+import { shippingSchema, type ShippingFormType } from "@/features/stores/schemas"
 
 type ShippingFormWrapperProps = {
     data: BranchShippingMethod[]

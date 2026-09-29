@@ -14,7 +14,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Badge } from "@/features/shadcn/components/ui/badge"
 import { Card, CardContent } from "@/features/shadcn/components/ui/card"
 import { useCreateStoreContext } from "@/features/stores/components/create-form/create-store-provider"
-import { CreateStoreFormValues } from "@/features/stores/types"
+import { type CreateStoreFormValues } from "@/features/stores/types"
 
 const paymentTypes = [
     {

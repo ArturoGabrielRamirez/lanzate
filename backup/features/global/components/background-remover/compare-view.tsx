@@ -1,7 +1,7 @@
 import Image from 'next/image'
 
 import { CheckerboardBackground } from '@/features/global/components/background-remover'
-import { CompareViewProps } from '@/features/global/types/media'
+import { type CompareViewProps } from '@/features/global/types/media'
 import { Label } from '@/features/shadcn/components/ui/label'
 import { Slider } from '@/features/shadcn/components/ui/slider'
 

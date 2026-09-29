@@ -9,7 +9,7 @@
  */
 
 import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
-import { UserWithStores } from '@/features/auth/types';
+import { type UserWithStores } from '@/features/auth/types';
 import { prisma } from '@/lib/prisma';
 
 /**

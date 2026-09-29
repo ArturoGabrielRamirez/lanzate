@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 
 /* import { EmailService } from '@/features/auth/services/email-services' */
-import { ApiErrorResponse, /* ApiSuccessResponse, */ ResendEmailParams } from '@/features/auth/types'
+import { type ApiErrorResponse, /* ApiSuccessResponse, */ type ResendEmailParams } from '@/features/auth/types'
 import { handleResendError, validateResendParams } from '@/features/auth/utils'
 
 export async function handleResend(request: NextRequest)/* : Promise<NextResponse> */ {

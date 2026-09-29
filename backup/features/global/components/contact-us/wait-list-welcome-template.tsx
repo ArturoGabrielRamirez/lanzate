@@ -2,7 +2,7 @@ import { Html, Head, Preview, Body, Container, Section, Img, Heading, Text, Hr, 
 import * as React from 'react'
 
 import { XLogo, FacebookLogo, InstagramLogo } from '@/features/auth/components/social-logo'
-import { WaitlistWelcomeProps } from '@/features/global/types'
+import { type WaitlistWelcomeProps } from '@/features/global/types'
 
 const logoUrl = "https://lanzate.app/logo.png";
 

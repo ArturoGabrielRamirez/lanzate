@@ -7,7 +7,7 @@ import { toast } from "sonner"
 
 import { IconButton } from "@/features/shadcn/components/shadcn-io/icon-button"
 import { updateStoreAddressAction } from "@/features/stores/actions/update-store-address.action"
-import { EditAddressButtonProps } from "@/features/stores/types"
+import { type EditAddressButtonProps } from "@/features/stores/types"
 import { cn } from "@/lib/utils"
 
 function EditAddressButton({ store, onSuccess }: EditAddressButtonProps) {

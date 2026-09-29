@@ -7,9 +7,9 @@ import { toast } from "sonner"
 
 import { createCategoryDynamicAction } from "@/features/categories/actions/create-category-dynamic.action"
 import { getStoreCategoriesAction } from "@/features/categories/actions/get-store-categories.action"
-import { TagsField, TagOption } from "@/features/global/components/form/tags-field"
+import { TagsField, type TagOption } from "@/features/global/components/form/tags-field"
 import { useCreateProductContext } from "@/features/products/components/create-form/create-product-provider"
-import { CreateProductFormType } from "@/features/products/schemas/create-product-form-schema"
+import { type CreateProductFormType } from "@/features/products/schemas/create-product-form-schema"
 
 export function CategorySelector({ storeId, options }: { storeId?: number, options?: TagOption[] }) {
     const { setValue, formState: { disabled } } = useFormContext<CreateProductFormType>()

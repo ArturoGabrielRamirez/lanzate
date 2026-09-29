@@ -2,7 +2,7 @@
 
 import { Fragment } from "react"
 
-import { PageHeaderPropsFixed } from "@/features/dashboard/types"
+import { type PageHeaderPropsFixed } from "@/features/dashboard/types"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator } from "@/features/shadcn/components/breadcrumb"
 import { Link } from "@/i18n/naviation"
 

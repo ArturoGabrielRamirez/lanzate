@@ -13,7 +13,7 @@
 
 import { useQueryState, parseAsString, parseAsArrayOf } from "nuqs";
 
-import { MultiFilterState, SingleFilterState } from "@/features/global/types/filter-buttons";
+import { type MultiFilterState, type SingleFilterState } from "@/features/global/types/filter-buttons";
 
 /**
  * Hook for single-select filter state via URL

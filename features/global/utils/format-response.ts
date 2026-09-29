@@ -8,9 +8,9 @@
 
 import {
   type MessageValues,
-  ServerError,
-  ServerResponse,
-  ServerSuccess,
+  type ServerError,
+  type ServerResponse,
+  type ServerSuccess,
 } from "@/features/global/types";
 
 /**

@@ -1,6 +1,6 @@
 'use server'
 
-import { AvatarOption } from '@/features/account/types'
+import { type AvatarOption } from '@/features/account/types'
 import { actionWrapper, formatErrorResponse, formatSuccessResponse } from '@/features/global/utils'
 import { diceBearStyles } from '@/features/profile/constants'
 import { getUserAvatarData, getStorageAvatarsData } from "@/features/profile/data"

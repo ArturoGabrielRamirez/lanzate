@@ -1,6 +1,6 @@
 "use server"
 
-import { Prisma } from "@prisma/client"
+import { type Prisma } from "@prisma/client"
 
 import type { ProductsTableVariantRow } from "@/features/products/types"
 import { flattenProducts } from "@/features/products/utils/flatten-products"

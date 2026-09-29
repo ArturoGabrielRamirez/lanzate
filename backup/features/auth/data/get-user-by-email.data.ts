@@ -1,6 +1,6 @@
 "use server"
 
-import { GetUserByEmailParams } from "@/features/auth/types"
+import { type GetUserByEmailParams } from "@/features/auth/types"
 import { prisma } from "@/utils/prisma"
 
 export async function getUserByEmailData({ supabaseUserEmail, select }: GetUserByEmailParams) {

@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl"
 import { ButtonWithPopup } from "@/features/global/components/button-with-popup"
 import { formatErrorResponse } from "@/features/global/utils"
 import { deleteStoreAction } from "@/features/stores/actions"
-import { DeleteStoreButtonProps } from "@/features/stores/types"
+import { type DeleteStoreButtonProps } from "@/features/stores/types"
 
 function DeleteStoreButton({ storeId, userId }: DeleteStoreButtonProps) {
 

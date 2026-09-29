@@ -1,6 +1,6 @@
 import * as motion from "motion/react-client"
 
-import { ActivityFeedItemSkeletonProps } from "@/features/dashboard/types"
+import { type ActivityFeedItemSkeletonProps } from "@/features/dashboard/types"
 import { Card, CardContent } from "@/features/shadcn/components/ui/card"
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton"
 

@@ -2,7 +2,7 @@
 
 import { insertLogEntry } from "@/features/global/data/insert-log-entry.data"
 import { formatSuccessResponse } from "@/features/global/utils"
-import { ChangeOrderStatusData } from "@/features/orders/types"
+import { type ChangeOrderStatusData } from "@/features/orders/types"
 import { prisma } from "@/utils/prisma"
 
 export async function updateOrderStatusData(orderId: number, data: ChangeOrderStatusData, userId: number) {

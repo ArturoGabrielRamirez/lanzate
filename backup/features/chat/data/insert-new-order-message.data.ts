@@ -1,6 +1,6 @@
 "use server"
 
-import { InsertNewOrderMessageDataProps } from "@/features/chat/types"
+import { type InsertNewOrderMessageDataProps } from "@/features/chat/types"
 import { getUserInfo } from "@/features/global/actions/get-user-info.action"
 import { prisma } from "@/utils/prisma"
 

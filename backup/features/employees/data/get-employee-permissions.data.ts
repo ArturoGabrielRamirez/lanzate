@@ -1,6 +1,6 @@
 "use server"
 
-import { GetEmployeePermissionsReturn } from "@/features/employees/types/types"
+import { type GetEmployeePermissionsReturn } from "@/features/employees/types/types"
 import { prisma } from "@/utils/prisma"
 
 export async function getEmployeePermissionsData(userId: number, slug: string): Promise<GetEmployeePermissionsReturn> {

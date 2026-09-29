@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
-import { motion, AnimatePresence, Variants } from 'motion/react';
-import React, { useState, Children, useRef, useLayoutEffect, HTMLAttributes, ReactNode } from 'react';
+import { motion, AnimatePresence, type Variants } from 'motion/react';
+import React, { useState, Children, useRef, useLayoutEffect, type HTMLAttributes, type ReactNode } from 'react';
 import { Separator } from 'react-aria-components';
 
 import { Button } from '@/features/shadcn/components/button';

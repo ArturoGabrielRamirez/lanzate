@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache"
 
 import { insertCategoryData } from "@/features/categories/data"
-import { CreateCategoryDynamicAction } from "@/features/categories/types"
+import { type CreateCategoryDynamicAction } from "@/features/categories/types"
 
 export async function createCategoryDynamicAction({ storeId, categoryName }: CreateCategoryDynamicAction) {
     if (!storeId || isNaN(storeId)) {

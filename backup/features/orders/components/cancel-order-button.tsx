@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl"
 
 import { ButtonWithPopup } from "@/features/global/components/button-with-popup"
 import { changeOrderStatusAction } from "@/features/orders/actions/change-order-status.action"
-import { CancelOrderButtonProps } from "@/features/orders/types"
+import { type CancelOrderButtonProps } from "@/features/orders/types"
 import { cn } from "@/lib/utils"
 
 

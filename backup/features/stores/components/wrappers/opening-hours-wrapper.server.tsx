@@ -1,6 +1,6 @@
 import { getStoreOpeningHoursAction } from "@/features/stores/actions/get-store-opening-hours.action"
 import { OpeningHoursFormWrapper } from "@/features/stores/components/wrappers/opening-hours-wrapper.client"
-import { SettingsFormType } from "@/features/stores/schemas"
+import { type SettingsFormType } from "@/features/stores/schemas"
 
 const INT_TO_DAY: Record<number, string> = {
     0: "sunday",

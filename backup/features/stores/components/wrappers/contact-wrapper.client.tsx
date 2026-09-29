@@ -1,7 +1,7 @@
 "use client"
 
 import { yupResolver } from "@hookform/resolvers/yup"
-import { BranchEmail, BranchPhone, BranchSocialMedia } from "@prisma/client"
+import { type BranchEmail, type BranchPhone, type BranchSocialMedia } from "@prisma/client"
 import { useState, useTransition } from "react"
 import { toast } from "sonner"
 
@@ -9,7 +9,7 @@ import { Form } from "@/features/global/components/form/form"
 import { updateStoreContactAction } from "@/features/stores/actions/update-store-contact.action"
 import { ContactClientWrapper } from "@/features/stores/components/wrappers/contact-client-wrapper"
 import { ContactFormActions } from "@/features/stores/components/wrappers/contact-form-actions"
-import { contactInfoSchema, ContactInfoFormType } from "@/features/stores/schemas"
+import { contactInfoSchema, type ContactInfoFormType } from "@/features/stores/schemas"
 
 type ContactClientWrapperProps = {
     data: {

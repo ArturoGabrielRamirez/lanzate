@@ -1,6 +1,6 @@
 "use server"
 
-import { DistributeStockData } from "@/features/products/types"
+import { type DistributeStockData } from "@/features/products/types"
 /* import { prisma } from "@/utils/prisma" */
 
 export async function distributeProductStockData(data: DistributeStockData) {

@@ -1,7 +1,7 @@
 import { Geist, Quattrocento, Oswald } from 'next/font/google';
 
 import "@/app/globals.css";
-import { RootLayoutType } from '@/features/global/types';
+import { type RootLayoutType } from '@/features/global/types';
 import { NextThemeProvider } from '@/features/layout/components';
 import { BProgressProvider } from "@/features/shadcn/components/bprogress-provider"
 import { cn } from '@/lib/utils';

@@ -6,7 +6,7 @@ import { getUserInfo } from "@/features/global/actions/get-user-info.action"
 import { Badge } from "@/features/shadcn/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/features/shadcn/components/ui/card"
 import { getLogDetailsAction} from "@/features/stores/actions/get-log-details.action"
-import { LogDetailPageProps } from "@/features/stores/types"
+import { type LogDetailPageProps } from "@/features/stores/types"
 
 async function LogDetailPage({ params }: LogDetailPageProps) {
 

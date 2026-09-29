@@ -1,4 +1,4 @@
-import { Product } from "@prisma/client"
+import { type Product } from "@prisma/client"
 
 import { GridCard } from "@/features/products/components/grid-card"
 import { ListCard } from "@/features/products/components/list-card"

@@ -2,7 +2,7 @@
 
 import { RefreshCw, Send, CheckCircle } from "lucide-react"
 
-import { EmailChangeActionsProps } from "@/features/auth/types";
+import { type EmailChangeActionsProps } from "@/features/auth/types";
 import { Button } from "@/features/shadcn/components/ui/button";
 
 function EmailChangeActions({

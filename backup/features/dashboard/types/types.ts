@@ -1,8 +1,8 @@
-import { PaymentMethod, Store, SocialActivity, User, Product, Order, OrderTracking, ContractAssignment, Contract } from "@prisma/client"
-import { LucideIcon } from "lucide-react"
-import { ReactNode } from "react"
+import { type PaymentMethod, type Store, type SocialActivity, type User, type Product, type Order, type OrderTracking, type ContractAssignment, type Contract } from "@prisma/client"
+import { type LucideIcon } from "lucide-react"
+import { type ReactNode } from "react"
 
-import { LocalUserType } from "@/features/auth/types"
+import { type LocalUserType } from "@/features/auth/types"
 
 type BaseStoreInfo = Pick<Store, "id" | "name" | "description" | "logo" | "slogan" | "slug" | "subdomain" | "created_at" | "updated_at" | "user_id">
 

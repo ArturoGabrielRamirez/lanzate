@@ -1,6 +1,6 @@
 "use server"
 
-import { CancelChangeEmailRequestParams } from "@/features/auth/types"
+import { type CancelChangeEmailRequestParams } from "@/features/auth/types"
 import { prisma } from "@/utils/prisma"
 
 export async function cancelChangeEmailRequestData({ userId, changeRequestId }: CancelChangeEmailRequestParams) {

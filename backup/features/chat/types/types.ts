@@ -1,4 +1,4 @@
-import { MessageType } from "@prisma/client"
+import { type MessageType } from "@prisma/client"
 
 export interface InsertNewOrderMessageDataProps {
     orderId: number

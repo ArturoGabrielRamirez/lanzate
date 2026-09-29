@@ -3,7 +3,7 @@
 import { Suspense, lazy } from 'react'
 
 import { TabLoadingState } from '@/features/profile/components/tab-laoding-state'
-import { ProfileTabsProps } from '@/features/profile/types'
+import { type ProfileTabsProps } from '@/features/profile/types'
 import { Card, CardContent } from '@/features/shadcn/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/shadcn/components/ui/tabs'
 

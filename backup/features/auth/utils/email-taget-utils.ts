@@ -1,4 +1,4 @@
-import { EmailTargetInfo, EmailTargetParams } from "@/features/auth/types"
+import { type EmailTargetInfo, type EmailTargetParams } from "@/features/auth/types"
 
 
 export function getEmailTargetInfo({ type, email, emailChangeStatus }: EmailTargetParams): EmailTargetInfo {

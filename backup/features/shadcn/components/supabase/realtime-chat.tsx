@@ -1,6 +1,6 @@
 'use client'
 
-import { MessageType } from '@prisma/client'
+import { type MessageType } from '@prisma/client'
 import { Send } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 

@@ -1,4 +1,4 @@
-import { SettingsFormType } from "@/features/stores/schemas"
+import { type SettingsFormType } from "@/features/stores/schemas"
 import { prisma } from "@/utils/prisma"
 
 const DAY_MAP: Record<string, number> = {

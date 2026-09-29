@@ -1,14 +1,14 @@
 "use client"
 
 import { useState, useRef } from "react"
-import { FieldValues, DefaultValues } from "react-hook-form"
+import { type FieldValues, type DefaultValues } from "react-hook-form"
 import { useHotkeys } from 'react-hotkeys-hook'
-import { ObjectSchema } from "yup"
+import { type ObjectSchema } from "yup"
 
 import { yupResolverFlexible } from "@/features/employees/types/yup-resolver-flexible"
 import { Form } from "@/features/global/components/form/form"
-import { ServerResponse } from "@/features/global/types"
-import { ButtonWithPopupPropsType } from "@/features/global/types/button-with-popup-type"
+import { type ServerResponse } from "@/features/global/types"
+import { type ButtonWithPopupPropsType } from "@/features/global/types/button-with-popup-type"
 import { IconButton } from "@/features/shadcn/components/shadcn-io/icon-button"
 import { Button } from "@/features/shadcn/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/features/shadcn/components/ui/dialog"

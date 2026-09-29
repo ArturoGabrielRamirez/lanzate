@@ -1,9 +1,9 @@
 "use server"
 
-import { Prisma, Store } from '@prisma/client'
+import { type Prisma, type Store } from '@prisma/client'
 import randomstring from "randomstring"
 
-import { ProcessedCreateStoreData } from '@/features/stores/types'
+import { type ProcessedCreateStoreData } from '@/features/stores/types'
 import { mapPaymentMethodType } from '@/features/stores/utils'
 import { prisma } from "@/utils/prisma"
 

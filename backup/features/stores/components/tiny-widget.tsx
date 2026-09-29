@@ -1,5 +1,5 @@
 import { Item, ItemContent, ItemDescription, ItemHeader, ItemTitle } from "@/features/shadcn/components/item"
-import { TinyWidgetProps } from "@/features/stores/types"
+import { type TinyWidgetProps } from "@/features/stores/types"
 import { Link } from "@/i18n/naviation"
 import { cn } from "@/lib/utils"
 

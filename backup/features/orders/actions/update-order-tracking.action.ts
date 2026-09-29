@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 
 import { actionWrapper, formatSuccessResponse } from "@/features/global/utils"
 import { updateOrderTrackingData } from "@/features/orders/data/update-order-tracking.data"
-import { UpdateOrderTrackingActionProps } from "@/features/orders/types"
+import { type UpdateOrderTrackingActionProps } from "@/features/orders/types"
 
 export async function updateOrderTrackingAction({
     orderId,

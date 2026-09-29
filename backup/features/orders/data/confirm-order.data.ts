@@ -1,6 +1,6 @@
 "use server"
 
-import { ConfirmOrderDataProps } from "@/features/orders/types"
+import { type ConfirmOrderDataProps } from "@/features/orders/types"
 import { prisma } from "@/utils/prisma"
 
 export async function confirmOrderData({ orderId }: ConfirmOrderDataProps) {

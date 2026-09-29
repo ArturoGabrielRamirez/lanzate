@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { toast } from 'sonner'
 
-import { EditMode, UseCanvasEditorProps, CanvasEditorReturn } from '@/features/global/types/media'
+import { type EditMode, type UseCanvasEditorProps, type CanvasEditorReturn } from '@/features/global/types/media'
 
 export function useCanvasEditor({
   previewUrl,

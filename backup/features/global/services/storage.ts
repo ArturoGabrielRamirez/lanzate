@@ -1,4 +1,4 @@
-import { UploadType } from '@/features/global/types/media'
+import { type UploadType } from '@/features/global/types/media'
 import { extractFilePathFromUrl } from '@/features/global/utils/media/extract-file-path-from-url'
 import { generateFileName } from '@/features/global/utils/media/generate-file-name'
 import { getStoragePath } from '@/features/global/utils/media/get-storege-path'

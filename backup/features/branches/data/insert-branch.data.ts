@@ -1,6 +1,6 @@
 "use server"
 
-import { InsertBranchProps } from "@/features/branches/types"
+import { type InsertBranchProps } from "@/features/branches/types"
 import { prisma } from "@/utils/prisma"
 
 

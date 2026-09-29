@@ -3,7 +3,7 @@ import { Suspense } from "react"
 import { getUserInfo } from "@/features/global/actions/get-user-info.action"
 import { getMessagesFromOrderAction } from "@/features/orders/actions/get-messages-from-order.action"
 import { OrderChatWrapper } from "@/features/orders/components/order-chat-wrapper"
-import { OrderChatProps } from "@/features/orders/types"
+import { type OrderChatProps } from "@/features/orders/types"
 
 async function OrderChat({ storeSlug, orderId }: OrderChatProps) {
     const { payload: user } = await getUserInfo()

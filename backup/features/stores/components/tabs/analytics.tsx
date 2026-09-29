@@ -1,5 +1,5 @@
 import { OverviewTab } from "@/features/overview/components"
-import { OverviewTabProps } from "@/features/overview/types/types"
+import { type OverviewTabProps } from "@/features/overview/types/types"
 
 function AnalyticsTab({ slug, userId }: OverviewTabProps) {
     return (

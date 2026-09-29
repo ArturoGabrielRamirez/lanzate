@@ -6,7 +6,7 @@
  */
 
 import { prisma } from '@/features/core';
-import { SaleEventStatus } from '@/features/sale-events/types';
+import { type SaleEventStatus } from '@/features/sale-events/types';
 
 import type { SaleEvent } from '@prisma/client';
 

@@ -1,4 +1,4 @@
-import { WithClassName } from '@/features/global/types';
+import { type WithClassName } from '@/features/global/types';
 import { LanguageSwitch } from '@/features/header/components/language-switch';
 import { ThemeToggle } from '@/features/header/components/theme-toggle';
 import { cn } from '@/lib/utils';

@@ -6,7 +6,7 @@ import { ProfileBannerDesktop } from '@/features/profile/components/profile-bann
 import { ProfileBannerMobile } from '@/features/profile/components/profile-banner-mobile'
 import { useAvatarState } from '@/features/profile/hooks/use-avatar-state'
 import { useBannerState } from '@/features/profile/hooks/use-banner-state'
-import { ProfileBannerProps } from '@/features/profile/types'
+import { type ProfileBannerProps } from '@/features/profile/types'
 
 function ProfileBanner({
   user,

@@ -1,7 +1,7 @@
 'use client'
 
 import { DEFAULT_IMAGE_OPTIONS } from '@/features/profile/constants'
-import { FileValidationOptions, ValidationResult } from '@/features/profile/types'
+import { type FileValidationOptions, type ValidationResult } from '@/features/profile/types'
 import { formatFileSize } from '@/features/profile/utils/format-file-size'
 import { getImageDimensions } from '@/features/profile/utils/get-image-dimensions'
 

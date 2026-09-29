@@ -1,7 +1,7 @@
 "use client"
 
 import { badgeVariants } from "@/features/global/components/badge/badge-variants"
-import { BadgeProps } from "@/features/global/types/badge.types"
+import { type BadgeProps } from "@/features/global/types/badge.types"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip"
 import { cn } from "@/features/shadcn/utils/cn"
 

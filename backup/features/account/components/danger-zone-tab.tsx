@@ -3,8 +3,8 @@
 import { useRef } from 'react'
 
 import DangerZone from '@/features/account/components/delete-user/danger-zone'
-import { DangerZoneTabProps } from '@/features/account/types'
-import { DangerZoneRef } from '@/features/global/types'
+import { type DangerZoneTabProps } from '@/features/account/types'
+import { type DangerZoneRef } from '@/features/global/types'
 
 export function DangerZoneTab({ userId, onStatusChange }: DangerZoneTabProps) {
   const dangerZoneRef = useRef<DangerZoneRef | null>(null)

@@ -1,6 +1,6 @@
-import { VariantProps } from "class-variance-authority"
+import { type VariantProps } from "class-variance-authority"
 
-import { buttonVariants } from "@/features/global/components/button/button"
+import { type buttonVariants } from "@/features/global/components/button/button"
 
 export interface ButtonProps
     extends React.ButtonHTMLAttributes<HTMLButtonElement>,

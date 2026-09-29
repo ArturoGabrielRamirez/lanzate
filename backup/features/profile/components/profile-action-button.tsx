@@ -3,7 +3,7 @@
 import { UserPlus, UserMinus } from 'lucide-react'
 
 import { ProfileSettingsForm } from '@/features/profile/components/profile-settings-form'
-import { ProfileActionButtonProps } from '@/features/profile/types'
+import { type ProfileActionButtonProps } from '@/features/profile/types'
 import { Button } from '@/features/shadcn/components/ui/button'
 
 function ProfileActionButton({

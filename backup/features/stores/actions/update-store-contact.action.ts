@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache"
 
 import { actionWrapper } from "@/features/global/utils"
-import { ContactInfoFormType } from "@/features/stores/schemas"
+import { type ContactInfoFormType } from "@/features/stores/schemas"
 import { prisma } from "@/utils/prisma"
 
 function getPlatformFromUrl(url: string): string {

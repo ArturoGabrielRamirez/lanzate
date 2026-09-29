@@ -7,7 +7,7 @@ import { toast } from "sonner"
 import { Card, CardAction, CardContent } from "@/features/shadcn/components/ui/card"
 import { getStoreHeaderBySlugAction/* , updateStoreBannerAction */, updateStoreLogoAction } from "@/features/stores/actions"
 import { /* StoreBannerEditor, */ StoreLogoEditor } from "@/features/stores/components"
-import { StoreHeaderProps, StoreHeaderData } from "@/features/stores/types"
+import { type StoreHeaderProps, type StoreHeaderData } from "@/features/stores/types"
 
 function StoreHeader({ slug }: StoreHeaderProps) {
     const [store, setStore] = useState<StoreHeaderData | null>(null)

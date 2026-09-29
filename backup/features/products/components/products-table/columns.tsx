@@ -1,7 +1,7 @@
 "use client"
 
-import { Category } from "@prisma/client"
-import { ColumnDef } from "@tanstack/react-table"
+import { type Category } from "@prisma/client"
+import { type ColumnDef } from "@tanstack/react-table"
 import { Crown, Eye, EllipsisVertical } from "lucide-react"
 import Link from "next/link"
 

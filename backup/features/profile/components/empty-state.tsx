@@ -1,6 +1,6 @@
 import { Heart } from 'lucide-react'
 
-import { EmptyStateProps } from '@/features/profile/types'
+import { type EmptyStateProps } from '@/features/profile/types'
 import { Card, CardContent } from '@/features/shadcn/components/ui/card'
 
 function EmptyState({

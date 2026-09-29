@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState, useCallback } from "react"
 
-import { CreateProductFormType, ProductStatus, ProductType, WeightUnit, LengthUnit, FileSizeUnit } from "@/features/products/schemas/create-product-form-schema"
+import { type CreateProductFormType, ProductStatus, ProductType, WeightUnit, LengthUnit, FileSizeUnit } from "@/features/products/schemas/create-product-form-schema"
 import { useStep } from "@/features/shadcn/hooks/use-step"
 
 interface CreateProductContextType {

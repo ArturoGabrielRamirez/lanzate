@@ -4,7 +4,7 @@ import { LockIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
-import { UpdatePasswordPayload } from '@/features/auth/types'
+import { type UpdatePasswordPayload } from '@/features/auth/types'
 import { Form } from '@/features/global/components/form/form'
 import { InputField } from '@/features/global/components/form/input-field'
 import { formatErrorResponse } from '@/features/global/utils'

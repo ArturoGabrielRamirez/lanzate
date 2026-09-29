@@ -3,7 +3,7 @@
 import { FileCheck, Flame, MapPin, MessageCircle, ShoppingBag, Truck } from "lucide-react"
 import Link from "next/link"
 
-import { FeedItemProps } from "@/features/dashboard/types"
+import { type FeedItemProps } from "@/features/dashboard/types"
 import { extractLink, formatActivityDate, getUserInitials } from "@/features/dashboard/utils/shared-utils"
 import { ConfirmOrderButtonIcon } from "@/features/orders/components"
 import { OpenChatButton } from "@/features/orders/components/open-chat-button"

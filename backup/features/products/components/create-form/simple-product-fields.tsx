@@ -6,7 +6,7 @@ import { useFormContext } from "react-hook-form"
 
 import { InputField } from "@/features/global/components/form/input-field"
 import { useCreateProductContext } from "@/features/products/components/create-form/create-product-provider"
-import { CreateProductFormType } from "@/features/products/schemas/create-product-form-schema"
+import { type CreateProductFormType } from "@/features/products/schemas/create-product-form-schema"
 import { IconButton } from "@/features/shadcn/components/shadcn-io/icon-button"
 
 interface SimpleProductFieldsProps {

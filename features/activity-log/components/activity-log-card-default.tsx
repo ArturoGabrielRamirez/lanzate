@@ -7,7 +7,7 @@ import { useState } from 'react';
 
 import { ACTION_LABELS } from '@/features/activity-log/constants';
 import { ENTITY_BADGE_CLASS, ENTITY_ROUTES, FALLBACK_BADGE_CLASS } from '@/features/activity-log/constants/activity-log-ui.constants';
-import { ActivityLogEntryCardDefaultProps } from '@/features/activity-log/types/activity-log.types';
+import { type ActivityLogEntryCardDefaultProps } from '@/features/activity-log/types/activity-log.types';
 import { truncateId } from '@/features/activity-log/utils';
 import { Avatar } from '@/features/global/components/avatar/avatar';
 import {

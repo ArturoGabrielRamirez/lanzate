@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 
-import { HorizontalPanelsProps } from "@/features/orders/types"
+import { type HorizontalPanelsProps } from "@/features/orders/types"
 import { cn } from "@/lib/utils"
 
 function HorizontalPanels({ leftPanel, rightPanel }: HorizontalPanelsProps) {

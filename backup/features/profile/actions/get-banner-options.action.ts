@@ -1,6 +1,6 @@
 'use server'
 
-import { BannerOption } from '@/features/account/types'
+import { type BannerOption } from '@/features/account/types'
 import { actionWrapper, formatErrorResponse, formatSuccessResponse } from '@/features/global/utils'
 import { PRESET_BANNERS } from '@/features/profile/constants'
 import { getStorageBannersData, getUserBannerData } from "@/features/profile/data"

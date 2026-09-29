@@ -1,7 +1,7 @@
 import { Package } from 'lucide-react'
 import Image from 'next/image'
 
-import { ProductImageProps } from '@/features/profile/types'
+import { type ProductImageProps } from '@/features/profile/types'
 
 function ProductImage({ src, alt }: ProductImageProps) {
     return (

@@ -1,7 +1,7 @@
 'use client';
 
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Controller, Resolver } from 'react-hook-form';
+import { Controller, type Resolver } from 'react-hook-form';
 
 import { InputField, Form } from '@/features/global/components/form';
 import { CATEGORY_OPTIONS } from '@/features/global/constants/contact-categories';

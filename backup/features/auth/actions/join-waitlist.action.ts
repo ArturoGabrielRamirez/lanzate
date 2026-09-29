@@ -1,7 +1,7 @@
 "use server"
 
 import { joinWaitlistData } from "@/features/auth/data"
-import { JoinWaitlistFormPayload } from "@/features/auth/types"
+import { type JoinWaitlistFormPayload } from "@/features/auth/types"
 import { sendWaitlistConfirmation } from "@/features/auth/utils/send-email-wait-list"
 import { actionWrapper, formatSuccessResponse } from "@/features/global/utils"
 

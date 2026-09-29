@@ -2,8 +2,8 @@
 
 import { updateUserAvatarData, updateUserBannerData } from "@/features/auth/data"
 import { getCurrentUserMediaData } from "@/features/auth/data/get-current-user-media.data"
-import { StorageService } from "@/features/global/services/storage"
-import { DeleteResult, UPLOAD_TYPES } from "@/features/global/types/media"
+import { type StorageService } from "@/features/global/services/storage"
+import { type DeleteResult, UPLOAD_TYPES } from "@/features/global/types/media"
 import { actionWrapper, formatSuccessResponse } from "@/features/global/utils"
 
 export async function handleUserDeleteAction(

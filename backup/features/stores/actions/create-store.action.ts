@@ -5,8 +5,8 @@ import { revalidatePath } from "next/cache"
 import { insertLogEntry } from "@/features/global/data/insert-log-entry.data"
 import { actionWrapper } from "@/features/global/utils"
 import { insertStoreData } from "@/features/stores/data"
-import { CreateStoreFormType } from "@/features/stores/schemas"
-import { ProcessedCreateStoreData } from "@/features/stores/types"
+import { type CreateStoreFormType } from "@/features/stores/schemas"
+import { type ProcessedCreateStoreData } from "@/features/stores/types"
 import { processOpeningHours, processPaymentMethods, processShippingMethods } from "@/features/stores/utils"
 
 export async function createStoreAction(payload: CreateStoreFormType, userId: number) {

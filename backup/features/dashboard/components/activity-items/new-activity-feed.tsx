@@ -7,7 +7,7 @@ import { getUserStoreActivitiesAction } from "@/features/dashboard/actions"
 import { FeedItem } from "@/features/dashboard/components/activity-items"
 import { EmptyFeedItem } from "@/features/dashboard/components/activity-items"
 import { InfiniteScroll } from "@/features/dashboard/components/activity-items"
-import { NewActivityFeedProps } from "@/features/dashboard/types"
+import { type NewActivityFeedProps } from "@/features/dashboard/types"
 
 function NewActivityFeed({ initialActivities, userId, type }: NewActivityFeedProps) {
 

@@ -1,7 +1,7 @@
 "use server"
 
 import { insertOrderData } from "@/features/checkout/data/insert-order.data"
-import { CreateNewCheckoutOrderFormData } from "@/features/checkout/types"
+import { type CreateNewCheckoutOrderFormData } from "@/features/checkout/types"
 import { actionWrapper } from "@/features/global/utils"
 
 export async function createNewCheckoutOrderAction({

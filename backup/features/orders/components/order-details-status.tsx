@@ -2,7 +2,7 @@ import { MapPin, Truck, Store as StoreIcon } from "lucide-react"
 import { useMemo } from "react"
 
 import { OrderTimelineIcons } from "@/features/orders/components/order-timeline-icons"
-import { OrderDetailsStatusProps } from "@/features/orders/types"
+import { type OrderDetailsStatusProps } from "@/features/orders/types"
 import { Badge } from "@/features/shadcn/components/ui/badge"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/features/shadcn/components/ui/card"
 import { Progress } from "@/features/shadcn/components/ui/progress"

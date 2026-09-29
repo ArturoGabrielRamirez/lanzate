@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useState, useCallback, useEffect } from "react"
 
-import { AccountBannerHeaderProps } from "@/features/account/types"
+import { type AccountBannerHeaderProps } from "@/features/account/types"
 import { getDisplayName, SUBTLE_BANNERS } from "@/features/account/utils"
 import { PageHeader } from "@/features/dashboard/components"
 import { MediaSelector } from "@/features/global/components/media-selector"

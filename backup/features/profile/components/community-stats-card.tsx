@@ -7,7 +7,7 @@ import { LevelCard } from '@/features/profile/components/level-card'
 import { PointsTips } from '@/features/profile/components/points-tips'
 import { StatsGrid } from '@/features/profile/components/stats-grid'
 import { useUserStats } from '@/features/profile/hooks/use-user-stats'
-import { CommunityStatsProps } from '@/features/profile/types'
+import { type CommunityStatsProps } from '@/features/profile/types'
 
 const CommunityStatsCard = memo(({
   followersCount,

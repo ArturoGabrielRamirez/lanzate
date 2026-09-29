@@ -14,8 +14,8 @@ import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, mock 
 import { createProductFromAiData } from '@/features/ai-assistant/data/create-product-from-ai.data';
 import { WHATSAPP_TEXT_MAX_LENGTH } from '@/features/whatsapp-bot/constants/whatsapp.constants';
 import { verifyWhatsappSignature } from '@/features/whatsapp-bot/services/verify-whatsapp-signature.service';
-import { buildWhatsappReadTools } from '@/features/whatsapp-bot/services/whatsapp-tools.service';
 import { sendWhatsappMessage } from '@/features/whatsapp-bot/services/whatsapp-api.service';
+import { buildWhatsappReadTools } from '@/features/whatsapp-bot/services/whatsapp-tools.service';
 import { prisma } from '@/lib/prisma';
 
 // ---------------------------------------------------------------------------

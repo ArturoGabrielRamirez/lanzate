@@ -2,7 +2,7 @@
 
 import { getCurrentUserWithIdAndEmailAction } from "@/features/auth/actions"
 import { actionWrapper, formatSuccessResponse } from "@/features/global/utils"
-import { UpdateProfileData } from "@/features/profile/types"
+import { type UpdateProfileData } from "@/features/profile/types"
 import { prisma } from "@/utils/prisma"
 
 

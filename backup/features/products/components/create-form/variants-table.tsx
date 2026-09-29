@@ -4,7 +4,7 @@ import { Copy, Trash2 } from "lucide-react"
 import { useFormContext } from "react-hook-form"
 
 import { useCreateProductContext } from "@/features/products/components/create-form/create-product-provider"
-import { CreateProductFormType } from "@/features/products/schemas/create-product-form-schema"
+import { type CreateProductFormType } from "@/features/products/schemas/create-product-form-schema"
 import { Button } from "@/features/shadcn/components/button"
 import { Input } from "@/features/shadcn/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/features/shadcn/components/ui/table"

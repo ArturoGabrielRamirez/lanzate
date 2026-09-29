@@ -1,6 +1,7 @@
-import * as yup from "yup";
+import { type inventoryTransferSchema } from "@/features/products/schemas/product.schema";
 
-import { inventoryTransferSchema } from "@/features/products/schemas/product.schema";
+import type * as yup from "yup";
+
 
 /**
  * Form input type for inventory transfer (without variantId)

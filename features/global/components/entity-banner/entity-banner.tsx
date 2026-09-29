@@ -22,8 +22,8 @@ import {
 } from "@/features/global/components/entity-banner/entity-banner-variants";
 import { Text } from "@/features/global/components/typography/text/text";
 import { Title } from "@/features/global/components/typography/title/title";
-import { AvatarSize } from "@/features/global/types/avatar.types";
-import { EntityBannerProps } from "@/features/global/types/entity-banner.types";
+import { type AvatarSize } from "@/features/global/types/avatar.types";
+import { type EntityBannerProps } from "@/features/global/types/entity-banner.types";
 import { getCropStyle } from "@/features/global/utils/media/crop-css";
 import {
   DrawerClose,

@@ -1,6 +1,6 @@
 import { Calendar, MapPin } from "lucide-react"
 
-import { ProfileInfoProps } from '@/features/profile/types'
+import { type ProfileInfoProps } from '@/features/profile/types'
 import { formatDate } from '@/features/profile/utils/format-date'
 
 function ProfileInfo({

@@ -3,7 +3,7 @@ import { SEARCH_CONFIG } from "@/features/global-search/constants"
 import { searchCustomersData } from "@/features/global-search/data/search-customers.data"
 import { searchOrdersData } from "@/features/global-search/data/search-orders.data"
 import { searchProductsData } from "@/features/global-search/data/search-products.data"
-import { SearchResult } from "@/features/global-search/types"
+import { type SearchResult } from "@/features/global-search/types"
 import { createProductSearchResult, createOrderSearchResult, createCustomerSearchResult } from "@/features/global-search/utils"
 import { getStoresFromUserAction } from "@/features/stores/actions/get-stores-from-user.action"
 

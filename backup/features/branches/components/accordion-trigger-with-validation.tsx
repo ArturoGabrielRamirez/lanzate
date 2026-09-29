@@ -1,6 +1,6 @@
 import { useFormContext } from "react-hook-form"
 
-import { AccordionTriggerProps } from "@/features/branches/types"
+import { type AccordionTriggerProps } from "@/features/branches/types"
 import { AccordionTrigger } from "@/features/shadcn/components/ui/accordion"
 import { cn } from "@/lib/utils"
 

@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { toast } from 'sonner'
 
-import { ResendEmailParams } from '@/features/auth/types'
+import { type ResendEmailParams } from '@/features/auth/types'
 
 export function useResendCooldown(
     resendParams: ResendEmailParams,

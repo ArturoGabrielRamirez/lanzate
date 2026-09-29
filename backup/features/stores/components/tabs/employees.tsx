@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server"
 import { getEmployeePermissionsAction } from "@/features/employees/actions/get-employee-permisions.action"
 import { getEmployeesFromStoreAction } from "@/features/employees/actions/get-employees-from-store.action"
 import { EmployeesTable } from "@/features/employees/components/employees-table"
-import { EmployeesTabProps } from "@/features/employees/types"
+import { type EmployeesTabProps } from "@/features/employees/types"
 import { getUserInfo } from "@/features/global/actions/get-user-info.action"
 import { getStoresFromSlugAction } from "@/features/stores/actions"
 

@@ -1,6 +1,6 @@
 import { useFormContext } from "react-hook-form"
 
-import { ProfileFormData } from "@/features/auth/schemas/profile-schema"
+import { type ProfileFormData } from "@/features/auth/schemas/profile-schema"
 import { Input } from "@/features/shadcn/components/ui/input"
 import { Label } from "@/features/shadcn/components/ui/label"
 

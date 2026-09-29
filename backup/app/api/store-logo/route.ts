@@ -1,5 +1,5 @@
-import { SupabaseClient } from '@supabase/supabase-js'
-import { NextRequest, NextResponse } from 'next/server'
+import { type SupabaseClient } from '@supabase/supabase-js'
+import { type NextRequest, NextResponse } from 'next/server'
 
 import { getCurrentUserWithIdAndEmailAction } from '@/features/auth/actions'
 import { prisma } from '@/utils/prisma'

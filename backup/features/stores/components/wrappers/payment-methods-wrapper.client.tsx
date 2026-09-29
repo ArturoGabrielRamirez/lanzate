@@ -1,7 +1,7 @@
 "use client"
 
 import { yupResolver } from "@hookform/resolvers/yup"
-import { BranchPaymentConfig } from "@prisma/client"
+import { type BranchPaymentConfig } from "@prisma/client"
 import { useState, useTransition } from "react"
 import { toast } from "sonner"
 
@@ -9,7 +9,7 @@ import { Form } from "@/features/global/components/form/form"
 import { updateStorePaymentMethodsAction } from "@/features/stores/actions/update-store-payment-methods.action"
 import { PaymentMethodsClientWrapper } from "@/features/stores/components/wrappers/payment-methods-client-wrapper"
 import { PaymentMethodsFormActions } from "@/features/stores/components/wrappers/payment-methods-form-actions"
-import { paymentSchema, PaymentFormType } from "@/features/stores/schemas"
+import { paymentSchema, type PaymentFormType } from "@/features/stores/schemas"
 
 type PaymentMethodsFormWrapperProps = {
     data: BranchPaymentConfig[]

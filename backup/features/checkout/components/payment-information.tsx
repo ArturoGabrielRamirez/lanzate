@@ -1,11 +1,11 @@
 "use client"
 
-import { PaymentMethod } from "@prisma/client"
+import { type PaymentMethod } from "@prisma/client"
 import { CreditCard, Banknote, Smartphone } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useFormContext } from "react-hook-form"
 
-import { PaymentInformationProps } from "@/features/checkout/types/types"
+import { type PaymentInformationProps } from "@/features/checkout/types/types"
 import { InputField } from "@/features/global/components/form/input-field"
 import { Card, CardContent } from "@/features/shadcn/components/ui/card"
 import { Label } from "@/features/shadcn/components/ui/label"

@@ -1,10 +1,10 @@
 "use server"
 
-import { Prisma } from "@prisma/client"
+import { type Prisma } from "@prisma/client"
 import { revalidatePath } from "next/cache"
 
 import { actionWrapper } from "@/features/global/utils"
-import { PaymentFormType } from "@/features/stores/schemas"
+import { type PaymentFormType } from "@/features/stores/schemas"
 import { mapPaymentMethodType } from "@/features/stores/utils/payment-helpers"
 import { prisma } from "@/utils/prisma"
 

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 
 import { actionWrapper } from "@/features/global/utils"
 import { updateStoreAddressData } from "@/features/stores/data/update-store-address.data"
-import { UpdateAddressPayload } from "@/features/stores/types"
+import { type UpdateAddressPayload } from "@/features/stores/types"
 
 export async function updateStoreAddressAction(slug: string, payload: UpdateAddressPayload) {
     return actionWrapper(async () => {

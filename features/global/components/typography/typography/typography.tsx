@@ -3,7 +3,7 @@ import { Slot } from "@radix-ui/react-slot"
 import { cva } from "class-variance-authority"
 import * as React from "react"
 
-import { TypographyProps } from "@/features/global/types/typography"
+import { type TypographyProps } from "@/features/global/types/typography"
 import { cn } from "@/features/shadcn/utils/cn"
 
 const typographyVariants = cva("text-foreground", {

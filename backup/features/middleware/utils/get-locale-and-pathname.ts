@@ -1,4 +1,4 @@
-import { Locale, routing } from '@/i18n/routing'
+import { type Locale, routing } from '@/i18n/routing'
 
 export function getLocaleAndPathname(pathname: string): { locale: string | null; pathWithoutLocale: string } {
   const segments = pathname.split('/').filter(Boolean)

@@ -1,6 +1,6 @@
 "use server"
 
-import { JoinWaitlistFormPayload } from '@/features/auth/types'
+import { type JoinWaitlistFormPayload } from '@/features/auth/types'
 import { formatErrorResponse, formatSuccessResponse } from '@/features/global/utils'
 import { prisma } from '@/utils/prisma'
 

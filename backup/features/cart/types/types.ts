@@ -1,4 +1,4 @@
-import { BranchOperationalSettings } from "@prisma/client"
+import { type BranchOperationalSettings } from "@prisma/client"
 
 export type CartItemType = {
     id: string

@@ -11,7 +11,7 @@ import { DangerZoneServerWrapper } from "@/features/stores/components/wrappers/d
 import { OpeningHoursServerWrapper } from "@/features/stores/components/wrappers/opening-hours-wrapper.server"
 import { PaymentMethodsServerWrapper } from "@/features/stores/components/wrappers/payment-methods-wrapper.server"
 import { ShippingServerWrapper } from "@/features/stores/components/wrappers/shipping-wrapper.server"
-import { StoreInformationFormProps } from "@/features/stores/types"
+import { type StoreInformationFormProps } from "@/features/stores/types"
 
 function StoreInformationForm({ slug, userId }: StoreInformationFormProps) {
 

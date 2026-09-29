@@ -1,6 +1,6 @@
 "use client";
 
-import { UserType } from "@/features/account/types/types";
+import { type UserType } from "@/features/account/types/types";
 import { mapUserToSession } from "@/features/plans/utils/adapter";
 import { AccessManagerProvider } from "@/features/shadcn/components/gate";
 

@@ -1,7 +1,7 @@
-import { Branch, OrderStatus, PaymentMethod, ShippingMethod } from "@prisma/client"
-import { ReactNode } from "react"
+import { type Branch, type OrderStatus, type PaymentMethod, type ShippingMethod } from "@prisma/client"
+import { type ReactNode } from "react"
 
-import { CartItemType } from "@/features/cart/types"
+import { type CartItemType } from "@/features/cart/types"
 
 // Context
 export interface CheckoutContextType {

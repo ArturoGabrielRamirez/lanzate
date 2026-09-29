@@ -7,7 +7,7 @@ import { CustomerInfoStep } from "@/features/orders/components"
 import { DynamicStepperTrigger } from "@/features/orders/components/dynamic-stepper-trigger"
 import { OrderDetailsStep } from "@/features/orders/components/order-details-step"
 import { OrderStatusStep } from "@/features/orders/components/order-status-step"
-import { OrderSummaryStepsProps } from "@/features/orders/types"
+import { type OrderSummaryStepsProps } from "@/features/orders/types"
 import { InteractiveStepper, InteractiveStepperContent, InteractiveStepperItem, InteractiveStepperSeparator } from "@/features/shadcn/components/expansion/interactive-stepper"
 
 function OrderSummarySteps({ order, employeePermissions }: OrderSummaryStepsProps) {

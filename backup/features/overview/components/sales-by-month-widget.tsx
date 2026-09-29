@@ -5,9 +5,9 @@ import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
 
-import { SalesByMonthWidgetProps } from "@/features/overview/types"
+import { type SalesByMonthWidgetProps } from "@/features/overview/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/features/shadcn/components/ui/card"
-import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/features/shadcn/components/ui/chart"
+import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/features/shadcn/components/ui/chart"
 
 function SalesByMonthWidget({ data }: SalesByMonthWidgetProps) {
 

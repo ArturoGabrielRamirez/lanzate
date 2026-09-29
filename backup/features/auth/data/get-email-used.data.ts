@@ -1,6 +1,6 @@
 "use server"
 
-import { EmailUsedParams } from "@/features/auth/types"
+import { type EmailUsedParams } from "@/features/auth/types"
 import { prisma } from "@/utils/prisma"
 
 export async function getEmailUsedData({ email, userId }: EmailUsedParams) {

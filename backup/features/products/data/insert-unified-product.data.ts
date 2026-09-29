@@ -3,7 +3,7 @@
 import { ProductType, ProductStatus, type MediaType, type LengthUnit, type WeightUnit } from "@prisma/client"
 import randomstring from "randomstring"
 
-import { UnifiedArgs } from "@/features/products/types"
+import { type UnifiedArgs } from "@/features/products/types"
 import { generateSlug } from "@/features/products/utils"
 import { prisma } from "@/utils/prisma"
 import { createServerSideClient } from "@/utils/supabase/server"

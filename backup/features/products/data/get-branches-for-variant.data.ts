@@ -1,6 +1,6 @@
 "use server"
 
-import { VariantBranch } from "@/features/products/types"
+import { type VariantBranch } from "@/features/products/types"
 import { prisma } from "@/utils/prisma"
 
 export async function getBranchesForVariantData(variantId: number) {

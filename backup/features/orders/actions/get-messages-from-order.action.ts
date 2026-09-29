@@ -2,7 +2,7 @@
 
 import { actionWrapper, formatSuccessResponse } from "@/features/global/utils"
 import { getMessagesFromOrderData } from "@/features/orders/data/get-messages-from-order.data"
-import { GetMessagesFromOrderActionProps } from "@/features/orders/types"
+import { type GetMessagesFromOrderActionProps } from "@/features/orders/types"
 
 export async function getMessagesFromOrderAction({ storeSlug, orderId }: GetMessagesFromOrderActionProps) {
     return actionWrapper(async () => {

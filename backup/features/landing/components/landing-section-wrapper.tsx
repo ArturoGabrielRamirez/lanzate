@@ -1,5 +1,5 @@
 import { BackgroundPattern } from "@/features/landing/components/background-pattern";
-import { LandingSectionWrapperProps } from "@/features/landing/types";
+import { type LandingSectionWrapperProps } from "@/features/landing/types";
 import { cn } from "@/lib/utils";
 
 const brightnessVariants = {

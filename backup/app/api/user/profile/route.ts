@@ -1,5 +1,5 @@
-import { Prisma } from '@prisma/client'
-import { NextRequest, NextResponse } from 'next/server'
+import { type Prisma } from '@prisma/client'
+import { type NextRequest, NextResponse } from 'next/server'
 
 import { getCurrentUserWithIdAndEmailAction } from '@/features/auth/actions'
 import { prisma } from '@/utils/prisma'

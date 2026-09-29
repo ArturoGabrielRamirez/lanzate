@@ -2,7 +2,7 @@
 
 import { PageHeader } from "@/features/dashboard/components/page-header"
 import { StoreCardLogo } from "@/features/stores/components"
-import { StoreHeaderClientProps } from "@/features/stores/types"
+import { type StoreHeaderClientProps } from "@/features/stores/types"
 import { usePathname } from "@/i18n/naviation"
 
 function StoreHeaderClient({ store }: StoreHeaderClientProps) {

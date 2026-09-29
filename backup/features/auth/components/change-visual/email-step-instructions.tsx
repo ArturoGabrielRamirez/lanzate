@@ -1,6 +1,6 @@
 'use client'
 
-import { EmailStepInstructionsProps } from "@/features/auth/types";
+import { type EmailStepInstructionsProps } from "@/features/auth/types";
 
 function EmailStepInstructions({ stepStatus, initialOldEmail, newEmail }: EmailStepInstructionsProps
 ) {

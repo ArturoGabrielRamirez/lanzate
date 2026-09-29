@@ -7,7 +7,7 @@ import { ProgressBar } from "@/features/global/components/progress-bar/progress-
 import { ThemeProvider } from '@/features/layout/components/theme-provider';
 import type { LocaleLayoutPropsWithParams, LocaleMetadataProps } from "@/features/layout/types";
 import { Toaster } from '@/features/shadcn/components/ui/toaster';
-import { Locale, routing } from '@/i18n/routing';
+import { type Locale, routing } from '@/i18n/routing';
 
 import type { Metadata } from "next";
 

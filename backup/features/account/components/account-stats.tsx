@@ -1,6 +1,6 @@
 import { Store, ShoppingBag, Calendar, Shield } from "lucide-react"
 
-import { AccountStatsProps } from "@/features/account/types"
+import { type AccountStatsProps } from "@/features/account/types"
 import { formatJoinDate } from "@/features/account/utils"
 import { Card, CardContent, CardHeader, CardTitle } from "@/features/shadcn/components/ui/card"
 import { SectionContainer } from "@/features/stores/components"

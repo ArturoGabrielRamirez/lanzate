@@ -7,7 +7,7 @@
  */
 
 import type { MediaItem } from '@/features/global/types/media.types';
-import { productBasicInfoSchema, simpleVariantSchema } from '@/features/products/schemas/product.schema';
+import { type productBasicInfoSchema, type simpleVariantSchema } from '@/features/products/schemas/product.schema';
 
 import type { AttributeType } from '@prisma/client';
 import type { InferType } from 'yup';

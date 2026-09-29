@@ -1,6 +1,6 @@
 "use server"
 
-import { OrderIdProp } from "@/features/chat/types"
+import { type OrderIdProp } from "@/features/chat/types"
 import { prisma } from "@/utils/prisma"
 
 export async function getOrderStatusData({ orderId }: OrderIdProp) {

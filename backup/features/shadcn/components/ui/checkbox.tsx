@@ -1,7 +1,6 @@
 "use client"
 
 import { CheckIcon, MinusIcon } from "@heroicons/react/20/solid"
-import * as LabelPrimitive from "@radix-ui/react-label"
 import {
   CheckboxGroup as CheckboxGroupPrimitive,
   Checkbox as CheckboxPrimitive,
@@ -12,7 +11,7 @@ import { twMerge } from "tailwind-merge"
 import { Label } from "@/features/shadcn/components/ui/label"
 import { cx } from "@/features/shadcn/lib/primitive"
 
-
+import type * as LabelPrimitive from "@radix-ui/react-label"
 import type { CheckboxGroupProps, CheckboxProps } from "react-aria-components"
 
 export function CheckboxGroup({ className, ...props }: CheckboxGroupProps) {

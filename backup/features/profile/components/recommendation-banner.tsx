@@ -1,6 +1,6 @@
 import { Info } from 'lucide-react'
 
-import { RecommendationBannerProps } from '@/features/profile/types'
+import { type RecommendationBannerProps } from '@/features/profile/types'
 
 function RecommendationBanner({
   type,

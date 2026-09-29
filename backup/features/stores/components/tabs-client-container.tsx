@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation"
 
 import { Tabs } from "@/features/shadcn/components/ui/tabs"
-import { TabProps } from "@/features/stores/types"
+import { type TabProps } from "@/features/stores/types"
 
 function TabsClientContainer({ children }: TabProps) {
 

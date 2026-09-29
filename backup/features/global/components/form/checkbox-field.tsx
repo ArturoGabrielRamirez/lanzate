@@ -4,7 +4,7 @@ import { useEffect } from "react"
 import { useFormContext } from "react-hook-form"
 
 /* import { Checkbox } from "@/features/shadcn/components/ui/checkbox" */
-import { CheckboxFieldProps } from "@/features/global/types"
+import { type CheckboxFieldProps } from "@/features/global/types"
 import { Label } from "@/features/shadcn/components/ui/label"
 import { Switch } from "@/features/shadcn/components/ui/switch"
 import { cn } from "@/lib/utils"

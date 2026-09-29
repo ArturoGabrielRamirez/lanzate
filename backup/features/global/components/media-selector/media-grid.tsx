@@ -4,7 +4,7 @@ import { Trash2 } from 'lucide-react'
 import Image from 'next/image'
 import { useState } from 'react'
 
-import { MediaGridProps } from '@/features/global/types/media'
+import { type MediaGridProps } from '@/features/global/types/media'
 
 export function MediaGrid({
     items,

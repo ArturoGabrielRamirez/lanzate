@@ -1,4 +1,4 @@
-import { ShippingMethod } from "@prisma/client"
+import { type ShippingMethod } from "@prisma/client"
 
 /**
  * Calculates the delivery cost based on shipping method and operational settings

@@ -4,7 +4,7 @@ import { AlertTriangle } from 'lucide-react'
 import { useState, useEffect, useImperativeHandle, forwardRef } from 'react'
 
 import { CancelDeletionModal, DeletionStatusCard, DeletionCountdown, DeleteConfirmationModal } from '@/features/account/components/delete-user/index'
-import { DangerZoneProps, UserDeletionStatus } from '@/features/account/types/types'
+import { type DangerZoneProps, type UserDeletionStatus } from '@/features/account/types/types'
 import {
   createAccountDeletedHandler,
   createCancelDeletionHandler,
@@ -12,7 +12,7 @@ import {
   fetchDeletionStatus,
   initialDeletionStatus,
 } from '@/features/account/utils/utils'
-import { DangerZoneRef } from '@/features/global/types'
+import { type DangerZoneRef } from '@/features/global/types'
 
 const DangerZone = forwardRef<DangerZoneRef, DangerZoneProps>(
   ({ userId, onStatusChange }, ref) => {

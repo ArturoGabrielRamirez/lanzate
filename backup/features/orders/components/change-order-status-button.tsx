@@ -1,6 +1,6 @@
 "use client"
 
-import { OrderStatus } from "@prisma/client"
+import { type OrderStatus } from "@prisma/client"
 import { Edit } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
@@ -8,7 +8,7 @@ import { useState } from "react"
 import { ButtonWithPopup } from "@/features/global/components/button-with-popup"
 import { formatErrorResponse } from "@/features/global/utils"
 import { changeOrderStatusAction } from "@/features/orders/actions"
-import { ChangeOrderStatusButtonProps } from "@/features/orders/types"
+import { type ChangeOrderStatusButtonProps } from "@/features/orders/types"
 import { Badge } from "@/features/shadcn/components/ui/badge"
 /* import { Checkbox } from "@/features/shadcn/components/ui/checkbox" */
 import { Label } from "@/features/shadcn/components/ui/label"

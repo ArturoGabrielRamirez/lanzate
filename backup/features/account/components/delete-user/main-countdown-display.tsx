@@ -1,7 +1,7 @@
 import { Clock } from "lucide-react"
 
 import { TimeBlock } from "@/features/account/components/delete-user/index"
-import { CountdownDisplayProps, } from "@/features/account/types/index"
+import { type CountdownDisplayProps, } from "@/features/account/types/index"
 
 export function MainCountdownDisplay({
     timeLeft,

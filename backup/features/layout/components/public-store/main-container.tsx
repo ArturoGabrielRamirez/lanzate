@@ -1,4 +1,4 @@
-import { MainContainerProps } from "@/features/layout/types/types"
+import { type MainContainerProps } from "@/features/layout/types/types"
 
 function MainContainer({ children }: MainContainerProps) {
     return (

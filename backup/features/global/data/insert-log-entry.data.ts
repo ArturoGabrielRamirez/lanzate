@@ -1,6 +1,6 @@
 "use server"
 
-import { InsertLogEntryProps } from "@/features/global/types/types"
+import { type InsertLogEntryProps } from "@/features/global/types/types"
 import { actionWrapper } from '@/features/global/utils'
 import { prisma } from "@/utils/prisma"
 

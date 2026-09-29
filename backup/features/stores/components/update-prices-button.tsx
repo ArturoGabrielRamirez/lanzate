@@ -1,6 +1,6 @@
 "use client"
 
-import { Category } from "@prisma/client"
+import { type Category } from "@prisma/client"
 import { useTranslations } from "next-intl"
 import { useState, useEffect } from "react"
 
@@ -12,7 +12,7 @@ import { updateProductsPricesAction } from "@/features/products/actions/update-p
 import { Label } from "@/features/shadcn/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/features/shadcn/components/ui/select"
 import { getCategoriesAction } from "@/features/stores/actions/get-categories.action"
-import { UpdatePricesButtonProps, PriceUpdateType } from "@/features/stores/types"
+import { type UpdatePricesButtonProps, type PriceUpdateType } from "@/features/stores/types"
 
 function UpdatePricesButton({ selectedRows, storeId }: UpdatePricesButtonProps) {
     const [categories, setCategories] = useState<Category[]>([])

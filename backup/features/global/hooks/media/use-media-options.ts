@@ -3,8 +3,8 @@
 import { useState, useCallback } from 'react'
 import { toast } from 'sonner'
 
-import { AvatarOption, BannerOption } from '@/features/global/types/media'
-import { UseMediaOptionsProps } from '@/features/global/types/media'
+import { type AvatarOption, type BannerOption } from '@/features/global/types/media'
+import { type UseMediaOptionsProps } from '@/features/global/types/media'
 
 export function useMediaOptions({ type, loadApiAvatars }: UseMediaOptionsProps) {
     const [apiAvatars, setApiAvatars] = useState<AvatarOption[]>([])

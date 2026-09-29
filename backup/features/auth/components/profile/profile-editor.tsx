@@ -1,8 +1,8 @@
 import { Edit } from "lucide-react"
 
 import { ProfileFormFields } from "@/features/auth/components/profile"
-import { profileSchema, ProfileFormData } from "@/features/auth/schemas/profile-schema"
-import { ProfileEditorProps } from '@/features/auth/types'
+import { profileSchema, type ProfileFormData } from "@/features/auth/schemas/profile-schema"
+import { type ProfileEditorProps } from '@/features/auth/types'
 import { ButtonWithPopup } from "@/features/global/components/button-with-popup"
 
 export function ProfileEditor({

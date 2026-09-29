@@ -1,6 +1,6 @@
 "use client"
 
-import React, { createContext, useContext, useMemo, ReactNode } from 'react'
+import React, { createContext, useContext, useMemo, type ReactNode } from 'react'
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip"
 import { cn } from '@/lib/utils'

@@ -6,7 +6,7 @@ import { SubdomainProvider } from "@/features/layout/components"
 import { ChatDoc } from "@/features/layout/components/chat-doc"
 import { ChatProvider } from "@/features/layout/components/chat-provider" 
 */
-import { LayoutType } from '@/features/layout/types'
+import { type LayoutType } from '@/features/layout/types'
 
 export default async function RootLayout({ children, params }: LayoutType) {
 
