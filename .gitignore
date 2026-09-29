@@ -76,3 +76,6 @@ storybook-static
 # working notes (temporary, not meant for the repo)
 variant-physical-digital-migration-notes.md
 
+# Agent skills (installed locally, tracked via skills-lock.json)
+/.agents/
+
