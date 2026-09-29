@@ -69,15 +69,18 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
 
   return (
     <header
-      className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur"
-      style={{ borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}
+      className="sticky top-0 z-40 border-b backdrop-blur"
+      style={{
+        backgroundColor: 'color-mix(in srgb, var(--sf-bg) 95%, transparent)',
+        borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
+      }}
     >
       <Container
         innerClassName={`flex items-center gap-4 py-4 ${alignClass}`}
       >
         {/* Brand */}
         <Link
-          href="/"
+          href={`/s/${store.subdomain}`}
           className="flex items-center gap-2.5 font-bold hover:opacity-80 transition-opacity"
           style={{ color: 'var(--sf-text)' }}
         >
@@ -107,7 +110,7 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
         {theme.headerLayout !== 'centered' && (
           <nav className="flex items-center gap-1">
             <Link
-              href={STOREFRONT_PRODUCTS_ROUTE}
+              href={`/s/${store.subdomain}${STOREFRONT_PRODUCTS_ROUTE}`}
               className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
               style={{ color: 'var(--sf-text)' }}
             >
@@ -120,7 +123,7 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
         {theme.headerLayout === 'centered' && (
           <nav className="absolute right-24 top-1/2 -translate-y-1/2 flex items-center gap-1">
             <Link
-              href={STOREFRONT_PRODUCTS_ROUTE}
+              href={`/s/${store.subdomain}${STOREFRONT_PRODUCTS_ROUTE}`}
               className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
               style={{ color: 'var(--sf-text)' }}
             >

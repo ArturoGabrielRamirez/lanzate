@@ -4565,7 +4565,14 @@
     },
     "hero": {
       "defaultTitle": "Bienvenido a {name}",
-      "ctaLabel": "Ver todos los productos"
+      "ctaLabel": "Ver todos los productos",
+      "features": {
+        "delivery": "Envío a domicilio",
+        "pickup": "Retiro en tienda",
+        "open24h": "Abierto las 24 horas",
+        "freeShippingFrom": "Envío gratis desde ${amount}",
+        "multipleBranches": "{count, plural, one {# sucursal} other {# sucursales}}"
+      }
     },
     "home": {
       "nav": {

@@ -17,8 +17,11 @@ export async function StorefrontFooter({ store }: StorefrontFooterProps) {
 
     return (
         <footer
-            className="mt-auto border-t bg-card"
-            style={{ borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}
+            className="mt-auto border-t"
+            style={{
+                backgroundColor: 'color-mix(in srgb, var(--sf-text) 3%, var(--sf-bg))',
+                borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
+            }}
         >
             <Container innerClassName="py-6">
                 <Text

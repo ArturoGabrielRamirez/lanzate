@@ -4561,7 +4561,14 @@
     },
     "hero": {
       "defaultTitle": "Welcome to {name}",
-      "ctaLabel": "View all products"
+      "ctaLabel": "View all products",
+      "features": {
+        "delivery": "Home delivery",
+        "pickup": "In-store pickup",
+        "open24h": "Open 24 hours",
+        "freeShippingFrom": "Free shipping from ${amount}",
+        "multipleBranches": "{count, plural, one {# location} other {# locations}}"
+      }
     },
     "home": {
       "nav": {
