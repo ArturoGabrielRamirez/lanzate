@@ -1,6 +1,8 @@
 import type { PosCheckoutSettingsRow } from '@/features/stores/types/pos-settings.types'
 import { prisma } from '@/lib/prisma'
 
+import type { Prisma } from '@prisma/client'
+
 const SELECT = {
   id: true,
   storeId: true,
@@ -10,7 +12,7 @@ const SELECT = {
   defaultFulfillmentType: true,
 } as const
 
-type RawRow = NonNullable<Awaited<ReturnType<typeof prisma.storePosSettings.findUnique<{ select: typeof SELECT }>>>>
+type RawRow = Prisma.StorePosSettingsGetPayload<{ select: typeof SELECT }>
 
 function formatRow(row: RawRow): PosCheckoutSettingsRow {
   return { ...row, depositDefaultPercent: row.depositDefaultPercent.toNumber() }

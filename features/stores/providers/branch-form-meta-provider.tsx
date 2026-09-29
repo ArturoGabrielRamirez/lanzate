@@ -14,10 +14,11 @@ import type { ReactNode } from "react";
  */
 export function BranchFormMetaProvider({
     isMainLocked,
+    isEditMode = false,
     children,
 }: BranchFormMeta & { children: ReactNode }) {
     return (
-        <BranchFormMetaContext.Provider value={{ isMainLocked }}>
+        <BranchFormMetaContext.Provider value={{ isMainLocked, isEditMode }}>
             {children}
         </BranchFormMetaContext.Provider>
     );

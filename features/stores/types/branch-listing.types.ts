@@ -6,7 +6,7 @@
  * The core Branch type lives in branch.ts.
  */
 
-import type { Branch } from '@/features/stores/types/branch';
+import type { SerializedBranch } from '@/features/stores/types/branch';
 
 export interface GetBranchesFilters {
     storeId: string;
@@ -18,7 +18,7 @@ export interface GetBranchesFilters {
 }
 
 export interface PaginatedBranches {
-    data: Branch[];
+    data: SerializedBranch[];
     total: number;
     page: number;
     pageSize: number;

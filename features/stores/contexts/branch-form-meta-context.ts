@@ -5,4 +5,4 @@ import type { BranchFormMeta } from "@/features/stores/types/edit-branch-form.ty
 /**
  * Lightweight context for branch form metadata (like isMainLocked).
  */
-export const BranchFormMetaContext = createContext<BranchFormMeta>({ isMainLocked: false });
+export const BranchFormMetaContext = createContext<BranchFormMeta>({ isMainLocked: false, isEditMode: false });

@@ -1,6 +1,8 @@
 import type { CheckoutSettingsRow } from '@/features/stores/types/checkout-settings.types';
 import { prisma } from '@/lib/prisma';
 
+import type { Prisma } from '@prisma/client';
+
 const SELECT = {
     id: true,
     storeId: true,
@@ -13,7 +15,7 @@ const SELECT = {
     shippingFreeAbove: true,
 } as const;
 
-type RawRow = NonNullable<Awaited<ReturnType<typeof prisma.storeCheckoutSettings.findUnique<{ select: typeof SELECT }>>>>;
+type RawRow = Prisma.StoreCheckoutSettingsGetPayload<{ select: typeof SELECT }>;
 
 function formatRow(row: RawRow): CheckoutSettingsRow {
     return {

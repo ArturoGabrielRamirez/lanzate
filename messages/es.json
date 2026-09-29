@@ -1071,7 +1071,9 @@
             "namePlaceholder": "Ej: Sucursal Centro",
             "isMainLabel": "Esta es la sucursal principal",
             "isMainHelper": "Solo puede haber una sucursal principal por tienda.",
-            "isMainLockedHelper": "Esta es la única sucursal y debe ser la principal."
+            "isMainLockedHelper": "Esta es la única sucursal y debe ser la principal.",
+            "isMainReadonlyIsMain": "Esta es la sucursal principal. Para transferir ese rol a otra sucursal, hacelo desde el menú de acciones.",
+            "isMainReadonlyNotMain": "Esta no es la sucursal principal. Para marcarla como principal, hacelo desde el menú de acciones."
           },
           "contact": {
             "title": "Información de Contacto",

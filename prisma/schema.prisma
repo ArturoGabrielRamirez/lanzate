@@ -248,14 +248,14 @@ model User {
   bannerUrl String? @map("banner_url")
 
   // Public profile fields
-  displayName       String?  @map("display_name")
-  profileBio        String?  @map("profile_bio") @db.Text
-  location          String?  @map("location")
-  profileIsPublic   Boolean  @default(true) @map("profile_is_public")
-  showActivity      Boolean  @default(true) @map("show_activity")
-  showLocation      Boolean  @default(true) @map("show_location")
-  showLikedProducts Boolean  @default(true) @map("show_liked_products")
-  showComments      Boolean  @default(true) @map("show_comments")
+  displayName       String? @map("display_name")
+  profileBio        String? @map("profile_bio") @db.Text
+  location          String? @map("location")
+  profileIsPublic   Boolean @default(true) @map("profile_is_public")
+  showActivity      Boolean @default(true) @map("show_activity")
+  showLocation      Boolean @default(true) @map("show_location")
+  showLikedProducts Boolean @default(true) @map("show_liked_products")
+  showComments      Boolean @default(true) @map("show_comments")
 
   // Account deletion fields
   deletionRequestedAt     DateTime? @map("deletion_requested_at")
@@ -284,8 +284,8 @@ model User {
   productLikes        ProductLike[]
   storeEmployments    StoreEmployee[]
   sentInvitations     StoreInvitation[]    @relation("invitation_sender")
-  reportedAdjustments BatchAdjustment[]   @relation("adjustment_reporter")
-  approvedAdjustments BatchAdjustment[]   @relation("adjustment_approver")
+  reportedAdjustments BatchAdjustment[]    @relation("adjustment_reporter")
+  approvedAdjustments BatchAdjustment[]    @relation("adjustment_approver")
   aiConversations     AiConversation[]
 
   @@index([email])
@@ -468,6 +468,7 @@ model Store {
   saleEvents       SaleEvent[]
   productBatches   ProductBatch[]
   aiConversations  AiConversation[]
+  whatsappSessions WhatsappSession[]
 
   @@index([subdomain])
   @@index([ownerId])
@@ -711,16 +712,16 @@ model Product {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations
-  store           Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  attributes      ProductAttribute[]
-  variants        ProductVariant[]
-  images          ProductImage[]
-  digitalProduct  DigitalProduct?
-  physicalProduct PhysicalProduct?
-  bundleItems     BundleItem[]
-  orderItems      OrderItem[]
-  reviews         ProductReview[]
-  productLikes    ProductLike[]
+  store             Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  attributes        ProductAttribute[]
+  variants          ProductVariant[]
+  images            ProductImage[]
+  digitalProduct    DigitalProduct?
+  physicalProduct   PhysicalProduct?
+  bundleItems       BundleItem[]
+  orderItems        OrderItem[]
+  reviews           ProductReview[]
+  productLikes      ProductLike[]
   saleEventProducts SaleEventProduct[]
   productBatches    ProductBatch[]
 
@@ -930,8 +931,8 @@ model ProductBundle {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations
-  store Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  items BundleItem[]
+  store      Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  items      BundleItem[]
   saleEvents SaleEvent[]
 
   @@index([storeId])
@@ -1457,10 +1458,10 @@ model ProductLike {
 }
 
 model StoreEmployee {
-  id         String            @id @default(cuid())
-  storeId    String            @map("store_id")
-  userId     String            @map("user_id")
-  role       StoreEmployeeRole
+  id      String            @id @default(cuid())
+  storeId String            @map("store_id")
+  userId  String            @map("user_id")
+  role    StoreEmployeeRole
 
   // Granular permissions
   can_create_orders    Boolean @default(false)
@@ -1509,24 +1510,24 @@ model StoreInvitation {
   acceptedAt      DateTime?             @map("accepted_at")
 
   // Permissions granted at invite time — applied when invitation is accepted
-  can_create_orders   Boolean @default(false)
-  can_update_orders   Boolean @default(false)
-  can_create_products Boolean @default(false)
-  can_update_products Boolean @default(false)
-  can_manage_stock    Boolean @default(false)
-  can_process_refunds Boolean @default(false)
-  can_view_reports    Boolean @default(false)
+  can_create_orders    Boolean @default(false)
+  can_update_orders    Boolean @default(false)
+  can_create_products  Boolean @default(false)
+  can_update_products  Boolean @default(false)
+  can_manage_stock     Boolean @default(false)
+  can_process_refunds  Boolean @default(false)
+  can_view_reports     Boolean @default(false)
   can_manage_employees Boolean @default(false)
-  can_manage_branches Boolean @default(false)
-  can_manage_store    Boolean @default(false)
+  can_manage_branches  Boolean @default(false)
+  can_manage_store     Boolean @default(false)
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations
-  store      Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  invitedBy  User  @relation("invitation_sender", fields: [invitedByUserId], references: [id], onDelete: Cascade)
+  store     Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  invitedBy User  @relation("invitation_sender", fields: [invitedByUserId], references: [id], onDelete: Cascade)
 
   @@index([token])
   @@index([storeId])
@@ -1579,8 +1580,8 @@ model SaleEvent {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations
-  store           Store             @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  bundle          ProductBundle?    @relation(fields: [bundleId], references: [id], onDelete: SetNull)
+  store             Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  bundle            ProductBundle?     @relation(fields: [bundleId], references: [id], onDelete: SetNull)
   saleEventProducts SaleEventProduct[]
 
   @@index([storeId])
@@ -1612,40 +1613,39 @@ model SaleEventProduct {
 
 /**
  * ProductBatch
- *
  * Represents a discrete stock intake with an expiry date.
  * A product/variant/branch combination may have multiple active batches.
  * quantity = 0 means exhausted but kept for audit continuity.
  */
 model ProductBatch {
-  id        String           @id @default(cuid())
-  storeId   String           @map("store_id")
-  productId String           @map("product_id")
-  variantId String?          @map("variant_id")
-  branchId  String           @map("branch_id")
+  id        String  @id @default(cuid())
+  storeId   String  @map("store_id")
+  productId String  @map("product_id")
+  variantId String? @map("variant_id")
+  branchId  String  @map("branch_id")
 
   // Optional merchant-facing lot code
-  batchCode  String?         @map("batch_code")
+  batchCode String? @map("batch_code")
 
   // Stock quantity — 0 means exhausted (kept for audit continuity)
-  quantity   Int
+  quantity Int
 
   // Holding status — set when batch enters a pending-credit state
   holdStatus BatchHoldStatus? @map("hold_status")
 
   // Expiry and receipt dates
-  expiryDate  DateTime        @map("expiry_date")
-  receivedAt  DateTime        @map("received_at")
+  expiryDate DateTime @map("expiry_date")
+  receivedAt DateTime @map("received_at")
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
   // Relations
-  store   Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  product Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  store   Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  product Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
   variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
-  branch  Branch         @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  branch  Branch          @relation(fields: [branchId], references: [id], onDelete: Cascade)
 
   adjustments    BatchAdjustment[] @relation("adjustment_batch")
   renewedByBatch BatchAdjustment[] @relation("adjustment_new_batch")
@@ -1660,7 +1660,6 @@ model ProductBatch {
 
 /**
  * BatchAdjustment
- *
  * Immutable audit record for every write-off outcome.
  * Created when an employee reports a batch for review.
  * Finalized (APPROVED) by an owner/admin, executing side effects.
@@ -1674,7 +1673,7 @@ model BatchAdjustment {
   approvedById String?               @map("approved_by_id")
 
   // Reason for the adjustment (required)
-  reason     String
+  reason String
 
   // Financial impact — required for PERDIDA_TOTAL
   costAmount Decimal? @map("cost_amount") @db.Decimal(10, 2)
@@ -1702,7 +1701,6 @@ model BatchAdjustment {
 
 /**
  * AiConversation
- *
  * Tracks a chat session between a user and Lanzatito for a specific store.
  * closedAt is set by the eviction job when the conversation becomes inactive.
  * All messages belong to one conversation; conversations are never partially deleted.
@@ -1716,8 +1714,8 @@ model AiConversation {
   updatedAt DateTime  @updatedAt @map("updated_at")
 
   // Relations
-  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  store    Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  store    Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
   messages AiMessage[]
 
   @@index([userId])
@@ -1727,7 +1725,6 @@ model AiConversation {
 
 /**
  * AiMessage
- *
  * Append-only record for each turn in an AI conversation.
  * Messages are never individually deleted — only entire conversations are evicted.
  * imageUrls holds Supabase URL references; no binary storage is introduced here.
@@ -1746,4 +1743,48 @@ model AiMessage {
   @@index([conversationId])
   @@index([createdAt])
   @@map("ai_messages")
+}
+
+/**
+ * WhatsappSession
+ * Tracks a customer WhatsApp conversation context for a specific store.
+ * One session per (phoneNumber, storeId) pair.
+ */
+model WhatsappSession {
+  id            String   @id @default(cuid())
+  phoneNumber   String   @map("phone_number")
+  storeId       String   @map("store_id")
+  lastMessageAt DateTime @map("last_message_at")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  store    Store             @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  messages WhatsappMessage[]
+
+  @@unique([phoneNumber, storeId])
+  @@index([phoneNumber])
+  @@map("whatsapp_sessions")
+}
+
+/**
+ * WhatsappMessage
+ * Append-only record for each message in a WhatsApp session.
+ * waMessageId is the WhatsApp-assigned ID (only set for inbound USER messages).
+ * Used for deduplication.
+ */
+model WhatsappMessage {
+  id          String        @id @default(cuid())
+  sessionId   String        @map("session_id")
+  waMessageId String?       @unique @map("wa_message_id")
+  role        AiMessageRole
+  content     String        @db.Text
+  createdAt   DateTime      @default(now()) @map("created_at")
+
+  // Relation
+  session WhatsappSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@index([waMessageId])
+  @@map("whatsapp_messages")
 }

@@ -41,8 +41,6 @@ export default async function BranchDetailPage({ params }: BranchDetailPageProps
         store: {
             ...branch.store,
             taxRate: Number(branch.store.taxRate),
-            deliveryFlatRate: branch.store.deliveryFlatRate !== null ? Number(branch.store.deliveryFlatRate) : null,
-            deliveryFreeAbove: branch.store.deliveryFreeAbove !== null ? Number(branch.store.deliveryFreeAbove) : null,
         },
     };
 

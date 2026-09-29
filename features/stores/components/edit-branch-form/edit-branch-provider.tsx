@@ -54,7 +54,7 @@ export function EditToCreateBridge({
     const editCtx = useContext();
     return (
         <CreateBranchContext.Provider value={editCtx}>
-            <BranchFormMetaProvider isMainLocked={isMainLocked}>
+            <BranchFormMetaProvider isMainLocked={isMainLocked} isEditMode>
                 {children}
             </BranchFormMetaProvider>
         </CreateBranchContext.Provider>

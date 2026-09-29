@@ -25,6 +25,9 @@ export type BranchEditTriggerProps = {
  */
 export type BranchFormMeta = {
     isMainLocked: boolean;
+    /** True only in the edit form — the isMain switch becomes read-only there;
+     * changing which branch is main happens via the dedicated "set as main" action. */
+    isEditMode: boolean;
 };
 
 /**

@@ -14,7 +14,7 @@ import type {
 } from '@/features/stores/types/branch-listing.types';
 import { prisma } from '@/lib/prisma';
 
-import type { Decimal } from '@prisma/client/runtime/library';
+import type { Decimal } from '@prisma/client/runtime/client';
 
 export async function getStoreBranchesPaginatedData(
     filters: GetBranchesFilters
