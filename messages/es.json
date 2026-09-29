@@ -309,6 +309,10 @@
       }
     },
     "resetPasswordUpdate": {
+      "panel": {
+        "title": "Crea una nueva contraseña",
+        "subtitle": "Elegí una contraseña segura para proteger tu cuenta"
+      },
       "page": {
         "title": "Crear nueva contraseña",
         "description": "Ingresá tu nueva contraseña para completar el proceso de restablecimiento",

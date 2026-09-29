@@ -1,16 +1,14 @@
 import { CheckCircle2Icon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
+import {
+  BaseCard,
+  BaseCardContent,
+  BaseCardFooter,
+  BaseCardHeader,
+} from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { Container } from "@/features/global/components/container";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/features/shadcn/components/ui/card";
 import { Link } from "@/i18n/navigation";
 
 import type { Metadata } from 'next';
@@ -63,17 +61,15 @@ export default async function ResetPasswordConfirmationPage() {
   return (
     <Container innerClassName="py-8 md:py-12" className="w-full" as="section">
       <div className="flex justify-center items-center min-h-[60vh]">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center space-y-4">
+        <BaseCard variant="default" size="lg" className="w-full max-w-md">
+          <BaseCardHeader className="grid-cols-1 justify-items-center text-center space-y-4">
             <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
               <CheckCircle2Icon className="h-8 w-8 text-primary" />
             </div>
-            <CardTitle className="text-2xl">{t("title")}</CardTitle>
-            <CardDescription className="text-base">
-              {t("description")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 text-center">
+            <div className="text-2xl font-semibold text-foreground">{t("title")}</div>
+            <p className="text-base text-muted-foreground">{t("description")}</p>
+          </BaseCardHeader>
+          <BaseCardContent className="space-y-4 text-center border-t border-border">
             <p className="text-sm text-muted-foreground">{t("instructions")}</p>
             <div className="bg-muted/50 p-4 rounded-md">
               <p className="text-sm font-medium">{t("note.title")}</p>
@@ -81,8 +77,8 @@ export default async function ResetPasswordConfirmationPage() {
                 {t("note.message")}
               </p>
             </div>
-          </CardContent>
-          <CardFooter className="flex flex-col gap-3">
+          </BaseCardContent>
+          <BaseCardFooter align="start" className="flex-col items-stretch border-t border-border">
             <Button asChild className="w-full">
               <Link href="/login">{t("actions.backToLogin")}</Link>
             </Button>
@@ -97,8 +93,8 @@ export default async function ResetPasswordConfirmationPage() {
                 {t("links.helpLink")}
               </span>
             </div>
-          </CardFooter>
-        </Card>
+          </BaseCardFooter>
+        </BaseCard>
       </div>
     </Container>
   );
