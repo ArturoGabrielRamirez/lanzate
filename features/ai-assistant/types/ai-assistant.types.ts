@@ -408,6 +408,7 @@ export interface NaviChatCardProps {
   userId: string;
   planType: AccountType;
   animationDelay?: number;
+  className?: string;
 }
 
 // ---------------------------------------------------------------------------

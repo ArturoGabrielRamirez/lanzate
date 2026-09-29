@@ -50,6 +50,10 @@ export function StoresGrid({
       : true
   );
 
+  // Only count OWNER stores for the plan limit — employee stores don't consume
+  // the user's own store quota
+  const ownedCount = stores.filter(s => s.role === 'OWNER').length;
+
   // Keyboard navigation shortcuts for the first 5 stores (Dashboard)
   useKeyboardShortcuts({
     isInDashboard: true,
@@ -67,6 +71,7 @@ export function StoresGrid({
         'grid gap-4 grid-cols-2 lg:grid-cols-3',
         !hasStores && 'flex-1 min-h-0'
       )}
+      style={!isMobile ? { gridAutoRows: 'minmax(14rem, auto)' } : undefined}
     >
       {/* Store Cards */}
       {visibleStores.map((store, index) => (
@@ -82,14 +87,16 @@ export function StoresGrid({
       {/* New Store Card - Only show if user has existing stores */}
       {hasStores && showNewCard && (
         <NewStoreCard
-          currentStoreCount={totalCount}
+          currentStoreCount={ownedCount}
           accountType={accountType}
           index={stores.length}
           animationDelay={animationDelay}
         />
       )}
 
-      {/* Lanzatito Chat Card — shown on dashboard when hasStores */}
+      {/* Lanzatito Chat Card — pinned to col 3 row 1 on desktop so it never
+          gets pushed out of position by additional store cards. Spans 2 rows
+          when a second grid row exists, filling the full column height. */}
       {hasStores && showNaviCard && (
         <NaviChatCard
           index={stores.length + (showNewCard ? 1 : 0)}
@@ -98,6 +105,7 @@ export function StoresGrid({
           storeSubdomain={lanzatitoStoreSubdomain}
           userId={lanzatitoUserId}
           planType={accountType}
+          className="lg:col-start-3 lg:row-start-1"
         />
       )}
 
