@@ -76,7 +76,28 @@ const eslintConfig = defineConfig([
       "react/react-in-jsx-scope": "off",
       "react/function-component-definition": ["error"],
       "react-hooks/set-state-in-effect": "off",
+      "@typescript-eslint/consistent-type-imports": [
+        "warn",
+        {
+          prefer: "type-imports",
+          fixStyle: "inline-type-imports",
+          disallowTypeAnnotations: false,
+        },
+      ],
     }
+  },
+  // Interfaces que no sean Props deben vivir en types/, no en componentes
+  {
+    files: ["**/*.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "warn",
+        {
+          selector: "ExportNamedDeclaration > TSInterfaceDeclaration[id.name!=/Props$/]",
+          message: "Las interfaces no-Props deberían vivir en types/, no en componentes .tsx.",
+        },
+      ],
+    },
   },
   ...storybook.configs["flat/recommended"],
   {
