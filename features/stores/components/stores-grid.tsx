@@ -71,7 +71,7 @@ export function StoresGrid({
         'grid gap-4 grid-cols-2 lg:grid-cols-3',
         !hasStores && 'flex-1 min-h-0'
       )}
-      style={!isMobile ? { gridAutoRows: 'minmax(14rem, auto)' } : undefined}
+      style={!isMobile ? { gridAutoRows: 'minmax(250px, auto)' } : undefined}
     >
       {/* Store Cards */}
       {visibleStores.map((store, index) => (

@@ -74,7 +74,7 @@ export default async function DashboardPage() {
   return (
     <Container
       className="flex flex-col flex-1"
-      innerClassName="lg:py-8 flex flex-col gap-4 lg:gap-6 flex-1 min-h-0"
+      innerClassName="lg:py-6 flex flex-col gap-4 lg:gap-4 flex-1 min-h-0"
     >
       <DashboardModeProvider>
         {/* Dashboard Header with personalized greeting */}
