@@ -46,6 +46,8 @@ export {
   bulkDeleteProductsData,
 } from '@/features/products/data/product-queries.data';
 
+export { getProductStoreIdData } from '@/features/products/data/get-product-store-id.data';
+
 // Scan product
 export { scanProductData } from '@/features/products/data/scan-product.data';
 

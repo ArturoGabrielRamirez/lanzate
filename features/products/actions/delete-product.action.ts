@@ -9,6 +9,7 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { deleteProductService } from '@/features/products/services';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 /**
  * Delete Product Server Action
@@ -35,6 +36,8 @@ import { deleteProductService } from '@/features/products/services';
 export async function deleteProductAction(productId: string, storeId: string) {
   return actionWrapper<{ deleted: boolean }>(async () => {
     const { dbUser } = await requireAuth();
+
+    await requireStoreAccessForAction(storeId, dbUser.id);
 
     await deleteProductService(productId, storeId);
 
