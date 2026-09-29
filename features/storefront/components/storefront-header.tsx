@@ -25,6 +25,7 @@ import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 
 import { getUserBySupabaseId } from '@/features/auth/data';
+import { Container } from '@/features/global/components/container';
 import { Button } from '@/features/shadcn/components/ui/button';
 import { CartDrawer } from '@/features/storefront/components/cart-drawer';
 import { CartHeaderButton } from '@/features/storefront/components/cart-header-button';
@@ -71,7 +72,9 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
       className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur"
       style={{ borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}
     >
-      <div className={`container mx-auto flex items-center gap-4 px-4 py-4 ${alignClass}`}>
+      <Container
+        innerClassName={`flex items-center gap-4 py-4 ${alignClass}`}
+      >
         {/* Brand */}
         <Link
           href="/"
@@ -162,7 +165,7 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
 
           <CartHeaderButton />
         </div>
-      </div>
+      </Container>
 
       {/* Cart drawer — mounted here so it's always in the DOM */}
       <CartDrawer subdomain={store.subdomain} />

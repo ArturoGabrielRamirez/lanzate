@@ -15,7 +15,8 @@ const STEP_KEYS: Record<number, string> = {
     1: "basicInfo",
     2: "media",
     3: "contact",
-    4: "settings",
+    4: "fulfillment",
+    5: "settings",
 };
 
 export function CreateStoreDialogHeader() {

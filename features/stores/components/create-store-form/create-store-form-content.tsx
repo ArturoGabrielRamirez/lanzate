@@ -18,6 +18,7 @@ import {
     StoreBasicInfoStep,
     StoreMediaStep,
     StoreContactStep,
+    StoreFulfillmentStep,
     StoreSettingsStep,
 } from "@/features/stores/components/create-store-form/steps";
 import { STORE_SUCCESS_MESSAGES, STORE_ERROR_MESSAGES } from "@/features/stores/constants";
@@ -73,6 +74,10 @@ export function CreateStoreFormContent() {
                     email: values.contact.email || null,
                     logoUrl: values.media.logo.filter((i) => i.status === 'uploaded')[0]?.url ?? null,
                     coverImage: values.media.banner.filter((i) => i.status === 'uploaded')[0]?.url ?? null,
+                    supportsDelivery: values.fulfillment.supportsDelivery,
+                    supportsPickup: values.fulfillment.supportsPickup,
+                    deliveryFlatRate: values.fulfillment.deliveryFlatRate,
+                    deliveryFreeAbove: values.fulfillment.deliveryFreeAbove,
                     storefrontEnabled: values.settings.isPublic,
                 };
 
@@ -168,6 +173,9 @@ export function CreateStoreFormContent() {
                     </Step>
                     <Step>
                         <StoreContactStep />
+                    </Step>
+                    <Step>
+                        <StoreFulfillmentStep />
                     </Step>
                     <Step>
                         <StoreSettingsStep />

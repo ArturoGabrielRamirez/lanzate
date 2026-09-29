@@ -1,7 +1,7 @@
 import type { StoreTheme } from '@/features/stores/types';
 
 export const DEFAULT_STORE_THEME: StoreTheme = {
-    primaryColor: '#6366f1',
+    primaryColor: '#FF6B4A',
     backgroundColor: '#ffffff',
     textColor: '#111827',
     borderRadius: 'md',

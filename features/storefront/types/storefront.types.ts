@@ -5,7 +5,7 @@
  * Separate from features/products (merchant dashboard types).
  */
 
-import type { AnyPageSection, FeaturedProductsSettings, HeroSettings } from '@/features/storefront/types/storefront-sections.types';
+import type { AnyPageSection, BannerSettings, FeaturedProductsSettings, HeroSettings } from '@/features/storefront/types/storefront-sections.types';
 import type { StorePublicData, StoreTheme } from '@/features/stores/types';
 
 import type { Store } from '@prisma/client';
@@ -139,6 +139,13 @@ export interface FeaturedProductsSectionProps {
     storeId: string;
     storeSubdomain: string;
     settings: FeaturedProductsSettings;
+}
+
+/**
+ * Props for BannerSection component
+ */
+export interface BannerSectionProps {
+    settings: BannerSettings;
 }
 
 export type ViewportMode = 'desktop' | 'mobile';

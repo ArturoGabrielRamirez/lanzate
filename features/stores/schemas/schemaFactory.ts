@@ -144,6 +144,12 @@ export const createStoreMultiStepSchema = () =>
       .default(null),
     openingHours: yup.mixed().optional(),
 
+    // Initial Branch Fulfillment
+    supportsDelivery: yup.boolean().optional().default(true),
+    supportsPickup: yup.boolean().optional().default(true),
+    deliveryFlatRate: yup.number().min(0).nullable().optional().default(null),
+    deliveryFreeAbove: yup.number().min(0).nullable().optional().default(null),
+
     // Media fields (optional — already uploaded before submission)
     logoUrl: yup.string().url().nullable().optional(),
     coverImage: yup.string().url().nullable().optional(),

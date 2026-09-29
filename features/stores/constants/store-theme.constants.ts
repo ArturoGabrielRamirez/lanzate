@@ -23,7 +23,7 @@ export const THEME_HEADER_LAYOUT_OPTIONS: SelectFieldOption[] = [
 
 export const THEME_FORM_DEFAULT_VALUES: ThemeFormValues = {
     name: 'Nuevo tema',
-    primaryColor: '#6366f1',
+    primaryColor: '#FF6B4A',
     backgroundColor: '#ffffff',
     textColor: '#111827',
     borderRadius: 'md',

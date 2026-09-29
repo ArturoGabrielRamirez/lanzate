@@ -932,6 +932,24 @@
           },
           "branchSetupHint": "You can configure your main branch address and opening hours later from your store dashboard."
         },
+        "fulfillment": {
+          "delivery": {
+            "label": "Supports delivery",
+            "description": "Your main branch can ship orders to customers' addresses"
+          },
+          "pickup": {
+            "label": "Supports in-store pickup",
+            "description": "Customers can pick up their orders at your main branch"
+          },
+          "deliveryRate": {
+            "label": "Delivery rate",
+            "description": "Delivery cost for your main branch (empty = uses global rate)"
+          },
+          "deliveryFreeAbove": {
+            "label": "Free shipping minimum",
+            "description": "Orders from this amount qualify for free shipping (empty = no threshold)"
+          }
+        },
         "actions": {
           "submit": "Create Store"
         },
@@ -976,6 +994,11 @@
             "description": "Add your store contact details.",
             "hint": "Contact details help customers reach you — you can add them anytime."
           },
+          "fulfillment": {
+            "title": "Delivery & Pickup",
+            "description": "Configure how customers can receive their orders from your main branch.",
+            "hint": "You can change this anytime from the branch details page."
+          },
           "settings": {
             "title": "Settings",
             "description": "Configure your store visibility and initial settings.",
@@ -994,6 +1017,10 @@
           "contact": {
             "label": "Contact",
             "description": "Phone and email"
+          },
+          "fulfillment": {
+            "label": "Fulfillment",
+            "description": "Delivery and pickup"
           },
           "settings": {
             "label": "Settings",
@@ -1250,7 +1277,7 @@
       "dialog": {
         "title": "Delete store",
         "description": "Are you sure you want to delete the store \"{storeName}\"?",
-        "warning": "This action cannot be undone. All data associated with this store will be deleted.",
+        "warning": "This action cannot be undone. All products, branches, orders, and payment history for this store will be permanently deleted, and employees will lose access immediately.",
         "cancel": "Cancel",
         "confirm": "Delete store",
         "confirmLabel": "Type \"{storeName}\" to confirm",

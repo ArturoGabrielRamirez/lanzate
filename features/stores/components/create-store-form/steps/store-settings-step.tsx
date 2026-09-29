@@ -8,7 +8,7 @@ import { useStepValidation } from "@/features/global/multi-step-form/hooks";
 import { useCreateStoreContext } from "@/features/stores/components/create-store-form/create-store-provider";
 
 /**
- * StoreSettingsStep - Step 3 of store creation
+ * StoreSettingsStep - Step 5 of store creation
  */
 export function StoreSettingsStep() {
     const tForm = useTranslations("store.create.form");
@@ -16,7 +16,7 @@ export function StoreSettingsStep() {
     const { settings } = values;
 
     // Always valid
-    useStepValidation(true, 4, setStepValid);
+    useStepValidation(true, 5, setStepValid);
 
     return (
         <div className="space-y-3">

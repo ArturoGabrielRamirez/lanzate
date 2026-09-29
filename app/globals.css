@@ -176,3 +176,12 @@
     linear-gradient(to bottom, oklch(from var(--primary) l c h / 0.05) 1px, transparent 1px);
   background-size: 40px 40px;
 }
+
+/* Grid background pattern keyed to the per-store storefront theme color
+   instead of the app's fixed --primary, so it stays on-brand for each tenant. */
+.bg-grid-pattern-sf {
+  background-image:
+    linear-gradient(to right, oklch(from var(--sf-primary) l c h / 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(from var(--sf-primary) l c h / 0.1) 1px, transparent 1px);
+  background-size: 40px 40px;
+}

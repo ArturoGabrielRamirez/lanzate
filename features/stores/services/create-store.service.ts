@@ -80,10 +80,13 @@ export async function createStoreService(
         name: newStore.name,
         storeId: newStore.id,
         isMain: true,
-        supportsDelivery: true,
-        supportsPickup: true,
-        deliveryFlatRate: null,
-        deliveryFreeAbove: null,
+        // Fall back to delivery+pickup enabled (better onboarding default than
+        // the DB default of supportsDelivery=false) only when the wizard didn't
+        // collect a real value — never clobber actual user input.
+        supportsDelivery: branchDetails.supportsDelivery ?? true,
+        supportsPickup: branchDetails.supportsPickup ?? true,
+        deliveryFlatRate: branchDetails.deliveryFlatRate ?? null,
+        deliveryFreeAbove: branchDetails.deliveryFreeAbove ?? null,
       },
       tx
     );

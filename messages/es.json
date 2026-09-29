@@ -936,6 +936,24 @@
           },
           "branchSetupHint": "Podés configurar la direccion y horarios de tu sucursal principal mas tarde desde el panel de tu tienda."
         },
+        "fulfillment": {
+          "delivery": {
+            "label": "Soporta delivery",
+            "description": "Tu sucursal principal puede enviar pedidos a domicilio"
+          },
+          "pickup": {
+            "label": "Soporta retiro en sucursal",
+            "description": "Los clientes pueden retirar sus pedidos en tu sucursal principal"
+          },
+          "deliveryRate": {
+            "label": "Tarifa de delivery",
+            "description": "Costo de delivery de tu sucursal principal (vacío = usa tarifa global)"
+          },
+          "deliveryFreeAbove": {
+            "label": "Mínimo para envío gratis",
+            "description": "Pedidos desde este monto reciben envío gratuito (vacío = sin umbral)"
+          }
+        },
         "actions": {
           "submit": "Crear Tienda"
         },
@@ -980,6 +998,11 @@
             "description": "Agrega los datos de contacto de tu tienda.",
             "hint": "Los datos de contacto ayudan a los clientes a encontrarte — podés agregarlos cuando quieras."
           },
+          "fulfillment": {
+            "title": "Delivery y Retiro",
+            "description": "Configurá cómo los clientes pueden recibir sus pedidos desde tu sucursal principal.",
+            "hint": "Podés cambiar esto en cualquier momento desde los detalles de la sucursal."
+          },
           "settings": {
             "title": "Ajustes",
             "description": "Configura la visibilidad y ajustes iniciales de tu tienda.",
@@ -998,6 +1021,10 @@
           "contact": {
             "label": "Contacto",
             "description": "Teléfono y email"
+          },
+          "fulfillment": {
+            "label": "Entrega",
+            "description": "Delivery y retiro"
           },
           "settings": {
             "label": "Ajustes",
@@ -1254,7 +1281,7 @@
       "dialog": {
         "title": "Eliminar tienda",
         "description": "¿Estás seguro que deseas eliminar la tienda \"{storeName}\"?",
-        "warning": "Esta acción no se puede deshacer. Se eliminarán todos los datos asociados a esta tienda.",
+        "warning": "Esta acción no se puede deshacer. Se eliminarán permanentemente todos los productos, sucursales, pedidos e historial de pagos de esta tienda, y los empleados perderán el acceso de inmediato.",
         "cancel": "Cancelar",
         "confirm": "Eliminar tienda",
         "confirmLabel": "Escribe \"{storeName}\" para confirmar",

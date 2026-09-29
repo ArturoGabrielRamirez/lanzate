@@ -7,6 +7,7 @@
  */
 
 import type { MediaItem } from "@/features/global/types/media.types";
+import type { BranchFulfillmentInput } from "@/features/stores/schemas/branch.schema";
 import type {
   CreateStoreContactInput,
   CreateStoreInput,
@@ -43,12 +44,20 @@ export interface CreateStoreMedia {
 }
 
 /**
+ * Fulfillment Step Data (for the initial main branch)
+ *
+ * Alias for the Yup-inferred BranchFulfillmentInput — identical shape.
+ */
+export type CreateStoreFulfillment = BranchFulfillmentInput;
+
+/**
  * Complete Form State
  */
 export interface CreateStoreFormState {
     basicInfo: CreateStoreBasicInfo;
     media: CreateStoreMedia;
     contact: CreateStoreContact;
+    fulfillment: CreateStoreFulfillment;
     settings: CreateStoreSettings;
 }
 
