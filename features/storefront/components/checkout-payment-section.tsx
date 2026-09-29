@@ -1,10 +1,13 @@
 'use client'
 
+import { OrderPaymentMethod } from '@prisma/client'
+import { CheckCircle2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-import { Card, CardContent } from '@/features/shadcn/components/ui/card'
+import { Item } from '@/features/global/components/item/item'
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton'
 import type { CheckoutPaymentSectionProps } from '@/features/storefront/types/checkout.types'
+import { METHOD_META } from '@/features/stores/constants/branch-payment-methods.constants'
 
 const sfMutedText = { color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }
 
@@ -39,10 +42,45 @@ export function CheckoutPaymentSection({
         <div className="space-y-2">
           {paymentMethods.map((method) => {
             const isSelected = selectedPaymentMethodId === method.id
+            // Reuse the same icon set (incl. the real MercadoPago logo) as the
+            // branch payment-methods editor, so admin and storefront match.
+            const { Icon: MethodIcon, className: methodIconClassName } =
+              METHOD_META[method.type as OrderPaymentMethod] ?? METHOD_META[OrderPaymentMethod.OTHER]
+
             return (
-              <Card
+              <Item
                 key={method.id}
-                className="cursor-pointer transition-colors"
+                interactive
+                hover="none"
+                padding="md"
+                rounded="lg"
+                showStatusDot={isSelected}
+                statusDotColor="success"
+                icon={
+                  <span
+                    className="flex h-9 w-9 items-center justify-center rounded-md"
+                    style={{ backgroundColor: 'color-mix(in srgb, var(--sf-text) 6%, var(--sf-bg))' }}
+                  >
+                    <MethodIcon className={`h-4 w-4 ${methodIconClassName}`} />
+                  </span>
+                }
+                label={getMethodDisplayName(method.type, method.label)}
+                description={
+                  method.surchargeValue > 0 ? (
+                    <span style={sfMutedText}>
+                      {t('payment.surcharge')}{' '}
+                      {method.surchargeType === 'PERCENTAGE'
+                        ? `${method.surchargeValue}%`
+                        : `$${method.surchargeValue}`}
+                    </span>
+                  ) : undefined
+                }
+                suffix={
+                  isSelected && (
+                    <CheckCircle2 className="h-5 w-5 shrink-0" style={{ color: 'var(--sf-primary)' }} />
+                  )
+                }
+                onClick={() => onSelect(method.id)}
                 style={{
                   backgroundColor: isSelected
                     ? 'color-mix(in srgb, var(--sf-primary) 6%, var(--sf-bg))'
@@ -51,22 +89,7 @@ export function CheckoutPaymentSection({
                     ? 'var(--sf-primary)'
                     : 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
                 }}
-                onClick={() => onSelect(method.id)}
-              >
-                <CardContent className="flex items-center justify-between p-4">
-                  <span className="font-medium" style={{ color: 'var(--sf-text)' }}>
-                    {getMethodDisplayName(method.type, method.label)}
-                  </span>
-                  {method.surchargeValue > 0 && (
-                    <span className="text-xs" style={sfMutedText}>
-                      {t('payment.surcharge')}{' '}
-                      {method.surchargeType === 'PERCENTAGE'
-                        ? `${method.surchargeValue}%`
-                        : `$${method.surchargeValue}`}
-                    </span>
-                  )}
-                </CardContent>
-              </Card>
+              />
             )
           })}
         </div>

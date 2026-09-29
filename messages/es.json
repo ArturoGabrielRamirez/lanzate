@@ -4629,7 +4629,12 @@
         "title": "Información del comprador",
         "name": "Nombre completo",
         "email": "Correo electrónico",
-        "phone": "Teléfono"
+        "phone": "Teléfono",
+        "placeholders": {
+          "name": "Ej: Juan Pérez",
+          "email": "tu@email.com",
+          "phone": "+54 9 11 1234-5678"
+        }
       },
       "branch": {
         "title": "Sucursal",
@@ -4651,7 +4656,18 @@
         "city": "Ciudad",
         "province": "Provincia",
         "postalCode": "Código postal",
-        "deliveryNotes": "Indicaciones para el repartidor"
+        "deliveryNotes": "Indicaciones para el repartidor",
+        "placeholders": {
+          "street": "Av. Siempreviva",
+          "number": "742",
+          "floor": "2° B",
+          "barrio": "Palermo",
+          "entreCalles": "Entre Rivadavia y Callao",
+          "city": "Buenos Aires",
+          "province": "Buenos Aires",
+          "postalCode": "C1414",
+          "deliveryNotes": "Ej: timbre roto, tocar bocina"
+        }
       },
       "payment": {
         "title": "Método de pago",

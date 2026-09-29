@@ -4625,7 +4625,12 @@
         "title": "Your information",
         "name": "Full name",
         "email": "Email address",
-        "phone": "Phone number"
+        "phone": "Phone number",
+        "placeholders": {
+          "name": "E.g: John Smith",
+          "email": "you@email.com",
+          "phone": "+1 555 123-4567"
+        }
       },
       "branch": {
         "title": "Branch",
@@ -4647,7 +4652,18 @@
         "city": "City",
         "province": "Province",
         "postalCode": "Postal code",
-        "deliveryNotes": "Delivery notes"
+        "deliveryNotes": "Delivery notes",
+        "placeholders": {
+          "street": "Main Street",
+          "number": "742",
+          "floor": "2nd floor, Apt B",
+          "barrio": "Downtown",
+          "entreCalles": "Between 5th and 6th Ave",
+          "city": "Springfield",
+          "province": "State",
+          "postalCode": "12345",
+          "deliveryNotes": "E.g: broken doorbell, honk instead"
+        }
       },
       "payment": {
         "title": "Payment method",

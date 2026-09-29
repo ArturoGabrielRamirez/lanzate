@@ -1,9 +1,10 @@
 'use client'
 
+import { CheckCircle2, Store } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
+import { Item } from '@/features/global/components/item/item'
 import { Button } from '@/features/shadcn/components/ui/button'
-import { Card, CardContent } from '@/features/shadcn/components/ui/card'
 import { Label } from '@/features/shadcn/components/ui/label'
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton'
 import {
@@ -35,8 +36,8 @@ export function CheckoutBranchSection({
     <div className="space-y-4">
       {branchesLoading ? (
         <div className="space-y-2">
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
+          <Skeleton className="h-14 w-full" />
+          <Skeleton className="h-14 w-full" />
         </div>
       ) : cartEmpty ? (
         <p className="text-sm" style={sfMutedText}>{t('branch.emptyCart')}</p>
@@ -45,47 +46,62 @@ export function CheckoutBranchSection({
           <TooltipProvider>
             {branches.map((branch) => {
               const isSelected = selectedBranchId === branch.branchId
+              const fulfillmentLabel = branch.fulfillmentTypes
+                .map((type) => (type === 'PICKUP' ? t('fulfillment.pickup') : t('fulfillment.delivery')))
+                .join(' · ')
+
               return (
                 <Tooltip key={branch.branchId} delayDuration={200}>
                   <TooltipTrigger asChild>
-                    <div>
-                      <Card
-                        className={`transition-colors ${
-                          branch.disabled
-                            ? 'cursor-not-allowed opacity-50'
-                            : 'cursor-pointer'
-                        }`}
+                    <Item
+                      interactive={!branch.disabled}
+                      hover="none"
+                      padding="sm"
+                      rounded="lg"
+                      className={branch.disabled ? 'cursor-not-allowed opacity-50' : undefined}
+                      onClick={() => {
+                        if (!branch.disabled) onBranchSelect(branch.branchId)
+                      }}
+                      style={{
+                        backgroundColor: isSelected
+                          ? 'color-mix(in srgb, var(--sf-primary) 6%, var(--sf-bg))'
+                          : 'var(--sf-bg)',
+                        borderColor: isSelected
+                          ? 'var(--sf-primary)'
+                          : 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
+                      }}
+                    >
+                      <span
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md"
                         style={{
-                          backgroundColor: isSelected
-                            ? 'color-mix(in srgb, var(--sf-primary) 6%, var(--sf-bg))'
-                            : 'var(--sf-bg)',
-                          borderColor: isSelected
-                            ? 'var(--sf-primary)'
-                            : 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
-                        }}
-                        onClick={() => {
-                          if (!branch.disabled) onBranchSelect(branch.branchId)
+                          backgroundColor: 'color-mix(in srgb, var(--sf-primary) 12%, transparent)',
+                          color: 'var(--sf-primary)',
                         }}
                       >
-                        <CardContent className="p-4">
-                          {branch.name && (
-                            <p className="font-medium" style={{ color: 'var(--sf-text)' }}>
-                              {branch.name}
-                            </p>
-                          )}
-                          <p
-                            className={branch.name ? 'text-xs mt-0.5' : 'text-xs font-medium'}
-                            style={branch.name ? sfMutedText : { color: 'var(--sf-text)' }}
-                          >
-                            {branch.fulfillmentTypes
-                              .map((type) =>
-                                type === 'PICKUP' ? t('fulfillment.pickup') : t('fulfillment.delivery')
-                              )
-                              .join(' · ')}
-                          </p>
-                        </CardContent>
-                      </Card>
-                    </div>
+                        <Store className="h-4 w-4" />
+                      </span>
+
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <span
+                          className="text-sm font-medium truncate"
+                          style={{ color: 'var(--sf-text)' }}
+                        >
+                          {branch.name || fulfillmentLabel}
+                        </span>
+                        {branch.name && (
+                          <span className="text-xs truncate" style={sfMutedText}>
+                            {fulfillmentLabel}
+                          </span>
+                        )}
+                      </div>
+
+                      {isSelected && (
+                        <CheckCircle2
+                          className="h-5 w-5 shrink-0"
+                          style={{ color: 'var(--sf-primary)' }}
+                        />
+                      )}
+                    </Item>
                   </TooltipTrigger>
                   {branch.disabled && branch.disabledReason && (
                     <TooltipContent>

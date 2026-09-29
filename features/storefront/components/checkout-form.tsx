@@ -4,7 +4,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, useTransition } from 'react'
-import { useForm, type Resolver } from 'react-hook-form'
+import { FormProvider, useForm, type Resolver } from 'react-hook-form'
 
 import { CancelButton } from '@/features/global/components/button/cancel-button'
 import {
@@ -86,15 +86,15 @@ export function CheckoutForm({
 
   const clientReferenceId = useRef<string>(crypto.randomUUID())
 
+  const formMethods = useForm<CheckoutUiValues>({
+    resolver: yupResolver(checkoutUiSchema) as unknown as Resolver<CheckoutUiValues>,
+  })
   const {
-    register,
     handleSubmit,
     watch,
     setValue,
     formState: { errors },
-  } = useForm<CheckoutUiValues>({
-    resolver: yupResolver(checkoutUiSchema) as unknown as Resolver<CheckoutUiValues>,
-  })
+  } = formMethods
 
   const watchedFulfillmentType = watch('fulfillmentType')
 
@@ -254,14 +254,17 @@ export function CheckoutForm({
 
   return (
     <>
-      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <Title as="h1" size="lg" className="border-none pb-0" style={{ color: 'var(--sf-text)' }}>
-            {t('pageTitle')}
-          </Title>
+      {/* Page title sits above both columns so the form column and the
+          order summary column start flush at the same top edge. */}
+      <Title as="h1" size="lg" className="border-none pb-0 mb-6" style={{ color: 'var(--sf-text)' }}>
+        {t('pageTitle')}
+      </Title>
 
+      <FormProvider {...formMethods}>
+      <div className="grid gap-8 lg:grid-cols-[1fr_320px] items-start">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <CheckoutStepCard step={1} title={t('customerInfo.title')}>
-            <CheckoutCustomerInfoSection register={register} errors={errors} />
+            <CheckoutCustomerInfoSection />
           </CheckoutStepCard>
 
           <CheckoutStepCard step={2} title={t('branch.title')}>
@@ -280,7 +283,7 @@ export function CheckoutForm({
 
           {showAddressStep && (
             <CheckoutStepCard step={3} title={t('deliveryAddress.title')}>
-              <CheckoutDeliveryAddressSection register={register} errors={errors} />
+              <CheckoutDeliveryAddressSection />
             </CheckoutStepCard>
           )}
 
@@ -327,6 +330,7 @@ export function CheckoutForm({
           />
         </div>
       </div>
+      </FormProvider>
 
       {/* Confirmation dialog — shown when buyer submits the form and all validations pass */}
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
