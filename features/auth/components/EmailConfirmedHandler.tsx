@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
 import type { EmailConfirmedHandlerState } from "@/features/auth/types/components";
+import { Item } from "@/features/global/components/item/item";
 import { Link } from "@/i18n/navigation";
 
 /**
@@ -54,40 +55,56 @@ export function EmailConfirmedHandler() {
 
   if (state === "error") {
     return (
-      <div className="flex flex-col items-center gap-4 py-6 text-center" role="alert">
-        <div className="rounded-full bg-destructive/20 p-4">
-          <Mail className="size-8 text-destructive" aria-hidden="true" />
-        </div>
-        <p className="text-sm text-destructive">{t("error.invalidToken")}</p>
-      </div>
+      <Item
+        className="flex flex-col gap-2 py-6"
+        variant="destructive"
+        layout="vertical"
+        size="lg"
+        icon={<Mail className="h-5 w-5" aria-hidden="true" />}
+        iconVariant="destructive"
+        iconRounded="full"
+        label={t("error.title")}
+        description={t("error.invalidToken")}
+        role="alert"
+      />
     );
   }
 
   if (state === "first") {
     return (
-      <div className="flex flex-col items-center gap-6 py-6 text-center">
-        <div className="rounded-full bg-primary/20 p-4">
-          <CheckCircle2 className="size-10 text-primary" aria-hidden="true" />
-        </div>
-        <div className="space-y-2">
-          <h2 className="text-xl font-semibold text-foreground">{t("first.title")}</h2>
-          <p className="text-sm text-muted-foreground">{t("first.description")}</p>
-          <p className="text-xs text-muted-foreground pt-1">{t("first.hint")}</p>
-        </div>
-      </div>
+      <Item
+        className="flex flex-col gap-2 py-6"
+        variant="default"
+        layout="vertical"
+        size="lg"
+        icon={<CheckCircle2 className="h-5 w-5" aria-hidden="true" />}
+        iconVariant="primary"
+        iconRounded="full"
+        label={t("first.title")}
+        description={
+          <>
+            {t("first.description")}
+            <span className="block pt-1 text-muted-foreground/80">{t("first.hint")}</span>
+          </>
+        }
+      />
     );
   }
 
   // state === "complete"
   return (
-    <div className="flex flex-col items-center gap-6 py-6 text-center">
-      <div className="rounded-full bg-green-500/20 p-4">
-        <CheckCircle2 className="size-10 text-green-600" aria-hidden="true" />
-      </div>
-      <div className="space-y-2">
-        <h2 className="text-xl font-semibold text-foreground">{t("complete.title")}</h2>
-        <p className="text-sm text-muted-foreground">{t("complete.description")}</p>
-      </div>
+    <div className="flex flex-col items-center gap-4">
+      <Item
+        className="flex flex-col gap-2 py-6"
+        variant="default"
+        layout="vertical"
+        size="lg"
+        icon={<CheckCircle2 className="h-5 w-5" aria-hidden="true" />}
+        iconVariant="success"
+        iconRounded="full"
+        label={t("complete.title")}
+        description={t("complete.description")}
+      />
       <Link
         href="/profile/email"
         className="text-sm font-medium text-primary hover:underline"

@@ -62,7 +62,7 @@ export default async function PublicLayout({ children, params }: LocaleLayoutPro
             {/* Note: Individual pages implement their own container structure */}
             {/* - Landing page: full-width sections */}
             {/* - Auth pages: centered containers with consistent padding */}
-            <main className="grow flex items-center z-1">
+            <main className="grow flex items-center justify-center z-1">
                 {children}
             </main>
 

@@ -612,6 +612,7 @@
     "emailConfirmed": {
       "loading": "Verifying confirmation link...",
       "error": {
+        "title": "Confirmation link invalid",
         "invalidToken": "The confirmation link is invalid or has expired.",
         "expiredLink": "The confirmation link has expired. Please request a new email change."
       },
