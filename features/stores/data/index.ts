@@ -30,6 +30,7 @@ export { getBranchForEditData } from '@/features/stores/data/get-branch-for-edit
 export { deleteBranchData } from '@/features/stores/data/delete-branch.data';
 export { transferBranchInventoryData } from '@/features/stores/data/transfer-branch-inventory.data';
 export { discardBranchInventoryData } from '@/features/stores/data/discard-branch-inventory.data';
+export { setBranchAsMainData } from '@/features/stores/data/set-branch-as-main.data';
 export { getMainBranchSetupStatusData } from '@/features/stores/data/get-main-branch-setup-status.data';
 export { updateStoreMediaData } from '@/features/stores/data/update-store-media.data';
 export type { UpdateStoreMediaInput } from '@/features/stores/data/update-store-media.data';

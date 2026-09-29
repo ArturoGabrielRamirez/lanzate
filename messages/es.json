@@ -809,7 +809,8 @@
       "created": "Sucursal creada exitosamente",
       "updated": "Sucursal actualizada exitosamente",
       "deleted": "Sucursal eliminada exitosamente",
-      "fetched": "Sucursal obtenida exitosamente"
+      "fetched": "Sucursal obtenida exitosamente",
+      "mainSet": "Sucursal principal actualizada"
     },
     "ai": {
       "quotaStatus": "Estado de cuota de IA cargado exitosamente"
@@ -1381,6 +1382,9 @@
       "mainBadge": "Principal",
       "editAria": "Editar sucursal",
       "deleteAria": "Eliminar sucursal",
+      "setMainAria": "Marcar como principal",
+      "setMainSuccess": "Sucursal principal actualizada.",
+      "setMainFailed": "No se pudo actualizar la sucursal principal.",
       "moreOptionsAria": "Más opciones",
       "expandAria": "Ver detalles",
       "collapseAria": "Ocultar detalles",

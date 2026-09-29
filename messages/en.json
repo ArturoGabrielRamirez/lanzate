@@ -805,7 +805,8 @@
       "created": "Branch created successfully",
       "updated": "Branch updated successfully",
       "deleted": "Branch deleted successfully",
-      "fetched": "Branch fetched successfully"
+      "fetched": "Branch fetched successfully",
+      "mainSet": "Main branch updated"
     },
     "ai": {
       "quotaStatus": "AI quota status loaded successfully"
@@ -1377,6 +1378,9 @@
       "mainBadge": "Main",
       "editAria": "Edit branch",
       "deleteAria": "Delete branch",
+      "setMainAria": "Set as main",
+      "setMainSuccess": "Main branch updated.",
+      "setMainFailed": "Could not update the main branch.",
       "moreOptionsAria": "More options",
       "expandAria": "Show details",
       "collapseAria": "Hide details",

@@ -5,6 +5,11 @@
  * - Verifies store ownership before allowing the update.
  * - Calls the data layer to persist the branch changes.
  *
+ * isMain is intentionally stripped from every update: it can never be set
+ * through this generic path. Promoting a branch to main always demotes the
+ * previous one atomically (see setMainBranchService) — allowing isMain here
+ * would let a store end up with zero or two main branches.
+ *
  * @param branchId - The ID of the branch to update
  * @param storeId - The store ID to verify ownership
  * @param input - The fields to update
@@ -34,7 +39,9 @@ export async function updateBranchService(
         throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
     }
 
-    const branch = await updateBranchData(branchId, input);
+    const { isMain: _isMain, ...safeInput } = input;
+
+    const branch = await updateBranchData(branchId, safeInput);
 
     return branch;
 }

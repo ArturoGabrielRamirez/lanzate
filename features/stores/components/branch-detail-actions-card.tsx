@@ -10,6 +10,7 @@ import {
 import { Button } from "@/features/global/components/button/button";
 import { BranchDeleteButton } from "@/features/stores/components/branch-delete-button";
 import { BranchEditTrigger } from "@/features/stores/components/branch-edit-trigger";
+import { BranchSetMainButton } from "@/features/stores/components/branch-set-main-button";
 import type { BranchDetailActionsCardProps } from "@/features/stores/types/branch-detail.types";
 
 export async function BranchDetailActionsCard({ branch, subdomain }: BranchDetailActionsCardProps) {
@@ -40,6 +41,9 @@ export async function BranchDetailActionsCard({ branch, subdomain }: BranchDetai
         >
           <Link href={`/stores/${subdomain}`}>{t("goToStore")}</Link>
         </Button>
+        {!branch.isMain && (
+          <BranchSetMainButton branchId={branch.id} storeId={branch.storeId} />
+        )}
         <BranchDeleteButton
           branchId={branch.id}
           branchName={branch.name}

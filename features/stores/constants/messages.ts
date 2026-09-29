@@ -29,6 +29,7 @@ export const BRANCH_SUCCESS_MESSAGES = {
   STOCK_SUMMARY_FETCHED: 'success.branch.stockSummaryFetched',
   TOP_PRODUCTS_FETCHED: 'success.branch.topProductsFetched',
   SETUP_STATUS_FETCHED: 'success.branch.setupStatusFetched',
+  MAIN_SET: 'success.branch.mainSet',
 } as const;
 
 export const BRANCH_PAYMENT_METHODS_SUCCESS_MESSAGES = {
