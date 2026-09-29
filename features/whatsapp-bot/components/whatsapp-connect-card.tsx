@@ -1,51 +1,18 @@
 "use client";
 
-/**
- * WhatsApp Connect Card Component
- *
- * Displays the WhatsApp deep link and QR code for a store's customers.
- * Only renders when NEXT_PUBLIC_WHATSAPP_PHONE_NUMBER is set in the environment.
- *
- * Features:
- * - Deep link: https://wa.me/{phone}?text=hola+{subdomain}
- * - "Copiar link" button with clipboard feedback
- * - QR code generated client-side via the `qrcode` library
- * - Quota remaining counter
- */
-
 import QRCode from "qrcode";
+import { Check, Copy, Info, MessageCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-
-import type { QuotaStatus } from "@/features/ai-assistant/types/ai-assistant.types";
-
-export interface WhatsappConnectCardProps {
-  storeSubdomain: string;
-  quotaStatus: QuotaStatus | null;
-}
-
-/**
- * Strips all non-digit characters from a phone number string.
- * E.g. "+54 9 11 1234-5678" → "5491112345678"
- */
-function stripNonDigits(phone: string): string {
-  return phone.replace(/\D/g, "");
-}
-
-/**
- * Builds the WhatsApp deep link for the given subdomain.
- */
-function buildDeepLink(subdomain: string): string {
-  const rawPhone = process.env.NEXT_PUBLIC_WHATSAPP_PHONE_NUMBER ?? "";
-  const cleanPhone = stripNonDigits(rawPhone);
-  return `https://wa.me/${cleanPhone}?text=hola+${subdomain}`;
-}
+import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
+import { Button } from "@/features/global/components/button/button";
+import { buildDeepLink } from "@/features/whatsapp-bot/utils";
+import type { WhatsappConnectCardProps } from "@/features/whatsapp-bot/types";
 
 export function WhatsappConnectCard({
   storeSubdomain,
   quotaStatus,
 }: WhatsappConnectCardProps) {
-  // Only render when the WhatsApp number is configured
   if (!process.env.NEXT_PUBLIC_WHATSAPP_PHONE_NUMBER) return null;
 
   return (
@@ -64,17 +31,13 @@ function WhatsappConnectCardInner({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [copied, setCopied] = useState(false);
 
-  // Generate QR code on mount
   useEffect(() => {
     if (!canvasRef.current) return;
 
     QRCode.toCanvas(canvasRef.current, deepLink, {
       width: 180,
       margin: 2,
-      color: {
-        dark: "#000000",
-        light: "#ffffff",
-      },
+      color: { dark: "#000000", light: "#ffffff" },
     }).catch((err: unknown) => {
       console.error("[WhatsApp QR] Failed to generate QR code:", err);
     });
@@ -86,7 +49,7 @@ function WhatsappConnectCardInner({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Fallback: select the text manually
+      // Clipboard API unavailable — no-op
     }
   }
 
@@ -96,11 +59,11 @@ function WhatsappConnectCardInner({
       : null;
 
   return (
-    <div className="rounded-xl border bg-card text-card-foreground shadow-sm p-6 space-y-5">
+    <BaseSurface className="space-y-5">
       {/* Header */}
       <div className="space-y-1">
         <h3 className="text-base font-semibold leading-none tracking-tight flex items-center gap-2">
-          <span className="text-xl">💬</span>
+          <MessageCircle className="h-5 w-5 text-primary" />
           Navi en WhatsApp
         </h3>
         <p className="text-sm text-muted-foreground">
@@ -109,9 +72,8 @@ function WhatsappConnectCardInner({
         </p>
       </div>
 
-      {/* QR code + link layout */}
+      {/* QR + link */}
       <div className="flex flex-col sm:flex-row gap-6 items-start">
-        {/* QR code */}
         <div className="shrink-0">
           <canvas
             ref={canvasRef}
@@ -120,81 +82,39 @@ function WhatsappConnectCardInner({
           />
         </div>
 
-        {/* Link section */}
         <div className="flex-1 space-y-3">
           <p className="text-sm font-medium text-muted-foreground">
             Link directo
           </p>
-          <div className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm break-all">
+          <div className="flex items-center gap-2 rounded-md border bg-muted/40 px-3 py-2">
             <span className="truncate flex-1 font-mono text-xs">{deepLink}</span>
           </div>
-
-          <button
+          <Button
             onClick={handleCopyLink}
-            className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Copiar link de WhatsApp"
           >
             {copied ? (
               <>
-                <svg
-                  className="h-4 w-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
+                <Check className="h-4 w-4" />
                 ¡Copiado!
               </>
             ) : (
               <>
-                <svg
-                  className="h-4 w-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"
-                  />
-                </svg>
+                <Copy className="h-4 w-4" />
                 Copiar link
               </>
             )}
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Quota counter */}
       {remainingText && (
         <div className="flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
-          <svg
-            className="h-4 w-4 shrink-0"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
+          <Info className="h-4 w-4 shrink-0" />
           <span>{remainingText}</span>
         </div>
       )}
-    </div>
+    </BaseSurface>
   );
 }

@@ -41,3 +41,6 @@ export const QUOTA_EXCEEDED_MESSAGE =
  */
 export const STORE_NOT_FOUND_MESSAGE =
   'No encontré ninguna tienda con ese subdominio. Verificá que esté escrito correctamente y volvé a intentarlo.';
+
+/** Base URL for WhatsApp deep links. */
+export const WHATSAPP_DEEP_LINK_BASE = 'https://wa.me';

@@ -13,4 +13,5 @@ export type {
   AppendWhatsappMessageInput,
   ResolveStoreInput,
   BuildWhatsappPromptParams,
+  WhatsappConnectCardProps,
 } from '@/features/whatsapp-bot/types/whatsapp.types';

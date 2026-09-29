@@ -6,6 +6,7 @@
  */
 
 import type { AiMessageRole, WhatsappMessage, WhatsappSession, Store } from '@prisma/client';
+import type { QuotaStatus } from '@/features/ai-assistant/types/ai-assistant.types';
 
 // ---------------------------------------------------------------------------
 // Webhook Payload Types (from Meta)
@@ -125,4 +126,13 @@ export interface ResolveStoreInput {
 export interface BuildWhatsappPromptParams {
   storeName: string;
   storeId: string;
+}
+
+// ---------------------------------------------------------------------------
+// Component Props
+// ---------------------------------------------------------------------------
+
+export interface WhatsappConnectCardProps {
+  storeSubdomain: string;
+  quotaStatus: QuotaStatus | null;
 }
