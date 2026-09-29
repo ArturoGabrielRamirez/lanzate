@@ -14,14 +14,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
+import { Title } from '@/features/global/components/typography/title/title'
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer'
 import { Button } from '@/features/shadcn/components/ui/button'
-import { Separator } from '@/features/shadcn/components/ui/separator'
 import { CheckoutBranchSection } from '@/features/storefront/components/checkout-branch-section'
 import { CheckoutCustomerInfoSection } from '@/features/storefront/components/checkout-customer-info-section'
 import { CheckoutDeliveryAddressSection } from '@/features/storefront/components/checkout-delivery-address-section'
 import { CheckoutOrderSummary } from '@/features/storefront/components/checkout-order-summary'
 import { CheckoutPaymentSection } from '@/features/storefront/components/checkout-payment-section'
+import { CheckoutStepCard } from '@/features/storefront/components/checkout-step-card'
 import { MpBricksWidget } from '@/features/storefront/components/mp-bricks-widget'
 import { useCart } from '@/features/storefront/context/cart-context'
 import { createGuestStorefrontOrderAction } from '@/features/storefront/orders/actions/create-guest-storefront-order.action'
@@ -233,7 +234,9 @@ export function CheckoutForm({
   if (mpOrderId) {
     return (
       <div className="mx-auto max-w-lg">
-        <h1 className="mb-6 text-2xl font-bold">{t('payment.title')}</h1>
+        <Title as="h1" size="lg" className="border-none pb-0 mb-6" style={{ color: 'var(--sf-text)' }}>
+          {t('payment.title')}
+        </Title>
         <MpBricksWidget orderId={mpOrderId} subdomain={subdomain} />
       </div>
     )
@@ -245,44 +248,51 @@ export function CheckoutForm({
   const effectiveShippingFlatRate = selectedBranchRates.flatRate ?? shippingFlatRate
   const effectiveShippingFreeAbove = selectedBranchRates.freeAbove ?? shippingFreeAbove
 
+  // Step numbers shift depending on whether the delivery-address step is shown
+  const showAddressStep = watchedFulfillmentType === 'DELIVERY'
+  const paymentStepNumber = showAddressStep ? 4 : 3
+
   return (
     <>
       <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-          <h1 className="text-2xl font-bold">{t('pageTitle')}</h1>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <Title as="h1" size="lg" className="border-none pb-0" style={{ color: 'var(--sf-text)' }}>
+            {t('pageTitle')}
+          </Title>
 
-          <CheckoutCustomerInfoSection register={register} errors={errors} />
+          <CheckoutStepCard step={1} title={t('customerInfo.title')}>
+            <CheckoutCustomerInfoSection register={register} errors={errors} />
+          </CheckoutStepCard>
 
-          <Separator />
+          <CheckoutStepCard step={2} title={t('branch.title')}>
+            <CheckoutBranchSection
+              branches={branches}
+              branchesLoading={branchesLoading}
+              cartEmpty={items.length === 0}
+              selectedBranchId={selectedBranchId}
+              selectedFulfillmentType={selectedFulfillmentType}
+              onBranchSelect={handleBranchSelect}
+              onFulfillmentSelect={handleFulfillmentSelect}
+              branchIdError={errors.branchId?.message}
+              fulfillmentTypeError={errors.fulfillmentType?.message}
+            />
+          </CheckoutStepCard>
 
-          <CheckoutBranchSection
-            branches={branches}
-            branchesLoading={branchesLoading}
-            cartEmpty={items.length === 0}
-            selectedBranchId={selectedBranchId}
-            selectedFulfillmentType={selectedFulfillmentType}
-            onBranchSelect={handleBranchSelect}
-            onFulfillmentSelect={handleFulfillmentSelect}
-            branchIdError={errors.branchId?.message}
-            fulfillmentTypeError={errors.fulfillmentType?.message}
-          />
-
-          <Separator />
-
-          {watchedFulfillmentType === 'DELIVERY' && (
-            <>
+          {showAddressStep && (
+            <CheckoutStepCard step={3} title={t('deliveryAddress.title')}>
               <CheckoutDeliveryAddressSection register={register} errors={errors} />
-              <Separator />
-            </>
+            </CheckoutStepCard>
           )}
 
-          <CheckoutPaymentSection
-            paymentMethods={paymentMethods}
-            methodsLoading={methodsLoading}
-            selectedBranchId={selectedBranchId}
-            selectedPaymentMethodId={selectedPaymentMethodId}
-            onSelect={setSelectedPaymentMethodId}
-          />
+          <CheckoutStepCard step={paymentStepNumber} title={t('payment.title')}>
+            <CheckoutPaymentSection
+              paymentMethods={paymentMethods}
+              methodsLoading={methodsLoading}
+              selectedBranchId={selectedBranchId}
+              selectedPaymentMethodId={selectedPaymentMethodId}
+              onSelect={setSelectedPaymentMethodId}
+            />
+          </CheckoutStepCard>
 
           {submitError && (
             <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
@@ -291,7 +301,13 @@ export function CheckoutForm({
           )}
 
           {selectedPaymentMethodId && (
-            <Button type="submit" size="lg" className="w-full" disabled={isPending}>
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full text-white"
+              style={{ backgroundColor: 'var(--sf-primary)', borderRadius: 'var(--sf-radius)' }}
+              disabled={isPending}
+            >
               {isPending
                 ? t('payment.loading')
                 : selectedMethod?.type === 'MERCADOPAGO'

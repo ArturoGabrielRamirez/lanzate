@@ -1,7 +1,8 @@
 import { ShieldAlert, Trash2 } from "lucide-react";
 import { redirect } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
+import { requireAuth } from "@/features/auth/utils";
 import {
   BaseCard,
   BaseCardContent,
@@ -10,6 +11,7 @@ import {
 import { Item } from "@/features/global/components/item/item";
 import { getStoreBySubdomainAction } from "@/features/stores/actions/get-store-by-subdomain.action";
 import { DeleteStoreButton } from "@/features/stores/components/delete-store-button";
+import { getStoreAccessContextData } from "@/features/stores/data";
 import type { StorefrontPageProps } from "@/features/stores/types";
 
 import type { Metadata } from "next";
@@ -28,16 +30,26 @@ export async function generateMetadata(): Promise<Metadata> {
  *
  * Displays irreversible store management actions.
  * Currently provides the ability to permanently delete the store.
- * Auth is handled by the parent layout.
+ *
+ * Deleting the store is owner-only at the server (getOwnedStoreByIdData
+ * filters strictly by ownerId — no employee permission grants it), so this
+ * page is gated the same way: employees never see it, regardless of their
+ * can_manage_store permission.
  */
 export default async function StoreDangerPage({ params }: StorefrontPageProps) {
-  const { subdomain } = await params;
+  const { subdomain, locale } = await params;
   const t = await getTranslations("store.settings.danger");
+
+  const { dbUser } = await requireAuth();
+  const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
+
+  if (!accessContext || !accessContext.isOwner) {
+    redirect(`/${locale}/stores`);
+  }
 
   const result = await getStoreBySubdomainAction(subdomain);
 
   if (result.hasError || !result.payload) {
-    const locale = await getLocale();
     redirect(`/${locale}/stores`);
   }
 

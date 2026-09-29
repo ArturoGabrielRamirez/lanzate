@@ -1,6 +1,6 @@
 "use client";
 
-import { Children, useState, useCallback, Fragment } from "react";
+import { Children, useState, useCallback, useEffect, useRef, Fragment } from "react";
 
 import { StepConnector } from "@/features/global/components/stepper/step-connector";
 import { StepContentWrapper } from "@/features/global/components/stepper/step-content-wrapper";
@@ -55,10 +55,20 @@ export function Stepper({
   classNames = {},
   navigationConfig = {},
   disableAnimations = false,
+  isSubmitting = false,
   className,
   ...rest
 }: StepperProps) {
   const [direction, setDirection] = useState<number>(0);
+  // Synchronous lock against double-click/double-Enter firing onFinalStepCompleted
+  // twice before the caller's async isSubmitting state has a chance to re-render
+  // and disable the button. Resets once the caller reports isSubmitting === false
+  // again (either the flow closed/unmounted, or submission failed and can retry).
+  const isCompletingRef = useRef(false);
+
+  useEffect(() => {
+    if (!isSubmitting) isCompletingRef.current = false;
+  }, [isSubmitting]);
   const stepsArray = Children.toArray(children);
   const totalSteps = stepsArray.length;
   const isCompleted = currentStep > totalSteps;
@@ -121,11 +131,13 @@ export function Stepper({
    * Handle form completion
    */
   const handleComplete = useCallback(() => {
+    if (isCompletingRef.current || isSubmitting) return;
     if (stepValidation[currentStep] !== false) {
+      isCompletingRef.current = true;
       setDirection(-1);
       onFinalStepCompleted?.();
     }
-  }, [currentStep, stepValidation, onFinalStepCompleted]);
+  }, [currentStep, stepValidation, onFinalStepCompleted, isSubmitting]);
 
   /**
    * Render step indicators with optional connectors
@@ -223,6 +235,7 @@ export function Stepper({
             canGoBack={currentStep > 1 || !!onExitFlow}
             canGoNext={stepValidation[currentStep] !== false}
             isLastStep={isLastStep}
+            isSubmitting={isSubmitting}
             config={navigationConfig}
             className={classNames.navigation}
           />

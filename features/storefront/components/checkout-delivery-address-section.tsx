@@ -10,9 +10,7 @@ export function CheckoutDeliveryAddressSection({ register, errors }: CheckoutDel
   const t = useTranslations('storefront.checkout')
 
   return (
-    <section className="space-y-4">
-      <h2 className="text-lg font-semibold">{t('deliveryAddress.title')}</h2>
-
+    <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="street">
@@ -96,6 +94,6 @@ export function CheckoutDeliveryAddressSection({ register, errors }: CheckoutDel
           <Input id="deliveryNotes" {...register('deliveryNotes')} />
         </div>
       </div>
-    </section>
+    </div>
   )
 }

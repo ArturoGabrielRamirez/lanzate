@@ -114,6 +114,8 @@ export interface StepperProps extends HTMLAttributes<HTMLDivElement> {
   navigationConfig?: StepperNavigationConfig;
   /** Disable all animations */
   disableAnimations?: boolean;
+  /** Whether the form is currently submitting — disables all navigation buttons */
+  isSubmitting?: boolean;
 }
 
 /**

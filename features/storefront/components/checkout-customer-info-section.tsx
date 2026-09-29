@@ -10,9 +10,7 @@ export function CheckoutCustomerInfoSection({ register, errors }: CheckoutCustom
   const t = useTranslations('storefront.checkout')
 
   return (
-    <section className="space-y-4">
-      <h2 className="text-lg font-semibold">{t('customerInfo.title')}</h2>
-
+    <div className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="customerName">
           {t('customerInfo.name')} <span className="text-destructive">*</span>
@@ -37,6 +35,6 @@ export function CheckoutCustomerInfoSection({ register, errors }: CheckoutCustom
         <Label htmlFor="customerPhone">{t('customerInfo.phone')}</Label>
         <Input id="customerPhone" type="tel" {...register('customerPhone')} />
       </div>
-    </section>
+    </div>
   )
 }

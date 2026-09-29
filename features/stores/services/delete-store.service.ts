@@ -71,7 +71,7 @@ async function deleteStoreImages(store: Store): Promise<void> {
 export async function deleteStoreService(
   storeId: string,
   userId: string
-): Promise<void> {
+): Promise<{ subdomain: string }> {
   // Verify store exists and user is the owner
   const store = await getOwnedStoreByIdData(storeId, userId);
 
@@ -87,4 +87,6 @@ export async function deleteStoreService(
   void deleteStoreImages(store).catch((e) => {
     console.error('[deleteStoreService] Storage cleanup error:', e);
   });
+
+  return { subdomain: store.subdomain };
 }

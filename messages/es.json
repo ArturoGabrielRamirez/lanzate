@@ -4611,7 +4611,8 @@
       "remove": "Eliminar",
       "quantity": "Cantidad",
       "subtotal": "Subtotal",
-      "itemCount": "{count, plural, one {# artículo} other {# artículos}}"
+      "itemCount": "{count, plural, one {# artículo} other {# artículos}}",
+      "shippingNote": "El envío y el método de pago se calculan en el siguiente paso."
     },
     "checkout": {
       "pageTitle": "Checkout",

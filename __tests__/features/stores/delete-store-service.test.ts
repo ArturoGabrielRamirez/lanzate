@@ -36,6 +36,7 @@ mock.module('@/lib/supabase/server', () => ({
 const mockGetOwnedStore = mock(async () => ({
   id: 'store-id-123',
   name: 'Test Store',
+  subdomain: 'test-store',
   coverImage: null,
   logoUrl: null,
   ownerId: 'user-id-456',
@@ -61,6 +62,7 @@ beforeEach(() => {
   mockGetOwnedStore.mockImplementation(async () => ({
     id: 'store-id-123',
     name: 'Test Store',
+    subdomain: 'test-store',
     coverImage: null,
     logoUrl: null,
     ownerId: 'user-id-456',
@@ -71,7 +73,7 @@ beforeEach(() => {
 
 describe('deleteStoreService - Core Flow', () => {
   it('should delete store successfully when store has no images', async () => {
-    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toBeUndefined();
+    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toEqual({ subdomain: 'test-store' });
 
     expect(mockDeleteStoreData).toHaveBeenCalledTimes(1);
     expect(mockDeleteStoreData).toHaveBeenCalledWith('store-id-123');
@@ -92,12 +94,13 @@ describe('deleteStoreService - Storage Cleanup', () => {
     mockGetOwnedStore.mockImplementation(async () => ({
       id: 'store-id-123',
       name: 'Test Store',
+      subdomain: 'test-store',
       coverImage: 'https://example.supabase.co/storage/v1/object/public/store-banners/store-abc/banner.webp',
       logoUrl: 'https://example.supabase.co/storage/v1/object/public/store-logos/store-abc/logo.webp',
       ownerId: 'user-id-456',
     }));
 
-    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toBeUndefined();
+    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toEqual({ subdomain: 'test-store' });
 
     expect(mockDeleteStoreData).toHaveBeenCalledTimes(1);
   });
@@ -106,6 +109,7 @@ describe('deleteStoreService - Storage Cleanup', () => {
     mockGetOwnedStore.mockImplementation(async () => ({
       id: 'store-id-123',
       name: 'Test Store',
+      subdomain: 'test-store',
       coverImage: 'https://example.supabase.co/storage/v1/object/public/store-banners/store-abc/banner.webp',
       logoUrl: null,
       ownerId: 'user-id-456',
@@ -114,7 +118,7 @@ describe('deleteStoreService - Storage Cleanup', () => {
     mockStorageRemove.mockImplementation(async () => ({ error: { message: 'Storage unavailable' } }));
 
     // Deletion must succeed even when storage cleanup reports an error
-    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toBeUndefined();
+    await expect(deleteStoreService('store-id-123', 'user-id-456')).resolves.toEqual({ subdomain: 'test-store' });
 
     expect(mockDeleteStoreData).toHaveBeenCalledTimes(1);
   });

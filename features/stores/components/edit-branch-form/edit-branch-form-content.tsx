@@ -133,6 +133,7 @@ export function EditBranchFormContent({ branchId, storeId }: EditBranchFormConte
                     onExitFlow={handleExitFlow}
                     onDestructiveCancel={handleExitFlow}
                     stepValidation={isStepValid}
+                    isSubmitting={isSubmitting}
                     allowStepClick
                     renderStepIndicator={(props) => <CustomStepIndicator {...props} />}
                     navigationConfig={{
