@@ -20,15 +20,17 @@ export async function setMainBranchService(
     const access = await verifyStoreAccessByIdData(storeId, userId, 'can_manage_branches');
     if (!access) throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
 
-    const branches = await getStoreBranchesData(storeId);
-    const branch = branches.find((b) => b.id === branchId);
-    if (!branch) throw new Error(BRANCH_ERROR_MESSAGES.NOT_FOUND);
-
-    if (branch.isMain) return;
-
-    const previousMain = branches.find((b) => b.isMain) ?? null;
-
+    // Read + write within the same transaction — re-checking against a
+    // tx-scoped read closes the TOCTOU window a pre-transaction read would leave open.
     await prisma.$transaction(async (tx) => {
+        const branches = await getStoreBranchesData(storeId, tx);
+        const branch = branches.find((b) => b.id === branchId);
+        if (!branch) throw new Error(BRANCH_ERROR_MESSAGES.NOT_FOUND);
+
+        if (branch.isMain) return;
+
+        const previousMain = branches.find((b) => b.isMain) ?? null;
+
         await setBranchAsMainData(branchId, previousMain?.id ?? null, tx);
     });
 }

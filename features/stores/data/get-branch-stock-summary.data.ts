@@ -7,8 +7,11 @@
 
 import { prisma } from '@/lib/prisma';
 
-export async function getBranchStockSummaryData(branchId: string) {
-    return await prisma.variantInventory.findMany({
+import type { Prisma } from '@prisma/client';
+
+export async function getBranchStockSummaryData(branchId: string, tx?: Prisma.TransactionClient) {
+    const client = tx ?? prisma;
+    return await client.variantInventory.findMany({
         where: { branchId },
         select: {
             quantity: true,

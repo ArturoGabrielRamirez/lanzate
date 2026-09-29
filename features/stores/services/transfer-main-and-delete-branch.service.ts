@@ -23,30 +23,33 @@ export async function transferMainAndDeleteBranchService(
     const access = await verifyStoreAccessByIdData(storeId, userId, 'can_manage_branches');
     if (!access) throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
 
-    const branches = await getStoreBranchesData(storeId);
-
-    const branchToDelete = branches.find((b) => b.id === branchId);
-    if (!branchToDelete) throw new Error(BRANCH_ERROR_MESSAGES.NOT_FOUND);
-    if (!branchToDelete.isMain) throw new Error(BRANCH_ERROR_MESSAGES.CANNOT_DELETE_MAIN);
-
-    const newMain = branches.find((b) => b.id === newMainBranchId);
-    if (!newMain) throw new Error(BRANCH_ERROR_MESSAGES.NOT_FOUND);
-
-    const stockRows = await getBranchStockSummaryData(branchId);
-    const hasStock = stockRows.some((row) => row.quantity > 0);
-
-    if (hasStock && !stockResolution) {
-        throw new Error(BRANCH_ERROR_MESSAGES.STOCK_RESOLUTION_REQUIRED);
-    }
-
-    if (stockResolution?.type === 'transfer') {
-        const destination = branches.find((b) => b.id === stockResolution.destinationBranchId);
-        if (!destination || destination.id === branchId) {
-            throw new Error(BRANCH_ERROR_MESSAGES.INVALID_DESTINATION_BRANCH);
-        }
-    }
-
+    // Everything from here on reads and writes within the same transaction —
+    // re-checking the invariants against tx-scoped reads closes the TOCTOU
+    // window a separate pre-transaction read would leave open.
     await prisma.$transaction(async (tx) => {
+        const branches = await getStoreBranchesData(storeId, tx);
+
+        const branchToDelete = branches.find((b) => b.id === branchId);
+        if (!branchToDelete) throw new Error(BRANCH_ERROR_MESSAGES.NOT_FOUND);
+        if (!branchToDelete.isMain) throw new Error(BRANCH_ERROR_MESSAGES.CANNOT_DELETE_MAIN);
+
+        const newMain = branches.find((b) => b.id === newMainBranchId);
+        if (!newMain) throw new Error(BRANCH_ERROR_MESSAGES.NOT_FOUND);
+
+        const stockRows = await getBranchStockSummaryData(branchId, tx);
+        const hasStock = stockRows.some((row) => row.quantity > 0);
+
+        if (hasStock && !stockResolution) {
+            throw new Error(BRANCH_ERROR_MESSAGES.STOCK_RESOLUTION_REQUIRED);
+        }
+
+        if (stockResolution?.type === 'transfer') {
+            const destination = branches.find((b) => b.id === stockResolution.destinationBranchId);
+            if (!destination || destination.id === branchId) {
+                throw new Error(BRANCH_ERROR_MESSAGES.INVALID_DESTINATION_BRANCH);
+            }
+        }
+
         await tx.branch.update({ where: { id: newMainBranchId }, data: { isMain: true } });
 
         if (hasStock && stockResolution?.type === 'transfer') {
