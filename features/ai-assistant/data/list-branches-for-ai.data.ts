@@ -14,7 +14,7 @@ export async function listBranchesForAiData(
   storeId: string
 ): Promise<AiBranchItem[]> {
   const branches = await prisma.branch.findMany({
-    where: { storeId },
+    where: { storeId, deletedAt: null },
     select: {
       id: true,
       name: true,

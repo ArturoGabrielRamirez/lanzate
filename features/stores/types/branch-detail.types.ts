@@ -161,9 +161,7 @@ export interface BranchOpeningHoursCardProps {
 
 export interface BranchDeleteButtonProps {
   branchId: string;
+  branchName: string;
   storeId: string;
   subdomain: string;
-  isMain: boolean;
-  isLastBranch: boolean;
-  otherBranches: { id: string; name: string }[];
 }

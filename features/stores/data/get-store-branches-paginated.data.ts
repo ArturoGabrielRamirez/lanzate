@@ -30,6 +30,7 @@ export async function getStoreBranchesPaginatedData(
 
     const where = {
         storeId,
+        deletedAt: null,
         ...(search
             ? {
                   OR: [

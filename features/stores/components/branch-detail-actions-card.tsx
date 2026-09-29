@@ -10,19 +10,10 @@ import {
 import { Button } from "@/features/global/components/button/button";
 import { BranchDeleteButton } from "@/features/stores/components/branch-delete-button";
 import { BranchEditTrigger } from "@/features/stores/components/branch-edit-trigger";
-import { getStoreBranchesData } from "@/features/stores/data/get-store-branches.data";
 import type { BranchDetailActionsCardProps } from "@/features/stores/types/branch-detail.types";
 
 export async function BranchDetailActionsCard({ branch, subdomain }: BranchDetailActionsCardProps) {
-  const [t, allBranches] = await Promise.all([
-    getTranslations("store.branches.detail"),
-    getStoreBranchesData(branch.storeId),
-  ]);
-
-  const isLastBranch = allBranches.length <= 1;
-  const otherBranches = allBranches
-    .filter((b) => b.id !== branch.id)
-    .map((b) => ({ id: b.id, name: b.name }));
+  const t = await getTranslations("store.branches.detail");
 
   return (
     <BaseCard rounded="md" size="sm" padding="none" grainy divided className="group">
@@ -51,11 +42,9 @@ export async function BranchDetailActionsCard({ branch, subdomain }: BranchDetai
         </Button>
         <BranchDeleteButton
           branchId={branch.id}
+          branchName={branch.name}
           storeId={branch.storeId}
           subdomain={subdomain}
-          isMain={branch.isMain}
-          isLastBranch={isLastBranch}
-          otherBranches={otherBranches}
         />
       </BaseCardContent>
     </BaseCard>

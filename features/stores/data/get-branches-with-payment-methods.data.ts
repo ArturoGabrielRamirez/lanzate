@@ -5,7 +5,7 @@ export async function getBranchesWithPaymentMethodsData(
     storeId: string
 ): Promise<BranchWithPaymentMethods[]> {
     const branches = await prisma.branch.findMany({
-        where: { storeId },
+        where: { storeId, deletedAt: null },
         orderBy: [{ isMain: 'desc' }, { createdAt: 'asc' }],
         select: {
             id: true,

@@ -14,6 +14,6 @@ import { prisma } from '@/lib/prisma';
  */
 export async function countStoreBranchesData(storeId: string): Promise<number> {
   return prisma.branch.count({
-    where: { storeId },
+    where: { storeId, deletedAt: null },
   });
 }

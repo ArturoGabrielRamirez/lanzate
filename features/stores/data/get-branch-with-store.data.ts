@@ -8,7 +8,7 @@ import { prisma } from "@/lib/prisma";
  */
 export async function getBranchWithStoreData(branchId: string) {
   return await prisma.branch.findUnique({
-    where: { id: branchId },
+    where: { id: branchId, deletedAt: null },
     include: {
       store: true,
     },

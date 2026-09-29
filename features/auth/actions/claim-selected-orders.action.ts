@@ -27,7 +27,8 @@ import { claimSelectedOrdersByIdsData } from '@/features/storefront/orders/data/
  * 5. Redirect to /profile/my-orders?claimed=N with the actual count
  */
 export async function claimSelectedOrdersAction(
-  orderIds: string[]
+  orderIds: string[],
+  redirectTo?: string
 ): Promise<ServerResponse<{ count: number }>> {
   return actionWrapper(async () => {
     const { authUser, dbUser } = await requireAuth()
@@ -48,7 +49,8 @@ export async function claimSelectedOrdersAction(
     }
 
     const locale = await getLocale()
-    redirect(`/${locale}/profile/my-orders?claimed=${count}`)
+    const safeBasePath = redirectTo?.startsWith('/') ? redirectTo : `/${locale}/profile/my-orders`
+    redirect(`${safeBasePath}?claimed=${count}`)
 
     // redirect() throws and is re-thrown by actionWrapper — the return below
     // is unreachable but satisfies the TypeScript return type.

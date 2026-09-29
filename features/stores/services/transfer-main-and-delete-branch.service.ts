@@ -1,12 +1,23 @@
 import { BRANCH_ERROR_MESSAGES, STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
+import { deleteBranchData } from '@/features/stores/data/delete-branch.data';
+import { discardBranchInventoryData } from '@/features/stores/data/discard-branch-inventory.data';
+import { getBranchStockSummaryData } from '@/features/stores/data/get-branch-stock-summary.data';
 import { getOwnedStoreByIdData, getStoreBranchesData } from '@/features/stores/data';
+import { transferBranchInventoryData } from '@/features/stores/data/transfer-branch-inventory.data';
+import type { BranchStockResolutionInput } from '@/features/stores/types/branch';
 import { prisma } from '@/lib/prisma';
 
+/**
+ * Transfers the "main" flag to another branch, then archives (soft-deletes)
+ * the previous main branch. See deleteBranchService for why this is a
+ * soft-delete rather than a physical DELETE.
+ */
 export async function transferMainAndDeleteBranchService(
     branchId: string,
     newMainBranchId: string,
     storeId: string,
-    userId: string
+    userId: string,
+    stockResolution?: BranchStockResolutionInput
 ): Promise<void> {
     const ownedStore = await getOwnedStoreByIdData(storeId, userId);
     if (!ownedStore) throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
@@ -20,8 +31,29 @@ export async function transferMainAndDeleteBranchService(
     const newMain = branches.find((b) => b.id === newMainBranchId);
     if (!newMain) throw new Error(BRANCH_ERROR_MESSAGES.NOT_FOUND);
 
-    await prisma.$transaction([
-        prisma.branch.update({ where: { id: newMainBranchId }, data: { isMain: true } }),
-        prisma.branch.delete({ where: { id: branchId } }),
-    ]);
+    const stockRows = await getBranchStockSummaryData(branchId);
+    const hasStock = stockRows.some((row) => row.quantity > 0);
+
+    if (hasStock && !stockResolution) {
+        throw new Error(BRANCH_ERROR_MESSAGES.STOCK_RESOLUTION_REQUIRED);
+    }
+
+    if (stockResolution?.type === 'transfer') {
+        const destination = branches.find((b) => b.id === stockResolution.destinationBranchId);
+        if (!destination || destination.id === branchId) {
+            throw new Error(BRANCH_ERROR_MESSAGES.INVALID_DESTINATION_BRANCH);
+        }
+    }
+
+    await prisma.$transaction(async (tx) => {
+        await tx.branch.update({ where: { id: newMainBranchId }, data: { isMain: true } });
+
+        if (hasStock && stockResolution?.type === 'transfer') {
+            await transferBranchInventoryData(branchId, stockResolution.destinationBranchId, tx);
+        } else if (hasStock && stockResolution?.type === 'discard') {
+            await discardBranchInventoryData(branchId, tx);
+        }
+
+        await deleteBranchData(branchId, tx);
+    });
 }

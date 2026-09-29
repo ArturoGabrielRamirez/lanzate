@@ -35,7 +35,7 @@ export async function updateInventoryService(
 
   // Verify branch exists and belongs to the user's store
   const branch = await prisma.branch.findUnique({
-    where: { id: input.branchId },
+    where: { id: input.branchId, deletedAt: null },
     include: {
       store: true,
     },

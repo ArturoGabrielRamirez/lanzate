@@ -65,6 +65,8 @@ export const BRANCH_ERROR_MESSAGES = {
   CANNOT_DELETE_LAST: 'errors.branch.cannotDeleteLast',
   CANNOT_DELETE_MAIN: 'errors.branch.cannotDeleteMain',
   SETUP_NOT_FOUND: 'errors.branch.setupNotFound',
+  STOCK_RESOLUTION_REQUIRED: 'errors.branch.stockResolutionRequired',
+  INVALID_DESTINATION_BRANCH: 'errors.branch.invalidDestinationBranch',
 } as const;
 
 export const BRANCH_PAYMENT_METHODS_ERROR_MESSAGES = {

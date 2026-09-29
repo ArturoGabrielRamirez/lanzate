@@ -7,7 +7,7 @@ export async function getStorefrontBranchesData(
   cartItems: BranchCartItem[]
 ): Promise<StorefrontBranch[]> {
   const branches = await prisma.branch.findMany({
-    where: { storeId },
+    where: { storeId, deletedAt: null },
     orderBy: [{ isMain: 'desc' }, { createdAt: 'asc' }],
     select: {
       id: true,

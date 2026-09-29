@@ -13,22 +13,29 @@ import {
     STORES_REVALIDATE_DASHBOARD_PATH,
 } from '@/features/stores/constants';
 import { deleteBranchService } from '@/features/stores/services/delete-branch.service';
+import type { BranchStockResolutionInput } from '@/features/stores/types/branch';
 
 /**
  * Delete Branch Server Action
  *
- * Deletes a branch after verifying ownership and business rules:
+ * Archives a branch after verifying ownership and business rules:
  * - Cannot delete the last branch of a store.
  * - Cannot delete a main branch directly (reassign main first).
+ * - If the branch has current stock, stockResolution must say what to do with it.
  *
  * @param branchId - The branch to delete
  * @param storeId  - The owning store (used for ownership check and revalidation)
+ * @param stockResolution - Required only when the branch has stock > 0
  */
-export async function deleteBranchAction(branchId: string, storeId: string) {
+export async function deleteBranchAction(
+    branchId: string,
+    storeId: string,
+    stockResolution?: BranchStockResolutionInput
+) {
     return actionWrapper<void>(async () => {
         const { dbUser } = await requireAuth(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
-        await deleteBranchService(branchId, storeId, dbUser.id);
+        await deleteBranchService(branchId, storeId, dbUser.id, stockResolution);
 
         fireLog({
             userId: dbUser.id,

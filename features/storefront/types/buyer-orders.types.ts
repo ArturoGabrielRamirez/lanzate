@@ -86,6 +86,7 @@ export type GetBuyerOrdersInput = {
 
 export type MyOrdersPageParams = {
   params: Promise<{ locale: string; subdomain: string }>
+  searchParams?: Promise<{ claimed?: string }>
 }
 
 export type PostCheckoutBannerProps = {

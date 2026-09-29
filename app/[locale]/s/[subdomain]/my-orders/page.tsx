@@ -21,6 +21,9 @@ import { Container } from '@/features/global/components/container'
 import { Text } from '@/features/global/components/typography/text/text'
 import { Title } from '@/features/global/components/typography/title/title'
 import { BuyerOrdersContainer } from '@/features/storefront/components/buyer-orders-container'
+import { StorefrontClaimOrdersPanel } from '@/features/storefront/components/storefront-claim-orders-panel'
+import { StorefrontClaimedOrdersBanner } from '@/features/storefront/components/storefront-claimed-orders-banner'
+import { getClaimableOrdersByEmailData } from '@/features/storefront/orders/data/get-claimable-orders-by-email.data'
 import type { MyOrdersPageParams } from '@/features/storefront/types/buyer-orders.types'
 import { getStorePublicDataAction } from '@/features/stores/actions'
 import { createClient } from '@/lib/supabase/server'
@@ -31,8 +34,9 @@ export async function generateMetadata({ params }: MyOrdersPageParams) {
   return { title: t('myOrders.pageTitle') }
 }
 
-export default async function MyOrdersPage({ params }: MyOrdersPageParams) {
+export default async function MyOrdersPage({ params, searchParams }: MyOrdersPageParams) {
   const { subdomain } = await params
+  const { claimed: claimedParam } = (await searchParams) ?? {}
   const t = await getTranslations('storefront.myOrders')
 
   // ── Auth check ────────────────────────────────────────────────────────────
@@ -60,6 +64,12 @@ export default async function MyOrdersPage({ params }: MyOrdersPageParams) {
     redirect(`/login?redirect=/s/${subdomain}/my-orders`)
   }
 
+  // ── Claimable guest orders (same email, still unlinked, this store) ────────
+  const claimableOrders = await getClaimableOrdersByEmailData(dbUser!.email, store.id)
+
+  const claimedRaw = parseInt(claimedParam ?? '0', 10)
+  const claimedCount = Number.isFinite(claimedRaw) && claimedRaw > 0 ? claimedRaw : 0
+
   return (
     <Container innerClassName="py-8">
       <div className="space-y-6">
@@ -74,6 +84,13 @@ export default async function MyOrdersPage({ params }: MyOrdersPageParams) {
             {t('subtitle', { name: store.name })}
           </Text>
         </div>
+
+        {claimedCount > 0 && <StorefrontClaimedOrdersBanner claimedCount={claimedCount} />}
+
+        {claimableOrders.length > 0 && (
+          <StorefrontClaimOrdersPanel orders={claimableOrders} subdomain={subdomain} />
+        )}
+
         <BuyerOrdersContainer
           userId={dbUser!.id}
           storeId={store.id}

@@ -62,6 +62,7 @@ export async function getStoreInventoryData(storeId: string) {
     prisma.branch.findMany({
       where: {
         storeId,
+        deletedAt: null,
       },
       select: {
         id: true,
