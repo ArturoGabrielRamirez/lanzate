@@ -13,17 +13,17 @@
  *   const result = await streamText({ ..., tools, maxSteps: 5 });
  */
 
-import { revalidatePath } from 'next/cache';
 
 import { tool } from 'ai';
+import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
-import { createProductSchema, editProductSchema, listProductsSchema } from '@/features/ai-assistant/schemas/ai-tools.schema';
+import { createProductFromAiData } from '@/features/ai-assistant/data/create-product-from-ai.data';
 import { getStatsForAiData } from '@/features/ai-assistant/data/get-stats-for-ai.data';
 import { listBranchesForAiData } from '@/features/ai-assistant/data/list-branches-for-ai.data';
 import { listProductsForAiData } from '@/features/ai-assistant/data/list-products-for-ai.data';
-import { createProductFromAiData } from '@/features/ai-assistant/data/create-product-from-ai.data';
 import { updateProductFromAiData } from '@/features/ai-assistant/data/update-product-from-ai.data';
+import { createProductSchema, editProductSchema, listProductsSchema } from '@/features/ai-assistant/schemas/ai-tools.schema';
 
 /**
  * Factory function that builds the read-only AI tools for a specific store.

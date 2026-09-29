@@ -12,14 +12,14 @@
  * but covered) so the grid row height never changes.
  */
 
-import { useEffect, useRef, useState } from 'react';
 
 import { AnimatePresence, motion } from 'framer-motion';
 import { RotateCcw, Sparkles, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
-import { MASCOT_NAME } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { ChatThreadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/chat-thread-view';
 import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
+import { MASCOT_NAME } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { useNaviBubble } from '@/features/ai-assistant/hooks/use-navi-bubble';
 import { useNaviChat } from '@/features/ai-assistant/hooks/use-navi-chat';
 import type { NaviChatCardProps } from '@/features/ai-assistant/types/ai-assistant.types';

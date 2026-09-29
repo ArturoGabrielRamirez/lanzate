@@ -10,12 +10,12 @@
  * edit page in a new tab (to avoid losing chat context in the current window).
  */
 
-import { ExternalLink, Package } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { ExternalLink, Package } from 'lucide-react';
 import { useLocale } from 'next-intl';
 
-import { formatCurrency } from '@/features/global/utils/format-currency';
 import type { ProductCardArtifactProps } from '@/features/ai-assistant/types/ai-assistant.types';
+import { formatCurrency } from '@/features/global/utils/format-currency';
 
 export function ProductCardArtifact({ product, storeSubdomain }: ProductCardArtifactProps) {
   const locale = useLocale();
