@@ -8,7 +8,7 @@ import { MediaGrid } from '@/features/global/components/media-selector/media-gri
 import { MediaPreview } from '@/features/global/components/media-selector/media-preview'
 import { MediaTabs } from '@/features/global/components/media-selector/media-tabs'
 import { ToolButton } from '@/features/global/components/media-selector/tool-button'
-import { AvatarLayoutProps } from '@/features/global/types/media'
+import { type AvatarLayoutProps } from '@/features/global/types/media'
 import { Alert, AlertDescription } from '@/features/shadcn/components/ui/alert'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Card } from '@/features/shadcn/components/ui/card'

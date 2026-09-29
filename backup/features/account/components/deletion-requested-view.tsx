@@ -2,7 +2,7 @@ import { AlertTriangle } from "lucide-react"
 import { Suspense } from "react"
 
 import { DangerDeepZoneSkeleton, DangerZoneTab } from "@/features/account/components"
-import { DeletionRequestedViewProps } from "@/features/account/types"
+import { type DeletionRequestedViewProps } from "@/features/account/types"
 
 export function DeletionRequestedView({
     user,

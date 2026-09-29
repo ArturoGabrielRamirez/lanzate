@@ -12,7 +12,7 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/features
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip"
 import { EditBasicInfoButton } from "@/features/stores/components/section-buttons"
 import { editBasicInfoSchema } from "@/features/stores/schemas/basic-info-schema"
-import { BasicInfoDisplayProps, BasicInfoFormValues } from "@/features/stores/types"
+import { type BasicInfoDisplayProps, type BasicInfoFormValues } from "@/features/stores/types"
 
 
 function BasicInfoDisplay({ store, userId }: BasicInfoDisplayProps) {

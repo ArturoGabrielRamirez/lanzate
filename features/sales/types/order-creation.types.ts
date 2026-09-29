@@ -1,9 +1,9 @@
-import { Prisma } from '@prisma/client'
+import { type Prisma } from '@prisma/client'
 
 import type { PrismaTransactionClient } from '@/features/global/types'
 import {
-  posOrderItemSchema,
-  posOrderSchema,
+  type posOrderItemSchema,
+  type posOrderSchema,
 } from '@/features/sales/schemas/order-creation.schema'
 
 import type * as yup from 'yup'

@@ -1,4 +1,4 @@
-import { ProductMediaResponse, UploadType } from "@/features/global/types/media"
+import { type ProductMediaResponse, type UploadType } from "@/features/global/types/media"
 import { getMediaType } from "@/features/global/utils/media/get-media-type"
 import { prisma } from "@/utils/prisma"
 

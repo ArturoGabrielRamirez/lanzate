@@ -1,7 +1,7 @@
 "use server"
 
 import { formatSuccessResponse } from "@/features/global/utils"
-import { UpdateOrderTrackingDataProps } from "@/features/orders/types"
+import { type UpdateOrderTrackingDataProps } from "@/features/orders/types"
 import { prisma } from "@/utils/prisma"
 
 export async function updateOrderTrackingData({ 

@@ -1,4 +1,4 @@
-import { OrderSearchData } from "@/features/global-search/types"
+import { type OrderSearchData } from "@/features/global-search/types"
 import { prisma } from "@/utils/prisma"
 
 export async function searchOrdersData(searchTerm: string, storeIds: number[], limit: number): Promise<OrderSearchData[]> {

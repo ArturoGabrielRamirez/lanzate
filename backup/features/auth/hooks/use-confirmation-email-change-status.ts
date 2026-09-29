@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 
 import { getEmailChangeStatusAction } from '@/features/auth/actions'
-import { EmailChangeStatus } from '@/features/auth/types'
+import { type EmailChangeStatus } from '@/features/auth/types'
 
 export function useConfirmationEmailChangeStatus() {
     const [status, setStatus] = useState<EmailChangeStatus>({

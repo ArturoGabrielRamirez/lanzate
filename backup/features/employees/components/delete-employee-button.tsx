@@ -5,7 +5,7 @@ import { redirect } from "next/navigation"
 import { useTranslations } from "next-intl"
 
 import { deleteEmployeeAction } from "@/features/employees/actions/delete-employee.action"
-import { DeleteEmployeeButtonProps } from "@/features/employees/types"
+import { type DeleteEmployeeButtonProps } from "@/features/employees/types"
 import { ButtonWithPopup } from "@/features/global/components/button-with-popup"
 import { formatErrorResponse } from "@/features/global/utils"
 

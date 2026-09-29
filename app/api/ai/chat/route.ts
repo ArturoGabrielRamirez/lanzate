@@ -35,8 +35,8 @@ import { buildReadTools, buildWriteTools } from '@/features/ai-assistant/service
 import { buildSystemPromptService } from '@/features/ai-assistant/services/build-system-prompt.service';
 import { checkQuotaService } from '@/features/ai-assistant/services/check-quota.service';
 import { trackTokenUsageService } from '@/features/ai-assistant/services/track-token-usage.service';
-import { getSubscriptionByUserIdData } from '@/features/billing/data/getSubscriptionByUserId.data';
 import { requireAuth } from '@/features/auth/utils';
+import { getSubscriptionByUserIdData } from '@/features/billing/data/getSubscriptionByUserId.data';
 import { getOwnedStoreByIdData } from '@/features/stores/data/get-owned-store-by-id.data';
 
 import type { AiMessage, AiMessageRole } from '@prisma/client';

@@ -3,7 +3,7 @@
 import { getUserInfo } from "@/features/global/actions/get-user-info.action"
 import { insertLogEntry } from "@/features/global/data/insert-log-entry.data"
 import { formatSuccessResponse } from "@/features/global/utils"
-import { UpdateCancelledOrderProps } from "@/features/orders/types"
+import { type UpdateCancelledOrderProps } from "@/features/orders/types"
 import { prisma } from "@/utils/prisma"
 
 export async function updateCancelledOrderData({ orderId }: UpdateCancelledOrderProps) {

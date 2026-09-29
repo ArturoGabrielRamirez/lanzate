@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 
 import { getLocaleAndPathname } from '@/features/middleware/utils/get-locale-and-pathname'
 import { isPublicProfileUrl } from '@/features/middleware/utils/is-public-profile-url'

@@ -8,8 +8,8 @@ import { Form } from "@/features/global/components/form/form"
 import { updateStoreAddressAction } from "@/features/stores/actions/update-store-address.action"
 import { AddressClientWrapper } from "@/features/stores/components/wrappers/address-client-wrapper"
 import { AddressFormActions } from "@/features/stores/components/wrappers/address-form-actions"
-import { addressInfoSchema, AddressInfoFormType } from "@/features/stores/schemas"
-import { UpdateAddressPayload } from "@/features/stores/types"
+import { addressInfoSchema, type AddressInfoFormType } from "@/features/stores/schemas"
+import { type UpdateAddressPayload } from "@/features/stores/types"
 
 type AddressFormWrapperProps = {
     data: {

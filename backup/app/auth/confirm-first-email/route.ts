@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 
 import { prisma } from '@/utils/prisma'
 import { createServerSideClient } from '@/utils/supabase/server'

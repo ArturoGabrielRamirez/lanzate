@@ -1,6 +1,6 @@
 "use client"
 
-import { Category } from "@prisma/client"
+import { type Category } from "@prisma/client"
 import { Download } from "lucide-react"
 import { useTranslations } from "next-intl"
 import * as XLSX from "xlsx-js-style"

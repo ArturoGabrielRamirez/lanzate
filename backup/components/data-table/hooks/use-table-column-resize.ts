@@ -1,6 +1,6 @@
 "use client";
 
-import { ColumnSizingState } from "@tanstack/react-table";
+import { type ColumnSizingState } from "@tanstack/react-table";
 import { useState, useEffect, useCallback, useRef } from "react";
 
 // Debounce function to limit expensive operations

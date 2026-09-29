@@ -1,6 +1,6 @@
 "use server"
 
-import { Account, User } from '@prisma/client'
+import { type Account, type User } from '@prisma/client'
 
 import { actionWrapper } from '@/features/global/utils'
 import { prisma } from "@/utils/prisma"

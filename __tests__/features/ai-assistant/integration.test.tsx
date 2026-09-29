@@ -47,8 +47,8 @@ const deletedConversationIds: string[] = [];
 
 // ─── Module Mocks (hoisted above imports by Bun's test runner) ────────────────
 
-import { describe, it, expect, mock, beforeAll, afterAll, beforeEach } from 'bun:test';
 import { act, fireEvent, render } from '@testing-library/react';
+import { describe, it, expect, mock, beforeAll, afterAll, beforeEach } from 'bun:test';
 
 // Mock the two data functions consumed by evictConversationsService so the
 // eviction unit tests do not hit the real database.
@@ -126,14 +126,14 @@ mock.module('@/i18n/navigation', () => ({
 
 // ─── Imports resolved after mock.module() hoisting ────────────────────────────
 
+import { ConversationFullView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-full-view';
+import { QuotaExhaustedView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/quota-exhausted-view';
 import { RETENTION_DAYS } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { closeConversationData } from '@/features/ai-assistant/data/close-conversation.data';
 import { findOrCreateConversationData } from '@/features/ai-assistant/data/find-or-create-conversation.data';
 import { incrementCallsUsedData } from '@/features/ai-assistant/data/increment-calls-used.data';
 import { checkQuotaService } from '@/features/ai-assistant/services/check-quota.service';
 import { evictConversationsService } from '@/features/ai-assistant/services/evict-conversations.service';
-import { ConversationFullView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-full-view';
-import { QuotaExhaustedView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/quota-exhausted-view';
 import { prisma } from '@/lib/prisma';
 
 // ─── DB Test Fixtures ─────────────────────────────────────────────────────────

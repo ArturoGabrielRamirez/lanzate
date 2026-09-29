@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight } from "lucide-react"
 
-import { SectionContainerProps } from "@/features/stores/types"
+import { type SectionContainerProps } from "@/features/stores/types"
 import { Link } from "@/i18n/naviation"
 import { cn } from "@/lib/utils"
 

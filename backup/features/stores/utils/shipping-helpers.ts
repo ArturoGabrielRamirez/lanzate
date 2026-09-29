@@ -1,6 +1,6 @@
-import { BranchShippingMethod } from "@prisma/client"
+import { type BranchShippingMethod } from "@prisma/client"
 
-import { ShippingFormType } from "@/features/stores/schemas"
+import { type ShippingFormType } from "@/features/stores/schemas"
 
 export function reverseMapShippingMethods(methods: BranchShippingMethod[]): ShippingFormType["shipping_info"]["methods"] {
     if (!methods || methods.length === 0) return []

@@ -1,19 +1,19 @@
 import {
-  Category,
-  Product,
-  ProductVariant,
-  ProductVariantValue,
-  ProductOptionValue,
-  ProductOption,
-  StoreCustomization,
-  Store,
-  ProductMedia,
-  /* ProductVariantStock, */ Branch,
-  VariantStock,
+  type Category,
+  type Product,
+  type ProductVariant,
+  type ProductVariantValue,
+  type ProductOptionValue,
+  type ProductOption,
+  type StoreCustomization,
+  type Store,
+  type ProductMedia,
+  /* ProductVariantStock, */ type Branch,
+  type VariantStock,
 } from "@prisma/client";
 
-import { DeferredFile } from "@/features/global/types/media";
-import { ProductWithRelations } from "@/features/products/types/products-by-store.types";
+import { type DeferredFile } from "@/features/global/types/media";
+import { type ProductWithRelations } from "@/features/products/types/products-by-store.types";
 
 // Main product types
 export type GetProductDetailsReturn = {

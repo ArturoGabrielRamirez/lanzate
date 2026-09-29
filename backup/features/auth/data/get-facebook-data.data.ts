@@ -1,5 +1,5 @@
 "use server"
-import { FacebookDataParams } from "@/features/auth/types"
+import { type FacebookDataParams } from "@/features/auth/types"
 import { createServerSideClient } from "@/utils/supabase/server"
 
 export async function getFacebookData({ redirectUrl }: FacebookDataParams) {

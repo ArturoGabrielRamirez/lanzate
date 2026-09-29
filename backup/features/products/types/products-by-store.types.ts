@@ -1,4 +1,4 @@
-import { Product, Category, ProductVariant, ProductVariantValue, ProductOptionValue, ProductOption, VariantStock, Branch } from "@prisma/client"
+import { type Product, type Category, type ProductVariant, type ProductVariantValue, type ProductOptionValue, type ProductOption, type VariantStock, type Branch } from "@prisma/client"
 
 export type StoreIdentifier = 
     | { storeId: number }

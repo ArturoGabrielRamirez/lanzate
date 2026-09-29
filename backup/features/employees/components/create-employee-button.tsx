@@ -9,7 +9,7 @@ import { createEmployeeAction } from "@/features/employees/actions/create-employ
 import { getEmployeesByFilterAction } from "@/features/employees/actions/get-employees-by-filter.action"
 import { ContractsSelector } from "@/features/employees/components/contracts-selector"
 import { assignContractToEmployeeData } from "@/features/employees/data/assign-contract-to-employee.data"
-import { CreateEmployeeButtonProps, UserWithEmployeeStatus, Contract } from "@/features/employees/types"
+import { type CreateEmployeeButtonProps, type UserWithEmployeeStatus, type Contract } from "@/features/employees/types"
 import { ButtonWithPopup } from "@/features/global/components/button-with-popup"
 import { InputField } from "@/features/global/components/form/input-field"
 import { Button } from "@/features/shadcn/components/ui/button"

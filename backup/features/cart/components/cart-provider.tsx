@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react"
 
-import { CartContextType, CartItemType, ProviderProps } from "@/features/cart/types"
+import { type CartContextType, type CartItemType, type ProviderProps } from "@/features/cart/types"
 
 const CartContext = createContext<CartContextType>({
     cart: [],

@@ -1,4 +1,4 @@
-import { MessageType, OrderTrackingStatus, Order, OrderItem, Product, OrderPayment, OrderTracking, Store, Branch, OrderMessage, OrderStatus } from "@prisma/client"
+import { type MessageType, type OrderTrackingStatus, type Order, type OrderItem, type Product, type OrderPayment, type OrderTracking, type Store, type Branch, type OrderMessage, type OrderStatus } from "@prisma/client"
 
 import type { LucideIcon } from "lucide-react"
 import type { ReactNode } from "react"

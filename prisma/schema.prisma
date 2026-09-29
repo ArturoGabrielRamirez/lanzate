@@ -468,6 +468,7 @@ model Store {
   saleEvents       SaleEvent[]
   productBatches   ProductBatch[]
   aiConversations  AiConversation[]
+  whatsappSessions WhatsappSession[]
 
   @@index([subdomain])
   @@index([ownerId])
@@ -1740,4 +1741,50 @@ model AiMessage {
   @@index([conversationId])
   @@index([createdAt])
   @@map("ai_messages")
+}
+
+/**
+ * WhatsappSession
+ *
+ * Tracks a customer WhatsApp conversation context for a specific store.
+ * One session per (phoneNumber, storeId) pair.
+ */
+model WhatsappSession {
+  id            String   @id @default(cuid())
+  phoneNumber   String   @map("phone_number")
+  storeId       String   @map("store_id")
+  lastMessageAt DateTime @map("last_message_at")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  store    Store             @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  messages WhatsappMessage[]
+
+  @@unique([phoneNumber, storeId])
+  @@index([phoneNumber])
+  @@map("whatsapp_sessions")
+}
+
+/**
+ * WhatsappMessage
+ *
+ * Append-only record for each message in a WhatsApp session.
+ * waMessageId is the WhatsApp-assigned ID (only set for inbound USER messages).
+ * Used for deduplication.
+ */
+model WhatsappMessage {
+  id          String        @id @default(cuid())
+  sessionId   String        @map("session_id")
+  waMessageId String?       @unique @map("wa_message_id")
+  role        AiMessageRole
+  content     String        @db.Text
+  createdAt   DateTime      @default(now()) @map("created_at")
+
+  // Relation
+  session WhatsappSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@index([waMessageId])
+  @@map("whatsapp_messages")
 }

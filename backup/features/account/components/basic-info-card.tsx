@@ -1,7 +1,7 @@
 "use client"
 import { Calendar, Phone, User } from "lucide-react"
 
-import { BasicInfoCardProps } from "@/features/account/types"
+import { type BasicInfoCardProps } from "@/features/account/types"
 import { ProfileEditor } from "@/features/auth/components/profile/profile-editor"
 import { Card, CardContent, CardHeader, CardTitle } from "@/features/shadcn/components/ui/card"
 

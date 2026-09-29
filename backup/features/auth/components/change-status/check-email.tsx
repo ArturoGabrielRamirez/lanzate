@@ -2,7 +2,7 @@ import { EmailConfirmationCard } from "@/features/auth/components/change-status/
 import { LoadingState } from "@/features/auth/components/change-status/loading-state"
 import { useConfirmationEmailChangeStatus } from "@/features/auth/hooks/use-confirmation-email-change-status"
 import { useResendEmail } from "@/features/auth/hooks/use-resend-email"
-import { CheckEmailProps, EmailChangeStatus } from "@/features/auth/types"
+import { type CheckEmailProps, type EmailChangeStatus } from "@/features/auth/types"
 import { getEmailTargetInfo } from "@/features/auth/utils"
 
 const defaultStatus: EmailChangeStatus = {

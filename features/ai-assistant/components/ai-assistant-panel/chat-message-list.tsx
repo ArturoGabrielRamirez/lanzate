@@ -18,12 +18,11 @@
  */
 
 import { useEffect, useRef } from 'react';
-
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
-import { SUGGESTION_CHIPS } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { ProductCardArtifact } from '@/features/ai-assistant/components/ai-assistant-panel/product-card-artifact';
+import { SUGGESTION_CHIPS } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import type { ChatMessageListProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { cn } from '@/features/shadcn/utils/cn';
 

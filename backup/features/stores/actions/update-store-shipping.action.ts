@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 
 import { actionWrapper } from "@/features/global/utils"
 import { updateStoreShippingData } from "@/features/stores/data/update-store-shipping.data"
-import { shippingSchema, ShippingFormType } from "@/features/stores/schemas"
+import { shippingSchema, type ShippingFormType } from "@/features/stores/schemas"
 import { processShippingMethods } from "@/features/stores/utils"
 
 export async function updateStoreShippingAction(slug: string, data: ShippingFormType) {

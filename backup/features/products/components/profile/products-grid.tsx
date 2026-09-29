@@ -1,5 +1,5 @@
 import { ProductCard } from '@/features/products/components/profile/product-card'
-import { ProductsGridProps } from '@/features/profile/types'
+import { type ProductsGridProps } from '@/features/profile/types'
 
 export function ProductsGrid({ products }: ProductsGridProps) {
     return (

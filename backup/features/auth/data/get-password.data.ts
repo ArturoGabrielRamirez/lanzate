@@ -1,6 +1,6 @@
 "use server"
 
-import { PasswordParams } from "@/features/auth/types"
+import { type PasswordParams } from "@/features/auth/types"
 import { createServerSideClient } from "@/utils/supabase/server"
 
 export async function getPasswordData({ password }: PasswordParams) {

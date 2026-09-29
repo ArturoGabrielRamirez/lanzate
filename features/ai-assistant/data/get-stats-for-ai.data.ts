@@ -14,9 +14,9 @@
  * @param storeId - The store to compute stats for
  * @returns Business metrics object
  */
-import type { AiStoreStats, AiTopProduct } from '@/features/ai-assistant/types/ai-assistant.types';
 import { OrderLifecycleStatus } from '@prisma/client';
 
+import type { AiStoreStats, AiTopProduct } from '@/features/ai-assistant/types/ai-assistant.types';
 import { prisma } from '@/lib/prisma';
 
 export async function getStatsForAiData(

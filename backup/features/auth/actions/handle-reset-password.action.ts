@@ -3,7 +3,7 @@
 import { headers } from 'next/headers'
 
 import { createResetPasswordData } from '@/features/auth/data'
-import { ChangeEmailFormData } from '@/features/auth/types'
+import { type ChangeEmailFormData } from '@/features/auth/types'
 import { extractSubdomainFromHost } from '@/features/auth/utils'
 import { actionWrapper } from '@/features/global/utils'
 

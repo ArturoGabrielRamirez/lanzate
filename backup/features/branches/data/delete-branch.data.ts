@@ -1,6 +1,6 @@
 "use server"
 
-import { DeleteBranchDataProps } from "@/features/branches/types"
+import { type DeleteBranchDataProps } from "@/features/branches/types"
 import { prisma } from "@/utils/prisma"
 
 export async function deleteBranchData({ branchId }: DeleteBranchDataProps) {

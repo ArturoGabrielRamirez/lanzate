@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   // React compiler is disabled for now due to compatibility issues with Turbopack
   // reactCompiler: true,
 
+  // Allow Cloudflare tunnel dev origin (for local webhook testing)
+  allowedDevOrigins: ["*.trycloudflare.com"],
+
   // Server Actions configuration
   experimental: {
     serverActions: {

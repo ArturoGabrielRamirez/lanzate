@@ -1,6 +1,6 @@
 "use server"
 
-import { SignUpPermissionParams } from "@/features/auth/types"
+import { type SignUpPermissionParams } from "@/features/auth/types"
 import { createServerSideClient } from "@/utils/supabase/server"
 
 export async function getSignUpPermissionData({ email, password }: SignUpPermissionParams) {

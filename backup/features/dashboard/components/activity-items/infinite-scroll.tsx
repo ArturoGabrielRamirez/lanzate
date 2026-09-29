@@ -4,7 +4,7 @@ import { Loader } from "lucide-react"
 import { motion, useInView } from "motion/react"
 import { useEffect, useRef } from "react"
 
-import { InfiniteScrollProps } from "@/features/dashboard/types"
+import { type InfiniteScrollProps } from "@/features/dashboard/types"
 
 function InfiniteScroll({ isLoading, hasMore, next }: InfiniteScrollProps) {
 

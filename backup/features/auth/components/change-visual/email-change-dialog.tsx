@@ -1,7 +1,7 @@
 import { Mail } from "lucide-react"
 
 import { EmailChangeMonitor } from "@/features/auth/components";
-import { EmailChangeDialogProps } from "@/features/auth/types";
+import { type EmailChangeDialogProps } from "@/features/auth/types";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/features/shadcn/components/ui/dialog";
 
 function EmailChangeDialog({

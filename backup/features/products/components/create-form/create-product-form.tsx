@@ -14,17 +14,17 @@ import { OptionsVariantsProductPanel } from "@/features/products/components/crea
 import { StepIndicator } from "@/features/products/components/create-form/step-indicator"
 import { TypeSpecificProductPanel } from "@/features/products/components/create-form/type-specific-product-panel"
 import {
-    CreateProductFormType,
+    type CreateProductFormType,
     productBasicInfoSchema,
-    ProductBasicInfoFormType,
+    type ProductBasicInfoFormType,
     productConfigurationsSchema,
-    ProductConfigurationsFormType,
+    type ProductConfigurationsFormType,
     productMediaSchema,
-    ProductMediaFormType,
+    type ProductMediaFormType,
     productOptionsVariantsSchema,
-    ProductOptionsVariantsFormType,
+    type ProductOptionsVariantsFormType,
     productTypeSpecificSchema,
-    ProductTypeSpecificFormType,
+    type ProductTypeSpecificFormType,
 } from "@/features/products/schemas/create-product-form-schema"
 import Stepper, { Step } from "@/features/shadcn/components/Stepper"
 

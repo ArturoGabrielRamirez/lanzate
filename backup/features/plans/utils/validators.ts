@@ -1,4 +1,4 @@
-import { AccountType } from "@prisma/client";
+import { type AccountType } from "@prisma/client";
 
 import { PLAN_CONFIG } from "@/features/plans/utils/constants";
 

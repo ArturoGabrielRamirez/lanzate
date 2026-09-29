@@ -5,7 +5,7 @@ import { useFormContext } from "react-hook-form"
 
 import { Button } from "@/features/shadcn/components/button"
 import { useCreateStoreContext } from "@/features/stores/components/create-form/create-store-provider"
-import { SettingsFormType } from "@/features/stores/schemas"
+import { type SettingsFormType } from "@/features/stores/schemas"
 
 type OpeningHoursFormActionsProps = {
     isEditing: boolean

@@ -1,8 +1,8 @@
-import { ReactNode } from "react"
-import { FieldValues, DefaultValues } from "react-hook-form"
-import { ObjectSchema } from "yup"
+import { type ReactNode } from "react"
+import { type FieldValues, type DefaultValues } from "react-hook-form"
+import { type ObjectSchema } from "yup"
 
-import { ServerResponse } from "@/features/global/types"
+import { type ServerResponse } from "@/features/global/types"
 
 export type ButtonWithPopupPropsType<P extends FieldValues> = {
     text?: ReactNode

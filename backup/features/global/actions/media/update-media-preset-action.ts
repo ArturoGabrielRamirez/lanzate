@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache"
 import { getCurrentUserWithIdAndEmailAction } from "@/features/auth/actions"
 import { updateUserBannerData, updateUserAvatarData } from '@/features/auth/data'
 import { getUserId } from "@/features/auth/data/get-user-id"
-import { UpdateMediaPresetParams, UPLOAD_TYPES } from "@/features/global/types/media"
+import { type UpdateMediaPresetParams, UPLOAD_TYPES } from "@/features/global/types/media"
 import { actionWrapper, formatErrorResponse, formatSuccessResponse } from "@/features/global/utils"
 import { validateUploadType } from "@/features/global/utils/media/validators"
 

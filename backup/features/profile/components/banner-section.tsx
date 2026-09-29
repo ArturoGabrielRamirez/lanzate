@@ -3,7 +3,7 @@ import { Image as ImageIcon } from "lucide-react"
 import { MediaSelector } from "@/features/global/components/media-selector/media-selector"
 import { BannerImage } from "@/features/profile/components/banner-image-memo"
 import { PRESET_BANNERS } from "@/features/profile/constants"
-import { BannerSectionProps } from "@/features/profile/types"
+import { type BannerSectionProps } from "@/features/profile/types"
 import { Button } from "@/features/shadcn/components/ui/button"
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton"
 

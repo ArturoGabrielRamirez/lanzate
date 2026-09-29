@@ -1,6 +1,6 @@
 "use client"
 
-import { Store } from "@prisma/client"
+import { type Store } from "@prisma/client"
 import { CheckIcon, Loader2 } from "lucide-react"
 import { useFormContext } from "react-hook-form"
 

@@ -1,7 +1,7 @@
 import { Box, Calendar, Check, MapPin, Package, ShoppingCart, Truck, User } from "lucide-react"
 import Image from "next/image"
 
-import { OrderDetailsAccordionsProps } from "@/features/orders/types"
+import { type OrderDetailsAccordionsProps } from "@/features/orders/types"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/features/shadcn/components/ui/accordion"
 import { AlertTitle } from "@/features/shadcn/components/ui/alert"
 import { Badge } from "@/features/shadcn/components/ui/badge"

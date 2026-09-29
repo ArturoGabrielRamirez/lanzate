@@ -1,7 +1,7 @@
 "use client"
 
 import { BrainCircuit, FileSpreadsheet, PenTool } from "lucide-react"
-import { Selection } from "react-aria-components"
+import { type Selection } from "react-aria-components"
 
 import { ChoiceBox, ChoiceBoxDescription, ChoiceBoxItem, ChoiceBoxLabel } from "@/features/shadcn/components/ui/choice-box"
 

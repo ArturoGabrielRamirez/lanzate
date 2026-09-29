@@ -12,14 +12,14 @@
  * but covered) so the grid row height never changes.
  */
 
-import { useEffect, useRef, useState } from 'react';
 
 import { AnimatePresence, motion } from 'framer-motion';
 import { RotateCcw, Sparkles, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
-import { MASCOT_NAME } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { ChatThreadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/chat-thread-view';
 import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
+import { MASCOT_NAME } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { useNaviBubble } from '@/features/ai-assistant/hooks/use-navi-bubble';
 import { useNaviChat } from '@/features/ai-assistant/hooks/use-navi-chat';
 import type { NaviChatCardProps } from '@/features/ai-assistant/types/ai-assistant.types';
@@ -33,6 +33,7 @@ export function NaviChatCard({
   userId,
   planType,
   animationDelay = 0.05,
+  className,
 }: NaviChatCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [panelHeight, setPanelHeight] = useState(400);
@@ -54,7 +55,7 @@ export function NaviChatCard({
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const available = window.innerHeight - rect.top - 8;
-      setPanelHeight(Math.max(Math.min(available, 640), 280));
+      setPanelHeight(Math.max(available, 280));
     };
 
     updateHeight();
@@ -70,7 +71,7 @@ export function NaviChatCard({
       transition={{ duration: 0.3, delay: index * animationDelay }}
       // relative is ALWAYS set — the absolute panel needs a stable containing
       // block for the entire AnimatePresence exit animation duration
-      className="flex relative"
+      className={cn("flex relative", className)}
     >
       {/*
        * Collapsed surface — always in the DOM to anchor the grid row height.
@@ -84,6 +85,7 @@ export function NaviChatCard({
             ? 'items-center justify-center cursor-pointer select-none'
             : 'items-center justify-center pointer-events-none opacity-0',
         )}
+        grainy
         interactive={!isExpanded}
         onClick={!isExpanded ? () => setIsExpanded(true) : undefined}
         role={!isExpanded ? 'button' : undefined}
@@ -114,7 +116,7 @@ export function NaviChatCard({
             className="absolute top-0 left-0 w-full z-[50]"
             style={{ height: panelHeight }}
           >
-            <BaseSurface className="w-full h-full flex flex-col overflow-hidden">
+            <BaseSurface className="w-full h-full flex flex-col overflow-hidden" grainy>
               {/* Header */}
               <div className="flex items-center gap-3 px-3 py-2.5 border-b border-border shrink-0">
                 <NaviMascot state={mascotState} size={52} />

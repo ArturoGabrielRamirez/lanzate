@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { LandingSectionIconTitle, LandingText } from "@/features/global/components";
 import { SectionSubtitle } from "@/features/landing/components";
-import { SectionHeaderProps } from "@/features/landing/types";
+import { type SectionHeaderProps } from "@/features/landing/types";
 import { cn } from "@/lib/utils";
 
 export async function SectionHeader({

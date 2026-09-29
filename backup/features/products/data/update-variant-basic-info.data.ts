@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 
-import { UpdateVariantBasicInfoPayload } from "@/features/products/types"
+import { type UpdateVariantBasicInfoPayload } from "@/features/products/types"
 import { prisma } from "@/utils/prisma"
 
 export async function updateVariantBasicInfoData(variantId: number, data: UpdateVariantBasicInfoPayload) {

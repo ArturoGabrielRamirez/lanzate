@@ -12,7 +12,7 @@ import {
 } from "react-aria-components";
 import { Controller, useForm, useFormContext } from "react-hook-form";
 
-import { NumberFieldProps } from "@/features/global/types/form";
+import { type NumberFieldProps } from "@/features/global/types/form";
 import {
   Field,
   FieldDescription,

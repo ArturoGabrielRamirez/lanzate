@@ -4,7 +4,7 @@ import { BILLING_ERROR_MESSAGES, BILLING_SUCCESS_MESSAGES } from '@/features/bil
 import { getPaymentWithInvoiceData } from '@/features/billing/data/getPaymentWithInvoice.data';
 import { paymentIdSchema } from '@/features/billing/schemas/billing.schema';
 import { generateInvoicePdf } from '@/features/billing/services/generate-invoice-pdf.service';
-import { InvoicePdfResult } from '@/features/billing/types/billing';
+import { type InvoicePdfResult } from '@/features/billing/types/billing';
 import type { ServerResponse } from '@/features/global/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';

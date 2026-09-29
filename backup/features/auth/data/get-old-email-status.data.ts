@@ -1,6 +1,6 @@
 "use server"
 
-import { PrismaUserId } from "@/features/auth/types"
+import { type PrismaUserId } from "@/features/auth/types"
 import { prisma } from "@/utils/prisma"
 
 export async function getOldEmailStatusData({ userId }: PrismaUserId) {

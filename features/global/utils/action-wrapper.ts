@@ -13,7 +13,7 @@ import {
   GLOBAL_ERROR_MESSAGES,
   GLOBAL_PRISMA_MESSAGES,
 } from "@/features/global/constants";
-import { ActionFunction, ServerResponse } from "@/features/global/types";
+import { type ActionFunction, type ServerResponse } from "@/features/global/types";
 import { formatError } from "@/features/global/utils/format-response";
 
 /**

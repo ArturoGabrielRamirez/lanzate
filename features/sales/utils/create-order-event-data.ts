@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client'
+import { type Prisma } from '@prisma/client'
 
 import type { ExtendedOrderEventPayload } from '@/features/sales/types/order-event-payloads.types'
 

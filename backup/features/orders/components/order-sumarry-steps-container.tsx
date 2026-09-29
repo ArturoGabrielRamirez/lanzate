@@ -4,7 +4,7 @@ import { getEmployeePermissionsAction } from "@/features/employees/actions/get-e
 import { getOrderDetailsAction } from "@/features/orders/actions"
 /* import { OrderDetailsAccordions } from "@/features/orders/components/order-details-accordions"
 import { OrderTimeline } from "@/features/orders/components/order-timeline" */
-import { OrderSummaryStepsContainerProps } from "@/features/orders/types"
+import { type OrderSummaryStepsContainerProps } from "@/features/orders/types"
 import { formatDate } from "@/lib/utils"
 
 

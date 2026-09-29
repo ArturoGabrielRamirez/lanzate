@@ -2,7 +2,7 @@
 
 import React from 'react'
 
-import { ToolButtonProps } from '@/features/global/types/media'
+import { type ToolButtonProps } from '@/features/global/types/media'
 
 export function ToolButton({
     icon: Icon,

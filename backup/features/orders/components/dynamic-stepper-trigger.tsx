@@ -1,6 +1,6 @@
 "use client"
 
-import { DynamicStepperTriggerProps } from "@/features/orders/types"
+import { type DynamicStepperTriggerProps } from "@/features/orders/types"
 import { InteractiveStepperDescription, InteractiveStepperIndicator, InteractiveStepperTitle, InteractiveStepperTrigger, useStepper } from "@/features/shadcn/components/expansion/interactive-stepper"
 import { cn } from "@/lib/utils"
 

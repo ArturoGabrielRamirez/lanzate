@@ -1,4 +1,4 @@
-import { UpdatePricesPayload } from "@/features/products/types"
+import { type UpdatePricesPayload } from "@/features/products/types"
 import { prisma } from "@/utils/prisma"
 
 export async function updateProductsPricesData(payload: UpdatePricesPayload) {

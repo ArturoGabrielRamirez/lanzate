@@ -4,9 +4,9 @@
 import { useCallback, useEffect, useMemo } from "react"
 import { useFormContext } from "react-hook-form"
 
-import { SelectInputField, SelectOption } from "@/features/global/components/form/select-input-field"
+import { SelectInputField, type SelectOption } from "@/features/global/components/form/select-input-field"
 import { useCreateProductContext } from "@/features/products/components/create-form/create-product-provider"
-import { CreateProductFormType, LengthUnit, WeightUnit } from "@/features/products/schemas/create-product-form-schema"
+import { type CreateProductFormType, LengthUnit, WeightUnit } from "@/features/products/schemas/create-product-form-schema"
 
 const weightUnitOptions: SelectOption[] = [
     { value: WeightUnit.KG, label: "KG" },

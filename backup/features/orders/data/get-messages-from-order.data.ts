@@ -1,6 +1,6 @@
 "use server"
 
-import { GetMessagesFromOrderProps } from "@/features/orders/types"
+import { type GetMessagesFromOrderProps } from "@/features/orders/types"
 import { prisma } from "@/utils/prisma"
 
 export async function getMessagesFromOrderData({ storeSlug, orderId }: GetMessagesFromOrderProps) {

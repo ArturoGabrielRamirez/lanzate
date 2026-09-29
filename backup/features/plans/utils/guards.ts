@@ -1,6 +1,6 @@
-import { AccountType } from "@prisma/client";
+import { type AccountType } from "@prisma/client";
 
-import { UserType } from "@/features/account/types/types";
+import { type UserType } from "@/features/account/types/types";
 import { hasReachedLimit } from "@/features/plans/utils/validators";
 
 export function validateCreateStore(user: UserType) {

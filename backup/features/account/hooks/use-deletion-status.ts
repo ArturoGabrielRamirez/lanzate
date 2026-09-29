@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 
-import { UserDeletionStatus } from "@/features/account/types"
+import { type UserDeletionStatus } from "@/features/account/types"
 
 export default function useDeletionStatus() {
     const [deletionStatus, setDeletionStatus] = useState<UserDeletionStatus>({

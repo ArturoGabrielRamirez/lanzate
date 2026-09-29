@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 
 import { getCurrentUserWithIdAndEmailAction } from '@/features/auth/actions'
 import { handleUserDeleteAction } from '@/features/auth/actions/handle-user-delete.action'

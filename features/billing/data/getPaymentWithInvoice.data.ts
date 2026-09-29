@@ -12,7 +12,7 @@
  * const paymentWithInvoice = await getPaymentWithInvoiceData('payment-123');
  */
 
-import { PaymentWithInvoice } from '@/features/billing/types/billing';
+import { type PaymentWithInvoice } from '@/features/billing/types/billing';
 import { prisma } from '@/lib/prisma';
 
 

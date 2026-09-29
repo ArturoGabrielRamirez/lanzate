@@ -1,6 +1,6 @@
 'use client'
 
-import { ConfirmDialogProps } from '@/features/global/types/media'
+import { type ConfirmDialogProps } from '@/features/global/types/media'
 import {
   AlertDialog,
   AlertDialogAction,

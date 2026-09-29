@@ -1,5 +1,5 @@
 import { PartyPopper } from "lucide-react"
-import { Metadata } from "next"
+import { type Metadata } from "next"
 import Image from "next/image"
 import { getTranslations } from "next-intl/server"
 

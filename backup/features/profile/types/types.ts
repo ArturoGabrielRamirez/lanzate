@@ -1,7 +1,7 @@
 // ==========================================
 // features/profile/types.ts - VERSIÓN CORREGIDA Y UNIFICADA
 // ==========================================
-import { ReactNode } from "react"
+import { type ReactNode } from "react"
 
 // ===== TIPOS BASE DE USUARIO =====
 

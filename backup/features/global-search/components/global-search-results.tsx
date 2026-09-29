@@ -5,7 +5,7 @@ import { motion } from "motion/react"
 import Link from "next/link"
 
 import { SEARCH_MESSAGES } from "@/features/global-search/constants"
-import { GlobalSearchResultsProps } from "@/features/global-search/types"
+import { type GlobalSearchResultsProps } from "@/features/global-search/types"
 
 function GlobalSearchResults({ results, isLoading, query, onResultClick }: GlobalSearchResultsProps) {
     return (

@@ -1,4 +1,4 @@
-import { motion, AnimatePresence, useMotionValue, MotionValue } from "motion/react";
+import { motion, AnimatePresence, useMotionValue, type MotionValue } from "motion/react";
 import React, { useEffect, useState } from "react";
 
 import { cn } from "@/lib/utils";

@@ -1,13 +1,13 @@
 "use client"
 
-import { OrderTracking } from "@prisma/client"
+import { type OrderTracking } from "@prisma/client"
 import { useEffect, useState } from "react"
 
 import { OrderDetailsAccordions } from "@/features/orders/components/order-details-accordions"
 import { OrderDetailsArrival } from "@/features/orders/components/order-details-arrival"
 import { OrderDetailsStatus } from "@/features/orders/components/order-details-status"
 import { OrderDetailsStore } from "@/features/orders/components/order-details-store"
-import { CustomerOrderTrackingProps } from "@/features/orders/types"
+import { type CustomerOrderTrackingProps } from "@/features/orders/types"
 import { createClient } from "@/utils/supabase/client"
 
 function CustomerOrderTracking({ order }: CustomerOrderTrackingProps) {

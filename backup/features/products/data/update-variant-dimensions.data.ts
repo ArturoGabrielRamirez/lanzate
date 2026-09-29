@@ -3,7 +3,7 @@
 
 import { revalidatePath } from "next/cache"
 
-import { UpdateVariantDimensionsPayload } from "@/features/products/types"
+import { type UpdateVariantDimensionsPayload } from "@/features/products/types"
 import { validateWeightUnit } from "@/features/products/utils"
 import { validateLengthUnit } from "@/features/products/utils"
 import { prisma } from "@/utils/prisma"

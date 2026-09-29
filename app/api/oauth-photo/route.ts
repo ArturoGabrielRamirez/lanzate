@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 
 import { OAUTH_PHOTO_ALLOWED_HOSTS } from '@/features/profile/constants';
 

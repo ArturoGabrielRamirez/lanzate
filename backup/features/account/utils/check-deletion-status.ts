@@ -1,6 +1,6 @@
-import { SupabaseClient } from '@supabase/supabase-js'
+import { type SupabaseClient } from '@supabase/supabase-js'
 
-import { DeletionCheckResult } from '@/features/account/types'
+import { type DeletionCheckResult } from '@/features/account/types'
 
 
 export async function checkUserDeletionStatus(

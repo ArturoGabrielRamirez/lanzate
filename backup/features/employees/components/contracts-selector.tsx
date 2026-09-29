@@ -3,7 +3,7 @@
 import { Eye, Download, Check, Loader } from "lucide-react"
 import { useState, useEffect } from "react"
 
-import { Contract, ContractsSelectorProps } from "@/features/employees/types/types"
+import { type Contract, type ContractsSelectorProps } from "@/features/employees/types/types"
 import { Badge } from "@/features/shadcn/components/ui/badge"
 import { Button } from "@/features/shadcn/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/features/shadcn/components/ui/card"

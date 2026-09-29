@@ -1,7 +1,7 @@
 "use client";
 
 import { List, LayoutGrid } from "lucide-react";
-import { HTMLMotionProps, LayoutGroup, motion } from "motion/react";
+import { type HTMLMotionProps, LayoutGroup, motion } from "motion/react";
 import React from "react";
 
 import { Button } from "@/features/shadcn/components/ui/button";

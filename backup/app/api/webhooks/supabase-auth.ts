@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 
-import { UpdateData } from '@/features/auth/types'
+import { type UpdateData } from '@/features/auth/types'
 import { prisma } from "@/utils/prisma"
 
 export async function POST(request: NextRequest) {

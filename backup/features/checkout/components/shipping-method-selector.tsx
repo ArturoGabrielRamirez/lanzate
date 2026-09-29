@@ -1,12 +1,12 @@
 "use client"
 
-import { ShippingMethod } from "@prisma/client"
+import { type ShippingMethod } from "@prisma/client"
 import { MapPin, Truck } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect } from "react"
 import { useFormContext } from "react-hook-form"
 
-import { ShippingMethodSelectorProps } from "@/features/checkout/types/types"
+import { type ShippingMethodSelectorProps } from "@/features/checkout/types/types"
 import { Button } from "@/features/shadcn/components/ui/button"
 import { Label } from "@/features/shadcn/components/ui/label"
 import { cn } from "@/lib/utils"

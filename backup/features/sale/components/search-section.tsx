@@ -4,7 +4,7 @@ import { Search } from 'lucide-react'
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 
 import { searchProductsByNameAction } from '@/features/products/actions/search-products-by-name.action'
-import { SearchSectionProps, SearchSectionRef, ScannedProduct } from '@/features/sale/types'
+import { type SearchSectionProps, type SearchSectionRef, type ScannedProduct } from '@/features/sale/types'
 import { Input } from '@/features/shadcn/components/ui/input'
 
 const SearchSection = forwardRef<SearchSectionRef, SearchSectionProps>(

@@ -1,6 +1,6 @@
 "use server"
 
-import { UpdateSupabaseIdAndEmailParams } from "@/features/auth/types"
+import { type UpdateSupabaseIdAndEmailParams } from "@/features/auth/types"
 import { prisma } from "@/utils/prisma"
 
 export async function updateUserSupabaseIdAndEmailData({ userId, supabaseId, email, withAccount = true }: UpdateSupabaseIdAndEmailParams) {

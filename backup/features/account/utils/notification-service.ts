@@ -1,6 +1,6 @@
 import { toast } from "sonner";
 
-import { DeletionActionResponse } from "@/features/account/types"
+import { type DeletionActionResponse } from "@/features/account/types"
 
 /**
  * Funciones para manejo de notificaciones

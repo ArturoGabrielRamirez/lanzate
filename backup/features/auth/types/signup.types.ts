@@ -1,5 +1,5 @@
-import { InferType } from "yup"
+import { type InferType } from "yup"
 
-import { signUpSchema } from "@/features/auth/schemas"
+import { type signUpSchema } from "@/features/auth/schemas"
 
 export type SignupFormPayload = InferType<typeof signUpSchema>

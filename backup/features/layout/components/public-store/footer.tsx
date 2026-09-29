@@ -2,7 +2,7 @@ import { Facebook, Instagram, Rocket } from "lucide-react"
 import Link from "next/link"
 
 import { XformerlyTwitter } from "@/features/layout/components/public-store/x-formerly-twitter"
-import { FooterProps } from "@/features/layout/types/types"
+import { type FooterProps } from "@/features/layout/types/types"
 
 function Footer({ title, socialMedia, showSocialLinks }: FooterProps) {
     return (

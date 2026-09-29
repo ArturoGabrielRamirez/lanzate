@@ -7,7 +7,7 @@ import { handleEditPasswordAction } from "@/features/auth/actions";
 import { SetupPasswordPrompt } from "@/features/auth/components/change-visual/setup-password-prompt";
 import usePasswordGuard from "@/features/auth/hooks/use-password-guard";
 import { changePasswordButtonSchema } from "@/features/auth/schemas/password-schema";
-import { ChangePasswordButtonProps } from "@/features/auth/types";
+import { type ChangePasswordButtonProps } from "@/features/auth/types";
 import { ButtonWithPopup } from "@/features/global/components/button-with-popup";
 import InputField from "@/features/global/components/form/input";
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';

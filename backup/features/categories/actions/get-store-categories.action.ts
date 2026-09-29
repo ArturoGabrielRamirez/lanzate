@@ -1,7 +1,7 @@
 "use server"
 
 import { getStoreCategoriesData } from "@/features/categories/data/get-store-categories.data"
-import { GetStoreCategoriesAction } from "@/features/categories/types"
+import { type GetStoreCategoriesAction } from "@/features/categories/types"
 
 export async function getStoreCategoriesAction({ storeId }: GetStoreCategoriesAction) {
     if (!storeId || isNaN(storeId)) {

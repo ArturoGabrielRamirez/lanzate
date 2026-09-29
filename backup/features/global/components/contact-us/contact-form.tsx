@@ -8,8 +8,8 @@ import { Form } from "@/features/global/components/form/form"
 import { InputField } from "@/features/global/components/form/input-field"
 import { SelectField } from "@/features/global/components/form/select-field"
 import { TextareaField } from "@/features/global/components/form/textarea-field"
-import { contactResolver, ContactFormData } from "@/features/global/schemas/contact-schema"
-import { ContactFormProps } from "@/features/global/types"
+import { contactResolver, type ContactFormData } from "@/features/global/schemas/contact-schema"
+import { type ContactFormProps } from "@/features/global/types"
 
 export function ContactForm({ onSuccess }: ContactFormProps) {
     const t = useTranslations("auth.contact.form");

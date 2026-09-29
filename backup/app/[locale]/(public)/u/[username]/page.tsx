@@ -1,4 +1,4 @@
-import { Metadata } from 'next'
+import { type Metadata } from 'next'
 
 import { getProfileWithFollowStatusAction } from '@/features/profile/actions/get-profile-with-follow.action';
 import { UserNotFound } from '@/features/profile/components/not-found'

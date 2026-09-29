@@ -1,4 +1,4 @@
-import { CurrentUserResponse, SimpleUser } from "@/features/global/types/media"
+import { type CurrentUserResponse, type SimpleUser } from "@/features/global/types/media"
 import { prisma } from "@/utils/prisma"
 
 //TODO: Eliminar este archivo o revisarlo porque se repite

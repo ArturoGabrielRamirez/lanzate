@@ -1,6 +1,6 @@
 'use client'
 
-import { PostgrestQueryBuilder, type PostgrestClientOptions } from '@supabase/postgrest-js'
+import { type PostgrestQueryBuilder, type PostgrestClientOptions } from '@supabase/postgrest-js'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 

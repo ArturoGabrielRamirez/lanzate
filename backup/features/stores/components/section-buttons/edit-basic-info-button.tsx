@@ -7,7 +7,7 @@ import { toast } from "sonner"
 
 import { IconButton } from "@/features/shadcn/components/shadcn-io/icon-button"
 import { updateStoreBasicInfoAction } from "@/features/stores/actions/update-store-basics.action"
-import { EditBasicInfoButtonProps } from "@/features/stores/types"
+import { type EditBasicInfoButtonProps } from "@/features/stores/types"
 import { cn } from "@/lib/utils"
 
 function EditBasicInfoButton({ store, onSuccess }: EditBasicInfoButtonProps) {

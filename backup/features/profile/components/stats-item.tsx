@@ -1,4 +1,4 @@
-import { StatItemProps } from '@/features/profile/types'
+import { type StatItemProps } from '@/features/profile/types'
 
 
 function StatItem({

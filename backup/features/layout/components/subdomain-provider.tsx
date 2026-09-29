@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { SubdomainProviderProps } from "@/features/layout/types/types";
+import { type SubdomainProviderProps } from "@/features/layout/types/types";
 import { getSubdomainRegex } from "@/features/layout/utils/get-subdomain-regex";
 
 function SubdomainProvider({ adminLayout, userLayout }: SubdomainProviderProps) {

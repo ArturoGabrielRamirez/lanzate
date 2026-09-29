@@ -1,6 +1,6 @@
 import { MapPin, Timer } from "lucide-react"
 
-import { OrderDetailsArrivalProps } from "@/features/orders/types"
+import { type OrderDetailsArrivalProps } from "@/features/orders/types"
 import { Button } from "@/features/shadcn/components/ui/button"
 import { Card, CardTitle, CardHeader, CardContent, CardFooter } from "@/features/shadcn/components/ui/card"
 

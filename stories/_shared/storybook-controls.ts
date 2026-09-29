@@ -1,4 +1,4 @@
-import { InputType } from "storybook/internal/types";
+import { type InputType } from "storybook/internal/types";
 
 export function selectControl<T extends readonly string[]>(
   options: T,

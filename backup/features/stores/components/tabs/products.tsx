@@ -5,7 +5,7 @@ import { getUserInfo } from "@/features/global/actions/get-user-info.action";
 import { CreateProductButton } from "@/features/products/components/create-form/create-product-button";
 import { ProductsTableWrapper } from "@/features/products/components/products-table-wrapper";
 import { getStoreBasicInfoBySlugAction } from "@/features/stores/actions/get-store-basic-info-by-slug.action";
-import { ProductsTabProps } from "@/features/stores/types";
+import { type ProductsTabProps } from "@/features/stores/types";
 
 async function ProductsTabContent({
   slug,

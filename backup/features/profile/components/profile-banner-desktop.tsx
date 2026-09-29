@@ -1,7 +1,7 @@
 import { BannerSection } from '@/features/profile/components/banner-section'
 import { ProfileAvatar } from '@/features/profile/components/profile-avatar-memo'
 import { ProfileInfo } from '@/features/profile/components/profile-info'
-import { ProfileBannerDesktopProps } from '@/features/profile/types'
+import { type ProfileBannerDesktopProps } from '@/features/profile/types'
 
 function ProfileBannerDesktop({
   user,

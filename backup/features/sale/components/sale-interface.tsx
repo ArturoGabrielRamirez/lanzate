@@ -1,10 +1,10 @@
 "use client"
 
-import { PaymentMethod } from '@prisma/client'
+import { type PaymentMethod } from '@prisma/client'
 import { useTranslations } from 'next-intl'
 import { useState, useRef } from 'react'
 
-import { CartItemType } from '@/features/cart/types'
+import { type CartItemType } from '@/features/cart/types'
 import { createNewWalkInOrderAction } from '@/features/checkout/actions/create-new-walk-in-order.action'
 import { KeyboardShortcutsHelp } from '@/features/global/components'
 import { ShortcutsStatusBar } from '@/features/global/components'

@@ -1,12 +1,12 @@
 "use client"
 
-import { BranchShippingMethod } from "@prisma/client"
+import { type BranchShippingMethod } from "@prisma/client"
 import { CheckIcon, Loader2 } from "lucide-react"
 import { useFormContext } from "react-hook-form"
 
 import { Button } from "@/features/shadcn/components/button"
 import { useCreateStoreContext } from "@/features/stores/components/create-form/create-store-provider"
-import { ShippingFormType } from "@/features/stores/schemas"
+import { type ShippingFormType } from "@/features/stores/schemas"
 import { reverseMapShippingMethods } from "@/features/stores/utils/shipping-helpers"
 
 type ShippingFormActionsProps = {

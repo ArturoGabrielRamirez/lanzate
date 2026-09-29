@@ -1,4 +1,4 @@
-import { UpdateAddressPayload } from "@/features/stores/types"
+import { type UpdateAddressPayload } from "@/features/stores/types"
 import { prisma } from "@/utils/prisma"
 
 export async function updateStoreAddressData(slug: string, payload: UpdateAddressPayload) {

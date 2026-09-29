@@ -8,7 +8,7 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { fireLog } from '@/features/global/utils/fire-log';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { BRANCH_SUCCESS_MESSAGES, STORE_ERROR_MESSAGES, STORES_REVALIDATE_DASHBOARD_PATH } from '@/features/stores/constants';
-import { createBranchSchema, CreateBranchInput } from '@/features/stores/schemas/schemaFactory';
+import { createBranchSchema, type CreateBranchInput } from '@/features/stores/schemas/schemaFactory';
 import { createBranchService } from '@/features/stores/services';
 import type { Branch, OpeningHours } from '@/features/stores/types/branch';
 

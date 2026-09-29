@@ -4,7 +4,7 @@ import { Keyboard } from "lucide-react"
 import { useState } from "react"
 import { useHotkeys } from 'react-hotkeys-hook'
 
-import { KeyboardShortcut, KeyboardShortcutsHelpProps } from "@/features/global/types"
+import { type KeyboardShortcut, type KeyboardShortcutsHelpProps } from "@/features/global/types"
 import { Alert, AlertDescription } from "@/features/shadcn/components/ui/alert"
 import { Button } from "@/features/shadcn/components/ui/button"
 import {

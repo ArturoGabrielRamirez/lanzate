@@ -5,7 +5,7 @@ import { OrdersListWidget, OrdersListWidgetSkeleton } from "@/features/orders/co
 import { Item, ItemContent, ItemGroup, ItemMedia, ItemTitle } from "@/features/shadcn/components/item"
 import { SectionContainer, StoreBalanceBig, StoreBalanceBigSkeleton, StoreHeaderServer, StoreHeaderSkeleton, StoreHeaderTinyWidgets } from "@/features/stores/components"
 import { STORES_NAVIGATION_LINKS } from "@/features/stores/constants"
-import { MobileSidebarProps } from "@/features/stores/types"
+import { type MobileSidebarProps } from "@/features/stores/types"
 import { Link } from "@/i18n/naviation"
 
 function MobileSidebar({ slug, userId }: MobileSidebarProps) {

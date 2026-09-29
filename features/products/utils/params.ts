@@ -4,7 +4,7 @@ import {
   PRODUCT_DEFAULT_SORT,
   PRODUCT_STATUSES,
 } from '@/features/products/constants';
-import { ProductStatus } from "@/features/products/types";
+import { type ProductStatus } from "@/features/products/types";
 import type { ParsedProductParams } from "@/features/products/types/product-listing.types";
 
 export type { ParsedProductParams };

@@ -7,7 +7,7 @@
  * Requires authentication and validates user access to the payment.
  */
 
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 
 import { requireAuth } from '@/features/auth/utils';
 import { getPaymentWithInvoiceData } from '@/features/billing/data/getPaymentWithInvoice.data';

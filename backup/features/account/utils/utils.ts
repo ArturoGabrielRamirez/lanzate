@@ -1,5 +1,5 @@
 import { cancelDeletionAction, getDeletionStatusAction, requestDeletionAction } from "@/features/account/actions";
-import { UserDeletionStatus, DeleteRequestParams, CancelDeletionParams, AccountDeletedParams, UserType, DeletionActionResponse } from "@/features/account/types"
+import { type UserDeletionStatus, type DeleteRequestParams, type CancelDeletionParams, type AccountDeletedParams, type UserType, type DeletionActionResponse } from "@/features/account/types"
 import { notifyError, handleDeletionResponse } from "@/features/account/utils";
 
 export const getBaseUrl = (): string => {

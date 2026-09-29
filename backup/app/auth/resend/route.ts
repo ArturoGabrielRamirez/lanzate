@@ -1,4 +1,4 @@
-import { NextRequest/* , NextResponse */ } from 'next/server'
+import { type NextRequest/* , NextResponse */ } from 'next/server'
 
 import { getApiInfo, handleResend } from '@/features/auth/utils/handle-resend'
 

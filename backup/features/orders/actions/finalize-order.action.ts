@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 
 import { actionWrapper } from "@/features/global/utils"
 import { finalizeOrderData } from "@/features/orders/data/finalize-order.data"
-import { FinalizeOrderActionProps } from "@/features/orders/types"
+import { type FinalizeOrderActionProps } from "@/features/orders/types"
 
 export async function finalizeOrderAction({
     orderId,

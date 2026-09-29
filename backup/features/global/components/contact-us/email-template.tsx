@@ -1,7 +1,7 @@
 import { Html, Head, Preview, Body, Container, Section, Img, Heading, Text, Hr, Tailwind, Link, Button } from '@react-email/components';
 import * as React from 'react';
 
-import { EmailTemplateProps } from '@/features/global/types';
+import { type EmailTemplateProps } from '@/features/global/types';
 
 const logoUrl = "https://lanzate.app/logo.png";
 

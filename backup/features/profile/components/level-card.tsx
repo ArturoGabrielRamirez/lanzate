@@ -1,4 +1,4 @@
-import { LevelCardProps } from '@/features/profile/types'
+import { type LevelCardProps } from '@/features/profile/types'
 import { Badge } from '@/features/shadcn/components/ui/badge'
 import { Card, CardContent } from '@/features/shadcn/components/ui/card'
 import { Progress } from '@/features/shadcn/components/ui/progress'

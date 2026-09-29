@@ -3,10 +3,10 @@
 import { Check, X, Loader2, ZoomIn, ZoomOut, Minimize2, Maximize2, Lock, Unlock } from 'lucide-react'
 import Image from 'next/image'
 import { useState, useRef, useCallback, useEffect } from 'react'
-import ReactCrop, { Crop, PixelCrop } from 'react-image-crop'
+import ReactCrop, { type Crop, type PixelCrop } from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
 
-import { ImageCropperProps } from '@/features/global/types/media'
+import { type ImageCropperProps } from '@/features/global/types/media'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/features/shadcn/components/ui/dialog'
 import { Slider } from '@/features/shadcn/components/ui/slider'

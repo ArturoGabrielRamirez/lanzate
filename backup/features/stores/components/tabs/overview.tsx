@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server"
 
 import { getUserInfo } from "@/features/global/actions"
 import { QuickActionsBar } from "@/features/overview/components/quick-actions-bar"
-import { OverviewTabProps } from "@/features/overview/types/types"
+import { type OverviewTabProps } from "@/features/overview/types/types"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/features/shadcn/components/ui/card"
 import { getStoresFromSlugAction } from "@/features/stores/actions"
 

@@ -9,7 +9,7 @@ import { checkStorageBucketData } from "@/features/employees/data/check-storage-
 import { getContractsData } from "@/features/employees/data/get-contracts.data"
 import { insertContractData } from "@/features/employees/data/insert-contract.data"
 import { contractCreateSchema } from "@/features/employees/schemas/employee-schema"
-import { Contract, CreateContractButtonProps, InsertContractPayload } from "@/features/employees/types"
+import { type Contract, type CreateContractButtonProps, type InsertContractPayload } from "@/features/employees/types"
 import { yupResolverFlexible } from "@/features/employees/types/yup-resolver-flexible"
 import { Form } from "@/features/global/components/form/form"
 import { InputField } from "@/features/global/components/form/input-field"

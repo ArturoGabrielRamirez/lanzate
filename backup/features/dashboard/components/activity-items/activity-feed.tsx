@@ -1,6 +1,6 @@
 import { getUserStoreActivitiesAction } from "@/features/dashboard/actions"
 import { EmptyFeedItem, NewActivityFeed } from "@/features/dashboard/components"
-import { ActivityFeedProps } from "@/features/dashboard/types"
+import { type ActivityFeedProps } from "@/features/dashboard/types"
 import { SectionContainer } from "@/features/stores/components"
 
 async function ActivityFeed({ userId, type, page }: ActivityFeedProps) {

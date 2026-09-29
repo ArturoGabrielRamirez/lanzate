@@ -6,7 +6,7 @@ import { MediaSelector } from '@/features/global/components/media-selector'
 import { UPLOAD_TYPES } from '@/features/global/types/media'
 import { IconButton } from '@/features/shadcn/components/shadcn-io/icon-button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/shadcn/components/ui/tooltip'
-import { StoreBannerEditorProps } from '@/features/stores/types'
+import { type StoreBannerEditorProps } from '@/features/stores/types'
 
 export function StoreBannerEditor({ 
   currentBanner, 

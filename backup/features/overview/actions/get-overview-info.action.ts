@@ -5,7 +5,7 @@ import { getProductStoreCountData } from "@/features/overview/data/get-product-s
 import { getSalesByMonthData } from "@/features/overview/data/get-sales-by-month.data"
 import { getSalesOverviewData } from "@/features/overview/data/get-sales-overview.data"
 import { getTopProductsData } from "@/features/overview/data/get-top-products.data"
-import { OverviewData } from "@/features/overview/types"
+import { type OverviewData } from "@/features/overview/types"
 import { getStoresFromSlugAction } from "@/features/stores/actions/get-stores-from-slug.action"
 
 export async function getOverviewInfoAction(slug: string) {

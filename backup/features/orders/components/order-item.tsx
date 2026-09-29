@@ -1,6 +1,6 @@
 import Image from "next/image"
 
-import { OrderItemComponentProps } from "@/features/orders/types"
+import { type OrderItemComponentProps } from "@/features/orders/types"
 
 function OrderItemComponent({ item }: OrderItemComponentProps) {
     return (

@@ -5,9 +5,9 @@
  * used throughout the application.
  */
 
-import { FieldValues, Resolver, DefaultValues, UseFormReturn } from "react-hook-form";
+import { type FieldValues, type Resolver, type DefaultValues, type UseFormReturn } from "react-hook-form";
 
-import { ServerResponse } from "@/features/global/types";
+import { type ServerResponse } from "@/features/global/types";
 
 /**
  * Props for the InputField component

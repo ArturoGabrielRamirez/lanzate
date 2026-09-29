@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useHotkeys } from 'react-hotkeys-hook'
 
-import { KeyboardShortcutsConfig } from '@/features/global/types'
+import { type KeyboardShortcutsConfig } from '@/features/global/types'
 
 export function useKeyboardShortcuts(config: KeyboardShortcutsConfig = {}) {
     const router = useRouter()

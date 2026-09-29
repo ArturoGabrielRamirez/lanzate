@@ -5,7 +5,7 @@ import { useOptimistic } from "react"
 import { OrderChatContext } from "@/features/orders/components/order-chat-context"
 import { OrderChatInput } from "@/features/orders/components/order-chat-input"
 import { OrderChatMessages } from "@/features/orders/components/order-chat-messages"
-import { OrderChatWrapperProps, MessageWithSender } from "@/features/orders/types"
+import { type OrderChatWrapperProps, type MessageWithSender } from "@/features/orders/types"
 
 function OrderChatWrapper({ messages, currentUser, orderId }: OrderChatWrapperProps) {
     const [optimisticMessages, addOptimisticMessage] = useOptimistic(

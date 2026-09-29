@@ -2,7 +2,7 @@
 
 import { useFormContext } from "react-hook-form"
 
-import { CheckoutStepItemProps } from "@/features/checkout/types/types"
+import { type CheckoutStepItemProps } from "@/features/checkout/types/types"
 import { InteractiveStepperDescription, InteractiveStepperIndicator, InteractiveStepperSeparator, InteractiveStepperTitle, InteractiveStepperTrigger } from "@/features/shadcn/components/expansion/interactive-stepper"
 import { cn } from "@/lib/utils"
 

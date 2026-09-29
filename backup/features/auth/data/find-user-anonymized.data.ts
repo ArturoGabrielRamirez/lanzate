@@ -1,6 +1,6 @@
 "use server"
 
-import { EmailData } from "@/features/auth/types"
+import { type EmailData } from "@/features/auth/types"
 import { prisma } from "@/utils/prisma"
 
 export async function findUserAnonymizedData({ email }: EmailData) {

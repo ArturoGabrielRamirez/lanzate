@@ -9,7 +9,7 @@ import { google } from '@ai-sdk/google';
 import { generateText, Output } from 'ai';
 
 import { scanProductSchema } from '@/features/products/schemas/scan-product.schema';
-import { AiDataResult, AiSdkUsage } from '@/features/products/types/ai-create-product.types';
+import { type AiDataResult, type AiSdkUsage } from '@/features/products/types/ai-create-product.types';
 import type { ScanProductResult } from '@/features/products/types/scan-product.types';
 
 /**

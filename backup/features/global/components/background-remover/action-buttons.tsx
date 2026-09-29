@@ -1,6 +1,6 @@
 import { Loader2, Sparkles } from 'lucide-react'
 
-import { ActionButtonsProps } from '@/features/global/types/media'
+import { type ActionButtonsProps } from '@/features/global/types/media'
 import { Button } from '@/features/shadcn/components/ui/button'
 
 

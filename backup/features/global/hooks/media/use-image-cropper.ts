@@ -3,7 +3,7 @@
 import { useState, useCallback } from 'react'
 import { toast } from 'sonner'
 
-import { UseImageCropperProps } from '@/features/global/types/media'
+import { type UseImageCropperProps } from '@/features/global/types/media'
 
 export function useImageCropper({
   aspectRatio,

@@ -6,7 +6,7 @@ import { useFormContext } from "react-hook-form"
 
 import { Label } from "@/features/shadcn/components/ui/label"
 import { Switch } from "@/features/shadcn/components/ui/switch"
-import { DeliverySwitchProps } from "@/features/stores/types"
+import { type DeliverySwitchProps } from "@/features/stores/types"
 
 function DeliverySwitch({ defaultValue = false, onDeliveryChange }: DeliverySwitchProps) {
     const [offersDelivery, setOffersDelivery] = useState(defaultValue)

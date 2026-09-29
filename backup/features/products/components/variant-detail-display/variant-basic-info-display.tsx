@@ -1,7 +1,7 @@
 "use client"
 
 import { yupResolver } from "@hookform/resolvers/yup"
-import { ProductVariant } from "@prisma/client"
+import { type ProductVariant } from "@prisma/client"
 import { Box, EditIcon, X, ArrowLeft, Check } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"

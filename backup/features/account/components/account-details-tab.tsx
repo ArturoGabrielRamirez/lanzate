@@ -1,6 +1,6 @@
 "use client"
 import { BasicInfoCard } from "@/features/account/components"
-import { AccountDetailsTabProps } from "@/features/account/types"
+import { type AccountDetailsTabProps } from "@/features/account/types"
 
 export function AccountDetailsTab({
     user,

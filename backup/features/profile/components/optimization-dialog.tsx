@@ -7,7 +7,7 @@ import { OptimizationOptionsList } from '@/features/profile/components/optimizat
 import { RecommendationBanner } from '@/features/profile/components/recommendation-banner'
 import { WarningBanner } from '@/features/profile/components/warning-banner'
 import { useImageInfo } from '@/features/profile/hooks/use-image-info'
-import { OptimizationDialogProps } from '@/features/profile/types'
+import { type OptimizationDialogProps } from '@/features/profile/types'
 import { analyzeImageSize } from '@/features/profile/utils/analyze-image-size'
 import { getRecommendedSize } from '@/features/profile/utils/get-recommended-size'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/features/shadcn/components/ui/dialog'

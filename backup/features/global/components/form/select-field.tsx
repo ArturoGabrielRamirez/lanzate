@@ -2,7 +2,7 @@
 import { InfoIcon } from "lucide-react";
 import { useFormContext, Controller } from "react-hook-form";
 
-import { SelectFieldProps } from "@/features/global/types";
+import { type SelectFieldProps } from "@/features/global/types";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/features/shadcn/components/field";
 import { InputGroup, InputGroupAddon, InputGroupButton } from "@/features/shadcn/components/input-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/features/shadcn/components/ui/select"

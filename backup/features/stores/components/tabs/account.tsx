@@ -1,6 +1,6 @@
 import { getUserInfo } from "@/features/global/actions/get-user-info.action"
 import { StoreInformationForm } from "@/features/stores/components/store-information-form"
-import { AccountTabProps } from "@/features/stores/types"
+import { type AccountTabProps } from "@/features/stores/types"
 
 async function AccountTab({ slug }: AccountTabProps) {
 

@@ -4,7 +4,7 @@ import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { getSaleEventsData } from '@/features/sale-events/data';
-import { SaleEventStatus } from '@/features/sale-events/types';
+import { type SaleEventStatus } from '@/features/sale-events/types';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
 export async function getSaleEventsAction(

@@ -1,11 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 
 import { getCurrentUserWithIdAndEmailAction } from '@/features/auth/actions'
 import { handleUserUploadAction } from '@/features/auth/actions/handle-user-upload.action'
 import { getUserId } from '@/features/auth/data/get-user-id'
 import { handlePresetUploadAction } from '@/features/global/actions/media/handle-preset-upload.action'
 import { createStorageService } from '@/features/global/services/storage'
-import { PresetRequest, UPLOAD_TYPES, type FileUploadData } from '@/features/global/types/media'
+import { type PresetRequest, UPLOAD_TYPES, type FileUploadData } from '@/features/global/types/media'
 import {
   ValidationError,
   validateUploadType,

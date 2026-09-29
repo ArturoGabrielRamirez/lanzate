@@ -1,4 +1,4 @@
-import { StoreUploadResponse } from "@/features/global/types/media";
+import { type StoreUploadResponse } from "@/features/global/types/media";
 import { prisma } from "@/utils/prisma";
 
 export async function updateStoreBannerData(storeId: number, bannerUrl: string): Promise<StoreUploadResponse> {

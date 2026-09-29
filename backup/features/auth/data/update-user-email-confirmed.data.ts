@@ -1,6 +1,6 @@
 "use server"
 
-import { UpdateUserEmailConfirmedParams } from "@/features/auth/types"
+import { type UpdateUserEmailConfirmedParams } from "@/features/auth/types"
 import { prisma } from "@/utils/prisma"
 import { createServerSideClient } from "@/utils/supabase/server"
 

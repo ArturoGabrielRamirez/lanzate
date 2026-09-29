@@ -1,6 +1,6 @@
 import { MessageCircleDashed } from "lucide-react";
 
-import { FeedErrorProps } from "@/features/dashboard/types";
+import { type FeedErrorProps } from "@/features/dashboard/types";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/features/shadcn/components/empty";
 import { Button } from "@/features/shadcn/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/features/shadcn/components/ui/card";

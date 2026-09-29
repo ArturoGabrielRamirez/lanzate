@@ -1,7 +1,7 @@
 import { MapPin, Phone, StoreIcon } from "lucide-react"
 
 import { OpenChatButton } from "@/features/orders/components/open-chat-button"
-import { OrderDetailsStoreProps } from "@/features/orders/types"
+import { type OrderDetailsStoreProps } from "@/features/orders/types"
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/features/shadcn/components/ui/card"
 import { cn } from "@/lib/utils"
 

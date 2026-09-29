@@ -10,9 +10,9 @@
  * ready:    double-arch brow (green) + smile
  */
 
+import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 
-import { AnimatePresence, motion } from 'framer-motion';
 
 import { MASCOT_BROW_COLOR, MASCOT_EXPRESSION_FADE } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import type { NaviExpressionProps, MascotState, SearchingMouth } from '@/features/ai-assistant/types/ai-assistant.types';

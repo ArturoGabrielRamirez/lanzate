@@ -1,5 +1,5 @@
-import { PrismaClient } from '@prisma/client'
-import { SupabaseClient, User } from '@supabase/supabase-js'
+import { type PrismaClient } from '@prisma/client'
+import { type SupabaseClient, type User } from '@supabase/supabase-js'
 
 import { validateNewUserCreationAction } from '@/features/account/actions'
 import { CryptoUtils } from '@/features/account/utils/crypto-utils'

@@ -1,6 +1,6 @@
 import { Edit, Key, Mail, Monitor, Shield, Smartphone } from "lucide-react"
 
-import { UserType } from "@/features/account/types"
+import { type UserType } from "@/features/account/types"
 import { maskEmail } from "@/features/account/utils"
 import { ChangeEmailButton, ChangePasswordButton } from "@/features/auth/components"
 import { Badge } from "@/features/shadcn/components/ui/badge"

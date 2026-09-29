@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { ROUTES } from "@/features/global/constants";
-import { WithClassName } from "@/features/global/types";
+import { type WithClassName } from "@/features/global/types";
 import { AnimatedShinyButton } from "@/features/shadcn/components/animated-shiny-button";
 import { Button } from "@/features/shadcn/components/button"
 import { cn } from "@/lib/utils";
