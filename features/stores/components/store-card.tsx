@@ -199,6 +199,11 @@ export function StoreCard({
                       Empleado
                     </Badge>
                   )}
+                  {!store.isEnabled && (
+                    <Badge variant="destructive" size="sm">
+                      {t("disabledBadge")}
+                    </Badge>
+                  )}
                   <DropDrawerTrigger asChild>
                     <Button startIcon={<MoreVertical className="h-4 w-4" />}>
                       {t("options")}
@@ -231,6 +236,11 @@ export function StoreCard({
                   {isEmployee && (
                     <Badge variant="info" size="sm">
                       Empleado
+                    </Badge>
+                  )}
+                  {!store.isEnabled && (
+                    <Badge variant="destructive" size="sm">
+                      {t("disabledBadge")}
                     </Badge>
                   )}
                   {!isEmployee && index < 5 && (

@@ -246,6 +246,11 @@ export function StoreHeaderVisual({
           </Badge>
         </motion.div>
       ) : null}
+      {isOwner && !store.isEnabled ? (
+        <Badge variant="destructive" size="sm" tooltip={t("disabledTooltip")}>
+          {t("disabledBadge")}
+        </Badge>
+      ) : null}
     </div>
   );
 

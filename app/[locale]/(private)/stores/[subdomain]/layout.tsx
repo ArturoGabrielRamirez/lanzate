@@ -10,6 +10,7 @@ import { getStoreLayoutDataAction } from '@/features/stores/actions/get-store-la
 import { StoreHeaderSkeleton } from '@/features/stores/components'
 /* import { StoreAdminSidebar } from '@/features/stores/components/store-admin-sidebar'
  */import { StoreBottomNavRegistrar } from '@/features/stores/components/store-bottom-nav-registrar'
+import { StoreDisabledScreen } from '@/features/stores/components/store-disabled-screen'
 import { StoreHeaderBar } from '@/features/stores/components/store-header-bar'
 import { StoreKeyboardShortcutsProvider } from '@/features/stores/components/store-keyboard-shortcuts-provider'
 import { StorePageHeader } from '@/features/stores/components/store-page-header'
@@ -68,7 +69,17 @@ export default async function StoreSubdomainLayout({
     notFound()
   }
 
-  const { storeId, sidebarAccessContext, expiryAlertCount } = result.payload
+  const { storeId, isEnabled, sidebarAccessContext, expiryAlertCount } = result.payload
+
+  // Employees are locked out of a disabled store entirely — no nav, no sidebar.
+  // The owner is never blocked here; they need access to re-enable it.
+  if (!isEnabled && !sidebarAccessContext.isOwner) {
+    return (
+      <Container as="section" className="grow flex">
+        <StoreDisabledScreen />
+      </Container>
+    )
+  }
 
   return (
     <>

@@ -1295,7 +1295,14 @@
     "header": {
       "ownerTooltip": "You are the store owner",
       "ownerBadge": "owner",
-      "noDescription": "No description"
+      "noDescription": "No description",
+      "disabledTooltip": "This store is disabled. Only you can see it and re-enable it",
+      "disabledBadge": "disabled"
+    },
+    "disabledScreen": {
+      "title": "This store is disabled",
+      "description": "The owner disabled access to this store. Contact them for more information.",
+      "backToStores": "Back to my stores"
     },
     "adminPanel": {
       "title": "Admin Panel",
@@ -1584,7 +1591,8 @@
       "goToSuppliers": "Suppliers",
       "goToSupplierOrders": "Supplier orders",
       "goToSettings": "Settings",
-      "goToHistory": "History"
+      "goToHistory": "History",
+      "disabledBadge": "Disabled"
     },
     "storeTabs": {
       "products": "Products",

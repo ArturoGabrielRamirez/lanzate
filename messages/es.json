@@ -1299,7 +1299,14 @@
     "header": {
       "ownerTooltip": "Sos el dueño de la tienda",
       "ownerBadge": "propietario",
-      "noDescription": "Sin descripción"
+      "noDescription": "Sin descripción",
+      "disabledTooltip": "Esta tienda está deshabilitada. Solo vos podés verla y reactivarla",
+      "disabledBadge": "deshabilitada"
+    },
+    "disabledScreen": {
+      "title": "Esta tienda está deshabilitada",
+      "description": "El dueño deshabilitó el acceso a esta tienda. Contactalo para más información.",
+      "backToStores": "Volver a mis tiendas"
     },
     "adminPanel": {
       "title": "Panel Administrativo",
@@ -1593,7 +1600,8 @@
       "goToSuppliers": "Suppliers",
       "goToSupplierOrders": "Órdenes de suppliers",
       "goToSettings": "Configuración",
-      "goToHistory": "Historial"
+      "goToHistory": "Historial",
+      "disabledBadge": "Deshabilitada"
     },
     "storeTabs": {
       "products": "Productos",

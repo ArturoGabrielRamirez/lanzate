@@ -27,6 +27,11 @@ export async function getStoreLayoutDataAction(subdomain: string) {
       ? { isOwner: true, permissions: null }
       : { isOwner: false, permissions: accessContext.permissions };
 
-    return formatSuccess('', { storeId, sidebarAccessContext, expiryAlertCount });
+    return formatSuccess('', {
+      storeId,
+      isEnabled: accessContext.store.isEnabled,
+      sidebarAccessContext,
+      expiryAlertCount,
+    });
   });
 }
