@@ -19,7 +19,8 @@
 import { AccountType } from '@prisma/client';
 
 import { BRANCH_ERROR_MESSAGES, STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
-import { createBranchData, countStoreBranchesData, getOwnedStoreByIdData, getStoreBranchesData } from '@/features/stores/data';
+import { createBranchData, countStoreBranchesData, getStoreBranchesData } from '@/features/stores/data';
+import { verifyStoreAccessByIdData } from '@/features/stores/data/verify-store-access-by-id.data';
 import type { Branch } from '@/features/stores/types/branch';
 import type { CreateBranchDataInput } from '@/features/stores/types/data';
 import { hasReachedBranchesPerStoreLimit } from '@/features/subscriptions/config';
@@ -29,9 +30,9 @@ export async function createBranchService(
     input: CreateBranchDataInput,
     userId: string
 ): Promise<Branch> {
-    const ownedStore = await getOwnedStoreByIdData(input.storeId, userId);
+    const access = await verifyStoreAccessByIdData(input.storeId, userId, 'can_manage_branches');
 
-    if (!ownedStore) {
+    if (!access) {
         throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
     }
 

@@ -2,7 +2,7 @@
  * Update Branch Service
  *
  * Business logic for updating an existing branch within a store.
- * - Verifies store ownership before allowing the update.
+ * - Verifies store access (owner or employee with can_manage_branches) before allowing the update.
  * - Calls the data layer to persist the branch changes.
  *
  * isMain is intentionally stripped from every update: it can never be set
@@ -11,11 +11,11 @@
  * would let a store end up with zero or two main branches.
  *
  * @param branchId - The ID of the branch to update
- * @param storeId - The store ID to verify ownership
+ * @param storeId - The store ID to verify access
  * @param input - The fields to update
  * @param userId - The ID of the user performing the update
  * @returns The updated branch record
- * @throws Error if store ownership check fails
+ * @throws Error if store access check fails
  *
  * @example
  * const branch = await updateBranchService('branch-123', 'store-456', {
@@ -23,7 +23,8 @@
  * }, 'user-789');
  */
 import { STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
-import { getOwnedStoreByIdData, updateBranchData } from '@/features/stores/data';
+import { updateBranchData } from '@/features/stores/data';
+import { verifyStoreAccessByIdData } from '@/features/stores/data/verify-store-access-by-id.data';
 import type { Branch } from '@/features/stores/types/branch';
 import type { UpdateBranchDataInput } from '@/features/stores/types/data';
 
@@ -33,9 +34,9 @@ export async function updateBranchService(
     input: UpdateBranchDataInput,
     userId: string
 ): Promise<Branch> {
-    const ownedStore = await getOwnedStoreByIdData(storeId, userId);
+    const access = await verifyStoreAccessByIdData(storeId, userId, 'can_manage_branches');
 
-    if (!ownedStore) {
+    if (!access) {
         throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
     }
 

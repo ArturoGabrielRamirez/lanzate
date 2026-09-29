@@ -1,6 +1,7 @@
 import { BRANCH_ERROR_MESSAGES, STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
-import { getOwnedStoreByIdData, getStoreBranchesData } from '@/features/stores/data';
+import { getStoreBranchesData } from '@/features/stores/data';
 import { setBranchAsMainData } from '@/features/stores/data/set-branch-as-main.data';
+import { verifyStoreAccessByIdData } from '@/features/stores/data/verify-store-access-by-id.data';
 import { prisma } from '@/lib/prisma';
 
 /**
@@ -16,8 +17,8 @@ export async function setMainBranchService(
     storeId: string,
     userId: string
 ): Promise<void> {
-    const ownedStore = await getOwnedStoreByIdData(storeId, userId);
-    if (!ownedStore) throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
+    const access = await verifyStoreAccessByIdData(storeId, userId, 'can_manage_branches');
+    if (!access) throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
 
     const branches = await getStoreBranchesData(storeId);
     const branch = branches.find((b) => b.id === branchId);

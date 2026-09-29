@@ -2,8 +2,9 @@ import { BRANCH_ERROR_MESSAGES, STORE_ERROR_MESSAGES } from '@/features/stores/c
 import { deleteBranchData } from '@/features/stores/data/delete-branch.data';
 import { discardBranchInventoryData } from '@/features/stores/data/discard-branch-inventory.data';
 import { getBranchStockSummaryData } from '@/features/stores/data/get-branch-stock-summary.data';
-import { getOwnedStoreByIdData, getStoreBranchesData } from '@/features/stores/data';
+import { getStoreBranchesData } from '@/features/stores/data';
 import { transferBranchInventoryData } from '@/features/stores/data/transfer-branch-inventory.data';
+import { verifyStoreAccessByIdData } from '@/features/stores/data/verify-store-access-by-id.data';
 import type { BranchStockResolutionInput } from '@/features/stores/types/branch';
 import { prisma } from '@/lib/prisma';
 
@@ -19,8 +20,8 @@ export async function transferMainAndDeleteBranchService(
     userId: string,
     stockResolution?: BranchStockResolutionInput
 ): Promise<void> {
-    const ownedStore = await getOwnedStoreByIdData(storeId, userId);
-    if (!ownedStore) throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
+    const access = await verifyStoreAccessByIdData(storeId, userId, 'can_manage_branches');
+    if (!access) throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
 
     const branches = await getStoreBranchesData(storeId);
 
