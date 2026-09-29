@@ -7,8 +7,10 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
 import { ORDER_ERROR_MESSAGES, ORDER_SUCCESS_MESSAGES } from '@/features/sales/constants/messages'
 import { CHANGEABLE_PAYMENT_METHOD_VALUES } from '@/features/sales/constants/payment-methods'
+import { getOrderStoreIdData } from '@/features/sales/data'
 import { changeOrderPaymentMethodService } from '@/features/sales/services/change-order-payment-method.service'
 import type { ChangeOrderPaymentMethodInput } from '@/features/sales/types/order-management.types'
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service'
 
 export async function changeOrderPaymentMethodAction(input: ChangeOrderPaymentMethodInput) {
   return actionWrapper(async () => {
@@ -19,6 +21,10 @@ export async function changeOrderPaymentMethodAction(input: ChangeOrderPaymentMe
     if (!input.newMethod || !(CHANGEABLE_PAYMENT_METHOD_VALUES as readonly string[]).includes(input.newMethod)) {
       throw new Error(`Invalid payment method: ${input.newMethod}`)
     }
+
+    const storeId = await getOrderStoreIdData(input.orderId)
+    if (!storeId) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
+    await requireStoreAccessForAction(storeId, dbUser.id)
 
     const result = await changeOrderPaymentMethodService(dbUser.id, input)
 

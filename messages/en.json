@@ -728,6 +728,7 @@
       "notFound": "Store not found",
       "subdomainRequired": "Subdomain is required",
       "storeIdRequired": "Store ID is required",
+      "disabled": "This store is disabled. Contact the owner for more information.",
       "genericError": "An error occurred. Please try again."
     },
     "branch": {

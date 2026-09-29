@@ -17,6 +17,7 @@ import { posOrderSchema } from '@/features/sales/schemas/order-creation.schema'
 import { createPosOrderService } from '@/features/sales/services/create-pos-order.service'
 import type { PosOrderInput, PosOrderResult } from '@/features/sales/types'
 import { getBranchPaymentMethodsData } from '@/features/stores/data/get-branch-payment-methods.data'
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service'
 
 /**
  * Create POS Order Action
@@ -56,6 +57,8 @@ export async function createPosOrderAction(
 ): Promise<ServerResponse<PosOrderResult>> {
   return actionWrapper<PosOrderResult>(async () => {
     const { dbUser } = await requireAuth(ORDER_ERROR_MESSAGES.NOT_AUTHENTICATED)
+
+    await requireStoreAccessForAction(input.storeId, dbUser.id)
 
     await posOrderSchema.validate(input, { abortEarly: false })
 

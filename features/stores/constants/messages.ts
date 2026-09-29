@@ -50,6 +50,7 @@ export const STORE_ERROR_MESSAGES = {
   LIMIT_REACHED_PRO: 'errors.store.limitReached.pro',
   GENERIC_ERROR: 'errors.store.genericError',
   GENERAL_SETTINGS_UPDATE_FAILED: 'errors.store.generalSettingsUpdateFailed',
+  DISABLED: 'errors.store.disabled',
 } as const;
 
 export const BRANCH_ERROR_MESSAGES = {

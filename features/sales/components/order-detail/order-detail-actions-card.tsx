@@ -13,6 +13,7 @@ import {
 } from "@/features/global/components/base-card";
 import { Button } from "@/features/global/components/button/button";
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
+import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { cancelOrderAction } from "@/features/sales/actions/cancel-order.action";
 import { RefundOrderDialog } from "@/features/sales/components/order-detail/refund-order-dialog";
 import type { OrderDetailActionsCardProps } from "@/features/sales/types/order-detail.types";
@@ -52,7 +53,7 @@ export function OrderDetailActionsCard({
     try {
       const response = await cancelOrderAction({ orderId, stockReturnMode: "RESTOCK_ALL" });
       if (response.hasError) {
-        toast.error(response.message);
+        toast.error(translateMessageKey(response.message, tGlobal, tGlobal("global.errors.unexpected")));
       } else {
         toast.success(t("detail.actions.cancelSuccess"));
         router.refresh();

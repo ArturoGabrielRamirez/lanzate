@@ -732,6 +732,7 @@
       "notFound": "Tienda no encontrada",
       "subdomainRequired": "El subdominio es obligatorio",
       "storeIdRequired": "El ID de la tienda es obligatorio",
+      "disabled": "Esta tienda está deshabilitada. Contactá al dueño para más información.",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente."
     },
     "branch": {
