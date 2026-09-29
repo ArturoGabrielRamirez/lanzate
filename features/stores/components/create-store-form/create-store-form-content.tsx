@@ -72,6 +72,7 @@ export function CreateStoreFormContent() {
                     email: values.contact.email || null,
                     logoUrl: values.media.logo.filter((i) => i.status === 'uploaded')[0]?.url ?? null,
                     coverImage: values.media.banner.filter((i) => i.status === 'uploaded')[0]?.url ?? null,
+                    storefrontEnabled: values.settings.isPublic,
                 };
 
                 const result = await createStoreAction(actionInput);

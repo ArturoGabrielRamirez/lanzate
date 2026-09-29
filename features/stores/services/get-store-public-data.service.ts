@@ -4,13 +4,9 @@
  * Business logic for retrieving a store's public data.
  * Validates the store exists and is accessible.
  *
- * Future: add checks for store status (active/suspended),
- * subscription validity, or geo-blocking here — without
- * touching the data or action layers.
- *
  * @param subdomain - The store subdomain to look up
  * @returns StorePublicData (store + theme)
- * @throws Error if store is not found
+ * @throws Error if store is not found or its storefront is disabled
  */
 import { STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { getStorePublicDataData } from '@/features/stores/data';
@@ -22,6 +18,12 @@ export async function getStorePublicDataService(
     const data = await getStorePublicDataData(subdomain);
 
     if (!data) {
+        throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
+    }
+
+    // storefrontEnabled === false means the owner hid the public storefront —
+    // treat it the same as a non-existent store for anonymous visitors
+    if (!data.store.storefrontEnabled) {
         throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
     }
 

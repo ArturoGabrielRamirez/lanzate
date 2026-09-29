@@ -19,7 +19,8 @@ import type { Branch, Store } from '@prisma/client';
  * Extends the Yup-validated form input with optional media URLs
  * that are resolved server-side before the DB write.
  */
-export type CreateStoreDataInput = CreateStoreInput & Partial<Pick<Store, 'logoUrl' | 'coverImage'>>;
+export type CreateStoreDataInput = CreateStoreInput &
+  Partial<Pick<Store, 'logoUrl' | 'coverImage' | 'storefrontEnabled'>>;
 
 /**
  * Input for creating a branch record in the database.

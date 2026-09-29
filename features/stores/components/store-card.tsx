@@ -350,6 +350,7 @@ export function StoreCard({
               href={`/stores/${store.subdomain}`}
               className="absolute inset-0 z-[1]"
               aria-label={store.name}
+              onMouseDown={(e) => e.preventDefault()}
             />
             <BaseCardFooter>
               <div className="flex items-center gap-1 text-muted-foreground">

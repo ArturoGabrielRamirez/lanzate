@@ -147,6 +147,9 @@ export const createStoreMultiStepSchema = () =>
     // Media fields (optional — already uploaded before submission)
     logoUrl: yup.string().url().nullable().optional(),
     coverImage: yup.string().url().nullable().optional(),
+
+    // Settings
+    storefrontEnabled: yup.boolean().optional().default(true),
   });
 
 export type CreateStoreMultiStepInput = yup.InferType<ReturnType<typeof createStoreMultiStepSchema>>;
