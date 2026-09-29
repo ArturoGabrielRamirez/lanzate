@@ -14,10 +14,10 @@
  */
 
 import { tool } from 'ai';
-import { z } from 'zod';
 
 import { listBranchesForAiData } from '@/features/ai-assistant/data/list-branches-for-ai.data';
 import { listProductsForAiData } from '@/features/ai-assistant/data/list-products-for-ai.data';
+import { listBranchesWhatsappSchema, listProductsWhatsappSchema } from '@/features/whatsapp-bot/schemas/whatsapp-tools.schema';
 
 export function buildWhatsappReadTools(storeId: string) {
   return {
@@ -28,14 +28,7 @@ export function buildWhatsappReadTools(storeId: string) {
     list_products: tool({
       description:
         'Lists active products in the store. Pass `name_filter` to search by product name (case-insensitive partial match). Omit to get all products. Returns a preformatted text list.',
-      parameters: z.object({
-        name_filter: z
-          .string()
-          .optional()
-          .describe(
-            'Optional partial product name to filter results (e.g. "remera").'
-          ),
-      }),
+      parameters: listProductsWhatsappSchema,
       execute: async ({ name_filter }: { name_filter?: string }) => {
         const items = await listProductsForAiData(storeId);
         const filtered = name_filter
@@ -71,7 +64,7 @@ export function buildWhatsappReadTools(storeId: string) {
     list_branches: tool({
       description:
         'Lists all branches (physical locations) of the store. Returns name, address, and main branch indicator.',
-      parameters: z.object({}),
+      parameters: listBranchesWhatsappSchema,
       execute: async () => {
         const branches = await listBranchesForAiData(storeId);
 

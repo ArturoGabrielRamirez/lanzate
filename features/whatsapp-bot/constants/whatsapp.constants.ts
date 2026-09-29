@@ -44,3 +44,6 @@ export const STORE_NOT_FOUND_MESSAGE =
 
 /** Base URL for WhatsApp deep links. */
 export const WHATSAPP_DEEP_LINK_BASE = 'https://wa.me';
+
+/** Valid store subdomain token pattern used to extract the store from an inbound message. */
+export const SUBDOMAIN_REGEX = /^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/;

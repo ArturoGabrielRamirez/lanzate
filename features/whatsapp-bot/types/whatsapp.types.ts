@@ -5,8 +5,9 @@
  * All types are exported from this file and re-exported from the types index.
  */
 
-import type { AiMessageRole, WhatsappMessage, WhatsappSession, Store } from '@prisma/client';
 import type { QuotaStatus } from '@/features/ai-assistant/types/ai-assistant.types';
+
+import type { AiMessageRole, WhatsappMessage, WhatsappSession, Store } from '@prisma/client';
 
 // ---------------------------------------------------------------------------
 // Webhook Payload Types (from Meta)

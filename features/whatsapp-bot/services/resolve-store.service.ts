@@ -13,12 +13,10 @@
  * @returns Store context or null
  */
 
+import { SUBDOMAIN_REGEX } from '@/features/whatsapp-bot/constants/whatsapp.constants';
 import { findStoreBySubdomainForBotData } from '@/features/whatsapp-bot/data/find-store-by-subdomain.data';
 import { getWhatsappSessionData } from '@/features/whatsapp-bot/data/get-whatsapp-session.data';
 import type { ResolveStoreInput, ResolveStoreResult } from '@/features/whatsapp-bot/types/whatsapp.types';
-
-/** Regex for a valid store subdomain token in a message. */
-const SUBDOMAIN_REGEX = /^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/;
 
 export async function resolveStoreService(
   params: ResolveStoreInput

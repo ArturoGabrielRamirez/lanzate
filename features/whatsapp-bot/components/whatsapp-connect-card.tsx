@@ -1,13 +1,13 @@
 "use client";
 
-import QRCode from "qrcode";
 import { Check, Copy, Info, MessageCircle } from "lucide-react";
+import QRCode from "qrcode";
 import { useEffect, useRef, useState } from "react";
 
 import { BaseSurface } from "@/features/global/components/base-surface/base-surface";
 import { Button } from "@/features/global/components/button/button";
-import { buildDeepLink } from "@/features/whatsapp-bot/utils";
 import type { WhatsappConnectCardProps } from "@/features/whatsapp-bot/types";
+import { buildDeepLink } from "@/features/whatsapp-bot/utils";
 
 export function WhatsappConnectCard({
   storeSubdomain,
