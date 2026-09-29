@@ -73,7 +73,6 @@ export function EditBranchForm({ branchId, storeId, trigger, initialStep }: Edit
                     isOpen: true,
                     isLoading: false,
                     initialValues: mapBranchToFormState(branch),
-                    isMainLocked: branch.isMain && branch.branchCount === 1,
                 });
             })
             .catch(() => {
@@ -110,7 +109,7 @@ export function EditBranchForm({ branchId, storeId, trigger, initialStep }: Edit
                 ) : state.initialValues ? (
                     <EditBranchProvider initialValues={state.initialValues}>
                         <EditFormSync onClose={handleClose} initialStep={initialStep} />
-                        <EditToCreateBridge isMainLocked={state.isMainLocked}>
+                        <EditToCreateBridge>
                             <EditBranchFormContent branchId={branchId} storeId={storeId} />
                         </EditToCreateBridge>
                     </EditBranchProvider>

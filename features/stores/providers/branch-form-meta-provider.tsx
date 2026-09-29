@@ -8,17 +8,16 @@ import type { ReactNode } from "react";
 
 /**
  * Provider for branch form metadata.
- * 
- * Used to pass metadata (like isMainLocked) to form steps consistently
+ *
+ * Used to pass metadata (like isEditMode) to form steps consistently
  * between create and edit flows.
  */
 export function BranchFormMetaProvider({
-    isMainLocked,
     isEditMode = false,
     children,
 }: BranchFormMeta & { children: ReactNode }) {
     return (
-        <BranchFormMetaContext.Provider value={{ isMainLocked, isEditMode }}>
+        <BranchFormMetaContext.Provider value={{ isEditMode }}>
             {children}
         </BranchFormMetaContext.Provider>
     );
