@@ -1067,7 +1067,9 @@
             "namePlaceholder": "e.g. Downtown Branch",
             "isMainLabel": "This is the main branch",
             "isMainHelper": "Only one main branch per store is allowed.",
-            "isMainLockedHelper": "This is the only branch and must be the main branch."
+            "isMainLockedHelper": "This is the only branch and must be the main branch.",
+            "isMainReadonlyIsMain": "This is the main branch. To transfer that role to another branch, do it from the actions menu.",
+            "isMainReadonlyNotMain": "This is not the main branch. To set it as main, do it from the actions menu."
           },
           "contact": {
             "title": "Contact Information",
