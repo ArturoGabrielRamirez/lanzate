@@ -4522,7 +4522,13 @@
   },
   "storefront": {
     "header": {
-      "products": "Products"
+      "products": "Products",
+      "accountMenu": {
+        "title": "My account",
+        "myOrders": "My orders",
+        "profile": "Profile",
+        "logout": "Log out"
+      }
     },
     "meta": {
       "storeNotFound": "Store not found",
@@ -4777,6 +4783,7 @@
     },
     "myOrders": {
       "pageTitle": "My orders",
+      "subtitle": "Order history for {name}",
       "orderNumber": "Order #{num}",
       "contact": "Contact",
       "viewOrder": "View order",
@@ -4811,6 +4818,14 @@
       "errorBody": "Try reloading the page.",
       "recentlyLinked": "Recently linked",
       "productCount": "{count, plural, one {# product} other {# products}}"
+    },
+    "profile": {
+      "pageTitle": "Profile",
+      "title": "Profile",
+      "subtitle": "Your account information at {name}",
+      "email": "Email address",
+      "memberSince": "Member since {date}",
+      "viewOrders": "View my orders"
     },
     "postCheckout": {
       "closeAria": "Close",

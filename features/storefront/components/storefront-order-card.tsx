@@ -15,17 +15,25 @@
 
 import { useTranslations } from 'next-intl'
 
+import { BaseCard, BaseCardContent } from '@/features/global/components/base-card/base-card'
 import { formatNumber } from '@/features/global/utils/format-currency'
 import { Badge } from '@/features/shadcn/components/ui/badge'
 import { Button } from '@/features/shadcn/components/ui/button'
-import { Card, CardContent } from '@/features/shadcn/components/ui/card'
 import { WhatsAppIcon } from '@/features/storefront/components/whatsapp-icon'
 import type { StorefrontOrderCardProps } from '@/features/storefront/types/buyer-orders.types'
 import { Link } from '@/i18n/navigation'
 
+const sfMutedText = { color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }
+
 export function StorefrontOrderCard({ order, subdomain }: StorefrontOrderCardProps) {
   const t = useTranslations('storefront.myOrders')
+  const tStatus = useTranslations('orders.buyerLifecycleStatus')
   const orderNumber = order.saleNumber.toString().padStart(4, '0')
+
+  function getStatusLabel(status: string): string {
+    try { return tStatus(status as Parameters<typeof tStatus>[0]) }
+    catch { return status }
+  }
 
   const formattedDate = new Date(order.createdAt).toLocaleDateString('es-AR', {
     year: 'numeric',
@@ -45,18 +53,27 @@ export function StorefrontOrderCard({ order, subdomain }: StorefrontOrderCardPro
     : null
 
   return (
-    <Card>
-      <CardContent className="p-4">
+    <BaseCard
+      style={{
+        backgroundColor: 'var(--sf-bg)',
+        borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
+      }}
+    >
+      <BaseCardContent>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           {/* Order info */}
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="font-semibold">{t('orderNumber', { num: orderNumber })}</span>
-              <Badge variant="secondary">{order.lifecycleStatus}</Badge>
+              <span className="font-semibold" style={{ color: 'var(--sf-text)' }}>
+                {t('orderNumber', { num: orderNumber })}
+              </span>
+              <Badge variant="secondary">{getStatusLabel(order.lifecycleStatus)}</Badge>
             </div>
-            <p className="text-sm text-muted-foreground">{formattedDate}</p>
-            <p className="text-sm font-medium">{formattedTotal}</p>
-            <p className="text-xs text-muted-foreground">{order.branch.name}</p>
+            <p className="text-sm" style={sfMutedText}>{formattedDate}</p>
+            <p className="text-sm font-medium" style={{ color: 'var(--sf-text)' }}>
+              {formattedTotal}
+            </p>
+            <p className="text-xs" style={sfMutedText}>{order.branch.name}</p>
           </div>
 
           {/* Actions */}
@@ -75,15 +92,22 @@ export function StorefrontOrderCard({ order, subdomain }: StorefrontOrderCardPro
             )}
 
             {/* Ver pedido */}
-            <Button asChild variant="outline" size="sm">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              style={{
+                color: 'var(--sf-text)',
+                borderColor: 'color-mix(in srgb, var(--sf-text) 20%, transparent)',
+              }}
+            >
               <Link href={`/s/${subdomain}/orders/${order.id}`}>
                 {t('viewOrder')}
               </Link>
             </Button>
           </div>
         </div>
-      </CardContent>
-    </Card>
+      </BaseCardContent>
+    </BaseCard>
   )
 }
-

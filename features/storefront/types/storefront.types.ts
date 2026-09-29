@@ -11,6 +11,13 @@ import type { StorePublicData, StoreTheme } from '@/features/stores/types';
 import type { Store } from '@prisma/client';
 
 /**
+ * Params for the buyer Profile page
+ */
+export interface ProfilePageParams {
+    params: Promise<{ locale: string; subdomain: string }>;
+}
+
+/**
  * Props for StorefrontLayout component
  */
 export interface StorefrontLayoutProps {
@@ -25,6 +32,15 @@ export interface StorefrontLayoutProps {
 export interface StorefrontHeaderProps {
     store: Store;
     theme: StoreTheme;
+}
+
+/**
+ * Props for StorefrontAccountMenu component
+ */
+export interface StorefrontAccountMenuProps {
+    subdomain: string;
+    avatarUrl: string | null;
+    accountInitial: string | null;
 }
 
 /**

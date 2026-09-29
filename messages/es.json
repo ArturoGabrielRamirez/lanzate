@@ -4532,7 +4532,13 @@
       "productNotFoundDesc": "El producto que buscas no existe o no está disponible."
     },
     "header": {
-      "products": "Productos"
+      "products": "Productos",
+      "accountMenu": {
+        "title": "Mi cuenta",
+        "myOrders": "Mis pedidos",
+        "profile": "Perfil",
+        "logout": "Cerrar sesión"
+      }
     },
     "product": {
       "startingAt": "Desde",
@@ -4781,6 +4787,7 @@
     },
     "myOrders": {
       "pageTitle": "Mis pedidos",
+      "subtitle": "Historial de pedidos realizados en {name}",
       "orderNumber": "Pedido #{num}",
       "contact": "Contactar",
       "viewOrder": "Ver pedido",
@@ -4815,6 +4822,14 @@
       "errorBody": "Intentá recargar la página.",
       "recentlyLinked": "Recién vinculado",
       "productCount": "{count, plural, one {# producto} other {# productos}}"
+    },
+    "profile": {
+      "pageTitle": "Perfil",
+      "title": "Perfil",
+      "subtitle": "Tu información de cuenta en {name}",
+      "email": "Correo electrónico",
+      "memberSince": "Miembro desde {date}",
+      "viewOrders": "Ver mis pedidos"
     },
     "postCheckout": {
       "closeAria": "Cerrar",

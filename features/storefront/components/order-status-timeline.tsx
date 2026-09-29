@@ -38,22 +38,40 @@ export function OrderStatusTimeline({ events }: OrderStatusTimelineProps) {
         const context = getOrderEventContext(event, t)
 
         return (
-          <TimelineCard key={event.id} expandable={false} divided={false}>
+          <TimelineCard
+            key={event.id}
+            expandable={false}
+            divided={false}
+            className="bg-[color-mix(in_srgb,var(--sf-primary)_5%,var(--sf-bg))]!"
+          >
             <div className="flex items-start gap-3 p-3">
               <div className="mt-0.5 shrink-0">
                 {isLast ? (
-                  <CheckCircle2 className="h-4 w-4 text-primary" />
+                  <CheckCircle2 className="h-4 w-4" style={{ color: 'var(--sf-primary)' }} />
                 ) : (
-                  <Circle className="h-4 w-4 text-muted-foreground/50" />
+                  <Circle
+                    className="h-4 w-4"
+                    style={{ color: 'color-mix(in srgb, var(--sf-text) 35%, transparent)' }}
+                  />
                 )}
               </div>
 
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium">{t(labelKey)}</p>
+                <p className="text-sm font-medium" style={{ color: 'var(--sf-text)' }}>
+                  {t(labelKey)}
+                </p>
                 {context && (
-                  <p className="mt-0.5 text-xs text-muted-foreground">{context}</p>
+                  <p
+                    className="mt-0.5 text-xs"
+                    style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}
+                  >
+                    {context}
+                  </p>
                 )}
-                <time className="mt-0.5 block text-xs text-muted-foreground">
+                <time
+                  className="mt-0.5 block text-xs"
+                  style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}
+                >
                   {new Date(event.createdAt).toLocaleString()}
                 </time>
               </div>

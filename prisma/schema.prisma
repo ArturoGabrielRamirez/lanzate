@@ -488,6 +488,11 @@ model Branch {
   deliveryFreeAbove Decimal? @map("delivery_free_above") @db.Decimal(10, 2)
   storeId           String   @map("store_id")
 
+  // Soft-delete: a branch is archived (never hard-deleted) so historical
+  // Orders/Payments/Fulfillments/InventoryMovements keep a valid branchId
+  // for billing and reporting purposes. Null = active branch.
+  deletedAt DateTime? @map("deleted_at")
+
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -503,6 +508,7 @@ model Branch {
   productBatches     ProductBatch[]
 
   @@index([storeId])
+  @@index([storeId, deletedAt])
   @@map("branches")
 }
 

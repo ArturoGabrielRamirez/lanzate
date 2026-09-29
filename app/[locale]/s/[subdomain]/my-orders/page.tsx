@@ -18,6 +18,8 @@ import { getTranslations } from 'next-intl/server'
 
 import { getUserBySupabaseId } from '@/features/auth/data'
 import { Container } from '@/features/global/components/container'
+import { Text } from '@/features/global/components/typography/text/text'
+import { Title } from '@/features/global/components/typography/title/title'
 import { BuyerOrdersContainer } from '@/features/storefront/components/buyer-orders-container'
 import type { MyOrdersPageParams } from '@/features/storefront/types/buyer-orders.types'
 import { getStorePublicDataAction } from '@/features/stores/actions'
@@ -31,6 +33,7 @@ export async function generateMetadata({ params }: MyOrdersPageParams) {
 
 export default async function MyOrdersPage({ params }: MyOrdersPageParams) {
   const { subdomain } = await params
+  const t = await getTranslations('storefront.myOrders')
 
   // ── Auth check ────────────────────────────────────────────────────────────
   const supabase = await createClient()
@@ -61,10 +64,15 @@ export default async function MyOrdersPage({ params }: MyOrdersPageParams) {
     <Container innerClassName="py-8">
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold">Mis pedidos</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Historial de pedidos realizados en {store.name}
-          </p>
+          <Title as="h1" size="lg" className="border-none pb-0" style={{ color: 'var(--sf-text)' }}>
+            {t('pageTitle')}
+          </Title>
+          <Text
+            className="mt-1"
+            style={{ color: 'color-mix(in srgb, var(--sf-text) 65%, transparent)' }}
+          >
+            {t('subtitle', { name: store.name })}
+          </Text>
         </div>
         <BuyerOrdersContainer
           userId={dbUser!.id}

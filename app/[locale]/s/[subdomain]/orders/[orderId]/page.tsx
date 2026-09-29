@@ -11,6 +11,7 @@
 import { getTranslations } from 'next-intl/server'
 
 import { Container } from '@/features/global/components/container'
+import { Text } from '@/features/global/components/typography/text/text'
 import { Card, CardContent } from '@/features/shadcn/components/ui/card'
 import { OrderTrackingClient } from '@/features/storefront/components/order-tracking-client'
 import { getStorefrontOrderTrackingAction } from '@/features/storefront/orders/actions/get-storefront-order-tracking.action'
@@ -39,10 +40,17 @@ export default async function OrderTrackingPage({
   if (result.hasError || !result.payload) {
     return (
       <Container innerClassName="py-8">
-        <Card>
+        <Card style={{ backgroundColor: 'var(--sf-bg)', borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}>
           <CardContent className="py-12 text-center">
-            <p className="text-lg font-semibold">{t('notFound.title')}</p>
-            <p className="mt-2 text-sm text-muted-foreground">{t('notFound.description')}</p>
+            <p className="text-lg font-semibold" style={{ color: 'var(--sf-text)' }}>
+              {t('notFound.title')}
+            </p>
+            <Text
+              className="mt-2"
+              style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}
+            >
+              {t('notFound.description')}
+            </Text>
           </CardContent>
         </Card>
       </Container>

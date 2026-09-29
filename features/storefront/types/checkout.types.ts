@@ -20,6 +20,9 @@ export type CheckoutFormProps = {
   shippingFreeAbove: number | null
   storeLegalContent: string | null
   storeName: string
+  /** Whether the buyer has an active session — when true, the order is created
+   *  already linked to their account instead of as an anonymous guest order. */
+  isAuthenticated: boolean
 }
 
 export type MpBricksWidgetProps = {

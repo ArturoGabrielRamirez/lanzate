@@ -23,6 +23,13 @@ import {
 import { Separator } from '@/features/shadcn/components/ui/separator'
 import type { PaymentInstructionsCardProps } from '@/features/storefront/types/tracking.types'
 
+const sfMutedText = { color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }
+const sfBorder = { borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }
+const sfOutlineButton = {
+  color: 'var(--sf-text)',
+  borderColor: 'color-mix(in srgb, var(--sf-text) 20%, transparent)',
+}
+
 export function PaymentInstructionsCard({ paymentMethod }: PaymentInstructionsCardProps) {
   const t = useTranslations('storefront.orderTracking.paymentInstructions')
   const [copiedField, setCopiedField] = useState<string | null>(null)
@@ -52,19 +59,28 @@ export function PaymentInstructionsCard({ paymentMethod }: PaymentInstructionsCa
   }
 
   return (
-    <Card className="border-primary/40 bg-primary/5">
+    <Card
+      style={{
+        backgroundColor: 'color-mix(in srgb, var(--sf-primary) 5%, var(--sf-bg))',
+        borderColor: 'color-mix(in srgb, var(--sf-primary) 40%, transparent)',
+      }}
+    >
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">{t('title')}</CardTitle>
+        <CardTitle className="text-base" style={{ color: 'var(--sf-text)' }}>
+          {t('title')}
+        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         {/* Label / method name */}
         {paymentMethod.label && (
-          <p className="text-sm font-medium">{paymentMethod.label}</p>
+          <p className="text-sm font-medium" style={{ color: 'var(--sf-text)' }}>
+            {paymentMethod.label}
+          </p>
         )}
 
         {/* Fallback description for methods without transfer details (e.g. CARD, CASH) */}
         {!paymentMethod.alias && !paymentMethod.cbu && !paymentMethod.aliasMp && !paymentMethod.qrImageUrl && (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm" style={sfMutedText}>
             {paymentMethod.type === 'CASH'
               ? t('cashDescription')
               : paymentMethod.type === 'CARD'
@@ -76,16 +92,16 @@ export function PaymentInstructionsCard({ paymentMethod }: PaymentInstructionsCa
         {/* Bank */}
         {paymentMethod.bank && (
           <div className="text-sm">
-            <span className="text-muted-foreground">{t('bank')}: </span>
-            <span className="font-medium">{paymentMethod.bank}</span>
+            <span style={sfMutedText}>{t('bank')}: </span>
+            <span className="font-medium" style={{ color: 'var(--sf-text)' }}>{paymentMethod.bank}</span>
           </div>
         )}
 
         {/* Account holder */}
         {paymentMethod.accountHolder && (
           <div className="text-sm">
-            <span className="text-muted-foreground">{t('accountHolder')}: </span>
-            <span className="font-medium">{paymentMethod.accountHolder}</span>
+            <span style={sfMutedText}>{t('accountHolder')}: </span>
+            <span className="font-medium" style={{ color: 'var(--sf-text)' }}>{paymentMethod.accountHolder}</span>
           </div>
         )}
 
@@ -93,13 +109,16 @@ export function PaymentInstructionsCard({ paymentMethod }: PaymentInstructionsCa
         {paymentMethod.cbu && (
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0 text-sm">
-              <span className="text-muted-foreground">CBU: </span>
-              <span className="font-mono font-medium break-all">{paymentMethod.cbu}</span>
+              <span style={sfMutedText}>CBU: </span>
+              <span className="font-mono font-medium break-all" style={{ color: 'var(--sf-text)' }}>
+                {paymentMethod.cbu}
+              </span>
             </div>
             <Button
               variant="outline"
               size="sm"
               className="shrink-0"
+              style={sfOutlineButton}
               onClick={() => handleCopy(paymentMethod.cbu!, 'cbu')}
             >
               <Copy className="mr-1 h-3 w-3" />
@@ -112,13 +131,16 @@ export function PaymentInstructionsCard({ paymentMethod }: PaymentInstructionsCa
         {paymentMethod.alias && (
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0 text-sm">
-              <span className="text-muted-foreground">{t('alias')}: </span>
-              <span className="font-mono font-medium">{paymentMethod.alias}</span>
+              <span style={sfMutedText}>{t('alias')}: </span>
+              <span className="font-mono font-medium" style={{ color: 'var(--sf-text)' }}>
+                {paymentMethod.alias}
+              </span>
             </div>
             <Button
               variant="outline"
               size="sm"
               className="shrink-0"
+              style={sfOutlineButton}
               onClick={() => handleCopy(paymentMethod.alias!, 'alias')}
             >
               <Copy className="mr-1 h-3 w-3" />
@@ -131,13 +153,16 @@ export function PaymentInstructionsCard({ paymentMethod }: PaymentInstructionsCa
         {paymentMethod.aliasMp && (
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0 text-sm">
-              <span className="text-muted-foreground">Alias MP: </span>
-              <span className="font-mono font-medium">{paymentMethod.aliasMp}</span>
+              <span style={sfMutedText}>Alias MP: </span>
+              <span className="font-mono font-medium" style={{ color: 'var(--sf-text)' }}>
+                {paymentMethod.aliasMp}
+              </span>
             </div>
             <Button
               variant="outline"
               size="sm"
               className="shrink-0"
+              style={sfOutlineButton}
               onClick={() => handleCopy(paymentMethod.aliasMp!, 'aliasMp')}
             >
               <Copy className="mr-1 h-3 w-3" />
@@ -149,7 +174,7 @@ export function PaymentInstructionsCard({ paymentMethod }: PaymentInstructionsCa
         {/* QR image */}
         {paymentMethod.qrImageUrl && (
           <>
-            <Separator />
+            <Separator style={sfBorder} />
             <div className="flex justify-center">
               <Image
                 src={paymentMethod.qrImageUrl}
@@ -157,6 +182,7 @@ export function PaymentInstructionsCard({ paymentMethod }: PaymentInstructionsCa
                 width={200}
                 height={200}
                 className="rounded-lg border"
+                style={sfBorder}
               />
             </div>
           </>
@@ -165,11 +191,12 @@ export function PaymentInstructionsCard({ paymentMethod }: PaymentInstructionsCa
         {/* Share button — shown only on platforms that support Web Share API */}
         {canShare && (
           <>
-            <Separator />
+            <Separator style={sfBorder} />
             <Button
               variant="outline"
               size="sm"
               className="w-full"
+              style={sfOutlineButton}
               onClick={() => void handleShare()}
             >
               <Share2 className="mr-2 h-4 w-4" />

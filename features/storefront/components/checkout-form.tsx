@@ -26,10 +26,12 @@ import { CheckoutStepCard } from '@/features/storefront/components/checkout-step
 import { MpBricksWidget } from '@/features/storefront/components/mp-bricks-widget'
 import { useCart } from '@/features/storefront/context/cart-context'
 import { createGuestStorefrontOrderAction } from '@/features/storefront/orders/actions/create-guest-storefront-order.action'
+import { createStorefrontOrderAction } from '@/features/storefront/orders/actions/create-storefront-order.action'
 import { getStorefrontBranchesAction } from '@/features/storefront/orders/actions/get-storefront-branches.action'
 import { getStorefrontPaymentMethodsAction } from '@/features/storefront/orders/actions/get-storefront-payment-methods.action'
 import { checkoutUiSchema } from '@/features/storefront/orders/schemas/checkout-ui.schema'
 import type { CheckoutUiValues } from '@/features/storefront/orders/schemas/checkout-ui.schema'
+import type { CreateStorefrontOrderInput } from '@/features/storefront/orders/types/create-storefront-order.types'
 import type { CheckoutFormProps } from '@/features/storefront/types/checkout.types'
 import type { StorefrontBranch, StorefrontPaymentMethod } from '@/features/storefront/types/storefront-branches.types'
 
@@ -54,6 +56,17 @@ function buildFulfillmentInput(values: CheckoutUiValues) {
   return { type: 'PICKUP' as const }
 }
 
+/**
+ * Creates the order via the authenticated action (real userId, no claiming
+ * needed later) when the buyer has a session, falling back to the anonymous
+ * guest action otherwise. Both actions accept the same input shape.
+ */
+function submitOrder(isAuthenticated: boolean, input: CreateStorefrontOrderInput) {
+  return isAuthenticated
+    ? createStorefrontOrderAction(input)
+    : createGuestStorefrontOrderAction(input)
+}
+
 export function CheckoutForm({
   storeId,
   subdomain,
@@ -61,6 +74,7 @@ export function CheckoutForm({
   shippingFreeAbove,
   storeLegalContent,
   storeName,
+  isAuthenticated,
 }: CheckoutFormProps) {
   const t = useTranslations('storefront.checkout')
   const router = useRouter()
@@ -173,7 +187,7 @@ export function CheckoutForm({
 
     startTransition(async () => {
       setSubmitError(null)
-      const result = await createGuestStorefrontOrderAction({
+      const result = await submitOrder(isAuthenticated, {
         storeId,
         branchId: values.branchId,
         items: items.map((item) => ({
@@ -199,7 +213,7 @@ export function CheckoutForm({
   function handleMpSubmit(values: CheckoutUiValues) {
     startTransition(async () => {
       setSubmitError(null)
-      const result = await createGuestStorefrontOrderAction({
+      const result = await submitOrder(isAuthenticated, {
         storeId,
         branchId: values.branchId,
         items: items.map((item) => ({

@@ -46,12 +46,19 @@ export function PostCheckoutBanner({ orderId, customerEmail, subdomain }: PostCh
   const signupHref = `/signup?email=${encodeURIComponent(customerEmail)}&redirect=${encodeURIComponent(redirectTo)}`
 
   return (
-    <div className="relative rounded-lg border bg-card p-4 shadow-sm">
+    <div
+      className="relative rounded-lg border p-4 shadow-sm"
+      style={{
+        backgroundColor: 'var(--sf-bg)',
+        borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
+      }}
+    >
       {/* Dismiss button */}
       <button
         onClick={handleDismiss}
         aria-label={t('closeAria')}
-        className="absolute right-3 top-3 text-muted-foreground transition-colors hover:text-foreground"
+        className="absolute right-3 top-3 transition-opacity hover:opacity-70"
+        style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}
       >
         <X className="h-4 w-4" />
       </button>
@@ -59,14 +66,21 @@ export function PostCheckoutBanner({ orderId, customerEmail, subdomain }: PostCh
       <div className="flex flex-col gap-3 pr-6 sm:flex-row sm:items-center sm:justify-between">
         {/* Message */}
         <div className="space-y-0.5">
-          <p className="text-sm font-semibold">{t('heading')}</p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm font-semibold" style={{ color: 'var(--sf-text)' }}>
+            {t('heading')}
+          </p>
+          <p className="text-xs" style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}>
             {t('body')}
           </p>
         </div>
 
         {/* CTA */}
-        <Button asChild size="sm" className="w-full sm:w-auto sm:flex-shrink-0">
+        <Button
+          asChild
+          size="sm"
+          className="w-full text-white sm:w-auto sm:flex-shrink-0"
+          style={{ backgroundColor: 'var(--sf-primary)', borderRadius: 'var(--sf-radius)' }}
+        >
           <a href={signupHref}>{t('ctaButton')}</a>
         </Button>
       </div>
