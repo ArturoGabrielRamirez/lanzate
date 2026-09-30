@@ -475,3 +475,5 @@ export interface ListConversationsParams {
 export interface ListConversationsResult {
   conversations: ConversationListItem[];
 }
+
+export type PanelView = 'chat' | 'history' | 'conversation';

@@ -33,7 +33,7 @@ import { AI_PANEL_VARIANTS, IDLE_TIMEOUT_MS } from '@/features/ai-assistant/cons
 import { useNaviBubble } from '@/features/ai-assistant/hooks/use-navi-bubble';
 import { useNaviChat } from '@/features/ai-assistant/hooks/use-navi-chat';
 import { useNaviPanel } from '@/features/ai-assistant/hooks/use-navi-panel';
-import type { AiAssistantPanelProps, MascotState, PanelHeaderContentProps } from '@/features/ai-assistant/types/ai-assistant.types';
+import type { AiAssistantPanelProps, MascotState, PanelHeaderContentProps, PanelView } from '@/features/ai-assistant/types/ai-assistant.types';
 import { Button } from '@/features/global/components/button/button';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import {
@@ -44,8 +44,6 @@ import {
 } from '@/features/shadcn/components/ui/drawer';
 import { cn } from '@/features/shadcn/utils/cn';
 
-/** View state for the panel: 'chat' is the default active thread. */
-type PanelView = 'chat' | 'history' | 'conversation';
 
 function PanelHeaderContent({ mascotState, title, hasMessages, onNewConversation, onHistory }: PanelHeaderContentProps) {
   return (
