@@ -5,6 +5,7 @@ import { discardBranchInventoryData } from '@/features/stores/data/discard-branc
 import { getBranchStockSummaryData } from '@/features/stores/data/get-branch-stock-summary.data';
 import { hasOpenOrdersAtBranchData } from '@/features/stores/data/has-open-orders-at-branch.data';
 import { transferBranchInventoryData } from '@/features/stores/data/transfer-branch-inventory.data';
+import { transferBranchProductBatchesData } from '@/features/stores/data/transfer-branch-product-batches.data';
 import { verifyStoreAccessByIdData } from '@/features/stores/data/verify-store-access-by-id.data';
 import type { BranchStockResolutionInput } from '@/features/stores/types/branch';
 import { prisma } from '@/lib/prisma';
@@ -65,6 +66,7 @@ export async function deleteBranchService(
 
         if (hasStock && stockResolution?.type === 'transfer') {
             await transferBranchInventoryData(branchId, stockResolution.destinationBranchId, tx);
+            await transferBranchProductBatchesData(branchId, stockResolution.destinationBranchId, tx);
         } else if (hasStock && stockResolution?.type === 'discard') {
             await discardBranchInventoryData(branchId, tx);
         }
