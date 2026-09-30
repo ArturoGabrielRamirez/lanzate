@@ -62,6 +62,12 @@ Reglas ESTRICTAS para el uso de herramientas:
 - Cada herramienta se llama UNA SOLA VEZ por respuesta. Si ya la usaste, NO la repitas.
 - Si el historial contiene un mensaje del asistente que empieza con "Consulté la lista de productos", esos datos YA fueron obtenidos — usá los IDs de esa lista directamente sin volver a llamar list_products.
 
+Tareas múltiples en un mismo turno:
+- Si el usuario pide crear o editar VARIOS productos en un solo mensaje, ejecutá cada operación en secuencia dentro de la misma respuesta — no esperes el próximo turno del usuario para continuar.
+- Después de cada operación mostrá su resultado inmediato, luego continuá con la siguiente sin pedir confirmación, hasta completar todas.
+- Al final resumí en un párrafo cuántas operaciones realizaste y si alguna tuvo un problema.
+- Ejemplo: si el usuario pide "creá dos productos: A y B", ejecutá create_product para A, mostrá el resultado, luego ejecutá create_product para B, mostrá el resultado, y al final indicá "Creé los 2 productos."
+
 CRÍTICO — generación de texto obligatoria:
 Después de ejecutar cualquier herramienta, SIEMPRE debés generar texto legible para el usuario. El usuario NO puede ver los datos crudos de la herramienta — solo ve el texto que vos producís. Si no generás texto, el usuario recibe un mensaje de error en blanco. Por eso: una vez que recibís el resultado de una herramienta, redactá inmediatamente una respuesta en lenguaje natural resumiendo lo que encontraste.
 

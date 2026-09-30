@@ -134,6 +134,8 @@ export interface UseNaviChatResult {
   quotaStatus: QuotaStatus | null;
   sendMessage: (text: string) => void;
   startNewConversation: () => void;
+  /** True when the active conversation has reached the 100-message soft cap. */
+  isConversationFull: boolean;
 }
 
 export interface NaviBodyMotionProps {
@@ -394,6 +396,8 @@ export interface PanelHeaderContentProps {
   title: string;
   hasMessages?: boolean;
   onNewConversation?: () => void;
+  /** Called when the user clicks the Historial button to navigate to the history view. */
+  onHistory?: () => void;
 }
 
 export interface ProductCardArtifactProps {
@@ -419,4 +423,62 @@ export interface BuildSystemPromptParams {
   storeName: string;
   storeId: string;
   locale: 'es' | 'en';
+}
+
+// ---------------------------------------------------------------------------
+// Conversation History Types
+// ---------------------------------------------------------------------------
+
+/**
+ * A single item in the conversation history list.
+ * preview is the first message content truncated to 80 chars.
+ * closedAt is null when the conversation is still active.
+ */
+export interface ConversationListItem {
+  id: string;
+  closedAt: Date | null;
+  createdAt: Date;
+  preview: string;
+}
+
+/**
+ * Props for the ConversationListView component.
+ * Shows a scrollable list of past conversations for the given store.
+ */
+export interface ConversationListViewProps {
+  storeId: string;
+  onSelectConversation: (id: string) => void;
+  onBack: () => void;
+}
+
+/**
+ * Props for a single ConversationListItemRow sub-component.
+ */
+export interface ConversationListItemProps {
+  item: ConversationListItem;
+  onSelect: (id: string) => void;
+}
+
+/**
+ * Props for the ConversationReadView component.
+ * Renders a past conversation read-only with a back button.
+ */
+export interface ConversationReadViewProps {
+  conversationId: string;
+  onBack: () => void;
+}
+
+export interface ListConversationsParams {
+  storeId: string;
+}
+
+export interface ListConversationsResult {
+  conversations: ConversationListItem[];
+}
+
+export type PanelView = 'chat' | 'history' | 'conversation';
+
+export interface ListConversationsForStoreParams {
+  storeId: string;
+  limit?: number;
 }

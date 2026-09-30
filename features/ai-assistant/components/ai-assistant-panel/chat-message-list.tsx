@@ -8,7 +8,7 @@
  * Layout:
  * - Empty state: mascot + welcome text + 4 suggestion chips that send on click
  * - User messages: right-aligned bubble using the design system's primary palette
- * - Assistant messages: left-aligned, rendered with react-markdown (bold, lists, code)
+ * - Assistant messages: left-aligned, rendered with react-markdown (bold, lists, code, links)
  * - Streaming: blinking cursor appended after the last assistant message while loading
  * - Artifact: when an assistant message has `artifact.type === 'product_card'`,
  *   a ProductCardArtifact is rendered below the text bubble with a slide-up entry
@@ -22,6 +22,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 import { ProductCardArtifact } from '@/features/ai-assistant/components/ai-assistant-panel/product-card-artifact';
+import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot';
 import { SUGGESTION_CHIPS } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import type { ChatMessageListProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { cn } from '@/features/shadcn/utils/cn';
@@ -36,7 +37,11 @@ export function ChatMessageList({ messages, isLoading, onSend, storeSubdomain }:
   if (messages.length === 0) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-4 gap-3 overflow-y-auto">
-        <p className="text-xs text-muted-foreground text-center">¿En qué te puedo ayudar hoy?</p>
+        <NaviMascot state="ready" size={72} />
+        <div className="flex flex-col items-center gap-0.5">
+          <p className="text-sm font-semibold text-foreground text-center">¡Hola! Soy Navi</p>
+          <p className="text-xs text-muted-foreground text-center">¿En qué te puedo ayudar hoy?</p>
+        </div>
         {onSend && (
           <div className="w-full flex flex-col gap-2">
             {SUGGESTION_CHIPS.map((chip) => (
@@ -103,6 +108,11 @@ export function ChatMessageList({ messages, isLoading, onSend, storeSubdomain }:
                           ? <pre className="bg-black/20 rounded p-2 my-1 text-xs overflow-x-auto"><code>{children}</code></pre>
                           : <code className="bg-black/20 rounded px-1 py-0.5 text-xs font-mono">{children}</code>;
                       },
+                      a: ({ href, children }) => (
+                        <a href={href} target="_blank" rel="noopener noreferrer" className="underline text-primary hover:opacity-80">
+                          {children}
+                        </a>
+                      ),
                     }}
                   >
                     {textContent}

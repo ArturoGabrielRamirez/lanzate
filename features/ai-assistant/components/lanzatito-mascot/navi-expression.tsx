@@ -4,18 +4,17 @@
  * NaviExpression — Per-state Brow and Mouth
  *
  * sleeping: droopy gray brow + tiny content smile
- * searching: alternates :O circle ↔ / smirk every 1.5s
+ * searching: two overlapping mouth shapes animated via Framer Motion
+ *            (motion.circle for :O and motion.line for smirk, alternating opacity)
  * thinking: arch brow (blue) + flat line
  * error:    V-anger brow (red) + frown
  * ready:    double-arch brow (green) + smile
  */
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
-
 
 import { MASCOT_BROW_COLOR, MASCOT_EXPRESSION_FADE } from '@/features/ai-assistant/constants/ai-assistant.constants';
-import type { NaviExpressionProps, MascotState, SearchingMouth } from '@/features/ai-assistant/types/ai-assistant.types';
+import type { NaviExpressionProps, MascotState } from '@/features/ai-assistant/types/ai-assistant.types';
 
 function Brow({ state }: { state: MascotState }) {
   const stroke = MASCOT_BROW_COLOR[state];
@@ -42,7 +41,7 @@ function Brow({ state }: { state: MascotState }) {
   return <path d="M42,47 Q50,43 58,47" fill="none" stroke={stroke} strokeWidth={sw} strokeLinecap="round" />;
 }
 
-function Mouth({ state, searchingVariant }: { state: MascotState; searchingVariant: SearchingMouth }) {
+function Mouth({ state }: { state: MascotState }) {
   const stroke = '#f2673f';
   const sw = '2.5';
 
@@ -50,9 +49,22 @@ function Mouth({ state, searchingVariant }: { state: MascotState; searchingVaria
     return <path d="M47,82 Q50,84 53,82" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" />;
   }
   if (state === 'searching') {
-    return searchingVariant === 'circle'
-      ? <circle cx="50" cy="83" r="1.8" fill="none" stroke={stroke} strokeWidth={sw} />
-      : <line x1="44" y1="84" x2="56" y2="80" stroke={stroke} strokeWidth={sw} strokeLinecap="round" />;
+    /* Two overlapping shapes driven purely by declarative Framer Motion — no setInterval. */
+    const searchingTransition = { repeat: Infinity, repeatType: 'reverse' as const, duration: 0.75 };
+    return (
+      <>
+        <motion.circle
+          cx="50" cy="83" r="1.8" fill="none" stroke={stroke} strokeWidth={sw}
+          animate={{ opacity: [1, 0] }}
+          transition={searchingTransition}
+        />
+        <motion.line
+          x1="44" y1="84" x2="56" y2="80" stroke={stroke} strokeWidth={sw} strokeLinecap="round"
+          animate={{ opacity: [0, 1] }}
+          transition={{ ...searchingTransition, delay: 0.75 }}
+        />
+      </>
+    );
   }
   if (state === 'error') {
     return <path d="M45,84 Q50,80 55,84" fill="none" stroke={stroke} strokeWidth={sw} strokeLinecap="round" />;
@@ -65,18 +77,10 @@ function Mouth({ state, searchingVariant }: { state: MascotState; searchingVaria
 }
 
 export function NaviExpression({ state }: NaviExpressionProps) {
-  const [searchingVariant, setSearchingVariant] = useState<SearchingMouth>('circle');
-
-  useEffect(() => {
-    if (state !== 'searching') { setSearchingVariant('circle'); return; }
-    const id = setInterval(() => setSearchingVariant((v) => v === 'circle' ? 'smirk' : 'circle'), 1500);
-    return () => clearInterval(id);
-  }, [state]);
-
   return (
     <AnimatePresence mode="wait">
       <motion.g
-        key={state === 'searching' ? `searching-${searchingVariant}` : state}
+        key={state}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -84,7 +88,7 @@ export function NaviExpression({ state }: NaviExpressionProps) {
         data-testid={`lanzatito-expression-${state}`}
       >
         <Brow state={state} />
-        <Mouth state={state} searchingVariant={searchingVariant} />
+        <Mouth state={state} />
       </motion.g>
     </AnimatePresence>
   );

@@ -4,16 +4,18 @@
  * useNaviBubble — Proactive Speech Bubble Hook
  *
  * After BUBBLE_DELAY_MS of the panel being closed, shows a proactive message bubble.
+ * When `pathname` is provided, selects messages from BUBBLE_MESSAGES_BY_ROUTE for the
+ * current route segment; falls back to BUBBLE_MESSAGES when no route key matches.
  * Persists "no mostrar más" to localStorage so dismissed users never see it again.
  * Auto-dismisses after AUTO_DISMISS_MS.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { BUBBLE_DELAY_MS, AUTO_DISMISS_MS, BUBBLE_STORAGE_KEY, BUBBLE_MESSAGES } from '@/features/ai-assistant/constants/ai-assistant.constants';
+import { BUBBLE_DELAY_MS, AUTO_DISMISS_MS, BUBBLE_STORAGE_KEY, BUBBLE_MESSAGES, BUBBLE_MESSAGES_BY_ROUTE } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import type { UseNaviBubbleResult } from '@/features/ai-assistant/types/ai-assistant.types';
 
-export function useNaviBubble(isPanelOpen: boolean): UseNaviBubbleResult {
+export function useNaviBubble(isPanelOpen: boolean, pathname?: string): UseNaviBubbleResult {
   const [isVisible, setIsVisible] = useState(false);
   const [message, setMessage] = useState<string>(BUBBLE_MESSAGES[0]);
   const [neverShow, setNeverShow] = useState(false);
@@ -34,13 +36,23 @@ export function useNaviBubble(isPanelOpen: boolean): UseNaviBubbleResult {
     }
 
     const timer = setTimeout(() => {
-      const idx = Math.floor(Math.random() * BUBBLE_MESSAGES.length);
-      setMessage(BUBBLE_MESSAGES[idx]);
+      // Select route-specific messages when pathname matches a known key
+      let messagePool: readonly string[] = BUBBLE_MESSAGES;
+      if (pathname) {
+        for (const key of Object.keys(BUBBLE_MESSAGES_BY_ROUTE)) {
+          if (pathname.includes(key)) {
+            messagePool = BUBBLE_MESSAGES_BY_ROUTE[key];
+            break;
+          }
+        }
+      }
+      const idx = Math.floor(Math.random() * messagePool.length);
+      setMessage(messagePool[idx]);
       setIsVisible(true);
     }, BUBBLE_DELAY_MS);
 
     return () => clearTimeout(timer);
-  }, [isPanelOpen, neverShow]);
+  }, [isPanelOpen, neverShow, pathname]);
 
   // Auto-dismiss after showing
   useEffect(() => {
