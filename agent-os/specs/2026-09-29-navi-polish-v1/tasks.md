@@ -141,7 +141,7 @@ Implementation order: A (bug fixes) → B (history) → C (UX/UI polish) → D (
     - Test that the empty state in `ChatMessageList` renders the `NaviMascot` component
     - Test that `NaviExpression` in `searching` state does not call `setInterval` and renders two overlapping mouth elements (`motion.circle` and `motion.line`)
     - Files: `__tests__/features/ai-assistant/chat-message-list.test.tsx`, `__tests__/features/ai-assistant/navi-expression.test.tsx`
-  - [ ] 3.2 C1 — Add link renderer to `chat-message-list.tsx`
+  - [x] 3.2 C1 — Add link renderer to `chat-message-list.tsx`
     - Open `features/ai-assistant/components/ai-assistant-panel/chat-message-list.tsx`
     - Add an `a` key to the `components` prop of `<ReactMarkdown>`:
       ```
@@ -152,14 +152,14 @@ Implementation order: A (bug fixes) → B (history) → C (UX/UI polish) → D (
       )
       ```
     - No new dependencies required
-  - [ ] 3.3 C2 — Improve empty state in `chat-message-list.tsx`
+  - [x] 3.3 C2 — Improve empty state in `chat-message-list.tsx`
     - Import `NaviMascot` from `@/features/ai-assistant/components/lanzatito-mascot` (same import path used in `navi-chat-card.tsx`)
     - In the empty state JSX: add `<NaviMascot state="ready" size={72} />` above the welcome text
     - Replace the plain `"¿En qué te puedo ayudar hoy?"` with a two-line layout:
       - Bold line: `"¡Hola! Soy Navi"`
       - Subtitle line: existing text `"¿En qué te puedo ayudar hoy?"`
     - Keep the existing suggestion chips below — do not modify the chip logic
-  - [ ] 3.4 C3 — Replace `setInterval` with declarative Framer Motion in `navi-expression.tsx`
+  - [x] 3.4 C3 — Replace `setInterval` with declarative Framer Motion in `navi-expression.tsx`
     - Open `features/ai-assistant/components/lanzatito-mascot/navi-expression.tsx`
     - In the `searching` mouth branch: replace the `setInterval`-driven `searchingVariant` swap with two overlapping elements:
       - `<motion.circle>` for the `:O` open-mouth shape, animated with `animate={{ opacity: [1, 0] }}`, `transition={{ repeat: Infinity, repeatType: 'reverse', duration: 0.75 }}`
