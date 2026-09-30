@@ -10,15 +10,12 @@
  * @returns               Array of ConversationListItem sorted newest-first
  */
 
-import type { ConversationListItem } from '@/features/ai-assistant/types/ai-assistant.types';
+import { CONVERSATION_PREVIEW_MAX_LENGTH } from '@/features/ai-assistant/constants';
+import type {
+  ConversationListItem,
+  ListConversationsForStoreParams,
+} from '@/features/ai-assistant/types/ai-assistant.types';
 import { prisma } from '@/lib/prisma';
-
-const PREVIEW_MAX_LENGTH = 80;
-
-interface ListConversationsForStoreParams {
-  storeId: string;
-  limit?: number;
-}
 
 export async function listConversationsForStore(
   params: ListConversationsForStoreParams
@@ -47,8 +44,8 @@ export async function listConversationsForStore(
     const firstMessage = firstMessages[index];
     const rawContent = firstMessage?.content ?? '';
     const preview =
-      rawContent.length > PREVIEW_MAX_LENGTH
-        ? rawContent.slice(0, PREVIEW_MAX_LENGTH)
+      rawContent.length > CONVERSATION_PREVIEW_MAX_LENGTH
+        ? rawContent.slice(0, CONVERSATION_PREVIEW_MAX_LENGTH)
         : rawContent;
 
     return {

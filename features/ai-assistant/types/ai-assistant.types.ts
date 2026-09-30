@@ -477,3 +477,8 @@ export interface ListConversationsResult {
 }
 
 export type PanelView = 'chat' | 'history' | 'conversation';
+
+export interface ListConversationsForStoreParams {
+  storeId: string;
+  limit?: number;
+}

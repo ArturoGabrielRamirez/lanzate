@@ -210,6 +210,9 @@ export const MASCOT_OVERLAY_HIDDEN = { opacity: 0, y: 8 } as const;
 /** Overlay visible state. */
 export const MASCOT_OVERLAY_VISIBLE = { opacity: 1, y: 0 } as const;
 
+/** Maximum character length for conversation preview text in the history list. */
+export const CONVERSATION_PREVIEW_MAX_LENGTH = 80;
+
 /** Locale used for date formatting in the conversation history list. */
 export const CONVERSATION_LIST_LOCALE = 'es-AR';
 

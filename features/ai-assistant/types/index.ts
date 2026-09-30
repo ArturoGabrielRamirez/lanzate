@@ -61,5 +61,6 @@ export type {
   ConversationReadViewProps,
   ListConversationsParams,
   ListConversationsResult,
+  ListConversationsForStoreParams,
   PanelView,
 } from '@/features/ai-assistant/types/ai-assistant.types';
