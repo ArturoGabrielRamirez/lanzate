@@ -1441,6 +1441,9 @@
         "actionsTitle": "Acciones",
         "openNow": "Abierta ahora",
         "closedNow": "Cerrada",
+        "archivedBadge": "Archivada",
+        "archivedBanner": "Esta sucursal fue archivada. Se muestra en modo solo lectura como historial.",
+        "todayActivityArchivedPlaceholder": "Sin actividad — sucursal archivada.",
         "mainBranchBadge": "Principal",
         "goToStore": "Ir a tienda",
         "deleteButton": "Borrar sucursal",
@@ -1465,7 +1468,8 @@
           "totalUnits": "Total de unidades",
           "distinctProducts": "Productos con stock",
           "lowStockItems": "Stock bajo",
-          "outOfStockItems": "Sin stock"
+          "outOfStockItems": "Sin stock",
+          "archivedPlaceholder": "Sin datos — el stock de esta sucursal se resolvió al archivarla."
         },
         "topProducts": {
           "sectionTitle": "Top productos",

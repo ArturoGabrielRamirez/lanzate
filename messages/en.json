@@ -1437,6 +1437,9 @@
         "actionsTitle": "Actions",
         "openNow": "Open now",
         "closedNow": "Closed",
+        "archivedBadge": "Archived",
+        "archivedBanner": "This branch was archived. It's shown in read-only historical mode.",
+        "todayActivityArchivedPlaceholder": "No activity — archived branch.",
         "mainBranchBadge": "Main",
         "goToStore": "Go to store",
         "deleteButton": "Delete branch",
@@ -1461,7 +1464,8 @@
           "totalUnits": "Total units",
           "distinctProducts": "Products with stock",
           "lowStockItems": "Low stock",
-          "outOfStockItems": "Out of stock"
+          "outOfStockItems": "Out of stock",
+          "archivedPlaceholder": "No data — this branch's stock was resolved when it was archived."
         },
         "topProducts": {
           "sectionTitle": "Top Products",

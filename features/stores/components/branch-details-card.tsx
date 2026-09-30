@@ -33,6 +33,8 @@ import {
 } from "@/features/stores/utils/opening-hours.utils";
 
 export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: BranchDetailsCardProps) {
+  const isArchived = branch.deletedAt !== null;
+
   const [t, tDetail, stockSummary, paymentMethods] = await Promise.all([
     getTranslations("store.branches"),
     getTranslations("store.branches.detail"),
@@ -57,19 +59,22 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
 
   const editTooltip = t("editAria");
 
-  /** Opens EditBranchForm directly on `step` — reused for every editable row below. */
-  const editTrigger = (step: number) => (
-    <EditBranchForm
-      branchId={branch.id}
-      storeId={storeId}
-      initialStep={step}
-      trigger={
-        <Button size="icon-sm" variant="ghost" aria-label={editTooltip} className="size-6">
-          <Pencil className="size-3.5" />
-        </Button>
-      }
-    />
-  );
+  /** Opens EditBranchForm directly on `step` — reused for every editable row below.
+   * Archived branches can't be edited (getBranchForEditData excludes them), so
+   * the trigger is omitted entirely rather than opening a form that will 404. */
+  const editTrigger = (step: number) =>
+    isArchived ? undefined : (
+      <EditBranchForm
+        branchId={branch.id}
+        storeId={storeId}
+        initialStep={step}
+        trigger={
+          <Button size="icon-sm" variant="ghost" aria-label={editTooltip} className="size-6">
+            <Pencil className="size-3.5" />
+          </Button>
+        }
+      />
+    );
 
   return (
     <DetailsCard
@@ -79,9 +84,15 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
       subheaderSlot={subheaderSlot}
       badge={
         <DetailsCardBadges>
-          <Badge variant={branchOpenBadgeVariant(openNow)} size="sm">
-            {openNow ? tDetail("openNow") : tDetail("closedNow")}
-          </Badge>
+          {isArchived ? (
+            <Badge variant="outline" size="sm">
+              {tDetail("archivedBadge")}
+            </Badge>
+          ) : (
+            <Badge variant={branchOpenBadgeVariant(openNow)} size="sm">
+              {openNow ? tDetail("openNow") : tDetail("closedNow")}
+            </Badge>
+          )}
           {branch.isMain && (
             <Badge variant="outline" size="sm">
               {tDetail("mainBranchBadge")}
@@ -92,7 +103,7 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
       entityTitle={branch.name}
       entitySubtitle={branch.address ?? t("noAddress")}
       metaLabel={tDetail("stockSummary.totalUnits")}
-      metaValue={`${stockSummary.totalUnits} u.`}
+      metaValue={isArchived ? "—" : `${stockSummary.totalUnits} u.`}
     >
       {/* Contacto */}
       <DetailsSection title={tDetail("location.sectionTitle")} first>
@@ -161,27 +172,35 @@ export async function BranchDetailsCard({ branch, storeId, subheaderSlot }: Bran
 
       {/* Inventario */}
       <DetailsSection title={tDetail("stockSummary.sectionTitle")}>
-        <DetailsItem
-          icon={<Layers className="size-3.5" />}
-          iconVariant="primary"
-          label={tDetail("stockSummary.distinctProducts")}
-          value={`${stockSummary.distinctProducts}`}
-          hideEditButton
-        />
-        <DetailsItem
-          icon={<Package className="size-3.5" />}
-          iconVariant={stockSummary.lowStockItems > 0 ? "primary" : "muted"}
-          label={tDetail("stockSummary.lowStockItems")}
-          value={`${stockSummary.lowStockItems}`}
-          hideEditButton
-        />
-        <DetailsItem
-          icon={<XCircle className="size-3.5" />}
-          iconVariant={stockSummary.outOfStockItems > 0 ? "primary" : "muted"}
-          label={tDetail("stockSummary.outOfStockItems")}
-          value={`${stockSummary.outOfStockItems}`}
-          hideEditButton
-        />
+        {isArchived ? (
+          <p className="px-3 py-2 text-xs text-muted-foreground">
+            {tDetail("stockSummary.archivedPlaceholder")}
+          </p>
+        ) : (
+          <>
+            <DetailsItem
+              icon={<Layers className="size-3.5" />}
+              iconVariant="primary"
+              label={tDetail("stockSummary.distinctProducts")}
+              value={`${stockSummary.distinctProducts}`}
+              hideEditButton
+            />
+            <DetailsItem
+              icon={<Package className="size-3.5" />}
+              iconVariant={stockSummary.lowStockItems > 0 ? "primary" : "muted"}
+              label={tDetail("stockSummary.lowStockItems")}
+              value={`${stockSummary.lowStockItems}`}
+              hideEditButton
+            />
+            <DetailsItem
+              icon={<XCircle className="size-3.5" />}
+              iconVariant={stockSummary.outOfStockItems > 0 ? "primary" : "muted"}
+              label={tDetail("stockSummary.outOfStockItems")}
+              value={`${stockSummary.outOfStockItems}`}
+              hideEditButton
+            />
+          </>
+        )}
       </DetailsSection>
 
       {/* Configuración */}

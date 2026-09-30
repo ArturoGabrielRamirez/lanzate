@@ -25,7 +25,7 @@ export default async function BranchDetailPage({ params }: BranchDetailPageProps
 
     const [accessContext, branch, tHeader] = await Promise.all([
         requireStoreAccess(subdomain, dbUser.id, 'can_manage_branches'),
-        getBranchWithStoreData(branchId),
+        getBranchWithStoreData(branchId, true),
         getTranslations('store.storePageHeader'),
     ]);
 
