@@ -223,3 +223,11 @@ export const CONVERSATION_DATE_FORMAT_OPTIONS: Intl.DateTimeFormatOptions = {
   year: 'numeric',
 } as const;
 
+/**
+ * Maximum number of products shown in an unfiltered `list_products` tool result.
+ * When the store has more active products than this cap, only the first
+ * LIST_PRODUCTS_UNFILTERED_CAP items are returned and a "...y X más" line is
+ * appended. Filtered calls (name_filter set) always return all matches.
+ * Keeps tool output size predictable and reduces context window consumption.
+ */
+export const LIST_PRODUCTS_UNFILTERED_CAP = 20;

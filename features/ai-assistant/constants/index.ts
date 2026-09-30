@@ -39,4 +39,5 @@ export {
   CONVERSATION_PREVIEW_MAX_LENGTH,
   CONVERSATION_LIST_LOCALE,
   CONVERSATION_DATE_FORMAT_OPTIONS,
+  LIST_PRODUCTS_UNFILTERED_CAP,
 } from '@/features/ai-assistant/constants/ai-assistant.constants';

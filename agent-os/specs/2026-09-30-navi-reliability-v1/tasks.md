@@ -24,7 +24,7 @@ Implementation order follows the dependency chain:
     - Test: unfiltered list with <=20 items renders all items with no truncation line
     - Test: filtered list (name_filter set) with any number of matches renders all of them without truncation
     - Test: the truncation count X in the appended line is exactly `filtered.length - 20`
-  - [ ] 1.2 Edit `features/ai-assistant/services/ai-tools.service.ts`
+  - [x] 1.2 Edit `features/ai-assistant/services/ai-tools.service.ts`
     - Locate the `list_products` tool `execute` function, specifically the unfiltered path where `filtered = items`
     - After `filtered` is assigned and before the text-building loop, check `if (!name_filter && filtered.length > 20)`
     - Slice: `const displayed = name_filter ? filtered : filtered.slice(0, 20)`
@@ -33,7 +33,7 @@ Implementation order follows the dependency chain:
     - The `onResult` callback continues to receive the final (possibly truncated) text string — do not change its signature
     - Do NOT change `listProductsForAiData` — data layer keeps `take: 50`
     - Do NOT touch `list_branches` or `get_stats` execute functions
-  - [ ] 1.3 Ensure Task Group 1 tests pass
+  - [x] 1.3 Ensure Task Group 1 tests pass
     - Run ONLY the tests written in 1.1
     - Do NOT run the full test suite at this stage
 
