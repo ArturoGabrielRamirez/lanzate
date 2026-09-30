@@ -25,13 +25,11 @@ import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/
 import { MASCOT_NAME } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { useNaviBubble } from '@/features/ai-assistant/hooks/use-navi-bubble';
 import { useNaviChat } from '@/features/ai-assistant/hooks/use-navi-chat';
-import type { NaviChatCardProps } from '@/features/ai-assistant/types/ai-assistant.types';
+import type { NaviChatCardProps, PanelView } from '@/features/ai-assistant/types/ai-assistant.types';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Button } from '@/features/global/components/button/button';
 import { cn } from '@/features/shadcn/utils/cn';
 
-/** View state for the expanded card. */
-type CardView = 'chat' | 'history' | 'conversation';
 
 export function NaviChatCard({
   index,
@@ -47,7 +45,7 @@ export function NaviChatCard({
   const cardRef = useRef<HTMLElement>(null);
 
   // ── View state ─────────────────────────────────────────────────────────
-  const [view, setView] = useState<CardView>('chat');
+  const [view, setView] = useState<PanelView>('chat');
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
 
   const {
