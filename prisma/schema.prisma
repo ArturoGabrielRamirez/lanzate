@@ -490,8 +490,9 @@ model Branch {
   storeId           String   @map("store_id")
 
   // Timestamps
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
 
   // Relations
   store              Store                  @relation(fields: [storeId], references: [id], onDelete: Cascade)
@@ -504,6 +505,7 @@ model Branch {
   productBatches     ProductBatch[]
 
   @@index([storeId])
+  @@index([storeId, deletedAt])
   @@map("branches")
 }
 
@@ -1706,8 +1708,9 @@ model AiConversation {
   id        String    @id @default(cuid())
   userId    String    @map("user_id")
   storeId   String    @map("store_id")
-  closedAt  DateTime? @map("closed_at")
-  createdAt DateTime  @default(now()) @map("created_at")
+  closedAt       DateTime? @map("closed_at")
+  contextSummary String?   @db.Text @map("context_summary")
+  createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
 
   // Relations

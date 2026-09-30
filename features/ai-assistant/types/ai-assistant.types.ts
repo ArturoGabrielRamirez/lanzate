@@ -482,3 +482,23 @@ export interface ListConversationsForStoreParams {
   storeId: string;
   limit?: number;
 }
+
+// ---------------------------------------------------------------------------
+// Summarization Types
+// ---------------------------------------------------------------------------
+
+/**
+ * Parameters for updating the contextSummary field on an AiConversation record.
+ */
+export interface UpdateConversationSummaryParams {
+  conversationId: string;
+  summary: string;
+}
+
+/**
+ * Parameters for the summarize-conversation service.
+ * messages is the slice of conversation history to summarize.
+ */
+export interface SummarizeConversationParams {
+  messages: AiMessage[];
+}

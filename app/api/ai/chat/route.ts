@@ -25,15 +25,17 @@
 import { google } from '@ai-sdk/google';
 import { streamText } from 'ai';
 
-import { CONTEXT_WINDOW_SIZE, CONVERSATION_SOFT_CAP } from '@/features/ai-assistant/constants/ai-assistant.constants';
+import { CONTEXT_WINDOW_SIZE, CONVERSATION_SOFT_CAP, SUMMARIZE_THRESHOLD } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { appendMessageData } from '@/features/ai-assistant/data/append-message.data';
 import { findOrCreateConversationData } from '@/features/ai-assistant/data/find-or-create-conversation.data';
 import { getConversationMessagesData } from '@/features/ai-assistant/data/get-conversation-messages.data';
 import { incrementCallsUsedData } from '@/features/ai-assistant/data/increment-calls-used.data';
+import { updateConversationSummaryData } from '@/features/ai-assistant/data/update-conversation-summary.data';
 import { aiChatRequestSchema } from '@/features/ai-assistant/schemas/ai-chat-request.schema';
 import { buildReadTools, buildWriteTools } from '@/features/ai-assistant/services/ai-tools.service';
 import { buildSystemPromptService } from '@/features/ai-assistant/services/build-system-prompt.service';
 import { checkQuotaService } from '@/features/ai-assistant/services/check-quota.service';
+import { summarizeConversationService } from '@/features/ai-assistant/services/summarize-conversation.service';
 import { trackTokenUsageService } from '@/features/ai-assistant/services/track-token-usage.service';
 import { requireAuth } from '@/features/auth/utils';
 import { getSubscriptionByUserIdData } from '@/features/billing/data/getSubscriptionByUserId.data';
@@ -138,7 +140,7 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     // 5. Resolve or create the active conversation; enforce soft cap
-    const conversation = await findOrCreateConversationData(dbUserId, storeId);
+    let conversation = await findOrCreateConversationData(dbUserId, storeId);
     const conversationId = conversation.id;
 
     // Check soft cap using the existing conversation's message count
@@ -166,13 +168,33 @@ export async function POST(request: Request): Promise<Response> {
     });
 
     // 7. Load conversation history for context window (after appending user msg)
-    const { messages: historyMessages } = await getConversationMessagesData(
+    const { messages: historyMessages, totalCount } = await getConversationMessagesData(
       conversationId,
       { limit: CONTEXT_WINDOW_SIZE }
     );
 
-    // Map stored messages to the format expected by streamText
-    const modelMessages = toModelMessages(historyMessages);
+    // 7b. Auto-summarize when the conversation grows past the threshold and no
+    //     summary exists yet. Wrapped in try/catch so a summarization failure
+    //     never breaks the streaming response.
+    if (totalCount > SUMMARIZE_THRESHOLD && !conversation.contextSummary) {
+      try {
+        const summary = await summarizeConversationService({ messages: historyMessages });
+        await updateConversationSummaryData({ conversationId: conversation.id, summary });
+        conversation = { ...conversation, contextSummary: summary };
+      } catch (err) {
+        console.error('[navi] summarization failed, continuing without summary', err);
+      }
+    }
+
+    // Build model messages, prepending a synthetic summary pair when a prior
+    // context summary exists so the model has access to older conversation context.
+    const summaryMessages = conversation.contextSummary
+      ? [
+          { role: 'user' as const, content: 'Resumen de conversación anterior:' },
+          { role: 'assistant' as const, content: conversation.contextSummary },
+        ]
+      : [];
+    const modelMessages = [...summaryMessages, ...toModelMessages(historyMessages)];
 
     // 8. Build system prompt
     const locale = deriveLocale(request);

@@ -40,4 +40,5 @@ export {
   CONVERSATION_LIST_LOCALE,
   CONVERSATION_DATE_FORMAT_OPTIONS,
   LIST_PRODUCTS_UNFILTERED_CAP,
+  SUMMARIZE_THRESHOLD,
 } from '@/features/ai-assistant/constants/ai-assistant.constants';

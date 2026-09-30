@@ -113,25 +113,25 @@ Implementation order follows the dependency chain:
     - Test: the route injects the synthetic summary message pair when `contextSummary` is not null (integration-level test or unit test with mocked data functions)
     - Test: a summarization failure (thrown error in `summarizeConversationService`) does NOT propagate — the route continues and returns a valid stream response
     - Test: when `totalCount <= SUMMARIZE_THRESHOLD`, summarization is NOT triggered
-  - [ ] 4.2 Add `contextSummary` to Prisma schema
+  - [x] 4.2 Add `contextSummary` to Prisma schema
     - Edit `prisma/schema.prisma`
     - In the `AiConversation` model (around line 1705), add `contextSummary String? @db.Text @map("context_summary")` after `closedAt` and before `createdAt`, following the existing `@map` naming convention
-  - [ ] 4.3 Run Prisma migration
+  - [x] 4.3 Run Prisma migration
     - Command: `bunx prisma migrate dev --name add_context_summary_to_ai_conversations`
     - The column is nullable — no backfill or data migration is needed
     - Verify the generated migration SQL file is correct before proceeding
-  - [ ] 4.4 Add `SUMMARIZE_THRESHOLD` constant
+  - [x] 4.4 Add `SUMMARIZE_THRESHOLD` constant
     - Edit `features/ai-assistant/constants/ai-assistant.constants.ts`
     - Add `export const SUMMARIZE_THRESHOLD = 40;`
     - Add a JSDoc comment explaining: this is the number of total conversation messages above which a one-time context summary is generated to keep older history accessible within the context window
-  - [ ] 4.5 Create `update-conversation-summary.data.ts`
+  - [x] 4.5 Create `update-conversation-summary.data.ts`
     - File: `features/ai-assistant/data/update-conversation-summary.data.ts`
     - Import `prisma` from `@/lib/prisma`
     - Export a function `updateConversationSummaryData(conversationId: string, summary: string): Promise<void>`
     - Use `prisma.aiConversation.update({ where: { id: conversationId }, data: { contextSummary: summary } })`
     - Mirror the Prisma singleton import style used in `find-or-create-conversation.data.ts`
     - Use `@/` imports only — no relative imports
-  - [ ] 4.6 Create `summarize-conversation.service.ts`
+  - [x] 4.6 Create `summarize-conversation.service.ts`
     - File: `features/ai-assistant/services/summarize-conversation.service.ts`
     - Import `generateText` from `ai` and `google` from `@ai-sdk/google`
     - Accept a `messages` array (the conversation history slice to summarize)
@@ -140,7 +140,7 @@ Implementation order follows the dependency chain:
     - Return the generated summary string (`result.text`)
     - Export as a named function `summarizeConversationService`
     - Use `@/` imports only — no relative imports
-  - [ ] 4.7 Update route handler: fix destructuring and inject summarization
+  - [x] 4.7 Update route handler: fix destructuring and inject summarization
     - File: `app/api/ai/chat/route.ts`
     - **Step 7 destructuring fix (critical):** update the existing destructuring of `getConversationMessagesData`'s return value from `{ messages: historyMessages }` to `{ messages: historyMessages, totalCount }` — this makes the count available without any new DB query
     - Between step 7 (load conversation history) and step 9 (systemPrompt build / streamText call), add the summarization block:
