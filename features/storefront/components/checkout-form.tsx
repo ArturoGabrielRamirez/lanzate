@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
 import { Title } from '@/features/global/components/typography/title/title'
+import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { CheckoutBranchSection } from '@/features/storefront/components/checkout-branch-section'
@@ -77,6 +78,7 @@ export function CheckoutForm({
   isAuthenticated,
 }: CheckoutFormProps) {
   const t = useTranslations('storefront.checkout')
+  const tGlobal = useTranslations()
   const router = useRouter()
   const { items, clearCart } = useCart()
 
@@ -202,7 +204,14 @@ export function CheckoutForm({
         clientReferenceId: clientReferenceId.current,
       })
       if (result.hasError) {
-        setSubmitError(result.message)
+        setSubmitError(
+          translateMessageKey(
+            result.message,
+            tGlobal,
+            tGlobal('global.errors.unexpected'),
+            result.messageValues
+          )
+        )
         return
       }
       clearCart()
@@ -228,7 +237,14 @@ export function CheckoutForm({
         clientReferenceId: clientReferenceId.current,
       })
       if (result.hasError) {
-        setSubmitError(result.message)
+        setSubmitError(
+          translateMessageKey(
+            result.message,
+            tGlobal,
+            tGlobal('global.errors.unexpected'),
+            result.messageValues
+          )
+        )
         return
       }
       clearCart()
