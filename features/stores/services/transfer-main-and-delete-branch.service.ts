@@ -2,6 +2,7 @@ import { BRANCH_ERROR_MESSAGES, STORE_ERROR_MESSAGES } from '@/features/stores/c
 import { deleteBranchData } from '@/features/stores/data/delete-branch.data';
 import { discardBranchInventoryData } from '@/features/stores/data/discard-branch-inventory.data';
 import { getBranchStockSummaryData } from '@/features/stores/data/get-branch-stock-summary.data';
+import { hasOpenOrdersAtBranchData } from '@/features/stores/data/has-open-orders-at-branch.data';
 import { getStoreBranchesData } from '@/features/stores/data';
 import { transferBranchInventoryData } from '@/features/stores/data/transfer-branch-inventory.data';
 import { verifyStoreAccessByIdData } from '@/features/stores/data/verify-store-access-by-id.data';
@@ -35,6 +36,10 @@ export async function transferMainAndDeleteBranchService(
 
         const newMain = branches.find((b) => b.id === newMainBranchId);
         if (!newMain) throw new Error(BRANCH_ERROR_MESSAGES.NOT_FOUND);
+
+        if (await hasOpenOrdersAtBranchData(branchId, tx)) {
+            throw new Error(BRANCH_ERROR_MESSAGES.HAS_OPEN_ORDERS);
+        }
 
         const stockRows = await getBranchStockSummaryData(branchId, tx);
         const hasStock = stockRows.some((row) => row.quantity > 0);

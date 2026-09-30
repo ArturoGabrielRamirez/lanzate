@@ -748,7 +748,10 @@
       "updateFailed": "Error al actualizar la sucursal",
       "deleteFailed": "Error al eliminar la sucursal",
       "cannotDeleteLast": "No podés eliminar la única sucursal de la tienda",
-      "cannotDeleteMain": "No podés eliminar la sucursal principal. Asigná otra como principal primero."
+      "cannotDeleteMain": "No podés eliminar la sucursal principal. Asigná otra como principal primero.",
+      "stockResolutionRequired": "Esta sucursal tiene stock cargado. Elegí si transferirlo o descartarlo antes de continuar.",
+      "invalidDestinationBranch": "La sucursal destino no es válida.",
+      "hasOpenOrders": "Esta sucursal tiene pedidos en curso. Esperá a que se completen o cancelen antes de archivarla."
     },
     "ai": {
       "limitReached": {
@@ -1400,6 +1403,8 @@
         "loading": "Cargando...",
         "lastBranchTitle": "No se puede borrar",
         "lastBranchDescription": "No se puede borrar la única sucursal de la tienda.",
+        "hasOpenOrdersTitle": "Hay pedidos en curso",
+        "hasOpenOrdersDescription": "Esta sucursal tiene pedidos en curso (sin completar). Esperá a que se completen o cancelen antes de archivarla.",
         "close": "Cerrar",
         "chooseMainTitle": "Transferir sucursal principal",
         "chooseMainDescription": "\"{branchName}\" es la sucursal principal. Seleccioná qué otra sucursal va a ser la nueva principal antes de continuar.",

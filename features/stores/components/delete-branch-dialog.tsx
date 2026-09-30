@@ -29,6 +29,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/features/shadcn/components/ui/select";
+import { getBranchHasOpenOrdersAction } from "@/features/stores/actions/get-branch-has-open-orders.action";
 import { getBranchStockSummaryAction } from "@/features/stores/actions/get-branch-stock-summary.action";
 import { deleteBranchAction } from "@/features/stores/actions/delete-branch.action";
 import { getStoreBranchesAction } from "@/features/stores/actions/get-store-branches.action";
@@ -46,7 +47,7 @@ interface DeleteBranchDialogProps {
     onDeleted?: () => void;
 }
 
-type Step = "loading" | "lastBranch" | "chooseMain" | "warning" | "stock";
+type Step = "loading" | "lastBranch" | "hasOpenOrders" | "chooseMain" | "warning" | "stock";
 type StockChoice = "transfer" | "discard" | null;
 
 /**
@@ -98,7 +99,8 @@ export function DeleteBranchDialog({
         Promise.all([
             getStoreBranchesAction(storeId),
             getBranchStockSummaryAction(branchId),
-        ]).then(([branchesResult, stockResult]) => {
+            getBranchHasOpenOrdersAction(branchId),
+        ]).then(([branchesResult, stockResult, openOrdersResult]) => {
             if (cancelled) return;
 
             const branches = branchesResult.payload ?? [];
@@ -114,6 +116,8 @@ export function DeleteBranchDialog({
 
             if (branches.length <= 1) {
                 setStep("lastBranch");
+            } else if (openOrdersResult.payload) {
+                setStep("hasOpenOrders");
             } else if (branch?.isMain) {
                 setStep("chooseMain");
             } else {
@@ -190,6 +194,18 @@ export function DeleteBranchDialog({
                         <DialogHeader>
                             <DialogTitle>{t("lastBranchTitle")}</DialogTitle>
                             <DialogDescription>{t("lastBranchDescription")}</DialogDescription>
+                        </DialogHeader>
+                        <DialogFooter className="px-4 pb-4">
+                            <Button onClick={() => handleOpenChange(false)}>{t("close")}</Button>
+                        </DialogFooter>
+                    </>
+                )}
+
+                {step === "hasOpenOrders" && (
+                    <>
+                        <DialogHeader>
+                            <DialogTitle>{t("hasOpenOrdersTitle")}</DialogTitle>
+                            <DialogDescription>{t("hasOpenOrdersDescription")}</DialogDescription>
                         </DialogHeader>
                         <DialogFooter className="px-4 pb-4">
                             <Button onClick={() => handleOpenChange(false)}>{t("close")}</Button>

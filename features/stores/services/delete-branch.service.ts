@@ -3,6 +3,7 @@ import { getStoreBranchesData } from '@/features/stores/data';
 import { deleteBranchData } from '@/features/stores/data/delete-branch.data';
 import { discardBranchInventoryData } from '@/features/stores/data/discard-branch-inventory.data';
 import { getBranchStockSummaryData } from '@/features/stores/data/get-branch-stock-summary.data';
+import { hasOpenOrdersAtBranchData } from '@/features/stores/data/has-open-orders-at-branch.data';
 import { transferBranchInventoryData } from '@/features/stores/data/transfer-branch-inventory.data';
 import { verifyStoreAccessByIdData } from '@/features/stores/data/verify-store-access-by-id.data';
 import type { BranchStockResolutionInput } from '@/features/stores/types/branch';
@@ -19,6 +20,9 @@ import { prisma } from '@/lib/prisma';
  * - Verifies store access (owner or employee with can_manage_branches).
  * - Blocks deletion if it's the only branch in the store.
  * - Blocks deletion of a main branch (reassign main first — see transferMainAndDeleteBranchService).
+ * - Blocks deletion while the branch has open orders (QUOTE/OPEN) — their
+ *   InventoryReservation rows would otherwise reference VariantInventory
+ *   rows the stock resolution step is about to move or delete.
  * - If the branch has current stock, a stockResolution (transfer or discard) is required.
  */
 export async function deleteBranchService(
@@ -40,6 +44,10 @@ export async function deleteBranchService(
         const branch = branches.find((b) => b.id === branchId);
         if (!branch) throw new Error(BRANCH_ERROR_MESSAGES.NOT_FOUND);
         if (branch.isMain) throw new Error(BRANCH_ERROR_MESSAGES.CANNOT_DELETE_MAIN);
+
+        if (await hasOpenOrdersAtBranchData(branchId, tx)) {
+            throw new Error(BRANCH_ERROR_MESSAGES.HAS_OPEN_ORDERS);
+        }
 
         const stockRows = await getBranchStockSummaryData(branchId, tx);
         const hasStock = stockRows.some((row) => row.quantity > 0);

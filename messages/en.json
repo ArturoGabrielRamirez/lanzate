@@ -744,7 +744,10 @@
       "updateFailed": "Failed to update branch",
       "deleteFailed": "Failed to delete branch",
       "cannotDeleteLast": "You cannot delete the only branch of this store",
-      "cannotDeleteMain": "You cannot delete the main branch. Assign another branch as main first."
+      "cannotDeleteMain": "You cannot delete the main branch. Assign another branch as main first.",
+      "stockResolutionRequired": "This branch has stock loaded. Choose whether to transfer or discard it before continuing.",
+      "invalidDestinationBranch": "The destination branch is not valid.",
+      "hasOpenOrders": "This branch has orders in progress. Wait for them to complete or cancel before archiving it."
     },
     "ai": {
       "limitReached": {
@@ -1396,6 +1399,8 @@
         "loading": "Loading...",
         "lastBranchTitle": "Cannot delete",
         "lastBranchDescription": "Cannot delete the only branch of the store.",
+        "hasOpenOrdersTitle": "There are orders in progress",
+        "hasOpenOrdersDescription": "This branch has orders still in progress (not completed). Wait for them to complete or cancel before archiving it.",
         "close": "Close",
         "chooseMainTitle": "Transfer main branch",
         "chooseMainDescription": "\"{branchName}\" is the main branch. Select which branch should become the new main before continuing.",
