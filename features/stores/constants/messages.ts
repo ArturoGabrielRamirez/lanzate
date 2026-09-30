@@ -69,6 +69,7 @@ export const BRANCH_ERROR_MESSAGES = {
   STOCK_RESOLUTION_REQUIRED: 'errors.branch.stockResolutionRequired',
   INVALID_DESTINATION_BRANCH: 'errors.branch.invalidDestinationBranch',
   HAS_OPEN_ORDERS: 'errors.branch.hasOpenOrders',
+  NEW_MAIN_SAME_AS_CURRENT: 'errors.branch.newMainSameAsCurrent',
 } as const;
 
 export const BRANCH_PAYMENT_METHODS_ERROR_MESSAGES = {

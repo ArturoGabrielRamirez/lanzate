@@ -751,7 +751,8 @@
       "cannotDeleteMain": "No podés eliminar la sucursal principal. Asigná otra como principal primero.",
       "stockResolutionRequired": "Esta sucursal tiene stock cargado. Elegí si transferirlo o descartarlo antes de continuar.",
       "invalidDestinationBranch": "La sucursal destino no es válida.",
-      "hasOpenOrders": "Esta sucursal tiene pedidos en curso. Esperá a que se completen o cancelen antes de archivarla."
+      "hasOpenOrders": "Esta sucursal tiene pedidos en curso. Esperá a que se completen o cancelen antes de archivarla.",
+      "newMainSameAsCurrent": "La nueva sucursal principal debe ser distinta de la sucursal que se está archivando."
     },
     "ai": {
       "limitReached": {

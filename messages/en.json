@@ -747,7 +747,8 @@
       "cannotDeleteMain": "You cannot delete the main branch. Assign another branch as main first.",
       "stockResolutionRequired": "This branch has stock loaded. Choose whether to transfer or discard it before continuing.",
       "invalidDestinationBranch": "The destination branch is not valid.",
-      "hasOpenOrders": "This branch has orders in progress. Wait for them to complete or cancel before archiving it."
+      "hasOpenOrders": "This branch has orders in progress. Wait for them to complete or cancel before archiving it.",
+      "newMainSameAsCurrent": "The new main branch must be different from the branch being archived."
     },
     "ai": {
       "limitReached": {

@@ -30,6 +30,11 @@ export async function transferMainAndDeleteBranchService(
     // window a separate pre-transaction read would leave open.
     await prisma.$transaction(async (tx) => {
         const branches = await getStoreBranchesData(storeId, tx);
+        if (branches.length <= 1) throw new Error(BRANCH_ERROR_MESSAGES.CANNOT_DELETE_LAST);
+
+        if (newMainBranchId === branchId) {
+            throw new Error(BRANCH_ERROR_MESSAGES.NEW_MAIN_SAME_AS_CURRENT);
+        }
 
         const branchToDelete = branches.find((b) => b.id === branchId);
         if (!branchToDelete) throw new Error(BRANCH_ERROR_MESSAGES.NOT_FOUND);
