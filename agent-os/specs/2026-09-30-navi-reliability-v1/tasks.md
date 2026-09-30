@@ -17,8 +17,8 @@ Implementation order follows the dependency chain:
 #### Task Group 1: FR-1 — Tool Output Size Control
 **Dependencies:** None
 
-- [ ] 1.0 Cap `list_products` unfiltered output at 20 items
-  - [ ] 1.1 Write 2–4 focused tests for the tool output cap
+- [x] 1.0 Cap `list_products` unfiltered output at 20 items
+  - [x] 1.1 Write 2–4 focused tests for the tool output cap
     - Test file: `__tests__/features/ai-assistant/ai-tools.service.test.ts`
     - Test: unfiltered list with >20 items renders exactly 20 items and appends the "...y X productos más" line
     - Test: unfiltered list with <=20 items renders all items with no truncation line
@@ -50,8 +50,8 @@ Implementation order follows the dependency chain:
 #### Task Group 2: FR-2 — Multi-Task Few-Shot Example
 **Dependencies:** None (can be developed in parallel with Task Group 1)
 
-- [ ] 2.0 Add mixed edit+create few-shot example to system prompt
-  - [ ] 2.1 Write 2 focused tests for the updated system prompt content
+- [x] 2.0 Add mixed edit+create few-shot example to system prompt
+  - [x] 2.1 Write 2 focused tests for the updated system prompt content
     - Test file: `__tests__/features/ai-assistant/build-system-prompt.service.test.ts`
     - Test: the generated prompt contains the new mixed edit+create example scenario text (e.g., check for "edit_product" followed by "create_product" within the multi-task section)
     - Test: the existing create-create example is still present and unmodified (regression guard)
@@ -76,8 +76,8 @@ Implementation order follows the dependency chain:
 #### Task Group 3: FR-4 — Tool Failure Retry Guidance
 **Dependencies:** None (system prompt change only; implement before FR-3 to avoid migration dependency)
 
-- [ ] 3.0 Add "Errores de herramientas" section to system prompt
-  - [ ] 3.1 Write 2 focused tests for the tool failure guidance section
+- [x] 3.0 Add "Errores de herramientas" section to system prompt
+  - [x] 3.1 Write 2 focused tests for the tool failure guidance section
     - Test file: `__tests__/features/ai-assistant/build-system-prompt.service.test.ts` (extend the same file used in 2.1)
     - Test: the generated prompt contains an "Errores de herramientas" section header
     - Test: the section text includes instructions about reporting failed operation name, offering to retry the specific operation, and not silently skipping failures in multi-task sequences
@@ -105,8 +105,8 @@ Implementation order follows the dependency chain:
 #### Task Group 4: FR-3 — Auto-Summarization
 **Dependencies:** Task Groups 1, 2, 3 (implement last — requires DB migration)
 
-- [ ] 4.0 Implement conversation auto-summarization end to end
-  - [ ] 4.1 Write 3–6 focused tests for summarization
+- [x] 4.0 Implement conversation auto-summarization end to end
+  - [x] 4.1 Write 3–6 focused tests for summarization
     - Test file: `__tests__/features/ai-assistant/summarize-conversation.service.test.ts`
     - Test: `summarizeConversationService` returns a non-empty string when given a list of messages (mock `generateText` to return a canned summary)
     - Test: `updateConversationSummaryData` calls `prisma.aiConversation.update` with the correct `contextSummary` value
@@ -169,7 +169,7 @@ Implementation order follows the dependency chain:
     - Import `summarizeConversationService` from `@/features/ai-assistant/services/summarize-conversation.service`
     - Import `updateConversationSummaryData` from `@/features/ai-assistant/data/update-conversation-summary.data`
     - `conversation` is already in scope from step 5 — no changes to `findOrCreateConversationData` are needed
-  - [ ] 4.8 Ensure Task Group 4 tests pass
+  - [x] 4.8 Ensure Task Group 4 tests pass
     - Run ONLY the tests written in 4.1
     - Verify the migration ran successfully (`bunx prisma migrate status`)
     - Do NOT run the full test suite at this stage
@@ -190,23 +190,23 @@ Implementation order follows the dependency chain:
 #### Task Group 5: Test Review and Gap Analysis
 **Dependencies:** Task Groups 1–4
 
-- [ ] 5.0 Review existing tests and fill critical gaps only
-  - [ ] 5.1 Review all tests written in Task Groups 1–4
+- [x] 5.0 Review existing tests and fill critical gaps only
+  - [x] 5.1 Review all tests written in Task Groups 1–4
     - Review the 2–4 tests from Task Group 1 (tool output cap)
     - Review the 2 tests from Task Group 2 (multi-task few-shot)
     - Review the 2 tests from Task Group 3 (tool failure guidance)
     - Review the 3–6 tests from Task Group 4 (auto-summarization)
     - Total existing tests: approximately 9–14 tests
-  - [ ] 5.2 Analyze coverage gaps for this feature only
+  - [x] 5.2 Analyze coverage gaps for this feature only
     - Identify any critical user-facing flows that are not yet covered by the above tests
     - Focus exclusively on the four FR areas of this spec
     - Do NOT assess application-wide test coverage
     - Priority: end-to-end flows over unit-level gaps
-  - [ ] 5.3 Write up to 5 additional strategic tests maximum
+  - [x] 5.3 Write up to 5 additional strategic tests maximum
     - Add tests only if a critical gap is found — do not add tests to reach a coverage target
     - Suggested candidate: an integration-style test confirming that when both `list_products` cap AND summarization are in effect in the same request, neither interferes with the other
     - Skip edge cases, performance tests, and any scenario not directly tied to the four FRs
-  - [ ] 5.4 Run all feature-specific tests
+  - [x] 5.4 Run all feature-specific tests
     - Run ONLY tests related to this spec's four FRs (tests from 1.1, 2.1, 3.1, 4.1, and any from 5.3)
     - Expected total: approximately 14–19 tests maximum
     - Do NOT run the full application test suite
