@@ -83,7 +83,7 @@ export async function createPosOrderTransaction(
     await tx.$executeRaw`SET LOCAL lock_timeout = '10s'`
 
     const branch = await tx.branch.findUnique({
-      where: { id: branchId },
+      where: { id: branchId, deletedAt: null },
       select: {
         id: true,
         storeId: true,
