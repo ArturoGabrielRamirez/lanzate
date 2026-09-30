@@ -18,6 +18,7 @@ import { RotateCcw, Sparkles, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { ChatThreadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/chat-thread-view';
+import { ConversationFullView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-full-view';
 import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
 import { MASCOT_NAME } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { useNaviBubble } from '@/features/ai-assistant/hooks/use-navi-bubble';
@@ -39,7 +40,15 @@ export function NaviChatCard({
   const [panelHeight, setPanelHeight] = useState(400);
   const cardRef = useRef<HTMLElement>(null);
 
-  const { messages, mascotState, isLoading, quotaStatus, sendMessage, startNewConversation } = useNaviChat({
+  const {
+    messages,
+    mascotState,
+    isLoading,
+    quotaStatus,
+    sendMessage,
+    startNewConversation,
+    isConversationFull,
+  } = useNaviChat({
     storeId,
     userId,
     planType,
@@ -62,6 +71,23 @@ export function NaviChatCard({
     window.addEventListener('resize', updateHeight);
     return () => window.removeEventListener('resize', updateHeight);
   }, [isExpanded]);
+
+  function renderChatContent() {
+    if (isConversationFull) {
+      return <ConversationFullView onStartNew={startNewConversation} />;
+    }
+    return (
+      <ChatThreadView
+        messages={messages}
+        isLoading={isLoading}
+        quotaStatus={quotaStatus}
+        onSend={sendMessage}
+        storeSubdomain={storeSubdomain}
+        bubbleDismissedForever={bubbleNeverShow}
+        onRestoreBubble={restoreBubble}
+      />
+    );
+  }
 
   return (
     <motion.article
@@ -143,16 +169,8 @@ export function NaviChatCard({
                 </button>
               </div>
 
-              {/* Chat thread */}
-              <ChatThreadView
-                messages={messages}
-                isLoading={isLoading}
-                quotaStatus={quotaStatus}
-                onSend={sendMessage}
-                storeSubdomain={storeSubdomain}
-                bubbleDismissedForever={bubbleNeverShow}
-                onRestoreBubble={restoreBubble}
-              />
+              {/* Chat content — ConversationFullView or ChatThreadView */}
+              {renderChatContent()}
             </BaseSurface>
           </motion.div>
         )}

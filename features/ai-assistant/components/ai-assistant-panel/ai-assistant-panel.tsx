@@ -78,6 +78,7 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
     quotaStatus,
     sendMessage,
     startNewConversation,
+    isConversationFull,
   } = useNaviChat({
     storeId: storeId ?? '',
     userId,
@@ -113,12 +114,11 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
 
   // ── View logic ────────────────────────────────────────────────────────────
   const quotaExhausted = quotaStatus !== null && !quotaStatus.allowed;
-  const conversationFull = false;
   const panelTitle = t('title');
 
   function renderPanelContent() {
     if (quotaExhausted) return <QuotaExhaustedView />;
-    if (conversationFull) return <ConversationFullView onStartNew={startNewConversation} />;
+    if (isConversationFull) return <ConversationFullView onStartNew={startNewConversation} />;
     return (
       <ChatThreadView
         messages={messages}

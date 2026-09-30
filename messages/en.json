@@ -5315,6 +5315,8 @@
     "error": "Something went wrong",
     "sendButton": "Send",
     "closePanel": "Close panel",
-    "upgradeButton": "View plans"
+    "upgradeButton": "View plans",
+    "quotaExceeded": "You have reached your plan's message limit for this month. To keep using Navi, upgrade your plan from the profile section.",
+    "networkError": "Could not connect to the server. Please try again."
   }
 }

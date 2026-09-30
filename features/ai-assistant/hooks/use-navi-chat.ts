@@ -31,7 +31,9 @@
  * Quota is fetched on mount and re-fetched after each message stream completes.
  */
 
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
+
 
 import { getQuotaStatusAction } from '@/features/ai-assistant/actions/get-quota-status.action';
 import { resetConversationAction } from '@/features/ai-assistant/actions/reset-conversation.action';
@@ -80,10 +82,13 @@ export function useNaviChat({
   userId,
   planType,
 }: UseNaviChatParams): UseNaviChatResult {
+  const t = useTranslations('aiAssistant');
+
   const [messages, setMessages] = useState<ChatMessage[]>(() => loadMessages(storeId));
   const [mascotState, setMascotState] = useState<MascotState>('ready');
   const [isLoading, setIsLoading] = useState(false);
   const [quotaStatus, setQuotaStatus] = useState<QuotaStatus | null>(null);
+  const [isConversationFull, setIsConversationFull] = useState(false);
 
   // Refs to hold current values for use inside async callbacks without stale closures
   const userIdRef = useRef(userId);
@@ -137,7 +142,7 @@ export function useNaviChat({
         const blockedMsg: ChatMessage = {
           id: `assistant-${Date.now()}`,
           role: 'assistant',
-          content: 'Alcanzaste el límite de mensajes de tu plan este mes. Para seguir usando Navi, actualizá tu plan desde la sección de perfil.',
+          content: t('quotaExceeded'),
         };
         setMessages((prev) => [...prev, userMsg, blockedMsg]);
         setMascotState('error');
@@ -190,21 +195,54 @@ export function useNaviChat({
 
           // Handle non-streaming error responses (quota exceeded, conversation full, etc.)
           if (!response.ok) {
-            let errorMessage = 'Error al procesar tu mensaje.';
             try {
               const errorData = await response.json() as { code?: string; message?: string };
-              if (errorData.message) errorMessage = errorData.message;
+
+              if (errorData.code === 'CONVERSATION_FULL') {
+                // Remove the empty placeholder and show ConversationFullView instead
+                setMessages((prev) => prev.filter((m) => m.id !== assistantId));
+                setIsConversationFull(true);
+                setMascotState('ready');
+                setIsLoading(false);
+                return;
+              }
+
+              if (errorData.code === 'QUOTA_EXCEEDED') {
+                // Fill the placeholder with the i18n quota exceeded message
+                setMascotState('error');
+                setMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === assistantId
+                      ? { ...m, content: t('quotaExceeded') }
+                      : m
+                  )
+                );
+                setIsLoading(false);
+                fetchQuota();
+                return;
+              }
+
+              // Other server errors — use the server-provided message or a generic fallback
+              const errorMessage = errorData.message ?? 'Error al procesar tu mensaje.';
+              setMascotState('error');
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantId
+                    ? { ...m, content: errorMessage }
+                    : m
+                )
+              );
             } catch {
               // Empty or non-JSON error body — use generic message
+              setMascotState('error');
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantId
+                    ? { ...m, content: 'Error al procesar tu mensaje.' }
+                    : m
+                )
+              );
             }
-            setMascotState('error');
-            setMessages((prev) =>
-              prev.map((m) =>
-                m.id === assistantId
-                  ? { ...m, content: errorMessage }
-                  : m
-              )
-            );
             setIsLoading(false);
             fetchQuota();
             return;
@@ -350,7 +388,7 @@ export function useNaviChat({
           setMessages((prev) =>
             prev.map((m) =>
               m.id === assistantId && !m.content
-                ? { ...m, content: 'No se pudo conectar con el servidor. Intentá de nuevo.' }
+                ? { ...m, content: t('networkError') }
                 : m
             )
           );
@@ -362,7 +400,7 @@ export function useNaviChat({
 
       void streamResponse();
     },
-    [isLoading, quotaStatus, storeId, fetchQuota]
+    [isLoading, quotaStatus, storeId, fetchQuota, t]
   );
 
   // ---------------------------------------------------------------------------
@@ -374,6 +412,7 @@ export function useNaviChat({
     setMessages([]);
     setMascotState('ready');
     setIsLoading(false);
+    setIsConversationFull(false);
     try { sessionStorage.removeItem(storageKey(storeId)); } catch { /* ignore */ }
     // Close the server-side conversation so the next message starts fresh.
     // Fire-and-forget: UI resets instantly; DB update happens async.
@@ -389,5 +428,6 @@ export function useNaviChat({
     quotaStatus,
     sendMessage,
     startNewConversation,
+    isConversationFull,
   };
 }

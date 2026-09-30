@@ -134,6 +134,8 @@ export interface UseNaviChatResult {
   quotaStatus: QuotaStatus | null;
   sendMessage: (text: string) => void;
   startNewConversation: () => void;
+  /** True when the active conversation has reached the 100-message soft cap. */
+  isConversationFull: boolean;
 }
 
 export interface NaviBodyMotionProps {
