@@ -99,6 +99,19 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  // Actions, services, data, utils y schemas no deben definir interfaces ni types inline — van en types/
+  {
+    files: ["**/*.action.ts", "**/*.service.ts", "**/*.data.ts", "**/*.utils.ts", "**/*.schema.ts", "**/*.constants.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "warn",
+        {
+          selector: "TSInterfaceDeclaration",
+          message: "Las interfaces en action/service/data/utils/schema/constants deben vivir en el types/ de la feature.",
+        },
+      ],
+    },
+  },
   ...storybook.configs["flat/recommended"],
   {
     ignores: ["node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts"]
