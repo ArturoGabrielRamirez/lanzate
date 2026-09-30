@@ -17,13 +17,15 @@
 
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { RotateCcw, X } from 'lucide-react';
+import { History, RotateCcw, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { ChatThreadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/chat-thread-view';
 import { ConversationFullView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-full-view';
+import { ConversationListView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-list-view';
+import { ConversationReadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-read-view';
 import { QuotaExhaustedView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/quota-exhausted-view';
 import { NaviBubble } from '@/features/ai-assistant/components/lanzatito-bubble/navi-bubble';
 import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
@@ -32,6 +34,7 @@ import { useNaviBubble } from '@/features/ai-assistant/hooks/use-navi-bubble';
 import { useNaviChat } from '@/features/ai-assistant/hooks/use-navi-chat';
 import { useNaviPanel } from '@/features/ai-assistant/hooks/use-navi-panel';
 import type { AiAssistantPanelProps, MascotState, PanelHeaderContentProps } from '@/features/ai-assistant/types/ai-assistant.types';
+import { Button } from '@/features/global/components/button/button';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import {
   Drawer,
@@ -41,13 +44,29 @@ import {
 } from '@/features/shadcn/components/ui/drawer';
 import { cn } from '@/features/shadcn/utils/cn';
 
-function PanelHeaderContent({ mascotState, title, hasMessages, onNewConversation }: PanelHeaderContentProps) {
+/** View state for the panel: 'chat' is the default active thread. */
+type PanelView = 'chat' | 'history' | 'conversation';
+
+function PanelHeaderContent({ mascotState, title, hasMessages, onNewConversation, onHistory }: PanelHeaderContentProps) {
   return (
     <div className="flex items-center gap-3 px-3 py-2 border-b border-border shrink-0">
       <NaviMascot state={mascotState} size={56} />
       <span className="font-semibold text-sm text-foreground flex-1">
         {title}
       </span>
+      {onHistory && (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onHistory}
+          className="gap-1 text-xs text-muted-foreground hover:text-foreground px-2"
+          aria-label="Ver historial de conversaciones"
+          title="Historial"
+        >
+          <History className="h-3.5 w-3.5" />
+          Historial
+        </Button>
+      )}
       {hasMessages && onNewConversation && (
         <button
           type="button"
@@ -85,6 +104,10 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
     planType,
   });
 
+  // ── View state ────────────────────────────────────────────────────────────
+  const [view, setView] = useState<PanelView>('chat');
+  const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
+
   // ── Idle / dormido ────────────────────────────────────────────────────────
   const [isIdle, setIsIdle] = useState(false);
 
@@ -117,8 +140,35 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
   const panelTitle = t('title');
 
   function renderPanelContent() {
+    // Guard checks always take precedence over view state
     if (quotaExhausted) return <QuotaExhaustedView />;
     if (isConversationFull) return <ConversationFullView onStartNew={startNewConversation} />;
+
+    // History list view — shows all past conversations for the store
+    if (view === 'history' && storeId) {
+      return (
+        <ConversationListView
+          storeId={storeId}
+          onSelectConversation={(id) => {
+            setSelectedConversationId(id);
+            setView('conversation');
+          }}
+          onBack={() => setView('chat')}
+        />
+      );
+    }
+
+    // Conversation read view — shows a single past conversation read-only
+    if (view === 'conversation' && selectedConversationId) {
+      return (
+        <ConversationReadView
+          conversationId={selectedConversationId}
+          onBack={() => setView('history')}
+        />
+      );
+    }
+
+    // Default: active chat thread
     return (
       <ChatThreadView
         messages={messages}
@@ -197,6 +247,7 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
                   title={panelTitle}
                   hasMessages
                   onNewConversation={startNewConversation}
+                  onHistory={() => setView('history')}
                 />
                 {renderPanelContent()}
               </motion.div>
@@ -220,6 +271,7 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
                   title={panelTitle}
                   hasMessages
                   onNewConversation={startNewConversation}
+                  onHistory={() => setView('history')}
                 />
               </DrawerHeader>
               <div className="flex flex-col flex-1 min-h-0 overflow-hidden">

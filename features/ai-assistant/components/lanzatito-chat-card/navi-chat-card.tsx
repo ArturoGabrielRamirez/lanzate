@@ -14,18 +14,24 @@
 
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { RotateCcw, Sparkles, X } from 'lucide-react';
+import { History, RotateCcw, Sparkles, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { ChatThreadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/chat-thread-view';
 import { ConversationFullView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-full-view';
+import { ConversationListView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-list-view';
+import { ConversationReadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-read-view';
 import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
 import { MASCOT_NAME } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { useNaviBubble } from '@/features/ai-assistant/hooks/use-navi-bubble';
 import { useNaviChat } from '@/features/ai-assistant/hooks/use-navi-chat';
 import type { NaviChatCardProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
+import { Button } from '@/features/global/components/button/button';
 import { cn } from '@/features/shadcn/utils/cn';
+
+/** View state for the expanded card. */
+type CardView = 'chat' | 'history' | 'conversation';
 
 export function NaviChatCard({
   index,
@@ -39,6 +45,10 @@ export function NaviChatCard({
   const [isExpanded, setIsExpanded] = useState(false);
   const [panelHeight, setPanelHeight] = useState(400);
   const cardRef = useRef<HTMLElement>(null);
+
+  // ── View state ─────────────────────────────────────────────────────────
+  const [view, setView] = useState<CardView>('chat');
+  const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
 
   const {
     messages,
@@ -73,9 +83,36 @@ export function NaviChatCard({
   }, [isExpanded]);
 
   function renderChatContent() {
+    // Guard checks always take precedence over view state
     if (isConversationFull) {
       return <ConversationFullView onStartNew={startNewConversation} />;
     }
+
+    // History list view
+    if (view === 'history') {
+      return (
+        <ConversationListView
+          storeId={storeId}
+          onSelectConversation={(id) => {
+            setSelectedConversationId(id);
+            setView('conversation');
+          }}
+          onBack={() => setView('chat')}
+        />
+      );
+    }
+
+    // Conversation read view
+    if (view === 'conversation' && selectedConversationId) {
+      return (
+        <ConversationReadView
+          conversationId={selectedConversationId}
+          onBack={() => setView('history')}
+        />
+      );
+    }
+
+    // Default: active chat thread
     return (
       <ChatThreadView
         messages={messages}
@@ -150,6 +187,17 @@ export function NaviChatCard({
                   <Sparkles className="h-3.5 w-3.5 text-primary" />
                   {MASCOT_NAME}
                 </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setView('history')}
+                  className="gap-1 text-xs text-muted-foreground hover:text-foreground px-2"
+                  aria-label="Ver historial de conversaciones"
+                  title="Historial"
+                >
+                  <History className="h-3.5 w-3.5" />
+                  Historial
+                </Button>
                 <button
                   type="button"
                   onClick={startNewConversation}
@@ -169,7 +217,7 @@ export function NaviChatCard({
                 </button>
               </div>
 
-              {/* Chat content — ConversationFullView or ChatThreadView */}
+              {/* Chat content — ConversationFullView, history, or ChatThreadView */}
               {renderChatContent()}
             </BaseSurface>
           </motion.div>

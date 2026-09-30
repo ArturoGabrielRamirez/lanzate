@@ -67,12 +67,12 @@ Implementation order: A (bug fixes) → B (history) → C (UX/UI polish) → D (
     - Test that `ConversationListView` shows a spinner while loading, shows the empty-state message when the list is empty, and renders rows when data is present
     - Test that `ConversationReadView` maps `role: 'USER'` → `'user'` and `role: 'ASSISTANT'` → `'assistant'` before passing to `ChatMessageList`
     - Files: `__tests__/features/ai-assistant/list-conversations.test.ts`, `__tests__/features/ai-assistant/conversation-list-view.test.tsx`
-  - [ ] 2.2 Add new types to `ai-assistant.types.ts`
+  - [x] 2.2 Add new types to `ai-assistant.types.ts`
     - Add `ConversationListItem` interface: `id`, `closedAt: Date | null`, `createdAt: Date`, `preview: string`
     - Add `ConversationListViewProps`: `storeId: string`, `onSelectConversation: (id: string) => void`, `onBack: () => void`
     - Add `ConversationListItemProps`: `item: ConversationListItem`, `onSelect: (id: string) => void`
     - Add `onHistory?: () => void` to `PanelHeaderContentProps`
-  - [ ] 2.3 Create `list-conversations-for-store.data.ts`
+  - [x] 2.3 Create `list-conversations-for-store.data.ts`
     - Path: `features/ai-assistant/data/list-conversations-for-store.data.ts`
     - Accepts `{ storeId: string, limit?: number }` (default `limit = 20`)
     - Queries `AiConversation` by `storeId` ordered `createdAt DESC` with `take: limit`
@@ -80,13 +80,13 @@ Implementation order: A (bug fixes) → B (history) → C (UX/UI polish) → D (
     - Builds `ConversationListItem[]` with `preview` truncated to 80 chars from the first message's `content`; `preview` is `''` if no message exists
     - Export the function following `kebab-case` with `.data.ts` suffix
     - Export it from `features/ai-assistant/data/index.ts`
-  - [ ] 2.4 Create `list-conversations.action.ts`
+  - [x] 2.4 Create `list-conversations.action.ts`
     - Path: `features/ai-assistant/actions/list-conversations.action.ts`
     - Use `actionWrapper`; accepts `{ storeId: string }`
     - Calls `listConversationsForStore({ storeId })`
     - Returns `{ conversations: ConversationListItem[] }` on success
     - Export it from `features/ai-assistant/actions/index.ts`
-  - [ ] 2.5 Create `ConversationListView` component
+  - [x] 2.5 Create `ConversationListView` component
     - Path: `features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-list-view.tsx`
     - Client component (`'use client'`)
     - Uses `useEffect` + `useState` to call `listConversationsAction` on mount
@@ -96,7 +96,7 @@ Implementation order: A (bug fixes) → B (history) → C (UX/UI polish) → D (
     - List state: scrollable list of `ConversationListItemRow` sub-components; each row shows date via `Intl.DateTimeFormat`, truncated preview, and an `"Activa"` / `"Cerrada"` badge based on `closedAt`; clicking calls `onSelectConversation(id)`
     - Row styling follows `BaseSurface` or equivalent card pattern used elsewhere in the feature
     - Export from `features/ai-assistant/components/ai-assistant-panel/panel-views/index.ts`
-  - [ ] 2.6 Create `ConversationReadView` component
+  - [x] 2.6 Create `ConversationReadView` component
     - Path: `features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-read-view.tsx`
     - Client component (`'use client'`)
     - Props: `conversationId: string`, `onBack: () => void`
@@ -105,10 +105,10 @@ Implementation order: A (bug fixes) → B (history) → C (UX/UI polish) → D (
     - Renders messages read-only using the existing `ChatMessageList` component; no `ChatInput`
     - Shows a `Button` variant `ghost` with a left-arrow icon (`ArrowLeft` from Lucide) labeled `"← Volver"` at the top; clicking calls `onBack()`
     - Export from `features/ai-assistant/components/ai-assistant-panel/panel-views/index.ts`
-  - [ ] 2.7 Add "Historial" button to panel header and card header
+  - [x] 2.7 Add "Historial" button to panel header and card header
     - In `ai-assistant-panel.tsx`: add a `Button` (variant `ghost`, size `sm`) with the `History` Lucide icon labeled `"Historial"` to `PanelHeaderContent`; pass `onHistory={() => setView('history')}` from `AiAssistantPanel`
     - In `navi-chat-card.tsx`: add the same `Button` to the card header; clicking sets `view` to `'history'`
-  - [ ] 2.8 Wire `view` state into `AiAssistantPanel` and `NaviChatCard`
+  - [x] 2.8 Wire `view` state into `AiAssistantPanel` and `NaviChatCard`
     - Add `const [view, setView] = useState<'chat' | 'history' | 'conversation'>('chat')` to both `AiAssistantPanel` and `NaviChatCard`
     - Add `const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null)`
     - Rendering priority: guard checks (`quotaExhausted`, `isConversationFull`) always take precedence; only render history views when neither guard is active
