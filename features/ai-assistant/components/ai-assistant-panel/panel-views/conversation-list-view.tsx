@@ -19,6 +19,10 @@ import { useEffect, useState } from 'react';
 
 import { listConversationsAction } from '@/features/ai-assistant/actions/list-conversations.action';
 import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
+import {
+  CONVERSATION_DATE_FORMAT_OPTIONS,
+  CONVERSATION_LIST_LOCALE,
+} from '@/features/ai-assistant/constants';
 import type {
   ConversationListItem,
   ConversationListItemProps,
@@ -34,12 +38,10 @@ import { cn } from '@/features/shadcn/utils/cn';
 function ConversationListItemRow({ item, onSelect }: ConversationListItemProps) {
   const isClosed = item.closedAt !== null;
 
-  // Format the date using the user's locale
-  const formattedDate = new Intl.DateTimeFormat('es-AR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(new Date(item.createdAt));
+  const formattedDate = new Intl.DateTimeFormat(
+    CONVERSATION_LIST_LOCALE,
+    CONVERSATION_DATE_FORMAT_OPTIONS,
+  ).format(new Date(item.createdAt));
 
   return (
     <button

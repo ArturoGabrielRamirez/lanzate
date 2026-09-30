@@ -36,4 +36,6 @@ export {
   MASCOT_OVERLAY_TRANSITION,
   MASCOT_OVERLAY_HIDDEN,
   MASCOT_OVERLAY_VISIBLE,
+  CONVERSATION_LIST_LOCALE,
+  CONVERSATION_DATE_FORMAT_OPTIONS,
 } from '@/features/ai-assistant/constants/ai-assistant.constants';

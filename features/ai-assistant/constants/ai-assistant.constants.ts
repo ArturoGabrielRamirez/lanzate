@@ -209,3 +209,14 @@ export const MASCOT_OVERLAY_HIDDEN = { opacity: 0, y: 8 } as const;
 
 /** Overlay visible state. */
 export const MASCOT_OVERLAY_VISIBLE = { opacity: 1, y: 0 } as const;
+
+/** Locale used for date formatting in the conversation history list. */
+export const CONVERSATION_LIST_LOCALE = 'es-AR';
+
+/** Intl.DateTimeFormat options for conversation history row dates. */
+export const CONVERSATION_DATE_FORMAT_OPTIONS: Intl.DateTimeFormatOptions = {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+} as const;
+
