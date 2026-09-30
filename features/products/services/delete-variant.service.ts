@@ -1,9 +1,15 @@
+import { Prisma } from '@prisma/client';
+
 import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
 import { convertToSimpleProductData } from '@/features/products/data/convert-to-simple-product.data';
 import { deleteVariantData } from '@/features/products/data/delete-variant.data';
 import type { DeleteVariantResult } from '@/features/products/types';
 import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
 import { prisma } from '@/lib/prisma';
+
+function isForeignKeyViolation(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003';
+}
 
 export async function deleteVariantService(
   variantId: string,
@@ -30,6 +36,15 @@ export async function deleteVariantService(
     return { convertedToSimple: true };
   }
 
-  await deleteVariantData(variantId);
+  // OrderItem.variant is onDelete: Restrict, so variants with order history
+  // raise P2003 instead of silently deleting past order lines.
+  try {
+    await deleteVariantData(variantId);
+  } catch (error) {
+    if (isForeignKeyViolation(error)) {
+      throw new Error(PRODUCT_ERROR_MESSAGES.VARIANT_IN_ORDER);
+    }
+    throw error;
+  }
   return { convertedToSimple: false };
 }

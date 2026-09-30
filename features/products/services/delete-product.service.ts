@@ -11,6 +11,8 @@
  * @throws Error if product not found or doesn't belong to store
  */
 
+import { Prisma } from '@prisma/client';
+
 import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
 import {
   checkProductOwnershipData,
@@ -18,6 +20,10 @@ import {
   bulkUpdateProductStatusData,
 } from '@/features/products/data';
 import { prisma } from '@/lib/prisma'; // Still needed for single delete? Actually I should create deleteProductData if not exists.
+
+function isForeignKeyViolation(error: unknown): boolean {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003';
+}
 
 /**
  * Delete Product Service
@@ -38,10 +44,19 @@ export async function deleteProductService(
     throw new Error(PRODUCT_ERROR_MESSAGES.DELETE_PERMISSION_DENIED);
   }
 
-  // Delete the product (cascades to variants, images, etc. via Prisma schema)
-  await prisma.product.delete({
-    where: { id: productId },
-  });
+  // Delete the product (cascades to variants, images, etc. via Prisma schema).
+  // Order.items → product is onDelete: Restrict, so products with order
+  // history raise P2003 instead of silently deleting past order lines.
+  try {
+    await prisma.product.delete({
+      where: { id: productId },
+    });
+  } catch (error) {
+    if (isForeignKeyViolation(error)) {
+      throw new Error(PRODUCT_ERROR_MESSAGES.DELETE_HAS_ORDERS);
+    }
+    throw error;
+  }
 }
 
 /**
@@ -51,8 +66,15 @@ export async function bulkDeleteProductsService(
   productIds: string[],
   storeId: string
 ): Promise<number> {
-  const result = await bulkDeleteProductsData(productIds, storeId);
-  return result.count;
+  try {
+    const result = await bulkDeleteProductsData(productIds, storeId);
+    return result.count;
+  } catch (error) {
+    if (isForeignKeyViolation(error)) {
+      throw new Error(PRODUCT_ERROR_MESSAGES.BULK_DELETE_HAS_ORDERS);
+    }
+    throw error;
+  }
 }
 
 /**
