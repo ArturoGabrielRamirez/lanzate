@@ -11,6 +11,7 @@ import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/pro
 import { checkVariantOwnershipData } from '@/features/products/data/product-queries.data';
 import { updateVariantData } from '@/features/products/data/update-variant.data';
 import type { UpdateVariantInput } from '@/features/products/types/edit-variant-form.types';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 /**
  * Update Variant Server Action
@@ -26,6 +27,8 @@ export async function updateVariantAction(
 ) {
   return actionWrapper<{ updated: boolean }>(async () => {
     const { dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
+
+    await requireStoreAccessForAction(storeId, dbUser.id);
 
     // Verify ownership: variant → product → store
     const isOwner = await checkVariantOwnershipData(variantId, storeId);

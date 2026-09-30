@@ -7,6 +7,7 @@ import { getStoreEmployeeByIdData } from '@/features/employees/data/get-store-em
 import { removeEmployeeService } from '@/features/employees/services/employee-management.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 export async function removeEmployeeAction(employeeId: string, subdomain: string) {
   return actionWrapper(async () => {
@@ -17,6 +18,8 @@ export async function removeEmployeeAction(employeeId: string, subdomain: string
     if (!employee) {
       throw new Error('errors.employees.notFound');
     }
+
+    await requireStoreAccessForAction(employee.storeId, dbUser.id);
 
     await removeEmployeeService(employeeId, dbUser.id, employee.storeId);
 

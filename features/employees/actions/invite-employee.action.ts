@@ -9,6 +9,7 @@ import { sendInvitationService } from '@/features/employees/services/invitation.
 import type { StoreInvitation } from '@/features/employees/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 
 export async function inviteEmployeeAction(
@@ -18,6 +19,8 @@ export async function inviteEmployeeAction(
 ) {
   return actionWrapper<StoreInvitation>(async () => {
     const { authUser, dbUser } = await requireAuth();
+
+    await requireStoreAccessForAction(storeId, dbUser.id);
 
     const validatedData = await inviteEmployeeSchema.validate(formData, {
       abortEarly: false,

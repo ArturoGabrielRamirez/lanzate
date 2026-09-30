@@ -9,6 +9,7 @@ import { editEmployeeService } from '@/features/employees/services/employee-mana
 import type { StoreEmployee } from '@/features/employees/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 
 export async function editEmployeeAction(
@@ -29,6 +30,8 @@ export async function editEmployeeAction(
     if (!employee) {
       throw new Error('errors.employees.notFound');
     }
+
+    await requireStoreAccessForAction(employee.storeId, dbUser.id);
 
     const updated = await editEmployeeService(
       employeeId,

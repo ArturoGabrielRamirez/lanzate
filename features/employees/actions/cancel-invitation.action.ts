@@ -7,6 +7,7 @@ import { getStoreInvitationByIdData } from '@/features/employees/data/get-store-
 import { cancelInvitationService } from '@/features/employees/services/invitation.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 export async function cancelInvitationAction(
   invitationId: string,
@@ -20,6 +21,8 @@ export async function cancelInvitationAction(
     if (!invitation) {
       throw new Error('errors.employees.invitationNotFound');
     }
+
+    await requireStoreAccessForAction(invitation.storeId, dbUser.id);
 
     await cancelInvitationService(invitationId, dbUser.id, invitation.storeId);
 

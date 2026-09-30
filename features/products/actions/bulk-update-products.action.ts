@@ -13,6 +13,7 @@ import {
   bulkUpdateProductStatusService,
 } from '@/features/products/services';
 import type { BulkProductOperation } from '@/features/products/types/product.types';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 /**
  * Bulk Update Products Server Action
@@ -54,6 +55,8 @@ export async function bulkUpdateProductsAction(
 ) {
   return actionWrapper<{ count: number }>(async () => {
     const { dbUser } = await requireAuth();
+
+    await requireStoreAccessForAction(storeId, dbUser.id);
 
     if (productIds.length === 0) {
       throw new Error(PRODUCT_ERROR_MESSAGES.BULK_NO_SELECTION);
