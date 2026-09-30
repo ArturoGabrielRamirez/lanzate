@@ -467,3 +467,11 @@ export interface ConversationReadViewProps {
   conversationId: string;
   onBack: () => void;
 }
+
+export interface ListConversationsParams {
+  storeId: string;
+}
+
+export interface ListConversationsResult {
+  conversations: ConversationListItem[];
+}

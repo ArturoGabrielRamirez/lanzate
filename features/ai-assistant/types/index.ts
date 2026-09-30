@@ -55,4 +55,10 @@ export type {
   UseNaviPanelResult,
   NaviBubbleProps,
   ChatThreadViewProps,
+  ConversationListItem,
+  ConversationListViewProps,
+  ConversationListItemProps,
+  ConversationReadViewProps,
+  ListConversationsParams,
+  ListConversationsResult,
 } from '@/features/ai-assistant/types/ai-assistant.types';

@@ -20,18 +20,13 @@
  */
 
 import { listConversationsForStore } from '@/features/ai-assistant/data/list-conversations-for-store.data';
-import type { ConversationListItem } from '@/features/ai-assistant/types/ai-assistant.types';
+import type {
+  ListConversationsParams,
+  ListConversationsResult,
+} from '@/features/ai-assistant/types/ai-assistant.types';
 import type { ServerResponse } from '@/features/global/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-
-interface ListConversationsParams {
-  storeId: string;
-}
-
-interface ListConversationsResult {
-  conversations: ConversationListItem[];
-}
 
 export async function listConversationsAction(
   params: ListConversationsParams
