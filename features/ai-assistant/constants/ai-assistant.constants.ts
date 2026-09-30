@@ -77,6 +77,7 @@ export const AUTO_DISMISS_MS = 8_000;
 
 /**
  * Proactive bubble messages shown when the user is idle with the panel closed.
+ * Used as the default fallback when no route-specific messages match.
  */
 export const BUBBLE_MESSAGES = [
   '¿Tenés alguna duda sobre tu tienda?',
@@ -85,6 +86,29 @@ export const BUBBLE_MESSAGES = [
   '¿Necesitás ayuda con tus órdenes?',
   '¿Configuraste tu sucursal? ¡Puedo guiarte!',
 ] as const;
+
+/**
+ * Route-aware proactive bubble messages.
+ * Keys are route segments matched via `pathname.includes(key)`.
+ * The first matching key wins; falls back to `BUBBLE_MESSAGES` when no key matches.
+ */
+export const BUBBLE_MESSAGES_BY_ROUTE: Record<string, string[]> = {
+  '/dashboard': [
+    '¿Querés revisar el rendimiento de tu tienda?',
+    '¿Necesitás ayuda para mejorar tus ventas?',
+    '¿Sabías que puedo analizar tus métricas contigo?',
+  ],
+  '/products': [
+    '¿Querés optimizar la descripción de tus productos?',
+    '¿Necesitás ayuda para gestionar tu catálogo?',
+    '¿Tenés dudas sobre cómo agregar un producto nuevo?',
+  ],
+  '/orders': [
+    '¿Tenés pedidos pendientes para revisar?',
+    '¿Necesitás ayuda para gestionar tus órdenes?',
+    '¿Querés ver un resumen de tus últimos pedidos?',
+  ],
+};
 
 /**
  * DOM custom event name used to sync panel open/closed state across instances.

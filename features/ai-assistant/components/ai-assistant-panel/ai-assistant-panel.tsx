@@ -133,7 +133,7 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
     dismiss: dismissBubble,
     dismissForever,
     restoreMessages: restoreBubble,
-  } = useNaviBubble(isOpen);
+  } = useNaviBubble(isOpen, pathname);
 
   // ── View logic ────────────────────────────────────────────────────────────
   const quotaExhausted = quotaStatus !== null && !quotaStatus.allowed;

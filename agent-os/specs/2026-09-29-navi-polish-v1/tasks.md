@@ -190,19 +190,19 @@ Implementation order: A (bug fixes) → B (history) → C (UX/UI polish) → D (
     - Test that `useNaviBubble('/products/123')` picks a message from the products array
     - Test that `useNaviBubble('/unknown')` falls back to `BUBBLE_MESSAGES`
     - File: `__tests__/features/ai-assistant/use-navi-bubble.test.ts`
-  - [ ] 4.2 Add `BUBBLE_MESSAGES_BY_ROUTE` to constants
+  - [x] 4.2 Add `BUBBLE_MESSAGES_BY_ROUTE` to constants
     - Open `features/ai-assistant/constants/` (or the file where `BUBBLE_MESSAGES` lives, following existing naming)
     - Add `BUBBLE_MESSAGES_BY_ROUTE` as a `Record<string, string[]>` with keys:
       - `'/dashboard'` → 2–3 general tip messages
       - `'/products'` → 2–3 product-focused tip messages
       - `'/orders'` → 2–3 orders-focused tip messages
     - Keep existing `BUBBLE_MESSAGES` array unchanged as the default fallback
-  - [ ] 4.3 Extend `useNaviBubble` to accept `pathname`
+  - [x] 4.3 Extend `useNaviBubble` to accept `pathname`
     - Open `features/ai-assistant/components/lanzatito-bubble/use-navi-bubble.ts`
     - Add optional `pathname?: string` parameter to the hook signature
     - Select the message array with simple `includes()` checks: iterate `BUBBLE_MESSAGES_BY_ROUTE` keys and pick the array for the first key the `pathname` includes; fall back to `BUBBLE_MESSAGES` when no key matches
     - `UseNaviBubbleResult` interface is unchanged — only internal selection logic changes
-  - [ ] 4.4 Pass `pathname` from `AiAssistantPanel`
+  - [x] 4.4 Pass `pathname` from `AiAssistantPanel`
     - Open `features/ai-assistant/components/ai-assistant-panel/ai-assistant-panel.tsx`
     - `usePathname()` is already called in this component; pass it to `useNaviBubble(pathname)`
   - [ ] 4.5 Verify bubble tests pass
