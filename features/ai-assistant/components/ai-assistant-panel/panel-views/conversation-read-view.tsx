@@ -21,22 +21,9 @@ import { useEffect, useState } from 'react';
 
 import { loadConversationHistoryAction } from '@/features/ai-assistant/actions/load-conversation-history.action';
 import { ChatMessageList } from '@/features/ai-assistant/components/ai-assistant-panel/chat-message-list';
-import type {
-  ChatMessage,
-  ConversationReadViewProps,
-} from '@/features/ai-assistant/types/ai-assistant.types';
+import type { ChatMessage, ConversationReadViewProps } from '@/features/ai-assistant/types/ai-assistant.types';
+import { mapAiMessageToChatMessage } from '@/features/ai-assistant/utils';
 import { Button } from '@/features/global/components/button/button';
-
-import type { AiMessage } from '@prisma/client';
-
-// Maps a Prisma AiMessage to the ChatMessage format used by ChatMessageList.
-function toChat(msg: AiMessage): ChatMessage {
-  return {
-    id: msg.id,
-    role: msg.role === 'USER' ? 'user' : 'assistant',
-    content: msg.content,
-  };
-}
 
 export function ConversationReadView({ conversationId, onBack }: ConversationReadViewProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -57,7 +44,7 @@ export function ConversationReadView({ conversationId, onBack }: ConversationRea
       if (result.hasError) {
         setErrorMessage(result.message);
       } else {
-        setMessages(result.payload.messages.map(toChat));
+        setMessages(result.payload.messages.map(mapAiMessageToChatMessage));
       }
 
       setIsLoading(false);
