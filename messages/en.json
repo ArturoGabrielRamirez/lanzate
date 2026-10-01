@@ -765,6 +765,9 @@
       "notAuthenticated": "You must be logged in to continue",
       "storeRequired": "A store is required to continue"
     },
+    "order": {
+      "storeOwnerPendingDeletion": "This store can't record new sales: the owner's account has a pending deletion. Existing orders can still be managed as usual."
+    },
     "saleEvents": {
       "unauthorized": "You do not have permission to perform this action",
       "notFound": "Campaign not found",

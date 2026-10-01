@@ -47,8 +47,7 @@ Hay dos caminos y ambos terminan en `createUserService`.
 
 **`username`** ([generateUsername.ts](../features/auth/utils/generateUsername.ts)): se genera a partir de la parte del email antes de `@`, saneada para cumplir las mismas reglas que la edición manual de username (3–30 caracteres, sólo `[a-zA-Z0-9_]`) — minúsculas, se sacan `.`/`+`/etc., y si queda muy corto se antepone `user`. Si ese username ya está tomado por otro email con la misma parte local (`juan@gmail.com` / `juan@hotmail.com`), `createUserService` reintenta agregando un sufijo random de 4 caracteres, hasta 5 intentos, en vez de fallar el signup.
 
-**Esquinas:**
-- **Re-acceptance de términos**: el layout privado redirige a `/accept-terms` si la versión aceptada es menor a la publicada.
+**Re-acceptance de términos** (decisión deliberada, no un hueco): `LegalContent` guarda un `version` por documento (`TERMS`/`PRIVACY`/`COOKIES`), que sólo el equipo de Lanzate puede incrementar al republicar texto (`publishLegalContentAction`, gateado por `LANZATE_AGENTS`). El layout privado compara `dbUser.termsAcceptedVersion < termsContent.version` y redirige a `/accept-terms` si quedó atrás — re-consentimiento legal estándar, intencional. No genera loop (`/accept-terms` vive fuera de `(private)`) ni choca con el gate de borrado pendiente (ese chequeo corre primero en el layout). Contrapartida operativa a tener en cuenta: cada vez que el equipo republica los Términos, **todo** usuario activo tiene que re-aceptar en su próximo login, aunque el cambio sea menor — no es algo a resolver en código, es disciplina de cuándo bumpear la versión.
 
 ### 1.2 Borrar cuenta
 
@@ -100,11 +99,11 @@ Dos caminos al mismo resultado, ambos usan `deleteAuthUserData` (`supabaseAdmin.
 `POST /api/auth/facebook/data-deletion` ([route.ts](../app/api/auth/facebook/data-deletion/route.ts)): el callback obligatorio de Facebook. Valida la firma HMAC y llama al mismo `requestDeletionService` **sin pedir contraseña/OTP** (es server-to-server). Devuelve una URL de estado (`/deletion-status`) con un código de confirmación. El bloqueo por pedidos abiertos de la Etapa 1 también aplica acá (mismo service) — pero la ruta atrapa cualquier error y **igual responde 200 con `confirmation_code`**, porque el protocolo de Facebook exige confirmar siempre. O sea: si la cuenta tiene pedidos pendientes, el borrado no se agenda, pero Facebook (y el usuario, del otro lado) reciben una confirmación como si sí se hubiera agendado. Es el mismo comportamiento que ya tenía si el usuario no existía en la DB — no es nuevo, es una limitación del protocolo.
 
 #### ¿Qué pasa si la cuenta tiene tiendas con pedidos pendientes?
-**La solicitud de borrado bloquea** si cualquiera de las tiendas del usuario tiene un pedido `QUOTE`/`OPEN` (ver Etapa 1, punto 0) — es la vía normal, y evita que el caso de abajo llegue a pasar en la gran mayoría de los casos.
+**La solicitud de borrado bloquea** si cualquiera de las tiendas del usuario tiene un pedido `QUOTE`/`OPEN` (ver Etapa 1, punto 0). Eso evita que haya pedidos sin resolver al momento de pedir el borrado, pero **no evita que aparezca uno nuevo durante los 30 días de gracia**: el gate de rutas sólo restringe la navegación del *dueño*, no la de un empleado, que puede seguir vendiendo por POS sin que nada se lo impida (`storefrontEnabled` sólo bloquea pedidos *online* nuevos).
 
-**Caso residual**: el chequeo es al momento de pedir el borrado, no continuo durante los 30 días de gracia. Si entre el día 0 (chequeo pasado, sin pedidos pendientes) y el día 30 aparece un pedido nuevo, igual puede pasar — y sólo puede pasar por POS de un **empleado** de la tienda (la cuenta del dueño ya está restringida por el gate de rutas, pero la del empleado no, y `storefrontEnabled` sólo bloquea pedidos *online* nuevos, no ventas de mostrador). En ese caso, al vencer el plazo:
-1. El cron anonimiza al usuario.
-2. El cron de las 03:30 cierra la tienda **aunque tenga ese pedido `QUOTE`/`OPEN`**. Queda en el estado en que estaba, en una tienda cerrada, sin nadie que lo gestione (los mutations se rechazan en tiendas cerradas, ver 2.2). Si hubo un pago online cobrado, no hay reembolso automático — es un caso raro, no se justificó automatizarlo (ver más abajo qué haría falta para eso).
+**Por eso, además del chequeo de la Etapa 1, se bloquea la creación de pedidos nuevos por POS mientras la cuenta del dueño tenga un borrado pendiente** — para dueño y empleados, en cualquier sucursal de esa tienda (`isStoreOwnerPendingDeletionData`, chequeado en [create-pos-order.action.ts](../features/sales/actions/create-pos-order.action.ts), justo después de `requireStoreAccessForAction`). Es una decisión deliberada: se prefirió congelar toda venta nueva durante la gracia antes que dejar abierta la posibilidad de que un pedido quede sin dueño y sin comprador resuelto al forzar el cierre en la Etapa 4. Las acciones sobre pedidos **existentes** (pago, fulfillment, cancelación, reembolso) no tienen este chequeo y siguen funcionando con normalidad — tanto para el dueño (ya lo permitía el gate de rutas) como para los empleados (nunca estuvieron restringidos). Mismo predicado que usa el gate de rutas (`isPendingDeletion`, [deletion-calculator.ts](../features/profile/utils/deletion-calculator.ts)) para no duplicar la lógica de "qué cuenta cuenta como pendiente".
+
+Con esto, el caso "pedido nuevo entre el día 0 y el día 30 que queda sin resolver al cerrar" queda cerrado del todo — no sólo mitigado.
 
 #### Esquinas / huecos detectados en la cuenta
 - **El cron del SQL está configurado en modo test** por defecto (cada minuto, Sección 4 activa y la de producción comentada). Hay que cambiarlo a mano en la DB de producción. Del mismo modo `GRACE_PERIOD` pasa a 2 min fuera de `NODE_ENV=production`.
@@ -240,9 +239,9 @@ Sucursal (branches) ── archivado ──► soft-archive; bloqueado por últi
 
 Nota sobre FKs: en el schema, `Store → User`, `Branch → Store` y `Order → Store/Branch` tienen `onDelete: Cascade`. Como **nunca se hace `DELETE` físico** en estos flujos, esas cascadas hoy no se ejecutan; son una red de seguridad (un `DELETE` directo en la DB sí arrastraría todo).
 
-## 5. Lista de puntos para revisar (por prioridad)
+## 5. Tareas operativas pendientes (no es código — acciones tuyas)
 
-1. **Cron de anonimización en modo test** por defecto en el SQL; hay que habilitar la sección de producción manualmente.
+1. **Cron de anonimización en modo test** por defecto en el SQL ([add_deletion_cron.sql](../supabase/migrations/add_deletion_cron.sql), Sección 4 activa, Sección 3 de producción comentada) — correr el bloque de producción a mano en el SQL Editor de Supabase y des-programar el de test (`SELECT cron.unschedule('anonymize-deletions-test');`) antes de ir a producción.
 
 ---
 
@@ -266,6 +265,38 @@ Que MercadoPago efectivamente mande `?user_id=<collector_id>` en la query string
 Generar y cargar en Vercel: `MP_MARKETPLACE_CLIENT_ID`, `MP_MARKETPLACE_CLIENT_SECRET` (dashboard de MercadoPago, confirmar Marketplace habilitado), `MP_TOKEN_ENCRYPTION_KEY` (`openssl rand -base64 32`), `MP_TOKEN_REFRESH_SECRET`. Sin esto el flujo de conexión no funciona (falla con error claro, no silenciosamente).
 
 ### Explícitamente fuera de esta primera versión
-- Reembolso automático vía token del vendedor (`createOrderRefundService` sigue siendo sólo contable) — sigue siendo un caso residual raro gracias al chequeo preventivo de pedidos abiertos al pedir el borrado (ver sección 1.2, Etapa 1 y el caso residual documentado ahí).
+- Reembolso automático vía token del vendedor (`createOrderRefundService` sigue siendo sólo contable) — ya no hace falta para el caso de borrado de cuenta: con el bloqueo de POS durante la gracia (ver sección 1.2, Etapa 1), no puede aparecer un pedido nuevo sin resolver en ese escenario. Seguiría haciendo falta si en el futuro se quiere automatizar reembolsos por otros motivos (ej. disputas, cancelaciones masivas).
 - POS con MercadoPago programático (confirmado fuera de alcance — el vendedor no puede loguearse a MP desde la PC del local).
 - `create-mercadopago-order-checkout.service.ts`/`.action.ts` (Checkout Pro redirect) — código muerto preexistente, no se tocó.
+
+---
+
+## 7. Hallazgos de una relectura completa (detectados, sin implementar)
+
+Pasada de auditoría sobre todo el documento + el código actual, buscando específicamente lo que quedó disperso en vez de resuelto, y cosas no detectadas antes.
+
+### Hallazgo principal: "cuenta con borrado pendiente" sólo se frena en el gate de rutas, nunca en el service/action
+
+Esto aparece mencionado suelto en **al menos 3 lugares** del documento (crear tienda 2.1, cerrar tienda 2.2, borrar sucursal 3.2) como "no hay validación en el servicio, sólo el gate de rutas" — nunca se consolidó en un único hallazgo ni se resolvió. Fui a confirmar la causa raíz: `requireAuth` ([require-auth.ts](../features/auth/utils/require-auth.ts)) — el punto de entrada que usa prácticamente **toda** action del código — no chequea `deletionRequestedAt`/`isDeletionCancelled` en ningún punto. Lo único que existe es el gate de `proxy.ts` + el layout privado ([deletionGate.ts](../features/auth/utils/deletionGate.ts)), que bloquea **navegación** a cualquier página fuera de `/profile/danger` y `/stores/*/orders`.
+
+Por qué esto importa: el propio código ya reconoce que un gate de página **no alcanza** para parar una mutación — es literalmente la razón que da el comentario de `assertNotClosed`/`DISABLED` en [require-store-access.service.ts](../features/stores/services/require-store-access.service.ts): *"mirrors the dashboard layout gate so a disabled store can't be mutated via a stale tab or a direct action call, even though its UI is locked out"*. Para tiendas deshabilitadas/cerradas, ese razonamiento sí se tradujo en un chequeo a nivel service. Para "mi cuenta tiene un borrado pendiente", el mismo razonamiento nunca se aplicó — sigue siendo sólo un gate de página.
+
+**Por qué no es un fix de una línea**: no se puede agregar sin más a `requireAuth` (que usa literalmente toda action), porque **tiene que seguir permitiendo** las acciones de `/stores/*/orders` (reembolsar, cancelar, completar fulfillment) — ésas están permitidas a propósito durante los 30 días. Hace falta un chequeo selectivo, no un bloqueo ciego en `requireAuth`.
+
+**Ya se resolvió un primer caso concreto** (el que motivó este hallazgo): la creación de pedidos nuevos por POS ahora bloquea para dueño y empleados si el dueño de la tienda tiene un borrado pendiente (`isStoreOwnerPendingDeletionData`, en `create-pos-order.action.ts` — ver 1.2). Quedan sin el mismo chequeo: crear/cerrar tienda, crear/borrar/editar sucursal, y las actions de `employees/`/`products/` — ninguna de ellas verifica el estado de borrado del dueño, sólo el gate de rutas sigue cubriéndolas (y sólo para el dueño, no para un empleado).
+
+### Hallazgo secundario: la lista de subdominios reservados no tiene respaldo a nivel data
+
+`createStoreData` ([create-store.data.ts](../features/stores/data/create-store.data.ts)) inserta lo que le pasen, sin validar nada — el chequeo contra `RESERVED_SUBDOMAINS` vive únicamente en el schema de Yup (`createStoreSchema`/`createStoreMultiStepSchema`). Hoy no hay otro call site que cree tiendas, así que no es explotable — pero un script de seed, una herramienta de admin, o una futura feature de "transferir subdominio" que no pase por esos schemas lo saltearía sin darse cuenta.
+
+### Ya detectado, sigue sin resolver (para no perderlo de vista)
+- **`StoreEmployee` de una cuenta anonimizada sigue activo en tiendas ajenas** (1.2, Etapa 3). Es el fix más concreto y barato de los tres: el cron SQL ya recorre cada usuario anonimizado para borrar invitaciones pendientes por email — el mismo loop podría desactivar (`is_active = false`) sus filas de `StoreEmployee` por `userId`, sin tocar nada más.
+
+### Nice-to-haves (producto, no bugs)
+- **Chequeo de disponibilidad de subdominio en vivo** mientras se escribe en el wizard — ya existe para `username` (`checkUsernameAvailabilityAction`), no para `subdomain`. Hoy el error llega recién al final del wizard.
+- **"Reabrir tienda"** es terminal por diseño hoy — vale la pena una decisión de producto explícita sobre si eso es realmente lo deseado a largo plazo (negocios de temporada, cierres por error) o si en algún momento conviene permitir reabrir.
+- `RESERVED_SUBDOMAINS` y `MARKETPLACE_COMMISSION_BY_PLAN` son listas/constantes hardcodeadas en código — si estos valores van a cambiar con frecuencia, una tabla en DB + UI de admin evitaría un deploy por cada ajuste.
+
+### Revisado y descartado (no son un problema)
+- **Caché de `/u/[username]`**: la página no tiene `revalidate`/ISR — usa el cliente de Supabase con cookies, así que Next.js la renderiza dinámica en cada request. La anonimización no deja HTML viejo cacheado con el nombre/foto real.
+- **Reintentos del webhook de Facebook** (`POST /api/auth/facebook/data-deletion`): si Facebook reintenta la llamada, `requestDeletionService` vuelve a correr y empuja `deletionScheduledAt` otros 30 días — no rompe nada (sigue siendo la misma cuenta, mismo flujo), como mucho retrasa la ejecución si hay reintentos reales.

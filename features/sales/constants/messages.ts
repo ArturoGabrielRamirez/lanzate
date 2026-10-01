@@ -27,6 +27,7 @@ export const ORDER_SUCCESS_MESSAGES = {
 export const ORDER_ERROR_MESSAGES = {
   NOT_AUTHENTICATED: 'errors.order.notAuthenticated',
   NOT_FOUND: 'errors.order.notFound',
+  STORE_OWNER_PENDING_DELETION: 'errors.order.storeOwnerPendingDeletion',
 } as const
 
 export const ORDER_VALIDATION_MESSAGES = {

@@ -15,6 +15,7 @@ import { DefaultBottomNavRegistrar, PrivateHeader } from '@/features/layout/comp
 import { PrivateHeaderProvider } from '@/features/layout/providers/private-header-provider';
 import type { AppLayoutPropsWithParams, LocaleParams } from '@/features/layout/types';
 import { getLegalContentService } from '@/features/legal/services/get-legal-content.service';
+import { isPendingDeletion } from '@/features/profile/utils/deletion-calculator';
 import { TooltipProvider } from '@/features/shadcn/components/ui/tooltip';
 import { DEFAULT_ACCOUNT_TYPE } from '@/features/subscriptions/config';
 import { getUserSubscriptionData } from '@/features/subscriptions/data';
@@ -58,10 +59,7 @@ export default async function PrivateLayout({
   // injected by the proxy and still carries the locale prefix.
   const headersList = await headers();
   const currentPath = getPathnameWithoutLocale(headersList.get('x-pathname') ?? '');
-  const hasPendingDeletion =
-    !!dbUser.deletionRequestedAt &&
-    !dbUser.isDeletionCancelled &&
-    !dbUser.isAnonymized;
+  const hasPendingDeletion = isPendingDeletion(dbUser);
 
   if (hasPendingDeletion && currentPath && !isAllowedDuringPendingDeletion(currentPath)) {
     redirect(`/${locale}/profile/danger`);

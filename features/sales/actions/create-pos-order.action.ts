@@ -17,6 +17,7 @@ import { posOrderSchema } from '@/features/sales/schemas/order-creation.schema'
 import { createPosOrderService } from '@/features/sales/services/create-pos-order.service'
 import type { PosOrderInput, PosOrderResult } from '@/features/sales/types'
 import { getBranchPaymentMethodsData } from '@/features/stores/data/get-branch-payment-methods.data'
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data'
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service'
 
 /**
@@ -59,6 +60,15 @@ export async function createPosOrderAction(
     const { dbUser } = await requireAuth(ORDER_ERROR_MESSAGES.NOT_AUTHENTICATED)
 
     await requireStoreAccessForAction(input.storeId, dbUser.id)
+
+    // Freezes NEW sales (owner or employee) the moment the owner requests
+    // account deletion — not just for the owner's own session, which the
+    // route gate already covers. Existing-order actions (payments,
+    // fulfillment, cancellation, refunds) don't call this and stay usable,
+    // so the grace period's "wind down what's open" intent still holds.
+    if (await isStoreOwnerPendingDeletionData(input.storeId)) {
+      throw new Error(ORDER_ERROR_MESSAGES.STORE_OWNER_PENDING_DELETION)
+    }
 
     await posOrderSchema.validate(input, { abortEarly: false })
 

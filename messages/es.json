@@ -769,6 +769,9 @@
       "notAuthenticated": "Debés iniciar sesión para continuar",
       "storeRequired": "Es necesario seleccionar una tienda para continuar"
     },
+    "order": {
+      "storeOwnerPendingDeletion": "Esta tienda no puede registrar ventas nuevas: la cuenta del dueño tiene un borrado pendiente. Las órdenes existentes se pueden seguir gestionando con normalidad."
+    },
     "employees": {
       "limitReached": {
         "free": "Tu plan gratuito permite máximo 1 empleado por tienda. Actualizá a PRO para agregar más.",
