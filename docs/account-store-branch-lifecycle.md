@@ -57,8 +57,9 @@ El borrado es **diferido y reversible durante 30 días**. Tiene 6 etapas.
 - Requiere motivo (≥ 10 caracteres) y **re-autenticación**:
   - Usuarios con contraseña: se verifica con `signInWithPassword`.
   - Usuarios sólo-OAuth: tienen que pasar un OTP por email antes (el modal manda `OTP_VERIFIED_MARKER`).
-- [`requestDeletionService`](../features/profile/services/deletion.service.ts), en **una transacción**:
-  1. Setea en `users`: `deletionRequestedAt`, `deletionScheduledAt` (+30 días; **+2 min fuera de producción**), motivo, IP y user-agent. Resetea el estado de cancelación previo.
+- [`requestDeletionService`](../features/profile/services/deletion.service.ts):
+  0. **Bloquea antes que nada** si cualquiera de las tiendas del usuario tiene algún pedido `QUOTE`/`OPEN` en cualquier sucursal (`hasOpenOrdersAcrossOwnedStoresData`, misma definición que bloquea el cierre manual de tienda). Cuenta completa: alcanza con que una sola tienda tenga algo pendiente para frenar todo. Cubre los dos puntos de entrada (el botón y el webhook de Facebook de abajo) porque ambos pasan por este mismo service.
+  1. En **una transacción**: setea en `users` `deletionRequestedAt`, `deletionScheduledAt` (+30 días; **+2 min fuera de producción**), motivo, IP y user-agent. Resetea el estado de cancelación previo.
   2. **Apaga `storefrontEnabled`** en todas las tiendas activas del usuario que lo tuvieran prendido (para que no entren pedidos online nuevos sin dueño). Guarda los IDs de las que apagó en `UserDeletionLog.additionalData.storefrontDisabledStoreIds`.
   3. Inserta un `UserDeletionLog` con `action = 'REQUEST'`.
 - Fuera de la transacción: setea cookie `deletion_pending=1` (31 días) y manda email de confirmación.
@@ -74,6 +75,7 @@ La función SQL `anonymize_pending_deletions()` corre por `pg_cron` y, para cada
 - Borra `deletion_reason`, `deletion_ip_address`, `deletion_user_agent`.
 - **Borra el perfil público**: `display_name`, `profile_bio`, `location` → `NULL`, y apaga `profile_is_public`, `show_activity`, `show_location`, `show_liked_products`, `show_comments`. Esto es lo que evita que `/u/[username]` (que no chequea `isAnonymized`) siga mostrando nombre, bio y ubicación reales en `/u/deleted_<id>` después de anonimizar — sólo cambia la URL, no el contenido, así que hay que vaciarlo explícitamente.
 - `avatar_url` / `banner_url` **no** se tocan acá: son URLs a archivos reales en Supabase Storage y el SQL no puede llamar a su API — pisar la columna sin borrar el archivo lo dejaría huérfano pero igual de público. Los maneja la Etapa 5.
+- **Borra las invitaciones de empleado pendientes** (`store_invitations` con `status = 'PENDING'` y `email` igual al email actual de la cuenta) — tiene que correr **antes** de pisar el email, porque `StoreInvitation` no tiene FK al invitado, lo matchea por email. Si no se borrara, quedaría una invitación colgando apuntando a un email que queda libre para que lo registre otra persona.
 - `is_anonymized = true`, `anonymized_at = now()`, `account_locked_until = now() + 7 años`.
 - Inserta `UserDeletionLog` con `action = 'EXECUTE'`.
 
@@ -89,21 +91,24 @@ Dos crons de Vercel independientes, mismo horario que la Etapa 4 (03:30 UTC, 30 
 Ambos siguen el mismo patrón que el cierre de tiendas: un fallo en un usuario no frena el resto del batch (se loguea y se reintenta al día siguiente).
 
 #### Etapa 6 — Usuario de Supabase Auth
-Lo borra `finalizeAccountDeletionAction` ([finalize-account-deletion.action.ts](../features/profile/actions/finalize-account-deletion.action.ts)), pero **sólo se dispara desde el navegador**: el hook `useDeletionPoll` detecta `isAnonymized` (poll cada 30 s) y la llama. Manda el email "tu cuenta fue eliminada". A diferencia de las etapas 4 y 5, ésta **no** es un cron server-to-server — ver huecos detectados más abajo.
+Dos caminos al mismo resultado, ambos usan `deleteAuthUserData` (`supabaseAdmin.auth.admin.deleteUser`, idempotente: si el usuario ya no existe en Auth, lo trata como éxito en vez de reintentar para siempre):
+- **Navegador** (el camino rápido): `finalizeAccountDeletionAction` ([finalize-account-deletion.action.ts](../features/profile/actions/finalize-account-deletion.action.ts)) — el hook `useDeletionPoll` detecta `isAnonymized` (poll cada 30 s) y la llama. Manda el email "tu cuenta fue eliminada".
+- **Cron server-to-server** (el fallback, para cuando el dueño no vuelve a abrir la app): `POST /api/profile/purge-anonymized-auth-users` (03:30 UTC, mismo horario que la Etapa 5, `AUTH_USER_PURGE_SECRET`) busca cuentas anonimizadas sin un `UserDeletionLog` con `action = 'AUTH_USER_PURGED'` y las borra ([purge-anonymized-auth-users.service.ts](../features/profile/services/purge-anonymized-auth-users.service.ts)). Ese log es lo que evita reprocesar cuentas ya purgadas por el camino del navegador — el navegador no lo escribe, así que en el caso normal el cron todavía las reintenta una vez más (no hace daño, `deleteAuthUserData` ya es idempotente) hasta que el propio cron lo deja registrado.
 
 #### Otro punto de entrada
-`POST /api/auth/facebook/data-deletion` ([route.ts](../app/api/auth/facebook/data-deletion/route.ts)): el callback obligatorio de Facebook. Valida la firma HMAC y llama al mismo `requestDeletionService` **sin pedir contraseña/OTP** (es server-to-server). Devuelve una URL de estado (`/deletion-status`) con un código de confirmación.
+`POST /api/auth/facebook/data-deletion` ([route.ts](../app/api/auth/facebook/data-deletion/route.ts)): el callback obligatorio de Facebook. Valida la firma HMAC y llama al mismo `requestDeletionService` **sin pedir contraseña/OTP** (es server-to-server). Devuelve una URL de estado (`/deletion-status`) con un código de confirmación. El bloqueo por pedidos abiertos de la Etapa 1 también aplica acá (mismo service) — pero la ruta atrapa cualquier error y **igual responde 200 con `confirmation_code`**, porque el protocolo de Facebook exige confirmar siempre. O sea: si la cuenta tiene pedidos pendientes, el borrado no se agenda, pero Facebook (y el usuario, del otro lado) reciben una confirmación como si sí se hubiera agendado. Es el mismo comportamiento que ya tenía si el usuario no existía en la DB — no es nuevo, es una limitación del protocolo.
 
 #### ¿Qué pasa si la cuenta tiene tiendas con pedidos pendientes?
-**La solicitud de borrado NO verifica pedidos abiertos** ni bloquea. Es deliberado: hay 30 días de gracia en los que el dueño puede resolverlos desde `/stores/*/orders`. Pero **al vencer el plazo**:
+**La solicitud de borrado bloquea** si cualquiera de las tiendas del usuario tiene un pedido `QUOTE`/`OPEN` (ver Etapa 1, punto 0) — es la vía normal, y evita que el caso de abajo llegue a pasar en la gran mayoría de los casos.
+
+**Caso residual**: el chequeo es al momento de pedir el borrado, no continuo durante los 30 días de gracia. Si entre el día 0 (chequeo pasado, sin pedidos pendientes) y el día 30 aparece un pedido nuevo, igual puede pasar — y sólo puede pasar por POS de un **empleado** de la tienda (la cuenta del dueño ya está restringida por el gate de rutas, pero la del empleado no, y `storefrontEnabled` sólo bloquea pedidos *online* nuevos, no ventas de mostrador). En ese caso, al vencer el plazo:
 1. El cron anonimiza al usuario.
-2. El cron de las 03:30 cierra las tiendas **aunque tengan pedidos `QUOTE`/`OPEN`**. Esos pedidos quedan en el estado en que estaban, en una tienda cerrada, sin nadie que los gestione (los mutations se rechazan en tiendas cerradas, ver 2.2). Si hubo pagos online cobrados, no hay reembolso automático.
+2. El cron de las 03:30 cierra la tienda **aunque tenga ese pedido `QUOTE`/`OPEN`**. Queda en el estado en que estaba, en una tienda cerrada, sin nadie que lo gestione (los mutations se rechazan en tiendas cerradas, ver 2.2). Si hubo un pago online cobrado, no hay reembolso automático — es un caso raro, no se justificó automatizarlo (ver más abajo qué haría falta para eso).
 
 #### Esquinas / huecos detectados en la cuenta
-- **Borrado del usuario en Auth depende del navegador**: si la persona no vuelve a abrir la app después de que el cron anonimiza, su usuario de Supabase Auth sigue existiendo (Etapa 6). No encontré ningún chequeo de `isAnonymized` en el login que lo impida (sólo el layout lo usa para saber si hay deleción *pendiente*). A diferencia de las etapas 4 y 5, no hay versión server-to-server de esta etapa.
 - **El cron del SQL está configurado en modo test** por defecto (cada minuto, Sección 4 activa y la de producción comentada). Hay que cambiarlo a mano en la DB de producción. Del mismo modo `GRACE_PERIOD` pasa a 2 min fuera de `NODE_ENV=production`.
-- **Orden de crons**: las etapas 4 y 5 (cierre de tiendas, baja de suscripción, purga de medios) dependen de que la anonimización (03:00 UTC) ya haya corrido; si se atrasa, las tres corren recién al día siguiente.
-- **Empleados**: una cuenta que es empleado de otra tienda no tiene cleanup específico en este flujo.
+- **Orden de crons**: las etapas 4, 5 y 6 (cierre de tiendas, baja de suscripción, purga de medios, purga de Auth) dependen de que la anonimización (03:00 UTC) ya haya corrido; si se atrasa, las cuatro corren recién al día siguiente.
+- **Empleados**: las invitaciones *pendientes* ya se limpian (Etapa 3). Lo que sigue sin cleanup específico es la membresía ya aceptada (`StoreEmployee`) de una cuenta anonimizada que es empleada de otra tienda — sigue figurando como empleado activo de una tienda ajena después de anonimizarse.
 - **Reactivar tras anonimizar es imposible**: después de la Etapa 3, `cancelDeletion` ya no aplica (el email original se perdió).
 
 ---
@@ -223,11 +228,12 @@ Se elige otra sucursal para que sea la nueva principal. Mismas validaciones y mi
 ## 4. Cómo se relacionan (cascadas)
 
 ```
-Cuenta (users) ── solicita borrado ──► [30 días] ──► anonimizada (cron SQL, 03:00 UTC)
-   │                                          (pisa email/username/perfil público)       │
-   │ apaga storefrontEnabled al solicitar                                                ├──► cron 03:30: cierra tiendas huérfanas (SIN chequear pedidos abiertos)
-   │                                                                                      ├──► cron 03:30: cancela suscripción MercadoPago
-   ▼                                                                                      └──► cron 03:30: purga avatar/banner de Storage
+Cuenta (users) ── solicita borrado (bloqueado si hay pedidos QUOTE/OPEN) ──► [30 días] ──► anonimizada (cron SQL, 03:00 UTC)
+   │                                          (pisa email/username/perfil público, borra invitaciones pendientes)         │
+   │ apaga storefrontEnabled al solicitar                                                                                 ├──► cron 03:30: cierra tiendas huérfanas (SIN chequear pedidos abiertos)
+   │                                                                                                                      ├──► cron 03:30: cancela suscripción MercadoPago
+   │                                                                                                                      ├──► cron 03:30: purga avatar/banner de Storage
+   ▼                                                                                                                      └──► cron 03:30: purga usuario de Supabase Auth
 Tienda (stores) ── cierre manual (dueño) ──► soft-close, bloqueado por QUOTE/OPEN
    │
    ▼
@@ -238,46 +244,16 @@ Nota sobre FKs: en el schema, `Store → User`, `Branch → Store` y `Order → 
 
 ## 5. Lista de puntos para revisar (por prioridad)
 
-1. **Cierre forzado con pedidos abiertos**: pedidos `QUOTE`/`OPEN` (a veces ya cobrados) quedan sin dueño en una tienda cerrada, sin reembolso.
-2. **Usuario de Supabase Auth** sólo se borra si el navegador hace el poll tras la anonimización (Etapa 6 no tiene versión server-to-server, a diferencia de las etapas 4 y 5).
-3. **Cron de anonimización en modo test** por defecto en el SQL; hay que habilitar la sección de producción manualmente.
-4. **Signup**: usuario de Auth queda huérfano si falla `createUserService`; `username` con colisión por parte local del email.
-5. **Servicios de sucursal no validan tienda cerrada** (a diferencia de los actions que usan `requireStoreAccessForAction`).
-6. **Límite de sucursales usa el plan de quien ejecuta**, no el del dueño de la tienda.
-7. **`discard` deja `ProductBatch` huérfanos**.
-8. **Subdominios de tiendas cerradas no se liberan**, y no hay lista de reservados.
+1. **Cron de anonimización en modo test** por defecto en el SQL; hay que habilitar la sección de producción manualmente.
+2. **Signup**: usuario de Auth queda huérfano si falla `createUserService`; `username` con colisión por parte local del email.
+3. **Servicios de sucursal no validan tienda cerrada** (a diferencia de los actions que usan `requireStoreAccessForAction`).
+4. **Límite de sucursales usa el plan de quien ejecuta**, no el del dueño de la tienda.
+5. **`discard` deja `ProductBatch` huérfanos**.
+6. **Subdominios de tiendas cerradas no se liberan**, y no hay lista de reservados.
 
 ---
 
-## 6. Plan en pausa — Punto 1 (cierre forzado con pedidos abiertos)
-
-**Estado: discutido y acordado, no implementado.** Se pausó para priorizar el marketplace con split payments (ver más abajo). Retomar desde acá.
-
-### Diagnóstico
-El problema no es "bloquear vs. permitir" el borrado de cuenta — es decidir qué pasa con los pedidos que quedan sin dueño cuando el cron de la Etapa 4 fuerza el cierre de una tienda que todavía tiene pedidos `QUOTE`/`OPEN`. Separar por riesgo real:
-- **Sin plata en juego** (`QUOTE`, o `OPEN` sin pago acreditado): se puede auto-cancelar y avisar al comprador sin riesgo.
-- **Pagado y no entregado**: acá hay un comprador perjudicado y nadie para resolverlo. Hoy el reembolso **no se puede automatizar de forma simple y duradera** porque el checkout de storefront usa la cuenta de MercadoPago de la plataforma como atajo temporal (ver sección 7) — construir algo sobre ese esquema transitorio se reescribe en cuanto exista el marketplace real.
-
-### Decisión tomada: prevenir en vez de limpiar después
-En vez de dejar que pasen los 30 días y recién ahí lidiar con pedidos huérfanos, **bloquear la solicitud de borrado desde el origen** si hay algo pendiente:
-- Chequeo en el **server**, dentro de `requestDeletionService` (no sólo en la UI del botón), para cubrir también el segundo punto de entrada que no pasa por la UI: `POST /api/auth/facebook/data-deletion`.
-- Misma definición que ya bloquea el cierre manual de tienda (`HAS_OPEN_ORDERS`: algún pedido `QUOTE`/`OPEN` en cualquier sucursal de cualquiera de sus tiendas) — reusar ese criterio, no inventar uno nuevo.
-- Bloqueo a nivel **cuenta completa**: si cualquiera de sus tiendas tiene algo pendiente, no se puede iniciar el borrado (no hay borrado parcial).
-- Mensaje al usuario: algo como *"No podés borrar tu cuenta mientras tengas pedidos en curso. Resolvelos desde /stores/*/orders primero."*
-
-**Empleados con invitaciones pendientes**: no bloquean nada — se eliminan directamente al anonimizar (sin dinero involucrado, el invitado simplemente deja de ver la invitación). Pendiente: decidir en qué etapa del flujo de borrado se agrega ese borrado (probablemente Etapa 3, junto al resto de la limpieza SQL, o un nuevo data cleanup en Etapa 5).
-
-**Sucursales**: sin chequeos identificados todavía más allá del de pedidos (que ya cubre todas las sucursales de la tienda). Sin pendientes abiertos acá salvo que surja algo al implementar.
-
-### Qué pasa con el caso residual (pagado y no entregado) después del bloqueo preventivo
-Deja de ser el camino esperado y pasa a ser un **caso raro**: sólo podría darse si entre el día 0 (sin pedidos pendientes, chequeo pasado) y el día 30 aparece un pedido nuevo — lo cual sólo puede pasar por POS de un **empleado** (la cuenta del dueño ya está restringida por el gate, pero la del empleado no, y `storefrontEnabled` sólo bloquea pedidos *online* nuevos). Dado que pasa a ser residual, no se justifica invertir en reembolso automático ahora: alcanza con cancelar + avisar al comprador, y si estaba pagado, dejarlo logueado para revisión manual de soporte. Guardar la automatización completa de reembolso para cuando exista split payments (ahí va a hacer falta de todas formas, con otra mecánica).
-
-### Siguiente paso concreto al retomar
-Implementar el chequeo server-side en `requestDeletionService` + el borrado de invitaciones pendientes de empleado, siguiendo el patrón ya usado en los crons de Etapa 5 (data query reutilizando la definición de `HAS_OPEN_ORDERS`, mensaje de error consistente con el de cierre manual de tienda).
-
----
-
-## 7. Marketplace con split payments
+## 6. Marketplace con split payments
 
 **Estado: implementado (plan en `C:\Users\spame\.claude\plans\swirling-wibbling-cherny.md`).** Cada tienda conecta su propia cuenta de MercadoPago por OAuth; los pedidos pagados por MercadoPago en el checkout online se cobran directo a esa cuenta (menos la comisión de la plataforma), no a la cuenta única de la app. `BranchPaymentMethod.aliasMp`/`qrImageUrl` (alias/QR manual, sólo POS) no se tocó — es un mecanismo aparte que sigue igual.
 
@@ -297,6 +273,6 @@ Que MercadoPago efectivamente mande `?user_id=<collector_id>` en la query string
 Generar y cargar en Vercel: `MP_MARKETPLACE_CLIENT_ID`, `MP_MARKETPLACE_CLIENT_SECRET` (dashboard de MercadoPago, confirmar Marketplace habilitado), `MP_TOKEN_ENCRYPTION_KEY` (`openssl rand -base64 32`), `MP_TOKEN_REFRESH_SECRET`. Sin esto el flujo de conexión no funciona (falla con error claro, no silenciosamente).
 
 ### Explícitamente fuera de esta primera versión
-- Reembolso automático vía token del vendedor (`createOrderRefundService` sigue siendo sólo contable) — ver sección 6, sigue siendo un caso residual raro gracias al chequeo preventivo que se va a sumar ahí.
+- Reembolso automático vía token del vendedor (`createOrderRefundService` sigue siendo sólo contable) — sigue siendo un caso residual raro gracias al chequeo preventivo de pedidos abiertos al pedir el borrado (ver sección 1.2, Etapa 1 y el caso residual documentado ahí).
 - POS con MercadoPago programático (confirmado fuera de alcance — el vendedor no puede loguearse a MP desde la PC del local).
 - `create-mercadopago-order-checkout.service.ts`/`.action.ts` (Checkout Pro redirect) — código muerto preexistente, no se tocó.

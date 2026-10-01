@@ -10,6 +10,8 @@
 
 import { prisma } from '@/features/core';
 import { DELETION_CONFIG, DELETION_LOG } from '@/features/profile/constants/deletion.constants';
+import { PROFILE_ERROR_MESSAGES } from '@/features/profile/constants/messages';
+import { hasOpenOrdersAcrossOwnedStoresData } from '@/features/profile/data/has-open-orders-across-owned-stores.data';
 import type {
   CancelDeletionResult,
   CancelDeletionServiceInput,
@@ -36,6 +38,14 @@ export async function requestDeletionService(
   input: RequestDeletionServiceInput,
 ): Promise<RequestDeletionResult> {
   const { reason, ipAddress, userAgent } = input;
+
+  // Block the request at the source instead of silently abandoning open
+  // orders 30 days later when the force-close cron finds no owner left to
+  // resolve them. Account-wide: if ANY of the user's stores has something
+  // pending, the whole deletion is blocked — no partial deletion.
+  if (await hasOpenOrdersAcrossOwnedStoresData(userId)) {
+    throw new Error(PROFILE_ERROR_MESSAGES.DELETION_HAS_OPEN_ORDERS);
+  }
 
   const deletionRequestedAt = new Date();
   const deletionScheduledAt = calculateScheduledDeletionDate();

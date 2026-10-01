@@ -4349,7 +4349,8 @@
       "invalidUrl": "Se requiere una URL válida.",
       "deletionUserNotFound": "Usuario no encontrado. Por favor iniciá sesión nuevamente.",
       "deletionInvalidPassword": "Contraseña incorrecta. Por favor intentá de nuevo.",
-      "deletionOtpNotVerified": "Verificación OTP requerida. Por favor verificá tu correo primero."
+      "deletionOtpNotVerified": "Verificación OTP requerida. Por favor verificá tu correo primero.",
+      "deletionHasOpenOrders": "No podés borrar tu cuenta mientras tengas pedidos en curso en alguna de tus tiendas. Resolvelos desde /stores/*/orders antes de continuar."
     },
     "validation": {
       "deletion": {

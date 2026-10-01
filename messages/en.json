@@ -4345,7 +4345,8 @@
       "invalidUrl": "A valid URL is required.",
       "deletionUserNotFound": "User not found. Please log in again.",
       "deletionInvalidPassword": "Incorrect password. Please try again.",
-      "deletionOtpNotVerified": "OTP verification required. Please verify your email first."
+      "deletionOtpNotVerified": "OTP verification required. Please verify your email first.",
+      "deletionHasOpenOrders": "You can't delete your account while you have in-progress orders in any of your stores. Resolve them from /stores/*/orders before continuing."
     },
     "validation": {
       "deletion": {

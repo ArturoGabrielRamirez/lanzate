@@ -31,6 +31,8 @@
 --           "show_liked_products", "show_comments"
 --   Log table:  "user_deletion_logs"
 --   Log fields: "id", "user_id", "action", "created_at"
+--   Invitation table: "store_invitations"
+--   Invitation fields: "email", "status"
 --
 -- NOT handled here: "avatar_url" / "banner_url". Those point to real files
 -- in Supabase Storage — nulling the column here would orphan the file
@@ -58,8 +60,17 @@ CREATE EXTENSION IF NOT EXISTS pg_cron;
 -- (deletion_scheduled_at <= now()) and have not yet been anonymized,
 -- then zeroes out PII (including the public-profile fields: display name,
 -- bio, location, and the profile-visibility toggles), marks the account as
--- anonymized, locks it for the GDPR retention window (7 years), and writes
--- an audit log entry.
+-- anonymized, locks it for the GDPR retention window (7 years), deletes any
+-- pending employee invitation addressed to the account's (pre-anonymization)
+-- email, and writes an audit log entry.
+--
+-- Pending invitations are matched by email (StoreInvitation has no FK to
+-- the invitee — they may not even have an account yet), so they have to be
+-- deleted BEFORE the email column is overwritten below, using the email
+-- captured by the FOR loop. Left alone, a stale PENDING invitation would
+-- keep pointing at an email that's now free to be claimed by a different,
+-- unrelated signup. Accepted/cancelled/expired invitations are untouched —
+-- only PENDING ones carry this risk.
 --
 -- This function is idempotent: re-running it will not re-process already
 -- anonymized accounts because of the "is_anonymized = false" filter.
@@ -73,11 +84,17 @@ DECLARE
 BEGIN
   -- Iterate over every expired-but-not-yet-anonymized account
   FOR rec IN
-    SELECT id
+    SELECT id, email
     FROM "users"
     WHERE "deletion_scheduled_at" <= now()
       AND "is_anonymized" = false
   LOOP
+    -- Delete pending employee invitations addressed to this account's
+    -- current email — must run before the UPDATE below overwrites it.
+    DELETE FROM "store_invitations"
+    WHERE "email" = rec.email
+      AND "status" = 'PENDING';
+
     -- Zero out PII fields and lock the account
     UPDATE "users"
     SET
