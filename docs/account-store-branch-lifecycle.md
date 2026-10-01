@@ -178,15 +178,14 @@ Después: log `STORE_DELETED` y `revalidatePath('/s/<subdomain>', 'layout')` par
 [create-branch.action.ts](../features/stores/actions/create-branch.action.ts) → [create-branch.service.ts](../features/stores/services/create-branch.service.ts) → [create-branch.data.ts](../features/stores/data/create-branch.data.ts)
 
 1. `requireAuth` + validación del form (`createBranchSchema`) + `storeId` obligatorio.
-2. **Permiso y estado de la tienda**: `requireStoreAccessForAction(storeId, userId, 'can_manage_branches')` — dueño o empleado activo con `can_manage_branches`, **y además** rechaza con `CLOSED` si la tienda está cerrada (mismo helper que usan `products/`, `employees/`, `sales/`; antes la action no llamaba a esto, sólo el service hacía un chequeo de permiso más débil — ver huecos resueltos, sección 5). Si no hay acceso → `NOT_FOUND`/`CLOSED`.
-3. **Límite por plan**: cuenta sucursales activas (`deletedAt = null`) de la tienda. El plan se toma de **la suscripción de quien ejecuta la acción** (`userId`), no de la del dueño. Mensajes distintos para FREE / PRO / ENTERPRISE.
+2. **Permiso y estado de la tienda**: `requireStoreAccessForAction(storeId, userId, 'can_manage_branches')` — dueño o empleado activo con `can_manage_branches`, **y además** rechaza con `CLOSED` si la tienda está cerrada (mismo helper que usan `products/`, `employees/`, `sales/`; antes la action no llamaba a esto, sólo el service hacía un chequeo de permiso más débil — ver huecos resueltos, sección 5). Si no hay acceso → `NOT_FOUND`/`CLOSED`. Esto además devuelve el `Store` completo, de donde sale el `ownerId` del punto siguiente.
+3. **Límite por plan**: cuenta sucursales activas (`deletedAt = null`) de la tienda. El plan se toma de **la suscripción del dueño de la tienda** (`accessContext.store.ownerId`), nunca de quien ejecuta la acción — así un empleado sin suscripción propia no hace que se evalúe como `FREE` una tienda PRO, ni al revés. Mensajes distintos para FREE / PRO / ENTERPRISE.
 4. Si se intenta crear como `isMain = true` y ya existe una principal → `MAIN_ALREADY_EXISTS`.
 5. Inserta la fila en `branches`. Log `BRANCH_CREATED`.
 
 Crea sólo la fila de `branches`: sin inventario inicial (`VariantInventory` se crea cuando se carga stock) ni métodos de pago.
 
 **Esquinas:**
-- **Plan del empleado**: si un empleado crea una sucursal, el límite se calcula con *su* plan (probablemente `FREE` por no tener suscripción), no el del dueño de la tienda. Puede bloquear cuando el dueño tiene PRO.
 - **No hay edición de `isMain` en creación a través de la UI**: la principal sólo se crea junto con la tienda o se reasigna borrando la anterior (3.2).
 
 ### 3.2 Borrar (archivar) sucursal
@@ -244,9 +243,8 @@ Nota sobre FKs: en el schema, `Store → User`, `Branch → Store` y `Order → 
 ## 5. Lista de puntos para revisar (por prioridad)
 
 1. **Cron de anonimización en modo test** por defecto en el SQL; hay que habilitar la sección de producción manualmente.
-2. **Límite de sucursales usa el plan de quien ejecuta**, no el del dueño de la tienda.
-3. **`discard` deja `ProductBatch` huérfanos**.
-4. **Subdominios de tiendas cerradas no se liberan**, y no hay lista de reservados.
+2. **`discard` deja `ProductBatch` huérfanos**.
+3. **Subdominios de tiendas cerradas no se liberan**, y no hay lista de reservados.
 
 ---
 

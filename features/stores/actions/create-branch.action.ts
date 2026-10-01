@@ -37,13 +37,13 @@ export async function createBranchAction(data: Record<string, unknown>) {
             throw new Error(STORE_ERROR_MESSAGES.STORE_ID_REQUIRED);
         }
 
-        await requireStoreAccessForAction(data.storeId, dbUser.id, 'can_manage_branches');
+        const accessContext = await requireStoreAccessForAction(data.storeId, dbUser.id, 'can_manage_branches');
 
         const branch = await createBranchService({
             ...validatedData,
             openingHours: validatedData.openingHours as OpeningHours | undefined,
             storeId: data.storeId,
-        }, dbUser.id);
+        }, accessContext.store.ownerId);
 
         // Fire-and-forget: log branch creation activity
         fireLog({

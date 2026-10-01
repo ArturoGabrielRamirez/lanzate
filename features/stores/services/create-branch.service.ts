@@ -9,8 +9,13 @@
  * verified by the caller via requireStoreAccessForAction — this service
  * trusts storeId is already authorized.
  *
+ * The branch limit is a property of the store, not of whoever is creating
+ * the branch: it's gated by the store OWNER's plan, never the acting
+ * employee's own (unrelated) subscription. Callers must pass the store's
+ * ownerId here, not the authenticated user's id.
+ *
  * @param input - Branch creation input
- * @param userId - Used to resolve the branch-limit plan (not for access control)
+ * @param ownerId - The store owner's id — used to resolve the branch-limit plan
  * @returns The created branch record
  * @throws Error if a main branch already exists and attempting to create another one.
  *
@@ -19,7 +24,7 @@
  *   name: 'Secondary Branch',
  *   storeId: 'store-123',
  *   isMain: false
- * }, userId);
+ * }, store.ownerId);
  */
 import { AccountType } from '@prisma/client';
 
@@ -32,9 +37,9 @@ import { getUserSubscriptionData } from '@/features/subscriptions/data';
 
 export async function createBranchService(
     input: CreateBranchDataInput,
-    userId: string
+    ownerId: string
 ): Promise<Branch> {
-    const subscription = await getUserSubscriptionData(userId);
+    const subscription = await getUserSubscriptionData(ownerId);
     const accountType = subscription?.accountType ?? AccountType.FREE;
 
     const currentBranchCount = await countStoreBranchesData(input.storeId);
