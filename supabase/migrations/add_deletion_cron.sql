@@ -62,7 +62,8 @@ CREATE EXTENSION IF NOT EXISTS pg_cron;
 -- bio, location, and the profile-visibility toggles), marks the account as
 -- anonymized, locks it for the GDPR retention window (7 years), deletes any
 -- pending employee invitation addressed to the account's (pre-anonymization)
--- email, and writes an audit log entry.
+-- email, deactivates any active StoreEmployee membership the account holds
+-- at OTHER stores, and writes an audit log entry.
 --
 -- Pending invitations are matched by email (StoreInvitation has no FK to
 -- the invitee — they may not even have an account yet), so they have to be
@@ -71,6 +72,15 @@ CREATE EXTENSION IF NOT EXISTS pg_cron;
 -- keep pointing at an email that's now free to be claimed by a different,
 -- unrelated signup. Accepted/cancelled/expired invitations are untouched —
 -- only PENDING ones carry this risk.
+--
+-- StoreEmployee is matched by user_id (a real FK), so it isn't time-
+-- sensitive like the invitation cleanup above, but it's handled here too:
+-- same "fired" shape (is_active = false, fired_at = now()) that
+-- softDeleteStoreEmployeeData already uses when an owner manually removes
+-- an employee — without this, an anonymized account keeps showing up as an
+-- active employee of someone else's store forever (they can't log in to
+-- use it, since their Auth user gets purged too, but the stale membership
+-- row and its permissions linger).
 --
 -- This function is idempotent: re-running it will not re-process already
 -- anonymized accounts because of the "is_anonymized = false" filter.
@@ -94,6 +104,15 @@ BEGIN
     DELETE FROM "store_invitations"
     WHERE "email" = rec.email
       AND "status" = 'PENDING';
+
+    -- Deactivate any active employee membership this account holds at
+    -- other stores — same shape as a manual removal by the store owner.
+    UPDATE "store_employees"
+    SET
+      "is_active" = false,
+      "fired_at"  = now()
+    WHERE "user_id" = rec.id
+      AND "is_active" = true;
 
     -- Zero out PII fields and lock the account
     UPDATE "users"

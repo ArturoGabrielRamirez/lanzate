@@ -76,6 +76,7 @@ La función SQL `anonymize_pending_deletions()` corre por `pg_cron` y, para cada
 - **Borra el perfil público**: `display_name`, `profile_bio`, `location` → `NULL`, y apaga `profile_is_public`, `show_activity`, `show_location`, `show_liked_products`, `show_comments`. Esto es lo que evita que `/u/[username]` (que no chequea `isAnonymized`) siga mostrando nombre, bio y ubicación reales en `/u/deleted_<id>` después de anonimizar — sólo cambia la URL, no el contenido, así que hay que vaciarlo explícitamente.
 - `avatar_url` / `banner_url` **no** se tocan acá: son URLs a archivos reales en Supabase Storage y el SQL no puede llamar a su API — pisar la columna sin borrar el archivo lo dejaría huérfano pero igual de público. Los maneja la Etapa 5.
 - **Borra las invitaciones de empleado pendientes** (`store_invitations` con `status = 'PENDING'` y `email` igual al email actual de la cuenta) — tiene que correr **antes** de pisar el email, porque `StoreInvitation` no tiene FK al invitado, lo matchea por email. Si no se borrara, quedaría una invitación colgando apuntando a un email que queda libre para que lo registre otra persona.
+- **Desactiva su membresía de empleado en tiendas ajenas** (`store_employees` con `user_id` igual al de la cuenta y `is_active = true` → `is_active = false`, `fired_at = now()`) — mismo criterio que usa `softDeleteStoreEmployeeData` cuando un dueño remueve manualmente a un empleado. Acá sí matchea por FK (`user_id`), así que no depende de correr antes o después de pisar el email.
 - `is_anonymized = true`, `anonymized_at = now()`, `account_locked_until = now() + 7 años`.
 - Inserta `UserDeletionLog` con `action = 'EXECUTE'`.
 
@@ -108,7 +109,6 @@ Con esto, el caso "pedido nuevo entre el día 0 y el día 30 que queda sin resol
 #### Esquinas / huecos detectados en la cuenta
 - **El cron del SQL está configurado en modo test** por defecto (cada minuto, Sección 4 activa y la de producción comentada). Hay que cambiarlo a mano en la DB de producción. Del mismo modo `GRACE_PERIOD` pasa a 2 min fuera de `NODE_ENV=production`.
 - **Orden de crons**: las etapas 4, 5 y 6 (cierre de tiendas, baja de suscripción, purga de medios, purga de Auth) dependen de que la anonimización (03:00 UTC) ya haya corrido; si se atrasa, las cuatro corren recién al día siguiente.
-- **Empleados**: las invitaciones *pendientes* ya se limpian (Etapa 3). Lo que sigue sin cleanup específico es la membresía ya aceptada (`StoreEmployee`) de una cuenta anonimizada que es empleada de otra tienda — sigue figurando como empleado activo de una tienda ajena después de anonimizarse.
 - **Reactivar tras anonimizar es imposible**: después de la Etapa 3, `cancelDeletion` ya no aplica (el email original se perdió).
 
 ---
@@ -288,9 +288,6 @@ Por qué esto importa: el propio código ya reconoce que un gate de página **no
 ### Hallazgo secundario: la lista de subdominios reservados no tiene respaldo a nivel data
 
 `createStoreData` ([create-store.data.ts](../features/stores/data/create-store.data.ts)) inserta lo que le pasen, sin validar nada — el chequeo contra `RESERVED_SUBDOMAINS` vive únicamente en el schema de Yup (`createStoreSchema`/`createStoreMultiStepSchema`). Hoy no hay otro call site que cree tiendas, así que no es explotable — pero un script de seed, una herramienta de admin, o una futura feature de "transferir subdominio" que no pase por esos schemas lo saltearía sin darse cuenta.
-
-### Ya detectado, sigue sin resolver (para no perderlo de vista)
-- **`StoreEmployee` de una cuenta anonimizada sigue activo en tiendas ajenas** (1.2, Etapa 3). Es el fix más concreto y barato de los tres: el cron SQL ya recorre cada usuario anonimizado para borrar invitaciones pendientes por email — el mismo loop podría desactivar (`is_active = false`) sus filas de `StoreEmployee` por `userId`, sin tocar nada más.
 
 ### Nice-to-haves (producto, no bugs)
 - **Chequeo de disponibilidad de subdominio en vivo** mientras se escribe en el wizard — ya existe para `username` (`checkUsernameAvailabilityAction`), no para `subdomain`. Hoy el error llega recién al final del wizard.
