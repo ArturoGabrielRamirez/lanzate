@@ -13,6 +13,7 @@ import {
   STORES_REVALIDATE_DASHBOARD_PATH,
 } from '@/features/stores/constants';
 import { createBranchSchema } from '@/features/stores/schemas/schemaFactory';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 import { updateBranchService } from '@/features/stores/services/update-branch.service';
 import type { Branch } from '@/features/stores/types/branch';
 
@@ -42,18 +43,15 @@ export async function updateBranchAction(
     return actionWrapper<Branch>(async () => {
         const { dbUser } = await requireAuth(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
+        await requireStoreAccessForAction(storeId, dbUser.id, 'can_manage_branches');
+
         const partialSchema = createBranchSchema().partial();
         const validatedInput = await partialSchema.validate(input, {
             abortEarly: false,
             stripUnknown: true,
         });
 
-        const updatedBranch = await updateBranchService(
-            branchId,
-            storeId,
-            validatedInput,
-            dbUser.id
-        );
+        const updatedBranch = await updateBranchService(branchId, validatedInput);
 
         // Fire-and-forget: log branch update activity
         fireLog({

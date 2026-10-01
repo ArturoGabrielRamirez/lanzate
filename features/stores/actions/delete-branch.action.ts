@@ -13,6 +13,7 @@ import {
     STORES_REVALIDATE_DASHBOARD_PATH,
 } from '@/features/stores/constants';
 import { deleteBranchService } from '@/features/stores/services/delete-branch.service';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 import type { BranchStockResolutionInput } from '@/features/stores/types/branch';
 
 /**
@@ -35,7 +36,9 @@ export async function deleteBranchAction(
     return actionWrapper<void>(async () => {
         const { dbUser } = await requireAuth(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
-        await deleteBranchService(branchId, storeId, dbUser.id, stockResolution);
+        await requireStoreAccessForAction(storeId, dbUser.id, 'can_manage_branches');
+
+        await deleteBranchService(branchId, storeId, stockResolution);
 
         fireLog({
             userId: dbUser.id,

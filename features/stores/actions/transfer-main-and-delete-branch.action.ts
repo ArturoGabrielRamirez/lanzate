@@ -12,6 +12,7 @@ import {
     STORE_ERROR_MESSAGES,
     STORES_REVALIDATE_DASHBOARD_PATH,
 } from '@/features/stores/constants';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 import { transferMainAndDeleteBranchService } from '@/features/stores/services/transfer-main-and-delete-branch.service';
 import type { BranchStockResolutionInput } from '@/features/stores/types/branch';
 
@@ -24,7 +25,9 @@ export async function transferMainAndDeleteBranchAction(
     return actionWrapper<void>(async () => {
         const { dbUser } = await requireAuth(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
-        await transferMainAndDeleteBranchService(branchId, newMainBranchId, storeId, dbUser.id, stockResolution);
+        await requireStoreAccessForAction(storeId, dbUser.id, 'can_manage_branches');
+
+        await transferMainAndDeleteBranchService(branchId, newMainBranchId, storeId, stockResolution);
 
         fireLog({
             userId: dbUser.id,

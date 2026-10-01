@@ -166,7 +166,7 @@ Después: log `STORE_DELETED` y `revalidatePath('/s/<subdomain>', 'layout')` par
 - **Pedidos `QUOTE` (presupuestos)** también bloquean, aunque no comprometen stock ni pago. Un presupuesto olvidado impide cerrar la tienda hasta que se cancele o venza/convierta.
 - **Sin chequeos de suscripción**: cerrar la tienda no cancela ni modifica la suscripción de pago.
 - **Empleados e invitaciones pendientes** quedan intactos; siguen "pertenecen" a una tienda cerrada.
-- **Sucursales/inventario de una tienda cerrada** quedan con `deletedAt = null`. Algunos servicios de sucursal **no validan que la tienda esté abierta** (ver 3.1/3.2), por lo que técnicamente son manipulables.
+- **Sucursales/inventario de una tienda cerrada** quedan con `deletedAt = null` (soft-archive de sucursal es independiente del cierre de tienda). Los services de sucursal que mutan ahora sí rechazan sobre una tienda cerrada (ver 3.1/3.2) — esto no limpia nada existente, pero evita que se siga manipulando sucursales después del cierre.
 - **Cierre forzado (cuenta anonimizada)** sí ignora los pedidos abiertos (ver 1.2, etapa 4).
 - **Un empleado sin ser dueño no puede cerrarla**, pero un dueño con borrado pendiente puede (el servicio no revisa el estado de la cuenta; sólo lo hace el gate de rutas).
 
@@ -178,7 +178,7 @@ Después: log `STORE_DELETED` y `revalidatePath('/s/<subdomain>', 'layout')` par
 [create-branch.action.ts](../features/stores/actions/create-branch.action.ts) → [create-branch.service.ts](../features/stores/services/create-branch.service.ts) → [create-branch.data.ts](../features/stores/data/create-branch.data.ts)
 
 1. `requireAuth` + validación del form (`createBranchSchema`) + `storeId` obligatorio.
-2. **Permiso**: dueño **o empleado activo con `can_manage_branches`** (`verifyStoreAccessByIdData`). Si no → `NOT_FOUND`.
+2. **Permiso y estado de la tienda**: `requireStoreAccessForAction(storeId, userId, 'can_manage_branches')` — dueño o empleado activo con `can_manage_branches`, **y además** rechaza con `CLOSED` si la tienda está cerrada (mismo helper que usan `products/`, `employees/`, `sales/`; antes la action no llamaba a esto, sólo el service hacía un chequeo de permiso más débil — ver huecos resueltos, sección 5). Si no hay acceso → `NOT_FOUND`/`CLOSED`.
 3. **Límite por plan**: cuenta sucursales activas (`deletedAt = null`) de la tienda. El plan se toma de **la suscripción de quien ejecuta la acción** (`userId`), no de la del dueño. Mensajes distintos para FREE / PRO / ENTERPRISE.
 4. Si se intenta crear como `isMain = true` y ya existe una principal → `MAIN_ALREADY_EXISTS`.
 5. Inserta la fila en `branches`. Log `BRANCH_CREATED`.
@@ -187,14 +187,13 @@ Crea sólo la fila de `branches`: sin inventario inicial (`VariantInventory` se 
 
 **Esquinas:**
 - **Plan del empleado**: si un empleado crea una sucursal, el límite se calcula con *su* plan (probablemente `FREE` por no tener suscripción), no el del dueño de la tienda. Puede bloquear cuando el dueño tiene PRO.
-- **Tienda cerrada**: `verifyStoreAccessByIdData` no mira `deletedAt` de la tienda, así que **se podría crear una sucursal en una tienda cerrada** (a diferencia de los actions que usan `requireStoreAccessForAction`).
 - **No hay edición de `isMain` en creación a través de la UI**: la principal sólo se crea junto con la tienda o se reasigna borrando la anterior (3.2).
 
 ### 3.2 Borrar (archivar) sucursal
 Hay **dos servicios**, según la sucursal sea principal o no. Ambos con el mismo diálogo en la UI ([delete-branch-dialog.tsx](../features/stores/components/delete-branch-dialog.tsx)), que consulta el contexto fresco al abrirse y muestra el paso correspondiente: `lastBranch` / `hasOpenOrders` / `chooseMain` / `warning` / `stock`.
 
 #### A) Sucursal NO principal — [delete-branch.service.ts](../features/stores/services/delete-branch.service.ts)
-Permiso: dueño o empleado con `can_manage_branches`. Dentro de **una transacción**:
+Permiso y estado de la tienda: `requireStoreAccessForAction` (dueño o empleado con `can_manage_branches`, rechaza `CLOSED` si la tienda está cerrada) — gatea en la action, el service ya no verifica acceso por su cuenta. Dentro de **una transacción**:
 1. Si la tienda tiene **1 sola sucursal activa** → `CANNOT_DELETE_LAST`.
 2. Si no se encuentra entre las activas → `NOT_FOUND`.
 3. Si es la principal → `CANNOT_DELETE_MAIN` (hay que usar el flujo B).
@@ -219,7 +218,6 @@ Se elige otra sucursal para que sea la nueva principal. Mismas validaciones y mi
 - **Stock = 0 pero con filas de inventario en 0**: no cuentan como "hay stock", por lo que no se pide resolución ni se limpian; las filas de `VariantInventory` quedan huérfanas en la sucursal archivada (inofensivo, pero no se borran).
 - **`discard` no toca `ProductBatch`**: sólo borra `VariantInventory`. Los lotes de la sucursal descartada permanecen en la DB asociados a la sucursal archivada. `transfer` sí los mueve. (Y los lotes sólo se mueven si `hasStock` es verdadero.)
 - **Rol de "principal" tras borrar**: no hay promoción automática; en el flujo A la principal no cambia (no se puede borrar), y en el B el usuario elige explícitamente la nueva.
-- **Tienda cerrada**: igual que en la creación, estos servicios sólo verifican acceso con `verifyStoreAccessByIdData` (sin chequear `store.deletedAt`).
 - **Fulfillment de pedidos ya cobrados en otra sucursal de la misma tienda**: no se re-asigna nada; el pedido sigue en su sucursal original (archivada).
 - **Concurrencia**: el chequeo de pedidos abiertos y el borrado están en la misma transacción, pero si entra un pedido nuevo **a la vez**, la única defensa de la creación es filtrar `deletedAt: null` — queda una ventana mínima.
 - **Cuenta con borrado pendiente**: no hay validación en el servicio; sólo el gate de rutas impide llegar a la pantalla de sucursales.
@@ -246,10 +244,9 @@ Nota sobre FKs: en el schema, `Store → User`, `Branch → Store` y `Order → 
 ## 5. Lista de puntos para revisar (por prioridad)
 
 1. **Cron de anonimización en modo test** por defecto en el SQL; hay que habilitar la sección de producción manualmente.
-2. **Servicios de sucursal no validan tienda cerrada** (a diferencia de los actions que usan `requireStoreAccessForAction`).
-3. **Límite de sucursales usa el plan de quien ejecuta**, no el del dueño de la tienda.
-4. **`discard` deja `ProductBatch` huérfanos**.
-5. **Subdominios de tiendas cerradas no se liberan**, y no hay lista de reservados.
+2. **Límite de sucursales usa el plan de quien ejecuta**, no el del dueño de la tienda.
+3. **`discard` deja `ProductBatch` huérfanos**.
+4. **Subdominios de tiendas cerradas no se liberan**, y no hay lista de reservados.
 
 ---
 

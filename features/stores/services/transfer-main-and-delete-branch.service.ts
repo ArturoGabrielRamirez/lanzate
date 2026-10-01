@@ -1,12 +1,11 @@
-import { BRANCH_ERROR_MESSAGES, STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
+import { BRANCH_ERROR_MESSAGES } from '@/features/stores/constants/messages';
+import { getStoreBranchesData } from '@/features/stores/data';
 import { deleteBranchData } from '@/features/stores/data/delete-branch.data';
 import { discardBranchInventoryData } from '@/features/stores/data/discard-branch-inventory.data';
 import { getBranchStockSummaryData } from '@/features/stores/data/get-branch-stock-summary.data';
 import { hasOpenOrdersAtBranchData } from '@/features/stores/data/has-open-orders-at-branch.data';
-import { getStoreBranchesData } from '@/features/stores/data';
 import { transferBranchInventoryData } from '@/features/stores/data/transfer-branch-inventory.data';
 import { transferBranchProductBatchesData } from '@/features/stores/data/transfer-branch-product-batches.data';
-import { verifyStoreAccessByIdData } from '@/features/stores/data/verify-store-access-by-id.data';
 import type { BranchStockResolutionInput } from '@/features/stores/types/branch';
 import { prisma } from '@/lib/prisma';
 
@@ -14,17 +13,15 @@ import { prisma } from '@/lib/prisma';
  * Transfers the "main" flag to another branch, then archives (soft-deletes)
  * the previous main branch. See deleteBranchService for why this is a
  * soft-delete rather than a physical DELETE.
+ *
+ * Store access is verified by the caller via requireStoreAccessForAction.
  */
 export async function transferMainAndDeleteBranchService(
     branchId: string,
     newMainBranchId: string,
     storeId: string,
-    userId: string,
     stockResolution?: BranchStockResolutionInput
 ): Promise<void> {
-    const access = await verifyStoreAccessByIdData(storeId, userId, 'can_manage_branches');
-    if (!access) throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
-
     // Everything from here on reads and writes within the same transaction —
     // re-checking the invariants against tx-scoped reads closes the TOCTOU
     // window a separate pre-transaction read would leave open.

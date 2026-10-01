@@ -5,7 +5,12 @@
  * - Ensures only one main branch exists per store if creating a main branch.
  * - Calls the data layer to persist the branch.
  *
+ * Store access (ownership/permission, and that the store isn't closed) is
+ * verified by the caller via requireStoreAccessForAction — this service
+ * trusts storeId is already authorized.
+ *
  * @param input - Branch creation input
+ * @param userId - Used to resolve the branch-limit plan (not for access control)
  * @returns The created branch record
  * @throws Error if a main branch already exists and attempting to create another one.
  *
@@ -14,13 +19,12 @@
  *   name: 'Secondary Branch',
  *   storeId: 'store-123',
  *   isMain: false
- * });
+ * }, userId);
  */
 import { AccountType } from '@prisma/client';
 
-import { BRANCH_ERROR_MESSAGES, STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
+import { BRANCH_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { createBranchData, countStoreBranchesData, getStoreBranchesData } from '@/features/stores/data';
-import { verifyStoreAccessByIdData } from '@/features/stores/data/verify-store-access-by-id.data';
 import type { Branch } from '@/features/stores/types/branch';
 import type { CreateBranchDataInput } from '@/features/stores/types/data';
 import { hasReachedBranchesPerStoreLimit } from '@/features/subscriptions/config';
@@ -30,12 +34,6 @@ export async function createBranchService(
     input: CreateBranchDataInput,
     userId: string
 ): Promise<Branch> {
-    const access = await verifyStoreAccessByIdData(input.storeId, userId, 'can_manage_branches');
-
-    if (!access) {
-        throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
-    }
-
     const subscription = await getUserSubscriptionData(userId);
     const accountType = subscription?.accountType ?? AccountType.FREE;
 
