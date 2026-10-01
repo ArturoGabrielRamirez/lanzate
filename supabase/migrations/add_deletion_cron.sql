@@ -26,9 +26,17 @@
 --   Table:  "users"
 --   Fields: "deletion_scheduled_at", "is_anonymized", "anonymized_at",
 --           "account_locked_until", "deletion_reason", "deletion_ip_address",
---           "deletion_user_agent"
+--           "deletion_user_agent", "display_name", "profile_bio", "location",
+--           "profile_is_public", "show_activity", "show_location",
+--           "show_liked_products", "show_comments"
 --   Log table:  "user_deletion_logs"
 --   Log fields: "id", "user_id", "action", "created_at"
+--
+-- NOT handled here: "avatar_url" / "banner_url". Those point to real files
+-- in Supabase Storage — nulling the column here would orphan the file
+-- without deleting it. They're cleared by the app-layer
+-- /api/profile/purge-anonymized-media cron (purgeAnonymizedProfileMediaService),
+-- which deletes the Storage object first and only then clears the column.
 --
 -- =============================================================================
 
@@ -48,8 +56,10 @@ CREATE EXTENSION IF NOT EXISTS pg_cron;
 -- =============================================================================
 -- Finds all "users" rows whose deletion grace period has expired
 -- (deletion_scheduled_at <= now()) and have not yet been anonymized,
--- then zeroes out PII, marks the account as anonymized, locks it for
--- the GDPR retention window (7 years), and writes an audit log entry.
+-- then zeroes out PII (including the public-profile fields: display name,
+-- bio, location, and the profile-visibility toggles), marks the account as
+-- anonymized, locks it for the GDPR retention window (7 years), and writes
+-- an audit log entry.
 --
 -- This function is idempotent: re-running it will not re-process already
 -- anonymized accounts because of the "is_anonymized = false" filter.
@@ -79,6 +89,17 @@ BEGIN
       "deletion_reason"        = NULL,
       "deletion_ip_address"    = NULL,
       "deletion_user_agent"    = NULL,
+      -- Clear public-profile PII (avatar_url/banner_url excluded — see note
+      -- above, they're purged by the app-layer cron instead)
+      "display_name"           = NULL,
+      "profile_bio"            = NULL,
+      "location"               = NULL,
+      -- Switch off every profile-visibility toggle as defense in depth
+      "profile_is_public"      = false,
+      "show_activity"          = false,
+      "show_location"          = false,
+      "show_liked_products"    = false,
+      "show_comments"          = false,
       -- Mark as anonymized and set timestamps
       "is_anonymized"          = true,
       "anonymized_at"          = now(),
