@@ -2,6 +2,7 @@ import { BRANCH_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { getStoreBranchesData } from '@/features/stores/data';
 import { deleteBranchData } from '@/features/stores/data/delete-branch.data';
 import { discardBranchInventoryData } from '@/features/stores/data/discard-branch-inventory.data';
+import { discardBranchProductBatchesData } from '@/features/stores/data/discard-branch-product-batches.data';
 import { getBranchStockSummaryData } from '@/features/stores/data/get-branch-stock-summary.data';
 import { hasOpenOrdersAtBranchData } from '@/features/stores/data/has-open-orders-at-branch.data';
 import { transferBranchInventoryData } from '@/features/stores/data/transfer-branch-inventory.data';
@@ -65,6 +66,7 @@ export async function transferMainAndDeleteBranchService(
             await transferBranchProductBatchesData(branchId, stockResolution.destinationBranchId, tx);
         } else if (hasStock && stockResolution?.type === 'discard') {
             await discardBranchInventoryData(branchId, tx);
+            await discardBranchProductBatchesData(branchId, tx);
         }
 
         await deleteBranchData(branchId, tx);

@@ -199,7 +199,7 @@ Permiso y estado de la tienda: `requireStoreAccessForAction` (dueño o empleado 
 4. Si tiene **pedidos `QUOTE`/`OPEN`** → `HAS_OPEN_ORDERS` (*"Esta sucursal tiene pedidos en curso (sin completar). Esperá a que se completen o cancelen antes de archivarla."*). Motivo: sus `InventoryReservation` apuntan a filas de `VariantInventory` que estamos por mover o borrar.
 5. **Stock**: si existe alguna fila de inventario con `quantity > 0` y no vino `stockResolution` → `STOCK_RESOLUTION_REQUIRED`. Con resolución:
    - **`transfer`** a otra sucursal activa (si el destino no existe o es la misma → `INVALID_DESTINATION_BRANCH`): por cada variante hace `upsert` en el destino sumando cantidades (conserva `lowStockThreshold` si es fila nueva), borra las filas del origen, y **reasigna todos los `ProductBatch`** (lotes con vencimiento) al destino.
-   - **`discard`**: borra todas las filas de `VariantInventory` de la sucursal.
+   - **`discard`**: borra todas las filas de `VariantInventory` de la sucursal, y pone `quantity = 0` en sus `ProductBatch` (mismo criterio que ya usa el schema para "lote agotado, se mantiene por auditoría" — no se borran, para no perder fecha de vencimiento/código del lote).
 6. Soft-archive: `deletedAt = now()`.
 
 Después: log `BRANCH_DELETED` + revalidate.
@@ -215,7 +215,6 @@ Se elige otra sucursal para que sea la nueva principal. Mismas validaciones y mi
 **Esquinas:**
 - **Pedido pagado/aprobado que no fue entregado** (`OPEN`) → bloquea (igual que en tienda).
 - **Stock = 0 pero con filas de inventario en 0**: no cuentan como "hay stock", por lo que no se pide resolución ni se limpian; las filas de `VariantInventory` quedan huérfanas en la sucursal archivada (inofensivo, pero no se borran).
-- **`discard` no toca `ProductBatch`**: sólo borra `VariantInventory`. Los lotes de la sucursal descartada permanecen en la DB asociados a la sucursal archivada. `transfer` sí los mueve. (Y los lotes sólo se mueven si `hasStock` es verdadero.)
 - **Rol de "principal" tras borrar**: no hay promoción automática; en el flujo A la principal no cambia (no se puede borrar), y en el B el usuario elige explícitamente la nueva.
 - **Fulfillment de pedidos ya cobrados en otra sucursal de la misma tienda**: no se re-asigna nada; el pedido sigue en su sucursal original (archivada).
 - **Concurrencia**: el chequeo de pedidos abiertos y el borrado están en la misma transacción, pero si entra un pedido nuevo **a la vez**, la única defensa de la creación es filtrar `deletedAt: null` — queda una ventana mínima.
@@ -243,8 +242,7 @@ Nota sobre FKs: en el schema, `Store → User`, `Branch → Store` y `Order → 
 ## 5. Lista de puntos para revisar (por prioridad)
 
 1. **Cron de anonimización en modo test** por defecto en el SQL; hay que habilitar la sección de producción manualmente.
-2. **`discard` deja `ProductBatch` huérfanos**.
-3. **Subdominios de tiendas cerradas no se liberan**, y no hay lista de reservados.
+2. **Subdominios de tiendas cerradas no se liberan**, y no hay lista de reservados.
 
 ---
 
