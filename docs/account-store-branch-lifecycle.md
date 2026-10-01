@@ -88,7 +88,7 @@ La función SQL `anonymize_pending_deletions()` corre por `pg_cron` y, para cada
 2. El cron de las 03:30 cierra las tiendas **aunque tengan pedidos `QUOTE`/`OPEN`**. Esos pedidos quedan en el estado en que estaban, en una tienda cerrada, sin nadie que los gestione (los mutations se rechazan en tiendas cerradas, ver 2.2). Si hubo pagos online cobrados, no hay reembolso automático.
 
 #### Esquinas / huecos detectados en la cuenta
-- **Suscripción de pago**: no encontré código en `profile/` ni en el cron de cierre que cancele la preaprobación de MercadoPago al borrar la cuenta. Un usuario PRO que borra su cuenta **podría seguir siendo cobrado**. Conviene verificar contra el flujo real de billing.
+- ~~**Suscripción de pago**: no encontré código en `profile/` ni en el cron de cierre que cancele la preaprobación de MercadoPago al borrar la cuenta.~~ **Resuelto**: cron separado `POST /api/billing/cancel-anonymized-subscriptions` (03:30 UTC, mismo horario que el cierre de tiendas, `BILLING_SUBSCRIPTION_CLEANUP_SECRET`) cancela la preaprobación de MercadoPago de toda suscripción `AUTHORIZED`/`PAUSED` cuyo dueño ya esté anonimizado ([cancel-anonymized-subscriptions.service.ts](../features/billing/services/cancel-anonymized-subscriptions.service.ts)). Corre al día 30 (no al pedir el borrado), para no romper el flujo de arrepentimiento de `cancelDeletion` durante los días de gracia.
 - **Anonimización parcial**: el SQL sólo pisa `email`, `username` y los campos de deleción. **No limpia** `displayName`, `avatarUrl`, `bannerUrl`, `profileBio`, `location` (que siguen en la fila). Si el objetivo es GDPR, quedan datos personales.
 - **Borrado del usuario en Auth depende del navegador**: si la persona no vuelve a abrir la app después de que el cron anonimiza, su usuario de Supabase Auth sigue existiendo. No encontré ningún chequeo de `isAnonymized` en el login que lo impida (sólo el layout lo usa para saber si hay deleción *pendiente*).
 - **El cron del SQL está configurado en modo test** por defecto (cada minuto, Sección 4 activa y la de producción comentada). Hay que cambiarlo a mano en la DB de producción. Del mismo modo `GRACE_PERIOD` pasa a 2 min fuera de `NODE_ENV=production`.
@@ -228,7 +228,7 @@ Nota sobre FKs: en el schema, `Store → User`, `Branch → Store` y `Order → 
 
 ## 5. Lista de puntos para revisar (por prioridad)
 
-1. **Suscripción MercadoPago no se cancela** al borrar la cuenta (no encontré el código). Riesgo de cobros a cuentas anonimizadas.
+1. ~~**Suscripción MercadoPago no se cancela** al borrar la cuenta (no encontré el código). Riesgo de cobros a cuentas anonimizadas.~~ **Resuelto**, ver arriba.
 2. **Anonimización incompleta**: `displayName`, `avatarUrl`, `bannerUrl`, `profileBio`, `location` permanecen.
 3. **Cierre forzado con pedidos abiertos**: pedidos `QUOTE`/`OPEN` (a veces ya cobrados) quedan sin dueño en una tienda cerrada, sin reembolso.
 4. **Usuario de Supabase Auth** sólo se borra si el navegador hace el poll tras la anonimización.

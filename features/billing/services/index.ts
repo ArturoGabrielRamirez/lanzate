@@ -5,3 +5,4 @@ export { handleSubscriptionPreapprovalUpdated } from '@/features/billing/service
 export { getSubscriptionStatus } from '@/features/billing/services/get-subscription-status.service';
 export { getUserSubscriptionStatus } from '@/features/billing/services/get-user-subscription-status.service';
 export { generateInvoicePdf } from '@/features/billing/services/generate-invoice-pdf.service';
+export { cancelAnonymizedSubscriptionsService } from '@/features/billing/services/cancel-anonymized-subscriptions.service';
