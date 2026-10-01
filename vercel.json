@@ -1,0 +1,5 @@
+{
+  "crons": [
+    { "path": "/api/stores/close-abandoned", "schedule": "30 3 * * *" }
+  ]
+}
