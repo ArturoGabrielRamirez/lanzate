@@ -91,11 +91,17 @@ export async function processMpOrderPaymentWebhookService(
         await insertOrderEventData(tx, noteEvent)
       }
 
-      if (newPaymentStatus === 'PAID') {
+      // Guest checkout orders have no authenticated user (Order.userId is
+      // nullable — see migration guest_order_nullable_user_id), but
+      // ActivityLog.userId is a required FK. There's no real user to
+      // attribute this to, so skip the global activity log for guest
+      // orders — the order's own OrderEvent timeline above already
+      // records the completion regardless of guest/authenticated status.
+      if (newPaymentStatus === 'PAID' && orderPayment.order.userId) {
         void (async () => {
           try {
             await insertActivityLog({
-              userId: orderPayment.order.userId,
+              userId: orderPayment.order.userId!,
               storeId: orderPayment.order.storeId,
               action: ACTIVITY_ACTIONS.ORDER_COMPLETED,
               entityType: ENTITY_TYPES.ORDER,
