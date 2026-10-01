@@ -62,6 +62,26 @@ export async function requestDeletionService(
       },
     });
 
+    // Stop new online orders on every store this user owns, immediately —
+    // there's no owner left to supervise them if the deletion goes through.
+    // Only touch stores that are currently enabled: a store the owner had
+    // already hidden for their own reasons (seasonal closure, etc.) must
+    // stay hidden if the deletion is later cancelled, not get silently
+    // reopened — so we record exactly which ones we disabled here and
+    // restore only those on cancellation (see cancelDeletionService).
+    const storesToDisable = await tx.store.findMany({
+      where: { ownerId: userId, deletedAt: null, storefrontEnabled: true },
+      select: { id: true },
+    });
+    const storefrontDisabledStoreIds = storesToDisable.map((s) => s.id);
+
+    if (storefrontDisabledStoreIds.length > 0) {
+      await tx.store.updateMany({
+        where: { id: { in: storefrontDisabledStoreIds } },
+        data: { storefrontEnabled: false },
+      });
+    }
+
     await tx.userDeletionLog.create({
       data: {
         userId,
@@ -77,6 +97,7 @@ export async function requestDeletionService(
             : DELETION_CONFIG.CRON.PRODUCTION_FREQUENCY,
           testingMode: DELETION_CONFIG.IS_TESTING_MODE,
           legalBasis: DELETION_LOG.LEGAL_BASIS_REQUEST,
+          storefrontDisabledStoreIds,
         },
       },
     });
@@ -122,6 +143,27 @@ export async function cancelDeletionService(
         deletionCancelledReason: reason ?? null,
       },
     });
+
+    // Restore storefrontEnabled only on the stores requestDeletionService
+    // itself disabled — never on stores that were already hidden for the
+    // owner's own reasons before the deletion request.
+    const lastRequestLog = await tx.userDeletionLog.findFirst({
+      where: { userId, action: 'REQUEST' },
+      orderBy: { createdAt: 'desc' },
+      select: { additionalData: true },
+    });
+    const storefrontDisabledStoreIds = Array.isArray(
+      (lastRequestLog?.additionalData as { storefrontDisabledStoreIds?: unknown })?.storefrontDisabledStoreIds,
+    )
+      ? ((lastRequestLog!.additionalData as { storefrontDisabledStoreIds: string[] }).storefrontDisabledStoreIds)
+      : [];
+
+    if (storefrontDisabledStoreIds.length > 0) {
+      await tx.store.updateMany({
+        where: { id: { in: storefrontDisabledStoreIds }, deletedAt: null },
+        data: { storefrontEnabled: true },
+      });
+    }
 
     await tx.userDeletionLog.create({
       data: {

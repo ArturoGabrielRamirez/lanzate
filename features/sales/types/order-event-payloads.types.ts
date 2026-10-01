@@ -120,4 +120,8 @@ export type ExtendedOrderEventPayload =
       eventType: 'PAYMENT_METHOD_CHANGED';
       from: { method: string; paymentStatus: OrderPaymentStatus; paidTotal: number };
       to: { method: string; paymentStatus: OrderPaymentStatus; paidTotal: number };
+    }
+  | {
+      eventType: 'NOTE_ADDED';
+      message: string;
     };

@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import createIntlMiddleware from 'next-intl/middleware';
 
+import { isAllowedDuringPendingDeletion } from '@/features/auth/utils/deletionGate';
 import {
   isProtectedRoute,
   isAuthRoute,
@@ -84,11 +85,13 @@ export async function proxy(request: NextRequest) {
   }
 
   // Deletion gate: redirect users with pending deletion to /profile/danger
-  // on every protected route except danger itself (checked per-request by proxy,
-  // not layout — layouts don't re-run on client-side navigation in the same group)
+  // on every protected route except danger itself and the order-management
+  // routes carved out by isAllowedDuringPendingDeletion (checked per-request
+  // by proxy, not layout — layouts don't re-run on client-side navigation
+  // in the same group)
   if (isAuthenticated && isProtectedRoute(pathnameWithoutLocale)) {
     const deletionCookie = request.cookies.get('deletion_pending');
-    if (deletionCookie?.value === '1' && !pathnameWithoutLocale.startsWith('/profile/danger')) {
+    if (deletionCookie?.value === '1' && !isAllowedDuringPendingDeletion(pathnameWithoutLocale)) {
       const url = request.nextUrl.clone();
       url.pathname = `/${locale}/profile/danger`;
       return NextResponse.redirect(url);

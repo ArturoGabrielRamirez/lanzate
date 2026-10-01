@@ -71,6 +71,26 @@ export async function processMpOrderPaymentWebhookService(
 
       await insertOrderEventData(tx, eventData)
 
+      // A store can close (self-service, or force-closed after the owner's
+      // account deletion grace period lapses) between a payment being
+      // initiated and MercadoPago's webhook completing it — there's no
+      // owner left to act on it by the time this fires. Don't block the
+      // capture (the money is real and already moved), just leave a clear
+      // flag on the order's timeline for whoever reviews it manually.
+      const store = await tx.store.findUnique({
+        where: { id: orderPayment.order.storeId },
+        select: { deletedAt: true },
+      })
+
+      if (store?.deletedAt) {
+        const noteEvent = createOrderEventData(orderPayment.orderId, null, {
+          eventType: 'NOTE_ADDED',
+          message:
+            'Payment captured via MercadoPago webhook after this order\'s store was already closed — needs manual review.',
+        })
+        await insertOrderEventData(tx, noteEvent)
+      }
+
       if (newPaymentStatus === 'PAID') {
         void (async () => {
           try {

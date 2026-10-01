@@ -15,6 +15,7 @@ export {
   isPublicRoute,
   getPathnameWithoutLocale,
 } from '@/features/auth/utils/routeGuards';
+export { isAllowedDuringPendingDeletion } from '@/features/auth/utils/deletionGate';
 export {
   createProxySupabaseClient,
   hasValidSession,

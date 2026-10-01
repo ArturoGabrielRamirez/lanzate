@@ -6,7 +6,7 @@ import { ROLE_PERMISSION_MAP } from '@/features/access/constants';
 import type { UserSession } from '@/features/access/types/access';
 import { AiAssistantPanel } from '@/features/ai-assistant/components/ai-assistant-panel';
 import { getFirstStoreIdData } from '@/features/ai-assistant/data';
-import { requireAuth } from '@/features/auth/utils';
+import { getPathnameWithoutLocale, isAllowedDuringPendingDeletion, requireAuth } from '@/features/auth/utils';
 import { BottomNavBar } from '@/features/global/components/bottom-nav';
 import { KeyboardShortcutsProvider } from '@/features/global/components/keyboard-shortcuts';
 import { MainContent } from '@/features/global/components/layout/main-content';
@@ -52,15 +52,18 @@ export default async function PrivateLayout({
   });
 
   // Deletion gate: if the user has a pending deletion, restrict access to
-  // /profile/danger only. The x-pathname header is injected by the proxy.
+  // /profile/danger and the order-management routes carved out by
+  // isAllowedDuringPendingDeletion (same predicate proxy.ts uses — kept in
+  // one place so the two checks can't drift). The x-pathname header is
+  // injected by the proxy and still carries the locale prefix.
   const headersList = await headers();
-  const currentPath = headersList.get('x-pathname') ?? '';
+  const currentPath = getPathnameWithoutLocale(headersList.get('x-pathname') ?? '');
   const hasPendingDeletion =
     !!dbUser.deletionRequestedAt &&
     !dbUser.isDeletionCancelled &&
     !dbUser.isAnonymized;
 
-  if (hasPendingDeletion && currentPath && !currentPath.includes('/profile/danger')) {
+  if (hasPendingDeletion && currentPath && !isAllowedDuringPendingDeletion(currentPath)) {
     redirect(`/${locale}/profile/danger`);
   }
 
