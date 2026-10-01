@@ -223,3 +223,20 @@ export const CONVERSATION_DATE_FORMAT_OPTIONS: Intl.DateTimeFormatOptions = {
   year: 'numeric',
 } as const;
 
+/**
+ * Maximum number of products shown in an unfiltered `list_products` tool result.
+ * When the store has more active products than this cap, only the first
+ * LIST_PRODUCTS_UNFILTERED_CAP items are returned and a "...y X más" line is
+ * appended. Filtered calls (name_filter set) always return all matches.
+ * Keeps tool output size predictable and reduces context window consumption.
+ */
+export const LIST_PRODUCTS_UNFILTERED_CAP = 20;
+
+/**
+ * Number of total conversation messages above which a one-time context summary
+ * is generated to keep older history accessible within the context window.
+ * When totalCount exceeds this threshold and contextSummary is null, the route
+ * handler calls summarizeConversationService and persists the result so the model
+ * can reference prior exchanges that have scrolled out of the context window.
+ */
+export const SUMMARIZE_THRESHOLD = 40;

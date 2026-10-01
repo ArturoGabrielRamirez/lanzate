@@ -9,5 +9,6 @@ function stripNonDigits(phone: string): string {
 export function buildDeepLink(subdomain: string): string {
   const rawPhone = process.env.NEXT_PUBLIC_WHATSAPP_PHONE_NUMBER ?? '';
   const cleanPhone = stripNonDigits(rawPhone);
-  return `${WHATSAPP_DEEP_LINK_BASE}/${cleanPhone}?text=hola+${subdomain}`;
+  const text = encodeURIComponent(`Hola! Quisiera hacer una consulta sobre ${subdomain}`);
+  return `${WHATSAPP_DEEP_LINK_BASE}/${cleanPhone}?text=${text}`;
 }

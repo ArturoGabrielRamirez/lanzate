@@ -63,4 +63,6 @@ export type {
   ListConversationsResult,
   ListConversationsForStoreParams,
   PanelView,
+  UpdateConversationSummaryParams,
+  SummarizeConversationParams,
 } from '@/features/ai-assistant/types/ai-assistant.types';

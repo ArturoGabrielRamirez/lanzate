@@ -23,6 +23,7 @@ import { getStatsForAiData } from '@/features/ai-assistant/data/get-stats-for-ai
 import { listBranchesForAiData } from '@/features/ai-assistant/data/list-branches-for-ai.data';
 import { listProductsForAiData } from '@/features/ai-assistant/data/list-products-for-ai.data';
 import { updateProductFromAiData } from '@/features/ai-assistant/data/update-product-from-ai.data';
+import { LIST_PRODUCTS_UNFILTERED_CAP } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { createProductSchema, editProductSchema, listProductsSchema } from '@/features/ai-assistant/schemas/ai-tools.schema';
 
 /**
@@ -43,6 +44,8 @@ export function buildReadTools(storeId: string, onResult?: ToolResultCallback) {
     /**
      * Lists up to 50 active products for the current store.
      * Returns product name, price (min variant price), total stock, and category.
+     * Unfiltered calls are capped at LIST_PRODUCTS_UNFILTERED_CAP items to
+     * keep tool output size predictable — filtered calls return all matches.
      */
     list_products: tool({
       description:
@@ -62,7 +65,13 @@ export function buildReadTools(storeId: string, onResult?: ToolResultCallback) {
           onResult?.('list_products', result);
           return result;
         }
-        const lines = filtered.map((p, i) => {
+
+        // For unfiltered calls, cap the displayed list at LIST_PRODUCTS_UNFILTERED_CAP
+        // to prevent excessively large tool outputs. Filtered calls always return
+        // all matches so the model can act on any search result.
+        const displayed = name_filter ? filtered : filtered.slice(0, LIST_PRODUCTS_UNFILTERED_CAP);
+
+        const lines = displayed.map((p, i) => {
           const price = p.price !== null ? `$${p.price}` : 'sin precio definido';
           const cat = p.category ? ` [${p.category}]` : '';
           return `${i + 1}. ${p.name}${cat} — ${price} — stock: ${p.stock} unidades — productId: "${p.id}"`;
@@ -82,7 +91,14 @@ export function buildReadTools(storeId: string, onResult?: ToolResultCallback) {
         ) {
           suffix = '\n\n¿Con cuál número querés continuar?';
         }
-        const result = `${label}\n${lines.join('\n')}${suffix}`;
+
+        // Append a truncation notice when the unfiltered list was capped.
+        const truncationNotice =
+          !name_filter && filtered.length > LIST_PRODUCTS_UNFILTERED_CAP
+            ? `\n...y ${filtered.length - LIST_PRODUCTS_UNFILTERED_CAP} productos más no se muestran. Usá name_filter para buscar uno específico.`
+            : '';
+
+        const result = `${label}\n${lines.join('\n')}${suffix}${truncationNotice}`;
         onResult?.('list_products', result);
         return result;
       },
