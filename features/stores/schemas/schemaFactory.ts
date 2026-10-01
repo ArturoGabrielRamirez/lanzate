@@ -15,6 +15,8 @@
 
 import * as yup from 'yup';
 
+import { RESERVED_SUBDOMAINS } from '@/features/subdomain/constants';
+
 const STORE_VALIDATION_KEYS = {
   NAME_REQUIRED: 'validation.store.name.required',
   NAME_MIN: 'validation.store.name.min',
@@ -24,6 +26,7 @@ const STORE_VALIDATION_KEYS = {
   SUBDOMAIN_FORMAT: 'validation.store.subdomain.format',
   SUBDOMAIN_MIN: 'validation.store.subdomain.min',
   SUBDOMAIN_MAX: 'validation.store.subdomain.max',
+  SUBDOMAIN_RESERVED: 'validation.store.subdomain.reserved',
 } as const;
 
 const BRANCH_VALIDATION_KEYS = {
@@ -55,7 +58,12 @@ export const createStoreSchema = () =>
       .matches(/^[a-z0-9-]+$/, STORE_VALIDATION_KEYS.SUBDOMAIN_FORMAT)
       .min(3, STORE_VALIDATION_KEYS.SUBDOMAIN_MIN)
       .max(63, STORE_VALIDATION_KEYS.SUBDOMAIN_MAX)
-      .trim(),
+      .trim()
+      .test(
+        'not-reserved',
+        STORE_VALIDATION_KEYS.SUBDOMAIN_RESERVED,
+        (value) => !value || !RESERVED_SUBDOMAINS.includes(value)
+      ),
   });
 
 /**
@@ -124,7 +132,12 @@ export const createStoreMultiStepSchema = () =>
       .matches(/^[a-z0-9-]+$/, STORE_VALIDATION_KEYS.SUBDOMAIN_FORMAT)
       .min(3, STORE_VALIDATION_KEYS.SUBDOMAIN_MIN)
       .max(63, STORE_VALIDATION_KEYS.SUBDOMAIN_MAX)
-      .trim(),
+      .trim()
+      .test(
+        'not-reserved',
+        STORE_VALIDATION_KEYS.SUBDOMAIN_RESERVED,
+        (value) => !value || !RESERVED_SUBDOMAINS.includes(value)
+      ),
 
     // Initial Branch Info
     phone: yup

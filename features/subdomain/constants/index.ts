@@ -14,3 +14,4 @@ export {
   VERCEL_DOMAIN_SUFFIX,
   WWW_SUBDOMAIN,
 } from '@/features/subdomain/constants/domains';
+export { RESERVED_SUBDOMAINS } from '@/features/subdomain/constants/reserved-subdomains';

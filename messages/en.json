@@ -663,7 +663,8 @@
         "format": "Subdomain must contain only lowercase letters, numbers, and hyphens",
         "min": "Subdomain must be at least 3 characters",
         "max": "Subdomain must not exceed 63 characters",
-        "taken": "This subdomain is already taken"
+        "taken": "This subdomain is already taken",
+        "reserved": "This subdomain is reserved. Please choose a different one."
       },
       "description": {
         "max": "Description must not exceed 500 characters"

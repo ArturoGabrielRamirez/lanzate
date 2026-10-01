@@ -135,8 +135,9 @@ Dos caminos al mismo resultado, ambos usan `deleteAuthUserData` (`supabaseAdmin.
 
 **No se crean** filas de `StoreTheme`, `StoreCheckoutSettings`, `StorePosSettings`, `StoreAlertSettings`, `StoreLegalContent` ni `BranchPaymentMethod`: se crean on-demand (upsert) cuando el usuario las configura.
 
+**Subdominio** (`createStoreSchema`/`createStoreMultiStepSchema`, [schemaFactory.ts](../features/stores/schemas/schemaFactory.ts)): formato `a-z0-9-`, 3–63 caracteres, y además rechaza contra una lista de reservados ([reserved-subdomains.ts](../features/subdomain/constants/reserved-subdomains.ts) — `www`, `admin`, `api`, `soporte`, `pagos`, etc.; evita que una tienda se registre con un nombre que suene oficial, o que choque con una ruta propia de la plataforma a futuro). No hay chequeo de disponibilidad en vivo mientras se escribe (sí existe para `username`) — si choca con una tienda activa, se entera recién al enviar el wizard, con la constraint `@unique` de Prisma.
+
 **Esquinas:**
-- **Subdominio único globalmente**: es `@unique` en la tabla y la tienda cerrada **conserva su subdominio**, así que **un subdominio de tienda cerrada no se puede reutilizar** (ni por el mismo dueño). Si choca con uno existente, la constraint de Prisma falla. El schema valida formato (`a-z0-9-`, 3–63 caracteres) pero **no vi lista de subdominios reservados** (`www`, `admin`, `api`…).
 - **Límite no atómico**: el conteo y el insert del límite no están en la misma transacción; dos creaciones simultáneas podrían superar el límite en 1.
 - **Cuenta con borrado pendiente**: el gate de UI/proxy impide llegar al wizard, pero el servicio de creación en sí no revisa `deletionRequestedAt`.
 
@@ -149,9 +150,9 @@ Dentro de una **transacción** (re-lee todo con el `tx` para evitar race conditi
 1. Si la tienda no existe → `NOT_FOUND`.
 2. Si ya tiene `deletedAt` → `ALREADY_CLOSED`.
 3. Si tiene **algún pedido `QUOTE` u `OPEN` en cualquiera de sus sucursales** → `HAS_OPEN_ORDERS` (*"Esta tienda tiene pedidos en curso. Esperá a que se completen o cancelen antes de cerrarla."*).
-4. Soft-close: `deletedAt = now()`, `isEnabled = false`, `storefrontEnabled = false`.
+4. Soft-close: `deletedAt = now()`, `isEnabled = false`, `storefrontEnabled = false`, y **`subdomain` se renombra** a `{subdomain}-x-{storeId}` — libera el nombre original para que se pueda volver a registrar (ni siquiera el storefront de una tienda cerrada resuelve nunca, así que no hay nada que dependa de conservar el subdominio original en la fila). Mismo patrón que la anonimización de cuenta (`email`/`username`).
 
-Después: log `STORE_DELETED` y `revalidatePath('/s/<subdomain>', 'layout')` para que la vitrina pública no siga sirviendo HTML viejo.
+Después: log `STORE_DELETED` y `revalidatePath('/s/<subdomain>', 'layout')` (con el subdominio **original**, capturado antes del renombre) para que la vitrina pública no siga sirviendo HTML viejo.
 
 **Qué NO se toca**: productos, pedidos, sucursales (siguen con `deletedAt = null`), pagos, inventario, empleados, invitaciones, logo/portada. La tienda cerrada sigue siendo visible **en modo lectura/archivada** para quien ya tenía acceso.
 
@@ -242,7 +243,6 @@ Nota sobre FKs: en el schema, `Store → User`, `Branch → Store` y `Order → 
 ## 5. Lista de puntos para revisar (por prioridad)
 
 1. **Cron de anonimización en modo test** por defecto en el SQL; hay que habilitar la sección de producción manualmente.
-2. **Subdominios de tiendas cerradas no se liberan**, y no hay lista de reservados.
 
 ---
 
