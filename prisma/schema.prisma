@@ -450,6 +450,11 @@ model Store {
   createdAt         DateTime @default(now()) @map("created_at")
   updatedAt         DateTime @updatedAt @map("updated_at")
 
+  // Soft-delete: a store is closed (never hard-deleted) so historical
+  // Products/Orders/Branches/Payments keep a valid storeId for billing,
+  // reporting, and legal retention purposes. Null = active store.
+  deletedAt DateTime? @map("deleted_at")
+
   // Relations
   owner            User                   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   products         Product[]
@@ -472,6 +477,7 @@ model Store {
 
   @@index([subdomain])
   @@index([ownerId])
+  @@index([ownerId, deletedAt])
   @@map("stores")
 }
 
@@ -1706,12 +1712,13 @@ model BatchAdjustment {
  * All messages belong to one conversation; conversations are never partially deleted.
  */
 model AiConversation {
-  id        String    @id @default(cuid())
-  userId    String    @map("user_id")
-  storeId   String    @map("store_id")
-  closedAt  DateTime? @map("closed_at")
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
+  id             String    @id @default(cuid())
+  userId         String    @map("user_id")
+  storeId        String    @map("store_id")
+  closedAt       DateTime? @map("closed_at")
+  contextSummary String?   @map("context_summary")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
 
   // Relations
   user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)

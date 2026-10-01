@@ -17,6 +17,7 @@ export async function countUserStoresData(userId: string): Promise<number> {
   const count = await prisma.store.count({
     where: {
       ownerId: userId,
+      deletedAt: null,
     },
   });
 

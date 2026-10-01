@@ -21,9 +21,10 @@ export async function getStorePublicDataService(
         throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
     }
 
-    // storefrontEnabled === false means the owner hid the public storefront —
-    // treat it the same as a non-existent store for anonymous visitors
-    if (!data.store.storefrontEnabled) {
+    // storefrontEnabled === false means the owner hid the public storefront,
+    // and deletedAt set means the store has been closed — either way, treat
+    // it the same as a non-existent store for anonymous visitors
+    if (!data.store.storefrontEnabled || data.store.deletedAt) {
         throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
     }
 

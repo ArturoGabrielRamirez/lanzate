@@ -71,7 +71,7 @@ export async function requireStoreAccessForAction(
   requiredPermission?: keyof StoreEmployeePermissions,
 ): Promise<StoreAccessContext> {
   const accessContext = await getStoreAccessContextByIdData(storeId, userId);
-  return assertActionAccess(accessContext, requiredPermission);
+  return assertNotClosed(assertActionAccess(accessContext, requiredPermission));
 }
 
 /**
@@ -86,7 +86,7 @@ export async function requireStoreAccessForActionBySubdomain(
   requiredPermission?: keyof StoreEmployeePermissions,
 ): Promise<StoreAccessContext> {
   const accessContext = await getStoreAccessContextData(subdomain.toLowerCase(), userId);
-  return assertActionAccess(accessContext, requiredPermission);
+  return assertNotClosed(assertActionAccess(accessContext, requiredPermission));
 }
 
 function assertActionAccess(
@@ -107,5 +107,21 @@ function assertActionAccess(
     }
   }
 
+  return accessContext;
+}
+
+/**
+ * Rejects a closed store (deletedAt set) for mutating actions — no owner
+ * exemption, unlike the isEnabled/disabled check above. A closed store is
+ * terminal (see deleteStoreService): there's nothing left to wind down, so
+ * neither the owner nor an employee can mutate it any further. Only called
+ * from the two action-variant helpers, never from requireStoreAccess (the
+ * page/layout guard) — a closed store must stay viewable in a read-only
+ * "archived" state, it just can't be written to.
+ */
+function assertNotClosed(accessContext: StoreAccessContext): StoreAccessContext {
+  if (accessContext.store.deletedAt) {
+    throw new Error(STORE_ERROR_MESSAGES.CLOSED);
+  }
   return accessContext;
 }

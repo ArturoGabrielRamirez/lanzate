@@ -733,6 +733,9 @@
       "subdomainRequired": "El subdominio es obligatorio",
       "storeIdRequired": "El ID de la tienda es obligatorio",
       "disabled": "Esta tienda está deshabilitada. Contactá al dueño para más información.",
+      "closed": "Esta tienda fue cerrada y ya no puede modificarse.",
+      "alreadyClosed": "Esta tienda ya está cerrada.",
+      "hasOpenOrders": "Esta tienda tiene pedidos en curso. Esperá a que se completen o cancelen antes de cerrarla.",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente."
     },
     "branch": {
@@ -1282,20 +1285,20 @@
       "description": "Comienza creando tu primera tienda para empezar a vender en linea"
     },
     "delete": {
-      "button": "Eliminar",
+      "button": "Cerrar tienda",
       "dialog": {
-        "title": "Eliminar tienda",
-        "description": "¿Estás seguro que deseas eliminar la tienda \"{storeName}\"?",
-        "warning": "Esta acción no se puede deshacer. Se eliminarán permanentemente todos los productos, sucursales, pedidos e historial de pagos de esta tienda, y los empleados perderán el acceso de inmediato.",
+        "title": "Cerrar tienda",
+        "description": "¿Estás seguro que deseas cerrar la tienda \"{storeName}\"?",
+        "warning": "Esto detendrá de inmediato la toma de nuevos pedidos y ocultará la tienda de los clientes. Tus productos, pedidos e historial de pagos se conservan por motivos legales y de facturación. Esta acción no se puede deshacer desde acá.",
         "cancel": "Cancelar",
-        "confirm": "Eliminar tienda",
+        "confirm": "Cerrar tienda",
         "confirmLabel": "Escribe \"{storeName}\" para confirmar",
         "confirmPlaceholder": "Nombre de la tienda"
       },
       "messages": {
-        "success": "Tienda eliminada exitosamente",
-        "error": "Error al eliminar la tienda",
-        "loading": "Eliminando tienda..."
+        "success": "Tienda cerrada exitosamente",
+        "error": "Error al cerrar la tienda",
+        "loading": "Cerrando tienda..."
       }
     },
     "share": {

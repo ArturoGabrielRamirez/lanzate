@@ -52,6 +52,9 @@ export const STORE_ERROR_MESSAGES = {
   GENERIC_ERROR: 'errors.store.genericError',
   GENERAL_SETTINGS_UPDATE_FAILED: 'errors.store.generalSettingsUpdateFailed',
   DISABLED: 'errors.store.disabled',
+  CLOSED: 'errors.store.closed',
+  ALREADY_CLOSED: 'errors.store.alreadyClosed',
+  HAS_OPEN_ORDERS: 'errors.store.hasOpenOrders',
 } as const;
 
 export const BRANCH_ERROR_MESSAGES = {

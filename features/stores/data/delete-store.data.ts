@@ -1,20 +1,27 @@
 /**
  * Delete Store Data
  *
- * Data layer function to delete a store from the database.
- * This is a pure database operation - ownership verification
- * should be done at the service layer.
+ * Soft-closes the store (sets deletedAt) instead of a physical DELETE —
+ * mirrors deleteBranchData. Products/Orders/Branches/Payments that reference
+ * this storeId must keep a valid storeId for billing, reporting, and legal
+ * retention purposes.
  *
- * @param storeId - The store ID to delete
- * @throws Error if the store doesn't exist or deletion fails
+ * Business-rule validation (ownership, open orders) must happen at the
+ * service layer, inside the same transaction passed as `tx`.
  */
 
 import { prisma } from '@/lib/prisma';
 
-export async function deleteStoreData(storeId: string): Promise<void> {
-  await prisma.store.delete({
-    where: {
-      id: storeId,
+import type { Prisma } from '@prisma/client';
+
+export async function deleteStoreData(storeId: string, tx?: Prisma.TransactionClient): Promise<void> {
+  const client = tx ?? prisma;
+  await client.store.update({
+    where: { id: storeId },
+    data: {
+      deletedAt: new Date(),
+      isEnabled: false,
+      storefrontEnabled: false,
     },
   });
 }

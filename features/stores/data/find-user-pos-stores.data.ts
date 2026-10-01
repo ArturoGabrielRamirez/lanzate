@@ -13,6 +13,7 @@ export async function findUserPosStoresData(userId: string) {
   const stores = await prisma.store.findMany({
     where: {
       ownerId: userId,
+      deletedAt: null,
     },
     select: {
       id: true,

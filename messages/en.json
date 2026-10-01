@@ -729,6 +729,9 @@
       "subdomainRequired": "Subdomain is required",
       "storeIdRequired": "Store ID is required",
       "disabled": "This store is disabled. Contact the owner for more information.",
+      "closed": "This store has been closed and can no longer be modified.",
+      "alreadyClosed": "This store is already closed.",
+      "hasOpenOrders": "This store has orders in progress. Wait for them to complete or cancel before closing it.",
       "genericError": "An error occurred. Please try again."
     },
     "branch": {
@@ -1278,20 +1281,20 @@
       "description": "Get started by creating your first store to start selling online"
     },
     "delete": {
-      "button": "Delete",
+      "button": "Close store",
       "dialog": {
-        "title": "Delete store",
-        "description": "Are you sure you want to delete the store \"{storeName}\"?",
-        "warning": "This action cannot be undone. All products, branches, orders, and payment history for this store will be permanently deleted, and employees will lose access immediately.",
+        "title": "Close store",
+        "description": "Are you sure you want to close the store \"{storeName}\"?",
+        "warning": "This will immediately stop the store from taking new orders and hide it from customers. Your products, orders, and payment history are kept for billing and legal purposes. This cannot be undone from here.",
         "cancel": "Cancel",
-        "confirm": "Delete store",
+        "confirm": "Close store",
         "confirmLabel": "Type \"{storeName}\" to confirm",
         "confirmPlaceholder": "Store name"
       },
       "messages": {
-        "success": "Store deleted successfully",
-        "error": "Error deleting store",
-        "loading": "Deleting store..."
+        "success": "Store closed successfully",
+        "error": "Error closing store",
+        "loading": "Closing store..."
       }
     },
     "share": {
