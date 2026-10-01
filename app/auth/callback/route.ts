@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { getUserBySupabaseId, updateUserData } from '@/features/auth/data';
+import { deleteAuthUserData } from '@/features/auth/data/delete-auth-user.data';
 import { createUserService } from '@/features/auth/services';
 import { WelcomeEmail } from '@/features/global/components/email-templates';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
@@ -146,6 +147,17 @@ export async function GET(request: Request) {
         });
       } catch (createError) {
         console.error('Error creating database user:', createError);
+
+        // Supabase already created the Auth user (and this request's
+        // session) before this code ran — unlike the email/password path,
+        // there's no "don't create it in the first place" option here.
+        // Roll both back so a retry doesn't land on a dangling, signed-in
+        // session with no account behind it.
+        await deleteAuthUserData(user.id);
+        const { error: signOutError } = await supabase.auth.signOut();
+        if (signOutError) {
+          console.error('Error signing out after failed user creation:', signOutError);
+        }
 
         const isDuplicateEmail = createError instanceof Error &&
           createError.message.includes('already exists');

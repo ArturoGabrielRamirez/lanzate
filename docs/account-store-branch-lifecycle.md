@@ -26,13 +26,14 @@ Hay dos caminos y ambos terminan en `createUserService`.
 
 **A) Email + contraseña** — [handle-signup.action.ts](../features/auth/actions/handle-signup.action.ts)
 1. Valida el input (`signupSchema`).
-2. Crea el usuario en **Supabase Auth** (`supabase.auth.signUp`), con link de confirmación hacia `/auth/callback`.
-3. Crea la fila en `users` vía `createUserService` ([create-user.service.ts](../features/auth/services/create-user.service.ts)).
-4. Fire-and-forget: email de bienvenida y log `USER_SIGNUP`.
+2. **Chequeo previo**: busca el email en `users` (`findUserByEmailData`) y corta con `USER_ALREADY_EXISTS` *antes* de tocar Supabase — evita crear un usuario de Auth para el caso más común de reintento (alguien que ya tiene cuenta).
+3. Crea el usuario en **Supabase Auth** (`supabase.auth.signUp`), con link de confirmación hacia `/auth/callback`.
+4. Crea la fila en `users` vía `createUserService` ([create-user.service.ts](../features/auth/services/create-user.service.ts)). **Si falla**, hace rollback: borra el usuario de Auth recién creado (`deleteAuthUserData`) antes de propagar el error, para que un reintento con el mismo email no quede huérfano.
+5. Fire-and-forget: email de bienvenida y log `USER_SIGNUP`.
 
 **B) OAuth (Google / Facebook)** — [app/auth/callback/route.ts](../app/auth/callback/route.ts)
-1. Intercambia el `code` por sesión.
-2. Busca el usuario por `supabaseId`; si no existe, llama a `createUserService` (con `displayName` tomado de la metadata del proveedor).
+1. Intercambia el `code` por sesión. A diferencia del camino A, acá Supabase **ya creó el usuario de Auth y la sesión** antes de que corra este código — no hay forma de evitarlo de antemano.
+2. Busca el usuario por `supabaseId`; si no existe, llama a `createUserService` (con `displayName` tomado de la metadata del proveedor). **Si falla**, hace el mismo rollback que el camino A (`deleteAuthUserData`) y además cierra la sesión (`supabase.auth.signOut()`) — si no, quedaría una sesión activa sin cuenta detrás.
 3. Mismo email de bienvenida y log. Si ya existía y no tenía `displayName`, lo sincroniza desde el proveedor.
 4. Redirige: a `/profile/my-orders/claim` si hay pedidos anónimos reclamables con ese email; a `/accept-terms` si `termsAcceptedVersion === 0`; si no, a `/dashboard`.
 
@@ -40,13 +41,13 @@ Hay dos caminos y ambos terminan en `createUserService`.
 
 | Tabla | Qué pasa |
 |---|---|
-| `users` | **1 fila**: `email`, `supabaseId`, `username` (= parte del email antes de `@`), `displayName` (sólo OAuth), `termsAcceptedVersion = 0`. Todo lo demás con defaults (perfil público, flags de deleción en null/false) |
+| `users` | **1 fila**: `email`, `supabaseId`, `username` (ver `generateUsername` abajo), `displayName` (sólo OAuth), `termsAcceptedVersion = 0`. Todo lo demás con defaults (perfil público, flags de deleción en null/false) |
 | `subscriptions` | **Nada.** No se crea suscripción al registrarse. La ausencia se interpreta como plan `FREE` (`subscription?.accountType ?? FREE`). La fila se crea recién al iniciar un checkout de suscripción ([create-subscription-checkout.service.ts](../features/billing/services/create-subscription-checkout.service.ts)) |
 | `stores`, `branches` | Nada. La tienda se crea aparte |
 
+**`username`** ([generateUsername.ts](../features/auth/utils/generateUsername.ts)): se genera a partir de la parte del email antes de `@`, saneada para cumplir las mismas reglas que la edición manual de username (3–30 caracteres, sólo `[a-zA-Z0-9_]`) — minúsculas, se sacan `.`/`+`/etc., y si queda muy corto se antepone `user`. Si ese username ya está tomado por otro email con la misma parte local (`juan@gmail.com` / `juan@hotmail.com`), `createUserService` reintenta agregando un sufijo random de 4 caracteres, hasta 5 intentos, en vez de fallar el signup.
+
 **Esquinas:**
-- **Email duplicado**: `createUserService` lanza `USER_ALREADY_EXISTS` si el email ya está en `users`. Ojo: en el signup por email, **el usuario de Supabase Auth ya fue creado antes** de este chequeo, y no hay rollback si falla `createUserService`. Quedaría un usuario en Auth sin fila en `users`.
-- **`username` no es único por construcción**: se genera como `email.split('@')[0]` sin sufijo, y la columna es `@unique`. Dos emails con la misma parte local (`juan@gmail.com` y `juan@hotmail.com`) chocan en la constraint → el segundo registro falla con un error genérico de Prisma. No hay lógica de desambiguación.
 - **Re-acceptance de términos**: el layout privado redirige a `/accept-terms` si la versión aceptada es menor a la publicada.
 
 ### 1.2 Borrar cuenta
@@ -245,11 +246,10 @@ Nota sobre FKs: en el schema, `Store → User`, `Branch → Store` y `Order → 
 ## 5. Lista de puntos para revisar (por prioridad)
 
 1. **Cron de anonimización en modo test** por defecto en el SQL; hay que habilitar la sección de producción manualmente.
-2. **Signup**: usuario de Auth queda huérfano si falla `createUserService`; `username` con colisión por parte local del email.
-3. **Servicios de sucursal no validan tienda cerrada** (a diferencia de los actions que usan `requireStoreAccessForAction`).
-4. **Límite de sucursales usa el plan de quien ejecuta**, no el del dueño de la tienda.
-5. **`discard` deja `ProductBatch` huérfanos**.
-6. **Subdominios de tiendas cerradas no se liberan**, y no hay lista de reservados.
+2. **Servicios de sucursal no validan tienda cerrada** (a diferencia de los actions que usan `requireStoreAccessForAction`).
+3. **Límite de sucursales usa el plan de quien ejecuta**, no el del dueño de la tienda.
+4. **`discard` deja `ProductBatch` huérfanos**.
+5. **Subdominios de tiendas cerradas no se liberan**, y no hay lista de reservados.
 
 ---
 

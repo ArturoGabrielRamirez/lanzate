@@ -8,6 +8,8 @@ import {
   AUTH_ERROR_MESSAGES,
   AUTH_SUCCESS_MESSAGES,
 } from '@/features/auth/constants';
+import { deleteAuthUserData } from '@/features/auth/data/delete-auth-user.data';
+import { findUserByEmailData } from '@/features/auth/data/findUserByEmail.data';
 import { signupSchema, type SignupInput } from '@/features/auth/schemas/auth.schema';
 import { createUserService } from '@/features/auth/services';
 import { WelcomeEmail } from '@/features/global/components/email-templates';
@@ -56,6 +58,15 @@ export async function handleSignupAction(input: SignupInput, redirectTo?: string
 
     const { email, password } = validatedData;
 
+    // Avoid creating a Supabase Auth user at all for the common retry case
+    // (this email already has an account in our DB) — doesn't cover every
+    // case (see the rollback below for the rest), but skips the Auth call
+    // entirely for the one that's cheap to catch upfront.
+    const existingUser = await findUserByEmailData(email);
+    if (existingUser) {
+      return formatError(AUTH_ERROR_MESSAGES.USER_ALREADY_EXISTS);
+    }
+
     const supabase = await createClient();
 
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
@@ -86,10 +97,20 @@ export async function handleSignupAction(input: SignupInput, redirectTo?: string
       throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
     }
 
-    const dbUser = await createUserService({
-      email,
-      supabaseId: authData.user.id,
-    });
+    let dbUser;
+    try {
+      dbUser = await createUserService({
+        email,
+        supabaseId: authData.user.id,
+      });
+    } catch (error) {
+      // Roll back the Supabase Auth user so a retry with the same email
+      // doesn't land on an orphaned account with no way forward.
+      // deleteAuthUserData never throws (logs internally), so this can't
+      // mask the original error below.
+      await deleteAuthUserData(authData.user.id);
+      throw error;
+    }
 
     // Fire-and-forget: send welcome email — never block signup response
     sendEmail({
