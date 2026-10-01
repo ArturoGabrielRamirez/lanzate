@@ -10,12 +10,17 @@
  * regardless. It reuses deleteStoreData (the same soft-close update Phase 2
  * built), just skips deleteStoreService's open-orders guard.
  *
+ * Also disconnects the store's MercadoPago marketplace connection, if any —
+ * no owner left to manage it, and leaving a seller's OAuth tokens stored
+ * against an anonymized account is its own data-hygiene problem.
+ *
  * Called only by the /api/stores/close-abandoned cron endpoint — never
  * directly by a user-facing action.
  */
 
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
+import { disconnectMercadoPagoService } from '@/features/marketplace/services/disconnect-mercadopago.service';
 import { deleteStoreData } from '@/features/stores/data/delete-store.data';
 import { getStoresOfAnonymizedOwnersData } from '@/features/stores/data/get-stores-of-anonymized-owners.data';
 import { prisma } from '@/lib/prisma';
@@ -44,6 +49,10 @@ export async function forceCloseAbandonedStoresService(): Promise<ForceCloseAban
     if (!didClose) continue;
 
     closedSubdomains.push(store.subdomain);
+
+    await disconnectMercadoPagoService(store.id).catch((e) =>
+      console.error('[forceCloseAbandonedStoresService] MercadoPago disconnect error:', e)
+    );
 
     insertActivityLog({
       userId: store.ownerId,

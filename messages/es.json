@@ -1821,6 +1821,33 @@
             "label": "IVA / alícuota impositiva",
             "description": "Porcentaje de impuesto aplicado sobre el subtotal de la orden"
           }
+        },
+        "mercadopagoConnect": {
+          "title": "MercadoPago",
+          "description": "Conectá tu cuenta para cobrar pedidos online directo en tu cuenta de MercadoPago",
+          "status": {
+            "DISCONNECTED": "No conectado",
+            "PENDING": "Conectando...",
+            "CONNECTED": "Conectado",
+            "NEEDS_REAUTH": "Necesita reconexión"
+          },
+          "statusDescription": {
+            "DISCONNECTED": "Conectá tu cuenta de MercadoPago para poder ofrecer este medio de pago en tu checkout online. Tus otros métodos de pago siguen funcionando igual mientras tanto.",
+            "PENDING": "Estamos esperando que termines de autorizar la conexión en MercadoPago. Si cerraste la ventana sin terminar, podés intentar de nuevo.",
+            "CONNECTED": "Tu cuenta de MercadoPago está conectada. Los pedidos pagados con MercadoPago se acreditan directo en tu cuenta.",
+            "NEEDS_REAUTH": "Perdimos el acceso a tu cuenta de MercadoPago (el token venció o fue revocado). Reconectá para seguir cobrando con MercadoPago online."
+          },
+          "sellerIdLabel": "Cuenta conectada",
+          "verificationLabel": "Estado de verificación en MercadoPago",
+          "connectedAtLabel": "Conectado desde",
+          "connectButton": "Conectar con MercadoPago",
+          "reconnectButton": "Reconectar",
+          "disconnectButton": "Desconectar",
+          "refreshButton": "Actualizar estado",
+          "connectError": "No pudimos iniciar la conexión con MercadoPago. Intentá de nuevo.",
+          "disconnectSuccess": "Cuenta de MercadoPago desconectada",
+          "disconnectError": "No pudimos desconectar tu cuenta de MercadoPago. Intentá de nuevo.",
+          "refreshError": "No pudimos actualizar el estado de la conexión. Intentá de nuevo."
         }
       },
       "pos": {
@@ -5427,5 +5454,23 @@
     "sendButton": "Enviar",
     "closePanel": "Cerrar panel",
     "upgradeButton": "Ver planes"
+  },
+  "marketplace": {
+    "success": {
+      "connectUrlCreated": "Conexión con MercadoPago iniciada",
+      "disconnected": "Cuenta de MercadoPago desconectada",
+      "statusFetched": "Estado de la conexión actualizado"
+    },
+    "errors": {
+      "notAuthenticated": "Debés iniciar sesión para continuar",
+      "notOwner": "No tenés permiso para administrar esta tienda",
+      "storeNotFound": "Tienda no encontrada",
+      "notConnected": "Esta tienda todavía no conectó su cuenta de MercadoPago",
+      "alreadyConnected": "Esa cuenta de MercadoPago ya está conectada a otra tienda",
+      "oauthExchangeFailed": "No pudimos completar la conexión con MercadoPago",
+      "mpApiError": "Ocurrió un error al comunicarnos con MercadoPago",
+      "configMissing": "Falta configurar la integración de MercadoPago",
+      "genericError": "Ocurrió un error. Por favor intentá nuevamente."
+    }
   }
 }

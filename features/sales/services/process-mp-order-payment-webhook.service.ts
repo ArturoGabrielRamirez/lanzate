@@ -2,6 +2,8 @@ import { getMercadoPagoPayment } from '@/features/billing/utils/getMercadoPagoPa
 import { mapMpStatusToOrderPaymentStatus } from '@/features/billing/utils/mapMpStatusToOrderPaymentStatus'
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
+import { findStoreByMpSellerUserIdData } from '@/features/marketplace/data/find-store-by-mp-seller-user-id.data'
+import { decryptToken } from '@/features/marketplace/utils/token-encryption'
 import { consumeOrderReservations } from '@/features/sales/data/consume-order-reservations.data'
 import { findOrderPaymentByMpIdData } from '@/features/sales/data/find-order-payment-by-mp-id.data'
 import { insertOrderEventData } from '@/features/sales/data/insert-order-event.data'
@@ -15,9 +17,28 @@ import { prisma } from '@/lib/prisma'
 
 export async function processMpOrderPaymentWebhookService(
   eventId: string,
-  mpPaymentId: string | number
+  mpPaymentId: string | number,
+  mpSellerUserId?: string
 ): Promise<void> {
-  const mpPayment = await getMercadoPagoPayment(String(mpPaymentId))
+  // Split payments: each store's order payments live in that store's own
+  // MercadoPago account, so the payment detail has to be fetched with the
+  // seller's token, not the platform's. MercadoPago identifies the
+  // collector via `user_id` on the notification URL for marketplace apps.
+  let sellerAccessToken: string | undefined
+  if (mpSellerUserId) {
+    const connection = await findStoreByMpSellerUserIdData(mpSellerUserId)
+    if (connection?.accessTokenEncrypted) {
+      sellerAccessToken = decryptToken(connection.accessTokenEncrypted)
+    } else {
+      console.warn(
+        `[Webhook] order payment: no connected store found for mp_seller_user_id=${mpSellerUserId} — falling back to the platform token`
+      )
+    }
+  } else {
+    console.warn('[Webhook] order payment: notification had no user_id — falling back to the platform token')
+  }
+
+  const mpPayment = await getMercadoPagoPayment(String(mpPaymentId), sellerAccessToken)
 
   const externalReference = mpPayment.external_reference ?? undefined
   const mpStatus = mpPayment.status ?? 'pending'

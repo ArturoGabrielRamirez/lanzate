@@ -134,6 +134,13 @@ enum OrderPaymentProvider {
   MERCADOPAGO
 }
 
+enum MpConnectionStatus {
+  PENDING // OAuth iniciado, esperando callback
+  CONNECTED
+  NEEDS_REAUTH // token inválido/revocado del lado de MercadoPago
+  DISCONNECTED
+}
+
 enum OrderPaymentTxnStatus {
   PENDING
   AUTHORIZED
@@ -456,7 +463,7 @@ model Store {
   deletedAt DateTime? @map("deleted_at")
 
   // Relations
-  owner            User                   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner            User                        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   products         Product[]
   branches         Branch[]
   bundles          ProductBundle[]
@@ -466,6 +473,7 @@ model Store {
   checkoutSettings StoreCheckoutSettings?
   posSettings      StorePosSettings?
   alertSettings    StoreAlertSettings?
+  mpConnection     StoreMercadoPagoConnection?
   legalContents    StoreLegalContent[]
   employees        StoreEmployee[]
   invitations      StoreInvitation[]
@@ -602,6 +610,37 @@ model StoreCheckoutSettings {
   store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
   @@map("store_checkout_settings")
+}
+
+// Marketplace split-payments: each store connects its own MercadoPago
+// account via OAuth so order payments settle directly to the seller
+// (minus the platform's marketplace_fee) instead of a single platform
+// account. mpSellerUserId is the MercadoPago collector id — used to route
+// incoming order-payment webhooks to the right store/token.
+model StoreMercadoPagoConnection {
+  id      String             @id @default(cuid())
+  storeId String             @unique @map("store_id")
+  status  MpConnectionStatus @default(PENDING)
+
+  mpSellerUserId        String?   @unique @map("mp_seller_user_id")
+  accessTokenEncrypted  String?   @map("access_token_encrypted")
+  refreshTokenEncrypted String?   @map("refresh_token_encrypted")
+  tokenExpiresAt        DateTime? @map("token_expires_at")
+  publicKey             String?   @map("public_key")
+  // Raw status string from MercadoPago's own account-verification data —
+  // displayed as-is in the UI, not interpreted/mapped by us.
+  verificationStatus    String?   @map("verification_status")
+
+  connectedAt    DateTime? @map("connected_at")
+  disconnectedAt DateTime? @map("disconnected_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([mpSellerUserId])
+  @@map("store_mercadopago_connections")
 }
 
 model StorePosSettings {

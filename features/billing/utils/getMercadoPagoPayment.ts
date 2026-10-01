@@ -4,6 +4,10 @@
  * Fetches payment details from MercadoPago API.
  *
  * @param paymentId - The MercadoPago payment ID
+ * @param accessToken - Optional override access token. Billing (subscription
+ *   payments) omits this and gets the platform's own token. Storefront order
+ *   payments (split payments — each store collects via its own connected
+ *   account) pass the seller's decrypted token instead.
  * @returns The payment data from MercadoPago
  *
  * @example
@@ -11,7 +15,7 @@
  * console.log(payment.status); // 'approved'
  */
 
-import { Payment } from 'mercadopago';
+import { MercadoPagoConfig, Payment } from 'mercadopago';
 
 import {
   BILLING_DEFAULT_CURRENCY,
@@ -20,8 +24,9 @@ import {
 import type { MPPaymentData } from '@/features/billing/types/billing';
 import { getMercadoPagoConfig } from '@/features/billing/utils/mercadopagoConfig';
 
-export async function getMercadoPagoPayment(paymentId: string): Promise<MPPaymentData> {
-  const paymentClient = new Payment(getMercadoPagoConfig());
+export async function getMercadoPagoPayment(paymentId: string, accessToken?: string): Promise<MPPaymentData> {
+  const config = accessToken ? new MercadoPagoConfig({ accessToken }) : getMercadoPagoConfig();
+  const paymentClient = new Payment(config);
   const response = await paymentClient.get({ id: paymentId });
 
   return {

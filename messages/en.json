@@ -1812,6 +1812,33 @@
             "label": "VAT / tax rate",
             "description": "Tax percentage applied to the order subtotal"
           }
+        },
+        "mercadopagoConnect": {
+          "title": "MercadoPago",
+          "description": "Connect your account to collect online orders directly into your MercadoPago account",
+          "status": {
+            "DISCONNECTED": "Not connected",
+            "PENDING": "Connecting...",
+            "CONNECTED": "Connected",
+            "NEEDS_REAUTH": "Needs reconnection"
+          },
+          "statusDescription": {
+            "DISCONNECTED": "Connect your MercadoPago account to offer it as a payment method in your online checkout. Your other payment methods keep working as usual in the meantime.",
+            "PENDING": "We're waiting for you to finish authorizing the connection on MercadoPago. If you closed the window before finishing, you can try again.",
+            "CONNECTED": "Your MercadoPago account is connected. Orders paid with MercadoPago settle directly into your account.",
+            "NEEDS_REAUTH": "We lost access to your MercadoPago account (the token expired or was revoked). Reconnect to keep accepting MercadoPago online."
+          },
+          "sellerIdLabel": "Connected account",
+          "verificationLabel": "MercadoPago verification status",
+          "connectedAtLabel": "Connected since",
+          "connectButton": "Connect MercadoPago",
+          "reconnectButton": "Reconnect",
+          "disconnectButton": "Disconnect",
+          "refreshButton": "Refresh status",
+          "connectError": "We couldn't start the MercadoPago connection. Please try again.",
+          "disconnectSuccess": "MercadoPago account disconnected",
+          "disconnectError": "We couldn't disconnect your MercadoPago account. Please try again.",
+          "refreshError": "We couldn't refresh the connection status. Please try again."
         }
       },
       "pos": {
@@ -5427,5 +5454,23 @@
     "sendButton": "Send",
     "closePanel": "Close panel",
     "upgradeButton": "View plans"
+  },
+  "marketplace": {
+    "success": {
+      "connectUrlCreated": "MercadoPago connection started",
+      "disconnected": "MercadoPago account disconnected",
+      "statusFetched": "Connection status updated"
+    },
+    "errors": {
+      "notAuthenticated": "You must be signed in to continue",
+      "notOwner": "You don't have permission to manage this store",
+      "storeNotFound": "Store not found",
+      "notConnected": "This store hasn't connected its MercadoPago account yet",
+      "alreadyConnected": "That MercadoPago account is already connected to another store",
+      "oauthExchangeFailed": "We couldn't complete the MercadoPago connection",
+      "mpApiError": "An error occurred while communicating with MercadoPago",
+      "configMissing": "The MercadoPago integration is not configured",
+      "genericError": "Something went wrong. Please try again."
+    }
   }
 }

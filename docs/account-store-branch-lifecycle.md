@@ -277,20 +277,26 @@ Implementar el chequeo server-side en `requestDeletionService` + el borrado de i
 
 ---
 
-## 7. Futuro: Marketplace con split payments
+## 7. Marketplace con split payments
 
-**Estado: priorizado, en diseño.** Hoy el checkout de storefront (`create-mercadopago-order-checkout.service.ts`, `create-mp-bricks-preference.action.ts`) cobra **todos** los pedidos de **todas** las tiendas con la cuenta de MercadoPago de la plataforma (`getMercadoPagoConfig()` / `MP_ACCESS_TOKEN`, la misma que cobra las suscripciones) — es un atajo temporal, no el diseño final. El webhook (`process-mp-order-payment-webhook.service.ts`) también asume esa cuenta única. `BranchPaymentMethod.aliasMp`/`qrImageUrl` es un mecanismo manual aparte (el vendedor muestra su alias/QR propio, el comprador transfiere directo, nada programático).
+**Estado: implementado (plan en `C:\Users\spame\.claude\plans\swirling-wibbling-cherny.md`).** Cada tienda conecta su propia cuenta de MercadoPago por OAuth; los pedidos pagados por MercadoPago en el checkout online se cobran directo a esa cuenta (menos la comisión de la plataforma), no a la cuenta única de la app. `BranchPaymentMethod.aliasMp`/`qrImageUrl` (alias/QR manual, sólo POS) no se tocó — es un mecanismo aparte que sigue igual.
 
-### Piezas que faltan
-1. **OAuth Connect por vendedor**: cada tienda autoriza la app vía el flujo OAuth de MercadoPago y se guardan sus credenciales (`access_token`, `refresh_token`, `user_id`/collector id de MP) — probablemente a nivel `Store`. Requiere:
-   - **Cifrado at-rest** de esos tokens (hoy no hay secretos por-tenant en la DB, sólo un env var global — esto cambia el perfil de riesgo).
-   - Lógica de **refresh** del access token antes de que venza (~6 meses).
-   - UI de conexión en configuración de tienda, conviviendo con el alias/QR manual para quien no se conecte.
-2. **Checkout por vendedor, no global**: `getMercadoPagoConfig()` deja de ser un singleton de plataforma — cada `Preference`/pago se crea con el token del vendedor de esa tienda + el parámetro de comisión de marketplace vigente en la API de MP (confirmar nombre exacto contra su doc de Marketplace al momento de construir, cambia con el tiempo). Separar conceptualmente "MP de la plataforma para cobrar suscripciones" de "MP del vendedor para cobrar pedidos" (hoy viven mezclados en `features/billing/utils/mercadopagoConfig.ts`).
-3. **Webhooks ruteados por vendedor**: la notificación de MP viene identificada por el `user_id` (collector) del vendedor — hay que resolver qué tienda es, y usar el token de esa tienda (no el de la plataforma) para pedir el detalle del pago.
-4. **Reembolsos por vendedor**: necesitan el token del vendedor (la plata está en su sub-cuenta), pueden fallar por saldo insuficiente si ya retiró. Esto es lo que habilita, a futuro, automatizar el caso residual de la sección 6.
-5. **Decisiones de producto**: KYC/verificación de MP por vendedor (no todos van a poder conectarse de entrada — necesita fallback al alias manual), % o monto de comisión (fijo o por plan), si split payments reemplaza el checkout actual o convive con él.
-6. **Interacción con borrado de cuenta**: cuando esto exista, sumar un cron de limpieza (mismo patrón que Etapa 5) que revoque la conexión OAuth del vendedor y borre los tokens guardados al anonimizar la cuenta.
+### Dónde vive
+- **Schema**: `StoreMercadoPagoConnection` (1:1 con `Store`, mismo patrón que `StoreCheckoutSettings`) + enum `MpConnectionStatus` (`PENDING`/`CONNECTED`/`NEEDS_REAUTH`/`DISCONNECTED`).
+- **Feature nueva `features/marketplace/`**: cifrado de tokens (`utils/token-encryption.ts`, AES-256-GCM), `state` de OAuth firmado por HMAC (`utils/connect-state.ts`), config de MP por token de vendedor (`utils/get-mercadopago-config-for-token.ts`, sin singleton — a diferencia de `getMercadoPagoConfig()` de billing), comisión por plan (`constants/commission.constants.ts` — **porcentajes placeholder**, ajustar con el negocio), servicios de connect/disconnect/refresh/status.
+- **Rutas nuevas**: `GET /api/marketplace/mercadopago/callback` (destino del redirect OAuth) y `POST /api/marketplace/mercadopago/refresh-tokens` (cron diario 04:00 UTC, `x-internal-secret`/`MP_TOKEN_REFRESH_SECRET`, renueva tokens antes de que venzan).
+- **UI**: tarjeta "MercadoPago" en `/stores/[subdomain]/settings/payments` (`features/marketplace/components/mercadopago-connect-card.tsx`) — conectar/desconectar/estado de verificación.
+- **Checkout** (`create-mp-bricks-preference.action.ts`): la `Preference` se crea con el token del vendedor (`getMercadoPagoConfigForToken`) + `marketplace_fee` calculado del plan del dueño (`resolveSellerCheckoutCredentialsService`). Si la tienda no está conectada, MercadoPago directamente no aparece como opción (`get-storefront-payment-methods.data.ts` lo filtra) — no hay fallback a la cuenta única.
+- **Webhook de pedidos** (`app/api/mercadopago/webhooks/orders/route.ts` → `process-mp-order-payment-webhook.service.ts`): resuelve la tienda por el `user_id` (collector) que MercadoPago agrega como query param en la notificación, y usa el token de esa tienda para pedir el detalle del pago. Si no hay `user_id` o no matchea ninguna conexión, cae al token de plataforma (sólo pensado para pedidos en vuelo de antes del corte) y lo loguea.
+- **Borrado de cuenta**: al cerrar una tienda huérfana (Etapa 4), `forceCloseAbandonedStoresService` también desconecta su `StoreMercadoPagoConnection` si tenía una activa.
 
-### Lo que ya está listo para reusar
-`OrderPayment.mpPaymentId`, `OrderPaymentWebhookEvent` (idempotencia por hash de payload), `OrderRefund` — el modelo de datos del lado "pedido" ya está pensado para esto. Lo que falta es todo lo de identidad/credenciales por vendedor (puntos 1–3 de arriba), que es la parte no trivial.
+### Punto de mayor incertidumbre
+Que MercadoPago efectivamente mande `?user_id=<collector_id>` en la query string de la URL de notificación para apps marketplace (no confirmado contra sandbox real, sólo contra el comportamiento documentado/esperado del SDK). **Verificar esto apenas haya credenciales de test** — si el comportamiento real difiere, el routing del webhook (`handleMpOrderPaymentWebhookService`/`processMpOrderPaymentWebhookService`) es el lugar a ajustar.
+
+### Pendiente del usuario (fuera de código)
+Generar y cargar en Vercel: `MP_MARKETPLACE_CLIENT_ID`, `MP_MARKETPLACE_CLIENT_SECRET` (dashboard de MercadoPago, confirmar Marketplace habilitado), `MP_TOKEN_ENCRYPTION_KEY` (`openssl rand -base64 32`), `MP_TOKEN_REFRESH_SECRET`. Sin esto el flujo de conexión no funciona (falla con error claro, no silenciosamente).
+
+### Explícitamente fuera de esta primera versión
+- Reembolso automático vía token del vendedor (`createOrderRefundService` sigue siendo sólo contable) — ver sección 6, sigue siendo un caso residual raro gracias al chequeo preventivo que se va a sumar ahí.
+- POS con MercadoPago programático (confirmado fuera de alcance — el vendedor no puede loguearse a MP desde la PC del local).
+- `create-mercadopago-order-checkout.service.ts`/`.action.ts` (Checkout Pro redirect) — código muerto preexistente, no se tocó.

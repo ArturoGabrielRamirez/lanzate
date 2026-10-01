@@ -2,6 +2,7 @@
   "crons": [
     { "path": "/api/stores/close-abandoned", "schedule": "30 3 * * *" },
     { "path": "/api/billing/cancel-anonymized-subscriptions", "schedule": "30 3 * * *" },
-    { "path": "/api/profile/purge-anonymized-media", "schedule": "30 3 * * *" }
+    { "path": "/api/profile/purge-anonymized-media", "schedule": "30 3 * * *" },
+    { "path": "/api/marketplace/mercadopago/refresh-tokens", "schedule": "0 4 * * *" }
   ]
 }

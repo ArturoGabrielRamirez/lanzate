@@ -11,6 +11,11 @@ export async function POST(req: Request) {
     payload = { raw: rawBody }
   }
 
-  const result = await handleMpOrderPaymentWebhookService(sha256(rawBody), payload)
+  // MercadoPago appends `user_id` (the collector id) to marketplace apps'
+  // notification URLs — this is how we know which store's token to use to
+  // fetch the payment detail (see processMpOrderPaymentWebhookService).
+  const mpSellerUserId = new URL(req.url).searchParams.get('user_id') ?? undefined
+
+  const result = await handleMpOrderPaymentWebhookService(sha256(rawBody), payload, mpSellerUserId)
   return Response.json(result)
 }

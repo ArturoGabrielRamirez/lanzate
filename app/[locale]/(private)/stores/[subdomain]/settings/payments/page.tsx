@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
+import { MercadoPagoConnectSkeleton } from "@/features/marketplace/components/mercadopago-connect-skeleton";
+import { PaymentsMercadoPagoConnectSection } from "@/features/marketplace/components/payments-mercadopago-connect-section";
 import { getStoreHeaderAction } from "@/features/stores/actions/get-store-header.action";
 import { PaymentsMinimumsTaxesSection } from "@/features/stores/components/settings/payments/payments-minimums-taxes-section";
 import { PaymentsMinimumsTaxesSkeleton } from "@/features/stores/components/settings/payments/payments-minimums-taxes-skeleton";
@@ -47,6 +49,9 @@ export default async function StorePaymentsPage({
         </Suspense>
         <Suspense fallback={<PaymentsMinimumsTaxesSkeleton />}>
           <PaymentsMinimumsTaxesSection storeId={storeId} />
+        </Suspense>
+        <Suspense fallback={<MercadoPagoConnectSkeleton />}>
+          <PaymentsMercadoPagoConnectSection storeId={storeId} />
         </Suspense>
       </div>
     </PaymentsAccordionProvider>
