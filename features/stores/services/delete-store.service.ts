@@ -10,6 +10,13 @@
  *   would strand the store closed even if the owner cancels the account
  *   deletion afterwards. See docs/account-store-branch-lifecycle.md §2.2.
  * - Soft-closes the store: deletedAt, isEnabled=false, storefrontEnabled=false.
+ * - Archives (soft-deletes) all of the store's still-active branches, same
+ *   as this file's force-close counterpart — without this, Branch rows keep
+ *   reading as "active" (deletedAt=null) for a dead store, which is exactly
+ *   what let the AI assistant read/write against a closed store (see
+ *   docs/account-store-branch-lifecycle.md §2.2). No stock resolution
+ *   (transfer/discard) runs first, unlike the single-branch archival flow —
+ *   there's nowhere left to transfer to once the whole store is closing.
  * - Deactivates active StoreEmployee rows and cancels pending StoreInvitations
  *   for the store, same as this file's force-close counterpart — a closed
  *   store shouldn't keep "employing" people or have invites someone could
@@ -17,9 +24,10 @@
  *
  * Unlike the old hard-delete, nothing is physically removed — Products, Orders,
  * Branches, and Payments keep a valid storeId for billing/reporting/legal
- * retention. Store media (logo/cover) is intentionally left untouched too:
- * the store stays directly resolvable (read-only, archived) for anyone who
- * already had access, so stripping its images would just break that view.
+ * retention, they just stop reading as "active". Store media (logo/cover) is
+ * left untouched too, even though the store is no longer directly
+ * resolvable by anyone (not even read-only for the owner, see §2.2) —
+ * stripping the files would just destroy data with no corresponding benefit.
  *
  * @param storeId - The ID of the store to close
  * @param userId - The ID of the user requesting closure
@@ -33,6 +41,7 @@
 import { cancelPendingStoreInvitationsByStoreData } from '@/features/employees/data/cancel-store-invitations.data';
 import { deactivateStoreEmployeesByStoreData } from '@/features/employees/data/deactivate-store-employees.data';
 import { STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
+import { archiveStoreBranchesData } from '@/features/stores/data/archive-store-branches.data';
 import { deleteStoreData } from '@/features/stores/data/delete-store.data';
 import { getOwnedStoreByIdData } from '@/features/stores/data/get-owned-store-by-id.data';
 import { hasOpenOrdersAtStoreData } from '@/features/stores/data/has-open-orders-at-store.data';
@@ -67,6 +76,7 @@ export async function deleteStoreService(
     }
 
     await deleteStoreData(storeId, tx);
+    await archiveStoreBranchesData(storeId, tx);
     await deactivateStoreEmployeesByStoreData(storeId, tx);
     await cancelPendingStoreInvitationsByStoreData(storeId, tx);
   });

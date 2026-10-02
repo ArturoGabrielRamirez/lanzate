@@ -18,6 +18,15 @@
  * StoreInvitations for the store, same as the self-service close path —
  * there's no owner left to manage staff on an abandoned store either.
  *
+ * Also archives (soft-deletes) the store's still-active branches, same as
+ * the self-service close path — see deleteStoreService for why this
+ * matters (Branch.deletedAt staying null for a closed store let the AI
+ * assistant read/write against it; docs/account-store-branch-lifecycle.md
+ * §2.2). Arguably more important here than in the self-service path: an
+ * abandoned store has no owner left to notice or care, so a dangling
+ * "active" branch sits unflagged indefinitely instead of just until the
+ * next login.
+ *
  * Called only by the /api/stores/close-abandoned cron endpoint — never
  * directly by a user-facing action.
  */
@@ -27,6 +36,7 @@ import { deactivateStoreEmployeesByStoreData } from '@/features/employees/data/d
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { disconnectMercadoPagoService } from '@/features/marketplace/services/disconnect-mercadopago.service';
+import { archiveStoreBranchesData } from '@/features/stores/data/archive-store-branches.data';
 import { deleteStoreData } from '@/features/stores/data/delete-store.data';
 import { getStoresOfAnonymizedOwnersData } from '@/features/stores/data/get-stores-of-anonymized-owners.data';
 import { prisma } from '@/lib/prisma';
@@ -49,6 +59,7 @@ export async function forceCloseAbandonedStoresService(): Promise<ForceCloseAban
       if (!current || current.deletedAt) return false;
 
       await deleteStoreData(store.id, tx);
+      await archiveStoreBranchesData(store.id, tx);
       await deactivateStoreEmployeesByStoreData(store.id, tx);
       await cancelPendingStoreInvitationsByStoreData(store.id, tx);
       return true;
