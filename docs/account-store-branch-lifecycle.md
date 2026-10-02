@@ -141,8 +141,7 @@ Con esto, el caso "pedido nuevo entre el día 0 y el día 30 que queda sin resol
 
 **Subdominio** (`createStoreSchema`/`createStoreMultiStepSchema`, [schemaFactory.ts](../features/stores/schemas/schemaFactory.ts)): formato `a-z0-9-`, 3–63 caracteres, y además rechaza contra una lista de reservados ([reserved-subdomains.ts](../features/subdomain/constants/reserved-subdomains.ts) — `www`, `admin`, `api`, `soporte`, `pagos`, etc.; evita que una tienda se registre con un nombre que suene oficial, o que choque con una ruta propia de la plataforma a futuro). No hay chequeo de disponibilidad en vivo mientras se escribe (sí existe para `username`) — si choca con una tienda activa, se entera recién al enviar el wizard, con la constraint `@unique` de Prisma.
 
-**Esquinas:**
-- **Cuenta con borrado pendiente**: el gate de UI/proxy impide llegar al wizard, pero el servicio de creación en sí no revisa `deletionRequestedAt`.
+**Cuenta con borrado pendiente** (evaluado, decisión deliberada de no agregar un chequeo a nivel service): `createStoreService` no revisa `deletionRequestedAt`, sólo lo hace el gate de `proxy.ts`. A diferencia del caso de POS (donde un *empleado*, nunca restringido por el gate del dueño, podía seguir vendiendo sin que nada lo impidiera) acá no hay otro actor posible — `createStoreAction` siempre usa a quien está logueado como dueño de la tienda nueva, así que el único camino para saltear esto es que el propio dueño tenga una pestaña del wizard ya abierta desde antes de pedir el borrado. Y a diferencia del gate de tienda cerrada (`requireStoreAccess`, un chequeo que corre al *renderizar* una página anidada, por lo que una Server Action puede no pasar por ahí — de ahí que sí haya hecho falta reforzarlo a nivel service), el gate de borrado pendiente vive en `proxy.ts`, un middleware que intercepta por *pathname* antes de llegar a cualquier handler — una Server Action le pega al mismo pathname que la página, así que en principio también la intercepta. Sumado a que el peor caso (una tienda de más, sin plata ni comprador de por medio) es trivialmente corregible, no se justifica el chequeo extra.
 
 ### 2.2 Borrar (cerrar) tienda
 [delete-store.action.ts](../features/stores/actions/delete-store.action.ts) → [delete-store.service.ts](../features/stores/services/delete-store.service.ts) → [delete-store.data.ts](../features/stores/data/delete-store.data.ts)
@@ -152,12 +151,13 @@ Quién puede: **sólo el dueño** (`getOwnedStoreByIdData` filtra por `ownerId`;
 Dentro de una **transacción** (re-lee todo con el `tx` para evitar race conditions):
 1. Si la tienda no existe → `NOT_FOUND`.
 2. Si ya tiene `deletedAt` → `ALREADY_CLOSED`.
-3. Si tiene **algún pedido `QUOTE` u `OPEN` en cualquiera de sus sucursales** → `HAS_OPEN_ORDERS` (*"Esta tienda tiene pedidos en curso. Esperá a que se completen o cancelen antes de cerrarla."*).
+3. Si tiene **algún pedido `QUOTE` u `OPEN` en cualquiera de sus sucursales** → `HAS_OPEN_ORDERS` (*"Esta tienda tiene pedidos en curso. Esperá a que se completen o cancelen antes de cerrarla."*). Esto incluye tanto un **pedido pagado pero sin entregar** (sigue siendo "en curso" por la definición de arriba — para destrabar hay que completar el fulfillment o cancelar/reembolsar) como un **`QUOTE`/presupuesto** sin comprometer stock ni pago (hay que cancelarlo o dejarlo vencer/convertir). Es una decisión deliberada, sin escape hatch: a diferencia del cierre forzado por cuenta anonimizada (Etapa 4, 1.2), que sí ignora los pedidos abiertos porque ya no hay dueño que pueda resolverlos, acá el dueño sigue presente y con su cuenta funcionando con normalidad — no hay ninguna urgencia que justifique dejarlo saltearse la obligación, así que queda bloqueado indefinidamente hasta que lo resuelva, sin ningún timer que fuerce el cierre igual.
 4. Soft-close: `deletedAt = now()`, `isEnabled = false`, `storefrontEnabled = false`, y **`subdomain` se renombra** a `{subdomain}-x-{storeId}` — libera el nombre original para que se pueda volver a registrar (ni siquiera el storefront de una tienda cerrada resuelve nunca, así que no hay nada que dependa de conservar el subdominio original en la fila). Mismo patrón que la anonimización de cuenta (`email`/`username`).
+5. En la misma transacción: todos los `StoreEmployee` activos de la tienda pasan a `is_active = false` con `fired_at = now()`, y todas las `StoreInvitation` en estado `PENDING` pasan a `CANCELLED` — [deactivate-store-employees.data.ts](../features/employees/data/deactivate-store-employees.data.ts) / [cancel-store-invitations.data.ts](../features/employees/data/cancel-store-invitations.data.ts). Mismo tratamiento que ya aplica la Etapa 4 (cierre forzado por cuenta anonimizada) — una tienda cerrada no debería seguir "empleando" a nadie ni tener invitaciones que alguien pueda aceptar hacia un lugar que ya no existe.
 
 Después: log `STORE_DELETED` y `revalidatePath('/s/<subdomain>', 'layout')` (con el subdominio **original**, capturado antes del renombre) para que la vitrina pública no siga sirviendo HTML viejo.
 
-**Qué NO se toca**: productos, pedidos, sucursales (siguen con `deletedAt = null`), pagos, inventario, empleados, invitaciones, logo/portada. La tienda cerrada sigue siendo visible **en modo lectura/archivada** para quien ya tenía acceso.
+**Qué NO se toca**: productos, pedidos, sucursales (siguen con `deletedAt = null`), pagos, inventario, logo/portada. La tienda cerrada sigue siendo visible **en modo lectura/archivada** para quien ya tenía acceso.
 
 **Efectos del estado "cerrada":**
 - Vitrina pública: se comporta como inexistente (`NOT_FOUND`) — [get-store-public-data.service.ts](../features/stores/services/get-store-public-data.service.ts).
@@ -165,14 +165,12 @@ Después: log `STORE_DELETED` y `revalidatePath('/s/<subdomain>', 'layout')` (co
 - Listados del dashboard y conteo de límite: la excluyen (`deletedAt: null`).
 - **Es terminal**: no hay "reabrir tienda".
 
+**Decisión de negocio — cerrar tienda no toca la suscripción:** cerrar una tienda no cancela ni modifica la suscripción de pago del dueño, a propósito. La suscripción es un recurso de **cuenta**, no de **tienda** — un plan PRO permite hasta 3 tiendas, ENTERPRISE hasta 10 (ver tabla en 2.1). Si cerrar una tienda cancelara la suscripción, un dueño con varias tiendas que cierra sólo una se quedaría sin plan pagado para las que le siguen funcionando. La suscripción sólo cambia de estado por dos vías, ninguna disparada por el cierre de una tienda: (1) el usuario la cancela directo en el panel de MercadoPago, reflejado acá vía el webhook `subscription_preapproval.updated` → `handleSubscriptionPreapprovalUpdated`; o (2) el usuario pide el borrado de su cuenta, y el cron de la Etapa 5 (`cancel-anonymized-subscriptions.service.ts`) la cancela al día 30. No existe una action de "cancelar suscripción" dentro de la app — sólo existe la vía MercadoPago.
+
 **Esquinas:**
-- **Pedido pagado pero sin entregar** cuenta como en curso → bloquea el cierre (ver definición arriba). Para destrabar hay que completar el fulfillment o cancelar/reembolsar el pedido.
-- **Pedidos `QUOTE` (presupuestos)** también bloquean, aunque no comprometen stock ni pago. Un presupuesto olvidado impide cerrar la tienda hasta que se cancele o venza/convierta.
-- **Sin chequeos de suscripción**: cerrar la tienda no cancela ni modifica la suscripción de pago.
-- **Empleados e invitaciones pendientes** quedan intactos; siguen "pertenecen" a una tienda cerrada.
 - **Sucursales/inventario de una tienda cerrada** quedan con `deletedAt = null` (soft-archive de sucursal es independiente del cierre de tienda). Los services de sucursal que mutan ahora sí rechazan sobre una tienda cerrada (ver 3.1/3.2) — esto no limpia nada existente, pero evita que se siga manipulando sucursales después del cierre.
-- **Cierre forzado (cuenta anonimizada)** sí ignora los pedidos abiertos (ver 1.2, etapa 4).
 - **Un empleado sin ser dueño no puede cerrarla**, pero un dueño con borrado pendiente puede (el servicio no revisa el estado de la cuenta; sólo lo hace el gate de rutas).
+- **`resendInvitationAction` no llama a `requireStoreAccessForAction`** ni a ningún otro chequeo de ownership/permiso — [resend-invitation.action.ts](../features/employees/actions/resend-invitation.action.ts). Cualquier usuario autenticado que tenga (o adivine) un `invitationId` puede resetear su `expiresAt`, sin importar si pertenece a su tienda, si tiene permisos, o si la tienda está cerrada. A diferencia de `invite-employee`, `edit-employee`, `remove-employee` y `cancel-invitation` (que sí verifican acceso), este quedó sin el chequeo — parece un descuido, no una decisión, y es independiente del cierre de tienda: el mismo gap existe aunque la tienda esté abierta.
 
 ---
 
@@ -289,7 +287,11 @@ Por qué esto importa: el propio código ya reconoce que un gate de página **no
 
 **Por qué no es un fix de una línea**: no se puede agregar sin más a `requireAuth` (que usa literalmente toda action), porque **tiene que seguir permitiendo** las acciones de `/stores/*/orders` (reembolsar, cancelar, completar fulfillment) — ésas están permitidas a propósito durante los 30 días. Hace falta un chequeo selectivo, no un bloqueo ciego en `requireAuth`.
 
-**Ya se resolvió un primer caso concreto** (el que motivó este hallazgo): la creación de pedidos nuevos por POS ahora bloquea para dueño y empleados si el dueño de la tienda tiene un borrado pendiente (`isStoreOwnerPendingDeletionData`, en `create-pos-order.action.ts` — ver 1.2). Quedan sin el mismo chequeo: crear/cerrar tienda, crear/borrar/editar sucursal, y las actions de `employees/`/`products/` — ninguna de ellas verifica el estado de borrado del dueño, sólo el gate de rutas sigue cubriéndolas (y sólo para el dueño, no para un empleado).
+**Ya se resolvió un primer caso concreto** (el que motivó este hallazgo): la creación de pedidos nuevos por POS ahora bloquea para dueño y empleados si el dueño de la tienda tiene un borrado pendiente (`isStoreOwnerPendingDeletionData`, en `create-pos-order.action.ts` — ver 1.2).
+
+**Se evaluó explícitamente "crear tienda" y se decidió no agregarle el mismo chequeo** (ver 2.1): a diferencia de POS, ahí no hay actor alternativo (siempre crea el dueño, nunca un empleado en su nombre), y el gate que lo cubre (`proxy.ts`, a nivel pathname) es más robusto que el gate anidado de tienda cerrada — no el mismo caso.
+
+Quedan sin evaluar de la misma forma: cerrar tienda, crear/borrar/editar sucursal, y las actions de `employees/`/`products/` — ninguna de ellas verifica el estado de borrado del dueño, sólo el gate de rutas sigue cubriéndolas (y sólo para el dueño, no para un empleado). A diferencia de "crear tienda", borrar/editar sucursal **sí** admite un empleado como actor (`can_manage_branches`) — el mismo patrón de riesgo que POS, no el de "crear tienda".
 
 ### Hallazgo secundario: la lista de subdominios reservados no tiene respaldo a nivel data
 

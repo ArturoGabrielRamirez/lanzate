@@ -14,10 +14,16 @@
  * no owner left to manage it, and leaving a seller's OAuth tokens stored
  * against an anonymized account is its own data-hygiene problem.
  *
+ * Also deactivates active StoreEmployee rows and cancels pending
+ * StoreInvitations for the store, same as the self-service close path —
+ * there's no owner left to manage staff on an abandoned store either.
+ *
  * Called only by the /api/stores/close-abandoned cron endpoint — never
  * directly by a user-facing action.
  */
 
+import { cancelPendingStoreInvitationsByStoreData } from '@/features/employees/data/cancel-store-invitations.data';
+import { deactivateStoreEmployeesByStoreData } from '@/features/employees/data/deactivate-store-employees.data';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { disconnectMercadoPagoService } from '@/features/marketplace/services/disconnect-mercadopago.service';
@@ -43,6 +49,8 @@ export async function forceCloseAbandonedStoresService(): Promise<ForceCloseAban
       if (!current || current.deletedAt) return false;
 
       await deleteStoreData(store.id, tx);
+      await deactivateStoreEmployeesByStoreData(store.id, tx);
+      await cancelPendingStoreInvitationsByStoreData(store.id, tx);
       return true;
     });
 

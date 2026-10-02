@@ -6,6 +6,10 @@
  * - Blocks closing an already-closed store.
  * - Blocks closing while the store has open orders (QUOTE/OPEN) at any branch.
  * - Soft-closes the store: deletedAt, isEnabled=false, storefrontEnabled=false.
+ * - Deactivates active StoreEmployee rows and cancels pending StoreInvitations
+ *   for the store, same as this file's force-close counterpart — a closed
+ *   store shouldn't keep "employing" people or have invites someone could
+ *   still accept into it.
  *
  * Unlike the old hard-delete, nothing is physically removed — Products, Orders,
  * Branches, and Payments keep a valid storeId for billing/reporting/legal
@@ -22,6 +26,8 @@
  * await deleteStoreService('store-id-123', 'user-id-456');
  */
 
+import { cancelPendingStoreInvitationsByStoreData } from '@/features/employees/data/cancel-store-invitations.data';
+import { deactivateStoreEmployeesByStoreData } from '@/features/employees/data/deactivate-store-employees.data';
 import { STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { deleteStoreData } from '@/features/stores/data/delete-store.data';
 import { getOwnedStoreByIdData } from '@/features/stores/data/get-owned-store-by-id.data';
@@ -52,6 +58,8 @@ export async function deleteStoreService(
     }
 
     await deleteStoreData(storeId, tx);
+    await deactivateStoreEmployeesByStoreData(storeId, tx);
+    await cancelPendingStoreInvitationsByStoreData(storeId, tx);
   });
 
   return { subdomain: store.subdomain };
