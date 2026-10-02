@@ -4,12 +4,7 @@ import { useTransition } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
 import { handleEnableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-enable-expiry-tracking.action';
-import type { UntrackedProductRow } from '@/features/product-expiry/types';
-
-interface ExpiryUntrackedRowProps {
-  product: UntrackedProductRow;
-  subdomain: string;
-}
+import type { ExpiryUntrackedRowProps } from '@/features/product-expiry/types';
 
 export function ExpiryUntrackedRow({ product, subdomain }: ExpiryUntrackedRowProps) {
   const [isPending, startTransition] = useTransition();

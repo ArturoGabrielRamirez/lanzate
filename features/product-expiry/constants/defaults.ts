@@ -30,3 +30,10 @@ export const STATUS_BADGE_VARIANT: Record<ExpiryStatus, 'danger' | 'warning' | '
   NEAR_EXPIRY: 'warning',
   OK: 'success',
 };
+
+/** Numeric ordering for ExpiryStatus severity — higher = worse. */
+export const STATUS_ORDER: Record<ExpiryStatus, number> = {
+  EXPIRED: 2,
+  NEAR_EXPIRY: 1,
+  OK: 0,
+};

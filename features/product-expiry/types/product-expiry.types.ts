@@ -357,3 +357,8 @@ export interface ExpiryUntrackedFetcherProps {
   subdomain: string;
   search?: string;
 }
+
+export interface ExpiryUntrackedRowProps {
+  product: UntrackedProductRow;
+  subdomain: string;
+}

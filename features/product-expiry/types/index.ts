@@ -51,4 +51,5 @@ export type {
   ExpiryTrackedSectionProps,
   ExpiryUntrackedPanelProps,
   ExpiryUntrackedFetcherProps,
+  ExpiryUntrackedRowProps,
 } from '@/features/product-expiry/types/product-expiry.types';

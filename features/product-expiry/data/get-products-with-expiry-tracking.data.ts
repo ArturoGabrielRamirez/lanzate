@@ -1,17 +1,7 @@
 import { prisma } from '@/features/core';
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS } from '@/features/product-expiry/constants';
-import type { ExpiryStatus, TrackedProductRow } from '@/features/product-expiry/types';
-import { deriveExpiryStatus } from '@/features/product-expiry/utils';
-
-const STATUS_ORDER: Record<ExpiryStatus, number> = {
-  EXPIRED: 2,
-  NEAR_EXPIRY: 1,
-  OK: 0,
-};
-
-function worstOf(a: ExpiryStatus, b: ExpiryStatus): ExpiryStatus {
-  return STATUS_ORDER[a] >= STATUS_ORDER[b] ? a : b;
-}
+import type { ExpiryStatus, TrackedBatchSubRow, TrackedProductRow } from '@/features/product-expiry/types';
+import { deriveExpiryStatus, worstOf } from '@/features/product-expiry/utils';
 
 export async function getProductsWithExpiryTrackingData(
   storeId: string,
