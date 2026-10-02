@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Fragment, useRef, useState, useTransition } from 'react';
 
 import { InputField } from '@/features/global/components/form';
+import { handleDisableExpiryTrackingAction } from '@/features/product-expiry/actions/handle-disable-expiry-tracking.action';
 import { handleUpdateExpiryAlertDaysAction } from '@/features/product-expiry/actions/handle-update-expiry-alert-days.action';
 import { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
 import { CreateBatchDialog } from '@/features/product-expiry/components/create-batch-dialog';
@@ -315,18 +316,32 @@ export function ExpiryTrackedSection({
                           />
                         </td>
                         <td className="py-3 px-2 text-right">
-                          <button
-                            type="button"
-                            data-testid={`add-batch-btn-${product.id}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleAddBatch(product.id, product.defaultVariantId);
-                            }}
-                            className="inline-flex items-center gap-1 rounded-md bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
-                          >
-                            <Plus className="size-3" />
-                            {t('addBatch')}
-                          </button>
+                          <div className="inline-flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              data-testid={`add-batch-btn-${product.id}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleAddBatch(product.id, product.defaultVariantId);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-md bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+                            >
+                              <Plus className="size-3" />
+                              {t('addBatch')}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={product.activeBatchCount > 0}
+                              title={product.activeBatchCount > 0 ? t('disableTooltip') : undefined}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                void handleDisableExpiryTrackingAction(subdomain, product.id);
+                              }}
+                              className="inline-flex items-center rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                            >
+                              {t('disable')}
+                            </button>
+                          </div>
                         </td>
                       </tr>
 

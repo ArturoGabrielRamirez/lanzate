@@ -2702,6 +2702,8 @@
         "searchPlaceholder": "Buscar por nombre…",
         "alertDaysUnit": "días",
         "addBatch": "Lote",
+        "disable": "Desactivar",
+        "disableTooltip": "Cerrá todos los lotes activos antes de desactivar",
         "statusLabels": {
           "EXPIRED": "Vencido",
           "NEAR_EXPIRY": "Por vencer",

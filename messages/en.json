@@ -2693,6 +2693,8 @@
         "searchPlaceholder": "Search by name…",
         "alertDaysUnit": "days",
         "addBatch": "Batch",
+        "disable": "Disable",
+        "disableTooltip": "Close all active batches before disabling",
         "statusLabels": {
           "EXPIRED": "Expired",
           "NEAR_EXPIRY": "Near expiry",
