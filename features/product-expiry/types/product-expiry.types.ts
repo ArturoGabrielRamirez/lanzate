@@ -255,6 +255,7 @@ export interface ApproveBatchAdjustmentServiceInput {
   adjustmentId: string;
   approvedById: string;
   isOwnerOrAdmin: boolean;
+  storeId: string;
   newExpiryDate?: Date | null;
   newQuantity?: number | null;
 }
@@ -290,6 +291,7 @@ export interface GetBatchesByStoreServiceResult {
 
 export interface ReportBatchForReviewInput {
   batchId: string;
+  storeId: string;
   type: BatchAdjustmentType;
   reportedById: string;
   reason: string;
@@ -299,6 +301,7 @@ export interface ReportBatchForReviewInput {
 
 export interface ResolveBatchHoldServiceInput {
   batchId: string;
+  storeId: string;
   isOwnerOrAdmin: boolean;
   creditedQuantity?: number | null;
 }
@@ -310,4 +313,41 @@ export interface DeductBatchInventoryFifoParams {
   branchId: string;
   quantityToDeduct: number;
   tx: PrismaTransactionClient;
+}
+
+// ─── Operations / Expiry Page Types ──────────────────────────────────────────
+
+/** Per-batch sub-row in the tracked products table — superset of ProductBatchRow for BatchRowActions */
+export type TrackedBatchSubRow = ProductBatchRow & {
+  /** Denormalised for display (same as batch.branch.name) */
+  branchName: string;
+};
+
+/** One row per product in the tracked products section */
+export interface TrackedProductRow {
+  id: string;
+  name: string;
+  defaultVariantId: string | null;
+  activeBatchCount: number;
+  worstStatus: ExpiryStatus;
+  batches: TrackedBatchSubRow[];
+  expiryAlertDaysOverride: number | null;
+}
+
+/** One row per product in the untracked products panel */
+export interface UntrackedProductRow {
+  id: string;
+  name: string;
+}
+
+export interface ExpiryTrackedSectionProps {
+  products: TrackedProductRow[];
+  storeId: string;
+  subdomain: string;
+  isOwnerOrAdmin: boolean;
+}
+
+export interface ExpiryUntrackedPanelProps {
+  count: number;
+  children: ReactNode;
 }

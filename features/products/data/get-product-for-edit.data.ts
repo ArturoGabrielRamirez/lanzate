@@ -16,6 +16,7 @@ export async function getProductForEditData(productId: string): Promise<ProductF
         orderBy: { createdAt: 'asc' },
         include: {
           attributeValues: true,
+          inventory: { select: { quantity: true } },
         },
       },
       images: {
@@ -48,6 +49,9 @@ export async function getProductForEditData(productId: string): Promise<ProductF
       price: v.price.toNumber(),
       promotionalPrice: v.promotionalPrice?.toNumber() ?? null,
       cost: v.cost?.toNumber() ?? null,
+      totalStock: v.inventory.length > 0
+        ? v.inventory.reduce((sum, inv) => sum + inv.quantity, 0)
+        : null,
     })),
   };
 

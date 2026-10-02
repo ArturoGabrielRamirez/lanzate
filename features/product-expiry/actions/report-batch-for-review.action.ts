@@ -34,6 +34,7 @@ export async function reportBatchForReviewAction(
 
     const adjustment = await reportBatchForReviewService({
       batchId: validatedData.batchId,
+      storeId: accessContext.store.id,
       type: validatedData.type,
       reportedById: dbUser.id,
       reason: validatedData.reason,
@@ -41,7 +42,7 @@ export async function reportBatchForReviewAction(
       isOwnerOrHasManageStock,
     });
 
-    revalidatePath(`/stores/${subdomain}/products/expiry`);
+    revalidatePath(`/stores/${subdomain}/operations/expiry`);
 
     return formatSuccess(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_REPORTED, {
       ...adjustment,

@@ -2684,6 +2684,19 @@
         "cancel": "Cancel",
         "submit": "Register batch",
         "branchRequired": "Please select a branch."
+      },
+      "trackedSection": {
+        "empty": "No products with expiry tracking registered.",
+        "addBatch": "+ Batch",
+        "columns": {
+          "product": "Product",
+          "batches": "Active Batches",
+          "status": "Status"
+        }
+      },
+      "untrackedPanel": {
+        "heading": "Not tracked ({count})",
+        "allTracked": "All products have expiry tracking enabled."
       }
     },
     "pos": {
@@ -3758,6 +3771,9 @@
           "pricePlaceholder": "0.00",
           "stockLabel": "Stock",
           "stockPlaceholder": "Unlimited",
+          "stockExpiryManagedTooltip": "This product's stock is managed through expiry batches. Manage it from Operations → Expiry.",
+          "expiryManageLink": "Go to Expiry",
+          "expiryStockWarning": "This product already has {count} units registered. Create an initial batch in Expiry to keep it in sync.",
           "skuLabel": "SKU",
           "skuPlaceholder": "e.g. PROD-001",
           "skuTooltip": "Unique internal code to identify this product in your inventory.",

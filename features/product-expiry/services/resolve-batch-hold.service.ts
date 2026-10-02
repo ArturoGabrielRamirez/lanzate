@@ -8,6 +8,7 @@
 
 
 import { prisma } from '@/features/core';
+import type { PrismaTransactionClient } from '@/features/global/types';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { updateBatchHoldStatusData } from '@/features/product-expiry/data/update-batch-hold-status.data';
 import { updateBatchQuantityData } from '@/features/product-expiry/data/update-batch-quantity.data';
@@ -22,21 +23,35 @@ export async function resolveBatchHoldService(
     throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNAUTHORIZED);
   }
 
+  // storeId filter prevents IDOR across stores
   const batch = await prisma.productBatch.findUnique({
-    where: { id: input.batchId },
-    select: { id: true, holdStatus: true, quantity: true },
+    where: { id: input.batchId, storeId: input.storeId },
+    select: { id: true, holdStatus: true, quantity: true, variantId: true, branchId: true },
   });
 
   if (!batch) {
     throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_NOT_FOUND);
   }
 
-  return prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx: PrismaTransactionClient) => {
     // If partial credit: deduct uncredited units from stock
     const credited = input.creditedQuantity ?? batch.quantity;
     if (credited < batch.quantity) {
-      await updateBatchQuantityData({ batchId: input.batchId, quantity: credited }, tx as never);
+      await updateBatchQuantityData({ batchId: input.batchId, quantity: credited }, tx);
+
+      // Sync VariantInventory after partial credit quantity reduction
+      if (batch.variantId) {
+        const { _sum } = await tx.productBatch.aggregate({
+          where: { variantId: batch.variantId, branchId: batch.branchId, quantity: { gt: 0 } },
+          _sum: { quantity: true },
+        });
+        await tx.variantInventory.upsert({
+          where: { variantId_branchId: { variantId: batch.variantId, branchId: batch.branchId } },
+          update: { quantity: _sum.quantity ?? 0 },
+          create: { variantId: batch.variantId, branchId: batch.branchId, quantity: _sum.quantity ?? 0 },
+        });
+      }
     }
-    return updateBatchHoldStatusData({ batchId: input.batchId, holdStatus: null }, tx as never);
+    return updateBatchHoldStatusData({ batchId: input.batchId, holdStatus: null }, tx);
   });
 }

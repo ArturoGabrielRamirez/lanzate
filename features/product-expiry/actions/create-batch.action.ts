@@ -44,7 +44,7 @@ export async function createBatchAction(
       receivedAt: new Date(validatedData.receivedAt),
     });
 
-    revalidatePath(`/stores/${subdomain}/products/expiry`);
+    revalidatePath(`/stores/${subdomain}/operations/expiry`);
     revalidatePath(`/stores/${subdomain}/products`);
     revalidatePath(`/stores/${subdomain}/products/${validatedData.productId}`);
 

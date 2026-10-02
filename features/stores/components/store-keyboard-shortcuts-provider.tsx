@@ -157,11 +157,11 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
     router.push(`${storeBase}/products/categories`)
   }, { enableOnFormTags: false })
 
-  // E — expiry (V[E]ncimiento) (active when in /products segment)
+  // E — expiry (V[E]ncimiento) (active when in /products or /operations segment)
   useHotkeys('e', (e) => {
-    if (segment !== 'products') return
+    if (segment !== 'products' && segment !== 'operations') return
     e.preventDefault()
-    router.push(`${storeBase}/products/expiry`)
+    router.push(`${storeBase}/operations/expiry`)
   }, { enableOnFormTags: false })
 
   // ============================================================

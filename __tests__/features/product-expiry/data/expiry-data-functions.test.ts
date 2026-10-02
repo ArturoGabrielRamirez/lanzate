@@ -1,0 +1,125 @@
+/**
+ * Product Expiry Data Functions Tests
+ *
+ * Tests for getProductsWithExpiryTrackingData and getProductsWithoutExpiryTrackingData.
+ * Prisma client is mocked — no real database connection required.
+ */
+
+import { describe, it, expect, mock, beforeEach } from 'bun:test';
+
+// ─── Mock prisma before any imports that use it ──────────────────────────────
+
+const mockFindMany = mock(async () => [] as unknown[]);
+
+mock.module('@/lib/prisma', () => ({
+  prisma: {
+    product: {
+      findMany: mockFindMany,
+    },
+    storeAlertSettings: {
+      findUnique: mock(async () => null),
+    },
+  },
+}));
+
+// ─── Tests ────────────────────────────────────────────────────────────────────
+
+describe('getProductsWithExpiryTrackingData', () => {
+  beforeEach(() => {
+    mockFindMany.mockClear();
+    mockFindMany.mockResolvedValue([]);
+  });
+
+  it('queries only products where tracksExpiry is true for the given storeId', async () => {
+    const { getProductsWithExpiryTrackingData } = await import(
+      '@/features/product-expiry/data/get-products-with-expiry-tracking.data'
+    );
+
+    await getProductsWithExpiryTrackingData('store-abc');
+
+    expect(mockFindMany).toHaveBeenCalledTimes(1);
+    const callArgs = mockFindMany.mock.calls[0] as unknown as [{ where: Record<string, unknown> }];
+    expect(callArgs[0].where).toMatchObject({ storeId: 'store-abc', tracksExpiry: true });
+  });
+
+  it('returns a TrackedProductRow array with aggregated worst-case status per product', async () => {
+    const now = new Date();
+    const pastDate = new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000);
+    const futureDate = new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000);
+
+    mockFindMany.mockResolvedValue([
+      {
+        id: 'prod-1',
+        name: 'Leche',
+        expiryAlertDaysOverride: null,
+        productBatches: [
+          {
+            id: 'batch-1',
+            batchCode: 'LOT-A',
+            quantity: 5,
+            expiryDate: pastDate,
+            branch: { name: 'Sucursal Norte' },
+          },
+          {
+            id: 'batch-2',
+            batchCode: 'LOT-B',
+            quantity: 10,
+            expiryDate: futureDate,
+            branch: { name: 'Sucursal Sur' },
+          },
+        ],
+      },
+    ]);
+
+    const { getProductsWithExpiryTrackingData } = await import(
+      '@/features/product-expiry/data/get-products-with-expiry-tracking.data'
+    );
+
+    const result = await getProductsWithExpiryTrackingData('store-abc');
+
+    expect(result).toHaveLength(1);
+    expect(result[0].id).toBe('prod-1');
+    expect(result[0].name).toBe('Leche');
+    expect(result[0].activeBatchCount).toBe(2);
+    expect(result[0].worstStatus).toBe('EXPIRED');
+    expect(result[0].batches).toHaveLength(2);
+    expect(result[0].batches[0].expiryStatus).toBe('EXPIRED');
+    expect(result[0].batches[1].expiryStatus).toBe('OK');
+  });
+});
+
+describe('getProductsWithoutExpiryTrackingData', () => {
+  beforeEach(() => {
+    mockFindMany.mockClear();
+    mockFindMany.mockResolvedValue([]);
+  });
+
+  it('queries only products where tracksExpiry is false for the given storeId', async () => {
+    const { getProductsWithoutExpiryTrackingData } = await import(
+      '@/features/product-expiry/data/get-products-without-expiry-tracking.data'
+    );
+
+    await getProductsWithoutExpiryTrackingData('store-xyz');
+
+    expect(mockFindMany).toHaveBeenCalledTimes(1);
+    const callArgs = mockFindMany.mock.calls[0] as unknown as [{ where: Record<string, unknown> }];
+    expect(callArgs[0].where).toMatchObject({ storeId: 'store-xyz', tracksExpiry: false });
+  });
+
+  it('returns only id and name fields for each untracked product', async () => {
+    mockFindMany.mockResolvedValue([
+      { id: 'prod-2', name: 'Yogur' },
+      { id: 'prod-3', name: 'Queso' },
+    ]);
+
+    const { getProductsWithoutExpiryTrackingData } = await import(
+      '@/features/product-expiry/data/get-products-without-expiry-tracking.data'
+    );
+
+    const result = await getProductsWithoutExpiryTrackingData('store-xyz');
+
+    expect(result).toHaveLength(2);
+    expect(result[0]).toEqual({ id: 'prod-2', name: 'Yogur' });
+    expect(result[1]).toEqual({ id: 'prod-3', name: 'Queso' });
+  });
+});

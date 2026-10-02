@@ -44,3 +44,10 @@ export type {
 } from '@/features/product-expiry/types/product-expiry.types';
 
 export { BatchAdjustmentType, BatchAdjustmentStatus, BatchHoldStatus } from '@/features/product-expiry/types/product-expiry.types';
+export type {
+  TrackedBatchSubRow,
+  TrackedProductRow,
+  UntrackedProductRow,
+  ExpiryTrackedSectionProps,
+  ExpiryUntrackedPanelProps,
+} from '@/features/product-expiry/types/product-expiry.types';

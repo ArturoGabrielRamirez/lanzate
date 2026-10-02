@@ -1,8 +1,10 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { AlertCircle, Boxes, DollarSign, Hash, Layers, Package, Plus, ScanLine, Tag, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import { AlertCircle, Boxes, DollarSign, ExternalLink, Hash, Layers, Package, Plus, ScanLine, Tag, Trash2, ChevronDown, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useCallback } from "react";
 import { useForm, FormProvider, type Resolver } from "react-hook-form";
@@ -46,6 +48,10 @@ export function OptionsVariantsStep() {
   const { values, setValues, setStepValid } = useCreateProductContext();
   const { variants } = values;
   const { hasVariants, options, variants: variantsList, simpleVariant } = variants;
+  const tracksExpiry = values.basicInfo.tracksExpiry ?? false;
+  const params = useParams();
+  const locale = params.locale as string;
+  const subdomain = params.subdomain as string;
 
   const [expandedOptions, setExpandedOptions] = useState<Set<string>>(
     new Set()
@@ -347,8 +353,28 @@ export function OptionsVariantsStep() {
                   prefix={<Boxes />}
                   allowDecimals={false}
                   min={0}
+                  disabled={tracksExpiry}
+                  tooltip={tracksExpiry ? t("stockExpiryManagedTooltip") : undefined}
                 />
               </div>
+              {tracksExpiry && (
+                <div className="flex flex-col gap-1.5">
+                  <Link
+                    href={`/${locale}/stores/${subdomain}/operations/expiry`}
+                    target="_blank"
+                    className="inline-flex items-center gap-1 text-sm text-primary hover:underline w-fit"
+                  >
+                    <ExternalLink className="size-3.5" />
+                    {t("expiryManageLink")}
+                  </Link>
+                  {simpleVariant.stock !== null && simpleVariant.stock > 0 && (
+                    <p className="flex items-center gap-1.5 text-xs text-yellow-500">
+                      <AlertCircle className="size-3.5 shrink-0" />
+                      {t("expiryStockWarning", { count: simpleVariant.stock })}
+                    </p>
+                  )}
+                </div>
+              )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <InputField
                   name="sku"

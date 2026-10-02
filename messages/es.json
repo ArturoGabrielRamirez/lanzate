@@ -2693,6 +2693,19 @@
         "cancel": "Cancelar",
         "submit": "Registrar lote",
         "branchRequired": "Seleccioná una sucursal."
+      },
+      "trackedSection": {
+        "empty": "No hay productos con seguimiento de vencimientos registrados.",
+        "addBatch": "+ Lote",
+        "columns": {
+          "product": "Producto",
+          "batches": "Lotes activos",
+          "status": "Estado"
+        }
+      },
+      "untrackedPanel": {
+        "heading": "Sin seguimiento ({count})",
+        "allTracked": "Todos los productos tienen seguimiento de vencimientos."
       }
     },
     "pos": {
@@ -3762,6 +3775,9 @@
           "pricePlaceholder": "0.00",
           "stockLabel": "Stock",
           "stockPlaceholder": "Sin límite",
+          "stockExpiryManagedTooltip": "El stock de este producto se gestiona mediante lotes de vencimiento. Administralo desde Operaciones → Vencimientos.",
+          "expiryManageLink": "Ir a Vencimientos",
+          "expiryStockWarning": "Este producto ya tiene {count} unidades registradas. Creá un lote inicial en Vencimientos para que quede sincronizado.",
           "skuLabel": "SKU",
           "skuPlaceholder": "Ej: PROD-001",
           "skuTooltip": "Código único interno para identificar este producto en tu inventario.",
