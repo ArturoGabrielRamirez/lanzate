@@ -3,7 +3,7 @@
 import { ChevronDown } from 'lucide-react';
 import { Search } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
-import { useTransition, type ReactNode } from 'react';
+import { useTransition } from 'react';
 
 import { InputField } from '@/features/global/components/form';
 import type { ExpiryUntrackedPanelProps } from '@/features/product-expiry/types';
@@ -14,11 +14,7 @@ import {
 } from '@/features/shadcn/components/ui/collapsible';
 import { cn } from '@/features/shadcn/utils/cn';
 
-interface Props extends ExpiryUntrackedPanelProps {
-  children: ReactNode;
-}
-
-export function ExpiryUntrackedPanel({ count, children }: Props) {
+export function ExpiryUntrackedPanel({ count, children }: ExpiryUntrackedPanelProps) {
   const [isPending, startTransition] = useTransition();
   const [search, setSearch] = useQueryState(
     'uq',

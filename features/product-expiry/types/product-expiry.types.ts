@@ -351,3 +351,9 @@ export interface ExpiryUntrackedPanelProps {
   count: number;
   children: ReactNode;
 }
+
+export interface ExpiryUntrackedFetcherProps {
+  storeId: string;
+  subdomain: string;
+  search?: string;
+}

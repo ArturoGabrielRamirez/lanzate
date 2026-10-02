@@ -1,11 +1,6 @@
-import { getProductsWithoutExpiryTrackingData } from '@/features/product-expiry/data/get-products-without-expiry-tracking.data';
 import { ExpiryUntrackedRow } from '@/features/product-expiry/components/expiry-untracked-row';
-
-interface ExpiryUntrackedFetcherProps {
-  storeId: string;
-  subdomain: string;
-  search?: string;
-}
+import { getProductsWithoutExpiryTrackingData } from '@/features/product-expiry/data/get-products-without-expiry-tracking.data';
+import type { ExpiryUntrackedFetcherProps } from '@/features/product-expiry/types';
 
 export async function ExpiryUntrackedFetcher({
   storeId,
