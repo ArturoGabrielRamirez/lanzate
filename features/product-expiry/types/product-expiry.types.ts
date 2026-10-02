@@ -125,8 +125,8 @@ export interface ExpiryWarningChipProps {
 
 // ─── Page Prop Types ──────────────────────────────────────────────────────────
 
-export interface ExpiryPageProps {
-  params: Promise<{ subdomain: string }>;
+export interface OperationsExpiryPageProps {
+  params: Promise<{ locale: string; subdomain: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 

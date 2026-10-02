@@ -1,5 +1,4 @@
 import { Suspense } from 'react';
-import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { requireAuth } from '@/features/auth/utils';
@@ -9,7 +8,8 @@ import { ExpiryUntrackedFetcher } from '@/features/product-expiry/components/exp
 import { ExpiryUntrackedPanel } from '@/features/product-expiry/components/expiry-untracked-panel';
 import { countProductsWithoutExpiryTrackingData } from '@/features/product-expiry/data/count-products-without-expiry-tracking.data';
 import { getProductsWithExpiryTrackingData } from '@/features/product-expiry/data/get-products-with-expiry-tracking.data';
-import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
+import type { OperationsExpiryPageProps } from '@/features/product-expiry/types';
+import { requireStoreAccess } from '@/features/stores/services/require-store-access.service';
 
 import type { Metadata } from 'next';
 
@@ -18,11 +18,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t('expiry'),
   };
-}
-
-interface OperationsExpiryPageProps {
-  params: Promise<{ locale: string; subdomain: string }>;
-  searchParams: Promise<Record<string, string>>;
 }
 
 export default async function OperationsExpiryPage({
@@ -34,18 +29,7 @@ export default async function OperationsExpiryPage({
 
   const { dbUser } = await requireAuth();
 
-  const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
-
-  if (!accessContext) {
-    notFound();
-  }
-
-  const canAccess =
-    accessContext.isOwner || Boolean(accessContext.permissions?.can_manage_stock);
-
-  if (!canAccess) {
-    notFound();
-  }
+  const accessContext = await requireStoreAccess(subdomain, dbUser.id, 'can_manage_stock');
 
   const storeId = accessContext.store.id;
   const isOwnerOrAdmin = accessContext.isOwner;

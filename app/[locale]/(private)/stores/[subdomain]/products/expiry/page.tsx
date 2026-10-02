@@ -1,10 +1,8 @@
 import { redirect } from 'next/navigation';
 
-interface ExpiryRedirectPageProps {
-  params: Promise<{ locale: string; subdomain: string }>;
-}
+import type { OperationsExpiryPageProps } from '@/features/product-expiry/types';
 
-export default async function ExpiryRedirectPage({ params }: ExpiryRedirectPageProps) {
+export default async function ExpiryRedirectPage({ params }: OperationsExpiryPageProps) {
   const { locale, subdomain } = await params;
   redirect(`/${locale}/stores/${subdomain}/operations/expiry`);
 }

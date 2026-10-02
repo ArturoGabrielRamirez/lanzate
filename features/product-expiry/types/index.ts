@@ -15,7 +15,7 @@ export type {
   BatchListFetcherProps,
   BatchListSkeletonProps,
   ExpiryWarningChipProps,
-  ExpiryPageProps,
+  OperationsExpiryPageProps,
   BatchListEmptyStateProps,
   BatchProductListFetcherProps,
   RenewalApprovalDialogProps,
