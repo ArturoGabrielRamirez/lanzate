@@ -5,12 +5,12 @@ Actualizar al abrir/cerrar cada rama.
 
 ---
 
-## Estado actual — 2026-10-01
+## Estado actual — 2026-10-02
 
-### Rama activa: `feature/product-expiry-polish`
-**Estado: lista para merge a `main`**
+### Rama activa: `feature/product-categories`
+**Estado: en desarrollo**
 
-#### Qué se hizo en esta rama
+#### Qué se hizo en `feature/product-expiry-polish` (v0.66.0)
 - UX rewrite de la tabla de vencimientos: status left-border, botón "+ Lote" primario, em-dash para código vacío, affordance de lápiz al hover, sub-header mejorado
 - Fix AlertDaysEditor stepper: `onMouseDown` + `keepFocus()` para que − / + nunca disparen blur del input (incluso cuando el botón está disabled al llegar a min=1)
 - Fix serialización RSC → Client: campos `Decimal` de Prisma convertidos a `Number()` antes de cruzar el boundary
@@ -20,6 +20,9 @@ Actualizar al abrir/cerrar cada rama.
 - `defaultVariantId` en `TrackedProductRow`: el dialog "Agregar lote" ahora pasa variantId correcto, cerrando el gap de `variant_id = null` para lotes nuevos
 - Reconciliación SQL one-time: `variant_inventory` sincronizado desde lotes existentes (Coca Cola 40 → 100 uds)
 - Badge de vencimientos movido de "Productos" a "Operaciones" en sidebar y topnav
+- Botón "Desactivar" con guard `activeBatchCount > 0` en tabla de tracked products
+- i18n completo en todos los componentes nuevos de expiry
+- Interfaces y constantes movidas a `types/` y `constants/` respectivos
 
 ---
 
@@ -75,7 +78,7 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 
 | # | Rama | Estado | Notas |
 |---|------|--------|-------|
-| 1 | `feature/product-expiry-polish` | ✅ Lista para merge | Ver arriba |
+| 1 | `feature/product-expiry-polish` | ✅ Mergeada v0.66.0 | Ver arriba |
 | 2 | `feature/product-categories` | Pendiente | Categorías dinámicas. Única página stub que afecta el flujo principal de carga de productos |
 | 3 | `feature/notifications-ui` | Pendiente | Notificador global en header (vencimientos, órdenes, stock crítico). El modelo en DB existe pero sin UI |
 | 4 | `feature/navi-context-persistence` | Pendiente | Chat state en Zustand global + selector de tienda desde /dashboard + contexto empleado |
@@ -177,5 +180,4 @@ Stack de APIs en orden de fallback:
 ---
 
 ## Versión actual
-**v0.65.0** — post navi-reliability-v1
-La siguiente versión al mergear expiry-polish será **v0.66.0**.
+**v0.66.0** — post product-expiry-polish
