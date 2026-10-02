@@ -113,7 +113,7 @@ Con esto, el caso "pedido nuevo entre el día 0 y el día 30 que queda sin resol
 #### Esquinas / huecos detectados en la cuenta
 - **El cron del SQL está configurado en modo test** por defecto (cada minuto, Sección 4 activa y la de producción comentada). Hay que cambiarlo a mano en la DB de producción. Del mismo modo `GRACE_PERIOD` pasa a 2 min fuera de `NODE_ENV=production`.
 - **Orden de crons**: las etapas 4, 5 y 6 (cierre de tiendas, baja de suscripción, purga de medios, purga de Auth) dependen de que la anonimización (03:00 UTC) ya haya corrido; si se atrasa, las cuatro corren recién al día siguiente. Se evaluó acortar esto (correr los 4 crons varias veces al día en vez de una sola) y se decidió **no hacerlo a propósito**: es puramente cosmético — nada queda operativamente expuesto durante esa demora. El bloqueo de POS (ver más arriba) no depende de `isAnonymized`, así que sigue activo aunque la Etapa 4 se atrase; lo único que se retrasa un día es que la suscripción, el avatar/banner y el usuario de Auth tarden un poco más en limpiarse.
-- **Reactivar tras anonimizar es imposible**: después de la Etapa 3, `cancelDeletion` ya no aplica (el email original se perdió).
+- **Reactivar tras anonimizar es imposible**: después de la Etapa 3, `cancelDeletion` ya no aplica (el email original se perdió). Esto es sobre *recuperar la cuenta vieja* (su historial, tiendas, username) — **no** sobre si alguien puede volver a registrarse de cero con ese mismo email más adelante, que sí es posible, con un matiz de timing: la Etapa 3 (SQL puro) sólo pisa `email` en nuestra tabla `users`, nunca toca Supabase Auth, así que el usuario de Auth original sigue existiendo con el email real hasta que corre la Etapa 6. Entre la Etapa 3 y la Etapa 6, un registro nuevo con ese email fallaría del lado de Supabase (nuestro propio chequeo, `findUserByEmailData`, no lo detectaría — busca en `users.email`, que ya tiene el valor falso). Recién libre de los dos lados después de la Etapa 6, un registro nuevo crea una fila de `users` totalmente nueva (cuid distinto), sin heredar nada de la cuenta vieja (que sigue en la DB, anonimizada, bloqueada 7 años) — ni tiendas, ni pedidos, ni reviews. El flujo de "reclamar pedidos" (`/profile/my-orders/claim`) tampoco mezcla las dos cosas: sólo matchea pedidos de invitado (`userId IS NULL`), nunca el historial de una cuenta autenticada.
 
 ---
 
@@ -123,25 +123,25 @@ Con esto, el caso "pedido nuevo entre el día 0 y el día 30 que queda sin resol
 [create-store.action.ts](../features/stores/actions/create-store.action.ts) → [create-store.service.ts](../features/stores/services/create-store.service.ts) → [create-store.data.ts](../features/stores/data/create-store.data.ts)
 
 1. `requireAuth` + validación del wizard multi-paso (`createStoreMultiStepSchema`).
-2. **Límite por plan**: lee la suscripción (default `FREE`) y cuenta las tiendas **activas** del usuario (`deletedAt = null`; las cerradas no cuentan). Si alcanzó el límite: `LIMIT_REACHED_FREE` / `LIMIT_REACHED_PRO`.
+2. **Una sola transacción** ([create-store.service.ts](../features/stores/services/create-store.service.ts)) hace todo lo siguiente, atómicamente:
+   - **Lockea la fila del usuario** (`SELECT ... FOR UPDATE` sobre `users`, mismo patrón que ya usa `computeAvailableQuantity` para no vender de más) — así, si dos creaciones del mismo usuario llegan casi juntas, la segunda espera a que la primera termine antes de leer el conteo, en vez de las dos leer "todavía no llegué al límite" al mismo tiempo.
+   - **Límite por plan**: lee la suscripción (default `FREE`) y cuenta las tiendas **activas** del usuario (`deletedAt = null`; las cerradas no cuentan), ya con el lock tomado. Si alcanzó el límite: `LIMIT_REACHED_FREE` / `LIMIT_REACHED_PRO`.
 
-   | Plan | Tiendas | Sucursales por tienda |
-   |---|---|---|
-   | FREE | 1 | 2 |
-   | PRO | 3 | 10 |
-   | ENTERPRISE | 10 | 50 |
+     | Plan | Tiendas | Sucursales por tienda |
+     |---|---|---|
+     | FREE | 1 | 2 |
+     | PRO | 3 | 10 |
+     | ENTERPRISE | 10 | 50 |
 
-3. **Una transacción** crea:
-   - `stores`: `name`, `description`, `subdomain` (en minúsculas), `logoUrl`, `coverImage`, `storefrontEnabled` (default `true`), `ownerId`. Defaults: `isEnabled = true`, `taxRate = 0`.
-   - `branches`: **la sucursal principal** (`isMain = true`), con el **mismo nombre que la tienda** y los datos de contacto/horarios/envío del wizard. Si el wizard no trae valores, `supportsDelivery` y `supportsPickup` arrancan en `true` (distinto del default de la DB para delivery).
-4. Fuera de la transacción: email `StoreCreatedEmail` y log `STORE_CREATED` (fire-and-forget).
+   - Crea `stores`: `name`, `description`, `subdomain` (en minúsculas), `logoUrl`, `coverImage`, `storefrontEnabled` (default `true`), `ownerId`. Defaults: `isEnabled = true`, `taxRate = 0`.
+   - Crea `branches`: **la sucursal principal** (`isMain = true`), con el **mismo nombre que la tienda** y los datos de contacto/horarios/envío del wizard. Si el wizard no trae valores, `supportsDelivery` y `supportsPickup` arrancan en `true` (distinto del default de la DB para delivery).
+3. Fuera de la transacción: email `StoreCreatedEmail` y log `STORE_CREATED` (fire-and-forget).
 
 **No se crean** filas de `StoreTheme`, `StoreCheckoutSettings`, `StorePosSettings`, `StoreAlertSettings`, `StoreLegalContent` ni `BranchPaymentMethod`: se crean on-demand (upsert) cuando el usuario las configura.
 
 **Subdominio** (`createStoreSchema`/`createStoreMultiStepSchema`, [schemaFactory.ts](../features/stores/schemas/schemaFactory.ts)): formato `a-z0-9-`, 3–63 caracteres, y además rechaza contra una lista de reservados ([reserved-subdomains.ts](../features/subdomain/constants/reserved-subdomains.ts) — `www`, `admin`, `api`, `soporte`, `pagos`, etc.; evita que una tienda se registre con un nombre que suene oficial, o que choque con una ruta propia de la plataforma a futuro). No hay chequeo de disponibilidad en vivo mientras se escribe (sí existe para `username`) — si choca con una tienda activa, se entera recién al enviar el wizard, con la constraint `@unique` de Prisma.
 
 **Esquinas:**
-- **Límite no atómico**: el conteo y el insert del límite no están en la misma transacción; dos creaciones simultáneas podrían superar el límite en 1.
 - **Cuenta con borrado pendiente**: el gate de UI/proxy impide llegar al wizard, pero el servicio de creación en sí no revisa `deletionRequestedAt`.
 
 ### 2.2 Borrar (cerrar) tienda
@@ -183,9 +183,11 @@ Después: log `STORE_DELETED` y `revalidatePath('/s/<subdomain>', 'layout')` (co
 
 1. `requireAuth` + validación del form (`createBranchSchema`) + `storeId` obligatorio.
 2. **Permiso y estado de la tienda**: `requireStoreAccessForAction(storeId, userId, 'can_manage_branches')` — dueño o empleado activo con `can_manage_branches`, **y además** rechaza con `CLOSED` si la tienda está cerrada (mismo helper que usan `products/`, `employees/`, `sales/`; antes la action no llamaba a esto, sólo el service hacía un chequeo de permiso más débil — ver huecos resueltos, sección 5). Si no hay acceso → `NOT_FOUND`/`CLOSED`. Esto además devuelve el `Store` completo, de donde sale el `ownerId` del punto siguiente.
-3. **Límite por plan**: cuenta sucursales activas (`deletedAt = null`) de la tienda. El plan se toma de **la suscripción del dueño de la tienda** (`accessContext.store.ownerId`), nunca de quien ejecuta la acción — así un empleado sin suscripción propia no hace que se evalúe como `FREE` una tienda PRO, ni al revés. Mensajes distintos para FREE / PRO / ENTERPRISE.
-4. Si se intenta crear como `isMain = true` y ya existe una principal → `MAIN_ALREADY_EXISTS`.
-5. Inserta la fila en `branches`. Log `BRANCH_CREATED`.
+3. **Una sola transacción** ([create-branch.service.ts](../features/stores/services/create-branch.service.ts)), con `SELECT ... FOR UPDATE` sobre la fila de la tienda primero (mismo patrón que `createStoreService`) para que dos creaciones simultáneas en la misma tienda se serialicen en vez de leer el conteo o el "¿hay principal?" al mismo tiempo:
+   - **Límite por plan**: cuenta sucursales activas (`deletedAt = null`) de la tienda. El plan se toma de **la suscripción del dueño de la tienda** (`accessContext.store.ownerId`), nunca de quien ejecuta la acción — así un empleado sin suscripción propia no hace que se evalúe como `FREE` una tienda PRO, ni al revés. Mensajes distintos para FREE / PRO / ENTERPRISE.
+   - Si se intenta crear como `isMain = true` y ya existe una principal → `MAIN_ALREADY_EXISTS`.
+   - Inserta la fila en `branches`.
+4. Log `BRANCH_CREATED`.
 
 Crea sólo la fila de `branches`: sin inventario inicial (`VariantInventory` se crea cuando se carga stock) ni métodos de pago.
 
