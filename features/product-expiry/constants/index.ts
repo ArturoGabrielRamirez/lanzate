@@ -6,4 +6,6 @@ export {
   VALID_ADJUSTMENT_TYPES,
   STATUS_BADGE_VARIANT,
   STATUS_ORDER,
+  STATUS_LEFT_BORDER,
+  STATUS_CLASSES,
 } from '@/features/product-expiry/constants/defaults';

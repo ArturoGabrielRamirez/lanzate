@@ -37,3 +37,17 @@ export const STATUS_ORDER: Record<ExpiryStatus, number> = {
   NEAR_EXPIRY: 1,
   OK: 0,
 };
+
+/** Left border Tailwind classes per ExpiryStatus for the tracked products table row. */
+export const STATUS_LEFT_BORDER: Record<ExpiryStatus, string> = {
+  EXPIRED: 'border-l-[3px] border-l-destructive',
+  NEAR_EXPIRY: 'border-l-[3px] border-l-yellow-500',
+  OK: 'border-l-[3px] border-l-transparent',
+};
+
+/** Badge background/text Tailwind classes per ExpiryStatus. */
+export const STATUS_CLASSES: Record<ExpiryStatus, string> = {
+  EXPIRED: 'bg-destructive/10 text-destructive border border-destructive/20',
+  NEAR_EXPIRY: 'bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border border-yellow-500/20',
+  OK: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20',
+};;

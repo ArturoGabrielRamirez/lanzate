@@ -9,21 +9,9 @@ import { handleDisableExpiryTrackingAction } from '@/features/product-expiry/act
 import { handleUpdateExpiryAlertDaysAction } from '@/features/product-expiry/actions/handle-update-expiry-alert-days.action';
 import { BatchRowActions } from '@/features/product-expiry/components/batch-row-actions';
 import { CreateBatchDialog } from '@/features/product-expiry/components/create-batch-dialog';
-import { DEFAULT_EXPIRY_THRESHOLD_DAYS } from '@/features/product-expiry/constants';
-import type { ExpiryStatus, ExpiryTrackedSectionProps, TrackedBatchSubRow } from '@/features/product-expiry/types';
+import { DEFAULT_EXPIRY_THRESHOLD_DAYS, STATUS_CLASSES, STATUS_LEFT_BORDER } from '@/features/product-expiry/constants';
+import type { AlertDaysEditorProps, BatchSubRowProps, ExpiryStatus, ExpiryTrackedSectionProps } from '@/features/product-expiry/types';
 import { cn } from '@/features/shadcn/utils/cn';
-
-const STATUS_LEFT_BORDER: Record<ExpiryStatus, string> = {
-  EXPIRED: 'border-l-[3px] border-l-destructive',
-  NEAR_EXPIRY: 'border-l-[3px] border-l-yellow-500',
-  OK: 'border-l-[3px] border-l-transparent',
-};
-
-const STATUS_CLASSES: Record<ExpiryStatus, string> = {
-  EXPIRED: 'bg-destructive/10 text-destructive border border-destructive/20',
-  NEAR_EXPIRY: 'bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border border-yellow-500/20',
-  OK: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20',
-};
 
 function ExpiryStatusBadge({ status }: { status: ExpiryStatus }) {
   const t = useTranslations('store.productExpiry.trackedSection.statusLabels');
@@ -42,13 +30,6 @@ function ExpiryStatusBadge({ status }: { status: ExpiryStatus }) {
       {t(status)}
     </span>
   );
-}
-
-interface BatchSubRowProps {
-  batch: TrackedBatchSubRow;
-  storeId: string;
-  subdomain: string;
-  isOwnerOrAdmin: boolean;
 }
 
 function BatchSubRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRowProps) {
@@ -87,12 +68,6 @@ function BatchSubRow({ batch, storeId, subdomain, isOwnerOrAdmin }: BatchSubRowP
       </td>
     </tr>
   );
-}
-
-interface AlertDaysEditorProps {
-  productId: string;
-  subdomain: string;
-  currentDays: number | null;
 }
 
 function AlertDaysEditor({ productId, subdomain, currentDays }: AlertDaysEditorProps) {

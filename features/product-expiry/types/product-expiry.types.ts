@@ -340,6 +340,19 @@ export interface UntrackedProductRow {
   name: string;
 }
 
+export interface BatchSubRowProps {
+  batch: TrackedBatchSubRow;
+  storeId: string;
+  subdomain: string;
+  isOwnerOrAdmin: boolean;
+}
+
+export interface AlertDaysEditorProps {
+  productId: string;
+  subdomain: string;
+  currentDays: number | null;
+}
+
 export interface ExpiryTrackedSectionProps {
   products: TrackedProductRow[];
   storeId: string;
