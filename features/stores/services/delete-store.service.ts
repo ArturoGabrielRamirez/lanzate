@@ -5,6 +5,10 @@
  * - Verifies the store exists and the user owns it.
  * - Blocks closing an already-closed store.
  * - Blocks closing while the store has open orders (QUOTE/OPEN) at any branch.
+ * - Blocks closing while the owner's account has a pending (not cancelled)
+ *   deletion request — closing is terminal, so doing it mid-grace-period
+ *   would strand the store closed even if the owner cancels the account
+ *   deletion afterwards. See docs/account-store-branch-lifecycle.md §2.2.
  * - Soft-closes the store: deletedAt, isEnabled=false, storefrontEnabled=false.
  * - Deactivates active StoreEmployee rows and cancels pending StoreInvitations
  *   for the store, same as this file's force-close counterpart — a closed
@@ -32,6 +36,7 @@ import { STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { deleteStoreData } from '@/features/stores/data/delete-store.data';
 import { getOwnedStoreByIdData } from '@/features/stores/data/get-owned-store-by-id.data';
 import { hasOpenOrdersAtStoreData } from '@/features/stores/data/has-open-orders-at-store.data';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 import { prisma } from '@/lib/prisma';
 
 export async function deleteStoreService(
@@ -55,6 +60,10 @@ export async function deleteStoreService(
 
     if (await hasOpenOrdersAtStoreData(storeId, tx)) {
       throw new Error(STORE_ERROR_MESSAGES.HAS_OPEN_ORDERS);
+    }
+
+    if (await isStoreOwnerPendingDeletionData(storeId, tx)) {
+      throw new Error(STORE_ERROR_MESSAGES.OWNER_PENDING_DELETION);
     }
 
     await deleteStoreData(storeId, tx);

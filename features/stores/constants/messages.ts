@@ -55,6 +55,7 @@ export const STORE_ERROR_MESSAGES = {
   CLOSED: 'errors.store.closed',
   ALREADY_CLOSED: 'errors.store.alreadyClosed',
   HAS_OPEN_ORDERS: 'errors.store.hasOpenOrders',
+  OWNER_PENDING_DELETION: 'errors.store.ownerPendingDeletion',
 } as const;
 
 export const BRANCH_ERROR_MESSAGES = {

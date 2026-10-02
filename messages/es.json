@@ -737,6 +737,7 @@
       "closed": "Esta tienda fue cerrada y ya no puede modificarse.",
       "alreadyClosed": "Esta tienda ya está cerrada.",
       "hasOpenOrders": "Esta tienda tiene pedidos en curso. Esperá a que se completen o cancelen antes de cerrarla.",
+      "ownerPendingDeletion": "No podés cerrar esta tienda mientras tu cuenta tenga un borrado pendiente. Cancelá el borrado en Mi cuenta > Zona de peligro para poder cerrarla.",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente."
     },
     "branch": {

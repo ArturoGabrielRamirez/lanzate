@@ -19,6 +19,14 @@ export async function getStoreLayoutDataAction(subdomain: string) {
       throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
     }
 
+    // A closed store is gone, full stop — not even read-only for the owner.
+    // This is the single gate every page under /stores/[subdomain] passes
+    // through (the layout wraps them all), so blocking here is enough —
+    // individual pages never get a chance to render past this point.
+    if (accessContext.store.deletedAt) {
+      throw new Error(STORE_ERROR_MESSAGES.CLOSED);
+    }
+
     const storeId = accessContext.store.id;
 
     const expiryAlertCount = await getExpiryAlertCountData(storeId);

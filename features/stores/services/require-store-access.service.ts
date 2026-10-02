@@ -37,6 +37,12 @@ export async function requireStoreAccess(
     notFound();
   }
 
+  // A closed store is gone, full stop — not even a read-only archive for the
+  // owner. See the business-rule note on assertNotClosed below for why.
+  if (accessContext.store.deletedAt) {
+    notFound();
+  }
+
   if (requiredPermission) {
     if (!accessContext.isOwner && !accessContext.permissions[requiredPermission]) {
       notFound();
@@ -114,10 +120,15 @@ function assertActionAccess(
  * Rejects a closed store (deletedAt set) for mutating actions — no owner
  * exemption, unlike the isEnabled/disabled check above. A closed store is
  * terminal (see deleteStoreService): there's nothing left to wind down, so
- * neither the owner nor an employee can mutate it any further. Only called
- * from the two action-variant helpers, never from requireStoreAccess (the
- * page/layout guard) — a closed store must stay viewable in a read-only
- * "archived" state, it just can't be written to.
+ * neither the owner nor an employee can mutate it any further.
+ *
+ * BUSINESS RULE: a closed store is not just unwritable, it's gone — no
+ * read-only "archived" view either, not even for the owner. requireStoreAccess
+ * (the page/layout guard, above) also calls notFound() on a closed store, no
+ * exception. This used to be an aspiration only enforced here at the action
+ * layer, with pages explicitly exempted — see the full reasoning in
+ * docs/account-store-branch-lifecycle.md §2.2 for why that was dropped in
+ * favor of full inaccessibility.
  */
 function assertNotClosed(accessContext: StoreAccessContext): StoreAccessContext {
   if (accessContext.store.deletedAt) {
