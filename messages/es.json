@@ -2724,6 +2724,8 @@
       "untrackedPanel": {
         "heading": "Sin seguimiento",
         "allTracked": "Todos los productos tienen seguimiento de vencimientos.",
+        "searchLabel": "Buscar producto",
+        "searchPlaceholder": "Buscar por nombre…",
         "searchNoResults": "No hay productos que coincidan con la búsqueda."
       },
       "untrackedRow": {

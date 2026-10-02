@@ -52,10 +52,10 @@ export function ExpiryUntrackedPanel({ count, children }: ExpiryUntrackedPanelPr
         <div className="mt-2 rounded-md border border-border overflow-hidden">
           <div className="px-3 py-2 border-b border-border bg-muted/30">
             <InputField
-              label="Buscar producto"
-              ariaLabel="Buscar producto"
+              label={t('searchLabel')}
+              ariaLabel={t('searchLabel')}
               hideLabel
-              placeholder="Buscar por nombre…"
+              placeholder={t('searchPlaceholder')}
               value={search}
               inputMode="search"
               onChange={(e) => void setSearch(e.currentTarget.value || null)}

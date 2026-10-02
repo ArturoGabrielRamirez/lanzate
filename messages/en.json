@@ -2715,6 +2715,8 @@
       "untrackedPanel": {
         "heading": "Not tracked",
         "allTracked": "All products have expiry tracking enabled.",
+        "searchLabel": "Search product",
+        "searchPlaceholder": "Search by name…",
         "searchNoResults": "No products match your search."
       },
       "untrackedRow": {
