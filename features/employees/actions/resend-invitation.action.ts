@@ -5,6 +5,7 @@ import { getStoreInvitationByIdData } from '@/features/employees/data/get-store-
 import { resendInvitationService } from '@/features/employees/services/invitation.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 export async function resendInvitationAction(invitationId: string, subdomain: string) {
   return actionWrapper(async () => {
@@ -15,6 +16,8 @@ export async function resendInvitationAction(invitationId: string, subdomain: st
     if (!invitation) {
       throw new Error('errors.employees.invitationNotFound');
     }
+
+    await requireStoreAccessForAction(invitation.storeId, dbUser.id);
 
     const inviterName =
       dbUser.displayName ??

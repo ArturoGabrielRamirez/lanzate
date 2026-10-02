@@ -9,7 +9,16 @@
  * Flow:
  * 1. Authenticate the request via Supabase Auth
  * 2. Validate request body with Yup schema
- * 3. Verify the storeId belongs to the authenticated user
+ * 3. Verify the storeId belongs to the authenticated user and the store is
+ *    not closed — getOwnedStoreByIdData only checks ownership, not deletedAt
+ *    (by design: delete-store.service.ts needs the unfiltered row to tell
+ *    NOT_FOUND apart from ALREADY_CLOSED), so this route re-checks deletedAt
+ *    itself. Without this, a closed store's branches/inventory never get
+ *    soft-archived on close (see docs/account-store-branch-lifecycle.md
+ *    §2.2 "Esquinas"), so the AI tools — which query by storeId without
+ *    going through requireStoreAccessForAction — could still read and WRITE
+ *    (create/edit products) against a store every other surface treats as
+ *    gone.
  * 4. Check message quota for the current billing period
  * 5. Resolve or create the active conversation; enforce soft cap
  * 6. Persist user message to AiMessage BEFORE calling the model
@@ -118,6 +127,13 @@ export async function POST(request: Request): Promise<Response> {
       return Response.json(
         { code: 'FORBIDDEN', message: 'No tenés acceso a esta tienda.' },
         { status: 403 }
+      );
+    }
+
+    if (store.deletedAt) {
+      return Response.json(
+        { code: 'STORE_CLOSED', message: 'Esta tienda fue cerrada y ya no está disponible.' },
+        { status: 404 }
       );
     }
 
