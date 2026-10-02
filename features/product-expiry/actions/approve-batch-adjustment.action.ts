@@ -36,11 +36,12 @@ export async function approveBatchAdjustmentAction(
       adjustmentId: validatedData.adjustmentId,
       approvedById: dbUser.id,
       isOwnerOrAdmin,
+      storeId: accessContext.store.id,
       newExpiryDate: validatedData.newExpiryDate ?? null,
       newQuantity: validatedData.newQuantity ?? null,
     });
 
-    revalidatePath(`/stores/${subdomain}/products/expiry`);
+    revalidatePath(`/stores/${subdomain}/operations/expiry`);
     revalidatePath(`/stores/${subdomain}/products`);
 
     return formatSuccess(PRODUCT_EXPIRY_SUCCESS_MESSAGES.BATCH_ADJUSTMENT_APPROVED, {

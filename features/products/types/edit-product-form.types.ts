@@ -21,6 +21,8 @@ export type ProductVariantForEdit = Omit<ProductVariant, 'price' | 'promotionalP
   cost: number | null;
   /** IDs of attribute values linked to this variant */
   attributeValues: { attributeValueId: string }[];
+  /** Sum of stock across all branches (null = no inventory rows / unlimited) */
+  totalStock: number | null;
 };
 
 /**

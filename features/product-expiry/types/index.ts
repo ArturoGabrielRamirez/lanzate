@@ -15,7 +15,7 @@ export type {
   BatchListFetcherProps,
   BatchListSkeletonProps,
   ExpiryWarningChipProps,
-  ExpiryPageProps,
+  OperationsExpiryPageProps,
   BatchListEmptyStateProps,
   BatchProductListFetcherProps,
   RenewalApprovalDialogProps,
@@ -44,3 +44,12 @@ export type {
 } from '@/features/product-expiry/types/product-expiry.types';
 
 export { BatchAdjustmentType, BatchAdjustmentStatus, BatchHoldStatus } from '@/features/product-expiry/types/product-expiry.types';
+export type {
+  TrackedBatchSubRow,
+  TrackedProductRow,
+  UntrackedProductRow,
+  ExpiryTrackedSectionProps,
+  ExpiryUntrackedPanelProps,
+  ExpiryUntrackedFetcherProps,
+  ExpiryUntrackedRowProps,
+} from '@/features/product-expiry/types/product-expiry.types';

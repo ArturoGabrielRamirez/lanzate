@@ -36,6 +36,7 @@ export function StoreTopNav({ subdomain, expiryAlertCount }: StoreTopNavProps) {
       label: t("myStore"),
       href: `${storeBase}/operations`,
       active: segment === "operations",
+      badge: expiryAlertCount,
       shortcut: "1",
     },
     {
@@ -43,7 +44,6 @@ export function StoreTopNav({ subdomain, expiryAlertCount }: StoreTopNavProps) {
       label: t("products"),
       href: `${storeBase}/products`,
       active: segment === "products",
-      badge: expiryAlertCount,
       shortcut: "2",
     },
     { key: "orders", label: t("orders"), href: `${storeBase}/orders`, active: segment === "orders", shortcut: "3" },

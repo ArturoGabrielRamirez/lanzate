@@ -2693,6 +2693,50 @@
         "cancel": "Cancelar",
         "submit": "Registrar lote",
         "branchRequired": "Seleccioná una sucursal."
+      },
+      "trackedSection": {
+        "empty": "No hay productos con seguimiento de vencimientos registrados.",
+        "searchNoResults": "No hay productos que coincidan con la búsqueda.",
+        "noBatches": "Sin lotes activos registrados.",
+        "searchLabel": "Buscar producto",
+        "searchPlaceholder": "Buscar por nombre…",
+        "alertDaysUnit": "días",
+        "addBatch": "Lote",
+        "disable": "Desactivar",
+        "disableTooltip": "Cerrá todos los lotes activos antes de desactivar",
+        "statusLabels": {
+          "EXPIRED": "Vencido",
+          "NEAR_EXPIRY": "Por vencer",
+          "OK": "Vigente"
+        },
+        "columns": {
+          "product": "Producto",
+          "batches": "Lotes",
+          "status": "Estado",
+          "notice": "Aviso"
+        },
+        "subColumns": {
+          "code": "Código",
+          "qty": "Cant.",
+          "expiry": "Vencimiento",
+          "branch": "Sucursal",
+          "status": "Estado"
+        }
+      },
+      "untrackedPanel": {
+        "heading": "Sin seguimiento",
+        "allTracked": "Todos los productos tienen seguimiento de vencimientos.",
+        "searchLabel": "Buscar producto",
+        "searchPlaceholder": "Buscar por nombre…",
+        "searchNoResults": "No hay productos que coincidan con la búsqueda."
+      },
+      "untrackedRow": {
+        "activating": "Activando…",
+        "activate": "Activar seguimiento"
+      },
+      "operationsPage": {
+        "trackedHeading": "Con seguimiento",
+        "loading": "Cargando…"
       }
     },
     "pos": {
@@ -3762,6 +3806,9 @@
           "pricePlaceholder": "0.00",
           "stockLabel": "Stock",
           "stockPlaceholder": "Sin límite",
+          "stockExpiryManagedTooltip": "El stock de este producto se gestiona mediante lotes de vencimiento. Administralo desde Operaciones → Vencimientos.",
+          "expiryManageLink": "Ir a Vencimientos",
+          "expiryStockWarning": "Este producto ya tiene {count} unidades registradas. Creá un lote inicial en Vencimientos para que quede sincronizado.",
           "skuLabel": "SKU",
           "skuPlaceholder": "Ej: PROD-001",
           "skuTooltip": "Código único interno para identificar este producto en tu inventario.",

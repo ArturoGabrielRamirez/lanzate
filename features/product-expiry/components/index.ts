@@ -8,3 +8,7 @@ export { BatchListEmptyState } from '@/features/product-expiry/components/batch-
 export { BatchTabContent } from '@/features/product-expiry/components/batch-tab-content';
 export { CreateBatchDialog } from '@/features/product-expiry/components/create-batch-dialog';
 export { ExpiryWarningChip } from '@/features/product-expiry/components/expiry-warning-chip';
+export { ExpiryTrackedSection } from '@/features/product-expiry/components/expiry-tracked-section';
+export { ExpiryUntrackedPanel } from '@/features/product-expiry/components/expiry-untracked-panel';
+export { ExpiryUntrackedFetcher } from '@/features/product-expiry/components/expiry-untracked-fetcher';
+export { ExpiryUntrackedRow } from '@/features/product-expiry/components/expiry-untracked-row';

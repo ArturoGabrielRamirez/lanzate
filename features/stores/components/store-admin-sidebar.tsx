@@ -188,7 +188,7 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext, expiryAle
 
   // Fixed nav: filter items based on employee permissions
   // Order: back(0), dashboard(1), products(2), orders(3), operations(4), promotions(5), history(6), analytics(7), settings(8)
-  const allFixedNav = getFixedNavButtons(storesListHref, storeBase, segment, fixedNavLabels, { products: expiryAlertCount });
+  const allFixedNav = getFixedNavButtons(storesListHref, storeBase, segment, fixedNavLabels, { operations: expiryAlertCount });
   const fixedNav = allFixedNav.filter((_: NavBtn, idx: number) => {
     if (idx === 2) return showProducts;
     if (idx === 3) return showOrders;

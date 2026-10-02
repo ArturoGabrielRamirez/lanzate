@@ -2684,6 +2684,50 @@
         "cancel": "Cancel",
         "submit": "Register batch",
         "branchRequired": "Please select a branch."
+      },
+      "trackedSection": {
+        "empty": "No products with expiry tracking registered.",
+        "searchNoResults": "No products match your search.",
+        "noBatches": "No active batches registered.",
+        "searchLabel": "Search product",
+        "searchPlaceholder": "Search by name…",
+        "alertDaysUnit": "days",
+        "addBatch": "Batch",
+        "disable": "Disable",
+        "disableTooltip": "Close all active batches before disabling",
+        "statusLabels": {
+          "EXPIRED": "Expired",
+          "NEAR_EXPIRY": "Near expiry",
+          "OK": "Active"
+        },
+        "columns": {
+          "product": "Product",
+          "batches": "Batches",
+          "status": "Status",
+          "notice": "Notice"
+        },
+        "subColumns": {
+          "code": "Code",
+          "qty": "Qty.",
+          "expiry": "Expiry",
+          "branch": "Branch",
+          "status": "Status"
+        }
+      },
+      "untrackedPanel": {
+        "heading": "Not tracked",
+        "allTracked": "All products have expiry tracking enabled.",
+        "searchLabel": "Search product",
+        "searchPlaceholder": "Search by name…",
+        "searchNoResults": "No products match your search."
+      },
+      "untrackedRow": {
+        "activating": "Activating…",
+        "activate": "Enable tracking"
+      },
+      "operationsPage": {
+        "trackedHeading": "Tracked",
+        "loading": "Loading…"
       }
     },
     "pos": {
@@ -3758,6 +3802,9 @@
           "pricePlaceholder": "0.00",
           "stockLabel": "Stock",
           "stockPlaceholder": "Unlimited",
+          "stockExpiryManagedTooltip": "This product's stock is managed through expiry batches. Manage it from Operations → Expiry.",
+          "expiryManageLink": "Go to Expiry",
+          "expiryStockWarning": "This product already has {count} units registered. Create an initial batch in Expiry to keep it in sync.",
           "skuLabel": "SKU",
           "skuPlaceholder": "e.g. PROD-001",
           "skuTooltip": "Unique internal code to identify this product in your inventory.",

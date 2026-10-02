@@ -17,6 +17,7 @@ export const PRODUCT_EXPIRY_ERROR_MESSAGES = {
   BATCH_NOT_FOUND: 'errors.productExpiry.batchNotFound',
   ADJUSTMENT_NOT_FOUND: 'errors.productExpiry.adjustmentNotFound',
   BATCH_ALREADY_APPROVED: 'errors.productExpiry.batchAlreadyApproved',
+  BATCH_ALREADY_REPORTED: 'errors.productExpiry.batchAlreadyReported',
   CREATE_FAILED: 'errors.productExpiry.createFailed',
   ACTION_FAILED: 'errors.productExpiry.actionFailed',
 } as const;

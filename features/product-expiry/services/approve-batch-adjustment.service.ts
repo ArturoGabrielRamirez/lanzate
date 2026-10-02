@@ -39,6 +39,11 @@ export async function approveBatchAdjustmentService(
     throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.ADJUSTMENT_NOT_FOUND);
   }
 
+  // Ownership check — prevent IDOR across stores
+  if (adjustment.batch.storeId !== input.storeId) {
+    throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNAUTHORIZED);
+  }
+
   // Immutability check — no re-approval
   if (adjustment.status === 'APPROVED') {
     throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_ALREADY_APPROVED);
@@ -52,6 +57,19 @@ export async function approveBatchAdjustmentService(
     if (adjustment.type === BatchAdjustmentType.PERDIDA_TOTAL) {
       // Side-effect: zero out batch quantity
       await updateBatchQuantityData({ batchId: adjustment.batchId, quantity: 0 }, tx);
+
+      // Sync VariantInventory: batch is now zeroed
+      if (adjustment.batch.variantId) {
+        const { _sum } = await tx.productBatch.aggregate({
+          where: { variantId: adjustment.batch.variantId, branchId: adjustment.batch.branchId, quantity: { gt: 0 } },
+          _sum: { quantity: true },
+        });
+        await tx.variantInventory.upsert({
+          where: { variantId_branchId: { variantId: adjustment.batch.variantId, branchId: adjustment.batch.branchId } },
+          update: { quantity: _sum.quantity ?? 0 },
+          create: { variantId: adjustment.batch.variantId, branchId: adjustment.batch.branchId, quantity: _sum.quantity ?? 0 },
+        });
+      }
 
     } else if (adjustment.type === BatchAdjustmentType.RECLAMO_PROVEEDOR) {
       // Side-effect: mark batch as pending supplier credit
@@ -81,6 +99,19 @@ export async function approveBatchAdjustmentService(
         tx,
       );
       newBatchId = newBatch.id;
+
+      // Sync VariantInventory: old batch zeroed + new batch created
+      if (originalBatch.variantId) {
+        const { _sum } = await tx.productBatch.aggregate({
+          where: { variantId: originalBatch.variantId, branchId: originalBatch.branchId, quantity: { gt: 0 } },
+          _sum: { quantity: true },
+        });
+        await tx.variantInventory.upsert({
+          where: { variantId_branchId: { variantId: originalBatch.variantId, branchId: originalBatch.branchId } },
+          update: { quantity: _sum.quantity ?? 0 },
+          create: { variantId: originalBatch.variantId, branchId: originalBatch.branchId, quantity: _sum.quantity ?? 0 },
+        });
+      }
     }
 
     // Mark adjustment as APPROVED (immutable after this point)

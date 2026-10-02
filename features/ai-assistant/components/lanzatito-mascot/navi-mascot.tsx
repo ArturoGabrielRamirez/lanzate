@@ -26,7 +26,7 @@ export function NaviMascot({ state, size = 80 }: NaviMascotProps) {
       data-state={state}
     >
       <svg
-        viewBox="0 0 120 140"
+        viewBox="0 0 100 140"
         width={size}
         height={size}
         overflow="visible"
