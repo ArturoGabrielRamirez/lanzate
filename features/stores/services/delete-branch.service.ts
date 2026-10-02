@@ -1,3 +1,5 @@
+import { Prisma } from '@prisma/client';
+
 import { BRANCH_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { getStoreBranchesData } from '@/features/stores/data';
 import { deleteBranchData } from '@/features/stores/data/delete-branch.data';
@@ -5,6 +7,7 @@ import { discardBranchInventoryData } from '@/features/stores/data/discard-branc
 import { discardBranchProductBatchesData } from '@/features/stores/data/discard-branch-product-batches.data';
 import { getBranchStockSummaryData } from '@/features/stores/data/get-branch-stock-summary.data';
 import { hasOpenOrdersAtBranchData } from '@/features/stores/data/has-open-orders-at-branch.data';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 import { transferBranchInventoryData } from '@/features/stores/data/transfer-branch-inventory.data';
 import { transferBranchProductBatchesData } from '@/features/stores/data/transfer-branch-product-batches.data';
 import type { BranchStockResolutionInput } from '@/features/stores/types/branch';
@@ -27,6 +30,21 @@ import { prisma } from '@/lib/prisma';
  *   InventoryReservation rows would otherwise reference VariantInventory
  *   rows the stock resolution step is about to move or delete.
  * - If the branch has current stock, a stockResolution (transfer or discard) is required.
+ * - Blocks archiving while the store owner's account has a pending deletion
+ *   — an employee with can_manage_branches can trigger this, and the
+ *   owner's own route gate doesn't restrict them, so the owner could lose a
+ *   branch they never saw coming while locked out of the branches screen.
+ *   Archiving isn't trivially correctable (stock transfer/discard, no
+ *   "reopen") the way an extra branch from createBranchService would be —
+ *   same irreversibility reasoning as blocking store closure. See
+ *   docs/account-store-branch-lifecycle.md §3.2.
+ *
+ * Locks the branch row (FOR UPDATE) before the open-orders check — without
+ * it, a new POS sale could be created at this branch in the instant between
+ * that check and the deletedAt write below, since a plain SELECT on the
+ * other side never blocks on this transaction's lock under Postgres MVCC.
+ * createPosOrderTransaction reads the same row with FOR SHARE so the two
+ * sides actually contend instead of racing past each other.
  */
 export async function deleteBranchService(
     branchId: string,
@@ -37,6 +55,8 @@ export async function deleteBranchService(
     // re-checking the invariants against tx-scoped reads closes the TOCTOU
     // window a separate pre-transaction read would leave open.
     await prisma.$transaction(async (tx) => {
+        await tx.$executeRaw(Prisma.sql`SELECT 1 FROM "branches" WHERE "id" = ${branchId} FOR UPDATE`);
+
         const branches = await getStoreBranchesData(storeId, tx);
         if (branches.length <= 1) throw new Error(BRANCH_ERROR_MESSAGES.CANNOT_DELETE_LAST);
 
@@ -46,6 +66,10 @@ export async function deleteBranchService(
 
         if (await hasOpenOrdersAtBranchData(branchId, tx)) {
             throw new Error(BRANCH_ERROR_MESSAGES.HAS_OPEN_ORDERS);
+        }
+
+        if (await isStoreOwnerPendingDeletionData(storeId, tx)) {
+            throw new Error(BRANCH_ERROR_MESSAGES.OWNER_PENDING_DELETION);
         }
 
         const stockRows = await getBranchStockSummaryData(branchId, tx);

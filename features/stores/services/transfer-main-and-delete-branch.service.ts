@@ -1,3 +1,5 @@
+import { Prisma } from '@prisma/client';
+
 import { BRANCH_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { getStoreBranchesData } from '@/features/stores/data';
 import { deleteBranchData } from '@/features/stores/data/delete-branch.data';
@@ -5,6 +7,7 @@ import { discardBranchInventoryData } from '@/features/stores/data/discard-branc
 import { discardBranchProductBatchesData } from '@/features/stores/data/discard-branch-product-batches.data';
 import { getBranchStockSummaryData } from '@/features/stores/data/get-branch-stock-summary.data';
 import { hasOpenOrdersAtBranchData } from '@/features/stores/data/has-open-orders-at-branch.data';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 import { transferBranchInventoryData } from '@/features/stores/data/transfer-branch-inventory.data';
 import { transferBranchProductBatchesData } from '@/features/stores/data/transfer-branch-product-batches.data';
 import type { BranchStockResolutionInput } from '@/features/stores/types/branch';
@@ -16,6 +19,16 @@ import { prisma } from '@/lib/prisma';
  * soft-delete rather than a physical DELETE.
  *
  * Store access is verified by the caller via requireStoreAccessForAction.
+ *
+ * Also blocks while the store owner's account has a pending deletion — same
+ * reasoning as deleteBranchService (the branch being archived here is
+ * always the main one, so the stakes are if anything higher).
+ *
+ * Locks the branch-to-delete row (FOR UPDATE) before the open-orders check —
+ * same race, same reasoning as deleteBranchService: without it, a new POS
+ * sale could land on this branch between that check and the deletedAt
+ * write, since createPosOrderTransaction's FOR SHARE read only contends
+ * with a lock actually held here.
  */
 export async function transferMainAndDeleteBranchService(
     branchId: string,
@@ -27,6 +40,8 @@ export async function transferMainAndDeleteBranchService(
     // re-checking the invariants against tx-scoped reads closes the TOCTOU
     // window a separate pre-transaction read would leave open.
     await prisma.$transaction(async (tx) => {
+        await tx.$executeRaw(Prisma.sql`SELECT 1 FROM "branches" WHERE "id" = ${branchId} FOR UPDATE`);
+
         const branches = await getStoreBranchesData(storeId, tx);
         if (branches.length <= 1) throw new Error(BRANCH_ERROR_MESSAGES.CANNOT_DELETE_LAST);
 
@@ -43,6 +58,10 @@ export async function transferMainAndDeleteBranchService(
 
         if (await hasOpenOrdersAtBranchData(branchId, tx)) {
             throw new Error(BRANCH_ERROR_MESSAGES.HAS_OPEN_ORDERS);
+        }
+
+        if (await isStoreOwnerPendingDeletionData(storeId, tx)) {
+            throw new Error(BRANCH_ERROR_MESSAGES.OWNER_PENDING_DELETION);
         }
 
         const stockRows = await getBranchStockSummaryData(branchId, tx);

@@ -757,7 +757,8 @@
       "stockResolutionRequired": "Esta sucursal tiene stock cargado. Elegí si transferirlo o descartarlo antes de continuar.",
       "invalidDestinationBranch": "La sucursal destino no es válida.",
       "hasOpenOrders": "Esta sucursal tiene pedidos en curso. Esperá a que se completen o cancelen antes de archivarla.",
-      "newMainSameAsCurrent": "La nueva sucursal principal debe ser distinta de la sucursal que se está archivando."
+      "newMainSameAsCurrent": "La nueva sucursal principal debe ser distinta de la sucursal que se está archivando.",
+      "ownerPendingDeletion": "No se pueden crear ni archivar sucursales mientras la cuenta del dueño tenga un borrado pendiente."
     },
     "ai": {
       "limitReached": {

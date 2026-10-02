@@ -74,6 +74,7 @@ export const BRANCH_ERROR_MESSAGES = {
   INVALID_DESTINATION_BRANCH: 'errors.branch.invalidDestinationBranch',
   HAS_OPEN_ORDERS: 'errors.branch.hasOpenOrders',
   NEW_MAIN_SAME_AS_CURRENT: 'errors.branch.newMainSameAsCurrent',
+  OWNER_PENDING_DELETION: 'errors.branch.ownerPendingDeletion',
 } as const;
 
 export const BRANCH_PAYMENT_METHODS_ERROR_MESSAGES = {

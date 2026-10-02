@@ -37,6 +37,7 @@ import { AccountType, Prisma } from '@prisma/client';
 
 import { BRANCH_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { createBranchData, countStoreBranchesData, getStoreBranchesData } from '@/features/stores/data';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 import type { Branch } from '@/features/stores/types/branch';
 import type { CreateBranchDataInput } from '@/features/stores/types/data';
 import { hasReachedBranchesPerStoreLimit } from '@/features/subscriptions/config';
@@ -50,6 +51,17 @@ export async function createBranchService(
         // Lock the store row so a concurrent createBranchService call for the
         // same store waits here instead of racing the checks below.
         await tx.$executeRaw(Prisma.sql`SELECT 1 FROM "stores" WHERE "id" = ${input.storeId} FOR UPDATE`);
+
+        // Freezes NEW branches (owner or employee with can_manage_branches)
+        // while the store owner's account has a pending deletion — same
+        // "freeze what's new, leave what's existing alone" principle as
+        // create-pos-order.action.ts, needed here because (unlike creating
+        // a store) an employee can trigger this, not just the owner, so the
+        // owner's own route gate doesn't cover it. See
+        // docs/account-store-branch-lifecycle.md §3.1.
+        if (await isStoreOwnerPendingDeletionData(input.storeId, tx)) {
+            throw new Error(BRANCH_ERROR_MESSAGES.OWNER_PENDING_DELETION);
+        }
 
         const subscription = await tx.subscription.findUnique({ where: { userId: ownerId } });
         const accountType = subscription?.accountType ?? AccountType.FREE;

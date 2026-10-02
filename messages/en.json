@@ -753,7 +753,8 @@
       "stockResolutionRequired": "This branch has stock loaded. Choose whether to transfer or discard it before continuing.",
       "invalidDestinationBranch": "The destination branch is not valid.",
       "hasOpenOrders": "This branch has orders in progress. Wait for them to complete or cancel before archiving it.",
-      "newMainSameAsCurrent": "The new main branch must be different from the branch being archived."
+      "newMainSameAsCurrent": "The new main branch must be different from the branch being archived.",
+      "ownerPendingDeletion": "Branches can't be created or archived while the owner's account has a pending deletion."
     },
     "ai": {
       "limitReached": {
