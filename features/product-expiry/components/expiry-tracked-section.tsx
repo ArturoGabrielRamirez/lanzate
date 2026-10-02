@@ -1,6 +1,7 @@
 'use client';
 
 import { AlertTriangle, Bell, CheckCircle, ChevronDown, Minus, Pencil, Plus, Search } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { Fragment, useRef, useState, useTransition } from 'react';
 
 import { InputField } from '@/features/global/components/form';
@@ -23,13 +24,8 @@ const STATUS_CLASSES: Record<ExpiryStatus, string> = {
   OK: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20',
 };
 
-const STATUS_LABELS: Record<ExpiryStatus, string> = {
-  EXPIRED: 'Vencido',
-  NEAR_EXPIRY: 'Por vencer',
-  OK: 'Vigente',
-};
-
 function ExpiryStatusBadge({ status }: { status: ExpiryStatus }) {
+  const t = useTranslations('store.productExpiry.trackedSection.statusLabels');
   return (
     <span
       className={cn(
@@ -42,7 +38,7 @@ function ExpiryStatusBadge({ status }: { status: ExpiryStatus }) {
       ) : (
         <AlertTriangle className="size-3 shrink-0" />
       )}
-      {STATUS_LABELS[status]}
+      {t(status)}
     </span>
   );
 }
@@ -99,6 +95,7 @@ interface AlertDaysEditorProps {
 }
 
 function AlertDaysEditor({ productId, subdomain, currentDays }: AlertDaysEditorProps) {
+  const t = useTranslations('store.productExpiry.trackedSection');
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(String(currentDays ?? DEFAULT_EXPIRY_THRESHOLD_DAYS));
   const [isPending, startTransition] = useTransition();
@@ -186,7 +183,7 @@ function AlertDaysEditor({ productId, subdomain, currentDays }: AlertDaysEditorP
             <Plus size={12} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
-        <span className="text-xs text-muted-foreground">días</span>
+        <span className="text-xs text-muted-foreground">{t('alertDaysUnit')}</span>
       </div>
     );
   }
@@ -215,6 +212,7 @@ export function ExpiryTrackedSection({
   subdomain,
   isOwnerOrAdmin,
 }: ExpiryTrackedSectionProps) {
+  const t = useTranslations('store.productExpiry.trackedSection');
   const [search, setSearch] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
@@ -240,10 +238,10 @@ export function ExpiryTrackedSection({
       <div className="flex items-center gap-3 flex-wrap">
         <div className="w-full max-w-xs">
           <InputField
-            label="Buscar producto"
-            ariaLabel="Buscar producto"
+            label={t('searchLabel')}
+            ariaLabel={t('searchLabel')}
             hideLabel
-            placeholder="Buscar por nombre…"
+            placeholder={t('searchPlaceholder')}
             value={search}
             inputMode="search"
             onChange={(e) => setSearch(e.currentTarget.value)}
@@ -257,9 +255,7 @@ export function ExpiryTrackedSection({
           data-testid="expiry-tracked-empty"
           className="text-sm text-muted-foreground py-4"
         >
-          {search
-            ? 'No hay productos que coincidan con la búsqueda.'
-            : 'No hay productos con seguimiento de vencimientos registrados.'}
+          {search ? t('searchNoResults') : t('empty')}
         </p>
       ) : (
         <>
@@ -268,16 +264,16 @@ export function ExpiryTrackedSection({
               <thead>
                 <tr className="border-b border-border bg-muted/50">
                   <th className="py-2.5 px-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                    Producto
+                    {t('columns.product')}
                   </th>
                   <th className="py-2.5 px-2 text-right text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                    Lotes
+                    {t('columns.batches')}
                   </th>
                   <th className="py-2.5 px-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                    Estado
+                    {t('columns.status')}
                   </th>
                   <th className="py-2.5 px-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                    Aviso
+                    {t('columns.notice')}
                   </th>
                   <th className="py-2.5 px-2" />
                 </tr>
@@ -329,7 +325,7 @@ export function ExpiryTrackedSection({
                             className="inline-flex items-center gap-1 rounded-md bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
                           >
                             <Plus className="size-3" />
-                            Lote
+                            {t('addBatch')}
                           </button>
                         </td>
                       </tr>
@@ -338,19 +334,19 @@ export function ExpiryTrackedSection({
                       {isExpanded && product.batches.length > 0 && (
                         <tr className="bg-muted/10 border-t border-border/30">
                           <th className="py-1.5 pl-12 pr-2 text-left text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-widest">
-                            Código
+                            {t('subColumns.code')}
                           </th>
                           <th className="py-1.5 px-2 text-right text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-widest">
-                            Cant.
+                            {t('subColumns.qty')}
                           </th>
                           <th className="py-1.5 px-2 text-left text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-widest">
-                            Vencimiento
+                            {t('subColumns.expiry')}
                           </th>
                           <th className="py-1.5 px-2 text-left text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-widest">
-                            Sucursal
+                            {t('subColumns.branch')}
                           </th>
                           <th className="py-1.5 px-2 text-left text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-widest">
-                            Estado
+                            {t('subColumns.status')}
                           </th>
                           <th />
                         </tr>
@@ -359,7 +355,7 @@ export function ExpiryTrackedSection({
                       {isExpanded && product.batches.length === 0 && (
                         <tr className="border-t border-border/40 bg-muted/20">
                           <td colSpan={6} className="py-3 pl-12 text-xs text-muted-foreground italic">
-                            Sin lotes activos registrados.
+                            {t('noBatches')}
                           </td>
                         </tr>
                       )}

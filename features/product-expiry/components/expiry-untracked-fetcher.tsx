@@ -1,3 +1,5 @@
+import { getTranslations } from 'next-intl/server';
+
 import { ExpiryUntrackedRow } from '@/features/product-expiry/components/expiry-untracked-row';
 import { getProductsWithoutExpiryTrackingData } from '@/features/product-expiry/data/get-products-without-expiry-tracking.data';
 import type { ExpiryUntrackedFetcherProps } from '@/features/product-expiry/types';
@@ -7,14 +9,13 @@ export async function ExpiryUntrackedFetcher({
   subdomain,
   search,
 }: ExpiryUntrackedFetcherProps) {
+  const t = await getTranslations('store.productExpiry');
   const products = await getProductsWithoutExpiryTrackingData(storeId, search);
 
   if (products.length === 0) {
     return (
       <p className="px-4 py-6 text-sm text-muted-foreground text-center">
-        {search
-          ? 'No hay productos que coincidan con la búsqueda.'
-          : 'Todos los productos tienen seguimiento de vencimientos activado.'}
+        {search ? t('untrackedPanel.searchNoResults') : t('untrackedPanel.allTracked')}
       </p>
     );
   }

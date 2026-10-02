@@ -2687,16 +2687,43 @@
       },
       "trackedSection": {
         "empty": "No products with expiry tracking registered.",
-        "addBatch": "+ Batch",
+        "searchNoResults": "No products match your search.",
+        "noBatches": "No active batches registered.",
+        "searchLabel": "Search product",
+        "searchPlaceholder": "Search by name…",
+        "alertDaysUnit": "days",
+        "addBatch": "Batch",
+        "statusLabels": {
+          "EXPIRED": "Expired",
+          "NEAR_EXPIRY": "Near expiry",
+          "OK": "Active"
+        },
         "columns": {
           "product": "Product",
-          "batches": "Active Batches",
+          "batches": "Batches",
+          "status": "Status",
+          "notice": "Notice"
+        },
+        "subColumns": {
+          "code": "Code",
+          "qty": "Qty.",
+          "expiry": "Expiry",
+          "branch": "Branch",
           "status": "Status"
         }
       },
       "untrackedPanel": {
-        "heading": "Not tracked ({count})",
-        "allTracked": "All products have expiry tracking enabled."
+        "heading": "Not tracked",
+        "allTracked": "All products have expiry tracking enabled.",
+        "searchNoResults": "No products match your search."
+      },
+      "untrackedRow": {
+        "activating": "Activating…",
+        "activate": "Enable tracking"
+      },
+      "operationsPage": {
+        "trackedHeading": "Tracked",
+        "loading": "Loading…"
       }
     },
     "pos": {

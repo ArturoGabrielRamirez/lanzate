@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 
 import { Button } from '@/features/global/components/button/button';
@@ -7,6 +8,7 @@ import { handleEnableExpiryTrackingAction } from '@/features/product-expiry/acti
 import type { ExpiryUntrackedRowProps } from '@/features/product-expiry/types';
 
 export function ExpiryUntrackedRow({ product, subdomain }: ExpiryUntrackedRowProps) {
+  const t = useTranslations('store.productExpiry.untrackedRow');
   const [isPending, startTransition] = useTransition();
 
   function handleActivate() {
@@ -25,7 +27,7 @@ export function ExpiryUntrackedRow({ product, subdomain }: ExpiryUntrackedRowPro
         disabled={isPending}
         className="shrink-0 text-xs h-7"
       >
-        {isPending ? 'Activando…' : 'Activar seguimiento'}
+        {isPending ? t('activating') : t('activate')}
       </Button>
     </div>
   );

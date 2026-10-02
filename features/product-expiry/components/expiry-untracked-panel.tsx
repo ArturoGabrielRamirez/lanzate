@@ -3,6 +3,7 @@
 import { ChevronDown } from 'lucide-react';
 import { Search } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
+import { useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 
 import { InputField } from '@/features/global/components/form';
@@ -15,6 +16,7 @@ import {
 import { cn } from '@/features/shadcn/utils/cn';
 
 export function ExpiryUntrackedPanel({ count, children }: ExpiryUntrackedPanelProps) {
+  const t = useTranslations('store.productExpiry.untrackedPanel');
   const [isPending, startTransition] = useTransition();
   const [search, setSearch] = useQueryState(
     'uq',
@@ -24,7 +26,7 @@ export function ExpiryUntrackedPanel({ count, children }: ExpiryUntrackedPanelPr
   if (count === 0) {
     return (
       <p data-testid="all-tracked-message" className="text-sm text-muted-foreground py-2">
-        Todos los productos tienen seguimiento de vencimientos activado.
+        {t('allTracked')}
       </p>
     );
   }
@@ -33,7 +35,7 @@ export function ExpiryUntrackedPanel({ count, children }: ExpiryUntrackedPanelPr
     <Collapsible defaultOpen={false}>
       <CollapsibleTrigger className="flex w-full items-center justify-between rounded-md border border-border px-3 py-2.5 text-sm font-medium hover:bg-muted/50 transition-colors">
         <span className="flex items-center gap-2">
-          Sin seguimiento
+          {t('heading')}
           <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
             {count}
           </span>

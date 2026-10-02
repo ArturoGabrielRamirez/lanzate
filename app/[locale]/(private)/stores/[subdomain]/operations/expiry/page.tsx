@@ -34,16 +34,17 @@ export default async function OperationsExpiryPage({
   const storeId = accessContext.store.id;
   const isOwnerOrAdmin = accessContext.isOwner;
 
-  const [trackedProducts, untrackedCount] = await Promise.all([
+  const [trackedProducts, untrackedCount, t] = await Promise.all([
     getProductsWithExpiryTrackingData(storeId),
     countProductsWithoutExpiryTrackingData(storeId),
+    getTranslations('store.productExpiry.operationsPage'),
   ]);
 
   return (
     <ContainerInner className="grow flex flex-col gap-6">
       <section className="flex flex-col gap-3">
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-          Con seguimiento
+          {t('trackedHeading')}
         </h2>
         <ExpiryTrackedSection
           products={trackedProducts}
@@ -58,7 +59,7 @@ export default async function OperationsExpiryPage({
           <Suspense
             fallback={
               <div className="px-4 py-6 text-sm text-muted-foreground text-center">
-                Cargando…
+                {t('loading')}
               </div>
             }
           >
