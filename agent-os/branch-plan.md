@@ -126,6 +126,7 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 |---------|--------------|-------|
 | Legal content i18n | `feature/legal-i18n` | Columna `locale` en tabla de legal content para multi-idioma |
 | GDPR anonymization | `feature/gdpr-anonymization` | `cleanup_user_references()` y `cleanup_expired_retention()` — pendiente antes de expansión a mercados con GDPR |
+| BatchAdjustmentType `CARGA_ERRONEA` | próxima rama que toque Prisma | Nuevo tipo de ajuste para cuando se activó seguimiento por error. Sin `costAmount`. Cierra los lotes con historial limpio y habilita desactivar tracking. Actualmente el flujo es: reportar con PERDIDA_TOTAL escribiendo motivo en el campo `reason`. |
 
 ---
 
