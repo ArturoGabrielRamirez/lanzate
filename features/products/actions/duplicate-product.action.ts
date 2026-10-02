@@ -24,7 +24,7 @@ export async function duplicateProductAction(productId: string, storeId: string)
     return actionWrapper<{ id: string; name: string }>(async () => {
         const { dbUser } = await requireAuth();
 
-        await requireStoreAccessForAction(storeId, dbUser.id);
+        await requireStoreAccessForAction(storeId, dbUser.id, 'can_create_products');
 
         const newProduct = await duplicateProductService(productId, storeId);
 

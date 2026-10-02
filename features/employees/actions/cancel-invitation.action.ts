@@ -22,7 +22,7 @@ export async function cancelInvitationAction(
       throw new Error('errors.employees.invitationNotFound');
     }
 
-    await requireStoreAccessForAction(invitation.storeId, dbUser.id);
+    await requireStoreAccessForAction(invitation.storeId, dbUser.id, 'can_manage_employees');
 
     await cancelInvitationService(invitationId, dbUser.id, invitation.storeId);
 

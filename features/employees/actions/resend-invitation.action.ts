@@ -17,7 +17,7 @@ export async function resendInvitationAction(invitationId: string, subdomain: st
       throw new Error('errors.employees.invitationNotFound');
     }
 
-    await requireStoreAccessForAction(invitation.storeId, dbUser.id);
+    await requireStoreAccessForAction(invitation.storeId, dbUser.id, 'can_manage_employees');
 
     const inviterName =
       dbUser.displayName ??

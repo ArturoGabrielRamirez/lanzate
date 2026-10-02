@@ -28,7 +28,7 @@ export async function updateVariantAction(
   return actionWrapper<{ updated: boolean }>(async () => {
     const { dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
-    await requireStoreAccessForAction(storeId, dbUser.id);
+    await requireStoreAccessForAction(storeId, dbUser.id, 'can_update_products');
 
     // Verify ownership: variant → product → store
     const isOwner = await checkVariantOwnershipData(variantId, storeId);

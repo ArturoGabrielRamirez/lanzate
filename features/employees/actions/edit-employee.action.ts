@@ -31,7 +31,7 @@ export async function editEmployeeAction(
       throw new Error('errors.employees.notFound');
     }
 
-    await requireStoreAccessForAction(employee.storeId, dbUser.id);
+    await requireStoreAccessForAction(employee.storeId, dbUser.id, 'can_manage_employees');
 
     const updated = await editEmployeeService(
       employeeId,

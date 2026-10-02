@@ -56,7 +56,7 @@ export async function bulkUpdateProductsAction(
   return actionWrapper<{ count: number }>(async () => {
     const { dbUser } = await requireAuth();
 
-    await requireStoreAccessForAction(storeId, dbUser.id);
+    await requireStoreAccessForAction(storeId, dbUser.id, 'can_update_products');
 
     if (productIds.length === 0) {
       throw new Error(PRODUCT_ERROR_MESSAGES.BULK_NO_SELECTION);

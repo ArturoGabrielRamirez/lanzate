@@ -19,7 +19,7 @@ export async function removeEmployeeAction(employeeId: string, subdomain: string
       throw new Error('errors.employees.notFound');
     }
 
-    await requireStoreAccessForAction(employee.storeId, dbUser.id);
+    await requireStoreAccessForAction(employee.storeId, dbUser.id, 'can_manage_employees');
 
     await removeEmployeeService(employeeId, dbUser.id, employee.storeId);
 

@@ -57,7 +57,7 @@ export async function updateProductAction(
 
     const storeId = await getProductStoreIdData(productId);
     if (!storeId) throw new Error(PRODUCT_ERROR_MESSAGES.NOT_FOUND);
-    await requireStoreAccessForAction(storeId, dbUser.id);
+    await requireStoreAccessForAction(storeId, dbUser.id, 'can_update_products');
 
     if (input.basicInfo) {
       const partialSchema = productBasicInfoSchema.partial();

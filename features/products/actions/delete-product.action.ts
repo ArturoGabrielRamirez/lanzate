@@ -37,7 +37,7 @@ export async function deleteProductAction(productId: string, storeId: string) {
   return actionWrapper<{ deleted: boolean }>(async () => {
     const { dbUser } = await requireAuth();
 
-    await requireStoreAccessForAction(storeId, dbUser.id);
+    await requireStoreAccessForAction(storeId, dbUser.id, 'can_update_products');
 
     await deleteProductService(productId, storeId);
 

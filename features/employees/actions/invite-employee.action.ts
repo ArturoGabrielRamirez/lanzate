@@ -20,7 +20,7 @@ export async function inviteEmployeeAction(
   return actionWrapper<StoreInvitation>(async () => {
     const { authUser, dbUser } = await requireAuth();
 
-    await requireStoreAccessForAction(storeId, dbUser.id);
+    await requireStoreAccessForAction(storeId, dbUser.id, 'can_manage_employees');
 
     const validatedData = await inviteEmployeeSchema.validate(formData, {
       abortEarly: false,
