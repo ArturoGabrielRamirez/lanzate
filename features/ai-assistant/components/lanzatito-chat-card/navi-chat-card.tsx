@@ -194,7 +194,7 @@ export function NaviChatCard({
 
   function renderStorePicker() {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center gap-5 p-5">
+      <div className="flex-1 flex flex-col items-center justify-start gap-5 p-5 pt-8 overflow-y-auto">
         <div className="flex flex-col items-center gap-1 text-center">
           <span className="text-sm font-semibold text-foreground">¿Con cuál tienda querés hablar?</span>
           <span className="text-xs text-muted-foreground">Podés cambiar en cualquier momento desde el selector de arriba</span>
