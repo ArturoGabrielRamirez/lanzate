@@ -11,6 +11,7 @@ import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/pro
 import { bundleSchema } from '@/features/products/schemas/product.schema';
 import { createBundleService } from '@/features/products/services/create-bundle.service';
 import type { CreateBundleInput } from '@/features/products/types/product.types';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 import type { ProductBundle } from '@prisma/client';
 
@@ -22,16 +23,22 @@ import type { ProductBundle } from '@prisma/client';
  * Flow:
  * 1. Authenticate user via Supabase
  * 2. Validate input with bundleSchema
- * 3. Call createBundleService to persist the bundle
- * 4. Revalidate bundle pages
- * 5. Return the created bundle
+ * 3. Require the caller to belong to input.storeId (owner or employee with
+ *    can_create_products) — previously resolved "the user's store" by
+ *    comparing Store.id against the caller's own id, which never matched,
+ *    so this action never worked for anyone
+ *    (docs/account-store-branch-lifecycle.md §7, hallazgo E)
+ * 4. Call createBundleService to persist the bundle
+ * 5. Revalidate bundle pages
+ * 6. Return the created bundle
  *
- * @param input - Bundle creation input (name, description, price, items)
+ * @param input - Bundle creation input (storeId, name, description, price, items)
  * @returns ServerResponse with created bundle or error
  *
  * @example
  * ```tsx
  * const result = await createBundleAction({
+ *   storeId: 'store-1',
  *   name: 'Starter Pack',
  *   price: 29.99,
  *   isActive: true,
@@ -44,11 +51,13 @@ import type { ProductBundle } from '@prisma/client';
  */
 export async function createBundleAction(input: CreateBundleInput) {
   return actionWrapper<ProductBundle>(async () => {
-    const { authUser, dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
+    const { dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
     await bundleSchema.validate(input, { abortEarly: false });
 
-    const result = await createBundleService(input, authUser.id);
+    await requireStoreAccessForAction(input.storeId, dbUser.id, 'can_create_products');
+
+    const result = await createBundleService(input);
 
     fireLog({
       userId: dbUser.id,

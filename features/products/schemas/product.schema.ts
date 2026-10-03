@@ -224,6 +224,7 @@ const bundleItemSchema = yup.object({
  * Bundle Schema
  */
 export const bundleSchema = yup.object({
+  storeId: yup.string().required(V.BUNDLE_STORE_ID_REQUIRED),
   name: nameField.required(V.BUNDLE_NAME_REQUIRED),
   description: descriptionField.optional(),
   price: priceField.required(V.BUNDLE_PRICE_REQUIRED),

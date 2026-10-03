@@ -21,6 +21,7 @@ import type {
   CreateFullProductInput,
   ProductWithAllRelations,
 } from '@/features/products/types/product.types';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 /**
  * Create Product Server Action
@@ -54,6 +55,8 @@ export async function createProductAction(input: CreateFullProductInput) {
   return actionWrapper<ProductWithAllRelations>(async () => {
     const { dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
+    const accessContext = await requireStoreAccessForAction(input.storeId, dbUser.id, 'can_create_products');
+
     await productBasicInfoSchema.validate(input.basicInfo, { abortEarly: false });
 
     if (input.images && input.images.length > 0) {
@@ -66,7 +69,7 @@ export async function createProductAction(input: CreateFullProductInput) {
       }
     }
 
-    const product = await createProductService(input, dbUser.id);
+    const product = await createProductService(input, accessContext.store.ownerId);
 
     fireLog({
       userId: dbUser.id,

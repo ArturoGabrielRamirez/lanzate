@@ -10,8 +10,16 @@
  * - Handles digital product creation when is_digital flag is set
  * - Orchestrates product with variants, images, and inventory
  *
+ * Store access (owner or employee with can_create_products) is verified by
+ * the caller via requireStoreAccessForAction — this service trusts storeId
+ * is already authorized.
+ *
  * @param input - Full product creation input
- * @param userId - The ID of the user creating the product (store owner)
+ * @param ownerId - The store OWNER's id — used to resolve the subscription
+ *   plan, never the acting employee's own (unrelated) subscription. Mirrors
+ *   createBranchService's `ownerId` param for the same reason: an employee
+ *   without a personal subscription must not make the store's own plan
+ *   evaluate as FREE (docs/account-store-branch-lifecycle.md §7, hallazgo B).
  * @returns The created product with all relations
  * @throws Error if attribute limit exceeded for account type
  */
@@ -24,22 +32,16 @@ import type {
   CreateFullProductInput,
   ProductWithAllRelations,
 } from '@/features/products/types/product.types';
-import { countStoreProductsData, getOwnedStoreByIdData } from '@/features/stores/data';
+import { countStoreProductsData } from '@/features/stores/data';
 import { hasExceededAttributeLimit, hasReachedProductsPerStoreLimit } from '@/features/subscriptions/config';
 import { getUserSubscriptionData } from '@/features/subscriptions/data';
 
 export async function createProductService(
   input: CreateFullProductInput,
-  userId: string
+  ownerId: string
 ): Promise<ProductWithAllRelations> {
-  const ownedStore = await getOwnedStoreByIdData(input.storeId, userId);
-
-  if (!ownedStore) {
-    throw new Error(PRODUCT_ERROR_MESSAGES.STORE_NOT_FOUND);
-  }
-
-  // Get user's subscription to determine account type
-  const subscription = await getUserSubscriptionData(userId);
+  // Get the store owner's subscription to determine account type
+  const subscription = await getUserSubscriptionData(ownerId);
   const accountType = subscription?.accountType ?? AccountType.FREE;
 
   const currentProductCount = await countStoreProductsData(input.storeId);

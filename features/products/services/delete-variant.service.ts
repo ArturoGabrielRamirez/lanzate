@@ -4,26 +4,23 @@ import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
 import { convertToSimpleProductData } from '@/features/products/data/convert-to-simple-product.data';
 import { deleteVariantData } from '@/features/products/data/delete-variant.data';
 import type { DeleteVariantResult } from '@/features/products/types';
-import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
 import { prisma } from '@/lib/prisma';
 
 function isForeignKeyViolation(error: unknown): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003';
 }
 
+/**
+ * Store access (owner or employee with can_update_products) is verified by
+ * the caller via requireStoreAccessForActionBySubdomain — this service
+ * trusts storeId is already authorized.
+ */
 export async function deleteVariantService(
   variantId: string,
-  subdomain: string,
-  userId: string,
+  storeId: string,
 ): Promise<DeleteVariantResult> {
-  const store = await getOwnedStoreBySubdomainData(subdomain.toLowerCase(), userId);
-
-  if (!store) {
-    throw new Error(PRODUCT_ERROR_MESSAGES.STORE_NOT_FOUND);
-  }
-
   const variant = await prisma.productVariant.findFirst({
-    where: { id: variantId, product: { storeId: store.id } },
+    where: { id: variantId, product: { storeId } },
     select: { id: true, product: { select: { id: true, _count: { select: { variants: true } } } } },
   });
 

@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
-import { getSubscriptionByUserEmailData } from '@/features/billing/data/getSubscriptionByUserEmail.data';
+import { getSubscriptionByUserIdData } from '@/features/billing/data/getSubscriptionByUserId.data';
 import { ContainerInner } from '@/features/global/components/container';
 import { ProductFilters } from '@/features/products/components/product-filters';
 import { ProductListFetcher } from '@/features/products/components/product-list-fetcher';
@@ -46,8 +46,12 @@ export default async function ProductListPage({
   const accessContext = await requireStoreAccess(subdomain, dbUser.id, 'can_create_products');
   const storeId = accessContext.store.id;
 
+  // The store's product limit is governed by the OWNER's plan, never the
+  // acting employee's own (unrelated) subscription — same reasoning as
+  // create-branch.service.ts (docs/account-store-branch-lifecycle.md §7,
+  // hallazgo B).
   const [subscription, currentProductCount] = await Promise.all([
-    getSubscriptionByUserEmailData(dbUser.email),
+    getSubscriptionByUserIdData(accessContext.store.ownerId),
     countStoreProductsData(storeId),
   ]);
 

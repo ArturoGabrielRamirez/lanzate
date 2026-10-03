@@ -8,9 +8,11 @@ import { fireLog } from '@/features/global/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
+import { getBundleStoreIdData } from '@/features/products/data';
 import { updateBundleSchema } from '@/features/products/schemas';
 import { updateBundleService } from '@/features/products/services';
 import type { UpdateBundleInput } from '@/features/products/types';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 import type { ProductBundle } from '@prisma/client';
 
@@ -45,11 +47,16 @@ import type { ProductBundle } from '@prisma/client';
  */
 export async function updateBundleAction(input: UpdateBundleInput) {
   return actionWrapper<ProductBundle>(async () => {
-    const { authUser, dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
+    const { dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
+
+    const storeId = await getBundleStoreIdData(input.id);
+    if (!storeId) throw new Error(PRODUCT_ERROR_MESSAGES.BUNDLE_NOT_FOUND);
+
+    await requireStoreAccessForAction(storeId, dbUser.id, 'can_update_products');
 
     await updateBundleSchema.validate(input, { abortEarly: false });
 
-    const result = await updateBundleService(input, authUser.id);
+    const result = await updateBundleService(input, storeId);
 
     fireLog({
       userId: dbUser.id,

@@ -272,6 +272,7 @@ export const PRODUCT_VALIDATION_MESSAGES = {
   BUNDLE_PRICE_REQUIRED: 'products.validation.bundlePriceRequired',
   BUNDLE_MIN_ITEMS: 'products.validation.bundleMinItems',
   BUNDLE_PRODUCT_ID_REQUIRED: 'products.validation.bundleProductIdRequired',
+  BUNDLE_STORE_ID_REQUIRED: 'products.validation.bundleStoreIdRequired',
 
   // Status validation
   STATUS_INVALID: 'products.validation.statusInvalid',

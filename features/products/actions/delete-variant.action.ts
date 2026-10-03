@@ -9,12 +9,15 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { deleteVariantService } from '@/features/products/services/delete-variant.service';
+import { requireStoreAccessForActionBySubdomain } from '@/features/stores/services/require-store-access.service';
 
 export async function deleteVariantAction(variantId: string, subdomain: string) {
   return actionWrapper<{ deleted?: boolean; convertedToSimple?: boolean }>(async () => {
     const { dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
-    const result = await deleteVariantService(variantId, subdomain, dbUser.id);
+    const accessContext = await requireStoreAccessForActionBySubdomain(subdomain, dbUser.id, 'can_update_products');
+
+    const result = await deleteVariantService(variantId, accessContext.store.id);
 
     fireLog({
       userId: dbUser.id,

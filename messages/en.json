@@ -3663,6 +3663,7 @@
       "bundlePriceRequired": "Bundle price is required",
       "bundleMinItems": "A bundle must contain at least 2 items",
       "bundleProductIdRequired": "Bundle product ID is required",
+      "bundleStoreIdRequired": "Store ID is required",
       "statusInvalid": "Invalid product status"
     },
     "inventoryStatus": {

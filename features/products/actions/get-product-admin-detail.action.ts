@@ -6,6 +6,7 @@ import { formatSuccess } from '@/features/global/utils/format-response';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { getProductAdminDetailService } from '@/features/products/services/get-product-admin-detail.service';
 import type { AdminProductDetail } from '@/features/products/types/product-detail.types';
+import { requireStoreAccessForActionBySubdomain } from '@/features/stores/services/require-store-access.service';
 
 /**
  * Get Product Admin Detail Server Action
@@ -26,7 +27,9 @@ export async function getProductAdminDetailAction(productId: string, subdomain: 
   return actionWrapper<AdminProductDetail>(async () => {
     const { dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
-    const product = await getProductAdminDetailService(productId, subdomain, dbUser.id);
+    const accessContext = await requireStoreAccessForActionBySubdomain(subdomain, dbUser.id, 'can_update_products');
+
+    const product = await getProductAdminDetailService(productId, accessContext.store.id);
 
     return formatSuccess(PRODUCT_SUCCESS_MESSAGES.FETCHED, product);
   });

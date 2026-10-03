@@ -6,29 +6,29 @@ import { prisma } from '@/lib/prisma';
 
 /**
  * Business logic for bundle creation
- * - Validates all products exist and belong to store
+ * - Validates all products exist and belong to storeId
  * - Validates variants (if specified) belong to products
  * - Creates bundle with items
+ *
+ * Store access (owner or employee with can_create_products) is verified by
+ * the caller via requireStoreAccessForAction — this service trusts storeId
+ * is already authorized. Previously resolved "the user's store" via
+ * `prisma.store.findFirst({ where: { id: userId } })` — comparing
+ * `Store.id` against a `User.id` cuid, which can never match — so bundle
+ * creation never worked for anyone, owner included
+ * (docs/account-store-branch-lifecycle.md §7, hallazgo E).
  */
 export async function createBundleService(
-  input: CreateBundleInput,
-  userId: string
+  input: CreateBundleInput
 ) {
-  // Get user's store
-  const store = await prisma.store.findFirst({
-    where: { id: userId },
-  });
-
-  if (!store) {
-    throw new Error(PRODUCT_ERROR_MESSAGES.STORE_NOT_FOUND);
-  }
+  const { storeId } = input;
 
   // Validate all products exist and belong to the store
   const productIds = input.items.map((item) => item.productId);
   const products = await prisma.product.findMany({
     where: {
       id: { in: productIds },
-      storeId: store.id,
+      storeId,
     },
     include: {
       variants: true,
@@ -53,7 +53,7 @@ export async function createBundleService(
 
   // Create bundle
   return await createBundleData({
-    storeId: store.id,
+    storeId,
     name: input.name,
     description: input.description,
     price: input.price,
