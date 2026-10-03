@@ -282,16 +282,13 @@ export interface BranchSetupChecklistShellProps {
 
 export interface StoreTopNavProps {
     subdomain: string;
-    /** Count of batches that are expired or near expiry, shown as a badge on the operations nav item. */
-    expiryAlertCount?: number;
+    notificationsData: import('@/features/stores/types/notifications.types').StoreNotificationsData;
 }
 
 export interface StoreSideNavProps {
     subdomain: string;
     /** Optional access context for employee permission-based nav filtering. When absent or isOwner: true, all sections are shown. */
     accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
-    /** Count of batches that are expired or near expiry, shown as a badge on the expiry sub-nav item. */
-    expiryAlertCount?: number;
 }
 
 export interface StoreAdminSidebarProps {
@@ -299,8 +296,6 @@ export interface StoreAdminSidebarProps {
     storeId?: string;
     /** Optional access context for employee permission-based nav filtering. When absent or isOwner: true, all sections are shown. */
     accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
-    /** Count of batches that are expired or near expiry, shown as a badge on the products/expiry nav items. */
-    expiryAlertCount?: number;
 }
 
 export interface PaymentSettingsCardProps {

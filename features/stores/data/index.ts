@@ -51,3 +51,4 @@ export { getStoreLegalContentData } from '@/features/stores/data/get-store-legal
 export { upsertStoreLegalContentData } from '@/features/stores/data/upsert-store-legal-content.data';
 
 export { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
+export { getStoreNotificationsData } from '@/features/stores/data/get-store-notifications.data';

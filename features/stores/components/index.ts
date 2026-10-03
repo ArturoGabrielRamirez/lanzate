@@ -23,6 +23,7 @@ export { AdminPanelSection } from "@/features/stores/components/admin-panel-sect
 export { StoreHeaderVisual } from "@/features/stores/components/store-header-visual";
 // StoreHeaderBar is a server component - import directly from its file, not from barrel export
 export { StoreHeaderSkeleton } from "@/features/stores/components/store-header-skeleton";
+export { StoreNotifierButton } from "@/features/stores/components/store-notifier-button";
 export { StoreHeaderToolbar } from "@/features/stores/components/store-header-toolbar";
 export { ShareStoreDialog } from "@/features/stores/components/share-store-dialog";
 export { StoreTabs } from "@/features/stores/components/store-tabs";

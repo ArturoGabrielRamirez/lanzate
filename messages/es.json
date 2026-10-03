@@ -1544,6 +1544,17 @@
       "promotions": "Campañas",
       "expiry": "Vencimientos"
     },
+    "notifications": {
+      "title": "Notificaciones",
+      "nearExpiry": "{count} {count, plural, one {lote} other {lotes}} por vencer",
+      "expired": "{count} {count, plural, one {lote vencido} other {lotes vencidos}}",
+      "pendingCredit": "{count} {count, plural, one {lote} other {lotes}} en crédito pendiente",
+      "openOrders": "{count} {count, plural, one {orden} other {órdenes}} sin atender",
+      "empty": "Estás al día",
+      "ariaLabel": "Notificaciones",
+      "ariaLabelWithCount": "{count} {count, plural, one {notificación pendiente} other {notificaciones pendientes}}",
+      "close": "Cerrar"
+    },
     "comingSoon": {
       "default": "Próximamente"
     },

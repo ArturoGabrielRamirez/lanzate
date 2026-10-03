@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Container } from "@/features/global/components/container";
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
 import { cn } from "@/features/shadcn/utils/cn";
+import { StoreNotifierButton } from "@/features/stores/components/store-notifier-button";
 import { STORE_SETTINGS_SECTIONS } from "@/features/stores/constants/routes";
 import type { StoreTopNavProps } from "@/features/stores/types/components";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -14,7 +15,6 @@ interface TopNavItem {
   label: string;
   href: string;
   active: boolean;
-  badge?: number;
   shortcut: string;
 }
 
@@ -22,7 +22,7 @@ const TAB_CLASS = "shrink-0 whitespace-nowrap border-b-2 px-1 py-3 text-sm font-
 const TAB_ACTIVE_CLASS = "border-primary text-foreground text-primary";
 const TAB_INACTIVE_CLASS = "border-transparent text-muted-foreground hover:text-foreground";
 
-export function StoreTopNav({ subdomain, expiryAlertCount }: StoreTopNavProps) {
+export function StoreTopNav({ subdomain, notificationsData }: StoreTopNavProps) {
   const pathname = usePathname();
   const t = useTranslations("store.sidebar");
 
@@ -36,7 +36,6 @@ export function StoreTopNav({ subdomain, expiryAlertCount }: StoreTopNavProps) {
       label: t("myStore"),
       href: `${storeBase}/operations`,
       active: segment === "operations",
-      badge: expiryAlertCount,
       shortcut: "1",
     },
     {
@@ -62,7 +61,7 @@ export function StoreTopNav({ subdomain, expiryAlertCount }: StoreTopNavProps) {
   return (
     <div className="hidden lg:block border-b bg-card dark:bg-sidebar-primary-foreground shadow-md dark:shadow-2xl">
       <Container innerClassName="flex items-center">
-        <nav className="flex items-center gap-6 overflow-x-auto">
+        <nav className="flex items-center gap-6 overflow-x-auto flex-1">
           {items.map((item) => (
             <Link
               key={item.key}
@@ -71,16 +70,14 @@ export function StoreTopNav({ subdomain, expiryAlertCount }: StoreTopNavProps) {
             >
               <span className="flex items-center gap-1.5">
                 {item.label}
-                {item.badge && item.badge > 0 ? (
-                  <span className="min-w-4 h-4 rounded-full bg-destructive text-destructive-foreground text-[9px] font-bold leading-none flex items-center justify-center px-1">
-                    {item.badge > 99 ? "99+" : item.badge}
-                  </span>
-                ) : null}
                 <InlineShortcut keys={[item.shortcut]} className="ml-0" />
               </span>
             </Link>
           ))}
         </nav>
+        <div className="ml-auto shrink-0 flex items-center py-1">
+          <StoreNotifierButton notificationsData={notificationsData} subdomain={subdomain} />
+        </div>
       </Container>
     </div>
   );

@@ -26,7 +26,7 @@ function canSeeSection(
 
 const HELP_SEGMENTS = ["support", "docs", "feedback"];
 
-export function StoreSideNav({ subdomain, accessContext, expiryAlertCount }: StoreSideNavProps) {
+export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
   const pathname = usePathname();
   const router = useRouter();
   const t = useTranslations("store.sidebar");
@@ -55,9 +55,7 @@ export function StoreSideNav({ subdomain, accessContext, expiryAlertCount }: Sto
     danger: t("danger"),
   };
 
-  const allSectionItems = getSubNavButtons(storeBase, segment, subsegment, subNavLabels, {
-    expiry: expiryAlertCount,
-  });
+  const allSectionItems = getSubNavButtons(storeBase, segment, subsegment, subNavLabels);
 
   // Operations sub-nav: Inicio is owner-only; branches/employees filtered by employee permissions
   // Products sub-nav: filter expiry based on employee permissions
