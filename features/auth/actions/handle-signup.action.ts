@@ -6,8 +6,10 @@ import {
   AUTH_ERROR_MESSAGES,
   AUTH_SUCCESS_MESSAGES,
 } from '@/features/auth/constants';
+import { deleteAuthUserData } from '@/features/auth/data/delete-auth-user.data';
 import { findUserByEmailData } from '@/features/auth/data/findUserByEmail.data';
 import { signupSchema, type SignupInput } from '@/features/auth/schemas/auth.schema';
+import { ensureDbUserService } from '@/features/auth/services';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatError, formatSuccess } from '@/features/global/utils/format-response';
 import { createClient } from '@/lib/supabase/server';
@@ -75,6 +77,27 @@ export async function handleSignupAction(input: SignupInput, redirectTo?: string
 
     if (!authData.user) {
       throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
+    }
+
+    // Everything above assumes the Supabase project requires email
+    // confirmation, so signUp() never returns an active session — that's
+    // an external dashboard setting this code can't verify, not something
+    // guaranteed by the code itself. If it's ever off (misconfigured, or a
+    // fresh environment nobody set up yet), signUp() returns a session
+    // immediately and nothing else would ever create the `users` row for
+    // it — unlike the normal confirm-later path, there's no callback hit
+    // and no later login to self-heal through. Defend it here directly:
+    // resolve/create the row right now, and if that fails, undo both the
+    // session AND the just-created Auth user (safe here — this is a
+    // brand-new signup, not an existing account) so a retry doesn't bump
+    // into a confirmed-but-broken identity.
+    if (authData.session) {
+      try {
+        await ensureDbUserService(supabase, authData.user);
+      } catch (createError) {
+        await deleteAuthUserData(authData.user.id);
+        throw createError;
+      }
     }
 
     return formatSuccess(AUTH_SUCCESS_MESSAGES.SIGNUP, {
