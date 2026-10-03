@@ -1,6 +1,7 @@
+import type { ChatMessage } from '@/features/ai-assistant/types/ai-assistant.types';
+
 import type { AiMessage } from '@prisma/client';
 
-import type { ChatMessage } from '@/features/ai-assistant/types/ai-assistant.types';
 
 export function mapAiMessageToChatMessage(msg: AiMessage): ChatMessage {
   return {

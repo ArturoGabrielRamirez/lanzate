@@ -2,8 +2,8 @@
 
 import { ChevronDown } from 'lucide-react';
 import { Search } from 'lucide-react';
-import { parseAsString, useQueryState } from 'nuqs';
 import { useTranslations } from 'next-intl';
+import { parseAsString, useQueryState } from 'nuqs';
 import { useTransition } from 'react';
 
 import { InputField } from '@/features/global/components/form';
