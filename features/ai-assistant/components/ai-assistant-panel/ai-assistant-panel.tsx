@@ -17,11 +17,12 @@
 
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { History, RotateCcw, X } from 'lucide-react';
+import { ChevronDown, History, RotateCcw, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
+import { getNaviStoreListAction } from '@/features/ai-assistant/actions/get-navi-store-list.action';
 import { ChatThreadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/chat-thread-view';
 import { ConversationFullView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-full-view';
 import { ConversationListView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-list-view';
@@ -33,7 +34,7 @@ import { AI_PANEL_VARIANTS, IDLE_TIMEOUT_MS } from '@/features/ai-assistant/cons
 import { useNaviBubble } from '@/features/ai-assistant/hooks/use-navi-bubble';
 import { useNaviChat } from '@/features/ai-assistant/hooks/use-navi-chat';
 import { useNaviPanel } from '@/features/ai-assistant/hooks/use-navi-panel';
-import type { AiAssistantPanelProps, MascotState, PanelHeaderContentProps, PanelView } from '@/features/ai-assistant/types/ai-assistant.types';
+import type { AiAssistantPanelProps, MascotState, NaviStoreOption, PanelHeaderContentProps, PanelView } from '@/features/ai-assistant/types/ai-assistant.types';
 import { Button } from '@/features/global/components/button/button';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import {
@@ -42,13 +43,19 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@/features/shadcn/components/ui/drawer';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/features/shadcn/components/ui/popover';
 import { cn } from '@/features/shadcn/utils/cn';
 
 
-function PanelHeaderContent({ mascotState, title, hasMessages, onNewConversation, onHistory }: PanelHeaderContentProps) {
+function PanelHeaderContent({ mascotState, title, hasMessages, onNewConversation, onHistory, storeSelector }: PanelHeaderContentProps & { storeSelector?: React.ReactNode }) {
   return (
     <div className="flex items-center gap-3 px-3 py-2 border-b border-border shrink-0">
       <NaviMascot state={mascotState} size={56} />
+      {storeSelector}
       <span className="font-semibold text-sm text-foreground flex-1">
         {title}
       </span>
@@ -80,13 +87,45 @@ function PanelHeaderContent({ mascotState, title, hasMessages, onNewConversation
   );
 }
 
-export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanelProps) {
+const NAVI_STORE_STORAGE_KEY = 'navi_active_store';
+
+export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssistantPanelProps) {
   const t = useTranslations('aiAssistant');
   const { isOpen, toggle, close } = useNaviPanel();
   const isMobile = useIsMobile();
   const pathname = usePathname();
   // On the dashboard, the embedded card is the entry point — suppress the floating trigger/bubble
   const isDashboard = /\/dashboard$/.test(pathname);
+
+  // ── Store selector state ────────────────────────────────────────────────
+  const [activeStoreId, setActiveStoreId] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(NAVI_STORE_STORAGE_KEY) ?? initialStoreId;
+    } catch {
+      return initialStoreId;
+    }
+  });
+  const [stores, setStores] = useState<NaviStoreOption[]>([]);
+  const [storeSelectorOpen, setStoreSelectorOpen] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    getNaviStoreListAction(userId).then((result) => {
+      if (cancelled) return;
+      if (!result.hasError && result.payload) {
+        const list = result.payload;
+        setStores(list);
+        // If the stored storeId is no longer valid, reset to the first available
+        if (activeStoreId && !list.some((s) => s.id === activeStoreId)) {
+          const fallback = list[0]?.id ?? null;
+          setActiveStoreId(fallback);
+          try { if (fallback) localStorage.setItem(NAVI_STORE_STORAGE_KEY, fallback); } catch { /* ignore */ }
+        }
+      }
+    });
+    return () => { cancelled = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
 
   const {
     messages,
@@ -97,10 +136,17 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
     startNewConversation,
     isConversationFull,
   } = useNaviChat({
-    storeId: storeId ?? '',
+    storeId: activeStoreId,
     userId,
     planType,
   });
+
+  const handleStoreChange = useCallback((newStoreId: string) => {
+    startNewConversation();
+    setActiveStoreId(newStoreId);
+    setStoreSelectorOpen(false);
+    try { localStorage.setItem(NAVI_STORE_STORAGE_KEY, newStoreId); } catch { /* ignore */ }
+  }, [startNewConversation]);
 
   // ── View state ────────────────────────────────────────────────────────────
   const [view, setView] = useState<PanelView>('chat');
@@ -137,16 +183,56 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
   const quotaExhausted = quotaStatus !== null && !quotaStatus.allowed;
   const panelTitle = t('title');
 
+  const activeStore = stores.find((s) => s.id === activeStoreId);
+  const showSelector = stores.length > 1;
+
+  const storeSelector = showSelector ? (
+    <Popover open={storeSelectorOpen} onOpenChange={setStoreSelectorOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className="flex items-center gap-1 max-w-[100px] px-2 py-1 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted transition-colors truncate"
+          title={activeStore?.name ?? ''}
+        >
+          <span className="truncate">{activeStore?.name ?? '...'}</span>
+          <ChevronDown className="h-3 w-3 shrink-0" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-52 p-1">
+        <div className="flex flex-col gap-0.5 max-h-48 overflow-y-auto">
+          {stores.map((store) => (
+            <button
+              key={store.id}
+              type="button"
+              onClick={() => handleStoreChange(store.id)}
+              className={cn(
+                'flex flex-col items-start w-full px-2 py-1.5 rounded-md text-xs transition-colors text-left',
+                store.id === activeStoreId
+                  ? 'bg-muted text-foreground font-medium'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+              )}
+            >
+              <span className="truncate">{store.name}</span>
+              {store.role === 'EMPLOYEE' && (
+                <span className="text-[10px] text-muted-foreground">(empleado)</span>
+              )}
+            </button>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
+  ) : null;
+
   function renderPanelContent() {
     // Guard checks always take precedence over view state
     if (quotaExhausted) return <QuotaExhaustedView />;
     if (isConversationFull) return <ConversationFullView onStartNew={startNewConversation} />;
 
     // History list view — shows all past conversations for the store
-    if (view === 'history' && storeId) {
+    if (view === 'history' && activeStoreId) {
       return (
         <ConversationListView
-          storeId={storeId}
+          storeId={activeStoreId}
           onSelectConversation={(id) => {
             setSelectedConversationId(id);
             setView('conversation');
@@ -246,6 +332,7 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
                   hasMessages
                   onNewConversation={startNewConversation}
                   onHistory={() => setView('history')}
+                  storeSelector={storeSelector}
                 />
                 {renderPanelContent()}
               </motion.div>
@@ -270,6 +357,7 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
                   hasMessages
                   onNewConversation={startNewConversation}
                   onHistory={() => setView('history')}
+                  storeSelector={storeSelector}
                 />
               </DrawerHeader>
               <div className="flex flex-col flex-1 min-h-0 overflow-hidden">

@@ -5,7 +5,11 @@
  * All types are exported from this file and re-exported from the types index.
  */
 
+import type { SidebarAccessContext, StoreEmployeePermissions } from '@/features/employees/types/employee.types';
+
 import type { AccountType, AiMessage, AiMessageRole } from '@prisma/client';
+
+export type { SidebarAccessContext as NaviAccessContext, StoreEmployeePermissions };
 
 /**
  * The four animated states of the Lanzatito mascot.
@@ -122,7 +126,7 @@ export type UIMessageChunk =
 // ---------------------------------------------------------------------------
 
 export interface UseNaviChatParams {
-  storeId: string;
+  storeId: string | null;
   userId: string;
   planType: string;
 }
@@ -226,13 +230,33 @@ export interface QuotaCounterProps {
 
 /**
  * Props for the AiAssistantPanel component.
- * storeId is the currently active store; null when the user has no stores yet.
+ * initialStoreId is the owner's first store used as the pre-selected default;
+ * null when the user has no stores yet. The panel manages its own active store
+ * via the store selector + localStorage.
  */
 export interface AiAssistantPanelProps {
-  storeId: string | null;
+  initialStoreId: string | null;
   userId: string;
   planType: string;
 }
+
+/**
+ * A store option shown in Navi's store selector.
+ */
+export interface NaviStoreOption {
+  id: string;
+  name: string;
+  subdomain: string;
+  role: 'OWNER' | 'EMPLOYEE';
+}
+
+/**
+ * The access context result returned by getNaviStoreAccessData.
+ * null means the user has no valid relationship with the store.
+ */
+export type NaviAccessContextResult =
+  | { isOwner: true; permissions: null; storeName: string }
+  | { isOwner: false; permissions: StoreEmployeePermissions; storeName: string };
 
 /**
  * Props for the ConversationFullView component.
@@ -423,6 +447,7 @@ export interface BuildSystemPromptParams {
   storeName: string;
   storeId: string;
   locale: 'es' | 'en';
+  accessContext: SidebarAccessContext;
 }
 
 // ---------------------------------------------------------------------------

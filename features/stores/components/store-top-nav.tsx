@@ -6,8 +6,8 @@ import { Container } from "@/features/global/components/container";
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
 import { cn } from "@/features/shadcn/utils/cn";
 import { StoreNotifierButton } from "@/features/stores/components/store-notifier-button";
-import { TAB_ACTIVE_CLASS, TAB_CLASS, TAB_INACTIVE_CLASS } from "@/features/stores/constants/store-top-nav.constants";
 import { STORE_SETTINGS_SECTIONS } from "@/features/stores/constants/routes";
+import { TAB_ACTIVE_CLASS, TAB_CLASS, TAB_INACTIVE_CLASS } from "@/features/stores/constants/store-top-nav.constants";
 import type { StoreTopNavProps, TopNavItem } from "@/features/stores/types/components";
 import { Link, usePathname } from "@/i18n/navigation";
 

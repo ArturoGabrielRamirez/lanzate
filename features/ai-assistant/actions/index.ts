@@ -10,3 +10,4 @@ export { loadConversationHistoryAction } from '@/features/ai-assistant/actions/l
 export { getQuotaStatusAction } from '@/features/ai-assistant/actions/get-quota-status.action';
 export { resetConversationAction } from '@/features/ai-assistant/actions/reset-conversation.action';
 export { listConversationsAction } from '@/features/ai-assistant/actions/list-conversations.action';
+export { getNaviStoreListAction } from '@/features/ai-assistant/actions/get-navi-store-list.action';

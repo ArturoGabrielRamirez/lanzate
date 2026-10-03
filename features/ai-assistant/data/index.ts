@@ -34,3 +34,6 @@ export { listConversationsForStore } from '@/features/ai-assistant/data/list-con
 
 // Summarization data functions
 export { updateConversationSummaryData } from '@/features/ai-assistant/data/update-conversation-summary.data';
+
+// Store access data function
+export { getNaviStoreAccessData } from '@/features/ai-assistant/data/get-navi-store-access.data';
