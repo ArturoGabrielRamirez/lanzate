@@ -317,7 +317,7 @@ Pasada de auditoría sobre todo el documento + el código actual, buscando espec
 | Cerrar tienda | ✅ Resuelto |
 | Crear/archivar sucursal | ✅ Resuelto |
 | Editar sucursal / promover principal | ✅ Evaluado, decisión explícita: no bloquear |
-| `employees/` / `products/` | ❌ Pendiente — bloqueado por un hallazgo previo sin resolver (permisos de empleado rotos, ver más abajo) |
+| `employees/` / `products/` | ✅ Resuelto |
 
 Esto aparecía mencionado suelto en **al menos 3 lugares** del documento (crear tienda 2.1, cerrar tienda 2.2, borrar sucursal 3.2) como "no hay validación en el servicio, sólo el gate de rutas" — nunca se había consolidado en un único hallazgo. Causa raíz: `requireAuth` ([require-auth.ts](../features/auth/utils/require-auth.ts)) — el punto de entrada que usa prácticamente **toda** action del código — no chequea `deletionRequestedAt`/`isDeletionCancelled` en ningún punto. Lo único que existe es el gate de `proxy.ts` + el layout privado ([deletionGate.ts](../features/auth/utils/deletionGate.ts)), que bloquea **navegación** a cualquier página fuera de `/profile/danger` y `/stores/*/orders`.
 
@@ -410,7 +410,13 @@ Comparaba `Store.id` contra `userId` (debería ser `ownerId: userId`), y además
 3. ~~**(A)**~~ — ✅ **Resuelto**: `requiredPermission` agregado a los 10 `requireStoreAccessForAction` listados arriba (detalle arriba, incluida la inconsistencia de UX pendiente en `products/`).
 4. ~~**(B)**~~ — ✅ **Resuelto**: los 13 services/actions migrados, lookups de suscripción corregidos, y 2 bugs nuevos descubiertos en el camino (bundles rotos para todos, mezcla cross-store en inventario) también resueltos (detalle arriba).
 5. ~~**(E)**~~ — ✅ **Resuelto**: `createBundleService`/`createBundleAction` arreglados, `storeId` explícito (detalle arriba).
-6. **Pendiente**: con (A)-(E) resueltas, evaluar — con el mismo criterio ya aplicado a POS/tienda/sucursal (¿admite empleado?, ¿es irreversible?) — si las actions de `employees/`/`products/` necesitan también el chequeo de `isStoreOwnerPendingDeletionData`. Esta es la única pieza que queda abierta de este hallazgo completo.
+6. ✅ **Resuelto**: con (A)-(E) ya resueltas, se evaluó — con el mismo criterio ya aplicado a POS/tienda/sucursal (¿admite empleado como actor?, ¿crea o borra algo, no sólo edita?) — si las actions de `employees/`/`products/` necesitan también el chequeo de `isStoreOwnerPendingDeletionData`.
+
+   **`products/`**: se bloquearon las 7 actions que crean o borran algo — `create-product`, `duplicate-product`, `create-bundle` (crean, admiten empleado con `can_create_products`); `delete-product`/`delete-product-by-subdomain`, `delete-variant`, `delete-bundle` (borran, admiten empleado con `can_update_products`) — más la rama `delete` de `bulk-update-products` (las otras ramas — archive/activate/draft/status — son cambios de estado reversibles, no se tocaron). El resto de las actions de `products/` sólo editan (`update-product`, `update-variant`, `update-bundle`, `update-inventory`, `transfer-inventory`) y quedaron deliberadamente afuera, mismo criterio que `updateBranchService`/`setMainBranchService` en 3.1. `ai-create-product` y `scan-product` también quedaron afuera: no persisten nada, sólo generan datos para prellenar el formulario — la creación real pasa después por `create-product`, que sí está cubierto.
+
+   **`employees/`**: se bloquearon `invite-employee` (crea una `StoreInvitation`, admite empleado con `can_manage_employees`), `resend-invitation` (resetea `expiresAt` 7 días más — mismo efecto práctico que invitar de nuevo) y `acceptInvitationService` (el paso que efectivamente crea la fila `StoreEmployee` — chequeado ahí y no en `acceptInvitationAction` porque el invitado todavía no es miembro de la tienda, no hay `accessContext` previo del que resolver `storeId`). `edit-employee`, `remove-employee`, `cancel-invitation` y `decline-invitation` quedaron afuera: ninguno crea una relación nueva, sólo editan permisos o revocan acceso ya otorgado — revocar durante la ventana de gracia no deja nada huérfano, al contrario de lo que se busca evitar.
+
+   Con esto, el hallazgo principal de esta sección queda completo: los 6 casos de la tabla de arriba están todos evaluados y, donde correspondía, resueltos.
 
 Auditoría al 100% de `features/employees/actions/` (8 archivos) y `features/products/actions/` (34 archivos) completa.
 

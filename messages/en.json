@@ -796,6 +796,7 @@
       "invitationAlreadyProcessed": "The invitation has already been processed",
       "invitationExpired": "The invitation has expired",
       "invitationNotFound": "Invitation not found",
+      "ownerPendingDeletion": "New employees cannot be invited or onboarded while the owner's account has a pending deletion.",
       "limitReached": {
         "free": "Your free plan allows a maximum of 1 employee per store. Upgrade to PRO to add more.",
         "pro": "You have reached the employee limit for this store."
@@ -3558,6 +3559,7 @@
       "branchNotFound": "Branch not found",
       "orderItemNotFound": "Order item not found",
       "orderItemMismatch": "Order item does not match the product",
+      "ownerPendingDeletion": "Products, variants, and bundles cannot be created or deleted while the owner's account has a pending deletion.",
       "createFailed": "Failed to create product",
       "updateFailed": "Failed to update product",
       "deleteFailed": "Failed to delete product",

@@ -9,6 +9,7 @@ import { sendInvitationService } from '@/features/employees/services/invitation.
 import type { StoreInvitation } from '@/features/employees/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 
@@ -21,6 +22,15 @@ export async function inviteEmployeeAction(
     const { authUser, dbUser } = await requireAuth();
 
     await requireStoreAccessForAction(storeId, dbUser.id, 'can_manage_employees');
+
+    // Freezes new invitations while the store owner's account has a pending
+    // deletion — same actor-risk pattern as create-branch.service.ts: an
+    // employee with can_manage_employees could otherwise onboard someone new
+    // while the owner is locked out of this screen by the route gate
+    // (docs/account-store-branch-lifecycle.md §7).
+    if (await isStoreOwnerPendingDeletionData(storeId)) {
+      throw new Error('errors.employees.ownerPendingDeletion');
+    }
 
     const validatedData = await inviteEmployeeSchema.validate(formData, {
       abortEarly: false,

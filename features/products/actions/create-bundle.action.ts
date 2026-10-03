@@ -11,6 +11,7 @@ import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/pro
 import { bundleSchema } from '@/features/products/schemas/product.schema';
 import { createBundleService } from '@/features/products/services/create-bundle.service';
 import type { CreateBundleInput } from '@/features/products/types/product.types';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 import type { ProductBundle } from '@prisma/client';
@@ -56,6 +57,10 @@ export async function createBundleAction(input: CreateBundleInput) {
     await bundleSchema.validate(input, { abortEarly: false });
 
     await requireStoreAccessForAction(input.storeId, dbUser.id, 'can_create_products');
+
+    if (await isStoreOwnerPendingDeletionData(input.storeId)) {
+      throw new Error(PRODUCT_ERROR_MESSAGES.OWNER_PENDING_DELETION);
+    }
 
     const result = await createBundleService(input);
 

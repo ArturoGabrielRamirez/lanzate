@@ -786,7 +786,8 @@
       "invitationAlreadyProcessed": "La invitación ya fue procesada",
       "invitationExpired": "La invitación ha expirado",
       "cannotInviteSelf": "El propietario de la tienda no puede aceptar una invitación como empleado",
-      "emailMismatch": "Esta invitación fue enviada a otra dirección de email. Iniciá sesión con la cuenta correcta."
+      "emailMismatch": "Esta invitación fue enviada a otra dirección de email. Iniciá sesión con la cuenta correcta.",
+      "ownerPendingDeletion": "No se pueden invitar ni incorporar nuevos empleados mientras la cuenta del dueño tenga un borrado pendiente."
     },
     "saleEvents": {
       "unauthorized": "No tenés permiso para realizar esta acción",
@@ -3562,6 +3563,7 @@
       "branchNotFound": "Sucursal no encontrada",
       "orderItemNotFound": "Articulo de pedido no encontrado",
       "orderItemMismatch": "El articulo de pedido no corresponde al producto",
+      "ownerPendingDeletion": "No se pueden crear ni eliminar productos, variantes o bundles mientras la cuenta del dueño tenga un borrado pendiente.",
       "createFailed": "Error al crear el producto",
       "updateFailed": "Error al actualizar el producto",
       "deleteFailed": "Error al eliminar el producto",

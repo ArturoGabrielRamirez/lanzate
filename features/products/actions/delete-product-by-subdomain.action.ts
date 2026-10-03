@@ -9,6 +9,7 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { deleteProductService } from '@/features/products/services';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 import { requireStoreAccessForActionBySubdomain } from '@/features/stores/services/require-store-access.service';
 
 export async function deleteProductBySubdomainAction(productId: string, subdomain: string) {
@@ -17,6 +18,10 @@ export async function deleteProductBySubdomainAction(productId: string, subdomai
 
     const accessContext = await requireStoreAccessForActionBySubdomain(subdomain, dbUser.id, 'can_update_products');
     const storeId = accessContext.store.id;
+
+    if (await isStoreOwnerPendingDeletionData(storeId)) {
+      throw new Error(PRODUCT_ERROR_MESSAGES.OWNER_PENDING_DELETION);
+    }
 
     await deleteProductService(productId, storeId);
 

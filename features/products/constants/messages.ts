@@ -96,6 +96,7 @@ export const PRODUCT_ERROR_MESSAGES = {
   BRANCH_NOT_FOUND: 'products.errors.branchNotFound',
   ORDER_ITEM_NOT_FOUND: 'products.errors.orderItemNotFound',
   ORDER_ITEM_MISMATCH: 'products.errors.orderItemMismatch',
+  OWNER_PENDING_DELETION: 'products.errors.ownerPendingDeletion',
 
   // Product operations
   CREATE_FAILED: 'products.errors.createFailed',

@@ -9,6 +9,7 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { deleteVariantService } from '@/features/products/services/delete-variant.service';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 import { requireStoreAccessForActionBySubdomain } from '@/features/stores/services/require-store-access.service';
 
 export async function deleteVariantAction(variantId: string, subdomain: string) {
@@ -16,6 +17,10 @@ export async function deleteVariantAction(variantId: string, subdomain: string) 
     const { dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
     const accessContext = await requireStoreAccessForActionBySubdomain(subdomain, dbUser.id, 'can_update_products');
+
+    if (await isStoreOwnerPendingDeletionData(accessContext.store.id)) {
+      throw new Error(PRODUCT_ERROR_MESSAGES.OWNER_PENDING_DELETION);
+    }
 
     const result = await deleteVariantService(variantId, accessContext.store.id);
 

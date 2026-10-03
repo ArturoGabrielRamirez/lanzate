@@ -11,6 +11,7 @@ import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/pro
 import { getBundleStoreIdData } from '@/features/products/data';
 import { deleteBundleSchema } from '@/features/products/schemas';
 import { deleteBundleService } from '@/features/products/services/delete-bundle.service';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 import type { ProductBundle } from '@prisma/client';
@@ -48,6 +49,10 @@ export async function deleteBundleAction(bundleId: string) {
     if (!storeId) throw new Error(PRODUCT_ERROR_MESSAGES.BUNDLE_NOT_FOUND);
 
     await requireStoreAccessForAction(storeId, dbUser.id, 'can_update_products');
+
+    if (await isStoreOwnerPendingDeletionData(storeId)) {
+      throw new Error(PRODUCT_ERROR_MESSAGES.OWNER_PENDING_DELETION);
+    }
 
     const result = await deleteBundleService(bundleId, storeId);
 

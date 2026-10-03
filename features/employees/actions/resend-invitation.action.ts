@@ -5,6 +5,7 @@ import { getStoreInvitationByIdData } from '@/features/employees/data/get-store-
 import { resendInvitationService } from '@/features/employees/services/invitation.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 export async function resendInvitationAction(invitationId: string, subdomain: string) {
@@ -18,6 +19,13 @@ export async function resendInvitationAction(invitationId: string, subdomain: st
     }
 
     await requireStoreAccessForAction(invitation.storeId, dbUser.id, 'can_manage_employees');
+
+    // Resending resets expiresAt another 7 days — same end effect as sending
+    // a brand-new invitation, so it gets the same freeze
+    // (docs/account-store-branch-lifecycle.md §7).
+    if (await isStoreOwnerPendingDeletionData(invitation.storeId)) {
+      throw new Error('errors.employees.ownerPendingDeletion');
+    }
 
     const inviterName =
       dbUser.displayName ??

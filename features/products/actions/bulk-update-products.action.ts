@@ -13,6 +13,7 @@ import {
   bulkUpdateProductStatusService,
 } from '@/features/products/services';
 import type { BulkProductOperation } from '@/features/products/types/product.types';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 /**
@@ -67,6 +68,12 @@ export async function bulkUpdateProductsAction(
 
     switch (operation.type) {
       case 'delete':
+        // Only the delete branch creates/removes anything — archive/activate/
+        // draft/status are reversible edits, so they're left out of this check
+        // (docs/account-store-branch-lifecycle.md §7).
+        if (await isStoreOwnerPendingDeletionData(storeId)) {
+          throw new Error(PRODUCT_ERROR_MESSAGES.OWNER_PENDING_DELETION);
+        }
         count = await bulkDeleteProductsService(productIds, storeId);
         message = PRODUCT_SUCCESS_MESSAGES.BULK_DELETE;
         break;

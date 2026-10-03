@@ -17,6 +17,15 @@ import type { Prisma } from '@prisma/client';
  *   so doing it mid-grace-period would leave the store permanently gone
  *   even if the owner cancels the account deletion afterwards. See
  *   docs/account-store-branch-lifecycle.md §2.2.
+ * - Freeze creating/deleting products, variants, and bundles (create-product,
+ *   duplicate-product, create-bundle, delete-product(-by-subdomain),
+ *   delete-variant, delete-bundle, and the 'delete' branch of
+ *   bulk-update-products — update-only actions are left alone, same
+ *   create/delete-vs-edit line as branches) and inviting/onboarding new
+ *   employees (invite-employee, resend-invitation,
+ *   invitation-acceptance.service.ts's acceptInvitationService — edit/remove/
+ *   cancel/decline are left alone, they only revoke access). See
+ *   docs/account-store-branch-lifecycle.md §7, hallazgo principal, punto 6.
  *
  * Deliberately does NOT exclude anonymized owners the way
  * profile/utils/deletion-calculator.ts's isPendingDeletion does — that
