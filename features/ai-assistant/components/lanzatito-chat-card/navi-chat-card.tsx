@@ -14,9 +14,10 @@
 
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { History, RotateCcw, Sparkles, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, History, RotateCcw, Sparkles, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { getNaviStoreListAction } from '@/features/ai-assistant/actions/get-navi-store-list.action';
 import { ChatThreadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/chat-thread-view';
 import { ConversationFullView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-full-view';
 import { ConversationListView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-list-view';
@@ -25,10 +26,17 @@ import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/
 import { MASCOT_NAME } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { useNaviBubble } from '@/features/ai-assistant/hooks/use-navi-bubble';
 import { useNaviChat } from '@/features/ai-assistant/hooks/use-navi-chat';
-import type { NaviChatCardProps, PanelView } from '@/features/ai-assistant/types/ai-assistant.types';
+import type { NaviChatCardProps, NaviStoreOption, PanelView } from '@/features/ai-assistant/types/ai-assistant.types';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
 import { Button } from '@/features/global/components/button/button';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/features/shadcn/components/ui/popover';
 import { cn } from '@/features/shadcn/utils/cn';
+
+const NAVI_STORE_STORAGE_KEY = 'navi_active_store';
 
 
 export function NaviChatCard({
@@ -44,6 +52,35 @@ export function NaviChatCard({
   const [panelHeight, setPanelHeight] = useState(400);
   const cardRef = useRef<HTMLElement>(null);
 
+  // ── Store selector state ────────────────────────────────────────────────
+  const [activeStoreId, setActiveStoreId] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(NAVI_STORE_STORAGE_KEY) ?? storeId;
+    } catch {
+      return storeId;
+    }
+  });
+  const [stores, setStores] = useState<NaviStoreOption[]>([]);
+  const [storeSelectorOpen, setStoreSelectorOpen] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    getNaviStoreListAction(userId).then((result) => {
+      if (cancelled) return;
+      if (!result.hasError && result.payload) {
+        const list = result.payload;
+        setStores(list);
+        if (activeStoreId && !list.some((s) => s.id === activeStoreId)) {
+          const fallback = list[0]?.id ?? null;
+          setActiveStoreId(fallback);
+          try { if (fallback) localStorage.setItem(NAVI_STORE_STORAGE_KEY, fallback); } catch { /* ignore */ }
+        }
+      }
+    });
+    return () => { cancelled = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
+
   // ── View state ─────────────────────────────────────────────────────────
   const [view, setView] = useState<PanelView>('chat');
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
@@ -57,10 +94,17 @@ export function NaviChatCard({
     startNewConversation,
     isConversationFull,
   } = useNaviChat({
-    storeId,
+    storeId: activeStoreId,
     userId,
     planType,
   });
+
+  const handleStoreChange = useCallback((newStoreId: string) => {
+    startNewConversation();
+    setActiveStoreId(newStoreId);
+    setStoreSelectorOpen(false);
+    try { localStorage.setItem(NAVI_STORE_STORAGE_KEY, newStoreId); } catch { /* ignore */ }
+  }, [startNewConversation]);
 
   const { neverShow: bubbleNeverShow, restoreMessages: restoreBubble } = useNaviBubble(isExpanded);
 
@@ -80,6 +124,46 @@ export function NaviChatCard({
     return () => window.removeEventListener('resize', updateHeight);
   }, [isExpanded]);
 
+  const activeStore = stores.find((s) => s.id === activeStoreId);
+  const showSelector = stores.length > 1;
+
+  const storeSelector = showSelector ? (
+    <Popover open={storeSelectorOpen} onOpenChange={setStoreSelectorOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className="flex items-center gap-1 max-w-[90px] px-2 py-1 rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted transition-colors truncate"
+          title={activeStore?.name ?? ''}
+        >
+          <span className="truncate">{activeStore?.name ?? '...'}</span>
+          <ChevronDown className="h-3 w-3 shrink-0" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-52 p-1">
+        <div className="flex flex-col gap-0.5 max-h-48 overflow-y-auto">
+          {stores.map((store) => (
+            <button
+              key={store.id}
+              type="button"
+              onClick={() => handleStoreChange(store.id)}
+              className={cn(
+                'flex flex-col items-start w-full px-2 py-1.5 rounded-md text-xs transition-colors text-left',
+                store.id === activeStoreId
+                  ? 'bg-muted text-foreground font-medium'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+              )}
+            >
+              <span className="truncate">{store.name}</span>
+              {store.role === 'EMPLOYEE' && (
+                <span className="text-[10px] text-muted-foreground">(empleado)</span>
+              )}
+            </button>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
+  ) : null;
+
   function renderChatContent() {
     // Guard checks always take precedence over view state
     if (isConversationFull) {
@@ -87,10 +171,10 @@ export function NaviChatCard({
     }
 
     // History list view
-    if (view === 'history') {
+    if (view === 'history' && activeStoreId) {
       return (
         <ConversationListView
-          storeId={storeId}
+          storeId={activeStoreId}
           onSelectConversation={(id) => {
             setSelectedConversationId(id);
             setView('conversation');
@@ -181,6 +265,7 @@ export function NaviChatCard({
               {/* Header */}
               <div className="flex items-center gap-3 px-3 py-2.5 border-b border-border shrink-0">
                 <NaviMascot state={mascotState} size={52} />
+                {storeSelector}
                 <span className="font-semibold text-sm text-foreground flex-1 flex items-center gap-1">
                   <Sparkles className="h-3.5 w-3.5 text-primary" />
                   {MASCOT_NAME}

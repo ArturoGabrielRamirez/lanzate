@@ -431,7 +431,7 @@ export interface ProductCardArtifactProps {
 
 export interface NaviChatCardProps {
   index: number;
-  storeId: string;
+  storeId: string | null;
   storeSubdomain?: string;
   userId: string;
   planType: AccountType;

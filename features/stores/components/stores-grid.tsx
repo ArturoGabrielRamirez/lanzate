@@ -33,7 +33,7 @@ export function StoresGrid({
   showNewStoreCard = true,
   mobileLimit,
   showNaviCard = false,
-  lanzatitoStoreId = '',
+  lanzatitoStoreId = null,
   lanzatitoStoreSubdomain = '',
   lanzatitoUserId = '',
 }: StoresGridProps) {

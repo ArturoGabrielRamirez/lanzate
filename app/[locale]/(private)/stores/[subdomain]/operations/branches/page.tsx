@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
@@ -7,8 +8,9 @@ import { ContainerInner } from '@/features/global/components/container';
 import { BranchFilters } from '@/features/stores/components/branch-filters';
 import { BranchListFetcher } from '@/features/stores/components/branch-list-fetcher';
 import { BranchListSkeleton } from '@/features/stores/components/branch-list-skeleton';
+import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { countStoreBranchesData } from '@/features/stores/data/count-store-branches.data';
-import { requireStoreAccess } from '@/features/stores/services/require-store-access.service';
+import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 import type { BranchesPageProps } from '@/features/stores/types/branch-listing.types';
 import { DEFAULT_ACCOUNT_TYPE } from '@/features/subscriptions/config';
 
@@ -35,12 +37,16 @@ export default async function BranchesPage({
     params,
     searchParams,
 }: BranchesPageProps) {
-    const { subdomain } = await params;
+    const { subdomain, locale } = await params;
     const resolvedSearchParams = await searchParams;
 
     const { dbUser } = await requireAuth();
 
-    const accessContext = await requireStoreAccess(subdomain, dbUser.id, 'can_manage_branches');
+    const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
+    if (!accessContext) notFound();
+    if (!accessContext.isOwner && !accessContext.permissions.can_manage_branches) {
+        return <StoreAccessDenied storeName={accessContext.store.name} backHref={`/${locale}/stores/${subdomain}`} />;
+    }
     const storeId = accessContext.store.id;
 
     const [subscription, currentBranchCount] = await Promise.all([
