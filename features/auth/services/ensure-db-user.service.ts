@@ -29,6 +29,8 @@
  *   for this request — signOut() has to run on it to actually clear the
  *   session cookies being written to this response.
  * @param authUser - The Supabase Auth user to resolve/create a row for.
+ * @param options.displayName - Only OAuth providers supply this (from
+ *   provider metadata) — password-based callers omit it.
  * @returns The existing or newly-created `users` row.
  * @throws Whatever error self-heal creation failed with, AFTER signing out.
  */
@@ -44,6 +46,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 export async function ensureDbUserService(
   supabase: SupabaseClient,
   authUser: { id: string; email?: string | null },
+  options?: { displayName?: string | null },
 ) {
   try {
     return await getUserBySupabaseId(authUser.id);
@@ -52,6 +55,7 @@ export async function ensureDbUserService(
       const newDbUser = await createUserService({
         email: authUser.email!,
         supabaseId: authUser.id,
+        displayName: options?.displayName,
       });
 
       // Mirror the same side effects handleSignupAction/the OAuth callback's

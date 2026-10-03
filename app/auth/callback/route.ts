@@ -3,12 +3,8 @@ import { NextResponse } from 'next/server';
 import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
 import { getUserBySupabaseId, updateUserData } from '@/features/auth/data';
 import { deleteAuthUserData } from '@/features/auth/data/delete-auth-user.data';
-import { createUserService } from '@/features/auth/services';
+import { ensureDbUserService } from '@/features/auth/services';
 import { normalizeEmail } from '@/features/auth/utils/normalizeEmail';
-import { WelcomeEmail } from '@/features/global/components/email-templates';
-import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { sendEmail } from '@/features/global/services/email.service';
-import { fireLog } from '@/features/global/utils/fire-log';
 import { countClaimableOrdersByEmailData } from '@/features/storefront/orders/data/count-claimable-orders-by-email.data';
 import { createClient } from '@/lib/supabase/server';
 
@@ -139,40 +135,26 @@ export async function GET(request: Request) {
     // confirmed — see docs/account-store-branch-lifecycle.md §1.1).
     if (!dbUser && normalizedEmail) {
       try {
-        const newDbUser = await createUserService({
-          email: normalizedEmail,
-          supabaseId: user.id,
-          displayName: oauthDisplayName,
-        });
-        dbUser = newDbUser;
+        // ensureDbUserService re-checks for a concurrent winner before
+        // giving up (two logins for the same OAuth identity racing their
+        // first-ever arrival here — e.g. a double-clicked "Sign in with
+        // Google" button) and, if it still can't resolve/create the row,
+        // signs the session out itself before throwing — see
+        // ensure-db-user.service.ts. Without that internal race check,
+        // deleteAuthUserData below would delete the *winner's* Auth
+        // identity too, since both requests share the same user.id.
+        dbUser = await ensureDbUserService(supabase, user, { displayName: oauthDisplayName });
         console.log('Created new database user on first callback arrival:', normalizedEmail);
-
-        // Fire-and-forget: mirror the same events as email/password signup
-        sendEmail({
-          to: normalizedEmail,
-          subject: '¡Bienvenido a Lanzate!',
-          react: WelcomeEmail({ email: normalizedEmail }),
-        }).catch((e) => console.error('[OAuth callback] Welcome email error:', e));
-
-        fireLog({
-          userId: newDbUser.id,
-          action: ACTIVITY_ACTIONS.USER_SIGNUP,
-          entityType: ENTITY_TYPES.USER,
-          entityId: newDbUser.id,
-        });
       } catch (createError) {
         console.error('Error creating database user:', createError);
 
-        // Supabase already created the Auth user (and this request's
-        // session) before this code ran — unlike the email/password path,
-        // there's no "don't create it in the first place" option here.
-        // Roll both back so a retry doesn't land on a dangling, signed-in
-        // session with no account behind it.
+        // By this point ensureDbUserService has already ruled out the race
+        // above and signed the session out — this is a genuine failure, so
+        // it's safe to also delete the just-created Auth user (unlike the
+        // other callers of ensureDbUserService, this is a brand-new OAuth
+        // login, not an existing account) so a retry doesn't bump into a
+        // confirmed-but-broken identity.
         await deleteAuthUserData(user.id);
-        const { error: signOutError } = await supabase.auth.signOut();
-        if (signOutError) {
-          console.error('Error signing out after failed user creation:', signOutError);
-        }
 
         const isDuplicateEmail = createError instanceof Error &&
           createError.message === AUTH_ERROR_MESSAGES.USER_ALREADY_EXISTS;
