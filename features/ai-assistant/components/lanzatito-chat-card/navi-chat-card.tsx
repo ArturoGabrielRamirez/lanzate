@@ -28,7 +28,7 @@ import { ConversationFullView } from '@/features/ai-assistant/components/ai-assi
 import { ConversationListView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-list-view';
 import { ConversationReadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-read-view';
 import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
-import { MASCOT_NAME } from '@/features/ai-assistant/constants/ai-assistant.constants';
+import { MASCOT_NAME, NAVI_STORE_STORAGE_KEY } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { useNaviBubble } from '@/features/ai-assistant/hooks/use-navi-bubble';
 import { useNaviChat } from '@/features/ai-assistant/hooks/use-navi-chat';
 import type { NaviChatCardProps, NaviStoreOption, PanelView } from '@/features/ai-assistant/types/ai-assistant.types';
@@ -40,9 +40,6 @@ import {
   PopoverTrigger,
 } from '@/features/shadcn/components/ui/popover';
 import { cn } from '@/features/shadcn/utils/cn';
-
-const NAVI_STORE_STORAGE_KEY = 'navi_active_store';
-
 
 export function NaviChatCard({
   index,

@@ -41,4 +41,5 @@ export {
   CONVERSATION_DATE_FORMAT_OPTIONS,
   LIST_PRODUCTS_UNFILTERED_CAP,
   SUMMARIZE_THRESHOLD,
+  NAVI_STORE_STORAGE_KEY,
 } from '@/features/ai-assistant/constants/ai-assistant.constants';
