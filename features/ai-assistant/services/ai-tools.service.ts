@@ -142,7 +142,7 @@ export function buildReadTools(storeId: string, accessContext: NaviAccessContext
       parameters: z.object({}),
       execute: async () => {
         if (!accessContext.isOwner && !accessContext.permissions.can_view_reports) {
-          const result = 'No tenés permisos para ver las estadísticas de esta tienda. Pedile al dueño que te habilite el permiso correspondiente.';
+          const result = 'Sin permiso: el empleado no tiene habilitado "ver estadísticas". Este permiso es configurable — puede solicitarle al dueño que se lo active desde la configuración de empleados.';
           onResult?.('get_stats', result);
           return result;
         }
@@ -194,7 +194,7 @@ export function buildWriteTools(storeId: string, accessContext: NaviAccessContex
       parameters: createProductSchema,
       execute: async ({ name, price, stock, category, description }: z.infer<typeof createProductSchema>) => {
         if (!accessContext.isOwner && !accessContext.permissions.can_create_products) {
-          const summary = 'No tenés permisos para crear productos en esta tienda. Pedile al dueño que te habilite el permiso correspondiente.';
+          const summary = 'Sin permiso: el empleado no tiene habilitado "crear productos". Este permiso es configurable — puede solicitarle al dueño que se lo active desde la configuración de empleados.';
           onResult?.('create_product', summary);
           return { success: false as const, error: 'Sin permiso', summary };
         }
@@ -243,7 +243,7 @@ export function buildWriteTools(storeId: string, accessContext: NaviAccessContex
       parameters: editProductSchema,
       execute: async ({ productId, name, price, stock, category, description }: z.infer<typeof editProductSchema>) => {
         if (!accessContext.isOwner && !accessContext.permissions.can_update_products) {
-          const summary = 'No tenés permisos para editar productos en esta tienda. Pedile al dueño que te habilite el permiso correspondiente.';
+          const summary = 'Sin permiso: el empleado no tiene habilitado "editar productos". Este permiso es configurable — puede solicitarle al dueño que se lo active desde la configuración de empleados.';
           onResult?.('edit_product', summary);
           return { success: false as const, error: 'Sin permiso', summary };
         }
