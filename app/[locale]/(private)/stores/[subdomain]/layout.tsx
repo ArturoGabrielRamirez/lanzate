@@ -68,7 +68,7 @@ export default async function StoreSubdomainLayout({
     notFound()
   }
 
-  const { storeId, sidebarAccessContext, expiryAlertCount } = result.payload
+  const { storeId, sidebarAccessContext, notificationsData } = result.payload
 
   return (
     <>
@@ -81,11 +81,11 @@ export default async function StoreSubdomainLayout({
           </Suspense>
         </StoreHeaderWrapper>
 
-        <StoreTopNav subdomain={subdomain} expiryAlertCount={expiryAlertCount} />
+        <StoreTopNav subdomain={subdomain} notificationsData={notificationsData} />
       </div>
       <Container as="section" innerClassName="min-h-0 gap-4 lg:gap-6  grid grid-cols-1 lg:grid-cols-[3fr_8fr] xl:grid-cols-[2fr_8fr] 2xl:grid-cols-[250px_1fr] grow" className='grow flex'>
         {/* <StoreAdminSidebar subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} expiryAlertCount={expiryAlertCount} /> */}
-        <StoreSideNav subdomain={subdomain} accessContext={sidebarAccessContext} expiryAlertCount={expiryAlertCount} />
+        <StoreSideNav subdomain={subdomain} accessContext={sidebarAccessContext} />
         <div className="min-w-0 flex-1 flex flex-col py-1.5 pb-4">
           <StorePageHeader subdomain={subdomain} />
           {children}
