@@ -280,6 +280,14 @@ export interface BranchSetupChecklistShellProps {
     children: React.ReactNode;
 }
 
+export interface TopNavItem {
+    key: string;
+    label: string;
+    href: string;
+    active: boolean;
+    shortcut: string;
+}
+
 export interface StoreNotifierButtonProps {
     notificationsData: import('@/features/stores/types/notifications.types').StoreNotificationsData;
     subdomain: string;

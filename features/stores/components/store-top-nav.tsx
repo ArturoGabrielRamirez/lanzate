@@ -6,21 +6,10 @@ import { Container } from "@/features/global/components/container";
 import { InlineShortcut } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
 import { cn } from "@/features/shadcn/utils/cn";
 import { StoreNotifierButton } from "@/features/stores/components/store-notifier-button";
+import { TAB_ACTIVE_CLASS, TAB_CLASS, TAB_INACTIVE_CLASS } from "@/features/stores/constants/store-top-nav.constants";
 import { STORE_SETTINGS_SECTIONS } from "@/features/stores/constants/routes";
-import type { StoreTopNavProps } from "@/features/stores/types/components";
+import type { StoreTopNavProps, TopNavItem } from "@/features/stores/types/components";
 import { Link, usePathname } from "@/i18n/navigation";
-
-interface TopNavItem {
-  key: string;
-  label: string;
-  href: string;
-  active: boolean;
-  shortcut: string;
-}
-
-const TAB_CLASS = "shrink-0 whitespace-nowrap border-b-2 px-1 py-3 text-sm font-medium transition-colors";
-const TAB_ACTIVE_CLASS = "border-primary text-foreground text-primary";
-const TAB_INACTIVE_CLASS = "border-transparent text-muted-foreground hover:text-foreground";
 
 export function StoreTopNav({ subdomain, notificationsData }: StoreTopNavProps) {
   const pathname = usePathname();
