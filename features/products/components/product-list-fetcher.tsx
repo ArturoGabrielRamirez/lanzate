@@ -65,6 +65,7 @@ export async function ProductListFetcher({
                 totalAll={productsResult.payload.totalAll}
                 storeId={storeId}
                 subdomain={subdomain}
+                canCreate={canCreate}
                 canEdit={canEdit}
                 canDelete={canDelete}
                 canDuplicate={canDuplicate}
