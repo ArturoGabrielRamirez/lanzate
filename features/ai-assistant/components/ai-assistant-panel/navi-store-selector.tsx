@@ -2,22 +2,13 @@
 
 import { ChevronDown } from 'lucide-react';
 
-import type { NaviStoreOption } from '@/features/ai-assistant/types/ai-assistant.types';
+import type { NaviStoreSelectorProps } from '@/features/ai-assistant/types/ai-assistant.types';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/features/shadcn/components/ui/popover';
 import { cn } from '@/features/shadcn/utils/cn';
-
-interface NaviStoreSelectorProps {
-  stores: NaviStoreOption[];
-  activeStore: NaviStoreOption | undefined;
-  activeStoreId: string | null;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onSelect: (storeId: string) => void;
-}
 
 export function NaviStoreSelector({
   stores,

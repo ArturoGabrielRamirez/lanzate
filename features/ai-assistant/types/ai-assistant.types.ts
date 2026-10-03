@@ -433,6 +433,15 @@ export interface NaviMismatchBannerProps {
   onDismiss: () => void;
 }
 
+export interface NaviStoreSelectorProps {
+  stores: NaviStoreOption[];
+  activeStore: NaviStoreOption | undefined;
+  activeStoreId: string | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSelect: (storeId: string) => void;
+}
+
 export interface ProductCardArtifactProps {
   product: AiProductData;
   storeSubdomain?: string;
