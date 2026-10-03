@@ -20,7 +20,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, History, RotateCcw, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { getNaviStoreListAction } from '@/features/ai-assistant/actions/get-navi-store-list.action';
 import { ChatThreadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/chat-thread-view';
@@ -107,6 +107,7 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
   });
   const [stores, setStores] = useState<NaviStoreOption[]>([]);
   const [storeSelectorOpen, setStoreSelectorOpen] = useState(false);
+  const [mismatchStore, setMismatchStore] = useState<NaviStoreOption | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -155,8 +156,38 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
     startNewConversation();
     setActiveStoreId(newStoreId);
     setStoreSelectorOpen(false);
+    setMismatchStore(null);
     try { localStorage.setItem(NAVI_STORE_STORAGE_KEY, newStoreId); } catch { /* ignore */ }
   }, [startNewConversation]);
+
+  // ── Store context mismatch detection ──────────────────────────────────────
+  // When the user browses a store page, compare its subdomain against Navi's
+  // active store. Auto-switch if no conversation is active; show a banner otherwise.
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
+
+  const urlStoreSubdomain = pathname.match(/\/stores\/([^/]+)/)?.[1] ?? null;
+
+  useEffect(() => {
+    if (!urlStoreSubdomain || !stores.length) return;
+
+    const urlStore = stores.find((s) => s.subdomain === urlStoreSubdomain);
+    if (!urlStore) return;
+
+    if (urlStore.id === activeStoreId) {
+      setMismatchStore(null);
+      return;
+    }
+
+    if (messagesRef.current.length === 0) {
+      handleStoreChange(urlStore.id);
+    } else {
+      setMismatchStore(urlStore);
+    }
+  // messagesRef intentionally excluded — we only react to navigation/store changes,
+  // not to every new message sent.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlStoreSubdomain, activeStoreId, stores, handleStoreChange]);
 
   // ── View state ────────────────────────────────────────────────────────────
   const [view, setView] = useState<PanelView>('chat');
@@ -232,6 +263,32 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
       </PopoverContent>
     </Popover>
   ) : null;
+
+  function renderMismatchBanner() {
+    if (!mismatchStore) return null;
+    return (
+      <div className="flex items-center gap-2 px-3 py-2 bg-amber-50/80 dark:bg-amber-950/20 border-b border-amber-200/70 dark:border-amber-800/40 text-xs shrink-0">
+        <span className="text-amber-700 dark:text-amber-400 flex-1 leading-snug">
+          Navi está en <strong>{activeStore?.name}</strong>, estás viendo <strong>{mismatchStore.name}</strong>
+        </span>
+        <button
+          type="button"
+          onClick={() => handleStoreChange(mismatchStore.id)}
+          className="text-amber-700 dark:text-amber-400 hover:text-amber-900 dark:hover:text-amber-200 font-medium underline underline-offset-2 whitespace-nowrap transition-colors"
+        >
+          Cambiar
+        </button>
+        <button
+          type="button"
+          onClick={() => setMismatchStore(null)}
+          className="text-amber-500 hover:text-amber-700 dark:text-amber-600 dark:hover:text-amber-400 ml-0.5 transition-colors"
+          aria-label="Ignorar"
+        >
+          <X className="h-3 w-3" />
+        </button>
+      </div>
+    );
+  }
 
   function renderPanelContent() {
     // Guard checks always take precedence over view state
@@ -345,6 +402,7 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
                   onHistory={() => setView('history')}
                   storeSelector={storeSelector}
                 />
+                {renderMismatchBanner()}
                 {renderPanelContent()}
               </motion.div>
             )}
@@ -372,6 +430,7 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
                 />
               </DrawerHeader>
               <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+                {renderMismatchBanner()}
                 {renderPanelContent()}
               </div>
             </DrawerContent>
