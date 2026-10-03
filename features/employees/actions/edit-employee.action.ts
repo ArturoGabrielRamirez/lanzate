@@ -9,7 +9,7 @@ import { editEmployeeService } from '@/features/employees/services/employee-mana
 import type { StoreEmployee } from '@/features/employees/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { getStoreAccessContextData } from '@/features/stores/data';
+import { prisma } from '@/lib/prisma';
 
 
 export async function editEmployeeAction(
@@ -31,13 +31,14 @@ export async function editEmployeeAction(
       throw new Error('errors.employees.notFound');
     }
 
-    const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
+    const store = await prisma.store.findUnique({
+      where: { id: employee.storeId },
+      select: { ownerId: true },
+    });
 
-    if (!accessContext) {
-      throw new Error('errors.store.notFound');
-    }
+    const isOwner = store?.ownerId === dbUser.id;
 
-    if (!accessContext.isOwner && employee.userId === dbUser.id) {
+    if (!isOwner && employee.userId === dbUser.id) {
       throw new Error('errors.employees.cannotEditSelf');
     }
 
