@@ -33,7 +33,7 @@ import {
 } from "@/features/products/constants";
 import type { VariantDetailActionsCardProps } from "@/features/products/types/components";
 
-export function VariantDetailActionsCard({ variant, subdomain }: VariantDetailActionsCardProps) {
+export function VariantDetailActionsCard({ variant, subdomain, canDelete = true }: VariantDetailActionsCardProps) {
   const t = useTranslations();
   const router = useRouter();
 
@@ -132,15 +132,17 @@ export function VariantDetailActionsCard({ variant, subdomain }: VariantDetailAc
             </Button>
           }
         />
-        <Button
-          variant="destructive"
-          size="sm"
-          className="justify-start"
-          startIcon={<Trash2 className="size-3.5" />}
-          onClick={openDeleteDialog}
-        >
-          {deleteLabel}
-        </Button>
+        {canDelete && (
+          <Button
+            variant="destructive"
+            size="sm"
+            className="justify-start"
+            startIcon={<Trash2 className="size-3.5" />}
+            onClick={openDeleteDialog}
+          >
+            {deleteLabel}
+          </Button>
+        )}
       </BaseCardContent>
 
       {/* Eliminar variante / convertir a producto simple */}

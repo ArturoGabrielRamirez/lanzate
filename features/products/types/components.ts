@@ -467,6 +467,7 @@ export interface ProductVariantsSectionProps {
   storeId: string;
   productId: string;
   subdomain: string;
+  canDelete?: boolean;
 }
 
 export interface VariantDetailsCardProps {
@@ -488,6 +489,7 @@ export interface VariantHeroFetcherProps {
 export interface VariantDetailActionsCardProps {
   variant: AdminVariantDetail;
   subdomain: string;
+  canDelete?: boolean;
 }
 
 export interface VariantDetailActionsFetcherProps {
@@ -616,6 +618,7 @@ export interface ProductAdminVariantsListProps {
   productId: string;
   subdomain: string;
   excludeVariantId?: string;
+  canDelete?: boolean;
 }
 
 /**
@@ -627,6 +630,7 @@ export interface VariantCardRowProps {
   productId: string;
   subdomain: string;
   isLastVariant: boolean;
+  canDelete?: boolean;
 }
 
 /**

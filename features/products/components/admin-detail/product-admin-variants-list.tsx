@@ -40,7 +40,7 @@ const itemVariants: Variants = {
  * Displays all variants of a product using the same BaseCard row pattern
  * as ProductListContainer + ProductCardRow. No DataTable — pure BaseCard.
  */
-export function ProductAdminVariantsList({ variants, storeId, productId, subdomain, excludeVariantId }: ProductAdminVariantsListProps) {
+export function ProductAdminVariantsList({ variants, storeId, productId, subdomain, excludeVariantId, canDelete }: ProductAdminVariantsListProps) {
   const t = useTranslations();
 
   const displayedVariants = excludeVariantId
@@ -97,7 +97,7 @@ export function ProductAdminVariantsList({ variants, storeId, productId, subdoma
                 exit="exit"
                 layout
               >
-                <VariantCardRow variant={variant} storeId={storeId} productId={productId} subdomain={subdomain} isLastVariant={totalCount === 1} />
+                <VariantCardRow variant={variant} storeId={storeId} productId={productId} subdomain={subdomain} isLastVariant={totalCount === 1} canDelete={canDelete} />
               </motion.div>
             ))}
           </AnimatePresence>
