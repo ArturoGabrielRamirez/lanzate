@@ -64,6 +64,13 @@ export function InviteEmployeeDialog({
   });
 
   const selectedRole = watch('role');
+  const permissionValues = PERMISSION_KEYS.map((k) => watch(k));
+  const allChecked = permissionValues.every(Boolean);
+
+  function toggleAll() {
+    const next = !allChecked;
+    PERMISSION_KEYS.forEach((key) => setValue(key, next as boolean));
+  }
 
   useEffect(() => {
     if (selectedRole && EMPLOYEE_PERMISSION_DEFAULTS[selectedRole]) {
@@ -138,7 +145,16 @@ export function InviteEmployeeDialog({
           </div>
 
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">{tInvD('permissionsLabel')}</legend>
+            <div className="flex items-center justify-between">
+              <legend className="text-sm font-medium">{tInvD('permissionsLabel')}</legend>
+              <button
+                type="button"
+                onClick={toggleAll}
+                className="text-xs text-primary hover:underline"
+              >
+                {allChecked ? 'Quitar todos' : 'Seleccionar todos'}
+              </button>
+            </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {PERMISSION_KEYS.map((key) => (
                 <label key={key} className="flex cursor-pointer items-center gap-2 text-sm">

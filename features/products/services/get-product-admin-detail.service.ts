@@ -14,20 +14,20 @@
 import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
 import { getProductAdminDetailData } from '@/features/products/data/get-product-admin-detail.data';
 import type { AdminProductDetail } from '@/features/products/types/product-detail.types';
-import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
+import { getStoreAccessContextData } from '@/features/stores/data';
 
 export async function getProductAdminDetailService(
   productId: string,
   subdomain: string,
   userId: string,
 ): Promise<AdminProductDetail> {
-  const store = await getOwnedStoreBySubdomainData(subdomain.toLowerCase(), userId);
+  const accessContext = await getStoreAccessContextData(subdomain.toLowerCase(), userId);
 
-  if (!store) {
+  if (!accessContext) {
     throw new Error(PRODUCT_ERROR_MESSAGES.STORE_NOT_FOUND);
   }
 
-  const product = await getProductAdminDetailData(productId, store.id);
+  const product = await getProductAdminDetailData(productId, accessContext.store.id);
 
   if (!product) {
     throw new Error(PRODUCT_ERROR_MESSAGES.NOT_FOUND);

@@ -56,6 +56,12 @@ export const AI_NAMESPACE_KEY = 'aiAssistant';
 export const PANEL_LOCALSTORAGE_KEY = 'lanzatito_panel_open';
 
 /**
+ * localStorage key for persisting the active store in Navi's store selector.
+ * Shared between AiAssistantPanel and NaviChatCard.
+ */
+export const NAVI_STORE_STORAGE_KEY = 'navi_active_store';
+
+/**
  * The API route path for the streaming AI chat Route Handler.
  */
 export const AI_CHAT_ROUTE = '/api/ai/chat';

@@ -8,9 +8,9 @@
  * @param params.conversationId - The conversation to update
  * @param params.summary - The generated summary text to persist
  */
+import type { UpdateConversationSummaryParams } from '@/features/ai-assistant/types/ai-assistant.types';
 import { prisma } from '@/lib/prisma';
 
-import type { UpdateConversationSummaryParams } from '@/features/ai-assistant/types/ai-assistant.types';
 
 export async function updateConversationSummaryData(
   { conversationId, summary }: UpdateConversationSummaryParams

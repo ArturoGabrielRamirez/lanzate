@@ -60,7 +60,7 @@ import { Link } from '@/i18n/navigation';
  * - isLastVariant=true  → "Delete product" (deleteProductBySubdomainAction) → redirect to products list
  * - isLastVariant=false → "Delete variant" (deleteVariantAction) → router.refresh()
  */
-export function VariantCardRow({ variant, storeId, productId, subdomain, isLastVariant }: VariantCardRowProps) {
+export function VariantCardRow({ variant, storeId, productId, subdomain, isLastVariant, canDelete = true }: VariantCardRowProps) {
   const t = useTranslations();
   const router = useRouter();
   const isMobile = useIsMobile();
@@ -272,13 +272,17 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
                   }
                 />
               </DropDrawerGroup>
-              <DropDrawerSeparator />
-              <DropDrawerGroup>
-                <DropDrawerItem variant="destructive" onSelect={() => setIsDeleteOpen(true)}>
-                  <Trash2 className="h-3.5 w-3.5 text-destructive" />
-                  {deleteLabel}
-                </DropDrawerItem>
-              </DropDrawerGroup>
+              {canDelete && (
+                <>
+                  <DropDrawerSeparator />
+                  <DropDrawerGroup>
+                    <DropDrawerItem variant="destructive" onSelect={() => setIsDeleteOpen(true)}>
+                      <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                      {deleteLabel}
+                    </DropDrawerItem>
+                  </DropDrawerGroup>
+                </>
+              )}
             </DropDrawerContent>
           </DropDrawer>
 
@@ -310,16 +314,18 @@ export function VariantCardRow({ variant, storeId, productId, subdomain, isLastV
               </Button>
             }
           />
-          <Button
-            size="icon-xs"
-            variant="outline"
-            aria-label={deleteLabel}
-            onClick={() => setIsDeleteOpen(true)}
-            disabled={isOptimisticallyDeleting}
-            className="hidden xl:flex"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-          </Button>
+          {canDelete && (
+            <Button
+              size="icon-xs"
+              variant="outline"
+              aria-label={deleteLabel}
+              onClick={() => setIsDeleteOpen(true)}
+              disabled={isOptimisticallyDeleting}
+              className="hidden xl:flex"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </Button>
+          )}
         </BaseCardFooter>
       </BaseCard>
 

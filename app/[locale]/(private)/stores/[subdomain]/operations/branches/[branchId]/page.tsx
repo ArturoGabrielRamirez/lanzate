@@ -6,9 +6,10 @@ import { Suspense } from 'react';
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
 import { BranchDetailContent } from '@/features/stores/components/branch-detail-content';
+import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { StoreDetailPageHeader } from '@/features/stores/components/store-detail-page-header';
 import { getBranchWithStoreData } from '@/features/stores/data';
-import { requireStoreAccess } from '@/features/stores/services/require-store-access.service';
+import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 import type { BranchDetailPageProps } from '@/features/stores/types/branch-detail.types';
 
 import type { Metadata } from 'next';
@@ -23,8 +24,13 @@ export default async function BranchDetailPage({ params }: BranchDetailPageProps
 
     const { dbUser } = await requireAuth();
 
-    const [accessContext, branch, tHeader] = await Promise.all([
-        requireStoreAccess(subdomain, dbUser.id, 'can_manage_branches'),
+    const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
+    if (!accessContext) notFound();
+    if (!accessContext.isOwner && !accessContext.permissions.can_manage_branches) {
+        return <StoreAccessDenied storeName={accessContext.store.name} backHref={`/${locale}/stores/${subdomain}/operations/branches`} />;
+    }
+
+    const [branch, tHeader] = await Promise.all([
         getBranchWithStoreData(branchId),
         getTranslations('store.storePageHeader'),
     ]);

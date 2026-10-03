@@ -1,11 +1,10 @@
 'use server';
 
-import { getUserBySupabaseId } from '@/features/auth/data';
-import { getAuthUser } from '@/features/auth/utils';
+import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { STORE_ERROR_MESSAGES, STORE_SUCCESS_MESSAGES } from '@/features/stores/constants';
-import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
+import { getStoreAccessContextData } from '@/features/stores/data';
 import type { SerializedStore } from '@/features/stores/types';
 
 /**
@@ -33,31 +32,25 @@ import type { SerializedStore } from '@/features/stores/types';
  * ```
  */
 export async function getStoreHeaderAction(subdomain: string) {
-  return actionWrapper<SerializedStore | null>(async () => {
+  return actionWrapper<{ store: SerializedStore; isOwner: boolean } | null>(async () => {
     if (!subdomain || subdomain.trim() === '') {
       throw new Error(STORE_ERROR_MESSAGES.SUBDOMAIN_REQUIRED);
     }
 
-    const authUser = await getAuthUser();
+    const { dbUser } = await requireAuth(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
-    if (!authUser) {
-      throw new Error(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED);
-    }
+    const accessContext = await getStoreAccessContextData(subdomain.toLowerCase(), dbUser.id);
 
-    const dbUser = await getUserBySupabaseId(authUser.id);
-
-    const store = await getOwnedStoreBySubdomainData(
-      subdomain.toLowerCase(),
-      dbUser.id
-    );
-
-    if (!store) {
+    if (!accessContext) {
       throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
     }
 
     return formatSuccess(STORE_SUCCESS_MESSAGES.FOUND, {
-      ...store,
-      taxRate: store.taxRate.toNumber(),
+      store: {
+        ...accessContext.store,
+        taxRate: accessContext.store.taxRate.toNumber(),
+      },
+      isOwner: accessContext.isOwner,
     });
   });
 }

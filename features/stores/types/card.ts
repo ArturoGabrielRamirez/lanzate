@@ -56,7 +56,7 @@ export interface StoresGridProps {
   /** Show the Lanzatito AI card as the last item in the grid (dashboard only) */
   showNaviCard?: boolean;
   /** Store ID for the Lanzatito inline chat card (first owned store) */
-  lanzatitoStoreId?: string;
+  lanzatitoStoreId?: string | null;
   /** Store subdomain for the Lanzatito inline chat card (used for product links) */
   lanzatitoStoreSubdomain?: string;
   /** DB user ID for the Lanzatito inline chat card quota checks */

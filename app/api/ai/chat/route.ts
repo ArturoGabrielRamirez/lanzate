@@ -29,6 +29,7 @@ import { CONTEXT_WINDOW_SIZE, CONVERSATION_SOFT_CAP, SUMMARIZE_THRESHOLD } from 
 import { appendMessageData } from '@/features/ai-assistant/data/append-message.data';
 import { findOrCreateConversationData } from '@/features/ai-assistant/data/find-or-create-conversation.data';
 import { getConversationMessagesData } from '@/features/ai-assistant/data/get-conversation-messages.data';
+import { getNaviStoreAccessData } from '@/features/ai-assistant/data/get-navi-store-access.data';
 import { incrementCallsUsedData } from '@/features/ai-assistant/data/increment-calls-used.data';
 import { updateConversationSummaryData } from '@/features/ai-assistant/data/update-conversation-summary.data';
 import { aiChatRequestSchema } from '@/features/ai-assistant/schemas/ai-chat-request.schema';
@@ -39,7 +40,6 @@ import { summarizeConversationService } from '@/features/ai-assistant/services/s
 import { trackTokenUsageService } from '@/features/ai-assistant/services/track-token-usage.service';
 import { requireAuth } from '@/features/auth/utils';
 import { getSubscriptionByUserIdData } from '@/features/billing/data/getSubscriptionByUserId.data';
-import { getOwnedStoreByIdData } from '@/features/stores/data/get-owned-store-by-id.data';
 
 import type { AiMessage, AiMessageRole } from '@prisma/client';
 
@@ -113,15 +113,17 @@ export async function POST(request: Request): Promise<Response> {
 
     const { message, storeId } = validatedBody;
 
-    // 3. Verify the storeId belongs to the authenticated user
-    const store = await getOwnedStoreByIdData(storeId, dbUserId);
+    // 3. Verify the user has a valid relationship with the store (owner or active employee)
+    const accessContextResult = await getNaviStoreAccessData(dbUserId, storeId);
 
-    if (!store) {
+    if (!accessContextResult) {
       return Response.json(
         { code: 'FORBIDDEN', message: 'No tenés acceso a esta tienda.' },
         { status: 403 }
       );
     }
+
+    const { storeName, ...accessContext } = accessContextResult;
 
     // 4. Check message quota for the current billing period
     // Retrieve the user's plan type from their subscription (default FREE)
@@ -199,9 +201,10 @@ export async function POST(request: Request): Promise<Response> {
     // 8. Build system prompt
     const locale = deriveLocale(request);
     const systemPrompt = buildSystemPromptService({
-      storeName: store.name,
-      storeId: store.id,
+      storeName,
+      storeId,
       locale,
+      accessContext,
     });
 
     // 9. Call streamText with both read and write AI tools
@@ -229,7 +232,7 @@ export async function POST(request: Request): Promise<Response> {
       model: google(process.env.AI_MODEL_ID ?? 'gemini-3.8-flash'),
       system: systemPrompt,
       messages: modelMessages,
-      tools: { ...buildReadTools(storeId, onToolResult), ...buildWriteTools(storeId, onToolResult) },
+      tools: { ...buildReadTools(storeId, accessContext, onToolResult), ...buildWriteTools(storeId, accessContext, onToolResult) },
       maxSteps: 3,
       onFinish: async ({ text, finishReason, totalUsage }) => {
         const contentToStore = text || capturedToolContent;

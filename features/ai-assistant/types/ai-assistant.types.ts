@@ -5,7 +5,11 @@
  * All types are exported from this file and re-exported from the types index.
  */
 
+import type { SidebarAccessContext, StoreEmployeePermissions } from '@/features/employees/types/employee.types';
+
 import type { AccountType, AiMessage, AiMessageRole } from '@prisma/client';
+
+export type { SidebarAccessContext as NaviAccessContext, StoreEmployeePermissions };
 
 /**
  * The four animated states of the Lanzatito mascot.
@@ -122,7 +126,7 @@ export type UIMessageChunk =
 // ---------------------------------------------------------------------------
 
 export interface UseNaviChatParams {
-  storeId: string;
+  storeId: string | null;
   userId: string;
   planType: string;
 }
@@ -136,6 +140,8 @@ export interface UseNaviChatResult {
   startNewConversation: () => void;
   /** True when the active conversation has reached the 100-message soft cap. */
   isConversationFull: boolean;
+  /** Re-reads messages from sessionStorage — call when the panel becomes visible after being hidden. */
+  syncFromStorage: () => void;
 }
 
 export interface NaviBodyMotionProps {
@@ -226,13 +232,33 @@ export interface QuotaCounterProps {
 
 /**
  * Props for the AiAssistantPanel component.
- * storeId is the currently active store; null when the user has no stores yet.
+ * initialStoreId is the owner's first store used as the pre-selected default;
+ * null when the user has no stores yet. The panel manages its own active store
+ * via the store selector + localStorage.
  */
 export interface AiAssistantPanelProps {
-  storeId: string | null;
+  initialStoreId: string | null;
   userId: string;
   planType: string;
 }
+
+/**
+ * A store option shown in Navi's store selector.
+ */
+export interface NaviStoreOption {
+  id: string;
+  name: string;
+  subdomain: string;
+  role: 'OWNER' | 'EMPLOYEE';
+}
+
+/**
+ * The access context result returned by getNaviStoreAccessData.
+ * null means the user has no valid relationship with the store.
+ */
+export type NaviAccessContextResult =
+  | { isOwner: true; permissions: null; storeName: string }
+  | { isOwner: false; permissions: StoreEmployeePermissions; storeName: string };
 
 /**
  * Props for the ConversationFullView component.
@@ -400,6 +426,30 @@ export interface PanelHeaderContentProps {
   onHistory?: () => void;
 }
 
+export interface NaviMismatchBannerProps {
+  activeStoreName: string | undefined;
+  mismatchStoreName: string;
+  onSwitch: () => void;
+  onDismiss: () => void;
+}
+
+export interface NaviStoreSelectorProps {
+  stores: NaviStoreOption[];
+  activeStore: NaviStoreOption | undefined;
+  activeStoreId: string | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSelect: (storeId: string) => void;
+}
+
+export interface UseNaviMismatchParams {
+  pathname: string;
+  stores: NaviStoreOption[];
+  activeStoreId: string | null;
+  messagesRef: React.MutableRefObject<unknown[]>;
+  handleStoreChange: (storeId: string) => void;
+}
+
 export interface ProductCardArtifactProps {
   product: AiProductData;
   storeSubdomain?: string;
@@ -407,7 +457,7 @@ export interface ProductCardArtifactProps {
 
 export interface NaviChatCardProps {
   index: number;
-  storeId: string;
+  storeId: string | null;
   storeSubdomain?: string;
   userId: string;
   planType: AccountType;
@@ -423,6 +473,7 @@ export interface BuildSystemPromptParams {
   storeName: string;
   storeId: string;
   locale: 'es' | 'en';
+  accessContext: SidebarAccessContext;
 }
 
 // ---------------------------------------------------------------------------

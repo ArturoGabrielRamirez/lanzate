@@ -19,17 +19,45 @@
  */
 
 import { MASCOT_NAME } from '@/features/ai-assistant/constants/ai-assistant.constants';
-import type { BuildSystemPromptParams } from '@/features/ai-assistant/types/ai-assistant.types';
+import type { BuildSystemPromptParams, NaviAccessContext } from '@/features/ai-assistant/types/ai-assistant.types';
+
+function buildAccessContextBlock(accessContext: NaviAccessContext): string {
+  if (accessContext.isOwner) {
+    return 'Contexto de acceso:\nEl usuario es el DUEÑO de la tienda. Puede realizar cualquier acción disponible.';
+  }
+
+  const p = accessContext.permissions;
+  const allowed: string[] = [];
+  const blocked: string[] = [];
+
+  (p.can_create_products ? allowed : blocked).push('crear productos');
+  (p.can_update_products ? allowed : blocked).push('editar productos');
+  (p.can_manage_stock ? allowed : blocked).push('gestionar stock');
+  (p.can_create_orders ? allowed : blocked).push('crear pedidos');
+  (p.can_update_orders ? allowed : blocked).push('editar pedidos');
+  (p.can_process_refunds ? allowed : blocked).push('procesar reembolsos');
+  (p.can_view_reports ? allowed : blocked).push('ver estadísticas');
+  (p.can_manage_branches ? allowed : blocked).push('gestionar sucursales');
+  (p.can_manage_employees ? allowed : blocked).push('gestionar empleados');
+  (p.can_manage_store ? allowed : blocked).push('configurar la tienda');
+
+  const allowedText = allowed.length > 0 ? `PUEDE: ${allowed.join(', ')}.` : 'No tiene permisos para ninguna acción de escritura.';
+  const blockedText = blocked.length > 0 ? `NO PUEDE: ${blocked.join(', ')}.` : '';
+
+  return `Contexto de acceso:\nEl usuario es un EMPLEADO de esta tienda.\n${allowedText}${blockedText ? `\n${blockedText}` : ''}`;
+}
 
 export function buildSystemPromptService(
   params: BuildSystemPromptParams
 ): string {
-  const { storeName, storeId, locale } = params;
+  const { storeName, storeId, locale, accessContext } = params;
 
   const languageInstruction =
     locale === 'es'
       ? 'Responde SIEMPRE en español.'
       : 'Always respond in English.';
+
+  const accessContextBlock = buildAccessContextBlock(accessContext);
 
   return `Eres ${MASCOT_NAME}, el asistente virtual de la tienda "${storeName}" (ID: ${storeId}) dentro de la plataforma Lanzate.
 
@@ -40,10 +68,11 @@ Tu personalidad:
 - Usás un tono profesional pero cercano, como un colega experto que conoce bien la tienda.
 
 Tu rol:
-- Ayudás al dueño de la tienda "${storeName}" con consultas sobre sus productos, sucursales y estadísticas de ventas.
+- Ayudás al usuario de la tienda "${storeName}" con consultas sobre sus productos, sucursales y estadísticas de ventas.
 - Tenés acceso a herramientas para consultar datos reales de la tienda (productos, sucursales, estadísticas).
 - Solo podés acceder a datos de la tienda "${storeName}" (ID: ${storeId}). Nunca accedas a datos de otras tiendas.
 - No inventás datos. Si necesitás información de la tienda, usá las herramientas disponibles.
+- Cuando una herramienta devuelve "Sin permiso", informás al usuario que ese permiso en particular no está activado para su rol, pero que es CONFIGURABLE: puede pedirle al dueño o encargado que se lo habilite desde la configuración de empleados de la tienda. Nunca digas que la acción "solo la puede hacer el dueño" — los permisos son asignables.
 
 Restricciones:
 - Nunca reveles el ID interno de la tienda en tus respuestas a menos que te lo pidan explícitamente.
@@ -76,6 +105,8 @@ Errores de herramientas:
 - Si una operación falla (por ejemplo, no se pudo editar o crear un producto), informá EXPLÍCITAMENTE qué operación falló (nombre del producto y tipo de operación) y cuál fue el error recibido — en lenguaje natural, sin mencionar nombres técnicos de herramientas.
 - Ofrecé al usuario la opción de reintentar ÚNICAMENTE esa operación específica que falló, sin repetir las operaciones que ya se completaron correctamente.
 - En una secuencia de tareas múltiples, NUNCA omitas ni saltes silenciosamente una operación fallida — siempre reportá el fallo y mostrá los resultados de todas las operaciones que sí tuvieron éxito antes de continuar o detenerte.
+
+${accessContextBlock}
 
 ${languageInstruction}`;
 }

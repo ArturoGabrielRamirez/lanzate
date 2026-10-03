@@ -18,13 +18,14 @@ import { tool } from 'ai';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
+import { LIST_PRODUCTS_UNFILTERED_CAP } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { createProductFromAiData } from '@/features/ai-assistant/data/create-product-from-ai.data';
 import { getStatsForAiData } from '@/features/ai-assistant/data/get-stats-for-ai.data';
 import { listBranchesForAiData } from '@/features/ai-assistant/data/list-branches-for-ai.data';
 import { listProductsForAiData } from '@/features/ai-assistant/data/list-products-for-ai.data';
 import { updateProductFromAiData } from '@/features/ai-assistant/data/update-product-from-ai.data';
-import { LIST_PRODUCTS_UNFILTERED_CAP } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { createProductSchema, editProductSchema, listProductsSchema } from '@/features/ai-assistant/schemas/ai-tools.schema';
+import type { NaviAccessContext } from '@/features/ai-assistant/types/ai-assistant.types';
 
 /**
  * Factory function that builds the read-only AI tools for a specific store.
@@ -39,7 +40,7 @@ import { createProductSchema, editProductSchema, listProductsSchema } from '@/fe
 // onStepFinish behaviour (which proved unreliable with AI SDK v6 + Gemini).
 export type ToolResultCallback = (toolName: string, content: string) => void;
 
-export function buildReadTools(storeId: string, onResult?: ToolResultCallback) {
+export function buildReadTools(storeId: string, accessContext: NaviAccessContext, onResult?: ToolResultCallback) {
   return {
     /**
      * Lists up to 50 active products for the current store.
@@ -140,6 +141,11 @@ export function buildReadTools(storeId: string, onResult?: ToolResultCallback) {
         'Returns store statistics for the last 30 days. Returns a preformatted text summary — use it directly in your response to the user.',
       parameters: z.object({}),
       execute: async () => {
+        if (!accessContext.isOwner && !accessContext.permissions.can_view_reports) {
+          const result = 'Sin permiso: el empleado no tiene habilitado "ver estadísticas". Este permiso es configurable — puede solicitarle al dueño que se lo active desde la configuración de empleados.';
+          onResult?.('get_stats', result);
+          return result;
+        }
         const s = await getStatsForAiData(storeId);
         const change =
           s.revenueChangePercent !== null
@@ -176,7 +182,7 @@ export function buildReadTools(storeId: string, onResult?: ToolResultCallback) {
  * @param storeId - The authenticated user's active store ID
  * @returns Record of write tool definitions ready to merge with read tools
  */
-export function buildWriteTools(storeId: string, onResult?: ToolResultCallback) {
+export function buildWriteTools(storeId: string, accessContext: NaviAccessContext, onResult?: ToolResultCallback) {
   return {
     /**
      * Creates a new product in the store with a default variant and inventory.
@@ -187,6 +193,11 @@ export function buildWriteTools(storeId: string, onResult?: ToolResultCallback) 
         'Creates a new product in the store. After the tool returns, use the `summary` field verbatim as your response to the user.',
       parameters: createProductSchema,
       execute: async ({ name, price, stock, category, description }: z.infer<typeof createProductSchema>) => {
+        if (!accessContext.isOwner && !accessContext.permissions.can_create_products) {
+          const summary = 'Sin permiso: el empleado no tiene habilitado "crear productos". Este permiso es configurable — puede solicitarle al dueño que se lo active desde la configuración de empleados.';
+          onResult?.('create_product', summary);
+          return { success: false as const, error: 'Sin permiso', summary };
+        }
         try {
           const product = await createProductFromAiData({
             storeId,
@@ -231,6 +242,11 @@ export function buildWriteTools(storeId: string, onResult?: ToolResultCallback) 
         'Edits an existing product by productId. Only the fields you provide will be updated. After the tool returns, use the `summary` field verbatim as your response to the user.',
       parameters: editProductSchema,
       execute: async ({ productId, name, price, stock, category, description }: z.infer<typeof editProductSchema>) => {
+        if (!accessContext.isOwner && !accessContext.permissions.can_update_products) {
+          const summary = 'Sin permiso: el empleado no tiene habilitado "editar productos". Este permiso es configurable — puede solicitarle al dueño que se lo active desde la configuración de empleados.';
+          onResult?.('edit_product', summary);
+          return { success: false as const, error: 'Sin permiso', summary };
+        }
         // Guard: productId can arrive as undefined if the model omits it despite
         // the required Zod schema (AI SDK v6 may pass unvalidated raw params).
         if (!productId || typeof productId !== 'string') {

@@ -84,7 +84,7 @@ export function useNaviChat({
 }: UseNaviChatParams): UseNaviChatResult {
   const t = useTranslations('aiAssistant');
 
-  const [messages, setMessages] = useState<ChatMessage[]>(() => loadMessages(storeId));
+  const [messages, setMessages] = useState<ChatMessage[]>(() => storeId ? loadMessages(storeId) : []);
   const [mascotState, setMascotState] = useState<MascotState>('ready');
   const [isLoading, setIsLoading] = useState(false);
   const [quotaStatus, setQuotaStatus] = useState<QuotaStatus | null>(null);
@@ -118,7 +118,7 @@ export function useNaviChat({
 
   // Persist messages to sessionStorage so they survive route changes within the same session
   useEffect(() => {
-    saveMessages(storeId, messages);
+    if (storeId) saveMessages(storeId, messages);
   }, [storeId, messages]);
 
   // Fetch quota on mount (only if userId is provided)
@@ -185,6 +185,11 @@ export function useNaviChat({
 
       // Stream the response from the route handler
       async function streamResponse() {
+        if (!storeId) {
+          setMascotState('error');
+          setIsLoading(false);
+          return;
+        }
         try {
           const response = await fetch(AI_CHAT_ROUTE, {
             method: 'POST',
@@ -413,12 +418,23 @@ export function useNaviChat({
     setMascotState('ready');
     setIsLoading(false);
     setIsConversationFull(false);
-    try { sessionStorage.removeItem(storageKey(storeId)); } catch { /* ignore */ }
-    // Close the server-side conversation so the next message starts fresh.
-    // Fire-and-forget: UI resets instantly; DB update happens async.
     if (storeId) {
+      try { sessionStorage.removeItem(storageKey(storeId)); } catch { /* ignore */ }
       void resetConversationAction({ storeId });
     }
+  }, [storeId]);
+
+  // ---------------------------------------------------------------------------
+  // syncFromStorage — re-reads persisted messages from sessionStorage.
+  // Needed when the panel becomes visible after the NaviChatCard (dashboard)
+  // wrote messages to the same key while the floating panel was hidden.
+  // Only updates state when the in-memory list is empty and storage has content.
+  // ---------------------------------------------------------------------------
+
+  const syncFromStorage = useCallback(() => {
+    if (!storeId) return;
+    const stored = loadMessages(storeId);
+    setMessages((prev) => (prev.length === 0 && stored.length > 0 ? stored : prev));
   }, [storeId]);
 
   return {
@@ -429,5 +445,6 @@ export function useNaviChat({
     sendMessage,
     startNewConversation,
     isConversationFull,
+    syncFromStorage,
   };
 }
