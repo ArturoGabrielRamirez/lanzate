@@ -137,6 +137,7 @@ export interface ProductListContainerProps {
   storeId: string;
   /** Store subdomain for navigation */
   subdomain: string;
+  canDelete?: boolean;
 }
 
 /**
@@ -201,6 +202,7 @@ export interface ProductCardRowProps {
   subdomain: string;
   /** Store ID for inventory transfer actions */
   storeId: string;
+  canDelete?: boolean;
 }
 
 // ---------------------------------------------------------------------------

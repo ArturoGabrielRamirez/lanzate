@@ -52,8 +52,8 @@ export function ProductAdminVariantsList({ variants, storeId, productId, subdoma
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
         <Package className="size-4 text-muted-foreground" />
-        <Title size="sm">Variants</Title>
-        <Badge variant="outline" size="sm">{displayedVariants.length}</Badge>
+        <Title size="sm">{t(PRODUCT_CARD_ROW_MESSAGES.VARIANTS_TITLE)}</Title>
+        <Badge variant="outline" shape="circle" className="size-5 text-xs">{displayedVariants.length}</Badge>
       </div>
       {/* Column header row — desktop only */}
       {displayedVariants.length > 0 && (
