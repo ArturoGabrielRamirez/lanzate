@@ -2,7 +2,7 @@ import { PRODUCT_ERROR_MESSAGES } from '@/features/products/constants/messages';
 import { convertToSimpleProductData } from '@/features/products/data/convert-to-simple-product.data';
 import { deleteVariantData } from '@/features/products/data/delete-variant.data';
 import type { DeleteVariantResult } from '@/features/products/types';
-import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
+import { getStoreAccessContextData } from '@/features/stores/data';
 import { prisma } from '@/lib/prisma';
 
 export async function deleteVariantService(
@@ -10,14 +10,14 @@ export async function deleteVariantService(
   subdomain: string,
   userId: string,
 ): Promise<DeleteVariantResult> {
-  const store = await getOwnedStoreBySubdomainData(subdomain.toLowerCase(), userId);
+  const accessContext = await getStoreAccessContextData(subdomain.toLowerCase(), userId);
 
-  if (!store) {
+  if (!accessContext) {
     throw new Error(PRODUCT_ERROR_MESSAGES.STORE_NOT_FOUND);
   }
 
   const variant = await prisma.productVariant.findFirst({
-    where: { id: variantId, product: { storeId: store.id } },
+    where: { id: variantId, product: { storeId: accessContext.store.id } },
     select: { id: true, product: { select: { id: true, _count: { select: { variants: true } } } } },
   });
 

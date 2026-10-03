@@ -9,23 +9,23 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { deleteProductService } from '@/features/products/services';
-import { getOwnedStoreBySubdomainData } from '@/features/stores/data';
+import { getStoreAccessContextData } from '@/features/stores/data';
 
 export async function deleteProductBySubdomainAction(productId: string, subdomain: string) {
   return actionWrapper<{ deleted: boolean }>(async () => {
     const { dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
-    const store = await getOwnedStoreBySubdomainData(subdomain.toLowerCase(), dbUser.id);
+    const accessContext = await getStoreAccessContextData(subdomain.toLowerCase(), dbUser.id);
 
-    if (!store) {
+    if (!accessContext) {
       throw new Error(PRODUCT_ERROR_MESSAGES.STORE_NOT_FOUND);
     }
 
-    await deleteProductService(productId, store.id);
+    await deleteProductService(productId, accessContext.store.id);
 
     fireLog({
       userId: dbUser.id,
-      storeId: store.id,
+      storeId: accessContext.store.id,
       action: ACTIVITY_ACTIONS.PRODUCT_DELETED,
       entityType: ENTITY_TYPES.PRODUCT,
       entityId: productId,
