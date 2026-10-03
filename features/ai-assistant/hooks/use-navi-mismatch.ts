@@ -2,15 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import type { NaviStoreOption } from '@/features/ai-assistant/types/ai-assistant.types';
-
-interface UseNaviMismatchParams {
-  pathname: string;
-  stores: NaviStoreOption[];
-  activeStoreId: string | null;
-  messagesRef: React.MutableRefObject<unknown[]>;
-  handleStoreChange: (storeId: string) => void;
-}
+import type { NaviStoreOption, UseNaviMismatchParams } from '@/features/ai-assistant/types/ai-assistant.types';
 
 /**
  * Detects when the user browses a store page whose subdomain differs from

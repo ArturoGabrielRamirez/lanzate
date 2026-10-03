@@ -442,6 +442,14 @@ export interface NaviStoreSelectorProps {
   onSelect: (storeId: string) => void;
 }
 
+export interface UseNaviMismatchParams {
+  pathname: string;
+  stores: NaviStoreOption[];
+  activeStoreId: string | null;
+  messagesRef: React.MutableRefObject<unknown[]>;
+  handleStoreChange: (storeId: string) => void;
+}
+
 export interface ProductCardArtifactProps {
   product: AiProductData;
   storeSubdomain?: string;
