@@ -221,9 +221,10 @@ export async function GET(request: Request) {
       return NextResponse.redirect(new URL(safeRedirect, url.origin));
     }
 
-    // Redirect based on terms acceptance: new users (dbUser null = just created,
-    // termsAcceptedVersion defaults to 0) and existing users who haven't accepted
-    // terms yet both go to accept-terms first.
+    // Redirect based on terms acceptance: new users (dbUser.termsAcceptedVersion
+    // defaults to 0 at creation) and existing users who haven't accepted terms
+    // yet both go to accept-terms first. The `!dbUser` fallback only matters if
+    // normalizedEmail was null (no email on the Supabase user at all).
     const needsTerms = !dbUser || dbUser.termsAcceptedVersion === 0;
     const redirectUrl = new URL(`/${locale}/${needsTerms ? 'accept-terms' : 'dashboard'}`, url.origin);
     return NextResponse.redirect(redirectUrl);

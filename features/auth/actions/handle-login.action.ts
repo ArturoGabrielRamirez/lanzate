@@ -12,7 +12,9 @@ import { getUserBySupabaseId } from '@/features/auth/data';
 import { loginSchema, type LoginInput } from '@/features/auth/schemas/auth.schema';
 import { createUserService } from '@/features/auth/services';
 import { isNewUser } from '@/features/auth/utils/is-new-user';
+import { WelcomeEmail } from '@/features/global/components/email-templates';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { sendEmail } from '@/features/global/services/email.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { fireLog } from '@/features/global/utils/fire-log';
 import { formatSuccess } from '@/features/global/utils/format-response';
@@ -89,9 +91,45 @@ export async function handleLoginAction(input: LoginInput, locale = 'es') {
     try {
       dbUser = await getUserBySupabaseId(authData.user.id);
     } catch {
-      dbUser = await createUserService({
-        email: authData.user.email!,
-        supabaseId: authData.user.id,
+      try {
+        dbUser = await createUserService({
+          email: authData.user.email!,
+          supabaseId: authData.user.id,
+        });
+      } catch (createError) {
+        // signInWithPassword already set a session before this block ran —
+        // a session must never outlive a failed self-heal. proxy.ts's
+        // "authenticated" check is session-only (no DB lookup, by design,
+        // for performance), so a lingering session with no `users` row
+        // bounces this person between /login and /dashboard forever (proxy
+        // sends them away from /login because they're "authenticated";
+        // requireAuth() in the private layout sends them back because
+        // there's no dbUser) — and any other getUserBySupabaseId call site
+        // without its own try/catch (e.g. the invite-acceptance page,
+        // app/[locale]/(public)/invite/[token]/page.tsx) throws unhandled
+        // on them in the meantime. Mirrors the same rollback the OAuth
+        // callback already does on creation failure.
+        const { error: signOutError } = await supabase.auth.signOut();
+        if (signOutError) {
+          console.error('[handleLoginAction] Error signing out after failed self-heal:', signOutError);
+        }
+        throw createError;
+      }
+
+      // Mirror the same side effects handleSignupAction/the OAuth callback's
+      // creation branch fire for a brand-new account — self-heal IS a
+      // first-time signup, just arriving through login instead.
+      sendEmail({
+        to: dbUser.email,
+        subject: '¡Bienvenido a Lanzate!',
+        react: WelcomeEmail({ email: dbUser.email }),
+      }).catch((e) => console.error('[handleLoginAction] Welcome email error:', e));
+
+      fireLog({
+        userId: dbUser.id,
+        action: ACTIVITY_ACTIONS.USER_SIGNUP,
+        entityType: ENTITY_TYPES.USER,
+        entityId: dbUser.id,
       });
     }
 
