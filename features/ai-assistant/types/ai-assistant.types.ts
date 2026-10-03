@@ -426,6 +426,13 @@ export interface PanelHeaderContentProps {
   onHistory?: () => void;
 }
 
+export interface NaviMismatchBannerProps {
+  activeStoreName: string | undefined;
+  mismatchStoreName: string;
+  onSwitch: () => void;
+  onDismiss: () => void;
+}
+
 export interface ProductCardArtifactProps {
   product: AiProductData;
   storeSubdomain?: string;

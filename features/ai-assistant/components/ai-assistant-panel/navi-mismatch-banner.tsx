@@ -2,12 +2,7 @@
 
 import { X } from 'lucide-react';
 
-interface NaviMismatchBannerProps {
-  activeStoreName: string | undefined;
-  mismatchStoreName: string;
-  onSwitch: () => void;
-  onDismiss: () => void;
-}
+import type { NaviMismatchBannerProps } from '@/features/ai-assistant/types/ai-assistant.types';
 
 export function NaviMismatchBanner({
   activeStoreName,
