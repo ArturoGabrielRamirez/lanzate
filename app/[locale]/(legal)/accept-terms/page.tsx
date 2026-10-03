@@ -1,4 +1,5 @@
 import { FileText, Scale } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
 
 import { requireAuth } from '@/features/auth/utils';
 import { BaseSurface } from '@/features/global/components/base-surface/base-surface';
@@ -9,11 +10,23 @@ import { AcceptTermsButton } from '@/features/legal/components/accept-terms-butt
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer';
 import { getLegalContentService } from '@/features/legal/services/get-legal-content.service';
 
-export default async function AcceptTermsPage() {
-    const [termsContent, { dbUser }] = await Promise.all([
+export default async function AcceptTermsPage({
+    searchParams,
+}: {
+    searchParams: Promise<{ redirect?: string }>;
+}) {
+    const [termsContent, { dbUser }, t, { redirect: redirectParam }] = await Promise.all([
         getLegalContentService('TERMS'),
         requireAuth(),
+        getTranslations('legal.acceptTerms'),
+        searchParams,
     ]);
+
+    // Never trust a raw query param as a navigation target — only accept a
+    // same-origin path, same sanitization rule used everywhere else this
+    // app threads a post-auth `redirect` through (handle-signup.action.ts,
+    // app/auth/callback/route.ts).
+    const redirectTo = redirectParam?.startsWith('/') ? redirectParam : undefined;
 
     const isFirstTime = dbUser.termsAcceptedVersion === 0;
 
@@ -30,18 +43,14 @@ export default async function AcceptTermsPage() {
                     </div>
                     <div className="flex flex-col gap-1">
                         <Title className="border-none mb-0 pb-0">
-                            {isFirstTime
-                                ? 'Bienvenido a Lanzate'
-                                : 'Términos y condiciones actualizados'}
+                            {isFirstTime ? t('page.titleFirstTime') : t('page.titleUpdated')}
                         </Title>
                         <Typography variant="muted" className="text-sm">
-                            {isFirstTime
-                                ? 'Para comenzar a usar Lanzate, necesitás leer y aceptar nuestros Términos y Condiciones.'
-                                : 'Hemos actualizado nuestros términos y condiciones. Para continuar usando Lanzate, necesitás leerlos y aceptarlos.'}
+                            {isFirstTime ? t('page.subtitleFirstTime') : t('page.subtitleUpdated')}
                         </Typography>
                         {termsContent?.version && (
                             <Text size="xs" className="text-muted-foreground mt-1">
-                                Versión {termsContent.version}
+                                {t('page.versionLabel', { version: termsContent.version })}
                             </Text>
                         )}
                     </div>
@@ -51,33 +60,28 @@ export default async function AcceptTermsPage() {
                 <div className="border border-border/60 rounded-lg bg-background/60 p-6 max-h-[60vh] overflow-y-auto">
                     <div className="flex items-center gap-2 text-primary mb-4">
                         <FileText className="h-5 w-5" />
-                        <h2 className="text-lg font-bold">TÉRMINOS Y CONDICIONES</h2>
+                        <h2 className="text-lg font-bold">{t('page.sectionHeading')}</h2>
                     </div>
 
                     {termsContent?.content ? (
                         <MarkdownRenderer content={termsContent.content} />
                     ) : (
                         <div className="text-sm leading-relaxed text-foreground space-y-4">
+                            <p>{t('page.fallbackIntro')}</p>
+                            <p>{t('page.fallbackAgeRequirement')}</p>
                             <p>
-                                Al usar los Servicios de Lanzate, reconocés que leíste, entendiste y
-                                aceptás estar obligado por todos estos Términos Legales.
-                            </p>
-                            <p>
-                                Los Servicios están destinados a usuarios que tengan al menos 18 años
-                                de edad. Las personas menores de 18 años no tienen permitido usar o
-                                registrarse en los Servicios.
-                            </p>
-                            <p>
-                                Para ver el texto completo de nuestros términos, visitá la{' '}
-                                <a
-                                    href="/terms-and-conditions"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-primary underline underline-offset-4 hover:text-primary/80"
-                                >
-                                    página de Términos y Condiciones
-                                </a>
-                                .
+                                {t.rich('page.fallbackFullText', {
+                                    link: (chunks) => (
+                                        <a
+                                            href="/terms-and-conditions"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-primary underline underline-offset-4 hover:text-primary/80"
+                                        >
+                                            {chunks}
+                                        </a>
+                                    ),
+                                })}
                             </p>
                         </div>
                     )}
@@ -86,10 +90,9 @@ export default async function AcceptTermsPage() {
                 {/* Action area */}
                 <div className="flex flex-col gap-3">
                     <Typography variant="muted" className="text-xs">
-                        Al hacer clic en &quot;Acepto los términos y condiciones&quot; confirmás que leíste
-                        y aceptás nuestros Términos y Condiciones y Política de Privacidad.
+                        {t('page.consentNotice', { button: t('acceptButton') })}
                     </Typography>
-                    <AcceptTermsButton />
+                    <AcceptTermsButton redirectTo={redirectTo} />
                 </div>
             </BaseSurface>
         </div>

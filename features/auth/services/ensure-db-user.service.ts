@@ -36,6 +36,7 @@
  */
 import { createUserService } from '@/features/auth/services/create-user.service';
 import { getUserBySupabaseId } from '@/features/auth/data';
+import { normalizeEmail } from '@/features/auth/utils/normalizeEmail';
 import { WelcomeEmail } from '@/features/global/components/email-templates';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { sendEmail } from '@/features/global/services/email.service';
@@ -52,8 +53,15 @@ export async function ensureDbUserService(
     return await getUserBySupabaseId(authUser.id);
   } catch {
     try {
+      // Normalized here, at the one choke point every caller goes through —
+      // the password paths already hand in an email normalized by Yup's
+      // emailField before it ever reaches Supabase, so this is a no-op for
+      // them, but the OAuth callback hands in the provider's email as-is
+      // (docs/account-store-branch-lifecycle.md §7, hallazgo 15: a provider
+      // that preserves case would otherwise store a `users.email` the rest
+      // of the app's case-sensitive lookups can't match against).
       const newDbUser = await createUserService({
-        email: authUser.email!,
+        email: normalizeEmail(authUser.email!),
         supabaseId: authUser.id,
         displayName: options?.displayName,
       });

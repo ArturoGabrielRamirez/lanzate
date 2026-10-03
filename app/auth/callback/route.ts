@@ -180,36 +180,52 @@ export async function GET(request: Request) {
     const redirectParam = url.searchParams.get('redirect')
     const safeRedirect = redirectParam?.startsWith('/') ? redirectParam : null
 
-    // ── Check for claimable anonymous orders ──────────────────────────────
-    // dbUser is non-null here (either pre-existing or just created above),
-    // except on the rare path where email lookup itself failed — treat
-    // that as "never dismissed" rather than skip the check.
+    // ── Work out where this login/signup would otherwise land ─────────────
+    // Kept locale-free (same convention `redirect`/`safeRedirect` already
+    // use in this route) so it can be handed to the client's locale-aware
+    // router as-is once accept-terms is done, with no double-prefixing.
+    let destinationPath: string;
     if (normalizedEmail) {
+      // dbUser is non-null here (either pre-existing or just created above),
+      // except on the rare path where email lookup itself failed — treat
+      // that as "never dismissed" rather than skip the check.
       const claimableCount = await countClaimableOrdersByEmailData(
         normalizedEmail,
         dbUser?.claimPromptDismissedAt ?? null,
       );
 
       if (claimableCount > 0) {
-        const claimUrl = new URL(`/${locale}/profile/my-orders/claim`, url.origin);
-        claimUrl.searchParams.set('count', String(claimableCount));
-        if (safeRedirect) claimUrl.searchParams.set('redirect', safeRedirect);
-        return NextResponse.redirect(claimUrl);
+        const claimParams = new URLSearchParams({ count: String(claimableCount) });
+        if (safeRedirect) claimParams.set('redirect', safeRedirect);
+        destinationPath = `/profile/my-orders/claim?${claimParams.toString()}`;
+      } else {
+        destinationPath = safeRedirect ?? '/dashboard';
       }
+    } else {
+      destinationPath = safeRedirect ?? '/dashboard';
     }
 
-    // ── Final redirect ────────────────────────────────────────────────────
-    if (safeRedirect) {
-      return NextResponse.redirect(new URL(safeRedirect, url.origin));
-    }
-
-    // Redirect based on terms acceptance: new users (dbUser.termsAcceptedVersion
-    // defaults to 0 at creation) and existing users who haven't accepted terms
-    // yet both go to accept-terms first. The `!dbUser` fallback only matters if
-    // normalizedEmail was null (no email on the Supabase user at all).
+    // Terms gate wraps the destination above — new users
+    // (dbUser.termsAcceptedVersion defaults to 0 at creation) go to
+    // accept-terms FIRST, carrying the real destination through as
+    // `?redirect=`, instead of racing ahead of it like before. Previously
+    // `safeRedirect`/the claimable-orders redirect were checked (and
+    // returned) before this, so a brand-new signup via a store-invitation
+    // link (`redirect=/invite/[token]`) could land on `/invite/[token]` —
+    // a (public) route the (private) layout's own re-check never covers —
+    // and accept the invitation (joining someone else's store as an
+    // employee) before ever seeing the Terms
+    // (docs/account-store-branch-lifecycle.md §7, hallazgo 10). The
+    // `!dbUser` fallback only matters if normalizedEmail was null (no email
+    // on the Supabase user at all).
     const needsTerms = !dbUser || dbUser.termsAcceptedVersion === 0;
-    const redirectUrl = new URL(`/${locale}/${needsTerms ? 'accept-terms' : 'dashboard'}`, url.origin);
-    return NextResponse.redirect(redirectUrl);
+    if (needsTerms) {
+      const acceptTermsUrl = new URL(`/${locale}/accept-terms`, url.origin);
+      acceptTermsUrl.searchParams.set('redirect', destinationPath);
+      return NextResponse.redirect(acceptTermsUrl);
+    }
+
+    return NextResponse.redirect(new URL(`/${locale}${destinationPath}`, url.origin));
 
   } catch (unexpectedError) {
     console.error('Unexpected error in OAuth callback:', unexpectedError);

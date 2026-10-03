@@ -75,7 +75,11 @@ export default async function PrivateLayout({
     termsContent.version > 0 &&
     dbUser.termsAcceptedVersion < termsContent.version
   ) {
-    redirect(`/${locale}/accept-terms`);
+    // Carry the page they were headed to through as `?redirect=` (same
+    // mechanism app/auth/callback/route.ts uses) so AcceptTermsButton can
+    // send them back there instead of always landing on /dashboard.
+    const redirectQuery = currentPath ? `?redirect=${encodeURIComponent(currentPath)}` : '';
+    redirect(`/${locale}/accept-terms${redirectQuery}`);
   }
 
   // Get user's subscription to determine account type

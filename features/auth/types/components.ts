@@ -88,12 +88,14 @@ export type SecurityPageViewProps = {
 export type SendStatus = 'idle' | 'sent' | 'rate-limited';
 
 export interface LoginPageMessageProps {
-  message: string;
+  message?: string;
+  error?: string;
+  info?: string;
 }
 
 export interface LoginPageProps {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ message?: string; redirect?: string }>;
+  searchParams: Promise<{ message?: string; error?: string; info?: string; redirect?: string }>;
 }
 
 export interface LoginFormProps {

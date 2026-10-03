@@ -228,7 +228,9 @@
           "loading": "Iniciando sesion...",
           "accountDeleted": "Tu cuenta fue eliminada exitosamente. Podés crear una nueva cuenta con el mismo correo.",
           "emailAlreadyExists": "Ya existe una cuenta con este correo. Iniciá sesión con tu contraseña.",
-          "accountCreationFailed": "No pudimos crear tu cuenta. Intentá nuevamente."
+          "accountCreationFailed": "No pudimos crear tu cuenta. Intentá nuevamente.",
+          "oauthCancelled": "Cancelaste el inicio de sesión.",
+          "oauthError": "No pudimos completar el inicio de sesión. Intentá de nuevo."
         }
       },
       "social": {
@@ -5292,7 +5294,19 @@
     "acceptTerms": {
       "acceptButton": "Acepto los términos y condiciones",
       "savingPending": "Guardando aceptación...",
-      "saveError": "No se pudo guardar la aceptación. Intentá de nuevo."
+      "saveError": "No se pudo guardar la aceptación. Intentá de nuevo.",
+      "page": {
+        "titleFirstTime": "Bienvenido a Lanzate",
+        "titleUpdated": "Términos y condiciones actualizados",
+        "subtitleFirstTime": "Para comenzar a usar Lanzate, necesitás leer y aceptar nuestros Términos y Condiciones.",
+        "subtitleUpdated": "Hemos actualizado nuestros términos y condiciones. Para continuar usando Lanzate, necesitás leerlos y aceptarlos.",
+        "versionLabel": "Versión {version}",
+        "sectionHeading": "TÉRMINOS Y CONDICIONES",
+        "fallbackIntro": "Al usar los Servicios de Lanzate, reconocés que leíste, entendiste y aceptás estar obligado por todos estos Términos Legales.",
+        "fallbackAgeRequirement": "Los Servicios están destinados a usuarios que tengan al menos 18 años de edad. Las personas menores de 18 años no tienen permitido usar o registrarse en los Servicios.",
+        "fallbackFullText": "Para ver el texto completo de nuestros términos, visitá la <link>página de Términos y Condiciones</link>.",
+        "consentNotice": "Al hacer clic en \"{button}\" confirmás que leíste y aceptás nuestros Términos y Condiciones y Política de Privacidad."
+      }
     },
     "pageShell": {
       "emptyTitle": "Sin contenido publicado",

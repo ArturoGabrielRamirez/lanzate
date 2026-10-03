@@ -1,92 +1,52 @@
-import * as yup from "yup";
-
-import { AUTH_VALIDATION_MESSAGES } from "@/features/auth/constants/messages";
+/**
+ * Auth Schema Factory
+ *
+ * Thin `create*Schema()` wrappers around the canonical schemas defined in
+ * auth.schema.ts. Client form components call these (instead of importing
+ * the schemas directly) so a future per-field customization (e.g. a form
+ * that needs a stricter password rule) has a single place to branch from
+ * without touching auth.schema.ts.
+ *
+ * This file used to redefine every schema's rules from scratch with its
+ * own yup.object({...}) calls — a second, hand-maintained copy of the same
+ * validation rules as auth.schema.ts that could silently drift (e.g. a
+ * password rule changed in one file and not the other) since nothing
+ * enforced they stayed identical (docs/account-store-branch-lifecycle.md
+ * §7, hallazgo 11). Each wrapper below now just returns the shared
+ * singleton instance — auth.schema.ts is the only place the actual rules
+ * live.
+ */
 import { emailField, passwordField } from "@/features/auth/schemas/authFields";
+import {
+  changePasswordSchema,
+  emailChangeSchema,
+  loginSchema,
+  resendSignupConfirmationSchema,
+  resetPasswordRequestSchema,
+  resetPasswordSchema,
+  signupSchema,
+  updateProfileSchema,
+} from "@/features/auth/schemas/auth.schema";
 
 export const createEmailField = () => emailField.clone();
 
 export const createPasswordField = () => passwordField.clone();
 
-export const createSignupSchema = () =>
-  yup.object({
-    email: createEmailField().required(AUTH_VALIDATION_MESSAGES.EMAIL_REQUIRED),
-    password: createPasswordField().required(AUTH_VALIDATION_MESSAGES.PASSWORD_REQUIRED),
-    confirmPassword: yup
-      .string()
-      .oneOf([yup.ref("password")], AUTH_VALIDATION_MESSAGES.PASSWORDS_MUST_MATCH)
-      .required(AUTH_VALIDATION_MESSAGES.CONFIRM_PASSWORD_REQUIRED),
-  });
+export const createSignupSchema = () => signupSchema;
 
-export const createLoginSchema = () =>
-  yup.object({
-    email: createEmailField().required(AUTH_VALIDATION_MESSAGES.EMAIL_REQUIRED),
-    password: yup.string().required(AUTH_VALIDATION_MESSAGES.PASSWORD_REQUIRED),
-  });
+export const createLoginSchema = () => loginSchema;
 
-export const createResetPasswordRequestSchema = () =>
-  yup.object({
-    email: createEmailField().required(AUTH_VALIDATION_MESSAGES.EMAIL_REQUIRED),
-  });
+export const createResetPasswordRequestSchema = () => resetPasswordRequestSchema;
 
-export const createResetPasswordSchema = () =>
-  yup.object({
-    password: createPasswordField().required(AUTH_VALIDATION_MESSAGES.PASSWORD_REQUIRED),
-    confirmPassword: yup
-      .string()
-      .oneOf([yup.ref("password")], AUTH_VALIDATION_MESSAGES.PASSWORDS_MUST_MATCH)
-      .required(AUTH_VALIDATION_MESSAGES.CONFIRM_PASSWORD_REQUIRED),
-  });
+export const createResetPasswordSchema = () => resetPasswordSchema;
 
-/**
- * Change Password Schema Factory
- *
- * Used by authenticated email/password users to change their current password.
- * - currentPassword: plain string required — no strength rules, just presence check
- * - password: full strength validation via passwordField
- * - confirmPassword: must match password
- */
-export const createChangePasswordSchema = () =>
-  yup.object({
-    currentPassword: yup.string().required(AUTH_VALIDATION_MESSAGES.PASSWORD_REQUIRED),
-    password: createPasswordField().required(AUTH_VALIDATION_MESSAGES.PASSWORD_REQUIRED),
-    confirmPassword: yup
-      .string()
-      .oneOf([yup.ref("password")], AUTH_VALIDATION_MESSAGES.PASSWORDS_MUST_MATCH)
-      .required(AUTH_VALIDATION_MESSAGES.CONFIRM_PASSWORD_REQUIRED),
-  });
+export const createChangePasswordSchema = () => changePasswordSchema;
 
-export const createUpdateProfileSchema = () =>
-  yup
-    .object({
-      email: createEmailField().optional(),
-      password: createPasswordField().optional(),
-      confirmPassword: yup.string().when("password", {
-        is: (password: string | undefined) => password && password.length > 0,
-        then: (schema) =>
-          schema
-            .oneOf([yup.ref("password")], AUTH_VALIDATION_MESSAGES.PASSWORDS_MUST_MATCH)
-            .required(AUTH_VALIDATION_MESSAGES.CONFIRM_PASSWORD_REQUIRED),
-        otherwise: (schema) => schema.optional(),
-      }),
-    })
-    .test(
-      "at-least-one-field",
-      AUTH_VALIDATION_MESSAGES.PROFILE_AT_LEAST_ONE_FIELD,
-      (value) => !!(value.email || value.password)
-    );
+export const createUpdateProfileSchema = () => updateProfileSchema;
 
-/**
- * Email Change Schema Factory
- *
- * Used by authenticated users to request an email address change.
- * - newEmail: valid email format, required
- * - currentPassword: plain string required — reauthentication before email update
- */
-export const createEmailChangeSchema = () =>
-  yup.object({
-    newEmail: createEmailField().required(AUTH_VALIDATION_MESSAGES.NEW_EMAIL_REQUIRED),
-    currentPassword: yup.string().required(AUTH_VALIDATION_MESSAGES.PASSWORD_REQUIRED),
-  });
+export const createEmailChangeSchema = () => emailChangeSchema;
+
+export const createResendSignupConfirmationSchema = () => resendSignupConfirmationSchema;
 
 export type {
   SignupInput,

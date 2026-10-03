@@ -24,7 +24,8 @@ export interface LegalEditFormProps {
 
 /** Props for the AcceptTermsButton client component. */
 export interface AcceptTermsButtonProps {
-    /** No props needed — the action reads the current user from session. */
+    /** Where to send the user after accepting — defaults to /dashboard. Already sanitized (same-origin path) by the page. */
+    redirectTo?: string;
 }
 
 export interface LegalPageShellProps {

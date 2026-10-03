@@ -9,7 +9,7 @@ import { acceptTermsAction } from '@/features/legal/actions/accept-terms.action'
 import type { AcceptTermsButtonProps } from '@/features/legal/types/legal-content.types';
 import { useRouter } from '@/i18n/navigation';
 
-function AcceptTermsButton(_props: AcceptTermsButtonProps) {
+function AcceptTermsButton({ redirectTo }: AcceptTermsButtonProps) {
     const t = useTranslations('legal.acceptTerms');
     const router = useRouter();
     const [isPending, startTransition] = useTransition();
@@ -21,7 +21,7 @@ function AcceptTermsButton(_props: AcceptTermsButtonProps) {
                 toast.error(t('saveError'));
                 return;
             }
-            router.push('/dashboard');
+            router.push(redirectTo ?? '/dashboard');
         });
     }
 
