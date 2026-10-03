@@ -780,6 +780,7 @@
         "pro": "You have reached the employee limit for this store."
       },
       "notFound": "Employee not found",
+      "cannotEditSelf": "You cannot modify your own permissions. Ask an administrator to change them.",
       "removeFailed": "Could not remove the employee",
       "updateFailed": "Could not update the employee"
     }

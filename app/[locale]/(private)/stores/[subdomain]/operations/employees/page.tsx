@@ -7,6 +7,7 @@ import { EmployeesPageContent } from '@/features/employees/components/employees-
 import { getStoreEmployeesData } from '@/features/employees/data/get-store-employees.data';
 import { getStoreInvitationsData } from '@/features/employees/data/get-store-invitations.data';
 import type { EmployeesPageProps } from '@/features/employees/types';
+import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 import { DEFAULT_ACCOUNT_TYPE } from '@/features/subscriptions/config';
 
@@ -28,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * for limit enforcement on employee invitations.
  */
 export default async function EmployeesPage({ params }: EmployeesPageProps) {
-  const { subdomain } = await params;
+  const { subdomain, locale } = await params;
   const { dbUser } = await requireAuth();
 
   const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
@@ -41,7 +42,12 @@ export default async function EmployeesPage({ params }: EmployeesPageProps) {
     !accessContext.isOwner &&
     !accessContext.permissions.can_manage_employees
   ) {
-    notFound();
+    return (
+      <StoreAccessDenied
+        storeName={accessContext.store.name}
+        backHref={`/${locale}/stores/${subdomain}`}
+      />
+    );
   }
 
   const storeId = accessContext.store.id;
