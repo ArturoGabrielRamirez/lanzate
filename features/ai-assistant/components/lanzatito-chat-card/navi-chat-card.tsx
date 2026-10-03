@@ -194,24 +194,24 @@ export function NaviChatCard({
 
   function renderStorePicker() {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center gap-4 p-5">
+      <div className="flex-1 flex flex-col items-center justify-center gap-5 p-5">
         <div className="flex flex-col items-center gap-1 text-center">
           <span className="text-sm font-semibold text-foreground">¿Con cuál tienda querés hablar?</span>
           <span className="text-xs text-muted-foreground">Podés cambiar en cualquier momento desde el selector de arriba</span>
         </div>
-        <div className="flex flex-col gap-2 w-full">
+        <div className="flex flex-col gap-3 w-full">
           {stores.map((store) => (
             <button
               key={store.id}
               type="button"
               onClick={() => handleStoreChange(store.id)}
-              className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg border border-border hover:border-primary/40 hover:bg-muted/40 transition-colors text-left"
+              className="flex items-center gap-4 w-full px-4 py-3.5 rounded-xl border border-border hover:border-primary/40 hover:bg-muted/40 transition-colors text-left"
             >
-              <NaviMascot state="ready" size={32} />
+              <NaviMascot state="searching" size={48} />
               <div className="flex flex-col gap-0.5 min-w-0">
-                <span className="text-sm font-medium text-foreground truncate">{store.name}</span>
+                <span className="text-base font-medium text-foreground truncate">{store.name}</span>
                 {store.role === 'EMPLOYEE' && (
-                  <span className="text-[10px] text-muted-foreground">Empleado</span>
+                  <span className="text-xs text-muted-foreground">Empleado</span>
                 )}
               </div>
             </button>
@@ -333,7 +333,7 @@ export function NaviChatCard({
             <BaseSurface className="w-full h-full flex flex-col overflow-hidden" grainy>
               {/* Header */}
               <div className="flex items-center gap-3 px-3 py-2.5 border-b border-border shrink-0">
-                <NaviMascot state={mascotState} size={52} />
+                <NaviMascot state={showPicker ? 'searching' : mascotState} size={52} />
                 {storeSelector}
                 <span className="font-semibold text-sm text-foreground flex-1 flex items-center gap-1">
                   <Sparkles className="h-3.5 w-3.5 text-primary" />
