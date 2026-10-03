@@ -21,6 +21,10 @@ export async function deleteProductBySubdomainAction(productId: string, subdomai
       throw new Error(PRODUCT_ERROR_MESSAGES.STORE_NOT_FOUND);
     }
 
+    if (!accessContext.isOwner && !accessContext.permissions?.can_update_products) {
+      throw new Error(PRODUCT_ERROR_MESSAGES.DELETE_PERMISSION_DENIED);
+    }
+
     await deleteProductService(productId, accessContext.store.id);
 
     fireLog({
