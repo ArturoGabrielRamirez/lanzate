@@ -4,6 +4,7 @@ import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
 import { getUserBySupabaseId, updateUserData } from '@/features/auth/data';
 import { deleteAuthUserData } from '@/features/auth/data/delete-auth-user.data';
 import { createUserService } from '@/features/auth/services';
+import { normalizeEmail } from '@/features/auth/utils/normalizeEmail';
 import { WelcomeEmail } from '@/features/global/components/email-templates';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { sendEmail } from '@/features/global/services/email.service';
@@ -123,26 +124,34 @@ export async function GET(request: Request) {
       (user.user_metadata?.name as string | undefined) ??
       null;
 
+    // Normalized once here because this is the one place an OAuth email
+    // enters the app with no Yup schema in between (the password path
+    // already normalizes via emailField's .lowercase().trim()) — keeps
+    // both paths storing/matching the same real-world address the same way
+    // (docs/account-store-branch-lifecycle.md §1.1, "normalización de email
+    // inconsistente entre los dos caminos de signup").
+    const normalizedEmail = user.email ? normalizeEmail(user.email) : null;
+
     // Create database user on first authenticated arrival — covers OAuth's
     // first login AND email/password signup's first confirmation click
     // (handleSignupAction only creates the Supabase Auth user; the `users`
     // row is created lazily here, the first time the account is actually
     // confirmed — see docs/account-store-branch-lifecycle.md §1.1).
-    if (!dbUser && user.email) {
+    if (!dbUser && normalizedEmail) {
       try {
         const newDbUser = await createUserService({
-          email: user.email,
+          email: normalizedEmail,
           supabaseId: user.id,
           displayName: oauthDisplayName,
         });
         dbUser = newDbUser;
-        console.log('Created new database user on first callback arrival:', user.email);
+        console.log('Created new database user on first callback arrival:', normalizedEmail);
 
         // Fire-and-forget: mirror the same events as email/password signup
         sendEmail({
-          to: user.email,
+          to: normalizedEmail,
           subject: '¡Bienvenido a Lanzate!',
-          react: WelcomeEmail({ email: user.email }),
+          react: WelcomeEmail({ email: normalizedEmail }),
         }).catch((e) => console.error('[OAuth callback] Welcome email error:', e));
 
         fireLog({
@@ -193,9 +202,9 @@ export async function GET(request: Request) {
     // dbUser is non-null here (either pre-existing or just created above),
     // except on the rare path where email lookup itself failed — treat
     // that as "never dismissed" rather than skip the check.
-    if (user.email) {
+    if (normalizedEmail) {
       const claimableCount = await countClaimableOrdersByEmailData(
-        user.email,
+        normalizedEmail,
         dbUser?.claimPromptDismissedAt ?? null,
       );
 

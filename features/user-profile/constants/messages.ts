@@ -44,4 +44,5 @@ export const USER_PROFILE_VALIDATION_MESSAGES = {
   USERNAME_MIN: 'userProfile.validation.usernameMin',
   USERNAME_MAX: 'userProfile.validation.usernameMax',
   USERNAME_REQUIRED: 'userProfile.validation.usernameRequired',
+  USERNAME_RESERVED: 'userProfile.validation.usernameReserved',
 } as const;

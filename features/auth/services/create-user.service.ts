@@ -26,6 +26,7 @@ import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
 import { createUserData, findUserByEmailData } from '@/features/auth/data';
 import type { CreateUserServiceParams } from '@/features/auth/types';
 import { generateUsername } from '@/features/auth/utils';
+import { RESERVED_USERNAMES } from '@/features/user-profile/constants/reserved-usernames';
 
 // Lowercase alphanumeric only — matches usernameSchema's [a-zA-Z0-9_] rule
 // (nanoid's default alphabet includes '-', which that schema rejects).
@@ -52,7 +53,14 @@ export async function createUserService(params: CreateUserServiceParams) {
   }
 
   const baseUsername = generateUsername(email);
-  let username = baseUsername;
+  // Reserved words (admin, soporte, lanzate, ...) are never actually taken
+  // in the DB, so the unique-constraint retry below would never catch
+  // them — skip straight to a suffixed variant, same end result as a real
+  // collision (see RESERVED_USERNAMES for why this matters: every profile
+  // defaults to public at /u/<username>).
+  let username = RESERVED_USERNAMES.includes(baseUsername)
+    ? `${baseUsername}${generateUsernameSuffix()}`
+    : baseUsername;
 
   for (let attempt = 0; attempt < MAX_USERNAME_ATTEMPTS; attempt++) {
     try {

@@ -8,6 +8,7 @@
 import * as yup from 'yup';
 
 import { USER_PROFILE_VALIDATION_MESSAGES as V } from '@/features/user-profile/constants/messages';
+import { RESERVED_USERNAMES } from '@/features/user-profile/constants/reserved-usernames';
 
 // ---------------------------------------------------------------------------
 // Reusable field validators
@@ -74,7 +75,12 @@ export const usernameSchema = yup.object({
     .required(V.USERNAME_REQUIRED)
     .min(3, V.USERNAME_MIN)
     .max(30, V.USERNAME_MAX)
-    .matches(/^[a-zA-Z0-9_]+$/, V.USERNAME_FORMAT),
+    .matches(/^[a-zA-Z0-9_]+$/, V.USERNAME_FORMAT)
+    .test(
+      'not-reserved',
+      V.USERNAME_RESERVED,
+      (value) => !value || !RESERVED_USERNAMES.includes(value.toLowerCase()),
+    ),
 });
 
 export type UsernameSchemaInput = yup.InferType<typeof usernameSchema>;

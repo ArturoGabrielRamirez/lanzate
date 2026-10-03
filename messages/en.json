@@ -5314,6 +5314,9 @@
     }
   },
   "userProfile": {
+    "validation": {
+      "usernameReserved": "That username is reserved. Please choose another one."
+    },
     "stats": {
       "followers": "Followers",
       "following": "Following",
