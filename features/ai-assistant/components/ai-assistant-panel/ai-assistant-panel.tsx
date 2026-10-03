@@ -135,11 +135,21 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
     sendMessage,
     startNewConversation,
     isConversationFull,
+    syncFromStorage,
   } = useNaviChat({
     storeId: activeStoreId,
     userId,
     planType,
   });
+
+  // When the panel opens, sync messages from sessionStorage in case the NaviChatCard
+  // (dashboard widget) wrote to the same key while this panel was hidden.
+  useEffect(() => {
+    if (isOpen) syncFromStorage();
+  // syncFromStorage is stable (useCallback with storeId dep) — including it would
+  // re-fire unnecessarily when storeId changes while the panel is already open.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   const handleStoreChange = useCallback((newStoreId: string) => {
     startNewConversation();
@@ -259,6 +269,7 @@ export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssista
         isLoading={isLoading}
         quotaStatus={quotaStatus}
         onSend={sendMessage}
+        storeSubdomain={activeStore?.subdomain}
         bubbleDismissedForever={bubbleNeverShow}
         onRestoreBubble={restoreBubble}
       />

@@ -424,6 +424,19 @@ export function useNaviChat({
     }
   }, [storeId]);
 
+  // ---------------------------------------------------------------------------
+  // syncFromStorage — re-reads persisted messages from sessionStorage.
+  // Needed when the panel becomes visible after the NaviChatCard (dashboard)
+  // wrote messages to the same key while the floating panel was hidden.
+  // Only updates state when the in-memory list is empty and storage has content.
+  // ---------------------------------------------------------------------------
+
+  const syncFromStorage = useCallback(() => {
+    if (!storeId) return;
+    const stored = loadMessages(storeId);
+    setMessages((prev) => (prev.length === 0 && stored.length > 0 ? stored : prev));
+  }, [storeId]);
+
   return {
     messages,
     mascotState,
@@ -432,5 +445,6 @@ export function useNaviChat({
     sendMessage,
     startNewConversation,
     isConversationFull,
+    syncFromStorage,
   };
 }

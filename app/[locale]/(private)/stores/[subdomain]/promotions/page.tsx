@@ -8,8 +8,8 @@ import { SaleEventListFetcher } from '@/features/sale-events/components/sale-eve
 import { SaleEventListSkeleton } from '@/features/sale-events/components/sale-event-list-skeleton';
 import { SaleEventsPageContent } from '@/features/sale-events/components/sale-events-page-content';
 import type { PromotionsPageProps } from '@/features/sale-events/types';
-import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
+import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
 import type { Metadata } from 'next';
 

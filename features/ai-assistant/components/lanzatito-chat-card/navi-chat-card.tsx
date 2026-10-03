@@ -270,7 +270,7 @@ export function NaviChatCard({
         isLoading={isLoading}
         quotaStatus={quotaStatus}
         onSend={sendMessage}
-        storeSubdomain={storeSubdomain}
+        storeSubdomain={activeStore?.subdomain ?? storeSubdomain}
         bubbleDismissedForever={bubbleNeverShow}
         onRestoreBubble={restoreBubble}
       />

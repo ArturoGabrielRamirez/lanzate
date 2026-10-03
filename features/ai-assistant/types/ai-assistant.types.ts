@@ -140,6 +140,8 @@ export interface UseNaviChatResult {
   startNewConversation: () => void;
   /** True when the active conversation has reached the 100-message soft cap. */
   isConversationFull: boolean;
+  /** Re-reads messages from sessionStorage — call when the panel becomes visible after being hidden. */
+  syncFromStorage: () => void;
 }
 
 export interface NaviBodyMotionProps {
