@@ -226,7 +226,9 @@
         "messages": {
           "success": "Inicio de sesion exitoso. ¡Bienvenido de nuevo!",
           "loading": "Iniciando sesion...",
-          "accountDeleted": "Tu cuenta fue eliminada exitosamente. Podés crear una nueva cuenta con el mismo correo."
+          "accountDeleted": "Tu cuenta fue eliminada exitosamente. Podés crear una nueva cuenta con el mismo correo.",
+          "emailAlreadyExists": "Ya existe una cuenta con este correo. Iniciá sesión con tu contraseña.",
+          "accountCreationFailed": "No pudimos crear tu cuenta. Intentá nuevamente."
         }
       },
       "social": {

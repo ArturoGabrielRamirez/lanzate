@@ -250,6 +250,12 @@ model User {
   updatedAt            DateTime @updatedAt @map("updated_at")
   termsAcceptedVersion Int      @default(0) @map("terms_accepted_version")
 
+  // Set when the user dismisses the "claim your guest orders" prompt
+  // ("No son mis pedidos"). Claimable-order checks only count orders
+  // created AFTER this timestamp, so a dismissal doesn't silence genuinely
+  // new guest orders placed later with the same email.
+  claimPromptDismissedAt DateTime? @map("claim_prompt_dismissed_at")
+
   // Profile media URLs
   avatarUrl String? @map("avatar_url")
   bannerUrl String? @map("banner_url")

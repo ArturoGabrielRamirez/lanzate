@@ -266,7 +266,9 @@
         "messages": {
           "success": "Login successful. Welcome back!",
           "loading": "Signing in...",
-          "accountDeleted": "Your account was successfully deleted. You can create a new account with the same email."
+          "accountDeleted": "Your account was successfully deleted. You can create a new account with the same email.",
+          "emailAlreadyExists": "An account with this email already exists. Log in with your password instead.",
+          "accountCreationFailed": "We couldn't create your account. Please try again."
         }
       },
       "social": {

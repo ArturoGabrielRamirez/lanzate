@@ -10,6 +10,7 @@ import {
 } from '@/features/auth/constants';
 import { getUserBySupabaseId } from '@/features/auth/data';
 import { loginSchema, type LoginInput } from '@/features/auth/schemas/auth.schema';
+import { createUserService } from '@/features/auth/services';
 import { isNewUser } from '@/features/auth/utils/is-new-user';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
@@ -76,8 +77,23 @@ export async function handleLoginAction(input: LoginInput, locale = 'es') {
       throw new Error(AUTH_ERROR_MESSAGES.INVALID_CREDENTIALS);
     }
 
-    // Retrieve database user to get the internal user ID for the log entry
-    const dbUser = await getUserBySupabaseId(authData.user.id);
+    // Retrieve database user to get the internal user ID for the log entry.
+    // Self-heals the rare case where the `users` row was never created —
+    // e.g. the user confirmed their signup email in a different browser
+    // than the one that started the signup (breaks the PKCE code exchange
+    // in app/auth/callback/route.ts, the normal place this row gets
+    // created) but Supabase itself still marks the email confirmed, so they
+    // can reach this point. Without this fallback they'd be stuck logged
+    // into Supabase with no way to ever use the app.
+    let dbUser;
+    try {
+      dbUser = await getUserBySupabaseId(authData.user.id);
+    } catch {
+      dbUser = await createUserService({
+        email: authData.user.email!,
+        supabaseId: authData.user.id,
+      });
+    }
 
     // Fire-and-forget: log login activity — never block login response
     fireLog({
@@ -91,7 +107,10 @@ export async function handleLoginAction(input: LoginInput, locale = 'es') {
 
     // Check for claimable anonymous orders — set flag; redirect() is called
     // outside actionWrapper so Next.js handles it cleanly without a toast error.
-    const claimableCount = await countClaimableOrdersByEmailData(authData.user.email!);
+    const claimableCount = await countClaimableOrdersByEmailData(
+      authData.user.email!,
+      dbUser.claimPromptDismissedAt,
+    );
     if (claimableCount > 0) {
       claimRedirect = `/${locale}/profile/my-orders/claim`;
     }

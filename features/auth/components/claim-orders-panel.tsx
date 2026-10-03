@@ -11,12 +11,12 @@
  */
 
 import { Link2, ListChecks, XCircle } from 'lucide-react'
-import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useState, useTransition } from 'react'
 
 import { claimAnonymousOrdersAction } from '@/features/auth/actions/claim-anonymous-orders.action'
 import { claimSelectedOrdersAction } from '@/features/auth/actions/claim-selected-orders.action'
+import { dismissClaimPromptAction } from '@/features/auth/actions/dismiss-claim-prompt.action'
 import { ClaimableOrderCard } from '@/features/auth/components/claimable-order-card'
 import type { ClaimOrdersPanelProps } from '@/features/auth/types/components'
 import { Button } from '@/features/global/components/button/button'
@@ -25,7 +25,6 @@ type ClaimMode = 'default' | 'selective'
 
 export function ClaimOrdersPanel({ orders, locale }: ClaimOrdersPanelProps) {
   const t = useTranslations('storefront.myOrders.claimOrders')
-  const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [mode, setMode] = useState<ClaimMode>('default')
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -58,7 +57,7 @@ export function ClaimOrdersPanel({ orders, locale }: ClaimOrdersPanelProps) {
   }
 
   function handleReject() {
-    router.push(`/${locale}/dashboard`)
+    startTransition(async () => { await dismissClaimPromptAction(`/${locale}/dashboard`) })
   }
 
   return (

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
 import { getUserBySupabaseId, updateUserData } from '@/features/auth/data';
 import { deleteAuthUserData } from '@/features/auth/data/delete-auth-user.data';
 import { createUserService } from '@/features/auth/services';
@@ -122,7 +123,11 @@ export async function GET(request: Request) {
       (user.user_metadata?.name as string | undefined) ??
       null;
 
-    // Create database user if first login (OAuth only — email signup creates the user upfront)
+    // Create database user on first authenticated arrival — covers OAuth's
+    // first login AND email/password signup's first confirmation click
+    // (handleSignupAction only creates the Supabase Auth user; the `users`
+    // row is created lazily here, the first time the account is actually
+    // confirmed — see docs/account-store-branch-lifecycle.md §1.1).
     if (!dbUser && user.email) {
       try {
         const newDbUser = await createUserService({
@@ -130,7 +135,8 @@ export async function GET(request: Request) {
           supabaseId: user.id,
           displayName: oauthDisplayName,
         });
-        console.log('Created new database user for OAuth login:', user.email);
+        dbUser = newDbUser;
+        console.log('Created new database user on first callback arrival:', user.email);
 
         // Fire-and-forget: mirror the same events as email/password signup
         sendEmail({
@@ -160,15 +166,13 @@ export async function GET(request: Request) {
         }
 
         const isDuplicateEmail = createError instanceof Error &&
-          createError.message.includes('already exists');
+          createError.message === AUTH_ERROR_MESSAGES.USER_ALREADY_EXISTS;
 
         const loginUrl = new URL(`/${locale}/login`, url.origin);
         loginUrl.searchParams.set('error', 'user_creation_failed');
         loginUrl.searchParams.set(
           'message',
-          isDuplicateEmail
-            ? 'An account with this email already exists'
-            : 'Failed to create user account'
+          isDuplicateEmail ? 'email_already_exists' : 'account_creation_failed'
         );
         return NextResponse.redirect(loginUrl);
       }
@@ -186,8 +190,14 @@ export async function GET(request: Request) {
     const safeRedirect = redirectParam?.startsWith('/') ? redirectParam : null
 
     // ── Check for claimable anonymous orders ──────────────────────────────
+    // dbUser is non-null here (either pre-existing or just created above),
+    // except on the rare path where email lookup itself failed — treat
+    // that as "never dismissed" rather than skip the check.
     if (user.email) {
-      const claimableCount = await countClaimableOrdersByEmailData(user.email);
+      const claimableCount = await countClaimableOrdersByEmailData(
+        user.email,
+        dbUser?.claimPromptDismissedAt ?? null,
+      );
 
       if (claimableCount > 0) {
         const claimUrl = new URL(`/${locale}/profile/my-orders/claim`, url.origin);
