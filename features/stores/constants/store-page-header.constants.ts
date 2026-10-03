@@ -6,7 +6,7 @@ export function getStoreSegmentConfig(
   t: (key: string) => string
 ): Record<string, StoreSegmentConfig> {
   return {
-    "": { title: t("dashboard"), label: "" },
+    "": { title: t("myStore"), label: t("myStore") },
     products: { title: t("products"), label: t("products") },
     orders: { title: t("orders"), label: t("orders") },
     operations: { title: t("myStore"), label: t("myStore") },
