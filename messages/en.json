@@ -1294,25 +1294,35 @@
     "adminPanel": {
       "title": "Admin Panel",
       "viewAll": "View all",
+      "newSale": "New Sale",
+      "newSaleSubtitle": "Open the register and take an order quickly",
       "products": "Products",
       "productCount": "{count} active items",
+      "productsSubtitle": "Catalog & inventory",
       "employees": "Employees",
       "employeesSubtitle": "Manage your team",
       "comingSoon": "Coming soon",
       "branches": "Branches",
       "branchCount": "{count, plural, one {# location} other {# locations}}",
+      "branchesSubtitle": "Manage your locations",
       "analytics": "Analytics",
       "analyticsSubtitle": "Sales & metrics",
+      "orders": "Orders",
+      "ordersSubtitle": "View and manage orders",
       "promotions": {
         "title": "Promotions",
         "runningCount": "{count, plural, one {# running} other {# running}}",
-        "empty": "No active promotions"
+        "empty": "No active promotions",
+        "subtitle": "Discounts & promotions"
       },
       "expiry": {
         "title": "Expiry",
         "alertCount": "{count, plural, one {# batch expiring} other {# batches expiring}}",
-        "allClear": "All clear"
-      }
+        "allClear": "All clear",
+        "subtitle": "Expiry tracking"
+      },
+      "settings": "Settings",
+      "settingsSubtitle": "Store settings"
     },
     "branches": {
       "limitTooltip": "You've reached the {limit} branch limit for your plan. Upgrade to add more.",

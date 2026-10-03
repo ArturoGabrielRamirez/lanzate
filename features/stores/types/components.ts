@@ -112,6 +112,7 @@ export interface AdminCardProps {
     subtitle: string;
     href?: string;
     disabled?: boolean;
+    className?: string;
 }
 
 export interface StoreConfigLinkProps {

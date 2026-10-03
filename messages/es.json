@@ -1298,25 +1298,35 @@
     "adminPanel": {
       "title": "Panel Administrativo",
       "viewAll": "Ver todos",
+      "newSale": "Nueva Venta",
+      "newSaleSubtitle": "Abrí la caja y cargá un pedido rápido",
       "products": "Productos",
       "productCount": "{count} items activos",
+      "productsSubtitle": "Catálogo e inventario",
       "employees": "Empleados",
       "employeesSubtitle": "Gestioná tu equipo",
       "comingSoon": "Próximamente",
       "branches": "Sucursales",
       "branchCount": "{count, plural, one {# local} other {# locales}}",
+      "branchesSubtitle": "Gestioná tus locales",
       "analytics": "Analíticas",
       "analyticsSubtitle": "Ventas y métricas",
+      "orders": "Órdenes",
+      "ordersSubtitle": "Ver y gestionar pedidos",
       "promotions": {
         "title": "Campañas",
         "runningCount": "{count, plural, one {# en curso} other {# en curso}}",
-        "empty": "Sin campañas activas"
+        "empty": "Sin campañas activas",
+        "subtitle": "Descuentos y promociones"
       },
       "expiry": {
         "title": "Vencimientos",
         "alertCount": "{count, plural, one {# lote por vencer} other {# lotes por vencer}}",
-        "allClear": "Todo al día"
-      }
+        "allClear": "Todo al día",
+        "subtitle": "Control de vencimientos"
+      },
+      "settings": "Configuración",
+      "settingsSubtitle": "Ajustes de la tienda"
     },
     "branches": {
       "limitTooltip": "Alcanzaste el límite de {limit} sucursales para tu plan. Mejorá para agregar más.",
