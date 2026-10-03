@@ -54,7 +54,6 @@ export function ProductListContainer({
   total: _total,
   storeId,
   subdomain,
-  canDelete,
 }: ProductListContainerProps) {
   const t = useTranslations();
   const [selectedProducts, setSelectedProducts] = useState<Set<string>>(new Set());
@@ -224,7 +223,6 @@ export function ProductListContainer({
                         onToggleSelect={handleToggleSelect}
                         subdomain={subdomain}
                         storeId={storeId}
-                        canDelete={canDelete}
                       />
                     ) : (
                       <ProductCardDefault product={product} subdomain={subdomain} />

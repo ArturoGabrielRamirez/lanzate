@@ -1,11 +1,9 @@
 import { getTranslations } from 'next-intl/server';
 
-import { requireAuth } from '@/features/auth/utils';
 import { getProductsAction } from '@/features/products/actions';
 import { ProductListContainer } from '@/features/products/components/product-list-container';
 import type { ProductListFetcherProps } from '@/features/products/types';
 import { parseProductQueryParams } from '@/features/products/utils';
-import { getStoreAccessContextData } from '@/features/stores/data';
 
 /**
  * ProductListFetcher Component
@@ -27,18 +25,15 @@ export async function ProductListFetcher({
     const { search, status, sortBy, sortOrder, page, pageSize } =
         parseProductQueryParams(searchParams);
 
-    const [productsResult, { dbUser }] = await Promise.all([
-        getProductsAction({
-            storeId,
-            page,
-            pageSize,
-            search: search || undefined,
-            status,
-            sortBy,
-            sortOrder,
-        }),
-        requireAuth(),
-    ]);
+    const productsResult = await getProductsAction({
+        storeId,
+        page,
+        pageSize,
+        search: search || undefined,
+        status,
+        sortBy,
+        sortOrder,
+    });
 
     if (productsResult.hasError || !productsResult.payload) {
         return (
@@ -54,9 +49,6 @@ export async function ProductListFetcher({
         );
     }
 
-    const accessContext = await getStoreAccessContextData(subdomain.toLowerCase(), dbUser.id);
-    const canDelete = accessContext?.isOwner || accessContext?.permissions?.can_update_products === true;
-
     return (
         <div className="flex flex-col gap-3 grow">
             <ProductListContainer
@@ -65,7 +57,6 @@ export async function ProductListFetcher({
                 totalAll={productsResult.payload.totalAll}
                 storeId={storeId}
                 subdomain={subdomain}
-                canDelete={canDelete}
             />
         </div>
     );
