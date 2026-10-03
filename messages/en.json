@@ -2649,6 +2649,8 @@
         "typePerdidaTotal": "Total Loss",
         "typeReclamoProveedor": "Supplier Claim",
         "typeRenovado": "Renewed by Supplier",
+        "typeCargaErronea": "Entry Error",
+        "typeCargaErroneaDescription": "The batch was entered by mistake. No financial impact.",
         "reasonLabel": "Reason",
         "reasonPlaceholder": "Describe the reason for this report (min 5 characters)...",
         "costAmountLabel": "Cost amount (ARS)",
@@ -4198,6 +4200,19 @@
         "incompleteBasicInfo": "Please complete the product basic information",
         "incompleteVariants": "Please review the product options and variants",
         "storeNotFound": "Store not found"
+      }
+    ,
+      "batchCreateSuccess": "Batch created successfully",
+      "batchCreateFailed": "Failed to create batch. Please create it from Expiry.",
+      "batchSection": {
+        "title": "Add batch",
+        "branchLabel": "Branch",
+        "branchPlaceholder": "Select a branch",
+        "quantityLabel": "Quantity",
+        "expiryDateLabel": "Expiry date",
+        "batchCodeLabel": "Batch code",
+        "batchCodePlaceholder": "Optional",
+        "hint": "If you fill in these fields, the batch will be created when you save the product."
       }
     },
     "editVariant": {

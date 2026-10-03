@@ -2658,6 +2658,8 @@
         "typePerdidaTotal": "Pérdida total",
         "typeReclamoProveedor": "Reclamo al proveedor",
         "typeRenovado": "Renovado por proveedor",
+        "typeCargaErronea": "Error de carga",
+        "typeCargaErroneaDescription": "El lote fue ingresado por error. No genera impacto económico.",
         "reasonLabel": "Motivo",
         "reasonPlaceholder": "Describí el motivo del reporte (mínimo 5 caracteres)...",
         "costAmountLabel": "Monto de la pérdida (ARS)",
@@ -4202,6 +4204,19 @@
         "incompleteBasicInfo": "Completá la información básica del producto",
         "incompleteVariants": "Revisá las opciones y variantes del producto",
         "storeNotFound": "No se encontró la tienda"
+      }
+    ,
+      "batchCreateSuccess": "Lote creado exitosamente",
+      "batchCreateFailed": "Error al crear el lote. Por favor crealo desde Vencimientos.",
+      "batchSection": {
+        "title": "Agregar lote",
+        "branchLabel": "Sucursal",
+        "branchPlaceholder": "Seleccioná una sucursal",
+        "quantityLabel": "Cantidad",
+        "expiryDateLabel": "Fecha de vencimiento",
+        "batchCodeLabel": "Código de lote",
+        "batchCodePlaceholder": "Opcional",
+        "hint": "Si completás estos campos, el lote se creará al guardar el producto."
       }
     },
     "editVariant": {

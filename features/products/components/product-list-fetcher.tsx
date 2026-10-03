@@ -14,11 +14,19 @@ import { parseProductQueryParams } from '@/features/products/utils';
  * Designed to be wrapped in a <Suspense> boundary in the parent page so
  * the store ownership check (requireAuth + getOwnedStoreBySubdomainData)
  * can resolve first while this component streams in independently.
+ *
+ * Permission flags (canEdit, canDelete, canDuplicate, canManageStock) are
+ * forwarded to ProductListContainer so action buttons are conditionally rendered.
  */
 export async function ProductListFetcher({
     storeId,
     subdomain,
     searchParams,
+    canCreate = true,
+    canEdit = true,
+    canDelete = true,
+    canDuplicate = true,
+    canManageStock = true,
 }: ProductListFetcherProps) {
     const t = await getTranslations('products.fetcher');
 
@@ -57,6 +65,10 @@ export async function ProductListFetcher({
                 totalAll={productsResult.payload.totalAll}
                 storeId={storeId}
                 subdomain={subdomain}
+                canEdit={canEdit}
+                canDelete={canDelete}
+                canDuplicate={canDuplicate}
+                canManageStock={canManageStock}
             />
         </div>
     );

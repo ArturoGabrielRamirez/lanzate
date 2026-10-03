@@ -3,9 +3,11 @@
  *
  * Owner/admin role check; loads adjustment + batch; throws if already APPROVED.
  * Executes side-effects inside a Prisma transaction:
- * - PERDIDA_TOTAL: zeroes batch quantity
+ * - PERDIDA_TOTAL: zeroes batch quantity, creates no financial record
  * - RECLAMO_PROVEEDOR: marks batch with PENDING_CREDIT holdStatus
  * - RENOVADO: closes original batch (quantity = 0), creates new replacement batch
+ * - CARGA_ERRONEA: zeroes batch quantity (same inventory deduction as PERDIDA_TOTAL),
+ *   but no costAmount/financial record is created — the batch never existed economically
  *
  * BatchAdjustment records are immutable after approval — never re-approved.
  */
@@ -110,6 +112,25 @@ export async function approveBatchAdjustmentService(
           where: { variantId_branchId: { variantId: originalBatch.variantId, branchId: originalBatch.branchId } },
           update: { quantity: _sum.quantity ?? 0 },
           create: { variantId: originalBatch.variantId, branchId: originalBatch.branchId, quantity: _sum.quantity ?? 0 },
+        });
+      }
+
+    } else if (adjustment.type === BatchAdjustmentType.CARGA_ERRONEA) {
+      // Side-effect: zero out batch quantity — same inventory deduction as PERDIDA_TOTAL.
+      // No financial record is created: the batch was entered by mistake and never
+      // existed economically, so costAmount stays null.
+      await updateBatchQuantityData({ batchId: adjustment.batchId, quantity: 0 }, tx);
+
+      // Sync VariantInventory down by the original batch quantity
+      if (adjustment.batch.variantId) {
+        const { _sum } = await tx.productBatch.aggregate({
+          where: { variantId: adjustment.batch.variantId, branchId: adjustment.batch.branchId, quantity: { gt: 0 } },
+          _sum: { quantity: true },
+        });
+        await tx.variantInventory.upsert({
+          where: { variantId_branchId: { variantId: adjustment.batch.variantId, branchId: adjustment.batch.branchId } },
+          update: { quantity: _sum.quantity ?? 0 },
+          create: { variantId: adjustment.batch.variantId, branchId: adjustment.batch.branchId, quantity: _sum.quantity ?? 0 },
         });
       }
     }

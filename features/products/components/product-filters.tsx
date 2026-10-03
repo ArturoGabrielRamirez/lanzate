@@ -40,7 +40,7 @@ interface ProductFiltersProps {
   currentProductCount?: number;
 }
 
-export function ProductFilters({ className = "", storeId, accountType, currentProductCount }: ProductFiltersProps) {
+export function ProductFilters({ className = "", storeId, accountType, currentProductCount, canCreate = true }: ProductFiltersProps) {
   const t = useTranslations();
   const [isPending, startTransition] = useTransition();
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);

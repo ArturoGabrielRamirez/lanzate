@@ -214,6 +214,7 @@ enum BatchAdjustmentType {
   PERDIDA_TOTAL
   RECLAMO_PROVEEDOR
   RENOVADO
+  CARGA_ERRONEA
 }
 
 enum BatchAdjustmentStatus {
@@ -1470,6 +1471,7 @@ model StoreEmployee {
   can_manage_employees Boolean @default(false)
   can_manage_branches  Boolean @default(false)
   can_manage_store     Boolean @default(false)
+  can_manage_promotions Boolean @default(false)
 
   // Status and HR fields
   is_active  Boolean   @default(true)
@@ -1516,6 +1518,7 @@ model StoreInvitation {
   can_manage_employees Boolean @default(false)
   can_manage_branches Boolean @default(false)
   can_manage_store    Boolean @default(false)
+  can_manage_promotions Boolean @default(false)
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
