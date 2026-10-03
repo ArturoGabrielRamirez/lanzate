@@ -10,13 +10,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/features/shadcn/components/ui/popover';
-import type { StoreNotificationsData } from '@/features/stores/types/notifications.types';
+import type { StoreNotifierButtonProps } from '@/features/stores/types/components';
 import { Link } from '@/i18n/navigation';
-
-interface StoreNotifierButtonProps {
-  notificationsData: StoreNotificationsData;
-  subdomain: string;
-}
 
 function BellBadge({ count }: { count: number }) {
   return (
