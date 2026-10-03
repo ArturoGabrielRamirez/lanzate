@@ -333,7 +333,7 @@ export function NaviChatCard({
             <BaseSurface className="w-full h-full flex flex-col overflow-hidden" grainy>
               {/* Header */}
               <div className="flex items-center gap-3 px-3 py-2.5 border-b border-border shrink-0">
-                <NaviMascot state={showPicker ? 'searching' : mascotState} size={52} />
+                {!showPicker && <NaviMascot state={mascotState} size={52} />}
                 {storeSelector}
                 <span className="font-semibold text-sm text-foreground flex-1 flex items-center gap-1">
                   <Sparkles className="h-3.5 w-3.5 text-primary" />

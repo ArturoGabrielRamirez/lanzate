@@ -4,8 +4,7 @@
  * NaviExpression — Per-state Brow and Mouth
  *
  * sleeping: droopy gray brow + tiny content smile
- * searching: two overlapping mouth shapes animated via Framer Motion
- *            (motion.circle for :O and motion.line for smirk, alternating opacity)
+ * searching: asymmetric brow (one side raised) + static :O circle mouth
  * thinking: arch brow (blue) + flat line
  * error:    V-anger brow (red) + frown
  * ready:    double-arch brow (green) + smile
@@ -49,22 +48,7 @@ function Mouth({ state }: { state: MascotState }) {
     return <path d="M47,82 Q50,84 53,82" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" />;
   }
   if (state === 'searching') {
-    /* Two overlapping shapes driven purely by declarative Framer Motion — no setInterval. */
-    const searchingTransition = { repeat: Infinity, repeatType: 'reverse' as const, duration: 0.75 };
-    return (
-      <>
-        <motion.circle
-          cx="50" cy="83" r="1.8" fill="none" stroke={stroke} strokeWidth={sw}
-          animate={{ opacity: [1, 0] }}
-          transition={searchingTransition}
-        />
-        <motion.line
-          x1="44" y1="84" x2="56" y2="80" stroke={stroke} strokeWidth={sw} strokeLinecap="round"
-          animate={{ opacity: [0, 1] }}
-          transition={{ ...searchingTransition, delay: 0.75 }}
-        />
-      </>
-    );
+    return <circle cx="50" cy="83" r="1.8" fill="none" stroke={stroke} strokeWidth={sw} />;
   }
   if (state === 'error') {
     return <path d="M45,84 Q50,80 55,84" fill="none" stroke={stroke} strokeWidth={sw} strokeLinecap="round" />;
