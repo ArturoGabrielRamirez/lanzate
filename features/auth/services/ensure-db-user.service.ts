@@ -72,6 +72,20 @@ export async function ensureDbUserService(
 
       return newDbUser;
     } catch (createError) {
+      // Before giving up: a concurrent request for this same person (two
+      // tabs/devices racing their first-ever login or confirmation) may
+      // have created the row a moment ago — createUserService only
+      // retries on a `username` collision, so the loser of that race hits
+      // a raw unique-constraint error here (on `email` or `supabaseId`,
+      // not `username`) that looks identical to a genuine failure. Check
+      // once more before signing out, so the loser doesn't get bounced out
+      // of an account that now genuinely exists.
+      try {
+        return await getUserBySupabaseId(authUser.id);
+      } catch {
+        // Confirmed not a race — really couldn't resolve or create it.
+      }
+
       const { error: signOutError } = await supabase.auth.signOut();
       if (signOutError) {
         console.error('[ensureDbUserService] Error signing out after failed self-heal:', signOutError);
