@@ -28,7 +28,7 @@ export default async function StoreGeneralPage({
 
   return (
     <Suspense fallback={<GeneralSettingsSkeleton />}>
-      <GeneralSettingsFetcher storeId={storeResult.payload.id} />
+      <GeneralSettingsFetcher storeId={storeResult.payload.store.id} />
     </Suspense>
   );
 }
