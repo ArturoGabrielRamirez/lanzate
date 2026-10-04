@@ -22,7 +22,9 @@ import { prisma } from '@/lib/prisma';
  *
  * Also blocks while the store owner's account has a pending deletion — same
  * reasoning as deleteBranchService (the branch being archived here is
- * always the main one, so the stakes are if anything higher).
+ * always the main one, so the stakes are if anything higher) — and also
+ * while the ACTOR's own account has a pending deletion, for the same
+ * Server-Action-bypass reason (docs/account-store-branch-lifecycle.md §7, #14).
  *
  * Locks the branch-to-delete row (FOR UPDATE) before the open-orders check —
  * same race, same reasoning as deleteBranchService: without it, a new POS
@@ -34,6 +36,7 @@ export async function transferMainAndDeleteBranchService(
     branchId: string,
     newMainBranchId: string,
     storeId: string,
+    actorUserId: string,
     stockResolution?: BranchStockResolutionInput
 ): Promise<void> {
     // Everything from here on reads and writes within the same transaction —
@@ -60,7 +63,7 @@ export async function transferMainAndDeleteBranchService(
             throw new Error(BRANCH_ERROR_MESSAGES.HAS_OPEN_ORDERS);
         }
 
-        if (await isStoreOwnerPendingDeletionData(storeId, tx)) {
+        if (await isStoreOwnerPendingDeletionData(storeId, actorUserId, tx)) {
             throw new Error(BRANCH_ERROR_MESSAGES.OWNER_PENDING_DELETION);
         }
 

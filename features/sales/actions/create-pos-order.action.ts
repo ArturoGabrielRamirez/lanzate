@@ -66,7 +66,7 @@ export async function createPosOrderAction(
     // route gate already covers. Existing-order actions (payments,
     // fulfillment, cancellation, refunds) don't call this and stay usable,
     // so the grace period's "wind down what's open" intent still holds.
-    if (await isStoreOwnerPendingDeletionData(input.storeId)) {
+    if (await isStoreOwnerPendingDeletionData(input.storeId, dbUser.id)) {
       throw new Error(ORDER_ERROR_MESSAGES.STORE_OWNER_PENDING_DELETION)
     }
 

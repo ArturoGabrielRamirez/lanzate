@@ -21,17 +21,9 @@ export async function resendInvitationAction(invitationId: string, subdomain: st
     await requireStoreAccessForAction(invitation.storeId, dbUser.id, 'can_manage_employees');
 
     // Resending extends expiresAt 7 more days — same net effect as a new
-    // invite, so it gets the same pending-deletion freeze.
-    if (await isStoreOwnerPendingDeletionData(invitation.storeId)) {
-      throw new Error('errors.employees.ownerPendingDeletion');
-    }
-
-    await requireStoreAccessForAction(invitation.storeId, dbUser.id, 'can_manage_employees');
-
-    // Resending resets expiresAt another 7 days — same end effect as sending
-    // a brand-new invitation, so it gets the same freeze
-    // (docs/account-store-branch-lifecycle.md §7).
-    if (await isStoreOwnerPendingDeletionData(invitation.storeId)) {
+    // invite, so it gets the same pending-deletion freeze. Checks both the
+    // store owner and the acting user (docs/account-store-branch-lifecycle.md §7, #14).
+    if (await isStoreOwnerPendingDeletionData(invitation.storeId, dbUser.id)) {
       throw new Error('errors.employees.ownerPendingDeletion');
     }
 

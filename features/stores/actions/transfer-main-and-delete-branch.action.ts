@@ -27,7 +27,7 @@ export async function transferMainAndDeleteBranchAction(
 
         await requireStoreAccessForAction(storeId, dbUser.id, 'can_manage_branches');
 
-        await transferMainAndDeleteBranchService(branchId, newMainBranchId, storeId, stockResolution);
+        await transferMainAndDeleteBranchService(branchId, newMainBranchId, storeId, dbUser.id, stockResolution);
 
         fireLog({
             userId: dbUser.id,

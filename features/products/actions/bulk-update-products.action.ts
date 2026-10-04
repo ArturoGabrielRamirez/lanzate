@@ -71,7 +71,7 @@ export async function bulkUpdateProductsAction(
         // Only the delete branch creates/removes anything — archive/activate/
         // draft/status are reversible edits, so they're left out of this check
         // (docs/account-store-branch-lifecycle.md §7).
-        if (await isStoreOwnerPendingDeletionData(storeId)) {
+        if (await isStoreOwnerPendingDeletionData(storeId, dbUser.id)) {
           throw new Error(PRODUCT_ERROR_MESSAGES.OWNER_PENDING_DELETION);
         }
         count = await bulkDeleteProductsService(productIds, storeId);

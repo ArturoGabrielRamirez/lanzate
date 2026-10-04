@@ -760,7 +760,7 @@
       "invalidDestinationBranch": "The destination branch is not valid.",
       "hasOpenOrders": "This branch has orders in progress. Wait for them to complete or cancel before archiving it.",
       "newMainSameAsCurrent": "The new main branch must be different from the branch being archived.",
-      "ownerPendingDeletion": "Branches can't be created or archived while the owner's account has a pending deletion."
+      "ownerPendingDeletion": "Branches can't be created or archived while there's a pending account deletion — yours or the store owner's."
     },
     "ai": {
       "limitReached": {
@@ -774,7 +774,7 @@
       "storeRequired": "A store is required to continue"
     },
     "order": {
-      "storeOwnerPendingDeletion": "This store can't record new sales: the owner's account has a pending deletion. Existing orders can still be managed as usual."
+      "storeOwnerPendingDeletion": "This store can't record new sales: there's a pending account deletion (yours or the store owner's). Existing orders can still be managed as usual."
     },
     "saleEvents": {
       "unauthorized": "You do not have permission to perform this action",
@@ -802,7 +802,7 @@
       "invitationAlreadyProcessed": "The invitation has already been processed",
       "invitationExpired": "The invitation has expired",
       "invitationNotFound": "Invitation not found",
-      "ownerPendingDeletion": "This store is being closed and cannot accept new members",
+      "ownerPendingDeletion": "New employees can't be invited or onboarded while there's a pending account deletion — yours or the store owner's.",
       "limitReached": {
         "free": "Your free plan allows a maximum of 1 employee per store. Upgrade to PRO to add more.",
         "pro": "You have reached the employee limit for this store."
@@ -3634,7 +3634,7 @@
       "branchNotFound": "Branch not found",
       "orderItemNotFound": "Order item not found",
       "orderItemMismatch": "Order item does not match the product",
-      "ownerPendingDeletion": "Products, variants, and bundles cannot be created or deleted while the owner's account has a pending deletion.",
+      "ownerPendingDeletion": "Products, variants, and bundles cannot be created or deleted while there's a pending account deletion — yours or the store owner's.",
       "createFailed": "Failed to create product",
       "updateFailed": "Failed to update product",
       "deleteFailed": "Failed to delete product",

@@ -36,8 +36,10 @@ import { prisma } from '@/lib/prisma';
  *   branch they never saw coming while locked out of the branches screen.
  *   Archiving isn't trivially correctable (stock transfer/discard, no
  *   "reopen") the way an extra branch from createBranchService would be —
- *   same irreversibility reasoning as blocking store closure. See
- *   docs/account-store-branch-lifecycle.md §3.2.
+ *   same irreversibility reasoning as blocking store closure. Also blocks
+ *   if the ACTOR (not the owner) has their own pending deletion — the route
+ *   gate for that is page-render-only, not a Server Action guarantee. See
+ *   docs/account-store-branch-lifecycle.md §3.2 and §7 (#14).
  *
  * Locks the branch row (FOR UPDATE) before the open-orders check — without
  * it, a new POS sale could be created at this branch in the instant between
@@ -49,6 +51,7 @@ import { prisma } from '@/lib/prisma';
 export async function deleteBranchService(
     branchId: string,
     storeId: string,
+    actorUserId: string,
     stockResolution?: BranchStockResolutionInput
 ): Promise<void> {
     // Everything from here on reads and writes within the same transaction —
@@ -68,7 +71,7 @@ export async function deleteBranchService(
             throw new Error(BRANCH_ERROR_MESSAGES.HAS_OPEN_ORDERS);
         }
 
-        if (await isStoreOwnerPendingDeletionData(storeId, tx)) {
+        if (await isStoreOwnerPendingDeletionData(storeId, actorUserId, tx)) {
             throw new Error(BRANCH_ERROR_MESSAGES.OWNER_PENDING_DELETION);
         }
 

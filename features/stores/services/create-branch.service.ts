@@ -23,6 +23,10 @@
  *
  * @param input - Branch creation input
  * @param ownerId - The store owner's id — used to resolve the branch-limit plan
+ * @param actorUserId - The id of whoever is actually calling this (owner or
+ *   employee with can_manage_branches) — used, separately from ownerId, to
+ *   also freeze this operation if the ACTOR has their own pending account
+ *   deletion, not just the store owner (docs/account-store-branch-lifecycle.md §7, #14).
  * @returns The created branch record
  * @throws Error if a main branch already exists and attempting to create another one.
  *
@@ -31,7 +35,7 @@
  *   name: 'Secondary Branch',
  *   storeId: 'store-123',
  *   isMain: false
- * }, store.ownerId);
+ * }, store.ownerId, dbUser.id);
  */
 import { AccountType, Prisma } from '@prisma/client';
 
@@ -45,7 +49,8 @@ import { prisma } from '@/lib/prisma';
 
 export async function createBranchService(
     input: CreateBranchDataInput,
-    ownerId: string
+    ownerId: string,
+    actorUserId: string
 ): Promise<Branch> {
     return prisma.$transaction(async (tx) => {
         // Lock the store row so a concurrent createBranchService call for the
@@ -57,9 +62,12 @@ export async function createBranchService(
         // "freeze what's new, leave what's existing alone" principle as
         // create-pos-order.action.ts, needed here because (unlike creating
         // a store) an employee can trigger this, not just the owner, so the
-        // owner's own route gate doesn't cover it. See
-        // docs/account-store-branch-lifecycle.md §3.1.
-        if (await isStoreOwnerPendingDeletionData(input.storeId, tx)) {
+        // owner's own route gate doesn't cover it. Also freezes it if the
+        // ACTOR (not the owner) is the one with a pending deletion — the
+        // route gate for that is page-render-only and doesn't protect a
+        // direct Server Action call. See
+        // docs/account-store-branch-lifecycle.md §3.1 and §7 (#14).
+        if (await isStoreOwnerPendingDeletionData(input.storeId, actorUserId, tx)) {
             throw new Error(BRANCH_ERROR_MESSAGES.OWNER_PENDING_DELETION);
         }
 

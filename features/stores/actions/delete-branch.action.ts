@@ -38,7 +38,7 @@ export async function deleteBranchAction(
 
         await requireStoreAccessForAction(storeId, dbUser.id, 'can_manage_branches');
 
-        await deleteBranchService(branchId, storeId, stockResolution);
+        await deleteBranchService(branchId, storeId, dbUser.id, stockResolution);
 
         fireLog({
             userId: dbUser.id,

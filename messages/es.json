@@ -764,7 +764,7 @@
       "invalidDestinationBranch": "La sucursal destino no es válida.",
       "hasOpenOrders": "Esta sucursal tiene pedidos en curso. Esperá a que se completen o cancelen antes de archivarla.",
       "newMainSameAsCurrent": "La nueva sucursal principal debe ser distinta de la sucursal que se está archivando.",
-      "ownerPendingDeletion": "No se pueden crear ni archivar sucursales mientras la cuenta del dueño tenga un borrado pendiente."
+      "ownerPendingDeletion": "No se pueden crear ni archivar sucursales mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda."
     },
     "ai": {
       "limitReached": {
@@ -778,7 +778,7 @@
       "storeRequired": "Es necesario seleccionar una tienda para continuar"
     },
     "order": {
-      "storeOwnerPendingDeletion": "Esta tienda no puede registrar ventas nuevas: la cuenta del dueño tiene un borrado pendiente. Las órdenes existentes se pueden seguir gestionando con normalidad."
+      "storeOwnerPendingDeletion": "Esta tienda no puede registrar ventas nuevas: hay un borrado de cuenta pendiente (tuyo o del dueño de la tienda). Las órdenes existentes se pueden seguir gestionando con normalidad."
     },
     "employees": {
       "limitReached": {
@@ -791,12 +791,11 @@
       "removeFailed": "No se pudo remover al empleado",
       "updateFailed": "No se pudo actualizar al empleado",
       "invitationNotFound": "Invitación no encontrada",
-      "ownerPendingDeletion": "Esta tienda está siendo cerrada y no puede aceptar nuevos miembros",
       "invitationAlreadyProcessed": "La invitación ya fue procesada",
       "invitationExpired": "La invitación ha expirado",
       "cannotInviteSelf": "El propietario de la tienda no puede aceptar una invitación como empleado",
       "emailMismatch": "Esta invitación fue enviada a otra dirección de email. Iniciá sesión con la cuenta correcta.",
-      "ownerPendingDeletion": "No se pueden invitar ni incorporar nuevos empleados mientras la cuenta del dueño tenga un borrado pendiente."
+      "ownerPendingDeletion": "No se pueden invitar ni incorporar nuevos empleados mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda."
     },
     "saleEvents": {
       "unauthorized": "No tenés permiso para realizar esta acción",
@@ -3639,7 +3638,7 @@
       "branchNotFound": "Sucursal no encontrada",
       "orderItemNotFound": "Articulo de pedido no encontrado",
       "orderItemMismatch": "El articulo de pedido no corresponde al producto",
-      "ownerPendingDeletion": "No se pueden crear ni eliminar productos, variantes o bundles mientras la cuenta del dueño tenga un borrado pendiente.",
+      "ownerPendingDeletion": "No se pueden crear ni eliminar productos, variantes o bundles mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda.",
       "createFailed": "Error al crear el producto",
       "updateFailed": "Error al actualizar el producto",
       "deleteFailed": "Error al eliminar el producto",

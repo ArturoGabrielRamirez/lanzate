@@ -5,18 +5,34 @@ import type { Prisma } from '@prisma/client';
 /**
  * Is Store Owner Pending Deletion Data
  *
- * True when the store's OWNER ever requested account deletion and never
- * cancelled it. Used to freeze operations that would leave the store in an
- * inconsistent state if it ends up force-closed mid-grace-period:
- * - Inviting / resending invitations to new employees
+ * True when EITHER the store's owner OR the user performing the action has
+ * an active (not cancelled) account-deletion request. Used to freeze
+ * operations that would leave a store in an inconsistent state if it ends
+ * up force-closed mid-grace-period:
+ * - Inviting / resending / accepting invitations for new employees
+ * - Creating/archiving branches
  * - Creating/deleting products, variants, and bundles
  * - POS sales
+ *
+ * Two independent risks collapse into this one check:
+ * - The store's OWNER is winding down: an employee could keep creating new
+ *   commitments (sales, products, hires) in a store about to be orphaned,
+ *   while the owner is locked out of the dashboard and can't even see it
+ *   happening (docs/account-store-branch-lifecycle.md §1.2/§7 #14).
+ * - The ACTOR is winding down: the route-level gate
+ *   (features/auth/utils/deletionGate.ts) is page-render-only and has no
+ *   effect on a direct Server Action call (e.g. a stale tab that was open
+ *   before the deletion request) — without this second half, a user who
+ *   just asked to delete their own account could still create/delete
+ *   things in ANY store they're an employee of, including one whose owner
+ *   isn't deleting anything at all.
  *
  * Accepts an optional `tx` so callers inside a transaction read the same
  * tx-scoped snapshot instead of a separate connection.
  */
 export async function isStoreOwnerPendingDeletionData(
   storeId: string,
+  actorUserId: string,
   tx?: Prisma.TransactionClient,
 ): Promise<boolean> {
   const client = tx ?? prisma;
@@ -25,12 +41,28 @@ export async function isStoreOwnerPendingDeletionData(
     where: { id: storeId },
     select: {
       owner: {
-        select: { deletionRequestedAt: true, isDeletionCancelled: true },
+        select: { id: true, deletionRequestedAt: true, isDeletionCancelled: true },
       },
     },
   });
 
   if (!store) return false;
 
-  return !!store.owner.deletionRequestedAt && !store.owner.isDeletionCancelled;
+  const isPending = (u: { deletionRequestedAt: Date | null; isDeletionCancelled: boolean }) =>
+    !!u.deletionRequestedAt && !u.isDeletionCancelled;
+
+  if (isPending(store.owner)) return true;
+
+  // Owner already checked above — only query the actor separately when
+  // they're a different person (an employee acting on someone else's
+  // store). Covers the common case (owner acting on their own store, or an
+  // actor who isn't pending deletion either) with a single query.
+  if (actorUserId === store.owner.id) return false;
+
+  const actor = await client.user.findUnique({
+    where: { id: actorUserId },
+    select: { deletionRequestedAt: true, isDeletionCancelled: true },
+  });
+
+  return !!actor && isPending(actor);
 }

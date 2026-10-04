@@ -30,7 +30,7 @@ export async function inviteEmployeeAction(
     // Freeze new invitations while the owner has a pending account deletion —
     // onboarding someone new while the store is about to force-close would
     // leave them stranded with no one to manage it.
-    if (await isStoreOwnerPendingDeletionData(storeId)) {
+    if (await isStoreOwnerPendingDeletionData(storeId, dbUser.id)) {
       throw new Error('errors.employees.ownerPendingDeletion');
     }
 

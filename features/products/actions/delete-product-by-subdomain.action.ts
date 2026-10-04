@@ -19,7 +19,7 @@ export async function deleteProductBySubdomainAction(productId: string, subdomai
     const accessContext = await requireStoreAccessForActionBySubdomain(subdomain, dbUser.id, 'can_update_products');
     const storeId = accessContext.store.id;
 
-    if (await isStoreOwnerPendingDeletionData(storeId)) {
+    if (await isStoreOwnerPendingDeletionData(storeId, dbUser.id)) {
       throw new Error(PRODUCT_ERROR_MESSAGES.OWNER_PENDING_DELETION);
     }
 

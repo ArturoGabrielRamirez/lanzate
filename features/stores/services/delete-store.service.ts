@@ -71,7 +71,7 @@ export async function deleteStoreService(
       throw new Error(STORE_ERROR_MESSAGES.HAS_OPEN_ORDERS);
     }
 
-    if (await isStoreOwnerPendingDeletionData(storeId, tx)) {
+    if (await isStoreOwnerPendingDeletionData(storeId, userId, tx)) {
       throw new Error(STORE_ERROR_MESSAGES.OWNER_PENDING_DELETION);
     }
 

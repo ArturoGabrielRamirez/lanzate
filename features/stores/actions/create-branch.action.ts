@@ -43,7 +43,7 @@ export async function createBranchAction(data: Record<string, unknown>) {
             ...validatedData,
             openingHours: validatedData.openingHours as OpeningHours | undefined,
             storeId: data.storeId,
-        }, accessContext.store.ownerId);
+        }, accessContext.store.ownerId, dbUser.id);
 
         // Fire-and-forget: log branch creation activity
         fireLog({
