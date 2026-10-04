@@ -11,6 +11,7 @@ import {
 import { loginSchema, type LoginInput } from '@/features/auth/schemas/auth.schema';
 import { ensureDbUserService } from '@/features/auth/services';
 import { isNewUser } from '@/features/auth/utils/is-new-user';
+import { normalizeEmail } from '@/features/auth/utils/normalizeEmail';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { fireLog } from '@/features/global/utils/fire-log';
@@ -100,8 +101,16 @@ export async function handleLoginAction(input: LoginInput, locale = 'es') {
 
     // Check for claimable anonymous orders — set flag; redirect() is called
     // outside actionWrapper so Next.js handles it cleanly without a toast error.
+    // Normalized the same way app/auth/callback/route.ts does before this
+    // exact same lookup — loginSchema's emailField already normalizes the
+    // INPUT the user typed, but authData.user.email is whatever Supabase
+    // actually has stored for the account, which can still carry mixed case
+    // for an identity created before normalizeEmail existed (see
+    // ensure-db-user.service.ts) — without this, the same account could get
+    // a different claimable-orders result depending on whether it logs in
+    // via password here or via OAuth/confirmation in the callback.
     const claimableCount = await countClaimableOrdersByEmailData(
-      authData.user.email!,
+      normalizeEmail(authData.user.email!),
       dbUser.claimPromptDismissedAt,
     );
     if (claimableCount > 0) {

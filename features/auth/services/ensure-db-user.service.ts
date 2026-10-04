@@ -57,7 +57,7 @@ export async function ensureDbUserService(
       // the password paths already hand in an email normalized by Yup's
       // emailField before it ever reaches Supabase, so this is a no-op for
       // them, but the OAuth callback hands in the provider's email as-is
-      // (docs/account-store-branch-lifecycle.md §7, hallazgo 15: a provider
+      // (docs/account-store-branch-lifecycle.md §7, hallazgo 8: a provider
       // that preserves case would otherwise store a `users.email` the rest
       // of the app's case-sensitive lookups can't match against).
       const newDbUser = await createUserService({

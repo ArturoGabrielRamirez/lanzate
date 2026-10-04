@@ -14,7 +14,7 @@ import type { LoginPageMessageProps } from '@/features/auth/types';
  * user_creation_failed, unexpected_error) — this used to only recognize
  * the two user_creation_failed sub-messages and silently show nothing for
  * every other one, including a plain cancelled "Sign in with Google"
- * (docs/account-store-branch-lifecycle.md §7, hallazgo 16). The final
+ * (docs/account-store-branch-lifecycle.md §7, hallazgo 9). The final
  * `else` here is the safety net: any `error`/`message` this component
  * doesn't specifically recognize still gets a generic toast instead of
  * disappearing.
