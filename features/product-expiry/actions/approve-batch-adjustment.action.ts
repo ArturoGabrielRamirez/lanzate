@@ -5,11 +5,11 @@ import { revalidatePath } from 'next/cache';
 import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
+import { PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { approveBatchAdjustmentSchema } from '@/features/product-expiry/schemas';
 import type { ApproveBatchAdjustmentInput } from '@/features/product-expiry/schemas';
 import { approveBatchAdjustmentService } from '@/features/product-expiry/services/approve-batch-adjustment.service';
-import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
+import { requireStoreAccessForActionBySubdomain } from '@/features/stores/services';
 
 export async function approveBatchAdjustmentAction(
   subdomain: string,
@@ -18,18 +18,13 @@ export async function approveBatchAdjustmentAction(
   return actionWrapper(async () => {
     const { dbUser } = await requireAuth();
 
-    const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
-
-    if (!accessContext) {
-      throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNAUTHORIZED);
-    }
+    const accessContext = await requireStoreAccessForActionBySubdomain(subdomain, dbUser.id);
 
     const validatedData = await approveBatchAdjustmentSchema.validate(input, {
       abortEarly: false,
       stripUnknown: true,
     }) as ApproveBatchAdjustmentInput;
 
-    // Role check: only owner or admin can approve
     const isOwnerOrAdmin = accessContext.isOwner;
 
     const adjustment = await approveBatchAdjustmentService({
