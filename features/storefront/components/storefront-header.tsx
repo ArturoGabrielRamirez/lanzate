@@ -3,16 +3,18 @@
  *
  * Public header for the store's subdomain page.
  * Displays store logo (if available) or text initials, store name,
- * a "Products" navigation link, a cart icon button, and an account icon.
+ * a "Products" navigation link, a language switcher, a cart icon button,
+ * and an account icon.
  *
  * Account icon behavior (server-side auth check):
  * - Authenticated: circular avatar showing the first initial of user.email,
- *   linking to /s/{subdomain}/my-orders
+ *   opens a dropdown (My orders / Profile / Log out) — see StorefrontAccountMenu
  * - Unauthenticated: UserRound icon as a ghost button linking to /login
  *   with a redirect param back to my-orders
  *
- * This is a SERVER component — CartHeaderButton and CartDrawer are
- * client islands rendered independently inside the header.
+ * This is a SERVER component — CartHeaderButton, StorefrontAccountMenu,
+ * StorefrontLanguageSwitcher and CartDrawer are client islands rendered
+ * independently inside the header.
  *
  * Respects theme.headerLayout for alignment:
  * - 'left'     → logo + nav left-aligned (default)
@@ -25,9 +27,12 @@ import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 
 import { getUserBySupabaseId } from '@/features/auth/data';
+import { Container } from '@/features/global/components/container';
 import { Button } from '@/features/shadcn/components/ui/button';
 import { CartDrawer } from '@/features/storefront/components/cart-drawer';
 import { CartHeaderButton } from '@/features/storefront/components/cart-header-button';
+import { StorefrontAccountMenu } from '@/features/storefront/components/storefront-account-menu';
+import { StorefrontLanguageSwitcher } from '@/features/storefront/components/storefront-language-switcher';
 import { STOREFRONT_PRODUCTS_ROUTE } from '@/features/storefront/constants';
 import type { StorefrontHeaderProps } from '@/features/storefront/types/storefront.types';
 import { Link } from '@/i18n/navigation';
@@ -68,13 +73,18 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
 
   return (
     <header
-      className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur"
-      style={{ borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}
+      className="sticky top-0 z-40 border-b backdrop-blur"
+      style={{
+        backgroundColor: 'color-mix(in srgb, var(--sf-bg) 95%, transparent)',
+        borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
+      }}
     >
-      <div className={`container mx-auto flex items-center gap-4 px-4 py-4 ${alignClass}`}>
+      <Container
+        innerClassName={`flex items-center gap-4 py-4 ${alignClass}`}
+      >
         {/* Brand */}
         <Link
-          href="/"
+          href={`/s/${store.subdomain}`}
           className="flex items-center gap-2.5 font-bold hover:opacity-80 transition-opacity"
           style={{ color: 'var(--sf-text)' }}
         >
@@ -104,7 +114,7 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
         {theme.headerLayout !== 'centered' && (
           <nav className="flex items-center gap-1">
             <Link
-              href={STOREFRONT_PRODUCTS_ROUTE}
+              href={`/s/${store.subdomain}${STOREFRONT_PRODUCTS_ROUTE}`}
               className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
               style={{ color: 'var(--sf-text)' }}
             >
@@ -117,7 +127,7 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
         {theme.headerLayout === 'centered' && (
           <nav className="absolute right-24 top-1/2 -translate-y-1/2 flex items-center gap-1">
             <Link
-              href={STOREFRONT_PRODUCTS_ROUTE}
+              href={`/s/${store.subdomain}${STOREFRONT_PRODUCTS_ROUTE}`}
               className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-muted"
               style={{ color: 'var(--sf-text)' }}
             >
@@ -126,7 +136,7 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
           </nav>
         )}
 
-        {/* Account icon + Cart button — always at the right edge */}
+        {/* Language switcher + Cart + Account — always at the right edge */}
         <div
           className={
             theme.headerLayout === 'centered'
@@ -134,21 +144,17 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
               : 'ml-auto flex items-center gap-1'
           }
         >
-          {/* Account icon — authenticated shows avatar or initials, guest shows person icon */}
+          <StorefrontLanguageSwitcher />
+
+          <CartHeaderButton />
+
+          {/* Account icon — authenticated shows a dropdown menu, guest shows a login link */}
           {user ? (
-            <Link
-              href={`/s/${store.subdomain}/my-orders`}
-              aria-label="Mis pedidos"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full overflow-hidden text-sm font-bold text-white transition-opacity hover:opacity-80"
-              style={!avatarUrl ? { backgroundColor: 'var(--sf-primary)' } : undefined}
-            >
-              {avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={avatarUrl} alt="Avatar" className="object-cover w-full h-full" />
-              ) : (
-                accountInitial ?? <UserRound className="h-4 w-4" />
-              )}
-            </Link>
+            <StorefrontAccountMenu
+              subdomain={store.subdomain}
+              avatarUrl={avatarUrl}
+              accountInitial={accountInitial}
+            />
           ) : (
             <Button variant="ghost" size="icon" asChild>
               <Link
@@ -159,10 +165,8 @@ export async function StorefrontHeader({ store, theme }: StorefrontHeaderProps) 
               </Link>
             </Button>
           )}
-
-          <CartHeaderButton />
         </div>
-      </div>
+      </Container>
 
       {/* Cart drawer — mounted here so it's always in the DOM */}
       <CartDrawer subdomain={store.subdomain} />

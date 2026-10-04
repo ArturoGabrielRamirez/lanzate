@@ -28,7 +28,7 @@ export async function getUserStoresData(supabaseId: string, limit?: number) {
         },
         _count: {
           select: {
-            stores: true,
+            stores: { where: { deletedAt: null } },
           },
         },
       },
@@ -40,12 +40,13 @@ export async function getUserStoresData(supabaseId: string, limit?: number) {
 
     const [ownedStores, employeeStores] = await Promise.all([
       prisma.store.findMany({
-        where: { ownerId: userData.id },
+        where: { ownerId: userData.id, deletedAt: null },
         orderBy: { createdAt: 'desc' },
         ...(limit !== undefined && { take: limit }),
       }),
       prisma.store.findMany({
         where: {
+          deletedAt: null,
           employees: {
             some: { userId: userData.id, is_active: true },
           },

@@ -7,8 +7,10 @@ import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/acti
 import { fireLog } from '@/features/global/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
+import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
 import { duplicateProductService } from '@/features/products/services/duplicate-product.service';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 /**
  * Duplicate Product Server Action
@@ -22,6 +24,12 @@ import { duplicateProductService } from '@/features/products/services/duplicate-
 export async function duplicateProductAction(productId: string, storeId: string) {
     return actionWrapper<{ id: string; name: string }>(async () => {
         const { dbUser } = await requireAuth();
+
+        await requireStoreAccessForAction(storeId, dbUser.id, 'can_create_products');
+
+        if (await isStoreOwnerPendingDeletionData(storeId)) {
+            throw new Error(PRODUCT_ERROR_MESSAGES.OWNER_PENDING_DELETION);
+        }
 
         const newProduct = await duplicateProductService(productId, storeId);
 

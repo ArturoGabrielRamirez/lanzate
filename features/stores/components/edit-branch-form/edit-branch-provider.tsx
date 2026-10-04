@@ -41,20 +41,14 @@ export {
  * all step components (which call useCreateBranchContext) work unchanged in
  * the edit flow without any modifications.
  *
- * Also provides BranchFormMeta (e.g. isMainLocked) so steps can adapt their
- * UI for edit mode without knowing about the edit-specific provider.
+ * Also provides BranchFormMeta so steps can adapt their UI for edit mode
+ * (e.g. isMain becomes read-only) without knowing about the edit-specific provider.
  */
-export function EditToCreateBridge({
-    isMainLocked = false,
-    children,
-}: {
-    isMainLocked?: boolean;
-    children: ReactNode;
-}) {
+export function EditToCreateBridge({ children }: { children: ReactNode }) {
     const editCtx = useContext();
     return (
         <CreateBranchContext.Provider value={editCtx}>
-            <BranchFormMetaProvider isMainLocked={isMainLocked}>
+            <BranchFormMetaProvider isEditMode>
                 {children}
             </BranchFormMetaProvider>
         </CreateBranchContext.Provider>

@@ -1,12 +1,16 @@
 /**
  * Checkout Page
  *
- * Server component shell for the guest checkout flow.
+ * Server component shell for the checkout flow.
  * Fetches store data (using the same cached call as the layout) to get the
  * storeId, then resolves checkout settings and published T&C content
  * before rendering the client CheckoutForm.
  *
- * No auth required — storefront guest checkout is fully public.
+ * No auth required — checkout works for guests. When the buyer happens to
+ * have an active session, `isAuthenticated` is passed down so CheckoutForm
+ * creates the order already linked to their account (via
+ * createStorefrontOrderAction) instead of as an anonymous guest order that
+ * would need to be claimed later.
  */
 
 import { StoreLegalDocType } from '@prisma/client'
@@ -19,6 +23,7 @@ import type { CheckoutPageParams } from '@/features/storefront/types/checkout.ty
 import { getStorePublicDataAction } from '@/features/stores/actions'
 import { getCheckoutSettingsData } from '@/features/stores/data/get-checkout-settings.data'
 import { getStoreLegalContentData } from '@/features/stores/data/get-store-legal-content.data'
+import { createClient } from '@/lib/supabase/server'
 
 export async function generateMetadata({
   params,
@@ -45,6 +50,16 @@ export default async function CheckoutPage({
 
   const { store } = result.payload
 
+  // Fail-safe auth check — never break the public checkout if this throws
+  let isAuthenticated = false
+  try {
+    const supabase = await createClient()
+    const { data } = await supabase.auth.getUser()
+    isAuthenticated = !!data.user
+  } catch {
+    isAuthenticated = false
+  }
+
   // Fetch checkout settings (shipping rates) and published store T&C in parallel
   const [checkoutSettings, legalContent] = await Promise.all([
     getCheckoutSettingsData(store.id),
@@ -60,6 +75,7 @@ export default async function CheckoutPage({
         shippingFreeAbove={checkoutSettings.shippingFreeAbove}
         storeLegalContent={legalContent?.content ?? null}
         storeName={store.name}
+        isAuthenticated={isAuthenticated}
       />
     </Container>
   )

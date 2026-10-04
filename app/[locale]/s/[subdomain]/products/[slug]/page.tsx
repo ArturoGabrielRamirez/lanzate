@@ -19,6 +19,7 @@ import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { Container } from '@/features/global/components/container';
+import { Title } from '@/features/global/components/typography/title/title';
 import { getProductBySlugAction } from '@/features/products/actions';
 import { ProductImageGallery } from '@/features/products/components/product-image-gallery';
 import { ProductReviews } from '@/features/products/components/product-reviews';
@@ -168,7 +169,9 @@ export default async function ProductDetailPage({
         <div className="space-y-6">
           {/* Product Name and Variant + Cart section */}
           <div>
-            <h1 className="text-2xl font-bold text-foreground">{product.name}</h1>
+            <Title as="h1" size="lg" className="border-none pb-0" style={{ color: 'var(--sf-text)' }}>
+              {product.name}
+            </Title>
 
             {/* Variant selector + Add to Cart as a composed client section */}
             <ProductAddToCartSection
@@ -181,10 +184,16 @@ export default async function ProductDetailPage({
           {/* Description */}
           {product.description && (
             <div>
-              <h2 className="text-lg font-semibold text-foreground mb-2">
+              <h2
+                className="text-lg font-semibold mb-2"
+                style={{ color: 'var(--sf-text)' }}
+              >
                 {t('product.descriptionHeading')}
               </h2>
-              <div className="prose prose-sm text-muted-foreground">
+              <div
+                className="prose prose-sm"
+                style={{ color: 'color-mix(in srgb, var(--sf-text) 70%, transparent)' }}
+              >
                 <p>{product.description}</p>
               </div>
             </div>

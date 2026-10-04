@@ -23,6 +23,9 @@ import { Separator } from '@/features/shadcn/components/ui/separator'
 import { useCart } from '@/features/storefront/context/cart-context'
 import type { CheckoutOrderSummaryProps } from '@/features/storefront/types/checkout.types'
 
+const sfMutedText = { color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }
+const sfBorder = { borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }
+
 export function CheckoutOrderSummary({
   surchargeType,
   surchargeValue,
@@ -69,38 +72,45 @@ export function CheckoutOrderSummary({
   const grandTotal = subtotal + surchargeAmount + shippingAmount
 
   return (
-    <Card className="sticky top-4">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base">{t('orderSummary.title')}</CardTitle>
+    <Card
+      className="sticky top-4 overflow-hidden py-0"
+      style={{ backgroundColor: 'var(--sf-bg)', ...sfBorder }}
+    >
+      <CardHeader className="border-b py-4" style={sfBorder}>
+        <CardTitle className="text-base" style={{ color: 'var(--sf-text)' }}>
+          {t('orderSummary.title')}
+        </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="space-y-3 py-4">
         {/* Line items */}
         <div className="space-y-2">
           {items.map((item) => (
             <div key={item.variantId} className="flex items-start justify-between gap-2 text-sm">
-              <span className="text-muted-foreground">
+              <span style={sfMutedText}>
                 {item.productName}{' '}
                 <span className="text-xs">× {item.quantity}</span>
               </span>
-              <span className="shrink-0 font-medium">
+              <span className="shrink-0 font-medium" style={{ color: 'var(--sf-text)' }}>
                 ${formatNumber(item.unitPrice * item.quantity, { minimumFractionDigits: 2 })}
               </span>
             </div>
           ))}
         </div>
 
-        <Separator />
+        <Separator style={sfBorder} />
 
         {/* Subtotal */}
         <div className="flex justify-between text-sm">
-          <span className="text-muted-foreground">{t('orderSummary.subtotal')}</span>
-          <span>${formatNumber(subtotal, { minimumFractionDigits: 2 })}</span>
+          <span style={sfMutedText}>{t('orderSummary.subtotal')}</span>
+          <span style={{ color: 'var(--sf-text)' }}>
+            ${formatNumber(subtotal, { minimumFractionDigits: 2 })}
+          </span>
         </div>
 
         {/* Shipping — always visible, three display states */}
         <div className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">{t('orderSummary.shipping')}</span>
-          <span className="flex items-center gap-1.5">
+          <span style={sfMutedText}>{t('orderSummary.shipping')}</span>
+          <span className="flex items-center gap-1.5" style={{ color: 'var(--sf-text)' }}>
             {shippingDisplayState === 'free' && (
               <span>{t('orderSummary.shippingFree')}</span>
             )}
@@ -109,7 +119,7 @@ export function CheckoutOrderSummary({
             )}
             {shippingDisplayState === 'threshold-reached' && (
               <>
-                <span className="line-through text-muted-foreground">
+                <span className="line-through" style={sfMutedText}>
                   ${formatNumber(shippingFlatRate!, { minimumFractionDigits: 2 })}
                 </span>
                 <Badge variant="success" size="sm">
@@ -123,23 +133,28 @@ export function CheckoutOrderSummary({
         {/* Surcharge (only when a payment method with surcharge is selected) */}
         {surchargeValue > 0 && (
           <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">{t('payment.surcharge')}</span>
-            <span>
+            <span style={sfMutedText}>{t('payment.surcharge')}</span>
+            <span style={{ color: 'var(--sf-text)' }}>
               {surchargeType === 'PERCENTAGE'
                 ? `+${surchargeValue}% ($${formatNumber(surchargeAmount, { minimumFractionDigits: 2 })})`
                 : `+$${formatNumber(surchargeAmount, { minimumFractionDigits: 2 })}`}
             </span>
           </div>
         )}
-
-        <Separator />
-
-        {/* Grand total */}
-        <div className="flex justify-between font-semibold">
-          <span>{t('orderSummary.total')}</span>
-          <span>${formatNumber(grandTotal, { minimumFractionDigits: 2 })}</span>
-        </div>
       </CardContent>
+
+      {/* Grand total — visually set apart as the number that matters most */}
+      <div
+        className="flex items-center justify-between px-6 py-4"
+        style={{ backgroundColor: 'color-mix(in srgb, var(--sf-primary) 8%, transparent)' }}
+      >
+        <span className="font-semibold" style={{ color: 'var(--sf-text)' }}>
+          {t('orderSummary.total')}
+        </span>
+        <span className="text-lg font-bold" style={{ color: 'var(--sf-primary)' }}>
+          ${formatNumber(grandTotal, { minimumFractionDigits: 2 })}
+        </span>
+      </div>
     </Card>
   )
 }

@@ -1,42 +1,39 @@
 'use client'
 
+import { Mail, Phone, User } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-import { Input } from '@/features/shadcn/components/ui/input'
-import { Label } from '@/features/shadcn/components/ui/label'
-import type { CheckoutCustomerInfoSectionProps } from '@/features/storefront/types/checkout.types'
+import { StorefrontInputField } from '@/features/storefront/components/storefront-input-field'
 
-export function CheckoutCustomerInfoSection({ register, errors }: CheckoutCustomerInfoSectionProps) {
+export function CheckoutCustomerInfoSection() {
   const t = useTranslations('storefront.checkout')
 
   return (
-    <section className="space-y-4">
-      <h2 className="text-lg font-semibold">{t('customerInfo.title')}</h2>
+    <div className="space-y-4">
+      <StorefrontInputField
+        name="customerName"
+        label={t('customerInfo.name')}
+        placeholder={t('customerInfo.placeholders.name')}
+        startIcon={<User className="h-4 w-4" />}
+        isRequired
+      />
 
-      <div className="space-y-2">
-        <Label htmlFor="customerName">
-          {t('customerInfo.name')} <span className="text-destructive">*</span>
-        </Label>
-        <Input id="customerName" {...register('customerName')} />
-        {errors.customerName && (
-          <p className="text-xs text-destructive">{errors.customerName.message}</p>
-        )}
-      </div>
+      <StorefrontInputField
+        name="customerEmail"
+        type="email"
+        label={t('customerInfo.email')}
+        placeholder={t('customerInfo.placeholders.email')}
+        startIcon={<Mail className="h-4 w-4" />}
+        isRequired
+      />
 
-      <div className="space-y-2">
-        <Label htmlFor="customerEmail">
-          {t('customerInfo.email')} <span className="text-destructive">*</span>
-        </Label>
-        <Input id="customerEmail" type="email" {...register('customerEmail')} />
-        {errors.customerEmail && (
-          <p className="text-xs text-destructive">{errors.customerEmail.message}</p>
-        )}
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="customerPhone">{t('customerInfo.phone')}</Label>
-        <Input id="customerPhone" type="tel" {...register('customerPhone')} />
-      </div>
-    </section>
+      <StorefrontInputField
+        name="customerPhone"
+        type="tel"
+        label={t('customerInfo.phone')}
+        placeholder={t('customerInfo.placeholders.phone')}
+        startIcon={<Phone className="h-4 w-4" />}
+      />
+    </div>
   )
 }

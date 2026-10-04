@@ -13,11 +13,15 @@
 import type { Branch } from '@/features/stores/types/branch';
 import { prisma } from '@/lib/prisma';
 
+import type { Prisma } from '@prisma/client';
+
 export async function getStoreBranchesData(
-    storeId: string
+    storeId: string,
+    tx?: Prisma.TransactionClient
 ): Promise<Branch[]> {
-    const branches = await prisma.branch.findMany({
-        where: { storeId },
+    const client = tx ?? prisma;
+    const branches = await client.branch.findMany({
+        where: { storeId, deletedAt: null },
         orderBy: { createdAt: 'asc' },
     });
 

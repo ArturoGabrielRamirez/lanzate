@@ -21,6 +21,8 @@ import type {
   CreateFullProductInput,
   ProductWithAllRelations,
 } from '@/features/products/types/product.types';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 /**
  * Create Product Server Action
@@ -54,6 +56,15 @@ export async function createProductAction(input: CreateFullProductInput) {
   return actionWrapper<ProductWithAllRelations>(async () => {
     const { dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
+    const accessContext = await requireStoreAccessForAction(input.storeId, dbUser.id, 'can_create_products');
+
+    // Freezes new products (owner or employee) while the store owner's
+    // account has a pending deletion — same pattern as create-branch.service.ts
+    // and create-pos-order.action.ts (docs/account-store-branch-lifecycle.md §7).
+    if (await isStoreOwnerPendingDeletionData(input.storeId)) {
+      throw new Error(PRODUCT_ERROR_MESSAGES.OWNER_PENDING_DELETION);
+    }
+
     await productBasicInfoSchema.validate(input.basicInfo, { abortEarly: false });
 
     if (input.images && input.images.length > 0) {
@@ -66,7 +77,7 @@ export async function createProductAction(input: CreateFullProductInput) {
       }
     }
 
-    const product = await createProductService(input, dbUser.id);
+    const product = await createProductService(input, accessContext.store.ownerId);
 
     fireLog({
       userId: dbUser.id,

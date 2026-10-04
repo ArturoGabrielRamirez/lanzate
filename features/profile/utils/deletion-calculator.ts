@@ -75,6 +75,25 @@ export function getMinutesRemaining(scheduledAt: Date | null): number {
   return Math.max(0, Math.ceil(diffMs / (1000 * 60)));
 }
 
+// ── Pending-deletion predicate ───────────────────────────────────────────────
+
+/**
+ * True when a user has an active, not-yet-executed deletion request.
+ *
+ * Single source of truth for this three-field check — used both by the
+ * private layout's own deletion gate (session user) and by
+ * isStoreOwnerPendingDeletionData (a store's owner, a different user than
+ * whoever is acting) so the two can't drift the way the route-pathname
+ * check once did (see deletionGate.ts).
+ */
+export function isPendingDeletion(user: {
+  deletionRequestedAt: Date | null;
+  isDeletionCancelled: boolean;
+  isAnonymized: boolean;
+}): boolean {
+  return !!user.deletionRequestedAt && !user.isDeletionCancelled && !user.isAnonymized;
+}
+
 // ── Status computation ────────────────────────────────────────────────────────
 
 /**

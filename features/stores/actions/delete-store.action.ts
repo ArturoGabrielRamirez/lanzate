@@ -44,7 +44,7 @@ export async function deleteStoreAction(storeId: string) {
 
     const { dbUser } = await requireAuth();
 
-    await deleteStoreService(storeId, dbUser.id);
+    const { subdomain } = await deleteStoreService(storeId, dbUser.id);
 
     // Fire-and-forget: log store deletion activity — never block the main response
     fireLog({
@@ -57,6 +57,12 @@ export async function deleteStoreAction(storeId: string) {
 
     revalidatePath(STORES_REVALIDATE_DASHBOARD_PATH, 'page');
     revalidatePath(STORES_REVALIDATE_PATH, 'page');
+
+    // Bust the ISR cache for the public storefront — otherwise it keeps
+    // serving the deleted store (and its now-gone products) for up to
+    // `revalidate` seconds. 'layout' invalidates the whole subtree
+    // (root, products list, product detail pages, checkout, my-orders).
+    revalidatePath(`/s/${subdomain}`, 'layout');
 
     return formatSuccess(STORE_SUCCESS_MESSAGES.DELETED, null);
   });

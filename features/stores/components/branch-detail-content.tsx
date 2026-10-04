@@ -1,6 +1,9 @@
+import { Archive } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { DetailPageLayout } from "@/features/global/components/detail-page-layout";
+import { Item } from "@/features/global/components/item/item";
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
 import { BranchActivityLogFetcher } from "@/features/stores/components/branch-activity-log-fetcher";
 import { BranchDetailActionsCard } from "@/features/stores/components/branch-detail-actions-card";
@@ -9,14 +12,32 @@ import { BranchEmployeesPlaceholderCard } from "@/features/stores/components/bra
 import { BranchHeroCard } from "@/features/stores/components/branch-hero-card";
 import type { BranchDetailContentProps } from "@/features/stores/types/branch-detail.types";
 
-export function BranchDetailContent({
+export async function BranchDetailContent({
   branch,
   storeId,
   subdomain,
 }: BranchDetailContentProps) {
+  const isArchived = branch.deletedAt !== null;
+  const t = await getTranslations("store.branches.detail");
+
   return (
     <DetailPageLayout
-      leftColumn={<BranchDetailInfoFetcher branch={branch} storeId={storeId} subdomain={subdomain} />}
+      leftColumn={
+        <>
+          {isArchived && (
+            <Item
+              variant="warning"
+              rounded="md"
+              padding="sm"
+              icon={<Archive />}
+              iconVariant="warning"
+              description={t("archivedBanner")}
+              className="mb-4"
+            />
+          )}
+          <BranchDetailInfoFetcher branch={branch} storeId={storeId} subdomain={subdomain} />
+        </>
+      }
       rightColumn={
         <>
           <Suspense fallback={<Skeleton className="h-56 w-full rounded-xl" />}>
@@ -25,9 +46,11 @@ export function BranchDetailContent({
           <Suspense fallback={<Skeleton className="h-56 w-full rounded-xl" />}>
             <BranchEmployeesPlaceholderCard />
           </Suspense>
-          <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}>
-            <BranchDetailActionsCard branch={branch} subdomain={subdomain} />
-          </Suspense>
+          {!isArchived && (
+            <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}>
+              <BranchDetailActionsCard branch={branch} subdomain={subdomain} />
+            </Suspense>
+          )}
         </>
       }
       bottomSection={

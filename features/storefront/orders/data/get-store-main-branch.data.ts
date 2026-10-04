@@ -7,7 +7,7 @@ import { prisma } from '@/lib/prisma'
  */
 export async function getStoreMainBranchData(storeId: string): Promise<string | null> {
   const branch = await prisma.branch.findFirst({
-    where: { storeId },
+    where: { storeId, deletedAt: null },
     orderBy: [{ isMain: 'desc' }, { createdAt: 'asc' }],
     select: { id: true },
   })

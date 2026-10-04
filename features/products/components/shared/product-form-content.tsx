@@ -62,6 +62,7 @@ export function ProductFormContent({
           onDestructiveCancel={onDestructiveCancel}
           hiddenSteps={hiddenSteps}
           stepValidation={isStepValid}
+          isSubmitting={isSubmitting}
           allowStepClick
           renderStepIndicator={(props) => <CustomStepIndicator {...props} />}
           navigationConfig={{

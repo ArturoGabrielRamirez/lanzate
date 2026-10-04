@@ -86,6 +86,13 @@ export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
         if (idx === 2) return canSeeSection(accessContext, ["can_manage_stock"]);
         return true;
       })
+    // Settings sub-nav: Danger Zone (delete store) is owner-only — deleting a
+    // store is never granted via employee permissions, so don't even link to it.
+    : segment === "settings"
+    ? allSectionItems.filter((_: NavBtn, idx: number) => {
+        if (idx === 6) return !accessContext || accessContext.isOwner;
+        return true;
+      })
     : allSectionItems;
 
   const backItem: NavBtn = {

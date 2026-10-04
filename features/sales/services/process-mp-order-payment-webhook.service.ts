@@ -2,6 +2,8 @@ import { getMercadoPagoPayment } from '@/features/billing/utils/getMercadoPagoPa
 import { mapMpStatusToOrderPaymentStatus } from '@/features/billing/utils/mapMpStatusToOrderPaymentStatus'
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants'
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data'
+import { findStoreByMpSellerUserIdData } from '@/features/marketplace/data/find-store-by-mp-seller-user-id.data'
+import { decryptToken } from '@/features/marketplace/utils/token-encryption'
 import { consumeOrderReservations } from '@/features/sales/data/consume-order-reservations.data'
 import { findOrderPaymentByMpIdData } from '@/features/sales/data/find-order-payment-by-mp-id.data'
 import { insertOrderEventData } from '@/features/sales/data/insert-order-event.data'
@@ -15,9 +17,28 @@ import { prisma } from '@/lib/prisma'
 
 export async function processMpOrderPaymentWebhookService(
   eventId: string,
-  mpPaymentId: string | number
+  mpPaymentId: string | number,
+  mpSellerUserId?: string
 ): Promise<void> {
-  const mpPayment = await getMercadoPagoPayment(String(mpPaymentId))
+  // Split payments: each store's order payments live in that store's own
+  // MercadoPago account, so the payment detail has to be fetched with the
+  // seller's token, not the platform's. MercadoPago identifies the
+  // collector via `user_id` on the notification URL for marketplace apps.
+  let sellerAccessToken: string | undefined
+  if (mpSellerUserId) {
+    const connection = await findStoreByMpSellerUserIdData(mpSellerUserId)
+    if (connection?.accessTokenEncrypted) {
+      sellerAccessToken = decryptToken(connection.accessTokenEncrypted)
+    } else {
+      console.warn(
+        `[Webhook] order payment: no connected store found for mp_seller_user_id=${mpSellerUserId} — falling back to the platform token`
+      )
+    }
+  } else {
+    console.warn('[Webhook] order payment: notification had no user_id — falling back to the platform token')
+  }
+
+  const mpPayment = await getMercadoPagoPayment(String(mpPaymentId), sellerAccessToken)
 
   const externalReference = mpPayment.external_reference ?? undefined
   const mpStatus = mpPayment.status ?? 'pending'
@@ -71,11 +92,37 @@ export async function processMpOrderPaymentWebhookService(
 
       await insertOrderEventData(tx, eventData)
 
-      if (newPaymentStatus === 'PAID') {
+      // A store can close (self-service, or force-closed after the owner's
+      // account deletion grace period lapses) between a payment being
+      // initiated and MercadoPago's webhook completing it — there's no
+      // owner left to act on it by the time this fires. Don't block the
+      // capture (the money is real and already moved), just leave a clear
+      // flag on the order's timeline for whoever reviews it manually.
+      const store = await tx.store.findUnique({
+        where: { id: orderPayment.order.storeId },
+        select: { deletedAt: true },
+      })
+
+      if (store?.deletedAt) {
+        const noteEvent = createOrderEventData(orderPayment.orderId, null, {
+          eventType: 'NOTE_ADDED',
+          message:
+            'Payment captured via MercadoPago webhook after this order\'s store was already closed — needs manual review.',
+        })
+        await insertOrderEventData(tx, noteEvent)
+      }
+
+      // Guest checkout orders have no authenticated user (Order.userId is
+      // nullable — see migration guest_order_nullable_user_id), but
+      // ActivityLog.userId is a required FK. There's no real user to
+      // attribute this to, so skip the global activity log for guest
+      // orders — the order's own OrderEvent timeline above already
+      // records the completion regardless of guest/authenticated status.
+      if (newPaymentStatus === 'PAID' && orderPayment.order.userId) {
         void (async () => {
           try {
             await insertActivityLog({
-              userId: orderPayment.order.userId,
+              userId: orderPayment.order.userId!,
               storeId: orderPayment.order.storeId,
               action: ACTIVITY_ACTIONS.ORDER_COMPLETED,
               entityType: ENTITY_TYPES.ORDER,

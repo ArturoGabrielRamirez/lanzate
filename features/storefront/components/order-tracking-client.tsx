@@ -20,7 +20,6 @@ import { formatNumber } from '@/features/global/utils/format-currency'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton'
 import { OrderStatusTimeline } from '@/features/storefront/components/order-status-timeline'
-import { OrderSummarySection } from '@/features/storefront/components/order-summary-section'
 import { PaymentInstructionsCard } from '@/features/storefront/components/payment-instructions-card'
 import { PostCheckoutBanner } from '@/features/storefront/components/post-checkout-banner'
 import { WhatsAppIcon } from '@/features/storefront/components/whatsapp-icon'
@@ -144,7 +143,10 @@ export function OrderTrackingClient({ initialData, subdomain }: OrderTrackingCli
 
       {/* ── Status bar ──────────────────────────────────────────────── */}
       <div className="flex items-center justify-between">
-        <span className="text-xs text-muted-foreground">
+        <span
+          className="text-xs"
+          style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}
+        >
           {isPolling ? t('status.refreshing') : getStatusLabel()}
         </span>
         {!isTerminal && (
@@ -153,6 +155,7 @@ export function OrderTrackingClient({ initialData, subdomain }: OrderTrackingCli
             size="sm"
             onClick={handleRefresh}
             disabled={isPolling}
+            style={{ color: 'var(--sf-text)' }}
           >
             <RefreshCw className={`mr-1 h-3 w-3 ${isPolling ? 'animate-spin' : ''}`} />
             {t('status.refresh')}
@@ -190,7 +193,9 @@ export function OrderTrackingClient({ initialData, subdomain }: OrderTrackingCli
 
       {/* ── Status timeline ──────────────────────────────────────── */}
       <div className="space-y-3">
-        <h2 className="text-lg font-semibold">{t('timeline.title')}</h2>
+        <h2 className="text-lg font-semibold" style={{ color: 'var(--sf-text)' }}>
+          {t('timeline.title')}
+        </h2>
         <OrderStatusTimeline events={data.events} />
       </div>
     </div>
@@ -203,35 +208,50 @@ export function OrderTrackingClient({ initialData, subdomain }: OrderTrackingCli
  */
 function OrderSummarySectionClient({ data }: { data: OrderTrackingData }) {
   const t = useTranslations('storefront.orderTracking.orderSummary')
+  const sfMutedText = { color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }
+  const sfBorder = { borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }
 
   return (
-    <div className="rounded-lg border p-4 space-y-3">
+    <div
+      className="rounded-lg border p-4 space-y-3"
+      style={{ backgroundColor: 'var(--sf-bg)', ...sfBorder }}
+    >
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold">
+        <h2 className="font-semibold" style={{ color: 'var(--sf-text)' }}>
           {t('title')} #{String(data.saleNumber).padStart(4, '0')}
         </h2>
         {data.fulfillmentType && (
-          <span className="rounded-full bg-secondary px-2 py-0.5 text-xs">
+          <span
+            className="rounded-full px-2 py-0.5 text-xs"
+            style={{
+              backgroundColor: 'color-mix(in srgb, var(--sf-primary) 12%, transparent)',
+              color: 'var(--sf-primary)',
+            }}
+          >
             {data.fulfillmentType === 'PICKUP' ? t('pickup') : t('delivery')}
           </span>
         )}
       </div>
-      <p className="text-sm text-muted-foreground">{data.branchName}</p>
+      <p className="text-sm" style={sfMutedText}>{data.branchName}</p>
 
       <div className="space-y-1">
         {data.items.map((item, idx) => (
           <div key={idx} className="flex justify-between text-sm">
-            <span className="text-muted-foreground">
+            <span style={sfMutedText}>
               {item.productName} × {item.quantity}
             </span>
-            <span>${formatNumber(item.lineTotal, { minimumFractionDigits: 2 })}</span>
+            <span style={{ color: 'var(--sf-text)' }}>
+              ${formatNumber(item.lineTotal, { minimumFractionDigits: 2 })}
+            </span>
           </div>
         ))}
       </div>
 
-      <div className="flex justify-between border-t pt-2 font-semibold">
-        <span>{t('total')}</span>
-        <span>{data.currency} ${formatNumber(data.total, { minimumFractionDigits: 2 })}</span>
+      <div className="flex justify-between border-t pt-2 font-semibold" style={sfBorder}>
+        <span style={{ color: 'var(--sf-text)' }}>{t('total')}</span>
+        <span style={{ color: 'var(--sf-primary)' }}>
+          {data.currency} ${formatNumber(data.total, { minimumFractionDigits: 2 })}
+        </span>
       </div>
     </div>
   )
@@ -261,8 +281,10 @@ function PaymentConfirmationCard({ payments, currency, t }: PaymentConfirmationC
 
         return (
           <div key={idx} className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">{methodLabel}</span>
-            <span className="font-medium">
+            <span style={{ color: 'color-mix(in srgb, var(--sf-text) 60%, transparent)' }}>
+              {methodLabel}
+            </span>
+            <span className="font-medium" style={{ color: 'var(--sf-text)' }}>
               {currency} ${formatNumber(p.amount, { minimumFractionDigits: 2 })}
             </span>
           </div>

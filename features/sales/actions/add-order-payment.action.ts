@@ -7,8 +7,10 @@ import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
 import { ORDER_ERROR_MESSAGES, ORDER_SUCCESS_MESSAGES } from '@/features/sales/constants/messages'
+import { getOrderStoreIdData } from '@/features/sales/data'
 import { addOrderPaymentService } from '@/features/sales/services/add-order-payment.service'
 import type { AddOrderPaymentActionInput, AddOrderPaymentResult } from '@/features/sales/types/order-creation.types'
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service'
 
 export async function addOrderPaymentAction(
   input: AddOrderPaymentActionInput
@@ -23,6 +25,10 @@ export async function addOrderPaymentAction(
     for (const p of input.payments) {
       if (p.amount <= 0) throw new Error('Payment amount must be greater than 0')
     }
+
+    const storeId = await getOrderStoreIdData(input.orderId)
+    if (!storeId) throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
+    await requireStoreAccessForAction(storeId, dbUser.id)
 
     const result = await addOrderPaymentService(dbUser.id, {
       orderId: input.orderId,

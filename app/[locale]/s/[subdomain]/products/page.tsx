@@ -20,6 +20,8 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { Container } from '@/features/global/components/container';
+import { Text } from '@/features/global/components/typography/text/text';
+import { Title } from '@/features/global/components/typography/title/title';
 import { getProductsAction } from '@/features/products/actions';
 import { PRODUCT_DEFAULT_SORT, PRODUCT_STATUS_ACTIVE } from '@/features/products/constants';
 import { StorefrontProductListContainer } from '@/features/storefront/components';
@@ -97,18 +99,19 @@ export default async function StorefrontProductsPage({
   return (
     <Container as="main" className="flex-1" innerClassName="py-10">
       <div className="mb-8">
-        <h1
-          className="text-3xl font-bold tracking-tight"
+        <Title
+          size="lg"
+          className="border-none pb-0"
           style={{ color: 'var(--sf-text)' }}
         >
           {t('products.heading')}
-        </h1>
-        <p
-          className="mt-1 text-base"
+        </Title>
+        <Text
+          className="mt-1"
           style={{ color: 'color-mix(in srgb, var(--sf-text) 65%, transparent)' }}
         >
           {store.name}
-        </p>
+        </Text>
       </div>
 
       {/* Client container handles search/sort/pagination via nuqs */}

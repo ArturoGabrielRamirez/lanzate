@@ -8,6 +8,7 @@ import { fireLog } from '@/features/global/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
+import { getProductStoreIdData } from '@/features/products/data';
 import {
   productBasicInfoSchema,
   productMediaSchema,
@@ -18,6 +19,7 @@ import type {
   UpdateFullProductInput,
   ProductWithAllRelations,
 } from '@/features/products/types/product.types';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 /**
  * Update Product Server Action
@@ -52,6 +54,10 @@ export async function updateProductAction(
 ) {
   return actionWrapper<ProductWithAllRelations>(async () => {
     const { dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
+
+    const storeId = await getProductStoreIdData(productId);
+    if (!storeId) throw new Error(PRODUCT_ERROR_MESSAGES.NOT_FOUND);
+    await requireStoreAccessForAction(storeId, dbUser.id, 'can_update_products');
 
     if (input.basicInfo) {
       const partialSchema = productBasicInfoSchema.partial();

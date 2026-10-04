@@ -1,6 +1,6 @@
 'use client';
 
-import { Loader2, Trash2 } from 'lucide-react';
+import { AlertTriangle, Loader2, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 
 import { Button } from "@/features/global/components/button/button";
 import { CancelButton } from "@/features/global/components/button/cancel-button";
+import { Item } from "@/features/global/components/item/item";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import {
   Dialog,
@@ -100,9 +101,16 @@ export function DeleteStoreButton({ store }: DeleteStoreButtonProps) {
             {t('dialog.description', { storeName: store.name })}
           </DialogDescription>
         </DialogHeader>
-        <p className="text-sm text-muted-foreground">
-          {t('dialog.warning')}
-        </p>
+        <Item
+          layout="horizontal"
+          size="sm"
+          padding="sm"
+          rounded="md"
+          variant="destructive"
+          icon={<AlertTriangle className="h-4 w-4" />}
+          iconVariant="destructive"
+          description={t('dialog.warning')}
+        />
         <div className="space-y-2">
           <label htmlFor="confirm-store-name" className="text-sm font-medium">
             {t('dialog.confirmLabel', { storeName: store.name })}
@@ -116,7 +124,7 @@ export function DeleteStoreButton({ store }: DeleteStoreButtonProps) {
             autoComplete="off"
           />
         </div>
-        <DialogFooter className="gap-2 sm:gap-0">
+        <DialogFooter className="gap-2">
           <CancelButton
             onClick={() => handleOpenChange(false)}
             disabled={isPending}

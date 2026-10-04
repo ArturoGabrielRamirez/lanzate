@@ -8,7 +8,7 @@ import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
 import { ORDER_ERROR_MESSAGES, ORDER_SUCCESS_MESSAGES } from '@/features/sales/constants/messages'
 import { unclaimOrderData } from '@/features/sales/data/unclaim-order.data'
-import { requireStoreAccess } from '@/features/stores/services/require-store-access.service'
+import { requireStoreAccessForActionBySubdomain } from '@/features/stores/services/require-store-access.service'
 
 /**
  * Unclaim Order Action
@@ -34,7 +34,7 @@ export async function unclaimOrderAction(input: {
       throw new Error('errors.order.invalidInput')
     }
 
-    const accessContext = await requireStoreAccess(input.subdomain, dbUser.id)
+    const accessContext = await requireStoreAccessForActionBySubdomain(input.subdomain, dbUser.id)
 
     await unclaimOrderData(input.orderId, accessContext.store.id)
 

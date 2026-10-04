@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function LoginPage({ params, searchParams }: LoginPageProps) {
   const { locale } = await params;
-  const { message, redirect } = await searchParams;
+  const { message, error, info, redirect } = await searchParams;
   const t = await getTranslations("auth.login");
   const tNav = await getTranslations("nav");
 
@@ -85,8 +85,8 @@ export default async function LoginPage({ params, searchParams }: LoginPageProps
                       </Typography>
                     </div>
                   </div>
-                  <GoogleAuthButton locale={locale} />
-                  <FacebookAuthButton locale={locale} />
+                  <GoogleAuthButton locale={locale} redirectTo={redirect} />
+                  <FacebookAuthButton locale={locale} redirectTo={redirect} />
 
                   {/* Links Section */}
                   <div className="pt-4 space-y-2">
@@ -124,7 +124,9 @@ export default async function LoginPage({ params, searchParams }: LoginPageProps
                 </div>
               }
             >
-              {message && <LoginPageMessage message={message} />}
+              {(message || error || info) && (
+                <LoginPageMessage message={message} error={error} info={info} />
+              )}
               <LoginForm redirectTo={redirect} />
             </AuthCard>
           </div>

@@ -316,6 +316,7 @@ export interface PaginatedReviews {
  */
 
 export interface CreateBundleInput {
+  storeId: string;
   name: string;
   description?: string;
   price: number;

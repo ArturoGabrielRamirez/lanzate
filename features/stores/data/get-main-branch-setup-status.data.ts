@@ -13,7 +13,7 @@ export async function getMainBranchSetupStatusData(
     storeId: string
 ): Promise<MainBranchSetupStatus | null> {
     const branch = await prisma.branch.findFirst({
-        where: { storeId, isMain: true },
+        where: { storeId, isMain: true, deletedAt: null },
         select: {
             id: true,
             phone: true,

@@ -13,10 +13,11 @@
 
 import { Preference } from 'mercadopago'
 
-import { getMercadoPagoConfig } from '@/features/billing/utils/mercadopagoConfig'
 import type { ServerResponse } from '@/features/global/types'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess, formatError } from '@/features/global/utils/format-response'
+import { resolveSellerCheckoutCredentialsService } from '@/features/marketplace/services/resolve-seller-checkout-credentials.service'
+import { getMercadoPagoConfigForToken } from '@/features/marketplace/utils/get-mercadopago-config-for-token'
 import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
 import { createMpOrderPaymentData } from '@/features/storefront/orders/data/create-mp-order-payment.data'
 import { findOrderForMpBricksData } from '@/features/storefront/orders/data/find-order-for-mp-bricks.data'
@@ -44,7 +45,25 @@ export async function createMpBricksPreferenceAction(input: {
       })
     }
 
-    const preferenceClient = new Preference(getMercadoPagoConfig())
+    // Split payments: the preference is created with the SELLER's own
+    // connected MercadoPago account, not a platform-wide token — the money
+    // settles directly to the store, minus marketplace_fee. Throws
+    // NOT_CONNECTED if the store hasn't connected (shouldn't normally
+    // happen, since getStorefrontPaymentMethodsData already hides
+    // MercadoPago as an option for unconnected stores — this is defense
+    // in depth, not the primary gate).
+    const orderTotal = Number(order.total.toNumber())
+    let sellerAccessToken: string
+    let marketplaceFee: number
+    try {
+      const credentials = await resolveSellerCheckoutCredentialsService(order.storeId, order.store.ownerId, orderTotal)
+      sellerAccessToken = credentials.accessToken
+      marketplaceFee = credentials.marketplaceFee
+    } catch {
+      return formatError(GUEST_ORDER_ERROR_MESSAGES.MP_PREFERENCE_FAILED)
+    }
+
+    const preferenceClient = new Preference(getMercadoPagoConfigForToken(sellerAccessToken))
     const notificationUrl = process.env.MP_ORDERS_WEBHOOK_URL ?? undefined
 
     const preference = await preferenceClient.create({
@@ -54,12 +73,13 @@ export async function createMpBricksPreferenceAction(input: {
             id: order.id,
             title: `${order.store.name} - Order #${String(order.saleNumber).padStart(4, '0')}`,
             quantity: 1,
-            unit_price: Number(order.total.toNumber()),
+            unit_price: orderTotal,
             currency_id: order.currency,
           },
         ],
         external_reference: order.id,
         notification_url: notificationUrl,
+        marketplace_fee: marketplaceFee,
       },
     })
 

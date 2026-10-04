@@ -56,6 +56,10 @@ export function BuyerOrdersList({
             variant="outline"
             onClick={handleLoadMore}
             disabled={isPending}
+            style={{
+              color: 'var(--sf-text)',
+              borderColor: 'color-mix(in srgb, var(--sf-text) 20%, transparent)',
+            }}
           >
             {isPending ? t('loading') : t('loadMore')}
           </Button>

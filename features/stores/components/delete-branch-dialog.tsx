@@ -1,8 +1,8 @@
 "use client";
 
-import { AlertTriangle, Loader2, ShieldAlert, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowRightLeft, Loader2, ShieldAlert, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import {
@@ -22,8 +22,20 @@ import {
 import { Item } from "@/features/global/components/item/item";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { Input } from "@/features/shadcn/components/ui/input";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/features/shadcn/components/ui/select";
+import { getBranchHasOpenOrdersAction } from "@/features/stores/actions/get-branch-has-open-orders.action";
+import { getBranchStockSummaryAction } from "@/features/stores/actions/get-branch-stock-summary.action";
 import { deleteBranchAction } from "@/features/stores/actions/delete-branch.action";
+import { getStoreBranchesAction } from "@/features/stores/actions/get-store-branches.action";
+import { transferMainAndDeleteBranchAction } from "@/features/stores/actions/transfer-main-and-delete-branch.action";
 import { BRANCH_ERROR_MESSAGES } from "@/features/stores/constants";
+import type { BranchStockResolutionInput } from "@/features/stores/types/branch";
 
 interface DeleteBranchDialogProps {
     branchId: string;
@@ -31,30 +43,116 @@ interface DeleteBranchDialogProps {
     branchName: string;
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    /** Called after a successful delete — e.g. redirect away from a branch detail page. */
+    onDeleted?: () => void;
 }
 
+type Step = "loading" | "lastBranch" | "hasOpenOrders" | "chooseMain" | "warning" | "stock";
+type StockChoice = "transfer" | "discard" | null;
+
+/**
+ * DeleteBranchDialog
+ *
+ * Single delete flow for every entry point (branch list card, branch detail
+ * page). Context (isMain / isLastBranch / otherBranches / hasStock) is
+ * fetched fresh whenever the dialog opens, so every caller only needs to
+ * pass branchId/storeId/branchName — no pre-fetching required.
+ *
+ * Steps: [chooseMain →] warning [→ stock] — chooseMain only for the main
+ * branch, stock only when the branch actually has stock > 0.
+ */
 export function DeleteBranchDialog({
     branchId,
     storeId,
     branchName,
     open,
     onOpenChange,
+    onDeleted,
 }: DeleteBranchDialogProps) {
-    const t = useTranslations("store.branches");
+    const t = useTranslations("store.branches.deleteFlow");
     const tGlobal = useTranslations();
     const [isPending, startTransition] = useTransition();
+
+    const [step, setStep] = useState<Step>("loading");
+    const [otherBranches, setOtherBranches] = useState<{ id: string; name: string }[]>([]);
+    const [hasStock, setHasStock] = useState(false);
+    const [isMain, setIsMain] = useState(false);
+
+    const [selectedNewMain, setSelectedNewMain] = useState("");
     const [confirmText, setConfirmText] = useState("");
+    const [stockChoice, setStockChoice] = useState<StockChoice>(null);
+    const [destinationBranchId, setDestinationBranchId] = useState("");
 
     const isConfirmed = confirmText === branchName;
 
+    useEffect(() => {
+        if (!open) return;
+
+        setStep("loading");
+        setSelectedNewMain("");
+        setConfirmText("");
+        setStockChoice(null);
+        setDestinationBranchId("");
+
+        let cancelled = false;
+
+        Promise.all([
+            getStoreBranchesAction(storeId),
+            getBranchStockSummaryAction(branchId),
+            getBranchHasOpenOrdersAction(branchId),
+        ]).then(([branchesResult, stockResult, openOrdersResult]) => {
+            if (cancelled) return;
+
+            const branches = branchesResult.payload ?? [];
+            const branch = branches.find((b) => b.id === branchId);
+            const others = branches
+                .filter((b) => b.id !== branchId)
+                .map((b) => ({ id: b.id, name: b.name }));
+            const stockTotal = stockResult.payload?.totalUnits ?? 0;
+
+            setOtherBranches(others);
+            setHasStock(stockTotal > 0);
+            setIsMain(branch?.isMain ?? false);
+
+            if (branches.length <= 1) {
+                setStep("lastBranch");
+            } else if (openOrdersResult.payload) {
+                setStep("hasOpenOrders");
+            } else if (branch?.isMain) {
+                setStep("chooseMain");
+            } else {
+                setStep("warning");
+            }
+        });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [open, storeId, branchId]);
+
     const handleOpenChange = (nextOpen: boolean) => {
         onOpenChange(nextOpen);
-        if (!nextOpen) setConfirmText("");
     };
 
-    const handleConfirm = () => {
+    const goToWarningFromChooseMain = () => {
+        if (!selectedNewMain) return;
+        setStep("warning");
+    };
+
+    const execute = () => {
+        const stockResolution: BranchStockResolutionInput | undefined = hasStock
+            ? stockChoice === "transfer"
+                ? { type: "transfer", destinationBranchId }
+                : stockChoice === "discard"
+                    ? { type: "discard" }
+                    : undefined
+            : undefined;
+
         startTransition(async () => {
-            const result = await deleteBranchAction(branchId, storeId);
+            const result = isMain
+                ? await transferMainAndDeleteBranchAction(branchId, selectedNewMain, storeId, stockResolution)
+                : await deleteBranchAction(branchId, storeId, stockResolution);
+
             if (result.hasError) {
                 toast.error(
                     translateMessageKey(
@@ -66,77 +164,224 @@ export function DeleteBranchDialog({
                 );
                 return;
             }
-            toast.success(tGlobal("success.branch.deleted"));
+
+            toast.success(isMain ? t("successMainTransferred") : t("success"));
             handleOpenChange(false);
+            onDeleted?.();
         });
+    };
+
+    const goToNextFromWarning = () => {
+        if (!isConfirmed) return;
+        if (hasStock) {
+            setStep("stock");
+        } else {
+            execute();
+        }
     };
 
     return (
         <Dialog open={open} onOpenChange={handleOpenChange} responsive="drawer-mobile">
             <DialogContent size="sm">
-                <DialogHeader>
-                    <DialogTitle>{t("deleteBranchDialog.title")}</DialogTitle>
-                    <DialogDescription>
-                        {t("deleteBranchDialog.description", { branchName })}
-                    </DialogDescription>
-                </DialogHeader>
+                {step === "loading" && (
+                    <div className="flex items-center justify-center py-10">
+                        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                    </div>
+                )}
 
-                <div className="px-4 pb-2 space-y-3">
-                    <Item
-                        variant="warning"
-                        rounded="md"
-                        padding="sm"
-                        icon={<AlertTriangle />}
-                        iconVariant="warning"
-                        description={t("deleteBranchDialog.warning")}
-                    />
-                    <BaseCard variant="default" padding="none" rounded="md">
-                        <BaseCardContent className="px-3 py-3 space-y-2">
-                            <label htmlFor="confirm-branch-name" className="text-sm font-medium">
-                                {t("deleteBranchDialog.confirmLabel", { branchName })}
-                            </label>
-                            <Input
-                                id="confirm-branch-name"
-                                value={confirmText}
-                                onChange={(e) => setConfirmText(e.target.value)}
-                                placeholder={t("deleteBranchDialog.confirmPlaceholder")}
-                                disabled={isPending}
-                                autoComplete="off"
+                {step === "lastBranch" && (
+                    <>
+                        <DialogHeader>
+                            <DialogTitle>{t("lastBranchTitle")}</DialogTitle>
+                            <DialogDescription>{t("lastBranchDescription")}</DialogDescription>
+                        </DialogHeader>
+                        <DialogFooter className="px-4 pb-4">
+                            <Button onClick={() => handleOpenChange(false)}>{t("close")}</Button>
+                        </DialogFooter>
+                    </>
+                )}
+
+                {step === "hasOpenOrders" && (
+                    <>
+                        <DialogHeader>
+                            <DialogTitle>{t("hasOpenOrdersTitle")}</DialogTitle>
+                            <DialogDescription>{t("hasOpenOrdersDescription")}</DialogDescription>
+                        </DialogHeader>
+                        <DialogFooter className="px-4 pb-4">
+                            <Button onClick={() => handleOpenChange(false)}>{t("close")}</Button>
+                        </DialogFooter>
+                    </>
+                )}
+
+                {step === "chooseMain" && (
+                    <>
+                        <DialogHeader>
+                            <DialogTitle>{t("chooseMainTitle")}</DialogTitle>
+                            <DialogDescription>{t("chooseMainDescription", { branchName })}</DialogDescription>
+                        </DialogHeader>
+                        <div className="flex flex-col gap-2 px-4">
+                            <span className="text-xs font-medium text-muted-foreground">
+                                {t("chooseMainSelectLabel")}
+                            </span>
+                            <Select value={selectedNewMain} onValueChange={setSelectedNewMain}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder={t("chooseMainSelectPlaceholder")} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {otherBranches.map((b) => (
+                                        <SelectItem key={b.id} value={b.id}>
+                                            {b.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <DialogFooter className="px-4 pb-4 gap-2">
+                            <CancelButton onClick={() => handleOpenChange(false)} label={t("cancel")} />
+                            <Button onClick={goToWarningFromChooseMain} disabled={!selectedNewMain}>
+                                {t("chooseMainContinue")}
+                            </Button>
+                        </DialogFooter>
+                    </>
+                )}
+
+                {step === "warning" && (
+                    <>
+                        <DialogHeader>
+                            <DialogTitle>{t("warningTitle")}</DialogTitle>
+                            <DialogDescription>{t("warningDescription", { branchName })}</DialogDescription>
+                        </DialogHeader>
+                        <div className="px-4 pb-2 space-y-3">
+                            <Item
+                                variant="warning"
+                                rounded="md"
+                                padding="sm"
+                                icon={<AlertTriangle />}
+                                iconVariant="warning"
+                                description={t("warningPreserved")}
                             />
-                        </BaseCardContent>
-                    </BaseCard>
-                    {isConfirmed && (
-                        <Item
-                            animate
-                            variant="destructive"
-                            rounded="md"
-                            padding="sm"
-                            icon={<ShieldAlert />}
-                            iconVariant="destructive"
-                            description={t("deleteBranchDialog.dangerConfirm", { branchName })}
-                        />
-                    )}
-                </div>
+                            <BaseCard variant="default" padding="none" rounded="md">
+                                <BaseCardContent className="px-3 py-3 space-y-2">
+                                    <label htmlFor="confirm-branch-name" className="text-sm font-medium">
+                                        {t("confirmLabel", { branchName })}
+                                    </label>
+                                    <Input
+                                        id="confirm-branch-name"
+                                        value={confirmText}
+                                        onChange={(e) => setConfirmText(e.target.value)}
+                                        placeholder={t("confirmPlaceholder")}
+                                        disabled={isPending}
+                                        autoComplete="off"
+                                    />
+                                </BaseCardContent>
+                            </BaseCard>
+                            {isConfirmed && (
+                                <Item
+                                    animate
+                                    variant="destructive"
+                                    rounded="md"
+                                    padding="sm"
+                                    icon={<ShieldAlert />}
+                                    iconVariant="destructive"
+                                    description={t("dangerConfirm", { branchName })}
+                                />
+                            )}
+                        </div>
+                        <DialogFooter className="px-4 pb-4 gap-2">
+                            <CancelButton
+                                onClick={() => (isMain ? setStep("chooseMain") : handleOpenChange(false))}
+                                disabled={isPending}
+                                label={isMain ? t("back") : t("cancel")}
+                            />
+                            <Button
+                                variant="destructive"
+                                onClick={goToNextFromWarning}
+                                disabled={isPending || !isConfirmed}
+                            >
+                                {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                                {hasStock ? t("continue") : t("confirmDelete")}
+                            </Button>
+                        </DialogFooter>
+                    </>
+                )}
 
-                <DialogFooter className="px-4 pb-4 gap-2">
-                    <CancelButton
-                        onClick={() => handleOpenChange(false)}
-                        disabled={isPending}
-                        label={t("deleteBranchDialog.cancel")}
-                    />
-                    <Button
-                        variant="destructive"
-                        onClick={handleConfirm}
-                        disabled={isPending || !isConfirmed}
-                    >
-                        {isPending ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                            <Trash2 className="h-4 w-4" />
-                        )}
-                        {t("deleteBranchDialog.confirm")}
-                    </Button>
-                </DialogFooter>
+                {step === "stock" && (
+                    <>
+                        <DialogHeader>
+                            <DialogTitle>{t("stockTitle")}</DialogTitle>
+                            <DialogDescription>{t("stockDescription")}</DialogDescription>
+                        </DialogHeader>
+                        <div className="px-4 pb-2 space-y-2">
+                            <Item
+                                interactive
+                                selected={stockChoice === "transfer"}
+                                rounded="md"
+                                padding="sm"
+                                icon={<ArrowRightLeft />}
+                                iconVariant="default"
+                                label={t("stockTransferOption")}
+                                description={t("stockTransferOptionDescription")}
+                                onClick={() => setStockChoice("transfer")}
+                            />
+                            {stockChoice === "transfer" && (
+                                <div className="flex flex-col gap-2 pl-1">
+                                    <span className="text-xs font-medium text-muted-foreground">
+                                        {t("stockTransferSelectLabel")}
+                                    </span>
+                                    <Select value={destinationBranchId} onValueChange={setDestinationBranchId}>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder={t("stockTransferSelectPlaceholder")} />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {otherBranches.map((b) => (
+                                                <SelectItem key={b.id} value={b.id}>
+                                                    {b.name}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            )}
+                            <Item
+                                interactive
+                                selected={stockChoice === "discard"}
+                                rounded="md"
+                                padding="sm"
+                                icon={<Trash2 />}
+                                iconVariant="destructive"
+                                label={t("stockDiscardOption")}
+                                description={t("stockDiscardOptionDescription")}
+                                onClick={() => setStockChoice("discard")}
+                            />
+                            {stockChoice === "discard" && (
+                                <Item
+                                    animate
+                                    variant="destructive"
+                                    rounded="md"
+                                    padding="sm"
+                                    icon={<ShieldAlert />}
+                                    iconVariant="destructive"
+                                    description={t("stockDiscardWarning")}
+                                />
+                            )}
+                        </div>
+                        <DialogFooter className="px-4 pb-4 gap-2">
+                            <CancelButton onClick={() => setStep("warning")} disabled={isPending} label={t("back")} />
+                            <Button
+                                variant="destructive"
+                                onClick={execute}
+                                disabled={
+                                    isPending ||
+                                    !stockChoice ||
+                                    (stockChoice === "transfer" && !destinationBranchId)
+                                }
+                            >
+                                {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                                {t("confirmDelete")}
+                            </Button>
+                        </DialogFooter>
+                    </>
+                )}
             </DialogContent>
         </Dialog>
     );

@@ -33,6 +33,7 @@ export const PROFILE_ERROR_MESSAGES = {
   DELETION_USER_NOT_FOUND: 'profile.errors.deletionUserNotFound',
   DELETION_INVALID_PASSWORD: 'profile.errors.deletionInvalidPassword',
   DELETION_OTP_NOT_VERIFIED: 'profile.errors.deletionOtpNotVerified',
+  DELETION_HAS_OPEN_ORDERS: 'profile.errors.deletionHasOpenOrders',
   AVATAR_UPDATE_FAILED: 'profile.errors.avatarUpdateFailed',
   BANNER_UPDATE_FAILED: 'profile.errors.bannerUpdateFailed',
   INVALID_URL: 'profile.errors.invalidUrl',

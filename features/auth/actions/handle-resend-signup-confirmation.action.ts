@@ -29,6 +29,12 @@ import { createClient } from '@/lib/supabase/server';
  * 5. On success: return RESEND_SIGNUP_CONFIRMATION success response
  *
  * @param input - Object containing the email address to resend confirmation to
+ * @param redirectTo - Optional post-auth destination to carry through to the
+ *   new confirmation link's callback (same `?redirect=` convention as
+ *   handleSignupAction) — without this, resending a confirmation email lost
+ *   whatever `?redirect=` the original signup had (e.g. an invite-acceptance
+ *   link), same bug class as the OAuth buttons
+ *   (docs/account-store-branch-lifecycle.md §7, hallazgo 21).
  * @returns ServerResponse indicating success or error
  *
  * @example
@@ -39,19 +45,29 @@ import { createClient } from '@/lib/supabase/server';
  * }
  * ```
  */
-export async function handleResendSignupConfirmationAction(input: ResendSignupConfirmationInput) {
+export async function handleResendSignupConfirmationAction(
+  input: ResendSignupConfirmationInput,
+  redirectTo?: string,
+) {
   return actionWrapper(async () => {
     const { email } = await resendSignupConfirmationSchema.validate(input);
 
     const supabase = await createClient();
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+    // Same NEXT_PUBLIC_APP_URL as handleSignupAction — see the comment there
+    // (docs/account-store-branch-lifecycle.md §7, hallazgo 25).
+    const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://lanzate.app';
     const locale = await getLocale();
+
+    const safeRedirect = redirectTo?.startsWith('/') ? redirectTo : undefined;
+    const callbackUrl = safeRedirect
+      ? `${siteUrl}/auth/callback?locale=${locale}&redirect=${encodeURIComponent(safeRedirect)}`
+      : `${siteUrl}/auth/callback?locale=${locale}`;
 
     const { error: resendError } = await supabase.auth.resend({
       type: 'signup',
       email,
       options: {
-        emailRedirectTo: `${siteUrl}/auth/callback?locale=${locale}`,
+        emailRedirectTo: callbackUrl,
       },
     });
 

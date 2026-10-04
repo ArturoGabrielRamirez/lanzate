@@ -17,3 +17,4 @@ export { getOrderForRefundData } from '@/features/sales/data/get-order-for-refun
 export { sumSucceededOrderRefundsData } from '@/features/sales/data/sum-succeeded-order-refunds.data'
 export { createOrderRefundData } from '@/features/sales/data/create-order-refund.data'
 export { getLastOrdersByStoreData } from '@/features/sales/data/get-last-orders-by-store.data'
+export { getOrderStoreIdData } from '@/features/sales/data/get-order-store-id.data'

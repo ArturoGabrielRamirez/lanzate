@@ -4,12 +4,11 @@ import {
   AUTH_ERROR_MESSAGES,
   AUTH_SUCCESS_MESSAGES,
 } from '@/features/auth/constants';
-import { getUserBySupabaseId } from '@/features/auth/data';
 import {
   resetPasswordSchema,
   type ResetPasswordInput,
 } from '@/features/auth/schemas/auth.schema';
-import { getAuthUser } from '@/features/auth/utils';
+import { ensureDbUserService } from '@/features/auth/services';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { fireLog } from '@/features/global/utils/fire-log';
@@ -67,11 +66,26 @@ export async function handleResetPasswordAction(input: ResetPasswordInput) {
       throw new Error(AUTH_ERROR_MESSAGES.GENERIC_ERROR);
     }
 
-    // Retrieve the authenticated user to get the database user ID for the log entry
-    const authUser = await getAuthUser();
+    // Retrieve the authenticated user to get the database user ID for the log entry.
+    // Must reuse THIS `supabase` client (not a fresh one from getAuthUser())
+    // so that, if ensureDbUserService has to sign out below, it clears the
+    // cookies on this same response.
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser();
+
     if (authUser) {
-      const dbUser = await getUserBySupabaseId(authUser.id).catch(() => null);
-      if (dbUser) {
+      // The password update above already succeeded on Supabase's side —
+      // don't fail this action over a `users` row that fails to resolve
+      // (e.g. this was a never-confirmed signup, or the rare duplicate-
+      // identity case). ensureDbUserService already signs the session out
+      // if it can't resolve/create the row, so the person lands on /login
+      // already signed out instead of stuck "authenticated" with no dbUser
+      // (see ensure-db-user.service.ts) — just don't let that failure mask
+      // the password change that did succeed.
+      try {
+        const dbUser = await ensureDbUserService(supabase, authUser);
+
         // Fire-and-forget: log password reset complete — never block response
         fireLog({
           userId: dbUser.id,
@@ -79,6 +93,8 @@ export async function handleResetPasswordAction(input: ResetPasswordInput) {
           entityType: ENTITY_TYPES.USER,
           entityId: dbUser.id,
         });
+      } catch (dbUserError) {
+        console.error('[handleResetPasswordAction] Could not resolve/create dbUser:', dbUserError);
       }
     }
 

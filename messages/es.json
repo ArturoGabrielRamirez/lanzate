@@ -226,7 +226,11 @@
         "messages": {
           "success": "Inicio de sesion exitoso. ¡Bienvenido de nuevo!",
           "loading": "Iniciando sesion...",
-          "accountDeleted": "Tu cuenta fue eliminada exitosamente. Podés crear una nueva cuenta con el mismo correo."
+          "accountDeleted": "Tu cuenta fue eliminada exitosamente. Podés crear una nueva cuenta con el mismo correo.",
+          "emailAlreadyExists": "Ya existe una cuenta con este correo. Iniciá sesión con tu contraseña.",
+          "accountCreationFailed": "No pudimos crear tu cuenta. Intentá nuevamente.",
+          "oauthCancelled": "Cancelaste el inicio de sesión.",
+          "oauthError": "No pudimos completar el inicio de sesión. Intentá de nuevo."
         }
       },
       "social": {
@@ -309,6 +313,10 @@
       }
     },
     "resetPasswordUpdate": {
+      "panel": {
+        "title": "Crea una nueva contraseña",
+        "subtitle": "Elegí una contraseña segura para proteger tu cuenta"
+      },
       "page": {
         "title": "Crear nueva contraseña",
         "description": "Ingresá tu nueva contraseña para completar el proceso de restablecimiento",
@@ -616,8 +624,11 @@
     "emailConfirmed": {
       "loading": "Verificando enlace de confirmacion...",
       "error": {
+        "title": "Enlace de confirmacion invalido",
         "invalidToken": "El enlace de confirmacion no es valido o ha expirado.",
-        "expiredLink": "El enlace de confirmacion expiro. Por favor solicita un nuevo cambio de correo."
+        "expiredLink": "El enlace de confirmacion expiro. Por favor solicita un nuevo cambio de correo.",
+        "retryHint": "Podes volver a intentar la operacion solicitando un nuevo cambio de correo desde tu perfil.",
+        "retryButton": "Ir a configuracion de email"
       },
       "first": {
         "title": "¡Email anterior confirmado!",
@@ -660,7 +671,8 @@
         "format": "El subdominio solo puede contener letras minusculas, numeros y guiones",
         "min": "El subdominio debe tener al menos 3 caracteres",
         "max": "El subdominio no debe exceder 63 caracteres",
-        "taken": "Este subdominio ya esta en uso"
+        "taken": "Este subdominio ya esta en uso",
+        "reserved": "Este subdominio está reservado. Por favor elegí otro."
       },
       "description": {
         "max": "La descripcion no debe exceder 500 caracteres"
@@ -727,6 +739,11 @@
       "closed": "Esta tienda ha sido cerrada",
       "subdomainRequired": "El subdominio es obligatorio",
       "storeIdRequired": "El ID de la tienda es obligatorio",
+      "disabled": "Esta tienda está deshabilitada. Contactá al dueño para más información.",
+      "closed": "Esta tienda fue cerrada y ya no puede modificarse.",
+      "alreadyClosed": "Esta tienda ya está cerrada.",
+      "hasOpenOrders": "Esta tienda tiene pedidos en curso. Esperá a que se completen o cancelen antes de cerrarla.",
+      "ownerPendingDeletion": "No podés cerrar esta tienda mientras tu cuenta tenga un borrado pendiente. Cancelá el borrado en Mi cuenta > Zona de peligro para poder cerrarla.",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente."
     },
     "branch": {
@@ -742,7 +759,12 @@
       "updateFailed": "Error al actualizar la sucursal",
       "deleteFailed": "Error al eliminar la sucursal",
       "cannotDeleteLast": "No podés eliminar la única sucursal de la tienda",
-      "cannotDeleteMain": "No podés eliminar la sucursal principal. Asigná otra como principal primero."
+      "cannotDeleteMain": "No podés eliminar la sucursal principal. Asigná otra como principal primero.",
+      "stockResolutionRequired": "Esta sucursal tiene stock cargado. Elegí si transferirlo o descartarlo antes de continuar.",
+      "invalidDestinationBranch": "La sucursal destino no es válida.",
+      "hasOpenOrders": "Esta sucursal tiene pedidos en curso. Esperá a que se completen o cancelen antes de archivarla.",
+      "newMainSameAsCurrent": "La nueva sucursal principal debe ser distinta de la sucursal que se está archivando.",
+      "ownerPendingDeletion": "No se pueden crear ni archivar sucursales mientras la cuenta del dueño tenga un borrado pendiente."
     },
     "ai": {
       "limitReached": {
@@ -754,6 +776,9 @@
     "sale": {
       "notAuthenticated": "Debés iniciar sesión para continuar",
       "storeRequired": "Es necesario seleccionar una tienda para continuar"
+    },
+    "order": {
+      "storeOwnerPendingDeletion": "Esta tienda no puede registrar ventas nuevas: la cuenta del dueño tiene un borrado pendiente. Las órdenes existentes se pueden seguir gestionando con normalidad."
     },
     "employees": {
       "limitReached": {
@@ -770,7 +795,8 @@
       "invitationAlreadyProcessed": "La invitación ya fue procesada",
       "invitationExpired": "La invitación ha expirado",
       "cannotInviteSelf": "El propietario de la tienda no puede aceptar una invitación como empleado",
-      "emailMismatch": "Esta invitación fue enviada a otra dirección de email. Iniciá sesión con la cuenta correcta."
+      "emailMismatch": "Esta invitación fue enviada a otra dirección de email. Iniciá sesión con la cuenta correcta.",
+      "ownerPendingDeletion": "No se pueden invitar ni incorporar nuevos empleados mientras la cuenta del dueño tenga un borrado pendiente."
     },
     "saleEvents": {
       "unauthorized": "No tenés permiso para realizar esta acción",
@@ -806,7 +832,8 @@
       "created": "Sucursal creada exitosamente",
       "updated": "Sucursal actualizada exitosamente",
       "deleted": "Sucursal eliminada exitosamente",
-      "fetched": "Sucursal obtenida exitosamente"
+      "fetched": "Sucursal obtenida exitosamente",
+      "mainSet": "Sucursal principal actualizada"
     },
     "ai": {
       "quotaStatus": "Estado de cuota de IA cargado exitosamente"
@@ -933,6 +960,24 @@
           },
           "branchSetupHint": "Podés configurar la direccion y horarios de tu sucursal principal mas tarde desde el panel de tu tienda."
         },
+        "fulfillment": {
+          "delivery": {
+            "label": "Soporta delivery",
+            "description": "Tu sucursal principal puede enviar pedidos a domicilio"
+          },
+          "pickup": {
+            "label": "Soporta retiro en sucursal",
+            "description": "Los clientes pueden retirar sus pedidos en tu sucursal principal"
+          },
+          "deliveryRate": {
+            "label": "Tarifa de delivery",
+            "description": "Costo de delivery de tu sucursal principal (vacío = usa tarifa global)"
+          },
+          "deliveryFreeAbove": {
+            "label": "Mínimo para envío gratis",
+            "description": "Pedidos desde este monto reciben envío gratuito (vacío = sin umbral)"
+          }
+        },
         "actions": {
           "submit": "Crear Tienda"
         },
@@ -977,6 +1022,11 @@
             "description": "Agrega los datos de contacto de tu tienda.",
             "hint": "Los datos de contacto ayudan a los clientes a encontrarte — podés agregarlos cuando quieras."
           },
+          "fulfillment": {
+            "title": "Delivery y Retiro",
+            "description": "Configurá cómo los clientes pueden recibir sus pedidos desde tu sucursal principal.",
+            "hint": "Podés cambiar esto en cualquier momento desde los detalles de la sucursal."
+          },
           "settings": {
             "title": "Ajustes",
             "description": "Configura la visibilidad y ajustes iniciales de tu tienda.",
@@ -995,6 +1045,10 @@
           "contact": {
             "label": "Contacto",
             "description": "Teléfono y email"
+          },
+          "fulfillment": {
+            "label": "Entrega",
+            "description": "Delivery y retiro"
           },
           "settings": {
             "label": "Ajustes",
@@ -1039,9 +1093,9 @@
             "description": "Asigna un nombre a tu nueva sucursal",
             "nameLabel": "Nombre de la sucursal",
             "namePlaceholder": "Ej: Sucursal Centro",
-            "isMainLabel": "Esta es la sucursal principal",
-            "isMainHelper": "Solo puede haber una sucursal principal por tienda.",
-            "isMainLockedHelper": "Esta es la única sucursal y debe ser la principal."
+            "isMainLabel": "Sucursal principal",
+            "isMainReadonlyIsMain": "Esta es la sucursal principal. Para transferir ese rol a otra sucursal, hacelo desde el menú de acciones.",
+            "isMainReadonlyNotMain": "Esta no es la sucursal principal. Para marcarla como principal, hacelo desde el menú de acciones."
           },
           "contact": {
             "title": "Información de Contacto",
@@ -1247,20 +1301,20 @@
       "description": "Comienza creando tu primera tienda para empezar a vender en linea"
     },
     "delete": {
-      "button": "Eliminar",
+      "button": "Cerrar tienda",
       "dialog": {
-        "title": "Eliminar tienda",
-        "description": "¿Estás seguro que deseas eliminar la tienda \"{storeName}\"?",
-        "warning": "Esta acción no se puede deshacer. Se eliminarán todos los datos asociados a esta tienda.",
+        "title": "Cerrar tienda",
+        "description": "¿Estás seguro que deseas cerrar la tienda \"{storeName}\"?",
+        "warning": "Esto detendrá de inmediato la toma de nuevos pedidos y ocultará la tienda de los clientes. Tus productos, pedidos e historial de pagos se conservan por motivos legales y de facturación. Esta acción no se puede deshacer desde acá.",
         "cancel": "Cancelar",
-        "confirm": "Eliminar tienda",
+        "confirm": "Cerrar tienda",
         "confirmLabel": "Escribe \"{storeName}\" para confirmar",
         "confirmPlaceholder": "Nombre de la tienda"
       },
       "messages": {
-        "success": "Tienda eliminada exitosamente",
-        "error": "Error al eliminar la tienda",
-        "loading": "Eliminando tienda..."
+        "success": "Tienda cerrada exitosamente",
+        "error": "Error al cerrar la tienda",
+        "loading": "Cerrando tienda..."
       }
     },
     "share": {
@@ -1297,7 +1351,14 @@
     "header": {
       "ownerTooltip": "Sos el dueño de la tienda",
       "ownerBadge": "propietario",
-      "noDescription": "Sin descripción"
+      "noDescription": "Sin descripción",
+      "disabledTooltip": "Esta tienda está deshabilitada. Solo vos podés verla y reactivarla",
+      "disabledBadge": "deshabilitada"
+    },
+    "disabledScreen": {
+      "title": "Esta tienda está deshabilitada",
+      "description": "El dueño deshabilitó el acceso a esta tienda. Contactalo para más información.",
+      "backToStores": "Volver a mis tiendas"
     },
     "adminPanel": {
       "title": "Panel Administrativo",
@@ -1352,6 +1413,9 @@
       "mainBadge": "Principal",
       "editAria": "Editar sucursal",
       "deleteAria": "Eliminar sucursal",
+      "setMainAria": "Marcar como principal",
+      "setMainSuccess": "Sucursal principal actualizada.",
+      "setMainFailed": "No se pudo actualizar la sucursal principal.",
       "moreOptionsAria": "Más opciones",
       "expandAria": "Ver detalles",
       "collapseAria": "Ocultar detalles",
@@ -1365,15 +1429,39 @@
         "daysOpen": "{count} días abierto",
         "open24Hours": "Abierto 24 horas"
       },
-      "deleteBranchDialog": {
-        "title": "Eliminar sucursal",
-        "description": "¿Estás seguro que querés eliminar la sucursal \"{branchName}\"?",
-        "warning": "Esta acción no se puede deshacer. Se eliminará todo el inventario asignado a esta sucursal.",
+      "deleteFlow": {
+        "loading": "Cargando...",
+        "lastBranchTitle": "No se puede borrar",
+        "lastBranchDescription": "No se puede borrar la única sucursal de la tienda.",
+        "hasOpenOrdersTitle": "Hay pedidos en curso",
+        "hasOpenOrdersDescription": "Esta sucursal tiene pedidos en curso (sin completar). Esperá a que se completen o cancelen antes de archivarla.",
+        "close": "Cerrar",
+        "chooseMainTitle": "Transferir sucursal principal",
+        "chooseMainDescription": "\"{branchName}\" es la sucursal principal. Seleccioná qué otra sucursal va a ser la nueva principal antes de continuar.",
+        "chooseMainSelectLabel": "Nueva sucursal principal",
+        "chooseMainSelectPlaceholder": "Seleccioná una sucursal",
+        "chooseMainContinue": "Continuar",
+        "cancel": "Cancelar",
+        "warningTitle": "¿Borrar sucursal?",
+        "warningDescription": "¿Estás seguro que querés borrar la sucursal \"{branchName}\"?",
+        "warningPreserved": "La sucursal se archiva: se conserva el historial de ventas, pagos y movimientos por temas de facturación. En el siguiente paso vas a decidir qué hacer con el stock actual.",
         "confirmLabel": "Escribí \"{branchName}\" para confirmar",
         "confirmPlaceholder": "Nombre de la sucursal",
-        "dangerConfirm": "Estás a punto de eliminar permanentemente \"{branchName}\". Esta acción no tiene vuelta atrás.",
-        "cancel": "Cancelar",
-        "confirm": "Eliminar sucursal"
+        "dangerConfirm": "Estás a punto de borrar \"{branchName}\". Esta acción no tiene vuelta atrás.",
+        "continue": "Continuar",
+        "back": "Atrás",
+        "stockTitle": "¿Qué hacemos con el stock?",
+        "stockDescription": "Esta sucursal todavía tiene stock cargado. Elegí qué hacer con él antes de borrarla.",
+        "stockTransferOption": "Transferir stock",
+        "stockTransferOptionDescription": "Mover todo el stock actual a otra sucursal.",
+        "stockTransferSelectLabel": "Sucursal destino",
+        "stockTransferSelectPlaceholder": "Seleccioná una sucursal",
+        "stockDiscardOption": "Descartar stock",
+        "stockDiscardOptionDescription": "Eliminar el stock actual sin moverlo a ningún lado.",
+        "stockDiscardWarning": "Se va a perder el stock actual de esta sucursal. Esta acción no se puede deshacer.",
+        "confirmDelete": "Borrar sucursal",
+        "success": "Sucursal eliminada.",
+        "successMainTransferred": "Sucursal eliminada. Sucursal principal actualizada."
       },
       "transferStock": "Transferir stock",
       "transferStockAria": "Transferir stock desde {name}",
@@ -1383,21 +1471,12 @@
         "actionsTitle": "Acciones",
         "openNow": "Abierta ahora",
         "closedNow": "Cerrada",
+        "archivedBadge": "Archivada",
+        "archivedBanner": "Esta sucursal fue archivada. Se muestra en modo solo lectura como historial.",
+        "todayActivityArchivedPlaceholder": "Sin actividad — sucursal archivada.",
         "mainBranchBadge": "Principal",
         "goToStore": "Ir a tienda",
         "deleteButton": "Borrar sucursal",
-        "cannotDeleteLastTooltip": "No se puede borrar la única sucursal",
-        "confirmDeleteTitle": "¿Borrar sucursal?",
-        "confirmDeleteDescription": "Esta acción no se puede deshacer. Se eliminarán todos los datos de inventario de esta sucursal.",
-        "confirmDeleteAction": "Borrar sucursal",
-        "confirmDeleteCancel": "Cancelar",
-        "transferMainTitle": "Transferir sucursal principal",
-        "transferMainDescription": "Esta es la sucursal principal. Seleccioná qué otra sucursal será la nueva principal antes de borrar ésta.",
-        "transferMainSelectLabel": "Nueva sucursal principal",
-        "transferMainSelectPlaceholder": "Seleccioná una sucursal",
-        "transferMainConfirm": "Transferir y borrar",
-        "transferMainCancel": "Cancelar",
-        "transferMainSuccess": "Sucursal eliminada. Sucursal principal actualizada.",
         "showHours": "Ver horarios",
         "hideHours": "Ocultar horarios",
         "openingHours": "Horarios de atención",
@@ -1419,7 +1498,8 @@
           "totalUnits": "Total de unidades",
           "distinctProducts": "Productos con stock",
           "lowStockItems": "Stock bajo",
-          "outOfStockItems": "Sin stock"
+          "outOfStockItems": "Sin stock",
+          "archivedPlaceholder": "Sin datos — el stock de esta sucursal se resolvió al archivarla."
         },
         "topProducts": {
           "sectionTitle": "Top productos",
@@ -1612,7 +1692,8 @@
       "goToSuppliers": "Suppliers",
       "goToSupplierOrders": "Órdenes de suppliers",
       "goToSettings": "Configuración",
-      "goToHistory": "Historial"
+      "goToHistory": "Historial",
+      "disabledBadge": "Deshabilitada"
     },
     "storeTabs": {
       "products": "Productos",
@@ -1777,6 +1858,33 @@
             "label": "IVA / alícuota impositiva",
             "description": "Porcentaje de impuesto aplicado sobre el subtotal de la orden"
           }
+        },
+        "mercadopagoConnect": {
+          "title": "MercadoPago",
+          "description": "Conectá tu cuenta para cobrar pedidos online directo en tu cuenta de MercadoPago",
+          "status": {
+            "DISCONNECTED": "No conectado",
+            "PENDING": "Conectando...",
+            "CONNECTED": "Conectado",
+            "NEEDS_REAUTH": "Necesita reconexión"
+          },
+          "statusDescription": {
+            "DISCONNECTED": "Conectá tu cuenta de MercadoPago para poder ofrecer este medio de pago en tu checkout online. Tus otros métodos de pago siguen funcionando igual mientras tanto.",
+            "PENDING": "Estamos esperando que termines de autorizar la conexión en MercadoPago. Si cerraste la ventana sin terminar, podés intentar de nuevo.",
+            "CONNECTED": "Tu cuenta de MercadoPago está conectada. Los pedidos pagados con MercadoPago se acreditan directo en tu cuenta.",
+            "NEEDS_REAUTH": "Perdimos el acceso a tu cuenta de MercadoPago (el token venció o fue revocado). Reconectá para seguir cobrando con MercadoPago online."
+          },
+          "sellerIdLabel": "Cuenta conectada",
+          "verificationLabel": "Estado de verificación en MercadoPago",
+          "connectedAtLabel": "Conectado desde",
+          "connectButton": "Conectar con MercadoPago",
+          "reconnectButton": "Reconectar",
+          "disconnectButton": "Desconectar",
+          "refreshButton": "Actualizar estado",
+          "connectError": "No pudimos iniciar la conexión con MercadoPago. Intentá de nuevo.",
+          "disconnectSuccess": "Cuenta de MercadoPago desconectada",
+          "disconnectError": "No pudimos desconectar tu cuenta de MercadoPago. Intentá de nuevo.",
+          "refreshError": "No pudimos actualizar el estado de la conexión. Intentá de nuevo."
         }
       },
       "pos": {
@@ -3531,13 +3639,16 @@
       "branchNotFound": "Sucursal no encontrada",
       "orderItemNotFound": "Articulo de pedido no encontrado",
       "orderItemMismatch": "El articulo de pedido no corresponde al producto",
+      "ownerPendingDeletion": "No se pueden crear ni eliminar productos, variantes o bundles mientras la cuenta del dueño tenga un borrado pendiente.",
       "createFailed": "Error al crear el producto",
       "updateFailed": "Error al actualizar el producto",
       "deleteFailed": "Error al eliminar el producto",
       "deletePermissionDenied": "No tenés permiso para eliminar este producto",
+      "deleteHasOrders": "Este producto no puede eliminarse porque forma parte de un pedido existente. Archívalo en su lugar.",
       "bulkNoSelection": "No hay productos seleccionados",
       "bulkOperationInvalid": "Operacion masiva invalida",
       "bulkOperationFailed": "Error en la operacion masiva",
+      "bulkDeleteHasOrders": "Uno o más productos seleccionados no se pudieron eliminar porque forman parte de pedidos existentes. Archívalos en su lugar.",
       "attributeLimitFree": "Has alcanzado el limite de atributos para tu plan GRATUITO. Actualiza a PRO para mas.",
       "attributeLimitPro": "Has alcanzado el limite de atributos para tu plan PRO. Actualiza a ENTERPRISE para mas.",
       "attributeLimitExceeded": "Limite de atributos excedido",
@@ -3634,6 +3745,7 @@
       "bundlePriceRequired": "El precio del paquete es obligatorio",
       "bundleMinItems": "Un paquete debe contener al menos 2 articulos",
       "bundleProductIdRequired": "El ID del producto del paquete es obligatorio",
+      "bundleStoreIdRequired": "El ID de la tienda es obligatorio",
       "statusInvalid": "Estado del producto invalido"
     },
     "inventoryStatus": {
@@ -4338,7 +4450,8 @@
       "invalidUrl": "Se requiere una URL válida.",
       "deletionUserNotFound": "Usuario no encontrado. Por favor iniciá sesión nuevamente.",
       "deletionInvalidPassword": "Contraseña incorrecta. Por favor intentá de nuevo.",
-      "deletionOtpNotVerified": "Verificación OTP requerida. Por favor verificá tu correo primero."
+      "deletionOtpNotVerified": "Verificación OTP requerida. Por favor verificá tu correo primero.",
+      "deletionHasOpenOrders": "No podés borrar tu cuenta mientras tengas pedidos en curso en alguna de tus tiendas. Resolvelos desde /stores/*/orders antes de continuar."
     },
     "validation": {
       "deletion": {
@@ -4577,7 +4690,13 @@
       "productNotFoundDesc": "El producto que buscas no existe o no está disponible."
     },
     "header": {
-      "products": "Productos"
+      "products": "Productos",
+      "accountMenu": {
+        "title": "Mi cuenta",
+        "myOrders": "Mis pedidos",
+        "profile": "Perfil",
+        "logout": "Cerrar sesión"
+      }
     },
     "product": {
       "startingAt": "Desde",
@@ -4610,7 +4729,14 @@
     },
     "hero": {
       "defaultTitle": "Bienvenido a {name}",
-      "ctaLabel": "Ver todos los productos"
+      "ctaLabel": "Ver todos los productos",
+      "features": {
+        "delivery": "Envío a domicilio",
+        "pickup": "Retiro en tienda",
+        "open24h": "Abierto las 24 horas",
+        "freeShippingFrom": "Envío gratis desde ${amount}",
+        "multipleBranches": "{count, plural, one {# sucursal} other {# sucursales}}"
+      }
     },
     "home": {
       "nav": {
@@ -4649,7 +4775,8 @@
       "remove": "Eliminar",
       "quantity": "Cantidad",
       "subtotal": "Subtotal",
-      "itemCount": "{count, plural, one {# artículo} other {# artículos}}"
+      "itemCount": "{count, plural, one {# artículo} other {# artículos}}",
+      "shippingNote": "El envío y el método de pago se calculan en el siguiente paso."
     },
     "checkout": {
       "pageTitle": "Checkout",
@@ -4666,7 +4793,12 @@
         "title": "Información del comprador",
         "name": "Nombre completo",
         "email": "Correo electrónico",
-        "phone": "Teléfono"
+        "phone": "Teléfono",
+        "placeholders": {
+          "name": "Ej: Juan Pérez",
+          "email": "tu@email.com",
+          "phone": "+54 9 11 1234-5678"
+        }
       },
       "branch": {
         "title": "Sucursal",
@@ -4688,7 +4820,18 @@
         "city": "Ciudad",
         "province": "Provincia",
         "postalCode": "Código postal",
-        "deliveryNotes": "Indicaciones para el repartidor"
+        "deliveryNotes": "Indicaciones para el repartidor",
+        "placeholders": {
+          "street": "Av. Siempreviva",
+          "number": "742",
+          "floor": "2° B",
+          "barrio": "Palermo",
+          "entreCalles": "Entre Rivadavia y Callao",
+          "city": "Buenos Aires",
+          "province": "Buenos Aires",
+          "postalCode": "C1414",
+          "deliveryNotes": "Ej: timbre roto, tocar bocina"
+        }
       },
       "payment": {
         "title": "Método de pago",
@@ -4802,6 +4945,7 @@
     },
     "myOrders": {
       "pageTitle": "Mis pedidos",
+      "subtitle": "Historial de pedidos realizados en {name}",
       "orderNumber": "Pedido #{num}",
       "contact": "Contactar",
       "viewOrder": "Ver pedido",
@@ -4836,6 +4980,14 @@
       "errorBody": "Intentá recargar la página.",
       "recentlyLinked": "Recién vinculado",
       "productCount": "{count, plural, one {# producto} other {# productos}}"
+    },
+    "profile": {
+      "pageTitle": "Perfil",
+      "title": "Perfil",
+      "subtitle": "Tu información de cuenta en {name}",
+      "email": "Correo electrónico",
+      "memberSince": "Miembro desde {date}",
+      "viewOrders": "Ver mis pedidos"
     },
     "postCheckout": {
       "closeAria": "Cerrar",
@@ -5231,7 +5383,19 @@
     "acceptTerms": {
       "acceptButton": "Acepto los términos y condiciones",
       "savingPending": "Guardando aceptación...",
-      "saveError": "No se pudo guardar la aceptación. Intentá de nuevo."
+      "saveError": "No se pudo guardar la aceptación. Intentá de nuevo.",
+      "page": {
+        "titleFirstTime": "Bienvenido a Lanzate",
+        "titleUpdated": "Términos y condiciones actualizados",
+        "subtitleFirstTime": "Para comenzar a usar Lanzate, necesitás leer y aceptar nuestros Términos y Condiciones.",
+        "subtitleUpdated": "Hemos actualizado nuestros términos y condiciones. Para continuar usando Lanzate, necesitás leerlos y aceptarlos.",
+        "versionLabel": "Versión {version}",
+        "sectionHeading": "TÉRMINOS Y CONDICIONES",
+        "fallbackIntro": "Al usar los Servicios de Lanzate, reconocés que leíste, entendiste y aceptás estar obligado por todos estos Términos Legales.",
+        "fallbackAgeRequirement": "Los Servicios están destinados a usuarios que tengan al menos 18 años de edad. Las personas menores de 18 años no tienen permitido usar o registrarse en los Servicios.",
+        "fallbackFullText": "Para ver el texto completo de nuestros términos, visitá la <link>página de Términos y Condiciones</link>.",
+        "consentNotice": "Al hacer clic en \"{button}\" confirmás que leíste y aceptás nuestros Términos y Condiciones y Política de Privacidad."
+      }
     },
     "pageShell": {
       "emptyTitle": "Sin contenido publicado",
@@ -5253,6 +5417,9 @@
     }
   },
   "userProfile": {
+    "validation": {
+      "usernameReserved": "Ese nombre de usuario está reservado. Por favor elegí otro."
+    },
     "stats": {
       "followers": "Seguidores",
       "following": "Siguiendo",
@@ -5407,5 +5574,23 @@
     "upgradeButton": "Ver planes",
     "quotaExceeded": "Alcanzaste el límite de mensajes de tu plan este mes. Para seguir usando Navi, actualizá tu plan desde la sección de perfil.",
     "networkError": "No se pudo conectar con el servidor. Intentá de nuevo."
+  },
+  "marketplace": {
+    "success": {
+      "connectUrlCreated": "Conexión con MercadoPago iniciada",
+      "disconnected": "Cuenta de MercadoPago desconectada",
+      "statusFetched": "Estado de la conexión actualizado"
+    },
+    "errors": {
+      "notAuthenticated": "Debés iniciar sesión para continuar",
+      "notOwner": "No tenés permiso para administrar esta tienda",
+      "storeNotFound": "Tienda no encontrada",
+      "notConnected": "Esta tienda todavía no conectó su cuenta de MercadoPago",
+      "alreadyConnected": "Esa cuenta de MercadoPago ya está conectada a otra tienda",
+      "oauthExchangeFailed": "No pudimos completar la conexión con MercadoPago",
+      "mpApiError": "Ocurrió un error al comunicarnos con MercadoPago",
+      "configMissing": "Falta configurar la integración de MercadoPago",
+      "genericError": "Ocurrió un error. Por favor intentá nuevamente."
+    }
   }
 }

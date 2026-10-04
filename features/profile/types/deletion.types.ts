@@ -9,9 +9,13 @@
 // ── Domain value types ────────────────────────────────────────────────────────
 
 /**
- * The three lifecycle actions recorded in UserDeletionLog.
+ * The lifecycle actions recorded in UserDeletionLog.
+ * AUTH_USER_PURGED marks that the Supabase Auth user was deleted —
+ * written both by the browser-triggered finalizeAccountDeletionAction and
+ * by the server-to-server purge-anonymized-auth-users cron, so each only
+ * processes users that don't have one yet.
  */
-export type UserDeletionLogAction = 'REQUEST' | 'CANCEL' | 'EXECUTE';
+export type UserDeletionLogAction = 'REQUEST' | 'CANCEL' | 'EXECUTE' | 'AUTH_USER_PURGED';
 
 /**
  * Visual urgency level derived from time remaining.

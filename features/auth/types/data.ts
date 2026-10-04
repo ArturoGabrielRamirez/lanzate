@@ -25,7 +25,9 @@ export interface DbUserIdResult {
 /**
  * Derived from Prisma User — only the fields that can be updated.
  */
-export type UpdateUserParams = Partial<Pick<User, 'email' | 'username' | 'displayName'>>;
+export type UpdateUserParams = Partial<
+  Pick<User, 'email' | 'username' | 'displayName' | 'claimPromptDismissedAt'>
+>;
 
 /**
  * ClaimableOrder

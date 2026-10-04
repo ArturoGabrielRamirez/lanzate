@@ -58,13 +58,20 @@ export function StorefrontProductCard({
         >
             <BaseCard
                 layout="column"
-                hover="default"
+                hover="none"
                 size="sm"
-                className="h-full overflow-hidden transition-shadow"
-                style={{ borderRadius: 'var(--sf-radius)' } as React.CSSProperties}
+                className="h-full overflow-hidden transition-shadow hover:shadow-md"
+                style={{
+                    borderRadius: 'var(--sf-radius)',
+                    backgroundColor: 'var(--sf-bg)',
+                    borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
+                } as React.CSSProperties}
             >
                 {/* Product image */}
-                <div className="relative aspect-square w-full overflow-hidden bg-muted">
+                <div
+                    className="relative aspect-square w-full overflow-hidden"
+                    style={{ backgroundColor: 'color-mix(in srgb, var(--sf-text) 6%, var(--sf-bg))' }}
+                >
                     {displayImage ? (
                         <Image
                             src={displayImage.url}
@@ -74,8 +81,11 @@ export function StorefrontProductCard({
                             className="object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                     ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-muted">
-                            <span className="text-4xl font-bold text-muted-foreground/30">
+                        <div className="flex h-full w-full items-center justify-center">
+                            <span
+                                className="text-4xl font-bold"
+                                style={{ color: 'color-mix(in srgb, var(--sf-text) 25%, transparent)' }}
+                            >
                                 {product.name.charAt(0).toUpperCase()}
                             </span>
                         </div>
@@ -106,7 +116,10 @@ export function StorefrontProductCard({
                 {/* Card content: name + price */}
                 <BaseCardHeader
                     title={
-                        <span className="line-clamp-2 text-sm font-medium leading-snug">
+                        <span
+                            className="line-clamp-2 text-sm font-medium leading-snug"
+                            style={{ color: 'var(--sf-text)' }}
+                        >
                             {product.name}
                         </span>
                     }
@@ -115,7 +128,8 @@ export function StorefrontProductCard({
                             {/* Original price with line-through when event price active */}
                             {hasEventPrice && lowestPrice !== null && (
                                 <span
-                                    className="text-xs line-through text-muted-foreground"
+                                    className="text-xs line-through"
+                                    style={{ color: 'color-mix(in srgb, var(--sf-text) 55%, transparent)' }}
                                     aria-label={t('originalPrice', { price: `$${formatNumber(lowestPrice, priceOptions)}` })}
                                 >
                                     ${formatNumber(lowestPrice, priceOptions)}

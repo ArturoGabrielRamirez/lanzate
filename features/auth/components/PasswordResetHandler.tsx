@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
@@ -8,7 +9,9 @@ import type {
   PasswordResetHandlerState,
   PasswordResetHandlerErrorInfo,
 } from "@/features/auth/types/components";
+import { Item } from "@/features/global/components/item/item";
 import { Text } from "@/features/global/components/typography/text/text";
+import { Button } from "@/features/shadcn/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -140,17 +143,20 @@ export function PasswordResetHandler() {
 
   if (state === "error" && errorInfo) {
     return (
-      <div className="flex flex-col gap-4 py-4" role="alert">
-        <Text size="sm" className="text-destructive">
-          {errorInfo.message}
-        </Text>
+      <div className="flex flex-col gap-4 py-4">
+        <Item
+          layout="horizontal"
+          variant="destructive"
+          size="sm"
+          icon={<AlertCircle className="h-5 w-5" aria-hidden="true" />}
+          iconVariant="destructive"
+          description={errorInfo.message}
+          role="alert"
+        />
         {errorInfo.showRequestLink && (
-          <Link
-            href="/reset-password"
-            className="text-sm font-medium text-primary hover:underline"
-          >
-            {t("error.requestNewLink")}
-          </Link>
+          <Button asChild>
+            <Link href="/reset-password">{t("error.requestNewLink")}</Link>
+          </Button>
         )}
       </div>
     );

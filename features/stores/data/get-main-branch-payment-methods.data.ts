@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 
 export async function getMainBranchPaymentMethodsData(storeId: string): Promise<BranchPaymentMethodRow[]> {
     const branch = await prisma.branch.findFirst({
-        where: { storeId, isMain: true },
+        where: { storeId, isMain: true, deletedAt: null },
         select: {
             paymentMethods: {
                 where: { isEnabled: true },

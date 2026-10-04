@@ -11,6 +11,7 @@ import { StoreInvitationAcceptedEmail } from '@/features/global/components/email
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
 import { insertActivityLog } from '@/features/global/data/insert-activity-log.data';
 import { sendEmail } from '@/features/global/services/email.service';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 
 
 export async function acceptInvitationService(
@@ -38,6 +39,15 @@ export async function acceptInvitationService(
 
   if (invitation.email.toLowerCase() !== userEmail.toLowerCase()) {
     throw new Error('errors.employees.emailMismatch');
+  }
+
+  // Checked here (not in the action) because the invitee isn't a store
+  // member yet — there's no accessContext to resolve storeId from before
+  // this point. This is the step that actually creates the StoreEmployee
+  // row, so it gets the same freeze as inviting/resending
+  // (docs/account-store-branch-lifecycle.md §7).
+  if (await isStoreOwnerPendingDeletionData(invitation.storeId)) {
+    throw new Error('errors.employees.ownerPendingDeletion');
   }
 
   const employee = await insertStoreEmployeeData({

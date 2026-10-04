@@ -24,7 +24,11 @@ export type BranchEditTriggerProps = {
  * Used to adapt shared step UI for edit mode without coupling to the edit provider.
  */
 export type BranchFormMeta = {
-    isMainLocked: boolean;
+    /** True only in the edit form — the isMain field becomes a read-only
+     * indicator there; changing which branch is main happens via the
+     * dedicated "set as main" action. The create form never shows isMain
+     * at all — a newly created branch is never main. */
+    isEditMode: boolean;
 };
 
 /**
@@ -76,5 +80,4 @@ export interface EditFormState {
     isOpen: boolean;
     isLoading: boolean;
     initialValues?: CreateBranchFormState;
-    isMainLocked?: boolean;
 }

@@ -1,27 +1,93 @@
-import { BRANCH_ERROR_MESSAGES, STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
-import { getOwnedStoreByIdData, getStoreBranchesData } from '@/features/stores/data';
+import { Prisma } from '@prisma/client';
+
+import { BRANCH_ERROR_MESSAGES } from '@/features/stores/constants/messages';
+import { getStoreBranchesData } from '@/features/stores/data';
+import { deleteBranchData } from '@/features/stores/data/delete-branch.data';
+import { discardBranchInventoryData } from '@/features/stores/data/discard-branch-inventory.data';
+import { discardBranchProductBatchesData } from '@/features/stores/data/discard-branch-product-batches.data';
+import { getBranchStockSummaryData } from '@/features/stores/data/get-branch-stock-summary.data';
+import { hasOpenOrdersAtBranchData } from '@/features/stores/data/has-open-orders-at-branch.data';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
+import { transferBranchInventoryData } from '@/features/stores/data/transfer-branch-inventory.data';
+import { transferBranchProductBatchesData } from '@/features/stores/data/transfer-branch-product-batches.data';
+import type { BranchStockResolutionInput } from '@/features/stores/types/branch';
 import { prisma } from '@/lib/prisma';
 
+/**
+ * Transfers the "main" flag to another branch, then archives (soft-deletes)
+ * the previous main branch. See deleteBranchService for why this is a
+ * soft-delete rather than a physical DELETE.
+ *
+ * Store access is verified by the caller via requireStoreAccessForAction.
+ *
+ * Also blocks while the store owner's account has a pending deletion — same
+ * reasoning as deleteBranchService (the branch being archived here is
+ * always the main one, so the stakes are if anything higher).
+ *
+ * Locks the branch-to-delete row (FOR UPDATE) before the open-orders check —
+ * same race, same reasoning as deleteBranchService: without it, a new POS
+ * sale could land on this branch between that check and the deletedAt
+ * write, since createPosOrderTransaction's FOR SHARE read only contends
+ * with a lock actually held here.
+ */
 export async function transferMainAndDeleteBranchService(
     branchId: string,
     newMainBranchId: string,
     storeId: string,
-    userId: string
+    stockResolution?: BranchStockResolutionInput
 ): Promise<void> {
-    const ownedStore = await getOwnedStoreByIdData(storeId, userId);
-    if (!ownedStore) throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
+    // Everything from here on reads and writes within the same transaction —
+    // re-checking the invariants against tx-scoped reads closes the TOCTOU
+    // window a separate pre-transaction read would leave open.
+    await prisma.$transaction(async (tx) => {
+        await tx.$executeRaw(Prisma.sql`SELECT 1 FROM "branches" WHERE "id" = ${branchId} FOR UPDATE`);
 
-    const branches = await getStoreBranchesData(storeId);
+        const branches = await getStoreBranchesData(storeId, tx);
+        if (branches.length <= 1) throw new Error(BRANCH_ERROR_MESSAGES.CANNOT_DELETE_LAST);
 
-    const branchToDelete = branches.find((b) => b.id === branchId);
-    if (!branchToDelete) throw new Error(BRANCH_ERROR_MESSAGES.NOT_FOUND);
-    if (!branchToDelete.isMain) throw new Error(BRANCH_ERROR_MESSAGES.CANNOT_DELETE_MAIN);
+        if (newMainBranchId === branchId) {
+            throw new Error(BRANCH_ERROR_MESSAGES.NEW_MAIN_SAME_AS_CURRENT);
+        }
 
-    const newMain = branches.find((b) => b.id === newMainBranchId);
-    if (!newMain) throw new Error(BRANCH_ERROR_MESSAGES.NOT_FOUND);
+        const branchToDelete = branches.find((b) => b.id === branchId);
+        if (!branchToDelete) throw new Error(BRANCH_ERROR_MESSAGES.NOT_FOUND);
+        if (!branchToDelete.isMain) throw new Error(BRANCH_ERROR_MESSAGES.CANNOT_DELETE_MAIN);
 
-    await prisma.$transaction([
-        prisma.branch.update({ where: { id: newMainBranchId }, data: { isMain: true } }),
-        prisma.branch.delete({ where: { id: branchId } }),
-    ]);
+        const newMain = branches.find((b) => b.id === newMainBranchId);
+        if (!newMain) throw new Error(BRANCH_ERROR_MESSAGES.NOT_FOUND);
+
+        if (await hasOpenOrdersAtBranchData(branchId, tx)) {
+            throw new Error(BRANCH_ERROR_MESSAGES.HAS_OPEN_ORDERS);
+        }
+
+        if (await isStoreOwnerPendingDeletionData(storeId, tx)) {
+            throw new Error(BRANCH_ERROR_MESSAGES.OWNER_PENDING_DELETION);
+        }
+
+        const stockRows = await getBranchStockSummaryData(branchId, tx);
+        const hasStock = stockRows.some((row) => row.quantity > 0);
+
+        if (hasStock && !stockResolution) {
+            throw new Error(BRANCH_ERROR_MESSAGES.STOCK_RESOLUTION_REQUIRED);
+        }
+
+        if (stockResolution?.type === 'transfer') {
+            const destination = branches.find((b) => b.id === stockResolution.destinationBranchId);
+            if (!destination || destination.id === branchId) {
+                throw new Error(BRANCH_ERROR_MESSAGES.INVALID_DESTINATION_BRANCH);
+            }
+        }
+
+        await tx.branch.update({ where: { id: newMainBranchId }, data: { isMain: true } });
+
+        if (hasStock && stockResolution?.type === 'transfer') {
+            await transferBranchInventoryData(branchId, stockResolution.destinationBranchId, tx);
+            await transferBranchProductBatchesData(branchId, stockResolution.destinationBranchId, tx);
+        } else if (hasStock && stockResolution?.type === 'discard') {
+            await discardBranchInventoryData(branchId, tx);
+            await discardBranchProductBatchesData(branchId, tx);
+        }
+
+        await deleteBranchData(branchId, tx);
+    });
 }

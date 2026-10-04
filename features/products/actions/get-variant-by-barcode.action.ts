@@ -1,13 +1,25 @@
 'use server'
 
+import { requireAuth } from '@/features/auth/utils'
 import { actionWrapper } from '@/features/global/utils/action-wrapper'
 import { formatSuccess } from '@/features/global/utils/format-response'
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants'
 import { getVariantByBarcodeData } from '@/features/products/data/get-variant-by-barcode.data'
 import type { PosVariantResult } from '@/features/sales/types'
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service'
 
+/**
+ * Requires the caller to belong to the store before returning anything —
+ * this had no auth/access check at all before, exposing wholesale cost
+ * and stock for any product in any store to anyone who knew/guessed a
+ * barcode + storeId (docs/account-store-branch-lifecycle.md §7, categoría C).
+ */
 export async function getVariantByBarcodeAction(barcode: string, storeId: string) {
   return actionWrapper<PosVariantResult>(async () => {
+    const { dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED)
+
+    await requireStoreAccessForAction(storeId, dbUser.id)
+
     const variant = await getVariantByBarcodeData(barcode, storeId)
 
     if (!variant) {

@@ -9,7 +9,16 @@
  * Flow:
  * 1. Authenticate the request via Supabase Auth
  * 2. Validate request body with Yup schema
- * 3. Verify the storeId belongs to the authenticated user
+ * 3. Verify the storeId belongs to the authenticated user and the store is
+ *    not closed — getOwnedStoreByIdData only checks ownership, not deletedAt
+ *    (by design: delete-store.service.ts needs the unfiltered row to tell
+ *    NOT_FOUND apart from ALREADY_CLOSED), so this route re-checks deletedAt
+ *    itself. Without this, a closed store's branches/inventory never get
+ *    soft-archived on close (see docs/account-store-branch-lifecycle.md
+ *    §2.2 "Esquinas"), so the AI tools — which query by storeId without
+ *    going through requireStoreAccessForAction — could still read and WRITE
+ *    (create/edit products) against a store every other surface treats as
+ *    gone.
  * 4. Check message quota for the current billing period
  * 5. Resolve or create the active conversation; enforce soft cap
  * 6. Persist user message to AiMessage BEFORE calling the model
@@ -25,21 +34,19 @@
 import { google } from '@ai-sdk/google';
 import { streamText } from 'ai';
 
-import { CONTEXT_WINDOW_SIZE, CONVERSATION_SOFT_CAP, SUMMARIZE_THRESHOLD } from '@/features/ai-assistant/constants/ai-assistant.constants';
+import { CONTEXT_WINDOW_SIZE, CONVERSATION_SOFT_CAP } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { appendMessageData } from '@/features/ai-assistant/data/append-message.data';
 import { findOrCreateConversationData } from '@/features/ai-assistant/data/find-or-create-conversation.data';
 import { getConversationMessagesData } from '@/features/ai-assistant/data/get-conversation-messages.data';
-import { getNaviStoreAccessData } from '@/features/ai-assistant/data/get-navi-store-access.data';
 import { incrementCallsUsedData } from '@/features/ai-assistant/data/increment-calls-used.data';
-import { updateConversationSummaryData } from '@/features/ai-assistant/data/update-conversation-summary.data';
 import { aiChatRequestSchema } from '@/features/ai-assistant/schemas/ai-chat-request.schema';
 import { buildReadTools, buildWriteTools } from '@/features/ai-assistant/services/ai-tools.service';
 import { buildSystemPromptService } from '@/features/ai-assistant/services/build-system-prompt.service';
 import { checkQuotaService } from '@/features/ai-assistant/services/check-quota.service';
-import { summarizeConversationService } from '@/features/ai-assistant/services/summarize-conversation.service';
 import { trackTokenUsageService } from '@/features/ai-assistant/services/track-token-usage.service';
-import { requireAuth } from '@/features/auth/utils';
 import { getSubscriptionByUserIdData } from '@/features/billing/data/getSubscriptionByUserId.data';
+import { requireAuth } from '@/features/auth/utils';
+import { getOwnedStoreByIdData } from '@/features/stores/data/get-owned-store-by-id.data';
 
 import type { AiMessage, AiMessageRole } from '@prisma/client';
 
@@ -113,17 +120,22 @@ export async function POST(request: Request): Promise<Response> {
 
     const { message, storeId } = validatedBody;
 
-    // 3. Verify the user has a valid relationship with the store (owner or active employee)
-    const accessContextResult = await getNaviStoreAccessData(dbUserId, storeId);
+    // 3. Verify the storeId belongs to the authenticated user
+    const store = await getOwnedStoreByIdData(storeId, dbUserId);
 
-    if (!accessContextResult) {
+    if (!store) {
       return Response.json(
         { code: 'FORBIDDEN', message: 'No tenés acceso a esta tienda.' },
         { status: 403 }
       );
     }
 
-    const { storeName, ...accessContext } = accessContextResult;
+    if (store.deletedAt) {
+      return Response.json(
+        { code: 'STORE_CLOSED', message: 'Esta tienda fue cerrada y ya no está disponible.' },
+        { status: 404 }
+      );
+    }
 
     // 4. Check message quota for the current billing period
     // Retrieve the user's plan type from their subscription (default FREE)
@@ -142,7 +154,7 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     // 5. Resolve or create the active conversation; enforce soft cap
-    let conversation = await findOrCreateConversationData(dbUserId, storeId);
+    const conversation = await findOrCreateConversationData(dbUserId, storeId);
     const conversationId = conversation.id;
 
     // Check soft cap using the existing conversation's message count
@@ -170,41 +182,20 @@ export async function POST(request: Request): Promise<Response> {
     });
 
     // 7. Load conversation history for context window (after appending user msg)
-    const { messages: historyMessages, totalCount } = await getConversationMessagesData(
+    const { messages: historyMessages } = await getConversationMessagesData(
       conversationId,
       { limit: CONTEXT_WINDOW_SIZE }
     );
 
-    // 7b. Auto-summarize when the conversation grows past the threshold and no
-    //     summary exists yet. Wrapped in try/catch so a summarization failure
-    //     never breaks the streaming response.
-    if (totalCount > SUMMARIZE_THRESHOLD && !conversation.contextSummary) {
-      try {
-        const summary = await summarizeConversationService({ messages: historyMessages });
-        await updateConversationSummaryData({ conversationId: conversation.id, summary });
-        conversation = { ...conversation, contextSummary: summary };
-      } catch (err) {
-        console.error('[navi] summarization failed, continuing without summary', err);
-      }
-    }
-
-    // Build model messages, prepending a synthetic summary pair when a prior
-    // context summary exists so the model has access to older conversation context.
-    const summaryMessages = conversation.contextSummary
-      ? [
-          { role: 'user' as const, content: 'Resumen de conversación anterior:' },
-          { role: 'assistant' as const, content: conversation.contextSummary },
-        ]
-      : [];
-    const modelMessages = [...summaryMessages, ...toModelMessages(historyMessages)];
+    // Map stored messages to the format expected by streamText
+    const modelMessages = toModelMessages(historyMessages);
 
     // 8. Build system prompt
     const locale = deriveLocale(request);
     const systemPrompt = buildSystemPromptService({
-      storeName,
-      storeId,
+      storeName: store.name,
+      storeId: store.id,
       locale,
-      accessContext,
     });
 
     // 9. Call streamText with both read and write AI tools
@@ -232,7 +223,7 @@ export async function POST(request: Request): Promise<Response> {
       model: google(process.env.AI_MODEL_ID ?? 'gemini-3.8-flash'),
       system: systemPrompt,
       messages: modelMessages,
-      tools: { ...buildReadTools(storeId, accessContext, onToolResult), ...buildWriteTools(storeId, accessContext, onToolResult) },
+      tools: { ...buildReadTools(storeId, onToolResult), ...buildWriteTools(storeId, onToolResult) },
       maxSteps: 3,
       onFinish: async ({ text, finishReason, totalUsage }) => {
         const contentToStore = text || capturedToolContent;

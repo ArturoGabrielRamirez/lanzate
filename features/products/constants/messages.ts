@@ -96,18 +96,21 @@ export const PRODUCT_ERROR_MESSAGES = {
   BRANCH_NOT_FOUND: 'products.errors.branchNotFound',
   ORDER_ITEM_NOT_FOUND: 'products.errors.orderItemNotFound',
   ORDER_ITEM_MISMATCH: 'products.errors.orderItemMismatch',
+  OWNER_PENDING_DELETION: 'products.errors.ownerPendingDeletion',
 
   // Product operations
   CREATE_FAILED: 'products.errors.createFailed',
   UPDATE_FAILED: 'products.errors.updateFailed',
   DELETE_FAILED: 'products.errors.deleteFailed',
   DELETE_PERMISSION_DENIED: 'products.errors.deletePermissionDenied',
+  DELETE_HAS_ORDERS: 'products.errors.deleteHasOrders',
   DUPLICATE_FAILED: 'products.errors.duplicateFailed',
 
   // Bulk operations
   BULK_NO_SELECTION: 'products.errors.bulkNoSelection',
   BULK_OPERATION_INVALID: 'products.errors.bulkOperationInvalid',
   BULK_OPERATION_FAILED: 'products.errors.bulkOperationFailed',
+  BULK_DELETE_HAS_ORDERS: 'products.errors.bulkDeleteHasOrders',
 
   // Subscription limits
   ATTRIBUTE_LIMIT_FREE: 'products.errors.attributeLimitFree',
@@ -270,6 +273,7 @@ export const PRODUCT_VALIDATION_MESSAGES = {
   BUNDLE_PRICE_REQUIRED: 'products.validation.bundlePriceRequired',
   BUNDLE_MIN_ITEMS: 'products.validation.bundleMinItems',
   BUNDLE_PRODUCT_ID_REQUIRED: 'products.validation.bundleProductIdRequired',
+  BUNDLE_STORE_ID_REQUIRED: 'products.validation.bundleStoreIdRequired',
 
   // Status validation
   STATUS_INVALID: 'products.validation.statusInvalid',

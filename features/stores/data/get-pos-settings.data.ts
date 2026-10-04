@@ -1,6 +1,8 @@
 import type { PosSettingsRow } from '@/features/stores/types/pos-settings.types';
 import { prisma } from '@/lib/prisma';
 
+import type { Prisma } from '@prisma/client';
+
 const POS_SELECT = {
     id: true,
     storeId: true,
@@ -18,7 +20,7 @@ const POS_SELECT = {
     notesRequirement: true,
 } as const;
 
-type RawPosRow = NonNullable<Awaited<ReturnType<typeof prisma.storePosSettings.findUnique<{ select: typeof POS_SELECT }>>>>;
+type RawPosRow = Prisma.StorePosSettingsGetPayload<{ select: typeof POS_SELECT }>;
 
 function formatPosRow(row: RawPosRow): PosSettingsRow {
     return {

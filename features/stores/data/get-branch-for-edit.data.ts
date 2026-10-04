@@ -13,7 +13,7 @@ import { prisma } from '@/lib/prisma';
 
 export async function getBranchForEditData(branchId: string): Promise<BranchForEdit | null> {
     const branch = await prisma.branch.findUnique({
-        where: { id: branchId },
+        where: { id: branchId, deletedAt: null },
         select: {
             id: true,
             name: true,
@@ -29,7 +29,7 @@ export async function getBranchForEditData(branchId: string): Promise<BranchForE
             deliveryFreeAbove: true,
             store: {
                 select: {
-                    _count: { select: { branches: true } },
+                    _count: { select: { branches: { where: { deletedAt: null } } } },
                 },
             },
             paymentMethods: {

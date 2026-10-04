@@ -6,10 +6,9 @@ import { Suspense } from 'react';
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
 import { BranchDetailContent } from '@/features/stores/components/branch-detail-content';
-import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { StoreDetailPageHeader } from '@/features/stores/components/store-detail-page-header';
 import { getBranchWithStoreData } from '@/features/stores/data';
-import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
+import { requireStoreAccess } from '@/features/stores/services/require-store-access.service';
 import type { BranchDetailPageProps } from '@/features/stores/types/branch-detail.types';
 
 import type { Metadata } from 'next';
@@ -24,14 +23,9 @@ export default async function BranchDetailPage({ params }: BranchDetailPageProps
 
     const { dbUser } = await requireAuth();
 
-    const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
-    if (!accessContext) notFound();
-    if (!accessContext.isOwner && !accessContext.permissions.can_manage_branches) {
-        return <StoreAccessDenied storeName={accessContext.store.name} backHref={`/${locale}/stores/${subdomain}/operations/branches`} />;
-    }
-
-    const [branch, tHeader] = await Promise.all([
-        getBranchWithStoreData(branchId),
+    const [accessContext, branch, tHeader] = await Promise.all([
+        requireStoreAccess(subdomain, dbUser.id, 'can_manage_branches'),
+        getBranchWithStoreData(branchId, true),
         getTranslations('store.storePageHeader'),
     ]);
 
@@ -47,8 +41,6 @@ export default async function BranchDetailPage({ params }: BranchDetailPageProps
         store: {
             ...branch.store,
             taxRate: Number(branch.store.taxRate),
-            deliveryFlatRate: branch.store.deliveryFlatRate !== null ? Number(branch.store.deliveryFlatRate) : null,
-            deliveryFreeAbove: branch.store.deliveryFreeAbove !== null ? Number(branch.store.deliveryFreeAbove) : null,
         },
     };
 

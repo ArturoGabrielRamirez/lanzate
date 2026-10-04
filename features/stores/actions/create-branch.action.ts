@@ -10,6 +10,7 @@ import { formatSuccess } from '@/features/global/utils/format-response';
 import { BRANCH_SUCCESS_MESSAGES, STORE_ERROR_MESSAGES, STORES_REVALIDATE_DASHBOARD_PATH } from '@/features/stores/constants';
 import { createBranchSchema, type CreateBranchInput } from '@/features/stores/schemas/schemaFactory';
 import { createBranchService } from '@/features/stores/services';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 import type { Branch, OpeningHours } from '@/features/stores/types/branch';
 
 /**
@@ -36,11 +37,13 @@ export async function createBranchAction(data: Record<string, unknown>) {
             throw new Error(STORE_ERROR_MESSAGES.STORE_ID_REQUIRED);
         }
 
+        const accessContext = await requireStoreAccessForAction(data.storeId, dbUser.id, 'can_manage_branches');
+
         const branch = await createBranchService({
             ...validatedData,
             openingHours: validatedData.openingHours as OpeningHours | undefined,
             storeId: data.storeId,
-        }, dbUser.id);
+        }, accessContext.store.ownerId);
 
         // Fire-and-forget: log branch creation activity
         fireLog({

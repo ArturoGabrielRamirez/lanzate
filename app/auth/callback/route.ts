@@ -1,11 +1,10 @@
 import { NextResponse } from 'next/server';
 
+import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
 import { getUserBySupabaseId, updateUserData } from '@/features/auth/data';
-import { createUserService } from '@/features/auth/services';
-import { WelcomeEmail } from '@/features/global/components/email-templates';
-import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
-import { sendEmail } from '@/features/global/services/email.service';
-import { fireLog } from '@/features/global/utils/fire-log';
+import { deleteAuthUserData } from '@/features/auth/data/delete-auth-user.data';
+import { ensureDbUserService } from '@/features/auth/services';
+import { normalizeEmail } from '@/features/auth/utils/normalizeEmail';
 import { countClaimableOrdersByEmailData } from '@/features/storefront/orders/data/count-claimable-orders-by-email.data';
 import { createClient } from '@/lib/supabase/server';
 
@@ -121,42 +120,50 @@ export async function GET(request: Request) {
       (user.user_metadata?.name as string | undefined) ??
       null;
 
-    // Create database user if first login (OAuth only — email signup creates the user upfront)
-    if (!dbUser && user.email) {
+    // Normalized once here because this is the one place an OAuth email
+    // enters the app with no Yup schema in between (the password path
+    // already normalizes via emailField's .lowercase().trim()) — keeps
+    // both paths storing/matching the same real-world address the same way
+    // (docs/account-store-branch-lifecycle.md §1.1, "normalización de email
+    // inconsistente entre los dos caminos de signup").
+    const normalizedEmail = user.email ? normalizeEmail(user.email) : null;
+
+    // Create database user on first authenticated arrival — covers OAuth's
+    // first login AND email/password signup's first confirmation click
+    // (handleSignupAction only creates the Supabase Auth user; the `users`
+    // row is created lazily here, the first time the account is actually
+    // confirmed — see docs/account-store-branch-lifecycle.md §1.1).
+    if (!dbUser && normalizedEmail) {
       try {
-        const newDbUser = await createUserService({
-          email: user.email,
-          supabaseId: user.id,
-          displayName: oauthDisplayName,
-        });
-        console.log('Created new database user for OAuth login:', user.email);
-
-        // Fire-and-forget: mirror the same events as email/password signup
-        sendEmail({
-          to: user.email,
-          subject: '¡Bienvenido a Lanzate!',
-          react: WelcomeEmail({ email: user.email }),
-        }).catch((e) => console.error('[OAuth callback] Welcome email error:', e));
-
-        fireLog({
-          userId: newDbUser.id,
-          action: ACTIVITY_ACTIONS.USER_SIGNUP,
-          entityType: ENTITY_TYPES.USER,
-          entityId: newDbUser.id,
-        });
+        // ensureDbUserService re-checks for a concurrent winner before
+        // giving up (two logins for the same OAuth identity racing their
+        // first-ever arrival here — e.g. a double-clicked "Sign in with
+        // Google" button) and, if it still can't resolve/create the row,
+        // signs the session out itself before throwing — see
+        // ensure-db-user.service.ts. Without that internal race check,
+        // deleteAuthUserData below would delete the *winner's* Auth
+        // identity too, since both requests share the same user.id.
+        dbUser = await ensureDbUserService(supabase, user, { displayName: oauthDisplayName });
+        console.log('Created new database user on first callback arrival:', normalizedEmail);
       } catch (createError) {
         console.error('Error creating database user:', createError);
 
+        // By this point ensureDbUserService has already ruled out the race
+        // above and signed the session out — this is a genuine failure, so
+        // it's safe to also delete the just-created Auth user (unlike the
+        // other callers of ensureDbUserService, this is a brand-new OAuth
+        // login, not an existing account) so a retry doesn't bump into a
+        // confirmed-but-broken identity.
+        await deleteAuthUserData(user.id);
+
         const isDuplicateEmail = createError instanceof Error &&
-          createError.message.includes('already exists');
+          createError.message === AUTH_ERROR_MESSAGES.USER_ALREADY_EXISTS;
 
         const loginUrl = new URL(`/${locale}/login`, url.origin);
         loginUrl.searchParams.set('error', 'user_creation_failed');
         loginUrl.searchParams.set(
           'message',
-          isDuplicateEmail
-            ? 'An account with this email already exists'
-            : 'Failed to create user account'
+          isDuplicateEmail ? 'email_already_exists' : 'account_creation_failed'
         );
         return NextResponse.redirect(loginUrl);
       }
@@ -173,29 +180,52 @@ export async function GET(request: Request) {
     const redirectParam = url.searchParams.get('redirect')
     const safeRedirect = redirectParam?.startsWith('/') ? redirectParam : null
 
-    // ── Check for claimable anonymous orders ──────────────────────────────
-    if (user.email) {
-      const claimableCount = await countClaimableOrdersByEmailData(user.email);
+    // ── Work out where this login/signup would otherwise land ─────────────
+    // Kept locale-free (same convention `redirect`/`safeRedirect` already
+    // use in this route) so it can be handed to the client's locale-aware
+    // router as-is once accept-terms is done, with no double-prefixing.
+    let destinationPath: string;
+    if (normalizedEmail) {
+      // dbUser is non-null here (either pre-existing or just created above),
+      // except on the rare path where email lookup itself failed — treat
+      // that as "never dismissed" rather than skip the check.
+      const claimableCount = await countClaimableOrdersByEmailData(
+        normalizedEmail,
+        dbUser?.claimPromptDismissedAt ?? null,
+      );
 
       if (claimableCount > 0) {
-        const claimUrl = new URL(`/${locale}/profile/my-orders/claim`, url.origin);
-        claimUrl.searchParams.set('count', String(claimableCount));
-        if (safeRedirect) claimUrl.searchParams.set('redirect', safeRedirect);
-        return NextResponse.redirect(claimUrl);
+        const claimParams = new URLSearchParams({ count: String(claimableCount) });
+        if (safeRedirect) claimParams.set('redirect', safeRedirect);
+        destinationPath = `/profile/my-orders/claim?${claimParams.toString()}`;
+      } else {
+        destinationPath = safeRedirect ?? '/dashboard';
       }
+    } else {
+      destinationPath = safeRedirect ?? '/dashboard';
     }
 
-    // ── Final redirect ────────────────────────────────────────────────────
-    if (safeRedirect) {
-      return NextResponse.redirect(new URL(safeRedirect, url.origin));
-    }
-
-    // Redirect based on terms acceptance: new users (dbUser null = just created,
-    // termsAcceptedVersion defaults to 0) and existing users who haven't accepted
-    // terms yet both go to accept-terms first.
+    // Terms gate wraps the destination above — new users
+    // (dbUser.termsAcceptedVersion defaults to 0 at creation) go to
+    // accept-terms FIRST, carrying the real destination through as
+    // `?redirect=`, instead of racing ahead of it like before. Previously
+    // `safeRedirect`/the claimable-orders redirect were checked (and
+    // returned) before this, so a brand-new signup via a store-invitation
+    // link (`redirect=/invite/[token]`) could land on `/invite/[token]` —
+    // a (public) route the (private) layout's own re-check never covers —
+    // and accept the invitation (joining someone else's store as an
+    // employee) before ever seeing the Terms
+    // (docs/account-store-branch-lifecycle.md §7, hallazgo 10). The
+    // `!dbUser` fallback only matters if normalizedEmail was null (no email
+    // on the Supabase user at all).
     const needsTerms = !dbUser || dbUser.termsAcceptedVersion === 0;
-    const redirectUrl = new URL(`/${locale}/${needsTerms ? 'accept-terms' : 'dashboard'}`, url.origin);
-    return NextResponse.redirect(redirectUrl);
+    if (needsTerms) {
+      const acceptTermsUrl = new URL(`/${locale}/accept-terms`, url.origin);
+      acceptTermsUrl.searchParams.set('redirect', destinationPath);
+      return NextResponse.redirect(acceptTermsUrl);
+    }
+
+    return NextResponse.redirect(new URL(`/${locale}${destinationPath}`, url.origin));
 
   } catch (unexpectedError) {
     console.error('Unexpected error in OAuth callback:', unexpectedError);

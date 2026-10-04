@@ -5,6 +5,7 @@ import { createInventoryReservation } from '@/features/sales/data/create-invento
 import { getLastSaleNumberData } from '@/features/sales/data/get-last-sale-number.data'
 import { getVariantPricesData } from '@/features/sales/data/get-variant-prices.data'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
+import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
 import { computeAvailableQuantity } from '@/features/storefront/orders/data/get-available-quantity.data'
 import type {
   ComputeShippingTotalInput,
@@ -144,11 +145,17 @@ export async function createStorefrontOrderData(
       return sum.add(price.mul(item.quantity))
     }, new Decimal(0))
 
-    // Fetch branch delivery settings within the transaction to resolve the effective rate
+    // Fetch branch delivery settings within the transaction to resolve the effective rate.
+    // Also doubles as the "is this branch still active" check — an archived branch must
+    // never receive new orders, only the ones it already had before archiving.
     const branchDelivery = await tx.branch.findUnique({
-      where: { id: branchId },
+      where: { id: branchId, storeId, deletedAt: null },
       select: { deliveryFlatRate: true, deliveryFreeAbove: true },
     })
+
+    if (!branchDelivery) {
+      throw new Error(GUEST_ORDER_ERROR_MESSAGES.BRANCH_NOT_FOUND)
+    }
 
     const shippingTotalNumber = computeShippingTotal({
       fulfillmentType: fulfillment.type,

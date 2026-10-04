@@ -15,9 +15,11 @@ export {
   isPublicRoute,
   getPathnameWithoutLocale,
 } from '@/features/auth/utils/routeGuards';
+export { isAllowedDuringPendingDeletion } from '@/features/auth/utils/deletionGate';
 export {
   createProxySupabaseClient,
   hasValidSession,
 } from '@/features/auth/utils/supabaseProxy';
 export { verifyAndDecodeSignedRequest } from '@/features/auth/utils/verify-facebook-signed-request';
 export { generateOtpCode } from '@/features/auth/utils/generate-otp-code';
+export { normalizeEmail } from '@/features/auth/utils/normalizeEmail';

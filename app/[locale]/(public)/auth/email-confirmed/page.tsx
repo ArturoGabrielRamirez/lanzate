@@ -1,4 +1,4 @@
-import { AuthCard, EmailConfirmedHandler } from "@/features/auth/components";
+import { EmailConfirmedHandler } from "@/features/auth/components";
 import { Container } from "@/features/global/components/container";
 
 export const dynamic = 'force-dynamic';
@@ -26,11 +26,7 @@ export const dynamic = 'force-dynamic';
 export default function EmailConfirmedPage() {
   return (
     <Container innerClassName="py-8 md:py-12">
-      <div className="w-full max-w-md mx-auto">
-        <AuthCard>
-          <EmailConfirmedHandler />
-        </AuthCard>
-      </div>
+      <EmailConfirmedHandler />
     </Container>
   );
 }

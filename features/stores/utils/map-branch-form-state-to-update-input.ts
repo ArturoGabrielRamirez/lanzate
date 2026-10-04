@@ -19,7 +19,6 @@ export function mapBranchFormStateToUpdateInput(
 ): UpdateBranchDataInput {
     return {
         name: values.basicInfo.name,
-        isMain: values.basicInfo.isMain,
         phone: values.contact.phone || null,
         email: values.contact.email || null,
         address: values.address.address || null,

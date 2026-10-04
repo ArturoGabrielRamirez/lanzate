@@ -8,8 +8,11 @@ import { fireLog } from '@/features/global/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { PRODUCT_ERROR_MESSAGES, PRODUCT_SUCCESS_MESSAGES } from '@/features/products/constants';
+import { getBundleStoreIdData } from '@/features/products/data';
 import { deleteBundleSchema } from '@/features/products/schemas';
 import { deleteBundleService } from '@/features/products/services/delete-bundle.service';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 import type { ProductBundle } from '@prisma/client';
 
@@ -38,11 +41,20 @@ import type { ProductBundle } from '@prisma/client';
  */
 export async function deleteBundleAction(bundleId: string) {
   return actionWrapper<ProductBundle>(async () => {
-    const { authUser, dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
+    const { dbUser } = await requireAuth(PRODUCT_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
     await deleteBundleSchema.validate({ id: bundleId }, { abortEarly: false });
 
-    const result = await deleteBundleService(bundleId, authUser.id);
+    const storeId = await getBundleStoreIdData(bundleId);
+    if (!storeId) throw new Error(PRODUCT_ERROR_MESSAGES.BUNDLE_NOT_FOUND);
+
+    await requireStoreAccessForAction(storeId, dbUser.id, 'can_update_products');
+
+    if (await isStoreOwnerPendingDeletionData(storeId)) {
+      throw new Error(PRODUCT_ERROR_MESSAGES.OWNER_PENDING_DELETION);
+    }
+
+    const result = await deleteBundleService(bundleId, storeId);
 
     fireLog({
       userId: dbUser.id,

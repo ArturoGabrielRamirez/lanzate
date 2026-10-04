@@ -3,7 +3,8 @@
 import { ArrowRightLeft, ArrowUpRight, Calendar, ChevronDown, Edit, Mail, MapPin, MoreHorizontal, Phone, Star, Store, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
 
 import { Avatar } from "@/features/global/components/avatar/avatar";
 import { Badge } from "@/features/global/components/badge/badge";
@@ -26,6 +27,7 @@ import {
     DropDrawerTrigger,
 } from "@/features/shadcn/components/ui/dropdrawer";
 import { cn } from "@/features/shadcn/utils/cn";
+import { setMainBranchAction } from "@/features/stores/actions/set-main-branch.action";
 import { DeleteBranchDialog } from "@/features/stores/components/delete-branch-dialog";
 import { EditBranchForm } from "@/features/stores/components/edit-branch-form";
 import { OpeningHoursCardDisplay } from "@/features/stores/components/opening-hours-card-display";
@@ -48,8 +50,20 @@ export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowP
     const [transferOpen, setTransferOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [expanded, setExpanded] = useState(false);
+    const [isSettingMain, startSetMainTransition] = useTransition();
 
     const detailHref = `/${locale}/stores/${subdomain}/operations/branches/${branch.id}`;
+
+    function handleSetMain() {
+        startSetMainTransition(async () => {
+            const result = await setMainBranchAction(branch.id, storeId);
+            if (result.hasError) {
+                toast.error(result.message ?? t('setMainFailed'));
+                return;
+            }
+            toast.success(t('setMainSuccess'));
+        });
+    }
 
     return (
         <>
@@ -172,6 +186,12 @@ export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowP
                                             <ArrowRightLeft className="h-4 w-4 mr-2" />
                                             {t('transferStock')}
                                         </DropDrawerItem>
+                                        {!branch.isMain && (
+                                            <DropDrawerItem onSelect={handleSetMain} disabled={isSettingMain}>
+                                                <Star className="h-4 w-4 mr-2" />
+                                                {t('setMainAria')}
+                                            </DropDrawerItem>
+                                        )}
                                     </DropDrawerGroup>
                                     <DropDrawerSeparator />
                                     <DropDrawerGroup>
@@ -209,6 +229,18 @@ export function BranchCardDefault({ branch, storeId, subdomain }: BranchCardRowP
                             >
                                 <ArrowRightLeft />
                             </Button>
+                            {!branch.isMain && (
+                                <Button
+                                    variant="outline"
+                                    size="icon-sm"
+                                    aria-label={t('setMainAria')}
+                                    tooltip={t('setMainAria')}
+                                    disabled={isSettingMain}
+                                    onClick={handleSetMain}
+                                >
+                                    <Star />
+                                </Button>
+                            )}
                             <Button
                                 variant="destructive"
                                 size="icon-sm"

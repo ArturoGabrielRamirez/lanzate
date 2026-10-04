@@ -4,7 +4,7 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, useTransition } from 'react'
-import { useForm, type Resolver } from 'react-hook-form'
+import { FormProvider, useForm, type Resolver } from 'react-hook-form'
 
 import { CancelButton } from '@/features/global/components/button/cancel-button'
 import {
@@ -14,21 +14,25 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/features/global/components/dialog/dialog'
+import { Title } from '@/features/global/components/typography/title/title'
+import { translateMessageKey } from '@/features/global/utils/translate-message-key'
 import { MarkdownRenderer } from '@/features/legal/components/markdown-renderer'
 import { Button } from '@/features/shadcn/components/ui/button'
-import { Separator } from '@/features/shadcn/components/ui/separator'
 import { CheckoutBranchSection } from '@/features/storefront/components/checkout-branch-section'
 import { CheckoutCustomerInfoSection } from '@/features/storefront/components/checkout-customer-info-section'
 import { CheckoutDeliveryAddressSection } from '@/features/storefront/components/checkout-delivery-address-section'
 import { CheckoutOrderSummary } from '@/features/storefront/components/checkout-order-summary'
 import { CheckoutPaymentSection } from '@/features/storefront/components/checkout-payment-section'
+import { CheckoutStepCard } from '@/features/storefront/components/checkout-step-card'
 import { MpBricksWidget } from '@/features/storefront/components/mp-bricks-widget'
 import { useCart } from '@/features/storefront/context/cart-context'
 import { createGuestStorefrontOrderAction } from '@/features/storefront/orders/actions/create-guest-storefront-order.action'
+import { createStorefrontOrderAction } from '@/features/storefront/orders/actions/create-storefront-order.action'
 import { getStorefrontBranchesAction } from '@/features/storefront/orders/actions/get-storefront-branches.action'
 import { getStorefrontPaymentMethodsAction } from '@/features/storefront/orders/actions/get-storefront-payment-methods.action'
 import { checkoutUiSchema } from '@/features/storefront/orders/schemas/checkout-ui.schema'
 import type { CheckoutUiValues } from '@/features/storefront/orders/schemas/checkout-ui.schema'
+import type { CreateStorefrontOrderInput } from '@/features/storefront/orders/types/create-storefront-order.types'
 import type { CheckoutFormProps } from '@/features/storefront/types/checkout.types'
 import type { StorefrontBranch, StorefrontPaymentMethod } from '@/features/storefront/types/storefront-branches.types'
 
@@ -53,6 +57,17 @@ function buildFulfillmentInput(values: CheckoutUiValues) {
   return { type: 'PICKUP' as const }
 }
 
+/**
+ * Creates the order via the authenticated action (real userId, no claiming
+ * needed later) when the buyer has a session, falling back to the anonymous
+ * guest action otherwise. Both actions accept the same input shape.
+ */
+function submitOrder(isAuthenticated: boolean, input: CreateStorefrontOrderInput) {
+  return isAuthenticated
+    ? createStorefrontOrderAction(input)
+    : createGuestStorefrontOrderAction(input)
+}
+
 export function CheckoutForm({
   storeId,
   subdomain,
@@ -60,8 +75,10 @@ export function CheckoutForm({
   shippingFreeAbove,
   storeLegalContent,
   storeName,
+  isAuthenticated,
 }: CheckoutFormProps) {
   const t = useTranslations('storefront.checkout')
+  const tGlobal = useTranslations()
   const router = useRouter()
   const { items, clearCart } = useCart()
 
@@ -85,15 +102,15 @@ export function CheckoutForm({
 
   const clientReferenceId = useRef<string>(crypto.randomUUID())
 
+  const formMethods = useForm<CheckoutUiValues>({
+    resolver: yupResolver(checkoutUiSchema) as unknown as Resolver<CheckoutUiValues>,
+  })
   const {
-    register,
     handleSubmit,
     watch,
     setValue,
     formState: { errors },
-  } = useForm<CheckoutUiValues>({
-    resolver: yupResolver(checkoutUiSchema) as unknown as Resolver<CheckoutUiValues>,
-  })
+  } = formMethods
 
   const watchedFulfillmentType = watch('fulfillmentType')
 
@@ -172,7 +189,7 @@ export function CheckoutForm({
 
     startTransition(async () => {
       setSubmitError(null)
-      const result = await createGuestStorefrontOrderAction({
+      const result = await submitOrder(isAuthenticated, {
         storeId,
         branchId: values.branchId,
         items: items.map((item) => ({
@@ -187,7 +204,14 @@ export function CheckoutForm({
         clientReferenceId: clientReferenceId.current,
       })
       if (result.hasError) {
-        setSubmitError(result.message)
+        setSubmitError(
+          translateMessageKey(
+            result.message,
+            tGlobal,
+            tGlobal('global.errors.unexpected'),
+            result.messageValues
+          )
+        )
         return
       }
       clearCart()
@@ -198,7 +222,7 @@ export function CheckoutForm({
   function handleMpSubmit(values: CheckoutUiValues) {
     startTransition(async () => {
       setSubmitError(null)
-      const result = await createGuestStorefrontOrderAction({
+      const result = await submitOrder(isAuthenticated, {
         storeId,
         branchId: values.branchId,
         items: items.map((item) => ({
@@ -213,7 +237,14 @@ export function CheckoutForm({
         clientReferenceId: clientReferenceId.current,
       })
       if (result.hasError) {
-        setSubmitError(result.message)
+        setSubmitError(
+          translateMessageKey(
+            result.message,
+            tGlobal,
+            tGlobal('global.errors.unexpected'),
+            result.messageValues
+          )
+        )
         return
       }
       clearCart()
@@ -233,7 +264,9 @@ export function CheckoutForm({
   if (mpOrderId) {
     return (
       <div className="mx-auto max-w-lg">
-        <h1 className="mb-6 text-2xl font-bold">{t('payment.title')}</h1>
+        <Title as="h1" size="lg" className="border-none pb-0 mb-6" style={{ color: 'var(--sf-text)' }}>
+          {t('payment.title')}
+        </Title>
         <MpBricksWidget orderId={mpOrderId} subdomain={subdomain} />
       </div>
     )
@@ -245,44 +278,54 @@ export function CheckoutForm({
   const effectiveShippingFlatRate = selectedBranchRates.flatRate ?? shippingFlatRate
   const effectiveShippingFreeAbove = selectedBranchRates.freeAbove ?? shippingFreeAbove
 
+  // Step numbers shift depending on whether the delivery-address step is shown
+  const showAddressStep = watchedFulfillmentType === 'DELIVERY'
+  const paymentStepNumber = showAddressStep ? 4 : 3
+
   return (
     <>
-      <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-          <h1 className="text-2xl font-bold">{t('pageTitle')}</h1>
+      {/* Page title sits above both columns so the form column and the
+          order summary column start flush at the same top edge. */}
+      <Title as="h1" size="lg" className="border-none pb-0 mb-6" style={{ color: 'var(--sf-text)' }}>
+        {t('pageTitle')}
+      </Title>
 
-          <CheckoutCustomerInfoSection register={register} errors={errors} />
+      <FormProvider {...formMethods}>
+      <div className="grid gap-8 lg:grid-cols-[1fr_320px] items-start">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <CheckoutStepCard step={1} title={t('customerInfo.title')}>
+            <CheckoutCustomerInfoSection />
+          </CheckoutStepCard>
 
-          <Separator />
+          <CheckoutStepCard step={2} title={t('branch.title')}>
+            <CheckoutBranchSection
+              branches={branches}
+              branchesLoading={branchesLoading}
+              cartEmpty={items.length === 0}
+              selectedBranchId={selectedBranchId}
+              selectedFulfillmentType={selectedFulfillmentType}
+              onBranchSelect={handleBranchSelect}
+              onFulfillmentSelect={handleFulfillmentSelect}
+              branchIdError={errors.branchId?.message}
+              fulfillmentTypeError={errors.fulfillmentType?.message}
+            />
+          </CheckoutStepCard>
 
-          <CheckoutBranchSection
-            branches={branches}
-            branchesLoading={branchesLoading}
-            cartEmpty={items.length === 0}
-            selectedBranchId={selectedBranchId}
-            selectedFulfillmentType={selectedFulfillmentType}
-            onBranchSelect={handleBranchSelect}
-            onFulfillmentSelect={handleFulfillmentSelect}
-            branchIdError={errors.branchId?.message}
-            fulfillmentTypeError={errors.fulfillmentType?.message}
-          />
-
-          <Separator />
-
-          {watchedFulfillmentType === 'DELIVERY' && (
-            <>
-              <CheckoutDeliveryAddressSection register={register} errors={errors} />
-              <Separator />
-            </>
+          {showAddressStep && (
+            <CheckoutStepCard step={3} title={t('deliveryAddress.title')}>
+              <CheckoutDeliveryAddressSection />
+            </CheckoutStepCard>
           )}
 
-          <CheckoutPaymentSection
-            paymentMethods={paymentMethods}
-            methodsLoading={methodsLoading}
-            selectedBranchId={selectedBranchId}
-            selectedPaymentMethodId={selectedPaymentMethodId}
-            onSelect={setSelectedPaymentMethodId}
-          />
+          <CheckoutStepCard step={paymentStepNumber} title={t('payment.title')}>
+            <CheckoutPaymentSection
+              paymentMethods={paymentMethods}
+              methodsLoading={methodsLoading}
+              selectedBranchId={selectedBranchId}
+              selectedPaymentMethodId={selectedPaymentMethodId}
+              onSelect={setSelectedPaymentMethodId}
+            />
+          </CheckoutStepCard>
 
           {submitError && (
             <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
@@ -291,7 +334,13 @@ export function CheckoutForm({
           )}
 
           {selectedPaymentMethodId && (
-            <Button type="submit" size="lg" className="w-full" disabled={isPending}>
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full text-white"
+              style={{ backgroundColor: 'var(--sf-primary)', borderRadius: 'var(--sf-radius)' }}
+              disabled={isPending}
+            >
               {isPending
                 ? t('payment.loading')
                 : selectedMethod?.type === 'MERCADOPAGO'
@@ -311,6 +360,7 @@ export function CheckoutForm({
           />
         </div>
       </div>
+      </FormProvider>
 
       {/* Confirmation dialog — shown when buyer submits the form and all validations pass */}
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>

@@ -82,3 +82,11 @@ export type SerializedBranch = Omit<Branch, 'deliveryFlatRate' | 'deliveryFreeAb
     deliveryFlatRate: number | null;
     deliveryFreeAbove: number | null;
 };
+
+/**
+ * How to resolve a branch's current stock when it's being archived.
+ * Only required when the branch actually has stock > 0 in some variant.
+ */
+export type BranchStockResolutionInput =
+    | { type: 'transfer'; destinationBranchId: string }
+    | { type: 'discard' };

@@ -28,7 +28,7 @@ export async function createBatchService(
 
   // Validate branch belongs to store
   const branch = await prisma.branch.findUnique({
-    where: { id: input.branchId, storeId: input.storeId },
+    where: { id: input.branchId, storeId: input.storeId, deletedAt: null },
     select: { id: true },
   });
 

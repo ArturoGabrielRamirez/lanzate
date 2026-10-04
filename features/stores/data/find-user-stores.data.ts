@@ -17,10 +17,12 @@ export async function findUserStoresData(userId: string): Promise<UserStoreItem[
     prisma.store.findMany({
       where: {
         ownerId: userId,
+        deletedAt: null,
       },
     }),
     prisma.store.findMany({
       where: {
+        deletedAt: null,
         employees: {
           some: {
             userId,

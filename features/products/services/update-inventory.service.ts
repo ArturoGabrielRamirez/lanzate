@@ -5,48 +5,34 @@ import { prisma } from '@/lib/prisma';
 
 /**
  * Business logic for inventory updates
- * - Validates variant and branch exist
- * - Checks store ownership
+ * - Verifies the branch belongs to the same store as the variant (the
+ *   caller resolves storeId from the variant and passes it here — see
+ *   update-inventory.action.ts). Without this, two variant/branch rows
+ *   whose stores happen to share the same owner but are different stores
+ *   could be paired together; it's not enough to check each belongs to
+ *   *some* store the actor is allowed in, they must belong to the SAME one
+ *   (docs/account-store-branch-lifecycle.md §7, hallazgo B).
  * - Updates or creates inventory record
+ *
+ * Store access (owner or employee with can_manage_stock) is verified by
+ * the caller via requireStoreAccessForAction — this service trusts storeId
+ * is already authorized.
  */
 export async function updateInventoryService(
   input: UpdateInventoryInput,
-  userId: string
+  storeId: string
 ) {
-  // Verify variant exists and belongs to a product in the user's store
-  const variant = await prisma.productVariant.findUnique({
-    where: { id: input.variantId },
-    include: {
-      product: {
-        include: {
-          store: true,
-        },
-      },
-    },
-  });
-
-  if (!variant) {
-    throw new Error(PRODUCT_ERROR_MESSAGES.VARIANT_NOT_FOUND);
-  }
-
-  if (variant.product.store.ownerId !== userId) {
-    throw new Error(PRODUCT_ERROR_MESSAGES.UNAUTHORIZED);
-  }
-
-  // Verify branch exists and belongs to the user's store
   const branch = await prisma.branch.findUnique({
-    where: { id: input.branchId },
-    include: {
-      store: true,
-    },
+    where: { id: input.branchId, deletedAt: null },
+    select: { storeId: true },
   });
 
   if (!branch) {
     throw new Error(PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND);
   }
 
-  if (branch.store.ownerId !== userId) {
-    throw new Error(PRODUCT_ERROR_MESSAGES.UNAUTHORIZED);
+  if (branch.storeId !== storeId) {
+    throw new Error(PRODUCT_ERROR_MESSAGES.BRANCH_NOT_FOUND);
   }
 
   // Update or create inventory record

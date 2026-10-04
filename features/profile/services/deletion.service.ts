@@ -10,6 +10,8 @@
 
 import { prisma } from '@/features/core';
 import { DELETION_CONFIG, DELETION_LOG } from '@/features/profile/constants/deletion.constants';
+import { PROFILE_ERROR_MESSAGES } from '@/features/profile/constants/messages';
+import { hasOpenOrdersAcrossOwnedStoresData } from '@/features/profile/data/has-open-orders-across-owned-stores.data';
 import type {
   CancelDeletionResult,
   CancelDeletionServiceInput,
@@ -37,6 +39,14 @@ export async function requestDeletionService(
 ): Promise<RequestDeletionResult> {
   const { reason, ipAddress, userAgent } = input;
 
+  // Block the request at the source instead of silently abandoning open
+  // orders 30 days later when the force-close cron finds no owner left to
+  // resolve them. Account-wide: if ANY of the user's stores has something
+  // pending, the whole deletion is blocked — no partial deletion.
+  if (await hasOpenOrdersAcrossOwnedStoresData(userId)) {
+    throw new Error(PROFILE_ERROR_MESSAGES.DELETION_HAS_OPEN_ORDERS);
+  }
+
   const deletionRequestedAt = new Date();
   const deletionScheduledAt = calculateScheduledDeletionDate();
 
@@ -62,6 +72,26 @@ export async function requestDeletionService(
       },
     });
 
+    // Stop new online orders on every store this user owns, immediately —
+    // there's no owner left to supervise them if the deletion goes through.
+    // Only touch stores that are currently enabled: a store the owner had
+    // already hidden for their own reasons (seasonal closure, etc.) must
+    // stay hidden if the deletion is later cancelled, not get silently
+    // reopened — so we record exactly which ones we disabled here and
+    // restore only those on cancellation (see cancelDeletionService).
+    const storesToDisable = await tx.store.findMany({
+      where: { ownerId: userId, deletedAt: null, storefrontEnabled: true },
+      select: { id: true },
+    });
+    const storefrontDisabledStoreIds = storesToDisable.map((s) => s.id);
+
+    if (storefrontDisabledStoreIds.length > 0) {
+      await tx.store.updateMany({
+        where: { id: { in: storefrontDisabledStoreIds } },
+        data: { storefrontEnabled: false },
+      });
+    }
+
     await tx.userDeletionLog.create({
       data: {
         userId,
@@ -77,6 +107,7 @@ export async function requestDeletionService(
             : DELETION_CONFIG.CRON.PRODUCTION_FREQUENCY,
           testingMode: DELETION_CONFIG.IS_TESTING_MODE,
           legalBasis: DELETION_LOG.LEGAL_BASIS_REQUEST,
+          storefrontDisabledStoreIds,
         },
       },
     });
@@ -122,6 +153,27 @@ export async function cancelDeletionService(
         deletionCancelledReason: reason ?? null,
       },
     });
+
+    // Restore storefrontEnabled only on the stores requestDeletionService
+    // itself disabled — never on stores that were already hidden for the
+    // owner's own reasons before the deletion request.
+    const lastRequestLog = await tx.userDeletionLog.findFirst({
+      where: { userId, action: 'REQUEST' },
+      orderBy: { createdAt: 'desc' },
+      select: { additionalData: true },
+    });
+    const storefrontDisabledStoreIds = Array.isArray(
+      (lastRequestLog?.additionalData as { storefrontDisabledStoreIds?: unknown })?.storefrontDisabledStoreIds,
+    )
+      ? ((lastRequestLog!.additionalData as { storefrontDisabledStoreIds: string[] }).storefrontDisabledStoreIds)
+      : [];
+
+    if (storefrontDisabledStoreIds.length > 0) {
+      await tx.store.updateMany({
+        where: { id: { in: storefrontDisabledStoreIds }, deletedAt: null },
+        data: { storefrontEnabled: true },
+      });
+    }
 
     await tx.userDeletionLog.create({
       data: {

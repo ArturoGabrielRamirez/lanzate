@@ -29,6 +29,7 @@ export const BRANCH_SUCCESS_MESSAGES = {
   STOCK_SUMMARY_FETCHED: 'success.branch.stockSummaryFetched',
   TOP_PRODUCTS_FETCHED: 'success.branch.topProductsFetched',
   SETUP_STATUS_FETCHED: 'success.branch.setupStatusFetched',
+  MAIN_SET: 'success.branch.mainSet',
 } as const;
 
 export const BRANCH_PAYMENT_METHODS_SUCCESS_MESSAGES = {
@@ -52,6 +53,11 @@ export const STORE_ERROR_MESSAGES = {
   LIMIT_REACHED_PRO: 'errors.store.limitReached.pro',
   GENERIC_ERROR: 'errors.store.genericError',
   GENERAL_SETTINGS_UPDATE_FAILED: 'errors.store.generalSettingsUpdateFailed',
+  DISABLED: 'errors.store.disabled',
+  CLOSED: 'errors.store.closed',
+  ALREADY_CLOSED: 'errors.store.alreadyClosed',
+  HAS_OPEN_ORDERS: 'errors.store.hasOpenOrders',
+  OWNER_PENDING_DELETION: 'errors.store.ownerPendingDeletion',
 } as const;
 
 export const BRANCH_ERROR_MESSAGES = {
@@ -66,6 +72,11 @@ export const BRANCH_ERROR_MESSAGES = {
   CANNOT_DELETE_LAST: 'errors.branch.cannotDeleteLast',
   CANNOT_DELETE_MAIN: 'errors.branch.cannotDeleteMain',
   SETUP_NOT_FOUND: 'errors.branch.setupNotFound',
+  STOCK_RESOLUTION_REQUIRED: 'errors.branch.stockResolutionRequired',
+  INVALID_DESTINATION_BRANCH: 'errors.branch.invalidDestinationBranch',
+  HAS_OPEN_ORDERS: 'errors.branch.hasOpenOrders',
+  NEW_MAIN_SAME_AS_CURRENT: 'errors.branch.newMainSameAsCurrent',
+  OWNER_PENDING_DELETION: 'errors.branch.ownerPendingDeletion',
 } as const;
 
 export const BRANCH_PAYMENT_METHODS_ERROR_MESSAGES = {

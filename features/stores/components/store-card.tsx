@@ -199,6 +199,11 @@ export function StoreCard({
                       Empleado
                     </Badge>
                   )}
+                  {!store.isEnabled && (
+                    <Badge variant="destructive" size="sm">
+                      {t("disabledBadge")}
+                    </Badge>
+                  )}
                   <DropDrawerTrigger asChild>
                     <Button startIcon={<MoreVertical className="h-4 w-4" />}>
                       {t("options")}
@@ -233,7 +238,12 @@ export function StoreCard({
                       Empleado
                     </Badge>
                   )}
-                  {index < 5 && (
+                  {!store.isEnabled && (
+                    <Badge variant="destructive" size="sm">
+                      {t("disabledBadge")}
+                    </Badge>
+                  )}
+                  {!isEmployee && index < 5 && (
                     <InlineShortcut
                       keys={[String(index + 1)]}
                       className="pointer-events-none"
@@ -350,6 +360,7 @@ export function StoreCard({
               href={`/stores/${store.subdomain}`}
               className="absolute inset-0 z-[1]"
               aria-label={store.name}
+              onMouseDown={(e) => e.preventDefault()}
             />
             <BaseCardFooter>
               <div className="flex items-center gap-1 text-muted-foreground">

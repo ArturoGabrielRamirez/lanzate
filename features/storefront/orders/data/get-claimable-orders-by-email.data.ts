@@ -9,13 +9,16 @@ import { prisma } from '@/lib/prisma'
  * before returning so the result is safe to pass to client components.
  *
  * @param email - The authenticated user's email address
+ * @param storeId - Optional store scope (used by the storefront's own
+ *   my-orders page, which only cares about claimable orders in that store)
  * @returns Array of claimable orders with store and branch names
  */
 export async function getClaimableOrdersByEmailData(
-  email: string
+  email: string,
+  storeId?: string
 ): Promise<ClaimableOrder[]> {
   const orders = await prisma.order.findMany({
-    where: { userId: null, customerEmail: email },
+    where: { userId: null, customerEmail: email, ...(storeId ? { storeId } : {}) },
     orderBy: { createdAt: 'desc' },
     select: {
       id: true,

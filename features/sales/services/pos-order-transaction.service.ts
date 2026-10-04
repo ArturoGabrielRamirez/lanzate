@@ -62,6 +62,11 @@ import { prisma } from '@/lib/prisma'
  * ─── Concurrency ──────────────────────────────────────────────────────────
  *
  * - SET LOCAL lock_timeout = '10s' prevents indefinite waits on row locks.
+ * - The branch row is read with FOR SHARE, not a plain SELECT — it has to
+ *   contend with deleteBranchService/transferMainAndDeleteBranchService's
+ *   FOR UPDATE on the same row, closing the race where a branch gets
+ *   archived in the instant between those services' open-orders check and
+ *   their deletedAt write (docs/account-store-branch-lifecycle.md §3.2).
  * - variantIds are sorted alphabetically before locking in addOrderPaymentData
  *   to prevent deadlocks on concurrent transactions touching the same variants.
  * - saleNumber is generated OUTSIDE the transaction to avoid holding a gap lock
@@ -82,17 +87,25 @@ export async function createPosOrderTransaction(
   const order = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
     await tx.$executeRaw`SET LOCAL lock_timeout = '10s'`
 
-    const branch = await tx.branch.findUnique({
-      where: { id: branchId },
-      select: {
-        id: true,
-        storeId: true,
-        supportsDelivery: true,
-        supportsPickup: true,
-      },
-    })
+    // FOR SHARE (not a plain SELECT) so this participates in the same lock
+    // protocol as deleteBranchService/transferMainAndDeleteBranchService's
+    // FOR UPDATE on the same row — whichever transaction gets there first
+    // makes the other wait instead of both reading a stale pre-commit state.
+    // Without this, a sale could be created at a branch in the instant
+    // between that service's open-orders check and its deletedAt write — a
+    // plain SELECT never blocks on another transaction's row lock under
+    // Postgres MVCC, so the two sides would just race past each other.
+    const lockedBranches = await tx.$queryRaw<
+      { id: string; storeId: string; deletedAt: Date | null; supportsDelivery: boolean; supportsPickup: boolean }[]
+    >(Prisma.sql`
+      SELECT id, store_id AS "storeId", deleted_at AS "deletedAt", supports_delivery AS "supportsDelivery", supports_pickup AS "supportsPickup"
+      FROM "branches"
+      WHERE id = ${branchId}
+      FOR SHARE
+    `)
+    const branch = lockedBranches[0] ?? null
 
-    if (!branch || branch.storeId !== storeId) {
+    if (!branch || branch.deletedAt || branch.storeId !== storeId) {
       throw new Error(ORDER_ERROR_MESSAGES.NOT_FOUND)
     }
 

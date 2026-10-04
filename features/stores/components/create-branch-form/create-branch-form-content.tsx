@@ -150,6 +150,7 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
                     onFinalStepCompleted={handleComplete}
                     onExitFlow={handleExitFlow}
                     stepValidation={isStepValid}
+                    isSubmitting={isSubmitting}
                     allowStepClick
                     renderStepIndicator={(props) => <CustomStepIndicator {...props} />}
                     navigationConfig={{

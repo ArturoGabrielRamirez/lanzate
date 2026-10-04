@@ -25,6 +25,7 @@ export { updateSubscriptionMercadopagoData } from '@/features/billing/data/updat
 export { getSubscriptionByMercadopagoIdData } from '@/features/billing/data/getSubscriptionByMercadopagoId.data';
 export { getSubscriptionByUserEmailData } from '@/features/billing/data/getSubscriptionByUserEmail.data';
 export { getSubscriptionWithLastPaymentData } from '@/features/billing/data/getSubscriptionWithLastPayment.data';
+export { getActiveSubscriptionsOfAnonymizedOwnersData } from '@/features/billing/data/getActiveSubscriptionsOfAnonymizedOwners.data';
 
 // Re-export types from types directory
 export type { SubscriptionWithLastPayment } from '@/features/billing/types/billing';

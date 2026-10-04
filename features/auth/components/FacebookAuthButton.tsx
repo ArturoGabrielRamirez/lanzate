@@ -29,6 +29,10 @@ import { translateMessageKey } from "@/features/global/utils/translate-message-k
  *   and a cursor-not-allowed wrapper to signal the feature is not yet enabled.
  *
  * @param locale - The user's locale preference ('es' or 'en')
+ * @param redirectTo - Optional post-auth destination (e.g. `/invite/abc123`),
+ *   same value the page reads from `?redirect=` and passes to the password
+ *   form — without forwarding it here too, this button silently dropped it
+ *   (docs/account-store-branch-lifecycle.md §7, hallazgo 21).
  *
  * @example
  * ```tsx
@@ -44,7 +48,7 @@ import { translateMessageKey } from "@/features/global/utils/translate-message-k
  * }
  * ```
  */
-export function FacebookAuthButton({ locale }: { locale: string }) {
+export function FacebookAuthButton({ locale, redirectTo }: { locale: string; redirectTo?: string }) {
   const [isPending, startTransition] = useTransition();
   const t = useTranslations();
   const isEnabled = !!process.env.NEXT_PUBLIC_FACEBOOK_LOGIN_ENABLED;
@@ -56,7 +60,7 @@ export function FacebookAuthButton({ locale }: { locale: string }) {
         const loadingToast = toast.loading(t(AUTH_OAUTH_UI_MESSAGES.FACEBOOK_LOADING));
 
         // Call the server action to get OAuth URL, passing locale
-        const result = await handleFacebookLoginAction(locale);
+        const result = await handleFacebookLoginAction(locale, redirectTo);
 
         // Dismiss loading toast
         toast.dismiss(loadingToast);

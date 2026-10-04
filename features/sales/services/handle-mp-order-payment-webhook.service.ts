@@ -8,7 +8,8 @@ import { prisma } from '@/lib/prisma'
 
 export async function handleMpOrderPaymentWebhookService(
   payloadHash: string,
-  payload: unknown
+  payload: unknown,
+  mpSellerUserId?: string
 ): Promise<WebhookResponse> {
   let eventId: string
 
@@ -50,7 +51,7 @@ export async function handleMpOrderPaymentWebhookService(
       return { ok: true }
     }
 
-    await processMpOrderPaymentWebhookService(eventId, mpPaymentId)
+    await processMpOrderPaymentWebhookService(eventId, mpPaymentId, mpSellerUserId)
   } catch (error) {
     await markWebhookEventErrorData(
       prisma,

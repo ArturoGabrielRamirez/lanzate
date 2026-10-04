@@ -6,7 +6,7 @@ import { ROLE_PERMISSION_MAP } from '@/features/access/constants';
 import type { UserSession } from '@/features/access/types/access';
 import { AiAssistantPanel } from '@/features/ai-assistant/components/ai-assistant-panel';
 import { getFirstStoreIdData } from '@/features/ai-assistant/data';
-import { requireAuth } from '@/features/auth/utils';
+import { getPathnameWithoutLocale, isAllowedDuringPendingDeletion, requireAuth } from '@/features/auth/utils';
 import { BottomNavBar } from '@/features/global/components/bottom-nav';
 import { KeyboardShortcutsProvider } from '@/features/global/components/keyboard-shortcuts';
 import { MainContent } from '@/features/global/components/layout/main-content';
@@ -15,6 +15,7 @@ import { DefaultBottomNavRegistrar, PrivateHeader } from '@/features/layout/comp
 import { PrivateHeaderProvider } from '@/features/layout/providers/private-header-provider';
 import type { AppLayoutPropsWithParams, LocaleParams } from '@/features/layout/types';
 import { getLegalContentService } from '@/features/legal/services/get-legal-content.service';
+import { isPendingDeletion } from '@/features/profile/utils/deletion-calculator';
 import { TooltipProvider } from '@/features/shadcn/components/ui/tooltip';
 import { DEFAULT_ACCOUNT_TYPE } from '@/features/subscriptions/config';
 import { getUserSubscriptionData } from '@/features/subscriptions/data';
@@ -52,15 +53,15 @@ export default async function PrivateLayout({
   });
 
   // Deletion gate: if the user has a pending deletion, restrict access to
-  // /profile/danger only. The x-pathname header is injected by the proxy.
+  // /profile/danger and the order-management routes carved out by
+  // isAllowedDuringPendingDeletion (same predicate proxy.ts uses — kept in
+  // one place so the two checks can't drift). The x-pathname header is
+  // injected by the proxy and still carries the locale prefix.
   const headersList = await headers();
-  const currentPath = headersList.get('x-pathname') ?? '';
-  const hasPendingDeletion =
-    !!dbUser.deletionRequestedAt &&
-    !dbUser.isDeletionCancelled &&
-    !dbUser.isAnonymized;
+  const currentPath = getPathnameWithoutLocale(headersList.get('x-pathname') ?? '');
+  const hasPendingDeletion = isPendingDeletion(dbUser);
 
-  if (hasPendingDeletion && currentPath && !currentPath.includes('/profile/danger')) {
+  if (hasPendingDeletion && currentPath && !isAllowedDuringPendingDeletion(currentPath)) {
     redirect(`/${locale}/profile/danger`);
   }
 
@@ -74,7 +75,11 @@ export default async function PrivateLayout({
     termsContent.version > 0 &&
     dbUser.termsAcceptedVersion < termsContent.version
   ) {
-    redirect(`/${locale}/accept-terms`);
+    // Carry the page they were headed to through as `?redirect=` (same
+    // mechanism app/auth/callback/route.ts uses) so AcceptTermsButton can
+    // send them back there instead of always landing on /dashboard.
+    const redirectQuery = currentPath ? `?redirect=${encodeURIComponent(currentPath)}` : '';
+    redirect(`/${locale}/accept-terms${redirectQuery}`);
   }
 
   // Get user's subscription to determine account type

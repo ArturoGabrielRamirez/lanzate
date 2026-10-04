@@ -72,26 +72,30 @@ export function ProductAddToCartSection({
                 <div className="flex items-baseline gap-2">
                   {/* Original price crossed out */}
                   <span
-                    className="text-lg text-muted-foreground line-through"
+                    className="text-lg line-through"
+                    style={{ color: 'color-mix(in srgb, var(--sf-text) 55%, transparent)' }}
                     aria-label={t('originalPrice', { price: `$${formatNumber(basePrice!, { minimumFractionDigits: 2 })}` })}
                   >
                     ${formatNumber(basePrice!, { minimumFractionDigits: 2 })}
                   </span>
                   {/* Event price */}
-                  <span className="text-3xl font-bold text-primary">
+                  <span className="text-3xl font-bold" style={{ color: 'var(--sf-primary)' }}>
                     ${formatNumber(selectedVariant.activeEventPrice!, { minimumFractionDigits: 2 })}
                   </span>
                 </div>
               </div>
             ) : (
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-bold text-primary">
+                <span className="text-3xl font-bold" style={{ color: 'var(--sf-primary)' }}>
                   ${formatNumber(Number(selectedVariant.price), { minimumFractionDigits: 2 })}
                 </span>
                 {selectedVariant.promotionalPrice &&
                   Number(selectedVariant.promotionalPrice) < Number(selectedVariant.price) && (
                     <>
-                      <span className="text-lg text-muted-foreground line-through">
+                      <span
+                        className="text-lg line-through"
+                        style={{ color: 'color-mix(in srgb, var(--sf-text) 55%, transparent)' }}
+                      >
                         ${formatNumber(Number(selectedVariant.price), { minimumFractionDigits: 2 })}
                       </span>
                       <span className="text-lg font-semibold text-red-500">
@@ -103,7 +107,12 @@ export function ProductAddToCartSection({
             )}
           </div>
         ) : (
-          <span className="text-3xl font-bold text-muted-foreground">{t('priceNotAvailable')}</span>
+          <span
+            className="text-3xl font-bold"
+            style={{ color: 'color-mix(in srgb, var(--sf-text) 55%, transparent)' }}
+          >
+            {t('priceNotAvailable')}
+          </span>
         )}
       </div>
 

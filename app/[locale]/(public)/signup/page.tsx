@@ -103,8 +103,8 @@ export default async function SignupPage({
                       </Typography>
                     </div>
                   </div>
-                  <GoogleAuthButton locale={locale} />
-                  <FacebookAuthButton locale={locale} />
+                  <GoogleAuthButton locale={locale} redirectTo={redirectTo} />
+                  <FacebookAuthButton locale={locale} redirectTo={redirectTo} />
 
                   {/* Links Section */}
                   <div className="pt-4 space-y-2">

@@ -42,8 +42,8 @@ export async function claimAnonymousOrdersAction(redirectTo?: string): Promise<S
     }
 
     const locale = await getLocale()
-    const safeRedirect = redirectTo?.startsWith('/') ? redirectTo : null
-    redirect(safeRedirect ?? `/${locale}/profile/my-orders?claimed=${count}`)
+    const safeBasePath = redirectTo?.startsWith('/') ? redirectTo : `/${locale}/profile/my-orders`
+    redirect(`${safeBasePath}?claimed=${count}`)
 
     // redirect() throws and is re-thrown by actionWrapper — the return below
     // is unreachable but satisfies the TypeScript return type.

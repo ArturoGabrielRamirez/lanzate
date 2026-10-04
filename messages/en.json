@@ -266,7 +266,11 @@
         "messages": {
           "success": "Login successful. Welcome back!",
           "loading": "Signing in...",
-          "accountDeleted": "Your account was successfully deleted. You can create a new account with the same email."
+          "accountDeleted": "Your account was successfully deleted. You can create a new account with the same email.",
+          "emailAlreadyExists": "An account with this email already exists. Log in with your password instead.",
+          "accountCreationFailed": "We couldn't create your account. Please try again.",
+          "oauthCancelled": "You cancelled the sign-in.",
+          "oauthError": "We couldn't complete sign-in. Please try again."
         }
       },
       "social": {
@@ -349,6 +353,10 @@
       }
     },
     "resetPasswordUpdate": {
+      "panel": {
+        "title": "Create a new password",
+        "subtitle": "Choose a strong password to keep your account safe"
+      },
       "page": {
         "title": "Create New Password",
         "description": "Enter your new password to complete the reset process",
@@ -612,8 +620,11 @@
     "emailConfirmed": {
       "loading": "Verifying confirmation link...",
       "error": {
+        "title": "Confirmation link invalid",
         "invalidToken": "The confirmation link is invalid or has expired.",
-        "expiredLink": "The confirmation link has expired. Please request a new email change."
+        "expiredLink": "The confirmation link has expired. Please request a new email change.",
+        "retryHint": "You can retry the operation by requesting a new email change from your profile.",
+        "retryButton": "Go to email settings"
       },
       "first": {
         "title": "Previous email confirmed!",
@@ -656,7 +667,8 @@
         "format": "Subdomain must contain only lowercase letters, numbers, and hyphens",
         "min": "Subdomain must be at least 3 characters",
         "max": "Subdomain must not exceed 63 characters",
-        "taken": "This subdomain is already taken"
+        "taken": "This subdomain is already taken",
+        "reserved": "This subdomain is reserved. Please choose a different one."
       },
       "description": {
         "max": "Description must not exceed 500 characters"
@@ -723,6 +735,11 @@
       "closed": "This store has been closed",
       "subdomainRequired": "Subdomain is required",
       "storeIdRequired": "Store ID is required",
+      "disabled": "This store is disabled. Contact the owner for more information.",
+      "closed": "This store has been closed and can no longer be modified.",
+      "alreadyClosed": "This store is already closed.",
+      "hasOpenOrders": "This store has orders in progress. Wait for them to complete or cancel before closing it.",
+      "ownerPendingDeletion": "You can't close this store while your account has a pending deletion. Cancel the deletion in My Account > Danger Zone to be able to close it.",
       "genericError": "An error occurred. Please try again."
     },
     "branch": {
@@ -738,7 +755,12 @@
       "updateFailed": "Failed to update branch",
       "deleteFailed": "Failed to delete branch",
       "cannotDeleteLast": "You cannot delete the only branch of this store",
-      "cannotDeleteMain": "You cannot delete the main branch. Assign another branch as main first."
+      "cannotDeleteMain": "You cannot delete the main branch. Assign another branch as main first.",
+      "stockResolutionRequired": "This branch has stock loaded. Choose whether to transfer or discard it before continuing.",
+      "invalidDestinationBranch": "The destination branch is not valid.",
+      "hasOpenOrders": "This branch has orders in progress. Wait for them to complete or cancel before archiving it.",
+      "newMainSameAsCurrent": "The new main branch must be different from the branch being archived.",
+      "ownerPendingDeletion": "Branches can't be created or archived while the owner's account has a pending deletion."
     },
     "ai": {
       "limitReached": {
@@ -750,6 +772,9 @@
     "sale": {
       "notAuthenticated": "You must be logged in to continue",
       "storeRequired": "A store is required to continue"
+    },
+    "order": {
+      "storeOwnerPendingDeletion": "This store can't record new sales: the owner's account has a pending deletion. Existing orders can still be managed as usual."
     },
     "saleEvents": {
       "unauthorized": "You do not have permission to perform this action",
@@ -802,7 +827,8 @@
       "created": "Branch created successfully",
       "updated": "Branch updated successfully",
       "deleted": "Branch deleted successfully",
-      "fetched": "Branch fetched successfully"
+      "fetched": "Branch fetched successfully",
+      "mainSet": "Main branch updated"
     },
     "ai": {
       "quotaStatus": "AI quota status loaded successfully"
@@ -929,6 +955,24 @@
           },
           "branchSetupHint": "You can configure your main branch address and opening hours later from your store dashboard."
         },
+        "fulfillment": {
+          "delivery": {
+            "label": "Supports delivery",
+            "description": "Your main branch can ship orders to customers' addresses"
+          },
+          "pickup": {
+            "label": "Supports in-store pickup",
+            "description": "Customers can pick up their orders at your main branch"
+          },
+          "deliveryRate": {
+            "label": "Delivery rate",
+            "description": "Delivery cost for your main branch (empty = uses global rate)"
+          },
+          "deliveryFreeAbove": {
+            "label": "Free shipping minimum",
+            "description": "Orders from this amount qualify for free shipping (empty = no threshold)"
+          }
+        },
         "actions": {
           "submit": "Create Store"
         },
@@ -973,6 +1017,11 @@
             "description": "Add your store contact details.",
             "hint": "Contact details help customers reach you — you can add them anytime."
           },
+          "fulfillment": {
+            "title": "Delivery & Pickup",
+            "description": "Configure how customers can receive their orders from your main branch.",
+            "hint": "You can change this anytime from the branch details page."
+          },
           "settings": {
             "title": "Settings",
             "description": "Configure your store visibility and initial settings.",
@@ -991,6 +1040,10 @@
           "contact": {
             "label": "Contact",
             "description": "Phone and email"
+          },
+          "fulfillment": {
+            "label": "Fulfillment",
+            "description": "Delivery and pickup"
           },
           "settings": {
             "label": "Settings",
@@ -1035,9 +1088,9 @@
             "description": "Assign a name to your new branch",
             "nameLabel": "Branch name",
             "namePlaceholder": "e.g. Downtown Branch",
-            "isMainLabel": "This is the main branch",
-            "isMainHelper": "Only one main branch per store is allowed.",
-            "isMainLockedHelper": "This is the only branch and must be the main branch."
+            "isMainLabel": "Main branch",
+            "isMainReadonlyIsMain": "This is the main branch. To transfer that role to another branch, do it from the actions menu.",
+            "isMainReadonlyNotMain": "This is not the main branch. To set it as main, do it from the actions menu."
           },
           "contact": {
             "title": "Contact Information",
@@ -1243,20 +1296,20 @@
       "description": "Get started by creating your first store to start selling online"
     },
     "delete": {
-      "button": "Delete",
+      "button": "Close store",
       "dialog": {
-        "title": "Delete store",
-        "description": "Are you sure you want to delete the store \"{storeName}\"?",
-        "warning": "This action cannot be undone. All data associated with this store will be deleted.",
+        "title": "Close store",
+        "description": "Are you sure you want to close the store \"{storeName}\"?",
+        "warning": "This will immediately stop the store from taking new orders and hide it from customers. Your products, orders, and payment history are kept for billing and legal purposes. This cannot be undone from here.",
         "cancel": "Cancel",
-        "confirm": "Delete store",
+        "confirm": "Close store",
         "confirmLabel": "Type \"{storeName}\" to confirm",
         "confirmPlaceholder": "Store name"
       },
       "messages": {
-        "success": "Store deleted successfully",
-        "error": "Error deleting store",
-        "loading": "Deleting store..."
+        "success": "Store closed successfully",
+        "error": "Error closing store",
+        "loading": "Closing store..."
       }
     },
     "share": {
@@ -1293,7 +1346,14 @@
     "header": {
       "ownerTooltip": "You are the store owner",
       "ownerBadge": "owner",
-      "noDescription": "No description"
+      "noDescription": "No description",
+      "disabledTooltip": "This store is disabled. Only you can see it and re-enable it",
+      "disabledBadge": "disabled"
+    },
+    "disabledScreen": {
+      "title": "This store is disabled",
+      "description": "The owner disabled access to this store. Contact them for more information.",
+      "backToStores": "Back to my stores"
     },
     "adminPanel": {
       "title": "Admin Panel",
@@ -1348,6 +1408,9 @@
       "mainBadge": "Main",
       "editAria": "Edit branch",
       "deleteAria": "Delete branch",
+      "setMainAria": "Set as main",
+      "setMainSuccess": "Main branch updated.",
+      "setMainFailed": "Could not update the main branch.",
       "moreOptionsAria": "More options",
       "expandAria": "Show details",
       "collapseAria": "Hide details",
@@ -1361,15 +1424,39 @@
         "daysOpen": "{count} days open",
         "open24Hours": "Open 24 hours"
       },
-      "deleteBranchDialog": {
-        "title": "Delete branch",
-        "description": "Are you sure you want to delete the branch \"{branchName}\"?",
-        "warning": "This action cannot be undone. All inventory assigned to this branch will be deleted.",
+      "deleteFlow": {
+        "loading": "Loading...",
+        "lastBranchTitle": "Cannot delete",
+        "lastBranchDescription": "Cannot delete the only branch of the store.",
+        "hasOpenOrdersTitle": "There are orders in progress",
+        "hasOpenOrdersDescription": "This branch has orders still in progress (not completed). Wait for them to complete or cancel before archiving it.",
+        "close": "Close",
+        "chooseMainTitle": "Transfer main branch",
+        "chooseMainDescription": "\"{branchName}\" is the main branch. Select which branch should become the new main before continuing.",
+        "chooseMainSelectLabel": "New main branch",
+        "chooseMainSelectPlaceholder": "Select a branch",
+        "chooseMainContinue": "Continue",
+        "cancel": "Cancel",
+        "warningTitle": "Delete branch?",
+        "warningDescription": "Are you sure you want to delete the branch \"{branchName}\"?",
+        "warningPreserved": "The branch gets archived: sales, payment and movement history is kept for billing purposes. In the next step you'll decide what to do with its current stock.",
         "confirmLabel": "Type \"{branchName}\" to confirm",
         "confirmPlaceholder": "Branch name",
-        "dangerConfirm": "You are about to permanently delete \"{branchName}\". This action cannot be undone.",
-        "cancel": "Cancel",
-        "confirm": "Delete branch"
+        "dangerConfirm": "You are about to delete \"{branchName}\". This action cannot be undone.",
+        "continue": "Continue",
+        "back": "Back",
+        "stockTitle": "What should we do with the stock?",
+        "stockDescription": "This branch still has stock loaded. Choose what to do with it before deleting it.",
+        "stockTransferOption": "Transfer stock",
+        "stockTransferOptionDescription": "Move all current stock to another branch.",
+        "stockTransferSelectLabel": "Destination branch",
+        "stockTransferSelectPlaceholder": "Select a branch",
+        "stockDiscardOption": "Discard stock",
+        "stockDiscardOptionDescription": "Delete the current stock without moving it anywhere.",
+        "stockDiscardWarning": "The current stock of this branch will be lost. This action cannot be undone.",
+        "confirmDelete": "Delete branch",
+        "success": "Branch deleted.",
+        "successMainTransferred": "Branch deleted. Main branch updated."
       },
       "transferStock": "Transfer Stock",
       "transferStockAria": "Transfer stock from {name}",
@@ -1379,21 +1466,12 @@
         "actionsTitle": "Actions",
         "openNow": "Open now",
         "closedNow": "Closed",
+        "archivedBadge": "Archived",
+        "archivedBanner": "This branch was archived. It's shown in read-only historical mode.",
+        "todayActivityArchivedPlaceholder": "No activity — archived branch.",
         "mainBranchBadge": "Main",
         "goToStore": "Go to store",
         "deleteButton": "Delete branch",
-        "cannotDeleteLastTooltip": "Cannot delete the only branch",
-        "confirmDeleteTitle": "Delete branch?",
-        "confirmDeleteDescription": "This action cannot be undone. All inventory data for this branch will be deleted.",
-        "confirmDeleteAction": "Delete branch",
-        "confirmDeleteCancel": "Cancel",
-        "transferMainTitle": "Transfer main branch",
-        "transferMainDescription": "This is the main branch. Select which branch should become the new main before deleting this one.",
-        "transferMainSelectLabel": "New main branch",
-        "transferMainSelectPlaceholder": "Select a branch",
-        "transferMainConfirm": "Transfer & delete",
-        "transferMainCancel": "Cancel",
-        "transferMainSuccess": "Branch deleted. Main branch updated.",
         "showHours": "Opening Hours",
         "hideHours": "Hide Hours",
         "openingHours": "Opening Hours",
@@ -1415,7 +1493,8 @@
           "totalUnits": "Total units",
           "distinctProducts": "Products with stock",
           "lowStockItems": "Low stock",
-          "outOfStockItems": "Out of stock"
+          "outOfStockItems": "Out of stock",
+          "archivedPlaceholder": "No data — this branch's stock was resolved when it was archived."
         },
         "topProducts": {
           "sectionTitle": "Top Products",
@@ -1603,7 +1682,8 @@
       "goToSuppliers": "Suppliers",
       "goToSupplierOrders": "Supplier orders",
       "goToSettings": "Settings",
-      "goToHistory": "History"
+      "goToHistory": "History",
+      "disabledBadge": "Disabled"
     },
     "storeTabs": {
       "products": "Products",
@@ -1768,6 +1848,33 @@
             "label": "VAT / tax rate",
             "description": "Tax percentage applied to the order subtotal"
           }
+        },
+        "mercadopagoConnect": {
+          "title": "MercadoPago",
+          "description": "Connect your account to collect online orders directly into your MercadoPago account",
+          "status": {
+            "DISCONNECTED": "Not connected",
+            "PENDING": "Connecting...",
+            "CONNECTED": "Connected",
+            "NEEDS_REAUTH": "Needs reconnection"
+          },
+          "statusDescription": {
+            "DISCONNECTED": "Connect your MercadoPago account to offer it as a payment method in your online checkout. Your other payment methods keep working as usual in the meantime.",
+            "PENDING": "We're waiting for you to finish authorizing the connection on MercadoPago. If you closed the window before finishing, you can try again.",
+            "CONNECTED": "Your MercadoPago account is connected. Orders paid with MercadoPago settle directly into your account.",
+            "NEEDS_REAUTH": "We lost access to your MercadoPago account (the token expired or was revoked). Reconnect to keep accepting MercadoPago online."
+          },
+          "sellerIdLabel": "Connected account",
+          "verificationLabel": "MercadoPago verification status",
+          "connectedAtLabel": "Connected since",
+          "connectButton": "Connect MercadoPago",
+          "reconnectButton": "Reconnect",
+          "disconnectButton": "Disconnect",
+          "refreshButton": "Refresh status",
+          "connectError": "We couldn't start the MercadoPago connection. Please try again.",
+          "disconnectSuccess": "MercadoPago account disconnected",
+          "disconnectError": "We couldn't disconnect your MercadoPago account. Please try again.",
+          "refreshError": "We couldn't refresh the connection status. Please try again."
         }
       },
       "pos": {
@@ -3527,13 +3634,16 @@
       "branchNotFound": "Branch not found",
       "orderItemNotFound": "Order item not found",
       "orderItemMismatch": "Order item does not match the product",
+      "ownerPendingDeletion": "Products, variants, and bundles cannot be created or deleted while the owner's account has a pending deletion.",
       "createFailed": "Failed to create product",
       "updateFailed": "Failed to update product",
       "deleteFailed": "Failed to delete product",
       "deletePermissionDenied": "You do not have permission to delete this product",
+      "deleteHasOrders": "This product cannot be deleted because it is part of an existing order. Archive it instead.",
       "bulkNoSelection": "No products selected",
       "bulkOperationInvalid": "Invalid bulk operation",
       "bulkOperationFailed": "Bulk operation failed",
+      "bulkDeleteHasOrders": "One or more selected products could not be deleted because they are part of existing orders. Archive them instead.",
       "attributeLimitFree": "You have reached the attribute limit for your FREE plan. Upgrade to PRO for more.",
       "attributeLimitPro": "You have reached the attribute limit for your PRO plan. Upgrade to ENTERPRISE for more.",
       "attributeLimitExceeded": "Attribute limit exceeded",
@@ -3630,6 +3740,7 @@
       "bundlePriceRequired": "Bundle price is required",
       "bundleMinItems": "A bundle must contain at least 2 items",
       "bundleProductIdRequired": "Bundle product ID is required",
+      "bundleStoreIdRequired": "Store ID is required",
       "statusInvalid": "Invalid product status"
     },
     "inventoryStatus": {
@@ -4334,7 +4445,8 @@
       "invalidUrl": "A valid URL is required.",
       "deletionUserNotFound": "User not found. Please log in again.",
       "deletionInvalidPassword": "Incorrect password. Please try again.",
-      "deletionOtpNotVerified": "OTP verification required. Please verify your email first."
+      "deletionOtpNotVerified": "OTP verification required. Please verify your email first.",
+      "deletionHasOpenOrders": "You can't delete your account while you have in-progress orders in any of your stores. Resolve them from /stores/*/orders before continuing."
     },
     "validation": {
       "deletion": {
@@ -4567,7 +4679,13 @@
   },
   "storefront": {
     "header": {
-      "products": "Products"
+      "products": "Products",
+      "accountMenu": {
+        "title": "My account",
+        "myOrders": "My orders",
+        "profile": "Profile",
+        "logout": "Log out"
+      }
     },
     "meta": {
       "storeNotFound": "Store not found",
@@ -4606,7 +4724,14 @@
     },
     "hero": {
       "defaultTitle": "Welcome to {name}",
-      "ctaLabel": "View all products"
+      "ctaLabel": "View all products",
+      "features": {
+        "delivery": "Home delivery",
+        "pickup": "In-store pickup",
+        "open24h": "Open 24 hours",
+        "freeShippingFrom": "Free shipping from ${amount}",
+        "multipleBranches": "{count, plural, one {# location} other {# locations}}"
+      }
     },
     "home": {
       "nav": {
@@ -4645,7 +4770,8 @@
       "remove": "Remove",
       "quantity": "Quantity",
       "subtotal": "Subtotal",
-      "itemCount": "{count, plural, one {# item} other {# items}}"
+      "itemCount": "{count, plural, one {# item} other {# items}}",
+      "shippingNote": "Shipping and payment method are calculated in the next step."
     },
     "checkout": {
       "pageTitle": "Checkout",
@@ -4662,7 +4788,12 @@
         "title": "Your information",
         "name": "Full name",
         "email": "Email address",
-        "phone": "Phone number"
+        "phone": "Phone number",
+        "placeholders": {
+          "name": "E.g: John Smith",
+          "email": "you@email.com",
+          "phone": "+1 555 123-4567"
+        }
       },
       "branch": {
         "title": "Branch",
@@ -4684,7 +4815,18 @@
         "city": "City",
         "province": "Province",
         "postalCode": "Postal code",
-        "deliveryNotes": "Delivery notes"
+        "deliveryNotes": "Delivery notes",
+        "placeholders": {
+          "street": "Main Street",
+          "number": "742",
+          "floor": "2nd floor, Apt B",
+          "barrio": "Downtown",
+          "entreCalles": "Between 5th and 6th Ave",
+          "city": "Springfield",
+          "province": "State",
+          "postalCode": "12345",
+          "deliveryNotes": "E.g: broken doorbell, honk instead"
+        }
       },
       "payment": {
         "title": "Payment method",
@@ -4798,6 +4940,7 @@
     },
     "myOrders": {
       "pageTitle": "My orders",
+      "subtitle": "Order history for {name}",
       "orderNumber": "Order #{num}",
       "contact": "Contact",
       "viewOrder": "View order",
@@ -4832,6 +4975,14 @@
       "errorBody": "Try reloading the page.",
       "recentlyLinked": "Recently linked",
       "productCount": "{count, plural, one {# product} other {# products}}"
+    },
+    "profile": {
+      "pageTitle": "Profile",
+      "title": "Profile",
+      "subtitle": "Your account information at {name}",
+      "email": "Email address",
+      "memberSince": "Member since {date}",
+      "viewOrders": "View my orders"
     },
     "postCheckout": {
       "closeAria": "Close",
@@ -5231,7 +5382,19 @@
     "acceptTerms": {
       "acceptButton": "I accept the terms and conditions",
       "savingPending": "Saving acceptance...",
-      "saveError": "Could not save the acceptance. Please try again."
+      "saveError": "Could not save the acceptance. Please try again.",
+      "page": {
+        "titleFirstTime": "Welcome to Lanzate",
+        "titleUpdated": "Updated terms and conditions",
+        "subtitleFirstTime": "To start using Lanzate, you need to read and accept our Terms and Conditions.",
+        "subtitleUpdated": "We've updated our terms and conditions. To keep using Lanzate, you need to read and accept them.",
+        "versionLabel": "Version {version}",
+        "sectionHeading": "TERMS AND CONDITIONS",
+        "fallbackIntro": "By using Lanzate's Services, you acknowledge that you have read, understood, and agree to be bound by all these Legal Terms.",
+        "fallbackAgeRequirement": "The Services are intended for users who are at least 18 years old. Persons under 18 are not permitted to use or register for the Services.",
+        "fallbackFullText": "To read the full text of our terms, visit the <link>Terms and Conditions page</link>.",
+        "consentNotice": "By clicking \"{button}\" you confirm that you have read and accept our Terms and Conditions and Privacy Policy."
+      }
     },
     "pageShell": {
       "emptyTitle": "No content published",
@@ -5253,6 +5416,9 @@
     }
   },
   "userProfile": {
+    "validation": {
+      "usernameReserved": "That username is reserved. Please choose another one."
+    },
     "stats": {
       "followers": "Followers",
       "following": "Following",
@@ -5407,5 +5573,23 @@
     "upgradeButton": "View plans",
     "quotaExceeded": "You have reached your plan's message limit for this month. To keep using Navi, upgrade your plan from the profile section.",
     "networkError": "Could not connect to the server. Please try again."
+  },
+  "marketplace": {
+    "success": {
+      "connectUrlCreated": "MercadoPago connection started",
+      "disconnected": "MercadoPago account disconnected",
+      "statusFetched": "Connection status updated"
+    },
+    "errors": {
+      "notAuthenticated": "You must be signed in to continue",
+      "notOwner": "You don't have permission to manage this store",
+      "storeNotFound": "Store not found",
+      "notConnected": "This store hasn't connected its MercadoPago account yet",
+      "alreadyConnected": "That MercadoPago account is already connected to another store",
+      "oauthExchangeFailed": "We couldn't complete the MercadoPago connection",
+      "mpApiError": "An error occurred while communicating with MercadoPago",
+      "configMissing": "The MercadoPago integration is not configured",
+      "genericError": "Something went wrong. Please try again."
+    }
   }
 }

@@ -129,6 +129,7 @@ export type ProductWithRelations = Product & {
  */
 export interface StoreLayoutData {
   storeId: string;
+  isEnabled: boolean;
   sidebarAccessContext: import('@/features/employees/types/employee.types').SidebarAccessContext;
   notificationsData: import('@/features/stores/types/notifications.types').StoreNotificationsData;
 }

@@ -5,7 +5,7 @@
  */
 
 import type { ActivityLogEntry } from '@/features/activity-log/types';
-import type { Branch } from '@/features/stores/types/branch';
+import type { SerializedBranch } from '@/features/stores/types/branch';
 
 import type { ProductStatus } from '@prisma/client';
 import type { ReactNode } from 'react';
@@ -52,24 +52,24 @@ export interface BranchDetailPageProps {
 }
 
 export interface BranchDetailHeaderProps {
-    branch: Branch;
+    branch: SerializedBranch;
     subdomain: string;
 }
 
 export interface BranchDetailContentProps {
-    branch: Branch;
+    branch: SerializedBranch;
     storeId: string;
     subdomain: string;
 }
 
 export interface BranchDetailInfoFetcherProps {
-    branch: Branch;
+    branch: SerializedBranch;
     storeId: string;
     subdomain: string;
 }
 
 export interface BranchDetailsCardProps {
-    branch: Branch;
+    branch: SerializedBranch;
     storeId: string;
     subdomain: string;
     subheaderSlot: ReactNode;
@@ -81,21 +81,21 @@ export interface BranchHeroCardProps {
 }
 
 export interface BranchDetailActionsCardProps {
-    branch: Branch;
+    branch: SerializedBranch;
     subdomain: string;
 }
 
 export interface BranchTodayActivityTimelineProps {
     subdomain: string;
     orders: BranchTodayOrder[];
-    openingHours: Branch['openingHours'];
+    openingHours: SerializedBranch['openingHours'];
 }
 
 export interface BranchTodayActivityFetcherProps {
     branchId: string;
     storeId: string;
     subdomain: string;
-    openingHours: Branch['openingHours'];
+    openingHours: SerializedBranch['openingHours'];
 }
 
 export interface BranchTodayOrder {
@@ -161,9 +161,7 @@ export interface BranchOpeningHoursCardProps {
 
 export interface BranchDeleteButtonProps {
   branchId: string;
+  branchName: string;
   storeId: string;
   subdomain: string;
-  isMain: boolean;
-  isLastBranch: boolean;
-  otherBranches: { id: string; name: string }[];
 }

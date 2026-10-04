@@ -5,10 +5,17 @@
  * Separate from features/products (merchant dashboard types).
  */
 
-import type { AnyPageSection, FeaturedProductsSettings, HeroSettings } from '@/features/storefront/types/storefront-sections.types';
+import type { AnyPageSection, BannerSettings, FeaturedProductsSettings, HeroSettings } from '@/features/storefront/types/storefront-sections.types';
 import type { StorePublicData, StoreTheme } from '@/features/stores/types';
 
 import type { Store } from '@prisma/client';
+
+/**
+ * Params for the buyer Profile page
+ */
+export interface ProfilePageParams {
+    params: Promise<{ locale: string; subdomain: string }>;
+}
 
 /**
  * Props for StorefrontLayout component
@@ -25,6 +32,15 @@ export interface StorefrontLayoutProps {
 export interface StorefrontHeaderProps {
     store: Store;
     theme: StoreTheme;
+}
+
+/**
+ * Props for StorefrontAccountMenu component
+ */
+export interface StorefrontAccountMenuProps {
+    subdomain: string;
+    avatarUrl: string | null;
+    accountInitial: string | null;
 }
 
 /**
@@ -139,6 +155,13 @@ export interface FeaturedProductsSectionProps {
     storeId: string;
     storeSubdomain: string;
     settings: FeaturedProductsSettings;
+}
+
+/**
+ * Props for BannerSection component
+ */
+export interface BannerSectionProps {
+    settings: BannerSettings;
 }
 
 export type ViewportMode = 'desktop' | 'mobile';

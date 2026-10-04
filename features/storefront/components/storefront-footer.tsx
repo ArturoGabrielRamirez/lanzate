@@ -7,6 +7,7 @@
 
 import { getTranslations } from 'next-intl/server';
 
+import { Container } from '@/features/global/components/container';
 import { Text } from '@/features/global/components/typography/text/text';
 import type { StorefrontFooterProps } from '@/features/storefront/types/storefront.types';
 
@@ -16,10 +17,13 @@ export async function StorefrontFooter({ store }: StorefrontFooterProps) {
 
     return (
         <footer
-            className="mt-auto border-t bg-card"
-            style={{ borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)' }}
+            className="mt-auto border-t"
+            style={{
+                backgroundColor: 'color-mix(in srgb, var(--sf-text) 3%, var(--sf-bg))',
+                borderColor: 'color-mix(in srgb, var(--sf-text) 12%, transparent)',
+            }}
         >
-            <div className="container mx-auto px-4 py-6">
+            <Container innerClassName="py-6">
                 <Text
                     size='sm'
                     className="text-center"
@@ -31,7 +35,7 @@ export async function StorefrontFooter({ store }: StorefrontFooterProps) {
                     </span>
                     {t('rights')}
                 </Text>
-            </div>
+            </Container>
         </footer>
     );
 }

@@ -7,6 +7,8 @@
 
 import { getTranslations } from 'next-intl/server';
 
+import { Container } from '@/features/global/components/container';
+import { Title } from '@/features/global/components/typography/title/title';
 import { getProductsAction } from '@/features/products/actions';
 import { PRODUCT_STATUS_ACTIVE } from '@/features/products/constants';
 import { StorefrontProductGrid } from '@/features/storefront/components/storefront-product-grid';
@@ -36,45 +38,48 @@ export async function FeaturedProductsSection({
     const heading = title ?? (products.length > 0 ? t('headingFeatured') : t('headingLatest'));
 
     return (
-        <section className="container mx-auto px-4 py-12">
-            <h2
-                className="mb-6 text-2xl font-bold"
-                style={{ color: 'var(--sf-text)' }}
-            >
-                {heading}
-            </h2>
-            <StorefrontProductGrid
-                products={products.map((p) => ({
-                    id: p.id,
-                    name: p.name,
-                    slug: p.slug,
-                    isNew: p.isNew,
-                    isOnSale: p.isOnSale,
-                    isFeatured: p.isFeatured,
-                    images: p.images.map((img) => ({
-                        url: img.url,
-                        altText: img.altText,
-                        isPrimary: img.isPrimary,
-                    })),
-                    variants: p.variants.map((v) => ({
-                        price: v.price.toString(),
-                        promotionalPrice: v.promotionalPrice?.toString() ?? null,
-                    })),
-                }))}
-                storeSubdomain={storeSubdomain}
-                emptyMessage={t('comingSoon')}
-            />
-            {products.length > 0 && (
-                <div className="mt-8 text-center">
-                    <Link
-                        href={`/s/${storeSubdomain}/products`}
-                        className="text-sm font-medium underline underline-offset-4"
-                        style={{ color: 'var(--sf-primary)' }}
-                    >
-                        {t('viewAll')}
-                    </Link>
-                </div>
-            )}
+        <section className="animate-in fade-in slide-in-from-bottom-2 duration-700">
+            <Container innerClassName="py-12">
+                <Title
+                    size="lg"
+                    style={{ color: 'var(--sf-text)' }}
+                    className="border-none mb-6 pb-0"
+                >
+                    {heading}
+                </Title>
+                <StorefrontProductGrid
+                    products={products.map((p) => ({
+                        id: p.id,
+                        name: p.name,
+                        slug: p.slug,
+                        isNew: p.isNew,
+                        isOnSale: p.isOnSale,
+                        isFeatured: p.isFeatured,
+                        images: p.images.map((img) => ({
+                            url: img.url,
+                            altText: img.altText,
+                            isPrimary: img.isPrimary,
+                        })),
+                        variants: p.variants.map((v) => ({
+                            price: v.price.toString(),
+                            promotionalPrice: v.promotionalPrice?.toString() ?? null,
+                        })),
+                    }))}
+                    storeSubdomain={storeSubdomain}
+                    emptyMessage={t('comingSoon')}
+                />
+                {products.length > 0 && (
+                    <div className="mt-8 text-center">
+                        <Link
+                            href={`/s/${storeSubdomain}/products`}
+                            className="text-sm font-medium underline underline-offset-4"
+                            style={{ color: 'var(--sf-primary)' }}
+                        >
+                            {t('viewAll')}
+                        </Link>
+                    </div>
+                )}
+            </Container>
         </section>
     );
 }
