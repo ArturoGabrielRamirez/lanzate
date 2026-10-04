@@ -23,7 +23,6 @@ import { NextResponse } from 'next/server';
 
 import { getDbUserByFacebookIdData } from '@/features/auth/data/get-db-user-by-facebook-id.data';
 import { verifyAndDecodeSignedRequest } from '@/features/auth/utils/verify-facebook-signed-request';
-import { createDeletionLogData } from '@/features/profile/data/create-deletion-log.data';
 import { requestDeletionService } from '@/features/profile/services/deletion.service';
 
 export async function POST(request: Request): Promise<Response> {
@@ -78,16 +77,17 @@ export async function POST(request: Request): Promise<Response> {
     const dbUser = await getDbUserByFacebookIdData(facebookUserId);
 
     if (dbUser) {
+      // Merges this call's metadata into the SAME REQUEST log entry
+      // requestDeletionService writes — must never be a second, separate
+      // log row: cancelDeletionService recovers storefrontDisabledStoreIds
+      // from that log, and a second row without that field used to get
+      // picked up instead, silently breaking storefrontEnabled restoration
+      // for any account whose deletion was ever requested via this webhook
+      // (docs/account-store-branch-lifecycle.md §7).
       await requestDeletionService(dbUser.id, {
         reason: 'Facebook data deletion request',
         ipAddress: '0.0.0.0',
         userAgent: 'Facebook Data Deletion Callback',
-      });
-
-      await createDeletionLogData({
-        userId: dbUser.id,
-        action: 'REQUEST',
-        reason: 'Facebook data deletion request',
         additionalData: {
           source: 'facebook_callback',
           confirmation_code: confirmationCode,

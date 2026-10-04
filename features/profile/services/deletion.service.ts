@@ -37,7 +37,7 @@ export async function requestDeletionService(
   userId: string,
   input: RequestDeletionServiceInput,
 ): Promise<RequestDeletionResult> {
-  const { reason, ipAddress, userAgent } = input;
+  const { reason, ipAddress, userAgent, additionalData: extraLogData } = input;
 
   // Block the request at the source instead of silently abandoning open
   // orders 30 days later when the force-close cron finds no owner left to
@@ -100,6 +100,11 @@ export async function requestDeletionService(
         ipAddress,
         userAgent,
         additionalData: {
+          // Caller-supplied metadata (e.g. the Facebook webhook's
+          // confirmation_code) goes first so none of the fields below —
+          // especially storefrontDisabledStoreIds, which
+          // cancelDeletionService depends on — can ever be overridden by it.
+          ...extraLogData,
           scheduledFor: deletionScheduledAt.toISOString(),
           processingMethod: DELETION_LOG.PROCESSING_METHOD,
           cronFrequency: DELETION_CONFIG.IS_TESTING_MODE
@@ -157,15 +162,36 @@ export async function cancelDeletionService(
     // Restore storefrontEnabled only on the stores requestDeletionService
     // itself disabled — never on stores that were already hidden for the
     // owner's own reasons before the deletion request.
-    const lastRequestLog = await tx.userDeletionLog.findFirst({
-      where: { userId, action: 'REQUEST' },
+    //
+    // Must read the EARLIEST REQUEST log of the CURRENT cycle (i.e. the one
+    // right after the most recent CANCEL, if any) — not the most recent
+    // REQUEST log. The only legitimate way requestDeletionService runs more
+    // than once while already pending is the Facebook data-deletion webhook
+    // retrying (see requestDeletionService's docstring): by the second call
+    // every store is already disabled, so it logs an EMPTY
+    // storefrontDisabledStoreIds. Picking "most recent" would pick that
+    // empty retry log instead of the one that actually recorded which
+    // stores got disabled, silently defeating the restore below
+    // (docs/account-store-branch-lifecycle.md §7).
+    const lastCancelLog = await tx.userDeletionLog.findFirst({
+      where: { userId, action: 'CANCEL' },
       orderBy: { createdAt: 'desc' },
+      select: { createdAt: true },
+    });
+
+    const currentCycleRequestLog = await tx.userDeletionLog.findFirst({
+      where: {
+        userId,
+        action: 'REQUEST',
+        ...(lastCancelLog ? { createdAt: { gt: lastCancelLog.createdAt } } : {}),
+      },
+      orderBy: { createdAt: 'asc' },
       select: { additionalData: true },
     });
     const storefrontDisabledStoreIds = Array.isArray(
-      (lastRequestLog?.additionalData as { storefrontDisabledStoreIds?: unknown })?.storefrontDisabledStoreIds,
+      (currentCycleRequestLog?.additionalData as { storefrontDisabledStoreIds?: unknown })?.storefrontDisabledStoreIds,
     )
-      ? ((lastRequestLog!.additionalData as { storefrontDisabledStoreIds: string[] }).storefrontDisabledStoreIds)
+      ? ((currentCycleRequestLog!.additionalData as { storefrontDisabledStoreIds: string[] }).storefrontDisabledStoreIds)
       : [];
 
     if (storefrontDisabledStoreIds.length > 0) {

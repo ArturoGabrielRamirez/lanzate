@@ -149,11 +149,20 @@ export interface CancelDeletionInput {
 
 /**
  * Parameters passed to requestDeletionService after action-layer validation.
+ *
+ * `additionalData` lets a caller merge extra fields into the SAME REQUEST
+ * log entry this service already writes — e.g. the Facebook data-deletion
+ * webhook attaches its `confirmation_code`. It must never write a second,
+ * separate log row of its own: cancelDeletionService recovers
+ * `storefrontDisabledStoreIds` from the request log, and a second row
+ * without that field becomes indistinguishable from "nothing to restore"
+ * (see docs/account-store-branch-lifecycle.md §7, the storefrontEnabled bug).
  */
 export interface RequestDeletionServiceInput {
   reason: string;
   ipAddress: string;
   userAgent: string;
+  additionalData?: Record<string, unknown>;
 }
 
 /**
