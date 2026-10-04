@@ -816,7 +816,8 @@
       "adjustmentNotFound": "No hay un reporte pendiente para este lote. Primero usá 'Reportar para revisión' para solicitar el ajuste.",
       "batchAlreadyApproved": "Este ajuste ya fue aprobado",
       "createFailed": "No se pudo crear el lote",
-      "actionFailed": "No se pudo realizar la accion sobre el lote"
+      "actionFailed": "No se pudo realizar la accion sobre el lote",
+      "creditedQuantityExceedsBatch": "La cantidad acreditada no puede superar la cantidad original del lote"
     }
   },
   "success": {

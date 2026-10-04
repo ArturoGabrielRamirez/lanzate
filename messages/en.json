@@ -794,7 +794,8 @@
       "adjustmentNotFound": "No pending report found for this batch. Use 'Report for review' first to request the adjustment.",
       "batchAlreadyApproved": "This adjustment has already been approved",
       "createFailed": "Failed to create batch",
-      "actionFailed": "Failed to perform action on batch"
+      "actionFailed": "Failed to perform action on batch",
+      "creditedQuantityExceedsBatch": "Credited quantity cannot exceed the original batch quantity"
     },
     "employees": {
       "cannotInviteSelf": "The store owner cannot accept an invitation as an employee",
