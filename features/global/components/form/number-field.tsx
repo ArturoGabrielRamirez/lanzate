@@ -13,6 +13,7 @@ import {
 import { Controller, useForm, useFormContext } from "react-hook-form";
 
 import { type NumberFieldProps } from "@/features/global/types/form";
+import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import {
   Field,
   FieldDescription,
@@ -214,8 +215,13 @@ export function NumberField({
             {fieldState.invalid && (
               <FieldError
                 errors={[
-                  translateError && fieldState.error?.message
-                    ? { message: translateError(fieldState.error.message) }
+                  fieldState.error?.message
+                    ? {
+                        ...fieldState.error,
+                        message: translateError
+                          ? translateError(fieldState.error.message)
+                          : translateMessageKey(fieldState.error.message, t, fieldState.error.message),
+                      }
                     : fieldState.error,
                 ]}
               />
