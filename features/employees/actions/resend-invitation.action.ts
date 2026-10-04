@@ -7,7 +7,7 @@ import { getStoreInvitationByIdData } from '@/features/employees/data/get-store-
 import { resendInvitationService } from '@/features/employees/services/invitation.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 export async function resendInvitationAction(invitationId: string, subdomain: string) {
   return actionWrapper(async () => {
@@ -16,11 +16,8 @@ export async function resendInvitationAction(invitationId: string, subdomain: st
     const invitation = await getStoreInvitationByIdData(invitationId);
     if (!invitation) throw new Error('errors.employees.invitationNotFound');
 
-    const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
-    if (!accessContext || accessContext.store.id !== invitation.storeId) throw new Error('errors.employees.invitationNotFound');
-    if (!accessContext.isOwner && !accessContext.permissions.can_manage_employees) {
-      throw new Error('errors.employees.unauthorized');
-    }
+    // Verifies access, permission, and that the store is not disabled/closed.
+    await requireStoreAccessForAction(invitation.storeId, dbUser.id, 'can_manage_employees');
 
     const inviterName =
       dbUser.displayName ??

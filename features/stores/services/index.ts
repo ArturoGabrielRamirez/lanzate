@@ -14,3 +14,8 @@ export { getBranchTopProductsService } from '@/features/stores/services/get-bran
 export { updateBranchService } from '@/features/stores/services/update-branch.service';
 export { deleteBranchService } from '@/features/stores/services/delete-branch.service';
 export { getUserPosStoresService } from '@/features/stores/services/get-user-pos-stores.service';
+export {
+  requireStoreAccess,
+  requireStoreAccessForAction,
+  requireStoreAccessForActionBySubdomain,
+} from '@/features/stores/services/require-store-access.service';

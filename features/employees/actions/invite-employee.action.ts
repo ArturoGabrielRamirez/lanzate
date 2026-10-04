@@ -8,8 +8,7 @@ import { sendInvitationService } from '@/features/employees/services/invitation.
 import type { StoreInvitation } from '@/features/employees/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
-
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 export async function inviteEmployeeAction(
   storeId: string,
@@ -24,11 +23,8 @@ export async function inviteEmployeeAction(
       stripUnknown: true,
     });
 
-    const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
-    if (!accessContext || accessContext.store.id !== storeId) throw new Error('errors.employees.notFound');
-    if (!accessContext.isOwner && !accessContext.permissions.can_manage_employees) {
-      throw new Error('errors.employees.unauthorized');
-    }
+    // Verifies access, permission, and that the store is not disabled/closed.
+    const accessContext = await requireStoreAccessForAction(storeId, dbUser.id, 'can_manage_employees');
 
     const storeName = accessContext.store.name;
     const inviterName =

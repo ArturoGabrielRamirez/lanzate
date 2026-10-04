@@ -723,6 +723,8 @@
       "subdomainTaken": "Este subdominio ya esta en uso. Por favor elige uno diferente.",
       "notAuthenticated": "Debés iniciar sesion para continuar",
       "notFound": "Tienda no encontrada",
+      "disabled": "Esta tienda no está disponible actualmente",
+      "closed": "Esta tienda ha sido cerrada",
       "subdomainRequired": "El subdominio es obligatorio",
       "storeIdRequired": "El ID de la tienda es obligatorio",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente."

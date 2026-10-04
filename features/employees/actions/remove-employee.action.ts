@@ -7,7 +7,7 @@ import { getStoreEmployeeByIdData } from '@/features/employees/data/get-store-em
 import { removeEmployeeService } from '@/features/employees/services/employee-management.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 import { prisma } from '@/lib/prisma';
 
 export async function removeEmployeeAction(employeeId: string, subdomain: string) {
@@ -17,14 +17,21 @@ export async function removeEmployeeAction(employeeId: string, subdomain: string
     const employee = await getStoreEmployeeByIdData(employeeId);
     if (!employee) throw new Error('errors.employees.notFound');
 
-    const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
-    if (!accessContext || accessContext.store.id !== employee.storeId) throw new Error('errors.employees.notFound');
+    // Verifies access, permission, and that the store is not disabled/closed.
+    const accessContext = await requireStoreAccessForAction(
+      employee.storeId,
+      dbUser.id,
+      'can_manage_employees',
+    );
 
-    const { isOwner } = accessContext;
-    if (!isOwner) {
+    if (!accessContext.isOwner) {
       if (employee.userId === dbUser.id) throw new Error('errors.employees.cannotEditSelf');
-      if (!accessContext.permissions.can_manage_employees) throw new Error('errors.employees.unauthorized');
-      const target = await prisma.storeEmployee.findUnique({ where: { id: employeeId }, select: { role: true } });
+
+      // Only the owner can remove a manager.
+      const target = await prisma.storeEmployee.findUnique({
+        where: { id: employeeId },
+        select: { role: true },
+      });
       if (target?.role === 'MANAGER') throw new Error('errors.employees.unauthorized');
     }
 
