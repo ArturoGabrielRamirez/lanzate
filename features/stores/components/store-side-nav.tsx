@@ -57,10 +57,17 @@ export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
 
   const allSectionItems = getSubNavButtons(storeBase, segment, subsegment, subNavLabels);
 
-  // Operations sub-nav: Inicio visible to all; employees get a home-link instead of /operations
-  // Products sub-nav: filter expiry based on employee permissions
-  const sectionItems = segment === "operations"
+  const isEmployee = accessContext && !accessContext.isOwner;
+
+  // Home (segment='') and operations share the same sub-nav so the sidebar stays consistent.
+  // Employees: Inicio → store root (their home); active when at segment=''.
+  // Owners: Inicio → /operations (their dashboard); active when at home or at /operations root.
+  const opsSourceItems = segment === 'operations'
     ? allSectionItems
+    : getSubNavButtons(storeBase, 'operations', '', subNavLabels);
+
+  const sectionItems = segment === 'operations' || segment === ''
+    ? opsSourceItems
         .filter((_: NavBtn, idx: number) => {
           if (idx === 0) return true;
           if (idx === 1) return canSeeSection(accessContext, ["can_manage_branches"]);
@@ -68,10 +75,11 @@ export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
           return true;
         })
         .map((item: NavBtn, mapIdx: number) => {
-          if (mapIdx === 0 && accessContext && !accessContext.isOwner) {
-            return { ...item, href: storeBase, active: false };
+          if (mapIdx !== 0) return item;
+          if (isEmployee) {
+            return { ...item, href: storeBase, active: segment === '' };
           }
-          return item;
+          return { ...item, active: segment === '' || (segment === 'operations' && subsegment === '') };
         })
     : segment === "products"
     ? allSectionItems.filter((_: NavBtn, idx: number) => {
