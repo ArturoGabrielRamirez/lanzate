@@ -23,8 +23,8 @@ export function StoreTopNav({ subdomain, notificationsData }: StoreTopNavProps) 
     {
       key: "operations",
       label: t("myStore"),
-      href: `${storeBase}/operations`,
-      active: segment === "operations",
+      href: storeBase,
+      active: segment === "" || segment === "operations",
       shortcut: "1",
     },
     {
