@@ -4536,6 +4536,9 @@
         "body2": "Si creés que esto es un error, por favor contactá a nuestro equipo de soporte indicando el código de confirmación que recibiste."
       }
     },
+    "accountRemoved": {
+      "loading": "Cerrando tu sesión…"
+    },
     "dangerZone": {
       "title": "Zona de Peligro",
       "description": "Eliminar tu cuenta es irreversible. Tu cuenta será programada para eliminación y eliminada permanentemente luego de un período de gracia de 30 días.",

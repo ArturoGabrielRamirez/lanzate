@@ -4532,6 +4532,9 @@
         "body2": "If you believe this is an error, please contact our support team with the confirmation code you received."
       }
     },
+    "accountRemoved": {
+      "loading": "Signing you out…"
+    },
     "dangerZone": {
       "title": "Danger Zone",
       "description": "Deleting your account is irreversible. Your account will be scheduled for deletion and permanently removed after a 30-day grace period.",

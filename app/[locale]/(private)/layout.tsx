@@ -35,6 +35,8 @@ export const metadata: Metadata = {
  * Features:
  * - Authenticates user via Supabase Auth
  * - Redirects to login if not authenticated
+ * - Terminal gate: redirects to /account-removed (which signs the session
+ *   out) if the account was already anonymized by the deletion cron
  * - Wraps children with AccessManagerProvider
  * - Passes user session with accountType as role
  * - Renders PrivateHeader navigation
@@ -51,6 +53,19 @@ export default async function PrivateLayout({
   const { dbUser } = await requireAuth().catch(() => {
     redirect(`/${locale}/login`);
   });
+
+  // Terminal check: the account finished its 30-day grace period and the
+  // SQL cron already anonymized it, but the Supabase Auth user itself
+  // isn't purged until Stage 6 (can lag up to ~a day — see
+  // docs/account-store-branch-lifecycle.md §7), so a stale-but-still-valid
+  // session can land back here. isPendingDeletion() below deliberately
+  // excludes isAnonymized (nothing left to cancel at that point), so it
+  // would never catch this on its own — redirect to a page that actually
+  // signs the session out, instead of silently granting a ghost account
+  // full dashboard access for as long as Stage 6 hasn't run yet.
+  if (dbUser.isAnonymized) {
+    redirect(`/${locale}/account-removed`);
+  }
 
   // Deletion gate: if the user has a pending deletion, restrict access to
   // /profile/danger and the order-management routes carved out by
