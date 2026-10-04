@@ -735,12 +735,10 @@
       "subdomainTaken": "Este subdominio ya esta en uso. Por favor elige uno diferente.",
       "notAuthenticated": "Debés iniciar sesion para continuar",
       "notFound": "Tienda no encontrada",
-      "disabled": "Esta tienda no está disponible actualmente",
-      "closed": "Esta tienda ha sido cerrada",
-      "subdomainRequired": "El subdominio es obligatorio",
-      "storeIdRequired": "El ID de la tienda es obligatorio",
       "disabled": "Esta tienda está deshabilitada. Contactá al dueño para más información.",
       "closed": "Esta tienda fue cerrada y ya no puede modificarse.",
+      "subdomainRequired": "El subdominio es obligatorio",
+      "storeIdRequired": "El ID de la tienda es obligatorio",
       "alreadyClosed": "Esta tienda ya está cerrada.",
       "hasOpenOrders": "Esta tienda tiene pedidos en curso. Esperá a que se completen o cancelen antes de cerrarla.",
       "ownerPendingDeletion": "No podés cerrar esta tienda mientras tu cuenta tenga un borrado pendiente. Cancelá el borrado en Mi cuenta > Zona de peligro para poder cerrarla.",
@@ -791,12 +789,11 @@
       "removeFailed": "No se pudo remover al empleado",
       "updateFailed": "No se pudo actualizar al empleado",
       "invitationNotFound": "Invitación no encontrada",
-      "ownerPendingDeletion": "Esta tienda está siendo cerrada y no puede aceptar nuevos miembros",
+      "ownerPendingDeletion": "No se pueden invitar ni incorporar nuevos empleados mientras la cuenta del dueño tenga un borrado pendiente.",
       "invitationAlreadyProcessed": "La invitación ya fue procesada",
       "invitationExpired": "La invitación ha expirado",
       "cannotInviteSelf": "El propietario de la tienda no puede aceptar una invitación como empleado",
-      "emailMismatch": "Esta invitación fue enviada a otra dirección de email. Iniciá sesión con la cuenta correcta.",
-      "ownerPendingDeletion": "No se pueden invitar ni incorporar nuevos empleados mientras la cuenta del dueño tenga un borrado pendiente."
+      "emailMismatch": "Esta invitación fue enviada a otra dirección de email. Iniciá sesión con la cuenta correcta."
     },
     "saleEvents": {
       "unauthorized": "No tenés permiso para realizar esta acción",
@@ -3946,7 +3943,7 @@
           "priceLabel": "Precio",
           "pricePlaceholder": "0.00",
           "stockLabel": "Stock",
-          "stockPlaceholder": "Sin límite",
+          "stockPlaceholder": "0",
           "stockExpiryManagedTooltip": "El stock de este producto se gestiona mediante lotes de vencimiento. Administralo desde Operaciones → Vencimientos.",
           "expiryManageLink": "Ir a Vencimientos",
           "expiryStockWarning": "Este producto ya tiene {count} unidades registradas. Creá un lote inicial en Vencimientos para que quede sincronizado.",
@@ -3978,10 +3975,11 @@
           "variantSkuPlaceholder": "SKU",
           "variantSkuTooltip": "Código único interno para identificar esta variante en tu inventario.",
           "variantPriceTooltip": "El precio de venta de esta variante.",
-          "variantStockPlaceholder": "Sin límite",
+          "variantStockPlaceholder": "0",
           "variantStockTooltip": "Las unidades disponibles de esta variante. Déjalo vacío si no querés llevar control de stock.",
           "variantPriceRequired": "Todas las variantes deben tener un precio mayor a 0 para poder continuar.",
-          "removeVariant": "Eliminar variante"
+          "removeVariant": "Eliminar variante",
+          "unlimitedStockLabel": "Stock ilimitado"
         },
         "typeSpecific": {
           "physicalLabel": "Producto Físico",
@@ -4332,8 +4330,7 @@
         "incompleteBasicInfo": "Completá la información básica del producto",
         "incompleteVariants": "Revisá las opciones y variantes del producto",
         "storeNotFound": "No se encontró la tienda"
-      }
-    ,
+      },
       "batchCreateSuccess": "Lote creado exitosamente",
       "batchCreateFailed": "Error al crear el lote. Por favor crealo desde Vencimientos.",
       "batchSection": {
