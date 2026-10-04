@@ -1,5 +1,6 @@
 "use client";
 
+import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { startTransition, useCallback, useMemo } from "react";
 import { toast } from "sonner";
@@ -9,6 +10,7 @@ import { useMultiStepFormKeyboard } from "@/features/global/hooks/use-multi-step
 import { getNextVisibleStep } from "@/features/global/utils/step-navigation";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { createProductAction } from "@/features/products/actions";
+import { createBatchAction } from "@/features/product-expiry/actions/create-batch.action";
 import { CreateProductDialogHeader } from "@/features/products/components/create-form/create-product-dialog-header";
 import { ProductFormContent } from "@/features/products/components/shared/product-form-content";
 import { PRODUCT_SUCCESS_MESSAGES, PRODUCT_ERROR_MESSAGES } from "@/features/products/constants";
@@ -23,6 +25,8 @@ import { mapFormStateToActionInput } from "@/features/products/utils";
  */
 export function CreateProductFormContent({ storeId, onGoBack, onCancel }: CreateProductFormContentProps) {
   const t = useTranslations();
+  const params = useParams();
+  const subdomain = params.subdomain as string;
   const {
     step,
     isStepValid,
@@ -89,6 +93,32 @@ export function CreateProductFormContent({ storeId, onGoBack, onCancel }: Create
             )
           );
           return;
+        }
+
+        // C2: create initial batch if tracksExpiry and batch data is provided
+        const { initialBatch } = values.configurations;
+        const productId = result.payload?.id;
+        if (
+          values.configurations.tracksExpiry &&
+          productId &&
+          subdomain &&
+          initialBatch?.quantity &&
+          initialBatch.quantity > 0 &&
+          initialBatch.expiryDate &&
+          initialBatch.branchId
+        ) {
+          const batchResult = await createBatchAction(subdomain, {
+            productId,
+            variantId: null,
+            branchId: initialBatch.branchId,
+            quantity: initialBatch.quantity,
+            expiryDate: new Date(initialBatch.expiryDate),
+            receivedAt: new Date(),
+            batchCode: initialBatch.batchCode ?? null,
+          });
+          if (batchResult.hasError) {
+            toast.warning(t("products.create.initialBatchWarning"));
+          }
         }
 
         toast.success(t(PRODUCT_SUCCESS_MESSAGES.CREATE));

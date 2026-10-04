@@ -3933,7 +3933,18 @@
           "onSaleLabel": "En oferta",
           "onSaleDescription": "Muestra un badge de \"Oferta\" en el producto.",
           "allowPromotionsLabel": "Permitir promociones",
-          "allowPromotionsDescription": "Permite que este producto participe en promociones."
+          "allowPromotionsDescription": "Permite que este producto participe en promociones.",
+          "tracksExpiryLabel": "Control de vencimientos",
+          "tracksExpiryDescription": "Registra lotes con fecha de vencimiento para gestionar stock por FIFO.",
+          "branchLoadError": "No se pudieron cargar las sucursales",
+          "initialBatchTitle": "Lote inicial (opcional)",
+          "initialBatchDescription": "Si ya tenés stock en tránsito o en depósito, registralo ahora. Podés agregar más lotes después desde Operaciones → Vencimientos.",
+          "initialBatchBranchLabel": "Sucursal",
+          "initialBatchBranchPlaceholder": "Seleccioná una sucursal",
+          "initialBatchQuantityLabel": "Cantidad",
+          "initialBatchExpiryLabel": "Fecha de vencimiento",
+          "initialBatchCodeLabel": "Código de lote",
+          "initialBatchCodePlaceholder": "Ej: LOT-2026-10"
         },
         "optionsVariants": {
           "simpleLabel": "Producto simple",
@@ -4075,7 +4086,8 @@
           "title": "Configuraciones",
           "subtitle": "Configurá opciones adicionales del producto."
         }
-      }
+      },
+      "initialBatchWarning": "Producto creado, pero el lote inicial no pudo registrarse. Crealo desde Vencimientos."
     },
     "list": {
       "limitTooltip": "Alcanzaste el límite de {limit} productos para tu plan. Mejorá tu suscripción para seguir creando.",

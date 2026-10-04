@@ -3929,7 +3929,18 @@
           "onSaleLabel": "On sale",
           "onSaleDescription": "Shows a \"Sale\" badge on the product.",
           "allowPromotionsLabel": "Allow promotions",
-          "allowPromotionsDescription": "Allow this product to participate in promotions."
+          "allowPromotionsDescription": "Allow this product to participate in promotions.",
+          "tracksExpiryLabel": "Expiry tracking",
+          "tracksExpiryDescription": "Track batches with expiry dates and manage stock via FIFO.",
+          "branchLoadError": "Could not load branches",
+          "initialBatchTitle": "Initial batch (optional)",
+          "initialBatchDescription": "If you already have stock in transit or storage, register it now. You can add more batches later from Operations → Expiry.",
+          "initialBatchBranchLabel": "Branch",
+          "initialBatchBranchPlaceholder": "Select a branch",
+          "initialBatchQuantityLabel": "Quantity",
+          "initialBatchExpiryLabel": "Expiry date",
+          "initialBatchCodeLabel": "Batch code",
+          "initialBatchCodePlaceholder": "e.g. LOT-2026-10"
         },
         "optionsVariants": {
           "simpleLabel": "Simple product",
@@ -4071,7 +4082,8 @@
           "title": "Configurations",
           "subtitle": "Configure additional product options."
         }
-      }
+      },
+      "initialBatchWarning": "Product created, but the initial batch could not be registered. Add it from Expiry Tracking."
     },
     "list": {
       "limitTooltip": "You've reached the limit of {limit} products for your plan. Upgrade your subscription to keep creating.",

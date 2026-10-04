@@ -50,7 +50,7 @@ export function OptionsVariantsStep() {
   const { values, setValues, setStepValid } = useCreateProductContext();
   const { variants } = values;
   const { hasVariants, options, variants: variantsList, simpleVariant } = variants;
-  const tracksExpiry = values.basicInfo.tracksExpiry ?? false;
+  const tracksExpiry = values.configurations.tracksExpiry;
   const params = useParams();
   const locale = params.locale as string;
   const subdomain = params.subdomain as string;

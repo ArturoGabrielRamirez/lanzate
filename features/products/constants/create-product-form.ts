@@ -68,6 +68,8 @@ export const CREATE_PRODUCT_INITIAL_VALUES: CreateProductFormState = {
     isNew: true,
     isOnSale: false,
     allowPromotions: true,
+    tracksExpiry: false,
+    initialBatch: null,
     digital: null,
     physical: {
       weight: null,
