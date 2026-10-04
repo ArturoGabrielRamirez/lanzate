@@ -67,7 +67,20 @@ export default async function InvitePage({ params }: InvitePageProps) {
     }
   }
 
-  const dbUser = await getUserBySupabaseId(session.user.id);
+  // A live session with no matching `users` row is a known edge case (e.g.
+  // a recovery session from PasswordResetHandler before the new password is
+  // submitted, or any session predating the self-heal work in
+  // ensure-db-user.service.ts) — getUserBySupabaseId throws uncaught on a
+  // miss, which would otherwise crash this Server Component with a 500
+  // instead of degrading gracefully, same pattern already guarded against
+  // in /u/[username]/page.tsx and /s/[subdomain]/my-orders/page.tsx
+  // (docs/account-store-branch-lifecycle.md §7, hallazgo "invite crash").
+  let dbUser;
+  try {
+    dbUser = await getUserBySupabaseId(session.user.id);
+  } catch {
+    redirect(`/login?redirect=/invite/${token}`);
+  }
 
   const isOwner = dbUser?.id === invitation.store.ownerId;
   if (isOwner) {
