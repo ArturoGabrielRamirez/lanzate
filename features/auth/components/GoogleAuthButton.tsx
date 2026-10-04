@@ -26,6 +26,10 @@ import { translateMessageKey } from "@/features/global/utils/translate-message-k
  * - Locale preservation through OAuth flow
  *
  * @param locale - The user's locale preference ('es' or 'en')
+ * @param redirectTo - Optional post-auth destination (e.g. `/invite/abc123`),
+ *   same value the page reads from `?redirect=` and passes to the password
+ *   form — without forwarding it here too, this button silently dropped it
+ *   (docs/account-store-branch-lifecycle.md §7, hallazgo 21).
  *
  * @example
  * ```tsx
@@ -41,7 +45,7 @@ import { translateMessageKey } from "@/features/global/utils/translate-message-k
  * }
  * ```
  */
-export function GoogleAuthButton({ locale }: { locale: string }) {
+export function GoogleAuthButton({ locale, redirectTo }: { locale: string; redirectTo?: string }) {
   const [isPending, startTransition] = useTransition();
   const t = useTranslations();
 
@@ -52,7 +56,7 @@ export function GoogleAuthButton({ locale }: { locale: string }) {
         const loadingToast = toast.loading(t(AUTH_OAUTH_UI_MESSAGES.GOOGLE_LOADING));
 
         // Call the server action to get OAuth URL, passing locale
-        const result = await handleGoogleLoginAction(locale);
+        const result = await handleGoogleLoginAction(locale, redirectTo);
 
         // Dismiss loading toast
         toast.dismiss(loadingToast);

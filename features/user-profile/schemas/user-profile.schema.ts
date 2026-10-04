@@ -68,10 +68,27 @@ export type FollowUserSchemaInput = yup.InferType<typeof followUserSchema>;
  * Rules:
  * - Alphanumeric characters and underscores only (a-z, A-Z, 0-9, _)
  * - Between 3 and 30 characters
+ * - Normalized to lowercase before any check runs
+ *
+ * The lowercase normalization matters because `generateUsername` (signup's
+ * auto-generation) always produces lowercase, but this schema used to allow
+ * mixed case on a manual edit — and `User.username` is a case-sensitive
+ * `@unique` column in Postgres (no `citext`, same situation `normalizeEmail`
+ * fixed for `email`). Without normalizing here too, "JohnDoe" and "johndoe"
+ * could coexist as two different users' public profile handles at
+ * `/u/<username>` — exactly the impersonation-adjacent confusion
+ * RESERVED_USERNAMES exists to prevent, just between two legitimate
+ * usernames instead of a reserved one
+ * (docs/account-store-branch-lifecycle.md §7, hallazgo 24). `.lowercase()`
+ * runs as a transform before `.matches()`/`.test()` below see the value, so
+ * both the availability check (checkUsernameAvailabilityAction) and the
+ * actual update (updateUsernameAction) always operate on the same
+ * normalized candidate.
  */
 export const usernameSchema = yup.object({
   username: yup
     .string()
+    .lowercase()
     .required(V.USERNAME_REQUIRED)
     .min(3, V.USERNAME_MIN)
     .max(30, V.USERNAME_MAX)
@@ -79,7 +96,7 @@ export const usernameSchema = yup.object({
     .test(
       'not-reserved',
       V.USERNAME_RESERVED,
-      (value) => !value || !RESERVED_USERNAMES.includes(value.toLowerCase()),
+      (value) => !value || !RESERVED_USERNAMES.includes(value),
     ),
 });
 

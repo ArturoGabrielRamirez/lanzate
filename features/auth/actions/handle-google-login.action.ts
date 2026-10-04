@@ -23,11 +23,18 @@ import { createClient } from '@/lib/supabase/server';
  * 4. Return redirect URL for OAuth
  *
  * @param locale - The user's locale preference ('es' or 'en')
+ * @param redirectTo - Optional post-auth destination (same `?redirect=`
+ *   convention as handleSignupAction/handleLoginAction) — without this, the
+ *   OAuth buttons silently dropped whatever `?redirect=` the login/signup
+ *   page had (invite-acceptance links, the storefront's "log in to see your
+ *   orders" prompts, the post-checkout signup nudge, etc.), unlike every
+ *   other entry point into this flow
+ *   (docs/account-store-branch-lifecycle.md §7, hallazgo 21).
  * @returns ServerResponse with OAuth redirect URL
  *
  * @example
  * ```tsx
- * const result = await handleGoogleLoginAction('en');
+ * const result = await handleGoogleLoginAction('en', '/invite/abc123');
  *
  * if (!result.hasError && result.payload?.url) {
  *   // Redirect user to Google OAuth page
@@ -35,12 +42,15 @@ import { createClient } from '@/lib/supabase/server';
  * }
  * ```
  */
-export async function handleGoogleLoginAction(locale: string = 'es') {
+export async function handleGoogleLoginAction(locale: string = 'es', redirectTo?: string) {
   return actionWrapper(async () => {
     const supabase = await createClient();
 
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || DEV_BASE_URL;
-    const redirectUrl = `${baseUrl}/auth/callback?locale=${locale}`;
+    const safeRedirect = redirectTo?.startsWith('/') ? redirectTo : undefined;
+    const redirectUrl = safeRedirect
+      ? `${baseUrl}/auth/callback?locale=${locale}&redirect=${encodeURIComponent(safeRedirect)}`
+      : `${baseUrl}/auth/callback?locale=${locale}`;
 
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: GOOGLE_OAUTH_PROVIDER,

@@ -85,8 +85,8 @@ export default async function LoginPage({ params, searchParams }: LoginPageProps
                       </Typography>
                     </div>
                   </div>
-                  <GoogleAuthButton locale={locale} />
-                  <FacebookAuthButton locale={locale} />
+                  <GoogleAuthButton locale={locale} redirectTo={redirect} />
+                  <FacebookAuthButton locale={locale} redirectTo={redirect} />
 
                   {/* Links Section */}
                   <div className="pt-4 space-y-2">

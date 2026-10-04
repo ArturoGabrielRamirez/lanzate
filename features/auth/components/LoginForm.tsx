@@ -94,7 +94,7 @@ export function LoginForm({ redirectTo }: LoginFormProps = {}) {
    */
   function handleResend() {
     startResendTransition(async () => {
-      const result = await handleResendSignupConfirmationAction({ email: pendingEmail });
+      const result = await handleResendSignupConfirmationAction({ email: pendingEmail }, redirectTo);
 
       if (result.hasError) {
         if (result.message === AUTH_ERROR_MESSAGES.RATE_LIMIT_EXCEEDED) {
