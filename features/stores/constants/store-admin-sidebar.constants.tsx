@@ -135,7 +135,7 @@ export function getSubNavButtons(
           label: labels.home,
           href: `${storeBase}/operations`,
           active: subsegment === '',
-          shortcut: ['H'],
+          shortcut: ['X'],
         },
         {
           icon: <MapPin className="size-4.5" />,

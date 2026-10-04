@@ -781,6 +781,7 @@
       },
       "notFound": "Employee not found",
       "cannotEditSelf": "You cannot modify your own permissions. Ask an administrator to change them.",
+      "unauthorized": "You do not have permission to modify this employee.",
       "removeFailed": "Could not remove the employee",
       "updateFailed": "Could not update the employee"
     }
@@ -5048,6 +5049,7 @@
       "operationsEmployees": "Employees",
       "operationsSuppliers": "Suppliers",
       "operationsPurchaseOrders": "Purchase Orders",
+      "operationsExpiry": "Expiry",
       "addBranch": "Add Branch",
       "addEmployee": "Add Employee",
       "addSupplier": "Add Supplier",

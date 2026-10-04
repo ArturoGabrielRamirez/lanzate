@@ -57,7 +57,7 @@ export function EmployeeRowActions({ employee, subdomain }: EmployeeRowActionsPr
           <Trash2 className="size-3.5" />
         </Button>
       </div>
-      <EditEmployeeDialog employee={employee} open={editOpen} onOpenChange={setEditOpen} />
+      <EditEmployeeDialog employee={employee} subdomain={subdomain} open={editOpen} onOpenChange={setEditOpen} />
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}

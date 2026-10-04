@@ -33,14 +33,12 @@ import {
 } from '@/features/global/components/dialog/dialog';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
-export function EditEmployeeDialog({ employee, open, onOpenChange }: EditEmployeeDialogProps) {
+export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: EditEmployeeDialogProps) {
   const t = useTranslations();
   const [isPending, startTransition] = useTransition();
 
   const employeeName =
     employee.user.displayName ?? employee.user.username ?? employee.user.email;
-
-  const subdomain = '';
 
   const {
     register,

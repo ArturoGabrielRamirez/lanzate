@@ -125,6 +125,7 @@ export interface InviteEmployeeDialogProps {
 
 export interface EditEmployeeDialogProps {
   employee: StoreEmployeeWithUser;
+  subdomain: string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }

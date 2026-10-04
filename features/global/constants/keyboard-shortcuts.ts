@@ -110,7 +110,7 @@ export const orderDetailShortcuts: ShortcutEntry[] = [
 export const storeOperationsShortcuts: ShortcutEntry[] = [
   { keys: ['0'], label: 'statusBar.back' },
   { keys: ['1-7'], label: 'statusBar.navigate' },
-  { keys: ['H'], label: 'statusBar.home' },
+  { keys: ['X'], label: 'statusBar.home' },
   { keys: ['S'], label: 'statusBar.branches' },
   { keys: ['L'], label: 'statusBar.employees' },
   { keys: ['V'], label: 'statusBar.suppliers' },
@@ -696,7 +696,7 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
   // Store — Operations sub-navigation (active when in /operations)
   // ============================================================
   {
-    keyCombo: 'H',
+    keyCombo: 'X',
     descriptionKey: 'shortcuts.store.operationsHome',
     category: 'store',
     conditionText: 'conditions.sectionOperations',
@@ -726,17 +726,22 @@ export const KEYBOARD_SHORTCUTS: ShortcutDefinition[] = [
     conditionText: 'conditions.sectionOperations',
   },
   {
+    keyCombo: 'E',
+    descriptionKey: 'shortcuts.store.operationsExpiry',
+    category: 'store',
+    conditionText: 'conditions.sectionOperations',
+  },
+  {
     keyCombo: 'B',
     descriptionKey: 'shortcuts.store.addBranch',
     category: 'store',
     conditionText: 'conditions.sectionOperations',
   },
   {
-    keyCombo: 'K',
+    keyCombo: 'I',
     descriptionKey: 'shortcuts.store.addEmployee',
     category: 'store',
     conditionText: 'conditions.sectionOperations',
-    comingSoon: true,
   },
   {
     keyCombo: 'O',
