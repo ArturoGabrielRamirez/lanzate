@@ -1,14 +1,16 @@
-import { redirect } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
-import { getStoreHeaderAction } from "@/features/stores/actions/get-store-header.action";
+import { requireAuth } from "@/features/auth/utils";
 import { PosCheckoutSection } from "@/features/stores/components/settings/pos/pos-checkout-section";
 import { PosCheckoutSkeleton } from "@/features/stores/components/settings/pos/pos-checkout-skeleton";
 import { PosDisplaySection } from "@/features/stores/components/settings/pos/pos-display-section";
 import { PosDisplaySkeleton } from "@/features/stores/components/settings/pos/pos-display-skeleton";
 import { PosPermissionsSection } from "@/features/stores/components/settings/pos/pos-permissions-section";
 import { PosPermissionsSkeleton } from "@/features/stores/components/settings/pos/pos-permissions-skeleton";
+import { StoreAccessDenied } from "@/features/stores/components/store-access-denied";
+import { getStoreAccessContextData } from "@/features/stores/data/get-store-access-context.data";
 import { PosAccordionProvider } from "@/features/stores/providers/pos-accordion-provider";
 import type { StorefrontPageProps } from "@/features/stores/types";
 
@@ -20,16 +22,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function StorePosSettingsPage({ params }: StorefrontPageProps) {
-  const { subdomain } = await params;
+  const { subdomain, locale } = await params;
+  const { dbUser } = await requireAuth();
 
-  const storeResult = await getStoreHeaderAction(subdomain);
+  const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
+  if (!accessContext) notFound();
 
-  if (storeResult.hasError || !storeResult.payload) {
-    const locale = await getLocale();
-    redirect(`/${locale}/stores`);
+  if (!accessContext.isOwner && !accessContext.permissions.can_manage_store) {
+    return <StoreAccessDenied storeName={accessContext.store.name} backHref={`/${locale}/stores/${subdomain}`} />;
   }
 
-  const storeId = storeResult.payload.id;
+  const storeId = accessContext.store.id;
 
   return (
     <PosAccordionProvider>

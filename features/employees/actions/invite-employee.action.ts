@@ -3,12 +3,12 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
-import { getStoreForInvitationData } from '@/features/employees/data/get-store-for-invitation.data';
 import { inviteEmployeeSchema } from '@/features/employees/schemas/employee.schema';
 import { sendInvitationService } from '@/features/employees/services/invitation.service';
 import type { StoreInvitation } from '@/features/employees/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
 
 export async function inviteEmployeeAction(
@@ -24,8 +24,13 @@ export async function inviteEmployeeAction(
       stripUnknown: true,
     });
 
-    const store = await getStoreForInvitationData(storeId);
-    const storeName = store?.name ?? 'la tienda';
+    const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
+    if (!accessContext || accessContext.store.id !== storeId) throw new Error('errors.employees.notFound');
+    if (!accessContext.isOwner && !accessContext.permissions.can_manage_employees) {
+      throw new Error('errors.employees.unauthorized');
+    }
+
+    const storeName = accessContext.store.name;
     const inviterName =
       dbUser.displayName ??
       (authUser.user_metadata?.full_name as string | undefined) ??

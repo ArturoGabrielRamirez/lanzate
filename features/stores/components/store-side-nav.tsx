@@ -94,6 +94,8 @@ export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
     onClick: () => router.back(),
   };
 
+  const canAccessSettings = canSeeSection(accessContext, ["can_manage_store"]);
+
   const footerItems: NavBtn[] = [
     {
       icon: <CircleHelp className="size-4.5" />,
@@ -102,7 +104,7 @@ export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
       active: HELP_SEGMENTS.includes(segment),
       shortcut: ["R"],
     },
-    ...(segment !== "settings"
+    ...(segment !== "settings" && canAccessSettings
       ? [
           {
             icon: <Settings2 className="size-4.5" />,

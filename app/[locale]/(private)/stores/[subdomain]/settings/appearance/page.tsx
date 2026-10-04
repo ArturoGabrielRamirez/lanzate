@@ -1,10 +1,11 @@
-import { redirect } from 'next/navigation';
-import { getLocale } from 'next-intl/server';
+import { notFound } from 'next/navigation';
 
-import { getStoreHeaderAction } from '@/features/stores/actions/get-store-header.action';
+import { requireAuth } from '@/features/auth/utils';
 import { getStoreThemesAction } from '@/features/stores/actions/get-store-themes.action';
 import { AppearancePageContent } from '@/features/stores/components/settings/appearance/appearance-page-content';
+import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { DEFAULT_STORE_THEME } from '@/features/stores/constants/store.constants';
+import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 import type { StoreTheme, StorefrontPageProps } from '@/features/stores/types';
 
 import type { Metadata } from 'next';
@@ -15,20 +16,24 @@ export const metadata: Metadata = {
 };
 
 export default async function StoreAppearancePage({ params }: StorefrontPageProps) {
-    const { subdomain } = await params;
+    const { subdomain, locale } = await params;
+    const { dbUser } = await requireAuth();
 
-    const [themesResult, storeResult] = await Promise.all([
+    const [themesResult, accessContext] = await Promise.all([
         getStoreThemesAction(subdomain),
-        getStoreHeaderAction(subdomain),
+        getStoreAccessContextData(subdomain, dbUser.id),
     ]);
 
-    if (themesResult.hasError || !themesResult.payload) {
-        const locale = await getLocale();
-        redirect(`/${locale}/stores`);
+    if (!accessContext) notFound();
+
+    if (!accessContext.isOwner && !accessContext.permissions.can_manage_store) {
+        return <StoreAccessDenied storeName={accessContext.store.name} backHref={`/${locale}/stores/${subdomain}`} />;
     }
 
+    if (themesResult.hasError || !themesResult.payload) notFound();
+
     const themes = themesResult.payload;
-    const store = storeResult.payload;
+    const store = accessContext.store;
 
     const activeTheme = themes.find((t) => t.isActive);
     const initialActiveTheme: StoreTheme = activeTheme
