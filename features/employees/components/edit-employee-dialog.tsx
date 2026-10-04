@@ -33,14 +33,12 @@ import {
 } from '@/features/global/components/dialog/dialog';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
-export function EditEmployeeDialog({ employee, open, onOpenChange }: EditEmployeeDialogProps) {
+export function EditEmployeeDialog({ employee, subdomain, open, onOpenChange }: EditEmployeeDialogProps) {
   const t = useTranslations();
   const [isPending, startTransition] = useTransition();
 
   const employeeName =
     employee.user.displayName ?? employee.user.username ?? employee.user.email;
-
-  const subdomain = '';
 
   const {
     register,
@@ -64,6 +62,7 @@ export function EditEmployeeDialog({ employee, open, onOpenChange }: EditEmploye
       can_manage_employees: employee.can_manage_employees,
       can_manage_branches: employee.can_manage_branches,
       can_manage_store: employee.can_manage_store,
+      can_manage_promotions: employee.can_manage_promotions,
       position: employee.position ?? '',
       department: employee.department ?? '',
       salary: employee.salary ?? undefined,

@@ -134,6 +134,13 @@ enum OrderPaymentProvider {
   MERCADOPAGO
 }
 
+enum MpConnectionStatus {
+  PENDING // OAuth iniciado, esperando callback
+  CONNECTED
+  NEEDS_REAUTH // token inválido/revocado del lado de MercadoPago
+  DISCONNECTED
+}
+
 enum OrderPaymentTxnStatus {
   PENDING
   AUTHORIZED
@@ -214,6 +221,7 @@ enum BatchAdjustmentType {
   PERDIDA_TOTAL
   RECLAMO_PROVEEDOR
   RENOVADO
+  CARGA_ERRONEA
 }
 
 enum BatchAdjustmentStatus {
@@ -242,6 +250,12 @@ model User {
   createdAt            DateTime @default(now()) @map("created_at")
   updatedAt            DateTime @updatedAt @map("updated_at")
   termsAcceptedVersion Int      @default(0) @map("terms_accepted_version")
+
+  // Set when the user dismisses the "claim your guest orders" prompt
+  // ("No son mis pedidos"). Claimable-order checks only count orders
+  // created AFTER this timestamp, so a dismissal doesn't silence genuinely
+  // new guest orders placed later with the same email.
+  claimPromptDismissedAt DateTime? @map("claim_prompt_dismissed_at")
 
   // Profile media URLs
   avatarUrl String? @map("avatar_url")
@@ -450,8 +464,13 @@ model Store {
   createdAt         DateTime @default(now()) @map("created_at")
   updatedAt         DateTime @updatedAt @map("updated_at")
 
+  // Soft-delete: a store is closed (never hard-deleted) so historical
+  // Products/Orders/Branches/Payments keep a valid storeId for billing,
+  // reporting, and legal retention purposes. Null = active store.
+  deletedAt DateTime? @map("deleted_at")
+
   // Relations
-  owner            User                   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner            User                        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   products         Product[]
   branches         Branch[]
   bundles          ProductBundle[]
@@ -461,6 +480,7 @@ model Store {
   checkoutSettings StoreCheckoutSettings?
   posSettings      StorePosSettings?
   alertSettings    StoreAlertSettings?
+  mpConnection     StoreMercadoPagoConnection?
   legalContents    StoreLegalContent[]
   employees        StoreEmployee[]
   invitations      StoreInvitation[]
@@ -472,6 +492,7 @@ model Store {
 
   @@index([subdomain])
   @@index([ownerId])
+  @@index([ownerId, deletedAt])
   @@map("stores")
 }
 
@@ -592,6 +613,37 @@ model StoreCheckoutSettings {
   store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
   @@map("store_checkout_settings")
+}
+
+// Marketplace split-payments: each store connects its own MercadoPago
+// account via OAuth so order payments settle directly to the seller
+// (minus the platform's marketplace_fee) instead of a single platform
+// account. mpSellerUserId is the MercadoPago collector id — used to route
+// incoming order-payment webhooks to the right store/token.
+model StoreMercadoPagoConnection {
+  id      String             @id @default(cuid())
+  storeId String             @unique @map("store_id")
+  status  MpConnectionStatus @default(PENDING)
+
+  mpSellerUserId        String?   @unique @map("mp_seller_user_id")
+  accessTokenEncrypted  String?   @map("access_token_encrypted")
+  refreshTokenEncrypted String?   @map("refresh_token_encrypted")
+  tokenExpiresAt        DateTime? @map("token_expires_at")
+  publicKey             String?   @map("public_key")
+  // Raw status string from MercadoPago's own account-verification data —
+  // displayed as-is in the UI, not interpreted/mapped by us.
+  verificationStatus    String?   @map("verification_status")
+
+  connectedAt    DateTime? @map("connected_at")
+  disconnectedAt DateTime? @map("disconnected_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([mpSellerUserId])
+  @@map("store_mercadopago_connections")
 }
 
 model StorePosSettings {
@@ -1139,8 +1191,8 @@ model OrderItem {
   // Relations
   order              Order                  @relation(fields: [orderId], references: [id], onDelete: Cascade)
   fulfillment        OrderFulfillment       @relation(fields: [fulfillmentId], references: [id], onDelete: Restrict)
-  product            Product                @relation(fields: [productId], references: [id], onDelete: Cascade)
-  variant            ProductVariant?        @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  product            Product                @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant            ProductVariant?        @relation(fields: [variantId], references: [id], onDelete: Restrict)
   reservations       InventoryReservation[]
   inventoryMovements InventoryMovement[]    @relation("inventory_movement_order_item")
   reviews            ProductReview[]
@@ -1470,6 +1522,7 @@ model StoreEmployee {
   can_manage_employees Boolean @default(false)
   can_manage_branches  Boolean @default(false)
   can_manage_store     Boolean @default(false)
+  can_manage_promotions Boolean @default(false)
 
   // Status and HR fields
   is_active  Boolean   @default(true)
@@ -1516,6 +1569,7 @@ model StoreInvitation {
   can_manage_employees Boolean @default(false)
   can_manage_branches Boolean @default(false)
   can_manage_store    Boolean @default(false)
+  can_manage_promotions Boolean @default(false)
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
@@ -1709,7 +1763,7 @@ model AiConversation {
   userId    String    @map("user_id")
   storeId   String    @map("store_id")
   closedAt       DateTime? @map("closed_at")
-  contextSummary String?   @db.Text @map("context_summary")
+  contextSummary String?   @map("context_summary")
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
 

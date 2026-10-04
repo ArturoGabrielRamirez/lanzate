@@ -5,7 +5,7 @@
  * Used to pre-populate permission checkboxes in the invite form
  * when the user selects a role. Defaults remain editable.
  *
- * MANAGER — all 10 permissions ON
+ * MANAGER — all 11 permissions ON
  * EMPLOYEE — only can_create_orders and can_update_orders ON
  */
 
@@ -26,6 +26,7 @@ export const EMPLOYEE_PERMISSION_DEFAULTS: Record<StoreEmployeeRole, StoreEmploy
     can_manage_employees: true,
     can_manage_branches: true,
     can_manage_store: true,
+    can_manage_promotions: true,
   },
   [StoreEmployeeRole.EMPLOYEE]: {
     can_create_orders: true,
@@ -38,5 +39,6 @@ export const EMPLOYEE_PERMISSION_DEFAULTS: Record<StoreEmployeeRole, StoreEmploy
     can_manage_employees: false,
     can_manage_branches: false,
     can_manage_store: false,
+    can_manage_promotions: false,
   },
 } as const;

@@ -40,6 +40,7 @@ export const getStoreAccessContextData = cache(
             can_manage_employees: true,
             can_manage_branches: true,
             can_manage_store: true,
+            can_manage_promotions: true,
           },
         },
       },

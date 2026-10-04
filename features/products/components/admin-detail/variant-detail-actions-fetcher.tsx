@@ -16,6 +16,14 @@ export async function VariantDetailActionsFetcher({ variantId, subdomain }: Vari
 
   const accessContext = await getStoreAccessContextData(subdomain.toLowerCase(), dbUser.id);
   const canDelete = accessContext?.isOwner || accessContext?.permissions?.can_update_products === true;
+  const canEdit = accessContext?.isOwner || accessContext?.permissions?.can_update_products === true;
 
-  return <VariantDetailActionsCard variant={result.payload} subdomain={subdomain} canDelete={canDelete} />;
+  return (
+    <VariantDetailActionsCard
+      variant={result.payload}
+      subdomain={subdomain}
+      canDelete={canDelete}
+      canEdit={canEdit}
+    />
+  );
 }

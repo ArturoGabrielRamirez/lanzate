@@ -81,6 +81,10 @@ export function ProductCardRow({
   product,
   storeId,
   subdomain,
+  canEdit = true,
+  canDelete = true,
+  canDuplicate = true,
+  canManageStock = true,
 }: ProductCardRowProps) {
   const t = useTranslations();
   const router = useRouter();
@@ -289,20 +293,26 @@ export function ProductCardRow({
                   <ArrowUpRight className="h-4 w-4 mr-2" />
                   {t('products.cardRow.viewDetails')}
                 </DropDrawerItem>
-                <EditProductForm
-                  productId={product.id}
-                  storeId={storeId}
-                  trigger={(
-                    <DropDrawerItem>
-                      <Edit2 className="h-4 w-4 mr-2" />
-                      {t('products.cardRow.edit')}
-                    </DropDrawerItem>
-                  )}
-                />
-                <DropDrawerItem onClick={() => setIsDuplicateOpen(true)}>
-                  <HugeiconsIcon icon={Duplicate} className="h-4 w-4 mr-2" />
-                  {t('products.cardRow.duplicate')}
-                </DropDrawerItem>
+                {canEdit && (
+                  <EditProductForm
+                    productId={product.id}
+                    storeId={storeId}
+                    subdomain={subdomain}
+                    canManageStock={canManageStock}
+                    trigger={(
+                      <DropDrawerItem>
+                        <Edit2 className="h-4 w-4 mr-2" />
+                        {t('products.cardRow.edit')}
+                      </DropDrawerItem>
+                    )}
+                  />
+                )}
+                {canDuplicate && (
+                  <DropDrawerItem onClick={() => setIsDuplicateOpen(true)}>
+                    <HugeiconsIcon icon={Duplicate} className="h-4 w-4 mr-2" />
+                    {t('products.cardRow.duplicate')}
+                  </DropDrawerItem>
+                )}
               </DropDrawerGroup>
               <DropDrawerSeparator />
               <DropDrawerGroup>
@@ -311,48 +321,58 @@ export function ProductCardRow({
                   {t('products.cardRow.transferStock')}
                 </DropDrawerItem>
               </DropDrawerGroup>
-              <DropDrawerSeparator />
-              <DropDrawerGroup>
-                <DropDrawerItem variant="destructive" onSelect={() => setIsDeleteOpen(true)}>
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  {t('products.cardRow.delete')}
-                </DropDrawerItem>
-              </DropDrawerGroup>
+              {canDelete && (
+                <>
+                  <DropDrawerSeparator />
+                  <DropDrawerGroup>
+                    <DropDrawerItem variant="destructive" onSelect={() => setIsDeleteOpen(true)}>
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      {t('products.cardRow.delete')}
+                    </DropDrawerItem>
+                  </DropDrawerGroup>
+                </>
+              )}
             </DropDrawerContent>
           </DropDrawer>
 
           {/* Desktop xl: botones individuales */}
           <div className="hidden xl:flex items-center gap-1.5">
-            <EditProductForm
-              productId={product.id}
-              storeId={storeId}
-              trigger={(
-                <Button
-                  size="icon-sm"
-                  variant="outline"
-                  data-row-interactive="true"
-                  data-keyboard-edit="true"
-                  shortcutKey="E"
-                  tooltip={t('products.cardRow.edit')}
-                  aria-label={t('products.cardRow.editAria')}
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  <Edit2 />
-                </Button>
-              )}
-            />
-            <Button
-              size="icon-sm"
-              variant="outline"
-              data-row-interactive="true"
-              tooltip={t('products.cardRow.duplicate')}
-              onClick={(event) => { event.stopPropagation(); setIsDuplicateOpen(true); }}
-              aria-label={t('products.cardRow.duplicate')}
-              isLoading={isPendingDuplicate || isOptimisticallyDuplicating}
-              disabled={isPendingDuplicate || isOptimisticallyDuplicating}
-            >
-              <HugeiconsIcon icon={Duplicate} />
-            </Button>
+            {canEdit && (
+              <EditProductForm
+                productId={product.id}
+                storeId={storeId}
+                subdomain={subdomain}
+                canManageStock={canManageStock}
+                trigger={(
+                  <Button
+                    size="icon-sm"
+                    variant="outline"
+                    data-row-interactive="true"
+                    data-keyboard-edit="true"
+                    shortcutKey="E"
+                    tooltip={t('products.cardRow.edit')}
+                    aria-label={t('products.cardRow.editAria')}
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    <Edit2 />
+                  </Button>
+                )}
+              />
+            )}
+            {canDuplicate && (
+              <Button
+                size="icon-sm"
+                variant="outline"
+                data-row-interactive="true"
+                tooltip={t('products.cardRow.duplicate')}
+                onClick={(event) => { event.stopPropagation(); setIsDuplicateOpen(true); }}
+                aria-label={t('products.cardRow.duplicate')}
+                isLoading={isPendingDuplicate || isOptimisticallyDuplicating}
+                disabled={isPendingDuplicate || isOptimisticallyDuplicating}
+              >
+                <HugeiconsIcon icon={Duplicate} />
+              </Button>
+            )}
             <Button
               size="icon-sm"
               variant="outline"
@@ -363,19 +383,21 @@ export function ProductCardRow({
             >
               <ArrowRightLeft />
             </Button>
-            <WithShortcut letter="⌫">
-              <Button
-                size="icon-sm"
-                variant="outline"
-                data-row-interactive="true"
-                data-keyboard-delete="true"
-                tooltip={t('products.cardRow.delete')}
-                onClick={(event) => { event.stopPropagation(); setIsDeleteOpen(true); }}
-                aria-label={t('products.cardRow.delete')}
-              >
-                <Trash2 />
-              </Button>
-            </WithShortcut>
+            {canDelete && (
+              <WithShortcut letter="⌫">
+                <Button
+                  size="icon-sm"
+                  variant="outline"
+                  data-row-interactive="true"
+                  data-keyboard-delete="true"
+                  tooltip={t('products.cardRow.delete')}
+                  onClick={(event) => { event.stopPropagation(); setIsDeleteOpen(true); }}
+                  aria-label={t('products.cardRow.delete')}
+                >
+                  <Trash2 />
+                </Button>
+              </WithShortcut>
+            )}
           </div>
 
           {/* Siempre visible: View Detail */}

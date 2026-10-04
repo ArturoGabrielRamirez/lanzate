@@ -57,15 +57,30 @@ export function StoreSideNav({ subdomain, accessContext }: StoreSideNavProps) {
 
   const allSectionItems = getSubNavButtons(storeBase, segment, subsegment, subNavLabels);
 
-  // Operations sub-nav: Inicio is owner-only; branches/employees filtered by employee permissions
-  // Products sub-nav: filter expiry based on employee permissions
-  const sectionItems = segment === "operations"
-    ? allSectionItems.filter((_: NavBtn, idx: number) => {
-        if (idx === 0) return !accessContext || accessContext.isOwner;
-        if (idx === 1) return canSeeSection(accessContext, ["can_manage_branches"]);
-        if (idx === 2) return canSeeSection(accessContext, ["can_manage_employees"]);
-        return true;
-      })
+  const isEmployee = accessContext && !accessContext.isOwner;
+
+  // Home (segment='') and operations share the same sub-nav so the sidebar stays consistent.
+  // Employees: Inicio → store root (their home); active when at segment=''.
+  // Owners: Inicio → /operations (their dashboard); active when at home or at /operations root.
+  const opsSourceItems = segment === 'operations'
+    ? allSectionItems
+    : getSubNavButtons(storeBase, 'operations', '', subNavLabels);
+
+  const sectionItems = segment === 'operations' || segment === ''
+    ? opsSourceItems
+        .filter((_: NavBtn, idx: number) => {
+          if (idx === 0) return true;
+          if (idx === 1) return canSeeSection(accessContext, ["can_manage_branches"]);
+          if (idx === 2) return canSeeSection(accessContext, ["can_manage_employees"]);
+          return true;
+        })
+        .map((item: NavBtn, mapIdx: number) => {
+          if (mapIdx !== 0) return item;
+          if (isEmployee) {
+            return { ...item, href: storeBase, active: segment === '' };
+          }
+          return { ...item, active: segment === '' || (segment === 'operations' && subsegment === '') };
+        })
     : segment === "products"
     ? allSectionItems.filter((_: NavBtn, idx: number) => {
         if (idx === 2) return canSeeSection(accessContext, ["can_manage_stock"]);

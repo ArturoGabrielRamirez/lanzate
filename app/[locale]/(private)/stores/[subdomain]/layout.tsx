@@ -70,6 +70,21 @@ export default async function StoreSubdomainLayout({
 
   const { storeId, sidebarAccessContext, notificationsData } = result.payload
 
+  const { isOwner, permissions } = sidebarAccessContext
+  const canSeeExpiry = isOwner || permissions.can_manage_stock
+  const canSeeOrders = isOwner || permissions.can_create_orders || permissions.can_update_orders
+
+  const filteredNotifications = {
+    nearExpiryCount: canSeeExpiry ? notificationsData.nearExpiryCount : 0,
+    expiredCount: canSeeExpiry ? notificationsData.expiredCount : 0,
+    pendingCreditCount: canSeeExpiry ? notificationsData.pendingCreditCount : 0,
+    openOrderCount: canSeeOrders ? notificationsData.openOrderCount : 0,
+    totalCount:
+      (canSeeExpiry
+        ? notificationsData.nearExpiryCount + notificationsData.expiredCount + notificationsData.pendingCreditCount
+        : 0) + (canSeeOrders ? notificationsData.openOrderCount : 0),
+  }
+
   return (
     <>
       <StoreKeyboardShortcutsProvider subdomain={subdomain} />
@@ -81,7 +96,7 @@ export default async function StoreSubdomainLayout({
           </Suspense>
         </StoreHeaderWrapper>
 
-        <StoreTopNav subdomain={subdomain} notificationsData={notificationsData} />
+        <StoreTopNav subdomain={subdomain} notificationsData={filteredNotifications} />
       </div>
       <Container as="section" innerClassName="min-h-0 gap-4 lg:gap-6  grid grid-cols-1 lg:grid-cols-[3fr_8fr] xl:grid-cols-[2fr_8fr] 2xl:grid-cols-[250px_1fr] grow" className='grow flex'>
         {/* <StoreAdminSidebar subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} expiryAlertCount={expiryAlertCount} /> */}

@@ -16,13 +16,10 @@ import { ACCOUNT_TYPES, hasReachedProductsPerStoreLimit } from "@/features/subsc
 /**
  * AddProductButtonGate Component
  *
- * Wraps the product creation button with access control logic based on account limits.
- * Shows a disabled button with upgrade tooltip when the store has reached its product limit.
- *
- * Uses centralized ACCOUNT_LIMITS config for limit checks:
- * - FREE: limited products per store
- * - PRO: more products per store
- * - ENTERPRISE: unlimited
+ * Wraps the product creation button with access control logic based on:
+ * 1. Employee permission check — when `canCreate` is false, the button is hidden entirely.
+ * 2. Account limits — when the store has reached its product limit, shows a disabled
+ *    button with upgrade tooltip.
  *
  * @example
  * ```tsx
@@ -30,6 +27,7 @@ import { ACCOUNT_TYPES, hasReachedProductsPerStoreLimit } from "@/features/subsc
  *   currentProductCount={15}
  *   accountType="FREE"
  *   storeId="store-123"
+ *   canCreate={true}
  * />
  * ```
  */
@@ -38,8 +36,14 @@ export function AddProductButtonGate({
   accountType,
   storeId,
   className,
+  canCreate = true,
 }: AddProductButtonGateProps) {
   const t = useTranslations("product.create");
+
+  // If the user doesn't have create permission, render nothing
+  if (!canCreate) {
+    return null;
+  }
 
   const isLimitReached = hasReachedProductsPerStoreLimit(accountType, currentProductCount);
 

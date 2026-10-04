@@ -38,9 +38,10 @@ interface ProductFiltersProps {
   storeId?: string;
   accountType?: AccountType;
   currentProductCount?: number;
+  canCreate?: boolean;
 }
 
-export function ProductFilters({ className = "", storeId, accountType, currentProductCount }: ProductFiltersProps) {
+export function ProductFilters({ className = "", storeId, accountType, currentProductCount, canCreate = true }: ProductFiltersProps) {
   const t = useTranslations();
   const [isPending, startTransition] = useTransition();
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
@@ -324,6 +325,7 @@ export function ProductFilters({ className = "", storeId, accountType, currentPr
               storeId={storeId}
               accountType={accountType}
               currentProductCount={currentProductCount}
+              canCreate={canCreate}
               className="h-9"
             />
           </div>

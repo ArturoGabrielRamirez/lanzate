@@ -233,7 +233,7 @@ export function StoreCard({
                       Empleado
                     </Badge>
                   )}
-                  {!isEmployee && index < 5 && (
+                  {index < 5 && (
                     <InlineShortcut
                       keys={[String(index + 1)]}
                       className="pointer-events-none"

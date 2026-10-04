@@ -17,6 +17,7 @@ export function AdminCard({
   subtitle,
   href,
   disabled = false,
+  className,
 }: AdminCardProps) {
   const isNavigable = !!href && !disabled;
 
@@ -40,8 +41,8 @@ export function AdminCard({
   );
 
   if (isNavigable) {
-    return <Link href={href}>{content}</Link>;
+    return <Link href={href} className={className}>{content}</Link>;
   }
 
-  return content;
+  return <div className={className}>{content}</div>;
 }

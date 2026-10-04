@@ -759,6 +759,8 @@
         "pro": "Has alcanzado el límite de empleados para esta tienda."
       },
       "notFound": "Empleado no encontrado",
+      "cannotEditSelf": "No podés modificar tus propios permisos. Pedile al administrador que los cambie.",
+      "unauthorized": "No tenés permiso para modificar este empleado.",
       "removeFailed": "No se pudo remover al empleado",
       "updateFailed": "No se pudo actualizar al empleado",
       "invitationNotFound": "Invitación no encontrada",
@@ -1297,25 +1299,35 @@
     "adminPanel": {
       "title": "Panel Administrativo",
       "viewAll": "Ver todos",
+      "newSale": "Nueva Venta",
+      "newSaleSubtitle": "Abrí la caja y cargá un pedido rápido",
       "products": "Productos",
       "productCount": "{count} items activos",
+      "productsSubtitle": "Catálogo e inventario",
       "employees": "Empleados",
       "employeesSubtitle": "Gestioná tu equipo",
       "comingSoon": "Próximamente",
       "branches": "Sucursales",
       "branchCount": "{count, plural, one {# local} other {# locales}}",
+      "branchesSubtitle": "Gestioná tus locales",
       "analytics": "Analíticas",
       "analyticsSubtitle": "Ventas y métricas",
+      "orders": "Órdenes",
+      "ordersSubtitle": "Ver y gestionar pedidos",
       "promotions": {
         "title": "Campañas",
         "runningCount": "{count, plural, one {# en curso} other {# en curso}}",
-        "empty": "Sin campañas activas"
+        "empty": "Sin campañas activas",
+        "subtitle": "Descuentos y promociones"
       },
       "expiry": {
         "title": "Vencimientos",
         "alertCount": "{count, plural, one {# lote por vencer} other {# lotes por vencer}}",
-        "allClear": "Todo al día"
-      }
+        "allClear": "Todo al día",
+        "subtitle": "Control de vencimientos"
+      },
+      "settings": "Configuración",
+      "settingsSubtitle": "Ajustes de la tienda"
     },
     "branches": {
       "limitTooltip": "Alcanzaste el límite de {limit} sucursales para tu plan. Mejorá para agregar más.",
@@ -2658,6 +2670,8 @@
         "typePerdidaTotal": "Pérdida total",
         "typeReclamoProveedor": "Reclamo al proveedor",
         "typeRenovado": "Renovado por proveedor",
+        "typeCargaErronea": "Error de carga",
+        "typeCargaErroneaDescription": "El lote fue ingresado por error. No genera impacto económico.",
         "reasonLabel": "Motivo",
         "reasonPlaceholder": "Describí el motivo del reporte (mínimo 5 caracteres)...",
         "costAmountLabel": "Monto de la pérdida (ARS)",
@@ -4203,6 +4217,19 @@
         "incompleteVariants": "Revisá las opciones y variantes del producto",
         "storeNotFound": "No se encontró la tienda"
       }
+    ,
+      "batchCreateSuccess": "Lote creado exitosamente",
+      "batchCreateFailed": "Error al crear el lote. Por favor crealo desde Vencimientos.",
+      "batchSection": {
+        "title": "Agregar lote",
+        "branchLabel": "Sucursal",
+        "branchPlaceholder": "Seleccioná una sucursal",
+        "quantityLabel": "Cantidad",
+        "expiryDateLabel": "Fecha de vencimiento",
+        "batchCodeLabel": "Código de lote",
+        "batchCodePlaceholder": "Opcional",
+        "hint": "Si completás estos campos, el lote se creará al guardar el producto."
+      }
     },
     "editVariant": {
       "dialogTitle": "Editar Variante",
@@ -5026,6 +5053,7 @@
       "operationsEmployees": "Empleados",
       "operationsSuppliers": "Proveedores",
       "operationsPurchaseOrders": "Órdenes de compra",
+      "operationsExpiry": "Vencimientos",
       "addBranch": "Agregar sucursal",
       "addEmployee": "Agregar empleado",
       "addSupplier": "Agregar proveedor",

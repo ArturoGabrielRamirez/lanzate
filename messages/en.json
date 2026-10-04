@@ -780,6 +780,8 @@
         "pro": "You have reached the employee limit for this store."
       },
       "notFound": "Employee not found",
+      "cannotEditSelf": "You cannot modify your own permissions. Ask an administrator to change them.",
+      "unauthorized": "You do not have permission to modify this employee.",
       "removeFailed": "Could not remove the employee",
       "updateFailed": "Could not update the employee"
     }
@@ -1293,25 +1295,35 @@
     "adminPanel": {
       "title": "Admin Panel",
       "viewAll": "View all",
+      "newSale": "New Sale",
+      "newSaleSubtitle": "Open the register and take an order quickly",
       "products": "Products",
       "productCount": "{count} active items",
+      "productsSubtitle": "Catalog & inventory",
       "employees": "Employees",
       "employeesSubtitle": "Manage your team",
       "comingSoon": "Coming soon",
       "branches": "Branches",
       "branchCount": "{count, plural, one {# location} other {# locations}}",
+      "branchesSubtitle": "Manage your locations",
       "analytics": "Analytics",
       "analyticsSubtitle": "Sales & metrics",
+      "orders": "Orders",
+      "ordersSubtitle": "View and manage orders",
       "promotions": {
         "title": "Promotions",
         "runningCount": "{count, plural, one {# running} other {# running}}",
-        "empty": "No active promotions"
+        "empty": "No active promotions",
+        "subtitle": "Discounts & promotions"
       },
       "expiry": {
         "title": "Expiry",
         "alertCount": "{count, plural, one {# batch expiring} other {# batches expiring}}",
-        "allClear": "All clear"
-      }
+        "allClear": "All clear",
+        "subtitle": "Expiry tracking"
+      },
+      "settings": "Settings",
+      "settingsSubtitle": "Store settings"
     },
     "branches": {
       "limitTooltip": "You've reached the {limit} branch limit for your plan. Upgrade to add more.",
@@ -2649,6 +2661,8 @@
         "typePerdidaTotal": "Total Loss",
         "typeReclamoProveedor": "Supplier Claim",
         "typeRenovado": "Renewed by Supplier",
+        "typeCargaErronea": "Entry Error",
+        "typeCargaErroneaDescription": "The batch was entered by mistake. No financial impact.",
         "reasonLabel": "Reason",
         "reasonPlaceholder": "Describe the reason for this report (min 5 characters)...",
         "costAmountLabel": "Cost amount (ARS)",
@@ -4199,6 +4213,19 @@
         "incompleteVariants": "Please review the product options and variants",
         "storeNotFound": "Store not found"
       }
+    ,
+      "batchCreateSuccess": "Batch created successfully",
+      "batchCreateFailed": "Failed to create batch. Please create it from Expiry.",
+      "batchSection": {
+        "title": "Add batch",
+        "branchLabel": "Branch",
+        "branchPlaceholder": "Select a branch",
+        "quantityLabel": "Quantity",
+        "expiryDateLabel": "Expiry date",
+        "batchCodeLabel": "Batch code",
+        "batchCodePlaceholder": "Optional",
+        "hint": "If you fill in these fields, the batch will be created when you save the product."
+      }
     },
     "editVariant": {
       "dialogTitle": "Edit Variant",
@@ -5022,6 +5049,7 @@
       "operationsEmployees": "Employees",
       "operationsSuppliers": "Suppliers",
       "operationsPurchaseOrders": "Purchase Orders",
+      "operationsExpiry": "Expiry",
       "addBranch": "Add Branch",
       "addEmployee": "Add Employee",
       "addSupplier": "Add Supplier",

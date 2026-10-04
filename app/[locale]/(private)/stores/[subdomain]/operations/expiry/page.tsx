@@ -1,6 +1,8 @@
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
+import { notFound } from 'next/navigation';
+
 import { requireAuth } from '@/features/auth/utils';
 import { ContainerInner } from '@/features/global/components/container';
 import { ExpiryTrackedSection } from '@/features/product-expiry/components/expiry-tracked-section';
@@ -9,7 +11,8 @@ import { ExpiryUntrackedPanel } from '@/features/product-expiry/components/expir
 import { countProductsWithoutExpiryTrackingData } from '@/features/product-expiry/data/count-products-without-expiry-tracking.data';
 import { getProductsWithExpiryTrackingData } from '@/features/product-expiry/data/get-products-with-expiry-tracking.data';
 import type { OperationsExpiryPageProps } from '@/features/product-expiry/types';
-import { requireStoreAccess } from '@/features/stores/services/require-store-access.service';
+import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
+import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
 import type { Metadata } from 'next';
 
@@ -24,12 +27,25 @@ export default async function OperationsExpiryPage({
   params,
   searchParams,
 }: OperationsExpiryPageProps) {
-  const { subdomain } = await params;
+  const { subdomain, locale } = await params;
   const resolvedSearchParams = await searchParams;
 
   const { dbUser } = await requireAuth();
 
-  const accessContext = await requireStoreAccess(subdomain, dbUser.id, 'can_manage_stock');
+  const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
+
+  if (!accessContext) {
+    notFound();
+  }
+
+  if (!accessContext.isOwner && !accessContext.permissions.can_manage_stock) {
+    return (
+      <StoreAccessDenied
+        storeName={accessContext.store.name}
+        backHref={`/${locale}/stores/${subdomain}`}
+      />
+    );
+  }
 
   const storeId = accessContext.store.id;
   const isOwnerOrAdmin = accessContext.isOwner;

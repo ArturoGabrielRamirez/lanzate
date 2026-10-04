@@ -26,6 +26,7 @@ const employeeBaseSchema = {
   can_manage_employees: yup.boolean().required().default(false),
   can_manage_branches: yup.boolean().required().default(false),
   can_manage_store: yup.boolean().required().default(false),
+  can_manage_promotions: yup.boolean().required().default(false),
 };
 
 export const inviteEmployeeSchema = yup.object({

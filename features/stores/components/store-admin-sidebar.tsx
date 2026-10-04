@@ -131,6 +131,7 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
   ]);
   const showAnalytics = canSeeSection(accessContext, ["can_view_reports"]);
   const showSettings = canSeeSection(accessContext, ["can_manage_store"]);
+  const showPromotions = canSeeSection(accessContext, ["can_manage_promotions"]);
 
   const fixedNavLabels = {
     back: t("back"),
@@ -192,9 +193,10 @@ function StoreAdminSidebarContent({ subdomain, storeId, accessContext }: StoreAd
     if (idx === 2) return showProducts;
     if (idx === 3) return showOrders;
     if (idx === 4) return showOperations;
+    if (idx === 5) return showPromotions;
     if (idx === 7) return showAnalytics;
     if (idx === 8) return showSettings;
-    return true; // back, dashboard, promotions, history always visible (owners only by route access)
+    return true; // back, dashboard, history always visible
   });
 
   // Sub-nav: for operations, filter branches/employees based on permissions

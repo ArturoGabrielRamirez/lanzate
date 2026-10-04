@@ -9,9 +9,9 @@ import { getOrderDetailAction } from '@/features/sales/actions/get-order-detail.
 import { OrderDetailContent } from '@/features/sales/components/order-detail/order-detail-content';
 import { OrderDetailKeyboardShortcutsProvider } from '@/features/sales/components/order-detail/order-detail-keyboard-shortcuts-provider';
 import type { OrderDetailPageProps } from '@/features/sales/types/order-detail.types';
+import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { StoreDetailPageHeader } from '@/features/stores/components/store-detail-page-header';
 import { getStoreAccessContextData } from '@/features/stores/data';
-import { requireStoreAccess } from '@/features/stores/services/require-store-access.service';
 
 import type { Metadata } from 'next';
 
@@ -36,7 +36,22 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
 
   const { dbUser } = await requireAuth();
 
-  const accessContext = await requireStoreAccess(subdomain, dbUser.id, 'can_create_orders');
+  const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
+
+  if (!accessContext) notFound();
+
+  if (
+    !accessContext.isOwner &&
+    !accessContext.permissions.can_create_orders &&
+    !accessContext.permissions.can_update_orders
+  ) {
+    return (
+      <StoreAccessDenied
+        storeName={accessContext.store.name}
+        backHref={`/${locale}/stores/${subdomain}`}
+      />
+    );
+  }
 
   const result = await getOrderDetailAction(orderId, accessContext.store.id);
   if (result.hasError || !result.payload) notFound();
