@@ -2,7 +2,7 @@
 
 import { CheckIcon, InfoIcon } from "lucide-react"
 import { useState } from "react"
-import { Controller, FieldError as FieldErrorType, useFormContext } from "react-hook-form"
+import { Controller, type FieldError as FieldErrorType, useFormContext } from "react-hook-form"
 
 import {
     Tags,

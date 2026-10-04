@@ -2,7 +2,7 @@
 
 import { X, Check, FileImage } from 'lucide-react'
 
-import { UploadProgressProps } from '@/features/global/types/media'
+import { type UploadProgressProps } from '@/features/global/types/media'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Progress } from '@/features/shadcn/components/ui/progress'
 import { cn } from '@/lib/utils'

@@ -1,6 +1,6 @@
 "use server"
 
-import { InsertCategoryAction } from "@/features/categories/types"
+import { type InsertCategoryAction } from "@/features/categories/types"
 import { actionWrapper } from "@/features/global/utils"
 import { prisma } from "@/utils/prisma"
 

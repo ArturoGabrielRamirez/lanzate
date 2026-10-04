@@ -1,4 +1,4 @@
-import { BranchOpeningHour, PaymentMethod } from "@prisma/client"
+import { type BranchOpeningHour, type PaymentMethod } from "@prisma/client"
 
 /**
  * Maps PaymentMethod enum values to user-friendly Spanish labels

@@ -3,7 +3,8 @@ import type { AccountType } from '@prisma/client';
 /**
  * Props for AddProductButtonGate component
  *
- * Wraps the product creation button with access control based on account limits.
+ * Wraps the product creation button with access control based on account limits
+ * and employee permissions.
  */
 export interface AddProductButtonGateProps {
   /** Current number of products in the store */
@@ -14,4 +15,6 @@ export interface AddProductButtonGateProps {
   storeId: string;
   /** Optional className for styling customization */
   className?: string;
+  /** Whether the current user can create products (default true) */
+  canCreate?: boolean;
 }

@@ -1,7 +1,7 @@
 "use client"
 
-import { ActionLog } from "@prisma/client"
-import { ColumnDef } from "@tanstack/react-table"
+import { type ActionLog } from "@prisma/client"
+import { type ColumnDef } from "@tanstack/react-table"
 import { Eye, MoreHorizontal, User as UserIcon, Clock, Activity, Tag } from "lucide-react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"

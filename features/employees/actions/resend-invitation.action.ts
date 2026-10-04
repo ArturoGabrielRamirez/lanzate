@@ -1,5 +1,7 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+
 import { requireAuth } from '@/features/auth/utils';
 import { getStoreInvitationByIdData } from '@/features/employees/data/get-store-invitation-by-id.data';
 import { resendInvitationService } from '@/features/employees/services/invitation.service';
@@ -13,9 +15,15 @@ export async function resendInvitationAction(invitationId: string, subdomain: st
     const { authUser, dbUser } = await requireAuth();
 
     const invitation = await getStoreInvitationByIdData(invitationId);
+    if (!invitation) throw new Error('errors.employees.invitationNotFound');
 
-    if (!invitation) {
-      throw new Error('errors.employees.invitationNotFound');
+    // Verifies access, permission, and that the store is not disabled/closed.
+    await requireStoreAccessForAction(invitation.storeId, dbUser.id, 'can_manage_employees');
+
+    // Resending extends expiresAt 7 more days — same net effect as a new
+    // invite, so it gets the same pending-deletion freeze.
+    if (await isStoreOwnerPendingDeletionData(invitation.storeId)) {
+      throw new Error('errors.employees.ownerPendingDeletion');
     }
 
     await requireStoreAccessForAction(invitation.storeId, dbUser.id, 'can_manage_employees');
@@ -42,6 +50,8 @@ export async function resendInvitationAction(invitationId: string, subdomain: st
       invitation.role,
       invitation.token,
     );
+
+    revalidatePath(`/stores/${subdomain}/operations/employees`);
 
     return formatSuccess('success.employees.invitationResent', null);
   });

@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
-import { LoginErrorDisplayProps } from '@/features/auth/types'
+import { type LoginErrorDisplayProps } from '@/features/auth/types'
 
 function LoginErrorDisplay({ error, message }: LoginErrorDisplayProps) {
     const t = useTranslations("auth.login.errors")

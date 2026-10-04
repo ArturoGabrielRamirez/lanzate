@@ -1,6 +1,6 @@
 "use server"
 
-import { EmployeeRole } from "@prisma/client"
+import { type EmployeeRole } from "@prisma/client"
 
 import { prisma } from "@/utils/prisma"
 

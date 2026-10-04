@@ -5,7 +5,7 @@ import { useTransition } from "react"
 import { toast } from "sonner"
 
 import { confirmOrderAction } from "@/features/orders/actions/confirm-order.action"
-import { ConfirmOrderButtonProps } from "@/features/orders/types"
+import { type ConfirmOrderButtonProps } from "@/features/orders/types"
 import { AlertDescription } from "@/features/shadcn/components/ui/alert"
 import { Alert } from "@/features/shadcn/components/ui/alert"
 import { Button } from "@/features/shadcn/components/ui/button"

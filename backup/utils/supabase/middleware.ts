@@ -1,8 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 import createIntlMiddleware from 'next-intl/middleware'
 
 import { checkUserDeletionStatus } from '@/features/account/utils/check-deletion-status'
-import { Locale, routing } from '@/i18n/routing'
+import { type Locale, routing } from '@/i18n/routing'
 import { createServerSideClient } from '@/utils/supabase/server'
 
 import type { User } from '@supabase/supabase-js'

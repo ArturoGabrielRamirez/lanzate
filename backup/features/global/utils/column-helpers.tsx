@@ -1,6 +1,6 @@
 "use client"
 
-import { ColumnDef, createColumnHelper, Column, Row } from "@tanstack/react-table"
+import { type ColumnDef, createColumnHelper, type Column, type Row } from "@tanstack/react-table"
 import { ArrowUpDown } from "lucide-react"
 
 import { Button } from "@/features/shadcn/components/ui/button"

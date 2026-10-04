@@ -5,7 +5,11 @@
  * All types are exported from this file and re-exported from the types index.
  */
 
+import type { SidebarAccessContext, StoreEmployeePermissions } from '@/features/employees/types/employee.types';
+
 import type { AccountType, AiMessage, AiMessageRole } from '@prisma/client';
+
+export type { SidebarAccessContext as NaviAccessContext, StoreEmployeePermissions };
 
 /**
  * The four animated states of the Lanzatito mascot.
@@ -122,7 +126,7 @@ export type UIMessageChunk =
 // ---------------------------------------------------------------------------
 
 export interface UseNaviChatParams {
-  storeId: string;
+  storeId: string | null;
   userId: string;
   planType: string;
 }
@@ -134,6 +138,10 @@ export interface UseNaviChatResult {
   quotaStatus: QuotaStatus | null;
   sendMessage: (text: string) => void;
   startNewConversation: () => void;
+  /** True when the active conversation has reached the 100-message soft cap. */
+  isConversationFull: boolean;
+  /** Re-reads messages from sessionStorage — call when the panel becomes visible after being hidden. */
+  syncFromStorage: () => void;
 }
 
 export interface NaviBodyMotionProps {
@@ -224,13 +232,33 @@ export interface QuotaCounterProps {
 
 /**
  * Props for the AiAssistantPanel component.
- * storeId is the currently active store; null when the user has no stores yet.
+ * initialStoreId is the owner's first store used as the pre-selected default;
+ * null when the user has no stores yet. The panel manages its own active store
+ * via the store selector + localStorage.
  */
 export interface AiAssistantPanelProps {
-  storeId: string | null;
+  initialStoreId: string | null;
   userId: string;
   planType: string;
 }
+
+/**
+ * A store option shown in Navi's store selector.
+ */
+export interface NaviStoreOption {
+  id: string;
+  name: string;
+  subdomain: string;
+  role: 'OWNER' | 'EMPLOYEE';
+}
+
+/**
+ * The access context result returned by getNaviStoreAccessData.
+ * null means the user has no valid relationship with the store.
+ */
+export type NaviAccessContextResult =
+  | { isOwner: true; permissions: null; storeName: string }
+  | { isOwner: false; permissions: StoreEmployeePermissions; storeName: string };
 
 /**
  * Props for the ConversationFullView component.
@@ -394,6 +422,32 @@ export interface PanelHeaderContentProps {
   title: string;
   hasMessages?: boolean;
   onNewConversation?: () => void;
+  /** Called when the user clicks the Historial button to navigate to the history view. */
+  onHistory?: () => void;
+}
+
+export interface NaviMismatchBannerProps {
+  activeStoreName: string | undefined;
+  mismatchStoreName: string;
+  onSwitch: () => void;
+  onDismiss: () => void;
+}
+
+export interface NaviStoreSelectorProps {
+  stores: NaviStoreOption[];
+  activeStore: NaviStoreOption | undefined;
+  activeStoreId: string | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSelect: (storeId: string) => void;
+}
+
+export interface UseNaviMismatchParams {
+  pathname: string;
+  stores: NaviStoreOption[];
+  activeStoreId: string | null;
+  messagesRef: React.MutableRefObject<unknown[]>;
+  handleStoreChange: (storeId: string) => void;
 }
 
 export interface ProductCardArtifactProps {
@@ -403,11 +457,12 @@ export interface ProductCardArtifactProps {
 
 export interface NaviChatCardProps {
   index: number;
-  storeId: string;
+  storeId: string | null;
   storeSubdomain?: string;
   userId: string;
   planType: AccountType;
   animationDelay?: number;
+  className?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -418,4 +473,83 @@ export interface BuildSystemPromptParams {
   storeName: string;
   storeId: string;
   locale: 'es' | 'en';
+  accessContext: SidebarAccessContext;
+}
+
+// ---------------------------------------------------------------------------
+// Conversation History Types
+// ---------------------------------------------------------------------------
+
+/**
+ * A single item in the conversation history list.
+ * preview is the first message content truncated to 80 chars.
+ * closedAt is null when the conversation is still active.
+ */
+export interface ConversationListItem {
+  id: string;
+  closedAt: Date | null;
+  createdAt: Date;
+  preview: string;
+}
+
+/**
+ * Props for the ConversationListView component.
+ * Shows a scrollable list of past conversations for the given store.
+ */
+export interface ConversationListViewProps {
+  storeId: string;
+  onSelectConversation: (id: string) => void;
+  onBack: () => void;
+}
+
+/**
+ * Props for a single ConversationListItemRow sub-component.
+ */
+export interface ConversationListItemProps {
+  item: ConversationListItem;
+  onSelect: (id: string) => void;
+}
+
+/**
+ * Props for the ConversationReadView component.
+ * Renders a past conversation read-only with a back button.
+ */
+export interface ConversationReadViewProps {
+  conversationId: string;
+  onBack: () => void;
+}
+
+export interface ListConversationsParams {
+  storeId: string;
+}
+
+export interface ListConversationsResult {
+  conversations: ConversationListItem[];
+}
+
+export type PanelView = 'chat' | 'history' | 'conversation';
+
+export interface ListConversationsForStoreParams {
+  storeId: string;
+  limit?: number;
+}
+
+// ---------------------------------------------------------------------------
+// Summarization Types
+// ---------------------------------------------------------------------------
+
+/**
+ * Parameters for updating the contextSummary field on an AiConversation record.
+ */
+export interface UpdateConversationSummaryParams {
+  conversationId: string;
+  summary: string;
+}
+
+/**
+ * Parameters for the summarize-conversation service.
+ * messages is the slice of conversation history to summarize.
+ */
+export interface SummarizeConversationParams {
+  messages: AiMessage[];
 }

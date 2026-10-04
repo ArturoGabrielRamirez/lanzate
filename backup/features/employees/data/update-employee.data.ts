@@ -1,6 +1,6 @@
 "use server"
 
-import { EditEmployeePayload } from "@/features/employees/types/types"
+import { type EditEmployeePayload } from "@/features/employees/types/types"
 import { prisma } from "@/utils/prisma"
 
 

@@ -5,7 +5,7 @@
  * for use in edit forms. Also includes the total branch count
  * for the store so the edit form can lock isMain when appropriate.
  */
-import { Decimal } from '@prisma/client/runtime/client';
+import { type Decimal } from '@prisma/client/runtime/client';
 
 import type { BranchForEdit } from '@/features/stores/types/edit-branch-form.types';
 import { prisma } from '@/lib/prisma';

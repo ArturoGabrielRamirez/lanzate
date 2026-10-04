@@ -1,12 +1,12 @@
 "use client"
 
-import { BranchEmail, BranchPhone, BranchSocialMedia } from "@prisma/client"
+import { type BranchEmail, type BranchPhone, type BranchSocialMedia } from "@prisma/client"
 import { CheckIcon, Loader2 } from "lucide-react"
 import { useFormContext } from "react-hook-form"
 
 import { Button } from "@/features/shadcn/components/button"
 import { useCreateStoreContext } from "@/features/stores/components/create-form/create-store-provider"
-import { ContactInfoFormType } from "@/features/stores/schemas"
+import { type ContactInfoFormType } from "@/features/stores/schemas"
 
 type ContactFormActionsProps = {
     isEditing: boolean

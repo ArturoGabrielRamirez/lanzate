@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 
-import { VariantStockUpdate } from "@/features/products/types"
+import { type VariantStockUpdate } from "@/features/products/types"
 import { prisma } from "@/utils/prisma"
 
 export async function updateVariantStocksData(variantId: number, updates: VariantStockUpdate[]) {

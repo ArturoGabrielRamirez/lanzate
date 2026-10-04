@@ -1,6 +1,6 @@
 import { Lock, UserPlus } from 'lucide-react'
 
-import { PrivateProfileViewProps } from '@/features/profile/types'
+import { type PrivateProfileViewProps } from '@/features/profile/types'
 import { Button } from '@/features/shadcn/components/ui/button'
 import { Card, CardContent } from '@/features/shadcn/components/ui/card'
 

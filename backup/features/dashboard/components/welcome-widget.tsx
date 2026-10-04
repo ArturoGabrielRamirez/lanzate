@@ -1,5 +1,5 @@
 import { PageHeader } from "@/features/dashboard/components/page-header"
-import { WelcomeWidgetProps } from "@/features/dashboard/types"
+import { type WelcomeWidgetProps } from "@/features/dashboard/types"
 
 function WelcomeWidget({ user }: WelcomeWidgetProps) {
     return (

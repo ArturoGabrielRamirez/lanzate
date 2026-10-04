@@ -11,11 +11,11 @@
  * 3. the user exists in our primary Prisma database.
  */
 
-import { User } from '@supabase/supabase-js';
+import { type User } from '@supabase/supabase-js';
 
 import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
 import { getUserBySupabaseId } from '@/features/auth/data';
-import { UserWithStores } from '@/features/auth/types';
+import { type UserWithStores } from '@/features/auth/types';
 import { validateAuthStatus } from '@/features/auth/utils/validate-auth-status';
 import { createClient } from '@/lib/supabase/server';
 

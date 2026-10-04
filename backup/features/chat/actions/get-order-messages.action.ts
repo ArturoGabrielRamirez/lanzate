@@ -1,7 +1,7 @@
 "use server"
 
 import { getOrderMessagesData } from "@/features/chat/data/get-order-messages.data"
-import { OrderIdProp } from "@/features/chat/types"
+import { type OrderIdProp } from "@/features/chat/types"
 import { actionWrapper } from '@/features/global/utils'
 
 export async function fetchOrderMessagesAction({ orderId }: OrderIdProp) {

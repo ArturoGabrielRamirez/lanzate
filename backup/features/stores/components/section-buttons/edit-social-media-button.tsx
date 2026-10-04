@@ -7,7 +7,7 @@ import { toast } from "sonner"
 
 import { IconButton } from "@/features/shadcn/components/shadcn-io/icon-button"
 import { updateStoreSocialMediaAction } from "@/features/stores/actions"
-import { EditSocialMediaButtonProps } from "@/features/stores/types"
+import { type EditSocialMediaButtonProps } from "@/features/stores/types"
 import { cn } from "@/lib/utils"
 
 function EditSocialMediaButton({ store, onSuccess }: EditSocialMediaButtonProps) {

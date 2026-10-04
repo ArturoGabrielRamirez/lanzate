@@ -1,6 +1,6 @@
 "use client"
 
-import { BranchEmail, BranchPhone, BranchSocialMedia } from "@prisma/client"
+import { type BranchEmail, type BranchPhone, type BranchSocialMedia } from "@prisma/client"
 import { useEffect } from "react"
 import { useFormContext } from "react-hook-form"
 

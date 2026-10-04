@@ -731,6 +731,8 @@
       "subdomainTaken": "This subdomain is already taken. Please choose a different one.",
       "notAuthenticated": "You must be logged in to continue",
       "notFound": "Store not found",
+      "disabled": "This store is currently unavailable",
+      "closed": "This store has been closed",
       "subdomainRequired": "Subdomain is required",
       "storeIdRequired": "Store ID is required",
       "disabled": "This store is disabled. Contact the owner for more information.",
@@ -800,12 +802,14 @@
       "invitationAlreadyProcessed": "The invitation has already been processed",
       "invitationExpired": "The invitation has expired",
       "invitationNotFound": "Invitation not found",
-      "ownerPendingDeletion": "New employees cannot be invited or onboarded while the owner's account has a pending deletion.",
+      "ownerPendingDeletion": "This store is being closed and cannot accept new members",
       "limitReached": {
         "free": "Your free plan allows a maximum of 1 employee per store. Upgrade to PRO to add more.",
         "pro": "You have reached the employee limit for this store."
       },
       "notFound": "Employee not found",
+      "cannotEditSelf": "You cannot modify your own permissions. Ask an administrator to change them.",
+      "unauthorized": "You do not have permission to modify this employee.",
       "removeFailed": "Could not remove the employee",
       "updateFailed": "Could not update the employee"
     }
@@ -1354,25 +1358,35 @@
     "adminPanel": {
       "title": "Admin Panel",
       "viewAll": "View all",
+      "newSale": "New Sale",
+      "newSaleSubtitle": "Open the register and take an order quickly",
       "products": "Products",
       "productCount": "{count} active items",
+      "productsSubtitle": "Catalog & inventory",
       "employees": "Employees",
       "employeesSubtitle": "Manage your team",
       "comingSoon": "Coming soon",
       "branches": "Branches",
       "branchCount": "{count, plural, one {# location} other {# locations}}",
+      "branchesSubtitle": "Manage your locations",
       "analytics": "Analytics",
       "analyticsSubtitle": "Sales & metrics",
+      "orders": "Orders",
+      "ordersSubtitle": "View and manage orders",
       "promotions": {
         "title": "Promotions",
         "runningCount": "{count, plural, one {# running} other {# running}}",
-        "empty": "No active promotions"
+        "empty": "No active promotions",
+        "subtitle": "Discounts & promotions"
       },
       "expiry": {
         "title": "Expiry",
         "alertCount": "{count, plural, one {# batch expiring} other {# batches expiring}}",
-        "allClear": "All clear"
-      }
+        "allClear": "All clear",
+        "subtitle": "Expiry tracking"
+      },
+      "settings": "Settings",
+      "settingsSubtitle": "Store settings"
     },
     "branches": {
       "limitTooltip": "You've reached the {limit} branch limit for your plan. Upgrade to add more.",
@@ -1619,6 +1633,17 @@
       "exportHistory": "Export History",
       "promotions": "Promotions",
       "expiry": "Expiry"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "nearExpiry": "{count} {count, plural, one {batch} other {batches}} expiring soon",
+      "expired": "{count} {count, plural, one {expired batch} other {expired batches}}",
+      "pendingCredit": "{count} {count, plural, one {batch} other {batches}} pending credit",
+      "openOrders": "{count} {count, plural, one {unattended order} other {unattended orders}}",
+      "empty": "You're all caught up",
+      "ariaLabel": "Notifications",
+      "ariaLabelWithCount": "{count} {count, plural, one {pending notification} other {pending notifications}}",
+      "close": "Close"
     },
     "comingSoon": {
       "default": "Coming soon"
@@ -2746,6 +2771,8 @@
         "typePerdidaTotal": "Total Loss",
         "typeReclamoProveedor": "Supplier Claim",
         "typeRenovado": "Renewed by Supplier",
+        "typeCargaErronea": "Entry Error",
+        "typeCargaErroneaDescription": "The batch was entered by mistake. No financial impact.",
         "reasonLabel": "Reason",
         "reasonPlaceholder": "Describe the reason for this report (min 5 characters)...",
         "costAmountLabel": "Cost amount (ARS)",
@@ -2792,6 +2819,50 @@
         "cancel": "Cancel",
         "submit": "Register batch",
         "branchRequired": "Please select a branch."
+      },
+      "trackedSection": {
+        "empty": "No products with expiry tracking registered.",
+        "searchNoResults": "No products match your search.",
+        "noBatches": "No active batches registered.",
+        "searchLabel": "Search product",
+        "searchPlaceholder": "Search by name…",
+        "alertDaysUnit": "days",
+        "addBatch": "Batch",
+        "disable": "Disable",
+        "disableTooltip": "Close all active batches before disabling",
+        "statusLabels": {
+          "EXPIRED": "Expired",
+          "NEAR_EXPIRY": "Near expiry",
+          "OK": "Active"
+        },
+        "columns": {
+          "product": "Product",
+          "batches": "Batches",
+          "status": "Status",
+          "notice": "Notice"
+        },
+        "subColumns": {
+          "code": "Code",
+          "qty": "Qty.",
+          "expiry": "Expiry",
+          "branch": "Branch",
+          "status": "Status"
+        }
+      },
+      "untrackedPanel": {
+        "heading": "Not tracked",
+        "allTracked": "All products have expiry tracking enabled.",
+        "searchLabel": "Search product",
+        "searchPlaceholder": "Search by name…",
+        "searchNoResults": "No products match your search."
+      },
+      "untrackedRow": {
+        "activating": "Activating…",
+        "activate": "Enable tracking"
+      },
+      "operationsPage": {
+        "trackedHeading": "Tracked",
+        "loading": "Loading…"
       }
     },
     "pos": {
@@ -3870,6 +3941,9 @@
           "pricePlaceholder": "0.00",
           "stockLabel": "Stock",
           "stockPlaceholder": "Unlimited",
+          "stockExpiryManagedTooltip": "This product's stock is managed through expiry batches. Manage it from Operations → Expiry.",
+          "expiryManageLink": "Go to Expiry",
+          "expiryStockWarning": "This product already has {count} units registered. Create an initial batch in Expiry to keep it in sync.",
           "skuLabel": "SKU",
           "skuPlaceholder": "e.g. PROD-001",
           "skuTooltip": "Unique internal code to identify this product in your inventory.",
@@ -4252,6 +4326,19 @@
         "incompleteBasicInfo": "Please complete the product basic information",
         "incompleteVariants": "Please review the product options and variants",
         "storeNotFound": "Store not found"
+      }
+    ,
+      "batchCreateSuccess": "Batch created successfully",
+      "batchCreateFailed": "Failed to create batch. Please create it from Expiry.",
+      "batchSection": {
+        "title": "Add batch",
+        "branchLabel": "Branch",
+        "branchPlaceholder": "Select a branch",
+        "quantityLabel": "Quantity",
+        "expiryDateLabel": "Expiry date",
+        "batchCodeLabel": "Batch code",
+        "batchCodePlaceholder": "Optional",
+        "hint": "If you fill in these fields, the batch will be created when you save the product."
       }
     },
     "editVariant": {
@@ -5116,6 +5203,7 @@
       "operationsEmployees": "Employees",
       "operationsSuppliers": "Suppliers",
       "operationsPurchaseOrders": "Purchase Orders",
+      "operationsExpiry": "Expiry",
       "addBranch": "Add Branch",
       "addEmployee": "Add Employee",
       "addSupplier": "Add Supplier",
@@ -5482,7 +5570,9 @@
     "error": "Something went wrong",
     "sendButton": "Send",
     "closePanel": "Close panel",
-    "upgradeButton": "View plans"
+    "upgradeButton": "View plans",
+    "quotaExceeded": "You have reached your plan's message limit for this month. To keep using Navi, upgrade your plan from the profile section.",
+    "networkError": "Could not connect to the server. Please try again."
   },
   "marketplace": {
     "success": {

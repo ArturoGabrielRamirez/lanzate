@@ -6,7 +6,7 @@ import { ConfirmDialog } from '@/features/global/components/media-selector/confi
 import { AvatarLayout, BannerLayout } from '@/features/global/components/media-selector/index'
 import { UploadProgress } from '@/features/global/components/upload-progress'
 import { useConfirm } from '@/features/global/hooks/use-confirm'
-import { MediaSelectorContentProps } from '@/features/global/types/media'
+import { type MediaSelectorContentProps } from '@/features/global/types/media'
 import { Button } from '@/features/shadcn/components/ui/button'
 
 

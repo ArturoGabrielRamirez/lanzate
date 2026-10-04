@@ -112,6 +112,7 @@ export interface AdminCardProps {
     subtitle: string;
     href?: string;
     disabled?: boolean;
+    className?: string;
 }
 
 export interface StoreConfigLinkProps {
@@ -280,18 +281,29 @@ export interface BranchSetupChecklistShellProps {
     children: React.ReactNode;
 }
 
+export interface TopNavItem {
+    key: string;
+    label: string;
+    href: string;
+    active: boolean;
+    shortcut: string;
+}
+
+export interface StoreNotifierButtonProps {
+    notificationsData: import('@/features/stores/types/notifications.types').StoreNotificationsData;
+    subdomain: string;
+}
+
 export interface StoreTopNavProps {
     subdomain: string;
-    /** Count of batches that are expired or near expiry, shown as a badge on the operations nav item. */
-    expiryAlertCount?: number;
+    notificationsData: import('@/features/stores/types/notifications.types').StoreNotificationsData;
+    accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
 }
 
 export interface StoreSideNavProps {
     subdomain: string;
     /** Optional access context for employee permission-based nav filtering. When absent or isOwner: true, all sections are shown. */
     accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
-    /** Count of batches that are expired or near expiry, shown as a badge on the expiry sub-nav item. */
-    expiryAlertCount?: number;
 }
 
 export interface StoreAdminSidebarProps {
@@ -299,8 +311,6 @@ export interface StoreAdminSidebarProps {
     storeId?: string;
     /** Optional access context for employee permission-based nav filtering. When absent or isOwner: true, all sections are shown. */
     accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
-    /** Count of batches that are expired or near expiry, shown as a badge on the products/expiry nav items. */
-    expiryAlertCount?: number;
 }
 
 export interface PaymentSettingsCardProps {
@@ -418,4 +428,9 @@ export interface BranchEditButtonProps {
     storeId: string;
     initialStep: number;
     ctaLabel: string;
+}
+
+export interface EmployeeStoreHomeProps {
+    subdomain: string;
+    permissions: import('@/features/employees/types').StoreEmployeePermissions;
 }

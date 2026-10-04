@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache"
 
 import { deleteBranchData } from "@/features/branches/data"
-import { DeleteBranchAction } from "@/features/branches/types"
+import { type DeleteBranchAction } from "@/features/branches/types"
 import { insertLogEntry } from "@/features/global/data"
 import { actionWrapper } from "@/features/global/utils"
 import { prisma } from "@/utils/prisma"

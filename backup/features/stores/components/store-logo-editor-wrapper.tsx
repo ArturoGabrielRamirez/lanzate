@@ -5,7 +5,7 @@ import { toast } from "sonner"
 
 import { updateStoreLogoAction } from "@/features/stores/actions"
 import { StoreLogoEditor } from "@/features/stores/components"
-import { StoreLogoEditorWrapperProps } from "@/features/stores/types"
+import { type StoreLogoEditorWrapperProps } from "@/features/stores/types"
 
 export function StoreLogoEditorWrapper({
     currentLogo,

@@ -1,16 +1,16 @@
-import { redirect } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
-import { MercadoPagoConnectSkeleton } from "@/features/marketplace/components/mercadopago-connect-skeleton";
-import { PaymentsMercadoPagoConnectSection } from "@/features/marketplace/components/payments-mercadopago-connect-section";
-import { getStoreHeaderAction } from "@/features/stores/actions/get-store-header.action";
+import { requireAuth } from "@/features/auth/utils";
 import { PaymentsMinimumsTaxesSection } from "@/features/stores/components/settings/payments/payments-minimums-taxes-section";
 import { PaymentsMinimumsTaxesSkeleton } from "@/features/stores/components/settings/payments/payments-minimums-taxes-skeleton";
 import { PaymentsPaymentSettingsSection } from "@/features/stores/components/settings/payments/payments-payment-settings-section";
 import { PaymentsPaymentSettingsSkeleton } from "@/features/stores/components/settings/payments/payments-payment-settings-skeleton";
 import { PaymentsShippingSettingsSection } from "@/features/stores/components/settings/payments/payments-shipping-settings-section";
 import { PaymentsShippingSettingsSkeleton } from "@/features/stores/components/settings/payments/payments-shipping-settings-skeleton";
+import { StoreAccessDenied } from "@/features/stores/components/store-access-denied";
+import { getStoreAccessContextData } from "@/features/stores/data/get-store-access-context.data";
 import { PaymentsAccordionProvider } from "@/features/stores/providers/payments-accordion-provider";
 import type { StorefrontPageProps } from "@/features/stores/types";
 
@@ -21,19 +21,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title"), description: t("description") };
 }
 
-export default async function StorePaymentsPage({
-  params,
-}: StorefrontPageProps) {
-  const { subdomain } = await params;
+export default async function StorePaymentsPage({ params }: StorefrontPageProps) {
+  const { subdomain, locale } = await params;
+  const { dbUser } = await requireAuth();
 
-  const storeResult = await getStoreHeaderAction(subdomain);
+  const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
+  if (!accessContext) notFound();
 
-  if (storeResult.hasError || !storeResult.payload) {
-    const locale = await getLocale();
-    redirect(`/${locale}/stores`);
+  if (!accessContext.isOwner && !accessContext.permissions.can_manage_store) {
+    return <StoreAccessDenied storeName={accessContext.store.name} backHref={`/${locale}/stores/${subdomain}`} />;
   }
 
-  const storeId = storeResult.payload.id;
+  const storeId = accessContext.store.id;
 
   return (
     <PaymentsAccordionProvider>
@@ -49,9 +48,6 @@ export default async function StorePaymentsPage({
         </Suspense>
         <Suspense fallback={<PaymentsMinimumsTaxesSkeleton />}>
           <PaymentsMinimumsTaxesSection storeId={storeId} />
-        </Suspense>
-        <Suspense fallback={<MercadoPagoConnectSkeleton />}>
-          <PaymentsMercadoPagoConnectSection storeId={storeId} />
         </Suspense>
       </div>
     </PaymentsAccordionProvider>

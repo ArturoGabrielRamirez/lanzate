@@ -1,6 +1,6 @@
 import { User } from "lucide-react"
 
-import { UserType } from "@/features/account/types"
+import { type UserType } from "@/features/account/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/features/shadcn/components/ui/card"
 
 export function StatsCard({ user, immediateData }: { user: UserType; immediateData?: { activeAccounts: number; storesCount: number; accountType: string } }) {

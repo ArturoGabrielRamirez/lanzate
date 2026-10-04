@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 
 import { actionWrapper } from "@/features/global/utils"
 import { insertUnifiedProductData } from "@/features/products/data/insert-unified-product.data"
-import { CreateUnifiedProductArgs } from "@/features/products/types"
+import { type CreateUnifiedProductArgs } from "@/features/products/types"
 
 export async function createUnifiedProductAction(args: CreateUnifiedProductArgs) {
 

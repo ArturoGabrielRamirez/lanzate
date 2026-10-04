@@ -1,8 +1,8 @@
 "use server"
 import { revalidatePath } from 'next/cache'
 
-import { StorageService } from "@/features/global/services/storage"
-import { FileUploadData, UploadResult } from "@/features/global/types/media"
+import { type StorageService } from "@/features/global/services/storage"
+import { type FileUploadData, type UploadResult } from "@/features/global/types/media"
 import { actionWrapper, formatSuccessResponse } from "@/features/global/utils"
 import {
     createProductMediaData,

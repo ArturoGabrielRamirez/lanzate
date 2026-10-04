@@ -6,7 +6,7 @@ import { AnalyticsSkeleton } from "@/features/stores/components/tabs/analytics-s
 import { OverviewSkeleton } from "@/features/stores/components/tabs/overview-skeleton"
 import { StylesSkeleton } from "@/features/stores/components/tabs/styles-skeleton"
 import { TableSkeleton } from "@/features/stores/components/tabs/table-skeleton"
-import { TabPageProps } from "@/features/stores/types"
+import { type TabPageProps } from "@/features/stores/types"
 
 const searchParams = {
     limit: parseAsInteger.withDefault(20),

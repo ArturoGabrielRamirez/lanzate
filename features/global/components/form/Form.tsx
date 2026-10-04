@@ -5,17 +5,17 @@ import { useEffect, useTransition } from "react";
 import {
   FormProvider,
   useForm,
-  UseFormProps,
+  type UseFormProps,
   type SubmitHandler,
-  FieldValues,
-  Resolver,
-  DefaultValues,
+  type FieldValues,
+  type Resolver,
+  type DefaultValues,
 } from "react-hook-form";
 import { toast } from "sonner";
 
 import { LoadingSubmitButton } from "@/features/global/components/form/loading-submit-button";
 import type { ServerResponse } from "@/features/global/types/action-wrapper.types";
-import { FormProps } from "@/features/global/types/form";
+import { type FormProps } from "@/features/global/types/form";
 import { safeTranslate, translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { cn } from "@/features/shadcn/utils/cn";
 import { useRouter } from "@/i18n/navigation";

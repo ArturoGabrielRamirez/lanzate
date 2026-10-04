@@ -1,4 +1,4 @@
-import { CreateUnifiedProductArgs, FormValues, SectionRefs } from "@/features/products/types"
+import { type CreateUnifiedProductArgs, type FormValues, type SectionRefs } from "@/features/products/types"
 
 export function mapUnifiedCreatePayload(
     form: FormValues,

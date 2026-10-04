@@ -1,11 +1,11 @@
-import { Account, Prisma, User as PrismaUser } from "@prisma/client";
-import { User } from "@supabase/supabase-js"
-import { InferType } from "yup"
+import { type Account, type Prisma, type User as PrismaUser } from "@prisma/client";
+import { type User } from "@supabase/supabase-js"
+import { type InferType } from "yup"
 
-import { changeEmailSchema, joinWaitlistSchema } from "@/features/auth/schemas"
-import { loginFormSchema } from "@/features/auth/schemas"
-import { signUpSchema } from "@/features/auth/schemas"
-import { VALID_STEPS, VALID_TYPES } from '@/features/auth/utils'
+import { type changeEmailSchema, type joinWaitlistSchema } from "@/features/auth/schemas"
+import { type loginFormSchema } from "@/features/auth/schemas"
+import { type signUpSchema } from "@/features/auth/schemas"
+import { type VALID_STEPS, type VALID_TYPES } from '@/features/auth/utils'
 
 
 /* export interface LoginPageProps {

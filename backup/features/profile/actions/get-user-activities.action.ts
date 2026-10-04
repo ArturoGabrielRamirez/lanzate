@@ -1,11 +1,11 @@
 'use server'
 
-import { Prisma } from '@prisma/client'
+import { type Prisma } from '@prisma/client'
 
 import { getCurrentUserWithIdAndEmailAction } from '@/features/auth/actions'
 import { actionWrapper, formatErrorResponse, formatSuccessResponse } from '@/features/global/utils'
 import { getCachedActivitiesData } from '@/features/profile/data'
-import { GetUserActivitiesParams } from '@/features/profile/types'
+import { type GetUserActivitiesParams } from '@/features/profile/types'
 import { prisma } from '@/utils/prisma'
 
 export async function getUserActivitiesAction({

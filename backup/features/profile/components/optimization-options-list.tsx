@@ -1,7 +1,7 @@
 import { Crop, Minimize2, Zap, ImageIcon } from 'lucide-react'
 
 import { OptimizationOption } from '@/features/profile/components/optimization-option'
-import { OptimizationOptionsListProps } from '@/features/profile/types'
+import { type OptimizationOptionsListProps } from '@/features/profile/types'
 
 function OptimizationOptionsList({
     onDecision,

@@ -1,9 +1,9 @@
 "use server"
 
-import { ServerResponse } from "@/features/global/types/action-wrapper.types"
+import { type ServerResponse } from "@/features/global/types/action-wrapper.types"
 import { actionWrapper } from "@/features/global/utils"
 import { getProductByBarcodeData } from "@/features/products/data/get-product-by-barcode.data"
-import { ProductData } from "@/features/sale/types"
+import { type ProductData } from "@/features/sale/types"
 
 
 

@@ -6,6 +6,7 @@
  */
 
 import { prisma } from '@/features/core';
+import type { PrismaTransactionClient } from '@/features/global/types';
 import { DEFAULT_EXPIRY_THRESHOLD_DAYS } from '@/features/product-expiry/constants';
 import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { createBatchData } from '@/features/product-expiry/data/create-batch.data';
@@ -46,7 +47,24 @@ export async function createBatchService(
     alertSettings?.expiryAlertDaysThreshold ??
     DEFAULT_EXPIRY_THRESHOLD_DAYS;
 
-  const batch = await createBatchData(input);
+  const batch = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
+    const newBatch = await createBatchData(input, tx);
+
+    // Sync VariantInventory to reflect the new batch quantity
+    if (newBatch.variantId) {
+      const { _sum } = await tx.productBatch.aggregate({
+        where: { variantId: newBatch.variantId, branchId: newBatch.branchId, quantity: { gt: 0 } },
+        _sum: { quantity: true },
+      });
+      await tx.variantInventory.upsert({
+        where: { variantId_branchId: { variantId: newBatch.variantId, branchId: newBatch.branchId } },
+        update: { quantity: _sum.quantity ?? 0 },
+        create: { variantId: newBatch.variantId, branchId: newBatch.branchId, quantity: _sum.quantity ?? 0 },
+      });
+    }
+
+    return newBatch;
+  });
 
   const expiryStatus = deriveExpiryStatus(batch.expiryDate, effectiveThreshold);
 

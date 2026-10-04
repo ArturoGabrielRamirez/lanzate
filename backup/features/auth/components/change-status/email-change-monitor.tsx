@@ -3,7 +3,7 @@
 import { EmailChangeActions, EmailStepInstructions, EmailStepProgress } from "@/features/auth/components";
 import { useEmailChangeStatus } from "@/features/auth/hooks/use-email-change-status";
 import { useResendCooldown } from "@/features/auth/hooks/use-resend-cooldown";
-import { EmailChangeMonitorProps } from "@/features/auth/types";
+import { type EmailChangeMonitorProps } from "@/features/auth/types";
 import { Card, CardContent, CardHeader } from "@/features/shadcn/components/ui/card";
 
 function EmailChangeMonitor({

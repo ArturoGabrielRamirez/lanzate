@@ -1,6 +1,6 @@
 import { Heart } from 'lucide-react'
 
-import { ProductBadgesProps } from '@/features/profile/types'
+import { type ProductBadgesProps } from '@/features/profile/types'
 import { Badge } from '@/features/shadcn/components/ui/badge'
 
 function ProductBadges({ isActive }: ProductBadgesProps) {

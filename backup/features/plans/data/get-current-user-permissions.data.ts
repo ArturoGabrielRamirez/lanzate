@@ -1,6 +1,6 @@
 "use server"
 
-import { UserType } from "@/features/account/types/types"
+import { type UserType } from "@/features/account/types/types"
 import { prisma } from "@/utils/prisma"
 import { createServerSideClient } from "@/utils/supabase/server"
 

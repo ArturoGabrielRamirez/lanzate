@@ -54,6 +54,11 @@ export function ProductListContainer({
   total: _total,
   storeId,
   subdomain,
+  canCreate = true,
+  canEdit = true,
+  canDelete = true,
+  canDuplicate = true,
+  canManageStock = true,
 }: ProductListContainerProps) {
   const t = useTranslations();
   const [selectedProducts, setSelectedProducts] = useState<Set<string>>(new Set());
@@ -178,7 +183,7 @@ export function ProductListContainer({
                 <Button variant="outline" size="sm" onClick={handleClearFilters}>
                   {t("products.list.clearFilters")}
                 </Button>
-              ) : (
+              ) : canCreate ? (
                 <CreateProductForm
                   storeId={storeId}
                   trigger={
@@ -187,7 +192,7 @@ export function ProductListContainer({
                     </Button>
                   }
                 />
-              )}
+              ) : null}
             </div>
           </Item>
         ) : (
@@ -223,6 +228,10 @@ export function ProductListContainer({
                         onToggleSelect={handleToggleSelect}
                         subdomain={subdomain}
                         storeId={storeId}
+                        canEdit={canEdit}
+                        canDelete={canDelete}
+                        canDuplicate={canDuplicate}
+                        canManageStock={canManageStock}
                       />
                     ) : (
                       <ProductCardDefault product={product} subdomain={subdomain} />

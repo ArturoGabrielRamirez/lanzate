@@ -24,7 +24,7 @@ import {
 } from '@/features/storefront/components';
 import { CartContextProvider } from '@/features/storefront/context/cart-context';
 import { StorefrontContextProvider } from '@/features/storefront/context/storefront-context';
-import { StorefrontShellLayoutProps } from '@/features/storefront/types/layout.types';
+import { type StorefrontShellLayoutProps } from '@/features/storefront/types/layout.types';
 import { getStorePublicDataAction } from '@/features/stores/actions';
 
 import type { Metadata } from 'next';

@@ -4,7 +4,7 @@ import { Plus } from "lucide-react"
 
 import { OptionEditor } from "@/features/products/components/create-form/option-editor"
 import { OptionView } from "@/features/products/components/create-form/option-view"
-import { OptionType } from "@/features/products/schemas/create-product-form-schema"
+import { type OptionType } from "@/features/products/schemas/create-product-form-schema"
 import { Button } from "@/features/shadcn/components/button"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/features/shadcn/components/ui/accordion"
 

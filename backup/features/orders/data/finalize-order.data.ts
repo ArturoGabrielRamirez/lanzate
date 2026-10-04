@@ -1,6 +1,6 @@
 "use server"
 
-import { FinalizeOrderDataProps } from "@/features/orders/types"
+import { type FinalizeOrderDataProps } from "@/features/orders/types"
 import { prisma } from "@/utils/prisma"
 
 export async function finalizeOrderData({

@@ -67,7 +67,7 @@ export async function getStoreDetailAction(subdomain: string) {
       throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
     }
 
-    const [products, productCount, branchCount, runningEventsCount, expiryAlertCount] = await Promise.all([
+    const [products, productCount, branchCount, runningEventsCount, expiryAlerts] = await Promise.all([
       getStoreProductsPreviewData(store.id, STORE_PRODUCTS_PREVIEW_LIMIT),
       countStoreActiveProductsData(store.id),
       countStoreBranchesData(store.id),
@@ -81,7 +81,7 @@ export async function getStoreDetailAction(subdomain: string) {
       productCount,
       branchCount,
       runningEventsCount,
-      expiryAlertCount,
+      expiryAlertCount: expiryAlerts.nearExpiry + expiryAlerts.expired,
     });
   });
 }

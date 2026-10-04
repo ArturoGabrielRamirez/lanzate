@@ -1,6 +1,6 @@
 'use client'
 
-import { REALTIME_SUBSCRIBE_STATES } from '@supabase/supabase-js'
+import { type REALTIME_SUBSCRIBE_STATES } from '@supabase/supabase-js'
 import { useCallback, useEffect, useState } from 'react'
 
 import { createClient } from '@/utils/supabase/client'

@@ -26,6 +26,7 @@ const employeeBaseSchema = {
   can_manage_employees: yup.boolean().required().default(false),
   can_manage_branches: yup.boolean().required().default(false),
   can_manage_store: yup.boolean().required().default(false),
+  can_manage_promotions: yup.boolean().required().default(false),
 };
 
 export const inviteEmployeeSchema = yup.object({
@@ -48,7 +49,12 @@ export const editEmployeeSchema = yup.object({
     .string()
     .max(100, 'El departamento debe tener menos de 100 caracteres')
     .optional(),
-  salary: yup.number().min(0, 'El salario debe ser mayor o igual a 0').optional(),
+  salary: yup
+    .number()
+    .transform((v) => (isNaN(v) ? null : v))
+    .nullable()
+    .min(0, 'El salario debe ser mayor o igual a 0')
+    .optional(),
 });
 
 export type InviteEmployeeInput = yup.InferType<typeof inviteEmployeeSchema>;

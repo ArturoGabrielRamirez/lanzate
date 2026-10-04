@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 
 import { actionWrapper } from "@/features/global/utils"
 import { updateStoreOpeningHoursData } from "@/features/stores/data/update-store-opening-hours.data"
-import { SettingsFormType } from "@/features/stores/schemas"
+import { type SettingsFormType } from "@/features/stores/schemas"
 
 export async function updateStoreOpeningHoursAction(slug: string, payload: SettingsFormType["settings"]) {
     return actionWrapper(async () => {

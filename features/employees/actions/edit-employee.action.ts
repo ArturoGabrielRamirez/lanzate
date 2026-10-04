@@ -10,7 +10,7 @@ import type { StoreEmployee } from '@/features/employees/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
-
+import { prisma } from '@/lib/prisma';
 
 export async function editEmployeeAction(
   employeeId: string,
@@ -26,19 +26,27 @@ export async function editEmployeeAction(
     });
 
     const employee = await getStoreEmployeeByIdData(employeeId);
+    if (!employee) throw new Error('errors.employees.notFound');
 
-    if (!employee) {
-      throw new Error('errors.employees.notFound');
+    // Verifies access, permission, and that the store is not disabled/closed.
+    const accessContext = await requireStoreAccessForAction(
+      employee.storeId,
+      dbUser.id,
+      'can_manage_employees',
+    );
+
+    if (!accessContext.isOwner) {
+      if (employee.userId === dbUser.id) throw new Error('errors.employees.cannotEditSelf');
+
+      // Managers can only edit EMPLOYEE-role targets — only the owner can change a manager's permissions.
+      const target = await prisma.storeEmployee.findUnique({
+        where: { id: employeeId },
+        select: { role: true },
+      });
+      if (target?.role === 'MANAGER') throw new Error('errors.employees.unauthorized');
     }
 
-    await requireStoreAccessForAction(employee.storeId, dbUser.id, 'can_manage_employees');
-
-    const updated = await editEmployeeService(
-      employeeId,
-      validatedData,
-      dbUser.id,
-      employee.storeId,
-    );
+    const updated = await editEmployeeService(employeeId, validatedData, dbUser.id, employee.storeId);
 
     revalidatePath(`/stores/${subdomain}/operations/employees`);
 

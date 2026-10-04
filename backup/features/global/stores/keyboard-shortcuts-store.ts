@@ -3,7 +3,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-import { HintMode, KeyboardShortcutsStore } from '@/features/global/types'
+import { type HintMode, type KeyboardShortcutsStore } from '@/features/global/types'
 
 export const useKeyboardShortcutsStore = create<KeyboardShortcutsStore>()(
     persist(

@@ -4,8 +4,8 @@ import { createContext, useContext, useState } from "react"
 
 import { fetchOrderMessagesAction } from "@/features/chat/actions/get-order-messages.action"
 import { fetchOrderStatusAction } from "@/features/chat/actions/get-order-status.action"
-import { ChatProviderProps, ChatState } from "@/features/layout/types/types"
-import { ChatMessage } from "@/features/shadcn/hooks/use-realtime-chat"
+import { type ChatProviderProps, type ChatState } from "@/features/layout/types/types"
+import { type ChatMessage } from "@/features/shadcn/hooks/use-realtime-chat"
 
 const ChatContext = createContext<{
     isOpen: boolean

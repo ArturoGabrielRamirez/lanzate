@@ -11,7 +11,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { BatchAdjustmentStatus, BatchAdjustmentType, BatchHoldStatus } from '@/features/product-expiry/types';
+import { BatchAdjustmentStatus, BatchAdjustmentType, type BatchHoldStatus } from '@/features/product-expiry/types';
 import { deriveExpiryStatus } from '@/features/product-expiry/utils/derive-expiry-status';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

@@ -1,6 +1,6 @@
 import Image from 'next/image'
 
-import { ImagePreviewProps } from '@/features/profile/types'
+import { type ImagePreviewProps } from '@/features/profile/types'
 import { formatFileSize } from '@/features/profile/utils/format-file-size'
 
 function ImagePreview({ previewUrl, width, height, size, type }: ImagePreviewProps) {

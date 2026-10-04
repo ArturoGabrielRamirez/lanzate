@@ -3,7 +3,7 @@
 import { Loader } from "lucide-react"
 import { useFormContext } from "react-hook-form"
 
-import { Props } from "@/features/global/types/loading-submit-button-type"
+import { type Props } from "@/features/global/types/loading-submit-button-type"
 import { Button } from "@/features/shadcn/components/button"
 import { cn } from "@/lib/utils"
 

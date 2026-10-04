@@ -1,5 +1,5 @@
 import { LandingSectionTitle } from "@/features/global/components/landing-section-title"
-import { LandingSectionIconTitleProps } from "@/features/global/types/types"
+import { type LandingSectionIconTitleProps } from "@/features/global/types/types"
 import { cn } from "@/lib/utils"
 
 function LandingSectionIconTitle({ icon, children, containerClassName, titleClassName }: LandingSectionIconTitleProps) {

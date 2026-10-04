@@ -4,7 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { TabsTrigger } from "@/features/shadcn/components/ui/tabs"
-import { TabTriggerLinkProps } from "@/features/stores/types"
+import { type TabTriggerLinkProps } from "@/features/stores/types"
 import { cn } from "@/lib/utils"
 
 function TabTriggerLink({ value, text, slug, icon }: TabTriggerLinkProps) {

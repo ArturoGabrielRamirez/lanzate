@@ -1,5 +1,5 @@
 import { SEARCH_ICONS } from "@/features/global-search/constants"
-import { ProductSearchResult, OrderSearchResult, CustomerSearchResult } from "@/features/global-search/types"
+import { type ProductSearchResult, type OrderSearchResult, type CustomerSearchResult } from "@/features/global-search/types"
 
 export const formatSearchTerm = (query: string): string => {
     return `%${query.toLowerCase()}%`

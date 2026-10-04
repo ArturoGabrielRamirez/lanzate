@@ -2,7 +2,7 @@ import { StoreIcon } from "lucide-react"
 import Image from "next/image"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/features/shadcn/components/ui/avatar"
-import { StoreCardLogoProps } from "@/features/stores/types"
+import { type StoreCardLogoProps } from "@/features/stores/types"
 import { cn } from "@/lib/utils"
 
 function StoreCardLogo({ logo, name, className }: StoreCardLogoProps) {

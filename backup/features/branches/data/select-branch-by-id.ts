@@ -1,6 +1,6 @@
 "use server"
 
-import { SelectBranchByIdProps } from "@/features/branches/types"
+import { type SelectBranchByIdProps } from "@/features/branches/types"
 import { prisma } from "@/utils/prisma"
 
 export async function selectBranchByIdData({ id }: SelectBranchByIdProps) {

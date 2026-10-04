@@ -7,7 +7,7 @@ import { getProductDetailsAction } from "@/features/products/actions/get-product
 /* import { CreateProductButton, DeleteProductButton } from "@/features/products/components" */
 /* import { ProductDetailForm } from "@/features/products/components/product-detail-display" */
 import { ProductDetailForm } from "@/features/products/components/product-detail-display"
-import { ProductDetailPageProps } from "@/features/products/types"
+import { type ProductDetailPageProps } from "@/features/products/types"
 /* import { Card, CardHeader, CardTitle } from "@/features/shadcn/components/ui/card" */
 import { SectionContainer } from "@/features/stores/components"
 

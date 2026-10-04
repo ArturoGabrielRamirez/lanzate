@@ -9,7 +9,7 @@ import { toast } from "sonner"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/features/shadcn/components/ui/accordion"
 import { Button } from "@/features/shadcn/components/ui/button"
 import { Label } from "@/features/shadcn/components/ui/label"
-import { StoreLogoOption, StoreLogoInlineEditorProps } from '@/features/stores/types'
+import { type StoreLogoOption, type StoreLogoInlineEditorProps } from '@/features/stores/types'
 import { cn } from "@/lib/utils"
 
 function StoreLogoInlineEditor({ currentLogo, storeName, onLogoUpdate }: StoreLogoInlineEditorProps) {

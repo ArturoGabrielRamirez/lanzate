@@ -1,11 +1,11 @@
 import { KeyRound } from 'lucide-react'
-import { Metadata } from 'next'
+import { type Metadata } from 'next'
 import Image from 'next/image'
 import { getTranslations } from 'next-intl/server'
 
 import loginImage from '@/features/auth/assets/Tablet login-pana.svg'
 import { LoginForm, ResetPasswordLink, LoginErrorDisplay, SocialLoginButtons, JoinWaitlistAlert } from '@/features/auth/components'
-import { LoginPageProps } from '@/features/auth/types'
+import { type LoginPageProps } from '@/features/auth/types'
 import { LandingSectionIconTitle, LandingText } from '@/features/global/components'
 import { BackgroundPattern } from '@/features/landing/components'
 import { Link } from '@/i18n/naviation'

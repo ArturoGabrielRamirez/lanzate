@@ -1,12 +1,12 @@
 "use client"
 
-import { BranchPaymentConfig } from "@prisma/client"
+import { type BranchPaymentConfig } from "@prisma/client"
 import { useEffect } from "react"
 import { useFormContext } from "react-hook-form"
 
 import { useCreateStoreContext } from "@/features/stores/components/create-form/create-store-provider"
 import { PaymentMethodsFormPanel } from "@/features/stores/components/create-form/payment-methods-form-panel"
-import { CreateStoreFormType } from "@/features/stores/schemas"
+import { type CreateStoreFormType } from "@/features/stores/schemas"
 import { reverseMapPaymentMethodType } from "@/features/stores/utils/payment-helpers"
 
 type PaymentMethodsClientWrapperProps = {

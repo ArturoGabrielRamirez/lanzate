@@ -19,7 +19,7 @@ import { useRouter as useIntlRouter, usePathname } from '@/i18n/navigation'
  *
  * Tab 2 (help) overrides: 1=Support
  * Products sub-sections: F=todos, G=cate[G]orías, E=vEncimiento
- * Operations (Mi Tienda) sub-sections: H=Inicio, S=Sucursales, L=empLeados, V=proVeedores, U=orden compra
+ * Operations (Mi Tienda) sub-sections: X=Inicio, S=Sucursales, L=empLeados, V=proVeedores, U=orden compra, E=vEncimiento
  * Operations quick actions: B=nueva Sucursal, I=Invitar empleado
  *
  * M / J / R switch to the nav / settings / help tab respectively.
@@ -37,6 +37,10 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
   const segments = afterBase.replace(/^\//, '').split('/')
   const segment = segments[0] ?? ''
 
+  // Employees land on storeBase (segment='') and see the operations sub-nav sidebar.
+  // All operations shortcuts must be active there too, not only inside /operations.
+  const isOpsContext = segment === 'operations' || segment === ''
+
   // Mirror the active-tab logic from StoreAdminSidebar
   const activeTab = segment === 'settings' ? 1
     : ['support', 'docs', 'feedback'].includes(segment) ? 2
@@ -50,7 +54,7 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
     onSectionChange: (num) => {
       const s = STORE_SETTINGS_SECTIONS
       const mainRoutes: Record<number, string> = {
-        1: '/operations', 2: '/products', 3: '/orders', 4: '/promotions', 5: '/history', 6: '/analytics', 7: `/settings/${s.GENERAL}`,
+        1: '', 2: '/products', 3: '/orders', 4: '/promotions', 5: '/history', 6: '/analytics', 7: `/settings/${s.GENERAL}`,
       }
       const routes: Record<number, Record<number, string>> = {
         0: mainRoutes,
@@ -119,10 +123,10 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
     router.push(storesListHref)
   }, { enableOnFormTags: false })
 
-  // M — switch to main nav tab (Mi Tienda)
+  // M — switch to main nav tab (Mi Tienda): owners land on /operations via redirect; employees on their home
   useHotkeys('m', (e) => {
     e.preventDefault()
-    router.push(`${storeBase}/operations`)
+    router.push(storeBase)
   }, { enableOnFormTags: false })
 
   // J — switch to settings tab (aJustes) → lands on General
@@ -157,55 +161,55 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
     router.push(`${storeBase}/products/categories`)
   }, { enableOnFormTags: false })
 
-  // E — expiry (V[E]ncimiento) (active when in /products segment)
+  // E — expiry (V[E]ncimiento) (active in /products or operations context)
   useHotkeys('e', (e) => {
-    if (segment !== 'products') return
+    if (segment !== 'products' && !isOpsContext) return
     e.preventDefault()
-    router.push(`${storeBase}/products/expiry`)
+    router.push(`${storeBase}/operations/expiry`)
   }, { enableOnFormTags: false })
 
   // ============================================================
   // Operations sub-navigation (active when in /operations segment)
   // ============================================================
 
-  // H — Inicio (Home)
-  useHotkeys('h', (e) => {
-    if (segment !== 'operations') return
+  // X — Inicio (Home): owners land on /operations via server redirect; employees on employee home
+  useHotkeys('x', (e) => {
+    if (!isOpsContext) return
     e.preventDefault()
-    router.push(`${storeBase}/operations`)
+    router.push(storeBase)
   }, { enableOnFormTags: false })
 
   // S — branches ([S]ucursales)
   useHotkeys('s', (e) => {
-    if (segment !== 'operations') return
+    if (!isOpsContext) return
     e.preventDefault()
     router.push(`${storeBase}/operations/branches`)
   }, { enableOnFormTags: false })
 
   // L — employees (emp[L]eados)
   useHotkeys('l', (e) => {
-    if (segment !== 'operations') return
+    if (!isOpsContext) return
     e.preventDefault()
     router.push(`${storeBase}/operations/employees`)
   }, { enableOnFormTags: false })
 
   // V — suppliers (pro[V]eedor)
   useHotkeys('v', (e) => {
-    if (segment !== 'operations') return
+    if (!isOpsContext) return
     e.preventDefault()
     router.push(`${storeBase}/operations/suppliers`)
   }, { enableOnFormTags: false })
 
-  // U — purchase orders (active when in /operations segment)
+  // U — purchase orders
   useHotkeys('u', (e) => {
-    if (segment !== 'operations') return
+    if (!isOpsContext) return
     e.preventDefault()
     router.push(`${storeBase}/operations/purchase-orders`)
   }, { enableOnFormTags: false })
 
-  // I — invite employee ([I]nvitar empleado) (active when in /operations segment)
+  // I — invite employee ([I]nvitar empleado)
   useHotkeys('i', (e) => {
-    if (segment !== 'operations') return
+    if (!isOpsContext) return
     e.preventDefault()
     document.dispatchEvent(new CustomEvent('store:action:inviteEmployee'))
   }, { enableOnFormTags: false })
@@ -214,17 +218,17 @@ export function StoreKeyboardShortcutsProvider({ subdomain }: { subdomain: strin
   // Quick actions via custom events (picked up by StoreAdminSidebar)
   // ============================================================
 
-  // C — create product (Inicio and Products segments)
+  // C — create product (operations home context and products segment)
   useHotkeys('c', (e) => {
-    const isInicio = segment === 'operations' && (segments[1] ?? '') === ''
+    const isInicio = isOpsContext && (segments[1] ?? '') === ''
     if (!isInicio && segment !== 'products') return
     e.preventDefault()
     document.dispatchEvent(new CustomEvent('store:action:createProduct'))
   }, { enableOnFormTags: false })
 
-  // B — add branch (Operations segment)
+  // B — add branch
   useHotkeys('b', (e) => {
-    if (segment !== 'operations') return
+    if (!isOpsContext) return
     e.preventDefault()
     document.dispatchEvent(new CustomEvent('store:action:createBranch'))
   }, { enableOnFormTags: false })

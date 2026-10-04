@@ -7,7 +7,7 @@ import { getUserId } from '@/features/auth/data/get-user-id'
 import { getUserMediaByType } from '@/features/auth/data/get-user-media-by-type'
 import { updateUserMedia } from '@/features/auth/data/update-user-media'
 import { createStorageService } from '@/features/global/services/storage'
-import { DeleteMediaParams, DeleteMediaResponse, UPLOAD_TYPES } from "@/features/global/types/media"
+import { type DeleteMediaParams, type DeleteMediaResponse, UPLOAD_TYPES } from "@/features/global/types/media"
 import { actionWrapper, formatErrorResponse, formatSuccessResponse } from '@/features/global/utils'
 import { getStoragePath } from "@/features/global/utils/media/get-storege-path" // Importante
 import { validateUploadType } from "@/features/global/utils/media/validators"

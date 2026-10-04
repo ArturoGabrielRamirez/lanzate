@@ -1,9 +1,9 @@
 'use client'
 
 import Image from "next/image"
-import { forwardRef, Ref } from "react"
+import { forwardRef, type Ref } from "react"
 
-import { MediaSelectorTriggerProps } from "@/features/global/types/media"
+import { type MediaSelectorTriggerProps } from "@/features/global/types/media"
 import { Button } from "@/features/shadcn/components/ui/button"
 
 export const MediaSelectorTrigger = forwardRef<HTMLButtonElement, MediaSelectorTriggerProps>(

@@ -1,4 +1,4 @@
-import { ActionFunction, ServerResponse } from "@/features/global/types";
+import { type ActionFunction, type ServerResponse } from "@/features/global/types";
 import { formatErrorResponse } from "@/features/global/utils";
 
 export async function actionWrapper<T = unknown>(

@@ -1,6 +1,6 @@
 import { AlertTriangle, ShieldUser, Clock } from "lucide-react";
 
-import { UserDeletionStatus } from "@/features/account/types";
+import { type UserDeletionStatus } from "@/features/account/types";
 import { getUrgencyLevel, getUrgencyLevelFromMinutes } from "@/features/account/utils/deletion-helpers";
 import { Alert, AlertDescription } from "@/features/shadcn/components/ui/alert";
 import { Badge } from "@/features/shadcn/components/ui/badge";

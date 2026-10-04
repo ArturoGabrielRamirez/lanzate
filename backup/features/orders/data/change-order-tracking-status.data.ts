@@ -1,6 +1,6 @@
 "use server"
 
-import { ChangeOrderTrackingStatusProps } from "@/features/orders/types"
+import { type ChangeOrderTrackingStatusProps } from "@/features/orders/types"
 import { prisma } from "@/utils/prisma"
 
 export async function changeOrderTrackingStatusData({

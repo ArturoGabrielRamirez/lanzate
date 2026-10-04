@@ -1,6 +1,6 @@
 "use server"
 
-import { NewPassword } from "@/features/auth/types"
+import { type NewPassword } from "@/features/auth/types"
 import { createServerSideClient } from "@/utils/supabase/server"
 
 export async function createPasswordData({ newPassword }: NewPassword) {

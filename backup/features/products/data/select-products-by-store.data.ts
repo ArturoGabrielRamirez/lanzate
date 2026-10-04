@@ -1,6 +1,6 @@
 "use server"
 
-import { StoreIdentifier } from "@/features/products/types/products-by-store.types"
+import { type StoreIdentifier } from "@/features/products/types/products-by-store.types"
 import { prisma } from "@/utils/prisma"
 
 export async function selectProductsByStoreData(identifier: StoreIdentifier, limit: number, orderBy: string, page: number, search: string) {

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 
-import { ActionTimeLeft, TimeLeft } from "@/features/account/types";
+import { type ActionTimeLeft, type TimeLeft } from "@/features/account/types";
 
 export function useCountdown(targetDate: Date, canCancelUntil?: Date | null) {
     const [timeLeft, setTimeLeft] = useState<TimeLeft>({

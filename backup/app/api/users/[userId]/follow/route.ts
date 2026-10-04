@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 
 import { getCurrentUserWithIdAndEmailAction } from '@/features/auth/actions'
 import { toggleFollowUserAction } from '@/features/profile/actions/toggle-follow-user.action'

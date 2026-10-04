@@ -9,7 +9,7 @@ import { TagsField } from "@/features/global/components/form/tags-field"
 import { TextareaField } from "@/features/global/components/form/textarea-field"
 import { CategorySelector } from "@/features/products/components/create-form/category-selector"
 import { useCreateProductContext } from "@/features/products/components/create-form/create-product-provider"
-import { CreateProductFormType, ProductType } from "@/features/products/schemas/create-product-form-schema"
+import { type CreateProductFormType, ProductType } from "@/features/products/schemas/create-product-form-schema"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/features/shadcn/components/ui/accordion"
 import { slugify } from "@/features/stores/utils"
 

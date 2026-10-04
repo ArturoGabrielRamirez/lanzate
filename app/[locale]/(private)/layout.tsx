@@ -113,7 +113,7 @@ export default async function PrivateLayout({
             <KeyboardShortcutsProvider />
             {/* Lanzatito AI assistant — fixed floating panel on all admin pages */}
             <AiAssistantPanel
-              storeId={defaultStoreId}
+              initialStoreId={defaultStoreId}
               userId={dbUser.id}
               planType={accountType}
             />

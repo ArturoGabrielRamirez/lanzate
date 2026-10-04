@@ -1,4 +1,4 @@
-import { ResendButtonProps } from "@/features/auth/types"
+import { type ResendButtonProps } from "@/features/auth/types"
 import { Button } from "@/features/shadcn/components/ui/button";
 
 

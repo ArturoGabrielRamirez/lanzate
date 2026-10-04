@@ -1,7 +1,7 @@
 "use client"
 
 import { yupResolver } from "@hookform/resolvers/yup"
-import { Store } from "@prisma/client"
+import { type Store } from "@prisma/client"
 import { useState, useTransition } from "react"
 import { toast } from "sonner"
 
@@ -10,7 +10,7 @@ import { updateStoreBasicInfoAction } from "@/features/stores/actions/update-sto
 import { useCreateStoreContext } from "@/features/stores/components/create-form/create-store-provider"
 import { BasicInfoClientWrapper } from "@/features/stores/components/wrappers/basic-info-client-wrapper"
 import { BasicInfoFormActions } from "@/features/stores/components/wrappers/basic-info-form-actions"
-import { basicInfoSchemaNew, BasicInfoFormType } from "@/features/stores/schemas"
+import { basicInfoSchemaNew, type BasicInfoFormType } from "@/features/stores/schemas"
 
 type BasicInfoClientWrapperProps = {
     data: Pick<Store, "logo" | "slug" | "subdomain" | "name" | "description"> & { _count: { products: number } } | null

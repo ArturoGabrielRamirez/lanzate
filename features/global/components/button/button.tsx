@@ -2,7 +2,7 @@ import { Loader2 } from "lucide-react";
 import * as React from "react";
 
 import { ShortcutBadge } from "@/features/global/components/keyboard-shortcuts/shortcut-hint";
-import { ButtonProps } from "@/features/global/types/button.types";
+import { type ButtonProps } from "@/features/global/types/button.types";
 import { buttonVariants } from "@/features/shadcn/components/ui/button";
 import {
   Tooltip,

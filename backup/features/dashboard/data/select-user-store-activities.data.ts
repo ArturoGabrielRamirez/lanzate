@@ -1,6 +1,6 @@
 "use server"
 
-import { SocialActivityType } from "@prisma/client"
+import { type SocialActivityType } from "@prisma/client"
 
 import { prisma } from "@/utils/prisma"
 

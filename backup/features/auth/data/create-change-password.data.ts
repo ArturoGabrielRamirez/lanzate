@@ -1,6 +1,6 @@
 "use server"
 
-import { CreateChangePasswordParams } from "@/features/auth/types"
+import { type CreateChangePasswordParams } from "@/features/auth/types"
 import { createServerSideClient } from "@/utils/supabase/server"
 
 export async function createChangePasswordData({ email, currentPassword }: CreateChangePasswordParams) {

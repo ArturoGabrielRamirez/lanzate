@@ -221,6 +221,7 @@ enum BatchAdjustmentType {
   PERDIDA_TOTAL
   RECLAMO_PROVEEDOR
   RENOVADO
+  CARGA_ERRONEA
 }
 
 enum BatchAdjustmentStatus {
@@ -515,8 +516,9 @@ model Branch {
   deletedAt DateTime? @map("deleted_at")
 
   // Timestamps
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
 
   // Relations
   store              Store                  @relation(fields: [storeId], references: [id], onDelete: Cascade)
@@ -1525,6 +1527,7 @@ model StoreEmployee {
   can_manage_employees Boolean @default(false)
   can_manage_branches  Boolean @default(false)
   can_manage_store     Boolean @default(false)
+  can_manage_promotions Boolean @default(false)
 
   // Status and HR fields
   is_active  Boolean   @default(true)
@@ -1569,8 +1572,9 @@ model StoreInvitation {
   can_process_refunds  Boolean @default(false)
   can_view_reports     Boolean @default(false)
   can_manage_employees Boolean @default(false)
-  can_manage_branches  Boolean @default(false)
-  can_manage_store     Boolean @default(false)
+  can_manage_branches   Boolean @default(false)
+  can_manage_store      Boolean @default(false)
+  can_manage_promotions Boolean @default(false)
 
   // Timestamps
   createdAt DateTime @default(now()) @map("created_at")
@@ -1799,6 +1803,7 @@ model AiMessage {
 
 /**
  * WhatsappSession
+ *
  * Tracks a customer WhatsApp conversation context for a specific store.
  * One session per (phoneNumber, storeId) pair.
  */
@@ -1821,6 +1826,7 @@ model WhatsappSession {
 
 /**
  * WhatsappMessage
+ *
  * Append-only record for each message in a WhatsApp session.
  * waMessageId is the WhatsApp-assigned ID (only set for inbound USER messages).
  * Used for deduplication.

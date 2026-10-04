@@ -6,7 +6,7 @@ import { toast } from "sonner"
 import { CardAction } from "@/features/shadcn/components/ui/card"
 import { updateStoreBannerAction } from "@/features/stores/actions"
 import { StoreBannerEditor } from "@/features/stores/components"
-import { StoreBannerEditorWrapperProps } from "@/features/stores/types"
+import { type StoreBannerEditorWrapperProps } from "@/features/stores/types"
 
 export function StoreBannerEditorWrapper({ 
   currentBanner, 

@@ -1,6 +1,6 @@
 import { Store } from 'lucide-react'
 
-import { ProductInfoProps } from '@/features/profile/types'
+import { type ProductInfoProps } from '@/features/profile/types'
 import { formatRelativeTime } from '@/features/profile/utils/date-utils'
 
 function ProductInfo({

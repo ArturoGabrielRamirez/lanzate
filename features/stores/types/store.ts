@@ -131,7 +131,7 @@ export interface StoreLayoutData {
   storeId: string;
   isEnabled: boolean;
   sidebarAccessContext: import('@/features/employees/types/employee.types').SidebarAccessContext;
-  expiryAlertCount: number;
+  notificationsData: import('@/features/stores/types/notifications.types').StoreNotificationsData;
 }
 
 /**

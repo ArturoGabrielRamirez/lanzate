@@ -1,6 +1,6 @@
 "use server"
 
-import { CategoryValue, UpdateProductPayload } from "@/features/products/types"
+import { type CategoryValue, type UpdateProductPayload } from "@/features/products/types"
 import { prisma } from "@/utils/prisma"
 /* import { createServerSideClient } from "@/utils/supabase/server" */
 

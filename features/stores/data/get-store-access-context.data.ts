@@ -13,8 +13,8 @@
 
 import { cache } from 'react';
 
-import { prisma } from '@/features/core';
 import type { StoreAccessContext } from '@/features/employees/types/employee.types';
+import { prisma } from '@/lib/prisma';
 
 import type { Prisma } from '@prisma/client';
 
@@ -29,17 +29,21 @@ const EMPLOYEE_PERMISSIONS_SELECT = {
   can_manage_employees: true,
   can_manage_branches: true,
   can_manage_store: true,
+  can_manage_promotions: true,
 } as const;
 
 function resolveAccessContext(
   store: Prisma.StoreGetPayload<{
-    include: { employees: { select: typeof EMPLOYEE_PERMISSIONS_SELECT; where: { userId: string; is_active: true } } };
+    include: {
+      employees: {
+        select: typeof EMPLOYEE_PERMISSIONS_SELECT;
+        where: { userId: string; is_active: boolean };
+      };
+    };
   }> | null,
-  userId: string
+  userId: string,
 ): StoreAccessContext | null {
-  if (!store) {
-    return null;
-  }
+  if (!store) return null;
 
   if (store.ownerId === userId) {
     const { employees: _, ...storeData } = store;
@@ -49,11 +53,7 @@ function resolveAccessContext(
   const employeeRecord = store.employees[0];
   if (employeeRecord) {
     const { employees: _, ...storeData } = store;
-    return {
-      store: storeData,
-      isOwner: false,
-      permissions: employeeRecord,
-    };
+    return { store: storeData, isOwner: false, permissions: employeeRecord };
   }
 
   return null;
@@ -83,7 +83,7 @@ export const getStoreAccessContextData = cache(
 
 /**
  * Resolve store access by store ID — used by server actions whose input carries
- * storeId (or an orderId resolved to storeId) rather than the route's subdomain.
+ * storeId rather than the route's subdomain.
  *
  * @param storeId - The store's ID
  * @param userId - The database user ID (not supabaseId)

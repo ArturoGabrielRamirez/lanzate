@@ -1,19 +1,19 @@
 "use client"
 
 import {
-    ColumnDef,
+    type ColumnDef,
     flexRender,
-    SortingState,
-    VisibilityState,
+    type SortingState,
+    type VisibilityState,
     getCoreRowModel,
     useReactTable,
     getPaginationRowModel,
-    PaginationState,
-    ColumnFiltersState,
+    type PaginationState,
+    type ColumnFiltersState,
     getFilteredRowModel,
     getSortedRowModel,
-    RowModel,
-    Row
+    type RowModel,
+    type Row
 } from "@tanstack/react-table"
 import { ChevronDown, ChevronLeft } from "lucide-react"
 import { ChevronRight, Filter, Search } from "lucide-react"

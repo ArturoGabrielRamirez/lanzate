@@ -6,7 +6,7 @@
 
 "use client";
 
-import { BarChart3, Box, CalendarClock, MapPin, Tag, Users } from 'lucide-react';
+import { BarChart3, Box, CalendarClock, MapPin, ShoppingCart, Tag, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { AdminCard } from '@/features/stores/components/admin-card';
@@ -32,6 +32,14 @@ export function AdminPanelSection({
   return (
     <section className="space-y-4 w-full">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 xl:grid-cols-2 w-full">
+        <AdminCard
+          icon={ShoppingCart}
+          iconVariant="primary"
+          title={t('newSale')}
+          subtitle={t('newSaleSubtitle')}
+          href="/new-sale"
+          className="col-span-2 lg:col-span-1 xl:col-span-2"
+        />
         <AdminCard
           icon={Box}
           iconVariant="violet"
@@ -72,7 +80,7 @@ export function AdminPanelSection({
           iconVariant={expiryAlertCount > 0 ? 'amber' : 'slate'}
           title={t('expiry.title')}
           subtitle={expirySubtitle}
-          href={`/stores/${subdomain}/products/expiry`}
+          href={`/stores/${subdomain}/operations/expiry`}
         />
       </div>
     </section>

@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache"
 import { insertLogEntry } from "@/features/global/data/insert-log-entry.data"
 import { actionWrapper } from "@/features/global/utils"
 import { updateProductData as updateProductInDb } from "@/features/products/data/update-product.data"
-import { UpdateProductPayload } from "@/features/products/types"
+import { type UpdateProductPayload } from "@/features/products/types"
 
 export async function editProductAction(productId: number, data: UpdateProductPayload, slug: string, userId: number) {
     return actionWrapper(async () => {

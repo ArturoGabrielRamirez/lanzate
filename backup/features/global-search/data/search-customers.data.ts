@@ -1,4 +1,4 @@
-import { CustomerSearchData } from "@/features/global-search/types"
+import { type CustomerSearchData } from "@/features/global-search/types"
 import { createServerSideClient } from "@/utils/supabase/server"
 
 export async function searchCustomersData(searchTerm: string, storeIds: number[], limit: number) {

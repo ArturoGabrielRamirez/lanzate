@@ -16,19 +16,19 @@ import { ShippingFormPanel } from "@/features/stores/components/create-form/ship
 import { StepIndicator } from "@/features/stores/components/create-form/step-indicator"
 import {
     addressInfoSchema,
-    AddressInfoFormType,
-    BasicInfoFormType,
+    type AddressInfoFormType,
+    type BasicInfoFormType,
     basicInfoSchemaNew,
-    ContactInfoFormType,
+    type ContactInfoFormType,
     contactInfoSchema,
-    SettingsFormType,
+    type SettingsFormType,
     settingsSchema,
-    ShippingFormType,
+    type ShippingFormType,
     shippingSchema,
-    PaymentFormType,
+    type PaymentFormType,
     paymentSchema
 } from "@/features/stores/schemas"
-import { CreateStoreFormProps } from "@/features/stores/types"
+import { type CreateStoreFormProps } from "@/features/stores/types"
 
 export function CreateStoreForm({ onSubmitAll }: CreateStoreFormProps) {
 

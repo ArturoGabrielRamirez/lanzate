@@ -37,7 +37,6 @@ export function getFixedNavButtons(
   storeBase: string,
   segment: string,
   labels: FixedNavLabels,
-  badges?: { products?: number },
 ): NavBtn[] {
   return [
     {
@@ -59,7 +58,6 @@ export function getFixedNavButtons(
       href: `${storeBase}/products`,
       active: segment === 'products',
       shortcut: ['2'],
-      badge: badges?.products,
     },
     {
       icon: <ClipboardList className="size-5" />,
@@ -111,7 +109,6 @@ export function getSubNavButtons(
   segment: string,
   subsegment: string,
   labels: SubNavLabels,
-  badges?: { expiry?: number },
 ): NavBtn[] {
   switch (segment) {
     case 'products':
@@ -130,14 +127,6 @@ export function getSubNavButtons(
           active: subsegment === 'categories',
           shortcut: ['G'],
         },
-        {
-          icon: <CalendarClock className="size-4.5" />,
-          label: labels.expiry,
-          href: `${storeBase}/products/expiry`,
-          active: subsegment === 'expiry',
-          shortcut: ['E'],
-          badge: badges?.expiry,
-        },
       ]
     case 'operations':
       return [
@@ -146,7 +135,7 @@ export function getSubNavButtons(
           label: labels.home,
           href: `${storeBase}/operations`,
           active: subsegment === '',
-          shortcut: ['H'],
+          shortcut: ['X'],
         },
         {
           icon: <MapPin className="size-4.5" />,
@@ -175,6 +164,13 @@ export function getSubNavButtons(
           href: `${storeBase}/operations/purchase-orders`,
           active: subsegment === 'purchase-orders',
           shortcut: ['U'],
+        },
+        {
+          icon: <CalendarClock className="size-4.5" />,
+          label: labels.expiry,
+          href: `${storeBase}/operations/expiry`,
+          active: subsegment === 'expiry',
+          shortcut: ['E'],
         },
       ]
     case 'settings':

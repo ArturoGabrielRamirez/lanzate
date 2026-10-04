@@ -1,6 +1,6 @@
-import { AccountType } from "@prisma/client";
+import { type AccountType } from "@prisma/client";
 
-import { PlanLimits } from "@/features/plans/types";
+import { type PlanLimits } from "@/features/plans/types";
 
 export const PERMISSIONS = {
     CREATE_STORE: "store:create",

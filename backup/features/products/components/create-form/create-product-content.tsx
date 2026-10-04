@@ -11,8 +11,8 @@ import { CreateProductForm } from "@/features/products/components/create-form/cr
 import { useCreateProductContext } from "@/features/products/components/create-form/create-product-provider"
 import { SourcePlaceholderPanel } from "@/features/products/components/create-form/source-placeholder-panel"
 import { SourceProductPanel } from "@/features/products/components/create-form/source-product-panel"
-import { CreateProductFormType } from "@/features/products/schemas/create-product-form-schema"
-import { CreateUnifiedProductArgs } from "@/features/products/types"
+import { type CreateProductFormType } from "@/features/products/schemas/create-product-form-schema"
+import { type CreateUnifiedProductArgs } from "@/features/products/types"
 import { Button } from "@/features/shadcn/components/button"
 import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/features/shadcn/components/ui/dialog"
 

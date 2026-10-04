@@ -1,9 +1,9 @@
 
 
-import { User, Store, ProductMedia } from '@prisma/client'
-import { Dispatch, RefObject, SetStateAction } from "react"
+import { type User, type Store, type ProductMedia } from '@prisma/client'
+import { type Dispatch, type RefObject, type SetStateAction } from "react"
 
-import { FileValidationOptions } from '@/features/profile/types'
+import { type FileValidationOptions } from '@/features/profile/types'
 
 export interface CameraComponentProps {
   isOpen: boolean

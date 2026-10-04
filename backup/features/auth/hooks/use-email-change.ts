@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 
 import { getEmailChangeStatusAction } from '@/features/auth/actions'
 import { handleEditEmailAction } from "@/features/auth/actions"
-import { PendingChangeData } from '@/features/auth/types'
+import { type PendingChangeData } from '@/features/auth/types'
 
 export function useEmailChange(currentEmail: string) {
     const [showMonitor, setShowMonitor] = useState(false);

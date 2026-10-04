@@ -1,6 +1,6 @@
 import { EmailIcon, EmailInfo } from "@/features/auth/components/change-status";
 import { SupportLink, ResendButton } from "@/features/auth/components/change-visual/"
-import { EmailConfirmationCardProps } from "@/features/auth/types";
+import { type EmailConfirmationCardProps } from "@/features/auth/types";
 
 export function EmailConfirmationCard({
     type,

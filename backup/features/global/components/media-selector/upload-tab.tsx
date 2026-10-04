@@ -2,7 +2,7 @@
 
 import { Upload, Camera } from 'lucide-react'
 
-import { UploadTabProps } from '@/features/global/types/media'
+import { type UploadTabProps } from '@/features/global/types/media'
 import { Button } from '@/features/shadcn/components/ui/button'
 
 export function UploadTab({

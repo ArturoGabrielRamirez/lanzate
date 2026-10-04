@@ -1,6 +1,6 @@
 'use client'
 
-import { ShortcutHintProps } from "@/features/global/types"
+import { type ShortcutHintProps } from "@/features/global/types"
 import { Badge } from "@/features/shadcn/components/ui/badge"
 
 

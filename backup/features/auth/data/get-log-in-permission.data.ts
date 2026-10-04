@@ -1,6 +1,6 @@
 "use server"
 
-import { EditEmailParams } from "@/features/auth/types"
+import { type EditEmailParams } from "@/features/auth/types"
 import { createServerSideClient } from "@/utils/supabase/server"
 
 export async function getLogInPermissionData(formData: EditEmailParams) {

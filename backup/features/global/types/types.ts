@@ -1,5 +1,5 @@
-import { ActionType, EntityType } from "@prisma/client"
-import { KeyboardEvent } from 'react'
+import { type ActionType, type EntityType } from "@prisma/client"
+import { type KeyboardEvent } from 'react'
 
 export type InsertLogEntryProps = {
     action: ActionType

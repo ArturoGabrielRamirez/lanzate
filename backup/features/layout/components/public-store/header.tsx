@@ -6,7 +6,7 @@ import CartIcon from "@/features/cart/components/cart-icon"
 import { getUserInfo } from "@/features/global/actions"
 import { StoreAccountDropdown } from "@/features/layout/components/public-store/store-account-dropdown"
 import { XformerlyTwitter } from "@/features/layout/components/public-store/x-formerly-twitter"
-import { HeaderProps } from "@/features/layout/types/types"
+import { type HeaderProps } from "@/features/layout/types/types"
 import { Link } from "@/i18n/naviation"
 
 async function Header({ title = "Store Name", socialMedia, showSocialLinks = true, logo }: HeaderProps) {

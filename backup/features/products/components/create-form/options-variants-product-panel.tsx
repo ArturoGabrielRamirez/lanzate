@@ -9,7 +9,7 @@ import { ProductTypeSelector } from "@/features/products/components/create-form/
 import { SimpleProductFields } from "@/features/products/components/create-form/simple-product-fields"
 import { generateId, generateVariants } from "@/features/products/components/create-form/utils/option-utils"
 import { VariantsAccordion } from "@/features/products/components/create-form/variants-accordion"
-import { CreateProductFormType, OptionType } from "@/features/products/schemas/create-product-form-schema"
+import { type CreateProductFormType, OptionType } from "@/features/products/schemas/create-product-form-schema"
 
 import type { Selection } from "react-aria-components"
 

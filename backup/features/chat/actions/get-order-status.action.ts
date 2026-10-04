@@ -1,7 +1,7 @@
 "use server"
 
 import { getOrderStatusData } from "@/features/chat/data/get-order-status.data"
-import { OrderIdProp } from "@/features/chat/types"
+import { type OrderIdProp } from "@/features/chat/types"
 import { actionWrapper } from '@/features/global/utils'
 
 export async function fetchOrderStatusAction({ orderId }: OrderIdProp) {

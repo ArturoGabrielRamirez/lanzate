@@ -6,7 +6,7 @@
  * filtering, and loading/empty states.
  */
 
-import { ReactNode } from "react";
+import { type ReactNode } from "react";
 
 /**
  * Configuration for a single column in the DataTable

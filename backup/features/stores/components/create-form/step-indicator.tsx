@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl"
 import { IconButton } from "@/features/shadcn/components/shadcn-io/icon-button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip"
 import { useCreateStoreContext } from "@/features/stores/components/create-form/create-store-provider"
-import { StepIndicatorProps } from "@/features/stores/types"
+import { type StepIndicatorProps } from "@/features/stores/types"
 import { cn } from "@/lib/utils"
 
 export function StepIndicator({ step, currentStep, onStepClick, disabled }: StepIndicatorProps) {

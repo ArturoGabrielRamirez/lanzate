@@ -18,7 +18,7 @@ import { MembershipSkeleton } from "@/features/account/components/skeletons/memb
 import { SecuritySkeleton } from "@/features/account/components/skeletons/security-skeleton"
 import useDeletionStatus from "@/features/account/hooks/use-deletion-status"
 import useUserData from "@/features/account/hooks/use-user-data"
-import { AccountPageClientProps } from "@/features/account/types"
+import { type AccountPageClientProps } from "@/features/account/types"
 import { EmailStatusBanner } from "@/features/auth/components/index"
 import { HelpCard } from "@/features/dashboard/components"
 import { ShortcutHint, KeyboardShortcutsHelp, ShortcutsToggle } from "@/features/global/components"

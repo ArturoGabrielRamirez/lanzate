@@ -17,7 +17,7 @@
  * @param docType - The type of legal document (e.g. SALES_TERMS)
  * @returns ServerResponse with the StoreLegalContent record or null
  */
-import { StoreLegalDocType } from '@prisma/client';
+import { type StoreLegalDocType } from '@prisma/client';
 
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';

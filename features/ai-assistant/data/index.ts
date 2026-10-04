@@ -28,3 +28,12 @@ export { updateProductFromAiData } from '@/features/ai-assistant/data/update-pro
 
 // Layout integration helpers
 export { getFirstStoreIdData } from '@/features/ai-assistant/data/get-first-store-id.data';
+
+// Conversation history data functions
+export { listConversationsForStore } from '@/features/ai-assistant/data/list-conversations-for-store.data';
+
+// Summarization data functions
+export { updateConversationSummaryData } from '@/features/ai-assistant/data/update-conversation-summary.data';
+
+// Store access data function
+export { getNaviStoreAccessData } from '@/features/ai-assistant/data/get-navi-store-access.data';

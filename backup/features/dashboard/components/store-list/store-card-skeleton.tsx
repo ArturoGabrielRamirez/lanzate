@@ -1,6 +1,6 @@
 import * as motion from "motion/react-client"
 
-import { StoreCardSkeletonProps } from "@/features/dashboard/types"
+import { type StoreCardSkeletonProps } from "@/features/dashboard/types"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/features/shadcn/components/ui/card"
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton"
 

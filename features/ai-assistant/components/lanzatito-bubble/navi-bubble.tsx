@@ -9,11 +9,11 @@
  * Arrow points down-right toward the trigger.
  */
 
+import { AnimatePresence, motion } from 'framer-motion';
+import { X } from 'lucide-react';
 import { useState } from 'react';
 
-import { X } from 'lucide-react';
 
-import { AnimatePresence, motion } from 'framer-motion';
 
 import type { NaviBubbleProps } from '@/features/ai-assistant/types/ai-assistant.types';
 

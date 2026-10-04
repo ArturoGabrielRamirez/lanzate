@@ -5,7 +5,7 @@ import { useTransition } from "react"
 import { toast } from "sonner"
 
 import { finalizeOrderAction } from "@/features/orders/actions/finalize-order.action"
-import { FinalizeOrderButtonProps } from "@/features/orders/types"
+import { type FinalizeOrderButtonProps } from "@/features/orders/types"
 import { Button } from "@/features/shadcn/components/ui/button"
 
 function FinalizeOrderButton({ order }: FinalizeOrderButtonProps) {

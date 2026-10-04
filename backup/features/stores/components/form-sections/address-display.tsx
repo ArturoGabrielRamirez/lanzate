@@ -14,7 +14,7 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/features
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip"
 import { EditAddressButton } from "@/features/stores/components/section-buttons"
 import { editAddressSchema } from "@/features/stores/schemas/address-schema"
-import { AddressDisplayProps, AddressFormValues } from "@/features/stores/types"
+import { type AddressDisplayProps, type AddressFormValues } from "@/features/stores/types"
 
 function AddressDisplay({ store, userId }: AddressDisplayProps) {
 

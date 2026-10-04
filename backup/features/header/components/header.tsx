@@ -1,4 +1,4 @@
-import { WithClassName } from "@/features/global/types";
+import { type WithClassName } from "@/features/global/types";
 import {
   BrandLogo,
   HeaderActions,

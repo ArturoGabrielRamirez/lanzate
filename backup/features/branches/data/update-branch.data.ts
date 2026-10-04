@@ -1,6 +1,6 @@
 "use server"
 
-import { UpdateBranchProps } from "@/features/branches/types"
+import { type UpdateBranchProps } from "@/features/branches/types"
 import { prisma } from "@/utils/prisma"
 
 export async function updateBranchData({ branchId, data }: UpdateBranchProps) {

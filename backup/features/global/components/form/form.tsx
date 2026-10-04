@@ -2,12 +2,12 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
-import { FormProvider, useForm, UseFormProps, type SubmitHandler, FieldValues, Resolver, DefaultValues } from "react-hook-form"
+import { FormProvider, useForm, type UseFormProps, type SubmitHandler, type FieldValues, type Resolver, type DefaultValues } from "react-hook-form"
 import { toast } from 'sonner'
 
 import LoadingSubmitButtonContext from '@/features/global/components/form/loading-submit-button-context'
-import { ServerResponse } from '@/features/global/types'
-import { FormPropsType } from '@/features/global/types/form-type'
+import { type ServerResponse } from '@/features/global/types'
+import { type FormPropsType } from '@/features/global/types/form-type'
 import { cn } from '@/lib/utils'
 
 function Form<T extends FieldValues>({

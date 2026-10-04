@@ -1,7 +1,7 @@
 import { Calendar, MapPin, Store as StoreIcon, Eye } from "lucide-react"
 import Link from "next/link"
 
-import { OrderCardProps } from "@/features/orders/types"
+import { type OrderCardProps } from "@/features/orders/types"
 import { Badge } from "@/features/shadcn/components/ui/badge"
 import { Button } from "@/features/shadcn/components/ui/button"
 import { Card, CardFooter, CardHeader, CardTitle } from "@/features/shadcn/components/ui/card"

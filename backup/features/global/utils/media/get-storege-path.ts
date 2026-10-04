@@ -1,4 +1,4 @@
-import { StoragePath, UPLOAD_TYPES, UploadType } from "@/features/global/types/media"
+import { type StoragePath, UPLOAD_TYPES, type UploadType } from "@/features/global/types/media"
 
 export function getStoragePath(type: UploadType): StoragePath {
     switch (type) {

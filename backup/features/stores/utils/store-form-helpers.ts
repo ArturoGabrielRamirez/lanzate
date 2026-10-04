@@ -1,4 +1,4 @@
-import { ProcessedOpeningHour, ProcessedShippingMethod, ProcessedPaymentMethod } from "@/features/stores/types"
+import { type ProcessedOpeningHour, type ProcessedShippingMethod, type ProcessedPaymentMethod } from "@/features/stores/types"
 
 export const mapPaymentMethod = (label: string): string | null => {
   switch (label) {

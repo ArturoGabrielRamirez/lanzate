@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 
 import { cancelSuscriptionAction, getPlanHrefAction } from "@/features/account/actions"
-import { UserType } from "@/features/account/types"
+import { type UserType } from "@/features/account/types"
 import { Button } from "@/features/shadcn/components/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/features/shadcn/components/ui/card"
 

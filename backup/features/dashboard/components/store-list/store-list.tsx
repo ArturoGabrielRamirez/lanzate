@@ -1,6 +1,6 @@
 import * as motion from "motion/react-client"
 
-import { StoreListProps } from "@/features/dashboard/types"
+import { type StoreListProps } from "@/features/dashboard/types"
 import { StoreCard, NewStoreCard } from "@/features/stores/components"
 
 function StoreList({ stores, userId, mandatoryAddMore = false }: StoreListProps) {

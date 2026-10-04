@@ -5,7 +5,7 @@ import { AnimatePresence } from "motion/react"
 import { GlobalSearchInput } from "@/features/global-search/components/global-search-input"
 import { GlobalSearchResults } from "@/features/global-search/components/global-search-results"
 import { useGlobalSearch } from "@/features/global-search/hooks"
-import { GlobalSearchProps } from "@/features/global-search/types"
+import { type GlobalSearchProps } from "@/features/global-search/types"
 
 
 function GlobalSearch({ userId }: GlobalSearchProps) {

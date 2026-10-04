@@ -21,6 +21,8 @@ export type ProductVariantForEdit = Omit<ProductVariant, 'price' | 'promotionalP
   cost: number | null;
   /** IDs of attribute values linked to this variant */
   attributeValues: { attributeValueId: string }[];
+  /** Sum of stock across all branches (null = no inventory rows / unlimited) */
+  totalStock: number | null;
 };
 
 /**
@@ -39,10 +41,14 @@ export interface EditProductFormProps {
   productId: string;
   /** Store ID (used as media entity ID in edit mode) */
   storeId: string;
+  /** Store subdomain — used for inline batch creation after product save */
+  subdomain?: string;
   /** Optional trigger element to open the dialog */
   trigger?: React.ReactNode;
   /** Optional step to open the form on (1-5). Defaults to step 1. */
   initialStep?: number;
+  /** Whether the current user can manage stock and create batches (default false) */
+  canManageStock?: boolean;
 }
 
 /**
@@ -60,6 +66,10 @@ export interface EditProductFormDialogProps {
 export interface EditProductFormContentProps {
   productId: string;
   storeId: string;
+  /** Store subdomain — used for inline batch creation */
+  subdomain?: string;
+  /** Whether the current user can manage stock (controls batch section visibility) */
+  canManageStock?: boolean;
 }
 
 /**
@@ -69,4 +79,13 @@ export interface EditFormState {
   isOpen: boolean;
   isLoading: boolean;
   initialValues?: Partial<CreateProductFormState>;
+}
+
+/**
+ * Props for the inline batch section rendered inside the product edit form
+ */
+export interface InlineBatchSectionProps {
+  productId: string;
+  storeId: string;
+  subdomain: string;
 }

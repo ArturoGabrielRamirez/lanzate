@@ -1,7 +1,7 @@
 "use client"
 
 import { InfoIcon } from "lucide-react"
-import { useFormContext, Controller, FieldError as FieldErrorType } from "react-hook-form"
+import { useFormContext, Controller, type FieldError as FieldErrorType } from "react-hook-form"
 
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/features/shadcn/components/field"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/features/shadcn/components/input-group"

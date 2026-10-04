@@ -1,6 +1,6 @@
 "use server"
 
-import { CanManageCategoriesAccessProps } from "@/features/categories/types"
+import { type CanManageCategoriesAccessProps } from "@/features/categories/types"
 import { prisma } from "@/utils/prisma"
 
 export async function canManageCategoriesAccess({ userId, storeId }: CanManageCategoriesAccessProps): Promise<boolean> {

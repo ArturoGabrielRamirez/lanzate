@@ -1,6 +1,6 @@
 "use server"
 
-import { GoogleDataParams } from "@/features/auth/types"
+import { type GoogleDataParams } from "@/features/auth/types"
 import { createServerSideClient } from "@/utils/supabase/server"
 
 export async function getGoogleData({ redirectUrl, subdomain }: GoogleDataParams) {

@@ -1,6 +1,6 @@
 "use client"
 
-import { Product, ProductVariant, /* Color, */ ProductMedia } from "@prisma/client"
+import { type Product, type ProductVariant, /* Color, */ type ProductMedia } from "@prisma/client"
 /* import Image from "next/image"
 import { useQueryState } from "nuqs" */
 import { useMemo/* , useState, useEffect */ } from "react"

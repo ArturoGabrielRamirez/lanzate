@@ -1,6 +1,6 @@
 "use server"
 
-import { SupabaseClient } from "@supabase/supabase-js"
+import { type SupabaseClient } from "@supabase/supabase-js"
 
 export async function cleanupOldUploads(supabase: SupabaseClient, userId: string, type: string) {
     try {

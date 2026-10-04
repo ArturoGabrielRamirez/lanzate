@@ -1,6 +1,6 @@
 "use server"
 
-import { GetStoreIdBySlugAction } from "@/features/categories/types"
+import { type GetStoreIdBySlugAction } from "@/features/categories/types"
 import { actionWrapper } from "@/features/global/utils"
 import { prisma } from "@/utils/prisma"
 

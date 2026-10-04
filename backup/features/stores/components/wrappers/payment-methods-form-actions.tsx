@@ -1,12 +1,12 @@
 "use client"
 
-import { BranchPaymentConfig } from "@prisma/client"
+import { type BranchPaymentConfig } from "@prisma/client"
 import { CheckIcon, Loader2 } from "lucide-react"
 import { useFormContext } from "react-hook-form"
 
 import { Button } from "@/features/shadcn/components/button"
 import { useCreateStoreContext } from "@/features/stores/components/create-form/create-store-provider"
-import { CreateStoreFormType, PaymentFormType } from "@/features/stores/schemas"
+import { type CreateStoreFormType, type PaymentFormType } from "@/features/stores/schemas"
 import { reverseMapPaymentMethodType } from "@/features/stores/utils/payment-helpers"
 
 type PaymentMethodType = NonNullable<CreateStoreFormType["payment_info"]["payment_methods"]>[number]["type"]

@@ -1,6 +1,6 @@
 import { Trophy, Star, Zap, Crown, Award } from 'lucide-react'
 
-import { FileValidationOptions } from "@/features/profile/types"
+import { type FileValidationOptions } from "@/features/profile/types"
 
 export const DEFAULT_IMAGE_OPTIONS: FileValidationOptions = {
     maxSize: 50 * 1024 * 1024, // 50MB

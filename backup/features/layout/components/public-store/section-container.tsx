@@ -1,4 +1,4 @@
-import { SectionContainerProps } from "@/features/layout/types/types"
+import { type SectionContainerProps } from "@/features/layout/types/types"
 import { cn } from "@/lib/utils"
 
 function SectionContainer({ children, className }: SectionContainerProps) {

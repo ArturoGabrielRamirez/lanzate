@@ -1,7 +1,7 @@
 import { formatDistance } from "date-fns"
 import { es } from "date-fns/locale"
 
-import { ActivityWithRelations } from "@/features/dashboard/types"
+import { type ActivityWithRelations } from "@/features/dashboard/types"
 
 export function getUserInitials(firstName?: string | null, lastName?: string | null) {
     return `${firstName?.charAt(0) || ''}${lastName?.charAt(0) || ''}`.toUpperCase()

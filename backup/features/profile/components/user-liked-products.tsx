@@ -5,7 +5,7 @@ import { ProductsGrid } from '@/features/products/components/profile/products-gr
 import { EmptyState } from '@/features/profile/components/empty-state'
 import { ErrorState } from '@/features/profile/components/error-state'
 import { useLikedProducts } from '@/features/profile/hooks/use-liked-products'
-import { UserLikedProductsProps } from '@/features/profile/types'
+import { type UserLikedProductsProps } from '@/features/profile/types'
 
 function UserLikedProducts({ userId, isOwnProfile = false }: UserLikedProductsProps) {
   const { likedProducts, isLoading, error } = useLikedProducts(userId)

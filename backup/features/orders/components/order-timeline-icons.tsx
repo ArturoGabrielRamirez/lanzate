@@ -1,6 +1,6 @@
 import { Clock, CircleCheck, ShoppingBag, MapPin, PartyPopper } from "lucide-react"
 
-import { OrderTimelineIconsProps } from "@/features/orders/types"
+import { type OrderTimelineIconsProps } from "@/features/orders/types"
 import { IconButton } from "@/features/shadcn/components/shadcn-io/icon-button"
 import { Skeleton } from "@/features/shadcn/components/ui/skeleton"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/features/shadcn/components/ui/tooltip"

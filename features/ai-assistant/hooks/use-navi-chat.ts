@@ -31,7 +31,9 @@
  * Quota is fetched on mount and re-fetched after each message stream completes.
  */
 
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
+
 
 import { getQuotaStatusAction } from '@/features/ai-assistant/actions/get-quota-status.action';
 import { resetConversationAction } from '@/features/ai-assistant/actions/reset-conversation.action';
@@ -80,10 +82,13 @@ export function useNaviChat({
   userId,
   planType,
 }: UseNaviChatParams): UseNaviChatResult {
-  const [messages, setMessages] = useState<ChatMessage[]>(() => loadMessages(storeId));
+  const t = useTranslations('aiAssistant');
+
+  const [messages, setMessages] = useState<ChatMessage[]>(() => storeId ? loadMessages(storeId) : []);
   const [mascotState, setMascotState] = useState<MascotState>('ready');
   const [isLoading, setIsLoading] = useState(false);
   const [quotaStatus, setQuotaStatus] = useState<QuotaStatus | null>(null);
+  const [isConversationFull, setIsConversationFull] = useState(false);
 
   // Refs to hold current values for use inside async callbacks without stale closures
   const userIdRef = useRef(userId);
@@ -113,7 +118,7 @@ export function useNaviChat({
 
   // Persist messages to sessionStorage so they survive route changes within the same session
   useEffect(() => {
-    saveMessages(storeId, messages);
+    if (storeId) saveMessages(storeId, messages);
   }, [storeId, messages]);
 
   // Fetch quota on mount (only if userId is provided)
@@ -137,7 +142,7 @@ export function useNaviChat({
         const blockedMsg: ChatMessage = {
           id: `assistant-${Date.now()}`,
           role: 'assistant',
-          content: 'Alcanzaste el límite de mensajes de tu plan este mes. Para seguir usando Navi, actualizá tu plan desde la sección de perfil.',
+          content: t('quotaExceeded'),
         };
         setMessages((prev) => [...prev, userMsg, blockedMsg]);
         setMascotState('error');
@@ -180,6 +185,11 @@ export function useNaviChat({
 
       // Stream the response from the route handler
       async function streamResponse() {
+        if (!storeId) {
+          setMascotState('error');
+          setIsLoading(false);
+          return;
+        }
         try {
           const response = await fetch(AI_CHAT_ROUTE, {
             method: 'POST',
@@ -190,21 +200,54 @@ export function useNaviChat({
 
           // Handle non-streaming error responses (quota exceeded, conversation full, etc.)
           if (!response.ok) {
-            let errorMessage = 'Error al procesar tu mensaje.';
             try {
               const errorData = await response.json() as { code?: string; message?: string };
-              if (errorData.message) errorMessage = errorData.message;
+
+              if (errorData.code === 'CONVERSATION_FULL') {
+                // Remove the empty placeholder and show ConversationFullView instead
+                setMessages((prev) => prev.filter((m) => m.id !== assistantId));
+                setIsConversationFull(true);
+                setMascotState('ready');
+                setIsLoading(false);
+                return;
+              }
+
+              if (errorData.code === 'QUOTA_EXCEEDED') {
+                // Fill the placeholder with the i18n quota exceeded message
+                setMascotState('error');
+                setMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === assistantId
+                      ? { ...m, content: t('quotaExceeded') }
+                      : m
+                  )
+                );
+                setIsLoading(false);
+                fetchQuota();
+                return;
+              }
+
+              // Other server errors — use the server-provided message or a generic fallback
+              const errorMessage = errorData.message ?? 'Error al procesar tu mensaje.';
+              setMascotState('error');
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantId
+                    ? { ...m, content: errorMessage }
+                    : m
+                )
+              );
             } catch {
               // Empty or non-JSON error body — use generic message
+              setMascotState('error');
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantId
+                    ? { ...m, content: 'Error al procesar tu mensaje.' }
+                    : m
+                )
+              );
             }
-            setMascotState('error');
-            setMessages((prev) =>
-              prev.map((m) =>
-                m.id === assistantId
-                  ? { ...m, content: errorMessage }
-                  : m
-              )
-            );
             setIsLoading(false);
             fetchQuota();
             return;
@@ -350,7 +393,7 @@ export function useNaviChat({
           setMessages((prev) =>
             prev.map((m) =>
               m.id === assistantId && !m.content
-                ? { ...m, content: 'No se pudo conectar con el servidor. Intentá de nuevo.' }
+                ? { ...m, content: t('networkError') }
                 : m
             )
           );
@@ -362,7 +405,7 @@ export function useNaviChat({
 
       void streamResponse();
     },
-    [isLoading, quotaStatus, storeId, fetchQuota]
+    [isLoading, quotaStatus, storeId, fetchQuota, t]
   );
 
   // ---------------------------------------------------------------------------
@@ -374,12 +417,24 @@ export function useNaviChat({
     setMessages([]);
     setMascotState('ready');
     setIsLoading(false);
-    try { sessionStorage.removeItem(storageKey(storeId)); } catch { /* ignore */ }
-    // Close the server-side conversation so the next message starts fresh.
-    // Fire-and-forget: UI resets instantly; DB update happens async.
+    setIsConversationFull(false);
     if (storeId) {
+      try { sessionStorage.removeItem(storageKey(storeId)); } catch { /* ignore */ }
       void resetConversationAction({ storeId });
     }
+  }, [storeId]);
+
+  // ---------------------------------------------------------------------------
+  // syncFromStorage — re-reads persisted messages from sessionStorage.
+  // Needed when the panel becomes visible after the NaviChatCard (dashboard)
+  // wrote messages to the same key while the floating panel was hidden.
+  // Only updates state when the in-memory list is empty and storage has content.
+  // ---------------------------------------------------------------------------
+
+  const syncFromStorage = useCallback(() => {
+    if (!storeId) return;
+    const stored = loadMessages(storeId);
+    setMessages((prev) => (prev.length === 0 && stored.length > 0 ? stored : prev));
   }, [storeId]);
 
   return {
@@ -389,5 +444,7 @@ export function useNaviChat({
     quotaStatus,
     sendMessage,
     startNewConversation,
+    isConversationFull,
+    syncFromStorage,
   };
 }

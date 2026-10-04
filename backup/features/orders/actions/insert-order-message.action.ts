@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 
 import { actionWrapper, formatSuccessResponse } from "@/features/global/utils"
 import { insertOrderMessageData } from "@/features/orders/data/insert-order-message.data"
-import { InsertOrderMessageActionProps } from "@/features/orders/types"
+import { type InsertOrderMessageActionProps } from "@/features/orders/types"
 
 export async function insertOrderMessageAction({
     orderId,

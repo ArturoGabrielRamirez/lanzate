@@ -15,23 +15,29 @@
  *   appears above the trigger (dismissible and "no mostrar más" via localStorage)
  */
 
-import { useEffect, useState } from 'react';
-
 import { AnimatePresence, motion } from 'framer-motion';
-import { RotateCcw, X } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { NaviBubble } from '@/features/ai-assistant/components/lanzatito-bubble/navi-bubble';
+import { NaviMismatchBanner } from '@/features/ai-assistant/components/ai-assistant-panel/navi-mismatch-banner';
+import { NaviStoreSelector } from '@/features/ai-assistant/components/ai-assistant-panel/navi-store-selector';
+import { PanelHeaderContent } from '@/features/ai-assistant/components/ai-assistant-panel/panel-header-content';
 import { ChatThreadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/chat-thread-view';
 import { ConversationFullView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-full-view';
+import { ConversationListView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-list-view';
+import { ConversationReadView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/conversation-read-view';
 import { QuotaExhaustedView } from '@/features/ai-assistant/components/ai-assistant-panel/panel-views/quota-exhausted-view';
+import { NaviBubble } from '@/features/ai-assistant/components/lanzatito-bubble/navi-bubble';
 import { NaviMascot } from '@/features/ai-assistant/components/lanzatito-mascot/navi-mascot';
+import { AI_PANEL_VARIANTS, IDLE_TIMEOUT_MS, NAVI_STORE_STORAGE_KEY } from '@/features/ai-assistant/constants';
 import { useNaviBubble } from '@/features/ai-assistant/hooks/use-navi-bubble';
 import { useNaviChat } from '@/features/ai-assistant/hooks/use-navi-chat';
+import { useNaviMismatch } from '@/features/ai-assistant/hooks/use-navi-mismatch';
 import { useNaviPanel } from '@/features/ai-assistant/hooks/use-navi-panel';
-import { AI_PANEL_VARIANTS, IDLE_TIMEOUT_MS } from '@/features/ai-assistant/constants/ai-assistant.constants';
-import type { AiAssistantPanelProps, MascotState, PanelHeaderContentProps } from '@/features/ai-assistant/types/ai-assistant.types';
+import { useNaviStores } from '@/features/ai-assistant/hooks/use-navi-stores';
+import type { AiAssistantPanelProps, MascotState, PanelView } from '@/features/ai-assistant/types/ai-assistant.types';
 import { useIsMobile } from '@/features/global/hooks/use-mobile';
 import {
   Drawer,
@@ -41,36 +47,24 @@ import {
 } from '@/features/shadcn/components/ui/drawer';
 import { cn } from '@/features/shadcn/utils/cn';
 
-function PanelHeaderContent({ mascotState, title, hasMessages, onNewConversation }: PanelHeaderContentProps) {
-  return (
-    <div className="flex items-center gap-3 px-3 py-2 border-b border-border shrink-0">
-      <NaviMascot state={mascotState} size={56} />
-      <span className="font-semibold text-sm text-foreground flex-1">
-        {title}
-      </span>
-      {hasMessages && onNewConversation && (
-        <button
-          type="button"
-          onClick={onNewConversation}
-          className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded"
-          aria-label="Nueva conversación"
-          title="Nueva conversación"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-        </button>
-      )}
-    </div>
-  );
-}
-
-export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanelProps) {
+export function AiAssistantPanel({ initialStoreId, userId, planType }: AiAssistantPanelProps) {
   const t = useTranslations('aiAssistant');
   const { isOpen, toggle, close } = useNaviPanel();
   const isMobile = useIsMobile();
   const pathname = usePathname();
-  // On the dashboard, the embedded card is the entry point — suppress the floating trigger/bubble
   const isDashboard = /\/dashboard$/.test(pathname);
 
+  // ── Store selector ─────────────────────────────────────────────────────────
+  const [activeStoreId, setActiveStoreId] = useState<string | null>(() => {
+    try { return localStorage.getItem(NAVI_STORE_STORAGE_KEY) ?? initialStoreId; } catch { return initialStoreId; }
+  });
+  const [storeSelectorOpen, setStoreSelectorOpen] = useState(false);
+
+  const stores = useNaviStores(userId, activeStoreId, setActiveStoreId);
+  const activeStore = stores.find((s) => s.id === activeStoreId);
+  const showSelector = stores.length > 1;
+
+  // ── Chat ───────────────────────────────────────────────────────────────────
   const {
     messages,
     mascotState,
@@ -78,30 +72,52 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
     quotaStatus,
     sendMessage,
     startNewConversation,
-  } = useNaviChat({
-    storeId: storeId ?? '',
-    userId,
-    planType,
+    isConversationFull,
+    syncFromStorage,
+  } = useNaviChat({ storeId: activeStoreId, userId, planType });
+
+  useEffect(() => {
+    if (isOpen) syncFromStorage();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+
+  const handleStoreChange = useCallback((newStoreId: string) => {
+    startNewConversation();
+    setActiveStoreId(newStoreId);
+    setStoreSelectorOpen(false);
+    try { localStorage.setItem(NAVI_STORE_STORAGE_KEY, newStoreId); } catch { /* ignore */ }
+  }, [startNewConversation]);
+
+  // ── Mismatch detection ─────────────────────────────────────────────────────
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
+
+  const { mismatchStore, setMismatchStore } = useNaviMismatch({
+    pathname,
+    stores,
+    activeStoreId,
+    messagesRef,
+    handleStoreChange,
   });
 
-  // ── Idle / dormido ────────────────────────────────────────────────────────
+  // ── View state ─────────────────────────────────────────────────────────────
+  const [view, setView] = useState<PanelView>('chat');
+  const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
+
+  // ── Idle / sleeping ────────────────────────────────────────────────────────
   const [isIdle, setIsIdle] = useState(false);
 
   useEffect(() => {
     setIsIdle(false);
     if (isOpen) return;
-
     const timer = setTimeout(() => setIsIdle(true), IDLE_TIMEOUT_MS);
     return () => clearTimeout(timer);
   }, [isOpen]);
 
-  const wakeUp = () => {
-    if (isIdle) setIsIdle(false);
-  };
-
+  const wakeUp = () => { if (isIdle) setIsIdle(false); };
   const displayState: MascotState = !isOpen && isIdle ? 'sleeping' : mascotState;
 
-  // ── Proactive bubble ─────────────────────────────────────────────────────
+  // ── Proactive bubble ───────────────────────────────────────────────────────
   const {
     isVisible: bubbleVisible,
     message: bubbleMessage,
@@ -109,22 +125,62 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
     dismiss: dismissBubble,
     dismissForever,
     restoreMessages: restoreBubble,
-  } = useNaviBubble(isOpen);
+  } = useNaviBubble(isOpen, pathname);
 
-  // ── View logic ────────────────────────────────────────────────────────────
+  // ── Derived ────────────────────────────────────────────────────────────────
   const quotaExhausted = quotaStatus !== null && !quotaStatus.allowed;
-  const conversationFull = false;
   const panelTitle = t('title');
+
+  const storeSelector = showSelector ? (
+    <NaviStoreSelector
+      stores={stores}
+      activeStore={activeStore}
+      activeStoreId={activeStoreId}
+      open={storeSelectorOpen}
+      onOpenChange={setStoreSelectorOpen}
+      onSelect={handleStoreChange}
+    />
+  ) : null;
+
+  const mismatchBanner = mismatchStore ? (
+    <NaviMismatchBanner
+      activeStoreName={activeStore?.name}
+      mismatchStoreName={mismatchStore.name}
+      onSwitch={() => handleStoreChange(mismatchStore.id)}
+      onDismiss={() => setMismatchStore(null)}
+    />
+  ) : null;
 
   function renderPanelContent() {
     if (quotaExhausted) return <QuotaExhaustedView />;
-    if (conversationFull) return <ConversationFullView onStartNew={startNewConversation} />;
+    if (isConversationFull) return <ConversationFullView onStartNew={startNewConversation} />;
+
+    if (view === 'history' && activeStoreId) {
+      return (
+        <ConversationListView
+          storeId={activeStoreId}
+          onSelectConversation={(id) => { setSelectedConversationId(id); setView('conversation'); }}
+          onBack={() => setView('chat')}
+        />
+      );
+    }
+
+    if (view === 'conversation' && selectedConversationId) {
+      return (
+        <ConversationReadView
+          conversationId={selectedConversationId}
+          onBack={() => setView('history')}
+        />
+      );
+    }
+
     return (
       <ChatThreadView
         messages={messages}
         isLoading={isLoading}
         quotaStatus={quotaStatus}
         onSend={sendMessage}
+        storeSubdomain={activeStore?.subdomain}
         bubbleDismissedForever={bubbleNeverShow}
         onRestoreBubble={restoreBubble}
       />
@@ -133,7 +189,6 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
 
   return (
     <>
-      {/* Proactive speech bubble — hidden on dashboard (card is the entry point there) */}
       {!isDashboard && (
         <NaviBubble
           isVisible={bubbleVisible}
@@ -143,33 +198,35 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
         />
       )}
 
-      {/* ── Trigger button — hidden on dashboard ──────────────────────── */}
-      {!isDashboard && <button
-        type="button"
-        onClick={() => { wakeUp(); toggle(); }}
-        onMouseEnter={wakeUp}
-        aria-label={isOpen ? t('closePanel') : t('title')}
-        aria-expanded={isOpen}
-        data-testid="ai-panel-trigger"
-        className={cn(
-          'fixed right-4 bottom-20 lg:bottom-6',
-          'z-[100]',
-          'rounded-full shadow-lg',
-          'bg-background border border-border',
-          'flex items-center justify-center',
-          'w-16 h-16',
-          'transition-shadow hover:shadow-xl',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-        )}
-      >
-        {isOpen ? (
-          <X className="h-5 w-5 text-foreground" aria-hidden="true" />
-        ) : (
-          <NaviMascot state={displayState} size={54} />
-        )}
-      </button>}
+      {/* ── Trigger button ── */}
+      {!isDashboard && (
+        <button
+          type="button"
+          onClick={() => { wakeUp(); toggle(); }}
+          onMouseEnter={wakeUp}
+          aria-label={isOpen ? t('closePanel') : t('title')}
+          aria-expanded={isOpen}
+          data-testid="ai-panel-trigger"
+          className={cn(
+            'fixed right-4 bottom-20 lg:bottom-6',
+            'z-[100]',
+            'rounded-full shadow-lg',
+            'bg-background border border-border',
+            'flex items-center justify-center',
+            'w-16 h-16',
+            'transition-shadow hover:shadow-xl',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+          )}
+        >
+          {isOpen ? (
+            <X className="h-5 w-5 text-foreground" aria-hidden="true" />
+          ) : (
+            <NaviMascot state={displayState} size={54} />
+          )}
+        </button>
+      )}
 
-      {/* ── Desktop panel — hidden on dashboard (card is the entry point) ── */}
+      {/* ── Desktop panel ── */}
       {!isDashboard && (
         <div className="hidden lg:block">
           <AnimatePresence>
@@ -197,7 +254,10 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
                   title={panelTitle}
                   hasMessages
                   onNewConversation={startNewConversation}
+                  onHistory={() => setView('history')}
+                  storeSelector={storeSelector}
                 />
+                {mismatchBanner}
                 {renderPanelContent()}
               </motion.div>
             )}
@@ -205,14 +265,11 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
         </div>
       )}
 
-      {/* ── Mobile panel (Drawer) — hidden on dashboard ────────────────── */}
+      {/* ── Mobile panel (Drawer) ── */}
       {!isDashboard && (
         <div className="block lg:hidden">
           <Drawer open={isOpen && isMobile} onOpenChange={(open) => !open && close()}>
-            <DrawerContent
-              className="h-[70vh] flex flex-col"
-              data-testid="ai-panel-mobile"
-            >
+            <DrawerContent className="h-[70vh] flex flex-col" data-testid="ai-panel-mobile">
               <DrawerHeader className="pb-0 shrink-0">
                 <DrawerTitle className="sr-only">{panelTitle}</DrawerTitle>
                 <PanelHeaderContent
@@ -220,9 +277,12 @@ export function AiAssistantPanel({ storeId, userId, planType }: AiAssistantPanel
                   title={panelTitle}
                   hasMessages
                   onNewConversation={startNewConversation}
+                  onHistory={() => setView('history')}
+                  storeSelector={storeSelector}
                 />
               </DrawerHeader>
               <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+                {mismatchBanner}
                 {renderPanelContent()}
               </div>
             </DrawerContent>

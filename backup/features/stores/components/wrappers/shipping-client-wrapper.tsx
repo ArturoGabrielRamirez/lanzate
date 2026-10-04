@@ -1,6 +1,6 @@
 "use client"
 
-import { BranchShippingMethod } from "@prisma/client"
+import { type BranchShippingMethod } from "@prisma/client"
 import { useEffect } from "react"
 import { useFormContext } from "react-hook-form"
 

@@ -1,4 +1,4 @@
-import { prisma } from '@/lib/prisma';
+import { type prisma } from '@/lib/prisma';
 
 /**
  * Prisma Transaction Client Type

@@ -36,6 +36,7 @@ export type StoreEmployeePermissions = Pick<
   | 'can_manage_employees'
   | 'can_manage_branches'
   | 'can_manage_store'
+  | 'can_manage_promotions'
 >;
 
 export type StoreAccessContext =
@@ -77,6 +78,7 @@ export interface InviteEmployeePayload {
   can_manage_employees: boolean;
   can_manage_branches: boolean;
   can_manage_store: boolean;
+  can_manage_promotions: boolean;
 }
 
 export interface EditEmployeePayload {
@@ -91,6 +93,7 @@ export interface EditEmployeePayload {
   can_manage_employees: boolean;
   can_manage_branches: boolean;
   can_manage_store: boolean;
+  can_manage_promotions: boolean;
   position?: string;
   department?: string;
   salary?: number;
@@ -122,6 +125,7 @@ export interface InviteEmployeeDialogProps {
 
 export interface EditEmployeeDialogProps {
   employee: StoreEmployeeWithUser;
+  subdomain: string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }

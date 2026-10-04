@@ -4,7 +4,7 @@ import { createContext, useContext, useState, useCallback, useEffect } from 'rea
 
 
 import { getUserInfo } from '@/features/global/actions'
-import { CurrentUser, UserContextType, UserProviderProps } from '@/features/profile/types'
+import { type CurrentUser, type UserContextType, type UserProviderProps } from '@/features/profile/types'
 import { revalidateCache } from '@/features/profile/utils/cache'
 
 const UserContext = createContext<UserContextType | null>(null)

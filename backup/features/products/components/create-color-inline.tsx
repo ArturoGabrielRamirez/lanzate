@@ -1,6 +1,6 @@
 "use client"
 
-import Color, { ColorLike } from "color"
+import Color, { type ColorLike } from "color"
 import { useState } from "react"
 import { toast } from "sonner"
 

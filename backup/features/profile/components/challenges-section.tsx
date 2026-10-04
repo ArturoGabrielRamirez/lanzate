@@ -1,7 +1,7 @@
 import { Zap } from 'lucide-react'
 
 import { ChallengeCard } from '@/features/profile/components/challenge-card'
-import { ChallengesSectionProps } from '@/features/profile/types'
+import { type ChallengesSectionProps } from '@/features/profile/types'
 import { Card, CardContent, CardHeader } from '@/features/shadcn/components/ui/card'
 
 function ChallengesSection({ challenges }: ChallengesSectionProps) {

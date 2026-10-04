@@ -2,7 +2,7 @@
 
 import { getCurrentUserWithIdAndEmailAction } from '@/features/auth/actions'
 import { getUserId } from '@/features/auth/data/get-user-id'
-import { GetUserUploadsParams, GetUserUploadsResponse } from '@/features/global/types/media'
+import { type GetUserUploadsParams, type GetUserUploadsResponse } from '@/features/global/types/media'
 import { actionWrapper, formatErrorResponse, formatSuccessResponse } from '@/features/global/utils'
 import { getStoragePath } from "@/features/global/utils/media/get-storege-path"
 import { createServerSideClient } from '@/utils/supabase/server'

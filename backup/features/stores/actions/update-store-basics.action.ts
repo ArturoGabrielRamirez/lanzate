@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 
 import { actionWrapper } from "@/features/global/utils"
 /* import { UpdateBasicInfoPayload } from "@/features/stores/types" */
-import { BasicInfoFormType } from "@/features/stores/schemas"
+import { type BasicInfoFormType } from "@/features/stores/schemas"
 import { prisma } from "@/utils/prisma"
 
 export async function updateStoreBasicInfoAction(slug: string, payload: BasicInfoFormType/* , userId: number */) {

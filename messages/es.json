@@ -735,6 +735,8 @@
       "subdomainTaken": "Este subdominio ya esta en uso. Por favor elige uno diferente.",
       "notAuthenticated": "Debés iniciar sesion para continuar",
       "notFound": "Tienda no encontrada",
+      "disabled": "Esta tienda no está disponible actualmente",
+      "closed": "Esta tienda ha sido cerrada",
       "subdomainRequired": "El subdominio es obligatorio",
       "storeIdRequired": "El ID de la tienda es obligatorio",
       "disabled": "Esta tienda está deshabilitada. Contactá al dueño para más información.",
@@ -784,9 +786,12 @@
         "pro": "Has alcanzado el límite de empleados para esta tienda."
       },
       "notFound": "Empleado no encontrado",
+      "cannotEditSelf": "No podés modificar tus propios permisos. Pedile al administrador que los cambie.",
+      "unauthorized": "No tenés permiso para modificar este empleado.",
       "removeFailed": "No se pudo remover al empleado",
       "updateFailed": "No se pudo actualizar al empleado",
       "invitationNotFound": "Invitación no encontrada",
+      "ownerPendingDeletion": "Esta tienda está siendo cerrada y no puede aceptar nuevos miembros",
       "invitationAlreadyProcessed": "La invitación ya fue procesada",
       "invitationExpired": "La invitación ha expirado",
       "cannotInviteSelf": "El propietario de la tienda no puede aceptar una invitación como empleado",
@@ -1358,25 +1363,35 @@
     "adminPanel": {
       "title": "Panel Administrativo",
       "viewAll": "Ver todos",
+      "newSale": "Nueva Venta",
+      "newSaleSubtitle": "Abrí la caja y cargá un pedido rápido",
       "products": "Productos",
       "productCount": "{count} items activos",
+      "productsSubtitle": "Catálogo e inventario",
       "employees": "Empleados",
       "employeesSubtitle": "Gestioná tu equipo",
       "comingSoon": "Próximamente",
       "branches": "Sucursales",
       "branchCount": "{count, plural, one {# local} other {# locales}}",
+      "branchesSubtitle": "Gestioná tus locales",
       "analytics": "Analíticas",
       "analyticsSubtitle": "Ventas y métricas",
+      "orders": "Órdenes",
+      "ordersSubtitle": "Ver y gestionar pedidos",
       "promotions": {
         "title": "Campañas",
         "runningCount": "{count, plural, one {# en curso} other {# en curso}}",
-        "empty": "Sin campañas activas"
+        "empty": "Sin campañas activas",
+        "subtitle": "Descuentos y promociones"
       },
       "expiry": {
         "title": "Vencimientos",
         "alertCount": "{count, plural, one {# lote por vencer} other {# lotes por vencer}}",
-        "allClear": "Todo al día"
-      }
+        "allClear": "Todo al día",
+        "subtitle": "Control de vencimientos"
+      },
+      "settings": "Configuración",
+      "settingsSubtitle": "Ajustes de la tienda"
     },
     "branches": {
       "limitTooltip": "Alcanzaste el límite de {limit} sucursales para tu plan. Mejorá para agregar más.",
@@ -1623,6 +1638,17 @@
       "analytics": "Analíticas",
       "promotions": "Campañas",
       "expiry": "Vencimientos"
+    },
+    "notifications": {
+      "title": "Notificaciones",
+      "nearExpiry": "{count} {count, plural, one {lote} other {lotes}} por vencer",
+      "expired": "{count} {count, plural, one {lote vencido} other {lotes vencidos}}",
+      "pendingCredit": "{count} {count, plural, one {lote} other {lotes}} en crédito pendiente",
+      "openOrders": "{count} {count, plural, one {orden} other {órdenes}} sin atender",
+      "empty": "Estás al día",
+      "ariaLabel": "Notificaciones",
+      "ariaLabelWithCount": "{count} {count, plural, one {notificación pendiente} other {notificaciones pendientes}}",
+      "close": "Cerrar"
     },
     "comingSoon": {
       "default": "Próximamente"
@@ -2755,6 +2781,8 @@
         "typePerdidaTotal": "Pérdida total",
         "typeReclamoProveedor": "Reclamo al proveedor",
         "typeRenovado": "Renovado por proveedor",
+        "typeCargaErronea": "Error de carga",
+        "typeCargaErroneaDescription": "El lote fue ingresado por error. No genera impacto económico.",
         "reasonLabel": "Motivo",
         "reasonPlaceholder": "Describí el motivo del reporte (mínimo 5 caracteres)...",
         "costAmountLabel": "Monto de la pérdida (ARS)",
@@ -2801,6 +2829,50 @@
         "cancel": "Cancelar",
         "submit": "Registrar lote",
         "branchRequired": "Seleccioná una sucursal."
+      },
+      "trackedSection": {
+        "empty": "No hay productos con seguimiento de vencimientos registrados.",
+        "searchNoResults": "No hay productos que coincidan con la búsqueda.",
+        "noBatches": "Sin lotes activos registrados.",
+        "searchLabel": "Buscar producto",
+        "searchPlaceholder": "Buscar por nombre…",
+        "alertDaysUnit": "días",
+        "addBatch": "Lote",
+        "disable": "Desactivar",
+        "disableTooltip": "Cerrá todos los lotes activos antes de desactivar",
+        "statusLabels": {
+          "EXPIRED": "Vencido",
+          "NEAR_EXPIRY": "Por vencer",
+          "OK": "Vigente"
+        },
+        "columns": {
+          "product": "Producto",
+          "batches": "Lotes",
+          "status": "Estado",
+          "notice": "Aviso"
+        },
+        "subColumns": {
+          "code": "Código",
+          "qty": "Cant.",
+          "expiry": "Vencimiento",
+          "branch": "Sucursal",
+          "status": "Estado"
+        }
+      },
+      "untrackedPanel": {
+        "heading": "Sin seguimiento",
+        "allTracked": "Todos los productos tienen seguimiento de vencimientos.",
+        "searchLabel": "Buscar producto",
+        "searchPlaceholder": "Buscar por nombre…",
+        "searchNoResults": "No hay productos que coincidan con la búsqueda."
+      },
+      "untrackedRow": {
+        "activating": "Activando…",
+        "activate": "Activar seguimiento"
+      },
+      "operationsPage": {
+        "trackedHeading": "Con seguimiento",
+        "loading": "Cargando…"
       }
     },
     "pos": {
@@ -3874,6 +3946,9 @@
           "pricePlaceholder": "0.00",
           "stockLabel": "Stock",
           "stockPlaceholder": "Sin límite",
+          "stockExpiryManagedTooltip": "El stock de este producto se gestiona mediante lotes de vencimiento. Administralo desde Operaciones → Vencimientos.",
+          "expiryManageLink": "Ir a Vencimientos",
+          "expiryStockWarning": "Este producto ya tiene {count} unidades registradas. Creá un lote inicial en Vencimientos para que quede sincronizado.",
           "skuLabel": "SKU",
           "skuPlaceholder": "Ej: PROD-001",
           "skuTooltip": "Código único interno para identificar este producto en tu inventario.",
@@ -4256,6 +4331,19 @@
         "incompleteBasicInfo": "Completá la información básica del producto",
         "incompleteVariants": "Revisá las opciones y variantes del producto",
         "storeNotFound": "No se encontró la tienda"
+      }
+    ,
+      "batchCreateSuccess": "Lote creado exitosamente",
+      "batchCreateFailed": "Error al crear el lote. Por favor crealo desde Vencimientos.",
+      "batchSection": {
+        "title": "Agregar lote",
+        "branchLabel": "Sucursal",
+        "branchPlaceholder": "Seleccioná una sucursal",
+        "quantityLabel": "Cantidad",
+        "expiryDateLabel": "Fecha de vencimiento",
+        "batchCodeLabel": "Código de lote",
+        "batchCodePlaceholder": "Opcional",
+        "hint": "Si completás estos campos, el lote se creará al guardar el producto."
       }
     },
     "editVariant": {
@@ -5120,6 +5208,7 @@
       "operationsEmployees": "Empleados",
       "operationsSuppliers": "Proveedores",
       "operationsPurchaseOrders": "Órdenes de compra",
+      "operationsExpiry": "Vencimientos",
       "addBranch": "Agregar sucursal",
       "addEmployee": "Agregar empleado",
       "addSupplier": "Agregar proveedor",
@@ -5482,7 +5571,9 @@
     "error": "Algo salió mal",
     "sendButton": "Enviar",
     "closePanel": "Cerrar panel",
-    "upgradeButton": "Ver planes"
+    "upgradeButton": "Ver planes",
+    "quotaExceeded": "Alcanzaste el límite de mensajes de tu plan este mes. Para seguir usando Navi, actualizá tu plan desde la sección de perfil.",
+    "networkError": "No se pudo conectar con el servidor. Intentá de nuevo."
   },
   "marketplace": {
     "success": {

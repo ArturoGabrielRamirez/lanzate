@@ -11,7 +11,13 @@
  * 3. OK:          expiryDate > today + effectiveThresholdDays
  */
 
+import { STATUS_ORDER } from '@/features/product-expiry/constants/defaults';
 import type { ExpiryStatus } from '@/features/product-expiry/types/product-expiry.types';
+
+/** Returns the more severe of two ExpiryStatus values. */
+export function worstOf(a: ExpiryStatus, b: ExpiryStatus): ExpiryStatus {
+  return STATUS_ORDER[a] >= STATUS_ORDER[b] ? a : b;
+}
 
 /**
  * Classifies a batch's expiry status against today + threshold window.

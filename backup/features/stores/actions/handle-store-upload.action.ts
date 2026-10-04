@@ -1,7 +1,7 @@
 "use server"
 
-import { StorageService } from "@/features/global/services/storage"
-import { FileUploadData, UPLOAD_TYPES, UploadResult } from "@/features/global/types/media"
+import { type StorageService } from "@/features/global/services/storage"
+import { type FileUploadData, UPLOAD_TYPES, type UploadResult } from "@/features/global/types/media"
 import { actionWrapper, formatSuccessResponse } from "@/features/global/utils"
 import { updateStoreBannerData, updateStoreLogoData, verifyStoreOwnershipData } from "@/features/stores/data"
 

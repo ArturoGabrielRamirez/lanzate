@@ -137,6 +137,11 @@ export interface ProductListContainerProps {
   storeId: string;
   /** Store subdomain for navigation */
   subdomain: string;
+  canCreate?: boolean;
+  canEdit?: boolean;
+  canDelete?: boolean;
+  canDuplicate?: boolean;
+  canManageStock?: boolean;
 }
 
 /**
@@ -148,6 +153,11 @@ export interface ProductListFetcherProps {
   storeId: string;
   subdomain: string;
   searchParams: RawSearchParams;
+  canCreate?: boolean;
+  canEdit?: boolean;
+  canDelete?: boolean;
+  canDuplicate?: boolean;
+  canManageStock?: boolean;
 }
 
 /**
@@ -201,6 +211,10 @@ export interface ProductCardRowProps {
   subdomain: string;
   /** Store ID for inventory transfer actions */
   storeId: string;
+  canEdit?: boolean;
+  canDelete?: boolean;
+  canDuplicate?: boolean;
+  canManageStock?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -244,6 +258,7 @@ export interface ProductFiltersProps {
   accountType?: AccountType;
   /** Optional current product count for AddProductButtonGate limit checking */
   currentProductCount?: number;
+  canCreate?: boolean;
 }
 
 /**
@@ -467,6 +482,7 @@ export interface ProductVariantsSectionProps {
   storeId: string;
   productId: string;
   subdomain: string;
+  canDelete?: boolean;
 }
 
 export interface VariantDetailsCardProps {
@@ -488,6 +504,7 @@ export interface VariantHeroFetcherProps {
 export interface VariantDetailActionsCardProps {
   variant: AdminVariantDetail;
   subdomain: string;
+  canDelete?: boolean;
 }
 
 export interface VariantDetailActionsFetcherProps {
@@ -616,6 +633,7 @@ export interface ProductAdminVariantsListProps {
   productId: string;
   subdomain: string;
   excludeVariantId?: string;
+  canDelete?: boolean;
 }
 
 /**
@@ -627,6 +645,7 @@ export interface VariantCardRowProps {
   productId: string;
   subdomain: string;
   isLastVariant: boolean;
+  canDelete?: boolean;
 }
 
 /**

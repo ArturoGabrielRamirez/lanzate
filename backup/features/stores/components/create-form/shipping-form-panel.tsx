@@ -14,7 +14,7 @@ import { Card, CardContent } from "@/features/shadcn/components/ui/card"
 import { ChoiceBox, ChoiceBoxDescription, ChoiceBoxItem, ChoiceBoxLabel } from "@/features/shadcn/components/ui/choice-box"
 import { useCreateStoreContext } from "@/features/stores/components/create-form/create-store-provider"
 import { TimePicker } from "@/features/stores/components/create-form/time-picker"
-import { CreateStoreFormType } from "@/features/stores/schemas"
+import { type CreateStoreFormType } from "@/features/stores/schemas"
 import { cn } from "@/lib/utils"
 
 import type { Selection } from "react-aria-components"

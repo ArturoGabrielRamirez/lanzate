@@ -4,8 +4,11 @@
  * ReportBatchDialog Component
  *
  * Dialog (desktop) / Drawer (mobile) for reporting a batch for management review.
- * Supports three adjustment types: PERDIDA_TOTAL, RECLAMO_PROVEEDOR, RENOVADO.
- * costAmount is conditionally required for PERDIDA_TOTAL.
+ * Supports four adjustment types:
+ * - PERDIDA_TOTAL: total loss, requires costAmount
+ * - RECLAMO_PROVEEDOR: supplier claim
+ * - RENOVADO: renewed batch
+ * - CARGA_ERRONEA: entry error, no financial impact, costAmount hidden
  */
 
 import { AlertTriangle } from 'lucide-react';
@@ -74,6 +77,7 @@ export function ReportBatchDialog({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
+  // costAmount is only shown for PERDIDA_TOTAL — CARGA_ERRONEA has no financial impact
   const showCostAmount = type === BatchAdjustmentType.PERDIDA_TOTAL;
 
   // Parse es-AR formatted string (e.g. "1.000.000,50") to number
@@ -154,7 +158,15 @@ export function ReportBatchDialog({
               <option value={BatchAdjustmentType.RENOVADO}>
                 {t('report.typeRenovado')}
               </option>
+              <option value={BatchAdjustmentType.CARGA_ERRONEA}>
+                {t('report.typeCargaErronea')}
+              </option>
             </select>
+            {type === BatchAdjustmentType.CARGA_ERRONEA && (
+              <p className="text-xs text-muted-foreground">
+                {t('report.typeCargaErroneaDescription')}
+              </p>
+            )}
           </div>
 
           {/* Reason */}

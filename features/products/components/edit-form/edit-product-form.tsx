@@ -25,15 +25,27 @@ import { Skeleton } from "@/features/shadcn/components/ui/skeleton";
  * DialogTrigger (proper Radix/Vaul integration), shows a loading skeleton while
  * fetching, then populates the form once data is ready.
  *
+ * Accepts optional `subdomain` and `canManageStock` props to enable the inline
+ * batch creation section at the bottom of the form when `tracksExpiry = true`.
+ *
  * @example
  * <EditProductForm
  *   productId="prod-123"
  *   storeId="store-456"
+ *   subdomain="my-store"
+ *   canManageStock={true}
  *   trigger={<Button>Edit</Button>}
  *   initialStep={3}
  * />
  */
-export function EditProductForm({ productId, storeId, trigger, initialStep }: EditProductFormProps) {
+export function EditProductForm({
+  productId,
+  storeId,
+  subdomain,
+  canManageStock = false,
+  trigger,
+  initialStep,
+}: EditProductFormProps) {
   const t = useTranslations();
   const [state, setState] = useState<EditFormState>({
     isOpen: false,
@@ -101,7 +113,12 @@ export function EditProductForm({ productId, storeId, trigger, initialStep }: Ed
         <EditProductProvider initialValues={state.initialValues}>
           <EditFormSync onClose={handleClose} initialStep={initialStep} />
           <EditToCreateBridge>
-            <EditProductFormContent productId={productId} storeId={storeId} />
+            <EditProductFormContent
+              productId={productId}
+              storeId={storeId}
+              subdomain={subdomain}
+              canManageStock={canManageStock}
+            />
           </EditToCreateBridge>
         </EditProductProvider>
       ) : null}

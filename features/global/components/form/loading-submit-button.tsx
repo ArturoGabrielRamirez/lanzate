@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useFormContext } from "react-hook-form";
 
 import { Button } from "@/features/global/components/button/button";
-import { LoadingSubmitButtonProps } from "@/features/global/types/form";
+import { type LoadingSubmitButtonProps } from "@/features/global/types/form";
 import { cn } from "@/features/shadcn/utils/cn";
 
 /**

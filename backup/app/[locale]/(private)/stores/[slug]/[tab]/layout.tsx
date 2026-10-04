@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server"
 
 import { SectionContainer } from "@/features/stores/components"
-import { TabLayoutProps } from "@/features/stores/types"
+import { type TabLayoutProps } from "@/features/stores/types"
 
 async function TabLayout({ children, params }: TabLayoutProps) {
 

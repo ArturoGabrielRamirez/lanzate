@@ -7,7 +7,7 @@ import { toast } from "sonner"
 
 import { insertOrderMessageAction } from "@/features/orders/actions/insert-order-message.action"
 import { useOrderChat } from "@/features/orders/components/order-chat-context"
-import { OrderChatInputProps, MessageWithSender } from "@/features/orders/types"
+import { type OrderChatInputProps, type MessageWithSender } from "@/features/orders/types"
 import { AutosizeTextarea } from "@/features/shadcn/components/expansion/autosize-textarea"
 import { Button } from "@/features/shadcn/components/ui/button"
 

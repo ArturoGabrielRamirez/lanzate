@@ -4,7 +4,7 @@ import { headers } from "next/headers"
 
 import { getCurrentUserWithIdAndEmailAction } from "@/features/auth/actions"
 import { cancelChangeEmailRequestData, createChangeEmailRequestData, getEmailUsedData, getPasswordData, updateUserEmailConfirmedData, } from "@/features/auth/data"
-import { EditEmailParams } from "@/features/auth/types"
+import { type EditEmailParams } from "@/features/auth/types"
 import { extractSubdomainFromHost } from "@/features/auth/utils"
 import { actionWrapper } from "@/features/global/utils"
 

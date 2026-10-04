@@ -18,7 +18,7 @@ import { MediaSection } from "@/features/products/components/sections/media-sect
 /* import { PriceStockSection } from "@/features/products/components/sections/price-stock-section" */
 import { SettingsSection } from "@/features/products/components/sections/settings-section"
 import { ProductFormProvider, useProductForm } from "@/features/products/contexts/product-form-context"
-import { EditProductButtonProps, EditProductPayload } from "@/features/products/types"
+import { type EditProductButtonProps, type EditProductPayload } from "@/features/products/types"
 import { uploadProductImages } from "@/features/products/utils"
 import { Accordion, AccordionContent, AccordionItem } from "@/features/shadcn/components/ui/accordion"
 import { Button } from "@/features/shadcn/components/ui/button"

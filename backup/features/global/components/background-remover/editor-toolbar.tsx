@@ -1,6 +1,6 @@
 import { Eraser, Sparkles, Undo2, Redo2, RotateCcw } from 'lucide-react'
 
-import { EditorToolbarProps } from '@/features/global/types/media'
+import { type EditorToolbarProps } from '@/features/global/types/media'
 import { Button } from '@/features/shadcn/components/ui/button'
 
 export function EditorToolbar({

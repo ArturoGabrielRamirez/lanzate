@@ -1,5 +1,5 @@
 import { maskEmail } from "@/features/account/utils"
-import { EmailStatusAlertsProps } from "@/features/auth/types"
+import { type EmailStatusAlertsProps } from "@/features/auth/types"
 
 function EmailStatusAlerts({
     currentEmail,

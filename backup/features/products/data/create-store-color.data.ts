@@ -1,6 +1,6 @@
 "use server"
 
-import { CreateStoreColorArgs } from "@/features/products/types"
+import { type CreateStoreColorArgs } from "@/features/products/types"
 
 export async function createStoreColorData({ name, hex }: CreateStoreColorArgs) {
     console.log("arreglar o depurar createStoreColorData", name, hex)

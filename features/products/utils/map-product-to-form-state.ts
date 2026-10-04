@@ -93,7 +93,7 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
     !hasVariants && variants[0]
       ? {
           price: variants[0].price,
-          stock: null,
+          stock: variants[0].totalStock,
           sku: variants[0].sku,
           barcode: variants[0].barcode ?? '',
         }
@@ -152,6 +152,7 @@ export function mapProductToFormState(product: ProductForEdit): CreateProductFor
       isOnSale: product.isOnSale,
       allowPromotions: product.allowPromotions,
       trackInventory: product.trackInventory,
+      tracksExpiry: product.tracksExpiry,
       seoTitle: product.seoTitle ?? undefined,
       seoDescription: product.seoDescription ?? undefined,
       urlSlug: product.urlSlug ?? undefined,

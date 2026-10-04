@@ -6,9 +6,9 @@ import { useFormContext } from "react-hook-form"
 
 import { InputField } from "@/features/global/components/form/input-field"
 import { SelectField } from "@/features/global/components/form/select-field"
-import { SelectInputField, SelectOption } from "@/features/global/components/form/select-input-field"
+import { SelectInputField, type SelectOption } from "@/features/global/components/form/select-input-field"
 import { useCreateProductContext } from "@/features/products/components/create-form/create-product-provider"
-import { CreateProductFormType, FileType, FileSizeUnit } from "@/features/products/schemas/create-product-form-schema"
+import { type CreateProductFormType, FileType, FileSizeUnit } from "@/features/products/schemas/create-product-form-schema"
 
 const fileTypeOptions = [
     { value: FileType.PDF, label: "PDF" },

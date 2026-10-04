@@ -5,7 +5,7 @@ import Image from "next/image"
 import { useTranslations } from "next-intl"
 
 import { useCart } from "@/features/cart/components"
-import { CartItemProps } from "@/features/cart/types"
+import { type CartItemProps } from "@/features/cart/types"
 import { Button } from "@/features/shadcn/components/ui/button"
 
 function CartItem({ item }: CartItemProps) {

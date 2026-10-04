@@ -10,7 +10,6 @@ import { getStoreLayoutDataAction } from '@/features/stores/actions/get-store-la
 import { StoreHeaderSkeleton } from '@/features/stores/components'
 /* import { StoreAdminSidebar } from '@/features/stores/components/store-admin-sidebar'
  */import { StoreBottomNavRegistrar } from '@/features/stores/components/store-bottom-nav-registrar'
-import { StoreDisabledScreen } from '@/features/stores/components/store-disabled-screen'
 import { StoreHeaderBar } from '@/features/stores/components/store-header-bar'
 import { StoreKeyboardShortcutsProvider } from '@/features/stores/components/store-keyboard-shortcuts-provider'
 import { StorePageHeader } from '@/features/stores/components/store-page-header'
@@ -69,16 +68,21 @@ export default async function StoreSubdomainLayout({
     notFound()
   }
 
-  const { storeId, isEnabled, sidebarAccessContext, expiryAlertCount } = result.payload
+  const { storeId, sidebarAccessContext, notificationsData } = result.payload
 
-  // Employees are locked out of a disabled store entirely — no nav, no sidebar.
-  // The owner is never blocked here; they need access to re-enable it.
-  if (!isEnabled && !sidebarAccessContext.isOwner) {
-    return (
-      <Container as="section" className="grow flex">
-        <StoreDisabledScreen />
-      </Container>
-    )
+  const { isOwner, permissions } = sidebarAccessContext
+  const canSeeExpiry = isOwner || permissions.can_manage_stock
+  const canSeeOrders = isOwner || permissions.can_create_orders || permissions.can_update_orders
+
+  const filteredNotifications = {
+    nearExpiryCount: canSeeExpiry ? notificationsData.nearExpiryCount : 0,
+    expiredCount: canSeeExpiry ? notificationsData.expiredCount : 0,
+    pendingCreditCount: canSeeExpiry ? notificationsData.pendingCreditCount : 0,
+    openOrderCount: canSeeOrders ? notificationsData.openOrderCount : 0,
+    totalCount:
+      (canSeeExpiry
+        ? notificationsData.nearExpiryCount + notificationsData.expiredCount + notificationsData.pendingCreditCount
+        : 0) + (canSeeOrders ? notificationsData.openOrderCount : 0),
   }
 
   return (
@@ -92,11 +96,11 @@ export default async function StoreSubdomainLayout({
           </Suspense>
         </StoreHeaderWrapper>
 
-        <StoreTopNav subdomain={subdomain} expiryAlertCount={expiryAlertCount} />
+        <StoreTopNav subdomain={subdomain} notificationsData={filteredNotifications} accessContext={sidebarAccessContext} />
       </div>
       <Container as="section" innerClassName="min-h-0 gap-4 lg:gap-6  grid grid-cols-1 lg:grid-cols-[3fr_8fr] xl:grid-cols-[2fr_8fr] 2xl:grid-cols-[250px_1fr] grow" className='grow flex'>
         {/* <StoreAdminSidebar subdomain={subdomain} storeId={storeId} accessContext={sidebarAccessContext} expiryAlertCount={expiryAlertCount} /> */}
-        <StoreSideNav subdomain={subdomain} accessContext={sidebarAccessContext} expiryAlertCount={expiryAlertCount} />
+        <StoreSideNav subdomain={subdomain} accessContext={sidebarAccessContext} />
         <div className="min-w-0 flex-1 flex flex-col py-1.5 pb-4">
           <StorePageHeader subdomain={subdomain} />
           {children}

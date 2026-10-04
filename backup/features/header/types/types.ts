@@ -1,6 +1,6 @@
-import { UserType } from "@/features/account/types";
-import { LocalUserType } from "@/features/auth/types";
-import { WithClassName } from "@/features/global/types";
+import { type UserType } from "@/features/account/types";
+import { type LocalUserType } from "@/features/auth/types";
+import { type WithClassName } from "@/features/global/types";
 
 import type { ReactNode } from "react";
 

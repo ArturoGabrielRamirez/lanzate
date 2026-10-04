@@ -1,7 +1,8 @@
-import * as DialogPrimitive from "@radix-ui/react-dialog"
-import { VariantProps } from "class-variance-authority"
+import { type VariantProps } from "class-variance-authority"
 
-import { dialogContentVariants } from "@/features/global/components/dialog/dialog-variants"
+import { type dialogContentVariants } from "@/features/global/components/dialog/dialog-variants"
+
+import type * as DialogPrimitive from "@radix-ui/react-dialog"
 
 export type DialogResponsiveVariant = "default" | "fullscreen-mobile" | "drawer-mobile"
 

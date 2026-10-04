@@ -1,5 +1,5 @@
-import { createNEMO, MiddlewareConfig } from '@rescale/nemo';
-import { NextRequest } from 'next/server';
+import { createNEMO, type MiddlewareConfig } from '@rescale/nemo';
+import { type NextRequest } from 'next/server';
 import createIntlMiddleware from 'next-intl/middleware'
 
 import { handleSubdomain, updateSession } from '@/features/middleware/utils';

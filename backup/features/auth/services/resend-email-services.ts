@@ -1,6 +1,6 @@
 import { toast } from "sonner"
 
-import { EmailChangeStatus } from "@/features/auth/types"
+import { type EmailChangeStatus } from "@/features/auth/types"
 // 🔥 MANTENER TU FETCH ORIGINAL - no server action
 
 interface ResendParams {

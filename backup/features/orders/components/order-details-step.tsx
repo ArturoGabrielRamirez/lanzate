@@ -4,7 +4,7 @@ import { Package, User, Store, Globe, MapPin, Truck, Check, Clock, X, Loader2 } 
 import Image from "next/image"
 import React from "react"
 
-import { OrderDetailsStepProps, OrderItemWithProduct } from "@/features/orders/types"
+import { type OrderDetailsStepProps, type OrderItemWithProduct } from "@/features/orders/types"
 import { Badge } from "@/features/shadcn/components/ui/badge"
 import { cn } from "@/lib/utils"
 

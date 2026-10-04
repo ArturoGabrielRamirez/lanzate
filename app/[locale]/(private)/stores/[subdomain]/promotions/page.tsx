@@ -8,6 +8,7 @@ import { SaleEventListFetcher } from '@/features/sale-events/components/sale-eve
 import { SaleEventListSkeleton } from '@/features/sale-events/components/sale-event-list-skeleton';
 import { SaleEventsPageContent } from '@/features/sale-events/components/sale-events-page-content';
 import type { PromotionsPageProps } from '@/features/sale-events/types';
+import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 
 import type { Metadata } from 'next';
@@ -22,12 +23,13 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Promotions (Sale Events) Page
  *
- * Owner-only admin page for managing promotional campaigns.
+ * Admin page for managing promotional campaigns.
+ * Accessible to owners and employees with can_manage_promotions.
  * Uses RSC streaming: SaleEventListFetcher is wrapped in Suspense so
  * the page shell (header, filters) renders immediately while data loads.
  */
 export default async function PromotionsPage({ params, searchParams }: PromotionsPageProps) {
-  const { subdomain } = await params;
+  const { subdomain, locale } = await params;
   const resolvedSearchParams = await searchParams;
 
   const { dbUser } = await requireAuth();
@@ -38,9 +40,9 @@ export default async function PromotionsPage({ params, searchParams }: Promotion
     notFound();
   }
 
-  // Promotions management is owner-only
-  if (!accessContext.isOwner) {
-    notFound();
+  // Promotions management requires owner role or can_manage_promotions permission
+  if (!accessContext.isOwner && !accessContext.permissions.can_manage_promotions) {
+    return <StoreAccessDenied storeName={accessContext.store.name} backHref={`/${locale}/stores/${subdomain}`} />;
   }
 
   return (

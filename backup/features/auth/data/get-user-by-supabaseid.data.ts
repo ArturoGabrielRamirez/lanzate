@@ -1,6 +1,6 @@
 "use server"
 
-import { GetUserBySupabaseIdParams } from "@/features/auth/types"
+import { type GetUserBySupabaseIdParams } from "@/features/auth/types"
 import { prisma } from "@/utils/prisma"
 
 export async function getUserBySupabaseIdData({ supabaseUserId, select }: GetUserBySupabaseIdParams) {

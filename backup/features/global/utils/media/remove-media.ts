@@ -1,4 +1,4 @@
-import { MediaType, RemoveMediaOptions, UPLOAD_TYPES } from "@/features/global/types/media"
+import { type MediaType, type RemoveMediaOptions, UPLOAD_TYPES } from "@/features/global/types/media"
 
 export async function removeMedia(
   type: MediaType,

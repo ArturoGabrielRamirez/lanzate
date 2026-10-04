@@ -1,6 +1,6 @@
 "use server"
 
-import { UpdateToCompleteChangeParams } from '@/features/auth/types'
+import { type UpdateToCompleteChangeParams } from '@/features/auth/types'
 import { prisma } from '@/utils/prisma'
 
 export async function updateToCompleteChangeData({ changeRequestId, cancelChangeEmail }: UpdateToCompleteChangeParams) {

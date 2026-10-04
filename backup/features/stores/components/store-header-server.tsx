@@ -1,6 +1,6 @@
 import { getStoreBasicsBySlugAction } from "@/features/stores/actions"
 import { StoreHeaderClient } from "@/features/stores/components"
-import { StoreHeaderProps } from "@/features/stores/types"
+import { type StoreHeaderProps } from "@/features/stores/types"
 
 
 async function StoreHeaderServer({ slug }: StoreHeaderProps) {

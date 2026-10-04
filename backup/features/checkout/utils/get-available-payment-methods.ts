@@ -1,4 +1,4 @@
-import { PaymentMethod } from "@prisma/client"
+import { type PaymentMethod } from "@prisma/client"
 import { Banknote, CreditCard, Smartphone } from "lucide-react"
 
 export type PaymentMethodOption = {

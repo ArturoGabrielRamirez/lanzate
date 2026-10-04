@@ -2,7 +2,7 @@
 
 import { getCurrentUserWithIdAndEmailAction } from "@/features/auth/actions"
 import { getChangeStatusData, getNewEmailStatusData, getOldEmailStatusData, getUserData, updateCompleteSupabaseProcessData, updateToCompleteChangeData } from "@/features/auth/data"
-import { EmailChangeStatus } from "@/features/auth/types"
+import { type EmailChangeStatus } from "@/features/auth/types"
 import { actionWrapper } from "@/features/global/utils"
 
 export async function getEmailChangeStatusAction() {

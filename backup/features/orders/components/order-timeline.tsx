@@ -6,7 +6,7 @@ import { PickedUpOrderButton } from "@/features/orders/components"
 import { FinalizeOrderButton } from "@/features/orders/components"
 import { OrderTimelineIcons } from "@/features/orders/components"
 import { OpenChatButton } from "@/features/orders/components"
-import { OrderTimelineProps } from "@/features/orders/types"
+import { type OrderTimelineProps } from "@/features/orders/types"
 
 function OrderTimeline({ order }: OrderTimelineProps) {
 

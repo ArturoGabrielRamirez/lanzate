@@ -4,7 +4,7 @@
 import { revalidatePath } from "next/cache"
 
 /* import { uploadProductImageData } from "@/features/products/data/upload-product-image.data" */
-import { UpdateVariantMediaPayload } from "@/features/products/types"
+import { type UpdateVariantMediaPayload } from "@/features/products/types"
 import { prisma } from "@/utils/prisma"
 
 export async function updateVariantMediaData(variantId: number, data: UpdateVariantMediaPayload) {

@@ -3,9 +3,11 @@
  *
  * Owner/admin role check; loads adjustment + batch; throws if already APPROVED.
  * Executes side-effects inside a Prisma transaction:
- * - PERDIDA_TOTAL: zeroes batch quantity
+ * - PERDIDA_TOTAL: zeroes batch quantity, creates no financial record
  * - RECLAMO_PROVEEDOR: marks batch with PENDING_CREDIT holdStatus
  * - RENOVADO: closes original batch (quantity = 0), creates new replacement batch
+ * - CARGA_ERRONEA: zeroes batch quantity (same inventory deduction as PERDIDA_TOTAL),
+ *   but no costAmount/financial record is created — the batch never existed economically
  *
  * BatchAdjustment records are immutable after approval — never re-approved.
  */
@@ -39,6 +41,11 @@ export async function approveBatchAdjustmentService(
     throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.ADJUSTMENT_NOT_FOUND);
   }
 
+  // Ownership check — prevent IDOR across stores
+  if (adjustment.batch.storeId !== input.storeId) {
+    throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNAUTHORIZED);
+  }
+
   // Immutability check — no re-approval
   if (adjustment.status === 'APPROVED') {
     throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_ALREADY_APPROVED);
@@ -52,6 +59,19 @@ export async function approveBatchAdjustmentService(
     if (adjustment.type === BatchAdjustmentType.PERDIDA_TOTAL) {
       // Side-effect: zero out batch quantity
       await updateBatchQuantityData({ batchId: adjustment.batchId, quantity: 0 }, tx);
+
+      // Sync VariantInventory: batch is now zeroed
+      if (adjustment.batch.variantId) {
+        const { _sum } = await tx.productBatch.aggregate({
+          where: { variantId: adjustment.batch.variantId, branchId: adjustment.batch.branchId, quantity: { gt: 0 } },
+          _sum: { quantity: true },
+        });
+        await tx.variantInventory.upsert({
+          where: { variantId_branchId: { variantId: adjustment.batch.variantId, branchId: adjustment.batch.branchId } },
+          update: { quantity: _sum.quantity ?? 0 },
+          create: { variantId: adjustment.batch.variantId, branchId: adjustment.batch.branchId, quantity: _sum.quantity ?? 0 },
+        });
+      }
 
     } else if (adjustment.type === BatchAdjustmentType.RECLAMO_PROVEEDOR) {
       // Side-effect: mark batch as pending supplier credit
@@ -81,6 +101,38 @@ export async function approveBatchAdjustmentService(
         tx,
       );
       newBatchId = newBatch.id;
+
+      // Sync VariantInventory: old batch zeroed + new batch created
+      if (originalBatch.variantId) {
+        const { _sum } = await tx.productBatch.aggregate({
+          where: { variantId: originalBatch.variantId, branchId: originalBatch.branchId, quantity: { gt: 0 } },
+          _sum: { quantity: true },
+        });
+        await tx.variantInventory.upsert({
+          where: { variantId_branchId: { variantId: originalBatch.variantId, branchId: originalBatch.branchId } },
+          update: { quantity: _sum.quantity ?? 0 },
+          create: { variantId: originalBatch.variantId, branchId: originalBatch.branchId, quantity: _sum.quantity ?? 0 },
+        });
+      }
+
+    } else if (adjustment.type === BatchAdjustmentType.CARGA_ERRONEA) {
+      // Side-effect: zero out batch quantity — same inventory deduction as PERDIDA_TOTAL.
+      // No financial record is created: the batch was entered by mistake and never
+      // existed economically, so costAmount stays null.
+      await updateBatchQuantityData({ batchId: adjustment.batchId, quantity: 0 }, tx);
+
+      // Sync VariantInventory down by the original batch quantity
+      if (adjustment.batch.variantId) {
+        const { _sum } = await tx.productBatch.aggregate({
+          where: { variantId: adjustment.batch.variantId, branchId: adjustment.batch.branchId, quantity: { gt: 0 } },
+          _sum: { quantity: true },
+        });
+        await tx.variantInventory.upsert({
+          where: { variantId_branchId: { variantId: adjustment.batch.variantId, branchId: adjustment.batch.branchId } },
+          update: { quantity: _sum.quantity ?? 0 },
+          create: { variantId: adjustment.batch.variantId, branchId: adjustment.batch.branchId, quantity: _sum.quantity ?? 0 },
+        });
+      }
     }
 
     // Mark adjustment as APPROVED (immutable after this point)

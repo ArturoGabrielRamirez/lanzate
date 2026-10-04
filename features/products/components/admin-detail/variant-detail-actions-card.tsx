@@ -33,7 +33,12 @@ import {
 } from "@/features/products/constants";
 import type { VariantDetailActionsCardProps } from "@/features/products/types/components";
 
-export function VariantDetailActionsCard({ variant, subdomain }: VariantDetailActionsCardProps) {
+export function VariantDetailActionsCard({
+  variant,
+  subdomain,
+  canDelete = true,
+  canEdit = true,
+}: VariantDetailActionsCardProps) {
   const t = useTranslations();
   const router = useRouter();
 
@@ -101,16 +106,18 @@ export function VariantDetailActionsCard({ variant, subdomain }: VariantDetailAc
         }
       />
       <BaseCardContent className="flex flex-col gap-2">
-        <EditVariantDialog
-          variantId={variant.id}
-          storeId={product.storeId}
-          productId={product.id}
-          trigger={
-            <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<Pencil className="size-3.5" />}>
-              {t(VARIANT_DETAIL_MESSAGES.EDIT_BUTTON)}
-            </Button>
-          }
-        />
+        {canEdit && (
+          <EditVariantDialog
+            variantId={variant.id}
+            storeId={product.storeId}
+            productId={product.id}
+            trigger={
+              <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<Pencil className="size-3.5" />}>
+                {t(VARIANT_DETAIL_MESSAGES.EDIT_BUTTON)}
+              </Button>
+            }
+          />
+        )}
         <TransferStockDialog
           context={{ type: "variant", variantId: variant.id, variantLabel: variant.sku }}
           storeId={product.storeId}
@@ -123,24 +130,29 @@ export function VariantDetailActionsCard({ variant, subdomain }: VariantDetailAc
         <Button variant="outline" size="sm" className="justify-start" startIcon={<ExternalLink className="size-3.5" />} asChild>
           <Link href={productHref}>{t(VARIANT_DETAIL_MESSAGES.VIEW_PRODUCT_BUTTON)}</Link>
         </Button>
-        <EditProductForm
-          productId={product.id}
-          storeId={product.storeId}
-          trigger={
-            <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<Pencil className="size-3.5" />}>
-              {t(VARIANT_DETAIL_MESSAGES.EDIT_PRODUCT_BUTTON)}
-            </Button>
-          }
-        />
-        <Button
-          variant="destructive"
-          size="sm"
-          className="justify-start"
-          startIcon={<Trash2 className="size-3.5" />}
-          onClick={openDeleteDialog}
-        >
-          {deleteLabel}
-        </Button>
+        {canEdit && (
+          <EditProductForm
+            productId={product.id}
+            storeId={product.storeId}
+            subdomain={subdomain}
+            trigger={
+              <Button variant="outline" size="sm" className="justify-start w-full" startIcon={<Pencil className="size-3.5" />}>
+                {t(VARIANT_DETAIL_MESSAGES.EDIT_PRODUCT_BUTTON)}
+              </Button>
+            }
+          />
+        )}
+        {canDelete && (
+          <Button
+            variant="destructive"
+            size="sm"
+            className="justify-start"
+            startIcon={<Trash2 className="size-3.5" />}
+            onClick={openDeleteDialog}
+          >
+            {deleteLabel}
+          </Button>
+        )}
       </BaseCardContent>
 
       {/* Eliminar variante / convertir a producto simple */}

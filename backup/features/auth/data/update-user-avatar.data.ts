@@ -1,4 +1,4 @@
-import { UserUploadResponse } from "@/features/global/types/media";
+import { type UserUploadResponse } from "@/features/global/types/media";
 import { prisma } from "@/utils/prisma";
 
 export async function updateUserAvatarData(userId: number, avatarUrl: string | null): Promise<UserUploadResponse> {

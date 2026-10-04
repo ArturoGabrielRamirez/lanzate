@@ -1,7 +1,7 @@
-import { ReactNode } from "react"
-import { FieldValues, Resolver, DefaultValues } from "react-hook-form"
+import { type ReactNode } from "react"
+import { type FieldValues, type Resolver, type DefaultValues } from "react-hook-form"
 
-import { ServerResponse } from "@/features/global/types"
+import { type ServerResponse } from "@/features/global/types"
 
 export type FormPropsType<T extends FieldValues> = {
     children?: ReactNode

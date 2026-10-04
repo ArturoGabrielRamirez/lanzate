@@ -5,7 +5,7 @@ import { es } from 'date-fns/locale'
 import { Heart, MessageCircle, ShoppingBag, Store, Package, User, TrendingUp, Award, Activity, UserPlus } from 'lucide-react'
 import { useState, useEffect, useRef } from 'react'
 
-import { UserActivitiesProps, UserActivity } from '@/features/profile/types'
+import { type UserActivitiesProps, type UserActivity } from '@/features/profile/types'
 import { Avatar, AvatarImage, AvatarFallback } from '@/features/shadcn/components/ui/avatar'
 import { Badge } from '@/features/shadcn/components/ui/badge'
 import { Card, CardContent } from '@/features/shadcn/components/ui/card'

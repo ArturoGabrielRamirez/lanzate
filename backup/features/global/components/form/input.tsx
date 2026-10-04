@@ -3,7 +3,7 @@
 
 import { useFormContext, get } from 'react-hook-form'
 
-import { InputFieldProps } from '@/features/global/types'
+import { type InputFieldProps } from '@/features/global/types'
 import { Input } from '@/features/shadcn/components/ui/input'
 import { Label } from '@/features/shadcn/components/ui/label'
 import { Textarea } from '@/features/shadcn/components/ui/textarea'

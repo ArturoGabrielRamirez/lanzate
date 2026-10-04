@@ -3,7 +3,7 @@
 
 import randomstring from "randomstring"
 
-import { CategoryValue, InsertProductPayload } from "@/features/products/types"
+import { type CategoryValue, type InsertProductPayload } from "@/features/products/types"
 import { prisma } from "@/utils/prisma"
 import { createServerSideClient } from "@/utils/supabase/server"
 

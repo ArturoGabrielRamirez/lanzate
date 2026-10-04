@@ -76,7 +76,41 @@ const eslintConfig = defineConfig([
       "react/react-in-jsx-scope": "off",
       "react/function-component-definition": ["error"],
       "react-hooks/set-state-in-effect": "off",
+      "@typescript-eslint/consistent-type-imports": [
+        "warn",
+        {
+          prefer: "type-imports",
+          fixStyle: "inline-type-imports",
+          disallowTypeAnnotations: false,
+        },
+      ],
     }
+  },
+  // Interfaces que no sean Props deben vivir en types/, no en componentes
+  {
+    files: ["**/*.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "warn",
+        {
+          selector: "ExportNamedDeclaration > TSInterfaceDeclaration[id.name!=/Props$/]",
+          message: "Las interfaces no-Props deberían vivir en types/, no en componentes .tsx.",
+        },
+      ],
+    },
+  },
+  // Actions, services, data, utils y schemas no deben definir interfaces ni types inline — van en types/
+  {
+    files: ["**/*.action.ts", "**/*.service.ts", "**/*.data.ts", "**/*.utils.ts", "**/*.schema.ts", "**/*.constants.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "warn",
+        {
+          selector: "TSInterfaceDeclaration",
+          message: "Las interfaces en action/service/data/utils/schema/constants deben vivir en el types/ de la feature.",
+        },
+      ],
+    },
   },
   ...storybook.configs["flat/recommended"],
   {

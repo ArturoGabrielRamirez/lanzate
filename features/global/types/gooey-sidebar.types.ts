@@ -1,6 +1,6 @@
-import { VariantProps } from "class-variance-authority"
+import { type VariantProps } from "class-variance-authority"
 
-import { gooeySidebarContainerVariants, gooeySidebarTabVariants } from "@/features/global/components/gooey-sidebar/gooey-sidebar-variants"
+import { type gooeySidebarContainerVariants, type gooeySidebarTabVariants } from "@/features/global/components/gooey-sidebar/gooey-sidebar-variants"
 
 export type GooeySidebarSize = "tight" | "loose"
 export type GooeySidebarOrientation = "vertical" | "horizontal"

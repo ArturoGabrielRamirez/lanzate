@@ -3,7 +3,7 @@
 import { getUserInfo } from "@/features/global/actions/get-user-info.action"
 import { insertLogEntry } from "@/features/global/data/insert-log-entry.data"
 import { formatSuccessResponse } from "@/features/global/utils"
-import { UpdateCompletedOrderProps } from "@/features/orders/types"
+import { type UpdateCompletedOrderProps } from "@/features/orders/types"
 import { prisma } from "@/utils/prisma"
 
 export async function updateCompletedOrderData({ orderId }: UpdateCompletedOrderProps) {

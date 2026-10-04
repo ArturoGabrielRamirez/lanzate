@@ -1,6 +1,6 @@
 import { Heart } from 'lucide-react'
 
-import { ErrorStateProps } from '@/features/profile/types'
+import { type ErrorStateProps } from '@/features/profile/types'
 import { Card, CardContent } from '@/features/shadcn/components/ui/card'
 
 function ErrorState({ message }: ErrorStateProps) {

@@ -7,7 +7,7 @@ import { toast } from "sonner"
 
 import { IconButton } from "@/features/shadcn/components/shadcn-io/icon-button"
 import { updateStoreContactAction } from "@/features/stores/actions/update-store-contact.action"
-import { EditContactButtonProps } from "@/features/stores/types"
+import { type EditContactButtonProps } from "@/features/stores/types"
 import { cn } from "@/lib/utils"
 
 function EditContactButton({ store, onSuccess }: EditContactButtonProps) {

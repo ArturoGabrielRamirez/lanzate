@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server"
 
 import { HistoryTable } from "@/features/history/components/history-table"
 import { getStoreLogsAction } from "@/features/stores/actions"
-import { HistoryTabProps } from "@/features/stores/types"
+import { type HistoryTabProps } from "@/features/stores/types"
 
 async function HistoryTab({ slug }: HistoryTabProps) {
 

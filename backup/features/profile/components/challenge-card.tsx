@@ -1,4 +1,4 @@
-import { ChallengeCardProps } from '@/features/profile/types'
+import { type ChallengeCardProps } from '@/features/profile/types'
 import { Badge } from '@/features/shadcn/components/ui/badge'
 import { Progress } from '@/features/shadcn/components/ui/progress'
 

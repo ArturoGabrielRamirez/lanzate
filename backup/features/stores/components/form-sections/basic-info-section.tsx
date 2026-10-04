@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl"
 import { AccordionTriggerWithValidation } from "@/features/branches/components/accordion-trigger-with-validation"
 import { InputField } from "@/features/global/components/form/input-field"
 import { AccordionContent, AccordionItem } from "@/features/shadcn/components/ui/accordion"
-import { BasicInfoSectionProps } from "@/features/stores/types"
+import { type BasicInfoSectionProps } from "@/features/stores/types"
 
 function BasicInfoSection({ store, subdomain, onSubdomainChange, mode, onNameChange }: BasicInfoSectionProps) {
     const t = useTranslations(mode === 'create' ? "store.create-store" : "store.edit-store")

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { ValidationError } from "yup";
+import { type ValidationError } from "yup";
 
 import {
   createLoginSchema,

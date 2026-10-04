@@ -3,7 +3,7 @@
 import { formatDistanceToNow } from "date-fns"
 import { es } from "date-fns/locale"
 
-import { OrderChatMessagesProps, MessageWithSender } from "@/features/orders/types"
+import { type OrderChatMessagesProps, type MessageWithSender } from "@/features/orders/types"
 import { Avatar, AvatarFallback, AvatarImage } from "@/features/shadcn/components/ui/avatar"
 import { Card, CardContent } from "@/features/shadcn/components/ui/card"
 import { cn } from "@/lib/utils"

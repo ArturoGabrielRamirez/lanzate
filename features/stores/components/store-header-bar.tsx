@@ -19,8 +19,8 @@ export async function StoreHeaderBar({ subdomain }: StoreHeaderBarProps) {
 
   return (
     <StoreHeaderVisual
-      store={result.payload}
-      isOwner
+      store={result.payload.store}
+      isOwner={result.payload.isOwner}
       subdomain={subdomain}
     />
   );

@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import { ReplyData } from "@/features/global/types"
+import { type ReplyData } from "@/features/global/types"
 
 export function useReplySupport() {
   const [loading, setLoading] = useState(false);

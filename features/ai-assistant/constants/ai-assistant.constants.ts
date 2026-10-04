@@ -56,6 +56,12 @@ export const AI_NAMESPACE_KEY = 'aiAssistant';
 export const PANEL_LOCALSTORAGE_KEY = 'lanzatito_panel_open';
 
 /**
+ * localStorage key for persisting the active store in Navi's store selector.
+ * Shared between AiAssistantPanel and NaviChatCard.
+ */
+export const NAVI_STORE_STORAGE_KEY = 'navi_active_store';
+
+/**
  * The API route path for the streaming AI chat Route Handler.
  */
 export const AI_CHAT_ROUTE = '/api/ai/chat';
@@ -77,6 +83,7 @@ export const AUTO_DISMISS_MS = 8_000;
 
 /**
  * Proactive bubble messages shown when the user is idle with the panel closed.
+ * Used as the default fallback when no route-specific messages match.
  */
 export const BUBBLE_MESSAGES = [
   '¿Tenés alguna duda sobre tu tienda?',
@@ -85,6 +92,29 @@ export const BUBBLE_MESSAGES = [
   '¿Necesitás ayuda con tus órdenes?',
   '¿Configuraste tu sucursal? ¡Puedo guiarte!',
 ] as const;
+
+/**
+ * Route-aware proactive bubble messages.
+ * Keys are route segments matched via `pathname.includes(key)`.
+ * The first matching key wins; falls back to `BUBBLE_MESSAGES` when no key matches.
+ */
+export const BUBBLE_MESSAGES_BY_ROUTE: Record<string, string[]> = {
+  '/dashboard': [
+    '¿Querés revisar el rendimiento de tu tienda?',
+    '¿Necesitás ayuda para mejorar tus ventas?',
+    '¿Sabías que puedo analizar tus métricas contigo?',
+  ],
+  '/products': [
+    '¿Querés optimizar la descripción de tus productos?',
+    '¿Necesitás ayuda para gestionar tu catálogo?',
+    '¿Tenés dudas sobre cómo agregar un producto nuevo?',
+  ],
+  '/orders': [
+    '¿Tenés pedidos pendientes para revisar?',
+    '¿Necesitás ayuda para gestionar tus órdenes?',
+    '¿Querés ver un resumen de tus últimos pedidos?',
+  ],
+};
 
 /**
  * DOM custom event name used to sync panel open/closed state across instances.
@@ -185,3 +215,34 @@ export const MASCOT_OVERLAY_HIDDEN = { opacity: 0, y: 8 } as const;
 
 /** Overlay visible state. */
 export const MASCOT_OVERLAY_VISIBLE = { opacity: 1, y: 0 } as const;
+
+/** Maximum character length for conversation preview text in the history list. */
+export const CONVERSATION_PREVIEW_MAX_LENGTH = 80;
+
+/** Locale used for date formatting in the conversation history list. */
+export const CONVERSATION_LIST_LOCALE = 'es-AR';
+
+/** Intl.DateTimeFormat options for conversation history row dates. */
+export const CONVERSATION_DATE_FORMAT_OPTIONS: Intl.DateTimeFormatOptions = {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+} as const;
+
+/**
+ * Maximum number of products shown in an unfiltered `list_products` tool result.
+ * When the store has more active products than this cap, only the first
+ * LIST_PRODUCTS_UNFILTERED_CAP items are returned and a "...y X más" line is
+ * appended. Filtered calls (name_filter set) always return all matches.
+ * Keeps tool output size predictable and reduces context window consumption.
+ */
+export const LIST_PRODUCTS_UNFILTERED_CAP = 20;
+
+/**
+ * Number of total conversation messages above which a one-time context summary
+ * is generated to keep older history accessible within the context window.
+ * When totalCount exceeds this threshold and contextSummary is null, the route
+ * handler calls summarizeConversationService and persists the result so the model
+ * can reference prior exchanges that have scrolled out of the context window.
+ */
+export const SUMMARIZE_THRESHOLD = 40;

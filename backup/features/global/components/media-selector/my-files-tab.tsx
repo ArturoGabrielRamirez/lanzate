@@ -4,7 +4,7 @@ import {/*  Upload, */ X, Image as ImageIcon } from 'lucide-react'
 import Image from 'next/image'
 import { useCallback } from 'react'
 
-import { MyFilesTabProps } from '@/features/global/types/media'
+import { type MyFilesTabProps } from '@/features/global/types/media'
 import { Button } from '@/features/shadcn/components/ui/button'
 
 export function MyFilesTab({

@@ -1,13 +1,15 @@
-import { Order, Store, Branch, Product, Category, StoreBalance, VariantStock, PaymentMethod, BranchOperationalSettings, BranchOpeningHour, BranchShippingMethod, ProductVariant, StoreCustomization } from "@prisma/client"
-import { RowModel } from "@tanstack/react-table"
-import dayjs from "dayjs"
-import { SearchParams } from "nuqs/server"
-import { ReactNode } from "react"
-import * as yup from "yup"
+import { type Order, type Store, type Branch, type Product, type Category, type StoreBalance, type VariantStock, type PaymentMethod, type BranchOperationalSettings, type BranchOpeningHour, type BranchShippingMethod, type ProductVariant, type StoreCustomization } from "@prisma/client"
+import { type RowModel } from "@tanstack/react-table"
+import { type SearchParams } from "nuqs/server"
+import { type ReactNode } from "react"
 
-import { DashboardStore } from "@/features/dashboard/types"
-import { ServerResponse } from "@/features/global/types"
-import { editOperationalSettingsSchema, editSocialMediaSchema, editContactSchema, CreateStoreFormType } from "@/features/stores/schemas"
+
+import { type DashboardStore } from "@/features/dashboard/types"
+import { type ServerResponse } from "@/features/global/types"
+import { type editOperationalSettingsSchema, type editSocialMediaSchema, type editContactSchema, type CreateStoreFormType } from "@/features/stores/schemas"
+
+import type dayjs from "dayjs"
+import type * as yup from "yup"
 
 // ============================================================================
 // BASE TYPES AND UTILITIES
