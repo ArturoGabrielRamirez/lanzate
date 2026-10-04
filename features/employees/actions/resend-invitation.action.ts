@@ -7,6 +7,7 @@ import { getStoreInvitationByIdData } from '@/features/employees/data/get-store-
 import { resendInvitationService } from '@/features/employees/services/invitation.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 export async function resendInvitationAction(invitationId: string, subdomain: string) {
@@ -18,6 +19,12 @@ export async function resendInvitationAction(invitationId: string, subdomain: st
 
     // Verifies access, permission, and that the store is not disabled/closed.
     await requireStoreAccessForAction(invitation.storeId, dbUser.id, 'can_manage_employees');
+
+    // Resending extends expiresAt 7 more days — same net effect as a new
+    // invite, so it gets the same pending-deletion freeze.
+    if (await isStoreOwnerPendingDeletionData(invitation.storeId)) {
+      throw new Error('errors.employees.ownerPendingDeletion');
+    }
 
     const inviterName =
       dbUser.displayName ??

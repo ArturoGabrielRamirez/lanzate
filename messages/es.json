@@ -766,6 +766,7 @@
       "removeFailed": "No se pudo remover al empleado",
       "updateFailed": "No se pudo actualizar al empleado",
       "invitationNotFound": "Invitación no encontrada",
+      "ownerPendingDeletion": "Esta tienda está siendo cerrada y no puede aceptar nuevos miembros",
       "invitationAlreadyProcessed": "La invitación ya fue procesada",
       "invitationExpired": "La invitación ha expirado",
       "cannotInviteSelf": "El propietario de la tienda no puede aceptar una invitación como empleado",

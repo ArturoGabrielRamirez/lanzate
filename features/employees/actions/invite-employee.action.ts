@@ -8,6 +8,7 @@ import { sendInvitationService } from '@/features/employees/services/invitation.
 import type { StoreInvitation } from '@/features/employees/types';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 
 export async function inviteEmployeeAction(
@@ -25,6 +26,13 @@ export async function inviteEmployeeAction(
 
     // Verifies access, permission, and that the store is not disabled/closed.
     const accessContext = await requireStoreAccessForAction(storeId, dbUser.id, 'can_manage_employees');
+
+    // Freeze new invitations while the owner has a pending account deletion —
+    // onboarding someone new while the store is about to force-close would
+    // leave them stranded with no one to manage it.
+    if (await isStoreOwnerPendingDeletionData(storeId)) {
+      throw new Error('errors.employees.ownerPendingDeletion');
+    }
 
     const storeName = accessContext.store.name;
     const inviterName =

@@ -777,6 +777,7 @@
       "invitationAlreadyProcessed": "The invitation has already been processed",
       "invitationExpired": "The invitation has expired",
       "invitationNotFound": "Invitation not found",
+      "ownerPendingDeletion": "This store is being closed and cannot accept new members",
       "limitReached": {
         "free": "Your free plan allows a maximum of 1 employee per store. Upgrade to PRO to add more.",
         "pro": "You have reached the employee limit for this store."
