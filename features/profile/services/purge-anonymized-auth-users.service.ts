@@ -10,11 +10,25 @@
  * cancel-anonymized-subscriptions, purge-anonymized-profile-media): one
  * user's failure doesn't block the rest of the batch.
  *
+ * Also sends the "your account was deleted" confirmation email — the same
+ * one finalizeAccountDeletionAction sends when the browser is there to
+ * trigger it live. Without this, an account that never reopens the app
+ * (the likely case, since they asked to leave) would get the "scheduled"
+ * and maybe "cancelled" emails but never the final confirmation
+ * (docs/account-store-branch-lifecycle.md §7, #32). `users.email` was
+ * already overwritten by the Stage 3 anonymization by the time this runs,
+ * so the only place the real address still lives is the Supabase Auth user
+ * itself — which is exactly what this function is about to delete. The
+ * email must be read BEFORE deleteAuthUserData runs, never after.
+ *
  * Called only by the /api/profile/purge-anonymized-auth-users cron
  * endpoint — never directly by a user-facing action.
  */
 
 import { deleteAuthUserData } from '@/features/auth/data/delete-auth-user.data';
+import { supabaseAdmin } from '@/features/core';
+import { DeletionExecutedEmail } from '@/features/global/components/email-templates/DeletionExecutedEmail';
+import { sendEmail } from '@/features/global/services/email.service';
 import { createDeletionLogData } from '@/features/profile/data/create-deletion-log.data';
 import { getAnonymizedUsersWithoutAuthPurgeData } from '@/features/profile/data/get-anonymized-users-without-auth-purge.data';
 
@@ -31,11 +45,29 @@ export async function purgeAnonymizedAuthUsersService(): Promise<PurgeAnonymized
   const failedUserIds: string[] = [];
 
   for (const user of candidates) {
+    // Last chance to read the real email — once deleteAuthUserData below
+    // succeeds, it's gone for good. A failure here just means no email
+    // (e.g. already purged by a concurrent run of this same cron, or by
+    // finalizeAccountDeletionAction in the meantime) — never blocks the
+    // actual purge, which is the part that matters.
+    const { data: authUserData } = await supabaseAdmin.auth.admin.getUserById(user.supabaseId);
+    const realEmail = authUserData?.user?.email;
+
     const success = await deleteAuthUserData(user.supabaseId);
 
     if (!success) {
       failedUserIds.push(user.id);
       continue;
+    }
+
+    if (realEmail) {
+      sendEmail({
+        to: realEmail,
+        subject: 'Tu cuenta de Lanzate fue eliminada',
+        react: DeletionExecutedEmail({ email: realEmail }),
+      }).catch((e) =>
+        console.error(`[purgeAnonymizedAuthUsersService] Email error for user ${user.id}:`, e)
+      );
     }
 
     try {
