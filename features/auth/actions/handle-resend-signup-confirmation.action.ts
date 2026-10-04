@@ -53,7 +53,9 @@ export async function handleResendSignupConfirmationAction(
     const { email } = await resendSignupConfirmationSchema.validate(input);
 
     const supabase = await createClient();
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+    // Same NEXT_PUBLIC_APP_URL as handleSignupAction — see the comment there
+    // (docs/account-store-branch-lifecycle.md §7, hallazgo 25).
+    const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://lanzate.app';
     const locale = await getLocale();
 
     const safeRedirect = redirectTo?.startsWith('/') ? redirectTo : undefined;

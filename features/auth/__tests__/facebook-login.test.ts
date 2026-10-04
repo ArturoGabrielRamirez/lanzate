@@ -34,7 +34,6 @@ interface ServerResponse<T = unknown> {
 const AUTH_ERROR_OAUTH = 'auth.errors.oauthError';
 const AUTH_ERROR_NO_REDIRECT = 'auth.errors.noRedirectUrl';
 const AUTH_SUCCESS_OAUTH_INITIATED = 'auth.success.oauthInitiated';
-const DEV_BASE_URL = 'http://localhost:3000';
 
 /**
  * Mirrors the formatSuccess utility used in the action.
@@ -64,7 +63,7 @@ async function simulateFacebookLoginAction(
   locale: string = 'es',
 ): Promise<ServerResponse<{ url: string } | null>> {
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || DEV_BASE_URL;
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://lanzate.app';
     // Build redirect URL (same pattern as production action)
     const _redirectUrl = `${baseUrl}/auth/callback?locale=${locale}`;
 

@@ -51,7 +51,14 @@ export async function handleSignupAction(input: SignupInput, redirectTo?: string
 
     const supabase = await createClient();
 
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+    // NEXT_PUBLIC_APP_URL is the one base-URL env var actually configured
+    // for this app (.env.example, email-templates/constants.ts, the
+    // Facebook data-deletion webhook, MercadoPago checkout/marketplace) —
+    // NEXT_PUBLIC_SITE_URL was a one-off name used only here, never set
+    // anywhere, silently falling back to localhost in any environment that
+    // doesn't happen to define it (docs/account-store-branch-lifecycle.md
+    // §7, hallazgo 25).
+    const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://lanzate.app';
     const locale = await getLocale();
 
     const safeRedirect = redirectTo?.startsWith('/') ? redirectTo : undefined

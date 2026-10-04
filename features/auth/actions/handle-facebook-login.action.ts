@@ -3,7 +3,6 @@
 import {
   AUTH_ERROR_MESSAGES,
   AUTH_SUCCESS_MESSAGES,
-  DEV_BASE_URL,
   FACEBOOK_OAUTH_PROVIDER,
 } from '@/features/auth/constants';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
@@ -46,7 +45,12 @@ export async function handleFacebookLoginAction(locale: string = 'es', redirectT
   return actionWrapper(async () => {
     const supabase = await createClient();
 
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || DEV_BASE_URL;
+    // NEXT_PUBLIC_APP_URL is the one base-URL env var actually configured
+    // for this app — NEXT_PUBLIC_BASE_URL was a one-off name used only by
+    // the OAuth actions, never set anywhere, silently falling back to
+    // localhost in any environment that doesn't happen to define it
+    // (docs/account-store-branch-lifecycle.md §7, hallazgo 25).
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://lanzate.app';
     const safeRedirect = redirectTo?.startsWith('/') ? redirectTo : undefined;
     const redirectUrl = safeRedirect
       ? `${baseUrl}/auth/callback?locale=${locale}&redirect=${encodeURIComponent(safeRedirect)}`
