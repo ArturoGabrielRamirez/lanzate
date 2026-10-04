@@ -300,6 +300,7 @@ export type ProductReviewWithUser = ProductReview & {
   user: {
     username: string;
     email: string;
+    isAnonymized: boolean;
   };
 };
 
