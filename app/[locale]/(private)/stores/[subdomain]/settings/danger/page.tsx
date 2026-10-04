@@ -1,7 +1,8 @@
 import { ShieldAlert, Trash2 } from "lucide-react";
-import { redirect } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
+import { requireAuth } from "@/features/auth/utils";
 import {
   BaseCard,
   BaseCardContent,
@@ -10,6 +11,8 @@ import {
 import { Item } from "@/features/global/components/item/item";
 import { getStoreBySubdomainAction } from "@/features/stores/actions/get-store-by-subdomain.action";
 import { DeleteStoreButton } from "@/features/stores/components/delete-store-button";
+import { StoreAccessDenied } from "@/features/stores/components/store-access-denied";
+import { getStoreAccessContextData } from "@/features/stores/data/get-store-access-context.data";
 import type { StorefrontPageProps } from "@/features/stores/types";
 
 import type { Metadata } from "next";
@@ -23,23 +26,21 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/**
- * Store Danger Settings Page
- *
- * Displays irreversible store management actions.
- * Currently provides the ability to permanently delete the store.
- * Auth is handled by the parent layout.
- */
 export default async function StoreDangerPage({ params }: StorefrontPageProps) {
-  const { subdomain } = await params;
+  const { subdomain, locale } = await params;
   const t = await getTranslations("store.settings.danger");
+  const { dbUser } = await requireAuth();
+
+  const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
+  if (!accessContext) notFound();
+
+  // Store deletion is owner-only — no employee permission grants this
+  if (!accessContext.isOwner) {
+    return <StoreAccessDenied storeName={accessContext.store.name} backHref={`/${locale}/stores/${subdomain}`} />;
+  }
 
   const result = await getStoreBySubdomainAction(subdomain);
-
-  if (result.hasError || !result.payload) {
-    const locale = await getLocale();
-    redirect(`/${locale}/stores`);
-  }
+  if (result.hasError || !result.payload) notFound();
 
   const store = result.payload;
 

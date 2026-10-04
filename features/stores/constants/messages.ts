@@ -44,6 +44,8 @@ export const BRANCH_PAYMENT_METHODS_SUCCESS_MESSAGES = {
 export const STORE_ERROR_MESSAGES = {
   NOT_AUTHENTICATED: 'errors.store.notAuthenticated',
   NOT_FOUND: 'errors.store.notFound',
+  DISABLED: 'errors.store.disabled',
+  CLOSED: 'errors.store.closed',
   SUBDOMAIN_REQUIRED: 'errors.store.subdomainRequired',
   STORE_ID_REQUIRED: 'errors.store.storeIdRequired',
   LIMIT_REACHED_FREE: 'errors.store.limitReached.free',

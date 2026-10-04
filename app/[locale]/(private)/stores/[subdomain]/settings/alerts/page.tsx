@@ -1,10 +1,12 @@
-import { redirect } from 'next/navigation';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
-import { getStoreHeaderAction } from '@/features/stores/actions/get-store-header.action';
+import { requireAuth } from '@/features/auth/utils';
 import { AlertSettingsFetcher } from '@/features/stores/components/settings/alerts/alert-settings-fetcher';
 import { AlertSettingsSkeleton } from '@/features/stores/components/settings/alerts/alert-settings-skeleton';
+import { StoreAccessDenied } from '@/features/stores/components/store-access-denied';
+import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 import type { StorefrontPageProps } from '@/features/stores/types';
 
 import type { Metadata } from 'next';
@@ -15,18 +17,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function StoreAlertsPage({ params }: StorefrontPageProps) {
-    const { subdomain } = await params;
+    const { subdomain, locale } = await params;
+    const { dbUser } = await requireAuth();
 
-    const storeResult = await getStoreHeaderAction(subdomain);
+    const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
+    if (!accessContext) notFound();
 
-    if (storeResult.hasError || !storeResult.payload) {
-        const locale = await getLocale();
-        redirect(`/${locale}/stores`);
+    if (!accessContext.isOwner && !accessContext.permissions.can_manage_store) {
+        return <StoreAccessDenied storeName={accessContext.store.name} backHref={`/${locale}/stores/${subdomain}`} />;
     }
 
     return (
         <Suspense fallback={<AlertSettingsSkeleton />}>
-            <AlertSettingsFetcher storeId={storeResult.payload.id} />
+            <AlertSettingsFetcher storeId={accessContext.store.id} />
         </Suspense>
     );
 }

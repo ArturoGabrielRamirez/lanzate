@@ -297,6 +297,7 @@ export interface StoreNotifierButtonProps {
 export interface StoreTopNavProps {
     subdomain: string;
     notificationsData: import('@/features/stores/types/notifications.types').StoreNotificationsData;
+    accessContext?: import('@/features/employees/types/employee.types').SidebarAccessContext;
 }
 
 export interface StoreSideNavProps {
