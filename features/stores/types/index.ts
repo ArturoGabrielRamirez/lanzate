@@ -34,6 +34,7 @@ export type {
   BranchTopProductsProps,
   BranchEditButtonProps,
   BottomNavStoreLabels,
+  EmployeeStoreHomeProps,
 } from '@/features/stores/types/components';
 
 export type {

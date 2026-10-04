@@ -428,3 +428,8 @@ export interface BranchEditButtonProps {
     initialStep: number;
     ctaLabel: string;
 }
+
+export interface EmployeeStoreHomeProps {
+    subdomain: string;
+    permissions: import('@/features/employees/types').StoreEmployeePermissions;
+}

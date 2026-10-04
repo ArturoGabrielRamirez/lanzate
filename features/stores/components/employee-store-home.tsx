@@ -11,12 +11,7 @@ import {
 import { getTranslations } from 'next-intl/server';
 
 import { AdminCard } from '@/features/stores/components/admin-card';
-import type { StoreEmployeePermissions } from '@/features/employees/types';
-
-interface EmployeeStoreHomeProps {
-  subdomain: string;
-  permissions: StoreEmployeePermissions;
-}
+import type { EmployeeStoreHomeProps } from '@/features/stores/types/components';
 
 export async function EmployeeStoreHome({ subdomain, permissions }: EmployeeStoreHomeProps) {
   const t = await getTranslations('store.adminPanel');
@@ -27,6 +22,7 @@ export async function EmployeeStoreHome({ subdomain, permissions }: EmployeeStor
   const canManageBranches = permissions.can_manage_branches;
   const canManagePromotions = permissions.can_manage_promotions;
   const canManageStore = permissions.can_manage_store;
+  const canViewReports = permissions.can_view_reports;
 
   return (
     <section className="space-y-3 w-full">
@@ -95,7 +91,7 @@ export async function EmployeeStoreHome({ subdomain, permissions }: EmployeeStor
             href={`/stores/${subdomain}/settings/general`}
           />
         )}
-        {canSeeProducts && (
+        {canViewReports && (
           <AdminCard
             icon={BarChart3}
             iconVariant="indigo"
