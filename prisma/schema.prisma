@@ -518,7 +518,6 @@ model Branch {
   // Timestamps
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @updatedAt @map("updated_at")
-  deletedAt DateTime? @map("deleted_at")
 
   // Relations
   store              Store                  @relation(fields: [storeId], references: [id], onDelete: Cascade)
