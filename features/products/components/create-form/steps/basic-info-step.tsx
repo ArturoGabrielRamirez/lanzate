@@ -19,7 +19,6 @@ import {
   CollapsibleTrigger,
 } from "@/features/shadcn/components/ui/collapsible";
 import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
-import { Switch } from "@/features/shadcn/components/ui/switch";
 
 /**
  * BasicInfoStep - Step 1 of product creation
@@ -138,12 +137,6 @@ export function BasicInfoStep({ storeId }: { storeId?: string }) {
               placeholder={t("descriptionPlaceholder")}
               as="textarea"
             />
-            <div className="flex items-center gap-2 pl-1">
-              <Switch size="sm" disabled />
-              <span className="text-xs text-muted-foreground">
-                {t("advancedSoon")}
-              </span>
-            </div>
           </div>
         </div>
 
