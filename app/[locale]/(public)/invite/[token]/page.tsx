@@ -16,6 +16,7 @@ import { InvitationAcceptForm } from '@/features/employees/components/invitation
 import { InvitationErrorPage } from '@/features/employees/components/invitation-error-page';
 import { getStoreInvitationByTokenData } from '@/features/employees/data/get-store-invitation-by-token.data';
 import type { InvitePageProps } from '@/features/employees/types';
+import { getLegalContentService } from '@/features/legal/services/get-legal-content.service';
 import { createClient } from '@/lib/supabase/server';
 
 import type { Metadata } from 'next';
@@ -94,6 +95,21 @@ export default async function InvitePage({ params }: InvitePageProps) {
     return (
       <InvitationErrorPage message={`Esta invitación fue enviada a ${invitation.email}. Cerrá sesión e iniciá con esa cuenta para poder aceptarla.`} />
     );
+  }
+
+  // Re-acceptance gate (same rule the (private) layout enforces): this page
+  // lives in (public) precisely so an existing session can land here
+  // without ever passing through that layout, so it needs its own check —
+  // otherwise someone with a stale termsAcceptedVersion could accept an
+  // invitation (acceptInvitationAction only calls requireAuth(), no terms
+  // check) without ever re-consenting (docs/account-create.md hallazgo 23).
+  const termsContent = await getLegalContentService('TERMS');
+  if (
+    termsContent?.version !== undefined &&
+    termsContent.version > 0 &&
+    dbUser.termsAcceptedVersion < termsContent.version
+  ) {
+    redirect(`/accept-terms?redirect=/invite/${token}`);
   }
 
   return <InvitationAcceptForm invitation={invitation} token={token} />;

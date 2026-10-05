@@ -1,0 +1,46 @@
+# Crear tienda
+
+> Parte de la documentación de ciclo de vida de Cuenta/Tienda/Sucursal. Ver el [índice](./account-store-branch-lifecycle.md) para el resumen general, el diagrama de cascadas, y el mapa de qué hallazgo vive en qué archivo.
+
+## Puntos de entrada
+- Wizard multi-paso → [create-store.action.ts](../features/stores/actions/create-store.action.ts). Único punto de entrada — siempre lo ejecuta el dueño-a-ser, no hay un actor alternativo (no existe "crear tienda para otro").
+
+## Cambios en la DB
+
+| Tabla | Qué pasa |
+|---|---|
+| `stores` | `name`, `description`, `subdomain` (minúsculas), `logoUrl`, `coverImage`, `storefrontEnabled` (default `true`), `ownerId`. Defaults: `isEnabled = true`, `taxRate = 0` |
+| `branches` | La sucursal **principal** (`isMain = true`), con el mismo nombre que la tienda y los datos de contacto/horarios/envío del wizard. Si el wizard no trae valores, `supportsDelivery`/`supportsPickup` arrancan en `true` (distinto del default de la DB) |
+
+**No se crean** filas de `StoreTheme`, `StoreCheckoutSettings`, `StorePosSettings`, `StoreAlertSettings`, `StoreLegalContent` ni `BranchPaymentMethod`: se crean on-demand (upsert) cuando el usuario las configura.
+
+## Flujo / secuencia
+[create-store.action.ts](../features/stores/actions/create-store.action.ts) → [create-store.service.ts](../features/stores/services/create-store.service.ts) → [create-store.data.ts](../features/stores/data/create-store.data.ts)
+
+1. `requireAuth` + validación del wizard (`createStoreMultiStepSchema`).
+2. **Una sola transacción** hace todo lo siguiente, atómicamente:
+   - **Lockea la fila del usuario** (`SELECT ... FOR UPDATE` sobre `users`, mismo patrón que `computeAvailableQuantity` para no vender de más) — así, si dos creaciones del mismo usuario llegan casi juntas, la segunda espera a que la primera termine antes de leer el conteo.
+   - **Límite por plan**: lee la suscripción (default `FREE`) y cuenta las tiendas **activas** del usuario (`deletedAt = null`), ya con el lock tomado. Si alcanzó el límite: `LIMIT_REACHED_FREE`/`LIMIT_REACHED_PRO`.
+
+     | Plan | Tiendas | Sucursales por tienda |
+     |---|---|---|
+     | FREE | 1 | 2 |
+     | PRO | 3 | 10 |
+     | ENTERPRISE | 10 | 50 |
+
+   - Crea la fila de `stores` y la sucursal principal en `branches` (ver Cambios en la DB).
+3. Fuera de la transacción: email `StoreCreatedEmail` y log `STORE_CREATED` (fire-and-forget).
+
+## Decisiones de negocio
+
+**Subdominio** (`createStoreSchema`/`createStoreMultiStepSchema`, [schemaFactory.ts](../features/stores/schemas/schemaFactory.ts)): formato `a-z0-9-`, 3–63 caracteres, y rechaza contra una lista de reservados ([reserved-subdomains.ts](../features/subdomain/constants/reserved-subdomains.ts) — `www`, `admin`, `api`, `soporte`, `pagos`, etc.) para evitar que una tienda se registre con un nombre que suene oficial, o que choque con una ruta propia de la plataforma a futuro. No hay chequeo de disponibilidad en vivo mientras se escribe (sí existe para `username`) — si choca con una tienda activa, se entera recién al enviar el wizard, con la constraint `@unique` de Prisma.
+
+**Cuenta con borrado pendiente — evaluado, decisión deliberada de no agregar un chequeo**: `createStoreService` no revisa `deletionRequestedAt`, sólo lo hace el gate de `proxy.ts` (ver [account-delete.md](./account-delete.md), tabla de alcance). A diferencia de otros casos (POS, sucursales) acá no hay otro actor posible — `createStoreAction` siempre usa a quien está logueado como dueño de la tienda nueva, así que el único camino para saltear esto es que el propio dueño tenga una pestaña del wizard ya abierta desde antes de pedir el borrado. Y a diferencia del gate de tienda cerrada (`requireStoreAccess`, un chequeo que corre al *renderizar* una página anidada, por lo que una Server Action puede no pasar por ahí), el gate de borrado pendiente vive en `proxy.ts`, un middleware que intercepta por *pathname* antes de llegar a cualquier handler — una Server Action le pega al mismo pathname que la página, así que en principio también la intercepta. Sumado a que el peor caso (una tienda de más, sin plata ni comprador de por medio) es trivialmente corregible, no se justifica el chequeo extra.
+
+**Cerrar y volver a crear resetea el cupo del plan sin cooldown — decisión deliberada, no un hueco**: `countUserStoresData` (usado por el chequeo de límite en `createStoreService`) sólo cuenta tiendas con `deletedAt: null`. Como cerrar una tienda ([store-delete.md](./store-delete.md)) es soft-close inmediato y libera el `subdomain` original, un dueño FREE puede cerrar su única tienda y crear una nueva al segundo siguiente, sin ningún período de enfriamiento — en los hechos, el límite "1 tienda" de FREE es "1 tienda activa a la vez", no "1 tienda en la vida de la cuenta". Esto es intencional: es el mismo caso de uso real de un comercio que cierra un local y abre otro, y no hay ningún recurso gratuito limitado por tiempo que se pueda explotar reciclando el ciclo cerrar→crear (no hay trial, no hay cupo que se "recarga" con beneficio extra). Mismo patrón de grandfathering implícito que el downgrade de plan (ver [store-delete.md](./store-delete.md), hallazgo #16) — ninguno de los dos está pensado como abuso, pero tampoco estaba declarado como decisión hasta ahora.
+
+## Observaciones
+
+**La lista de subdominios reservados no tiene respaldo a nivel data**: `createStoreData` ([create-store.data.ts](../features/stores/data/create-store.data.ts)) inserta lo que le pasen, sin validar nada — el chequeo contra `RESERVED_SUBDOMAINS` vive únicamente en el schema de Yup. Hoy no hay otro call site que cree tiendas, así que no es explotable — pero un script de seed, una herramienta de admin, o una futura feature de "transferir subdominio" que no pase por esos schemas lo saltearía sin darse cuenta.
+
+**No hay hallazgos numerados específicos de "crear tienda" en la auditoría general** — ver [nice-to-haves.md](./nice-to-haves.md) para el pendiente de chequeo de disponibilidad de subdominio en vivo, y [store-delete.md](./store-delete.md) hallazgo #16 para la decisión de "grandfathering" de plan que también aplica acá.
