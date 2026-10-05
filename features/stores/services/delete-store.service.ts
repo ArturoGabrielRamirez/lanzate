@@ -21,6 +21,17 @@
  *   for the store, same as this file's force-close counterpart — a closed
  *   store shouldn't keep "employing" people or have invites someone could
  *   still accept into it.
+ * - Disconnects the store's MercadoPago marketplace connection, if any, same
+ *   as this file's force-close counterpart — without this, a manually
+ *   closed store (still the common case: an active owner closing their own
+ *   store, not an abandoned account) kept its real OAuth tokens CONNECTED
+ *   forever: findConnectionsDueForRefreshData kept refreshing them daily,
+ *   and findStoreByMpSellerUserIdData let an incoming payment webhook
+ *   resolve and actually USE those tokens against a store nobody —
+ *   including the owner — can reach anymore (docs/account-store-branch-lifecycle.md
+ *   §7, #15/#46). Run after the transaction, fire-and-forget: it's a pure
+ *   DB update (no MercadoPago API call — their SDK has no revoke endpoint),
+ *   so a failure here shouldn't roll back or block the store closure itself.
  *
  * Unlike the old hard-delete, nothing is physically removed — Products, Orders,
  * Branches, and Payments keep a valid storeId for billing/reporting/legal
@@ -40,6 +51,7 @@
 
 import { cancelPendingStoreInvitationsByStoreData } from '@/features/employees/data/cancel-store-invitations.data';
 import { deactivateStoreEmployeesByStoreData } from '@/features/employees/data/deactivate-store-employees.data';
+import { disconnectMercadoPagoService } from '@/features/marketplace/services/disconnect-mercadopago.service';
 import { STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { archiveStoreBranchesData } from '@/features/stores/data/archive-store-branches.data';
 import { deleteStoreData } from '@/features/stores/data/delete-store.data';
@@ -80,6 +92,10 @@ export async function deleteStoreService(
     await deactivateStoreEmployeesByStoreData(storeId, tx);
     await cancelPendingStoreInvitationsByStoreData(storeId, tx);
   });
+
+  await disconnectMercadoPagoService(storeId).catch((e) =>
+    console.error('[deleteStoreService] MercadoPago disconnect error:', e)
+  );
 
   return { subdomain: store.subdomain };
 }
