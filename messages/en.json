@@ -3975,7 +3975,7 @@
           "valuesLabel": "Values",
           "addValue": "Add value",
           "valueLabel": "Value",
-          "valuePlaceholder": "e.g. S, M, L or Red, Blue",
+          "valuePlaceholder": "E.g. S",
           "valueTooltip": "The option value, for example: S, M, L for Size; Red, Blue for Color.",
           "variantsTitle": "Variants ({count})",
           "variantColumnVariant": "Variant",
@@ -3989,7 +3989,8 @@
           "variantStockTooltip": "Available units for this variant. Leave empty if you don't want to track stock.",
           "variantPriceRequired": "All variants must have a price greater than 0 to continue.",
           "removeVariant": "Remove variant",
-          "unlimitedStockLabel": "Unlimited stock"
+          "unlimitedStockLabel": "Unlimited stock",
+          "valueHint": "Press Enter to add each value. Backspace to remove the last one."
         },
         "typeSpecific": {
           "physicalLabel": "Physical Product",

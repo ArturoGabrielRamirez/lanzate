@@ -3979,7 +3979,7 @@
           "valuesLabel": "Valores",
           "addValue": "Agregar valor",
           "valueLabel": "Valor",
-          "valuePlaceholder": "Ej: S, M, L o Rojo, Azul",
+          "valuePlaceholder": "Ej: S",
           "valueTooltip": "El valor de la opción, por ejemplo: S, M, L para Talla; Rojo, Azul para Color.",
           "variantsTitle": "Variantes ({count})",
           "variantColumnVariant": "Variante",
@@ -3993,7 +3993,8 @@
           "variantStockTooltip": "Las unidades disponibles de esta variante. Déjalo vacío si no querés llevar control de stock.",
           "variantPriceRequired": "Todas las variantes deben tener un precio mayor a 0 para poder continuar.",
           "removeVariant": "Eliminar variante",
-          "unlimitedStockLabel": "Stock ilimitado"
+          "unlimitedStockLabel": "Stock ilimitado",
+          "valueHint": "Presioná Enter para agregar cada valor. Backspace para eliminar el último."
         },
         "typeSpecific": {
           "physicalLabel": "Producto Físico",

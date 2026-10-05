@@ -1,7 +1,7 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { AlertCircle, Boxes, CalendarClock, CalendarDays, DollarSign, ExternalLink, Hash, Info, Layers, Package, Plus, ScanLine, Tag, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import { AlertCircle, Boxes, CalendarClock, CalendarDays, DollarSign, ExternalLink, Hash, Info, Layers, Package, Plus, ScanLine, Tag, Trash2, X, ChevronDown, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -118,7 +118,7 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
     new Set()
   );
   const [lastAddedOptionId, setLastAddedOptionId] = useState<string | null>(null);
-  const [lastAddedValueId, setLastAddedValueId] = useState<string | null>(null);
+  const [tagInputs, setTagInputs] = useState<Record<string, string>>({});
 
   // Local RHF form for simple variant (price & stock)
   const simpleVariantMethods = useForm<CreateProductSimpleVariant>({
@@ -218,52 +218,18 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
   };
 
   /**
-   * Add a value to an option
+   * Confirm a tag value typed in the inline input — adds it as a chip
    */
-  const handleAddValue = (optionId: string) => {
-    const newValue: CreateProductOptionValue = {
-      id: uuidv4(),
-      value: "",
-    };
+  const handleConfirmTagValue = useCallback((optionId: string, text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const newValue: CreateProductOptionValue = { id: uuidv4(), value: trimmed };
     const updatedOptions = options.map((opt) =>
-      opt.id === optionId
-        ? { ...opt, values: [...opt.values, newValue] }
-        : opt
+      opt.id === optionId ? { ...opt, values: [...opt.values, newValue] } : opt
     );
-    setValues({
-      variants: {
-        ...variants,
-        options: updatedOptions,
-      },
-    });
-    setLastAddedValueId(newValue.id);
-  };
-
-  /**
-   * Update a value
-   */
-  const handleUpdateValue = (
-    optionId: string,
-    valueId: string,
-    newValue: string
-  ) => {
-    const updatedOptions = options.map((opt) =>
-      opt.id === optionId
-        ? {
-            ...opt,
-            values: opt.values.map((v) =>
-              v.id === valueId ? { ...v, value: newValue } : v
-            ),
-          }
-        : opt
-    );
-    setValues({
-      variants: {
-        ...variants,
-        options: updatedOptions,
-      },
-    });
-  };
+    setValues({ variants: { ...variants, options: updatedOptions } });
+    setTagInputs((prev) => ({ ...prev, [optionId]: "" }));
+  }, [options, variants, setValues]);
 
   /**
    * Remove a value from an option
@@ -698,57 +664,54 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
                               autoFocus={option.id === lastAddedOptionId}
                             />
 
-                            {/* Values */}
-                            <div className="space-y-2">
-                              <div className="flex items-center justify-between">
-                                <label className="text-sm font-medium">{t("valuesLabel")}</label>
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => handleAddValue(option.id)}
-                                >
-                                  <Plus className="h-4 w-4 mr-1" />
-                                  {t("addValue")}
-                                </Button>
-                              </div>
-                              <div className="space-y-2">
+                            {/* Values — tag input */}
+                            <div className="space-y-1.5">
+                              <label className="text-sm font-medium">{t("valuesLabel")}</label>
+                              <div
+                                className="flex flex-wrap items-center gap-1.5 min-h-10 px-3 py-2 rounded-md border border-input bg-background focus-within:ring-1 focus-within:ring-ring cursor-text"
+                                onClick={() => document.getElementById(`tag-input-${option.id}`)?.focus()}
+                              >
                                 <AnimatePresence initial={false}>
                                   {option.values.map((value) => (
-                                    <motion.div
+                                    <motion.span
                                       key={value.id}
-                                      initial={{ opacity: 0, height: 0 }}
-                                      animate={{ opacity: 1, height: "auto" }}
-                                      exit={{ opacity: 0, height: 0 }}
-                                      transition={{ duration: 0.15, ease: "easeOut" }}
-                                      className="flex items-center gap-2 overflow-hidden"
+                                      initial={{ opacity: 0, scale: 0.85 }}
+                                      animate={{ opacity: 1, scale: 1 }}
+                                      exit={{ opacity: 0, scale: 0.85 }}
+                                      transition={{ duration: 0.1 }}
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 text-primary text-sm font-medium shrink-0"
                                     >
-                                      <div className="flex-1 min-w-0">
-                                        <InputField
-                                          value={value.value}
-                                          onChange={(e) => handleUpdateValue(option.id, value.id, e.target.value)}
-                                          label={t("valueLabel")}
-                                          placeholder={t("valuePlaceholder")}
-                                          startIcon={<Tag />}
-                                          tooltip={t("valueTooltip")}
-                                          hideLabel
-                                          autoFocus={value.id === lastAddedValueId}
-                                        />
-                                      </div>
-                                      <Button
+                                      {value.value}
+                                      <button
                                         type="button"
-                                        variant="ghost"
-                                        size="icon"
-                                        onClick={() =>
-                                          handleRemoveValue(option.id, value.id)
-                                        }
+                                        onClick={(e) => { e.stopPropagation(); handleRemoveValue(option.id, value.id); }}
+                                        className="hover:text-destructive transition-colors"
+                                        aria-label={`Eliminar ${value.value}`}
                                       >
-                                        <Trash2 className="h-4 w-4 text-destructive" />
-                                      </Button>
-                                    </motion.div>
+                                        <X className="h-3 w-3" />
+                                      </button>
+                                    </motion.span>
                                   ))}
                                 </AnimatePresence>
+                                <input
+                                  id={`tag-input-${option.id}`}
+                                  type="text"
+                                  value={tagInputs[option.id] ?? ""}
+                                  onChange={(e) => setTagInputs((prev) => ({ ...prev, [option.id]: e.target.value }))}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === ",") {
+                                      e.preventDefault();
+                                      handleConfirmTagValue(option.id, (tagInputs[option.id] ?? "").replace(/,+$/, ""));
+                                    } else if (e.key === "Backspace" && !tagInputs[option.id] && option.values.length > 0) {
+                                      handleRemoveValue(option.id, option.values[option.values.length - 1].id);
+                                    }
+                                  }}
+                                  onBlur={() => handleConfirmTagValue(option.id, tagInputs[option.id] ?? "")}
+                                  placeholder={option.values.length === 0 ? t("valuePlaceholder") : ""}
+                                  className="flex-1 min-w-20 outline-none bg-transparent text-sm placeholder:text-muted-foreground"
+                                />
                               </div>
+                              <p className="text-xs text-muted-foreground">{t("valueHint")}</p>
                             </div>
                           </div>
                         </CollapsibleContent>
