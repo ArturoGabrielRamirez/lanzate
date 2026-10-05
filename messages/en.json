@@ -731,12 +731,10 @@
       "subdomainTaken": "This subdomain is already taken. Please choose a different one.",
       "notAuthenticated": "You must be logged in to continue",
       "notFound": "Store not found",
-      "disabled": "This store is currently unavailable",
-      "closed": "This store has been closed",
-      "subdomainRequired": "Subdomain is required",
-      "storeIdRequired": "Store ID is required",
       "disabled": "This store is disabled. Contact the owner for more information.",
       "closed": "This store has been closed and can no longer be modified.",
+      "subdomainRequired": "Subdomain is required",
+      "storeIdRequired": "Store ID is required",
       "alreadyClosed": "This store is already closed.",
       "hasOpenOrders": "This store has orders in progress. Wait for them to complete or cancel before closing it.",
       "ownerPendingDeletion": "You can't close this store while your account has a pending deletion. Cancel the deletion in My Account > Danger Zone to be able to close it.",
@@ -794,7 +792,8 @@
       "adjustmentNotFound": "No pending report found for this batch. Use 'Report for review' first to request the adjustment.",
       "batchAlreadyApproved": "This adjustment has already been approved",
       "createFailed": "Failed to create batch",
-      "actionFailed": "Failed to perform action on batch"
+      "actionFailed": "Failed to perform action on batch",
+      "creditedQuantityExceedsBatch": "Credited quantity cannot exceed the original batch quantity"
     },
     "employees": {
       "cannotInviteSelf": "The store owner cannot accept an invitation as an employee",
@@ -3747,6 +3746,7 @@
       "inStock": "In Stock",
       "lowStock": "Low Stock",
       "outOfStock": "Out of Stock",
+      "unlimited": "Unlimited",
       "unitsAvailable": "{count} units available",
       "unitsRemaining": "{count} units remaining"
     },
@@ -3930,7 +3930,18 @@
           "onSaleLabel": "On sale",
           "onSaleDescription": "Shows a \"Sale\" badge on the product.",
           "allowPromotionsLabel": "Allow promotions",
-          "allowPromotionsDescription": "Allow this product to participate in promotions."
+          "allowPromotionsDescription": "Allow this product to participate in promotions.",
+          "tracksExpiryLabel": "Expiry tracking",
+          "tracksExpiryDescription": "Track batches with expiry dates and manage stock via FIFO.",
+          "branchLoadError": "Could not load branches",
+          "initialBatchTitle": "Initial batch (optional)",
+          "initialBatchDescription": "If you already have stock in transit or storage, register it now. You can add more batches later from Operations → Expiry.",
+          "initialBatchBranchLabel": "Branch",
+          "initialBatchBranchPlaceholder": "Select a branch",
+          "initialBatchQuantityLabel": "Quantity",
+          "initialBatchExpiryLabel": "Expiry date",
+          "initialBatchCodeLabel": "Batch code",
+          "initialBatchCodePlaceholder": "e.g. LOT-2026-10"
         },
         "optionsVariants": {
           "simpleLabel": "Simple product",
@@ -3940,7 +3951,7 @@
           "priceLabel": "Price",
           "pricePlaceholder": "0.00",
           "stockLabel": "Stock",
-          "stockPlaceholder": "Unlimited",
+          "stockPlaceholder": "0",
           "stockExpiryManagedTooltip": "This product's stock is managed through expiry batches. Manage it from Operations → Expiry.",
           "expiryManageLink": "Go to Expiry",
           "expiryStockWarning": "This product already has {count} units registered. Create an initial batch in Expiry to keep it in sync.",
@@ -3972,10 +3983,11 @@
           "variantSkuPlaceholder": "SKU",
           "variantSkuTooltip": "Unique internal code to identify this variant in your inventory.",
           "variantPriceTooltip": "The selling price for this variant.",
-          "variantStockPlaceholder": "Unlimited",
+          "variantStockPlaceholder": "0",
           "variantStockTooltip": "Available units for this variant. Leave empty if you don't want to track stock.",
           "variantPriceRequired": "All variants must have a price greater than 0 to continue.",
-          "removeVariant": "Remove variant"
+          "removeVariant": "Remove variant",
+          "unlimitedStockLabel": "Unlimited stock"
         },
         "typeSpecific": {
           "physicalLabel": "Physical Product",
@@ -4071,7 +4083,8 @@
           "title": "Configurations",
           "subtitle": "Configure additional product options."
         }
-      }
+      },
+      "initialBatchWarning": "Product created, but the initial batch could not be registered. Add it from Expiry Tracking."
     },
     "list": {
       "limitTooltip": "You've reached the limit of {limit} products for your plan. Upgrade your subscription to keep creating.",
@@ -4114,6 +4127,7 @@
       "delete": "Delete",
       "deleteButton": "Delete product",
       "outOfStock": "Out of stock",
+      "unlimitedStock": "Unlimited",
       "variantsTitle": "Product variants",
       "noVariants": "This product has no variants configured.",
       "selectAria": "Select {name}",
@@ -4326,8 +4340,7 @@
         "incompleteBasicInfo": "Please complete the product basic information",
         "incompleteVariants": "Please review the product options and variants",
         "storeNotFound": "Store not found"
-      }
-    ,
+      },
       "batchCreateSuccess": "Batch created successfully",
       "batchCreateFailed": "Failed to create batch. Please create it from Expiry.",
       "batchSection": {

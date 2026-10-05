@@ -92,7 +92,7 @@ export function ProductFormContent({
             <TypeSpecificStep />
           </Step>
           <Step>
-            <ConfigurationsStep />
+            <ConfigurationsStep storeId={entityId} />
           </Step>
         </Stepper>
       </div>

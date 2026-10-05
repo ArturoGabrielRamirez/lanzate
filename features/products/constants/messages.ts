@@ -294,6 +294,7 @@ export const INVENTORY_STATUS_MESSAGES = {
   IN_STOCK: 'products.inventoryStatus.inStock',
   LOW_STOCK: 'products.inventoryStatus.lowStock',
   OUT_OF_STOCK: 'products.inventoryStatus.outOfStock',
+  UNLIMITED: 'products.inventoryStatus.unlimited',
   UNITS_AVAILABLE: 'products.inventoryStatus.unitsAvailable',
   UNITS_REMAINING: 'products.inventoryStatus.unitsRemaining',
 } as const;

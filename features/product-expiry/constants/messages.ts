@@ -20,4 +20,5 @@ export const PRODUCT_EXPIRY_ERROR_MESSAGES = {
   BATCH_ALREADY_REPORTED: 'errors.productExpiry.batchAlreadyReported',
   CREATE_FAILED: 'errors.productExpiry.createFailed',
   ACTION_FAILED: 'errors.productExpiry.actionFailed',
+  CREDITED_QUANTITY_EXCEEDS_BATCH: 'errors.productExpiry.creditedQuantityExceedsBatch',
 } as const;

@@ -13,6 +13,7 @@ import {
 import { Controller, useForm, useFormContext } from "react-hook-form";
 
 import { type NumberFieldProps } from "@/features/global/types/form";
+import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import {
   Field,
   FieldDescription,
@@ -101,7 +102,8 @@ export function NumberField({
     onChangeValue: (v: number | null) => void,
     onBlurValue: () => void,
     inputRef: React.Ref<HTMLInputElement> | undefined,
-    isInvalid: boolean
+    isInvalid: boolean,
+    onNativeInput?: React.FormEventHandler<HTMLInputElement>
   ) => (
     <I18nProvider locale="es-AR">
     <AriaNumberField
@@ -158,6 +160,7 @@ export function NumberField({
             autoFocus={autoFocus}
             onFocus={onFocus}
             onBlur={onBlur}
+            onInput={onNativeInput}
             className={cn(
               "w-full grow bg-input py-2 tabular-nums text-foreground focus:outline-none",
               prefix ? "pl-1 pr-3 text-left" : "px-3 text-center"
@@ -208,14 +211,29 @@ export function NumberField({
               (val) => field.onChange(val),
               field.onBlur,
               field.ref,
-              fieldState.invalid
+              fieldState.invalid,
+              // Feed the raw native input value to RHF on each keystroke so
+              // validation (mode:"onChange") fires before the aria commit on blur.
+              (e) => {
+                const raw = (e.target as HTMLInputElement).value;
+                if (!raw.trim()) { field.onChange(null); return; }
+                // es-AR locale: dots are thousands seps, comma is decimal sep
+                const normalized = raw.replace(/\./g, '').replace(',', '.');
+                const parsed = parseFloat(normalized);
+                if (!isNaN(parsed)) field.onChange(parsed);
+              }
             )}
             {description && <FieldDescription>{description}</FieldDescription>}
             {fieldState.invalid && (
               <FieldError
                 errors={[
-                  translateError && fieldState.error?.message
-                    ? { message: translateError(fieldState.error.message) }
+                  fieldState.error?.message
+                    ? {
+                        ...fieldState.error,
+                        message: translateError
+                          ? translateError(fieldState.error.message)
+                          : translateMessageKey(fieldState.error.message, t, fieldState.error.message),
+                      }
                     : fieldState.error,
                 ]}
               />

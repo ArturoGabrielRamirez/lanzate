@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useId } from "react";
 import { useForm, FormProvider, type Resolver } from "react-hook-form";
 import { v4 as uuidv4 } from "uuid";
 
@@ -29,10 +29,12 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/features/shadcn/components/ui/collapsible";
+import { Label } from "@/features/shadcn/components/ui/label";
 import {
   RadioGroup,
   RadioGroupItem,
 } from "@/features/shadcn/components/ui/radio-group";
+import { Switch } from "@/features/shadcn/components/ui/switch";
 
 /**
  * OptionsVariantsStep - Step 3 of product creation
@@ -48,10 +50,13 @@ export function OptionsVariantsStep() {
   const { values, setValues, setStepValid } = useCreateProductContext();
   const { variants } = values;
   const { hasVariants, options, variants: variantsList, simpleVariant } = variants;
-  const tracksExpiry = values.basicInfo.tracksExpiry ?? false;
+  const tracksExpiry = values.configurations.tracksExpiry;
   const params = useParams();
   const locale = params.locale as string;
   const subdomain = params.subdomain as string;
+
+  const [unlimitedStock, setUnlimitedStock] = useState(() => simpleVariant.stock === null);
+  const unlimitedStockId = useId();
 
   const [expandedOptions, setExpandedOptions] = useState<Set<string>>(
     new Set()
@@ -346,16 +351,33 @@ export function OptionsVariantsStep() {
                   isRequired
                   autoFocus
                 />
-                <NumberField
-                  name="stock"
-                  label={t("stockLabel")}
-                  placeholder={t("stockPlaceholder")}
-                  prefix={<Boxes />}
-                  allowDecimals={false}
-                  min={0}
-                  disabled={tracksExpiry}
-                  tooltip={tracksExpiry ? t("stockExpiryManagedTooltip") : undefined}
-                />
+                <div className="flex flex-col gap-2">
+                  <NumberField
+                    name="stock"
+                    label={t("stockLabel")}
+                    placeholder="0"
+                    prefix={<Boxes />}
+                    allowDecimals={false}
+                    min={0}
+                    disabled={tracksExpiry || unlimitedStock}
+                    tooltip={tracksExpiry ? t("stockExpiryManagedTooltip") : undefined}
+                  />
+                  <div className="flex items-center gap-2">
+                    <Switch
+                      id={unlimitedStockId}
+                      size="sm"
+                      checked={unlimitedStock}
+                      disabled={tracksExpiry}
+                      onCheckedChange={(checked) => {
+                        setUnlimitedStock(checked);
+                        simpleVariantMethods.setValue("stock", checked ? null : 0, { shouldValidate: true });
+                      }}
+                    />
+                    <Label htmlFor={unlimitedStockId} className="text-sm text-muted-foreground cursor-pointer">
+                      {t("unlimitedStockLabel")}
+                    </Label>
+                  </div>
+                </div>
               </div>
               {tracksExpiry && (
                 <div className="flex flex-col gap-1.5">
@@ -618,18 +640,32 @@ export function OptionsVariantsStep() {
                               />
                             </td>
                             <td className="p-3">
-                              <NumberField
-                                value={variant.stock}
-                                controlledOnChange={(val) => handleUpdateVariant(variant.id, "stock", val)}
-                                label={t("variantColumnStock")}
-                                hideLabel
-                                placeholder={t("variantStockPlaceholder")}
-                                prefix={<Boxes />}
-                                tooltip={t("variantStockTooltip")}
-                                allowDecimals={false}
-                                min={0}
-                                className="w-40"
-                              />
+                              <div className="flex flex-col gap-1.5">
+                                <NumberField
+                                  value={variant.stock}
+                                  controlledOnChange={(val) => handleUpdateVariant(variant.id, "stock", val)}
+                                  label={t("variantColumnStock")}
+                                  hideLabel
+                                  placeholder="0"
+                                  prefix={<Boxes />}
+                                  tooltip={t("variantStockTooltip")}
+                                  allowDecimals={false}
+                                  min={0}
+                                  disabled={variant.stock === null}
+                                  className="w-40"
+                                />
+                                <div className="flex items-center gap-1.5">
+                                  <Switch
+                                    id={`unlimited-${variant.id}`}
+                                    size="sm"
+                                    checked={variant.stock === null}
+                                    onCheckedChange={(checked) => handleUpdateVariant(variant.id, "stock", checked ? null : 0)}
+                                  />
+                                  <Label htmlFor={`unlimited-${variant.id}`} className="text-xs text-muted-foreground cursor-pointer whitespace-nowrap">
+                                    {t("unlimitedStockLabel")}
+                                  </Label>
+                                </div>
+                              </div>
                             </td>
                             <td className="p-3">
                               <Button

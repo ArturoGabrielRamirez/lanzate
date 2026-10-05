@@ -5,8 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAuth } from '@/features/auth/utils';
 import { prisma } from '@/features/core';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
-import { PRODUCT_EXPIRY_ERROR_MESSAGES } from '@/features/product-expiry/constants/messages';
-import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
+import { requireStoreAccessForActionBySubdomain } from '@/features/stores/services';
 
 export async function handleEnableExpiryTrackingAction(
   subdomain: string,
@@ -15,15 +14,7 @@ export async function handleEnableExpiryTrackingAction(
   return actionWrapper(async () => {
     const { dbUser } = await requireAuth();
 
-    const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
-
-    if (!accessContext) {
-      throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNAUTHORIZED);
-    }
-
-    if (!accessContext.isOwner && !accessContext.permissions?.can_manage_stock) {
-      throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNAUTHORIZED);
-    }
+    const accessContext = await requireStoreAccessForActionBySubdomain(subdomain, dbUser.id, 'can_manage_stock');
 
     await prisma.product.update({
       where: { id: productId, storeId: accessContext.store.id },
