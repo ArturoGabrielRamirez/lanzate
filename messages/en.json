@@ -776,6 +776,14 @@
     "order": {
       "storeOwnerPendingDeletion": "This store can't record new sales: there's a pending account deletion (yours or the store owner's). Existing orders can still be managed as usual."
     },
+    "guestOrder": {
+      "failed": "Couldn't create the order. Please try again.",
+      "insufficientStock": "Not enough stock to complete the order.",
+      "invalidBranch": "The selected branch is not valid.",
+      "mpPreferenceFailed": "Couldn't generate the payment link. Please try again.",
+      "branchNotFound": "Branch not found.",
+      "storePendingDeletion": "This store can't accept new orders right now."
+    },
     "saleEvents": {
       "unauthorized": "You do not have permission to perform this action",
       "notFound": "Campaign not found",
@@ -822,6 +830,9 @@
       "dataLoaded": "Store data loaded successfully",
       "publicDataFetched": "Store data fetched successfully",
       "mediaUpdated": "Store images updated."
+    },
+    "guestOrder": {
+      "created": "Order created successfully."
     },
     "branch": {
       "created": "Branch created successfully",

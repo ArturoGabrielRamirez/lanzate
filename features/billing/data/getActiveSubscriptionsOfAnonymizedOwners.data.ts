@@ -16,6 +16,6 @@ export async function getActiveSubscriptionsOfAnonymizedOwnersData() {
       mercadopagoPreapprovalId: { not: null },
       user: { isAnonymized: true },
     },
-    select: { id: true, userId: true, mercadopagoPreapprovalId: true },
+    select: { id: true, userId: true, mercadopagoPreapprovalId: true, accountType: true },
   });
 }

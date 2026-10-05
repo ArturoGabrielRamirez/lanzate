@@ -29,10 +29,15 @@ import type { Prisma } from '@prisma/client';
  *
  * Accepts an optional `tx` so callers inside a transaction read the same
  * tx-scoped snapshot instead of a separate connection.
+ *
+ * `actorUserId` is optional: callers where the actor isn't a business actor
+ * at all (a storefront buyer/guest placing an order has nothing to do with
+ * whether THEY personally are deleting their account — only whether the
+ * STORE's owner is) omit it and get just the owner-side check.
  */
 export async function isStoreOwnerPendingDeletionData(
   storeId: string,
-  actorUserId: string,
+  actorUserId?: string,
   tx?: Prisma.TransactionClient,
 ): Promise<boolean> {
   const client = tx ?? prisma;
@@ -53,11 +58,12 @@ export async function isStoreOwnerPendingDeletionData(
 
   if (isPending(store.owner)) return true;
 
-  // Owner already checked above — only query the actor separately when
-  // they're a different person (an employee acting on someone else's
-  // store). Covers the common case (owner acting on their own store, or an
-  // actor who isn't pending deletion either) with a single query.
-  if (actorUserId === store.owner.id) return false;
+  // Owner already checked above — only query the actor separately when one
+  // was actually passed, and it's a different person (an employee acting
+  // on someone else's store). Covers the common case (owner acting on
+  // their own store, no actor passed at all, or an actor who isn't pending
+  // deletion either) with a single query.
+  if (!actorUserId || actorUserId === store.owner.id) return false;
 
   const actor = await client.user.findUnique({
     where: { id: actorUserId },

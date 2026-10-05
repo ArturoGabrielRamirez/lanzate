@@ -780,6 +780,14 @@
     "order": {
       "storeOwnerPendingDeletion": "Esta tienda no puede registrar ventas nuevas: hay un borrado de cuenta pendiente (tuyo o del dueño de la tienda). Las órdenes existentes se pueden seguir gestionando con normalidad."
     },
+    "guestOrder": {
+      "failed": "No se pudo crear el pedido. Por favor intentá nuevamente.",
+      "insufficientStock": "No hay stock suficiente para completar el pedido.",
+      "invalidBranch": "La sucursal seleccionada no es válida.",
+      "mpPreferenceFailed": "No se pudo generar el link de pago. Por favor intentá nuevamente.",
+      "branchNotFound": "Sucursal no encontrada.",
+      "storePendingDeletion": "Esta tienda no puede recibir pedidos nuevos en este momento."
+    },
     "employees": {
       "limitReached": {
         "free": "Tu plan gratuito permite máximo 1 empleado por tienda. Actualizá a PRO para agregar más.",
@@ -826,6 +834,9 @@
       "dataLoaded": "Datos de la tienda cargados exitosamente",
       "publicDataFetched": "Datos de la tienda obtenidos exitosamente",
       "mediaUpdated": "Imágenes de la tienda actualizadas."
+    },
+    "guestOrder": {
+      "created": "Pedido creado exitosamente."
     },
     "branch": {
       "created": "Sucursal creada exitosamente",

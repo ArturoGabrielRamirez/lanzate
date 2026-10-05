@@ -13,9 +13,12 @@
  * endpoint — never directly by a user-facing action.
  */
 
+import { createPlanChangeLogData } from '@/features/billing/data/createPlanChangeLog.data';
 import { getActiveSubscriptionsOfAnonymizedOwnersData } from '@/features/billing/data/getActiveSubscriptionsOfAnonymizedOwners.data';
 import { updateSubscriptionMercadopagoData } from '@/features/billing/data/updateSubscriptionMercadopago.data';
 import { cancelMercadoPagoPreapproval } from '@/features/billing/utils/cancelMercadoPagoPreapproval';
+
+import { AccountType } from '@prisma/client';
 
 export interface CancelAnonymizedSubscriptionsResult {
   cancelledCount: number;
@@ -36,11 +39,29 @@ export async function cancelAnonymizedSubscriptionsService(): Promise<CancelAnon
     try {
       await cancelMercadoPagoPreapproval(preapprovalId);
 
+      // Revert accountType to FREE on cancellation — otherwise
+      // resolveSellerCheckoutCredentialsService keeps charging the old
+      // paid-plan commission rate forever for an owner who's gone for good
+      // (docs/account-store-branch-lifecycle.md §7, #48).
+      const previousPlan = subscription.accountType;
+
       await updateSubscriptionMercadopagoData(subscription.id, {
         mercadopagoPreapprovalId: preapprovalId,
         status: 'CANCELLED',
         nextBillingDate: undefined,
+        accountType: AccountType.FREE,
+        pendingAccountType: null,
       });
+
+      if (previousPlan !== AccountType.FREE) {
+        await createPlanChangeLogData({
+          subscriptionId: subscription.id,
+          previousPlan,
+          newPlan: AccountType.FREE,
+          initiatorType: 'SYSTEM',
+          initiatorId: null,
+        });
+      }
 
       cancelledSubscriptionIds.push(subscription.id);
     } catch (error) {
