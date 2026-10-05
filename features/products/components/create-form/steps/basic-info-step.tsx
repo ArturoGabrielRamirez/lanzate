@@ -129,18 +129,33 @@ export function BasicInfoStep({ storeId }: { storeId?: string }) {
             />
           </div>
 
-          {/* Row 2: Description + advanced toggle */}
-          <div className="space-y-2">
-            <InputField
-              name="description"
-              label={t("descriptionLabel")}
-              placeholder={t("descriptionPlaceholder")}
-              as="textarea"
-            />
+          {/* Row 2: Description */}
+          <InputField
+            name="description"
+            label={t("descriptionLabel")}
+            placeholder={t("descriptionPlaceholder")}
+            as="textarea"
+          />
+
+          {/* Row 3: Status — always visible */}
+          <div className="flex items-center gap-3">
+            <label className="text-sm font-medium shrink-0">{t("statusLabel")}</label>
+            <select
+              className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm h-10"
+              value={basicInfo.status}
+              onChange={(e) => {
+                const status = e.target.value as ProductStatus;
+                setValues({ basicInfo: { ...basicInfo, status } });
+              }}
+            >
+              <option value="DRAFT">{tStatus("draft")}</option>
+              <option value="ACTIVE">{tStatus("active")}</option>
+              <option value="ARCHIVED">{tStatus("archived")}</option>
+            </select>
           </div>
         </div>
 
-        {/* Advanced: Brand + Status + SEO */}
+        {/* Advanced: Brand + SEO */}
         <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
           <CollapsibleTrigger className="flex items-center gap-2 w-full text-left group">
             <div className="space-y-0.5">
@@ -155,36 +170,14 @@ export function BasicInfoStep({ storeId }: { storeId?: string }) {
             />
           </CollapsibleTrigger>
           <CollapsibleContent className="pt-4 space-y-4">
-            {/* Brand + Status */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <InputField
-                name="brand"
-                label={t("brandLabel")}
-                placeholder={t("brandPlaceholder")}
-                startIcon={<Building2 />}
-                tooltip={t("brandTooltip")}
-              />
-              <div className="space-y-2">
-                <label className="text-sm font-medium">{t("statusLabel")}</label>
-                <select
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm h-10"
-                  value={basicInfo.status}
-                  onChange={(e) => {
-                    const status = e.target.value as ProductStatus;
-                    setValues({
-                      basicInfo: {
-                        ...basicInfo,
-                        status,
-                      },
-                    });
-                  }}
-                >
-                  <option value="DRAFT">{tStatus("draft")}</option>
-                  <option value="ACTIVE">{tStatus("active")}</option>
-                  <option value="ARCHIVED">{tStatus("archived")}</option>
-                </select>
-              </div>
-            </div>
+            {/* Brand */}
+            <InputField
+              name="brand"
+              label={t("brandLabel")}
+              placeholder={t("brandPlaceholder")}
+              startIcon={<Building2 />}
+              tooltip={t("brandTooltip")}
+            />
 
             {/* SEO fields */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

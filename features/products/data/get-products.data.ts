@@ -50,7 +50,6 @@ export async function getProductsData(
   if (filters.isDigital !== undefined) where.isDigital = filters.isDigital;
   if (filters.isFeatured !== undefined) where.isFeatured = filters.isFeatured;
   if (filters.isNew !== undefined) where.isNew = filters.isNew;
-  if (filters.isOnSale !== undefined) where.isOnSale = filters.isOnSale;
 
   // Add search filter (search in name, description, slug, and variant SKUs)
   if (filters.search) {
