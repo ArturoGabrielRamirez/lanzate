@@ -3995,7 +3995,8 @@
           "removeVariant": "Eliminar variante",
           "unlimitedStockLabel": "Stock ilimitado",
           "valueHint": "Presioná Enter para agregar. Ej: S · SM · M · L · XL",
-          "additionalOptions": "Opciones adicionales"
+          "additionalOptions": "Opciones adicionales",
+          "stockInventoryDisabledTooltip": "Activá el control de inventario para registrar el stock de este producto."
         },
         "typeSpecific": {
           "physicalLabel": "Producto Físico",

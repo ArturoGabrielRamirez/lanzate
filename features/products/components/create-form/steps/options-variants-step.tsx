@@ -62,7 +62,7 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
   const { values, setValues, setStepValid } = useCreateProductContext();
   const { variants } = values;
   const { hasVariants, options, variants: variantsList, simpleVariant } = variants;
-  const { tracksExpiry, initialBatch } = values.configurations;
+  const { trackInventory, tracksExpiry, initialBatch } = values.configurations;
   const params = useParams();
   const locale = params.locale as string;
   const subdomain = params.subdomain as string;
@@ -87,6 +87,15 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tracksExpiry, storeId]);
+
+  const handleTrackInventoryToggle = (enabled: boolean) => {
+    setValues({
+      configurations: {
+        ...values.configurations,
+        trackInventory: enabled,
+      },
+    });
+  };
 
   const handleTracksExpiryToggle = (enabled: boolean) => {
     setValues({
@@ -361,6 +370,18 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
         <Item
           layout="horizontal"
           size="md"
+          icon={<Package className="h-5 w-5" />}
+          iconVariant="primary"
+          label={tConfig("inventoryLabel")}
+          description={tConfig("inventoryDescription")}
+          interactive
+          hover="primary"
+          selected={trackInventory}
+          onClick={() => handleTrackInventoryToggle(!trackInventory)}
+        />
+        <Item
+          layout="horizontal"
+          size="md"
           icon={<CalendarClock className="h-5 w-5" />}
           iconVariant="primary"
           label={tConfig("tracksExpiryLabel")}
@@ -368,6 +389,7 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
           interactive
           hover="primary"
           selected={tracksExpiry}
+          className={!trackInventory ? "opacity-50 pointer-events-none" : undefined}
           onClick={() => handleTracksExpiryToggle(!tracksExpiry)}
         />
       </div>
@@ -403,8 +425,11 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
                     prefix={<Boxes />}
                     allowDecimals={false}
                     min={0}
-                    disabled={tracksExpiry || unlimitedStock}
-                    tooltip={tracksExpiry ? t("stockExpiryManagedTooltip") : undefined}
+                    disabled={!trackInventory || tracksExpiry || unlimitedStock}
+                    tooltip={
+                      !trackInventory ? t("stockInventoryDisabledTooltip") :
+                      tracksExpiry ? t("stockExpiryManagedTooltip") : undefined
+                    }
                   />
                   <div className="flex items-center gap-2">
                     <Switch

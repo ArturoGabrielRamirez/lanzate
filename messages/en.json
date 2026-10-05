@@ -3991,7 +3991,8 @@
           "removeVariant": "Remove variant",
           "unlimitedStockLabel": "Unlimited stock",
           "valueHint": "Press Enter to add. E.g. S · SM · M · L · XL",
-          "additionalOptions": "Additional options"
+          "additionalOptions": "Additional options",
+          "stockInventoryDisabledTooltip": "Enable inventory tracking to record stock for this product."
         },
         "typeSpecific": {
           "physicalLabel": "Physical Product",
