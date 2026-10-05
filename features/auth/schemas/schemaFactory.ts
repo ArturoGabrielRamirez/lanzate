@@ -16,7 +16,6 @@
  * singleton instance — auth.schema.ts is the only place the actual rules
  * live.
  */
-import { emailField, passwordField } from "@/features/auth/schemas/authFields";
 import {
   changePasswordSchema,
   emailChangeSchema,
@@ -27,6 +26,7 @@ import {
   signupSchema,
   updateProfileSchema,
 } from "@/features/auth/schemas/auth.schema";
+import { emailField, passwordField } from "@/features/auth/schemas/authFields";
 
 export const createEmailField = () => emailField.clone();
 

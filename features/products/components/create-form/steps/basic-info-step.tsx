@@ -1,14 +1,15 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Box, Building2, ChevronDown, ImageIcon, Link, Lock, Pencil, Search } from "lucide-react";
+import { AlertTriangle, Box, Building2, ChevronDown, ImageIcon, Link, Lock, Pencil, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm, FormProvider, useWatch, type Resolver } from "react-hook-form";
 
 import { InputField } from "@/features/global/components/form";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { slugify } from "@/features/global/utils";
+import { checkProductNameAction } from "@/features/products/actions/check-product-name.action";
 import { useCreateProductContext } from "@/features/products/hooks";
 import { productBasicInfoSchema } from "@/features/products/schemas/product.schema";
 import type { CreateProductBasicInfo, ProductStatus } from "@/features/products/types";
@@ -28,7 +29,7 @@ import { Switch } from "@/features/shadcn/components/ui/switch";
  * - URL slug (auto-generated from name, unlockable for manual edit)
  * - Brand, Status, and SEO fields (inside "Opciones avanzadas" collapsible)
  */
-export function BasicInfoStep() {
+export function BasicInfoStep({ storeId }: { storeId?: string }) {
   const t = useTranslations("products.create.steps.basicInfo");
   const tStatus = useTranslations("products.status");
   const { values, setValues, setStepValid } = useCreateProductContext();
@@ -44,6 +45,8 @@ export function BasicInfoStep() {
 
   const [slugLocked, setSlugLocked] = useState(true);
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [showDuplicateWarning, setShowDuplicateWarning] = useState(false);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Auto-generate slug from name when locked
   const name = useWatch({ control, name: "name" });
@@ -52,6 +55,22 @@ export function BasicInfoStep() {
       setValue("slug", slugify(name), { shouldValidate: true });
     }
   }, [name, slugLocked, setValue]);
+
+  // Soft duplicate name check (debounced, non-blocking)
+  useEffect(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (!storeId || !name || name.trim().length < 2) {
+      setShowDuplicateWarning(false);
+      return;
+    }
+    debounceRef.current = setTimeout(async () => {
+      const result = await checkProductNameAction(storeId, name.trim());
+      setShowDuplicateWarning(!result.hasError && (result.payload?.count ?? 0) > 0);
+    }, 400);
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [name, storeId]);
 
   // Sync form values and validation to context using generic hook
   useFormStepSync(
@@ -68,15 +87,23 @@ export function BasicInfoStep() {
         <div className="grid gap-4">
           {/* Row 1: Name + Slug */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <InputField
-              name="name"
-              label={t("nameLabel")}
-              placeholder={t("namePlaceholder")}
-              isRequired
-              autoFocus
-              startIcon={<Box />}
-              tooltip={t("nameTooltip")}
-            />
+            <div className="flex flex-col gap-1.5">
+              <InputField
+                name="name"
+                label={t("nameLabel")}
+                placeholder={t("namePlaceholder")}
+                isRequired
+                autoFocus
+                startIcon={<Box />}
+                tooltip={t("nameTooltip")}
+              />
+              {showDuplicateWarning && (
+                <p className="flex items-start gap-1.5 text-xs text-yellow-600 dark:text-yellow-400">
+                  <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+                  {t("duplicateNameWarning")}
+                </p>
+              )}
+            </div>
             <InputField
               name="slug"
               label={t("slugLabel")}

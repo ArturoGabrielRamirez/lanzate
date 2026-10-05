@@ -3918,7 +3918,8 @@
           "ogImageTooltip": "URL of the image to be shown when sharing on social media",
           "seoDescriptionLabel": "SEO Description",
           "seoDescriptionPlaceholder": "Description for search engines (max. 160 characters)",
-          "seoDescriptionTooltip": "The description that will appear in search results"
+          "seoDescriptionTooltip": "The description that will appear in search results",
+          "duplicateNameWarning": "A product with this name already exists. If it's the same item with differences (size, color, etc.), consider adding a variant in the Options step."
         },
         "configurations": {
           "inventoryLabel": "Inventory tracking",
@@ -3955,6 +3956,7 @@
           "stockExpiryManagedTooltip": "This product's stock is managed through expiry batches. Manage it from Operations → Expiry.",
           "expiryManageLink": "Go to Expiry",
           "expiryStockWarning": "This product already has {count} units registered. Create an initial batch in Expiry to keep it in sync.",
+          "expiryVariantsNotice": "Expiry tracking applies to all variants. Load batches per variant from Expiry once the product is created.",
           "skuLabel": "SKU",
           "skuPlaceholder": "e.g. PROD-001",
           "skuTooltip": "Unique internal code to identify this product in your inventory.",

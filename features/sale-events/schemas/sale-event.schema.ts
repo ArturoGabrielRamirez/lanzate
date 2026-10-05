@@ -18,7 +18,6 @@ const VALID_DISCOUNT_TYPES = [
 const VALID_SCOPES = [
   SaleEventScope.ALL_STORE,
   SaleEventScope.SPECIFIC_PRODUCTS,
-  SaleEventScope.BUNDLE,
 ] as const;
 
 const baseSaleEventSchema = {
@@ -82,12 +81,6 @@ export const createSaleEventSchema = yup.object({
           .required('Seleccioná al menos un producto'),
       otherwise: (schema) => schema.optional(),
     }),
-
-  bundleId: yup.string().when('scope', {
-    is: SaleEventScope.BUNDLE,
-    then: (schema) => schema.required('Seleccioná un combo'),
-    otherwise: (schema) => schema.optional().nullable(),
-  }),
 });
 
 export const editSaleEventSchema = yup.object({
@@ -104,12 +97,6 @@ export const editSaleEventSchema = yup.object({
           .required('Seleccioná al menos un producto'),
       otherwise: (schema) => schema.optional(),
     }),
-
-  bundleId: yup.string().when('scope', {
-    is: SaleEventScope.BUNDLE,
-    then: (schema) => schema.required('Seleccioná un combo'),
-    otherwise: (schema) => schema.optional().nullable(),
-  }),
 });
 
 export type CreateSaleEventInput = yup.InferType<typeof createSaleEventSchema>;

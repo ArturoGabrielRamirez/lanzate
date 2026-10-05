@@ -5,8 +5,7 @@
  *
  * Shared form body for Create and Edit sale event dialogs.
  * Handles all field state via react-hook-form + Yup.
- * Conditionally renders product multi-select or bundle select
- * based on the selected scope, with lazy loading.
+ * Conditionally renders the product multi-select when scope=SPECIFIC_PRODUCTS.
  *
  * Product search uses useSaleEventProductSearch (debounced, server-side)
  * instead of loading all products upfront.
@@ -15,12 +14,11 @@
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, useTransition } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FormProvider, type Resolver, useForm, useWatch } from 'react-hook-form';
 
 import { NumberField } from '@/features/global/components/form/number-field';
 import { formatNumber } from '@/features/global/utils/format-currency';
-import { getStoreBundlesForSelectAction } from '@/features/sale-events/actions/get-store-bundles-for-select.action';
 import {
   DISCOUNT_TYPE_LABELS,
   SCOPE_LABELS,
@@ -28,10 +26,9 @@ import {
 import { useSaleEventProductSearch } from '@/features/sale-events/hooks';
 import { createSaleEventSchema } from '@/features/sale-events/schemas/sale-event.schema';
 import type { CreateSaleEventInput } from '@/features/sale-events/schemas/sale-event.schema';
-import type { BundleSelectItem, SaleEventFormProps, SelectedProductDetail } from '@/features/sale-events/types';
+import type { SaleEventFormProps, SelectedProductDetail } from '@/features/sale-events/types';
 import { SaleEventDiscountType, SaleEventScope } from '@/features/sale-events/types';
 import { Skeleton } from '@/features/shadcn/components/ui/skeleton';
-import { Link } from '@/i18n/navigation';
 
 /** Format a Date (or string/undefined) to the `datetime-local` input format */
 function toDatetimeLocal(date?: Date | string | null): string {
@@ -64,7 +61,6 @@ function clearDraft(key: string) {
 
 export function SaleEventForm({
   storeId,
-  subdomain,
   defaultValues,
   initialSelectedProducts = [],
   onSubmit,
@@ -72,8 +68,6 @@ export function SaleEventForm({
   draftKey,
 }: SaleEventFormProps) {
   const t = useTranslations('store.saleEvents');
-  const [bundles, setBundles] = useState<BundleSelectItem[]>([]);
-  const [isFetchingBundles, startBundleTransition] = useTransition();
   const [selectedProductDetails, setSelectedProductDetails] = useState<SelectedProductDetail[]>(
     initialSelectedProducts,
   );
@@ -94,7 +88,6 @@ export function SaleEventForm({
       startAt: undefined,
       endAt: undefined,
       productIds: [],
-      bundleId: undefined,
       ...savedDraft,    // draft fills in (lower priority)
       ...defaultValues, // passed-in values always win (edit mode)
     },
@@ -111,7 +104,6 @@ export function SaleEventForm({
   const discountType = useWatch({ control, name: 'discountType' });
   const scope = useWatch({ control, name: 'scope' });
   const selectedProductIds = (useWatch({ control, name: 'productIds' }) ?? []) as string[];
-  const selectedBundleId = useWatch({ control, name: 'bundleId' });
 
   const isPercentage = discountType === SaleEventDiscountType.PERCENTAGE;
 
@@ -134,19 +126,6 @@ export function SaleEventForm({
     saveDraft(draftKey, watchedValues as Partial<CreateSaleEventInput>);
   }, [watchedValues, draftKey]);
 
-  // Load bundles lazily when scope becomes BUNDLE
-  useEffect(() => {
-    if (scope !== SaleEventScope.BUNDLE) return;
-    if (bundles.length > 0) return;
-
-    startBundleTransition(async () => {
-      const result = await getStoreBundlesForSelectAction(subdomain);
-      if (!result.hasError && result.payload) {
-        setBundles(result.payload as BundleSelectItem[]);
-      }
-    });
-  }, [scope, subdomain, bundles.length]);
-
   function toggleProductId(productId: string, detail?: SelectedProductDetail) {
     if (selectedProductIds.includes(productId)) {
       setValue('productIds', selectedProductIds.filter((id) => id !== productId), { shouldValidate: true });
@@ -163,12 +142,6 @@ export function SaleEventForm({
     if (draftKey) clearDraft(draftKey);
     onSubmit(data);
   }
-
-  const selectedBundle = bundles.find((b) => b.id === selectedBundleId);
-  const savings =
-    selectedBundle?.individualTotal !== undefined
-      ? selectedBundle.individualTotal - selectedBundle.price
-      : undefined;
 
   /** Map ProductListItem[] to SelectOption[] inline for the checkbox list */
   const productOptions = productResults
@@ -251,11 +224,13 @@ export function SaleEventForm({
           {...register('scope')}
           className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
         >
-          {Object.entries(SCOPE_LABELS).map(([key, label]) => (
-            <option key={key} value={key}>
-              {label}
-            </option>
-          ))}
+          {Object.entries(SCOPE_LABELS)
+            .filter(([key]) => key !== SaleEventScope.BUNDLE)
+            .map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
         </select>
         {errors.scope && (
           <p className="text-xs text-destructive">{errors.scope.message}</p>
@@ -359,64 +334,6 @@ export function SaleEventForm({
             <p className="text-xs text-destructive">
               {(errors.productIds as { message?: string }).message}
             </p>
-          )}
-        </div>
-      )}
-
-      {/* Bundle select — only when scope=BUNDLE */}
-      {scope === SaleEventScope.BUNDLE && (
-        <div className="space-y-1">
-          <label htmlFor="se-bundleId" className="text-sm font-medium">
-            {t('form.bundleId')} <span className="text-destructive">*</span>
-          </label>
-          {isFetchingBundles ? (
-            <div className="h-10 animate-pulse rounded-md bg-muted" />
-          ) : bundles.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
-              {t('form.noBundles')}{' '}
-              <Link
-                href={`/stores/${subdomain}/products`}
-                className="underline hover:text-foreground transition-colors"
-              >
-                {t('form.noBundlesLink')}
-              </Link>
-            </p>
-          ) : (
-            <>
-              <select
-                id="se-bundleId"
-                {...register('bundleId')}
-                className="w-full rounded-md border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-              >
-                <option value="">{t('form.bundleIdPlaceholder')}</option>
-                {bundles.map((bundle) => (
-                  <option key={bundle.id} value={bundle.id}>
-                    {bundle.name}
-                  </option>
-                ))}
-              </select>
-              {selectedBundle && selectedBundle.individualTotal !== undefined && (
-                <div className="rounded-md border bg-muted/50 p-3 text-xs space-y-1.5 mt-2">
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>{t('form.bundleSummaryIndividual')}</span>
-                    <span>${formatNumber(selectedBundle.individualTotal)}</span>
-                  </div>
-                  <div className="flex justify-between font-medium">
-                    <span>{t('form.bundleSummaryCombo')}</span>
-                    <span>${formatNumber(selectedBundle.price)}</span>
-                  </div>
-                  {savings !== undefined && savings > 0 && (
-                    <div className="flex justify-between text-green-600 dark:text-green-400 font-medium border-t pt-1.5">
-                      <span>{t('form.bundleSummarySavings')}</span>
-                      <span>-${formatNumber(savings)}</span>
-                    </div>
-                  )}
-                </div>
-              )}
-            </>
-          )}
-          {errors.bundleId && (
-            <p className="text-xs text-destructive">{errors.bundleId.message}</p>
           )}
         </div>
       )}
