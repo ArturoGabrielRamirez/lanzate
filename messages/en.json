@@ -3746,6 +3746,7 @@
       "inStock": "In Stock",
       "lowStock": "Low Stock",
       "outOfStock": "Out of Stock",
+      "unlimited": "Unlimited",
       "unitsAvailable": "{count} units available",
       "unitsRemaining": "{count} units remaining"
     },
@@ -4126,6 +4127,7 @@
       "delete": "Delete",
       "deleteButton": "Delete product",
       "outOfStock": "Out of stock",
+      "unlimitedStock": "Unlimited",
       "variantsTitle": "Product variants",
       "noVariants": "This product has no variants configured.",
       "selectAria": "Select {name}",

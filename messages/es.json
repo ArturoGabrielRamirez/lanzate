@@ -3750,6 +3750,7 @@
       "inStock": "En Stock",
       "lowStock": "Stock Bajo",
       "outOfStock": "Sin Stock",
+      "unlimited": "Ilimitado",
       "unitsAvailable": "{count} unidades disponibles",
       "unitsRemaining": "{count} unidades restantes"
     },
@@ -4130,6 +4131,7 @@
       "delete": "Eliminar",
       "deleteButton": "Borrar producto",
       "outOfStock": "Sin stock",
+      "unlimitedStock": "Ilimitado",
       "variantsTitle": "Variantes del producto",
       "noVariants": "Este producto no tiene variantes configuradas.",
       "selectAria": "Seleccionar {name}",
