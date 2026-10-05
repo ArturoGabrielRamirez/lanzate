@@ -46,8 +46,8 @@ export async function createStoreService(
   userId: string
 ): Promise<Store> {
   // Transform subdomain to lowercase and split input
-  // logoUrl, coverImage and storefrontEnabled belong to Store, not Branch — extract them explicitly
-  const { name, description, subdomain, logoUrl, coverImage, storefrontEnabled, ...branchDetails } = input;
+  // logoUrl, coverImage, storefrontEnabled and taxRate belong to Store, not Branch — extract them explicitly
+  const { name, description, subdomain, logoUrl, coverImage, storefrontEnabled, taxRate, ...branchDetails } = input;
 
   const transformedStoreInput = {
     name,
@@ -56,6 +56,8 @@ export async function createStoreService(
     logoUrl: logoUrl ?? undefined,
     coverImage: coverImage ?? undefined,
     storefrontEnabled: storefrontEnabled ?? true,
+    // Wizard sends null when the owner leaves tax disabled — same convention as TaxRateCard.
+    taxRate: taxRate ?? 0,
   };
 
   const store = await prisma.$transaction(async (tx) => {
@@ -76,7 +78,9 @@ export async function createStoreService(
       const errorKey =
         accountType === AccountType.FREE
           ? STORE_ERROR_MESSAGES.LIMIT_REACHED_FREE
-          : STORE_ERROR_MESSAGES.LIMIT_REACHED_PRO;
+          : accountType === AccountType.PRO
+            ? STORE_ERROR_MESSAGES.LIMIT_REACHED_PRO
+            : STORE_ERROR_MESSAGES.LIMIT_REACHED_EXCEEDED;
       throw new Error(errorKey);
     }
 

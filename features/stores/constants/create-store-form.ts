@@ -43,5 +43,6 @@ export const CREATE_STORE_INITIAL_VALUES: CreateStoreFormState = {
     },
     settings: {
         isPublic: true,
+        taxRate: null,
     },
 };

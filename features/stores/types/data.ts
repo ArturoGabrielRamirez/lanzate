@@ -20,7 +20,10 @@ import type { Branch, Store } from '@prisma/client';
  * that are resolved server-side before the DB write.
  */
 export type CreateStoreDataInput = CreateStoreInput &
-  Partial<Pick<Store, 'logoUrl' | 'coverImage' | 'storefrontEnabled'>>;
+  Partial<Pick<Store, 'logoUrl' | 'coverImage' | 'storefrontEnabled'>> & {
+    /** Plain number, not Prisma's `Decimal` — matches the Prisma input type (and every other taxRate call site), not the output model. */
+    taxRate?: number;
+  };
 
 /**
  * Input for creating a branch record in the database.

@@ -676,6 +676,10 @@
       },
       "description": {
         "max": "La descripcion no debe exceder 500 caracteres"
+      },
+      "taxRate": {
+        "min": "El porcentaje de impuesto no puede ser negativo",
+        "max": "El porcentaje de impuesto no puede superar 100"
       }
     },
     "branch": {
@@ -729,14 +733,13 @@
   "errors": {
     "store": {
       "limitReached": {
-        "free": "Has alcanzado el maximo de 2 tiendas para tu cuenta GRATUITA. Actualiza a PRO para hasta 5 tiendas.",
-        "pro": "Has alcanzado el maximo de 5 tiendas para tu cuenta PRO. Actualiza a ENTERPRISE para hasta 10 tiendas."
+        "free": "Has alcanzado el maximo de 1 tienda para tu cuenta GRATUITA. Actualiza a PRO para hasta 3 tiendas.",
+        "pro": "Has alcanzado el maximo de 3 tiendas para tu cuenta PRO. Actualiza a ENTERPRISE para hasta 10 tiendas.",
+        "exceeded": "Alcanzaste el límite de tiendas de tu plan."
       },
       "subdomainTaken": "Este subdominio ya esta en uso. Por favor elige uno diferente.",
       "notAuthenticated": "Debés iniciar sesion para continuar",
       "notFound": "Tienda no encontrada",
-      "disabled": "Esta tienda no está disponible actualmente",
-      "closed": "Esta tienda ha sido cerrada",
       "subdomainRequired": "El subdominio es obligatorio",
       "storeIdRequired": "El ID de la tienda es obligatorio",
       "disabled": "Esta tienda está deshabilitada. Contactá al dueño para más información.",
@@ -969,6 +972,10 @@
           "isPublic": {
             "label": "Tienda Pública",
             "description": "Permite que los clientes vean tu catálogo inmediatamente después de creada."
+          },
+          "taxRate": {
+            "label": "Cobrar impuestos",
+            "description": "Aplica un porcentaje de impuesto sobre tus ventas. Podés dejarlo apagado y activarlo más tarde desde el panel."
           },
           "branchSetupHint": "Podés configurar la direccion y horarios de tu sucursal principal mas tarde desde el panel de tu tienda."
         },
@@ -2059,8 +2066,8 @@
         "title": "Zona de peligro",
         "description": "Estas acciones son irreversibles. Por favor, procede con precaución.",
         "deleteStore": {
-          "title": "Eliminar esta tienda",
-          "description": "Al eliminar una tienda, todos sus datos incluyendo productos, sucursales, pedidos y archivos multimedia serán eliminados de forma permanente."
+          "title": "Cerrar tienda",
+          "description": "Cerrar la tienda detiene la toma de nuevos pedidos, la oculta de tus clientes y despide a todos los empleados activos, cancelando las invitaciones pendientes. Es una acción permanente, sin forma de reabrir la tienda después. Tus productos, pedidos, pagos e inventario se conservan por motivos legales y de facturación — no se eliminan."
         }
       },
       "legal": {

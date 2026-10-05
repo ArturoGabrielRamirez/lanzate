@@ -5,9 +5,12 @@
  * - Ensures only one main branch exists per store if creating a main branch.
  * - Calls the data layer to persist the branch.
  *
- * Store access (ownership/permission, and that the store isn't closed) is
- * verified by the caller via requireStoreAccessForAction — this service
- * trusts storeId is already authorized.
+ * Store access (ownership/permission) is verified by the caller via
+ * requireStoreAccessForAction before this runs. This service additionally
+ * re-checks store.deletedAt itself, tx-scoped under the same row lock used
+ * for the plan-limit count below — the caller's CLOSED check happens before
+ * this transaction opens, so it can't see a concurrent store closure that
+ * lands in between (docs/account-store-branch-lifecycle.md §7).
  *
  * The branch limit is a property of the store, not of whoever is creating
  * the branch: it's gated by the store OWNER's plan, never the acting
@@ -39,7 +42,7 @@
  */
 import { AccountType, Prisma } from '@prisma/client';
 
-import { BRANCH_ERROR_MESSAGES } from '@/features/stores/constants/messages';
+import { BRANCH_ERROR_MESSAGES, STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { createBranchData, countStoreBranchesData, getStoreBranchesData } from '@/features/stores/data';
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 import type { Branch } from '@/features/stores/types/branch';
@@ -56,6 +59,20 @@ export async function createBranchService(
         // Lock the store row so a concurrent createBranchService call for the
         // same store waits here instead of racing the checks below.
         await tx.$executeRaw(Prisma.sql`SELECT 1 FROM "stores" WHERE "id" = ${input.storeId} FOR UPDATE`);
+
+        // Re-check deletedAt against this same lock, tx-scoped. The caller
+        // (createBranchAction) already checked CLOSED via requireStoreAccessForAction,
+        // but that read happens before this transaction opens — a concurrent
+        // deleteStoreService/forceCloseAbandonedStoresService call can close the
+        // store and archive its branches in between, then release the stores-row
+        // lock this transaction is waiting on. Without re-reading deletedAt here,
+        // this insert would land an active branch (deletedAt: null) under a store
+        // that's already closed — exactly the invariant deleteStoreService's own
+        // branch-archival fix exists to protect (docs/account-store-branch-lifecycle.md §2.2, §7).
+        const store = await tx.store.findUnique({ where: { id: input.storeId }, select: { deletedAt: true } });
+        if (!store || store.deletedAt) {
+            throw new Error(STORE_ERROR_MESSAGES.CLOSED);
+        }
 
         // Freezes NEW branches (owner or employee with can_manage_branches)
         // while the store owner's account has a pending deletion — same

@@ -672,6 +672,10 @@
       },
       "description": {
         "max": "Description must not exceed 500 characters"
+      },
+      "taxRate": {
+        "min": "Tax percentage cannot be negative",
+        "max": "Tax percentage cannot exceed 100"
       }
     },
     "branch": {
@@ -725,14 +729,13 @@
   "errors": {
     "store": {
       "limitReached": {
-        "free": "You have reached the maximum of 2 stores for your FREE account. Upgrade to PRO for up to 5 stores.",
-        "pro": "You have reached the maximum of 5 stores for your PRO account. Upgrade to ENTERPRISE for unlimited stores."
+        "free": "You have reached the maximum of 1 store for your FREE account. Upgrade to PRO for up to 3 stores.",
+        "pro": "You have reached the maximum of 3 stores for your PRO account. Upgrade to ENTERPRISE for up to 10 stores.",
+        "exceeded": "You have reached the store limit for your plan."
       },
       "subdomainTaken": "This subdomain is already taken. Please choose a different one.",
       "notAuthenticated": "You must be logged in to continue",
       "notFound": "Store not found",
-      "disabled": "This store is currently unavailable",
-      "closed": "This store has been closed",
       "subdomainRequired": "Subdomain is required",
       "storeIdRequired": "Store ID is required",
       "disabled": "This store is disabled. Contact the owner for more information.",
@@ -745,7 +748,7 @@
     "branch": {
       "limitReached": {
         "free": "You have reached the branch limit for your FREE account. Upgrade to PRO for more branches.",
-        "pro": "You have reached the branch limit for your PRO account. Upgrade to ENTERPRISE for unlimited branches.",
+        "pro": "You have reached the branch limit for your PRO account. Upgrade to ENTERPRISE for up to 50 branches.",
         "exceeded": "You have reached the branch limit for your plan."
       },
       "mainAlreadyExists": "A main branch already exists for this store",
@@ -965,6 +968,10 @@
           "isPublic": {
             "label": "Public Store",
             "description": "Allow customers to browse your catalog immediately after creation."
+          },
+          "taxRate": {
+            "label": "Charge tax",
+            "description": "Applies a tax percentage on top of your sales. You can leave it off and turn it on later from your dashboard."
           },
           "branchSetupHint": "You can configure your main branch address and opening hours later from your store dashboard."
         },
@@ -2050,8 +2057,8 @@
         "title": "Danger zone",
         "description": "These actions are irreversible. Please proceed with caution.",
         "deleteStore": {
-          "title": "Delete this store",
-          "description": "Once you delete a store, all its data including products, branches, orders and media will be permanently removed."
+          "title": "Close store",
+          "description": "Closing the store stops it from taking new orders, hides it from your customers, and lets go of all active employees, cancelling any pending invitations. This is permanent — there's no way to reopen the store afterward. Your products, orders, payments, and inventory are kept for billing and legal purposes — they are not deleted."
         }
       },
       "legal": {

@@ -8,6 +8,7 @@ import { discardBranchProductBatchesData } from '@/features/stores/data/discard-
 import { getBranchStockSummaryData } from '@/features/stores/data/get-branch-stock-summary.data';
 import { hasOpenOrdersAtBranchData } from '@/features/stores/data/has-open-orders-at-branch.data';
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
+import { setBranchAsMainData } from '@/features/stores/data/set-branch-as-main.data';
 import { transferBranchInventoryData } from '@/features/stores/data/transfer-branch-inventory.data';
 import { transferBranchProductBatchesData } from '@/features/stores/data/transfer-branch-product-batches.data';
 import type { BranchStockResolutionInput } from '@/features/stores/types/branch';
@@ -81,7 +82,11 @@ export async function transferMainAndDeleteBranchService(
             }
         }
 
-        await tx.branch.update({ where: { id: newMainBranchId }, data: { isMain: true } });
+        // Demotes `branchId` (isMain: false) as part of the same write that promotes
+        // `newMainBranchId` — without it, the archived branch keeps isMain: true
+        // alongside the new one, and any findFirst({ isMain: true }) without an
+        // explicit deletedAt filter/orderBy can resolve to the archived row.
+        await setBranchAsMainData(newMainBranchId, branchId, tx);
 
         if (hasStock && stockResolution?.type === 'transfer') {
             await transferBranchInventoryData(branchId, stockResolution.destinationBranchId, tx);

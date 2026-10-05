@@ -28,11 +28,12 @@ export type CreateStoreBasicInfo = CreateStoreInput;
 export type CreateStoreContact = CreateStoreContactInput;
 
 /**
- * Initial Settings Step Data (Placeholder)
+ * Initial Settings Step Data
  */
 export interface CreateStoreSettings {
-    // Future settings can go here
     isPublic: boolean;
+    /** Percentage (0-100). `null` means "no tax charged" — same convention as TaxRateCard. */
+    taxRate: number | null;
 }
 
 /**

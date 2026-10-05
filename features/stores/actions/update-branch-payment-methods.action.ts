@@ -6,13 +6,12 @@ import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import {
-    BRANCH_PAYMENT_METHODS_ERROR_MESSAGES,
     BRANCH_PAYMENT_METHODS_SUCCESS_MESSAGES,
     STORE_ERROR_MESSAGES,
     STORES_REVALIDATE_DASHBOARD_PATH,
 } from '@/features/stores/constants';
-import { getOwnedStoreByIdData } from '@/features/stores/data';
 import { updateBranchPaymentMethodsData } from '@/features/stores/data/update-branch-payment-methods.data';
+import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 import { updateBranchPaymentMethodsSchema } from '@/features/stores/schemas/branch-payment-methods.schema';
 import type { UpdateBranchPaymentMethodsInput } from '@/features/stores/types/branch-payment-methods.types';
 
@@ -25,7 +24,11 @@ import type { UpdateBranchPaymentMethodsInput } from '@/features/stores/types/br
  * Flow:
  * 1. Validate input with Yup schema
  * 2. Authenticate user via requireAuth
- * 3. Verify store ownership via getOwnedStoreByIdData
+ * 3. Verify store access via requireStoreAccessForAction('can_manage_branches') —
+ *    same permission required to create/edit the branch itself. Previously this
+ *    checked ownership only (getOwnedStoreByIdData), which silently blocked any
+ *    employee with can_manage_branches from ever configuring payment methods for
+ *    a branch they're otherwise allowed to manage (docs/account-store-branch-lifecycle.md §7).
  * 4. Persist changes via updateBranchPaymentMethodsData (transaction)
  * 5. Revalidate relevant Next.js cache paths
  * 6. Return updated records
@@ -44,10 +47,7 @@ export async function updateBranchPaymentMethodsAction(
 
         const { dbUser } = await requireAuth(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
-        const ownedStore = await getOwnedStoreByIdData(validatedInput.storeId, dbUser.id);
-        if (!ownedStore) {
-            throw new Error(BRANCH_PAYMENT_METHODS_ERROR_MESSAGES.UPDATE_FAILED);
-        }
+        await requireStoreAccessForAction(validatedInput.storeId, dbUser.id, 'can_manage_branches');
 
         const result = await updateBranchPaymentMethodsData(
             validatedInput.branchId,
