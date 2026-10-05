@@ -349,19 +349,28 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
         </RadioGroupItem>
       </RadioGroup>
 
-      {/* Expiry tracking toggle */}
-      <Item
-        layout="horizontal"
-        size="md"
-        icon={<CalendarClock className="h-5 w-5" />}
-        iconVariant="primary"
-        label={tConfig("tracksExpiryLabel")}
-        description={tConfig("tracksExpiryDescription")}
-        interactive
-        hover="primary"
-        selected={tracksExpiry}
-        onClick={() => handleTracksExpiryToggle(!tracksExpiry)}
-      />
+      {/* Expiry tracking — visually separated from product type cards */}
+      <div className="space-y-3">
+        <div className="flex items-center gap-3">
+          <div className="h-px flex-1 bg-border" />
+          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+            {t("additionalOptions")}
+          </span>
+          <div className="h-px flex-1 bg-border" />
+        </div>
+        <Item
+          layout="horizontal"
+          size="md"
+          icon={<CalendarClock className="h-5 w-5" />}
+          iconVariant="primary"
+          label={tConfig("tracksExpiryLabel")}
+          description={tConfig("tracksExpiryDescription")}
+          interactive
+          hover="primary"
+          selected={tracksExpiry}
+          onClick={() => handleTracksExpiryToggle(!tracksExpiry)}
+        />
+      </div>
 
       {/* Simple product fields / Variants section */}
       <AnimatePresence mode="wait">

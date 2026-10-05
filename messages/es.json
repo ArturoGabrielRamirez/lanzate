@@ -3994,7 +3994,8 @@
           "variantPriceRequired": "Todas las variantes deben tener un precio mayor a 0 para poder continuar.",
           "removeVariant": "Eliminar variante",
           "unlimitedStockLabel": "Stock ilimitado",
-          "valueHint": "Presioná Enter para agregar. Ej: S · SM · M · L · XL"
+          "valueHint": "Presioná Enter para agregar. Ej: S · SM · M · L · XL",
+          "additionalOptions": "Opciones adicionales"
         },
         "typeSpecific": {
           "physicalLabel": "Producto Físico",
