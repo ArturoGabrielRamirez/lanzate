@@ -3923,7 +3923,7 @@
           "seoDescriptionLabel": "Descripción SEO",
           "seoDescriptionPlaceholder": "Descripción para buscadores (máx. 160 caracteres)",
           "seoDescriptionTooltip": "La descripción que aparecerá en los resultados de búsqueda",
-          "duplicateNameWarning": "Ya existe un producto con este nombre. Si es la misma presentación con diferencias (talle, color, etc.), considerá agregar una variante en el paso siguiente."
+          "duplicateNameWarning": "Ya existe un producto con este nombre. Si es la misma presentación con diferencias (talle, color, etc.), considerá agregar una variante en el paso Opciones."
         },
         "configurations": {
           "inventoryLabel": "Control de inventario",
@@ -3960,6 +3960,7 @@
           "stockExpiryManagedTooltip": "El stock de este producto se gestiona mediante lotes de vencimiento. Administralo desde Operaciones → Vencimientos.",
           "expiryManageLink": "Ir a Vencimientos",
           "expiryStockWarning": "Este producto ya tiene {count} unidades registradas. Creá un lote inicial en Vencimientos para que quede sincronizado.",
+          "expiryVariantsNotice": "El control de vencimientos se aplica a todas las variantes. Cargá los lotes por variante desde Vencimientos una vez creado el producto.",
           "skuLabel": "SKU",
           "skuPlaceholder": "Ej: PROD-001",
           "skuTooltip": "Código único interno para identificar este producto en tu inventario.",

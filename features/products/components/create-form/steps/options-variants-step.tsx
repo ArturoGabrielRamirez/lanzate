@@ -1,7 +1,7 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { AlertCircle, Boxes, CalendarClock, CalendarDays, DollarSign, ExternalLink, Hash, Layers, Package, Plus, ScanLine, Tag, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import { AlertCircle, Boxes, CalendarClock, CalendarDays, DollarSign, ExternalLink, Hash, Info, Layers, Package, Plus, ScanLine, Tag, Trash2, ChevronDown, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -575,6 +575,26 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
             transition={{ duration: 0.2, ease: "easeOut" }}
             className="space-y-6"
           >
+            {/* Expiry notice for variant products */}
+            {tracksExpiry && (
+              <div className="flex items-start gap-2 rounded-lg border border-blue-500/20 bg-blue-500/5 px-3 py-2.5">
+                <Info className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
+                <div className="flex flex-col gap-1 min-w-0">
+                  <p className="text-xs text-blue-600 dark:text-blue-400">
+                    {t("expiryVariantsNotice")}
+                  </p>
+                  <Link
+                    href={`/${locale}/stores/${subdomain}/operations/expiry`}
+                    target="_blank"
+                    className="inline-flex items-center gap-1 text-xs text-primary hover:underline w-fit"
+                  >
+                    <ExternalLink className="size-3" />
+                    {t("expiryManageLink")}
+                  </Link>
+                </div>
+              </div>
+            )}
+
             {/* Options Section */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
