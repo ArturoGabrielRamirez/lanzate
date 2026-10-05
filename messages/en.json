@@ -3970,7 +3970,7 @@
           "newOption": "New option",
           "valuesCount": "{count} values",
           "optionNameLabel": "Option name",
-          "optionNamePlaceholder": "e.g. Size, Color, Material",
+          "optionNamePlaceholder": "E.g. Size, Color, Flavor",
           "optionNameTooltip": "The option name, for example: Size, Color, Material.",
           "valuesLabel": "Values",
           "addValue": "Add value",
@@ -3990,7 +3990,7 @@
           "variantPriceRequired": "All variants must have a price greater than 0 to continue.",
           "removeVariant": "Remove variant",
           "unlimitedStockLabel": "Unlimited stock",
-          "valueHint": "Press Enter to add each value. Backspace to remove the last one."
+          "valueHint": "Press Enter to add. E.g. S · SM · M · L · XL"
         },
         "typeSpecific": {
           "physicalLabel": "Physical Product",
