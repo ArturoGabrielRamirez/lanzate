@@ -19,6 +19,7 @@ export const SALE_EVENT_ERROR_MESSAGES = {
   CREATE_FAILED: 'errors.saleEvents.createFailed',
   UPDATE_FAILED: 'errors.saleEvents.updateFailed',
   ACTION_FAILED: 'errors.saleEvents.actionFailed',
+  OWNER_PENDING_DELETION: 'errors.saleEvents.ownerPendingDeletion',
 } as const;
 
 export const SALE_EVENT_FLYER_MESSAGES = {

@@ -790,6 +790,7 @@
       "createFailed": "Failed to create campaign",
       "updateFailed": "Failed to update campaign",
       "actionFailed": "Failed to perform action on campaign",
+      "ownerPendingDeletion": "Campaigns can't be created while there's a pending account deletion — yours or the store owner's.",
       "flyer": {
         "generationFailed": "Failed to generate flyer. Please try again.",
         "unauthorized": "You do not have permission to generate this flyer.",
@@ -802,7 +803,8 @@
       "adjustmentNotFound": "No pending report found for this batch. Use 'Report for review' first to request the adjustment.",
       "batchAlreadyApproved": "This adjustment has already been approved",
       "createFailed": "Failed to create batch",
-      "actionFailed": "Failed to perform action on batch"
+      "actionFailed": "Failed to perform action on batch",
+      "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's."
     },
     "employees": {
       "cannotInviteSelf": "The store owner cannot accept an invitation as an employee",
@@ -5430,6 +5432,9 @@
     }
   },
   "userProfile": {
+    "errors": {
+      "accountAnonymized": "You can't follow a deleted account."
+    },
     "validation": {
       "usernameReserved": "That username is reserved. Please choose another one."
     },
@@ -5457,7 +5462,9 @@
       "acceptFollowRequest": "Accept",
       "rejectFollowRequest": "Reject",
       "updateAvatarError": "Error updating avatar.",
-      "updateBannerError": "Error updating banner."
+      "updateBannerError": "Error updating banner.",
+      "deletedAccountTitle": "Deleted account",
+      "deletedAccountBody": "This account has been deleted and is no longer active."
     },
     "editDialog": {
       "triggerButton": "Edit profile",
@@ -5495,13 +5502,15 @@
       "title": "Followers",
       "loading": "Loading…",
       "empty": "No followers yet.",
-      "closeButton": "Close"
+      "closeButton": "Close",
+      "deletedAccount": "Deleted account"
     },
     "followingDrawer": {
       "title": "Following",
       "loading": "Loading…",
       "empty": "Not following anyone yet.",
-      "closeButton": "Close"
+      "closeButton": "Close",
+      "deletedAccount": "Deleted account"
     },
     "privateCard": {
       "title": "Private profile",

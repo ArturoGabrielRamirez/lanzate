@@ -24,6 +24,7 @@ export const USER_PROFILE_ERROR_MESSAGES = {
   NOT_AUTHENTICATED: 'userProfile.errors.notAuthenticated',
   PROFILE_NOT_FOUND: 'userProfile.errors.profileNotFound',
   ALREADY_FOLLOWING: 'userProfile.errors.alreadyFollowing',
+  ACCOUNT_ANONYMIZED: 'userProfile.errors.accountAnonymized',
   NOT_FOLLOWING: 'userProfile.errors.notFollowing',
   CANNOT_FOLLOW_SELF: 'userProfile.errors.cannotFollowSelf',
   USERNAME_TAKEN: 'userProfile.errors.usernameTaken',

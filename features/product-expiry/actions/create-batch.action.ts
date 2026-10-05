@@ -10,6 +10,7 @@ import { createBatchSchema } from '@/features/product-expiry/schemas';
 import type { CreateBatchInput } from '@/features/product-expiry/schemas';
 import { createBatchService } from '@/features/product-expiry/services/create-batch.service';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 
 export async function createBatchAction(
   subdomain: string,
@@ -26,6 +27,14 @@ export async function createBatchAction(
 
     if (!accessContext.isOwner && !accessContext.permissions?.can_manage_stock) {
       throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNAUTHORIZED);
+    }
+
+    // Freezes new stock batches while there's a pending account deletion —
+    // yours or the store owner's — an employee with can_manage_stock can
+    // trigger this, same risk as create-product/create-branch
+    // (docs/account-store-branch-lifecycle.md §7, #35).
+    if (await isStoreOwnerPendingDeletionData(accessContext.store.id, dbUser.id)) {
+      throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.OWNER_PENDING_DELETION);
     }
 
     const validatedData = await createBatchSchema.validate(input, {

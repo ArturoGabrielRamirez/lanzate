@@ -141,11 +141,24 @@ export async function requestDeletionAction(input: RequestDeletionInput) {
     });
 
     // 8. Fire-and-forget notification email
-    const scheduledDate = result.deletionScheduledAt.toLocaleDateString('es-AR', {
+    //
+    // timeZone: 'UTC' pinned explicitly (and labelled below) so this date
+    // can never disagree with the one DeletionCountdown shows in the app —
+    // deletionScheduledAt is itself anchored to a UTC cron window
+    // (calculateScheduledDeletionDate), so UTC is the one timezone that's
+    // always correct for it, unlike the browser's local zone (which is
+    // whatever the current viewer happens to be in). Before this fix, this
+    // ran server-side without timeZone (silently UTC) while the UI
+    // formatted the same Date without timeZone too (silently the
+    // browser's local zone) — the two could disagree by a full calendar
+    // day for anyone ≥3h behind UTC (docs/account-store-branch-lifecycle.md
+    // §7, #36).
+    const scheduledDate = `${result.deletionScheduledAt.toLocaleDateString('es-AR', {
       day: '2-digit',
       month: 'long',
       year: 'numeric',
-    });
+      timeZone: 'UTC',
+    })} (UTC)`;
     sendEmail({
       to: authUser.email!,
       subject: 'Solicitud de eliminación de cuenta recibida',

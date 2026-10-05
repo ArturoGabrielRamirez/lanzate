@@ -811,6 +811,7 @@
       "createFailed": "No se pudo crear la campaña",
       "updateFailed": "No se pudo actualizar la campaña",
       "actionFailed": "No se pudo realizar la acción sobre la campaña",
+      "ownerPendingDeletion": "No se pueden crear campañas mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda.",
       "flyer": {
         "generationFailed": "Error al generar el flyer. Intentá de nuevo.",
         "unauthorized": "No tenés permiso para generar este flyer.",
@@ -823,7 +824,8 @@
       "adjustmentNotFound": "No hay un reporte pendiente para este lote. Primero usá 'Reportar para revisión' para solicitar el ajuste.",
       "batchAlreadyApproved": "Este ajuste ya fue aprobado",
       "createFailed": "No se pudo crear el lote",
-      "actionFailed": "No se pudo realizar la accion sobre el lote"
+      "actionFailed": "No se pudo realizar la accion sobre el lote",
+      "ownerPendingDeletion": "No se pueden crear lotes mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda."
     }
   },
   "success": {
@@ -5430,6 +5432,9 @@
     }
   },
   "userProfile": {
+    "errors": {
+      "accountAnonymized": "No se puede seguir a una cuenta eliminada."
+    },
     "validation": {
       "usernameReserved": "Ese nombre de usuario está reservado. Por favor elegí otro."
     },
@@ -5457,7 +5462,9 @@
       "acceptFollowRequest": "Aceptar",
       "rejectFollowRequest": "Rechazar",
       "updateAvatarError": "Error al actualizar el avatar.",
-      "updateBannerError": "Error al actualizar el banner."
+      "updateBannerError": "Error al actualizar el banner.",
+      "deletedAccountTitle": "Cuenta eliminada",
+      "deletedAccountBody": "Esta cuenta fue eliminada y ya no está activa."
     },
     "editDialog": {
       "triggerButton": "Editar perfil",
@@ -5495,13 +5502,15 @@
       "title": "Seguidores",
       "loading": "Cargando…",
       "empty": "Aún no hay seguidores.",
-      "closeButton": "Cerrar"
+      "closeButton": "Cerrar",
+      "deletedAccount": "Cuenta eliminada"
     },
     "followingDrawer": {
       "title": "Siguiendo",
       "loading": "Cargando…",
       "empty": "Aún no sigue a nadie.",
-      "closeButton": "Cerrar"
+      "closeButton": "Cerrar",
+      "deletedAccount": "Cuenta eliminada"
     },
     "privateCard": {
       "title": "Perfil privado",

@@ -26,6 +26,7 @@ export async function getFollowersData(userId: string): Promise<FollowUserEntry[
           username: true,
           displayName: true,
           avatarUrl: true,
+          isAnonymized: true,
         },
       },
     },
