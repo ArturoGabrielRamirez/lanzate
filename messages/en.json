@@ -3138,6 +3138,14 @@
       "analyticsFeature": "Analytics",
       "free": "Free"
     },
+    "limitOverageBanner": {
+      "title": "You're over your current plan's limits",
+      "description": "This can happen after downgrading or cancelling your subscription. What you already have keeps working normally — nothing was closed or deactivated — but on the {plan} plan you won't be able to create new resources of what's listed below until you reduce your usage or upgrade your plan.",
+      "storesLine": "Stores: {current}/{limit}",
+      "branchesLine": "Branches: {current}/{limit}",
+      "employeesLine": "Employees: {current}/{limit}",
+      "productsLine": "Products: {current}/{limit}"
+    },
     "postPaymentBanner": {
       "processing": {
         "title": "Payment processing",

@@ -3142,6 +3142,14 @@
       "analyticsFeature": "Analíticas",
       "free": "Gratis"
     },
+    "limitOverageBanner": {
+      "title": "Estás por encima de los límites de tu plan actual",
+      "description": "Esto puede pasar después de una baja o cancelación de suscripción. Lo que ya tenés sigue funcionando con normalidad — no se cerró ni se desactivó nada — pero con el plan {plan} no vas a poder crear recursos nuevos de lo que está marcado abajo hasta reducir tu uso o mejorar tu plan.",
+      "storesLine": "Tiendas: {current}/{limit}",
+      "branchesLine": "Sucursales: {current}/{limit}",
+      "employeesLine": "Empleados: {current}/{limit}",
+      "productsLine": "Productos: {current}/{limit}"
+    },
     "postPaymentBanner": {
       "processing": {
         "title": "Pago en proceso",

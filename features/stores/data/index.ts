@@ -7,6 +7,7 @@
 
 export { createStoreData } from '@/features/stores/data/create-store.data';
 export { findUserStoresData } from '@/features/stores/data/find-user-stores.data';
+export { findUserOwnedStoresBriefData } from '@/features/stores/data/find-user-owned-stores-brief.data';
 export { countUserStoresData } from '@/features/stores/data/count-user-stores.data';
 export { findStoreBySubdomainData } from '@/features/stores/data/find-store-by-subdomain.data';
 export { getOwnedStoreBySubdomainData } from '@/features/stores/data/get-owned-store-by-subdomain.data';
