@@ -160,8 +160,6 @@ export interface SelectedProductDetail {
 
 export interface SaleEventFormProps {
   storeId: string;
-  /** Needed to lazy-load bundles via getStoreBundlesForSelectAction */
-  subdomain: string;
   defaultValues?: Partial<import('@/features/sale-events/schemas').CreateSaleEventInput>;
   onSubmit: (data: import('@/features/sale-events/schemas').CreateSaleEventInput) => void;
   isPending?: boolean;

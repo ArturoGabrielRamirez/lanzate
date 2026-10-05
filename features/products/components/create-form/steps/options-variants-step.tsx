@@ -1,13 +1,14 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { AlertCircle, Boxes, DollarSign, ExternalLink, Hash, Layers, Package, Plus, ScanLine, Tag, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import { AlertCircle, Boxes, CalendarClock, CalendarDays, DollarSign, ExternalLink, Hash, Layers, Package, Plus, ScanLine, Tag, Trash2, ChevronDown, ChevronUp } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useCallback, useId } from "react";
 import { useForm, FormProvider, type Resolver } from "react-hook-form";
+import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
 
 import { Button } from "@/features/global/components/button/button";
@@ -17,6 +18,7 @@ import { BarcodeScannerButton } from "@/features/global/components/media/camera/
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { useCreateProductContext } from "@/features/products/hooks";
 import { simpleVariantSchema } from "@/features/products/schemas";
+import type { InitialBatchFormData } from "@/features/products/types";
 import type {
   CreateProductOption,
   CreateProductOptionValue,
@@ -29,12 +31,21 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/features/shadcn/components/ui/collapsible";
+import { Input } from "@/features/shadcn/components/ui/input";
 import { Label } from "@/features/shadcn/components/ui/label";
 import {
   RadioGroup,
   RadioGroupItem,
 } from "@/features/shadcn/components/ui/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/features/shadcn/components/ui/select";
 import { Switch } from "@/features/shadcn/components/ui/switch";
+import { getBranchesAction } from "@/features/stores/actions/get-branches.action";
 
 /**
  * OptionsVariantsStep - Step 3 of product creation
@@ -45,18 +56,63 @@ import { Switch } from "@/features/shadcn/components/ui/switch";
  * - With variants: add/remove options, generate variant combinations,
  *   set price/stock/sku per variant
  */
-export function OptionsVariantsStep() {
+export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
   const t = useTranslations("products.create.steps.optionsVariants");
+  const tConfig = useTranslations("products.create.steps.configurations");
   const { values, setValues, setStepValid } = useCreateProductContext();
   const { variants } = values;
   const { hasVariants, options, variants: variantsList, simpleVariant } = variants;
-  const tracksExpiry = values.configurations.tracksExpiry;
+  const { tracksExpiry, initialBatch } = values.configurations;
   const params = useParams();
   const locale = params.locale as string;
   const subdomain = params.subdomain as string;
 
+  const [branches, setBranches] = useState<{ id: string; name: string }[]>([]);
   const [unlimitedStock, setUnlimitedStock] = useState(() => simpleVariant.stock === null);
   const unlimitedStockId = useId();
+
+  // Fetch branches when expiry tracking is toggled on
+  useEffect(() => {
+    if (!tracksExpiry || !storeId || branches.length > 0) return;
+    getBranchesAction({ storeId, page: 1, pageSize: 100 }).then((result) => {
+      if (!result.hasError && result.payload) {
+        const list = (result.payload as { data: { id: string; name: string }[] }).data ?? [];
+        setBranches(list);
+        if (list.length === 1 && !initialBatch?.branchId) {
+          updateInitialBatch({ branchId: list[0].id });
+        }
+      } else {
+        toast.error(tConfig("branchLoadError"));
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tracksExpiry, storeId]);
+
+  const handleTracksExpiryToggle = (enabled: boolean) => {
+    setValues({
+      configurations: {
+        ...values.configurations,
+        tracksExpiry: enabled,
+        ...(!enabled ? { initialBatch: null } : {}),
+      },
+    });
+  };
+
+  const updateInitialBatch = (patch: Partial<InitialBatchFormData>) => {
+    setValues({
+      configurations: {
+        ...values.configurations,
+        initialBatch: {
+          quantity: null,
+          expiryDate: null,
+          batchCode: null,
+          branchId: null,
+          ...values.configurations.initialBatch,
+          ...patch,
+        },
+      },
+    });
+  };
 
   const [expandedOptions, setExpandedOptions] = useState<Set<string>>(
     new Set()
@@ -328,6 +384,20 @@ export function OptionsVariantsStep() {
         </RadioGroupItem>
       </RadioGroup>
 
+      {/* Expiry tracking toggle */}
+      <Item
+        layout="horizontal"
+        size="md"
+        icon={<CalendarClock className="h-5 w-5" />}
+        iconVariant="primary"
+        label={tConfig("tracksExpiryLabel")}
+        description={tConfig("tracksExpiryDescription")}
+        interactive
+        hover="primary"
+        selected={tracksExpiry}
+        onClick={() => handleTracksExpiryToggle(!tracksExpiry)}
+      />
+
       {/* Simple product fields / Variants section */}
       <AnimatePresence mode="wait">
         {!hasVariants && (
@@ -397,6 +467,80 @@ export function OptionsVariantsStep() {
                   )}
                 </div>
               )}
+
+              {/* Initial batch section — shown when expiry tracking is enabled */}
+              <AnimatePresence>
+                {tracksExpiry && (
+                  <motion.div
+                    key="initial-batch"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2, ease: "easeOut" }}
+                    className="overflow-hidden"
+                  >
+                    <div className="border rounded-lg p-4 space-y-4">
+                      <p className="text-sm font-medium">{tConfig("initialBatchTitle")}</p>
+                      <p className="text-xs text-muted-foreground">{tConfig("initialBatchDescription")}</p>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1.5">
+                          <Label className="text-sm">{tConfig("initialBatchBranchLabel")}</Label>
+                          <Select
+                            value={initialBatch?.branchId ?? ""}
+                            onValueChange={(val) => updateInitialBatch({ branchId: val })}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder={tConfig("initialBatchBranchPlaceholder")} />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {branches.map((b) => (
+                                <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <NumberField
+                          value={initialBatch?.quantity}
+                          controlledOnChange={(val) => updateInitialBatch({ quantity: val })}
+                          label={tConfig("initialBatchQuantityLabel")}
+                          placeholder="0"
+                          prefix={<Boxes />}
+                          allowDecimals={false}
+                          min={1}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1.5">
+                          <Label className="text-sm">{tConfig("initialBatchExpiryLabel")}</Label>
+                          <div className="relative">
+                            <CalendarDays className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                            <Input
+                              type="date"
+                              className="pl-9"
+                              value={initialBatch?.expiryDate ?? ""}
+                              onChange={(e) => updateInitialBatch({ expiryDate: e.target.value || null })}
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-sm">{tConfig("initialBatchCodeLabel")}</Label>
+                          <div className="relative">
+                            <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                            <Input
+                              className="pl-9"
+                              placeholder={tConfig("initialBatchCodePlaceholder")}
+                              value={initialBatch?.batchCode ?? ""}
+                              onChange={(e) => updateInitialBatch({ batchCode: e.target.value || null })}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <InputField
                   name="sku"

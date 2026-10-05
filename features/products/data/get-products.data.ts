@@ -77,8 +77,10 @@ export async function getProductsData(
     orderBy = { [sortBy]: sortOrder };
   }
 
-  // Execute count and findMany in parallel
-  const [total, totalAll, data] = await Promise.all([
+  const now = new Date();
+
+  // Execute count, findMany, and ALL_STORE active campaign check in parallel
+  const [total, totalAll, data, activeStoreWideCampaignCount] = await Promise.all([
     prisma.product.count({ where }),
     prisma.product.count({ where: whereAll }),
     prisma.product.findMany({
@@ -113,6 +115,27 @@ export async function getProductsData(
             },
           },
         },
+        _count: {
+          select: {
+            saleEventProducts: {
+              where: {
+                saleEvent: {
+                  startAt: { lte: now },
+                  OR: [{ endAt: null }, { endAt: { gte: now } }],
+                  scope: 'SPECIFIC_PRODUCTS',
+                },
+              },
+            },
+          },
+        },
+      },
+    }),
+    prisma.saleEvent.count({
+      where: {
+        storeId: filters.storeId,
+        scope: 'ALL_STORE',
+        startAt: { lte: now },
+        OR: [{ endAt: null }, { endAt: { gte: now } }],
       },
     }),
   ]);
@@ -120,24 +143,28 @@ export async function getProductsData(
   const totalPages = Math.ceil(total / pageSize);
 
   // Serialize Decimal fields to numbers for Client Component compatibility
-  const serializedData = data.map((product) => ({
-    ...product,
-    variants: product.variants.map(({ attributeValues: _prismaAttributeValues, inventory: _inventory, ...variant }) => ({
-      ...variant,
-      price: variant.price.toNumber(),
-      promotionalPrice: variant.promotionalPrice?.toNumber() ?? null,
-      cost: variant.cost?.toNumber() ?? null,
-      totalStock: _inventory.reduce((sum, inv) => sum + inv.quantity, 0),
-      inventory: _inventory.map((inv) => ({ branchName: inv.branch.name, quantity: inv.quantity })),
-      attributeValues: _prismaAttributeValues ? _prismaAttributeValues.map(av => ({
-        value: av.attributeValue.value,
-        attribute: {
-          name: av.attributeValue.attribute.name,
-          type: av.attributeValue.attribute.type,
-        }
-      })) : [],
-    })),
-  }));
+  const serializedData = data.map((product) => {
+    const { _count, ...productWithoutCount } = product;
+    return {
+      ...productWithoutCount,
+      variants: product.variants.map(({ attributeValues: _prismaAttributeValues, inventory: _inventory, ...variant }) => ({
+        ...variant,
+        price: variant.price.toNumber(),
+        promotionalPrice: variant.promotionalPrice?.toNumber() ?? null,
+        cost: variant.cost?.toNumber() ?? null,
+        totalStock: _inventory.reduce((sum, inv) => sum + inv.quantity, 0),
+        inventory: _inventory.map((inv) => ({ branchName: inv.branch.name, quantity: inv.quantity })),
+        attributeValues: _prismaAttributeValues ? _prismaAttributeValues.map(av => ({
+          value: av.attributeValue.value,
+          attribute: {
+            name: av.attributeValue.attribute.name,
+            type: av.attributeValue.attribute.type,
+          }
+        })) : [],
+      })),
+      hasActiveCampaign: activeStoreWideCampaignCount > 0 || _count.saleEventProducts > 0,
+    };
+  });
 
   return {
     data: serializedData,

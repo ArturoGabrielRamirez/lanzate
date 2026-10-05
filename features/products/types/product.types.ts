@@ -80,6 +80,7 @@ export type SerializedProductVariant = Omit<ProductVariant, 'price' | 'promotion
 export type ProductListItem = Product & {
   images: ProductImage[];
   variants: SerializedProductVariant[];
+  hasActiveCampaign: boolean;
 };
 
 export interface PaginatedProducts {

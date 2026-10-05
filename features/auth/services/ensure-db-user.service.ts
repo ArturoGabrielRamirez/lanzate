@@ -34,8 +34,8 @@
  * @returns The existing or newly-created `users` row.
  * @throws Whatever error self-heal creation failed with, AFTER signing out.
  */
-import { createUserService } from '@/features/auth/services/create-user.service';
 import { getUserBySupabaseId } from '@/features/auth/data';
+import { createUserService } from '@/features/auth/services/create-user.service';
 import { normalizeEmail } from '@/features/auth/utils/normalizeEmail';
 import { WelcomeEmail } from '@/features/global/components/email-templates';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';

@@ -3922,7 +3922,8 @@
           "ogImageTooltip": "URL de la imagen que se mostrará al compartir en redes sociales",
           "seoDescriptionLabel": "Descripción SEO",
           "seoDescriptionPlaceholder": "Descripción para buscadores (máx. 160 caracteres)",
-          "seoDescriptionTooltip": "La descripción que aparecerá en los resultados de búsqueda"
+          "seoDescriptionTooltip": "La descripción que aparecerá en los resultados de búsqueda",
+          "duplicateNameWarning": "Ya existe un producto con este nombre. Si es la misma presentación con diferencias (talle, color, etc.), considerá agregar una variante en el paso siguiente."
         },
         "configurations": {
           "inventoryLabel": "Control de inventario",
