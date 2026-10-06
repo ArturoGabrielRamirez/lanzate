@@ -157,6 +157,8 @@ export interface CreateProductFormState {
   media: CreateProductMedia;
   variants: CreateProductVariants;
   configurations: CreateProductConfigurations;
+  /** Barcode scanned/entered in Step 1 lookup — picked up by Step 3 on mount. */
+  lookupBarcode?: string | null;
 }
 
 /**

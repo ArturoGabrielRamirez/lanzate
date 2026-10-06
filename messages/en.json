@@ -3922,7 +3922,11 @@
           "duplicateNameWarning": "A product with this name already exists — you can continue anyway. If it has differences (size, color, etc.), consider adding a variant in Options.",
           "statusTooltipDraft": "Draft: not visible in your store or POS.",
           "statusTooltipActive": "Active: visible to customers and available in POS.",
-          "statusTooltipArchived": "Archived: permanently hidden, does not appear in POS."
+          "statusTooltipArchived": "Archived: permanently hidden, does not appear in POS.",
+          "barcodeLookupPlaceholder": "Search by barcode to pre-fill product data",
+          "barcodeLookupScanTooltip": "Scan barcode",
+          "barcodeLookupFound": "Data pre-filled. Review name, brand and description.",
+          "barcodeLookupNoMatch": "No data found for this barcode. Fill in the fields manually."
         },
         "configurations": {
           "inventoryLabel": "Inventory tracking",
@@ -3996,9 +4000,7 @@
           "valueHint": "Press Enter to add. E.g. S · SM · M · L · XL",
           "additionalOptions": "Additional options",
           "stockInventoryDisabledTooltip": "Enable inventory tracking to record stock for this product.",
-          "priceRequiredHint": "Enter a price to move to the next step.",
-          "barcodeLookupFound": "Product found ({source}). Review the pre-filled data.",
-          "barcodeLookupNoMatch": "No information found for this barcode. You can fill in the details manually."
+          "priceRequiredHint": "Enter a price to move to the next step."
         },
         "typeSpecific": {
           "physicalLabel": "Physical Product",

@@ -1,15 +1,18 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { AlertTriangle, Box, Building2, ChevronDown, ImageIcon, Info, Link, Lock, Pencil, Search } from "lucide-react";
+import { AlertTriangle, Box, Building2, ChevronDown, ImageIcon, Info, Link, Loader2, Lock, Pencil, ScanLine, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useForm, FormProvider, useWatch, type Resolver } from "react-hook-form";
+import { toast } from "sonner";
 
 import { InputField } from "@/features/global/components/form";
+import { BarcodeScannerButton } from "@/features/global/components/media/camera/barcode-scanner-button";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
 import { slugify } from "@/features/global/utils";
 import { checkProductNameAction } from "@/features/products/actions/check-product-name.action";
+import { lookupBarcodeAction } from "@/features/products/actions/lookup-barcode.action";
 import { useCreateProductContext } from "@/features/products/hooks";
 import { productBasicInfoSchema } from "@/features/products/schemas/product.schema";
 import type { CreateProductBasicInfo, ProductStatus } from "@/features/products/types";
@@ -50,7 +53,38 @@ export function BasicInfoStep({ storeId }: { storeId?: string }) {
   const [slugLocked, setSlugLocked] = useState(true);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [showDuplicateWarning, setShowDuplicateWarning] = useState(false);
+  const [barcodeInput, setBarcodeInput] = useState('');
+  const [isLookingUp, setIsLookingUp] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  async function handleBarcodeLookup(code: string) {
+    const trimmed = code.trim();
+    if (!trimmed) return;
+    setIsLookingUp(true);
+    try {
+      const result = await lookupBarcodeAction(trimmed);
+      if (result.hasError || !result.payload) {
+        toast.info(t("barcodeLookupNoMatch"));
+        return;
+      }
+      const data = result.payload;
+      if (data.name) {
+        setValue("name", data.name, { shouldValidate: true });
+      }
+      if (data.brand) {
+        setValue("brand", data.brand, { shouldValidate: true });
+      }
+      if (data.description) {
+        setValue("description", data.description, { shouldValidate: true });
+      }
+      setValues({ lookupBarcode: trimmed });
+      toast.success(t("barcodeLookupFound"));
+    } catch {
+      toast.info(t("barcodeLookupNoMatch"));
+    } finally {
+      setIsLookingUp(false);
+    }
+  }
 
   // Auto-generate slug from name when locked
   const name = useWatch({ control, name: "name" });
@@ -88,6 +122,38 @@ export function BasicInfoStep({ storeId }: { storeId?: string }) {
   return (
     <FormProvider {...methods}>
       <div className="space-y-6">
+        {/* Barcode lookup — optional shortcut to pre-fill from product database */}
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            {isLookingUp
+              ? <Loader2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground animate-spin pointer-events-none" />
+              : <ScanLine className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+            }
+            <input
+              type="text"
+              value={barcodeInput}
+              onChange={(e) => setBarcodeInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleBarcodeLookup(barcodeInput);
+                }
+              }}
+              placeholder={t("barcodeLookupPlaceholder")}
+              disabled={isLookingUp}
+              className="w-full pl-9 pr-3 h-10 rounded-md border border-input bg-background text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
+            />
+          </div>
+          <BarcodeScannerButton
+            onScan={(code) => {
+              setBarcodeInput(code);
+              handleBarcodeLookup(code);
+            }}
+            disabled={isLookingUp}
+            tooltip={t("barcodeLookupScanTooltip")}
+          />
+        </div>
+
         <div className="grid gap-4">
           {/* Row 1: Name + Slug */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
