@@ -54,6 +54,38 @@ async function lookupOpenBeautyFacts(barcode: string): Promise<BarcodeLookupResu
   }
 }
 
+// ─── go-upc ───────────────────────────────────────────────────────────────────
+
+async function lookupGoUpc(barcode: string): Promise<BarcodeLookupResult | null> {
+  const key = process.env.GOUPC_API_KEY;
+  if (!key) return null;
+  try {
+    const res = await fetch(`https://go-upc.com/api/v1/code/${barcode}`, {
+      headers: { Authorization: `Bearer ${key}` },
+      next: { revalidate: 86400 },
+    });
+    if (!res.ok) return null;
+    const json = await res.json() as {
+      name?: string;
+      description?: string;
+      imageUrl?: string;
+      brand?: string;
+    };
+    const name = json.name ?? '';
+    if (!name.trim()) return null;
+    return {
+      name: name.trim(),
+      brand: json.brand?.trim() ?? null,
+      description: json.description?.trim() || null,
+      imageUrl: json.imageUrl ?? null,
+      quantity: null,
+      source: 'go-upc',
+    };
+  } catch {
+    return null;
+  }
+}
+
 // ─── UPCitemdb ────────────────────────────────────────────────────────────────
 
 async function lookupUpcItemdb(barcode: string): Promise<BarcodeLookupResult | null> {
@@ -121,8 +153,10 @@ export async function lookupBarcodeService(barcode: string): Promise<BarcodeLook
   const normalized = barcode.trim().replace(/\s/g, '');
   if (!normalized) return null;
 
-  // Argentine EAN-13 barcodes: try ez-catalog first (local coverage)
+  // Argentine EAN-13 barcodes: try go-upc and ez-catalog first (local coverage)
   if (normalized.startsWith(ARGENTINA_EAN_PREFIX)) {
+    const goUpcResult = await lookupGoUpc(normalized);
+    if (goUpcResult) return goUpcResult;
     const ezResult = await lookupEzCatalog(normalized);
     if (ezResult) return ezResult;
   }
@@ -130,6 +164,7 @@ export async function lookupBarcodeService(barcode: string): Promise<BarcodeLook
   const result =
     (await lookupOpenFoodFacts(normalized)) ??
     (await lookupOpenBeautyFacts(normalized)) ??
+    (await lookupGoUpc(normalized)) ??
     (await lookupUpcItemdb(normalized)) ??
     (await lookupEzCatalog(normalized));
 
