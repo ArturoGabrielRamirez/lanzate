@@ -3905,7 +3905,7 @@
           "descriptionPlaceholder": "Describe your product...",
           "advancedSoon": "Advanced (coming soon)",
           "advancedTitle": "Advanced",
-          "advancedDescription": "Brand, status and SEO",
+          "advancedDescription": "Brand and SEO",
           "brandLabel": "Brand",
           "brandPlaceholder": "e.g. My Brand",
           "brandTooltip": "The manufacturer or distributor brand of the product.",
@@ -3919,7 +3919,10 @@
           "seoDescriptionLabel": "SEO Description",
           "seoDescriptionPlaceholder": "Description for search engines (max. 160 characters)",
           "seoDescriptionTooltip": "The description that will appear in search results",
-          "duplicateNameWarning": "A product with this name already exists. If it's the same item with differences (size, color, etc.), consider adding a variant in the Options step."
+          "duplicateNameWarning": "A product with this name already exists. If it's the same item with differences (size, color, etc.), consider adding a variant in the Options step.",
+          "statusTooltipDraft": "Draft: not visible in your store or POS.",
+          "statusTooltipActive": "Active: visible to customers and available in POS.",
+          "statusTooltipArchived": "Archived: permanently hidden, does not appear in POS."
         },
         "configurations": {
           "inventoryLabel": "Inventory tracking",
@@ -3992,7 +3995,8 @@
           "unlimitedStockLabel": "Unlimited stock",
           "valueHint": "Press Enter to add. E.g. S · SM · M · L · XL",
           "additionalOptions": "Additional options",
-          "stockInventoryDisabledTooltip": "Enable inventory tracking to record stock for this product."
+          "stockInventoryDisabledTooltip": "Enable inventory tracking to record stock for this product.",
+          "priceRequiredHint": "Enter a price to move to the next step."
         },
         "typeSpecific": {
           "physicalLabel": "Physical Product",

@@ -3909,7 +3909,7 @@
           "descriptionPlaceholder": "Describe tu producto...",
           "advancedSoon": "Avanzado (próximamente)",
           "advancedTitle": "Avanzado",
-          "advancedDescription": "Marca, estado y SEO",
+          "advancedDescription": "Marca y SEO",
           "brandLabel": "Marca",
           "brandPlaceholder": "Ej: Mi Marca",
           "brandTooltip": "La marca del fabricante o distribuidor del producto.",
@@ -3923,7 +3923,10 @@
           "seoDescriptionLabel": "Descripción SEO",
           "seoDescriptionPlaceholder": "Descripción para buscadores (máx. 160 caracteres)",
           "seoDescriptionTooltip": "La descripción que aparecerá en los resultados de búsqueda",
-          "duplicateNameWarning": "Ya existe un producto con este nombre. Si es la misma presentación con diferencias (talle, color, etc.), considerá agregar una variante en el paso Opciones."
+          "duplicateNameWarning": "Ya existe un producto con este nombre. Si es la misma presentación con diferencias (talle, color, etc.), considerá agregar una variante en el paso Opciones.",
+          "statusTooltipDraft": "Borrador: no visible en la tienda ni en el POS.",
+          "statusTooltipActive": "Activo: visible para clientes y disponible en el POS.",
+          "statusTooltipArchived": "Archivado: oculto permanentemente, no aparece en el POS."
         },
         "configurations": {
           "inventoryLabel": "Control de inventario",
@@ -3996,7 +3999,8 @@
           "unlimitedStockLabel": "Stock ilimitado",
           "valueHint": "Presioná Enter para agregar. Ej: S · SM · M · L · XL",
           "additionalOptions": "Opciones adicionales",
-          "stockInventoryDisabledTooltip": "Activá el control de inventario para registrar el stock de este producto."
+          "stockInventoryDisabledTooltip": "Activá el control de inventario para registrar el stock de este producto.",
+          "priceRequiredHint": "Ingresá el precio para poder avanzar al siguiente paso."
         },
         "typeSpecific": {
           "physicalLabel": "Producto Físico",

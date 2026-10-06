@@ -367,31 +367,33 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
           </span>
           <div className="h-px flex-1 bg-border" />
         </div>
-        <Item
-          layout="horizontal"
-          size="md"
-          icon={<Package className="h-5 w-5" />}
-          iconVariant="primary"
-          label={tConfig("inventoryLabel")}
-          description={tConfig("inventoryDescription")}
-          interactive
-          hover="primary"
-          selected={trackInventory}
-          onClick={() => handleTrackInventoryToggle(!trackInventory)}
-        />
-        <Item
-          layout="horizontal"
-          size="md"
-          icon={<CalendarClock className="h-5 w-5" />}
-          iconVariant="primary"
-          label={tConfig("tracksExpiryLabel")}
-          description={tConfig("tracksExpiryDescription")}
-          interactive
-          hover="primary"
-          selected={tracksExpiry}
-          className={!trackInventory ? "opacity-50 pointer-events-none" : undefined}
-          onClick={() => handleTracksExpiryToggle(!tracksExpiry)}
-        />
+        <div className="grid grid-cols-2 gap-3">
+          <Item
+            layout="horizontal"
+            size="md"
+            icon={<Package className="h-5 w-5" />}
+            iconVariant="primary"
+            label={tConfig("inventoryLabel")}
+            description={tConfig("inventoryDescription")}
+            interactive
+            hover="primary"
+            selected={trackInventory}
+            onClick={() => handleTrackInventoryToggle(!trackInventory)}
+          />
+          <Item
+            layout="horizontal"
+            size="md"
+            icon={<CalendarClock className="h-5 w-5" />}
+            iconVariant="primary"
+            label={tConfig("tracksExpiryLabel")}
+            description={tConfig("tracksExpiryDescription")}
+            interactive
+            hover="primary"
+            selected={tracksExpiry}
+            className={!trackInventory ? "opacity-50 pointer-events-none" : undefined}
+            onClick={() => handleTracksExpiryToggle(!tracksExpiry)}
+          />
+        </div>
       </div>
 
       {/* Simple product fields / Variants section */}
@@ -406,6 +408,12 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
             className="space-y-4"
           >
             <FormProvider {...simpleVariantMethods}>
+              {(!simpleVariant.price || simpleVariant.price <= 0) && (
+                <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <AlertCircle className="size-3.5 shrink-0 text-primary/60" />
+                  {t("priceRequiredHint")}
+                </p>
+              )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <NumberField
                   name="price"

@@ -1,7 +1,7 @@
 "use client";
 
 import { yupResolver } from "@hookform/resolvers/yup";
-import { AlertTriangle, Box, Building2, ChevronDown, ImageIcon, Link, Lock, Pencil, Search } from "lucide-react";
+import { AlertTriangle, Box, Building2, ChevronDown, ImageIcon, Info, Link, Lock, Pencil, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useForm, FormProvider, useWatch, type Resolver } from "react-hook-form";
@@ -19,6 +19,11 @@ import {
   CollapsibleTrigger,
 } from "@/features/shadcn/components/ui/collapsible";
 import { InputGroupButton } from "@/features/shadcn/components/ui/input-group";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/features/shadcn/components/ui/tooltip";
 
 /**
  * BasicInfoStep - Step 1 of product creation
@@ -139,7 +144,19 @@ export function BasicInfoStep({ storeId }: { storeId?: string }) {
 
           {/* Row 3: Status — always visible */}
           <div className="flex items-center gap-3">
-            <label className="text-sm font-medium shrink-0">{t("statusLabel")}</label>
+            <div className="flex items-center gap-1 shrink-0">
+              <label className="text-sm font-medium">{t("statusLabel")}</label>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Info className="h-3.5 w-3.5 text-muted-foreground cursor-help" />
+                </TooltipTrigger>
+                <TooltipContent className="max-w-xs space-y-1">
+                  <p>{t("statusTooltipDraft")}</p>
+                  <p>{t("statusTooltipActive")}</p>
+                  <p>{t("statusTooltipArchived")}</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
             <select
               className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm h-10"
               value={basicInfo.status}
