@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { InputField } from "@/features/global/components/form";
 import { BarcodeScannerButton } from "@/features/global/components/media/camera/barcode-scanner-button";
 import { useFormStepSync } from "@/features/global/multi-step-form/hooks";
+import type { MediaItem } from "@/features/global/types/media.types";
 import { slugify } from "@/features/global/utils";
 import { checkProductNameAction } from "@/features/products/actions/check-product-name.action";
 import { lookupBarcodeAction } from "@/features/products/actions/lookup-barcode.action";
@@ -77,7 +78,19 @@ export function BasicInfoStep({ storeId }: { storeId?: string }) {
       if (data.description) {
         setValue("description", data.description, { shouldValidate: true });
       }
-      setValues({ lookupBarcode: trimmed });
+      const contextPatch: Parameters<typeof setValues>[0] = { lookupBarcode: trimmed };
+      if (data.imageUrl && values.media.images.length === 0) {
+        const lookupImage: MediaItem = {
+          id: `lookup-${trimmed}`,
+          url: data.imageUrl,
+          altText: data.name ?? '',
+          position: 0,
+          isPrimary: true,
+          status: 'uploaded',
+        };
+        contextPatch.media = { images: [lookupImage] };
+      }
+      setValues(contextPatch);
       toast.success(t("barcodeLookupFound"));
     } catch {
       toast.info(t("barcodeLookupNoMatch"));
