@@ -166,7 +166,7 @@ export function MediaSelectorDialog({
                 ) : (
                   <MediaUploadZone
                     onFilesSelected={handleFilesSelected}
-                    accept={['image/jpeg', 'image/jpg', 'image/png', 'image/webp']}
+                    accept={['image/jpeg', 'image/png', 'image/webp']}
                     multiple={false}
                     maxItems={isAvatarMode ? AVATAR_UPLOAD_LIMIT : undefined}
                     currentCount={uploadedUrls.length}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Package, Sparkles, Star, Megaphone } from "lucide-react";
+import { Sparkles, Star, Megaphone } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Item } from "@/features/global/components/item/item";
@@ -10,14 +10,14 @@ import { useCreateProductContext } from "@/features/products/hooks";
 /**
  * ConfigurationsStep - Step 5 of product creation
  *
- * Handles product configuration flags (inventory, featured, isNew, isOnSale, allowPromotions).
- * Expiry tracking toggle moved to OptionsVariantsStep (step 3), next to stock.
+ * Handles product configuration flags: featured, isNew, allowPromotions.
+ * trackInventory and tracksExpiry live in OptionsVariantsStep (step 3) alongside stock.
  */
 export function ConfigurationsStep() {
   const t = useTranslations("products.create.steps.configurations");
   const { values, setValues, setStepValid } = useCreateProductContext();
   const { configurations } = values;
-  const { trackInventory, isFeatured, isNew, allowPromotions } = configurations;
+  const { isFeatured, isNew, allowPromotions } = configurations;
 
   // Step is always valid (all settings have defaults)
   useStepValidation(true, 5, setStepValid);
@@ -28,19 +28,7 @@ export function ConfigurationsStep() {
 
   return (
     <div className="space-y-6 p-4">
-      <div className="grid grid-cols-2 gap-3">
-        <Item
-          layout="horizontal"
-          size="md"
-          icon={<Package className="h-5 w-5" />}
-          iconVariant="primary"
-          label={t("inventoryLabel")}
-          description={t("inventoryDescription")}
-          interactive
-          hover="primary"
-          selected={trackInventory}
-          onClick={() => handleConfigChange("trackInventory", !trackInventory)}
-        />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <Item
           layout="horizontal"
           size="md"
