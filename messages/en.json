@@ -3996,7 +3996,9 @@
           "valueHint": "Press Enter to add. E.g. S · SM · M · L · XL",
           "additionalOptions": "Additional options",
           "stockInventoryDisabledTooltip": "Enable inventory tracking to record stock for this product.",
-          "priceRequiredHint": "Enter a price to move to the next step."
+          "priceRequiredHint": "Enter a price to move to the next step.",
+          "barcodeLookupFound": "Product found ({source}). Review the pre-filled data.",
+          "barcodeLookupNoMatch": "No information found for this barcode. You can fill in the details manually."
         },
         "typeSpecific": {
           "physicalLabel": "Physical Product",

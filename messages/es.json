@@ -4000,7 +4000,9 @@
           "valueHint": "Presioná Enter para agregar. Ej: S · SM · M · L · XL",
           "additionalOptions": "Opciones adicionales",
           "stockInventoryDisabledTooltip": "Activá el control de inventario para registrar el stock de este producto.",
-          "priceRequiredHint": "Ingresá el precio para poder avanzar al siguiente paso."
+          "priceRequiredHint": "Ingresá el precio para poder avanzar al siguiente paso.",
+          "barcodeLookupFound": "Producto encontrado ({source}). Revisá los datos pre-cargados.",
+          "barcodeLookupNoMatch": "No encontramos información para ese código. Podés completar los datos manualmente."
         },
         "typeSpecific": {
           "physicalLabel": "Producto Físico",
