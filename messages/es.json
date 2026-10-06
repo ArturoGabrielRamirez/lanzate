@@ -3154,7 +3154,7 @@
       "exitTooltip": "Volver",
       "backTooltip": "Volver al paso anterior",
       "processing": "Procesando...",
-      "fillRequired": "Completa los campos requeridos",
+      "fillRequired": "Completá los campos requeridos para continuar",
       "finish": "Finalizar",
       "nextTooltip": "Continuar al siguiente paso"
     },
@@ -3940,7 +3940,7 @@
           "allowPromotionsLabel": "Permitir promociones",
           "allowPromotionsDescription": "Permite que este producto participe en promociones.",
           "tracksExpiryLabel": "Control de vencimientos",
-          "tracksExpiryDescription": "Registra lotes con fecha de vencimiento para gestionar stock por FIFO.",
+          "tracksExpiryDescription": "Stock gestionado por lotes con vencimiento.",
           "branchLoadError": "No se pudieron cargar las sucursales",
           "initialBatchTitle": "Lote inicial (opcional)",
           "initialBatchDescription": "Si ya tenés stock en tránsito o en depósito, registralo ahora. Podés agregar más lotes después desde Operaciones → Vencimientos.",

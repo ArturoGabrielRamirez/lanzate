@@ -91,8 +91,14 @@ export function StepNavigation({
         <div />
       )}
 
-      {/* Right group: destructive Cancel + Next/Complete */}
-      <div className="flex gap-2">
+      {/* Right group: required-fields hint + destructive Cancel + Next/Complete */}
+      <div className="flex items-center gap-2">
+        {!canGoNext && !isSubmitting && (
+          <span className="flex items-center gap-1 text-xs text-muted-foreground">
+            <span className="text-destructive font-bold leading-none">*</span>
+            {t('fillRequired')}
+          </span>
+        )}
         {onDestructiveCancel && (
           <CancelButton
             onClick={onDestructiveCancel}

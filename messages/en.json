@@ -3150,7 +3150,7 @@
       "exitTooltip": "Back",
       "backTooltip": "Back to previous step",
       "processing": "Processing...",
-      "fillRequired": "Fill in required fields",
+      "fillRequired": "Fill in the required fields to continue",
       "finish": "Finish",
       "nextTooltip": "Continue to next step"
     },
@@ -3936,7 +3936,7 @@
           "allowPromotionsLabel": "Allow promotions",
           "allowPromotionsDescription": "Allow this product to participate in promotions.",
           "tracksExpiryLabel": "Expiry tracking",
-          "tracksExpiryDescription": "Track batches with expiry dates and manage stock via FIFO.",
+          "tracksExpiryDescription": "Stock managed by batches with expiry dates.",
           "branchLoadError": "Could not load branches",
           "initialBatchTitle": "Initial batch (optional)",
           "initialBatchDescription": "If you already have stock in transit or storage, register it now. You can add more batches later from Operations → Expiry.",
