@@ -69,8 +69,8 @@ export function BasicInfoStep({ storeId }: { storeId?: string }) {
         return;
       }
       const data = result.payload;
+      const fullName = data.quantity ? `${data.name} ${data.quantity}` : data.name;
       if (data.name) {
-        const fullName = data.quantity ? `${data.name} ${data.quantity}` : data.name;
         setValue("name", fullName, { shouldValidate: true });
       }
       if (data.brand) {
@@ -78,6 +78,12 @@ export function BasicInfoStep({ storeId }: { storeId?: string }) {
       }
       if (data.description) {
         setValue("description", data.description, { shouldValidate: true });
+      }
+      if (data.imageUrl && !methods.getValues("ogImageUrl")) {
+        setValue("ogImageUrl", data.imageUrl, { shouldValidate: false });
+      }
+      if (data.brand && data.name && !methods.getValues("seoTitle")) {
+        setValue("seoTitle", `${data.brand} - ${fullName}`, { shouldValidate: false });
       }
       const contextPatch: Parameters<typeof setValues>[0] = { lookupBarcode: trimmed };
       if (data.imageUrl && values.media.images.length === 0) {
