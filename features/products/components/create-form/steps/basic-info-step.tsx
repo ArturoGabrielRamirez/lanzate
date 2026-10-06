@@ -70,7 +70,8 @@ export function BasicInfoStep({ storeId }: { storeId?: string }) {
       }
       const data = result.payload;
       if (data.name) {
-        setValue("name", data.name, { shouldValidate: true });
+        const fullName = data.quantity ? `${data.name} ${data.quantity}` : data.name;
+        setValue("name", fullName, { shouldValidate: true });
       }
       if (data.brand) {
         setValue("brand", data.brand, { shouldValidate: true });

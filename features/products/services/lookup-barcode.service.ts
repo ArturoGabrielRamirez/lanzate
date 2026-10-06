@@ -18,7 +18,8 @@ async function lookupOpenFoodFacts(barcode: string): Promise<BarcodeLookupResult
       name: name.trim(),
       brand: ((p.brands as string | undefined) ?? null)?.split(',')[0]?.trim() ?? null,
       description: ((p.generic_name_es ?? p.generic_name ?? '') as string).trim() || null,
-      imageUrl: (p.image_url as string | undefined) ?? null,
+      imageUrl: (p.image_front_url as string | undefined) ?? (p.image_url as string | undefined) ?? null,
+      quantity: ((p.quantity as string | undefined) ?? null)?.trim() || null,
       source: 'open-food-facts',
     };
   } catch {
@@ -44,7 +45,8 @@ async function lookupOpenBeautyFacts(barcode: string): Promise<BarcodeLookupResu
       name: name.trim(),
       brand: ((p.brands as string | undefined) ?? null)?.split(',')[0]?.trim() ?? null,
       description: ((p.generic_name_es ?? p.generic_name ?? '') as string).trim() || null,
-      imageUrl: (p.image_url as string | undefined) ?? null,
+      imageUrl: (p.image_front_url as string | undefined) ?? (p.image_url as string | undefined) ?? null,
+      quantity: ((p.quantity as string | undefined) ?? null)?.trim() || null,
       source: 'open-beauty-facts',
     };
   } catch {
@@ -74,6 +76,7 @@ async function lookupUpcItemdb(barcode: string): Promise<BarcodeLookupResult | n
       brand: (item.brand as string | undefined) ?? null,
       description: (item.description as string | undefined) ?? null,
       imageUrl: ((item.images as string[] | undefined)?.[0]) ?? null,
+      quantity: (item.size as string | undefined) ?? null,
       source: 'upcitemdb',
     };
   } catch {
@@ -102,6 +105,7 @@ async function lookupEzCatalog(barcode: string): Promise<BarcodeLookupResult | n
       brand: (p.brand as string | undefined) ?? null,
       description: (p.description as string | undefined) ?? null,
       imageUrl: (p.image_url as string | undefined) ?? null,
+      quantity: (p.size as string | undefined) ?? null,
       source: 'ez-catalog',
     };
   } catch {

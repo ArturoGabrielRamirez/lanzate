@@ -11,6 +11,8 @@ export interface BarcodeLookupResult {
   brand: string | null;
   description: string | null;
   imageUrl: string | null;
+  /** Package quantity/size (e.g. "3 l", "330 ml") — appended to name when present. */
+  quantity: string | null;
   /** Which API source returned the match, for debugging / attribution. */
   source: 'open-food-facts' | 'open-beauty-facts' | 'upcitemdb' | 'ez-catalog';
 }
