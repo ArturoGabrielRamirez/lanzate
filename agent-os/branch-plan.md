@@ -7,7 +7,7 @@ Actualizar al abrir/cerrar cada rama.
 
 ## Estado actual — 2026-10-05
 
-### Rama activa: `feature/product-form-ux-v1`
+### Rama activa: `feature/barcode-lookup`
 **Estado: pendiente — ver prioridad #1 abajo**
 
 ---
@@ -94,11 +94,12 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 |---|------|--------|-------|
 | — | `feature/product-expiry-polish` | ✅ v0.66.0 | |
 | — | `feature/product-form-polish` | ✅ v0.72.0 | Form polish: BUNDLE, expiry en step 3, duplicate warning, isOnSale → hasActiveCampaign |
-| 1 | `feature/product-form-ux-v1` | **Pendiente — ALTA** | Reorganización del formulario de creación. Ver detalle abajo. |
-| 2 | `feature/product-categories` | Pendiente | Categorías dinámicas. Única página stub que afecta el flujo principal de carga de productos |
-| 3 | `feature/notifications-ui` | Pendiente | Notificador global en header (vencimientos, órdenes, stock crítico). El modelo en DB existe pero sin UI |
-| 4 | `feature/navi-context-persistence` | Pendiente | Chat state en Zustand global + selector de tienda desde /dashboard + contexto empleado |
-| 5 | `feature/navi-knowledge-v1` | Pendiente | FAQ/guía in-app en system prompt. Recién aquí, cuando UX de la app esté fija |
+| — | `feature/product-form-ux-v1` | ✅ v0.74.0 | Tag input, status visible, auto-fill lote, hint global, UX polish |
+| — | `feature/product-categories` | ⏸ Diferida | Stub intencional — sin caso de uso definido. No implementar hasta que haya contenido real. |
+| 1 | `feature/barcode-lookup` | **Activa — ALTA** | Scan código de barras → pre-llenar form via Open Food Facts / UPCitemdb. ZXing + fallback chain. |
+| 2 | `feature/notifications-ui` | Pendiente | Notificador global en header (vencimientos, órdenes, stock crítico). El modelo en DB existe pero sin UI |
+| 3 | `feature/navi-context-persistence` | Pendiente | Chat state en Zustand global + selector de tienda desde /dashboard + contexto empleado |
+| 4 | `feature/navi-knowledge-v1` | Pendiente | FAQ/guía in-app en system prompt. Recién aquí, cuando UX de la app esté fija |
 
 ---
 
