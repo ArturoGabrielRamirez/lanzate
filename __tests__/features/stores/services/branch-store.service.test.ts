@@ -3,6 +3,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
 
 import { createBranchService } from '@/features/stores/services/create-branch.service';
 import { createStoreService } from '@/features/stores/services/create-store.service';
+import { setMainBranchService } from '@/features/stores/services/set-main-branch.service';
 import { prisma } from '@/lib/prisma';
 
 const TEST_USER_ID = 'test-service-user-id';
@@ -113,5 +114,75 @@ describe('createBranchService', () => {
         } catch (error: unknown) {
             expect((error as Error).message).toBe('errors.branch.mainAlreadyExists');
         }
+    });
+});
+
+describe('setMainBranchService — docs/branch-create.md #64', () => {
+    it('promotes a branch to main and demotes the previous one, leaving exactly one main', async () => {
+        const store = await prisma.store.findUnique({ where: { subdomain: TEST_STORE_SUBDOMAIN } });
+        if (!store) throw new Error('Store not found');
+
+        const secondary = await prisma.branch.findFirstOrThrow({
+            where: { storeId: store.id, name: 'Secondary Branch' },
+        });
+
+        await setMainBranchService(secondary.id, store.id);
+
+        const mains = await prisma.branch.findMany({
+            where: { storeId: store.id, isMain: true },
+        });
+        expect(mains).toHaveLength(1);
+        expect(mains[0].id).toBe(secondary.id);
+    });
+
+    it('serializes two concurrent promotions for the same store — never leaves two mains', async () => {
+        const store = await prisma.store.findUnique({ where: { subdomain: TEST_STORE_SUBDOMAIN } });
+        if (!store) throw new Error('Store not found');
+
+        // 'Secondary Branch' is main after the previous test — add a third
+        // candidate so two concurrent calls promote two DIFFERENT branches,
+        // reproducing the race described in #64 (not just two calls racing
+        // to promote the same one).
+        const third = await prisma.branch.create({
+            data: { name: 'Third Branch', storeId: store.id, isMain: false },
+        });
+        const secondary = await prisma.branch.findFirstOrThrow({
+            where: { storeId: store.id, name: 'Secondary Branch' },
+        });
+
+        await Promise.all([
+            setMainBranchService(secondary.id, store.id),
+            setMainBranchService(third.id, store.id),
+        ]);
+
+        const mains = await prisma.branch.findMany({
+            where: { storeId: store.id, isMain: true },
+        });
+        expect(mains).toHaveLength(1);
+    });
+
+    it('the partial unique index backstops the invariant at the DB level even without going through the service', async () => {
+        const store = await prisma.store.findUnique({ where: { subdomain: TEST_STORE_SUBDOMAIN } });
+        if (!store) throw new Error('Store not found');
+
+        const branches = await prisma.branch.findMany({ where: { storeId: store.id } });
+        const currentMain = branches.find((b) => b.isMain);
+        const other = branches.find((b) => !b.isMain);
+        if (!currentMain || !other) throw new Error('Expected one main and one non-main branch');
+
+        // Bypass the service entirely — a raw UPDATE trying to create a
+        // second main for the same store must be rejected by the DB itself.
+        let rejected = false;
+        try {
+            await prisma.branch.update({ where: { id: other.id }, data: { isMain: true } });
+        } catch {
+            rejected = true;
+        }
+        expect(rejected).toBe(true);
+
+        // The attempted (and rejected) write must not have changed anything.
+        const mains = await prisma.branch.findMany({ where: { storeId: store.id, isMain: true } });
+        expect(mains).toHaveLength(1);
+        expect(mains[0].id).toBe(currentMain.id);
     });
 });
