@@ -16,8 +16,17 @@
  *
  * Business-rule validation (ownership, open orders) must happen at the
  * service layer, inside the same transaction passed as `tx`.
+ *
+ * The write itself re-asserts `deletedAt: null` (via updateMany, since a
+ * conditional field can't go in a plain update()'s unique where) instead of
+ * trusting the caller already locked the row — defense in depth against
+ * the race condition this mirrors (docs/store-delete.md §Hallazgos #57): if
+ * two concurrent closes somehow both got this far, only the first write
+ * actually renames the subdomain; the second is a no-op that throws
+ * ALREADY_CLOSED instead of suffixing an already-suffixed subdomain again.
  */
 
+import { STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { prisma } from '@/lib/prisma';
 
 import type { Prisma } from '@prisma/client';
@@ -26,14 +35,19 @@ export async function deleteStoreData(storeId: string, tx?: Prisma.TransactionCl
   const client = tx ?? prisma;
 
   const store = await client.store.findUnique({ where: { id: storeId }, select: { subdomain: true } });
+  if (!store) return;
 
-  await client.store.update({
-    where: { id: storeId },
+  const { count } = await client.store.updateMany({
+    where: { id: storeId, deletedAt: null },
     data: {
       deletedAt: new Date(),
       isEnabled: false,
       storefrontEnabled: false,
-      ...(store ? { subdomain: `${store.subdomain}-x-${storeId}` } : {}),
+      subdomain: `${store.subdomain}-x-${storeId}`,
     },
   });
+
+  if (count === 0) {
+    throw new Error(STORE_ERROR_MESSAGES.ALREADY_CLOSED);
+  }
 }

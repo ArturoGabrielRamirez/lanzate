@@ -3439,6 +3439,7 @@
       "customerEmail": "Email",
       "customerPhone": "Phone",
       "createdBy": "Served by",
+      "deletedUser": "Deleted user",
       "notes": "Customer notes",
       "internalNotes": "Internal notes",
       "itemsSection": "Items",
@@ -5538,6 +5539,7 @@
   },
   "activityLog": {
     "viewDetailTooltip": "View detail",
+    "deletedUser": "Deleted user",
     "filters": {
       "searchLabel": "Search activity",
       "searchPlaceholder": "Search activity...",

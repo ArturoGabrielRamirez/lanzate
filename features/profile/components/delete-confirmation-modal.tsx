@@ -8,10 +8,13 @@
  *   On submit: calls requestDeletionAction directly.
  *
  * OAuth-only flow (hasPassword === false) — two steps:
- *   Step 1: Reason textarea + email field.
- *            On submit: calls sendOtpAction → shows step 2.
+ *   Step 1: Reason textarea only — the OTP always goes to the caller's own
+ *            authenticated email (sendOtpAction derives it server-side, it
+ *            is never client-supplied). On submit: calls sendOtpAction →
+ *            shows step 2.
  *   Step 2: 6-digit OTP input.
- *            On submit: calls verifyOtpAction, then requestDeletionAction.
+ *            On submit: calls verifyOtpAction (returns a signed token),
+ *            then requestDeletionAction with that token as confirmValue.
  *
  * Each async call uses useTransition.
  * Errors are shown via sonner toast; modal closes on success.
@@ -28,7 +31,7 @@ import { sendOtpAction, verifyOtpAction } from '@/features/auth/actions';
 import { CancelButton } from '@/features/global/components/button/cancel-button';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 import { requestDeletionAction } from '@/features/profile/actions/request-deletion.action';
-import { MIN_DELETION_REASON_LENGTH, OTP_VERIFIED_MARKER } from '@/features/profile/constants';
+import { MIN_DELETION_REASON_LENGTH } from '@/features/profile/constants';
 import type { DeleteConfirmationModalProps, DeleteModalStep } from '@/features/profile/types/deletion.types';
 import { Button } from '@/features/shadcn/components/ui/button';
 import {
@@ -60,7 +63,6 @@ export function DeleteConfirmationModal({
   const [password, setPassword] = useState('');
 
   // OAuth flow — step 1
-  const [email, setEmail] = useState('');
   const [step, setStep] = useState<DeleteModalStep>('form');
   const [otpSentEmail, setOtpSentEmail] = useState('');
 
@@ -92,7 +94,6 @@ export function DeleteConfirmationModal({
       setReason('');
       setReasonError('');
       setPassword('');
-      setEmail('');
       setStep('form');
       setOtpSentEmail('');
       setOtp('');
@@ -125,14 +126,14 @@ export function DeleteConfirmationModal({
     if (!validateReason()) return;
 
     startOtp(async () => {
-      const result = await sendOtpAction(email.trim());
+      const result = await sendOtpAction();
 
       if (result.hasError) {
         toast.error(translateMessageKey(result.message, tRoot, result.message));
         return;
       }
 
-      setOtpSentEmail(email.trim());
+      setOtpSentEmail(result.payload?.email ?? '');
       setStep('otp');
     });
   }
@@ -141,16 +142,16 @@ export function DeleteConfirmationModal({
 
   function handleVerifyOtp() {
     startVerify(async () => {
-      const verifyResult = await verifyOtpAction(otpSentEmail, otp.trim());
+      const verifyResult = await verifyOtpAction(otp.trim());
 
-      if (verifyResult.hasError) {
+      if (verifyResult.hasError || !verifyResult.payload?.token) {
         toast.error(translateMessageKey(verifyResult.message, tRoot, verifyResult.message));
         return;
       }
 
       const deleteResult = await requestDeletionAction({
         reason: reason.trim(),
-        confirmValue: OTP_VERIFIED_MARKER,
+        confirmValue: verifyResult.payload.token,
       });
 
       if (deleteResult.hasError) {
@@ -225,23 +226,6 @@ export function DeleteConfirmationModal({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={t('passwordPlaceholder')}
-                    disabled={isPending}
-                  />
-                </div>
-              )}
-
-              {/* Email field (OAuth-only users) */}
-              {!hasPassword && (
-                <div className="space-y-1.5">
-                  <Label htmlFor="deletion-email">
-                    {t('emailLabel')} <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    id="deletion-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder={t('emailPlaceholder')}
                     disabled={isPending}
                   />
                 </div>

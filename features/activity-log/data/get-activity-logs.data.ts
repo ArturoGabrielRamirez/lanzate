@@ -103,6 +103,7 @@ export async function getActivityLogsData(
           select: {
             email: true,
             username: true,
+            isAnonymized: true,
           },
         },
       },

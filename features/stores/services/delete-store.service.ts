@@ -49,6 +49,8 @@
  * await deleteStoreService('store-id-123', 'user-id-456');
  */
 
+import { Prisma } from '@prisma/client';
+
 import { cancelPendingStoreInvitationsByStoreData } from '@/features/employees/data/cancel-store-invitations.data';
 import { deactivateStoreEmployeesByStoreData } from '@/features/employees/data/deactivate-store-employees.data';
 import { disconnectMercadoPagoService } from '@/features/marketplace/services/disconnect-mercadopago.service';
@@ -71,10 +73,22 @@ export async function deleteStoreService(
     throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
   }
 
-  // Everything from here on reads and writes within the same transaction —
-  // re-checking the invariants against tx-scoped reads closes the TOCTOU
-  // window a separate pre-transaction read would leave open.
+  // Everything from here on reads and writes within the same transaction,
+  // behind a row lock on the store itself (SELECT ... FOR UPDATE) — same
+  // pattern used by createStoreService for the owning user row. Without
+  // this lock, a plain tx-scoped read does NOT close the TOCTOU window
+  // (Postgres' default READ COMMITTED never blocks a SELECT against an
+  // uncommitted concurrent write): two closes of the same store racing
+  // (double-click across tabs/devices, or a duplicate cron retry) could
+  // both read deletedAt=null/no-open-orders/owner-not-pending before either
+  // commits, both pass every guard below, and both proceed to close —
+  // corrupting the subdomain suffix on the second write and, worse, letting
+  // an order created in that same window slip past HAS_OPEN_ORDERS into a
+  // store that's about to become permanently unreachable (see
+  // docs/store-delete.md §Hallazgos #57).
   await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw(Prisma.sql`SELECT 1 FROM "stores" WHERE "id" = ${storeId} FOR UPDATE`);
+
     const current = await tx.store.findUnique({ where: { id: storeId }, select: { deletedAt: true } });
     if (!current) throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
     if (current.deletedAt) throw new Error(STORE_ERROR_MESSAGES.ALREADY_CLOSED);

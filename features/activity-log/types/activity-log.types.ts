@@ -24,6 +24,7 @@ export interface ActivityLogEntry extends ActivityLog {
   user: {
     email: string;
     username: string;
+    isAnonymized: boolean;
   };
 }
 

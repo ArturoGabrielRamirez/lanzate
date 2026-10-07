@@ -131,7 +131,7 @@ export interface CancelDeletionResult {
  *
  * confirmValue is:
  *   - the user's current password for email/password accounts
- *   - the OTP_VERIFIED_MARKER constant for OAuth-only accounts
+ *   - the signed token returned by verifyOtpAction for OAuth-only accounts
  */
 export interface RequestDeletionInput {
   reason: string;

@@ -5,14 +5,13 @@ import { cookies, headers } from 'next/headers';
 import * as yup from 'yup';
 
 import { AUTH_ERROR_MESSAGES } from '@/features/auth/constants';
-import { requireAuth } from '@/features/auth/utils';
+import { requireAuth, verifyOtpVerificationToken } from '@/features/auth/utils';
 import { DeletionRequestedEmail } from '@/features/global/components/email-templates/DeletionRequestedEmail';
 import { sendEmail } from '@/features/global/services/email.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
 import {
   MIN_DELETION_REASON_LENGTH,
-  OTP_VERIFIED_MARKER,
   PROFILE_ERROR_MESSAGES,
   PROFILE_SUCCESS_MESSAGES,
   PROFILE_VALIDATION_MESSAGES,
@@ -48,22 +47,25 @@ const requestDeletionSchema = yup.object({
  *
  * OAuth-only users (no password set):
  *   The OTP verification step is owned by the modal (verifyOtpAction runs
- *   first). After success the modal passes OTP_VERIFIED_MARKER as
- *   `confirmValue`. The action checks for this marker so that callers
- *   cannot bypass the OTP step.
+ *   first, against the caller's own authenticated email). After success the
+ *   modal passes the signed token it returned as `confirmValue`. The action
+ *   verifies that token's signature, expiry, and embedded email (must match
+ *   authUser.email) — not just that some string was passed — so that callers
+ *   cannot bypass the OTP step with a known constant or a token proven
+ *   against a different inbox.
  *
  * Flow:
  * 1. Validate input with Yup (reason min 10 chars, confirmValue required)
  * 2. requireAuth() — get authUser + dbUser
  * 3. Determine auth type from user_metadata.has_password / identities
  * 4. Email/password: reauthenticate via signInWithPassword
- *    OAuth-only : verify OTP_VERIFIED_MARKER in confirmValue
+ *    OAuth-only : verify the signed OTP token in confirmValue against authUser.email
  * 5. Read x-forwarded-for and user-agent from request headers
  * 6. Call requestDeletionService (runs Prisma $transaction)
  * 7. Revalidate /profile/danger
  * 8. Return success response
  *
- * @param input - reason (≥ 10 chars) and confirmValue (password or OTP marker)
+ * @param input - reason (≥ 10 chars) and confirmValue (password or signed OTP token)
  * @returns ServerResponse with deletion timestamps or error
  *
  * @example
@@ -77,7 +79,7 @@ const requestDeletionSchema = yup.object({
  * // OAuth-only user (after verifyOtpAction succeeds):
  * const result = await requestDeletionAction({
  *   reason: 'I no longer need this account.',
- *   confirmValue: OTP_VERIFIED_MARKER
+ *   confirmValue: verifyResult.payload.token
  * });
  * ```
  */
@@ -107,9 +109,12 @@ export async function requestDeletionAction(input: RequestDeletionInput) {
         throw new Error(PROFILE_ERROR_MESSAGES.DELETION_INVALID_PASSWORD);
       }
     } else {
-      // 4b. OAuth-only path: the modal must have called verifyOtpAction first
-      //     and passes OTP_VERIFIED_MARKER as proof.
-      if (confirmValue !== OTP_VERIFIED_MARKER) {
+      // 4b. OAuth-only path: the modal must have called verifyOtpAction first;
+      //     confirmValue is the signed token it returned. Verifying it against
+      //     authUser.email (not just checking it's well-formed) is what stops
+      //     a hijacked session from proving ownership via an OTP sent to an
+      //     inbox the attacker controls instead of the real account's email.
+      if (!authUser.email || !verifyOtpVerificationToken(confirmValue, authUser.email)) {
         throw new Error(PROFILE_ERROR_MESSAGES.DELETION_OTP_NOT_VERIFIED);
       }
     }

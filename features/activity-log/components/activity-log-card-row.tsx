@@ -31,7 +31,10 @@ import { Link } from '@/i18n/navigation';
 export function ActivityLogCardRow({ entry, subdomain }: ActivityLogEntryCardProps) {
   const t = useTranslations('activityLog');
   const [expanded, setExpanded] = useState(false);
-  const displayName = entry.user.username;
+  // Anonymized accounts keep their row (deletion is deferred, never erased) but
+  // `username` is overwritten to `deleted_<cuid>` — show a placeholder instead
+  // of that raw value (docs/account-delete.md #40).
+  const displayName = entry.user.isAnonymized ? t('deletedUser') : entry.user.username;
   const avatarFallback = displayName?.[0] ?? entry.user.email[0] ?? '?';
   const actionLabel = ACTION_LABELS[entry.action] ?? entry.action;
   const badgeClass = ENTITY_BADGE_CLASS[entry.entityType] ?? FALLBACK_BADGE_CLASS;

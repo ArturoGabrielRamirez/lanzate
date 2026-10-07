@@ -36,6 +36,7 @@ export async function getBranchActivityLogsData({
           select: {
             email: true,
             username: true,
+            isAnonymized: true,
           },
         },
       },

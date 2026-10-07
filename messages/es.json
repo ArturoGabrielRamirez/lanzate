@@ -3443,6 +3443,7 @@
       "customerEmail": "Email",
       "customerPhone": "Teléfono",
       "createdBy": "Atendido por",
+      "deletedUser": "Usuario eliminado",
       "notes": "Notas del cliente",
       "internalNotes": "Notas internas",
       "itemsSection": "Productos",
@@ -5538,6 +5539,7 @@
   },
   "activityLog": {
     "viewDetailTooltip": "Ver detalle",
+    "deletedUser": "Usuario eliminado",
     "filters": {
       "searchLabel": "Buscar actividad",
       "searchPlaceholder": "Buscar actividad...",

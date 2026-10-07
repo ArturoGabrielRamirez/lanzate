@@ -31,6 +31,8 @@
  * directly by a user-facing action.
  */
 
+import { Prisma } from '@prisma/client';
+
 import { cancelPendingStoreInvitationsByStoreData } from '@/features/employees/data/cancel-store-invitations.data';
 import { deactivateStoreEmployeesByStoreData } from '@/features/employees/data/deactivate-store-employees.data';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
@@ -51,10 +53,14 @@ export async function forceCloseAbandonedStoresService(): Promise<ForceCloseAban
   const closedSubdomains: string[] = [];
 
   for (const store of candidates) {
-    // Re-check inside the transaction in case a concurrent run already
-    // closed this store — closes the same TOCTOU window the rest of the
-    // store-lifecycle services close.
+    // Lock the store row before re-checking inside the transaction — a
+    // plain tx-scoped read does NOT close the TOCTOU window under Postgres'
+    // default READ COMMITTED (a duplicate cron retry could read
+    // deletedAt=null before either run commits). Same pattern as
+    // deleteStoreService (docs/store-delete.md §Hallazgos #57).
     const didClose = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw(Prisma.sql`SELECT 1 FROM "stores" WHERE "id" = ${store.id} FOR UPDATE`);
+
       const current = await tx.store.findUnique({ where: { id: store.id }, select: { deletedAt: true } });
       if (!current || current.deletedAt) return false;
 

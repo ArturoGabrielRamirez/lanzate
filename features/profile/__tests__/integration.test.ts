@@ -8,7 +8,7 @@
  *  1. Deletion request → status cycle (isDeletionRequested + canCancel)
  *  2. minutesRemaining field populated after a deletion request
  *  3. Full request → cancel → status re-check cycle
- *  4. OAuth OTP two-step chained flow (send → verify → OTP_VERIFIED_MARKER)
+ *  4. OAuth OTP two-step chained flow (send → verify → email-bound signed token)
  *  5. Post-anonymization sign-out decision logic
  *  6. Facebook HMAC edge case: no dot separator in signed_request
  *  7. OTP wrong code returns 'invalid' (code never inserted)
@@ -27,7 +27,6 @@ import { describe, expect, it } from 'vitest';
 import * as yup from 'yup';
 
 import { BANNER_PRESETS } from '@/features/profile/constants/banner-presets.constants';
-import { OTP_VERIFIED_MARKER } from '@/features/profile/constants/deletion.constants';
 import type { UserDeletionStatusData } from '@/features/profile/types/deletion.types';
 import { calculateDeletionStatus } from '@/features/profile/utils/deletion-calculator';
 
@@ -102,9 +101,14 @@ function simulateVerifyOtp(email: string, code: string, store: OtpCodeRow[]): Ve
   return { success: true };
 }
 
-/** Mirrors the OTP marker check in requestDeletionAction (OAuth path) */
-function simulateOtpMarkerCheck(confirmValue: string): { success: boolean } {
-  return { success: confirmValue === OTP_VERIFIED_MARKER };
+/**
+ * Mirrors the signed-token check in requestDeletionAction (OAuth path):
+ * the token verifyOtpAction issues is bound to the email it was verified
+ * for, and requestDeletionAction rejects it unless that email matches the
+ * caller's own authUser.email — not just "some proof was presented".
+ */
+function simulateOtpTokenCheck(tokenEmail: string, callerEmail: string): { success: boolean } {
+  return { success: tokenEmail === callerEmail };
 }
 
 /** Mirrors requestDeletionService: updates user + appends REQUEST log */
@@ -318,23 +322,34 @@ describe('Integration 3: full request → cancel → status re-check cycle', () 
 });
 
 describe('Integration 4: OAuth OTP two-step deletion flow', () => {
-  it('chains send → verify → OTP_VERIFIED_MARKER → deletion request all successfully', () => {
+  it('chains send → verify → signed token → deletion request all successfully', () => {
     const store: OtpCodeRow[] = [];
     const email = 'oauth-user@example.com';
 
-    // Step 1 — Modal submits reason + email → sendOtpAction inserts OTP row
+    // Step 1 — sendOtpAction derives the email from the caller's own session
+    // and inserts the OTP row (never a client-supplied email)
     const { code } = simulateSendOtp(email, store);
     expect(store).toHaveLength(1);
     expect(store[0].used).toBe(false);
 
     // Step 2 — Modal submits 6-digit code → verifyOtpAction marks row used
+    // and issues a token bound to that same email
     const verifyResult = simulateVerifyOtp(email, code, store);
     expect(verifyResult.success).toBe(true);
     expect(store[0].used).toBe(true);
 
-    // Step 3 — Modal passes OTP_VERIFIED_MARKER → requestDeletionAction checks it
-    const markerCheck = simulateOtpMarkerCheck(OTP_VERIFIED_MARKER);
-    expect(markerCheck.success).toBe(true);
+    // Step 3 — requestDeletionAction accepts the token only for the account
+    // it was actually issued to
+    const tokenCheck = simulateOtpTokenCheck(email, email);
+    expect(tokenCheck.success).toBe(true);
+  });
+
+  it('rejects a token issued for a different email (session-hijack guard)', () => {
+    // A token verified against an attacker-controlled inbox must not pass
+    // for a victim's session — this is exactly the bypass the signed,
+    // email-bound token replaces the old static marker to close.
+    const tokenCheck = simulateOtpTokenCheck('attacker@example.com', 'victim@example.com');
+    expect(tokenCheck.success).toBe(false);
   });
 });
 
