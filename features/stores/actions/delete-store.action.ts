@@ -3,7 +3,9 @@
 import { revalidatePath } from 'next/cache';
 
 import { requireAuth } from '@/features/auth/utils';
+import { StoreClosedEmail } from '@/features/global/components/email-templates';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { sendEmail } from '@/features/global/services/email.service';
 import { fireLog } from '@/features/global/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
@@ -44,7 +46,7 @@ export async function deleteStoreAction(storeId: string) {
 
     const { dbUser } = await requireAuth();
 
-    const { subdomain } = await deleteStoreService(storeId, dbUser.id);
+    const { subdomain, name } = await deleteStoreService(storeId, dbUser.id);
 
     // Fire-and-forget: log store deletion activity — never block the main response
     fireLog({
@@ -54,6 +56,21 @@ export async function deleteStoreAction(storeId: string) {
       entityType: ENTITY_TYPES.STORE,
       entityId: storeId,
     });
+
+    // Fire-and-forget: written confirmation of the closure — the dashboard
+    // itself becomes unreachable right after this (see docs/store-delete.md
+    // §Decisiones de negocio), so this email is the only durable record the
+    // owner gets if they lose the client-side toast (refresh, closed tab,
+    // flaky connection right after submit — docs/store-delete.md #59). Only
+    // sent for this manual, self-service close — the forced close of an
+    // abandoned account's stores never reaches this action, and by that
+    // point the owner's real email is already gone (overwritten during
+    // account-deletion anonymization).
+    sendEmail({
+      to: dbUser.email,
+      subject: `Tu tienda ${name} fue cerrada`,
+      react: StoreClosedEmail({ email: dbUser.email, storeName: name }),
+    }).catch((e) => console.error('[deleteStoreAction] Email send error:', e));
 
     revalidatePath(STORES_REVALIDATE_DASHBOARD_PATH, 'page');
     revalidatePath(STORES_REVALIDATE_PATH, 'page');

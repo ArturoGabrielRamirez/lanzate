@@ -40,6 +40,14 @@ export interface StoreCreatedEmailProps {
 }
 
 /**
+ * Props for the StoreClosedEmail template.
+ */
+export interface StoreClosedEmailProps {
+  email: string;
+  storeName: string;
+}
+
+/**
  * Props for the FirstProductEmail template.
  */
 export interface FirstProductEmailProps {

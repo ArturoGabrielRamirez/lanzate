@@ -65,7 +65,7 @@ import { prisma } from '@/lib/prisma';
 export async function deleteStoreService(
   storeId: string,
   userId: string
-): Promise<{ subdomain: string }> {
+): Promise<{ subdomain: string; name: string }> {
   // Verify store exists and user is the owner
   const store = await getOwnedStoreByIdData(storeId, userId);
 
@@ -111,5 +111,5 @@ export async function deleteStoreService(
     console.error('[deleteStoreService] MercadoPago disconnect error:', e)
   );
 
-  return { subdomain: store.subdomain };
+  return { subdomain: store.subdomain, name: store.name };
 }
