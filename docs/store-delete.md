@@ -6,7 +6,7 @@
 
 ## Mi idea original
 
-El "borrado" (anonimizado) de tienda deberia anonimizar la tienda dando la experiencia de que la tienda se borro en el frontend/UI. 
+El "borrado" (anonimizado) de tienda deberia anonimizar la tienda dando la experiencia de que la tienda se borro en el frontend/UI; este "borrado" se deberia cancelar/prohibir si aun hay pedidos sin resolver/pendientes. Junto con la tienda tambien se deberian "borrar" (anonimizar) las sucursales, empleados, productos, ordenes y movimientos monetarios que tenga creadas en ese momento. 
 
 ## Puntos de entrada
 - **Manual** (el dueño, desde `/stores/[subdomain]/settings/danger`, escribiendo el nombre exacto para confirmar) → [delete-store.action.ts](../features/stores/actions/delete-store.action.ts). Quién puede: **sólo el dueño** (`getOwnedStoreByIdData` filtra por `ownerId`; un empleado, aunque tenga permisos, recibe `NOT_FOUND`).

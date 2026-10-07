@@ -2,6 +2,10 @@
 
 > Parte de la documentación de ciclo de vida de Cuenta/Tienda/Sucursal. Ver el [índice](./account-store-branch-lifecycle.md) para el resumen general, el diagrama de cascadas, y el mapa de qué hallazgo vive en qué archivo.
 
+## Mi idea original
+
+El "borrado" (anonimizado) de una sucursal deberia poder archivar esa sucursal en DB y poder dar a elegir si "perder" todos los datos (productos, ordenes, movimientos monetarios, etc) de esa sucursal o conservarlos y transferir lo que se pueda a otra sucursal. Habria que verificar que no haya conflictos con los datos a la hora de la transferencia de datos de una sucursal a otra. Solo se puede borrar una sucursal si hay mas de una, la tienda NUNCA puede quedar sin sucursal "main". 
+
 ## Puntos de entrada
 - **Sucursal no principal** → [delete-branch.service.ts](../features/stores/services/delete-branch.service.ts).
 - **Sucursal principal** → [transfer-main-and-delete-branch.service.ts](../features/stores/services/transfer-main-and-delete-branch.service.ts) (elige otra sucursal activa como nueva principal primero).

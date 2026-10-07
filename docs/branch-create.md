@@ -2,6 +2,10 @@
 
 > Parte de la documentación de ciclo de vida de Cuenta/Tienda/Sucursal. Ver el [índice](./account-store-branch-lifecycle.md) para el resumen general, el diagrama de cascadas, y el mapa de qué hallazgo vive en qué archivo.
 
+## Mi idea original
+
+La creacion de una sucursal simplemente deberia crear una nueva sucursal dentro de una tienda en particular. El admin/owner de la tienda siempre puede crear sucursales pero los empleados no, solo los que tengan los permisos suficientes. Las sucursales creadas deberian ser secundarias (no "main") si ya existe una "main"; si no tiene sucursales creadas entonces SI deberia ser "main". 
+
 ## Puntos de entrada
 - **Automático**: la sucursal **principal** se crea dentro de la misma transacción que crea la tienda — ver [store-create.md](./store-create.md). Hardcodeada `isMain = true` en [create-store.service.ts:94](../features/stores/services/create-store.service.ts), no es opcional ni viene del wizard.
 - **Manual**: formulario "agregar sucursal" → [create-branch.action.ts](../features/stores/actions/create-branch.action.ts) → siempre `isMain: false` ([create-branch-form.ts:53](../features/stores/constants/create-branch-form.ts); el campo `isMain` sólo se muestra en modo edición, de sólo lectura).

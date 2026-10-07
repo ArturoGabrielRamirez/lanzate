@@ -7,7 +7,7 @@ El borrado es **diferido y reversible durante 30 días**.
 
 ## Mi idea original
 
-El borrado de cuenta deberia incluir una "desactivacion" parcial de la cuenta por 30 dias por si el ususario se arrepiente. Luego de ese periodo se procede con el "borrado" (anonimizado) de la cuenta, el "borrado" (anonimizado) de cualquier tienda que tenga en casacada junto con las sucursales, productos, ordenes y movimientos monetarios que tenga creadas en ese momento.
+El borrado de cuenta deberia incluir una "desactivacion" parcial de la cuenta por 30 dias por si el ususario se arrepiente. Luego de ese periodo se procede con el "borrado" (anonimizado) de la cuenta el cual se deberia cancelar/prohibir si aun hay pedidos sin resolver/pendientes, el "borrado" (anonimizado) de cualquier tienda que tenga en casacada junto con las sucursales, empleados, productos, ordenes y movimientos monetarios que tenga creadas en ese momento.
 
 ## Puntos de entrada
 - **Solicitar el borrado** (arranca el proceso):
