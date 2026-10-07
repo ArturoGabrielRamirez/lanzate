@@ -3535,7 +3535,7 @@
       },
       "addPaymentDescription": "Pending amount: {pending}",
       "lockedAmountHint": "Amount locked — multiple payments are disabled for this store.",
-      "refundDescription": "Refund up to {amount} back to the customer.",
+      "refundDescription": "Refund up to {amount} back to the customer. This records the refund in Lanzate — if the payment was made via MercadoPago, issue the actual money transfer from your MercadoPago account (Activity → Refund money); it isn't triggered automatically from here.",
       "refundReason": "Refund reason",
       "refundReasonPlaceholder": "Optional note for the refund",
       "itemsReturned": "Items were returned to inventory",
