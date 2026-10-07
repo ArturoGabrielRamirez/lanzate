@@ -102,7 +102,7 @@ describe('getBranchPaymentMethodsData', () => {
 describe('updateBranchPaymentMethodsData', () => {
     it('should create new records and update existing ones (upsert)', async () => {
         // First call: create TRANSFER record
-        await updateBranchPaymentMethodsData(TEST_BRANCH_ID, [
+        await updateBranchPaymentMethodsData(TEST_BRANCH_ID, TEST_STORE_ID, [
             { method: 'TRANSFER', isEnabled: true, label: 'Transferencia', surchargeRate: 0 },
         ]);
 
@@ -114,7 +114,7 @@ describe('updateBranchPaymentMethodsData', () => {
         expect(afterCreate!.isEnabled).toBe(true);
 
         // Second call: update the same record (change label and disable it)
-        await updateBranchPaymentMethodsData(TEST_BRANCH_ID, [
+        await updateBranchPaymentMethodsData(TEST_BRANCH_ID, TEST_STORE_ID, [
             { method: 'TRANSFER', isEnabled: false, label: 'Wire Transfer', surchargeRate: 0.02 },
         ]);
 

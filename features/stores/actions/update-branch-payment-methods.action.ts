@@ -51,6 +51,7 @@ export async function updateBranchPaymentMethodsAction(
 
         const result = await updateBranchPaymentMethodsData(
             validatedInput.branchId,
+            validatedInput.storeId,
             validatedInput.methods as UpdateBranchPaymentMethodsInput['methods']
         );
 

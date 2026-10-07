@@ -1,11 +1,23 @@
+import { BRANCH_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import type { BranchPaymentMethodConfig } from '@/features/stores/types/branch-payment-methods.types';
 import { prisma } from '@/lib/prisma';
 
+/**
+ * Verifies branchId actually belongs to storeId before touching anything —
+ * the caller only proved permission over storeId (requireStoreAccessForAction),
+ * never that branchId is one of that store's own branches. Without this, a
+ * valid owner/employee could submit a foreign branchId and overwrite another
+ * store's collection methods (alias/CBU/CUIT/MP link) — see docs/branch-create.md #68.
+ */
 export async function updateBranchPaymentMethodsData(
     branchId: string,
+    storeId: string,
     methods: BranchPaymentMethodConfig[]
 ) {
     return prisma.$transaction(async (tx) => {
+        const branch = await tx.branch.findFirst({ where: { id: branchId, storeId }, select: { id: true } });
+        if (!branch) throw new Error(BRANCH_ERROR_MESSAGES.NOT_FOUND);
+
         await tx.branchPaymentMethod.deleteMany({ where: { branchId } });
         await tx.branchPaymentMethod.createMany({
             data: methods.filter((config) => config.isEnabled).map((config) => ({
