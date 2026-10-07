@@ -19,6 +19,15 @@ export async function getStoreLayoutDataAction(subdomain: string) {
       throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
     }
 
+    // Explicit guard, not an accident of the subdomain rename on close (see
+    // docs/store-delete.md #58): this is the single chokepoint every page
+    // under /stores/[subdomain]/* renders behind, so this is also what was
+    // silently protecting the ~15 pages that call getStoreAccessContextData
+    // directly instead of the requireStoreAccess helper (#104).
+    if (accessContext.store.deletedAt) {
+      throw new Error(STORE_ERROR_MESSAGES.NOT_FOUND);
+    }
+
     const storeId = accessContext.store.id;
 
     const [notificationsData, sidebarAccessContext] = await Promise.all([

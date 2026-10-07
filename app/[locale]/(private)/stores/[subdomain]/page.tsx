@@ -20,7 +20,7 @@ export default async function StoreRootPage({ params }: StorefrontPageProps) {
 
   const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
 
-  if (!accessContext) {
+  if (!accessContext || accessContext.store.deletedAt) {
     redirect(`/${locale}/stores`);
   }
 

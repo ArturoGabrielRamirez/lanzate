@@ -25,6 +25,7 @@ export default async function StoreAppearancePage({ params }: StorefrontPageProp
     ]);
 
     if (!accessContext) notFound();
+    if (accessContext.store.deletedAt) notFound();
 
     if (!accessContext.isOwner && !accessContext.permissions.can_manage_store) {
         return <StoreAccessDenied storeName={accessContext.store.name} backHref={`/${locale}/stores/${subdomain}`} />;

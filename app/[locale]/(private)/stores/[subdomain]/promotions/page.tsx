@@ -39,6 +39,7 @@ export default async function PromotionsPage({ params, searchParams }: Promotion
   if (!accessContext) {
     notFound();
   }
+  if (accessContext.store.deletedAt) notFound();
 
   // Promotions management requires owner role or can_manage_promotions permission
   if (!accessContext.isOwner && !accessContext.permissions.can_manage_promotions) {

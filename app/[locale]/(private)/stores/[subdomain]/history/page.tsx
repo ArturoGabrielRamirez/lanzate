@@ -39,6 +39,7 @@ export default async function HistoryPage({ params, searchParams }: HistoryPageP
 
   const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
   if (!accessContext) notFound();
+  if (accessContext.store.deletedAt) notFound();
 
   if (!accessContext.isOwner && !accessContext.permissions.can_view_reports) {
     return (

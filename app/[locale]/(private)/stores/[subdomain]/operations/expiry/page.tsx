@@ -37,6 +37,7 @@ export default async function OperationsExpiryPage({
   if (!accessContext) {
     notFound();
   }
+  if (accessContext.store.deletedAt) notFound();
 
   if (!accessContext.isOwner && !accessContext.permissions.can_manage_stock) {
     return (
