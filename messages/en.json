@@ -734,6 +734,7 @@
         "exceeded": "You have reached the store limit for your plan."
       },
       "subdomainTaken": "This subdomain is already taken. Please choose a different one.",
+      "subdomainReserved": "This subdomain is reserved and cannot be used. Please choose a different one.",
       "notAuthenticated": "You must be logged in to continue",
       "notFound": "Store not found",
       "subdomainRequired": "Subdomain is required",

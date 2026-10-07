@@ -3,6 +3,10 @@
 > Parte de la documentación de ciclo de vida de Cuenta/Tienda/Sucursal. Ver el [índice](./account-store-branch-lifecycle.md) para el resumen general, el diagrama de cascadas, y el mapa de qué hallazgo vive en qué archivo.
 > Relevado sobre la rama `feature/restyle-storefront`.
 
+## Mi idea original
+
+La creacion de la cuenta deberia poder guardar los datos del usuario en la DB, enviar un link de verificacion y luego dejarlo hacer login.
+
 ## Puntos de entrada
 - **A) Email + contraseña** — [handle-signup.action.ts](../features/auth/actions/handle-signup.action.ts) — sólo crea el usuario de **Supabase Auth** (sin sesión: el proyecto exige confirmar el email, ver `email_not_confirmed` en `handle-login.action.ts`).
 - **B) OAuth (Google / Facebook)** — [app/auth/callback/route.ts](../app/auth/callback/route.ts) — Supabase ya crea el usuario de Auth y la sesión antes de que corra este código.

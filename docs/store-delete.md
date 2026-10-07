@@ -3,6 +3,11 @@
 > Parte de la documentación de ciclo de vida de Cuenta/Tienda/Sucursal. Ver el [índice](./account-store-branch-lifecycle.md) para el resumen general, el diagrama de cascadas, la definición de "pedido en curso", y el mapa de qué hallazgo vive en qué archivo.
 > Varios hallazgos de este archivo tocan también [marketplace.md](./marketplace.md) (MercadoPago/Billing) — se detalla acá, con una referencia corta desde el otro lado.
 
+
+## Mi idea original
+
+El "borrado" (anonimizado) de tienda deberia anonimizar la tienda dando la experiencia de que la tienda se borro en el frontend/UI. 
+
 ## Puntos de entrada
 - **Manual** (el dueño, desde `/stores/[subdomain]/settings/danger`, escribiendo el nombre exacto para confirmar) → [delete-store.action.ts](../features/stores/actions/delete-store.action.ts). Quién puede: **sólo el dueño** (`getOwnedStoreByIdData` filtra por `ownerId`; un empleado, aunque tenga permisos, recibe `NOT_FOUND`).
 - **Forzado por abandono de cuenta** (cron, ver [account-delete.md](./account-delete.md) Etapa 4) → [force-close-abandoned-stores.service.ts](../features/stores/services/force-close-abandoned-stores.service.ts). Mismo efecto final que el cierre manual, con dos diferencias: no chequea pedidos abiertos (ver Decisiones de negocio) y no corre resolución de stock al archivar las sucursales (ver [branch-delete.md](./branch-delete.md)).

@@ -1,6 +1,6 @@
 import * as yup from 'yup';
 
-import { RESERVED_SUBDOMAINS } from '@/features/subdomain/constants';
+import { isReservedSubdomain } from '@/features/subdomain/constants';
 
 export const STORE_VALIDATION_KEYS = {
   NAME_REQUIRED: 'validation.store.name.required',
@@ -39,7 +39,7 @@ export const storeBasicInfoSchema = yup.object({
     .test(
       'not-reserved',
       STORE_VALIDATION_KEYS.SUBDOMAIN_RESERVED,
-      (value) => !value || !RESERVED_SUBDOMAINS.includes(value)
+      (value) => !value || !isReservedSubdomain(value)
     ),
 });
 

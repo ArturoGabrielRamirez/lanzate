@@ -738,6 +738,7 @@
         "exceeded": "Alcanzaste el límite de tiendas de tu plan."
       },
       "subdomainTaken": "Este subdominio ya esta en uso. Por favor elige uno diferente.",
+      "subdomainReserved": "Este subdominio está reservado y no se puede usar. Por favor elegí uno diferente.",
       "notAuthenticated": "Debés iniciar sesion para continuar",
       "notFound": "Tienda no encontrada",
       "subdomainRequired": "El subdominio es obligatorio",

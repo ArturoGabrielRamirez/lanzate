@@ -48,6 +48,7 @@ export const STORE_ERROR_MESSAGES = {
   DISABLED: 'errors.store.disabled',
   CLOSED: 'errors.store.closed',
   SUBDOMAIN_REQUIRED: 'errors.store.subdomainRequired',
+  SUBDOMAIN_RESERVED: 'errors.store.subdomainReserved',
   STORE_ID_REQUIRED: 'errors.store.storeIdRequired',
   LIMIT_REACHED_FREE: 'errors.store.limitReached.free',
   LIMIT_REACHED_PRO: 'errors.store.limitReached.pro',
