@@ -757,6 +757,7 @@
         "exceeded": "Alcanzaste el límite de sucursales de tu plan."
       },
       "mainAlreadyExists": "Ya existe una sucursal principal para esta tienda",
+      "nameTaken": "Ya existe una sucursal con ese nombre en esta tienda. Elegí uno diferente.",
       "storeNotFound": "Tienda no encontrada",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente.",
       "notFound": "Sucursal no encontrada",

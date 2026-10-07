@@ -44,6 +44,7 @@ import { AccountType, Prisma } from '@prisma/client';
 
 import { BRANCH_ERROR_MESSAGES, STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { createBranchData, countStoreBranchesData, getStoreBranchesData } from '@/features/stores/data';
+import { branchNameExistsData } from '@/features/stores/data/branch-name-exists.data';
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 import type { Branch } from '@/features/stores/types/branch';
 import type { CreateBranchDataInput } from '@/features/stores/types/data';
@@ -112,6 +113,15 @@ export async function createBranchService(
             if (hasMainBranch) {
                 throw new Error(BRANCH_ERROR_MESSAGES.MAIN_ALREADY_EXISTS);
             }
+        }
+
+        // Same name, normalized (trim + case-insensitive), as another active
+        // branch of this store — a friendly error ahead of the partial
+        // unique index that backstops this at the DB level (docs/branch-create.md #70).
+        // Covered by the same store-row lock taken above, so this also
+        // serializes against a concurrent create racing on the same name.
+        if (await branchNameExistsData(input.storeId, input.name, undefined, tx)) {
+            throw new Error(BRANCH_ERROR_MESSAGES.NAME_TAKEN);
         }
 
         return createBranchData(input, tx);

@@ -65,6 +65,7 @@ export const BRANCH_ERROR_MESSAGES = {
   LIMIT_REACHED_PRO: 'errors.branch.limitReached.pro',
   LIMIT_REACHED_EXCEEDED: 'errors.branch.limitReached.exceeded',
   MAIN_ALREADY_EXISTS: 'errors.branch.mainAlreadyExists',
+  NAME_TAKEN: 'errors.branch.nameTaken',
   GENERIC_ERROR: 'errors.branch.genericError',
   NOT_FOUND: 'errors.branch.notFound',
   UPDATE_FAILED: 'errors.branch.updateFailed',

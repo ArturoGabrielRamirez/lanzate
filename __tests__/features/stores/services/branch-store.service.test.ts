@@ -4,6 +4,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
 import { createBranchService } from '@/features/stores/services/create-branch.service';
 import { createStoreService } from '@/features/stores/services/create-store.service';
 import { setMainBranchService } from '@/features/stores/services/set-main-branch.service';
+import { updateBranchService } from '@/features/stores/services/update-branch.service';
 import { prisma } from '@/lib/prisma';
 
 const TEST_USER_ID = 'test-service-user-id';
@@ -184,5 +185,111 @@ describe('setMainBranchService — docs/branch-create.md #64', () => {
         const mains = await prisma.branch.findMany({ where: { storeId: store.id, isMain: true } });
         expect(mains).toHaveLength(1);
         expect(mains[0].id).toBe(currentMain.id);
+    });
+});
+
+describe('branch name uniqueness per store — docs/branch-create.md #70', () => {
+    const TEST_USER_ID_2 = 'test-service-user-id-branch-names';
+    const TEST_STORE_SUBDOMAIN_2 = 'service-test-store-branch-names';
+    let storeId: string;
+
+    beforeAll(async () => {
+        await prisma.branch.deleteMany({ where: { store: { ownerId: TEST_USER_ID_2 } } });
+        await prisma.store.deleteMany({ where: { ownerId: TEST_USER_ID_2 } });
+        await prisma.user.deleteMany({ where: { id: TEST_USER_ID_2 } });
+
+        await prisma.user.create({
+            data: {
+                id: TEST_USER_ID_2,
+                email: 'branch-names@test.com',
+                username: 'branchnamesuser',
+                supabaseId: 'supabase-branch-names-id',
+                subscription: { create: { accountType: AccountType.ENTERPRISE } },
+            },
+        });
+
+        const store = await createStoreService(
+            { name: 'Branch Names Test Store', description: 'Testing name uniqueness', subdomain: TEST_STORE_SUBDOMAIN_2 },
+            TEST_USER_ID_2
+        );
+        storeId = store.id;
+    });
+
+    afterAll(async () => {
+        await prisma.branch.deleteMany({ where: { store: { ownerId: TEST_USER_ID_2 } } });
+        await prisma.store.deleteMany({ where: { ownerId: TEST_USER_ID_2 } });
+        await prisma.user.deleteMany({ where: { id: TEST_USER_ID_2 } });
+    });
+
+    it('rejects creating a branch with the same name (exact match) as an existing one', async () => {
+        // The store's auto-created main branch is named after the store itself.
+        let rejected = false;
+        try {
+            await createBranchService(
+                { name: 'Branch Names Test Store', storeId, isMain: false },
+                TEST_USER_ID_2,
+                TEST_USER_ID_2
+            );
+        } catch (error) {
+            rejected = true;
+            expect((error as Error).message).toBe('errors.branch.nameTaken');
+        }
+        expect(rejected).toBe(true);
+    });
+
+    it('rejects creating a branch whose name only differs by case/whitespace', async () => {
+        let rejected = false;
+        try {
+            await createBranchService(
+                { name: '  branch names test store  ', storeId, isMain: false },
+                TEST_USER_ID_2,
+                TEST_USER_ID_2
+            );
+        } catch {
+            rejected = true;
+        }
+        expect(rejected).toBe(true);
+    });
+
+    it('allows a genuinely different name', async () => {
+        const branch = await createBranchService(
+            { name: 'Sucursal Norte', storeId, isMain: false },
+            TEST_USER_ID_2,
+            TEST_USER_ID_2
+        );
+        expect(branch.name).toBe('Sucursal Norte');
+    });
+
+    it('rejects renaming a branch to collide with another branch of the same store', async () => {
+        const target = await prisma.branch.findFirstOrThrow({ where: { storeId, name: 'Sucursal Norte' } });
+
+        let rejected = false;
+        try {
+            await updateBranchService(target.id, storeId, { name: 'Branch Names Test Store' });
+        } catch (error) {
+            rejected = true;
+            expect((error as Error).message).toBe('errors.branch.nameTaken');
+        }
+        expect(rejected).toBe(true);
+    });
+
+    it('allows updating a branch and keeping its own current name (no false self-collision)', async () => {
+        const target = await prisma.branch.findFirstOrThrow({ where: { storeId, name: 'Sucursal Norte' } });
+
+        const updated = await updateBranchService(target.id, storeId, { name: 'Sucursal Norte', phone: '+5491100000000' });
+        expect(updated.name).toBe('Sucursal Norte');
+        expect(updated.phone).toBe('+5491100000000');
+    });
+
+    it('the partial unique index backstops this at the DB level too', async () => {
+        const mainBranch = await prisma.branch.findFirstOrThrow({ where: { storeId, name: 'Branch Names Test Store' } });
+
+        let rejected = false;
+        try {
+            await prisma.branch.update({ where: { id: mainBranch.id }, data: { name: 'Sucursal Norte' } });
+        } catch {
+            rejected = true;
+        }
+        expect(rejected).toBe(true);
     });
 });

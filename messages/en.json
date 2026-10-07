@@ -753,6 +753,7 @@
         "exceeded": "You have reached the branch limit for your plan."
       },
       "mainAlreadyExists": "A main branch already exists for this store",
+      "nameTaken": "A branch with that name already exists in this store. Choose a different one.",
       "storeNotFound": "Store not found",
       "genericError": "An error occurred. Please try again.",
       "notFound": "Branch not found",
