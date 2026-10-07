@@ -48,6 +48,17 @@ export interface StoreClosedEmailProps {
 }
 
 /**
+ * Props for the BranchCreatedEmail template.
+ */
+export interface BranchCreatedEmailProps {
+  email: string;
+  storeName: string;
+  branchName: string;
+  /** Set only when the actor isn't the owner — an employee with can_manage_branches created this. */
+  createdByEmail?: string;
+}
+
+/**
  * Props for the FirstProductEmail template.
  */
 export interface FirstProductEmailProps {
