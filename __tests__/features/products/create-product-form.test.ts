@@ -65,9 +65,6 @@ describe('generateVariantCombinations', () => {
     for (const variant of variants) {
       expect(variant.sku).toBe('');
       expect(variant.price).toBe(0);
-      expect(variant.promotionalPrice).toBeNull();
-      expect(variant.cost).toBeNull();
-      expect(variant.isEnabled).toBe(true);
       expect(variant.id).toBeTruthy();
     }
   });
@@ -122,6 +119,7 @@ describe('mapFormStateToActionInput', () => {
     const formState: CreateProductFormState = {
       ...CREATE_PRODUCT_INITIAL_VALUES,
       basicInfo: {
+        ...CREATE_PRODUCT_INITIAL_VALUES.basicInfo,
         name: 'Mi Producto',
         description: 'Una descripcion',
         slug: 'mi-producto',
@@ -157,6 +155,7 @@ describe('mapFormStateToActionInput', () => {
     const formState: CreateProductFormState = {
       ...CREATE_PRODUCT_INITIAL_VALUES,
       basicInfo: {
+        ...CREATE_PRODUCT_INITIAL_VALUES.basicInfo,
         name: 'Camiseta',
         description: 'Camiseta deportiva',
         slug: 'camiseta',
@@ -185,23 +184,24 @@ describe('mapFormStateToActionInput', () => {
             id: 'var-12345678-rest',
             sku: 'CAM-S',
             price: 29.99,
-            promotionalPrice: 24.99,
-            cost: 10,
+            stock: null,
             attributeValueIds: ['val-1'],
             attributeCombination: 'S',
-            isEnabled: true,
+            physical: null,
+            digital: null,
           },
           {
             id: 'var-87654321-rest',
             sku: '',
             price: 29.99,
-            promotionalPrice: null,
-            cost: null,
+            stock: null,
             attributeValueIds: ['val-2'],
             attributeCombination: 'M',
-            isEnabled: true,
+            physical: null,
+            digital: null,
           },
         ],
+        simpleVariant: { price: null, stock: 0, barcode: '', sku: '' },
       },
     };
 
@@ -210,19 +210,15 @@ describe('mapFormStateToActionInput', () => {
     // Attributes should be mapped
     expect(result.attributes).toHaveLength(1);
     expect(result.attributes![0].name).toBe('Talla');
-    expect(result.attributes![0].values).toEqual(['S', 'M']);
+    expect(result.attributes![0].values).toEqual([{ id: 'val-1', value: 'S' }, { id: 'val-2', value: 'M' }]);
 
     // Variants should be mapped (both enabled)
     expect(result.variants).toHaveLength(2);
     expect(result.variants![0].sku).toBe('CAM-S');
     expect(result.variants![0].price).toBe(29.99);
-    expect(result.variants![0].promotionalPrice).toBe(24.99);
-    expect(result.variants![0].cost).toBe(10);
 
     // Second variant has no SKU, should get auto-generated
     expect(result.variants![1].sku).toContain('SKU-');
-    expect(result.variants![1].promotionalPrice).toBeUndefined();
-    expect(result.variants![1].cost).toBeUndefined();
 
     // SEO title should be present when non-empty
     expect(result.basicInfo.seoTitle).toBe('Camiseta SEO');
@@ -233,6 +229,7 @@ describe('mapFormStateToActionInput', () => {
     const formState: CreateProductFormState = {
       ...CREATE_PRODUCT_INITIAL_VALUES,
       basicInfo: {
+        ...CREATE_PRODUCT_INITIAL_VALUES.basicInfo,
         name: 'Ebook',
         description: 'Un libro digital',
         slug: 'ebook',
@@ -250,6 +247,8 @@ describe('mapFormStateToActionInput', () => {
         isNew: true,
         isOnSale: false,
         allowPromotions: true,
+        tracksExpiry: false,
+        initialBatch: null,
         physical: null,
         digital: {
           downloadUrl: 'https://example.com/ebook.pdf',
@@ -282,10 +281,11 @@ describe('mapFormStateToActionInput', () => {
     expect(variant.downloadLimit).toBe(3);
   });
 
-  it('should exclude disabled variants from the action input', () => {
+  it('should map all variants from the form to action input', () => {
     const formState: CreateProductFormState = {
       ...CREATE_PRODUCT_INITIAL_VALUES,
       basicInfo: {
+        ...CREATE_PRODUCT_INITIAL_VALUES.basicInfo,
         name: 'Producto',
         description: '',
         slug: 'producto',
@@ -314,37 +314,40 @@ describe('mapFormStateToActionInput', () => {
             id: 'var-11111111-rest',
             sku: 'RED-01',
             price: 50,
-            promotionalPrice: null,
-            cost: null,
+            stock: null,
             attributeValueIds: ['val-1'],
             attributeCombination: 'Rojo',
-            isEnabled: true,
+            physical: null,
+            digital: null,
           },
           {
             id: 'var-22222222-rest',
             sku: 'BLU-01',
             price: 50,
-            promotionalPrice: null,
-            cost: null,
+            stock: null,
             attributeValueIds: ['val-2'],
             attributeCombination: 'Azul',
-            isEnabled: false,
+            physical: null,
+            digital: null,
           },
         ],
+        simpleVariant: { price: null, stock: 0, barcode: '', sku: '' },
       },
     };
 
     const result = mapFormStateToActionInput(formState, storeId);
 
-    // Only enabled variant should be included
-    expect(result.variants).toHaveLength(1);
+    // Both variants should be included
+    expect(result.variants).toHaveLength(2);
     expect(result.variants![0].sku).toBe('RED-01');
+    expect(result.variants![1].sku).toBe('BLU-01');
   });
 
   it('should map images with position and primary flag', () => {
     const formState: CreateProductFormState = {
       ...CREATE_PRODUCT_INITIAL_VALUES,
       basicInfo: {
+        ...CREATE_PRODUCT_INITIAL_VALUES.basicInfo,
         name: 'Producto con imagenes',
         description: '',
         slug: 'producto-imagenes',
@@ -363,6 +366,7 @@ describe('mapFormStateToActionInput', () => {
             altText: 'Imagen principal',
             position: 0,
             isPrimary: true,
+            status: 'uploaded' as const,
           },
           {
             id: 'img-2',
@@ -370,6 +374,7 @@ describe('mapFormStateToActionInput', () => {
             altText: 'Imagen secundaria',
             position: 1,
             isPrimary: false,
+            status: 'uploaded' as const,
           },
         ],
       },

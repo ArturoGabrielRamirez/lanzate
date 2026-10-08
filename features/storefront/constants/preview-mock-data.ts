@@ -9,7 +9,7 @@ export const PREVIEW_MOCK_PRODUCTS: StorefrontProduct[] = [
         isOnSale: false,
         isFeatured: true,
         images: [],
-        variants: [{ price: 1500, promotionalPrice: null }],
+        variants: [{ id: 'preview-v1', price: 1500, promotionalPrice: null }],
     },
     {
         id: 'preview-2',
@@ -19,7 +19,7 @@ export const PREVIEW_MOCK_PRODUCTS: StorefrontProduct[] = [
         isOnSale: true,
         isFeatured: true,
         images: [],
-        variants: [{ price: 2999, promotionalPrice: 2499 }],
+        variants: [{ id: 'preview-v2', price: 2999, promotionalPrice: 2499 }],
     },
     {
         id: 'preview-3',
@@ -29,7 +29,7 @@ export const PREVIEW_MOCK_PRODUCTS: StorefrontProduct[] = [
         isOnSale: false,
         isFeatured: true,
         images: [],
-        variants: [{ price: 899, promotionalPrice: null }],
+        variants: [{ id: 'preview-v3', price: 899, promotionalPrice: null }],
     },
     {
         id: 'preview-4',
@@ -39,6 +39,6 @@ export const PREVIEW_MOCK_PRODUCTS: StorefrontProduct[] = [
         isOnSale: true,
         isFeatured: true,
         images: [],
-        variants: [{ price: 4500, promotionalPrice: 3999 }],
+        variants: [{ id: 'preview-v4', price: 4500, promotionalPrice: 3999 }],
     },
 ];

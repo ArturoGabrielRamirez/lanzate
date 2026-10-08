@@ -133,7 +133,7 @@ import { ChatInput } from '@/features/ai-assistant/components/ai-assistant-panel
 
 describe('AiAssistantPanel', () => {
   const defaultProps = {
-    storeId: 'store-abc123',
+    initialStoreId: 'store-abc123',
     userId: 'user-xyz789',
     planType: 'FREE',
   };

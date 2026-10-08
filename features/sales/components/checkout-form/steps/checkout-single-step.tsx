@@ -33,8 +33,8 @@ import { usePosCheckoutContext } from '@/features/sales/components/checkout-form
 import {
   ALL_CHECKOUT_MODES,
   MODES_ALLOW_PARTIAL,
-  MODES_WITHOUT_PAYMENT,
 } from '@/features/sales/constants/checkout-form'
+import { MODES_WITHOUT_PAYMENT } from '@/features/sales/constants/pos'
 import { CHECKOUT_MODE_ICONS } from '@/features/sales/constants/checkout-mode-icons.constants'
 import { paymentCellFocus } from '@/features/sales/stores/payment-cell-focus'
 import { paymentNavActive } from '@/features/sales/stores/payment-nav-active'

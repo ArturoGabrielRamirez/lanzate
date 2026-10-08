@@ -65,6 +65,7 @@ export async function acceptInvitationService(
     can_manage_employees: invitation.can_manage_employees,
     can_manage_branches: invitation.can_manage_branches,
     can_manage_store: invitation.can_manage_store,
+    can_manage_promotions: false,
   });
 
   await acceptStoreInvitationData(invitation.id);

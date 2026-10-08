@@ -166,6 +166,8 @@ describe('Order cancellation + refunds', () => {
   it('should cancel storefront order and release reservations', async () => {
     const sf = await createStorefrontOrderData({
       userId: testUserId,
+      storeShippingFlatRate: null,
+      storeShippingFreeAbove: null,
       input: {
         storeId: testStoreId,
         branchId: testBranchId,

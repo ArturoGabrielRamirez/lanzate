@@ -13,6 +13,8 @@
 
 import { describe, it, expect, mock, beforeEach } from 'bun:test';
 
+import { SurchargeType } from '@prisma/client';
+
 // ---- Mock next/cache before any action imports ----
 const mockRevalidatePath = mock(() => {});
 
@@ -121,7 +123,7 @@ describe('updateBranchPaymentMethodsAction — persists changes and revalidates 
         const result = await updateBranchPaymentMethodsAction({
             branchId: 'branch-id',
             storeId: 'store-id',
-            methods: [{ method: 'CASH', isEnabled: true, surchargeRate: 0 }],
+            methods: [{ method: 'CASH', isEnabled: true, surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true }],
         });
 
         expect(result.hasError).toBe(false);
@@ -134,7 +136,7 @@ describe('updateBranchPaymentMethodsAction — persists changes and revalidates 
 describe('updateBranchPaymentMethodsAction — non-owner user', () => {
     it('should return hasError=true when store ownership check fails', async () => {
         // Override getOwnedStoreByIdData to return null (not owner)
-        mockGetOwnedStoreByIdData.mockImplementationOnce(async () => null);
+        mockGetOwnedStoreByIdData.mockImplementationOnce(async () => null as unknown as { id: string; name: string });
 
         const { updateBranchPaymentMethodsAction } = await import(
             '@/features/stores/actions/update-branch-payment-methods.action'
@@ -143,7 +145,7 @@ describe('updateBranchPaymentMethodsAction — non-owner user', () => {
         const result = await updateBranchPaymentMethodsAction({
             branchId: 'branch-id',
             storeId: 'other-store-id',
-            methods: [{ method: 'CASH', isEnabled: true, surchargeRate: 0 }],
+            methods: [{ method: 'CASH', isEnabled: true, surchargeType: SurchargeType.PERCENTAGE, surchargeValue: 0, posShowCollectionCard: true, posShowShareButtons: true, posShowQr: true, posShowBrands: true }],
         });
 
         expect(result.hasError).toBe(true);

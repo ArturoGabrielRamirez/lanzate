@@ -11,7 +11,6 @@ export const ALL_CHECKOUT_MODES: PosCheckoutMode[] = [
   "QUOTE",
 ];
 
-export const MODES_WITHOUT_PAYMENT = ["UNPAID", "QUOTE"] as const;
 export const MODES_ALLOW_PARTIAL = ["RESERVED", "PREORDER"] as const;
 export const BAR_SEGMENTS = 14;
 

@@ -230,6 +230,7 @@ export interface ProductCardProps {
   product: Product & {
     images?: ProductImage[];
     variants?: StorefrontVariant[];
+    hasActiveCampaign?: boolean;
   };
   storeSubdomain: string;
 }
@@ -505,6 +506,7 @@ export interface VariantDetailActionsCardProps {
   variant: AdminVariantDetail;
   subdomain: string;
   canDelete?: boolean;
+  canEdit?: boolean;
 }
 
 export interface VariantDetailActionsFetcherProps {

@@ -106,7 +106,7 @@ export function ConversationListView({
       if (result.hasError) {
         setErrorMessage(result.message);
       } else {
-        setConversations(result.payload.conversations);
+        setConversations(result.payload!.conversations);
       }
 
       setIsLoading(false);

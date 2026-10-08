@@ -149,7 +149,7 @@ describe('Create Store Action - Input Validation', () => {
     const formData = new FormData();
     formData.append('subdomain', 'test-store');
 
-    const result = await createStoreAction(formData);
+    const result = await createStoreAction(formData as unknown as Record<string, unknown>);
 
     expect(result.hasError).toBe(true);
     expect(result.payload).toBeNull();
@@ -165,7 +165,7 @@ describe('Create Store Action - Input Validation', () => {
     const formData = new FormData();
     formData.append('name', 'Test Store');
 
-    const result = await createStoreAction(formData);
+    const result = await createStoreAction(formData as unknown as Record<string, unknown>);
 
     expect(result.hasError).toBe(true);
     expect(result.payload).toBeNull();
@@ -182,7 +182,7 @@ describe('Create Store Action - Input Validation', () => {
     formData.append('name', 'Test Store');
     formData.append('subdomain', 'invalid subdomain');
 
-    const result = await createStoreAction(formData);
+    const result = await createStoreAction(formData as unknown as Record<string, unknown>);
 
     expect(result.hasError).toBe(true);
     expect(result.payload).toBeNull();
@@ -199,7 +199,7 @@ describe('Create Store Action - Input Validation', () => {
     formData.append('name', 'Test Store');
     formData.append('subdomain', 'ab');
 
-    const result = await createStoreAction(formData);
+    const result = await createStoreAction(formData as unknown as Record<string, unknown>);
 
     expect(result.hasError).toBe(true);
     expect(result.payload).toBeNull();
@@ -226,7 +226,7 @@ describe('Create Store Action - Store Creation', () => {
     // Note: This test requires proper session/auth setup
     // It will fail if no user is authenticated
     // In a real scenario, you would mock the session
-    const result = await createStoreAction(formData);
+    const result = await createStoreAction(formData as unknown as Record<string, unknown>);
 
     // Check response structure
     expect(result).toHaveProperty('hasError');
@@ -251,7 +251,7 @@ describe('Create Store Action - Store Creation', () => {
     formData.append('name', 'Uppercase Test');
     formData.append('subdomain', 'UPPERCASE-TEST');
 
-    const result = await createStoreAction(formData);
+    const result = await createStoreAction(formData as unknown as Record<string, unknown>);
 
     // If successful, verify subdomain was transformed to lowercase
     if (!result.hasError && result.payload) {
@@ -273,7 +273,7 @@ describe('Create Store Action - Store Limit Enforcement', () => {
 
     // Note: This assumes the action is called with freeAtLimit user context
     // In a real implementation, you would mock the session to return this user
-    const result = await createStoreAction(formData);
+    const result = await createStoreAction(formData as unknown as Record<string, unknown>);
 
     // Verify response structure
     expect(result).toHaveProperty('hasError');
@@ -296,14 +296,14 @@ describe('Create Store Action - Unique Constraint Handling', () => {
     formData1.append('name', 'Unique Test Store');
     formData1.append('subdomain', 'unique-test');
 
-    await createStoreAction(formData1);
+    await createStoreAction(formData1 as unknown as Record<string, unknown>);
 
     // Then try to create another store with the same subdomain
     const formData2 = new FormData();
     formData2.append('name', 'Duplicate Subdomain Store');
     formData2.append('subdomain', 'unique-test');
 
-    const result = await createStoreAction(formData2);
+    const result = await createStoreAction(formData2 as unknown as Record<string, unknown>);
 
     // Should return error for duplicate subdomain
     if (result.hasError) {
@@ -325,7 +325,7 @@ describe('Create Store Action - Path Revalidation', () => {
     formData.append('name', 'Revalidation Test Store');
     formData.append('subdomain', 'revalidation-test');
 
-    const result = await createStoreAction(formData);
+    const result = await createStoreAction(formData as unknown as Record<string, unknown>);
 
     // Verify response structure
     expect(result).toHaveProperty('hasError');

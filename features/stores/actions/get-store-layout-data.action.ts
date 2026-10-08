@@ -39,6 +39,6 @@ export async function getStoreLayoutDataAction(subdomain: string) {
       ),
     ]);
 
-    return formatSuccess('', { storeId, sidebarAccessContext, notificationsData });
+    return formatSuccess('', { storeId, isEnabled: accessContext.store.isEnabled, sidebarAccessContext, notificationsData });
   });
 }

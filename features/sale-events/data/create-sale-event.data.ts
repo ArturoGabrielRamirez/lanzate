@@ -15,7 +15,7 @@ export async function createSaleEventData(
   storeId: string,
   input: CreateSaleEventInput,
 ): Promise<SaleEvent> {
-  const { name, discountType, value, scope, status, startAt, endAt, productIds, bundleId } =
+  const { name, discountType, value, scope, status, startAt, endAt, productIds } =
     input as CreateSaleEventInput & { status?: string };
 
   return prisma.saleEvent.create({
@@ -27,8 +27,7 @@ export async function createSaleEventData(
       startAt: new Date(startAt),
       endAt: endAt ? new Date(endAt) : null,
       storeId,
-      // Set bundleId only for BUNDLE scope
-      bundleId: scope === SaleEventScope.BUNDLE ? (bundleId ?? null) : null,
+      bundleId: null,
       // Create product associations for SPECIFIC_PRODUCTS scope
       ...(scope === SaleEventScope.SPECIFIC_PRODUCTS && productIds && productIds.length > 0
         ? {

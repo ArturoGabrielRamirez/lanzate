@@ -30,7 +30,7 @@ export async function summarizeConversationService(
 
   const result = await generateText({
     model: google('gemini-2.0-flash-lite'),
-    maxTokens: 300,
+    maxOutputTokens: 300,
     system: [
       'Sos un asistente que genera resúmenes compactos de conversaciones.',
       'Tu tarea es producir un resumen de una sola respuesta en español que preserve:',

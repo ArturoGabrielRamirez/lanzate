@@ -49,6 +49,12 @@ mock.module('@/features/stores/data/get-branch-payment-methods.data', () => ({
             aliasMp: null,
             paymentLink: null,
             internalNote: 'Nota interna super secreta',
+            cardBrands: null,
+            qrImageUrl: null,
+            posShowCollectionCard: true,
+            posShowShareButtons: true,
+            posShowQr: true,
+            posShowBrands: true,
         },
     ]),
 }));
@@ -83,6 +89,10 @@ describe('updateBranchPaymentMethodsAction — collection data fields', () => {
                     aliasMp: null,
                     paymentLink: null,
                     internalNote: 'Nota interna',
+                    posShowCollectionCard: true,
+                    posShowShareButtons: true,
+                    posShowQr: true,
+                    posShowBrands: true,
                 },
             ],
         });
@@ -132,6 +142,12 @@ describe('toPosPaymentMethods — POS privacy guarantee', () => {
                 aliasMp: null,
                 paymentLink: null,
                 internalNote: 'Dato confidencial',
+                cardBrands: null,
+                qrImageUrl: null,
+                posShowCollectionCard: true,
+                posShowShareButtons: true,
+                posShowQr: true,
+                posShowBrands: true,
             },
         ];
 

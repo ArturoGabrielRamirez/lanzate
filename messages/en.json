@@ -821,7 +821,8 @@
       "batchAlreadyApproved": "This adjustment has already been approved",
       "createFailed": "Failed to create batch",
       "actionFailed": "Failed to perform action on batch",
-      "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's."
+      "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's.",
+      "creditedQuantityExceedsBatch": "The credited quantity cannot exceed the batch quantity."
     },
     "employees": {
       "cannotInviteSelf": "The store owner cannot accept an invitation as an employee",

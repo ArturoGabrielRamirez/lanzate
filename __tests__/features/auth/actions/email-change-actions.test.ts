@@ -102,7 +102,7 @@ describe('handleRequestEmailChangeAction', () => {
       newEmailConfirmed: false,
       oldEmailConfirmedAt: null,
       newEmailConfirmedAt: null,
-    }));
+    }) as unknown as null);
 
     const { handleRequestEmailChangeAction } = await import(
       '@/features/auth/actions/handle-request-email-change.action'
@@ -166,7 +166,7 @@ describe('handleCheckEmailChangeStatusAction - completion detection', () => {
       newEmailConfirmed: false,
       oldEmailConfirmedAt: new Date(),
       newEmailConfirmedAt: null,
-    }));
+    }) as unknown as null);
 
     const { handleCheckEmailChangeStatusAction } = await import(
       '@/features/auth/actions/handle-check-email-change-status.action'

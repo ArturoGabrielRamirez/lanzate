@@ -24,7 +24,7 @@ import {
 import { getSaleEventForFlyerData } from '@/features/sale-events/data/get-sale-event-for-flyer.data';
 import { generateFlyerSchema } from '@/features/sale-events/schemas/generate-flyer.schema';
 import { generateFlyerService } from '@/features/sale-events/services/generate-flyer.service';
-import type { FlyerRateLimitEntry } from '@/features/sale-events/types';
+import type { FlyerRateLimitEntry, SaleEventWithProducts } from '@/features/sale-events/types';
 import { SaleEventScope } from '@/features/sale-events/types';
 import { deriveSaleEventDisplayStatus } from '@/features/sale-events/utils';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
@@ -168,7 +168,7 @@ export async function POST(
             .map((sep) => sep.product.images?.[0]?.url)
             .filter((url): url is string => !!url?.trim())
         : [];
-    const pngBuffer = await generateFlyerService(fullEvent, store, tagline, productImageUrls);
+    const pngBuffer = await generateFlyerService(fullEvent as unknown as SaleEventWithProducts, store, tagline, productImageUrls);
 
     return new NextResponse(new Uint8Array(pngBuffer), {
       status: 200,

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * WhatsApp Bot — Services Unit Tests
  *
  * Covers:
@@ -128,7 +128,7 @@ describe('verifyWhatsappSignature', () => {
 describe('buildWhatsappReadTools', () => {
   it('list_products output should NOT contain the product DB id', async () => {
     const tools = buildWhatsappReadTools(testStoreId);
-    const result = await tools.list_products.execute({ name_filter: undefined });
+    const result = await (tools.list_products.execute as unknown as (p: {name_filter?: string}) => Promise<string>)({ name_filter: undefined });
 
     expect(typeof result).toBe('string');
     // The product name should appear
@@ -143,7 +143,7 @@ describe('buildWhatsappReadTools', () => {
 
   it('list_branches output should NOT contain the branch DB id', async () => {
     const tools = buildWhatsappReadTools(testStoreId);
-    const result = await tools.list_branches.execute({});
+    const result = await (tools.list_branches.execute as unknown as () => Promise<string>)();
 
     expect(typeof result).toBe('string');
     // Branch name should appear
@@ -158,7 +158,7 @@ describe('buildWhatsappReadTools', () => {
 
   it('list_products returns empty message when no products match name_filter', async () => {
     const tools = buildWhatsappReadTools(testStoreId);
-    const result = await tools.list_products.execute({ name_filter: 'producto-que-no-existe-xyz' });
+    const result = await (tools.list_products.execute as unknown as (p: {name_filter?: string}) => Promise<string>)({ name_filter: 'producto-que-no-existe-xyz' });
 
     expect(typeof result).toBe('string');
     expect(result).toContain('No encontré productos');
@@ -189,7 +189,7 @@ describe('sendWhatsappMessage', () => {
     globalThis.fetch = mock(async (_url: RequestInfo, init?: RequestInit) => {
       capturedBody = init?.body as string;
       return new Response(JSON.stringify({ messages: [{ id: 'mock-id' }] }), { status: 200 });
-    }) as typeof fetch;
+    }) as unknown as typeof fetch;
 
     await sendWhatsappMessage({ to: '5491100000000', text: longText });
 
@@ -209,7 +209,7 @@ describe('sendWhatsappMessage', () => {
     globalThis.fetch = mock(async (_url: RequestInfo, init?: RequestInit) => {
       capturedBody = init?.body as string;
       return new Response(JSON.stringify({ messages: [{ id: 'mock-id' }] }), { status: 200 });
-    }) as typeof fetch;
+    }) as unknown as typeof fetch;
 
     await sendWhatsappMessage({ to: '5491100000000', text: exactText });
 
@@ -223,7 +223,7 @@ describe('sendWhatsappMessage', () => {
     const originalFetch = globalThis.fetch;
     globalThis.fetch = mock(async () => {
       return new Response('Unauthorized', { status: 401 });
-    }) as typeof fetch;
+    }) as unknown as typeof fetch;
 
     await expect(
       sendWhatsappMessage({ to: '5491100000000', text: 'test' })

@@ -59,8 +59,8 @@ function LegalEditForm({ initialDocType, initialContents }: LegalEditFormProps) 
     function handlePublish() {
         startTransition(async () => {
             const result = await publishLegalContentAction({ docType, content });
-            if (result?.error) {
-                toast.error(result.error);
+            if (result?.hasError) {
+                toast.error(result.message);
                 return;
             }
             toast.success(tForm('successToast'));

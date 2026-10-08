@@ -20,7 +20,7 @@ export async function updateSaleEventData(
   storeId: string,
   input: EditSaleEventInput,
 ): Promise<SaleEvent> {
-  const { name, discountType, value, scope, startAt, endAt, productIds, bundleId } = input;
+  const { name, discountType, value, scope, startAt, endAt, productIds } = input;
 
   // For SPECIFIC_PRODUCTS: replace all product associations
   if (scope === SaleEventScope.SPECIFIC_PRODUCTS) {
@@ -44,7 +44,7 @@ export async function updateSaleEventData(
       scope,
       startAt: new Date(startAt),
       endAt: endAt ? new Date(endAt) : null,
-      bundleId: scope === SaleEventScope.BUNDLE ? (bundleId ?? null) : null,
+      bundleId: null,
     },
   });
 }

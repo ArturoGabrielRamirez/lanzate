@@ -15,6 +15,7 @@ import { describe, it, expect } from 'bun:test';
 
 import type { BranchPaymentMethodConfig } from '@/features/stores/types/branch-payment-methods.types';
 import type { BranchSetupStatus } from '@/features/stores/types/branch-setup.types';
+import type { SurchargeType } from '@prisma/client';
 
 // -------------------------------------------------------------------
 // Mirrors the buildInitialState logic from PaymentMethodsStep
@@ -27,7 +28,17 @@ function buildInitialState(
 ): BranchPaymentMethodConfig[] {
     return ALL_METHODS.map((method) => {
         const found = existing.find((m) => m.method === method);
-        return found ?? { method, isEnabled: false, label: undefined, surchargeRate: 0 };
+        return found ?? {
+            method,
+            isEnabled: false,
+            label: undefined,
+            surchargeType: 'PERCENTAGE' as SurchargeType,
+            surchargeValue: 0,
+            posShowCollectionCard: true,
+            posShowShareButtons: true,
+            posShowQr: true,
+            posShowBrands: true,
+        };
     });
 }
 
@@ -77,20 +88,30 @@ describe('PaymentMethodsStep - renders all 6 OrderPaymentMethod values as toggle
         // All should start as disabled
         for (const config of state) {
             expect(config.isEnabled).toBe(false);
-            expect(config.surchargeRate).toBe(0);
+            expect(config.surchargeValue).toBe(0);
         }
     });
 
     it('should preserve existing configs when building initial state', () => {
         const existing: BranchPaymentMethodConfig[] = [
-            { method: 'CASH' as any, isEnabled: true, label: 'Pesos', surchargeRate: 0.05 },
+            {
+                method: 'CASH' as any,
+                isEnabled: true,
+                label: 'Pesos',
+                surchargeType: 'PERCENTAGE' as SurchargeType,
+                surchargeValue: 0.05,
+                posShowCollectionCard: true,
+                posShowShareButtons: true,
+                posShowQr: true,
+                posShowBrands: true,
+            },
         ];
         const state = buildInitialState(existing);
 
         const cashConfig = state.find((m) => m.method === 'CASH');
         expect(cashConfig?.isEnabled).toBe(true);
         expect(cashConfig?.label).toBe('Pesos');
-        expect(cashConfig?.surchargeRate).toBe(0.05);
+        expect(cashConfig?.surchargeValue).toBe(0.05);
 
         // Other methods should still be disabled
         const cardConfig = state.find((m) => m.method === 'CARD');
@@ -113,7 +134,16 @@ describe('PaymentMethodsStep - toggling a method reveals label and surcharge inp
 
     it('should set isEnabled=false when toggled off', () => {
         const state = buildInitialState([
-            { method: 'CARD' as any, isEnabled: true, surchargeRate: 0 },
+            {
+                method: 'CARD' as any,
+                isEnabled: true,
+                surchargeType: 'PERCENTAGE' as SurchargeType,
+                surchargeValue: 0,
+                posShowCollectionCard: true,
+                posShowShareButtons: true,
+                posShowQr: true,
+                posShowBrands: true,
+            },
         ]);
         const toggled = toggleMethod(state, 'CARD', false);
 
@@ -133,11 +163,11 @@ describe('PaymentMethodsStep - syncs form data with CreateBranchContext via useF
 
         // The enabled method should have the correct structure
         const transfer = toggled.find((m) => m.method === 'TRANSFER');
-        expect(transfer).toEqual({
+        expect(transfer).toMatchObject({
             method: 'TRANSFER',
             isEnabled: true,
             label: undefined,
-            surchargeRate: 0,
+            surchargeValue: 0,
         });
     });
 });

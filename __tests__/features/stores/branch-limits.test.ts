@@ -81,13 +81,17 @@ describe('Branch limits (FREE: 3 per store, including main)', () => {
       },
     });
 
+    const branchDefaults = { email: null, phone: null, address: null, supportsDelivery: true, supportsPickup: true, deliveryFlatRate: null, deliveryFreeAbove: null };
+
     await createBranchService(
-      { name: 'Branch 2', storeId: store.id, isMain: false },
+      { name: 'Branch 2', storeId: store.id, isMain: false, ...branchDefaults },
+      testUserIds.free,
       testUserIds.free
     );
 
     await createBranchService(
-      { name: 'Branch 3', storeId: store.id, isMain: false },
+      { name: 'Branch 3', storeId: store.id, isMain: false, ...branchDefaults },
+      testUserIds.free,
       testUserIds.free
     );
 
@@ -96,7 +100,8 @@ describe('Branch limits (FREE: 3 per store, including main)', () => {
 
     await expect(
       createBranchService(
-        { name: 'Branch 4', storeId: store.id, isMain: false },
+        { name: 'Branch 4', storeId: store.id, isMain: false, ...branchDefaults },
+        testUserIds.free,
         testUserIds.free
       )
     ).rejects.toThrow('errors.branch.limitReached.free');
@@ -111,9 +116,12 @@ describe('Branch limits (FREE: 3 per store, including main)', () => {
       },
     });
 
+    const branchDefaults2 = { email: null, phone: null, address: null, supportsDelivery: true, supportsPickup: true, deliveryFlatRate: null, deliveryFreeAbove: null };
+
     await expect(
       createBranchService(
-        { name: 'Invalid Branch', storeId: otherStore.id, isMain: false },
+        { name: 'Invalid Branch', storeId: otherStore.id, isMain: false, ...branchDefaults2 },
+        testUserIds.free,
         testUserIds.free
       )
     ).rejects.toThrow('errors.store.notFound');

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import React from 'react';
-import { vi } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => {
@@ -31,6 +31,7 @@ describe('FulfillmentActionButtons', () => {
           status: 'IN_PROGRESS',
           deliveryStatus: null,
           pickupStatus: 'READY_FOR_PICKUP',
+          digitalStatus: null,
         }}
       />
     );

@@ -51,7 +51,8 @@ describe('ProductBatch service — deriveExpiryStatus integration', () => {
   });
 
   it('5 — effective threshold falls back to store default when product override is null', () => {
-    const effectiveThreshold = null ?? STORE_DEFAULT_THRESHOLD;
+    const productOverride: number | null = null;
+    const effectiveThreshold = productOverride ?? STORE_DEFAULT_THRESHOLD;
     const status = deriveExpiryStatus(daysFromToday(5), effectiveThreshold);
     expect(status).toBe('NEAR_EXPIRY');
   });

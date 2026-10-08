@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Activity Log Data & Action Tests (Task Group 2)
  *
  * Focused tests for:
@@ -53,7 +53,7 @@ describe('getActivityLogsData – entityType filter', () => {
     await getActivityLogsData({
       storeId: 'store-abc',
       entityType: 'ORDER',
-      limit: 25,
+      page: 1, pageSize: 25,
     });
 
     expect(mockFindMany).toHaveBeenCalledTimes(1);
@@ -70,7 +70,7 @@ describe('getActivityLogsData – entityType filter', () => {
     await getActivityLogsData({
       storeId: 'store-abc',
       entityType: '',
-      limit: 25,
+      page: 1, pageSize: 25,
     });
 
     const callArgs = mockFindMany.mock.calls[0] as unknown as [{ where: Record<string, unknown> }];
@@ -93,7 +93,7 @@ describe('getActivityLogsData – date range filter', () => {
       storeId: 'store-abc',
       dateFrom: '2024-01-01',
       dateTo: '2024-01-31',
-      limit: 25,
+      page: 1, pageSize: 25,
     });
 
     const callArgs = mockFindMany.mock.calls[0] as unknown as [
@@ -113,7 +113,7 @@ describe('getActivityLogsData – date range filter', () => {
     await getActivityLogsData({
       storeId: 'store-abc',
       dateFrom: '2024-06-01',
-      limit: 25,
+      page: 1, pageSize: 25,
     });
 
     const callArgs = mockFindMany.mock.calls[0] as unknown as [
@@ -131,27 +131,25 @@ describe('getActivityLogsData – cursor pagination', () => {
     mockFindMany.mockResolvedValue([]);
   });
 
-  it('should pass take as limit + 1 and cursor as { id } when cursor is provided', async () => {
+  it('should pass skip = 10 and take = 10 when requesting page 2 with pageSize 10', async () => {
     const { getActivityLogsData } = await import(
       '@/features/activity-log/data/get-activity-logs.data'
     );
 
     await getActivityLogsData({
       storeId: 'store-abc',
-      limit: 10,
-      cursor: 'some-cursor-id',
+      page: 2, pageSize: 10,
     });
 
     const callArgs = mockFindMany.mock.calls[0] as unknown as [
-      { take: number; skip: number; cursor?: { id: string } },
+      { take: number; skip: number },
     ];
 
-    expect(callArgs[0].take).toBe(11); // limit + 1
-    expect(callArgs[0].cursor).toEqual({ id: 'some-cursor-id' });
-    expect(callArgs[0].skip).toBe(1);
+    expect(callArgs[0].take).toBe(10); // pageSize
+    expect(callArgs[0].skip).toBe(10); // (page - 1) * pageSize
   });
 
-  it('should return nextCursor as null when results length is less than limit', async () => {
+  it('should return entries and a numeric total when results are returned', async () => {
     // Return exactly 5 items (less than limit of 25) — no next page
     const fakeItems = Array.from({ length: 5 }, (_, i) => ({
       id: `item-${i}`,
@@ -176,10 +174,10 @@ describe('getActivityLogsData – cursor pagination', () => {
 
     const result = await getActivityLogsData({
       storeId: 'store-abc',
-      limit: 25,
+      page: 1, pageSize: 25,
     });
 
-    expect(result.nextCursor).toBeNull();
+    expect(typeof result.total).toBe('number');
     expect(result.entries).toHaveLength(5);
   });
 });
@@ -193,7 +191,7 @@ describe('getActivityLogsAction – authentication required', () => {
 
     const result = await getActivityLogsAction({
       storeId: 'store-abc',
-      limit: 25,
+      page: 1, pageSize: 25,
     });
 
     expect(result.hasError).toBe(true);

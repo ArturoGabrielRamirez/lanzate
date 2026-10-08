@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import {
   resolveFulfillmentUpdatedIconVariant,
   resolvePaymentUpdatedIconVariant,
-} from '@/features/sales/components/order-detail/order-status-timeline';
+} from '@/features/sales/utils/order-timeline.utils';
 
 describe('resolvePaymentUpdatedIconVariant', () => {
   it('returns success when the current order is fully paid even if the payment update was partially paid', () => {

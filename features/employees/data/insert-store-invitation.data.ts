@@ -35,6 +35,7 @@ export async function insertStoreInvitationData(
       can_manage_employees: payload.can_manage_employees,
       can_manage_branches: payload.can_manage_branches,
       can_manage_store: payload.can_manage_store,
+      can_manage_promotions: payload.can_manage_promotions,
     },
   });
 }
