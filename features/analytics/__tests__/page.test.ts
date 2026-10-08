@@ -35,6 +35,7 @@ const basePermissions: StoreEmployeePermissions = {
   can_manage_employees: false,
   can_manage_branches: false,
   can_manage_store: false,
+  can_manage_promotions: false,
 };
 
 const mockStore = {} as StoreAccessContext['store'];

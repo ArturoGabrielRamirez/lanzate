@@ -32,7 +32,7 @@
  */
 
 import { google } from '@ai-sdk/google';
-import { streamText } from 'ai';
+import { streamText, stepCountIs } from 'ai';
 
 import { CONTEXT_WINDOW_SIZE, CONVERSATION_SOFT_CAP } from '@/features/ai-assistant/constants/ai-assistant.constants';
 import { appendMessageData } from '@/features/ai-assistant/data/append-message.data';
@@ -223,8 +223,11 @@ export async function POST(request: Request): Promise<Response> {
       model: google(process.env.AI_MODEL_ID ?? 'gemini-3.8-flash'),
       system: systemPrompt,
       messages: modelMessages,
-      tools: { ...buildReadTools(storeId, onToolResult), ...buildWriteTools(storeId, onToolResult) },
-      maxSteps: 3,
+      tools: {
+        ...buildReadTools(storeId, { isOwner: true, permissions: null }, onToolResult),
+        ...buildWriteTools(storeId, { isOwner: true, permissions: null }, onToolResult),
+      },
+      stopWhen: stepCountIs(3),
       onFinish: async ({ text, finishReason, totalUsage }) => {
         const contentToStore = text || capturedToolContent;
 

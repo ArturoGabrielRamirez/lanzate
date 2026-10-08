@@ -10,6 +10,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/features/shadcn/components/ui/popover';
+import type { StoreNotificationsData } from '@/features/stores/types';
 import type { StoreNotifierButtonProps } from '@/features/stores/types/components';
 import { Link } from '@/i18n/navigation';
 

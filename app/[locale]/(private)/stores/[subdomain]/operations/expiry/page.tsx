@@ -83,7 +83,7 @@ export default async function OperationsExpiryPage({
             <ExpiryUntrackedFetcher
               storeId={storeId}
               subdomain={subdomain}
-              search={resolvedSearchParams.uq}
+              search={Array.isArray(resolvedSearchParams.uq) ? resolvedSearchParams.uq[0] : resolvedSearchParams.uq}
             />
           </Suspense>
         </ExpiryUntrackedPanel>

@@ -96,7 +96,7 @@ export interface EditEmployeePayload {
   can_manage_promotions: boolean;
   position?: string;
   department?: string;
-  salary?: number;
+  salary?: number | null;
 }
 
 export type UserStoreItem = SerializedStore & {

@@ -35,7 +35,8 @@ import {
 } from '@/features/global/components/dialog/dialog';
 import { translateMessageKey } from '@/features/global/utils/translate-message-key';
 
-const PERMISSION_KEYS = Object.keys(PERMISSION_LABELS) as Array<keyof InviteEmployeeInput>;
+type PermissionKey = Exclude<keyof InviteEmployeeInput, 'email' | 'role' | 'position' | 'department' | 'salary'>;
+const PERMISSION_KEYS = Object.keys(PERMISSION_LABELS) as Array<PermissionKey>;
 
 export function InviteEmployeeDialog({
   storeId,

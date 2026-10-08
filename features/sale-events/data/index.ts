@@ -3,7 +3,7 @@
  */
 
 export { getSaleEventsData } from '@/features/sale-events/data/get-sale-events.data';
-export type { GetSaleEventsResult } from '@/features/sale-events/data/get-sale-events.data';
+export type { GetSaleEventsResult } from '@/features/sale-events/types';
 export { getSaleEventByIdData } from '@/features/sale-events/data/get-sale-event-by-id.data';
 export { countActiveSaleEventsData } from '@/features/sale-events/data/count-active-sale-events.data';
 export { createSaleEventData } from '@/features/sale-events/data/create-sale-event.data';

@@ -493,7 +493,7 @@ export function OptionsVariantsStep({ storeId }: { storeId?: string }) {
                   {simpleVariant.stock !== null && simpleVariant.stock > 0 && (
                     <p className="flex items-center gap-1.5 text-xs text-yellow-500">
                       <AlertCircle className="size-3.5 shrink-0" />
-                      {t("expiryStockWarning", { count: simpleVariant.stock })}
+                      {t("expiryStockWarning", { count: simpleVariant.stock ?? 0 })}
                     </p>
                   )}
                 </div>
