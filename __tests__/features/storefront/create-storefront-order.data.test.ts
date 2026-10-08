@@ -128,6 +128,8 @@ describe('createStorefrontOrderData', () => {
       input: {
         storeId: testStoreId,
         branchId: testBranchId,
+        storeShippingFlatRate: null,
+        storeShippingFreeAbove: null,
         fulfillment: { type: 'PICKUP' },
         items: [
           { variantId: testVariantId, productId: testProductId, quantity: 3 },
@@ -163,6 +165,8 @@ describe('createStorefrontOrderData', () => {
         input: {
           storeId: testStoreId,
           branchId: testBranchId,
+          storeShippingFlatRate: null,
+          storeShippingFreeAbove: null,
           fulfillment: { type: 'PICKUP' },
           items: [
             { variantId: testVariantId, productId: testProductId, quantity: 8 },

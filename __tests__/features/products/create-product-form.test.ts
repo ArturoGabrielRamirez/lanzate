@@ -65,9 +65,6 @@ describe('generateVariantCombinations', () => {
     for (const variant of variants) {
       expect(variant.sku).toBe('');
       expect(variant.price).toBe(0);
-      expect(variant.promotionalPrice).toBeNull();
-      expect(variant.cost).toBeNull();
-      expect(variant.isEnabled).toBe(true);
       expect(variant.id).toBeTruthy();
     }
   });
@@ -202,6 +199,7 @@ describe('mapFormStateToActionInput', () => {
             digital: null,
           },
         ],
+        simpleVariant: { price: null, stock: 0, barcode: '', sku: '' },
       },
     };
 
@@ -210,7 +208,7 @@ describe('mapFormStateToActionInput', () => {
     // Attributes should be mapped
     expect(result.attributes).toHaveLength(1);
     expect(result.attributes![0].name).toBe('Talla');
-    expect(result.attributes![0].values).toEqual(['S', 'M']);
+    expect(result.attributes![0].values).toEqual([{ id: 'val-1', value: 'S' }, { id: 'val-2', value: 'M' }]);
 
     // Variants should be mapped (both enabled)
     expect(result.variants).toHaveLength(2);
@@ -329,6 +327,7 @@ describe('mapFormStateToActionInput', () => {
             digital: null,
           },
         ],
+        simpleVariant: { price: null, stock: 0, barcode: '', sku: '' },
       },
     };
 

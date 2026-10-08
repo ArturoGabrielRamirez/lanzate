@@ -30,7 +30,7 @@ import { prisma } from '@/lib/prisma'
 
 // ── Typed mocks ───────────────────────────────────────────────────────────────
 
-const mockPrisma = prisma as {
+const mockPrisma = prisma as unknown as {
   order: {
     findMany: ReturnType<typeof vi.fn>
     findUnique: ReturnType<typeof vi.fn>

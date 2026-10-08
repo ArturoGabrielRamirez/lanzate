@@ -73,7 +73,7 @@ import { prisma } from '@/lib/prisma'
 
 // ── Typed mocks ───────────────────────────────────────────────────────────────
 
-const mockPrisma = prisma as {
+const mockPrisma = prisma as unknown as {
   order: { findUnique: ReturnType<typeof vi.fn>; findFirst: ReturnType<typeof vi.fn> }
   branch: { findMany: ReturnType<typeof vi.fn> }
   branchPaymentMethod: { findMany: ReturnType<typeof vi.fn> }
