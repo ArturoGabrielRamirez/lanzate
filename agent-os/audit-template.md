@@ -9,9 +9,10 @@ Guardarlo en `agent-os/audits/<feature-slug>.md` con el resultado de cada secci�
 
 1. Copiarlo a `agent-os/audits/<feature-slug>.md`
 2. Completar el encabezado
-3. Recorrer cada sección — marcar ✅ si está cubierto, ⚠️ si es parcial, ❌ si falta, N/A si no aplica
-4. Para cada ⚠️ o ❌, abrir un ítem en el backlog de `branch-plan.md`
-5. No mergear si hay ❌ en Auth/Permisos o Integridad de Datos
+3. Leer la spec en `agent-os/specs/<feature>.md` si existe
+4. Recorrer cada sección — marcar ✅ si está cubierto, ⚠️ si es parcial, ❌ si falta, N/A si no aplica
+5. Para cada ⚠️ o ❌, abrir un ítem en el backlog de `branch-plan.md`
+6. No mergear si hay ❌ en Auth/Permisos o Integridad de Datos
 
 ---
 
@@ -42,7 +43,26 @@ Guardarlo en `agent-os/audits/<feature-slug>.md` con el resultado de cada secci�
 
 ---
 
-## 1. Auth y Permisos
+## 0. Resumen ejecutivo
+
+> 3-5 líneas. Estado general de la feature: qué se construyó, si está completo, si hay riesgos importantes. Pensarlo como lo que le dirías a alguien que no leyó el código.
+
+---
+
+## 1. Doc vs Spec
+
+> Si existe `agent-os/specs/<feature>.md`, verificar que lo especificado está implementado.
+> Si no existe spec formal, documentar los requisitos implícitos que se acordaron en conversación.
+
+| Requisito especificado | Estado | Notas |
+|------------------------|--------|-------|
+| | | |
+
+**Gaps detectados:** (lo que estaba en la spec pero quedó sin implementar, o lo que se implementó diferente)
+
+---
+
+## 2. Auth y Permisos
 
 **Pregunta central:** ¿Cualquier actor que no debería acceder, puede hacerlo de alguna forma?
 
@@ -66,7 +86,7 @@ Guardarlo en `agent-os/audits/<feature-slug>.md` con el resultado de cada secci�
 
 ---
 
-## 2. Flujos principales (Happy Path)
+## 3. Flujos principales (Happy Path)
 
 > Para cada flujo, verificar que el estado final en DB es el esperado.
 
@@ -80,7 +100,7 @@ Guardarlo en `agent-os/audits/<feature-slug>.md` con el resultado de cada secci�
 
 ---
 
-## 3. Estados límite y edge cases
+## 4. Estados límite y edge cases
 
 **Pregunta central:** ¿Qué pasa cuando los datos no son los esperados?
 
@@ -98,7 +118,25 @@ Guardarlo en `agent-os/audits/<feature-slug>.md` con el resultado de cada secci�
 
 ---
 
-## 4. Integridad de datos
+## 5. Lógica de negocio y coherencia
+
+**Pregunta central:** ¿El flujo tiene sentido de punta a punta para el negocio real? ¿Es consistente con estándares de la industria?
+
+| Check | Estado | Notas |
+|-------|--------|-------|
+| El flujo completo tiene sentido para el caso de uso principal | | |
+| Los estados posibles de la entidad cubren todos los escenarios reales | | |
+| Las reglas de negocio están en el service (no en el componente ni en la action) | | |
+| El comportamiento es consistente con cómo otros SaaS resuelven el mismo problema | | |
+| No hay decisiones de diseño que generen fricción innecesaria al usuario | | |
+| Los mensajes de error orientan al usuario hacia una acción correctiva | | |
+
+**Inconsistencias o mejoras de negocio detectadas:**
+> Anotar cualquier aspecto del flujo que no siga las mejores prácticas de la industria o que genere confusión.
+
+---
+
+## 6. Integridad de datos
 
 **Pregunta central:** ¿Puede el sistema quedar en un estado inconsistente?
 
@@ -114,7 +152,7 @@ Guardarlo en `agent-os/audits/<feature-slug>.md` con el resultado de cada secci�
 
 ---
 
-## 5. POS (Punto de Venta)
+## 7. POS (Punto de Venta)
 
 > Si la feature no toca stock, precios, productos o variantes: marcar todo N/A.
 
@@ -128,7 +166,7 @@ Guardarlo en `agent-os/audits/<feature-slug>.md` con el resultado de cada secci�
 
 ---
 
-## 6. Multi-sucursal
+## 8. Multi-sucursal
 
 > Si la feature es global (sin scope de branch): marcar todo N/A.
 
@@ -141,7 +179,7 @@ Guardarlo en `agent-os/audits/<feature-slug>.md` con el resultado de cada secci�
 
 ---
 
-## 7. UX y estados de interfaz
+## 9. UX y estados de interfaz
 
 **Pregunta central:** ¿El usuario siempre sabe en qué estado está el sistema?
 
@@ -158,7 +196,7 @@ Guardarlo en `agent-os/audits/<feature-slug>.md` con el resultado de cada secci�
 
 ---
 
-## 8. Internacionalización (i18n)
+## 10. Internacionalización (i18n)
 
 | Check | Estado | Notas |
 |-------|--------|-------|
@@ -170,7 +208,7 @@ Guardarlo en `agent-os/audits/<feature-slug>.md` con el resultado de cada secci�
 
 ---
 
-## 9. Rendimiento y queries
+## 11. Rendimiento y queries
 
 | Check | Estado | Notas |
 |-------|--------|-------|
@@ -182,12 +220,12 @@ Guardarlo en `agent-os/audits/<feature-slug>.md` con el resultado de cada secci�
 
 ---
 
-## 10. Deuda técnica generada
+## 12. Deuda técnica generada
 
-> Listar todo lo que se dejó para después, con contexto suficiente para retomarlo.
+> Listar todo lo que se dejó para después, con fix sugerido cuando aplica.
 
-| Ítem | Prioridad | Rama sugerida | Notas |
-|------|-----------|---------------|-------|
+| Ítem | Prioridad | Rama sugerida | Fix sugerido |
+|------|-----------|---------------|--------------|
 | | | | |
 
 ---
@@ -196,15 +234,18 @@ Guardarlo en `agent-os/audits/<feature-slug>.md` con el resultado de cada secci�
 
 | Sección | Estado general | Issues abiertos |
 |---------|---------------|-----------------|
-| 1. Auth y Permisos | | |
-| 2. Flujos principales | | |
-| 3. Edge cases | | |
-| 4. Integridad de datos | | |
-| 5. POS | | |
-| 6. Multi-sucursal | | |
-| 7. UX | | |
-| 8. i18n | | |
-| 9. Rendimiento | | |
-| 10. Deuda técnica | | |
+| 0. Resumen ejecutivo | | |
+| 1. Doc vs Spec | | |
+| 2. Auth y Permisos | | |
+| 3. Flujos principales | | |
+| 4. Edge cases | | |
+| 5. Lógica de negocio | | |
+| 6. Integridad de datos | | |
+| 7. POS | | |
+| 8. Multi-sucursal | | |
+| 9. UX | | |
+| 10. i18n | | |
+| 11. Rendimiento | | |
+| 12. Deuda técnica | | |
 
 **Decisión de merge:** ✅ Listo / ⚠️ Merge con deuda documentada / ❌ Bloquea merge
