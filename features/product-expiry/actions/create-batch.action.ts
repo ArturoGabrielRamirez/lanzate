@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
+import { PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { createBatchSchema } from '@/features/product-expiry/schemas';
 import type { CreateBatchInput } from '@/features/product-expiry/schemas';
 import { createBatchService } from '@/features/product-expiry/services/create-batch.service';
@@ -19,15 +19,7 @@ export async function createBatchAction(
   return actionWrapper(async () => {
     const { dbUser } = await requireAuth();
 
-    const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
-
-    if (!accessContext) {
-      throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNAUTHORIZED);
-    }
-
-    if (!accessContext.isOwner && !accessContext.permissions?.can_manage_stock) {
-      throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNAUTHORIZED);
-    }
+    const accessContext = await requireStoreAccessForActionBySubdomain(subdomain, dbUser.id, 'can_manage_stock');
 
     // Freezes new stock batches while there's a pending account deletion —
     // yours or the store owner's — an employee with can_manage_stock can

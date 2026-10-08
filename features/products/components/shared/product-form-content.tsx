@@ -80,13 +80,13 @@ export function ProductFormContent({
           }}
         >
           <Step>
-            <BasicInfoStep />
+            <BasicInfoStep storeId={entityId} />
           </Step>
           <Step>
             <MediaStep entityId={entityId} />
           </Step>
           <Step>
-            <OptionsVariantsStep />
+            <OptionsVariantsStep storeId={entityId} />
           </Step>
           <Step>
             <TypeSpecificStep />

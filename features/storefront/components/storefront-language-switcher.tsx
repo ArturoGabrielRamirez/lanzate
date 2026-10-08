@@ -10,7 +10,7 @@
 import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
-import { Locale, routing } from '@/i18n/routing'
+import { type Locale, routing } from '@/i18n/routing'
 
 export function StorefrontLanguageSwitcher() {
   const router = useRouter()

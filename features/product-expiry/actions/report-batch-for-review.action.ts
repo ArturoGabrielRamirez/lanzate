@@ -5,11 +5,11 @@ import { revalidatePath } from 'next/cache';
 import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
+import { PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { reportBatchSchema } from '@/features/product-expiry/schemas';
 import type { ReportBatchInput } from '@/features/product-expiry/schemas';
 import { reportBatchForReviewService } from '@/features/product-expiry/services/report-batch-for-review.service';
-import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
+import { requireStoreAccessForActionBySubdomain } from '@/features/stores/services';
 
 export async function reportBatchForReviewAction(
   subdomain: string,
@@ -18,19 +18,14 @@ export async function reportBatchForReviewAction(
   return actionWrapper(async () => {
     const { dbUser } = await requireAuth();
 
-    const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
-
-    if (!accessContext) {
-      throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.UNAUTHORIZED);
-    }
+    const accessContext = await requireStoreAccessForActionBySubdomain(subdomain, dbUser.id, 'can_manage_stock');
 
     const validatedData = await reportBatchSchema.validate(input, {
       abortEarly: false,
       stripUnknown: true,
     }) as ReportBatchInput;
 
-    const isOwnerOrHasManageStock =
-      accessContext.isOwner || Boolean(accessContext.permissions?.can_manage_stock);
+    const isOwnerOrHasManageStock = true; // already enforced by requireStoreAccessForActionBySubdomain
 
     const adjustment = await reportBatchForReviewService({
       batchId: validatedData.batchId,

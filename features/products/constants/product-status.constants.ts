@@ -19,7 +19,7 @@ export const PRODUCT_EDIT_STATUS_BADGE_VARIANTS = {
 } as const;
 
 /** Default status when creating a new product. */
-export const PRODUCT_DEFAULT_STATUS = 'DRAFT';
+export const PRODUCT_DEFAULT_STATUS = 'ACTIVE';
 
 /** Status required for a product to be publicly visible in the storefront. */
 export const PRODUCT_STATUS_ACTIVE = 'ACTIVE';

@@ -84,7 +84,6 @@ export function EditSaleEventDialog({
 
         <SaleEventForm
           storeId={storeId}
-          subdomain={subdomain}
           defaultValues={defaultValues}
           initialSelectedProducts={event.saleEventProducts.map((sep) => {
             const prices = sep.product.variants

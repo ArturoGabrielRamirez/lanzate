@@ -45,7 +45,6 @@ export interface GetProductsFilters {
   isDigital?: boolean;
   isFeatured?: boolean;
   isNew?: boolean;
-  isOnSale?: boolean;
   sortBy?: 'name' | 'createdAt' | 'updatedAt' | 'price' | 'stock';
   sortOrder?: 'asc' | 'desc';
   /** When provided, totalStock reflects only this branch's inventory instead of the global sum. */
@@ -80,6 +79,7 @@ export type SerializedProductVariant = Omit<ProductVariant, 'price' | 'promotion
 export type ProductListItem = Product & {
   images: ProductImage[];
   variants: SerializedProductVariant[];
+  hasActiveCampaign: boolean;
 };
 
 export interface PaginatedProducts {

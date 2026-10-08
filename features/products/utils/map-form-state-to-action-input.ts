@@ -125,6 +125,7 @@ export function mapFormStateToActionInput(
       isOnSale: configurations.isOnSale,
       allowPromotions: configurations.allowPromotions,
       trackInventory: configurations.trackInventory,
+      tracksExpiry: configurations.tracksExpiry || undefined,
       seoTitle: basicInfo.seoTitle || undefined,
       seoDescription: basicInfo.seoDescription || undefined,
       urlSlug: basicInfo.urlSlug || undefined,

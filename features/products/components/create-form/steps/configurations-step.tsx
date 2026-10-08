@@ -1,6 +1,6 @@
 "use client";
 
-import { Package, Sparkles, Tag, Star, Megaphone } from "lucide-react";
+import { Sparkles, Star, Megaphone } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Item } from "@/features/global/components/item/item";
@@ -10,59 +10,25 @@ import { useCreateProductContext } from "@/features/products/hooks";
 /**
  * ConfigurationsStep - Step 5 of product creation
  *
- * Handles product configuration flags:
- * - Inventory tracking
- * - Featured product
- * - New product badge
- * - On sale badge
- * - Allow promotions
+ * Handles product configuration flags: featured, isNew, allowPromotions.
+ * trackInventory and tracksExpiry live in OptionsVariantsStep (step 3) alongside stock.
  */
 export function ConfigurationsStep() {
   const t = useTranslations("products.create.steps.configurations");
   const { values, setValues, setStepValid } = useCreateProductContext();
   const { configurations } = values;
-  const {
-    trackInventory,
-    isFeatured,
-    isNew,
-    isOnSale,
-    allowPromotions,
-  } = configurations;
+  const { isFeatured, isNew, allowPromotions } = configurations;
 
   // Step is always valid (all settings have defaults)
   useStepValidation(true, 5, setStepValid);
 
-  /**
-   * Update a configuration flag
-   */
-  const handleConfigChange = (
-    field: keyof typeof configurations,
-    value: boolean
-  ) => {
-    setValues({
-      configurations: {
-        ...configurations,
-        [field]: value,
-      },
-    });
+  const handleConfigChange = (field: keyof typeof configurations, value: boolean) => {
+    setValues({ configurations: { ...configurations, [field]: value } });
   };
 
   return (
     <div className="space-y-6 p-4">
-
-      <div className="grid grid-cols-2 gap-3">
-        <Item
-          layout="horizontal"
-          size="md"
-          icon={<Package className="h-5 w-5" />}
-          iconVariant="primary"
-          label={t("inventoryLabel")}
-          description={t("inventoryDescription")}
-          interactive
-          hover="primary"
-          selected={trackInventory}
-          onClick={() => handleConfigChange("trackInventory", !trackInventory)}
-        />
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <Item
           layout="horizontal"
           size="md"
@@ -86,18 +52,6 @@ export function ConfigurationsStep() {
           hover="primary"
           selected={isNew}
           onClick={() => handleConfigChange("isNew", !isNew)}
-        />
-        <Item
-          layout="horizontal"
-          size="md"
-          icon={<Tag className="h-5 w-5" />}
-          iconVariant="primary"
-          label={t("onSaleLabel")}
-          description={t("onSaleDescription")}
-          interactive
-          hover="primary"
-          selected={isOnSale}
-          onClick={() => handleConfigChange("isOnSale", !isOnSale)}
         />
         <Item
           layout="horizontal"

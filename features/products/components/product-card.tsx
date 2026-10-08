@@ -88,7 +88,7 @@ export function ProductCard({ product, storeSubdomain }: ProductCardProps) {
                 {t("ui.new")}
               </span>
             )}
-            {product.isOnSale && (
+            {product.hasActiveCampaign && (
               <span className="rounded-full bg-red-500 px-2 py-0.5 text-xs font-medium text-white">
                 {t("ui.onSale")}
               </span>

@@ -205,13 +205,6 @@ export async function ProductDetailsCard({ product, activitySlot }: ProductDetai
           value={product.isNew ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
           editTrigger={editTrigger(5)}
         />
-        <DetailsItem
-          icon={<Tag className="size-3.5" />}
-          iconVariant="muted"
-          label={t(PRODUCT_UI_MESSAGES.ON_SALE)}
-          value={product.isOnSale ? t(PRODUCT_DETAIL_MESSAGES.YES) : t(PRODUCT_DETAIL_MESSAGES.NO)}
-          editTrigger={editTrigger(5)}
-        />
       </DetailsSection>
 
       {/* Expiry tracking — interactive client island */}

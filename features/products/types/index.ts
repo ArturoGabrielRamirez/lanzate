@@ -122,6 +122,7 @@ export type {
   CreateProductDigitalConfig,
   CreateProductPhysicalConfig,
   CreateProductConfigurations,
+  InitialBatchFormData,
   CreateProductFormState,
   CreateProductStepValidation,
   CreateProductContextType,
@@ -174,3 +175,6 @@ export type {
 
 // Gate types
 export type { AddProductButtonGateProps } from '@/features/products/types/gate';
+
+// Barcode Lookup types
+export type { BarcodeLookupResult } from '@/features/products/types/barcode-lookup.types';

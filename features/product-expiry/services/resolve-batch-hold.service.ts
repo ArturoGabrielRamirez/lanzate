@@ -33,6 +33,10 @@ export async function resolveBatchHoldService(
     throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.BATCH_NOT_FOUND);
   }
 
+  if (input.creditedQuantity !== null && input.creditedQuantity !== undefined && input.creditedQuantity > batch.quantity) {
+    throw new Error(PRODUCT_EXPIRY_ERROR_MESSAGES.CREDITED_QUANTITY_EXCEEDS_BATCH);
+  }
+
   return prisma.$transaction(async (tx: PrismaTransactionClient) => {
     // If partial credit: deduct uncredited units from stock
     const credited = input.creditedQuantity ?? batch.quantity;

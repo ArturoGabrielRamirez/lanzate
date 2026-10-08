@@ -126,6 +126,13 @@ export interface CreateProductPhysicalConfig {
  *
  * Contains product type settings, inventory, and flags.
  */
+export interface InitialBatchFormData {
+  quantity: number | null;
+  expiryDate: string | null;
+  batchCode: string | null;
+  branchId: string | null;
+}
+
 export interface CreateProductConfigurations {
   isDigital: boolean;
   trackInventory: boolean;
@@ -133,6 +140,8 @@ export interface CreateProductConfigurations {
   isNew: boolean;
   isOnSale: boolean;
   allowPromotions: boolean;
+  tracksExpiry: boolean;
+  initialBatch: InitialBatchFormData | null;
   digital: CreateProductDigitalConfig | null;
   physical: CreateProductPhysicalConfig | null;
 }
@@ -148,6 +157,8 @@ export interface CreateProductFormState {
   media: CreateProductMedia;
   variants: CreateProductVariants;
   configurations: CreateProductConfigurations;
+  /** Barcode scanned/entered in Step 1 lookup — picked up by Step 3 on mount. */
+  lookupBarcode?: string | null;
 }
 
 /**

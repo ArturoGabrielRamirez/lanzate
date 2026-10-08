@@ -108,14 +108,17 @@ export function ProductCardRow({
     : 0;
 
   const totalStock = product.variants.reduce((sum, v) => sum + v.totalStock, 0);
+  const hasInventoryRows = product.variants.some(v => v.inventory.length > 0);
+  // No inventory rows + totalStock 0 means initialStock was null (unlimited)
+  const isUnlimitedStock = !product.trackInventory || (totalStock === 0 && !hasInventoryRows);
 
-  const getInventoryStatus = (stock: number) => {
+  const getInventoryStatus = (stock: number): 'OUT_OF_STOCK' | 'LOW_STOCK' | 'IN_STOCK' => {
     if (stock === 0) return 'OUT_OF_STOCK';
     if (stock < 10) return 'LOW_STOCK';
     return 'IN_STOCK';
   };
 
-  const inventoryStatus = getInventoryStatus(totalStock);
+  const inventoryStatus = isUnlimitedStock ? null : getInventoryStatus(totalStock);
 
   const inventoryBadgeVariants = {
     IN_STOCK: 'default',
@@ -230,7 +233,9 @@ export function ProductCardRow({
 
         {/* Desktop: Col 3 — Stock */}
         <BaseCardContent className="hidden items-center justify-center md:flex">
-          {inventoryStatus === 'OUT_OF_STOCK' ? (
+          {inventoryStatus === null ? (
+            <span className="text-sm text-muted-foreground">{t(INVENTORY_STATUS_MESSAGES.UNLIMITED)}</span>
+          ) : inventoryStatus === 'OUT_OF_STOCK' ? (
             <Badge variant="danger" size="sm">
               {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
             </Badge>
@@ -436,7 +441,9 @@ export function ProductCardRow({
               <Badge variant={statusVariants[product.status]} size="sm">
                 {t(PRODUCT_STATUS_MESSAGES[product.status])}
               </Badge>
-              {inventoryStatus === 'OUT_OF_STOCK' ? (
+              {inventoryStatus === null ? (
+                <span className="text-xs text-muted-foreground">{t(INVENTORY_STATUS_MESSAGES.UNLIMITED)}</span>
+              ) : inventoryStatus === 'OUT_OF_STOCK' ? (
                 <Badge variant="danger" size="sm">
                   {t(INVENTORY_STATUS_MESSAGES.OUT_OF_STOCK)}
                 </Badge>
@@ -522,7 +529,9 @@ export function ProductCardRow({
                         </div>
 
                         <div className="flex shrink-0 items-center gap-3">
-                          {variant.totalStock === 0 ? (
+                          {variant.totalStock === 0 && variant.inventory.length === 0 ? (
+                            <span className="text-xs text-muted-foreground">{t('products.cardRow.unlimitedStock')}</span>
+                          ) : variant.totalStock === 0 ? (
                             <Badge variant="danger" size="sm">{t('products.cardRow.outOfStock')}</Badge>
                           ) : (
                             <TooltipProvider>

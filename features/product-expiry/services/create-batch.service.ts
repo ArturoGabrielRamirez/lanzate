@@ -48,7 +48,17 @@ export async function createBatchService(
     DEFAULT_EXPIRY_THRESHOLD_DAYS;
 
   const batch = await prisma.$transaction(async (tx: PrismaTransactionClient) => {
-    const newBatch = await createBatchData(input, tx);
+    let resolvedVariantId = input.variantId ?? null;
+    if (!resolvedVariantId) {
+      const defaultVariant = await tx.productVariant.findFirst({
+        where: { productId: input.productId },
+        orderBy: { createdAt: 'asc' },
+        select: { id: true },
+      });
+      resolvedVariantId = defaultVariant?.id ?? null;
+    }
+
+    const newBatch = await createBatchData({ ...input, variantId: resolvedVariantId }, tx);
 
     // Sync VariantInventory to reflect the new batch quantity
     if (newBatch.variantId) {

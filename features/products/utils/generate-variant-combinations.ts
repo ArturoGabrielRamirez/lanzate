@@ -51,7 +51,7 @@ export function generateVariantCombinations(
     id: uuidv4(),
     sku: "",
     price: 0,
-    stock: null,
+    stock: 0,
     attributeValueIds: combo.map((v) => v.id),
     attributeCombination: combo.map((v) => v.value).join(" / "),
     // Physical/digital data is set later, per variant, on the variant detail page.
