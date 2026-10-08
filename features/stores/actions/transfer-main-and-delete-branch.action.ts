@@ -2,8 +2,11 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { findUserByIdData } from '@/features/auth/data/findUserById.data';
 import { requireAuth } from '@/features/auth/utils';
+import { BranchDeletedEmail } from '@/features/global/components/email-templates';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { sendEmail } from '@/features/global/services/email.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { fireLog } from '@/features/global/utils/fire-log';
 import { formatSuccess } from '@/features/global/utils/format-response';
@@ -12,6 +15,7 @@ import {
     STORE_ERROR_MESSAGES,
     STORES_REVALIDATE_DASHBOARD_PATH,
 } from '@/features/stores/constants';
+import { getBranchWithStoreData } from '@/features/stores/data/get-branch-with-store.data';
 import { stockResolutionSchema } from '@/features/stores/schemas/branch-stock-resolution.schema';
 import { requireStoreAccessForAction } from '@/features/stores/services/require-store-access.service';
 import { transferMainAndDeleteBranchService } from '@/features/stores/services/transfer-main-and-delete-branch.service';
@@ -33,7 +37,11 @@ export async function transferMainAndDeleteBranchAction(
 
         const { dbUser } = await requireAuth(STORE_ERROR_MESSAGES.NOT_AUTHENTICATED);
 
-        await requireStoreAccessForAction(storeId, dbUser.id, 'can_manage_branches');
+        const accessContext = await requireStoreAccessForAction(storeId, dbUser.id, 'can_manage_branches');
+
+        // Read before archiving — needed for the email below, and the row
+        // survives anyway (soft-archive, not a physical delete).
+        const branch = await getBranchWithStoreData(branchId, true);
 
         await transferMainAndDeleteBranchService(
             branchId,
@@ -50,6 +58,32 @@ export async function transferMainAndDeleteBranchAction(
             entityType: ENTITY_TYPES.BRANCH,
             entityId: branchId,
         });
+
+        // Fire-and-forget: notify the owner — same reasoning as
+        // delete-branch.action.ts (docs/branch-delete.md #90). This is the
+        // main-branch flow, so the stakes are if anything higher.
+        if (branch) {
+            void (async () => {
+                try {
+                    const owner = await findUserByIdData(accessContext.store.ownerId);
+                    if (!owner) return;
+                    const isOwnerActing = dbUser.id === accessContext.store.ownerId;
+                    await sendEmail({
+                        to: owner.email,
+                        subject: `Sucursal archivada en ${accessContext.store.name}: ${branch.name}`,
+                        react: BranchDeletedEmail({
+                            email: owner.email,
+                            storeName: accessContext.store.name,
+                            branchName: branch.name,
+                            deletedByEmail: isOwnerActing ? undefined : dbUser.email,
+                            stockResolutionType: validatedStockResolution?.type,
+                        }),
+                    });
+                } catch (e) {
+                    console.error('[transferMainAndDeleteBranchAction] Email send error:', e);
+                }
+            })();
+        }
 
         revalidatePath(STORES_REVALIDATE_DASHBOARD_PATH);
 

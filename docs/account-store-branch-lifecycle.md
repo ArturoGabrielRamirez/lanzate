@@ -14,7 +14,7 @@
 | [store-create.md](./store-create.md) | Crear tienda (2.1) |
 | [store-delete.md](./store-delete.md) | Borrar/cerrar tienda (2.2) + hallazgos #15-16, #46-51, #57-60 (incluye Marketplace/Billing relacionados a cierre de tienda) |
 | [branch-create.md](./branch-create.md) | Crear sucursal (3.1) + hallazgos #61-67 |
-| [branch-delete.md](./branch-delete.md) | Borrar/archivar sucursal (3.2) |
+| [branch-delete.md](./branch-delete.md) | Borrar/archivar sucursal (3.2) + hallazgos #68-94, #95-99 (estos últimos de integridad de stock general, no específicos de sucursal) |
 | [marketplace.md](./marketplace.md) | Marketplace con split payments (4) — referencias cruzadas a #15, #43, #46-51 (detalle completo en store-delete.md) |
 | [access-control-audit.md](./access-control-audit.md) | Auditoría de control de acceso en `employees/`/`products/` (5) |
 | [nice-to-haves.md](./nice-to-haves.md) | Nice-to-haves de producto (6) |
@@ -29,6 +29,8 @@
 | #14, #29-45 | Borrar cuenta (y su alcance sobre Tienda/Sucursal) | [account-delete.md](./account-delete.md) |
 | #15-16, #46-51, #57-60 | Cerrar tienda / Marketplace-Billing | [store-delete.md](./store-delete.md) |
 | #61-67 | Crear sucursal | [branch-create.md](./branch-create.md) |
+| #68-94 | Borrar/archivar sucursal | [branch-delete.md](./branch-delete.md) |
+| #95-99 | Integridad de stock `VariantInventory`↔`ProductBatch` (encontrado auditando #86, no específico de sucursal) | [branch-delete.md](./branch-delete.md) |
 | #52-55 | Infraestructura DB/Schema | [infrastructure-db.md](./infrastructure-db.md) |
 | #56 | Hallazgo no relacionado (ver abajo) | este archivo |
 | #17-20 | Preguntas abiertas | [open-questions.md](./open-questions.md) |

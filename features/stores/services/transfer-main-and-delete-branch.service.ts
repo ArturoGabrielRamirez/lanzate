@@ -1,5 +1,3 @@
-import { Prisma } from '@prisma/client';
-
 import { BRANCH_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { getStoreBranchesData } from '@/features/stores/data';
 import { deleteBranchData } from '@/features/stores/data/delete-branch.data';
@@ -8,6 +6,7 @@ import { discardBranchProductBatchesData } from '@/features/stores/data/discard-
 import { getBranchStockSummaryData } from '@/features/stores/data/get-branch-stock-summary.data';
 import { hasOpenOrdersAtBranchData } from '@/features/stores/data/has-open-orders-at-branch.data';
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
+import { lockBranchesForUpdate } from '@/features/stores/data/lock-branches-for-update.data';
 import { setBranchAsMainData } from '@/features/stores/data/set-branch-as-main.data';
 import { transferBranchInventoryData } from '@/features/stores/data/transfer-branch-inventory.data';
 import { transferBranchProductBatchesData } from '@/features/stores/data/transfer-branch-product-batches.data';
@@ -32,6 +31,12 @@ import { prisma } from '@/lib/prisma';
  * sale could land on this branch between that check and the deletedAt
  * write, since createPosOrderTransaction's FOR SHARE read only contends
  * with a lock actually held here.
+ *
+ * When stockResolution is a transfer, the destination branch is locked
+ * together with branchId (same lockBranchesForUpdate call, sorted order) —
+ * same reasoning as deleteBranchService, closes the same TOCTOU window on
+ * the transfer destination. newMainBranchId is NOT locked here — that's a
+ * separate, not-yet-fixed gap (see docs/branch-delete.md #87).
  */
 export async function transferMainAndDeleteBranchService(
     branchId: string,
@@ -44,7 +49,10 @@ export async function transferMainAndDeleteBranchService(
     // re-checking the invariants against tx-scoped reads closes the TOCTOU
     // window a separate pre-transaction read would leave open.
     await prisma.$transaction(async (tx) => {
-        await tx.$executeRaw(Prisma.sql`SELECT 1 FROM "branches" WHERE "id" = ${branchId} FOR UPDATE`);
+        const idsToLock = stockResolution?.type === 'transfer'
+            ? [branchId, stockResolution.destinationBranchId]
+            : [branchId];
+        await lockBranchesForUpdate(tx, idsToLock);
 
         const branches = await getStoreBranchesData(storeId, tx);
         if (branches.length <= 1) throw new Error(BRANCH_ERROR_MESSAGES.CANNOT_DELETE_LAST);

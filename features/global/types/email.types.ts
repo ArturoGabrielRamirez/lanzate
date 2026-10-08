@@ -59,6 +59,19 @@ export interface BranchCreatedEmailProps {
 }
 
 /**
+ * Props for the BranchDeletedEmail template.
+ */
+export interface BranchDeletedEmailProps {
+  email: string;
+  storeName: string;
+  branchName: string;
+  /** Set only when the actor isn't the owner — an employee with can_manage_branches archived this. */
+  deletedByEmail?: string;
+  /** Only present when the branch had stock to resolve. */
+  stockResolutionType?: 'transfer' | 'discard';
+}
+
+/**
  * Props for the FirstProductEmail template.
  */
 export interface FirstProductEmailProps {

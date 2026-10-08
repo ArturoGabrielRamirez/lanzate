@@ -20,6 +20,7 @@ export { PasswordResetEmail } from '@/features/global/components/email-templates
 export { StoreCreatedEmail } from '@/features/global/components/email-templates/StoreCreatedEmail';
 export { StoreClosedEmail } from '@/features/global/components/email-templates/StoreClosedEmail';
 export { BranchCreatedEmail } from '@/features/global/components/email-templates/BranchCreatedEmail';
+export { BranchDeletedEmail } from '@/features/global/components/email-templates/BranchDeletedEmail';
 export { FirstProductEmail } from '@/features/global/components/email-templates/FirstProductEmail';
 export { ContactNotificationEmail } from '@/features/global/components/email-templates/ContactNotificationEmail';
 export { ReplyEmail } from '@/features/global/components/email-templates/ReplyEmail';

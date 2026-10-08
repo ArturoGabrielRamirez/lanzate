@@ -5,12 +5,12 @@ import { revalidatePath } from 'next/cache';
 import { requireAuth } from '@/features/auth/utils';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { formatSuccess } from '@/features/global/utils/format-response';
-import { PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
+import { PRODUCT_EXPIRY_ERROR_MESSAGES, PRODUCT_EXPIRY_SUCCESS_MESSAGES } from '@/features/product-expiry/constants/messages';
 import { createBatchSchema } from '@/features/product-expiry/schemas';
 import type { CreateBatchInput } from '@/features/product-expiry/schemas';
 import { createBatchService } from '@/features/product-expiry/services/create-batch.service';
-import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
+import { requireStoreAccessForActionBySubdomain } from '@/features/stores/services';
 
 export async function createBatchAction(
   subdomain: string,

@@ -1,5 +1,3 @@
-import { Prisma } from '@prisma/client';
-
 import { BRANCH_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { getStoreBranchesData } from '@/features/stores/data';
 import { deleteBranchData } from '@/features/stores/data/delete-branch.data';
@@ -8,6 +6,7 @@ import { discardBranchProductBatchesData } from '@/features/stores/data/discard-
 import { getBranchStockSummaryData } from '@/features/stores/data/get-branch-stock-summary.data';
 import { hasOpenOrdersAtBranchData } from '@/features/stores/data/has-open-orders-at-branch.data';
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
+import { lockBranchesForUpdate } from '@/features/stores/data/lock-branches-for-update.data';
 import { transferBranchInventoryData } from '@/features/stores/data/transfer-branch-inventory.data';
 import { transferBranchProductBatchesData } from '@/features/stores/data/transfer-branch-product-batches.data';
 import type { BranchStockResolutionInput } from '@/features/stores/types/branch';
@@ -47,6 +46,12 @@ import { prisma } from '@/lib/prisma';
  * other side never blocks on this transaction's lock under Postgres MVCC.
  * createPosOrderTransaction reads the same row with FOR SHARE so the two
  * sides actually contend instead of racing past each other.
+ *
+ * When stockResolution is a transfer, the destination branch is locked
+ * together with branchId (same lockBranchesForUpdate call, sorted order) —
+ * without it, a concurrent archive of the destination branch could commit
+ * between the stale branches read below and the transfer write, leaving
+ * real stock pointed at an already-archived branch.
  */
 export async function deleteBranchService(
     branchId: string,
@@ -58,7 +63,10 @@ export async function deleteBranchService(
     // re-checking the invariants against tx-scoped reads closes the TOCTOU
     // window a separate pre-transaction read would leave open.
     await prisma.$transaction(async (tx) => {
-        await tx.$executeRaw(Prisma.sql`SELECT 1 FROM "branches" WHERE "id" = ${branchId} FOR UPDATE`);
+        const idsToLock = stockResolution?.type === 'transfer'
+            ? [branchId, stockResolution.destinationBranchId]
+            : [branchId];
+        await lockBranchesForUpdate(tx, idsToLock);
 
         const branches = await getStoreBranchesData(storeId, tx);
         if (branches.length <= 1) throw new Error(BRANCH_ERROR_MESSAGES.CANNOT_DELETE_LAST);
