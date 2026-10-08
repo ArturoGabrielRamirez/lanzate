@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Bug Condition Exploration Test - Product Filter Indicators
  * 
  * **CRITICAL**: This test MUST FAIL on unfixed code - failure confirms the bug exists
@@ -47,7 +47,7 @@ describe('ProductFilters Bug Condition Exploration', () => {
     };
 
     // Act: Render ProductFilters with default parameters
-    const { container } = render(<ProductFilters {...defaultProps} />);
+    const { container } = render(<ProductFilters {...(defaultProps as any)} />);
 
     // Assert: NO filter indicators should be visible
     

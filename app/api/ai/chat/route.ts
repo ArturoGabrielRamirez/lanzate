@@ -196,6 +196,7 @@ export async function POST(request: Request): Promise<Response> {
       storeName: store.name,
       storeId: store.id,
       locale,
+      accessContext: { isOwner: true, permissions: null },
     });
 
     // 9. Call streamText with both read and write AI tools

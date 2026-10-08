@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Preservation Property Tests - Product Filter Indicators
  * 
  * **IMPORTANT**: Follow observation-first methodology
@@ -45,7 +45,7 @@ describe('ProductFilters Preservation Property Tests', () => {
             isPending: false,
           };
 
-          const { container } = render(<ProductFilters {...mockProps} />);
+          const { container } = render(<ProductFilters {...(mockProps as any)} />);
 
           // Calculate expected active filters count
           const expectedCount = [
@@ -109,7 +109,7 @@ describe('ProductFilters Preservation Property Tests', () => {
             isPending: false,
           };
 
-          const { container } = render(<ProductFilters {...mockProps} />);
+          const { container } = render(<ProductFilters {...(mockProps as any)} />);
 
           // Calculate expected active filters count
           const expectedCount = [
@@ -165,7 +165,7 @@ describe('ProductFilters Preservation Property Tests', () => {
             isPending: false,
           };
 
-          const { container } = render(<ProductFilters {...mockProps} />);
+          const { container } = render(<ProductFilters {...(mockProps as any)} />);
 
           // Calculate expected active filters count
           const expectedCount = [
@@ -221,7 +221,7 @@ describe('ProductFilters Preservation Property Tests', () => {
             isPending: false,
           };
 
-          const { container } = render(<ProductFilters {...mockProps} />);
+          const { container } = render(<ProductFilters {...(mockProps as any)} />);
 
           // All three filters are active, so count should be 3
           const expectedCount = 3;
@@ -362,7 +362,7 @@ describe('ProductFilters Preservation Property Tests', () => {
             isPending: false,
           };
 
-          const { container } = render(<ProductFilters {...mockProps} />);
+          const { container } = render(<ProductFilters {...(mockProps as any)} />);
 
           // Search input should display the current search value
           const searchInput = container.querySelector('input[type="text"]') as HTMLInputElement;

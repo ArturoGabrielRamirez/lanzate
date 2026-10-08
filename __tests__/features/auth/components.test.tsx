@@ -1,4 +1,4 @@
-/**
+﻿/**
  * UI Components Tests
  *
  * These tests verify that authentication UI components render correctly,
@@ -12,28 +12,28 @@ import { describe, it } from 'bun:test';
 
 describe('Auth UI Components', () => {
   describe('Form Rendering and Field Display', () => {
-    it.todo('SignupForm should render all required fields (email, password, confirmPassword)');
-    it.todo('LoginForm should render email and password fields');
-    it.todo('PasswordResetRequestForm should render email field');
-    it.todo('PasswordResetForm should render password and confirmPassword fields');
+    it.todo('SignupForm should render all required fields (email, password, confirmPassword)', () => {});
+    it.todo('LoginForm should render email and password fields', () => {});
+    it.todo('PasswordResetRequestForm should render email field', () => {});
+    it.todo('PasswordResetForm should render password and confirmPassword fields', () => {});
   });
 
   describe('Form Submission Flow', () => {
-    it.todo('SignupForm should call handleSignupAction on submit with form data');
-    it.todo('LoginForm should call handleLoginAction on submit with form data');
-    it.todo('Forms should be disabled during submission (isPending state)');
+    it.todo('SignupForm should call handleSignupAction on submit with form data', () => {});
+    it.todo('LoginForm should call handleLoginAction on submit with form data', () => {});
+    it.todo('Forms should be disabled during submission (isPending state)', () => {});
   });
 
   describe('Validation Error Display', () => {
-    it.todo('SignupForm should display inline validation errors for invalid email');
-    it.todo('SignupForm should display error when passwords do not match');
-    it.todo('LoginForm should display validation errors below respective fields');
+    it.todo('SignupForm should display inline validation errors for invalid email', () => {});
+    it.todo('SignupForm should display error when passwords do not match', () => {});
+    it.todo('LoginForm should display validation errors below respective fields', () => {});
   });
 
   describe('Loading States', () => {
-    it.todo('Submit button should be disabled when form is submitting');
-    it.todo('Loading message should be displayed during form submission');
-    it.todo('Form should show success message after successful submission');
+    it.todo('Submit button should be disabled when form is submitting', () => {});
+    it.todo('Loading message should be displayed during form submission', () => {});
+    it.todo('Form should show success message after successful submission', () => {});
   });
 });
 

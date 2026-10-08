@@ -28,6 +28,7 @@ function buildAccessContext(
     storefrontEnabled: true,
     createdAt: new Date(),
     updatedAt: new Date(),
+    deletedAt: null,
   };
 
   if (scenario === 'owner') {

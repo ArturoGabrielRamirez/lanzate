@@ -61,6 +61,7 @@ export async function FeaturedProductsSection({
                             isPrimary: img.isPrimary,
                         })),
                         variants: p.variants.map((v) => ({
+                            id: v.id,
                             price: v.price.toString(),
                             promotionalPrice: v.promotionalPrice?.toString() ?? null,
                         })),

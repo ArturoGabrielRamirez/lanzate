@@ -2,7 +2,7 @@ import { mkdir } from 'node:fs/promises';
 
 import { chromium, devices } from 'playwright';
 
-import { LOCALES, PROTECTED_ROUTES, PUBLIC_ROUTES, STOREFRONT_ROUTES } from './routes.ts';
+import { LOCALES, PROTECTED_ROUTES, PUBLIC_ROUTES, STOREFRONT_ROUTES } from './routes';
 
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000';
 const AUTH_FILE = 'scripts/screenshots/.auth/user.json';

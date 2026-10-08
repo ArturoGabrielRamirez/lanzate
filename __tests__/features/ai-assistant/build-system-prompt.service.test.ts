@@ -21,6 +21,7 @@ const TEST_PARAMS = {
   storeName: 'Test Store',
   storeId: 'store-test-123',
   locale: 'es' as const,
+  accessContext: { isOwner: true as const, permissions: null },
 };
 
 // ─── FR-2: Multi-Task Few-Shot Example ───────────────────────────────────────

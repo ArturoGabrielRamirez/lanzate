@@ -72,7 +72,7 @@ const createMockPayment = (overrides: Partial<Payment> = {}): Payment => ({
   netAmount: null,
   caeCode: null,
   ...overrides,
-});
+} as unknown as Payment);
 
 const mockPayments: Payment[] = [
   createMockPayment({

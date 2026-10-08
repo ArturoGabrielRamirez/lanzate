@@ -29,6 +29,7 @@ function makeClaimableOrder(id: string): ClaimableOrder {
     createdAt: new Date().toISOString(),
     total: 100,
     currency: 'ARS',
+    itemCount: 1,
     store: { name: 'Test Store' },
     branch: { name: 'Test Branch' },
   }

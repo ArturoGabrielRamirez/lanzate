@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Private Header Navigation Tests
  *
  * These tests verify that the PrivateHeader component renders correctly
@@ -17,24 +17,24 @@ import { describe, it } from 'bun:test';
 
 describe('PrivateHeader Navigation', () => {
   describe('Navigation Links', () => {
-    it.todo('PrivateHeader should render Dashboard navigation link');
-    it.todo('PrivateHeader should render New sale navigation link');
-    it.todo('PrivateHeader should render Stores navigation link');
-    it.todo('PrivateHeader should render Profile link (not Account)');
-    it.todo('PrivateHeader should link Profile to /[locale]/profile route');
+    it.todo('PrivateHeader should render Dashboard navigation link', () => {});
+    it.todo('PrivateHeader should render New sale navigation link', () => {});
+    it.todo('PrivateHeader should render Stores navigation link', () => {});
+    it.todo('PrivateHeader should render Profile link (not Account)', () => {});
+    it.todo('PrivateHeader should link Profile to /[locale]/profile route', () => {});
   });
 
   describe('Utility Components', () => {
-    it.todo('PrivateHeader should include LanguageSwitcher component');
-    it.todo('PrivateHeader should include ThemeToggle component');
-    it.todo('PrivateHeader should include UserAvatar component');
-    it.todo('PrivateHeader should include LogoutButton component');
+    it.todo('PrivateHeader should include LanguageSwitcher component', () => {});
+    it.todo('PrivateHeader should include ThemeToggle component', () => {});
+    it.todo('PrivateHeader should include UserAvatar component', () => {});
+    it.todo('PrivateHeader should include LogoutButton component', () => {});
   });
 
   describe('Header Structure', () => {
-    it.todo('PrivateHeader should render logo/brand linking to dashboard');
-    it.todo('PrivateHeader should have sticky positioning with backdrop blur');
-    it.todo('PrivateHeader should highlight active navigation link');
+    it.todo('PrivateHeader should render logo/brand linking to dashboard', () => {});
+    it.todo('PrivateHeader should have sticky positioning with backdrop blur', () => {});
+    it.todo('PrivateHeader should highlight active navigation link', () => {});
   });
 });
 

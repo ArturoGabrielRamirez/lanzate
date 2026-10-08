@@ -31,6 +31,7 @@ describe('FulfillmentActionButtons', () => {
           status: 'IN_PROGRESS',
           deliveryStatus: null,
           pickupStatus: 'READY_FOR_PICKUP',
+          digitalStatus: null,
         }}
       />
     );

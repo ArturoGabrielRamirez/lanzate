@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Activity Log UI Tests (Task Group 3)
  *
  * Focused tests for:
@@ -85,7 +85,7 @@ describe('ActivityLogContainer – entry rendering', () => {
     const { container } = render(
       <ActivityLogContainer
         initialEntries={entries}
-        initialNextCursor={null}
+        initialTotal={0}
         storeId="store-1"
         subdomain="my-store"
       />,
@@ -100,7 +100,7 @@ describe('ActivityLogContainer – entry rendering', () => {
     const { container } = render(
       <ActivityLogContainer
         initialEntries={[]}
-        initialNextCursor={null}
+        initialTotal={0}
         storeId="store-1"
         subdomain="my-store"
       />,
@@ -117,7 +117,7 @@ describe('ActivityLogContainer – Clear filters button visibility', () => {
     const { container } = render(
       <ActivityLogContainer
         initialEntries={[]}
-        initialNextCursor={null}
+        initialTotal={0}
         storeId="store-1"
         subdomain="my-store"
       />,
@@ -134,7 +134,7 @@ describe('ActivityLogContainer – Load More button visibility', () => {
     const { container } = render(
       <ActivityLogContainer
         initialEntries={[makeEntry('x')]}
-        initialNextCursor={null}
+        initialTotal={0}
         storeId="store-1"
         subdomain="my-store"
       />,
@@ -154,7 +154,7 @@ describe('ActivityLogContainer – Load More button visibility', () => {
     const { container } = render(
       <ActivityLogContainer
         initialEntries={[makeEntry('y')]}
-        initialNextCursor="some-cursor-id"
+        initialTotal={100}
         storeId="store-1"
         subdomain="my-store"
       />,
