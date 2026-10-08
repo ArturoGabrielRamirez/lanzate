@@ -1,4 +1,4 @@
-import prisma from '@/lib/prisma';
+import { prisma } from '@/lib/prisma';
 import type { BarcodeLookupResult } from '@/features/products/types/barcode-lookup.types';
 
 export async function saveBarcodeCache(

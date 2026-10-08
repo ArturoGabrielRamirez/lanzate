@@ -1,6 +1,6 @@
 import type { BarcodeCache } from '@prisma/client';
 
-import prisma from '@/lib/prisma';
+import { prisma } from '@/lib/prisma';
 
 export async function findBarcodeCache(barcode: string): Promise<BarcodeCache | null> {
   const hit = await prisma.barcodeCache.findUnique({ where: { barcode } });
