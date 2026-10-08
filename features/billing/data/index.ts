@@ -24,6 +24,7 @@ export { getPlanChangeLogsBySubscriptionData } from '@/features/billing/data/get
 export { updateSubscriptionMercadopagoData } from '@/features/billing/data/updateSubscriptionMercadopago.data';
 export { getSubscriptionByMercadopagoIdData } from '@/features/billing/data/getSubscriptionByMercadopagoId.data';
 export { getSubscriptionByUserEmailData } from '@/features/billing/data/getSubscriptionByUserEmail.data';
+export { getSubscriptionByUserIdData } from '@/features/billing/data/getSubscriptionByUserId.data';
 export { getSubscriptionWithLastPaymentData } from '@/features/billing/data/getSubscriptionWithLastPayment.data';
 export { getActiveSubscriptionsOfAnonymizedOwnersData } from '@/features/billing/data/getActiveSubscriptionsOfAnonymizedOwners.data';
 

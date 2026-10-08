@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 import { requireAuth } from '@/features/auth/utils';
-import { getSubscriptionByUserEmailData } from '@/features/billing/data/getSubscriptionByUserEmail.data';
+import { getSubscriptionByUserIdData } from '@/features/billing/data/getSubscriptionByUserId.data';
 import { ContainerInner } from '@/features/global/components/container';
 import { BranchFilters } from '@/features/stores/components/branch-filters';
 import { BranchListFetcher } from '@/features/stores/components/branch-list-fetcher';
@@ -32,6 +32,12 @@ export async function generateMetadata(): Promise<Metadata> {
  * Server component that displays the branch listing dashboard for a store.
  * Fetches subscription data and branch count to power the AddBranchButtonGate
  * in BranchFilters for limit enforcement.
+ *
+ * The subscription is resolved from the store's OWNER (accessContext.store.ownerId),
+ * never from whoever is viewing the page — same rule as createBranchService's own
+ * plan-limit check. An employee with can_manage_branches can reach this page too,
+ * and has no subscription of their own to speak of; gating on their id would show
+ * a FREE-tier limit regardless of the store's actual (owner's) plan.
  */
 export default async function BranchesPage({
     params,
@@ -51,7 +57,7 @@ export default async function BranchesPage({
     const storeId = accessContext.store.id;
 
     const [subscription, currentBranchCount] = await Promise.all([
-        getSubscriptionByUserEmailData(dbUser.email),
+        getSubscriptionByUserIdData(accessContext.store.ownerId),
         countStoreBranchesData(storeId),
     ]);
 
