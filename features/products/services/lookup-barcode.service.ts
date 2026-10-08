@@ -54,32 +54,27 @@ async function lookupOpenBeautyFacts(barcode: string): Promise<BarcodeLookupResu
   }
 }
 
-// ─── go-upc ───────────────────────────────────────────────────────────────────
+// ─── Open Products Facts ──────────────────────────────────────────────────────
 
-async function lookupGoUpc(barcode: string): Promise<BarcodeLookupResult | null> {
-  const key = process.env.GOUPC_API_KEY;
-  if (!key) return null;
+async function lookupOpenProductsFacts(barcode: string): Promise<BarcodeLookupResult | null> {
   try {
-    const res = await fetch(`https://go-upc.com/api/v1/code/${barcode}`, {
-      headers: { Authorization: `Bearer ${key}` },
+    const res = await fetch(`https://world.openproductsfacts.org/api/v0/product/${barcode}.json`, {
+      headers: { 'User-Agent': 'Lanzate/1.0 (contacto@lanzate.com)' },
       next: { revalidate: 86400 },
     });
     if (!res.ok) return null;
-    const json = await res.json() as {
-      name?: string;
-      description?: string;
-      imageUrl?: string;
-      brand?: string;
-    };
-    const name = json.name ?? '';
+    const json = await res.json() as { status: number; product?: Record<string, unknown> };
+    if (json.status !== 1 || !json.product) return null;
+    const p = json.product;
+    const name = (p.product_name_es ?? p.product_name ?? '') as string;
     if (!name.trim()) return null;
     return {
       name: name.trim(),
-      brand: json.brand?.trim() ?? null,
-      description: json.description?.trim() || null,
-      imageUrl: json.imageUrl ?? null,
-      quantity: null,
-      source: 'go-upc',
+      brand: ((p.brands as string | undefined) ?? null)?.split(',')[0]?.trim() ?? null,
+      description: ((p.generic_name_es ?? p.generic_name ?? '') as string).trim() || null,
+      imageUrl: (p.image_front_url as string | undefined) ?? (p.image_url as string | undefined) ?? null,
+      quantity: ((p.quantity as string | undefined) ?? null)?.trim() || null,
+      source: 'open-products-facts',
     };
   } catch {
     return null;
@@ -153,10 +148,8 @@ export async function lookupBarcodeService(barcode: string): Promise<BarcodeLook
   const normalized = barcode.trim().replace(/\s/g, '');
   if (!normalized) return null;
 
-  // Argentine EAN-13 barcodes: try go-upc and ez-catalog first (local coverage)
+  // Argentine EAN-13 barcodes: try ez-catalog first (local coverage), then open facts family
   if (normalized.startsWith(ARGENTINA_EAN_PREFIX)) {
-    const goUpcResult = await lookupGoUpc(normalized);
-    if (goUpcResult) return goUpcResult;
     const ezResult = await lookupEzCatalog(normalized);
     if (ezResult) return ezResult;
   }
@@ -164,7 +157,7 @@ export async function lookupBarcodeService(barcode: string): Promise<BarcodeLook
   const result =
     (await lookupOpenFoodFacts(normalized)) ??
     (await lookupOpenBeautyFacts(normalized)) ??
-    (await lookupGoUpc(normalized)) ??
+    (await lookupOpenProductsFacts(normalized)) ??
     (await lookupUpcItemdb(normalized)) ??
     (await lookupEzCatalog(normalized));
 
