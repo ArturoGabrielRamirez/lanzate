@@ -49,7 +49,7 @@ export function BasicInfoStep({ storeId }: { storeId?: string }) {
     mode: "onChange",
   });
 
-  const { setValue, control, formState: { isValid } } = methods;
+  const { setValue, control, trigger, formState: { isValid } } = methods;
 
   const [slugLocked, setSlugLocked] = useState(true);
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -69,7 +69,14 @@ export function BasicInfoStep({ storeId }: { storeId?: string }) {
         return;
       }
       const data = result.payload;
-      const fullName = data.quantity ? `${data.name} ${data.quantity}` : data.name;
+      // Avoid duplicating quantity when it's already embedded in the name (common in SEPA data)
+      const quantityNumeric = data.quantity?.match(/\d+/)?.[0];
+      const quantityAlreadyInName = quantityNumeric
+        ? data.name.toLowerCase().includes(quantityNumeric)
+        : false;
+      const fullName = (data.quantity && !quantityAlreadyInName)
+        ? `${data.name} ${data.quantity}`
+        : data.name;
       if (data.name) {
         setValue("name", fullName, { shouldValidate: true });
       }
@@ -85,6 +92,8 @@ export function BasicInfoStep({ storeId }: { storeId?: string }) {
       if (data.brand && data.name && !methods.getValues("seoTitle")) {
         setValue("seoTitle", `${data.brand} - ${fullName}`, { shouldValidate: false });
       }
+      // Force full revalidation — programmatic setValue doesn't always update isValid in RHF
+      await trigger();
       const contextPatch: Parameters<typeof setValues>[0] = { lookupBarcode: trimmed };
       if (data.imageUrl && values.media.images.length === 0) {
         const lookupImage: MediaItem = {

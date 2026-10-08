@@ -56,6 +56,11 @@ export { scanProductData } from '@/features/products/data/scan-product.data';
 // AI create product
 export { aiCreateProductData } from '@/features/products/data/ai-create-product.data';
 
+// Barcode cache
+export { findBarcodeCache } from '@/features/products/data/find-barcode-cache.data';
+export { saveBarcodeCache } from '@/features/products/data/save-barcode-cache.data';
+export { updateBarcodeCacheImage } from '@/features/products/data/update-barcode-cache-image.data';
+
 // Product count query
 export { getProductCountByUserId } from '@/features/products/data/get-product-count-by-user-id.data';
 

@@ -14,5 +14,5 @@ export interface BarcodeLookupResult {
   /** Package quantity/size (e.g. "3 l", "330 ml") — appended to name when present. */
   quantity: string | null;
   /** Which API source returned the match, for debugging / attribution. */
-  source: 'open-facts' | 'upcitemdb' | 'ez-catalog';
+  source: 'open-facts' | 'upcitemdb' | 'ez-catalog' | 'sepa';
 }

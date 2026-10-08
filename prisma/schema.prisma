@@ -1845,3 +1845,23 @@ model WhatsappMessage {
   @@index([waMessageId])
   @@map("whatsapp_messages")
 }
+
+/*
+ * Shared barcode lookup cache across all tenants.
+ * Stores product catalog data (name, brand, quantity, image) indexed by EAN barcode.
+ * No personal data — catalog data only. Cross-tenant sharing is safe.
+ */
+model BarcodeCache {
+  barcode     String   @id
+  name        String
+  brand       String?
+  description String?
+  imageUrl    String?  @map("image_url")
+  quantity    String?
+  source      String
+  hitCount    Int      @default(1) @map("hit_count")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("barcode_cache")
+}
