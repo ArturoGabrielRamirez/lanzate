@@ -9,13 +9,14 @@
  * **Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.5**
  */
 
+import React from 'react';
 import { render, fireEvent } from '@testing-library/react';
 import { describe, it, expect, mock } from 'bun:test';
 import fc from 'fast-check';
 
 import { ProductFilters } from '@/features/products/components/product-filters';
 
-const ProductFiltersCompat = ProductFilters as unknown as (props: Record<string, unknown>) => JSX.Element;
+const ProductFiltersCompat = ProductFilters as unknown as (props: Record<string, unknown>) => React.ReactElement;
 
 // Mock next-intl for Bun test
 mock.module('next-intl', () => ({
@@ -116,7 +117,7 @@ describe('ProductFilters Preservation Property Tests', () => {
           // Calculate expected active filters count
           const expectedCount = [
             search !== '',
-            status !== '',
+            (status as string) !== '',
             sort !== 'createdAt-desc'
           ].filter(Boolean).length;
 

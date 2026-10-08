@@ -88,6 +88,7 @@ function makeTrackedProduct(overrides: Partial<TrackedProductRow> = {}): Tracked
     activeBatchCount: 1,
     worstStatus: 'OK',
     expiryAlertDaysOverride: null,
+    defaultVariantId: null,
     batches: [
       {
         id: 'batch-1',
@@ -109,7 +110,7 @@ function makeTrackedProduct(overrides: Partial<TrackedProductRow> = {}): Tracked
         branch: { id: 'branch-1', name: 'Sucursal Norte' },
         adjustments: [],
       },
-    ] as TrackedProductRow['batches'],
+    ] as unknown as TrackedProductRow['batches'],
     ...overrides,
   };
 }

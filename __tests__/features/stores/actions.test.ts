@@ -296,14 +296,14 @@ describe('Create Store Action - Unique Constraint Handling', () => {
     formData1.append('name', 'Unique Test Store');
     formData1.append('subdomain', 'unique-test');
 
-    await createStoreAction(formData1);
+    await createStoreAction(formData1 as unknown as Record<string, unknown>);
 
     // Then try to create another store with the same subdomain
     const formData2 = new FormData();
     formData2.append('name', 'Duplicate Subdomain Store');
     formData2.append('subdomain', 'unique-test');
 
-    const result = await createStoreAction(formData2);
+    const result = await createStoreAction(formData2 as unknown as Record<string, unknown>);
 
     // Should return error for duplicate subdomain
     if (result.hasError) {
