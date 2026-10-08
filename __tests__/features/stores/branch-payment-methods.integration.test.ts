@@ -6,9 +6,9 @@
  *
  * 1. Schema accepts valid complete input with all 6 methods (TG2 gap — only rejection tested)
  * 2. Schema accepts boundary surchargeRate values (0 and 1)
- * 3. getMainBranchSetupStatusData sets hasPaymentMethods=false with no enabled methods
- * 4. getMainBranchSetupStatusData sets hasPaymentMethods=true with at least one enabled
- * 5. getMainBranchSetupStatusData returns correct storeId and branchId in response
+ * 3. getBranchesSetupStatusData sets hasPaymentMethods=false with no enabled methods
+ * 4. getBranchesSetupStatusData sets hasPaymentMethods=true with at least one enabled
+ * 5. getBranchesSetupStatusData returns correct storeId and branchId in response
  * 6. POS composite: resolvePaymentMethods + resolveMethodLabels work together
  * 7. resolvePaymentMethods transitions: empty array produces full fallback set
  * 8. resolveMethodLabels with empty string label falls back to default
@@ -27,7 +27,7 @@ import {
     resolveMethodLabels,
     resolvePaymentMethods,
 } from '@/features/sales/utils/resolve-payment-methods';
-import { getMainBranchSetupStatusData } from '@/features/stores/data/get-main-branch-setup-status.data';
+import { getBranchesSetupStatusData } from '@/features/stores/data/get-branches-setup-status.data';
 import { updateBranchPaymentMethodsSchema } from '@/features/stores/schemas/branch-payment-methods.schema';
 import type { BranchPaymentMethodRow } from '@/features/stores/types/branch-payment-methods.types';
 import { prisma } from '@/lib/prisma';
@@ -131,10 +131,10 @@ describe('updateBranchPaymentMethodsSchema — accepts valid inputs', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Tests 3, 4 & 5: getMainBranchSetupStatusData — hasPaymentMethods flag (DB integration)
+// Tests 3, 4 & 5: getBranchesSetupStatusData — hasPaymentMethods flag (DB integration)
 // ---------------------------------------------------------------------------
 
-describe('getMainBranchSetupStatusData — hasPaymentMethods DB integration', () => {
+describe('getBranchesSetupStatusData — hasPaymentMethods DB integration', () => {
     it('should set hasPaymentMethods=false when the main branch has no enabled methods', async () => {
         await prisma.branchPaymentMethod.createMany({
             data: [
@@ -143,9 +143,10 @@ describe('getMainBranchSetupStatusData — hasPaymentMethods DB integration', ()
             ],
         });
 
-        const status = await getMainBranchSetupStatusData(TEST_STORE_ID);
+        const statuses = await getBranchesSetupStatusData(TEST_STORE_ID);
+        const status = statuses.find((s) => s.branchId === TEST_BRANCH_ID);
 
-        expect(status).not.toBeNull();
+        expect(status).toBeDefined();
         expect(status!.hasPaymentMethods).toBe(false);
     });
 
@@ -154,16 +155,18 @@ describe('getMainBranchSetupStatusData — hasPaymentMethods DB integration', ()
             data: { branchId: TEST_BRANCH_ID, method: 'CASH', isEnabled: true, surchargeRate: 0 },
         });
 
-        const status = await getMainBranchSetupStatusData(TEST_STORE_ID);
+        const statuses = await getBranchesSetupStatusData(TEST_STORE_ID);
+        const status = statuses.find((s) => s.branchId === TEST_BRANCH_ID);
 
-        expect(status).not.toBeNull();
+        expect(status).toBeDefined();
         expect(status!.hasPaymentMethods).toBe(true);
     });
 
     it('should return the correct branchId and storeId in the setup status response', async () => {
-        const status = await getMainBranchSetupStatusData(TEST_STORE_ID);
+        const statuses = await getBranchesSetupStatusData(TEST_STORE_ID);
+        const status = statuses.find((s) => s.branchId === TEST_BRANCH_ID);
 
-        expect(status).not.toBeNull();
+        expect(status).toBeDefined();
         expect(status!.branchId).toBe(TEST_BRANCH_ID);
         expect(status!.storeId).toBe(TEST_STORE_ID);
     });

@@ -278,6 +278,8 @@ export interface BranchSetupChecklistShellProps {
         expand: string;
         dismiss: string;
     };
+    /** Scopes the "don't show again" dismissal to this specific branch (and store), so dismissing one branch's card never silences another. */
+    dismissKey: string;
     children: React.ReactNode;
 }
 

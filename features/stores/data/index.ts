@@ -37,7 +37,7 @@ export { setBranchAsMainData } from '@/features/stores/data/set-branch-as-main.d
 export { hasOpenOrdersAtBranchData } from '@/features/stores/data/has-open-orders-at-branch.data';
 export { hasOpenOrdersAtStoreData } from '@/features/stores/data/has-open-orders-at-store.data';
 export { getStoresOfAnonymizedOwnersData } from '@/features/stores/data/get-stores-of-anonymized-owners.data';
-export { getMainBranchSetupStatusData } from '@/features/stores/data/get-main-branch-setup-status.data';
+export { getBranchesSetupStatusData } from '@/features/stores/data/get-branches-setup-status.data';
 export { updateStoreMediaData } from '@/features/stores/data/update-store-media.data';
 export type { UpdateStoreMediaInput } from '@/features/stores/data/update-store-media.data';
 

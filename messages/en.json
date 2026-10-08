@@ -2092,6 +2092,8 @@
     "branchSetup": {
       "title": "Complete your branch setup",
       "description": "Your main branch is missing some information. Complete these steps to get your store ready.",
+      "titleNamed": "Complete the setup of \"{name}\"",
+      "descriptionNamed": "This branch is missing some information. Complete these steps to get it ready.",
       "items": {
         "contact": {
           "label": "Contact information",
@@ -2111,11 +2113,12 @@
           "logoBtn": "Logo",
           "coverBtn": "Cover"
         },
-        "cta": "Set up",
-        "paymentMethods": {
-          "label": "Payment methods",
-          "description": "Set up which payment methods your branch accepts"
-        }
+        "cta": "Set up"
+      },
+      "paymentWarning": {
+        "label": "No payment methods configured",
+        "labelNamed": "\"{name}\" has no payment methods configured",
+        "description": "This branch can't sell anything from the public storefront until you set up at least one payment method."
       },
       "media": {
         "logoUpdated": "Logo updated successfully.",

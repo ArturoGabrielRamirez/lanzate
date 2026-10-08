@@ -19,7 +19,7 @@ export * from '@/features/stores/actions/get-branch-stock-summary.action';
 export * from '@/features/stores/actions/get-branch-top-products.action';
 export * from '@/features/stores/actions/get-branch-for-edit.action';
 export * from '@/features/stores/actions/update-branch.action';
-export * from '@/features/stores/actions/get-main-branch-setup-status.action';
+export * from '@/features/stores/actions/get-branches-setup-status.action';
 export * from '@/features/stores/actions/update-store-media.action';
 export * from '@/features/stores/actions/get-branch-payment-methods.action';
 export * from '@/features/stores/actions/update-branch-payment-methods.action';

@@ -14,7 +14,7 @@
 import { describe, it, expect } from 'bun:test';
 
 import type { BranchPaymentMethodConfig } from '@/features/stores/types/branch-payment-methods.types';
-import type { MainBranchSetupStatus } from '@/features/stores/types/branch-setup.types';
+import type { BranchSetupStatus } from '@/features/stores/types/branch-setup.types';
 
 // -------------------------------------------------------------------
 // Mirrors the buildInitialState logic from PaymentMethodsStep
@@ -49,7 +49,7 @@ function toggleMethod(
 // Mirrors the checklist completeness check from BranchSetupChecklist
 // -------------------------------------------------------------------
 
-function isSetupComplete(status: MainBranchSetupStatus): boolean {
+function isSetupComplete(status: BranchSetupStatus): boolean {
     return (
         status.hasContact &&
         status.hasAddress &&
@@ -144,8 +144,10 @@ describe('PaymentMethodsStep - syncs form data with CreateBranchContext via useF
 
 describe('BranchSetupChecklist - shows payment methods item with correct completeness check', () => {
     it('should return incomplete when hasPaymentMethods is false', () => {
-        const status: MainBranchSetupStatus = {
+        const status: BranchSetupStatus = {
             branchId: 'branch-1',
+            branchName: 'Main Branch',
+            isMain: true,
             storeId: 'store-1',
             hasAddress: true,
             hasOpeningHours: true,
@@ -159,8 +161,10 @@ describe('BranchSetupChecklist - shows payment methods item with correct complet
     });
 
     it('should return complete only when all flags including hasPaymentMethods are true', () => {
-        const status: MainBranchSetupStatus = {
+        const status: BranchSetupStatus = {
             branchId: 'branch-1',
+            branchName: 'Main Branch',
+            isMain: true,
             storeId: 'store-1',
             hasAddress: true,
             hasOpeningHours: true,
@@ -174,8 +178,10 @@ describe('BranchSetupChecklist - shows payment methods item with correct complet
     });
 
     it('should return incomplete when any flag is false', () => {
-        const base: MainBranchSetupStatus = {
+        const base: BranchSetupStatus = {
             branchId: 'branch-1',
+            branchName: 'Main Branch',
+            isMain: true,
             storeId: 'store-1',
             hasAddress: true,
             hasOpeningHours: true,

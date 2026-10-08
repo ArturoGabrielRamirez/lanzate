@@ -1,6 +1,6 @@
 import {
+  AlertTriangle,
   Clock,
-  CreditCard,
   Edit,
   ImageIcon,
   MapPin,
@@ -10,38 +10,66 @@ import { getTranslations } from "next-intl/server";
 
 import { Button } from "@/features/global/components/button/button";
 import { Item } from "@/features/global/components/item/item";
-import { getMainBranchSetupStatusAction } from "@/features/stores/actions/get-main-branch-setup-status.action";
+import { getBranchesSetupStatusAction } from "@/features/stores/actions/get-branches-setup-status.action";
 import { BranchEditButton } from "@/features/stores/components/branch-edit-button";
 import { BranchSetupChecklistShell } from "@/features/stores/components/branch-setup-checklist-shell";
 import { EditStoreImagesButton } from "@/features/stores/components/edit-store-images-button";
 import type {
   BranchSetupChecklistProps,
+  BranchSetupStatus,
   ChecklistItemConfig,
 } from "@/features/stores/types/branch-setup.types";
+
+const PAYMENT_METHODS_STEP = 6;
 
 /**
  * BranchSetupChecklist
  *
- * Server component that shows incomplete main branch setup items on the
- * store dashboard. Fetches setup status and renders a checklist with CTA
- * buttons that open EditBranchForm at the relevant step.
+ * Server component that shows incomplete setup items for every active
+ * branch of the store (main and secondary alike) on the store dashboard.
+ * Fetches setup status per branch and renders:
+ * - a dismissible checklist card per branch for contact/address/opening
+ *   hours (+ store images, only on the main branch's card)
+ * - a separate, non-dismissible warning banner per branch missing payment
+ *   methods — that one can leave a branch unsellable from the storefront,
+ *   so it stays visible until it's actually resolved, unlike the rest.
  *
- * Returns null when all flags are true (setup is complete) or when the user
- * has dismissed the card (handled client-side via localStorage).
+ * Renders nothing when every branch is fully set up.
  */
 export async function BranchSetupChecklist({
   storeId,
 }: BranchSetupChecklistProps) {
   const t = await getTranslations("store.branchSetup");
 
-  const result = await getMainBranchSetupStatusAction(storeId);
+  const result = await getBranchesSetupStatusAction(storeId);
 
   if (result.hasError || !result.payload) {
     return null;
   }
 
+  const ctaLabel = t("items.cta");
+
+  const cards = result.payload.map((status) =>
+    renderBranchSetupCards(status, storeId, ctaLabel, t)
+  );
+
+  if (!cards.some(Boolean)) {
+    return null;
+  }
+
+  return <div className="flex flex-col gap-3">{cards}</div>;
+}
+
+function renderBranchSetupCards(
+  status: BranchSetupStatus,
+  storeId: string,
+  ctaLabel: string,
+  t: Awaited<ReturnType<typeof getTranslations>>
+) {
   const {
     branchId,
+    branchName,
+    isMain,
     hasContact,
     hasAddress,
     hasOpeningHours,
@@ -49,17 +77,10 @@ export async function BranchSetupChecklist({
     hasPaymentMethods,
     logoUrl,
     coverImage,
-  } = result.payload;
+  } = status;
 
-  if (
-    hasContact &&
-    hasAddress &&
-    hasOpeningHours &&
-    hasImages &&
-    hasPaymentMethods
-  ) {
-    return null;
-  }
+  const checklistComplete =
+    hasContact && hasAddress && hasOpeningHours && (!isMain || hasImages);
 
   const items: ChecklistItemConfig[] = [];
 
@@ -90,28 +111,23 @@ export async function BranchSetupChecklist({
     });
   }
 
-  if (!hasPaymentMethods) {
-    items.push({
-      icon: CreditCard,
-      label: t("items.paymentMethods.label"),
-      description: t("items.paymentMethods.description"),
-      step: 6,
-    });
-  }
-
-  const ctaLabel = t("items.cta");
-
-  return (
+  const checklistCard = checklistComplete ? null : (
     <BranchSetupChecklistShell
-      title={t("title")}
-      description={t("description")}
+      key={`checklist-${branchId}`}
+      title={isMain ? t("title") : t("titleNamed", { name: branchName })}
+      description={
+        isMain
+          ? t("description")
+          : t("descriptionNamed", { name: branchName })
+      }
+      dismissKey={`${storeId}:${branchId}`}
       labels={{
         minimize: t("minimize"),
         expand: t("expand"),
         dismiss: t("dismiss"),
       }}
     >
-      {!hasImages && (
+      {isMain && !hasImages && (
         <Item
           layout="horizontal"
           size="sm"
@@ -179,5 +195,44 @@ export async function BranchSetupChecklist({
         />
       ))}
     </BranchSetupChecklistShell>
+  );
+
+  const paymentWarning = hasPaymentMethods ? null : (
+    <Item
+      key={`payment-warning-${branchId}`}
+      layout="horizontal"
+      size="sm"
+      padding="sm"
+      variant="warning"
+      rounded="md"
+      icon={<AlertTriangle />}
+      iconVariant="warning"
+      iconSize="xl"
+      label={
+        isMain
+          ? t("paymentWarning.label")
+          : t("paymentWarning.labelNamed", { name: branchName })
+      }
+      description={t("paymentWarning.description")}
+      suffix={
+        <BranchEditButton
+          branchId={branchId}
+          storeId={storeId}
+          initialStep={PAYMENT_METHODS_STEP}
+          ctaLabel={ctaLabel}
+        />
+      }
+    />
+  );
+
+  if (!checklistCard && !paymentWarning) {
+    return null;
+  }
+
+  return (
+    <div key={branchId} className="flex flex-col gap-2">
+      {checklistCard}
+      {paymentWarning}
+    </div>
   );
 }

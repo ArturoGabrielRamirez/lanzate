@@ -1,3 +1,4 @@
+import { isPendingDeletion } from '@/features/profile/utils/deletion-calculator';
 import { prisma } from '@/lib/prisma';
 
 import type { Prisma } from '@prisma/client';
@@ -27,6 +28,15 @@ import type { Prisma } from '@prisma/client';
  *   things in ANY store they're an employee of, including one whose owner
  *   isn't deleting anything at all.
  *
+ * Delegates the actual "is this request still pending" check to
+ * `isPendingDeletion` (features/profile/utils/deletion-calculator.ts) — the
+ * declared single source of truth for that 3-field predicate — instead of
+ * redeclaring it locally. Keeping a second copy here used to only check 2 of
+ * the 3 fields (missing `isAnonymized`), which happened to agree with
+ * `isPendingDeletion` today only because the anonymization cron never clears
+ * `deletionRequestedAt`/`isDeletionCancelled` when it anonymizes a row — a
+ * coincidence, not a guarantee (docs/branch-create.md #78).
+ *
  * Accepts an optional `tx` so callers inside a transaction read the same
  * tx-scoped snapshot instead of a separate connection.
  *
@@ -46,17 +56,14 @@ export async function isStoreOwnerPendingDeletionData(
     where: { id: storeId },
     select: {
       owner: {
-        select: { id: true, deletionRequestedAt: true, isDeletionCancelled: true },
+        select: { id: true, deletionRequestedAt: true, isDeletionCancelled: true, isAnonymized: true },
       },
     },
   });
 
   if (!store) return false;
 
-  const isPending = (u: { deletionRequestedAt: Date | null; isDeletionCancelled: boolean }) =>
-    !!u.deletionRequestedAt && !u.isDeletionCancelled;
-
-  if (isPending(store.owner)) return true;
+  if (isPendingDeletion(store.owner)) return true;
 
   // Owner already checked above — only query the actor separately when one
   // was actually passed, and it's a different person (an employee acting
@@ -67,8 +74,8 @@ export async function isStoreOwnerPendingDeletionData(
 
   const actor = await client.user.findUnique({
     where: { id: actorUserId },
-    select: { deletionRequestedAt: true, isDeletionCancelled: true },
+    select: { deletionRequestedAt: true, isDeletionCancelled: true, isAnonymized: true },
   });
 
-  return !!actor && isPending(actor);
+  return !!actor && isPendingDeletion(actor);
 }

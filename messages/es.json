@@ -2101,6 +2101,8 @@
     "branchSetup": {
       "title": "Completa la configuracion de tu sucursal",
       "description": "Tu sucursal principal tiene informacion pendiente. Completa estos pasos para tener tu tienda lista.",
+      "titleNamed": "Completa la configuracion de \"{name}\"",
+      "descriptionNamed": "Esta sucursal tiene informacion pendiente. Completa estos pasos para tenerla lista.",
       "items": {
         "contact": {
           "label": "Informacion de contacto",
@@ -2120,11 +2122,12 @@
           "logoBtn": "Logo",
           "coverBtn": "Portada"
         },
-        "cta": "Configurar",
-        "paymentMethods": {
-          "label": "Métodos de pago",
-          "description": "Configura qué métodos de pago acepta tu sucursal"
-        }
+        "cta": "Configurar"
+      },
+      "paymentWarning": {
+        "label": "Sin metodos de pago configurados",
+        "labelNamed": "\"{name}\" no tiene metodos de pago configurados",
+        "description": "No se puede vender desde el storefront publico hasta que configures al menos un metodo de cobro."
       },
       "media": {
         "logoUpdated": "Logo actualizado correctamente.",
