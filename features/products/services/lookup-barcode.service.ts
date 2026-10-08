@@ -1,16 +1,20 @@
 import type { BarcodeLookupResult } from '@/features/products/types/barcode-lookup.types';
 
-// ─── Open Food Facts ──────────────────────────────────────────────────────────
+// ─── Open Facts (unified: food + beauty + products + petfood) ─────────────────
 
-async function lookupOpenFoodFacts(barcode: string): Promise<BarcodeLookupResult | null> {
+async function lookupOpenFacts(barcode: string): Promise<BarcodeLookupResult | null> {
   try {
-    const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${barcode}.json`, {
-      headers: { 'User-Agent': 'Lanzate/1.0 (contacto@lanzate.com)' },
-      next: { revalidate: 86400 },
-    });
+    // product_type=all searches across all Open Facts databases in one call
+    const res = await fetch(
+      `https://world.openfoodfacts.org/api/v3/product/${barcode}?product_type=all&fields=product_name,product_name_es,brands,generic_name,generic_name_es,image_front_url,image_url,quantity`,
+      {
+        headers: { 'User-Agent': 'Lanzate/1.0 (contacto@lanzate.com)' },
+        next: { revalidate: 86400 },
+      }
+    );
     if (!res.ok) return null;
-    const json = await res.json() as { status: number; product?: Record<string, unknown> };
-    if (json.status !== 1 || !json.product) return null;
+    const json = await res.json() as { result?: { id?: string }; product?: Record<string, unknown> };
+    if (json.result?.id !== 'product_found' || !json.product) return null;
     const p = json.product;
     const name = (p.product_name_es ?? p.product_name ?? '') as string;
     if (!name.trim()) return null;
@@ -20,61 +24,7 @@ async function lookupOpenFoodFacts(barcode: string): Promise<BarcodeLookupResult
       description: ((p.generic_name_es ?? p.generic_name ?? '') as string).trim() || null,
       imageUrl: (p.image_front_url as string | undefined) ?? (p.image_url as string | undefined) ?? null,
       quantity: ((p.quantity as string | undefined) ?? null)?.trim() || null,
-      source: 'open-food-facts',
-    };
-  } catch {
-    return null;
-  }
-}
-
-// ─── Open Beauty Facts ────────────────────────────────────────────────────────
-
-async function lookupOpenBeautyFacts(barcode: string): Promise<BarcodeLookupResult | null> {
-  try {
-    const res = await fetch(`https://world.openbeautyfacts.org/api/v0/product/${barcode}.json`, {
-      headers: { 'User-Agent': 'Lanzate/1.0 (contacto@lanzate.com)' },
-      next: { revalidate: 86400 },
-    });
-    if (!res.ok) return null;
-    const json = await res.json() as { status: number; product?: Record<string, unknown> };
-    if (json.status !== 1 || !json.product) return null;
-    const p = json.product;
-    const name = (p.product_name_es ?? p.product_name ?? '') as string;
-    if (!name.trim()) return null;
-    return {
-      name: name.trim(),
-      brand: ((p.brands as string | undefined) ?? null)?.split(',')[0]?.trim() ?? null,
-      description: ((p.generic_name_es ?? p.generic_name ?? '') as string).trim() || null,
-      imageUrl: (p.image_front_url as string | undefined) ?? (p.image_url as string | undefined) ?? null,
-      quantity: ((p.quantity as string | undefined) ?? null)?.trim() || null,
-      source: 'open-beauty-facts',
-    };
-  } catch {
-    return null;
-  }
-}
-
-// ─── Open Products Facts ──────────────────────────────────────────────────────
-
-async function lookupOpenProductsFacts(barcode: string): Promise<BarcodeLookupResult | null> {
-  try {
-    const res = await fetch(`https://world.openproductsfacts.org/api/v0/product/${barcode}.json`, {
-      headers: { 'User-Agent': 'Lanzate/1.0 (contacto@lanzate.com)' },
-      next: { revalidate: 86400 },
-    });
-    if (!res.ok) return null;
-    const json = await res.json() as { status: number; product?: Record<string, unknown> };
-    if (json.status !== 1 || !json.product) return null;
-    const p = json.product;
-    const name = (p.product_name_es ?? p.product_name ?? '') as string;
-    if (!name.trim()) return null;
-    return {
-      name: name.trim(),
-      brand: ((p.brands as string | undefined) ?? null)?.split(',')[0]?.trim() ?? null,
-      description: ((p.generic_name_es ?? p.generic_name ?? '') as string).trim() || null,
-      imageUrl: (p.image_front_url as string | undefined) ?? (p.image_url as string | undefined) ?? null,
-      quantity: ((p.quantity as string | undefined) ?? null)?.trim() || null,
-      source: 'open-products-facts',
+      source: 'open-facts',
     };
   } catch {
     return null;
@@ -148,16 +98,14 @@ export async function lookupBarcodeService(barcode: string): Promise<BarcodeLook
   const normalized = barcode.trim().replace(/\s/g, '');
   if (!normalized) return null;
 
-  // Argentine EAN-13 barcodes: try ez-catalog first (local coverage), then open facts family
+  // Argentine EAN-13 barcodes: try ez-catalog first (local coverage)
   if (normalized.startsWith(ARGENTINA_EAN_PREFIX)) {
     const ezResult = await lookupEzCatalog(normalized);
     if (ezResult) return ezResult;
   }
 
   const result =
-    (await lookupOpenFoodFacts(normalized)) ??
-    (await lookupOpenBeautyFacts(normalized)) ??
-    (await lookupOpenProductsFacts(normalized)) ??
+    (await lookupOpenFacts(normalized)) ??
     (await lookupUpcItemdb(normalized)) ??
     (await lookupEzCatalog(normalized));
 
