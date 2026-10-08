@@ -3926,7 +3926,11 @@
           "duplicateNameWarning": "Ya existe un producto con este nombre — podés continuar igual. Si tiene diferencias (talle, color, etc.), considerá agregar una variante en Opciones.",
           "statusTooltipDraft": "Borrador: no visible en la tienda ni en el POS.",
           "statusTooltipActive": "Activo: visible para clientes y disponible en el POS.",
-          "statusTooltipArchived": "Archivado: oculto permanentemente, no aparece en el POS."
+          "statusTooltipArchived": "Archivado: oculto permanentemente, no aparece en el POS.",
+          "barcodeLookupPlaceholder": "Buscá por código de barras para pre-cargar datos",
+          "barcodeLookupScanTooltip": "Escanear código de barras",
+          "barcodeLookupFound": "Datos pre-cargados. Revisá nombre, marca y descripción.",
+          "barcodeLookupNoMatch": "No encontramos datos para ese código. Completá los campos manualmente."
         },
         "configurations": {
           "inventoryLabel": "Control de inventario",

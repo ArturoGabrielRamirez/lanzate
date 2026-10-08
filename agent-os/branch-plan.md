@@ -5,10 +5,10 @@ Actualizar al abrir/cerrar cada rama.
 
 ---
 
-## Estado actual — 2026-10-05
+## Estado actual — 2026-10-08
 
-### Rama activa: `feature/product-form-ux-v1`
-**Estado: pendiente — ver prioridad #1 abajo**
+### Rama activa: `feature/barcode-lookup`
+**Estado: lista para audit y merge → v0.75.0**
 
 ---
 
@@ -94,8 +94,10 @@ Para productos con `tracksExpiry = true` y lotes near-expiry, badge discreto en 
 |---|------|--------|-------|
 | — | `feature/product-expiry-polish` | ✅ v0.66.0 | |
 | — | `feature/product-form-polish` | ✅ v0.72.0 | Form polish: BUNDLE, expiry en step 3, duplicate warning, isOnSale → hasActiveCampaign |
-| 1 | `feature/product-form-ux-v1` | **Pendiente — ALTA** | Reorganización del formulario de creación. Ver detalle abajo. |
-| 2 | `feature/product-categories` | Pendiente | Categorías dinámicas. Única página stub que afecta el flujo principal de carga de productos |
+| — | `feature/product-form-ux-v1` | ✅ v0.74.0 | Tag input, status visible, auto-fill lote, hint global, UX polish |
+| — | `feature/product-categories` | ⏸ Diferida | Stub intencional — sin caso de uso definido. No implementar hasta que haya contenido real. |
+| 1 | `feature/barcode-lookup` | **Audit y merge → v0.75.0** | Scan código de barras → pre-llena nombre/marca/descripción/imagen/SEO/barcode. Open Facts unificado + UPCitemdb + ez-catalog. |
+| 2 | `feature/barcode-cache` | Pendiente | Tabla `BarcodeCache` en Prisma. Lookup → guarda hit en cache → próxima tienda lo obtiene sin llamada API. Ver detalle más abajo. |
 | 3 | `feature/notifications-ui` | Pendiente | Notificador global en header (vencimientos, órdenes, stock crítico). El modelo en DB existe pero sin UI |
 | 4 | `feature/navi-context-persistence` | Pendiente | Chat state en Zustand global + selector de tienda desde /dashboard + contexto empleado |
 | 5 | `feature/navi-knowledge-v1` | Pendiente | FAQ/guía in-app en system prompt. Recién aquí, cuando UX de la app esté fija |
@@ -256,5 +258,38 @@ Stack de APIs en orden de fallback:
 
 ---
 
+---
+
+## Detalle: Barcode Cache (`feature/barcode-cache`)
+
+**Por qué:** Los lookups de la cadena de APIs cubren bien alimentos y productos internacionales, pero los productos argentinos locales (Magistral, Magiclick, CERIUM, etc.) quedan sin cobertura. Construir una base propia con los datos que ya pasan por la app es gratis y mejora con cada carga.
+
+**Mecánica:**
+- Cuando la cadena de APIs retorna un hit → guardar en `BarcodeCache` (upsert, no duplicar)
+- Al inicio del lookup → consultar `BarcodeCache` primero
+- Con el tiempo: la cache acumula los productos que ya buscaron otros comercios de Lanzate
+
+**Scope:**
+1. Migración Prisma: tabla `BarcodeCache` (barcode PK, name, brand, description, imageUrl, quantity, source, updatedAt)
+2. `find-barcode-cache.data.ts` — lookup por barcode
+3. `save-barcode-cache.data.ts` — upsert
+4. Actualizar `lookupBarcodeService`: cache first → APIs → save on hit
+5. `lookup-barcode.action.ts` no cambia (el service lo absorbe todo)
+
+**Lo que NO entra en esta rama:**
+- Guardar datos de productos creados manualmente (riesgo de datos sucios; próxima iteración)
+- UI para administrar la cache
+- Rate limiting por tienda (el lookup ya es server action, no hay riesgo de abuso directo)
+- Sugerencia de precios de otros locales (ver nota abajo)
+
+**Estimación:** ~60-80 líneas nuevas + 1 migración Prisma. Rama pequeña.
+
+**Preguntas a responder ANTES de implementar — discutir en spec:**
+- **Privacidad / legal:** ¿Es válido compartir datos de productos entre tenants sin consentimiento explícito? El nombre y la marca son datos de producto (no personales), pero conviene revisar los TOS actuales y si hace falta un aviso.
+- **Sugerencia de precios:** Mostrar "otros locales cobran entre $X y $Y" sería muy valioso para competitividad, pero implica exponer datos financieros de clientes. Requiere: anonimización, opt-in explícito, al menos N locales antes de mostrar el rango. Evaluar si entra en esta rama o en una propia (`feature/price-intelligence`).
+- **Opt-in vs opt-out:** ¿La cache se alimenta automáticamente (opt-out) o el usuario elige contribuir (opt-in)? El opt-in es más seguro legalmente pero reduce la utilidad.
+
+---
+
 ## Versión actual
-**v0.66.0** — post product-expiry-polish
+**v0.74.0** — post product-form-ux-v1
