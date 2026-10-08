@@ -35,6 +35,7 @@ export { transferBranchProductBatchesData } from '@/features/stores/data/transfe
 export { discardBranchInventoryData } from '@/features/stores/data/discard-branch-inventory.data';
 export { setBranchAsMainData } from '@/features/stores/data/set-branch-as-main.data';
 export { hasOpenOrdersAtBranchData } from '@/features/stores/data/has-open-orders-at-branch.data';
+export { lockBranchesForUpdate } from '@/features/stores/data/lock-branches-for-update.data';
 export { hasOpenOrdersAtStoreData } from '@/features/stores/data/has-open-orders-at-store.data';
 export { getStoresOfAnonymizedOwnersData } from '@/features/stores/data/get-stores-of-anonymized-owners.data';
 export { getBranchesSetupStatusData } from '@/features/stores/data/get-branches-setup-status.data';
