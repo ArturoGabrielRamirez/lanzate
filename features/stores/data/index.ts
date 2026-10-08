@@ -7,6 +7,7 @@
 
 export { createStoreData } from '@/features/stores/data/create-store.data';
 export { findUserStoresData } from '@/features/stores/data/find-user-stores.data';
+export { findUserOwnedStoresBriefData } from '@/features/stores/data/find-user-owned-stores-brief.data';
 export { countUserStoresData } from '@/features/stores/data/count-user-stores.data';
 export { findStoreBySubdomainData } from '@/features/stores/data/find-store-by-subdomain.data';
 export { getOwnedStoreBySubdomainData } from '@/features/stores/data/get-owned-store-by-subdomain.data';
@@ -18,6 +19,7 @@ export { getStorePublicDataData } from '@/features/stores/data/get-store-public-
 export { countStoreActiveProductsData } from '@/features/stores/data/count-store-active-products.data';
 export { countStoreProductsData } from '@/features/stores/data/count-store-products.data';
 export { createBranchData } from '@/features/stores/data/create-branch.data';
+export { branchNameExistsData } from '@/features/stores/data/branch-name-exists.data';
 export { getStoreBranchesData } from '@/features/stores/data/get-store-branches.data';
 export { getStoreBranchesPaginatedData } from '@/features/stores/data/get-store-branches-paginated.data';
 export { updateBranchData } from '@/features/stores/data/update-branch.data';
@@ -35,7 +37,7 @@ export { setBranchAsMainData } from '@/features/stores/data/set-branch-as-main.d
 export { hasOpenOrdersAtBranchData } from '@/features/stores/data/has-open-orders-at-branch.data';
 export { hasOpenOrdersAtStoreData } from '@/features/stores/data/has-open-orders-at-store.data';
 export { getStoresOfAnonymizedOwnersData } from '@/features/stores/data/get-stores-of-anonymized-owners.data';
-export { getMainBranchSetupStatusData } from '@/features/stores/data/get-main-branch-setup-status.data';
+export { getBranchesSetupStatusData } from '@/features/stores/data/get-branches-setup-status.data';
 export { updateStoreMediaData } from '@/features/stores/data/update-store-media.data';
 export type { UpdateStoreMediaInput } from '@/features/stores/data/update-store-media.data';
 

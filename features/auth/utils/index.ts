@@ -23,3 +23,7 @@ export {
 export { verifyAndDecodeSignedRequest } from '@/features/auth/utils/verify-facebook-signed-request';
 export { generateOtpCode } from '@/features/auth/utils/generate-otp-code';
 export { normalizeEmail } from '@/features/auth/utils/normalizeEmail';
+export {
+  issueOtpVerificationToken,
+  verifyOtpVerificationToken,
+} from '@/features/auth/utils/otp-verification-token';

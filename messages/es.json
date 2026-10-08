@@ -676,6 +676,10 @@
       },
       "description": {
         "max": "La descripcion no debe exceder 500 caracteres"
+      },
+      "taxRate": {
+        "min": "El porcentaje de impuesto no puede ser negativo",
+        "max": "El porcentaje de impuesto no puede superar 100"
       }
     },
     "branch": {
@@ -692,6 +696,15 @@
       },
       "address": {
         "max": "La direccion no debe exceder 200 caracteres"
+      }
+    },
+    "branchStockResolution": {
+      "type": {
+        "required": "Elegí si transferir o descartar el stock",
+        "invalid": "La resolución de stock elegida no es válida"
+      },
+      "destinationBranchId": {
+        "required": "Elegí una sucursal destino para transferir el stock"
       }
     },
     "branchPaymentMethod": {
@@ -729,12 +742,16 @@
   "errors": {
     "store": {
       "limitReached": {
-        "free": "Has alcanzado el maximo de 2 tiendas para tu cuenta GRATUITA. Actualiza a PRO para hasta 5 tiendas.",
-        "pro": "Has alcanzado el maximo de 5 tiendas para tu cuenta PRO. Actualiza a ENTERPRISE para hasta 10 tiendas."
+        "free": "Has alcanzado el maximo de 1 tienda para tu cuenta GRATUITA. Actualiza a PRO para hasta 3 tiendas.",
+        "pro": "Has alcanzado el maximo de 3 tiendas para tu cuenta PRO. Actualiza a ENTERPRISE para hasta 10 tiendas.",
+        "exceeded": "Alcanzaste el límite de tiendas de tu plan."
       },
       "subdomainTaken": "Este subdominio ya esta en uso. Por favor elige uno diferente.",
+      "subdomainReserved": "Este subdominio está reservado y no se puede usar. Por favor elegí uno diferente.",
       "notAuthenticated": "Debés iniciar sesion para continuar",
       "notFound": "Tienda no encontrada",
+      "subdomainRequired": "El subdominio es obligatorio",
+      "storeIdRequired": "El ID de la tienda es obligatorio",
       "disabled": "Esta tienda está deshabilitada. Contactá al dueño para más información.",
       "closed": "Esta tienda fue cerrada y ya no puede modificarse.",
       "subdomainRequired": "El subdominio es obligatorio",
@@ -751,6 +768,7 @@
         "exceeded": "Alcanzaste el límite de sucursales de tu plan."
       },
       "mainAlreadyExists": "Ya existe una sucursal principal para esta tienda",
+      "nameTaken": "Ya existe una sucursal con ese nombre en esta tienda. Elegí uno diferente.",
       "storeNotFound": "Tienda no encontrada",
       "genericError": "Ocurrio un error. Por favor intenta nuevamente.",
       "notFound": "Sucursal no encontrada",
@@ -759,10 +777,11 @@
       "cannotDeleteLast": "No podés eliminar la única sucursal de la tienda",
       "cannotDeleteMain": "No podés eliminar la sucursal principal. Asigná otra como principal primero.",
       "stockResolutionRequired": "Esta sucursal tiene stock cargado. Elegí si transferirlo o descartarlo antes de continuar.",
+      "invalidStockResolutionType": "La resolución de stock elegida no es válida.",
       "invalidDestinationBranch": "La sucursal destino no es válida.",
       "hasOpenOrders": "Esta sucursal tiene pedidos en curso. Esperá a que se completen o cancelen antes de archivarla.",
       "newMainSameAsCurrent": "La nueva sucursal principal debe ser distinta de la sucursal que se está archivando.",
-      "ownerPendingDeletion": "No se pueden crear ni archivar sucursales mientras la cuenta del dueño tenga un borrado pendiente."
+      "ownerPendingDeletion": "No se pueden crear ni archivar sucursales mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda."
     },
     "ai": {
       "limitReached": {
@@ -776,7 +795,15 @@
       "storeRequired": "Es necesario seleccionar una tienda para continuar"
     },
     "order": {
-      "storeOwnerPendingDeletion": "Esta tienda no puede registrar ventas nuevas: la cuenta del dueño tiene un borrado pendiente. Las órdenes existentes se pueden seguir gestionando con normalidad."
+      "storeOwnerPendingDeletion": "Esta tienda no puede registrar ventas nuevas: hay un borrado de cuenta pendiente (tuyo o del dueño de la tienda). Las órdenes existentes se pueden seguir gestionando con normalidad."
+    },
+    "guestOrder": {
+      "failed": "No se pudo crear el pedido. Por favor intentá nuevamente.",
+      "insufficientStock": "No hay stock suficiente para completar el pedido.",
+      "invalidBranch": "La sucursal seleccionada no es válida.",
+      "mpPreferenceFailed": "No se pudo generar el link de pago. Por favor intentá nuevamente.",
+      "branchNotFound": "Sucursal no encontrada.",
+      "storePendingDeletion": "Esta tienda no puede recibir pedidos nuevos en este momento."
     },
     "employees": {
       "limitReached": {
@@ -789,11 +816,11 @@
       "removeFailed": "No se pudo remover al empleado",
       "updateFailed": "No se pudo actualizar al empleado",
       "invitationNotFound": "Invitación no encontrada",
-      "ownerPendingDeletion": "No se pueden invitar ni incorporar nuevos empleados mientras la cuenta del dueño tenga un borrado pendiente.",
       "invitationAlreadyProcessed": "La invitación ya fue procesada",
       "invitationExpired": "La invitación ha expirado",
       "cannotInviteSelf": "El propietario de la tienda no puede aceptar una invitación como empleado",
-      "emailMismatch": "Esta invitación fue enviada a otra dirección de email. Iniciá sesión con la cuenta correcta."
+      "emailMismatch": "Esta invitación fue enviada a otra dirección de email. Iniciá sesión con la cuenta correcta.",
+      "ownerPendingDeletion": "No se pueden invitar ni incorporar nuevos empleados mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda."
     },
     "saleEvents": {
       "unauthorized": "No tenés permiso para realizar esta acción",
@@ -801,6 +828,7 @@
       "createFailed": "No se pudo crear la campaña",
       "updateFailed": "No se pudo actualizar la campaña",
       "actionFailed": "No se pudo realizar la acción sobre la campaña",
+      "ownerPendingDeletion": "No se pueden crear campañas mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda.",
       "flyer": {
         "generationFailed": "Error al generar el flyer. Intentá de nuevo.",
         "unauthorized": "No tenés permiso para generar este flyer.",
@@ -814,7 +842,7 @@
       "batchAlreadyApproved": "Este ajuste ya fue aprobado",
       "createFailed": "No se pudo crear el lote",
       "actionFailed": "No se pudo realizar la accion sobre el lote",
-      "creditedQuantityExceedsBatch": "La cantidad acreditada no puede superar la cantidad original del lote"
+      "ownerPendingDeletion": "No se pueden crear lotes mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda."
     }
   },
   "success": {
@@ -825,6 +853,9 @@
       "dataLoaded": "Datos de la tienda cargados exitosamente",
       "publicDataFetched": "Datos de la tienda obtenidos exitosamente",
       "mediaUpdated": "Imágenes de la tienda actualizadas."
+    },
+    "guestOrder": {
+      "created": "Pedido creado exitosamente."
     },
     "branch": {
       "created": "Sucursal creada exitosamente",
@@ -955,6 +986,10 @@
           "isPublic": {
             "label": "Tienda Pública",
             "description": "Permite que los clientes vean tu catálogo inmediatamente después de creada."
+          },
+          "taxRate": {
+            "label": "Cobrar impuestos",
+            "description": "Aplica un porcentaje de impuesto sobre tus ventas. Podés dejarlo apagado y activarlo más tarde desde el panel."
           },
           "branchSetupHint": "Podés configurar la direccion y horarios de tu sucursal principal mas tarde desde el panel de tu tienda."
         },
@@ -2045,8 +2080,8 @@
         "title": "Zona de peligro",
         "description": "Estas acciones son irreversibles. Por favor, procede con precaución.",
         "deleteStore": {
-          "title": "Eliminar esta tienda",
-          "description": "Al eliminar una tienda, todos sus datos incluyendo productos, sucursales, pedidos y archivos multimedia serán eliminados de forma permanente."
+          "title": "Cerrar tienda",
+          "description": "Cerrar la tienda detiene la toma de nuevos pedidos, la oculta de tus clientes y despide a todos los empleados activos, cancelando las invitaciones pendientes. Es una acción permanente, sin forma de reabrir la tienda después. Tus productos, pedidos, pagos e inventario se conservan por motivos legales y de facturación — no se eliminan."
         }
       },
       "legal": {
@@ -2078,6 +2113,8 @@
     "branchSetup": {
       "title": "Completa la configuracion de tu sucursal",
       "description": "Tu sucursal principal tiene informacion pendiente. Completa estos pasos para tener tu tienda lista.",
+      "titleNamed": "Completa la configuracion de \"{name}\"",
+      "descriptionNamed": "Esta sucursal tiene informacion pendiente. Completa estos pasos para tenerla lista.",
       "items": {
         "contact": {
           "label": "Informacion de contacto",
@@ -2097,11 +2134,12 @@
           "logoBtn": "Logo",
           "coverBtn": "Portada"
         },
-        "cta": "Configurar",
-        "paymentMethods": {
-          "label": "Métodos de pago",
-          "description": "Configura qué métodos de pago acepta tu sucursal"
-        }
+        "cta": "Configurar"
+      },
+      "paymentWarning": {
+        "label": "Sin metodos de pago configurados",
+        "labelNamed": "\"{name}\" no tiene metodos de pago configurados",
+        "description": "No se puede vender desde el storefront publico hasta que configures al menos un metodo de cobro."
       },
       "media": {
         "logoUpdated": "Logo actualizado correctamente.",
@@ -3128,6 +3166,14 @@
       "analyticsFeature": "Analíticas",
       "free": "Gratis"
     },
+    "limitOverageBanner": {
+      "title": "Estás por encima de los límites de tu plan actual",
+      "description": "Esto puede pasar después de una baja o cancelación de suscripción. Lo que ya tenés sigue funcionando con normalidad — no se cerró ni se desactivó nada — pero con el plan {plan} no vas a poder crear recursos nuevos de lo que está marcado abajo hasta reducir tu uso o mejorar tu plan.",
+      "storesLine": "Tiendas: {current}/{limit}",
+      "branchesLine": "Sucursales: {current}/{limit}",
+      "employeesLine": "Empleados: {current}/{limit}",
+      "productsLine": "Productos: {current}/{limit}"
+    },
     "postPaymentBanner": {
       "processing": {
         "title": "Pago en proceso",
@@ -3414,6 +3460,7 @@
       "customerEmail": "Email",
       "customerPhone": "Teléfono",
       "createdBy": "Atendido por",
+      "deletedUser": "Usuario eliminado",
       "notes": "Notas del cliente",
       "internalNotes": "Notas internas",
       "itemsSection": "Productos",
@@ -3509,7 +3556,7 @@
       },
       "addPaymentDescription": "Monto pendiente: {pending}",
       "lockedAmountHint": "Monto bloqueado — los pagos múltiples están desactivados en esta tienda.",
-      "refundDescription": "Reembolsa hasta {amount} al cliente.",
+      "refundDescription": "Reembolsa hasta {amount} al cliente. Esto registra el reembolso en Lanzate — si el pago fue por MercadoPago, hacé la devolución real desde tu cuenta de MercadoPago (Actividad → Devolver dinero); no se ejecuta automáticamente desde acá.",
       "refundReason": "Motivo del reembolso",
       "refundReasonPlaceholder": "Nota opcional para el reembolso",
       "itemsReturned": "Los artículos fueron devueltos al inventario",
@@ -3637,7 +3684,7 @@
       "branchNotFound": "Sucursal no encontrada",
       "orderItemNotFound": "Articulo de pedido no encontrado",
       "orderItemMismatch": "El articulo de pedido no corresponde al producto",
-      "ownerPendingDeletion": "No se pueden crear ni eliminar productos, variantes o bundles mientras la cuenta del dueño tenga un borrado pendiente.",
+      "ownerPendingDeletion": "No se pueden crear ni eliminar productos, variantes o bundles mientras haya un borrado de cuenta pendiente — tuyo o del dueño de la tienda.",
       "createFailed": "Error al crear el producto",
       "updateFailed": "Error al actualizar el producto",
       "deleteFailed": "Error al eliminar el producto",
@@ -4562,6 +4609,9 @@
         "body2": "Si creés que esto es un error, por favor contactá a nuestro equipo de soporte indicando el código de confirmación que recibiste."
       }
     },
+    "accountRemoved": {
+      "loading": "Cerrando tu sesión…"
+    },
     "dangerZone": {
       "title": "Zona de Peligro",
       "description": "Eliminar tu cuenta es irreversible. Tu cuenta será programada para eliminación y eliminada permanentemente luego de un período de gracia de 30 días.",
@@ -5442,6 +5492,9 @@
     }
   },
   "userProfile": {
+    "errors": {
+      "accountAnonymized": "No se puede seguir a una cuenta eliminada."
+    },
     "validation": {
       "usernameReserved": "Ese nombre de usuario está reservado. Por favor elegí otro."
     },
@@ -5469,7 +5522,9 @@
       "acceptFollowRequest": "Aceptar",
       "rejectFollowRequest": "Rechazar",
       "updateAvatarError": "Error al actualizar el avatar.",
-      "updateBannerError": "Error al actualizar el banner."
+      "updateBannerError": "Error al actualizar el banner.",
+      "deletedAccountTitle": "Cuenta eliminada",
+      "deletedAccountBody": "Esta cuenta fue eliminada y ya no está activa."
     },
     "editDialog": {
       "triggerButton": "Editar perfil",
@@ -5507,13 +5562,15 @@
       "title": "Seguidores",
       "loading": "Cargando…",
       "empty": "Aún no hay seguidores.",
-      "closeButton": "Cerrar"
+      "closeButton": "Cerrar",
+      "deletedAccount": "Cuenta eliminada"
     },
     "followingDrawer": {
       "title": "Siguiendo",
       "loading": "Cargando…",
       "empty": "Aún no sigue a nadie.",
-      "closeButton": "Cerrar"
+      "closeButton": "Cerrar",
+      "deletedAccount": "Cuenta eliminada"
     },
     "privateCard": {
       "title": "Perfil privado",
@@ -5526,6 +5583,7 @@
   },
   "activityLog": {
     "viewDetailTooltip": "Ver detalle",
+    "deletedUser": "Usuario eliminado",
     "filters": {
       "searchLabel": "Buscar actividad",
       "searchPlaceholder": "Buscar actividad...",

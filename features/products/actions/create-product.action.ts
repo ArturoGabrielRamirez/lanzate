@@ -61,7 +61,7 @@ export async function createProductAction(input: CreateFullProductInput) {
     // Freezes new products (owner or employee) while the store owner's
     // account has a pending deletion — same pattern as create-branch.service.ts
     // and create-pos-order.action.ts (docs/account-store-branch-lifecycle.md §7).
-    if (await isStoreOwnerPendingDeletionData(input.storeId)) {
+    if (await isStoreOwnerPendingDeletionData(input.storeId, dbUser.id)) {
       throw new Error(PRODUCT_ERROR_MESSAGES.OWNER_PENDING_DELETION);
     }
 

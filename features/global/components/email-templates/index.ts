@@ -18,6 +18,8 @@
 export { WelcomeEmail } from '@/features/global/components/email-templates/WelcomeEmail';
 export { PasswordResetEmail } from '@/features/global/components/email-templates/PasswordResetEmail';
 export { StoreCreatedEmail } from '@/features/global/components/email-templates/StoreCreatedEmail';
+export { StoreClosedEmail } from '@/features/global/components/email-templates/StoreClosedEmail';
+export { BranchCreatedEmail } from '@/features/global/components/email-templates/BranchCreatedEmail';
 export { FirstProductEmail } from '@/features/global/components/email-templates/FirstProductEmail';
 export { ContactNotificationEmail } from '@/features/global/components/email-templates/ContactNotificationEmail';
 export { ReplyEmail } from '@/features/global/components/email-templates/ReplyEmail';

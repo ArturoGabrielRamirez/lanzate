@@ -86,11 +86,18 @@ export function DeletionCountdown({ deletionScheduledAt, onCancelClick, onExpire
   const borderClass = getUrgencyBorderClass(urgencyLevel);
   const bgClass = getUrgencyBgClass(urgencyLevel);
 
-  const formattedDate = deletionScheduledAt.toLocaleDateString(locale, {
+  // timeZone: 'UTC' pinned explicitly (and labelled below) so this can
+  // never disagree with the date DeletionRequestedEmail sent on day 0 —
+  // deletionScheduledAt is itself anchored to a UTC cron window
+  // (calculateScheduledDeletionDate), unlike the browser's local zone,
+  // which depends on wherever the viewer happens to be
+  // (docs/account-store-branch-lifecycle.md §7, #36).
+  const formattedDate = `${deletionScheduledAt.toLocaleDateString(locale, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
-  });
+    timeZone: 'UTC',
+  })} (UTC)`;
 
   if (isExpired) {
     return (

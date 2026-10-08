@@ -2,8 +2,11 @@
 
 import { revalidatePath } from 'next/cache';
 
+import { findUserByIdData } from '@/features/auth/data/findUserById.data';
 import { requireAuth } from '@/features/auth/utils';
+import { BranchCreatedEmail } from '@/features/global/components/email-templates';
 import { ACTIVITY_ACTIONS, ENTITY_TYPES } from '@/features/global/constants/activity-log.constants';
+import { sendEmail } from '@/features/global/services/email.service';
 import { actionWrapper } from '@/features/global/utils/action-wrapper';
 import { fireLog } from '@/features/global/utils/fire-log';
 import { formatSuccess } from '@/features/global/utils/format-response';
@@ -43,7 +46,7 @@ export async function createBranchAction(data: Record<string, unknown>) {
             ...validatedData,
             openingHours: validatedData.openingHours as OpeningHours | undefined,
             storeId: data.storeId,
-        }, accessContext.store.ownerId);
+        }, accessContext.store.ownerId, dbUser.id);
 
         // Fire-and-forget: log branch creation activity
         fireLog({
@@ -53,6 +56,29 @@ export async function createBranchAction(data: Record<string, unknown>) {
             entityType: ENTITY_TYPES.BRANCH,
             entityId: branch.id,
         });
+
+        // Fire-and-forget: notify the owner — an employee with
+        // can_manage_branches can create a branch too, and the activity log
+        // alone never actively reaches the owner (docs/branch-create.md #71).
+        void (async () => {
+            try {
+                const owner = await findUserByIdData(accessContext.store.ownerId);
+                if (!owner) return;
+                const isOwnerActing = dbUser.id === accessContext.store.ownerId;
+                await sendEmail({
+                    to: owner.email,
+                    subject: `Nueva sucursal en ${accessContext.store.name}: ${branch.name}`,
+                    react: BranchCreatedEmail({
+                        email: owner.email,
+                        storeName: accessContext.store.name,
+                        branchName: branch.name,
+                        createdByEmail: isOwnerActing ? undefined : dbUser.email,
+                    }),
+                });
+            } catch (e) {
+                console.error('[createBranchAction] Email send error:', e);
+            }
+        })();
 
         // Revalidate paths - we'll need the store slug/subdomain for precise revalidation
         // if we wanted to be more specific, but revalidating dashboard/stores is safe.

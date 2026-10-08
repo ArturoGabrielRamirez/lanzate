@@ -20,19 +20,22 @@ export function BranchSetupChecklistShell({
   title,
   description,
   labels,
+  dismissKey,
   children,
 }: BranchSetupChecklistShellProps) {
   const [dismissed, setDismissed] = useState(false);
   const [expanded, setExpanded] = useState(true);
 
+  const storageKey = `${BRANCH_SETUP_CHECKLIST_DISMISSED_KEY}:${dismissKey}`;
+
   useEffect(() => {
-    setDismissed(!!localStorage.getItem(BRANCH_SETUP_CHECKLIST_DISMISSED_KEY));
-  }, []);
+    setDismissed(!!localStorage.getItem(storageKey));
+  }, [storageKey]);
 
   if (dismissed) return null;
 
   const handleDismiss = () => {
-    localStorage.setItem(BRANCH_SETUP_CHECKLIST_DISMISSED_KEY, "1");
+    localStorage.setItem(storageKey, "1");
     setDismissed(true);
   };
 

@@ -41,6 +41,22 @@ export function UserProfileHeader({
   const t = useTranslations('userProfile.header');
   const [, startTransition] = useTransition();
 
+  // Anonymized accounts keep their User row forever (never hard-deleted) —
+  // without this check the header would render the gibberish `deleted_<cuid>`
+  // username as a live, interactive profile (docs/account-store-branch-lifecycle.md §7, #38).
+  if (user.isAnonymized) {
+    return (
+      <div className="container mx-auto px-4 py-10 text-center">
+        <Text size="base" className="font-semibold">
+          {t('deletedAccountTitle')}
+        </Text>
+        <Text size="sm" className="text-muted-foreground mt-1">
+          {t('deletedAccountBody')}
+        </Text>
+      </div>
+    );
+  }
+
   const displayName = user.displayName ?? user.username;
   const emailPrefix = user.email.split('@')[0];
   const initials = emailPrefix

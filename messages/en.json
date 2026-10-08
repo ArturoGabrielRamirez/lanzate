@@ -672,6 +672,10 @@
       },
       "description": {
         "max": "Description must not exceed 500 characters"
+      },
+      "taxRate": {
+        "min": "Tax percentage cannot be negative",
+        "max": "Tax percentage cannot exceed 100"
       }
     },
     "branch": {
@@ -688,6 +692,15 @@
       },
       "address": {
         "max": "Address must not exceed 200 characters"
+      }
+    },
+    "branchStockResolution": {
+      "type": {
+        "required": "Choose whether to transfer or discard the stock",
+        "invalid": "The chosen stock resolution is not valid"
+      },
+      "destinationBranchId": {
+        "required": "Choose a destination branch to transfer the stock"
       }
     },
     "branchPaymentMethod": {
@@ -725,12 +738,16 @@
   "errors": {
     "store": {
       "limitReached": {
-        "free": "You have reached the maximum of 2 stores for your FREE account. Upgrade to PRO for up to 5 stores.",
-        "pro": "You have reached the maximum of 5 stores for your PRO account. Upgrade to ENTERPRISE for unlimited stores."
+        "free": "You have reached the maximum of 1 store for your FREE account. Upgrade to PRO for up to 3 stores.",
+        "pro": "You have reached the maximum of 3 stores for your PRO account. Upgrade to ENTERPRISE for up to 10 stores.",
+        "exceeded": "You have reached the store limit for your plan."
       },
       "subdomainTaken": "This subdomain is already taken. Please choose a different one.",
+      "subdomainReserved": "This subdomain is reserved and cannot be used. Please choose a different one.",
       "notAuthenticated": "You must be logged in to continue",
       "notFound": "Store not found",
+      "subdomainRequired": "Subdomain is required",
+      "storeIdRequired": "Store ID is required",
       "disabled": "This store is disabled. Contact the owner for more information.",
       "closed": "This store has been closed and can no longer be modified.",
       "subdomainRequired": "Subdomain is required",
@@ -743,10 +760,11 @@
     "branch": {
       "limitReached": {
         "free": "You have reached the branch limit for your FREE account. Upgrade to PRO for more branches.",
-        "pro": "You have reached the branch limit for your PRO account. Upgrade to ENTERPRISE for unlimited branches.",
+        "pro": "You have reached the branch limit for your PRO account. Upgrade to ENTERPRISE for up to 50 branches.",
         "exceeded": "You have reached the branch limit for your plan."
       },
       "mainAlreadyExists": "A main branch already exists for this store",
+      "nameTaken": "A branch with that name already exists in this store. Choose a different one.",
       "storeNotFound": "Store not found",
       "genericError": "An error occurred. Please try again.",
       "notFound": "Branch not found",
@@ -755,10 +773,11 @@
       "cannotDeleteLast": "You cannot delete the only branch of this store",
       "cannotDeleteMain": "You cannot delete the main branch. Assign another branch as main first.",
       "stockResolutionRequired": "This branch has stock loaded. Choose whether to transfer or discard it before continuing.",
+      "invalidStockResolutionType": "The chosen stock resolution is not valid.",
       "invalidDestinationBranch": "The destination branch is not valid.",
       "hasOpenOrders": "This branch has orders in progress. Wait for them to complete or cancel before archiving it.",
       "newMainSameAsCurrent": "The new main branch must be different from the branch being archived.",
-      "ownerPendingDeletion": "Branches can't be created or archived while the owner's account has a pending deletion."
+      "ownerPendingDeletion": "Branches can't be created or archived while there's a pending account deletion — yours or the store owner's."
     },
     "ai": {
       "limitReached": {
@@ -772,7 +791,15 @@
       "storeRequired": "A store is required to continue"
     },
     "order": {
-      "storeOwnerPendingDeletion": "This store can't record new sales: the owner's account has a pending deletion. Existing orders can still be managed as usual."
+      "storeOwnerPendingDeletion": "This store can't record new sales: there's a pending account deletion (yours or the store owner's). Existing orders can still be managed as usual."
+    },
+    "guestOrder": {
+      "failed": "Couldn't create the order. Please try again.",
+      "insufficientStock": "Not enough stock to complete the order.",
+      "invalidBranch": "The selected branch is not valid.",
+      "mpPreferenceFailed": "Couldn't generate the payment link. Please try again.",
+      "branchNotFound": "Branch not found.",
+      "storePendingDeletion": "This store can't accept new orders right now."
     },
     "saleEvents": {
       "unauthorized": "You do not have permission to perform this action",
@@ -780,6 +807,7 @@
       "createFailed": "Failed to create campaign",
       "updateFailed": "Failed to update campaign",
       "actionFailed": "Failed to perform action on campaign",
+      "ownerPendingDeletion": "Campaigns can't be created while there's a pending account deletion — yours or the store owner's.",
       "flyer": {
         "generationFailed": "Failed to generate flyer. Please try again.",
         "unauthorized": "You do not have permission to generate this flyer.",
@@ -793,7 +821,7 @@
       "batchAlreadyApproved": "This adjustment has already been approved",
       "createFailed": "Failed to create batch",
       "actionFailed": "Failed to perform action on batch",
-      "creditedQuantityExceedsBatch": "Credited quantity cannot exceed the original batch quantity"
+      "ownerPendingDeletion": "Batches can't be created while there's a pending account deletion — yours or the store owner's."
     },
     "employees": {
       "cannotInviteSelf": "The store owner cannot accept an invitation as an employee",
@@ -801,7 +829,7 @@
       "invitationAlreadyProcessed": "The invitation has already been processed",
       "invitationExpired": "The invitation has expired",
       "invitationNotFound": "Invitation not found",
-      "ownerPendingDeletion": "This store is being closed and cannot accept new members",
+      "ownerPendingDeletion": "New employees can't be invited or onboarded while there's a pending account deletion — yours or the store owner's.",
       "limitReached": {
         "free": "Your free plan allows a maximum of 1 employee per store. Upgrade to PRO to add more.",
         "pro": "You have reached the employee limit for this store."
@@ -821,6 +849,9 @@
       "dataLoaded": "Store data loaded successfully",
       "publicDataFetched": "Store data fetched successfully",
       "mediaUpdated": "Store images updated."
+    },
+    "guestOrder": {
+      "created": "Order created successfully."
     },
     "branch": {
       "created": "Branch created successfully",
@@ -951,6 +982,10 @@
           "isPublic": {
             "label": "Public Store",
             "description": "Allow customers to browse your catalog immediately after creation."
+          },
+          "taxRate": {
+            "label": "Charge tax",
+            "description": "Applies a tax percentage on top of your sales. You can leave it off and turn it on later from your dashboard."
           },
           "branchSetupHint": "You can configure your main branch address and opening hours later from your store dashboard."
         },
@@ -2036,8 +2071,8 @@
         "title": "Danger zone",
         "description": "These actions are irreversible. Please proceed with caution.",
         "deleteStore": {
-          "title": "Delete this store",
-          "description": "Once you delete a store, all its data including products, branches, orders and media will be permanently removed."
+          "title": "Close store",
+          "description": "Closing the store stops it from taking new orders, hides it from your customers, and lets go of all active employees, cancelling any pending invitations. This is permanent — there's no way to reopen the store afterward. Your products, orders, payments, and inventory are kept for billing and legal purposes — they are not deleted."
         }
       },
       "legal": {
@@ -2069,6 +2104,8 @@
     "branchSetup": {
       "title": "Complete your branch setup",
       "description": "Your main branch is missing some information. Complete these steps to get your store ready.",
+      "titleNamed": "Complete the setup of \"{name}\"",
+      "descriptionNamed": "This branch is missing some information. Complete these steps to get it ready.",
       "items": {
         "contact": {
           "label": "Contact information",
@@ -2088,11 +2125,12 @@
           "logoBtn": "Logo",
           "coverBtn": "Cover"
         },
-        "cta": "Set up",
-        "paymentMethods": {
-          "label": "Payment methods",
-          "description": "Set up which payment methods your branch accepts"
-        }
+        "cta": "Set up"
+      },
+      "paymentWarning": {
+        "label": "No payment methods configured",
+        "labelNamed": "\"{name}\" has no payment methods configured",
+        "description": "This branch can't sell anything from the public storefront until you set up at least one payment method."
       },
       "media": {
         "logoUpdated": "Logo updated successfully.",
@@ -3124,6 +3162,14 @@
       "analyticsFeature": "Analytics",
       "free": "Free"
     },
+    "limitOverageBanner": {
+      "title": "You're over your current plan's limits",
+      "description": "This can happen after downgrading or cancelling your subscription. What you already have keeps working normally — nothing was closed or deactivated — but on the {plan} plan you won't be able to create new resources of what's listed below until you reduce your usage or upgrade your plan.",
+      "storesLine": "Stores: {current}/{limit}",
+      "branchesLine": "Branches: {current}/{limit}",
+      "employeesLine": "Employees: {current}/{limit}",
+      "productsLine": "Products: {current}/{limit}"
+    },
     "postPaymentBanner": {
       "processing": {
         "title": "Payment processing",
@@ -3410,6 +3456,7 @@
       "customerEmail": "Email",
       "customerPhone": "Phone",
       "createdBy": "Served by",
+      "deletedUser": "Deleted user",
       "notes": "Customer notes",
       "internalNotes": "Internal notes",
       "itemsSection": "Items",
@@ -3504,7 +3551,7 @@
       },
       "addPaymentDescription": "Pending amount: {pending}",
       "lockedAmountHint": "Amount locked — multiple payments are disabled for this store.",
-      "refundDescription": "Refund up to {amount} back to the customer.",
+      "refundDescription": "Refund up to {amount} back to the customer. This records the refund in Lanzate — if the payment was made via MercadoPago, issue the actual money transfer from your MercadoPago account (Activity → Refund money); it isn't triggered automatically from here.",
       "refundReason": "Refund reason",
       "refundReasonPlaceholder": "Optional note for the refund",
       "itemsReturned": "Items were returned to inventory",
@@ -3633,7 +3680,7 @@
       "branchNotFound": "Branch not found",
       "orderItemNotFound": "Order item not found",
       "orderItemMismatch": "Order item does not match the product",
-      "ownerPendingDeletion": "Products, variants, and bundles cannot be created or deleted while the owner's account has a pending deletion.",
+      "ownerPendingDeletion": "Products, variants, and bundles cannot be created or deleted while there's a pending account deletion — yours or the store owner's.",
       "createFailed": "Failed to create product",
       "updateFailed": "Failed to update product",
       "deleteFailed": "Failed to delete product",
@@ -4558,6 +4605,9 @@
         "body2": "If you believe this is an error, please contact our support team with the confirmation code you received."
       }
     },
+    "accountRemoved": {
+      "loading": "Signing you out…"
+    },
     "dangerZone": {
       "title": "Danger Zone",
       "description": "Deleting your account is irreversible. Your account will be scheduled for deletion and permanently removed after a 30-day grace period.",
@@ -5442,6 +5492,9 @@
     }
   },
   "userProfile": {
+    "errors": {
+      "accountAnonymized": "You can't follow a deleted account."
+    },
     "validation": {
       "usernameReserved": "That username is reserved. Please choose another one."
     },
@@ -5469,7 +5522,9 @@
       "acceptFollowRequest": "Accept",
       "rejectFollowRequest": "Reject",
       "updateAvatarError": "Error updating avatar.",
-      "updateBannerError": "Error updating banner."
+      "updateBannerError": "Error updating banner.",
+      "deletedAccountTitle": "Deleted account",
+      "deletedAccountBody": "This account has been deleted and is no longer active."
     },
     "editDialog": {
       "triggerButton": "Edit profile",
@@ -5507,13 +5562,15 @@
       "title": "Followers",
       "loading": "Loading…",
       "empty": "No followers yet.",
-      "closeButton": "Close"
+      "closeButton": "Close",
+      "deletedAccount": "Deleted account"
     },
     "followingDrawer": {
       "title": "Following",
       "loading": "Loading…",
       "empty": "Not following anyone yet.",
-      "closeButton": "Close"
+      "closeButton": "Close",
+      "deletedAccount": "Deleted account"
     },
     "privateCard": {
       "title": "Private profile",
@@ -5526,6 +5583,7 @@
   },
   "activityLog": {
     "viewDetailTooltip": "View detail",
+    "deletedUser": "Deleted user",
     "filters": {
       "searchLabel": "Search activity",
       "searchPlaceholder": "Search activity...",

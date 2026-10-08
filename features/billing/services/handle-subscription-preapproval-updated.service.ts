@@ -33,6 +33,8 @@ import {
   mapMercadoPagoSubscriptionStatus,
 } from '@/features/billing/utils';
 
+import { AccountType } from '@prisma/client';
+
 export async function handleSubscriptionPreapprovalUpdated(
   preapprovalId: string,
   options: HandleSubscriptionPreapprovalUpdatedOptions = {}
@@ -94,6 +96,36 @@ export async function handleSubscriptionPreapprovalUpdated(
       console.log(
         `[Webhook] subscription_preapproval.updated: Promoted subscription ${subscription.id} from ${previousPlan} to ${newPlan}`
       );
+    }
+  } else if (newStatus === 'CANCELLED') {
+    // Cancelling the subscription (MercadoPago-initiated, or the day-30
+    // cron for an anonymized owner's account — see
+    // cancelAnonymizedSubscriptionsService) must also revert accountType
+    // back to FREE. Without this, resolveSellerCheckoutCredentialsService
+    // keeps reading the old paid-plan commission rate forever, because it
+    // only looks at accountType, never at status — a cancelled subscription
+    // kept paying the discounted marketplace fee indefinitely
+    // (docs/account-store-branch-lifecycle.md §7, #48). Deliberately does
+    // NOT apply to PAUSED: a pause is meant to be temporary/resumable, so
+    // the plan stays as-is until it's either reactivated or cancelled for
+    // real. Also clears any pendingAccountType — an upgrade that was
+    // waiting on this same preapproval no longer has anything to attach to.
+    const previousPlan = subscription.accountType;
+
+    await updateSubscriptionMercadopagoData(subscription.id, {
+      ...baseUpdateData,
+      accountType: AccountType.FREE,
+      pendingAccountType: null,
+    });
+
+    if (previousPlan !== AccountType.FREE) {
+      await createPlanChangeLogData({
+        subscriptionId: subscription.id,
+        previousPlan,
+        newPlan: AccountType.FREE,
+        initiatorType: 'SYSTEM',
+        initiatorId: null,
+      });
     }
   } else {
     await updateSubscriptionMercadopagoData(subscription.id, baseUpdateData);

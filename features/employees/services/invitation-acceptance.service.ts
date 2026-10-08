@@ -46,7 +46,7 @@ export async function acceptInvitationService(
   // this point. This is the step that actually creates the StoreEmployee
   // row, so it gets the same freeze as inviting/resending
   // (docs/account-store-branch-lifecycle.md §7).
-  if (await isStoreOwnerPendingDeletionData(invitation.storeId)) {
+  if (await isStoreOwnerPendingDeletionData(invitation.storeId, userId)) {
     throw new Error('errors.employees.ownerPendingDeletion');
   }
 

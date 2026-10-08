@@ -13,7 +13,7 @@ import type { CreateBranchFormState } from '@/features/stores/types/create-branc
  * 1. Basic Info - Name, isMain
  * 2. Contact - Phone, email
  * 3. Address - Physical address
- * 4. Inventory - Initial stock assignment
+ * 4. Fulfillment - Delivery/pickup support and delivery rates
  * 5. Opening Hours - Schedule configuration
  * 6. Payment Methods - Payment method toggles and surcharge rates
  */

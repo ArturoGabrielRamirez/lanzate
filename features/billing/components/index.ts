@@ -15,3 +15,4 @@ export { MembershipSummaryCard } from '@/features/billing/components/membership-
 export { PostPaymentBanner } from '@/features/billing/components/post-payment-banner';
 export { PlanCard } from '@/features/billing/components/plan-card';
 export { PlanComparisonGrid } from '@/features/billing/components/plan-comparison-grid';
+export { PlanLimitOverageBanner } from '@/features/billing/components/plan-limit-overage-banner';

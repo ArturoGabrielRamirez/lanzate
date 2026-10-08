@@ -99,7 +99,7 @@ describe('getBranchPaymentMethodsData — collection data fields', () => {
 describe('updateBranchPaymentMethodsData — collection data fields', () => {
     it('should upsert new fields and normalize empty strings to null', async () => {
         // First: persist with collection data
-        await updateBranchPaymentMethodsData(TEST_BRANCH_ID, [
+        await updateBranchPaymentMethodsData(TEST_BRANCH_ID, TEST_STORE_ID, [
             {
                 method: 'TRANSFER',
                 isEnabled: true,
@@ -126,6 +126,64 @@ describe('updateBranchPaymentMethodsData — collection data fields', () => {
         expect(record!.bank).toBe('Banco X');
         expect(record!.accountHolder).toBeNull();
         expect(record!.internalNote).toBeNull();  // whitespace-only normalized to null
+
+        await prisma.branchPaymentMethod.deleteMany({ where: { branchId: TEST_BRANCH_ID } });
+    });
+});
+
+describe('updateBranchPaymentMethodsData — IDOR fix (docs/branch-create.md #68)', () => {
+    it('rejects a branchId that belongs to a different store, without touching the victim branch', async () => {
+        const attackerStoreId = `bpm-idor-attacker-store-${RUN_ID}`;
+        const victimStoreId = `bpm-idor-victim-store-${RUN_ID}`;
+        const victimBranchId = `bpm-idor-victim-branch-${RUN_ID}`;
+
+        await prisma.branchPaymentMethod.deleteMany({ where: { branchId: victimBranchId } });
+        await prisma.branch.deleteMany({ where: { id: victimBranchId } });
+        await prisma.store.deleteMany({ where: { id: { in: [attackerStoreId, victimStoreId] } } });
+
+        await prisma.store.create({
+            data: { id: attackerStoreId, name: 'IDOR Attacker Store', subdomain: `bpm-idor-attacker-${RUN_ID}`, ownerId: TEST_USER_ID },
+        });
+        await prisma.store.create({
+            data: { id: victimStoreId, name: 'IDOR Victim Store', subdomain: `bpm-idor-victim-${RUN_ID}`, ownerId: TEST_USER_ID },
+        });
+        await prisma.branch.create({
+            data: { id: victimBranchId, name: 'IDOR Victim Branch', storeId: victimStoreId },
+        });
+        await prisma.branchPaymentMethod.create({
+            data: { branchId: victimBranchId, method: 'TRANSFER', isEnabled: true, surchargeValue: 0, alias: 'victima.alias', cbu: '0000111122223333444455' },
+        });
+
+        // Caller has legitimate access to attackerStoreId, but submits the
+        // victim's branchId — must be rejected before touching anything.
+        let rejected = false;
+        try {
+            await updateBranchPaymentMethodsData(victimBranchId, attackerStoreId, [
+                { method: 'TRANSFER', isEnabled: true, surchargeType: 'PERCENTAGE', surchargeValue: 0, alias: 'atacante.alias', cbu: '9999888877776666555544' },
+            ]);
+        } catch {
+            rejected = true;
+        }
+        expect(rejected).toBe(true);
+
+        // The victim's original payment method must be untouched — no
+        // delete, no overwrite.
+        const victimRecord = await prisma.branchPaymentMethod.findFirst({ where: { branchId: victimBranchId, method: 'TRANSFER' } });
+        expect(victimRecord).not.toBeNull();
+        expect(victimRecord!.alias).toBe('victima.alias');
+
+        await prisma.branchPaymentMethod.deleteMany({ where: { branchId: victimBranchId } });
+        await prisma.branch.deleteMany({ where: { id: victimBranchId } });
+        await prisma.store.deleteMany({ where: { id: { in: [attackerStoreId, victimStoreId] } } });
+    });
+
+    it('still succeeds when branchId genuinely belongs to storeId', async () => {
+        await updateBranchPaymentMethodsData(TEST_BRANCH_ID, TEST_STORE_ID, [
+            { method: 'CASH', isEnabled: true, surchargeType: 'PERCENTAGE', surchargeValue: 0 },
+        ]);
+
+        const record = await prisma.branchPaymentMethod.findFirst({ where: { branchId: TEST_BRANCH_ID, method: 'CASH' } });
+        expect(record).not.toBeNull();
 
         await prisma.branchPaymentMethod.deleteMany({ where: { branchId: TEST_BRANCH_ID } });
     });

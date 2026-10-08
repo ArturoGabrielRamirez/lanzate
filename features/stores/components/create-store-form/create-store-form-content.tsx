@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { deleteMediaAction } from "@/features/global/actions/media/delete-media.action";
 import { DialogContent } from "@/features/global/components/dialog/dialog";
 import { Stepper, Step } from "@/features/global/components/stepper";
+import { GLOBAL_PRISMA_MESSAGES } from "@/features/global/constants";
 import { translateMessageKey } from "@/features/global/utils/translate-message-key";
 import { createStoreAction } from "@/features/stores/actions/create-store.action";
 import { CreateStoreDialogHeader } from "@/features/stores/components/create-store-form/create-store-dialog-header";
@@ -79,11 +80,26 @@ export function CreateStoreFormContent() {
                     deliveryFlatRate: values.fulfillment.deliveryFlatRate,
                     deliveryFreeAbove: values.fulfillment.deliveryFreeAbove,
                     storefrontEnabled: values.settings.isPublic,
+                    taxRate: values.settings.taxRate,
                 };
 
                 const result = await createStoreAction(actionInput);
 
                 if (result.hasError) {
+                    // Unique constraint on subdomain surfaces as a generic Prisma error —
+                    // send the user back to step 1 (where the field lives) with a message
+                    // that actually names the problem, instead of a generic toast left on
+                    // whatever step they were submitting from.
+                    const isDuplicateSubdomain =
+                        result.message === GLOBAL_PRISMA_MESSAGES.UNIQUE_CONSTRAINT &&
+                        result.messageValues?.field === "subdomain";
+
+                    if (isDuplicateSubdomain) {
+                        setStep(1);
+                        toast.error(t("validation.store.subdomain.taken"));
+                        return;
+                    }
+
                     toast.error(
                         translateMessageKey(
                             result.message,
@@ -106,7 +122,7 @@ export function CreateStoreFormContent() {
                 setIsSubmitting(false);
             }
         });
-    }, [values, setIsSubmitting, closeDialog, reset, validateAllSteps, t]);
+    }, [values, setIsSubmitting, closeDialog, reset, validateAllSteps, setStep, t]);
 
     /**
      * Handle exit flow (back on first step)

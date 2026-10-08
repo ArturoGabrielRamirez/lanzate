@@ -306,11 +306,11 @@ model User {
   @@map("users")
 }
 
-// Audit log for all account deletion lifecycle events (REQUEST, CANCEL, EXECUTE).
+// Audit log for all account deletion lifecycle events (REQUEST, CANCEL, EXECUTE, AUTH_USER_PURGED).
 model UserDeletionLog {
   id             String   @id @default(cuid())
   userId         String   @map("user_id")
-  // action values: REQUEST | CANCEL | EXECUTE
+  // action values: REQUEST | CANCEL | EXECUTE | AUTH_USER_PURGED (see UserDeletionLogAction in features/profile/types/deletion.types.ts)
   action         String
   reason         String?
   ipAddress      String?  @map("ip_address")

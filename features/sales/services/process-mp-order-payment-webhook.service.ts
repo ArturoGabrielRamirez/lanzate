@@ -5,6 +5,7 @@ import { insertActivityLog } from '@/features/global/data/insert-activity-log.da
 import { findStoreByMpSellerUserIdData } from '@/features/marketplace/data/find-store-by-mp-seller-user-id.data'
 import { decryptToken } from '@/features/marketplace/utils/token-encryption'
 import { consumeOrderReservations } from '@/features/sales/data/consume-order-reservations.data'
+import { createOrderRefundData } from '@/features/sales/data/create-order-refund.data'
 import { findOrderPaymentByMpIdData } from '@/features/sales/data/find-order-payment-by-mp-id.data'
 import { insertOrderEventData } from '@/features/sales/data/insert-order-event.data'
 import { markWebhookEventErrorData } from '@/features/sales/data/mark-webhook-event-error.data'
@@ -14,6 +15,8 @@ import { recalculateOrderPaymentStatus } from '@/features/sales/data/recalculate
 import { updateOrderPaymentStatusData } from '@/features/sales/data/update-order-payment-status.data'
 import { createOrderEventData } from '@/features/sales/utils/create-order-event-data'
 import { prisma } from '@/lib/prisma'
+
+const MP_REVERSAL_STATUSES = new Set(['refunded', 'charged_back'])
 
 export async function processMpOrderPaymentWebhookService(
   eventId: string,
@@ -43,7 +46,7 @@ export async function processMpOrderPaymentWebhookService(
   const externalReference = mpPayment.external_reference ?? undefined
   const mpStatus = mpPayment.status ?? 'pending'
   const mpStatusDetail = mpPayment.status_detail ?? undefined
-  const txnStatus = mapMpStatusToOrderPaymentStatus(mpStatus)
+  const isReversal = MP_REVERSAL_STATUSES.has(mpStatus)
 
   await prisma.$transaction(async (tx) => {
     const orderPayment = await findOrderPaymentByMpIdData(tx, String(mpPaymentId), externalReference)
@@ -58,6 +61,66 @@ export async function processMpOrderPaymentWebhookService(
     }
 
     const wasCaptured = orderPayment.status === 'CAPTURED'
+
+    if (isReversal) {
+      // MercadoPago reports a refund/chargeback as a payment-level event, but
+      // we never flip OrderPayment.status away from CAPTURED for this — same
+      // convention as the in-app "Reembolsar" button (createOrderRefundService),
+      // which also never touches it. recalculateOrderPaymentStatus sums
+      // payments that are still `status: CAPTURED` minus SUCCEEDED refunds;
+      // changing the enum here would drop this payment out of that sum
+      // instead of surfacing it as refunded (docs/store-delete.md #50).
+      if (!wasCaptured) {
+        await markWebhookEventProcessedData(tx, eventId, orderPayment.id)
+        return
+      }
+
+      // Idempotency: a retried webhook, or a refund already recorded manually
+      // by the owner for this same payment, must not be double-counted.
+      const alreadyRefunded = await tx.orderRefund.findFirst({
+        where: { orderPaymentId: orderPayment.id },
+        select: { id: true },
+      })
+      if (alreadyRefunded) {
+        await markWebhookEventProcessedData(tx, eventId, orderPayment.id)
+        return
+      }
+
+      await tx.orderPayment.update({
+        where: { id: orderPayment.id },
+        data: { mpStatus, mpStatusDetail },
+      })
+
+      const refund = await createOrderRefundData(tx, {
+        orderId: orderPayment.orderId,
+        orderPaymentId: orderPayment.id,
+        amount: orderPayment.amount,
+        currency: orderPayment.currency,
+        reason:
+          mpStatus === 'charged_back'
+            ? 'MercadoPago chargeback (reported via webhook)'
+            : 'MercadoPago refund (reported via webhook)',
+      })
+
+      const newPaymentStatus = await recalculateOrderPaymentStatus(tx, orderPayment.orderId)
+
+      await insertOrderEventData(
+        tx,
+        createOrderEventData(orderPayment.orderId, null, {
+          eventType: 'REFUNDED',
+          metadata: {
+            amount: refund.amount.toNumber(),
+            orderPaymentId: orderPayment.id,
+            paymentStatus: newPaymentStatus,
+          },
+        })
+      )
+
+      await markWebhookEventProcessedData(tx, eventId, orderPayment.id)
+      return
+    }
+
+    const txnStatus = mapMpStatusToOrderPaymentStatus(mpStatus)
 
     await updateOrderPaymentStatusData(tx, orderPayment.id, {
       mpPaymentId: orderPayment.mpPaymentId ?? String(mpPaymentId),

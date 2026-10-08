@@ -3,6 +3,7 @@
 import { Prisma } from '@prisma/client'
 
 import { sleep } from '@/features/global/utils/sleep'
+import { GUEST_ORDER_ERROR_MESSAGES } from '@/features/storefront/orders/constants/guest-order.messages'
 import { createStorefrontOrderData } from '@/features/storefront/orders/data/create-storefront-order.data'
 import { getStorefrontOrderResultData } from '@/features/storefront/orders/data/get-storefront-order-result.data'
 import type {
@@ -10,6 +11,7 @@ import type {
   CreateStorefrontOrderResult,
 } from '@/features/storefront/orders/types/create-storefront-order.types'
 import { getCheckoutSettingsData } from '@/features/stores/data/get-checkout-settings.data'
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data'
 
 const MAX_RETRIES = 5
 
@@ -35,6 +37,16 @@ export async function createStorefrontOrderService(
   if (input.clientReferenceId) {
     const existing = await getStorefrontOrderResultData(input.storeId, input.clientReferenceId)
     if (existing) return existing
+  }
+
+  // Freezes NEW online orders (authenticated buyer or guest) the moment the
+  // store owner requests account deletion — storefrontEnabled=false already
+  // hides the store's public page, but that only gates rendering, never the
+  // Server Action itself. No actorUserId passed: a buyer's own deletion
+  // status has nothing to do with whether this STORE's owner is winding
+  // down (docs/account-store-branch-lifecycle.md §7, #34).
+  if (await isStoreOwnerPendingDeletionData(input.storeId)) {
+    throw new Error(GUEST_ORDER_ERROR_MESSAGES.STORE_PENDING_DELETION)
   }
 
   // Fetch store-level shipping settings once before the retry loop to avoid

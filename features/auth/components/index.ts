@@ -11,6 +11,7 @@ export { GoogleAuthButton } from "@/features/auth/components/GoogleAuthButton";
 export { FacebookAuthButton } from "@/features/auth/components/FacebookAuthButton";
 export { PasswordResetRequestForm } from "@/features/auth/components/PasswordResetRequestForm";
 export { PasswordResetForm } from "@/features/auth/components/PasswordResetForm";
+export { AccountRemovedHandler } from "@/features/auth/components/AccountRemovedHandler";
 export { PasswordResetHandler } from "@/features/auth/components/PasswordResetHandler";
 export { AuthCard } from "@/features/auth/components/AuthCard";
 export { ChangePasswordForm } from "@/features/auth/components/ChangePasswordForm";

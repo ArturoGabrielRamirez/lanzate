@@ -27,7 +27,7 @@ export async function duplicateProductAction(productId: string, storeId: string)
 
         await requireStoreAccessForAction(storeId, dbUser.id, 'can_create_products');
 
-        if (await isStoreOwnerPendingDeletionData(storeId)) {
+        if (await isStoreOwnerPendingDeletionData(storeId, dbUser.id)) {
             throw new Error(PRODUCT_ERROR_MESSAGES.OWNER_PENDING_DELETION);
         }
 

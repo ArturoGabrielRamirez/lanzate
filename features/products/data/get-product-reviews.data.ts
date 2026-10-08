@@ -27,6 +27,12 @@ export async function getProductReviewsData(
         select: {
           username: true,
           email: true,
+          // Needed so the UI can fall back to an anonymous label instead of
+          // literally rendering the anonymization placeholder
+          // (`deleted_<cuid>`) — the row is never deleted, only its PII
+          // fields get overwritten (docs/account-store-branch-lifecycle.md
+          // §7, #31).
+          isAnonymized: true,
         },
       },
     },

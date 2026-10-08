@@ -1,18 +1,20 @@
 /**
  * Branch Setup Types
  *
- * Type definitions for the main branch setup status check,
+ * Type definitions for the per-branch setup status check,
  * used to power the setup checklist on the store dashboard.
  */
 
 import type { LucideIcon } from 'lucide-react';
 
 /**
- * Status flags indicating whether the main branch has completed
+ * Status flags indicating whether a given active branch has completed
  * each required setup section.
  */
-export interface MainBranchSetupStatus {
+export interface BranchSetupStatus {
     branchId: string;
+    branchName: string;
+    isMain: boolean;
     storeId: string;
     hasAddress: boolean;
     hasOpeningHours: boolean;

@@ -125,7 +125,7 @@ export async function POST(
 
   // 5. Check ownership
   const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
-  if (!accessContext || !accessContext.isOwner) {
+  if (!accessContext || !accessContext.isOwner || accessContext.store.deletedAt) {
     return NextResponse.json(
       { error: SALE_EVENT_FLYER_MESSAGES.FLYER_UNAUTHORIZED },
       { status: 403 },

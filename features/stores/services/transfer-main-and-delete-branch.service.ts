@@ -8,6 +8,7 @@ import { discardBranchProductBatchesData } from '@/features/stores/data/discard-
 import { getBranchStockSummaryData } from '@/features/stores/data/get-branch-stock-summary.data';
 import { hasOpenOrdersAtBranchData } from '@/features/stores/data/has-open-orders-at-branch.data';
 import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
+import { setBranchAsMainData } from '@/features/stores/data/set-branch-as-main.data';
 import { transferBranchInventoryData } from '@/features/stores/data/transfer-branch-inventory.data';
 import { transferBranchProductBatchesData } from '@/features/stores/data/transfer-branch-product-batches.data';
 import type { BranchStockResolutionInput } from '@/features/stores/types/branch';
@@ -22,7 +23,9 @@ import { prisma } from '@/lib/prisma';
  *
  * Also blocks while the store owner's account has a pending deletion — same
  * reasoning as deleteBranchService (the branch being archived here is
- * always the main one, so the stakes are if anything higher).
+ * always the main one, so the stakes are if anything higher) — and also
+ * while the ACTOR's own account has a pending deletion, for the same
+ * Server-Action-bypass reason (docs/account-store-branch-lifecycle.md §7, #14).
  *
  * Locks the branch-to-delete row (FOR UPDATE) before the open-orders check —
  * same race, same reasoning as deleteBranchService: without it, a new POS
@@ -34,6 +37,7 @@ export async function transferMainAndDeleteBranchService(
     branchId: string,
     newMainBranchId: string,
     storeId: string,
+    actorUserId: string,
     stockResolution?: BranchStockResolutionInput
 ): Promise<void> {
     // Everything from here on reads and writes within the same transaction —
@@ -60,7 +64,7 @@ export async function transferMainAndDeleteBranchService(
             throw new Error(BRANCH_ERROR_MESSAGES.HAS_OPEN_ORDERS);
         }
 
-        if (await isStoreOwnerPendingDeletionData(storeId, tx)) {
+        if (await isStoreOwnerPendingDeletionData(storeId, actorUserId, tx)) {
             throw new Error(BRANCH_ERROR_MESSAGES.OWNER_PENDING_DELETION);
         }
 
@@ -78,7 +82,11 @@ export async function transferMainAndDeleteBranchService(
             }
         }
 
-        await tx.branch.update({ where: { id: newMainBranchId }, data: { isMain: true } });
+        // Demotes `branchId` (isMain: false) as part of the same write that promotes
+        // `newMainBranchId` — without it, the archived branch keeps isMain: true
+        // alongside the new one, and any findFirst({ isMain: true }) without an
+        // explicit deletedAt filter/orderBy can resolve to the archived row.
+        await setBranchAsMainData(newMainBranchId, branchId, tx);
 
         if (hasStock && stockResolution?.type === 'transfer') {
             await transferBranchInventoryData(branchId, stockResolution.destinationBranchId, tx);
@@ -86,6 +94,12 @@ export async function transferMainAndDeleteBranchService(
         } else if (hasStock && stockResolution?.type === 'discard') {
             await discardBranchInventoryData(branchId, tx);
             await discardBranchProductBatchesData(branchId, tx);
+        } else if (hasStock) {
+            // stockResolution is validated by the Action, but this guard stays as a
+            // last line of defense — without it, a type outside 'transfer'/'discard'
+            // would silently skip both branches above and still fall through to the
+            // archive below, leaving real stock orphaned on a deleted branch.
+            throw new Error(BRANCH_ERROR_MESSAGES.INVALID_STOCK_RESOLUTION_TYPE);
         }
 
         await deleteBranchData(branchId, tx);

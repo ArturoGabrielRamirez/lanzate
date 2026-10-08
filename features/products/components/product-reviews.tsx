@@ -86,6 +86,12 @@ function ReviewItem({
   isLast?: boolean;
 }) {
   const t = useTranslations("products.reviews");
+  // A deleted account's row is never removed, only anonymized (username ->
+  // `deleted_<cuid>`) — without this check the raw placeholder would render
+  // as the review's author name instead of falling back to "anonymous"
+  // (docs/account-store-branch-lifecycle.md §7, #31).
+  const authorName =
+    !review.user || review.user.isAnonymized ? t("anonymous") : review.user.username;
   return (
     <div className={cn(
       "border-b border-muted pb-4",
@@ -98,7 +104,7 @@ function ReviewItem({
             {review.title}
           </h4>
           <p className="text-sm text-muted-foreground">
-            {t("by", { name: review.user?.username || t("anonymous") })}
+            {t("by", { name: authorName })}
           </p>
         </div>
         <time className="text-sm text-muted-foreground" dateTime={review.createdAt.toISOString()}>

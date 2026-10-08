@@ -28,6 +28,7 @@ export interface FollowUserEntry {
   username: string;
   displayName: string | null;
   avatarUrl: string | null;
+  isAnonymized: boolean;
 }
 
 export interface LikedProductEntry {

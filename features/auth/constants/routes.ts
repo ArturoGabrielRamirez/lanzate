@@ -8,8 +8,15 @@
 /**
  * Routes that require authentication
  * Users must be logged in to access these routes
+ *
+ * Must mirror every top-level route under app/[locale]/(private)/ — that
+ * layout enforces its own requireAuth() independently of this list, so a
+ * route missing here doesn't let anyone in unauthenticated, it just skips
+ * the fast edge-level redirect in proxy.ts and falls through to the slower
+ * per-request DB check in the layout instead (docs/account-create.md
+ * hallazgo 13).
  */
-export const PROTECTED_ROUTES = ['/dashboard', '/profile'];
+export const PROTECTED_ROUTES = ['/dashboard', '/profile', '/stores', '/new-sale', '/reply', '/legal'];
 
 /**
  * Routes that are only for unauthenticated users

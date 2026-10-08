@@ -33,6 +33,7 @@ export default async function StoreDangerPage({ params }: StorefrontPageProps) {
 
   const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
   if (!accessContext) notFound();
+  if (accessContext.store.deletedAt) notFound();
 
   // Store deletion is owner-only — no employee permission grants this
   if (!accessContext.isOwner) {

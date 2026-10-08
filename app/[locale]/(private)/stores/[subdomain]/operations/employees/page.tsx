@@ -37,6 +37,7 @@ export default async function EmployeesPage({ params }: EmployeesPageProps) {
   if (!accessContext) {
     notFound();
   }
+  if (accessContext.store.deletedAt) notFound();
 
   if (
     !accessContext.isOwner &&

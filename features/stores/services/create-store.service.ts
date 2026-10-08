@@ -36,6 +36,7 @@ import { STORE_ERROR_MESSAGES } from '@/features/stores/constants/messages';
 import { createStoreData, countUserStoresData, createBranchData } from '@/features/stores/data';
 import type { CreateStoreMultiStepInput } from '@/features/stores/schemas/schemaFactory';
 import type { OpeningHours } from '@/features/stores/types/branch';
+import { isReservedSubdomain } from '@/features/subdomain/constants';
 import { hasReachedStoreLimit } from '@/features/subscriptions/config';
 import { prisma } from '@/lib/prisma';
 
@@ -46,8 +47,16 @@ export async function createStoreService(
   userId: string
 ): Promise<Store> {
   // Transform subdomain to lowercase and split input
-  // logoUrl, coverImage and storefrontEnabled belong to Store, not Branch — extract them explicitly
-  const { name, description, subdomain, logoUrl, coverImage, storefrontEnabled, ...branchDetails } = input;
+  // logoUrl, coverImage, storefrontEnabled and taxRate belong to Store, not Branch — extract them explicitly
+  const { name, description, subdomain, logoUrl, coverImage, storefrontEnabled, taxRate, ...branchDetails } = input;
+
+  // Hard backstop behind the Yup check (createStoreSchema/createStoreMultiStepSchema)
+  // — this is the one real `Store` insert in the codebase today, so this is
+  // where a future caller that skips those schemas would otherwise slip a
+  // reserved word through undetected (docs/store-create.md).
+  if (isReservedSubdomain(subdomain.toLowerCase())) {
+    throw new Error(STORE_ERROR_MESSAGES.SUBDOMAIN_RESERVED);
+  }
 
   const transformedStoreInput = {
     name,
@@ -56,6 +65,8 @@ export async function createStoreService(
     logoUrl: logoUrl ?? undefined,
     coverImage: coverImage ?? undefined,
     storefrontEnabled: storefrontEnabled ?? true,
+    // Wizard sends null when the owner leaves tax disabled — same convention as TaxRateCard.
+    taxRate: taxRate ?? 0,
   };
 
   const store = await prisma.$transaction(async (tx) => {
@@ -76,7 +87,9 @@ export async function createStoreService(
       const errorKey =
         accountType === AccountType.FREE
           ? STORE_ERROR_MESSAGES.LIMIT_REACHED_FREE
-          : STORE_ERROR_MESSAGES.LIMIT_REACHED_PRO;
+          : accountType === AccountType.PRO
+            ? STORE_ERROR_MESSAGES.LIMIT_REACHED_PRO
+            : STORE_ERROR_MESSAGES.LIMIT_REACHED_EXCEEDED;
       throw new Error(errorKey);
     }
 

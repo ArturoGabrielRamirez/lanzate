@@ -18,7 +18,12 @@ export function OrderDetailCustomer({ order }: OrderDetailCustomerProps) {
   const hasNotes = !!order.notes;
   const hasInternalNotes = !!order.internalNotes;
 
-  const createdByLabel = order.user?.username ?? order.user?.email ?? null;
+  // `user` is a live join (unlike the customerName/Email/Phone snapshots, which
+  // are unaffected) — an anonymized account keeps the row but its username is
+  // overwritten to `deleted_<cuid>` (docs/account-delete.md #41).
+  const createdByLabel = order.user?.isAnonymized
+    ? t('detail.deletedUser')
+    : order.user?.username ?? order.user?.email ?? null;
 
   return (
     <BaseCard grainy rounded="md" size={isMobile ? 'sm' : 'lg'} padding="none">

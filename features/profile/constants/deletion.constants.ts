@@ -32,8 +32,6 @@ export const DELETION_CONFIG = {
   },
 } as const;
 
-// ── Marker constant ───────────────────────────────────────────────────────────
-
 /**
  * Minimum character count for the deletion reason field.
  * Shared between the Yup schema in the action and the UI counter in the modal.
@@ -54,15 +52,6 @@ export const DELETION_LOG = {
   LEGAL_BASIS_REQUEST: 'Article 17 GDPR - Right to erasure',
   LEGAL_BASIS_CANCEL: 'User withdrew deletion request',
 } as const;
-
-/**
- * Passed as `confirmValue` by the delete-confirmation modal for OAuth-only users
- * after `verifyOtpAction` has returned success.
- *
- * The action layer checks for this marker to verify the OTP step was completed
- * before scheduling deletion.
- */
-export const OTP_VERIFIED_MARKER = 'OTP_VERIFIED' as const;
 
 // ── Helper functions ──────────────────────────────────────────────────────────
 

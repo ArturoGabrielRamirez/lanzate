@@ -46,27 +46,44 @@ export function FollowingDrawer({ userId, open, onOpenChange }: StatsDrawerProps
             </p>
           ) : (
             <ul className="flex flex-col divide-y divide-border">
-              {following.map((entry) => (
-                <li key={entry.id} className="flex items-center gap-3 py-3">
-                  <Avatar
-                    src={entry.avatarUrl ?? undefined}
-                    alt={entry.displayName ?? entry.username}
-                    fallback={(entry.displayName ?? entry.username).charAt(0).toUpperCase()}
-                    size="sm"
-                    shape="circle"
-                  />
-                  <Link
-                    href={`/u/${entry.username}`}
-                    className="flex-1 min-w-0"
-                    onClick={() => onOpenChange(false)}
-                  >
-                    {entry.displayName && (
-                      <p className="text-sm font-medium truncate">{entry.displayName}</p>
-                    )}
-                    <p className="text-xs text-muted-foreground truncate">@{entry.username}</p>
-                  </Link>
-                </li>
-              ))}
+              {following.map((entry) => {
+                if (entry.isAnonymized) {
+                  return (
+                    <li key={entry.id} className="flex items-center gap-3 py-3">
+                      <Avatar
+                        alt={t('deletedAccount')}
+                        fallback={t('deletedAccount').charAt(0).toUpperCase()}
+                        size="sm"
+                        shape="circle"
+                      />
+                      <p className="flex-1 min-w-0 text-sm text-muted-foreground italic truncate">
+                        {t('deletedAccount')}
+                      </p>
+                    </li>
+                  );
+                }
+                return (
+                  <li key={entry.id} className="flex items-center gap-3 py-3">
+                    <Avatar
+                      src={entry.avatarUrl ?? undefined}
+                      alt={entry.displayName ?? entry.username}
+                      fallback={(entry.displayName ?? entry.username).charAt(0).toUpperCase()}
+                      size="sm"
+                      shape="circle"
+                    />
+                    <Link
+                      href={`/u/${entry.username}`}
+                      className="flex-1 min-w-0"
+                      onClick={() => onOpenChange(false)}
+                    >
+                      {entry.displayName && (
+                        <p className="text-sm font-medium truncate">{entry.displayName}</p>
+                      )}
+                      <p className="text-xs text-muted-foreground truncate">@{entry.username}</p>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           )}
           <DrawerClose asChild>

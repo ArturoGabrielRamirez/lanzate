@@ -102,10 +102,25 @@ export function CreateBranchFormContent({ storeId }: CreateBranchFormContentProp
 
                 if (values.paymentMethods.some((m) => m.isEnabled) && result.payload) {
                     const branchId = (result.payload as { id: string }).id;
-                    try {
-                        await updateBranchPaymentMethodsAction({ branchId, storeId, methods: values.paymentMethods });
-                    } catch (err) {
-                        console.error("Error saving payment methods:", err);
+                    // updateBranchPaymentMethodsAction is wrapped in actionWrapper — it
+                    // never throws on a business-logic failure (permission, validation),
+                    // it returns { hasError: true } instead. A try/catch here silently
+                    // ignored that and showed "branch created" success regardless, even
+                    // though the payment methods the user configured never got saved
+                    // (docs/account-store-branch-lifecycle.md §7).
+                    const pmResult = await updateBranchPaymentMethodsAction({ branchId, storeId, methods: values.paymentMethods });
+                    if (pmResult.hasError) {
+                        toast.error(
+                            translateMessageKey(
+                                pmResult.message,
+                                t,
+                                t(BRANCH_ERROR_MESSAGES.GENERIC_ERROR),
+                                pmResult.messageValues
+                            )
+                        );
+                        closeDialog();
+                        reset();
+                        return;
                     }
                 }
 

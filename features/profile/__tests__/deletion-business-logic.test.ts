@@ -40,12 +40,13 @@ function simulatePasswordVerification(
 }
 
 /**
- * Simulates the OTP-verified marker check branch of requestDeletionAction.
- * Returns success only when the marker equals the expected constant.
+ * Simulates the signed-token check branch of requestDeletionAction: the
+ * token verifyOtpAction issues is bound to the email it was verified for,
+ * and requestDeletionAction rejects it unless that email matches the
+ * caller's own authUser.email.
  */
-function simulateOtpMarkerCheck(confirmValue: string): { success: boolean } {
-  const OTP_VERIFIED_MARKER = 'OTP_VERIFIED';
-  return { success: confirmValue === OTP_VERIFIED_MARKER };
+function simulateOtpTokenCheck(tokenEmail: string | null, callerEmail: string): { success: boolean } {
+  return { success: tokenEmail !== null && tokenEmail === callerEmail };
 }
 
 type DeletionLogAction = 'REQUEST' | 'CANCEL' | 'EXECUTE';
@@ -193,21 +194,25 @@ describe('requestDeletionAction — rejects when password is wrong', () => {
   });
 });
 
-describe('requestDeletionAction — rejects when OTP marker is absent (OAuth path)', () => {
-  it('returns failure when confirmValue is not the OTP_VERIFIED_MARKER', () => {
+describe('requestDeletionAction — rejects when OTP token is absent or mismatched (OAuth path)', () => {
+  it('returns failure when no token was verified', () => {
     const metadata = { has_password: false };
     const providers = ['google'];
 
     // Verify the user is identified as OAuth-only
     expect(userHasPassword(metadata, providers)).toBe(false);
 
-    // Simulate no marker passed (empty string)
-    const result = simulateOtpMarkerCheck('');
+    const result = simulateOtpTokenCheck(null, 'user@example.com');
     expect(result.success).toBe(false);
   });
 
-  it('returns success when confirmValue equals OTP_VERIFIED_MARKER', () => {
-    const result = simulateOtpMarkerCheck('OTP_VERIFIED');
+  it('returns failure when the token was verified for a different email', () => {
+    const result = simulateOtpTokenCheck('attacker@example.com', 'victim@example.com');
+    expect(result.success).toBe(false);
+  });
+
+  it('returns success when the token email matches the caller\'s own email', () => {
+    const result = simulateOtpTokenCheck('user@example.com', 'user@example.com');
     expect(result.success).toBe(true);
   });
 });

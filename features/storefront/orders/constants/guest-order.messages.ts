@@ -15,4 +15,5 @@ export const GUEST_ORDER_ERROR_MESSAGES = {
   INVALID_BRANCH: 'errors.guestOrder.invalidBranch',
   MP_PREFERENCE_FAILED: 'errors.guestOrder.mpPreferenceFailed',
   BRANCH_NOT_FOUND: 'errors.guestOrder.branchNotFound',
+  STORE_PENDING_DELETION: 'errors.guestOrder.storePendingDeletion',
 } as const

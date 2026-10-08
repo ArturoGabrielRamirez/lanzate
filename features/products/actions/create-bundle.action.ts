@@ -58,7 +58,7 @@ export async function createBundleAction(input: CreateBundleInput) {
 
     await requireStoreAccessForAction(input.storeId, dbUser.id, 'can_create_products');
 
-    if (await isStoreOwnerPendingDeletionData(input.storeId)) {
+    if (await isStoreOwnerPendingDeletionData(input.storeId, dbUser.id)) {
       throw new Error(PRODUCT_ERROR_MESSAGES.OWNER_PENDING_DELETION);
     }
 

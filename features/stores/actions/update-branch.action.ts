@@ -51,7 +51,7 @@ export async function updateBranchAction(
             stripUnknown: true,
         });
 
-        const updatedBranch = await updateBranchService(branchId, validatedInput);
+        const updatedBranch = await updateBranchService(branchId, storeId, validatedInput);
 
         // Fire-and-forget: log branch update activity
         fireLog({

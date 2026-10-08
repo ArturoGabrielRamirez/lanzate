@@ -1,6 +1,6 @@
 import * as yup from 'yup';
 
-const BRANCH_VALIDATION_KEYS = {
+export const BRANCH_VALIDATION_KEYS = {
     NAME_REQUIRED: 'validation.branch.name.required',
     NAME_MIN: 'validation.branch.name.min',
     NAME_MAX: 'validation.branch.name.max',

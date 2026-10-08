@@ -39,6 +39,7 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
   const accessContext = await getStoreAccessContextData(subdomain, dbUser.id);
 
   if (!accessContext) notFound();
+  if (accessContext.store.deletedAt) notFound();
 
   if (
     !accessContext.isOwner &&

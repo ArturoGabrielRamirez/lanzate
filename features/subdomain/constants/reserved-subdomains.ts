@@ -55,3 +55,13 @@ export const RESERVED_SUBDOMAINS = [
   'secure',
   'portal',
 ];
+
+/**
+ * Single source of truth for the reserved-subdomain check — called from the
+ * Yup schema (fast UX feedback) and from createStoreService (hard backstop
+ * at the one real write path, so a future caller that skips the schema
+ * can't silently let a reserved word through — see docs/store-create.md).
+ */
+export function isReservedSubdomain(subdomain: string): boolean {
+  return RESERVED_SUBDOMAINS.includes(subdomain);
+}

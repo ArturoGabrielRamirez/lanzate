@@ -10,6 +10,7 @@ import { createSaleEventData } from '@/features/sale-events/data';
 import { createSaleEventSchema } from '@/features/sale-events/schemas';
 import type { CreateSaleEventInput } from '@/features/sale-events/schemas';
 import { getStoreAccessContextData } from '@/features/stores/data/get-store-access-context.data';
+import { isStoreOwnerPendingDeletionData } from '@/features/stores/data/is-store-owner-pending-deletion.data';
 
 export async function createSaleEventAction(
   subdomain: string,
@@ -22,6 +23,16 @@ export async function createSaleEventAction(
 
     if (!accessContext || !accessContext.isOwner) {
       throw new Error(SALE_EVENT_ERROR_MESSAGES.UNAUTHORIZED);
+    }
+
+    // Freezes new promotions while there's a pending account deletion —
+    // yours or the store owner's — same pattern as create-product/
+    // create-branch (docs/account-store-branch-lifecycle.md §7, #35).
+    // Only the owner can create sale events here (no employee actor
+    // possible), so actorUserId === ownerId in practice, but passed
+    // anyway for consistency with every other call-site.
+    if (await isStoreOwnerPendingDeletionData(accessContext.store.id, dbUser.id)) {
+      throw new Error(SALE_EVENT_ERROR_MESSAGES.OWNER_PENDING_DELETION);
     }
 
     const validatedData = await createSaleEventSchema.validate(input, {
