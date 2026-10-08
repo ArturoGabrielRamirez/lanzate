@@ -2,28 +2,48 @@
  * Seed barcode cache from SEPA (Precios Claros) dataset.
  *
  * SEPA is an Argentine government open dataset (~70K+ products from supermarkets).
- * It provides EAN barcode, product name, brand and presentation — no images.
+ * Structure: outer ZIP → per-chain ZIPs → productos.csv (pipe-separated)
  *
  * Usage: bun run scripts/seed-barcode-cache-sepa.ts
  *
- * The upsert uses skipDuplicates so it's safe to run multiple times.
- * Existing entries are NOT overwritten — run with --overwrite to force.
+ * Safe to run multiple times (skipDuplicates: true).
  */
 
-import { createReadStream } from 'fs';
-import { createInterface } from 'readline';
-import { unlink, writeFile } from 'fs/promises';
+import { createWriteStream } from 'fs';
+import { unlink } from 'fs/promises';
 import { join } from 'path';
 import { tmpdir } from 'os';
-
+import AdmZip from 'adm-zip';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
-const SEPA_ZIP_URL = 'https://datos.produccion.gob.ar/dataset/sepa-precios/archivo/84f74beb-6534-41ee-a21b-e7c47f6c4ed6';
-const CSV_FILENAME = 'productos.csv';
+// SEPA publishes one ZIP per day of week
+const SEPA_BASE = 'https://datos.produccion.gob.ar/dataset/6f47ec76-d1ce-4e34-a7e1-621fe9b1d0b5/resource';
+const SEPA_URLS: Record<number, string> = {
+  0: `${SEPA_BASE}/f8e75128-515a-436e-bf8d-5c63a62f2005/download/sepa_domingo.zip`,
+  1: `${SEPA_BASE}/0a9069a9-06e8-4f98-874d-da5578693290/download/sepa_lunes.zip`,
+  2: `${SEPA_BASE}/9dc06241-cc83-44f4-8e25-c9b1636b8bc8/download/sepa_martes.zip`,
+  3: `${SEPA_BASE}/1e92cd42-4f94-4071-a165-62c4cb2ce23c/download/sepa_miercoles.zip`,
+  4: `${SEPA_BASE}/d076720f-a7f0-4af8-b1d6-1b99d5a90c14/download/sepa_jueves.zip`,
+  5: `${SEPA_BASE}/91bc072a-4726-44a1-85ec-4a8467aad27e/download/sepa_viernes.zip`,
+  6: `${SEPA_BASE}/b3c3da5d-213d-41e7-8d74-f23fda0a3c30/download/sepa_sabado.zip`,
+};
+
 const BATCH_SIZE = 500;
 const LOG_EVERY = 5000;
+
+// Column indices in productos.csv (0-based)
+// id_comercio|id_bandera|id_sucursal|id_producto|productos_ean|productos_descripcion|
+// productos_cantidad_presentacion|productos_unidad_medida_presentacion|productos_marca|...
+const COL = {
+  id_producto: 3,
+  productos_ean: 4,
+  descripcion: 5,
+  cantidad: 6,
+  unidad: 7,
+  marca: 8,
+};
 
 interface SepaRow {
   barcode: string;
@@ -32,92 +52,47 @@ interface SepaRow {
   quantity: string | null;
 }
 
-function capitalizeFirst(str: string): string {
-  if (!str) return str;
-  // If string is all-uppercase, convert to title case
-  if (str === str.toUpperCase() && str.length > 3) {
-    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
-  }
-  return str;
-}
+function parseRow(line: string): SepaRow | null {
+  const f = line.split('|');
+  if (f.length < 9) return null;
+  if (f[COL.productos_ean]?.trim() !== '1') return null; // skip non-EAN products
 
-function parseSepaRow(line: string, headers: string[]): SepaRow | null {
-  const fields = line.split('|');
-  if (fields.length < headers.length) return null;
-
-  const get = (col: string) => fields[headers.indexOf(col)]?.trim() ?? '';
-
-  const barcode = get('id_producto');
-  const name = get('descripcion');
-
-  // Skip rows with invalid barcode or empty name
+  const barcode = f[COL.id_producto]?.trim() ?? '';
   if (!barcode || !/^\d{8,14}$/.test(barcode)) return null;
+
+  const name = f[COL.descripcion]?.trim() ?? '';
   if (!name) return null;
 
-  const brand = get('marca') || null;
-  const quantity = get('presentacion') || null;
+  const brand = f[COL.marca]?.trim() || null;
+  const cantidad = f[COL.cantidad]?.trim() ?? '';
+  const unidad = f[COL.unidad]?.trim() ?? '';
+  const quantity = cantidad && unidad && unidad !== 'unidad' ? `${cantidad} ${unidad}` : null;
 
-  return {
-    barcode,
-    name: capitalizeFirst(name),
-    brand: brand ? capitalizeFirst(brand) : null,
-    quantity,
-  };
+  return { barcode, name, brand, quantity };
 }
 
-async function downloadAndExtract(): Promise<string> {
-  console.log('Downloading SEPA dataset...');
-
-  const zipPath = join(tmpdir(), 'sepa-precios.zip');
-  const extractDir = join(tmpdir(), 'sepa-precios');
-
-  // Download ZIP
-  const res = await fetch(SEPA_ZIP_URL);
-  if (!res.ok) throw new Error(`Failed to download SEPA ZIP: ${res.status} ${res.statusText}`);
-  const buffer = await res.arrayBuffer();
-  await writeFile(zipPath, Buffer.from(buffer));
-  console.log(`Downloaded ${(buffer.byteLength / 1024 / 1024).toFixed(1)} MB`);
-
-  // Extract using Bun's built-in shell
-  const { $ } = await import('bun');
-  await $`mkdir -p ${extractDir} && unzip -o ${zipPath} -d ${extractDir}`;
-
-  // Find the CSV file
-  const { stdout } = await $`find ${extractDir} -name "${CSV_FILENAME}" | head -1`.quiet();
-  const csvPath = stdout.toString().trim();
-  if (!csvPath) throw new Error(`${CSV_FILENAME} not found in ZIP`);
-
-  console.log(`Extracted to: ${csvPath}`);
-  return csvPath;
-}
-
-async function seedFromCsv(csvPath: string): Promise<void> {
-  const rl = createInterface({
-    input: createReadStream(csvPath, { encoding: 'latin1' }),
-    crlfDelay: Infinity,
-  });
-
-  let headers: string[] = [];
+async function processCsv(
+  csvBuffer: Buffer,
+  chainName: string,
+  seenBarcodes: Set<string>,
+  stats: { processed: number; inserted: number; skipped: number }
+): Promise<void> {
+  const lines = csvBuffer.toString('latin1').split('\n');
   let batch: SepaRow[] = [];
-  let totalProcessed = 0;
-  let totalInserted = 0;
-  let totalSkipped = 0;
 
-  for await (const line of rl) {
-    if (!headers.length) {
-      headers = line.split('|').map(h => h.trim().toLowerCase().replace(/[^a-z_]/g, ''));
-      console.log('Headers:', headers.join(', '));
+  for (let i = 1; i < lines.length; i++) { // skip header
+    const line = lines[i]?.trim();
+    if (!line) continue;
+
+    const row = parseRow(line);
+    stats.processed++;
+
+    if (!row || seenBarcodes.has(row.barcode)) {
+      stats.skipped++;
       continue;
     }
 
-    const row = parseSepaRow(line, headers);
-    totalProcessed++;
-
-    if (!row) {
-      totalSkipped++;
-      continue;
-    }
-
+    seenBarcodes.add(row.barcode);
     batch.push(row);
 
     if (batch.length >= BATCH_SIZE) {
@@ -131,16 +106,16 @@ async function seedFromCsv(csvPath: string): Promise<void> {
         })),
         skipDuplicates: true,
       });
-      totalInserted += result.count;
+      stats.inserted += result.count;
       batch = [];
     }
 
-    if (totalProcessed % LOG_EVERY === 0) {
-      console.log(`Processed: ${totalProcessed} | Inserted: ${totalInserted} | Skipped: ${totalSkipped}`);
+    if (stats.processed % LOG_EVERY === 0) {
+      console.log(`  [${chainName}] processed: ${stats.processed} | inserted: ${stats.inserted}`);
     }
   }
 
-  // Flush remaining batch
+  // Flush remaining
   if (batch.length > 0) {
     const result = await prisma.barcodeCache.createMany({
       data: batch.map(r => ({
@@ -152,26 +127,72 @@ async function seedFromCsv(csvPath: string): Promise<void> {
       })),
       skipDuplicates: true,
     });
-    totalInserted += result.count;
+    stats.inserted += result.count;
+  }
+}
+
+async function downloadZip(): Promise<{ path: string; shouldDelete: boolean }> {
+  // Allow passing a pre-downloaded ZIP with: bun run script -- --zip-path /path/to/file.zip
+  const zipArg = process.argv.findIndex(a => a === '--zip-path');
+  if (zipArg !== -1 && process.argv[zipArg + 1]) {
+    const path = process.argv[zipArg + 1];
+    console.log(`Using pre-downloaded ZIP: ${path}`);
+    return { path, shouldDelete: false };
   }
 
-  console.log('\n── Seed complete ──────────────────────────────');
-  console.log(`Total rows processed : ${totalProcessed}`);
-  console.log(`Rows inserted        : ${totalInserted}`);
-  console.log(`Rows skipped (parse) : ${totalSkipped}`);
-  console.log(`Rows already in DB   : ${totalProcessed - totalSkipped - totalInserted}`);
+  const url = SEPA_URLS[new Date().getDay()] ?? SEPA_URLS[4];
+  const path = join(tmpdir(), 'sepa_outer.zip');
+
+  console.log(`Downloading SEPA from: ${url}`);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Download failed: ${res.status} ${res.statusText}`);
+
+  const buffer = await res.arrayBuffer();
+  const { writeFile } = await import('fs/promises');
+  await writeFile(path, Buffer.from(buffer));
+  console.log(`Downloaded ${(buffer.byteLength / 1024 / 1024).toFixed(1)} MB → ${path}`);
+  return { path, shouldDelete: true };
 }
 
 async function main() {
-  try {
-    const csvPath = await downloadAndExtract();
-    await seedFromCsv(csvPath);
-  } finally {
-    await prisma.$disconnect();
+  const { path: zipPath, shouldDelete } = await downloadZip();
+
+  const outerZip = new AdmZip(zipPath);
+  const innerEntries = outerZip.getEntries().filter(e => e.entryName.endsWith('.zip'));
+  console.log(`Found ${innerEntries.length} inner ZIPs (chains)`);
+
+  const seenBarcodes = new Set<string>();
+  const stats = { processed: 0, inserted: 0, skipped: 0 };
+
+  for (const innerEntry of innerEntries) {
+    const chainName = innerEntry.entryName.split('/').pop() ?? innerEntry.entryName;
+    console.log(`\nProcessing: ${chainName}`);
+
+    const innerBuffer = innerEntry.getData();
+    const innerZip = new AdmZip(innerBuffer);
+    const csvEntry = innerZip.getEntry('productos.csv');
+    if (!csvEntry) {
+      console.log(`  ⚠ No productos.csv found, skipping`);
+      continue;
+    }
+
+    const csvBuffer = csvEntry.getData();
+    await processCsv(csvBuffer, chainName, seenBarcodes, stats);
   }
+
+  if (shouldDelete) await unlink(zipPath).catch(() => {});
+
+  console.log('\n── Seed complete ──────────────────────────────');
+  console.log(`Chains processed     : ${innerEntries.length}`);
+  console.log(`Total rows parsed    : ${stats.processed}`);
+  console.log(`Unique barcodes new  : ${stats.inserted}`);
+  console.log(`Skipped (dup/parse)  : ${stats.skipped}`);
+
+  await prisma.$disconnect();
 }
 
 main().catch(err => {
   console.error(err);
+  prisma.$disconnect();
   process.exit(1);
 });
