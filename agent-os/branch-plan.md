@@ -280,16 +280,46 @@ Stack de APIs en orden de fallback:
 - Guardar datos de productos creados manualmente (riesgo de datos sucios; próxima iteración)
 - UI para administrar la cache
 - Rate limiting por tienda (el lookup ya es server action, no hay riesgo de abuso directo)
-- Sugerencia de precios de otros locales (ver nota abajo)
+- Sugerencia de precios de otros locales (ver `feature/price-intelligence` abajo)
 
 **Estimación:** ~60-80 líneas nuevas + 1 migración Prisma. Rama pequeña.
 
-**Preguntas a responder ANTES de implementar — discutir en spec:**
-- **Privacidad / legal:** ¿Es válido compartir datos de productos entre tenants sin consentimiento explícito? El nombre y la marca son datos de producto (no personales), pero conviene revisar los TOS actuales y si hace falta un aviso.
-- **Sugerencia de precios:** Mostrar "otros locales cobran entre $X y $Y" sería muy valioso para competitividad, pero implica exponer datos financieros de clientes. Requiere: anonimización, opt-in explícito, al menos N locales antes de mostrar el rango. Evaluar si entra en esta rama o en una propia (`feature/price-intelligence`).
-- **Opt-in vs opt-out:** ¿La cache se alimenta automáticamente (opt-out) o el usuario elige contribuir (opt-in)? El opt-in es más seguro legalmente pero reduce la utilidad.
+### Privacidad / legal — RESUELTO
+
+El cache almacena **datos de producto** (EAN, nombre, marca, presentación), no datos de usuarios ni de precios. Son datos de catálogo público, equivalentes a lo que devuelve Open Food Facts o SEPA.
+
+- Compartir entre tenants: ✅ sin problema. Un EAN es un identificador de producto, no de cliente.
+- Opt-out vs opt-in: **opt-out implícito es correcto**. El usuario que escanea un código de barras usa el lookup para su propio beneficio; que el resultado se guarde para mejorar la cobertura de toda la plataforma es un beneficio colateral alineado con el producto. No hay datos personales en juego.
+- TOS: aclarar en los TOS que la plataforma puede usar datos de catálogo de productos en forma agregada y anonimizada para mejorar el servicio. Esto es estándar en cualquier SaaS con funciones compartidas.
+
+### SEPA como seed (opcional, post-implementación)
+
+**SEPA (Precios Claros)** — dataset oficial del gobierno argentino (~70K+ productos de supermercados). Útil para sembrar la cache con productos masivos argentinos desde el inicio.
+
+**Estructura de `productos.csv` (separador: `|`):**
+| Campo SEPA | Mapea a `BarcodeCache` |
+|-----------|------------------------|
+| `id_producto` | `barcode` (EAN-13) |
+| `descripcion` | `name` |
+| `marca` | `brand` |
+| `presentacion` | `quantity` |
+
+No tiene `imageUrl` ni `description` extendida — solo nombre/marca/presentación.
+
+**Modo de uso:** Script one-time (o periódico) de seed que:
+1. Descarga el ZIP del día desde `https://datos.produccion.gob.ar/dataset/sepa-precios`
+2. Extrae y parsea `productos.csv` con `|` como separador
+3. Upsert en `BarcodeCache` con `source: 'sepa'`
+
+Esto da cobertura de base para marcas argentinas masivas sin esperar a que los clientes las escaneen.
+
+**Decisión:** El seed de SEPA va en una sub-tarea o script separado dentro de la misma rama, no es parte del flujo de lookup en tiempo real.
+
+### Sugerencia de precios (diferida → `feature/price-intelligence`)
+
+Mostrar "otros locales cobran entre $X y $Y" implica exponer datos financieros de clientes. Requiere: anonimización, opt-in explícito, mínimo N locales antes de mostrar el rango. Va en rama propia cuando haya tracción suficiente.
 
 ---
 
 ## Versión actual
-**v0.74.0** — post product-form-ux-v1
+**v0.75.0** — post barcode-lookup
